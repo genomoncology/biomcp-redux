@@ -935,6 +935,9 @@ write('settings.md', [
   '```json', settingShape('keys'), '```', '',
 ].join('\n'));
 
+// --fields stays out of the root help's option list, which a size ratchet bounds; each search's and
+// section's help names its fields. This sentence restates the option's own help text.
+const FIELDS_NOTE = `${code('--fields NAMES')} keeps only the named row fields, or dotted paths inside them, of a search or of a named section. Each such command's help lists the field names it accepts; other commands refuse it. [Ask for less](/concepts/progressive-disclosure/#ask-for-less-or-for-several-sections) shows it.`;
 // ---------- global options ----------
 write('global-options.md', [
   fm({ title: 'Global options', description: `Options that every ${site.product} ${site.version} command accepts: output format, disabled sources, source pacing, configuration file, offline and fresh.`, goal: 'Look up the options shared by every BioMCP command.', reader: 'A BioMCP user or agent' }),
@@ -942,7 +945,9 @@ write('global-options.md', [
   '',
   '| Option | Value | Choices | Default | Description | Guide |',
   '| --- | --- | --- | --- | --- | --- |',
-  ...globalOptions.map((o) => `| ${code(o.name)} | ${o.value ? code(o.value) : 'none'} | ${o.choices ? o.choices.split(', ').map(code).join(', ') : '—'} | ${o.defaultValue ? code(o.defaultValue) : '—'} | ${cell(o.description)} | ${{ '--format': '[Results](/results/)', '--disable-sources': '[Data sources](/sources/)', '--source-pacing': '[Keys and configuration](/getting-started/api-keys/)', '--config': '[Keys and configuration](/getting-started/api-keys/)', '--offline': '[Local data](/local-data/)', '--fresh': '[Local data](/local-data/)', '--fields': '[Ask for less](/concepts/progressive-disclosure/#ask-for-less-or-for-several-sections)' }[o.name] ?? ''} |`),
+  ...globalOptions.map((o) => `| ${code(o.name)} | ${o.value ? code(o.value) : 'none'} | ${o.choices ? o.choices.split(', ').map(code).join(', ') : '—'} | ${o.defaultValue ? code(o.defaultValue) : '—'} | ${cell(o.description)} | ${{ '--format': '[Results](/results/)', '--disable-sources': '[Data sources](/sources/)', '--source-pacing': '[Keys and configuration](/getting-started/api-keys/)', '--config': '[Keys and configuration](/getting-started/api-keys/)', '--offline': '[Local data](/local-data/)', '--fresh': '[Local data](/local-data/)' }[o.name] ?? ''} |`),
+  '',
+  FIELDS_NOTE,
   '',
 ].join('\n'));
 

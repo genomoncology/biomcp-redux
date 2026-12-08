@@ -20,9 +20,9 @@ impl schemars::JsonSchema for DrugGetCommand {
                     concat!(
                         "Source ID or full brand or generic name (fda-dsc requires the communication UUID). ",
                         "Keep spaces in WHO references. ",
-                        "Exact brands rank before generics; Drugs@FDA then ranks NDA/BLA before ANDA and earliest approval, EMA earliest authorisation. ",
-                        "MyChem first puts a record carrying the name as its own before salt forms and synonyms, then the higher score. ",
-                        "Other sources keep their own order. The reply states its ranking and shows up to five alternatives and their total. ",
+                        "MyChem puts a record carrying the name as its own before salt forms and synonyms, then scores. ",
+                        "Other sources rank exact brands first, then Drugs@FDA NDA/BLA before ANDA and earliest approval, EMA earliest authorisation, the rest source order. ",
+                        "Replies state their ranking and up to five alternatives and their total. ",
                         "Labels also take application numbers (e.g. NDA216340). ",
                         "Find that UUID with search drug NAME --source fda-dsc."
                     ).into(),

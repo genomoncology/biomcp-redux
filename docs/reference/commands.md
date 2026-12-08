@@ -47,9 +47,6 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
-
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
@@ -99,7 +96,6 @@ Options are local to the command and independent of source selection.
 
 - `--format`: Choose JSON or Markdown output; configuration can change the default. Value form: string; example: --format json.
 - `--disable-sources`: Exclude source names or source terms groups. Value form: string; example: --disable-sources civic.
-- `--fields`: Keep only these row fields, or dotted paths inside them, of a search or a named section. Value form: string; example: --fields nct_id,title.
 - `--source-pacing`: Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Value form: string; example: --source-pacing '{}'.
 - `--config`: Read configuration from this file. Value form: string; example: --config config.json.
 - `--offline`: Read local data without source requests. Value form: boolean; example: --offline.
@@ -147,9 +143,6 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
-
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
@@ -195,9 +188,6 @@ Options:
 
       --name <name>
           Source partial name or synonym search.
-
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
 
       --offset <offset>
           Offset within the complete retained observation.
@@ -267,9 +257,6 @@ Options:
       --offset <offset>
           Source offset.
 
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
-
       --pool <pool>
           Retained page identity.
 
@@ -336,9 +323,6 @@ Options:
 
       --distance <distance>
           Positive radius with explicit mi or km units.
-
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
 
       --family <family>
           Source organization family.
@@ -440,9 +424,6 @@ Options:
           [default: false]
           [possible values: true, false]
 
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
-
       --gene <gene>
           Cellosaurus variation gene, as the source writes it (for example KRAS).
 
@@ -525,9 +506,6 @@ Options:
 
   -g, --gene <gene>
           Exact source mapped gene; legacy positional query aliases this field.
-
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
 
       --include-child-traits[=<include_child_traits>]
           Source child-trait expansion; requires trait_id.
@@ -636,9 +614,6 @@ Options:
       --limit <limit>
           Five rows by default; no more than 25.
 
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
-
       --offset <offset>
           Source/retained result offset.
 
@@ -710,9 +685,6 @@ Options:
 
   -l, --limit <limit>
           Maximum source headers, default five.
-
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
 
       --metric <metric>
           HP IDs only: the Monarch similarity metric to rank by; help search phenotype
@@ -793,9 +765,6 @@ Options:
       --gene <gene>
           A human gene symbol, gene identifier or UniProt accession. Reactome only.
 
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
-
   -l, --limit <limit>
           Five rows by default, one to fifty. Reactome rows equals this limit without refill.
 
@@ -871,9 +840,6 @@ Options:
       --limit <limit>
           Maximum headers per page.
 
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
-
       --offset <offset>
           Zero-based offset in the checked snapshot.
 
@@ -934,9 +900,6 @@ Options:
 
       --drug <drug>
           Drug name for CPIC or ClinPGx.
-
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
 
       --gene <gene>
           Gene symbol for CPIC pairs.
@@ -1015,9 +978,6 @@ Options:
       --bundle-revision <bundle_revision>
           Stored bundle revision.
           Immutable stored bundle revision retained by a continuation.
-
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
 
       --classification <classification>
           FDA recall class; help search diagnostic
@@ -1258,9 +1218,6 @@ Options:
           FAERS drug role.
           Any (default) counts all roles, including concomitant. Suspect checks whole names on suspect entries. Narrow by receipt date. Report searches only for suspect.
 
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
-
       --event-type <event_type>
           MAUDE event type; help search adverse-event
           MAUDE event type.
@@ -1433,9 +1390,6 @@ Options:
       --limit <limit>
           Rows per page.
 
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
-
       --offset <offset>
           Row offset.
 
@@ -1524,9 +1478,6 @@ Options:
 
       --approved-from <approved_from>
           Earliest original_approval (inclusive, YYYY, YYYY-MM or YYYY-MM-DD). Counts matches in range.
-
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
 
       --approved-to <approved_to>
           Latest original_approval. Inclusive (YYYY, YYYY-MM or YYYY-MM-DD).
@@ -1699,9 +1650,6 @@ Options:
       --limit <limit>
           Number of results per page.
 
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
-
       --locus-group <locus_group>
           Optional HGNC locus group intersected with the selector; help search gene
           Optional HGNC locus group intersected with the selector.
@@ -1785,9 +1733,6 @@ Options:
       --disease <disease>
           Disease words.
           Available for command sources except LitVar.
-
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
 
       --drug <drug>
           Drug words.
@@ -2002,9 +1947,6 @@ Options:
       --arms-for <arms_for>
           Arms.
           ClinicalTrials.gov only. Exact intervention name or alias, ignoring case.
-
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
 
       --biomarker-code <biomarker_code>
           NCIt code.
@@ -2302,9 +2244,6 @@ Options:
       --coding <coding>
           Coding HGVS change searched literally in ClinVar with --gene, without choosing a transcript.
 
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
-
       --condition <condition>
           Exact MyVariant clinvar.rcv.conditions.name phrase; source text is not a local diagnosis. Requires a declared protein or region selector.
 
@@ -2403,9 +2342,6 @@ Options:
       --investigator <investigator>
           Principal investigator name, such as "Pasi Janne". Each word matches any part of any investigator's name, so common names find other people; check the profile IDs.
 
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
-
       --investigator-id <investigator_id>
           RePORTER investigator profile ID from `investigators[].profile_id`, such as 1861387.
 
@@ -2489,9 +2425,6 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
-
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
@@ -2539,9 +2472,6 @@ Options:
 
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
-
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
 
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
@@ -2591,9 +2521,6 @@ Options:
 
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
-
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
 
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
@@ -2649,9 +2576,6 @@ Options:
 
       --section-offset <section_offset>
           Offset within each independently requested collection.
-
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
 
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
@@ -2724,9 +2648,6 @@ Options:
       --section-offset <section_offset>
           Source relation row offset.
 
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
-
       --snapshot <snapshot>
           Retained ancestry reply for a local page.
 
@@ -2797,9 +2718,6 @@ Options:
 
       --section-limit <section_limit>
           First-page row limit; function keeps one whole source text record and does not page its paragraphs.
-
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
 
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
@@ -2873,9 +2791,6 @@ Options:
 
       --section-offset <section_offset>
           Source section row offset.
-
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
 
       --snapshot <snapshot>
           Retained exact source reply for local text and link pages; unsupported for diseases, genes and ancestors.
@@ -2963,9 +2878,6 @@ Options:
           [default: false]
           [possible values: true, false]
 
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
-
       --pool <pool>
           Retained snapshot, when continuing a source relation.
 
@@ -3040,9 +2952,6 @@ Options:
 
       --molecular-profile <molecular_profile>
           Exact profile ID. Defaults to the first of that section's kind.
-
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
 
       --section-limit <section_limit>
           Rows per section (default 5).
@@ -3124,9 +3033,6 @@ Options:
 
       --drug <drug>
           Drug name for ClinPGx clinical annotations.
-
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
 
       --drug-id <drug_id>
           Exact published CPIC drug key; recommendations only.
@@ -3234,9 +3140,6 @@ Options:
       --find <find>
           PMA summary: case-insensitive exact text to find; section offset then counts passages.
 
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
-
       --section-limit <section_limit>
           Maximum source rows; omitted means five rows, or one regulatory fragment.
 
@@ -3327,9 +3230,6 @@ Options:
 
       --section-limit <section_limit>
           Whole source rows per section page.
-
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
 
       --section-offset <section_offset>
           Offset within the selected source section.
@@ -3422,9 +3322,6 @@ Options:
 
       --dataset <dataset>
           Requested dataset code.
-
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
 
       --interval <interval>
           Survival interval code.
@@ -3524,7 +3421,7 @@ Usage: biomcp get drug [OPTIONS] <input> [section]...
 
 Arguments:
   <input>
-          Source ID or full brand or generic name (fda-dsc requires the communication UUID). Keep spaces in WHO references. Exact brands rank before generics; Drugs@FDA then ranks NDA/BLA before ANDA and earliest approval, EMA earliest authorisation. MyChem first puts a record carrying the name as its own before salt forms and synonyms, then the higher score. Other sources keep their own order. The reply states its ranking and shows up to five alternatives and their total. Labels also take application numbers (e.g. NDA216340). Find that UUID with search drug NAME --source fda-dsc. A generic input can match a source name with one trailing salt or ester term: mesylate, hydrochloride, sodium, potassium, calcium, sulfate, maleate, tartrate, citrate, phosphate, acetate, besylate, fumarate, succinate, tosylate, bromide, chloride. Brands identical to their ingredient count as generic. USAN: https://www.ama-assn.org/about/united-states-adopted-names-usan/united-states-adopted-names-naming-guidelines
+          Source ID or full brand or generic name (fda-dsc requires the communication UUID). Keep spaces in WHO references. MyChem puts a record carrying the name as its own before salt forms and synonyms, then scores. Other sources rank exact brands first, then Drugs@FDA NDA/BLA before ANDA and earliest approval, EMA earliest authorisation, the rest source order. Replies state their ranking and up to five alternatives and their total. Labels also take application numbers (e.g. NDA216340). Find that UUID with search drug NAME --source fda-dsc. A generic input can match a source name with one trailing salt or ester term: mesylate, hydrochloride, sodium, potassium, calcium, sulfate, maleate, tartrate, citrate, phosphate, acetate, besylate, fumarate, succinate, tosylate, bromide, chloride. Brands identical to their ingredient count as generic. USAN: https://www.ama-assn.org/about/united-states-adopted-names-usan/united-states-adopted-names-naming-guidelines
 
   [section]...
           Source sections; help get drug
@@ -3548,9 +3445,6 @@ Options:
 
       --civic-profile <civic_profile>
           CIViC profile. Selects a molecular profile for this drug. Only with --source civic.
-
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
 
       --decision-from <decision_from>
           From YYYY[-MM[-DD]], inclusive. Approvals or label-history.
@@ -3662,7 +3556,7 @@ Only with --source civic on get drug, and the civic section on get variant. Valu
 - `--find`: Exact label text. Repeat for OR. Ignore case and whitespace breaks. History also ignores hyphenation.
 Label: search all fields if no section. Two excerpts per section, up to five named sections and five SPL sets.
 Only with section label or label-history. Value form: repeatable values (repeat the flag); example: --find vasculitis.
-- `input`: Source ID or full brand or generic name (fda-dsc requires the communication UUID). Keep spaces in WHO references. Exact brands rank before generics; Drugs@FDA then ranks NDA/BLA before ANDA and earliest approval, EMA earliest authorisation. MyChem first puts a record carrying the name as its own before salt forms and synonyms, then the higher score. Other sources keep their own order. The reply states its ranking and shows up to five alternatives and their total. Labels also take application numbers (e.g. NDA216340). Find that UUID with search drug NAME --source fda-dsc. A generic input can match a source name with one trailing salt or ester term: mesylate, hydrochloride, sodium, potassium, calcium, sulfate, maleate, tartrate, citrate, phosphate, acetate, besylate, fumarate, succinate, tosylate, bromide, chloride. Brands identical to their ingredient count as generic. USAN: https://www.ama-assn.org/about/united-states-adopted-names-usan/united-states-adopted-names-naming-guidelines
+- `input`: Source ID or full brand or generic name (fda-dsc requires the communication UUID). Keep spaces in WHO references. MyChem puts a record carrying the name as its own before salt forms and synonyms, then scores. Other sources rank exact brands first, then Drugs@FDA NDA/BLA before ANDA and earliest approval, EMA earliest authorisation, the rest source order. Replies state their ranking and up to five alternatives and their total. Labels also take application numbers (e.g. NDA216340). Find that UUID with search drug NAME --source fda-dsc. A generic input can match a source name with one trailing salt or ester term: mesylate, hydrochloride, sodium, potassium, calcium, sulfate, maleate, tartrate, citrate, phosphate, acetate, besylate, fumarate, succinate, tosylate, bromide, chloride. Brands identical to their ingredient count as generic. USAN: https://www.ama-assn.org/about/united-states-adopted-names-usan/united-states-adopted-names-naming-guidelines
 Form: get drug INPUT SECTION...; not --input.
 - `--label-section`: SPL field or section number.
 Comma-separated. Omit to list fields.
@@ -3721,9 +3615,6 @@ Options:
 
       --section <section>
           Requested section words, preserving caller order and repetitions; help get gene
-
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
 
       --section-only[=<section_only>]
           Keep resolved identity and constraint rows. Use with the constraint section.
@@ -3800,9 +3691,6 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
-
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
@@ -3868,9 +3756,6 @@ Options:
 
       --lat <lat>
           Latitude in degrees. With --lon, sort locations by straight-line miles and default to that section.
-
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
 
       --limit <limit>
           Up to 200 records per page. Sections other than locations also have byte limits.
@@ -3989,9 +3874,6 @@ Options:
           Claims; help get variant
           Claims
           Source CIViC claim collection within the selected profile. Only with section civic or all.
-
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
 
       --civic-profile <civic_profile>
           Selected CIViC molecular profile for source claim paging. Only with section civic or all.
@@ -4151,9 +4033,6 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
-
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
@@ -4209,9 +4088,6 @@ Options:
 
   -l, --limit <limit>
           Bounded row count.
-
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
 
       --offset <offset>
           Source or retained collection offset.
@@ -4277,9 +4153,6 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
-
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
@@ -4323,9 +4196,6 @@ Options:
 
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
-
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
 
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
@@ -4379,9 +4249,6 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
-
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
@@ -4431,9 +4298,6 @@ Options:
 
       --offset <offset>
           Source or retained page offset.
-
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
 
       --pool <pool>
           Retained collection identity.
@@ -4503,9 +4367,6 @@ Options:
       --offset <offset>
           Source or retained page offset.
 
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
-
       --pool <pool>
           Retained collection identity.
 
@@ -4565,9 +4426,6 @@ Options:
 
       --offset <offset>
           Source or retained page offset.
-
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
 
       --pool <pool>
           Retained collection identity.
@@ -4633,9 +4491,6 @@ Options:
       --offset <offset>
           Source or retained page offset.
 
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
-
       --pool <pool>
           Retained collection identity.
 
@@ -4695,9 +4550,6 @@ Options:
 
       --limit <limit>
           Five rows by default, at most 200.
-
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
 
       --offset <offset>
           Source or retained page offset.
@@ -4763,9 +4615,6 @@ Options:
       --offset <offset>
           Source or retained page offset.
 
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
-
       --pool <pool>
           Retained collection identity.
 
@@ -4821,9 +4670,6 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
-
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
@@ -4869,9 +4715,6 @@ Options:
 
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
-
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
 
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
@@ -4929,9 +4772,6 @@ Options:
 
   -l, --limit <limit>
           Five complete relation rows by default, at most 200.
-
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
 
       --offset <offset>
           Offset within the retained selected relation.
@@ -5000,9 +4840,6 @@ Options:
       --offset <offset>
           Offset within the retained selected relation.
 
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
-
       --pool <pool>
           Immutable relation snapshot.
 
@@ -5062,9 +4899,6 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
-
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
@@ -5117,9 +4951,6 @@ Options:
 
       --offset <offset>
           Matching-row or text-fragment offset.
-
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
 
       --replace[=<replace>]
           Replace an existing destination only when explicitly requested with save.
@@ -5205,9 +5036,6 @@ Options:
       --save <save>
           Destination file or existing folder.
 
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
-
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
@@ -5262,9 +5090,6 @@ Options:
 
       --offset <offset>
           Number of matching rows already returned.
-
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
 
       --part <part>
           One-based body part. Bare PMIDs start at 1. Other IDs default to the abstract card.
@@ -5341,9 +5166,6 @@ Options:
       --offset <offset>
           Number of pool items to skip.
 
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
-
       --pool <pool>
           Fixed snapshot from an earlier page.
 
@@ -5413,9 +5235,6 @@ Options:
 
       --offset <offset>
           Number of pool items to skip.
-
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
 
       --pool <pool>
           Fixed snapshot from an earlier page.
@@ -5493,9 +5312,6 @@ Options:
       --offset <offset>
           Context fragment position returned by the advancing step.
 
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
-
       --paragraph-offset <paragraph_offset>
           Full-text fragment position returned by the advancing step.
 
@@ -5562,9 +5378,6 @@ Options:
       --negative <negative>...
           Up to ten negative paper identities.
 
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
-
       --offset <offset>
           Number of stored recommendations to skip.
 
@@ -5622,9 +5435,6 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
-
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
@@ -5677,9 +5487,6 @@ Options:
 
       --page-start <page_start>
           First PDF page (default 1).
-
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
 
       --replace[=<replace>]
           Overwrite.
@@ -5747,9 +5554,6 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
-
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
@@ -5800,9 +5604,6 @@ Options:
 
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
-
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
 
       --kind <kind>
           ClinVar record kind to keep: vcv, rcv or scv (one row; help variant assertions
@@ -5887,9 +5688,6 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
-
       --limit <limit>
           Maximum rows per page.
 
@@ -5960,9 +5758,6 @@ Options:
 
       --gene <gene>
           HGNC symbol resolved to the source's Entrez gene identifier.
-
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
 
       --limit <limit>
           Source mutation rows per page, including excluded alleles.
@@ -6045,9 +5840,6 @@ Options:
           Checked for reference and syntax only; no full HGVS parser. After a reference
           mismatch, VariantValidator names the gene's transcripts where the base fits.
 
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
-
       --limit <limit>
           Source mapping rows per service, with typed continuation for remaining rows.
 
@@ -6124,9 +5916,6 @@ Options:
           [default: false]
           [possible values: true, false]
 
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
-
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
@@ -6179,9 +5968,6 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
-
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
@@ -6224,9 +6010,6 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
-
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
@@ -6268,9 +6051,6 @@ Options:
 
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
-
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
 
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
@@ -6317,9 +6097,6 @@ Options:
 
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
-
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
 
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
@@ -6374,9 +6151,6 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
-
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
@@ -6425,9 +6199,6 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
-
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
@@ -6469,9 +6240,6 @@ Options:
 
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
-
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
 
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
@@ -6520,9 +6288,6 @@ Options:
 
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
-
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
 
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
@@ -6574,9 +6339,6 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
-
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
@@ -6621,9 +6383,6 @@ Options:
 
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
-
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
 
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
@@ -6670,9 +6429,6 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
-
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
@@ -6710,9 +6466,6 @@ Options:
 
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
-
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
 
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
@@ -6762,9 +6515,6 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
-
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
@@ -6806,9 +6556,6 @@ Options:
 
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
-
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
 
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
@@ -6861,9 +6608,6 @@ Options:
 
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
-
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
 
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
@@ -6918,9 +6662,6 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
-
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
@@ -6969,9 +6710,6 @@ Options:
 
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
-
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
 
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
@@ -7027,9 +6765,6 @@ Options:
 
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
-
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
 
       --hosted[=<hosted>]
           Serve behind a hosting front end; requires --http. Refuses host file saves, health details and store or key changes over MCP.
@@ -7113,9 +6848,6 @@ Options:
 
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
-
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
 
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
@@ -7228,9 +6960,6 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
-
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
@@ -7294,9 +7023,6 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
-
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
@@ -7336,9 +7062,6 @@ Options:
 
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
-
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
 
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
@@ -7380,9 +7103,6 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
-
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
@@ -7422,9 +7142,6 @@ Options:
 
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
-
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
 
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
@@ -7466,9 +7183,6 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
-
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
@@ -7508,9 +7222,6 @@ Options:
 
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
-
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
 
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
@@ -7552,9 +7263,6 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
-
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
@@ -7594,9 +7302,6 @@ Options:
 
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
-
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
 
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
@@ -7638,9 +7343,6 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
-
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
@@ -7680,9 +7382,6 @@ Options:
 
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
-
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
 
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
@@ -7724,9 +7423,6 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
-
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
@@ -7766,9 +7462,6 @@ Options:
 
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
-
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
 
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
@@ -7810,9 +7503,6 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
-
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
@@ -7852,9 +7542,6 @@ Options:
 
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
-
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
 
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
@@ -7896,9 +7583,6 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
-
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
@@ -7938,9 +7622,6 @@ Options:
 
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
-
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
 
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
@@ -7982,9 +7663,6 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
-
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
@@ -8024,9 +7702,6 @@ Options:
 
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
-
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
 
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
@@ -8068,9 +7743,6 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
-
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
@@ -8110,9 +7782,6 @@ Options:
 
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
-
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
 
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
@@ -8174,9 +7843,6 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
-
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
@@ -8217,9 +7883,6 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
-
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
@@ -8259,9 +7922,6 @@ Options:
 
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
-
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
 
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
@@ -8306,9 +7966,6 @@ Options:
 
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
-
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
 
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
@@ -8356,9 +8013,6 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
-
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
@@ -8404,9 +8058,6 @@ Options:
 
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
-
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
 
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
@@ -8454,9 +8105,6 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
-
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
@@ -8502,9 +8150,6 @@ Options:
 
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
-
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
 
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
@@ -8552,9 +8197,6 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
-
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
@@ -8600,9 +8242,6 @@ Options:
 
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
-
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
 
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
@@ -8650,9 +8289,6 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
-
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
@@ -8698,9 +8334,6 @@ Options:
 
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
-
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
 
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
@@ -8748,9 +8381,6 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
-
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
@@ -8796,9 +8426,6 @@ Options:
 
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
-
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
 
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
@@ -8846,9 +8473,6 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
-
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
@@ -8894,9 +8518,6 @@ Options:
 
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
-
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
 
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
@@ -8944,9 +8565,6 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
-
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
@@ -8993,9 +8611,6 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
-
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
@@ -9037,9 +8652,6 @@ Options:
 
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
-
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
 
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
@@ -9084,9 +8696,6 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
-
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
@@ -9126,9 +8735,6 @@ Options:
 
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
-
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
 
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
@@ -9173,9 +8779,6 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
-
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
@@ -9215,9 +8818,6 @@ Options:
 
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
-
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
 
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
@@ -9268,9 +8868,6 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
-
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
@@ -9310,9 +8907,6 @@ Options:
 
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
-
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
 
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
@@ -9354,9 +8948,6 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
-
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
@@ -9396,9 +8987,6 @@ Options:
 
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
-
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
 
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
@@ -9440,9 +9028,6 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
-
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
@@ -9482,9 +9067,6 @@ Options:
 
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
-
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
 
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
@@ -9526,9 +9108,6 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
-
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
@@ -9568,9 +9147,6 @@ Options:
 
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
-
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
 
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
@@ -9616,9 +9192,6 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
-
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
@@ -9659,9 +9232,6 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
-
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
@@ -9701,9 +9271,6 @@ Options:
 
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
-
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
 
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
@@ -9754,9 +9321,6 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
-
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
@@ -9796,9 +9360,6 @@ Options:
 
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
-
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
 
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
@@ -9840,9 +9401,6 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
-
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
@@ -9882,9 +9440,6 @@ Options:
 
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
-
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
 
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
@@ -9926,9 +9481,6 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
-
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
@@ -9968,9 +9520,6 @@ Options:
 
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
-
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
 
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
@@ -10012,9 +9561,6 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
-
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
@@ -10054,9 +9600,6 @@ Options:
 
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
-
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
 
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
@@ -10101,9 +9644,6 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
-
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
@@ -10143,9 +9683,6 @@ Options:
 
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
-
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
 
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
@@ -10193,9 +9730,6 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
-
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
@@ -10235,9 +9769,6 @@ Options:
 
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
-
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
 
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
@@ -10279,9 +9810,6 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
-
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
@@ -10322,9 +9850,6 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
-
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
@@ -10364,9 +9889,6 @@ Options:
 
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
-
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
 
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
@@ -10426,9 +9948,6 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
-
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
@@ -10468,9 +9987,6 @@ Options:
 
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
-
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
 
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
@@ -10512,9 +10028,6 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
-
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
@@ -10554,9 +10067,6 @@ Options:
 
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
-
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
 
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
@@ -10598,9 +10108,6 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
-
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
@@ -10640,9 +10147,6 @@ Options:
 
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
-
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
 
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
@@ -10684,9 +10188,6 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
-
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
@@ -10726,9 +10227,6 @@ Options:
 
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
-
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
 
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
@@ -10770,9 +10268,6 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
-
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
@@ -10812,9 +10307,6 @@ Options:
 
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
-
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
 
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
@@ -10856,9 +10348,6 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
-
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
@@ -10898,9 +10387,6 @@ Options:
 
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
-
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
 
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
@@ -10942,9 +10428,6 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
-
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
@@ -10984,9 +10467,6 @@ Options:
 
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
-
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
 
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
@@ -11028,9 +10508,6 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
-
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
@@ -11071,9 +10548,6 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
-
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
@@ -11113,9 +10587,6 @@ Options:
 
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
-
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
 
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
@@ -11163,9 +10634,6 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
-
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
@@ -11205,9 +10673,6 @@ Options:
 
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
-
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
 
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
@@ -11249,9 +10714,6 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
-
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
@@ -11292,9 +10754,6 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
-
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
@@ -11334,9 +10793,6 @@ Options:
 
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
-
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
 
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
@@ -11381,9 +10837,6 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
-
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
@@ -11423,9 +10876,6 @@ Options:
 
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
-
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
 
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
@@ -11467,9 +10917,6 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
-
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
@@ -11510,9 +10957,6 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
-
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
@@ -11552,9 +10996,6 @@ Options:
 
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
-
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
 
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
@@ -11599,9 +11040,6 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
-
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
@@ -11641,9 +11079,6 @@ Options:
 
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
-
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
 
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
@@ -11697,9 +11132,6 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
-
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
@@ -11743,9 +11175,6 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
-
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
@@ -11785,9 +11214,6 @@ Options:
 
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
-
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
 
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
@@ -11829,9 +11255,6 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
-
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
@@ -11871,9 +11294,6 @@ Options:
 
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
-
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
 
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
@@ -11915,9 +11335,6 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
-
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
@@ -11957,9 +11374,6 @@ Options:
 
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
-
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
 
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
@@ -12001,9 +11415,6 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
-
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
@@ -12043,9 +11454,6 @@ Options:
 
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
-
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
 
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
@@ -12087,9 +11495,6 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
-
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
@@ -12129,9 +11534,6 @@ Options:
 
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
-
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
 
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
@@ -12177,9 +11579,6 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
-
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
@@ -12222,9 +11621,6 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
-
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
@@ -12264,9 +11660,6 @@ Options:
 
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
-
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
 
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
@@ -12308,9 +11701,6 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
-
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
@@ -12350,9 +11740,6 @@ Options:
 
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
-
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
 
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
@@ -12394,9 +11781,6 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
-
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
@@ -12437,9 +11821,6 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
-
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
@@ -12479,9 +11860,6 @@ Options:
 
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
-
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
 
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
@@ -12527,9 +11905,6 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
-
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
@@ -12572,9 +11947,6 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
-
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
@@ -12614,9 +11986,6 @@ Options:
 
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
-
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
 
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
@@ -12661,9 +12030,6 @@ Options:
 
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
-
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
 
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
@@ -12711,9 +12077,6 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
-
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
@@ -12759,9 +12122,6 @@ Options:
 
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
-
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
 
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
@@ -12809,9 +12169,6 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
-
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
@@ -12857,9 +12214,6 @@ Options:
 
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
-
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
 
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
@@ -12907,9 +12261,6 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
-
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
@@ -12956,9 +12307,6 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
-
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
@@ -13001,9 +12349,6 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
-
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
@@ -13043,9 +12388,6 @@ Options:
 
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
-
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
 
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
@@ -13087,9 +12429,6 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
-
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
@@ -13129,9 +12468,6 @@ Options:
 
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
-
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
 
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
@@ -13173,9 +12509,6 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
-
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
@@ -13215,9 +12548,6 @@ Options:
 
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
-
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
 
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
@@ -13259,9 +12589,6 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
-
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
@@ -13301,9 +12628,6 @@ Options:
 
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
-
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
 
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
@@ -13345,9 +12669,6 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
-
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
@@ -13387,9 +12708,6 @@ Options:
 
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
-
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
 
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
@@ -13431,9 +12749,6 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
-
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
@@ -13474,9 +12789,6 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
-
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
@@ -13516,9 +12828,6 @@ Options:
 
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
-
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
 
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
@@ -13563,9 +12872,6 @@ Options:
 
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
-
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
 
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
@@ -13615,9 +12921,6 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
-
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
@@ -13661,9 +12964,6 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
-
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
@@ -13704,9 +13004,6 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
-
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
@@ -13746,9 +13043,6 @@ Options:
 
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
-
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
 
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
@@ -13797,9 +13091,6 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
-
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
@@ -13840,9 +13131,6 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
-
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
@@ -13882,9 +13170,6 @@ Options:
 
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
-
-      --fields <fields>
-          Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.
 
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
