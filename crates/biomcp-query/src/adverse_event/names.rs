@@ -29,6 +29,10 @@ struct Saved {
     unfinished: bool,
 }
 
+#[expect(
+    clippy::disallowed_methods,
+    reason = "Sends drug names the drug resolver stated (1420)"
+)]
 pub(super) fn search<'a>(
     cx: &Ctx<'a>,
     query: &AdverseEventSearch,
@@ -73,6 +77,10 @@ fn typed(query: &AdverseEventSearch) -> Vec<Text> {
 }
 
 /// When FAERS refuses the widened request, search the typed names alone and say so.
+#[expect(
+    clippy::disallowed_methods,
+    reason = "Sends the typed names as typed when the search asks for them so (1420)"
+)]
 fn typed_only<'a>(
     cx: &Ctx<'a>,
     query: &AdverseEventSearch,
@@ -123,6 +131,10 @@ fn prepare<'a>(
     Ok(Some((saved, sent)))
 }
 
+#[expect(
+    clippy::disallowed_methods,
+    reason = "Checks whether resolver names fit one FAERS query (1420)"
+)]
 fn resolve<'a>(cx: &Ctx<'a>, query: &AdverseEventSearch, deadline: &mut Deadline<'a>) -> Saved {
     let found = search_names::gather(
         cx,

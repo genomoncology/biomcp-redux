@@ -264,6 +264,10 @@ fn note_overlapping_counts(out: &mut Outcome, results: &[ResultLeg]) {
 }
 // Boolean providers receive one literal OR group. Sentence/ranked providers run each
 // source-stated name separately, then the existing pool fold removes duplicate identities.
+#[expect(
+    clippy::disallowed_methods,
+    reason = "Sends drug names the drug resolver stated (1420)"
+)]
 fn drug_queries(query: &ArticleSearch, names: &[Text]) -> Vec<(ArticleSource, ArticleSearch)> {
     query
         .sources()

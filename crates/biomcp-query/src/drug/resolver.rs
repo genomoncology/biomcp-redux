@@ -39,13 +39,22 @@ fn record_as(cx: &Ctx<'_>, name: &Text, input: &Text, out: &mut Outcome, salt: b
         // name fits several drugs.
         return Found::Nothing;
     }
+    let names = super::aliases::names(card);
+    // A record of a salt form names it so in its own name or its first-ranked names, as
+    // Coumadin's record does with "Warfarin sodium".
+    let base = card
+        .header
+        .name
+        .iter()
+        .chain(card.official_names.iter())
+        .chain(names.iter().copied())
+        .find_map(molecule);
     if salt
-        && let Some(base) = card.header.name.as_ref().and_then(molecule)
+        && let Some(base) = base
         && let based @ Found::Names { .. } = record_as(cx, &base, input, out, false)
     {
         return based;
     }
-    let names = super::aliases::names(card);
     let preferred = names
         .first()
         .map(|name| name.to_string())

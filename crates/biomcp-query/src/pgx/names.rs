@@ -143,6 +143,10 @@ impl Widened {
 
     /// Ask ClinPGx by the accession CPIC records under the drug's other name, or else by the
     /// drug's first other names in turn; the reply and the name that answered, when one did.
+    #[expect(
+        clippy::disallowed_methods,
+        reason = "Sends drug names the drug resolver stated (1420)"
+    )]
     pub(super) fn clinpgx(
         &self,
         leg: &Leg<'_>,
