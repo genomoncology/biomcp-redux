@@ -99,15 +99,15 @@ fn resolve<'a, S>(
     deadline: &mut Deadline<'a>,
     fits: impl Fn(&[Text]) -> bool,
 ) -> Saved<S> {
-    // The record's names in the record's own order, so every name of one drug searches one
-    // set in one order; the typed name leads only when the lookup found no other (1420).
-    let found = search_names::gather(cx, deadline, query.query(), Vec::new(), fits);
-    let mut names = found.names;
-    if names.is_empty() {
-        names.extend(query.query().cloned());
-    }
+    let found = search_names::gather(
+        cx,
+        deadline,
+        query.query(),
+        query.query().cloned().into_iter().collect(),
+        fits,
+    );
     Saved {
-        names,
+        names: found.names,
         sources: found.sources,
         problems: found.problems,
         unsettled: found.unsettled,
