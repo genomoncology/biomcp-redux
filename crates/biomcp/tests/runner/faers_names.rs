@@ -209,7 +209,7 @@ fn complete() -> Check {
     let lookups: Vec<&str> = requests
         .iter()
         .map(|(_, line)| line.as_str())
-        .filter(|line| line.contains("/v1/query?"))
+        .filter(|line| line.contains("/v1/query?") || line.contains("/v1/chem/"))
         .collect();
     let distinct: std::collections::BTreeSet<&str> = lookups.iter().copied().collect();
     if lookups.is_empty() || distinct.len() != lookups.len() {
@@ -288,7 +288,7 @@ fn controls() -> Check {
     if stub
         .finish()?
         .iter()
-        .any(|(_, line)| line.contains("/v1/query?"))
+        .any(|(_, line)| line.contains("/v1/query?") || line.contains("/v1/chem/"))
     {
         return Err("disabled name lookup ran".into());
     }
