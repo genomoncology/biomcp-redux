@@ -100,6 +100,18 @@ fn check() -> Result<(), String> {
             keyed.join("\n")
         );
     }
+    if mode == Mode::Live {
+        // The nightly live check reports these lines, one per failed example.
+        use std::io::Write as _;
+        let mut out = std::io::stdout().lock();
+        for failure in &failures {
+            let _ = writeln!(
+                out,
+                "FAIL {}",
+                failure.split_whitespace().collect::<Vec<_>>().join(" ")
+            );
+        }
+    }
     if failures.is_empty() {
         Ok(())
     } else {
@@ -367,6 +379,9 @@ fn run(env: &launch::Environment, args: &[String], globals: &[String]) -> Result
         if let Some(reason) = refusal(&reasons) {
             return Err(Failure::NotRun(reason));
         }
+        if let Some(sources) = failed_sources(&reply) {
+            return Err(Failure::Other(format!("{}: {sources}", output.status)));
+        }
         return Err(Failure::Other(format!(
             "{}: {}{}",
             output.status,
@@ -378,6 +393,21 @@ fn run(env: &launch::Environment, args: &[String], globals: &[String]) -> Result
         )));
     }
     Ok(reply)
+}
+
+/// The sources a reply says failed, with their reasons, so a live failure names its source.
+fn failed_sources(reply: &Value) -> Option<String> {
+    let failed: Vec<String> = reply
+        .get("sources")?
+        .as_array()?
+        .iter()
+        .filter(|row| row.get("state").and_then(Value::as_str) == Some("failed"))
+        .map(|row| {
+            let field = |name| row.get(name).and_then(Value::as_str).unwrap_or("unknown");
+            format!("{}: {}", field("source"), field("reason"))
+        })
+        .collect();
+    (!failed.is_empty()).then(|| failed.join(", "))
 }
 
 /// The one reason every failing source gave, when it is a missing key, a keyless rate limit or

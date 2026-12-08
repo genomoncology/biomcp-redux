@@ -47,6 +47,11 @@ CHECKS = (
     ('search', 'pgx', '--gene', 'DPYD', '--source', 'cpic'),
 )
 BUILD = ('cargo', 'build', '--locked', '-p', 'biomcp', '--message-format=json')
+# Every published help example, run live page by page; docs-check replays the same examples.
+HELP_EXAMPLES = ('cargo', 'test', '--locked', '-p', 'biomcp', '--test', 'cases',
+                 'schema-discovery/help-examples', '--', '--exact', '--ignored')
+HELP_CATALOG = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                            'site', 'src', 'data', 'help.json')
 # Only these reach the product, so no source key can enter a check or its output.
 PASSED_ENVIRONMENT = ('PATH', 'LANG', 'http_proxy', 'HTTP_PROXY', 'https_proxy', 'HTTPS_PROXY',
                       'no_proxy', 'NO_PROXY')
@@ -229,12 +234,35 @@ def check_hosted_store(path, libraries):
     return failures, None if failures else 'hosted store: stored copies are within their refresh periods'
 
 
+def check_help_examples(timeout):
+    """Return one failure line per published help example that failed live, and a note."""
+    if not os.path.exists(HELP_CATALOG):
+        return [], 'help examples: not checked, this checkout has no help catalog'
+    environment = {**os.environ, 'BIOMCP_HELP_EXAMPLES': 'live'}
+    try:
+        result = subprocess.run(HELP_EXAMPLES, env=environment, capture_output=True, text=True,
+                                timeout=timeout, check=False)
+    except subprocess.TimeoutExpired:
+        return ['FAIL help examples: no result in {:.0f} seconds'.format(timeout)], None
+    except OSError as error:
+        return ['FAIL help examples: ' + one_line(error)], None
+    # The runner prints each live failure as one line starting with FAIL and naming its sources.
+    failures = [one_line(line) for line in result.stdout.splitlines() if line.startswith('FAIL ')]
+    if result.returncode and not failures:
+        lines = (result.stderr or result.stdout).strip().splitlines()
+        failures = ['FAIL help examples: exit {}: {}'.format(
+            result.returncode, one_line(lines[-1] if lines else 'no output'))]
+    return failures, None if failures else 'help examples: every published example answered live'
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--pause', type=float, default=1.0, help='Seconds between commands')
     parser.add_argument('--timeout', type=float, default=120.0, help='Seconds for one command')
     parser.add_argument('--hosted-store', default=os.environ.get('BIOMCP_HOSTED_STORE'),
                         help='Hosted store SQLite file (or set BIOMCP_HOSTED_STORE)')
+    parser.add_argument('--help-timeout', type=float, default=3600.0,
+                        help='Seconds to build and run every published help example')
     args = parser.parse_args()
     try:
         executable, libraries = build_products()
@@ -265,14 +293,17 @@ def main():
             else:
                 failures.append('FAIL {}: {}'.format(command, one_line(problem)))
     # Failures come last because the failure mail carries only the end of the log.
+    help_failures, help_note = check_help_examples(args.help_timeout)
+    if help_note:
+        print(help_note)
     store_failures, store_note = check_hosted_store(args.hosted_store, libraries)
     if store_note:
         print(store_note)
-    for line in (*store_failures, *failures):
+    for line in (*help_failures, *store_failures, *failures):
         print(line)
     print('live check: {} of {} commands failed in {:.0f} seconds'.format(
         len(failures), len(CHECKS), time.monotonic() - started))
-    return int(bool(store_failures or failures))
+    return int(bool(help_failures or store_failures or failures))
 
 
 if __name__ == '__main__':
