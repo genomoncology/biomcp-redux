@@ -220,7 +220,7 @@ pub fn get_scope(input: &str) -> Option<&'static str> {
 pub fn get(leg: &Leg<'_>, id: &str) -> Result<crate::Mapped<DrugDocument>, RequestError> {
     let segment = PathSegment::new(id).map_err(RequestError::Input)?;
     let fields = crate::drug_sources::components::allowed_fields(leg, CARD_FIELDS);
-    let (reply, received) = if id.bytes().all(|b| b.is_ascii_digit()) {
+    let (reply, received) = if by_key::keyed(id) {
         by_key::get(leg, id, &fields)?
     } else {
         leg.call(

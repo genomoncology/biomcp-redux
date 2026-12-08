@@ -48,7 +48,7 @@ pub(super) fn reference(
             release: None,
             submitter: None,
             evaluated: None,
-            url: Some(text(&format!("https://mychem.info/v1/chem/{record}"))?),
+            url: Some(text(&super::by_key::url(record))?),
         },
     })
 }

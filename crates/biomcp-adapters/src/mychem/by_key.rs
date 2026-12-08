@@ -1,6 +1,18 @@
 //! Read one MyChem record by its own key where the record endpoint reads the ID as something else.
 use biomcp_fetch::{Arg, Leg, Read, RequestError};
 use biomcp_types::Source;
+/// Whether an ID is all digits, which only the query endpoint reads as a record key.
+pub(super) fn keyed(id: &str) -> bool {
+    !id.is_empty() && id.bytes().all(|b| b.is_ascii_digit())
+}
+/// The address that serves the record stored under an ID.
+pub(super) fn url(id: &str) -> String {
+    if keyed(id) {
+        format!("https://mychem.info/v1/query?q=_id:{id}")
+    } else {
+        format!("https://mychem.info/v1/chem/{id}")
+    }
+}
 /// Read the record stored under an all-digit key. MyChem's record endpoint reads such an ID as
 /// a PubChem compound number and serves that compound, not the record a search lists under the
 /// key, such as an antibody's GtoPdb record keyed by its PubChem substance number. Only the
@@ -10,7 +22,7 @@ pub(super) fn get(
     id: &str,
     fields: &str,
 ) -> Result<(super::raw::Hit, biomcp_fetch::ReplyMetadata), RequestError> {
-    let q = format!("_id:\"{id}\"");
+    let q = format!("_id:{id}");
     let received = leg.call(
         &super::SEARCH,
         biomcp_fetch::Input::Params(&[
