@@ -84,6 +84,18 @@ impl NameHit {
         self.evidence.named
     }
 
+    /// Whether both hits are InChIKey records of one molecule, differing at most in stereo or
+    /// charge, as the racemic noradrenaline record and L-norepinephrine are.
+    pub fn same_molecule(&self, other: &Self) -> bool {
+        let skeleton = |hit: &Self| {
+            let id = hit.evidence.inchikey.as_ref()?.to_string();
+            super::names::inchikey_skeleton(&id).map(str::to_owned)
+        };
+        skeleton(self)
+            .zip(skeleton(other))
+            .is_some_and(|(left, right)| left == right)
+    }
+
     /// MyChem's score for this hit.
     pub fn score(&self) -> Option<f64> {
         self.evidence.score

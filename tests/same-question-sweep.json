@@ -3051,5 +3051,17 @@
    "drug",
    "metformin hydrochloride"
   ]
+ ],
+ "sq.drug-stereo-name": [
+  [
+   "get",
+   "drug",
+   "noradrenaline"
+  ],
+  [
+   "get",
+   "drug",
+   "norepinephrine"
+  ]
  ]
 }

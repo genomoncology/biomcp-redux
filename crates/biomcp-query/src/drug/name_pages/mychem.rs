@@ -2,6 +2,7 @@
 use super::native::{NativePage, native_names, plain};
 use crate::drug::resolve::Rank;
 use crate::{Ctx, Outcome};
+use biodata::DrugId;
 use biomcp_adapters::mychem::{self, NameHit};
 use biomcp_types::{DrugGet, DrugHeader, DrugNameMatch, DrugSearch, SourceState};
 use std::{cmp::Ordering, collections::HashSet};
@@ -114,6 +115,7 @@ pub(in crate::drug::resolve) struct MychemNames {
     cutoff: Option<f64>,
     read: (u32, u64),
     own: bool,
+    yielded: HashSet<DrugId>,
     pub(in crate::drug::resolve) unfinished: bool,
 }
 
@@ -127,7 +129,8 @@ pub(in crate::drug::resolve) struct Choice {
 impl MychemNames {
     fn new(mut hits: Vec<NameHit>, read: &Read, unfinished: bool) -> Self {
         let scored = hits.iter().all(|hit| hit.score().is_some());
-        hits.sort_by(|left, right| compare(left, right, scored, read.own));
+        let yielded = yielded(&hits);
+        hits.sort_by(|left, right| compare(left, right, scored, read.own, &yielded));
         let mut seen = HashSet::new();
         hits.retain(|hit| seen.insert(hit.header.id.clone()));
         Self {
@@ -136,6 +139,7 @@ impl MychemNames {
             cutoff: read.cutoff,
             read: (read.rows, read.total),
             own: read.own,
+            yielded,
             unfinished,
         }
     }
@@ -171,7 +175,9 @@ impl MychemNames {
         let leaders = groups.iter().filter_map(|group| group.first().copied());
         let tied = leaders
             .clone()
-            .take_while(|hit| compare(winner, hit, self.scored, self.own) == Ordering::Equal)
+            .take_while(|hit| {
+                compare(winner, hit, self.scored, self.own, &self.yielded) == Ordering::Equal
+            })
             .count();
         let score = winner.score();
         let cutoff_proof = score.zip(self.cutoff).filter(|(score, tail)| score > tail);
@@ -194,7 +200,9 @@ impl MychemNames {
                 "MyChem ranked {level} different drugs equally for this name; this record carries \
                  the name as its own, the others as a synonym or a salt form."
             ).into())
-        } else if let Some((score, _)) = cutoff_proof.filter(|_| self.own && !winner.named()) {
+        } else if let Some((score, _)) =
+            cutoff_proof.filter(|_| self.own && !self.hits.iter().any(NameHit::named))
+        {
             let (rows, total) = self.read;
             Some(format!(
                 "None of the first {rows} of {total} MyChem matches carries this name as its own. \
@@ -246,14 +254,39 @@ fn ranking(scored: bool, own: bool) -> &'static str {
 /// it as a salt form, whatever MyChem scores them: hydrocortisone acetate outscores
 /// hydrocortisone for `hydrocortisone` (1409). When the asked name is itself a salt form
 /// (`own` is false), the own name only breaks ties in score and brand (1407).
-fn compare(left: &NameHit, right: &NameHit, scored: bool, own: bool) -> Ordering {
-    let named = right.named().cmp(&left.named());
+fn compare(
+    left: &NameHit,
+    right: &NameHit,
+    scored: bool,
+    own: bool,
+    yielded: &HashSet<DrugId>,
+) -> Ordering {
+    let named = |hit: &NameHit| hit.named() && !yielded.contains(&hit.header.id);
+    let named = named(right).cmp(&named(left));
     let level = level(left, right, scored);
     if own {
         named.then(level)
     } else {
         level.then(named)
     }
+}
+
+/// Own-name records that give way to a higher-scored record of the same molecule: for
+/// `noradrenaline`, the racemic record named noradrenaline yields to L-norepinephrine, which
+/// lists the name as a synonym. A stereo form is not a salt or ester; the score decides.
+fn yielded(hits: &[NameHit]) -> HashSet<DrugId> {
+    let outscored = |hit: &NameHit, other: &NameHit| {
+        other.drug()
+            && other.same_molecule(hit)
+            && other
+                .score()
+                .zip(hit.score())
+                .is_some_and(|(other, hit)| other > hit)
+    };
+    hits.iter()
+        .filter(|hit| hit.named() && hits.iter().any(|other| outscored(hit, other)))
+        .map(|hit| hit.header.id.clone())
+        .collect()
 }
 
 fn level(left: &NameHit, right: &NameHit, scored: bool) -> Ordering {
