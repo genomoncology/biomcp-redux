@@ -11,6 +11,8 @@ mod ema;
 mod fda_list;
 mod label_application;
 mod label_choice;
+#[cfg(test)]
+mod label_choice_tests;
 mod label_elsewhere;
 mod label_reason;
 pub(crate) mod markets;

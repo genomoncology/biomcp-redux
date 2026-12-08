@@ -19,12 +19,12 @@ pub(super) const RANKING: &str = "own brand or generic name (exact brand first u
      newest date; ties: partial, by set ID";
 
 /// The rank tier of a label no source marks as a reference drug or product.
-const NOT_REFERENCE: u8 = 1;
+pub(super) const NOT_REFERENCE: u8 = 1;
 /// The rank tier of every label when the reference sources could not be read.
 pub(super) const UNCHECKED: u8 = 2;
 /// The rank tier, before the reference step, of a label sold under its generic name, such as
 /// an authorized generic of a reference application; the step turns it into `NOT_REFERENCE`.
-const GENERIC_NAMED: u8 = 3;
+pub(super) const GENERIC_NAMED: u8 = 3;
 
 /// The name rank of a label found only because its brand name begins with the name, as
 /// WELLBUTRIN XL begins with Wellbutrin; used only when no label carries the name whole.
@@ -151,7 +151,7 @@ fn references(
 /// sold under the generic name (an authorized generic) counts only for a reference application
 /// no branded label carries, so Zoloft's label, which carries both NDA019839 and NDA020990,
 /// keeps the authorized generic of NDA020990 out.
-fn mark(candidates: &mut [(Rank, DrugHeader)], best: u8, found: &[String]) {
+pub(super) fn mark(candidates: &mut [(Rank, DrugHeader)], best: u8, found: &[String]) {
     let references = |header: &DrugHeader| -> Vec<Text> {
         header
             .application_numbers
@@ -213,7 +213,7 @@ fn application(header: &DrugHeader) -> (u32, String, String) {
 /// application original packager, newest effective date and set ID. When the labels left after
 /// the reference step belong to several applications, the first label of each comes first, so
 /// the alternatives offer the other products before more labels of the chosen one.
-fn arrange(candidates: &mut [(Rank, DrugHeader)]) {
+pub(super) fn arrange(candidates: &mut [(Rank, DrugHeader)]) {
     candidates.sort_by(|(a, x), (b, y)| {
         (a.0, a.1, application(x), a.2, a.3, &a.4).cmp(&(b.0, b.1, application(y), b.2, b.3, &b.4))
     });
@@ -518,7 +518,3 @@ fn original_packagers(
         offset = next;
     }
 }
-
-#[cfg(test)]
-#[path = "label_choice_tests.rs"]
-mod tests;

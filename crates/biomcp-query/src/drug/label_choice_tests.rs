@@ -1,5 +1,5 @@
 //! The reference and application steps of the label rule on labels shaped like live ones.
-use super::{NOT_REFERENCE, analyse, arrange, mark};
+use super::label_choice::{GENERIC_NAMED, NOT_REFERENCE, analyse, arrange, mark, unmark};
 use crate::drug::resolve::Rank;
 use biodata::{DrugId, DrugIdentityLevel, Text};
 use biomcp_types::{DrugHeader, DrugSource};
@@ -32,7 +32,7 @@ fn label(
     let tier = if branded {
         NOT_REFERENCE
     } else {
-        super::GENERIC_NAMED
+        GENERIC_NAMED
     };
     ((1, tier, 0, Reverse(date), set.to_owned()), header)
 }
@@ -120,7 +120,7 @@ fn monograph_labels_are_separate_products() {
             4,
         ),
     ];
-    super::unmark(&mut labels);
+    unmark(&mut labels);
     arrange(&mut labels);
     let found = analyse(&labels).expect("labels");
     assert_eq!(found.products.len(), 3);

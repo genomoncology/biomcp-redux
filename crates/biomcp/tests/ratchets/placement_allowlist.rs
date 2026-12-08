@@ -506,6 +506,10 @@ pub(super) const ALLOWED: &[(&str, &str)] = &[
         "Find every match in synthetic long extracted lines at the private PMA summary passage cut, which a recorded document cannot shape on demand.",
     ),
     (
+        "crates/biomcp-query/src/drug/label_choice_tests.rs",
+        "Keep authorized generics of a branded reference application and the labels of one OTC monograph apart in the private label rule, which no single recorded name reaches together.",
+    ),
+    (
         "crates/biomcp-query/src/drug/search_names_tests.rs",
         "Keep a quote in a drug name inside its phrase in the private Boolean name group, which no recorded drug synonym can reach.",
     ),
