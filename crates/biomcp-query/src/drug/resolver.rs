@@ -145,7 +145,10 @@ fn settle<'a>(
     ) else {
         return Settled::Open { unfinished: None };
     };
-    let found = super::aliases::get(cx, &query);
+    // A structure's key is read as the native record it names; only a name goes through get
+    // drug's name ranking. Reading an InChIKey as a name found no record, so every one-structure
+    // name fell back to the phrase read's names (1420 review).
+    let found = super::get(cx, &query);
     // A read that ran out of time or failed leaves the record unsettled, not absent: the
     // phrase read's names are then a guess, and the search says partial (1420 review).
     // The shared deadline itself says a read ran out of time, however the read reports it.

@@ -211,7 +211,7 @@ pub use drug::{
     DrugRecallCard, DrugRecallClassification, DrugRecallCountUnit, DrugRecallHeader,
     DrugRecallPage, DrugRecords, DrugRegulatory, DrugRegulatoryContext, DrugRegulatoryPart,
     DrugSafetyCommunication, DrugSafetyCommunicationCard, DrugSafetyCommunicationPage,
-    DrugSafetyMatch, DrugSafetySignal, DrugSafetySignalPage, DrugSearch, DrugSection,
+    DrugSafetyMatch, DrugSafetySignal, DrugSafetySignalPage, DrugSearch, DrugSection, SearchName,
     DrugSectionBody, DrugSectionPart, DrugSectionReply, DrugSections, DrugSource, DrugTargets,
     DrugTargetsPart, DrugWhoCard, DrugWhoGet, DrugWhoPage, DrugWhoRow, DrugWithdrawal,
     DrugWithdrawalPage, DrugXrefs, DrugXrefsPart, LabelApplicationType, LabelHistorySection,
