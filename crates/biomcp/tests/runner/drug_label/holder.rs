@@ -54,7 +54,8 @@ fn fallback(missing: bool) -> Result<(), Box<dyn std::error::Error>> {
         json!([{
             "run": args, "mcp": args,
             "expect": {
-                "/status": "complete",
+                // The two copies tie on every step of the label rule.
+                "/status": "partial",
                 "/result/identity/id": "ef25af7e-6267-409a-8d68-de51eb48812a",
                 "/result/identity/application_numbers/0": "BLA761059",
                 "/result/identity/name_resolution/total": 2,

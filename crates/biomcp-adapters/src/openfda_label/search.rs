@@ -163,18 +163,16 @@ pub fn search_product(leg: &Leg<'_>, brand: &str, proper: &str) -> Result<Page, 
     Ok(choice_fields(found))
 }
 /// A name lookup holds every page until it chooses a label, and a live page of whole labels may
-/// reach the 32 MiB page bound. Choosing reads names and identity, plus the indications it
-/// counts, so the other sections go as each page arrives: eight metformin lookups at once over
-/// live-sized pages (54 MB per lookup) peaked at 733 MiB while every page stayed whole.
+/// reach the 32 MiB page bound. Choosing reads names and identity only, so the sections go as
+/// each page arrives: eight metformin lookups at once over live-sized pages (54 MB per lookup)
+/// peaked at 733 MiB while every page stayed whole.
 fn choice_fields(mut page: Page) -> Page {
     choice_sections(&mut page.window.rows);
     page
 }
 fn choice_sections(rows: &mut [super::Record]) {
     for row in rows {
-        row.0
-            .sections
-            .retain(|heading, _| heading == "indications_and_usage");
+        row.0.sections.clear();
     }
 }
 fn discover(

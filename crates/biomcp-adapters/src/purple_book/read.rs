@@ -144,6 +144,23 @@ pub fn search(leg: &Leg<'_>, query: &DrugSearch) -> Result<SnapshotSearch, Reque
     })
 }
 
+/// The BLAs among `blas` that the Purple Book names as the reference product of a biosimilar
+/// or interchangeable license, read from the newest snapshot BioMCP holds.
+pub fn reference_products(leg: &Leg<'_>, blas: &[&str]) -> Result<Vec<String>, RequestError> {
+    let mut found = Vec::new();
+    for bla in blas {
+        let key = bla.to_ascii_uppercase();
+        if snapshot(leg, &key)?
+            .rows
+            .iter()
+            .any(|row| row.matches_reference(&key))
+        {
+            found.push(key);
+        }
+    }
+    Ok(found)
+}
+
 fn strength_key(value: &str) -> String {
     value
         .split_whitespace()

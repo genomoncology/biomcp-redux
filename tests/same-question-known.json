@@ -1,16 +1,4 @@
 {
- "drug.label.boxed.adalimumab": {
-  "ticket": "1422",
-  "why": "adalimumab and Humira open different labels."
- },
- "drug.label.boxed.bupropion": {
-  "ticket": "1422",
-  "why": "Since 1420's one salt list holds hydrobromide, bupropion matches bupropion hydrobromide labels as its generic, and the label choice among them differs: bupropion opens 6494d2d9, Wellbutrin opens a435da9d. Which label to open is 1422's clinical review."
- },
- "drug.label.boxed.valproate": {
-  "ticket": "1422",
-  "why": "valproate, valproic acid and divalproex open three different labels."
- },
  "gene.get.egfr-alias": {
   "ticket": "1421",
   "why": "get gene HER1 is absent; ERBB1 and EGFR open HGNC:3236. HGNC lists no HER1 alias for EGFR (only ERBB1 and ERRP; UniProt lists HER1), so 1421's HGNC rule alone will not fix it: the PM decides whether gene lookup also reads UniProt gene names."

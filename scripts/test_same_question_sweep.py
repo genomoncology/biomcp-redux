@@ -42,9 +42,12 @@ def counts(*values):
                                                      for n, value in enumerate(values)]}}}
 
 
-def drug(record, name_input, status='complete'):
+def drug(record, name_input, status='complete', offered=()):
+    alternatives = [{'kind': 'disambiguate', 'args': ['get', 'drug', other, '--source', 'mychem']}
+                    for other in offered]
     return {'schema': 'biomcp.drug-card/7', 'status': status, 'query': {'input': record},
-            'result': {'header': {'name_resolution': {'input': name_input, 'basis': 'brand'},
+            'result': {'header': {'name_resolution': {'input': name_input, 'basis': 'brand',
+                                                      'alternatives': alternatives},
                                   'id': record, 'source': 'mychem'}}}
 
 
@@ -104,6 +107,24 @@ GROUPS = {
                                              drug('50090-8032', 'Abrilada', status='partial')], 'disagree'),
     'drug.partial-same-record': ('record', [drug('CHEMBL1201580', 'adalimumab', status='partial'),
                                             drug('CHEMBL1201580', 'Humira')], 'agree'),
+    # A partial reply also offers its name lookup's alternatives: amlodipine opens Norvasc as one
+    # of several reference products and offers NORLIQVA (1422).
+    'drug.partial-offers-record': ('record', [drug('norvasc-set', 'amlodipine', status='partial',
+                                                   offered=['norliqva-set']),
+                                              drug('norliqva-set', 'NORLIQVA')], 'agree'),
+    # Two partial replies agree only when each opened record is among the other's opened or
+    # offered records; one shared alternative hides no disagreement (1422 review).
+    'drug.partial-both-offer-opened': ('record', [drug('norvasc-set', 'amlodipine', status='partial',
+                                                       offered=['norliqva-set']),
+                                                  drug('norliqva-set', 'amlodipine besylate', status='partial',
+                                                       offered=['norvasc-set'])], 'agree'),
+    'drug.partial-share-only-offer': ('record', [drug('norvasc-set', 'amlodipine', status='partial',
+                                                      offered=['norliqva-set']),
+                                                 drug('katerzia-set', 'amlodipine besylate', status='partial',
+                                                      offered=['norliqva-set'])], 'disagree'),
+    # A complete reply's alternatives are not its answer.
+    'drug.complete-offers-record': ('record', [drug('norvasc-set', 'Norvasc', offered=['norliqva-set']),
+                                               drug('norliqva-set', 'NORLIQVA')], 'disagree'),
     'drug.page-names-no-record': ('record', [page(5), drug('DPT0O3T46P', 'x')], 'disagree'),
     'drug.unreadable': ('record', ['thread panicked', drug('DPT0O3T46P', 'x')], 'disagree'),
     'drug.names-nothing': ('record', [{'status': 'complete', 'result': {'note': 'x'}},

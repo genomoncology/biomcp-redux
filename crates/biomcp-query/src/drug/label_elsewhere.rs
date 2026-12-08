@@ -19,6 +19,7 @@ pub(super) fn settle(
     candidates: &[(Rank, DrugHeader)],
     out: &mut Outcome,
 ) {
+    label_choice::settle(candidates, out);
     // A label found by brand prefix is another product's label (Glucotrol XL for Glucotrol).
     if label_choice::prefixed(candidates).is_some() {
         partial(
@@ -91,6 +92,7 @@ fn elsewhere(cx: &Ctx<'_>, query: &DrugGet, candidates: &[(Rank, DrugHeader)], o
     if !prefix {
         label_choice::generic_name(&mut found);
     }
+    label_choice::unmark(&mut found);
     found.sort_by(|a, b| a.0.cmp(&b.0));
     let mut seen = std::collections::BTreeSet::new();
     found.retain(|(_, header)| seen.insert(header.id.to_string()));
@@ -141,12 +143,13 @@ fn carriers(
         for page in pages {
             whole &= page.window.refusals() == Refusal::None;
             for row in &page.window.rows {
-                let rank = match row.exact_name_match(input) {
-                    Some(matched) if !prefix => label_choice::rank(matched, row),
-                    None if prefix && row.brand_prefix(input) => label_choice::prefix_rank(row),
+                found.push(match row.exact_name_match(input) {
+                    Some(matched) if !prefix => label_choice::candidate(matched, row)?,
+                    None if prefix && row.brand_prefix(input) => {
+                        label_choice::prefix_candidate(row)?
+                    }
                     _ => continue,
-                };
-                found.push((rank, row.header()?));
+                });
             }
         }
         Ok(whole)
