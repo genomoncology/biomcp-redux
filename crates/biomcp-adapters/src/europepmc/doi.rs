@@ -11,17 +11,25 @@ type Found = Result<Option<(Mapped<Article>, ReplyMetadata)>, RequestError>;
 /// Read the core record for a source row whose DOI equals the requested identity.
 pub fn by_doi(leg: &Leg<'_>, doi: &Doi) -> Found {
     let term = format!("DOI:{}", query::field(&doi.to_string()));
-    by_identity(leg, &term, doi, |row| row.doi.as_ref(), |card| {
-        card.identity.doi() == Some(doi)
-    })
+    by_identity(
+        leg,
+        &term,
+        doi,
+        |row| row.doi.as_ref(),
+        |card| card.identity.doi() == Some(doi),
+    )
 }
 
 /// Read the core record for a source row whose PMC ID equals the requested identity.
 pub fn by_pmcid(leg: &Leg<'_>, pmcid: &Pmcid) -> Found {
     let term = format!("PMCID:{}", query::field(&pmcid.to_string()));
-    by_identity(leg, &term, pmcid, |row| row.pmcid.as_ref(), |card| {
-        card.identity.pmcid().as_ref() == Some(pmcid)
-    })
+    by_identity(
+        leg,
+        &term,
+        pmcid,
+        |row| row.pmcid.as_ref(),
+        |card| card.identity.pmcid().as_ref() == Some(pmcid),
+    )
 }
 
 /// Open the first row whose field equals the asked ID; the core record must carry it too.
