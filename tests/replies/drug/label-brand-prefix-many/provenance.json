@@ -32,6 +32,12 @@
    "status": 404,
    "retrieved": "2026-12-08",
    "job": "j58425"
+  },
+  {
+   "url": "https://api.fda.gov/drug/label.json?search=openfda.spl_set_id%3A%221d089074-3969-ce6e-e063-6294a90aa70c%22&limit=1&sort=effective_time%3Adesc",
+   "sha256": "656f6158fb50b9d8029e952555ff7f9fb0aff40f29b9193b5ef92a1e5f324a00",
+   "status": 200,
+   "retrieved": "2026-12-08"
   }
  ]
 }
