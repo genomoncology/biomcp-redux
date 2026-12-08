@@ -15,7 +15,7 @@ steps:
       /page/total: 15
       /next/*/kind: {excludes: configure}
   - run: [search, diagnostic, --source, fda-cdx, --biomarker, CD274]
-    expect: &cd274
+    expect:
       /status: complete
       /page/total: 0
       /sources/0/source: fda-cdx
@@ -28,7 +28,12 @@ steps:
       arguments:
         action: search
         search: {source: fda-cdx, biomarker: CD274}
-    expect: *cd274
+    expect:
+      /status: complete
+      /page/total: 0
+      /sources/0/notices/*/message:
+        includes: "No row names \"CD274\" whole: the biomarker filter matches FDA's own wording. Names of HGNC gene CD274 that FDA's table uses: PD-L1; next searches each."
+      /next/0/kind: configure
   - run: [search, diagnostic, --source, fda-cdx, --biomarker, PDL1]
     expect:
       /status: complete
