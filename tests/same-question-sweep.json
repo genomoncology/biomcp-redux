@@ -5581,5 +5581,53 @@
    "--limit",
    "1"
   ]
+ ],
+ "sq.resolver.antibody.pembrolizumab": [
+  [
+   "get",
+   "drug",
+   "pembrolizumab"
+  ],
+  [
+   "get",
+   "drug",
+   "Keytruda"
+  ]
+ ],
+ "sq.resolver.antibody.atezolizumab": [
+  [
+   "get",
+   "drug",
+   "atezolizumab"
+  ],
+  [
+   "get",
+   "drug",
+   "Tecentriq"
+  ]
+ ],
+ "sq.resolver.antibody.durvalumab": [
+  [
+   "get",
+   "drug",
+   "durvalumab"
+  ],
+  [
+   "get",
+   "drug",
+   "Imfinzi"
+  ]
+ ],
+ "sq.resolver.antibody.dupilumab": [
+  [
+   "get",
+   "drug",
+   "dupilumab"
+  ],
+  [
+   "get",
+   "drug",
+   "Dupixent"
+  ]
  ]
 }
