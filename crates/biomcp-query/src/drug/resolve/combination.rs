@@ -86,31 +86,17 @@ pub(super) fn parts(
 
 /// The ingredients MyChem's product rows state for a brand, when the name is no record's own
 /// and every row sold under it names one set of two or more (1420 review: Symbicort opened
-/// budesonide, one of its two ingredients, as complete). Rows named exactly as typed speak
-/// first; a brand sold only with a device word, as Combivent Respimat is, speaks through those.
+/// budesonide, one of its two ingredients, as complete). Rows speak as `sold_as` says.
 pub(super) fn stated(names: &MychemNames, typed: &str) -> Option<Vec<String>> {
     if names.named() {
         return None;
     }
-    let prefix = format!("{} ", typed.to_lowercase());
-    let rows: Vec<&(String, String)> = names.product_rows().collect();
-    let exact: Vec<&str> = rows
-        .iter()
-        .filter(|(brand, _)| DrugNameMatch::same_identity(brand, typed))
-        .map(|(_, ingredients)| ingredients.as_str())
+    // A row of one ingredient joins none, so it never agrees with a combination's rows.
+    let rows: Vec<(String, Vec<String>)> = names
+        .product_rows()
+        .map(|(brand, ingredients)| (brand.clone(), joined(ingredients).unwrap_or_default()))
         .collect();
-    let sold = if exact.is_empty() {
-        rows.iter()
-            .filter(|(brand, _)| brand.to_lowercase().starts_with(&prefix))
-            .map(|(_, ingredients)| ingredients.as_str())
-            .collect()
-    } else {
-        exact
-    };
-    let mut sets = sold.into_iter().map(joined);
-    let first = sets.next()??;
-    sets.all(|set| set.as_ref() == Some(&first))
-        .then_some(first)
+    sold_as(&rows, typed).filter(|set| set.len() > 1)
 }
 
 /// The ingredients a typed name joins, each as its molecule, in name order.
@@ -185,8 +171,8 @@ fn brand(cx: &Ctx<'_>, typed: &Text) -> (Option<Vec<String>>, SourceOutcome) {
 }
 
 /// The one ingredient set every product sold under a brand lists. Products named exactly as
-/// typed speak first; a brand sold only with a strength or device word after it, as Stalevo 50
-/// and Breo Ellipta are, speaks through those (1420 review: Stalevo and Breo were usage errors).
+/// typed speak first; a brand sold only with a strength or device word after it, as Stalevo 50,
+/// Breo Ellipta and Combivent Respimat are, speaks through those.
 fn sold_as(products: &[(String, Vec<String>)], typed: &str) -> Option<Vec<String>> {
     let exact: Vec<&Vec<String>> = products
         .iter()
