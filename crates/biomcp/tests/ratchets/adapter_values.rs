@@ -179,8 +179,6 @@ const REVIEWED_ABSENCES: &[(&str, &str)] = &[
         "crates/biomcp-query/src/drug/name_gather.rs",
         "molecule_form: and_then ( | base | Text : : new ( base ) . ok ( )",
     ),
-
-
     (
         "crates/biomcp-query/src/phenotype/ancestors.rs",
         "get: and_then ( | value | u64 : : try_from ( value ) . ok ( )",
