@@ -45,7 +45,7 @@ pub(super) fn widen<'a>(
         search_names::resolve(cx, drug, &mut lookups, lookup, search_names::any)
     });
     let mut seen = std::collections::BTreeSet::from([drug.as_str().to_lowercase()]);
-    let molecules = std::iter::once(drug)
+    let molecules: Vec<Text> = std::iter::once(drug)
         .chain(resolved.names.iter().map(SearchName::text))
         .filter_map(|name| search_names::salt_base(name.as_str()))
         .filter_map(|base| Text::new(base).ok())

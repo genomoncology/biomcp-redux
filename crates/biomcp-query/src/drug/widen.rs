@@ -63,7 +63,7 @@ pub(super) fn begin<'a, S: Serialize + DeserializeOwned>(
         || (query.name_snapshot().is_none() && cx.fetch.disabled(query.source().source()))
         || !query
             .query()
-            .is_some_and(|typed| fits(std::slice::from_ref(typed)))
+            .is_some_and(|typed| fits(&[search_names::as_typed(typed)]))
     {
         return Start::Typed;
     }
