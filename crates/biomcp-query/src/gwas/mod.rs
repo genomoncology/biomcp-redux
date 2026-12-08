@@ -14,8 +14,37 @@ use biomcp_types::{
     GwasPage, GwasPageQuery, GwasSearch, PageInfo, Problem, ProblemCode, ReplyData, Source,
     SourceState, Status,
 };
-/// One bounded native page; no per-hit metadata calls.
+/// A typed gene is looked up in HGNC before every search, by the one rule every gene-taking
+/// command shares (1421): HER2 is searched as ERBB2 and the reply says so; an alias of several
+/// genes, or a failed lookup, leaves the answer `partial`.
 pub(crate) fn search(cx: &Ctx<'_>, q: &GwasSearch) -> Outcome {
+    let Some(typed) = q.gene() else {
+        return search_named(cx, q);
+    };
+    let command = cx.fetch.command_deadline(cx.budget);
+    let mut deadline = command.deadline();
+    let mut problems = Vec::new();
+    let named = crate::gene::gene_name(cx, typed, &mut deadline, &mut problems);
+    command.finish(deadline.remaining());
+    let mut out = search_named(cx, &q.with_gene(named.symbol(typed).clone()));
+    status::append(&mut out.problems, problems);
+    if let crate::gene::GeneName::Several(genes) = &named.name {
+        let steps = genes.iter().map(|gene| {
+            crate::next::Step::run(
+                biomcp_types::StepKind::Disambiguate,
+                &[Source::Gwas],
+                biomcp_types::Request::SearchGwas(q.restart().with_gene(gene.clone())),
+                cx.fresh,
+            )
+        });
+        out.next.splice(0..0, steps);
+    }
+    named.settle(&mut out, biodata::text!("/query/gene"));
+    out
+}
+
+/// One bounded native page; no per-hit metadata calls.
+fn search_named(cx: &Ctx<'_>, q: &GwasSearch) -> Outcome {
     if q.studies() {
         return studies::search(cx, q);
     }

@@ -340,5 +340,34 @@
     "uniprot"
    ]
   ]
+ },
+ "gene-name-gwas": {
+  "agree": "total",
+  "ways": [
+   [
+    "search",
+    "gwas",
+    "--gene",
+    "ERBB2",
+    "--limit",
+    "3"
+   ],
+   [
+    "search",
+    "gwas",
+    "--gene",
+    "HER2",
+    "--limit",
+    "3"
+   ],
+   [
+    "search",
+    "gwas",
+    "--gene",
+    "MLL2",
+    "--limit",
+    "3"
+   ]
+  ]
  }
 }
