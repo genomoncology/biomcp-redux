@@ -4,10 +4,10 @@
   "url": "https://www.cbioportal.org/api/studies/msk_impact_2017",
   "exchanges": [
     {
-      "fetched": 1796706381,
+      "fetched": 1796714716,
       "status": 200,
       "content_type": "application/json",
-      "delay_ms": 115,
+      "delay_ms": 162,
       "retry_after_ms": null,
       "body": {
         "kind": "json",

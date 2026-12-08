@@ -4,10 +4,10 @@
   "url": "https://clinicaltrials.gov/api/v2/studies?countTotal=true&fields=NCTId%2CBriefTitle%2COverallStatus%2CPhase%2CCondition%2CInterventionName%2CLastUpdatePostDate%2CHasResults%2CLeadSponsorName%2CStartDate%2CStartDateType%2CPrimaryCompletionDate%2CPrimaryCompletionDateType%2CWhyStopped%2CAcronym%2COfficialTitle&pageSize=10&query.cond=%28melanoma%29",
   "exchanges": [
     {
-      "fetched": 1796706471,
+      "fetched": 1796714764,
       "status": 200,
       "content_type": "application/json",
-      "delay_ms": 250,
+      "delay_ms": 351,
       "retry_after_ms": null,
       "body": {
         "kind": "json",

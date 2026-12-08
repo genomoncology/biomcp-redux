@@ -4,10 +4,10 @@
   "url": "https://api.cellosaurus.org/cell-line/CVCL_2119?format=json&fields=ac%2Cid%2Cox%2Cdi%2Cca%2Csx%2Cag%2Cproblematic%2Ccaution%2Cdt",
   "exchanges": [
     {
-      "fetched": 1796706272,
+      "fetched": 1796714634,
       "status": 200,
       "content_type": "application/json",
-      "delay_ms": 439,
+      "delay_ms": 392,
       "retry_after_ms": null,
       "body": {
         "kind": "json",

@@ -17,6 +17,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'scripts'))
 from same_question_sweep import trim_hgnc  # noqa: E402
 
+EMA = 'https://www.ema.europa.eu/en/documents/report/'
+
 FOLDER = os.path.join(ROOT, 'tests', 'replies', 'help-examples')
 CATALOG = os.path.join(ROOT, 'site', 'src', 'data', 'help.json')
 GTR = 'https://ftp.ncbi.nlm.nih.gov/pub/GTR/data/'
@@ -192,6 +194,41 @@ def trim_gtr(folder):
                 trim_xml(path, exchange, keep)
 
 
+def trim_ema(folder):
+    """Keep the EMA report rows that the drug examples name by medicine, substance or number."""
+    drug = [example for example in examples() if example[1:2] == ['drug']]
+    args = {arg.lower() for example in drug for arg in example}
+    # Names come from the arguments after `get drug` or `search drug` that are not options; a
+    # product number such as EMEA/H/C/000406 matches whole, in a number field.
+    words = set()
+    for example in drug:
+        for arg in example[2:]:
+            if not arg.startswith('-') and '/' not in arg:
+                words |= {word for word in tokens(arg) if len(word) > 3 and not word.isdigit()}
+
+    def named(row):
+        for key, value in row.items():
+            if not isinstance(value, str):
+                continue
+            if 'number' in key and '/' in value and value.lower() in args:
+                return True
+            if re.search('name|substance', key) and set(TOKEN.findall(value.lower())) & words:
+                return True
+        return False
+    for path, reply in recordings(folder):
+        if not reply['url'].startswith(EMA):
+            continue
+        for exchange in reply['exchanges']:
+            text, write = body_text(path, exchange)
+            report = json.loads(text)
+            report['data'] = [row for row in report.get('data') or [] if named(row)]
+            if isinstance(report.get('meta'), dict) and 'total_records' in report['meta']:
+                report['meta']['total_records'] = len(report['data'])
+            write(json.dumps(report, indent=1) + '\n')
+        with open(path, 'w') as handle:
+            json.dump(reply, handle, indent=2)
+
+
 def main():
     folder = sys.argv[1] if len(sys.argv) > 1 else FOLDER
     words = words_of(folder)
@@ -199,6 +236,7 @@ def main():
         if 'hgnc_complete_set' in reply['url']:
             trim_hgnc(path, words)
     trim_gtr(folder)
+    trim_ema(folder)
     return 0
 
 

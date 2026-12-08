@@ -4,10 +4,10 @@
   "url": "https://www.ebi.ac.uk/gwas/rest/api/v2/associations/6114",
   "exchanges": [
     {
-      "fetched": 1796706272,
+      "fetched": 1796714635,
       "status": 200,
       "content_type": "application/json",
-      "delay_ms": 669,
+      "delay_ms": 1204,
       "retry_after_ms": null,
       "body": {
         "kind": "json",

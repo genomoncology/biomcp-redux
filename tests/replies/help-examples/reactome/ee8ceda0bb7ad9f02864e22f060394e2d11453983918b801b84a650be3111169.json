@@ -4,10 +4,10 @@
   "url": "https://reactome.org/ContentService/data/pathway/R-HSA-5673001/containedEvents",
   "exchanges": [
     {
-      "fetched": 1796706278,
+      "fetched": 1796714644,
       "status": 200,
       "content_type": "application/json;charset=UTF-8",
-      "delay_ms": 152,
+      "delay_ms": 251,
       "retry_after_ms": null,
       "body": {
         "kind": "json",

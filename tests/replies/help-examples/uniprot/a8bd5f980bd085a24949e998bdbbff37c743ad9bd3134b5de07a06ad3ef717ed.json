@@ -4,10 +4,10 @@
   "url": "https://rest.uniprot.org/uniprotkb/P38398-2.json",
   "exchanges": [
     {
-      "fetched": 1796706344,
+      "fetched": 1796714641,
       "status": 200,
       "content_type": "application/json",
-      "delay_ms": 259,
+      "delay_ms": 147,
       "retry_after_ms": null,
       "body": {
         "kind": "json",

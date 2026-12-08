@@ -4,10 +4,10 @@
   "url": "https://storage.googleapis.com/public-download-files/hgnc/tsv/tsv/withdrawn.txt",
   "exchanges": [
     {
-      "fetched": 1796706593,
+      "fetched": 1796715176,
       "status": 200,
       "content_type": "text/tab-separated-values",
-      "delay_ms": 619,
+      "delay_ms": 694,
       "retry_after_ms": null,
       "body": {
         "kind": "text",

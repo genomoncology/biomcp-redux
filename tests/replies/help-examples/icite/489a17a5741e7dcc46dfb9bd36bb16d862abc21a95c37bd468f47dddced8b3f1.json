@@ -4,10 +4,10 @@
   "url": "https://icite.od.nih.gov/api/pubs?pmids=34096690&legacy=false&fl=pmid%2CpubYear%2CcitedByPmidCount%2CcitedByPmids%2CcitedPmids%2CcitedByClinicalArticle%2CcitingClinicalPmids%2Crcr%2CrcrIsProvisional",
   "exchanges": [
     {
-      "fetched": 1796706574,
+      "fetched": 1796715158,
       "status": 200,
       "content_type": "application/json",
-      "delay_ms": 112,
+      "delay_ms": 225,
       "retry_after_ms": null,
       "body": {
         "kind": "json",

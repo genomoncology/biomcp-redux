@@ -4,10 +4,10 @@
   "url": "https://seer.cancer.gov/statistics-network/explorer/source/content_writers/render_region_5.php?site=47&data_type=1&graph_type=10&compareBy=sex&sex=1&race=1&age_range=1&year_range=5&data_model=4",
   "exchanges": [
     {
-      "fetched": 1796707091,
+      "fetched": 1796715026,
       "status": 200,
       "content_type": "application/json; charset=UTF-8",
-      "delay_ms": 283,
+      "delay_ms": 215,
       "retry_after_ms": null,
       "body": {
         "kind": "json",

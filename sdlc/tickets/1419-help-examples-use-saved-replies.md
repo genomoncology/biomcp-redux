@@ -24,6 +24,10 @@ Docs-check failed twice on the same docs head (Complex Portal 503, then VariantV
 
 - Keeps: every published example and its expected output; the live check of them, moved to nightly.
 
+## Defers
+
+- Defers (PM, 2026-12-08): docs-check replays only the examples whose replies the repository may hold. An example whose failed sources are all ones the repository may hold only as synthetic replies (licensed or noncommercial registry terms, or Orphadata, the rule the noncommercial-replies ratchet enforces), such as Semantic Scholar, WHO IVD and WHO PQ, runs only in the nightly live check; docs-check prints it with "source does not allow saved replies". No hand-made replies stand in for those sources. Examples that still cannot be saved or replayed in time are named, with their reason, in `tests/help-examples-live-only.json`, and the nightly live check runs them too.
+
 ## Changes
 
 - Changes: the help-examples case runner, its saved replies, `scripts/nightly_live_check.py`, and the Makefile only if needed.

@@ -4,11 +4,11 @@
   "url": "https://api.cpicpgx.org/v1/diplotype?select=%2A&genesymbol=eq.DPYD&diplotype=eq.c.1905%2B1G%3EA%20%28%2A2A%29%2FReference&limit=5&offset=0",
   "exchanges": [
     {
-      "fetched": 1796706279,
+      "fetched": 1796714645,
       "status": 200,
       "content_type": "application/json; charset=utf-8",
       "content_range": "0-0/1",
-      "delay_ms": 215,
+      "delay_ms": 372,
       "retry_after_ms": null,
       "body": {
         "kind": "json",

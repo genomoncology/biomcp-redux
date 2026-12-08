@@ -4,10 +4,10 @@
   "url": "https://clinicaltrials.gov/api/v2/studies/NCT04303780",
   "exchanges": [
     {
-      "fetched": 1796706577,
+      "fetched": 1796715162,
       "status": 200,
       "content_type": "application/json",
-      "delay_ms": 304,
+      "delay_ms": 613,
       "retry_after_ms": null,
       "body": {
         "kind": "json",

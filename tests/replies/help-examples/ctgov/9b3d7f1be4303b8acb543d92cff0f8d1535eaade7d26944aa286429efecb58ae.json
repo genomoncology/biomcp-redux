@@ -4,10 +4,10 @@
   "url": "https://clinicaltrials.gov/api/v2/studies?countTotal=true&fields=NCTId%2CBriefTitle%2COverallStatus%2CPhase%2CCondition%2CInterventionName%2CLastUpdatePostDate%2CHasResults%2CLeadSponsorName%2CStartDate%2CStartDateType%2CPrimaryCompletionDate%2CPrimaryCompletionDateType%2CWhyStopped%2CAcronym%2COfficialTitle&filter.advanced=AREA%5BPhase%5DPHASE3&pageSize=1&query.cond=%28uveal%20melanoma%29",
   "exchanges": [
     {
-      "fetched": 1796706599,
+      "fetched": 1796715188,
       "status": 200,
       "content_type": "application/json",
-      "delay_ms": 86,
+      "delay_ms": 73,
       "retry_after_ms": null,
       "body": {
         "kind": "json",
@@ -17,10 +17,10 @@
       }
     },
     {
-      "fetched": 1796706603,
+      "fetched": 1796715191,
       "status": 200,
       "content_type": "application/json",
-      "delay_ms": 457,
+      "delay_ms": 88,
       "retry_after_ms": null,
       "body": {
         "kind": "json",

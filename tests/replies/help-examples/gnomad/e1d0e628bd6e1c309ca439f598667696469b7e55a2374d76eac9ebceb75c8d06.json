@@ -8,10 +8,10 @@
   },
   "exchanges": [
     {
-      "fetched": 1796706579,
+      "fetched": 1796715165,
       "status": 200,
       "content_type": "application/json; charset=utf-8",
-      "delay_ms": 139,
+      "delay_ms": 420,
       "retry_after_ms": null,
       "body": {
         "kind": "json",

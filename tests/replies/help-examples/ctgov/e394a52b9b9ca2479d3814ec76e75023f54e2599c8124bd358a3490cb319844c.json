@@ -4,10 +4,10 @@
   "url": "https://cdn.clinicaltrials.gov/large-docs/80/NCT04303780/SAP_001.pdf",
   "exchanges": [
     {
-      "fetched": 1796707196,
+      "fetched": 1796715179,
       "status": 200,
       "content_type": "application/pdf",
-      "delay_ms": 552,
+      "delay_ms": 711,
       "retry_after_ms": null,
       "body": {
         "kind": "sidecar",

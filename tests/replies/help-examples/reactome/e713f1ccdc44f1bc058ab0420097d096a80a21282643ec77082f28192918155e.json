@@ -4,10 +4,10 @@
   "url": "https://reactome.org/ContentService/data/query/R-HSA-9652817",
   "exchanges": [
     {
-      "fetched": 1796706357,
+      "fetched": 1796714655,
       "status": 200,
       "content_type": "application/json;charset=UTF-8",
-      "delay_ms": 125,
+      "delay_ms": 304,
       "retry_after_ms": null,
       "body": {
         "kind": "json",

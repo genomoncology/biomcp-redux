@@ -4,10 +4,10 @@
   "url": "https://reactome.org/ContentService/data/participants/R-HSA-5673001",
   "exchanges": [
     {
-      "fetched": 1796706486,
+      "fetched": 1796714780,
       "status": 200,
       "content_type": "application/json;charset=UTF-8",
-      "delay_ms": 260,
+      "delay_ms": 251,
       "retry_after_ms": null,
       "body": {
         "kind": "json",

@@ -4,10 +4,10 @@
   "url": "https://pmc-oa-opendata.s3.amazonaws.com/?list-type=2&prefix=PMC7573235.",
   "exchanges": [
     {
-      "fetched": 1796707175,
+      "fetched": 1796715074,
       "status": 200,
       "content_type": "application/xml",
-      "delay_ms": 213,
+      "delay_ms": 239,
       "retry_after_ms": null,
       "body": {
         "kind": "text",

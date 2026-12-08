@@ -4,10 +4,10 @@
   "url": "https://www.ebi.ac.uk/intact/complex-ws/complex/CPX-715",
   "exchanges": [
     {
-      "fetched": 1796706342,
+      "fetched": 1796714640,
       "status": 200,
       "content_type": "application/json;charset=UTF-8",
-      "delay_ms": 1011,
+      "delay_ms": 1052,
       "retry_after_ms": null,
       "body": {
         "kind": "json",

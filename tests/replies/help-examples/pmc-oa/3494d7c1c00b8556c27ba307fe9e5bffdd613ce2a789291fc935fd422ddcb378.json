@@ -4,10 +4,10 @@
   "url": "https://pmc-oa-opendata.s3.amazonaws.com/PMC7573235.1/PMC7573235.1.json",
   "exchanges": [
     {
-      "fetched": 1796707175,
+      "fetched": 1796715074,
       "status": 200,
       "content_type": "binary/octet-stream",
-      "delay_ms": 124,
+      "delay_ms": 112,
       "retry_after_ms": null,
       "body": {
         "kind": "json",

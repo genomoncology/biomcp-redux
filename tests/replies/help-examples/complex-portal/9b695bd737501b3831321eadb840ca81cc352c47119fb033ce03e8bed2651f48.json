@@ -4,10 +4,10 @@
   "url": "https://www.ebi.ac.uk/intact/complex-ws/search/P00533?number=25&filters=species_f%3A%28%22Homo%20sapiens%22%29",
   "exchanges": [
     {
-      "fetched": 1796706285,
+      "fetched": 1796714786,
       "status": 200,
       "content_type": "application/json;charset=UTF-8",
-      "delay_ms": 833,
+      "delay_ms": 2269,
       "retry_after_ms": null,
       "body": {
         "kind": "json",

@@ -4,10 +4,10 @@
   "url": "https://icite.od.nih.gov/api/pubs?pmids=10811675%2C15117980%2C18794081%2C21092076%2C23014527%2C23558737%2C24256730%2C24411639%2C24933332%2C25323927%2C26069186%2C26412456%2C26422542%2C26712084%2C26739882%2C26841430%2C27068338%2C27469033%2C27979383%2C28492898%2C28636851%2C29089357%2C29658856%2C29773717%2C30605727%2C30780001%2C30885352%2C30955977%2C31406302%2C31548347%2C31666701%2C31915379%2C32175433%2C32786189%2C32955176%2C33077574%2C33433946&legacy=false&fl=pmid%2CpubYear%2CcitedByPmidCount%2CcitedByPmids%2CcitedPmids%2CcitedByClinicalArticle%2CcitingClinicalPmids%2Crcr%2CrcrIsProvisional",
   "exchanges": [
     {
-      "fetched": 1796706574,
+      "fetched": 1796715158,
       "status": 200,
       "content_type": "application/json",
-      "delay_ms": 371,
+      "delay_ms": 552,
       "retry_after_ms": null,
       "body": {
         "kind": "json",

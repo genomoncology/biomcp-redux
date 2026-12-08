@@ -4,10 +4,10 @@
   "url": "https://mutalyzer.nl/api/normalize/NM_004333.4%3Ac.1799T%3EA",
   "exchanges": [
     {
-      "fetched": 1796706484,
+      "fetched": 1796714778,
       "status": 200,
       "content_type": "application/json",
-      "delay_ms": 667,
+      "delay_ms": 928,
       "retry_after_ms": null,
       "body": {
         "kind": "json",

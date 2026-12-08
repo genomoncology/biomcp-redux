@@ -4,10 +4,10 @@
   "url": "https://www.ebi.ac.uk/interpro/api/entry/interpro/protein/uniprot/P00533/?page_size=25",
   "exchanges": [
     {
-      "fetched": 1796706274,
+      "fetched": 1796714638,
       "status": 200,
       "content_type": "application/json",
-      "delay_ms": 512,
+      "delay_ms": 498,
       "retry_after_ms": null,
       "body": {
         "kind": "json",

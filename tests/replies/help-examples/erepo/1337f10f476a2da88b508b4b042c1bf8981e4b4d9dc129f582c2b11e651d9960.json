@@ -4,10 +4,10 @@
   "url": "https://erepo.clinicalgenome.org/evrepo/api/summary/classifications?columns=caId&values=CA000434&matchTypes=exact&pgSize=3&pg=1",
   "exchanges": [
     {
-      "fetched": 1796706483,
+      "fetched": 1796714776,
       "status": 200,
       "content_type": "application/json; charset=utf-8",
-      "delay_ms": 151,
+      "delay_ms": 438,
       "retry_after_ms": null,
       "body": {
         "kind": "json",
@@ -147,7 +147,7 @@
   "metadata": {
     "rendered": {
       "by": "https://erepo.genome.network/evrepo/api/summary/srvc",
-      "when": "2026-12-08T05:08:03.463Z"
+      "when": "2026-12-08T07:26:16.898Z"
     }
   },
   "status": {

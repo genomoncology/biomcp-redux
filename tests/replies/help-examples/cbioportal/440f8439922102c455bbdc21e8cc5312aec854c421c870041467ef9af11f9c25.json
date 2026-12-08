@@ -4,10 +4,10 @@
   "url": "https://www.cbioportal.org/api/molecular-profiles/msk_impact_2017_mutations/mutations?sampleListId=msk_impact_2017_all&entrezGeneId=673&projection=SUMMARY&pageSize=3&pageNumber=0",
   "exchanges": [
     {
-      "fetched": 1796706383,
+      "fetched": 1796714718,
       "status": 200,
       "content_type": "application/json",
-      "delay_ms": 135,
+      "delay_ms": 119,
       "retry_after_ms": null,
       "body": {
         "kind": "json",

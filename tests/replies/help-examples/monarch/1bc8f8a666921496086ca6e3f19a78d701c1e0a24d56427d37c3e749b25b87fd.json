@@ -4,10 +4,10 @@
   "url": "https://api-v3.monarchinitiative.org/v3/api/entity/HP%3A0000001",
   "exchanges": [
     {
-      "fetched": 1796706278,
+      "fetched": 1796714643,
       "status": 200,
       "content_type": "application/json",
-      "delay_ms": 709,
+      "delay_ms": 938,
       "retry_after_ms": null,
       "body": {
         "kind": "json",

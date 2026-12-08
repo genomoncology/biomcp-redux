@@ -4,10 +4,10 @@
   "url": "https://ftp.ncbi.nlm.nih.gov/pub/GTR/data/test_condition_gene.txt",
   "exchanges": [
     {
-      "fetched": 1796706376,
+      "fetched": 1796714836,
       "status": 200,
       "content_type": "text/plain; charset=utf-8",
-      "delay_ms": 2845,
+      "delay_ms": 2590,
       "retry_after_ms": null,
       "body": {
         "kind": "sidecar",

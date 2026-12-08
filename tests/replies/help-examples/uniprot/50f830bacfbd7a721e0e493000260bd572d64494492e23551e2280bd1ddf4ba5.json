@@ -4,10 +4,10 @@
   "url": "https://rest.uniprot.org/uniprotkb/Q9UIF7.json",
   "exchanges": [
     {
-      "fetched": 1796706344,
+      "fetched": 1796714641,
       "status": 200,
       "content_type": "application/json",
-      "delay_ms": 249,
+      "delay_ms": 292,
       "retry_after_ms": null,
       "body": {
         "kind": "json",

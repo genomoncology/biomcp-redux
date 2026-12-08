@@ -4,10 +4,10 @@
   "url": "https://seer.cancer.gov/statistics-network/explorer/source/content_writers/get_var_formats.php",
   "exchanges": [
     {
-      "fetched": 1796706544,
+      "fetched": 1796715115,
       "status": 200,
       "content_type": "application/json; charset=UTF-8",
-      "delay_ms": 538,
+      "delay_ms": 260,
       "retry_after_ms": null,
       "body": {
         "kind": "json",

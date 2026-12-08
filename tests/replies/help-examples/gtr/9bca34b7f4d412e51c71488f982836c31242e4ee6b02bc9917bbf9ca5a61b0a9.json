@@ -4,10 +4,10 @@
   "url": "https://ftp.ncbi.nlm.nih.gov/pub/GTR/data/gtr_ftp.xml.gz",
   "exchanges": [
     {
-      "fetched": 1796706406,
+      "fetched": 1796714865,
       "status": 200,
       "content_type": "application/x-gzip",
-      "delay_ms": 39422,
+      "delay_ms": 26100,
       "retry_after_ms": null,
       "body": {
         "kind": "sidecar",

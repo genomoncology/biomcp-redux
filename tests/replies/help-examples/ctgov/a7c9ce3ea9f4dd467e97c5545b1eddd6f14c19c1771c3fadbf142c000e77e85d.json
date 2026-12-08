@@ -4,10 +4,10 @@
   "url": "https://clinicaltrials.gov/api/v2/studies?countTotal=true&fields=NCTId%2CBriefTitle%2COverallStatus%2CPhase%2CCondition%2CInterventionName%2CLastUpdatePostDate%2CHasResults%2CLeadSponsorName%2CStartDate%2CStartDateType%2CPrimaryCompletionDate%2CPrimaryCompletionDateType%2CWhyStopped%2CAcronym%2COfficialTitle&pageSize=10&query.cond=%28melanoma%29&query.intr=%28%28%22Keytruda%22%20OR%20%22Lambrolizumab%22%20OR%20%22MK-3475%22%20OR%20%22pembrolizumab%22%20OR%20%22PEMBROLIZUMAB%20COMPONENT%20OF%20KEYLYNK-010%22%20OR%20%22Pembrolizumab%20component%20of%20mk%207684a%22%20OR%20%22Pembrolizumab%20component%20of%20mk-1308a%22%20OR%20%22SCH-900475%22%29%29",
   "exchanges": [
     {
-      "fetched": 1796706474,
+      "fetched": 1796714766,
       "status": 200,
       "content_type": "application/json",
-      "delay_ms": 295,
+      "delay_ms": 374,
       "retry_after_ms": null,
       "body": {
         "kind": "json",

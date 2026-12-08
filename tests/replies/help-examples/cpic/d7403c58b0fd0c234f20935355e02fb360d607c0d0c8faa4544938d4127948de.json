@@ -4,11 +4,11 @@
   "url": "https://api.cpicpgx.org/v1/pair_view?select=%2A&genesymbol=eq.DPYD&order=pairid.asc&limit=5&offset=0",
   "exchanges": [
     {
-      "fetched": 1796706304,
+      "fetched": 1796714676,
       "status": 200,
       "content_type": "application/json; charset=utf-8",
       "content_range": "0-2/3",
-      "delay_ms": 155,
+      "delay_ms": 157,
       "retry_after_ms": null,
       "body": {
         "kind": "json",

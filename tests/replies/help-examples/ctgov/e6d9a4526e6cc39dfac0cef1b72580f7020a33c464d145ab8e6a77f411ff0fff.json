@@ -4,10 +4,10 @@
   "url": "https://clinicaltrials.gov/api/v2/version",
   "exchanges": [
     {
-      "fetched": 1796706597,
+      "fetched": 1796715186,
       "status": 200,
       "content_type": "application/json",
-      "delay_ms": 63,
+      "delay_ms": 78,
       "retry_after_ms": null,
       "body": {
         "kind": "json",
@@ -18,10 +18,10 @@
       }
     },
     {
-      "fetched": 1796706600,
+      "fetched": 1796715189,
       "status": 200,
       "content_type": "application/json",
-      "delay_ms": 69,
+      "delay_ms": 75,
       "retry_after_ms": null,
       "body": {
         "kind": "json",
@@ -32,10 +32,10 @@
       }
     },
     {
-      "fetched": 1796706603,
+      "fetched": 1796715192,
       "status": 200,
       "content_type": "application/json",
-      "delay_ms": 69,
+      "delay_ms": 77,
       "retry_after_ms": null,
       "body": {
         "kind": "json",

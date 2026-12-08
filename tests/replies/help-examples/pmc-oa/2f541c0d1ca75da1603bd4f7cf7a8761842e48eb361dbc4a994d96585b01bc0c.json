@@ -4,10 +4,10 @@
   "url": "https://pmc-oa-opendata.s3.amazonaws.com/PMC5606870.1/PMC5606870.1.xml?md5=ba60a027011d7083ff324f8fb7ba0d6f",
   "exchanges": [
     {
-      "fetched": 1796706594,
+      "fetched": 1796715182,
       "status": 200,
       "content_type": "binary/octet-stream",
-      "delay_ms": 330,
+      "delay_ms": 353,
       "retry_after_ms": null,
       "body": {
         "kind": "text",

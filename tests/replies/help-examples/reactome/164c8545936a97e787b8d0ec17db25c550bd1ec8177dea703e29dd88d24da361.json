@@ -4,10 +4,10 @@
   "url": "https://reactome.org/ContentService/search/query?query=Signaling%20by%20EGFR&rows=5&Start%20row=0&species=Homo%20sapiens&types=Pathway&types=TopLevelPathway&Force%20filters=true",
   "exchanges": [
     {
-      "fetched": 1796706287,
+      "fetched": 1796714791,
       "status": 200,
       "content_type": "application/json;charset=UTF-8",
-      "delay_ms": 232,
+      "delay_ms": 128,
       "retry_after_ms": null,
       "body": {
         "kind": "json",

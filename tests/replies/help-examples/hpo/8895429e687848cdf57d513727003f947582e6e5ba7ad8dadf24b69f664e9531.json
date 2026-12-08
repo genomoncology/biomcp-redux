@@ -4,10 +4,10 @@
   "url": "https://ontology.jax.org/api/hp/terms/HP%3A0000001",
   "exchanges": [
     {
-      "fetched": 1796706277,
+      "fetched": 1796714642,
       "status": 200,
       "content_type": "application/json",
-      "delay_ms": 202,
+      "delay_ms": 205,
       "retry_after_ms": null,
       "body": {
         "kind": "json",
