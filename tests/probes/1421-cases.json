@@ -298,5 +298,47 @@
     "3"
    ]
   ]
+ },
+ "gene-name-review": {
+  "agree": "record",
+  "ways": [
+   [
+    "get",
+    "gene",
+    "MLL2"
+   ],
+   [
+    "get",
+    "protein",
+    "TAZ"
+   ],
+   [
+    "get",
+    "gene",
+    "HER1"
+   ],
+   [
+    "search",
+    "variant",
+    "--gene",
+    "HER1",
+    "--source",
+    "clinvar",
+    "--limit",
+    "3"
+   ],
+   [
+    "search",
+    "variant",
+    "--gene",
+    "HER1",
+    "--source",
+    "clinvar",
+    "--limit",
+    "3",
+    "--disable-sources",
+    "uniprot"
+   ]
+  ]
  }
 }

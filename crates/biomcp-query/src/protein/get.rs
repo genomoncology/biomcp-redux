@@ -37,8 +37,20 @@ pub(crate) fn get(cx: &Ctx<'_>, q: &ProteinGet) -> Outcome {
     let mut hgnc_asked = q.input().iter().any(|v| matches!(v, ProteinInput::Gene(_)));
     for input in q.input() {
         let legs = (&hgnc_leg, &leg);
-        let found = read_input(legs, q, input, &mut out, &mut protein, &mut hgnc_error);
+        protein.several = false;
+        let mut found = read_input(legs, q, input, &mut out, &mut protein, &mut hgnc_error);
         hgnc_asked |= found.2;
+        if protein.several && found.0.status == Status::Complete {
+            // A name of several genes offers each gene's protein; none is the answer (1421).
+            found.0.status = crate::status::item_status(true, false, true);
+            status::missing(
+                &mut out,
+                biodata::Text::new(&format!("/result/items/{}/candidates", items.len()))
+                    .unwrap_or_else(|_| biodata::text!("/result/items")),
+                Source::Hgnc,
+                None,
+            );
+        }
         unread.extend(found.1);
         items.push(found.0);
     }
@@ -184,6 +196,8 @@ fn empty_item(input: ProteinInput) -> ProteinCardItem {
 #[derive(Default)]
 struct ProteinReads {
     asked: bool,
+    /// The last gene name read names several HGNC genes.
+    several: bool,
     error: Option<RequestError>,
     notices: Vec<SourceNotice>,
     scope: Option<ErrorMessage>,
@@ -261,6 +275,7 @@ fn genes(
             crate::gene::respelled(hgnc_leg, text).map_err(|e| (Source::Hgnc, e))?
     {
         protein.notice(crate::gene::respelled_note(text, &form, &found));
+        protein.several = found.len() > 1;
         return Ok(found.into_iter().map(|(gene, _)| gene).collect());
     }
     if genes.is_empty() && UniProtIsoform::new(text.to_ascii_uppercase()).is_none() {
@@ -273,6 +288,7 @@ fn genes(
     } else if let Some(note) = crate::gene::named_note(text, &genes) {
         protein.notice(note);
     }
+    protein.several = genes.len() > 1;
     Ok(genes.into_iter().map(|(gene, _)| gene).collect())
 }
 /// Return the accessions whose entries failed; their other sources can still answer.

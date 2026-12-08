@@ -46,6 +46,7 @@ impl NamedGene {
     /// lookup's row makes the reply `partial` where the reply is settled.
     pub(crate) fn settle(self, out: &mut Outcome, at: biodata::Text) {
         let several = matches!(self.name, GeneName::Several(_));
+        let failed = matches!(self.name, GeneName::Failed);
         if let Some(source) = self.synonyms {
             out.sources.insert(0, source);
         }
@@ -56,6 +57,11 @@ impl NamedGene {
             if out.status() == biomcp_types::Status::Complete {
                 status::item(out, true, false, true);
             }
+            status::missing(out, at, Source::Hgnc, None);
+        }
+        // The name was searched as typed without knowing what it means: never settled.
+        if failed && matches!(out.status(), biomcp_types::Status::Complete | biomcp_types::Status::Absent) {
+            status::item(out, true, false, true);
             status::missing(out, at, Source::Hgnc, None);
         }
     }
@@ -232,9 +238,6 @@ pub(crate) fn uniprot_synonyms(
     let Ok(symbol) = text.parse::<GeneSymbol>() else {
         return Ok(Vec::new());
     };
-    let Ok(matched) = biodata::Text::new(text) else {
-        return Ok(Vec::new());
-    };
     let entries = uniprot::gene_name_entries(uniprot_leg, &symbol)?;
     let mut genes: Vec<(Gene, Match)> = Vec::new();
     for entry in entries.value {
@@ -253,13 +256,16 @@ pub(crate) fn uniprot_synonyms(
             if gene.symbol.as_str() == primary.as_str()
                 && !genes.iter().any(|(seen, _)| seen.hgnc_id == gene.hgnc_id)
             {
-                // biodata has no UniProt-synonym match kind; the notice names the source.
-                let kind = MatchKind::Alias;
+                // HGNC lists no such alias, and biodata has no UniProt-synonym kind: the match is
+                // what HGNC matched, the symbol UniProt gave; the notice says where it came from.
+                let Ok(text) = biodata::Text::new(gene.symbol.as_str()) else {
+                    continue;
+                };
                 genes.push((
                     gene,
                     Match {
-                        kind,
-                        text: matched.clone(),
+                        kind: MatchKind::Symbol,
+                        text,
                     },
                 ));
             }

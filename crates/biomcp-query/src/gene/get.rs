@@ -73,6 +73,13 @@ pub(crate) fn get(cx: &Ctx<'_>, query: &GeneGet) -> Outcome {
     let state = status::status(items.iter().map(|item| item.status));
     let mut next = next::get(query, &items, &sources, &mut problems);
     next::insert_absence_help(&mut next, help, state);
+    // An item that names several genes leaves the gene open, at that item's answer (1421).
+    let several: Vec<usize> = items
+        .iter()
+        .enumerate()
+        .filter(|(_, item)| matches!(item.answer, Some(GeneResolution::Ambiguous { .. })))
+        .map(|(at, _)| at)
+        .collect();
     if query.section_only() {
         retain_identities(&mut items);
     }
@@ -92,6 +99,15 @@ pub(crate) fn get(cx: &Ctx<'_>, query: &GeneGet) -> Outcome {
         },
     );
     out.incomplete = incomplete;
+    for at in several {
+        crate::status::missing(
+            &mut out,
+            Text::new(&format!("/result/items/{at}/answer"))
+                .unwrap_or_else(|_| biodata::text!("/result/items")),
+            Source::Hgnc,
+            None,
+        );
+    }
     out
 }
 fn mark_stale_identity(state: SourceState, items: &mut [GeneItem]) {
@@ -201,7 +217,7 @@ fn resolve_items<'a>(
         .iter()
         .map(|input| {
             let mut item = resolve_item(leg, input, problems, hgnc_error, local);
-            synonyms.resolve(leg, &mut item);
+            synonyms.resolve(leg, &mut item, hgnc_error);
             item
         })
         .collect();
@@ -217,7 +233,13 @@ struct Synonyms<'a> {
 }
 
 impl Synonyms<'_> {
-    fn resolve(&mut self, hgnc_leg: &biomcp_fetch::Leg<'_>, item: &mut GeneItem) {
+    /// A lookup that failed leaves the name unsettled: `partial`, never `absent` (1421 review).
+    fn resolve(
+        &mut self,
+        hgnc_leg: &biomcp_fetch::Leg<'_>,
+        item: &mut GeneItem,
+        hgnc_error: &mut Option<biomcp_fetch::RequestError>,
+    ) {
         let (biomcp_types::GeneInput::Text(text), Some(GeneResolution::NotFound {})) =
             (&item.input, &item.answer)
         else {
@@ -229,11 +251,14 @@ impl Synonyms<'_> {
                 let note = crate::gene::respelled_note(text, &form, &genes);
                 (genes, note)
             }
-            // The typed name read cleanly; a failed second spelling leaves it absent and says so.
-            Err(_) => {
+            // The typed name read cleanly, but its other spelling could not be checked.
+            Err(error) => {
+                *hgnc_error = Some(error);
                 self.notes.push(format!(
-                    "HGNC could not be read for another spelling of {text}; it stays absent as typed."
+                    "HGNC could not be read for another spelling of {text}; whether it names a \
+                     gene is unsettled."
                 ));
+                item.status = crate::status::item_status(true, false, true);
                 return;
             }
             Ok(None) => {
@@ -248,6 +273,11 @@ impl Synonyms<'_> {
                     }
                     Err(error) => {
                         self.error = Some(error);
+                        self.notes.push(format!(
+                            "UniProt could not be read to check whether {text} is a gene-name \
+                             synonym; whether it names a gene is unsettled."
+                        ));
+                        item.status = crate::status::item_status(true, false, true);
                         return;
                     }
                 }
@@ -274,9 +304,10 @@ impl Synonyms<'_> {
                     .collect(),
             },
         };
+        let several = matches!(answer, GeneResolution::Ambiguous { .. });
         self.notes.push(note);
         item.answer = Some(answer);
-        item.status = crate::status::item_status(true, false, false);
+        item.status = crate::status::item_status(true, false, several);
     }
 
     /// Put the notes on the HGNC row and return UniProt's row when its synonyms were read.
@@ -303,6 +334,9 @@ fn resolve_item(
             status::append(problems, mapped.problems);
             let state = if matches!(mapped.value, GeneResolution::NotFound {}) {
                 crate::status::item_status(false, false, false)
+            } else if matches!(mapped.value, GeneResolution::Ambiguous { .. }) {
+                // Several genes answer the name: candidates, not one settled gene (1421).
+                crate::status::item_status(true, false, true)
             } else {
                 crate::status::item_status(
                     true,

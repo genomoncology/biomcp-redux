@@ -114,10 +114,6 @@ const REVIEWED_ABSENCES: &[(&str, &str)] = &[
         "uniprot_synonyms: Vec < ( Gene , Match ) > , RequestError > { let Ok ( symbol ) = text . parse : : < GeneSymbol > ( )",
     ),
     (
-        "crates/biomcp-query/src/gene/name_rule.rs",
-        "uniprot_synonyms: Ok ( Vec : : new ( ) ) ; } ; let Ok ( matched ) = biodata : : Text : : new ( text )",
-    ),
-    (
         "crates/biomcp-query/src/protein/get.rs",
         "read_input: . 0 , found . 1 , false ) ; } ; let Ok ( symbol ) = id . to_string ( ) . parse : : <",
     ),
