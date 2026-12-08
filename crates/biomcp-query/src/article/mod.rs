@@ -140,7 +140,7 @@ fn unfinished_lookup(sources: &[biomcp_types::SourceOutcome]) -> bool {
         );
         row.notices.iter().any(|notice| {
             matches!(notice, biomcp_types::SourceNotice::DrugNameSearch { message, .. }
-                if unfinished || crate::drug::search_names::guessed(message))
+                if unfinished || crate::drug::resolver::guessed(message))
         })
     })
 }

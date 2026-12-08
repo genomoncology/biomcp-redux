@@ -18,13 +18,6 @@ pub(crate) const UNFINISHED: &str = "name lookup unfinished";
 const LOOKUP_FIFTHS: u32 = 2;
 /// Why names came from the fallback: get drug's record was not reached in time (1420).
 pub(crate) const GUESSED: &str = "name lookup ran out of time";
-/// Why names came from the fallback: get drug's record read failed (1420 review).
-pub(crate) const UNREAD: &str = "name lookup failed";
-
-/// Whether a lookup notice says its names are the fallback's guess.
-pub(crate) fn guessed(message: &str) -> bool {
-    message.contains(GUESSED) || message.contains(UNREAD)
-}
 /// Most names sent to a provider that takes one request per name, under its request pacing.
 const NAME_REQUESTS: usize = 4;
 
@@ -142,13 +135,7 @@ pub(crate) fn resolve<'a>(
                 let ranked = (preferred.as_slice(), official.as_slice());
                 let kept = capped(names, ranked, input, cx.drug_name_limit, fit);
                 let mut message = kept.message(source.source(), &record);
-                if let Some(note) = guessed {
-                    // Said on the lookup's own notice, so every page of the search says why (1420).
-                    message.push_str(&format!(
-                        " The {note}: these are the names this source states for the typed \
-                         name, and the drug's other names may be missing."
-                    ));
-                }
+                message.push_str(&super::resolver::guess_note(guessed));
                 let mut listed = kept.names.clone();
                 listed.sort_by_key(lowered);
                 record_evidence(out, evidence, input, &listed, message);
@@ -500,7 +487,7 @@ pub(crate) fn compact(
     }
     if !rejected {
         parts.extend(unsettled.iter().map(|note| {
-            if note == GUESSED || note == UNREAD {
+            if super::resolver::guessed(note) {
                 format!("{note}; other names from the typed name's own source")
             } else {
                 format!("{note}; typed only")

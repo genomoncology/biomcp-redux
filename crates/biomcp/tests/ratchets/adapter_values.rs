@@ -109,6 +109,10 @@ fn reviewed_absence(entry: &Site) -> bool {
 const REVIEWED_ABSENCES: &[(&str, &str)] = &[
     (
         "crates/biomcp-query/src/drug/resolver.rs",
+        "bracketed_brands: | Text : : new ( brand . trim ( ) ) . ok ( )",
+    ),
+    (
+        "crates/biomcp-query/src/drug/resolver.rs",
         "molecule: and_then ( | base | Text : : new ( base ) . ok ( )",
     ),
     (

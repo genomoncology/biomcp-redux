@@ -5,7 +5,7 @@
 //! A salt or ester form resolves to its base molecule, so a brand that names the salt, such as
 //! Plavix for clopidogrel bisulfate, searches the molecule's names. The phrase request is read
 //! once: when the record is not settled, its own names answer, as before 1420.
-use super::search_names::{Found, GUESSED, NAME_ROWS, UNREAD, phrase_found, with_other_names};
+use super::search_names::{Found, GUESSED, NAME_ROWS, phrase_found, with_other_names};
 use crate::{Ctx, Outcome};
 use biodata::Text;
 use biomcp_types::{DrugGet, DrugSource, Reason, ReplyData, SourceState, Status};
@@ -82,6 +82,24 @@ fn joined(record: Found, rows: Found) -> Found {
         }
         (record, _) => record,
     }
+}
+
+/// Why names came from the fallback: get drug's record read failed (1420 review).
+const UNREAD: &str = "name lookup failed";
+
+/// Whether a lookup notice says its names are the fallback's guess.
+pub(crate) fn guessed(message: &str) -> bool {
+    message.contains(GUESSED) || message.contains(UNREAD)
+}
+
+/// What a lookup notice adds when its names are the fallback's guess, so every page says why.
+pub(super) fn guess_note(guessed: Option<&str>) -> String {
+    guessed.map_or_else(String::new, |note| {
+        format!(
+            " The {note}: these are the names this source states for the typed name, and the \
+             drug's other names may be missing."
+        )
+    })
 }
 
 /// What the get-drug read settled.
@@ -207,7 +225,7 @@ fn based<'a>(
 /// The brands a record states only with its own name in brackets, as semaglutide's
 /// "Ozempic (injectable semaglutide)": the bracket names this drug, so the brand alone is this
 /// drug's name, and a search that skips bracketed names still searches it (1420 review).
-pub(super) fn bracketed_brands(names: &[Text], own: Option<&Text>) -> Vec<Text> {
+fn bracketed_brands(names: &[Text], own: Option<&Text>) -> Vec<Text> {
     let Some(own) = own.map(|own| own.as_str().to_lowercase()) else {
         return Vec::new();
     };

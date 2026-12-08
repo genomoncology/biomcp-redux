@@ -20,9 +20,7 @@ mod openfda_label;
 pub(crate) mod purple_book;
 mod recall;
 mod resolve;
-mod resolver;
-#[cfg(test)]
-mod resolver_tests;
+pub(crate) mod resolver;
 pub(crate) mod search_names;
 #[cfg(test)]
 mod search_names_tests;
