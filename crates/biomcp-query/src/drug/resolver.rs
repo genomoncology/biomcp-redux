@@ -16,7 +16,13 @@ pub(super) fn record(cx: &Ctx<'_>, input: &Text, out: &mut Outcome) -> Found {
 }
 
 fn record_as(cx: &Ctx<'_>, name: &Text, input: &Text, out: &mut Outcome, salt: bool) -> Found {
-    let asked = structure(cx, name).unwrap_or_else(|| name.clone());
+    let asked = match structure(cx, name) {
+        Stated::One(key) => key,
+        Stated::Several => name.clone(),
+        // A name no row states, or a lookup that failed, is left to the phrase lookup, which
+        // says which it was.
+        Stated::None => return Found::Nothing,
+    };
     let Some(query) = crate::next::checked(
         DrugGet::named(asked, DrugSource::Mychem),
         DrugSource::Mychem.source(),
@@ -84,10 +90,18 @@ fn molecule(own: &Text) -> Option<Text> {
     super::search_names::salt_base(own.as_str()).and_then(|base| Text::new(base).ok())
 }
 
-/// The MyChem key of the one structure whose rows state the name, from one phrase request;
-/// `None` when several structures state it, when the rows do not fit one page, or when the
-/// request fails, so get drug's ranking decides.
-fn structure(cx: &Ctx<'_>, name: &Text) -> Option<Text> {
+/// What one phrase request says about the structures stating a name.
+enum Stated {
+    /// One structure states it: its MyChem key.
+    One(Text),
+    /// Several structures state it, or more rows than one page, so get drug's ranking decides.
+    Several,
+    /// No row states it, or the request failed.
+    None,
+}
+
+/// The structures whose rows state the name, from one phrase request.
+fn structure(cx: &Ctx<'_>, name: &Text) -> Stated {
     let command = cx.fetch.command_deadline(cx.budget);
     let leg = cx
         .fetch
@@ -97,24 +111,26 @@ fn structure(cx: &Ctx<'_>, name: &Text) -> Option<Text> {
     let remaining = leg.command_remaining();
     let _report = leg.finish();
     command.finish(remaining);
-    let page = result.ok()?;
-    if page.refusals == biomcp_adapters::Refusal::Refused
-        || u64::from(page.value.received) != page.value.total
-    {
-        return None;
+    let Ok(page) = result else {
+        return Stated::None;
+    };
+    if page.refusals == biomcp_adapters::Refusal::Refused {
+        return Stated::None;
     }
-    let mut keys = page
-        .value
-        .records
-        .iter()
-        .filter(|row| row.structure.is_some())
-        .map(|row| row.id.as_str());
-    let first = keys.next()?;
-    let structures: std::collections::BTreeSet<_> = page
-        .value
-        .records
-        .iter()
-        .filter_map(|row| row.structure.as_deref())
-        .collect();
-    (structures.len() == 1).then(|| Text::new(first).ok()).flatten()
+    if u64::from(page.value.received) != page.value.total {
+        return Stated::Several;
+    }
+    let rows = || {
+        page.value
+            .records
+            .iter()
+            .filter(|row| row.structure.is_some())
+    };
+    let structures: std::collections::BTreeSet<_> =
+        rows().filter_map(|row| row.structure.as_deref()).collect();
+    match (structures.len(), rows().next()) {
+        (0, _) | (_, None) => Stated::None,
+        (1, Some(row)) => Text::new(&row.id).map_or(Stated::None, Stated::One),
+        _ => Stated::Several,
+    }
 }
