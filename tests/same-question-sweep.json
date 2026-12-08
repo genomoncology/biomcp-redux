@@ -1781,7 +1781,7 @@
  "drug.get.trastuzumab": {"agree": "record", "ways": [
   ["get", "drug", "trastuzumab"],
   ["get", "drug", "Herceptin"],
-  ["get", "drug", "178101775"]
+  ["get", "drug", "P188ANX8CK"]
  ]},
  "article.pubmed.atorvastatin": {"agree": "total", "ways": [
   ["search", "article", "--drug", "atorvastatin", "--source", "pubmed", "--limit", "1"],

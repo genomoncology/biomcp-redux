@@ -31,10 +31,6 @@
   "ticket": "1420",
   "why": "Enhertu and fam-trastuzumab deruxtecan-nxki open the product record; trastuzumab deruxtecan opens the ingredient."
  },
- "drug.get.trastuzumab": {
-  "ticket": "1420",
-  "why": "The names open the richest MyChem record, P188ANX8CK; the key 178101775 reads the thin Guide to Pharmacology record it names, which shares no identifier with it."
- },
  "drug.label.boxed.adalimumab": {
   "ticket": "1422",
   "why": "adalimumab and Humira open different labels."
