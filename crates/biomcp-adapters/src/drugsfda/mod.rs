@@ -115,10 +115,7 @@ const REFERENCE_GROUP: usize = 40;
 /// The applications among `applications` that Drugs@FDA marks as a Reference Listed Drug: one
 /// with a product whose `reference_drug` is "Yes", the Orange Book designation. Each group of
 /// numbers is one search, paged whole; a refused record fails the read, since it may be one.
-pub fn reference_listed(
-    leg: &Leg<'_>,
-    applications: &[Text],
-) -> Result<Vec<String>, RequestError> {
+pub fn reference_listed(leg: &Leg<'_>, applications: &[Text]) -> Result<Vec<String>, RequestError> {
     let mut found = Vec::new();
     for group in applications.chunks(REFERENCE_GROUP) {
         let numbers: Vec<String> = group.iter().map(|a| literal(a.as_str())).collect();

@@ -290,8 +290,7 @@ fn named(names: &[String]) -> String {
 }
 
 fn reason_among(candidates: &[(Rank, DrugHeader)]) -> Option<Box<str>> {
-    let (((name, reference, copy, Reverse(date), _), chosen), others) =
-        candidates.split_first()?;
+    let (((name, reference, copy, Reverse(date), _), chosen), others) = candidates.split_first()?;
     if others.is_empty() {
         return None;
     }
@@ -332,7 +331,10 @@ fn reason_among(candidates: &[(Rank, DrugHeader)]) -> Option<Box<str>> {
     }
     if referenced > 1 {
         steps.push(if *copy == 0 {
-            format!("{original} of those {} from the original packager", if original == 1 { "is" } else { "are" })
+            format!(
+                "{original} of those {} from the original packager",
+                if original == 1 { "is" } else { "are" }
+            )
         } else {
             "all of those are repackaged copies".into()
         });
@@ -341,7 +343,12 @@ fn reason_among(candidates: &[(Rank, DrugHeader)]) -> Option<Box<str>> {
         let date = if *date == 0 {
             "no effective date".to_owned()
         } else {
-            format!("{}-{:02}-{:02}", date / 10_000, date / 100 % 100, date % 100)
+            format!(
+                "{}-{:02}-{:02}",
+                date / 10_000,
+                date / 100 % 100,
+                date % 100
+            )
         };
         steps.push(if newest == 1 {
             format!("it has the most recent effective date, {date}")
