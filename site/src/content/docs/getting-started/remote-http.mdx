@@ -4,7 +4,7 @@ description: Serve BioMCP 1.0 over streamable HTTP with biomcp serve --http, cho
 goal: The reader starts the HTTP MCP server on the right address, checks it, and knows what HTTP clients can and cannot do.
 reader: A developer or administrator serving BioMCP to MCP clients over a network
 kind: how-to
-verified: 2026-11-10
+verified: 2026-12-08
 ---
 import Example from '../../../components/Example.astro';
 import Fact from '../../../components/Fact.astro';
@@ -63,6 +63,12 @@ Run the server on loopback and let your reverse proxy handle TLS and authenticat
 For a multi-task `--hosted` deployment, give every core process the same `BIOMCP_TRIAL_CONTINUATION_KEY` through private deployment configuration. The setting takes 32 random bytes encoded as URL-safe Base64 without padding. With it, each task can verify a [continuation](/concepts/glossary/#continuation) created by another task and apply the current source and credential policy. Without it, each continuation requires its original store, as it does in the ordinary CLI.
 
 The portable binding lasts up to one day. The registry can reject its cursor sooner. If a continuation fails after key rotation, a change of store, or a registry rejection, submit the original search again from the first page.
+
+## How many calls run at once
+
+A server runs a fixed number of tool calls at once: 8 over HTTP, set with `--http-max-calls` or `http_max_calls`, and 32 over stdio, set with `mcp_max_calls`. A call over the limit waits its turn in arrival order for up to `mcp_queue_wait_seconds`, 10 seconds by default. A call that cannot get a turn in time, or that finds the stdio queue full (`mcp_queue_max_calls`, 128), gets an MCP error with code `-31000` that says "Tool capacity exceeded" and gives `retry_after_seconds`. The [settings reference](/reference/settings/) lists these settings.
+
+<Example id="serve-call-limit" />
 
 ## What HTTP clients cannot do
 

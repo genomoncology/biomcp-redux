@@ -4,7 +4,7 @@ description: How BioMCP 1.0 stores source bundles and cached replies, how to syn
 goal: The reader synchronizes the bundles they need, runs a command offline, forces a fresh request, and cleans expired cache entries.
 reader: A BioMCP user preparing a machine, working without a network, or troubleshooting stale data
 kind: how-to
-verified: 2026-12-03
+verified: 2026-12-08
 ---
 import Example from '../../components/Example.astro';
 import Fact from '../../components/Fact.astro';
@@ -29,6 +29,10 @@ The reply gives the rows and bytes stored. A sync replaces the whole bundle at o
 
 Local replies can return a bundle past its refresh date with state `stale`. Hosted replies give the retrieval date of the stored copy.
 
+A reply keeps three kinds of date apart. The publisher's dataset date, when the source states one, comes in a source notice. The copy BioMCP used is described in the source entry's `copies`: its `origin` is `live` for a request made for this command, `cache` for a stored reply or bundle, `bundled` for data shipped with BioMCP, or `archive` for a saved recording, with the time it was acquired. Dates inside a record, such as an evaluation date, belong to the record. The reply flags publisher data older than `source_data_max_age_days`, 365 days by default.
+
+<Example id="source-dates" />
+
 ## 2. Work offline
 
 `--offline` sends no request. Bundles and cached replies still answer. A source that would need the network reports `failed` with reason `offline`:
@@ -47,7 +51,7 @@ The first command answered from the HGNC bundle and a cached MyGene.info reply. 
 
 <Example id="store-clean" />
 
-Each count is what this run removed. The HTTP server refuses `store clean` and `sync`.
+Each count is what this run removed. The HTTP server refuses `store clean` and `sync`. [Saved searches and lists](/how-to/saved-work/) live in the data folder, not the store, so `store clean` never removes them.
 
 ## Verify
 

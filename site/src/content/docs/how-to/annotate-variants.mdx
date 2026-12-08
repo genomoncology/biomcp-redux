@@ -4,7 +4,7 @@ description: Use BioMCP 1.0 to find a variant from a gene and protein change, no
 goal: The reader turns BRAF V600E into exact identifiers, normalizes its HGVS, and reads source assertions and population counts with their sources.
 reader: A researcher, variant curator or agent builder who starts from a gene and protein change or an HGVS string
 kind: how-to
-verified: 2026-11-10
+verified: 2026-12-08
 ---
 import Example from '../../../components/Example.astro';
 import Fact from '../../../components/Fact.astro';
@@ -51,6 +51,10 @@ The `clinvar` section returns ClinVar's records for the allele. Here `jq` keeps 
 
 Each row keeps ClinVar's own domain, classification and record. The full reply adds the review status, the date evaluated and the condition for each submission. `biomcp variant assertions clinvar:13961 --source clinvar` pages every assertion.
 
+Some ClinVar records describe a haplotype, several alleles on one chromosome, rather than one allele. `variant assertions` keeps ClinVar's own kind, version, chromosome count and member alleles in order. `--assertion` and `--version` read one archived record version:
+
+<Example id="variant-haplotype" />
+
 ## 5. Read CIViC molecular profiles
 
 <Example id="variant-civic" />
@@ -62,6 +66,8 @@ Each row keeps ClinVar's own domain, classification and record. The full reply a
 The [get variant reference](/reference/commands/get-variant/#sections) lists the available sections. The [variant normalization reference](/reference/commands/variant-normalize/) describes the supported services.
 
 `variant recurrence ID --source cbioportal --gene GENE --study ID --profile ID --sample-set ID` counts samples with the variant in one cBioPortal study. BioMCP verifies that the sample list belongs to the requested study before fetching mutations. An unknown, malformed or mismatched list yields no recurrence count. A verified list can still have an unknown total sample count.
+
+<Example id="variant-recurrence" />
 
 ## Verify
 

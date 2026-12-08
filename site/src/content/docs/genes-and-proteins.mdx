@@ -4,7 +4,7 @@ description: Use BioMCP 1.0 to read a gene from HGNC with ClinGen, gnomAD, Human
 goal: The reader reads a gene card and its sections, moves to its protein and domains, and lists the members of a pathway.
 reader: A researcher or agent builder who starts from a gene symbol
 kind: how-to
-verified: 2026-10-27
+verified: 2026-12-08
 ---
 import Example from '../../components/Example.astro';
 import Fact from '../../components/Fact.astro';
@@ -22,7 +22,7 @@ The [quickstart](/getting-started/first-query/#3-get-one-record) reads the BRAF 
 
 ## 2. Add sections
 
-Each section reads one source. ClinGen gene-disease validity:
+Each section reads one source, and one call can name several, such as `get gene BRAF pathways constraint`; [ask for several sections](/concepts/progressive-disclosure/#ask-for-less-or-for-several-sections) shows the reply. ClinGen gene-disease validity:
 
 <Example id="gene-clingen" />
 

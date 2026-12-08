@@ -1,10 +1,10 @@
 ---
 title: Give a shell agent the BioMCP skill
-description: Install the BioMCP 1.0 skill into an agent's skills folder so an agent that runs shell commands can use the biomcp command without an MCP server.
+description: Install the BioMCP 1.0 skill into an agent's skills folder so an agent that runs shell commands can use the biomcp command without an MCP server, or read the same skill from the MCP server.
 goal: The reader installs the BioMCP skill for a shell agent, checks it is current, and lists its worked examples.
 reader: A developer whose agent runs shell commands, such as Claude Code or another coding agent
 kind: how-to
-verified: 2026-10-27
+verified: 2026-12-08
 ---
 import Example from '../../../../components/Example.astro';
 
@@ -29,6 +29,14 @@ Point `DIR` at your agent's configuration directory, such as `~/.claude`. Existi
 <Example id="skill-list" lines={8} />
 
 The list continues with the rest of the worked examples.
+
+## Read the skill over MCP
+
+An agent connected to the MCP server does not need the install step. The server serves the same skill, `biomcp-research`, over stdio and HTTP: clients that support Skills over MCP discover it, and any client can list and read its Markdown resources, starting at `skill://biomcp-research/SKILL.md`:
+
+<Example id="mcp-skill-resources" />
+
+A hosted server lists only the worked examples its source policy allows. Set `"mcp_skills": false` in `config.json` to stop serving the skill; see the [MCP server reference](/reference/mcp-server/).
 
 ## Next
 

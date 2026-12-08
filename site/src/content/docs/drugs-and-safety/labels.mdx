@@ -1,10 +1,10 @@
 ---
 title: Read a drug's FDA label
-description: Use BioMCP 1.0 to find a drug's openFDA label by brand name, list the label's headings, and read one heading's text as the label prints it.
-goal: The reader finds a drug's openFDA label, lists its headings and reads the text of one heading.
+description: Use BioMCP 1.0 to find a drug's openFDA label by brand name, list the label's headings, read one heading's text as the label prints it, and see how a label is chosen by name.
+goal: The reader finds a drug's openFDA label, lists its headings, reads the text of one heading, and knows how BioMCP chooses a label for a name.
 reader: A researcher, pharmacist or agent builder who needs the text of an FDA drug label
 kind: how-to
-verified: 2026-11-10
+verified: 2026-12-08
 ---
 import Example from '../../../components/Example.astro';
 
@@ -29,6 +29,22 @@ Each heading is one command. The text stays as the label prints it:
 <Example id="drug-label-text" />
 
 The filter prints the label's revision date, the length of the heading's text and its first sentence. Drop the `jq` filter to see the whole reply.
+
+## 3. Look up a label by name
+
+`get drug NAME label` reads a label without a set ID. A generic name often matches hundreds of labels, so BioMCP picks one and says which and why. The reply's `name_resolution.ranking` states the order it used, and `name_resolution.reason` says why this label won and how many others share the name. `route` lists the routes openFDA states for the label, such as `TOPICAL` or `ORAL`.
+
+When the chosen label lacks the heading you asked for, the reply is `partial`. Its `hint` says how many of the other labels under the name carry that heading, and `next` reads the first of them:
+
+<Example id="label-by-name" status="partial" />
+
+The chosen label, a topical product, has no boxed warning; 26 of the 279 minoxidil labels do. Run a `next` command to read one of them, or pick a label from `name_resolution.alternatives`.
+
+When no label carries a brand name whole, BioMCP reads the labels whose brand begins with it, or the label of the ingredient Drugs@FDA lists for the brand. The reason says so, and the reply is `partial` because the label is not an exact match for the name you typed:
+
+<Example id="label-brand-prefix" status="partial" />
+
+To read one exact label, use its set ID as in step 2.
 
 ## Verify
 

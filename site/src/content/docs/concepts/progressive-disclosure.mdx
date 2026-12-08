@@ -4,7 +4,7 @@ description: The BioMCP 1.0 command grammar explained, with search, get, section
 goal: The reader can predict the command for a new question from the grammar, and knows how BioMCP picks a source.
 reader: A BioMCP user or agent builder who finished the quickstart
 kind: explanation
-verified: 2026-10-27
+verified: 2026-12-08
 ---
 import Example from '../../../components/Example.astro';
 import EnvelopeTable from '../../../components/EnvelopeTable.astro';
@@ -29,6 +29,10 @@ An entity is a kind of record. BioMCP <Fact k="version" /> has <Fact k="counts.e
 ## Search finds, get reads
 
 `search` takes words or filters and returns a page of short rows. `get` takes an exact identifier or a name and returns one record. A search row carries the identifier you pass to `get`.
+
+An identifier works in the spellings people type. Letter case, spaces around it, a redundant `PMID:` or `doi:` prefix and an ontology's web spelling, such as `MONDO_0005105`, all read the same record as the usual form:
+
+<Example id="id-spellings" />
 
 ## Sections disclose more
 

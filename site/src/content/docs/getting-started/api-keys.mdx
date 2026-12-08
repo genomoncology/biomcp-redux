@@ -4,7 +4,7 @@ description: Set, list and remove BioMCP 1.0 source keys with biomcp key set, se
 goal: The reader finds the configuration file, sets or removes a source key, and knows which sources need a key.
 reader: A BioMCP user with a key for a source, a commercial user, or anyone on a company network
 kind: how-to
-verified: 2026-10-27
+verified: 2026-12-08
 ---
 import Example from '../../../components/Example.astro';
 import Fact from '../../../components/Fact.astro';
@@ -46,6 +46,8 @@ Every key, its environment variable and the sources that take it:
 <KeyTable />
 
 A source marked Required sends no request without its key and reports `skipped` with reason `no-key`. The variant `alphagenome` section uses its own source key. Get each key from its publisher under the publisher's terms.
+
+`biomcp key check SOURCE` sends one request to the publisher with your stored key and says whether the key works, and why when it does not. See the [key check reference](/reference/commands/key-check/).
 
 ## Other settings
 
