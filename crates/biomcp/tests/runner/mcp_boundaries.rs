@@ -249,6 +249,22 @@ fn hidden_file_in_folder(env: &Environment) -> Check {
     }
     Ok(())
 }
+fn hidden_destination(env: &Environment, path: &std::path::Path) -> Check {
+    for mut args in [
+        vec!["article", "text", "PPR1295425"],
+        vec!["article", "supplement", "28944238", "MGG3-5-553-s002.xlsx"],
+        vec!["article", "pdf", "28944238"],
+        vec!["trial", "document", "NCT04303780", "SAP_001.pdf"],
+    ]
+    .map(|args| args.into_iter().map(str::to_owned).collect::<Vec<_>>())
+    {
+        args.extend(["--save".into(), path.to_string_lossy().into_owned()]);
+        let value = super::mcp::call_with_globals(env, &args, true, &[])?;
+        refusal(&value, "usage.arguments")?;
+        assert!(!path.exists(), "MCP created a hidden destination");
+    }
+    Ok(())
+}
 fn hidden_cwd(env: &Environment) -> Check {
     let cwd = env.root().join(".cwd");
     fs::create_dir(&cwd)?;
