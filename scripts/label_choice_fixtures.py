@@ -71,15 +71,19 @@ def record(biomcp, folder, step, scratch):
 
 def fill(biomcp, folder, plan, out, scratch):
     """Fetch live the reference-drug lookups a replay of the folder asks for and lacks."""
-    source = os.path.join('tests', 'replies', folder)
     dest = os.path.join(out, folder)
+    # Replay from a copy that gains each filled reply, since a lookup paged in several requests
+    # asks for the next only after the one before it answers.
+    source = os.path.join(scratch, 'fill', folder)
+    shutil.copytree(os.path.join('tests', 'replies', folder), source)
     originals = {}
-    for index, args in enumerate(plan['commands']):
-        observed = os.path.join(scratch, f'{folder.replace("/", "_")}-{index}.jsonl')
+    runs = [(index, args) for index, args in enumerate(plan['commands']) for _ in range(5)]
+    for attempt, (index, args) in enumerate(runs):
+        observed = os.path.join(scratch, f'{folder.replace("/", "_")}-{attempt}.jsonl')
         env = {key: os.environ[key] for key in PASSED if key in os.environ}
         env['HOME'] = os.path.join(scratch, 'home')
         subprocess.run([biomcp, '--replay', source, '--case-cache',
-                        os.path.join(scratch, f'cache-{folder.replace("/", "_")}-{index}'),
+                        os.path.join(scratch, f'cache-{folder.replace("/", "_")}-{attempt}'),
                         '--observe', observed, *args], env=env, capture_output=True)
         urls = []
         if os.path.exists(observed):
@@ -91,7 +95,7 @@ def fill(biomcp, folder, plan, out, scratch):
         for url in urls:
             key = hashlib.sha256(b'GET\0' + url.encode()).hexdigest()
             relative = os.path.join('drugsfda', key + '.json')
-            if os.path.exists(os.path.join(source, relative)) or relative in originals:
+            if os.path.exists(os.path.join(source, relative)):
                 continue
             try:
                 with urllib.request.urlopen(url, timeout=60) as reply:
@@ -104,10 +108,11 @@ def fill(biomcp, folder, plan, out, scratch):
                 'body': {'kind': 'json', 'value': value}}]}
             originals[relative] = {'url': url, 'status': status,
                                    'sha256': body_hash(recording['exchanges'][0])}
-            os.makedirs(os.path.join(dest, 'drugsfda'), exist_ok=True)
-            with open(os.path.join(dest, relative), 'w') as handle:
-                json.dump(recording, handle, indent=2)
-                handle.write('\n')
+            for root in (dest, source):
+                os.makedirs(os.path.join(root, 'drugsfda'), exist_ok=True)
+                with open(os.path.join(root, relative), 'w') as handle:
+                    json.dump(recording, handle, indent=2)
+                    handle.write('\n')
             print(f'FILLED {folder} #{index}: {url}', flush=True)
     os.makedirs(dest, exist_ok=True)
     with open(os.path.join(dest, 'provenance-1422.json'), 'w') as handle:
