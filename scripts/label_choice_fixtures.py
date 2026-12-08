@@ -103,7 +103,7 @@ def fill(biomcp, folder, plan, out, scratch):
             if os.path.exists(os.path.join(source, relative)):
                 continue
             try:
-                with urllib.request.urlopen(url, timeout=60) as reply:
+                with urllib.request.urlopen(url) as reply:
                     status, data, media = reply.status, reply.read(), reply.headers.get('Content-Type')
             except urllib.error.HTTPError as error:
                 status, data, media = error.code, error.read(), error.headers.get('Content-Type')
