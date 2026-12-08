@@ -40,7 +40,7 @@ fn record_as(cx: &Ctx<'_>, name: &Text, input: &Text, out: &mut Outcome, salt: b
         return Found::Nothing;
     }
     if salt
-        && let Some(base) = card.header.name.as_ref().and_then(|own| molecule(own))
+        && let Some(base) = card.header.name.as_ref().and_then(molecule)
         && let based @ Found::Names { .. } = record_as(cx, &base, input, out, false)
     {
         return based;
