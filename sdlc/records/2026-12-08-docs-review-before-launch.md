@@ -10,7 +10,7 @@ Two things block launch that are not on the site. The hosted service would still
 
 - Docs line: `origin/ticket/1406-how-to-use-the-mcp` at 159a953. It is built here with `make site-build` (job j58396, exit 0): 597 pages, 10,135 anchors, 137 redirects and 201 old addresses checked, 733 Markdown twins, `llms.txt`, and a 2.6 MB `llms-full.txt`.
 - Code: `origin/main` at f85b373. Job j58398 built the binary and dumped `biomcp help` for every command and entity. It also listed the MCP tools in default and typed mode and ran 13 live commands.
-- Hosting: biomcp-hosting `origin/main` at 68d6d11, `src/pages/`.
+- Hosting: the hosting repository at 68d6d11, `src/pages/`.
 - Target site: https://biomcp.org (not yet serving this build).
 - Pages read in full: README.md (both branches), index.mdx, getting-started/use-the-mcp.mdx, installation.mdx, first-query.mdx, mcp-clients.mdx, results.mdx, changes.mdx, drugs-and-safety.mdx (identity part), drugs-and-safety/labels.mdx, user-guide/drug.mdx, docs/reference/mcp-tools.md, `llms.txt`, and hosting home.html, support.html and tools.html.
 - Targeted reads: about 150 pages across how-to, reference, explanation and tutorial pages, and the sources, user-guide and reference/commands pages, done for the 174-feature check in the appendix.
