@@ -53,17 +53,19 @@ impl NamedGene {
         if let Some(source) = self.source {
             out.sources.insert(0, source);
         }
-        if several {
-            if out.status() == biomcp_types::Status::Complete {
-                status::item(out, true, false, true);
-            }
-            status::missing(out, at, Source::Hgnc, None);
+        // A name searched as typed without knowing what it means is never settled either.
+        let unsettled = failed
+            && matches!(
+                out.status(),
+                biomcp_types::Status::Complete | biomcp_types::Status::Absent
+            );
+        if !several && !unsettled {
+            return;
         }
-        // The name was searched as typed without knowing what it means: never settled.
-        if failed && matches!(out.status(), biomcp_types::Status::Complete | biomcp_types::Status::Absent) {
+        if unsettled || out.status() == biomcp_types::Status::Complete {
             status::item(out, true, false, true);
-            status::missing(out, at, Source::Hgnc, None);
         }
+        status::missing(out, at, Source::Hgnc, None);
     }
 }
 
