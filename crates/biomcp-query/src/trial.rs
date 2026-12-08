@@ -128,8 +128,6 @@ fn search<'a>(
         let missing = version.is_err() || error.is_some() || source.state == SourceState::Stale;
         let (found, identity_failed, unavailable) = item_state(earlier, result.is_ok(), missing);
         crate::status::item(&mut outcome, found, identity_failed, unavailable);
-        // A drug-name lookup that did not finish may have left records out (1420).
-        crate::drug::search_names::unfinished_lookup(&mut outcome, expanded.failed);
     };
     if let Ok(page) = result {
         if page.condition_word_mismatch {
@@ -148,6 +146,8 @@ fn search<'a>(
     }
     outcome.local = finish_version(&mut outcome, version, error);
     outcome.sources.push(source);
+    // A drug-name lookup that did not finish may have left records out (1420).
+    crate::drug::search_names::unfinished_lookup(&mut outcome, expanded.failed);
     outcome
 }
 fn version_and_sponsor_notice(
