@@ -21,6 +21,8 @@ steps:
       /status: complete
       /page/total: 0
       /sources/0/state: ok
+      /sources/0/notices/*/message:
+        includes: "No row names \"CD274\" whole: the biomarker filter matches FDA's own wording."
       /sources/1/source: hgnc
       /sources/1/state: failed
       /next/*/kind: {excludes: configure}
