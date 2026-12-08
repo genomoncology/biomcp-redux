@@ -59,7 +59,7 @@ pub(super) fn resolve_parts_from(
     if outs
         .first()
         .is_some_and(|out| out.status() == Status::Absent)
-        && let Some(found) = super::products::as_code(cx, queries, unsettled)
+        && let Some(found) = super::products::as_code(cx, queries)
     {
         return found;
     }

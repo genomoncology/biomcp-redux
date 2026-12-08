@@ -12,15 +12,16 @@ use biomcp_types::{
 
 /// The record the hyphenated form of a typed development code opens, named for the typed
 /// code, when it opens one.
-pub(super) fn as_code(
-    cx: &Ctx<'_>,
-    queries: &[DrugGet],
-    unsettled: &mut bool,
-) -> Option<Vec<Outcome>> {
+pub(super) fn as_code(cx: &Ctx<'_>, queries: &[DrugGet]) -> Option<Vec<Outcome>> {
     let query = queries.first()?;
     let typed = query.input().as_str();
-    let code = hyphenated(typed)?;
-    let found = renamed_parts(cx, queries, &code, unsettled)?;
+    let code = Text::new(&hyphenated(typed)?).ok()?;
+    // The full get drug path, so the hyphenated code opens what typing it opens.
+    let renamed = queries
+        .iter()
+        .map(|q| q.with_name(code.clone()).ok())
+        .collect::<Option<Vec<DrugGet>>>()?;
+    let found = crate::drug::get_parts(cx, &renamed);
     // The hyphenated code must open a record; a partial one keeps its own reason for partial.
     if !found
         .iter()
@@ -59,7 +60,7 @@ pub(in crate::drug) fn coded(
     if !found.iter().all(|out| out.status() == Status::Absent) {
         return None;
     }
-    as_code(cx, queries, &mut false)
+    as_code(cx, queries)
 }
 
 /// A development code's hyphenated form: letters, then digits and at most one letter, as
