@@ -4,10 +4,10 @@
   "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=%28%22IMCgp%20100%22%20OR%20%22IMCgp100%22%20OR%20%22ImmTAC%20IMCgpgp%20100%22%20OR%20%22kimmtrak%22%20OR%20%22tebentafusp%22%20OR%20%22Tebentafusp-tebn%22%29&format=json&resultType=lite&pageSize=100",
   "exchanges": [
     {
-      "fetched": 1796747023,
+      "fetched": 1796748077,
       "status": 200,
       "content_type": "application/json;charset=UTF-8",
-      "delay_ms": 13826,
+      "delay_ms": 1193,
       "retry_after_ms": null,
       "body": {
         "kind": "json",
