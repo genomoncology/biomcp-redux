@@ -21,7 +21,7 @@ impl schemars::JsonSchema for DrugGetCommand {
                         "Source ID or full brand or generic name (fda-dsc requires the communication UUID). ",
                         "Keep spaces in WHO references. ",
                         "Exact brands rank first. Drugs@FDA ranks NDA/BLA before ANDA, then earliest approval. ",
-                        "EMA uses earliest authorisation. Labels: own name, FDA reference, original packager, newest date; ties partial. ",
+                        "EMA uses earliest authorisation. Labels: own name, FDA reference; several products partial; packager, then newest. ",
                         "Others use search order. Replies show up to five alternatives and their total. ",
                         "Labels also take application numbers (e.g. NDA216340). ",
                         "Find that UUID with search drug NAME --source fda-dsc."

@@ -10,11 +10,15 @@ use biomcp_fetch::{Deadline, Leg, RequestError};
 use biomcp_types::{DrugGet, DrugHeader, DrugNameMatch, DrugSource, Source, SourceNotice, Status};
 use std::cmp::Reverse;
 
+mod reason;
+pub(super) use reason::reason;
+
 /// The label rule a name get applies, stated in every label name lookup.
 pub(super) const RANKING: &str = "own brand or generic name (exact brand first unless the name is \
      a generic; brand prefix only when none); then Orange Book Reference Listed Drug (Drugs@FDA) or \
-     Purple Book reference product, not its authorized generics; then original packager; then \
-     newest effective date; ties are partial, shown by set ID";
+     Purple Book reference product, not its authorized generics; labels of several applications \
+     are partial, the first by application number shown; within one application, original \
+     packager, then newest effective date; ties are partial, shown by set ID";
 
 /// The rank tier of a label no source marks as a reference drug or product.
 const NOT_REFERENCE: u8 = 1;
@@ -44,7 +48,7 @@ pub(super) fn prefix_candidate(row: &Record) -> Result<(Rank, DrugHeader), Reque
 }
 
 fn ranked(name: u8, row: &Record) -> Result<(Rank, DrugHeader), RequestError> {
-    let header = row.header()?;
+    let header = row.label_header()?;
     let effective = header.effective_date.map_or(0, |date| {
         u32::from(date.year()) * 10_000
             + u32::from(date.month().unwrap_or(0)) * 100
@@ -164,62 +168,120 @@ fn references(
         }
     }
     unmark(candidates);
-    candidates.sort_by(|a, b| a.0.cmp(&b.0));
+    arrange(candidates);
 }
 
-/// Outside the reference step a label sold under its generic name ranks as any other label.
-pub(super) fn unmark(candidates: &mut [(Rank, DrugHeader)]) {
-    for (rank, _) in candidates.iter_mut() {
-        if rank.1 == GENERIC_NAMED {
-            rank.1 = NOT_REFERENCE;
+/// The application a label belongs to, in stable application-number order: its numbers sorted
+/// by their digits, a label with none last.
+fn application(header: &DrugHeader) -> (u32, String) {
+    let digits = |number: &Text| {
+        number
+            .as_str()
+            .trim_start_matches(|c: char| c.is_ascii_alphabetic())
+            .parse::<u32>()
+            .unwrap_or(u32::MAX)
+    };
+    let mut numbers: Vec<&Text> = header.application_numbers.iter().collect();
+    numbers.sort_by_key(|number| (digits(number), number.as_str().to_owned()));
+    let key = numbers
+        .iter()
+        .map(|number| number.as_str())
+        .collect::<Vec<_>>()
+        .join(", ");
+    (numbers.first().map_or(u32::MAX, |n| digits(n)), key)
+}
+
+/// Order labels by the rule: name, reference, then application number, and within one
+/// application original packager, newest effective date and set ID. When the labels left after
+/// the reference step belong to several applications, the first label of each comes first, so
+/// the alternatives offer the other products before more labels of the chosen one.
+fn arrange(candidates: &mut [(Rank, DrugHeader)]) {
+    candidates.sort_by(|(a, x), (b, y)| {
+        (a.0, a.1, application(x), a.2, a.3, &a.4).cmp(&(b.0, b.1, application(y), b.2, b.3, &b.4))
+    });
+    let Some((name, reference)) = candidates.first().map(|(rank, _)| (rank.0, rank.1)) else {
+        return;
+    };
+    let left = candidates
+        .iter()
+        .take_while(|(rank, _)| (rank.0, rank.1) == (name, reference))
+        .count();
+    let mut seen = Vec::new();
+    let mut heads = Vec::new();
+    for (at, (_, header)) in candidates[..left].iter().enumerate() {
+        let key = application(header);
+        if !seen.contains(&key) {
+            seen.push(key);
+            heads.push(at);
         }
     }
+    if heads.len() < 2 {
+        return;
+    }
+    let mut order: Vec<usize> = heads.clone();
+    order.extend((0..left).filter(|at| !heads.contains(at)));
+    let reordered: Vec<(Rank, DrugHeader)> =
+        order.iter().map(|at| candidates[*at].clone()).collect();
+    candidates[..left].clone_from_slice(&reordered);
 }
 
-/// The applications Drugs@FDA marks as a Reference Listed Drug and the BLAs the Purple Book
-/// names as a reference product, or why they could not be read.
-fn designated(
-    cx: &Ctx<'_>,
-    fda: &[Text],
-    blas: &[String],
-    discovery: &mut Outcome,
-) -> Result<Vec<String>, String> {
-    let mut found = Vec::new();
-    if !fda.is_empty() {
-        let command = cx.fetch.command_deadline(cx.budget);
-        let leg = cx
-            .fetch
-            .leg(&drugsfda::SPEC, command.deadline())
-            .fresh(cx.fresh);
-        let read = drugsfda::reference_listed(&leg, fda);
-        let remaining = leg.command_remaining();
-        let attempt = status::source(Source::Drugsfda, leg.finish(), read.as_ref().err().copied());
-        command.finish(remaining);
-        if let Some(source) = discovery.sources.first_mut() {
-            source.notices.extend(attempt.notices);
+/// What the rule saw among the labels: the chosen label first.
+struct Analysis<'a> {
+    own: usize,
+    referenced: usize,
+    /// The first label of each application left after the reference step, in order.
+    products: Vec<&'a DrugHeader>,
+    /// Labels of the chosen label's application.
+    in_application: usize,
+    original: usize,
+    newest: usize,
+}
+
+fn analyse(candidates: &[(Rank, DrugHeader)]) -> Option<Analysis<'_>> {
+    let ((name, reference, copy, date, _), chosen) = candidates.first()?;
+    let own: Vec<&(Rank, DrugHeader)> = candidates.iter().filter(|(r, _)| r.0 == *name).collect();
+    let left: Vec<&(Rank, DrugHeader)> = own
+        .iter()
+        .copied()
+        .filter(|(r, _)| r.1 == *reference)
+        .collect();
+    let mut keys = Vec::new();
+    let mut products = Vec::new();
+    for &entry in &left {
+        let key = application(&entry.1);
+        if !keys.contains(&key) {
+            keys.push(key);
+            products.push(&entry.1);
         }
-        found.extend(read.map_err(|error| format!("Drugs@FDA: {error}"))?);
     }
-    if !blas.is_empty() {
-        let command = cx.fetch.command_deadline(cx.budget);
-        let leg = cx.fetch.leg(&purple_book::SPEC, command.deadline());
-        let names: Vec<&str> = blas.iter().map(String::as_str).collect();
-        let read = purple_book::reference_products(&leg, &names);
-        let remaining = leg.command_remaining();
-        drop(leg.finish());
-        command.finish(remaining);
-        found.extend(read.map_err(|error| format!("Purple Book: {error}"))?);
-    }
-    Ok(found)
+    let mine = application(chosen);
+    let same: Vec<&(Rank, DrugHeader)> = left
+        .iter()
+        .copied()
+        .filter(|(_, h)| application(h) == mine)
+        .collect();
+    let original: Vec<&(Rank, DrugHeader)> =
+        same.iter().copied().filter(|(r, _)| r.2 == *copy).collect();
+    let newest = original.iter().filter(|(r, _)| r.3 == *date).count();
+    Some(Analysis {
+        own: own.len(),
+        referenced: left.len(),
+        products,
+        in_application: same.len(),
+        original: original.len(),
+        newest,
+    })
 }
 
-/// Mark the reply partial when labels tie on every step of the rule, or when the reference
-/// step could not be read; the reason says which.
+/// Mark the reply partial when the labels left belong to several applications, when labels
+/// of one application tie on every step, or when the reference step could not be read; the
+/// reason says which.
 pub(super) fn settle(candidates: &[(Rank, DrugHeader)], out: &mut Outcome) {
     let unchecked = candidates
         .first()
         .is_some_and(|((_, reference, ..), _)| *reference == UNCHECKED);
-    if tied(candidates) < 2 && !unchecked {
+    let unsettled = analyse(candidates).is_some_and(|a| a.products.len() > 1 || a.newest > 1);
+    if !unsettled && !unchecked {
         return;
     }
     if out.status() == Status::Complete {
@@ -231,142 +293,6 @@ pub(super) fn settle(candidates: &[(Rank, DrugHeader)], out: &mut Outcome) {
         Source::OpenfdaLabel,
         None,
     );
-}
-
-/// How many labels share every step of the rule with the first.
-fn tied(candidates: &[(Rank, DrugHeader)]) -> usize {
-    let Some(((name, reference, copy, date, _), _)) = candidates.first() else {
-        return 0;
-    };
-    candidates
-        .iter()
-        .take_while(|((n, r, c, d, _), _)| (n, r, c, d) == (name, reference, copy, date))
-        .count()
-}
-
-/// Which label was chosen, how many labels match, and how each step of the rule narrowed
-/// them; none when only one label matched.
-pub(super) fn reason(candidates: &[(Rank, DrugHeader)]) -> Option<Box<str>> {
-    let chosen = reason_among(candidates);
-    let Some(names) = prefixed(candidates) else {
-        return chosen;
-    };
-    let found = format!(
-        "no label carries this name as a whole brand or generic name; {} {} a brand name that \
-         begins with it: {}",
-        candidates.len(),
-        if candidates.len() == 1 {
-            "label carries"
-        } else {
-            "labels carry"
-        },
-        named(&names)
-    );
-    Some(
-        match chosen {
-            Some(chosen) => format!("{found}; {chosen}"),
-            None => found,
-        }
-        .into(),
-    )
-}
-
-/// How many brand names a prefix match lists; a store brand or a word such as "Vicks" begins
-/// hundreds of brand names, and the reply keeps its byte ceiling.
-const NAMED: usize = 10;
-
-/// The first brand names, and how many more there are.
-fn named(names: &[String]) -> String {
-    let listed = names
-        .iter()
-        .take(NAMED)
-        .cloned()
-        .collect::<Vec<_>>()
-        .join(", ");
-    match names.len().saturating_sub(NAMED) {
-        0 => listed,
-        more => format!("{listed}, and {more} more"),
-    }
-}
-
-fn reason_among(candidates: &[(Rank, DrugHeader)]) -> Option<Box<str>> {
-    let (((name, reference, copy, Reverse(date), _), chosen), others) = candidates.split_first()?;
-    if others.is_empty() {
-        return None;
-    }
-    let total = candidates.len();
-    let count = |keep: &dyn Fn(&Rank) -> bool| candidates.iter().filter(|(r, _)| keep(r)).count();
-    let own = count(&|r| r.0 == *name);
-    let referenced = count(&|r| r.0 == *name && r.1 == *reference);
-    let original = count(&|r| (r.0, r.1, r.2) == (*name, *reference, *copy));
-    let newest = tied(candidates);
-    let (carry, its) = if own == 1 {
-        ("carries", "its")
-    } else {
-        ("carry", "their")
-    };
-    let mut steps = vec![if *name == PREFIX {
-        format!("{own} {carry} a brand name that begins with the asked name")
-    } else {
-        format!("{own} {carry} the asked name as {its} own brand or generic name")
-    }];
-    if own > 1 {
-        let kind = if chosen
-            .application_numbers
-            .iter()
-            .any(|number| number.as_str().starts_with("BLA"))
-        {
-            "the BLA the Purple Book names as the reference product"
-        } else {
-            "an application Drugs@FDA marks as the Orange Book Reference Listed Drug"
-        };
-        steps.push(match *reference {
-            0 => format!(
-                "{referenced} of those {} {kind}",
-                if referenced == 1 { "carries" } else { "carry" }
-            ),
-            UNCHECKED => "which of those is a reference drug or product could not be read, so none was preferred".into(),
-            _ => "none of those is marked a Reference Listed Drug in Drugs@FDA or a reference product in the Purple Book".into(),
-        });
-    }
-    if referenced > 1 {
-        steps.push(if *copy == 0 {
-            format!(
-                "{original} of those {} from the original packager",
-                if original == 1 { "is" } else { "are" }
-            )
-        } else {
-            "all of those are repackaged copies".into()
-        });
-    }
-    if original > 1 {
-        let date = if *date == 0 {
-            "no effective date".to_owned()
-        } else {
-            format!(
-                "{}-{:02}-{:02}",
-                date / 10_000,
-                date / 100 % 100,
-                date % 100
-            )
-        };
-        steps.push(if newest == 1 {
-            format!("it has the most recent effective date, {date}")
-        } else {
-            format!(
-                "{newest} share the most recent effective date, {date}, so they tie and the first by set ID is shown"
-            )
-        });
-    }
-    Some(
-        format!(
-            "chose {} ({}) of {total} labels: {}",
-            chosen.name.as_ref().map_or("", |n| n.as_str()),
-            chosen.id,
-            steps.join("; "),
-        )
-        .into(),
-    )
 }
 
 /// Apply the reference step, then recover a holder's label for a brand found only on

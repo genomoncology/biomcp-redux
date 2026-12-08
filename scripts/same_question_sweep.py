@@ -13,8 +13,9 @@ product's environment.
 Each group is then judged and prints one `SQ-GROUP` line. A reply that is `complete` or `absent`
 settles the question: a page settles it by its total, a count by its counted terms, a card by
 the records it names, and `absent` by naming none. A `partial` reply that names records is
-compared by them in a record group, since it still says which record it opened; its total is not
-compared (1415 review: Humira opened a biosimilar under a partial reply). A record is the same in
+compared by them in a record group, since it still says which record it opened, and by the records
+its name lookup offers as alternatives; its total is not compared (1415 review: Humira opened a
+biosimilar under a partial reply). A record is the same in
 two replies when they share any of its IDs other than an rsID, which names a position shared by
 several alleles (KRAS G12V and G12D share rs121913529); a record known only by rsIDs is matched
 by them. A failed reply, or a partial one that names no record, states why the question was not
@@ -257,6 +258,25 @@ def record_ids(result):
     return tuple(found), candidates
 
 
+def offered(result):
+    """The records a card's name lookup offers as alternatives, each by the ID its get names."""
+    found = []
+    level = [result]
+    while level:
+        node = level.pop()
+        if isinstance(node, list):
+            level.extend(node)
+        elif isinstance(node, dict):
+            resolution = node.get('name_resolution')
+            if isinstance(resolution, dict):
+                for step in resolution.get('alternatives') or ():
+                    args = step.get('args') if isinstance(step, dict) else None
+                    if isinstance(args, list) and len(args) > 2 and args[0] == 'get':
+                        found.append(frozenset([str(args[2])]))
+            level.extend(value for key, value in node.items() if key != 'name_resolution')
+    return tuple(found)
+
+
 def fetched(reply):
     """Whether a reply is an MCP fetch result, which carries no status."""
     return (isinstance(reply, dict) and 'status' not in reply and isinstance(reply.get('title'), str)
@@ -289,10 +309,12 @@ def answer(reply, rule):
     if status == 'absent':
         return ('absent',)
     if status == 'partial' and rule == 'record':
-        # Partial, so its records may be fewer or more than the answer: they count as candidates.
+        # Partial, so its records may be fewer or more than the answer: they count as candidates,
+        # with the records its name lookup offers as alternatives (1422: amlodipine opens Norvasc
+        # as one of several reference products and offers NORLIQVA).
         records, _ = record_ids(reply.get('result'))
         if records:
-            return ('records', records, True)
+            return ('records', records + offered(reply.get('result')), True)
     if status not in SETTLED:
         error = reply.get('error') if isinstance(reply.get('error'), dict) else {}
         missing = [row.get('reason') or row.get('source') for row in reply.get('incomplete') or ()
