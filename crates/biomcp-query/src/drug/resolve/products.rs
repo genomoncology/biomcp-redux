@@ -12,7 +12,7 @@ use biomcp_types::{
 
 /// The record the hyphenated form of a typed development code opens, named for the typed
 /// code, when it opens one.
-pub(super) fn as_code(cx: &Ctx<'_>, queries: &[DrugGet]) -> Option<Vec<Outcome>> {
+fn as_code(cx: &Ctx<'_>, queries: &[DrugGet]) -> Option<Vec<Outcome>> {
     let query = queries.first()?;
     let typed = query.input().as_str();
     let code = Text::new(&hyphenated(typed)?).ok()?;

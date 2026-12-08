@@ -29,10 +29,12 @@ pub(in crate::drug) fn get_parts(cx: &Ctx<'_>, queries: &[DrugGet]) -> Vec<Outco
         .iter()
         .map(DrugGet::name_candidate)
         .collect::<Option<Vec<_>>>();
-    if let Some(names) = names.filter(|names| !names.is_empty()) {
-        return get_key_or_name(cx, queries, &names);
-    }
-    get_named_parts(cx, queries)
+    let outcomes = match names.filter(|names| !names.is_empty()) {
+        Some(names) => get_key_or_name(cx, queries, &names),
+        None => get_named_parts(cx, queries),
+    };
+    // A code that opens nothing may be one MyChem states only hyphenated (1420 review).
+    resolve::coded(cx, queries, &outcomes).unwrap_or(outcomes)
 }
 
 fn get_key_or_name(cx: &Ctx<'_>, keys: &[DrugGet], names: &[DrugGet]) -> Vec<Outcome> {

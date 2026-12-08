@@ -56,13 +56,6 @@ pub(super) fn resolve_parts_from(
     if !products || !queries.first().is_some_and(super::combination::applies) {
         return outs;
     }
-    if outs
-        .first()
-        .is_some_and(|out| out.status() == Status::Absent)
-        && let Some(found) = super::products::as_code(cx, queries)
-    {
-        return found;
-    }
     // A name that opened no drug record of its own may be a combination product's (1420 review).
     if outs
         .first()

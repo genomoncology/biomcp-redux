@@ -211,13 +211,13 @@ pub use drug::{
     DrugRecallCard, DrugRecallClassification, DrugRecallCountUnit, DrugRecallHeader,
     DrugRecallPage, DrugRecords, DrugRegulatory, DrugRegulatoryContext, DrugRegulatoryPart,
     DrugSafetyCommunication, DrugSafetyCommunicationCard, DrugSafetyCommunicationPage,
-    DrugSafetyMatch, DrugSafetySignal, DrugSafetySignalPage, DrugSearch, DrugSection, SearchName,
+    DrugSafetyMatch, DrugSafetySignal, DrugSafetySignalPage, DrugSearch, DrugSection,
     DrugSectionBody, DrugSectionPart, DrugSectionReply, DrugSections, DrugSource, DrugTargets,
     DrugTargetsPart, DrugWhoCard, DrugWhoGet, DrugWhoPage, DrugWhoRow, DrugWithdrawal,
     DrugWithdrawalPage, DrugXrefs, DrugXrefsPart, LabelApplicationType, LabelHistorySection,
     LabelVersion, LabelVersionMatch, LabelVersionState, OPENFDA_LABEL_HEADINGS,
     PurpleBookDesignationCount, PurpleBookLicense, PurpleBookPresentation, PurpleBookProduct,
-    PurpleBookReference, WhoDateStatus, in_decision_window, openfda_label_field,
+    PurpleBookReference, SearchName, WhoDateStatus, in_decision_window, openfda_label_field,
 };
 
 pub use query::{CheckedQuery, QueryInvalid};
