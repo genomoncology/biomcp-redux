@@ -507,7 +507,7 @@ pub(super) const ALLOWED: &[(&str, &str)] = &[
     ),
     (
         "crates/biomcp-query/src/drug/label_choice_tests.rs",
-        "Keep authorized generics of a branded reference application and the labels of one OTC monograph apart in the private label rule, which no single recorded name reaches together.",
+        "Keep authorized generics and one OTC monograph's labels apart in the private label rule, which no one recorded name reaches.",
     ),
     (
         "crates/biomcp-query/src/drug/search_names_tests.rs",
