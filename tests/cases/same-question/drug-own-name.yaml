@@ -1,0 +1,110 @@
+{
+  "feature": "drug-mychem",
+  "story": "get drug hydrocortisone, prednisolone, calcium and zinc each open the MyChem record that carries that name as its own. MyChem scores a salt or ester higher for all four (hydrocortisone acetate, prednisolone phosphate, calcium chloride, zinc acetate), so the reply says the own-name record opened ahead of the higher-scored matches and keeps them as next reads; asking for the ester by name still opens the ester.",
+  "live_check": "public",
+  "verified": "Recorded live from the public sources on 2026-12-07 with scripts/same_question_sweep.py --record (pm jobs j57364 before the fix and j57372 after it). Before the fix, j57364 opened Hydrocortisone acetate, Prednisolone phosphate, Calcium chloride and Zinc acetate.",
+  "replay": "same-question/drug-own-name",
+  "steps": [
+    {
+      "run": [
+        "get",
+        "drug",
+        "hydrocortisone"
+      ],
+      "expect": {
+        "/status": "complete",
+        "/result/header/id": "JYGXADMDTFJGBT-VWUMJDOOSA-N",
+        "/result/header/name": "Hydrocortisone",
+        "/result/header/name_resolution/total": 4,
+        "/result/header/name_resolution/reason": "MyChem scored 1 other drug higher for this name; this record opens because it carries the name as its own, the others as a synonym or a salt form.",
+        "/result/header/name_resolution/alternatives/0/args": [
+          "get",
+          "drug",
+          "ALEXXDVDDISNDU-JZYPGELDSA-N",
+          "--source",
+          "mychem"
+        ]
+      },
+      "max_bytes": 5000
+    },
+    {
+      "run": [
+        "get",
+        "drug",
+        "hydrocortisone acetate"
+      ],
+      "expect": {
+        "/status": "complete",
+        "/result/header/id": "ALEXXDVDDISNDU-JZYPGELDSA-N",
+        "/result/header/name": "Hydrocortisone acetate"
+      },
+      "max_bytes": 3000
+    },
+    {
+      "run": [
+        "get",
+        "drug",
+        "prednisolone"
+      ],
+      "expect": {
+        "/status": "complete",
+        "/result/header/id": "OIGNJSKKLXVSLS-VWUMJDOOSA-N",
+        "/result/header/name": "Prednisolone",
+        "/result/header/name_resolution/total": 3,
+        "/result/header/name_resolution/reason": "MyChem scored 2 other drugs higher for this name; this record opens because it carries the name as its own, the others as a synonym or a salt form.",
+        "/result/header/name_resolution/alternatives/0/args": [
+          "get",
+          "drug",
+          "JDOZJEUDSLGTLU-VWUMJDOOSA-N",
+          "--source",
+          "mychem"
+        ]
+      },
+      "max_bytes": 3500
+    },
+    {
+      "run": [
+        "get",
+        "drug",
+        "calcium"
+      ],
+      "expect": {
+        "/status": "complete",
+        "/result/header/id": "OYPRJOBELJOOCE-UHFFFAOYSA-N",
+        "/result/header/name": "Calcium",
+        "/result/header/name_resolution/total": 3,
+        "/result/header/name_resolution/reason": "MyChem scored 2 other drugs higher for this name; this record opens because it carries the name as its own, the others as a synonym or a salt form.",
+        "/result/header/name_resolution/alternatives/0/args": [
+          "get",
+          "drug",
+          "UXVMQQNJUSDDNG-UHFFFAOYSA-L",
+          "--source",
+          "mychem"
+        ]
+      },
+      "max_bytes": 2200
+    },
+    {
+      "run": [
+        "get",
+        "drug",
+        "zinc"
+      ],
+      "expect": {
+        "/status": "complete",
+        "/result/header/id": "HCHKCACWOHOZIP-UHFFFAOYSA-N",
+        "/result/header/name": "Zinc",
+        "/result/header/name_resolution/total": 3,
+        "/result/header/name_resolution/reason": "MyChem scored 2 other drugs higher for this name; this record opens because it carries the name as its own, the others as a synonym or a salt form.",
+        "/result/header/name_resolution/alternatives/0/args": [
+          "get",
+          "drug",
+          "DJWUNCQRNNEAKC-UHFFFAOYSA-L",
+          "--source",
+          "mychem"
+        ]
+      },
+      "max_bytes": 2300
+    }
+  ]
+}
