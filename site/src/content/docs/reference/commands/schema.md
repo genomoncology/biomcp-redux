@@ -7,10 +7,10 @@ reader: A BioMCP user or agent checking one command
 sidebar:
   label: schema
 kind: reference
-verified: 2026-12-04
+verified: 2026-12-08
 ---
 
-List every schema identity and description with biomcp schema, or print one schema artifact with biomcp schema &lt;id&gt;.
+List every schema identity and description with biomcp schema, or print one schema artifact with biomcp schema ID.
 
 ## Usage
 

@@ -8,7 +8,7 @@ reader: A BioMCP user checking one data source
 sidebar:
   label: fda-dsc
 kind: reference
-verified: 2026-12-04
+verified: 2026-12-08
 ---
 
 import Example from '../../../components/Example.astro';
@@ -25,22 +25,7 @@ BioMCP searches FDA Drug Safety Communications by title, linked drug names or av
 
 ## Example
 
-Inspect the source registry without a network request:
-
-```sh
-biomcp --offline health | jq '.result.sources[] | select(.source == "fda-dsc") | {source, use, state, reason}'
-```
-
-Output:
-
-```json
-{
-  "source": "fda-dsc",
-  "use": "open",
-  "state": "failed",
-  "reason": "offline"
-}
-```
+<Example id="src-fda-dsc" />
 
 ## Commands
 

@@ -1,7 +1,7 @@
 {
   "commands": [
     {
-      "description": "search: Search source records by entity and checked filters.\nget: Retrieve one entity and its source sections.\nauthor: Read papers attributed to a source author record.\ncell-line: Read source cell line assay counts.\nprotein: Read protein sequences, features and source relationships.\npathway: Read pathway genes and source events.\narticle: Read article text, references, citations and files.\ntrial: Read trial groups and public documents.\nvariant: Read source variant assertions, populations and recurrence.\nsync: Synchronize a local source bundle.\nskill: Read embedded guidance and worked examples\nsource: List source names as JSON\nversion: Print version; --verbose adds build and path provenance\nmcp-config: Print MCP configuration with this executable’s absolute path\nhealth: Report source terms and bounded reachability.\nstore: Manage local cached replies and snapshots.\nkey: Register and manage source credentials without showing values.\nserve: Serve MCP over standard input or HTTP.\nschema: List every schema identity and description with biomcp schema, or print one schema artifact with biomcp schema <id>.\nhelp: Describe commands and their arguments.\nListed choices accept any letter case; replies use their listed spelling.\nOptions are local to the command and independent of source selection.",
+      "description": "search: Search source records by entity and checked filters.\nget: Retrieve one entity and its source sections.\nauthor: Read papers attributed to a source author record.\ncell-line: Read source cell line assay counts.\nprotein: Read protein sequences, features and source relationships.\npathway: Read pathway genes and source events.\narticle: Read article text, references, citations and files.\ntrial: Read trial groups and public documents.\nvariant: Read source variant assertions, populations and recurrence.\nsync: Synchronize a local source bundle.\nskill: Read embedded guidance and worked examples\nsource: List source names as JSON\nversion: Print version; --verbose adds build and path provenance\nmcp-config: Print MCP configuration with this executable’s absolute path\nhealth: Report source terms and bounded reachability.\nstore: Manage local cached replies and snapshots.\nkey: Register and manage source credentials without showing values.\nserve: Serve MCP over standard input or HTTP.\nschema: List every schema identity and description with biomcp schema, or print one schema artifact with biomcp schema ID.\nhelp: Describe commands and their arguments.\nListed choices accept any letter case; replies use their listed spelling.\nOptions are local to the command and independent of source selection.",
       "arguments": [
         {
           "name": "--format",
@@ -17,6 +17,12 @@
         {
           "name": "--disable-sources",
           "description": "Exclude source names or source terms groups. Value form: string; example: --disable-sources civic.",
+          "value_type": "string",
+          "required": false
+        },
+        {
+          "name": "--fields",
+          "description": "Keep only these row fields, or dotted paths inside them, of a search or a named section. Value form: string; example: --fields nct_id,title.",
           "value_type": "string",
           "required": false
         },
@@ -3889,7 +3895,7 @@
         },
         {
           "name": "input",
-          "description": "Source ID or full brand or generic name (fda-dsc requires the communication UUID). Keep spaces in WHO references. Exact brands rank first. Drugs@FDA ranks NDA/BLA before ANDA, then earliest approval. EMA uses earliest authorisation. Others use search order. Replies show up to five alternatives and their total. Labels also take application numbers (e.g. NDA216340). Find that UUID with search drug NAME --source fda-dsc. A generic input can match a source name with one trailing salt or ester term: mesylate, hydrochloride, sodium, potassium, calcium, sulfate, maleate, tartrate, citrate, phosphate, acetate, besylate, fumarate, succinate, tosylate, bromide, chloride. Brands identical to their ingredient count as generic. USAN: https://www.ama-assn.org/about/united-states-adopted-names-usan/united-states-adopted-names-naming-guidelines\nForm: get drug INPUT SECTION...; not --input.",
+          "description": "Source ID or full brand or generic name (fda-dsc requires the communication UUID). Keep spaces in WHO references. Exact brands rank before generics; Drugs@FDA then ranks NDA/BLA before ANDA and earliest approval, EMA earliest authorisation. MyChem first puts a record carrying the name as its own before salt forms and synonyms, then the higher score. Other sources keep their own order. The reply states its ranking and shows up to five alternatives and their total. Labels also take application numbers (e.g. NDA216340). Find that UUID with search drug NAME --source fda-dsc. A generic input can match a source name with one trailing salt or ester term: mesylate, hydrochloride, sodium, potassium, calcium, sulfate, maleate, tartrate, citrate, phosphate, acetate, besylate, fumarate, succinate, tosylate, bromide, chloride. Brands identical to their ingredient count as generic. USAN: https://www.ama-assn.org/about/united-states-adopted-names-usan/united-states-adopted-names-naming-guidelines\nForm: get drug INPUT SECTION...; not --input.",
           "value_type": "string",
           "required": true,
           "position": 0
@@ -7596,7 +7602,7 @@
       "command": [
         "schema"
       ],
-      "description": "List every schema identity and description with biomcp schema, or print one schema artifact with biomcp schema <id>.",
+      "description": "List every schema identity and description with biomcp schema, or print one schema artifact with biomcp schema ID.",
       "reply_schemas": [
         "biomcp.schema-catalog/5"
       ],

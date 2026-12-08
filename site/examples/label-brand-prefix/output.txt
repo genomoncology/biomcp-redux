@@ -1,0 +1,15 @@
+{
+  "status": "partial",
+  "incomplete": [
+    {
+      "at": "/result/identity/name_resolution/reason",
+      "source": "openfda-label"
+    }
+  ],
+  "chosen": "WELLBUTRIN XL",
+  "route": [
+    "ORAL"
+  ],
+  "reason": "no label carries this name as a whole brand or generic name; 2 labels carry a brand name that begins with it: WELLBUTRIN XL, WELLBUTRIN SR; chose WELLBUTRIN XL (a435da9d-f6e8-4ddc-897d-8cd2bf777b21), a brand-name NDA/BLA label from its original packager listing 2 numbered indications; 1 other label shares this name: 1 brand-name NDA/BLA labels",
+  "text": "WARNING: SUICIDAL THOUGHTS AND BEHAVIORS SUICIDALITY AND ANTIDEPRESSANT DRUGS Antidepressants increased the risk of suic..."
+}

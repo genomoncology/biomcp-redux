@@ -8,7 +8,7 @@ reader: A BioMCP user checking one data source
 sidebar:
   label: gencc
 kind: reference
-verified: 2026-12-04
+verified: 2026-12-08
 ---
 
 import Example from '../../../components/Example.astro';
@@ -26,22 +26,7 @@ Read GenCC gene–disease submissions in the gencc section of a gene. A [bundle]
 
 ## Example
 
-Inspect the source registry without a network request:
-
-```sh
-biomcp --offline health | jq '.result.sources[] | select(.source == "gencc") | {source, use, state, reason}'
-```
-
-Output:
-
-```json
-{
-  "source": "gencc",
-  "use": "open",
-  "state": "skipped",
-  "reason": "offline"
-}
-```
+<Example id="src-gencc" />
 
 ## Commands
 

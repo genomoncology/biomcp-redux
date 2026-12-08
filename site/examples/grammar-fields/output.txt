@@ -1,0 +1,18 @@
+{
+  "status": "complete",
+  "fields": [
+    "nct_id",
+    "title"
+  ],
+  "items": [
+    {
+      "nct_id": "NCT07177638",
+      "title": "A Community-based Educational Initiative to Raise Awareness of Melanoma and Other Skin Cancers."
+    },
+    {
+      "nct_id": "NCT01209299",
+      "title": "Biomarkers in Predicting Response to Chemotherapy in Patients With Advanced or Metastatic Melanoma Previously Treated With Carboplatin and Paclitaxel With or Without Sorafenib Tosylate"
+    }
+  ],
+  "next_keeps": "--fields=nct_id,title"
+}

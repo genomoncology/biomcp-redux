@@ -1,0 +1,2 @@
+{"typed":"trastuzumab","id":"178101775","name":"trastuzumab","type":"antibody"}
+{"typed":"Herceptin","id":"178101775","name":"trastuzumab","type":"antibody"}

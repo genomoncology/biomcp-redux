@@ -1,0 +1,54 @@
+{
+  "status": "complete",
+  "total": 91,
+  "items": [
+    {
+      "recall_number": "D-0657-2026",
+      "classification": "Class II",
+      "status": "Ongoing",
+      "initiated": "2026-06-12"
+    },
+    {
+      "recall_number": "D-0328-2025",
+      "classification": "Class II",
+      "status": "Ongoing",
+      "initiated": "2025-03-13"
+    }
+  ],
+  "names_searched": [
+    "Glucophage",
+    "METFORMIN HYDROCHLORIDE",
+    "EX404",
+    "Diabex",
+    "EX-404",
+    "Metsol",
+    "Orabet",
+    "Riomet",
+    "LA-6023",
+    "Milform",
+    "Neodipa",
+    "Apophage",
+    "Fortamet",
+    "Glumetza",
+    "Benofomin",
+    "Glyformin",
+    "NSC-91485",
+    "Riomet er",
+    "Walaphage",
+    "Bolamyn sr",
+    "Diabefagos",
+    "Glucaminol",
+    "Ledermetin",
+    "Metabet sr",
+    "Siamformet",
+    "Diagemet xl",
+    "Glucient sr",
+    "Sukkarto sr",
+    "Glucamet 500",
+    "Glucamet 850",
+    "METFORMIN",
+    "Metformina",
+    "Metformine",
+    "Metformin extended release"
+  ]
+}

@@ -5,7 +5,7 @@ description: The values a BioMCP 1.0.0 reply uses for status, source state,
 goal: Look up the exact values of the fields every BioMCP reply carries.
 reader: A developer or agent parsing BioMCP JSON
 kind: reference
-verified: 2026-12-04
+verified: 2026-12-08
 ---
 
 Every BioMCP 1.0.0 reply is one JSON object. Data replies carry `schema`, `status`, `query`, `result`, and `sources`. Pages can add `page`. Replies include `next` when a follow-up command is available. Errors carry `schema` `biomcp.error/5`, `status` and `error`. The values below come from the reply schemas; `biomcp schema ID` prints a full schema. [Results](/results/) explains how to read them.
@@ -16,10 +16,22 @@ Overall command outcome. Values: `complete`, `partial`, `absent`, `failed`. Erro
 
 | Status | Meaning | Exit code |
 | --- | --- | --- |
-| `complete` | Every source the command needed answered. | 0 |
-| `partial` | The reply contains a result but some requested data was unavailable or incomplete. Read `sources` and `problems` independently. A `complete` reply can also contain problems. | 0 |
-| `absent` | The sources answered and found no record for the input. | 1 |
-| `failed` | No source the command needed answered. Each one failed or was skipped. | 4 |
+| `complete` | Every source the command needed answered, or was skipped on purpose (turned off, no key, out of scope), and nothing asked for is marked missing. | 0 |
+| `partial` | There is an answer, but part of it is missing or may be out of date. A source failed, answered from an older local copy (`stale`) or is still downloading (`syncing`), or a requested section or row could not be read. The `incomplete` list says where each gap is. A partial reply can name no failed source at all. | 0 |
+| `absent` | The sources answered and found no record for the input. A search never returns `absent`; an empty search is `complete` with no rows. | 1 |
+| `failed` | No source the command needed answered. Each one failed or was skipped, or a lookup failed so a miss could not be confirmed. | 4 |
+
+## How status is decided
+
+**Search.** A search is `failed` when no source it asked answered. It is `partial` when a source failed, answered from a stale copy or is still syncing, or when rows a source sent were refused. Otherwise it is `complete`, even with no rows. A source that was skipped on purpose does not change the status, so read `sources` as well.
+
+**Read of one record.** A `get` is `complete` when the record was found and every requested section was read. It is `partial` when the record was found but a requested section was `skipped` or `unavailable` (its source turned off, a key missing, or the link to that source not found), when a source failed, is stale or is syncing, or when the reply says other data exists that this answer does not hold, such as other labels that carry a section the chosen label lacks. A section that does not apply, or an empty answer from a source that answered, still allows `complete`.
+
+**Nothing found.** A read that finds no record is `absent` when every source answered that it has none. It is `failed` when a lookup failed, used stale data or was still syncing, because then the miss is not confirmed. A source turned off, without a key, or out of scope does not by itself turn a miss into a failure.
+
+**Several IDs.** A `get` with several IDs lists the IDs no source found in `absent`. It is `complete` when it read the requested data for the rest, `partial` when any of them is partial or failed, `absent` (exit code 1) when every ID is missing, and `failed` when every ID failed.
+
+**The `incomplete` list.** A `partial` reply carries `incomplete`: one entry for each gap, with the `source`, a `reason` or problem `code` when one is known, and `at`, a JSON pointer to the place in the reply that holds the detail, such as `/sources/1`.
 
 ## sources[].state
 

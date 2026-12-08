@@ -1,0 +1,62 @@
+{"status":"complete","total":22}
+{"status":"complete"}
+{"status":"complete"}
+{
+  "searches": [
+    {
+      "id": "979771ddca0f1613a3ff2aef3d166378",
+      "name": "uveal-phase3",
+      "project": "default",
+      "args": [
+        "search",
+        "trial",
+        "--condition",
+        "uveal melanoma",
+        "--phase",
+        "3",
+        "--limit",
+        "3"
+      ],
+      "schema": "biomcp.trial-search/6",
+      "request_key": "788bb35ba974c8797edfc9f54f4d6e67a694e5ef65a4e4b66d0c49d0c876cd27",
+      "created": 1796743201
+    }
+  ],
+  "lists": [
+    {
+      "id": "842ef71ce550cf089a6014cf3cc77a9d",
+      "name": "braf-genes",
+      "project": "default",
+      "created": 1796743201,
+      "modified": 1796743201,
+      "items": [
+        {
+          "ref": {
+            "entity": "gene",
+            "id": "BRAF",
+            "as_of": 1796743201
+          },
+          "added": 1796743201
+        }
+      ]
+    }
+  ],
+  "user_notes": [
+    {
+      "id": "9db08e7756d203106c885cec16849285",
+      "target": {
+        "kind": "item",
+        "project": "default",
+        "name": "braf-genes",
+        "ref": {
+          "entity": "gene",
+          "id": "BRAF",
+          "as_of": 1796743201
+        }
+      },
+      "text": "Check V600E trials",
+      "created": 1796743201
+    }
+  ]
+}
+{"search":"uveal-phase3","state":"first","total":22}

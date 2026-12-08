@@ -8,7 +8,7 @@ reader: A BioMCP user checking one data source
 sidebar:
   label: who-eml
 kind: reference
-verified: 2026-12-04
+verified: 2026-12-08
 ---
 
 import Example from '../../../components/Example.astro';
@@ -25,22 +25,7 @@ BioMCP reads medicine listings and their indications from WHO's electronic Model
 
 ## Example
 
-Inspect the source registry without a network request:
-
-```sh
-biomcp --offline health | jq '.result.sources[] | select(.source == "who-eml") | {source, use, state, reason}'
-```
-
-Output:
-
-```json
-{
-  "source": "who-eml",
-  "use": "attribution",
-  "state": "failed",
-  "reason": "offline"
-}
-```
+<Example id="src-who-eml" />
 
 ## Commands
 

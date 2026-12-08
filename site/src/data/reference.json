@@ -3,22 +3,22 @@
     "status": [
       {
         "value": "complete",
-        "meaning": "Every source the command needed answered.",
+        "meaning": "Every source the command needed answered, or was skipped on purpose (turned off, no key, out of scope), and nothing asked for is marked missing.",
         "exit": 0
       },
       {
         "value": "partial",
-        "meaning": "The reply contains a result but some requested data was unavailable or incomplete. Read `sources` and `problems` independently. A `complete` reply can also contain problems.",
+        "meaning": "There is an answer, but part of it is missing or may be out of date. A source failed, answered from an older local copy (`stale`) or is still downloading (`syncing`), or a requested section or row could not be read. The `incomplete` list says where each gap is. A partial reply can name no failed source at all.",
         "exit": 0
       },
       {
         "value": "absent",
-        "meaning": "The sources answered and found no record for the input.",
+        "meaning": "The sources answered and found no record for the input. A search never returns `absent`; an empty search is `complete` with no rows.",
         "exit": 1
       },
       {
         "value": "failed",
-        "meaning": "No source the command needed answered. Each one failed or was skipped.",
+        "meaning": "No source the command needed answered. Each one failed or was skipped, or a lookup failed so a miss could not be confirmed.",
         "exit": 4
       }
     ],

@@ -1,0 +1,19 @@
+{
+  "status": "partial",
+  "incomplete": [
+    {
+      "at": "/result/label",
+      "source": "openfda-label"
+    }
+  ],
+  "chosen": "Mens Rogaine Extra Strength Unscented",
+  "route": [
+    "TOPICAL"
+  ],
+  "reason": "chose Mens Rogaine Extra Strength Unscented (ccaecec5-5348-4b24-9190-5464c50f6d80), a brand-name NDA/BLA label from its original packager; 278 other labels share this name: 3 brand-name NDA/BLA labels, 275 generic or other labels; 25 are repackaged copies",
+  "hint": "Mens Rogaine Extra Strength Unscented's label (set ccaecec5-5348-4b24-9190-5464c50f6d80, version 6) has no boxed_warning section; sections lists the sections it has, and label_section (--label-section on the command line) reads one; 26 of the 279 labels under this name carry a boxed_warning section; next reads the first 5 of them",
+  "next": [
+    "get drug 8f3800f0-b6da-4dfe-8c32-39bb5eb0262a label --label-section boxed_warning --source openfda-label",
+    "get drug 0354a7f5-5917-44dc-9963-411104008cb5 label --label-section boxed_warning --source openfda-label"
+  ]
+}
