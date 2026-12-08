@@ -74,7 +74,9 @@ fn command(
         .collect::<Vec<_>>()
         .join("\n");
     if parents.is_empty() {
-        rendered = with_saved(&rendered, "\n  help ", |about| format!("\n  saved       {about}"));
+        rendered = with_saved(&rendered, "\n  help ", |about| {
+            format!("\n  saved       {about}")
+        });
     }
     writeln!(output, "{rendered}\n\n```\n")?;
     if let Some(entry) = help.commands.iter().find(|entry| {
