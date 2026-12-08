@@ -201,6 +201,5 @@ pub fn components() -> Result<Box<[biomcp_types::ComponentLabel]>, RequestError>
 /// HP-native discovery and independent exact term cards.
 pub mod phenotype;
 
-
 /// Complete source policy and command declaration.
 pub(crate) mod decl;
