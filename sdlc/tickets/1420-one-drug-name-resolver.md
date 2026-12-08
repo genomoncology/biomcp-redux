@@ -35,3 +35,7 @@ A typed drug name is resolved once, to one record, by one resolver that `get dru
 ## Added from the 1410 review
 
 Since 1410, MyChem's all-digit records are readable, and for pembrolizumab, Keytruda, atezolizumab, Tecentriq, durvalumab and dupilumab the top-scored record is now the thin Guide to Pharmacology entry: pembrolizumab's cross-references fall from 24 to 3 (no DrugBank, ChEMBL, RxNorm, UNII or NCI Thesaurus IDs), atezolizumab loses its ATC code, and brand names carry HTML entities (`Keytruda&reg;`). Among MyChem records for the same drug, the resolver merges or prefers the record with the richest identifiers, and names are HTML-decoded. Release-blocking: these six names must show at least main-before-1410's identifiers.
+
+## Added from the 1411 review
+
+PubMed brand-versus-generic totals that disagree today because the brand searches fewer names (live, 2026-12-08): Lipitor 62 vs atorvastatin 1,829; Coumadin 315 vs warfarin 11,902; Plavix 322 vs clopidogrel 4,685; Glucophage 5,443 vs metformin 16,908; Prilosec 18 vs omeprazole 1,706; Zoloft 333 vs sertraline 3,589; Prozac 1,647 vs fluoxetine 7,973; Trexall 2,267 vs methotrexate 12,618; Plaquenil 127 vs hydroxychloroquine 3,378; Estrace 34,825 vs estradiol 13,121; Florinef 337 vs fludrocortisone 573; Cortef 4,668 vs hydrocortisone 6,082. Proof adds: these pairs go into the sweep as agreeing groups when 1420 lands.
