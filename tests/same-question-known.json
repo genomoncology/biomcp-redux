@@ -3,10 +3,6 @@
   "ticket": "1420",
   "why": "adrenaline widens to other names than epinephrine: 150,531 against 150,461."
  },
- "ae.faers.semaglutide": {
-  "ticket": "1420",
-  "why": "semaglutide states several MyChem structures, so get drug's ranking picks the record; its names give Ozempic and Rybelsus only with bracketed qualifiers, which FAERS skips: 111,337 against 111,471 for Ozempic (main searched ChEMBL's names: 111,493 both)."
- },
  "ae.faers.tdxd": {
   "ticket": "1420",
   "why": "trastuzumab deruxtecan widens with its record's names (T-DXd, TDXd); Enhertu, a product-only name, keeps the phrase lookup's names: 14,713 against 14,711."
@@ -30,6 +26,10 @@
  "drug.label.boxed.adalimumab": {
   "ticket": "1422",
   "why": "adalimumab and Humira open different labels."
+ },
+ "drug.label.boxed.bupropion": {
+  "ticket": "1422",
+  "why": "Since 1420's one salt list holds hydrobromide, bupropion matches bupropion hydrobromide labels as its generic, and the label choice among them differs: bupropion opens 6494d2d9, Wellbutrin opens a435da9d. Which label to open is 1422's clinical review."
  },
  "drug.label.boxed.valproate": {
   "ticket": "1422",
