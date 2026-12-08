@@ -1,6 +1,7 @@
 # 1409 — drug-exact-name-beats-higher-scored-salt
 
-Status: OPEN.
+Status: COMPLETE.
+Landed: 4b24594ce58b2183c5dab861ca026edbc336b9ca
 
 Milestone: 10
 
