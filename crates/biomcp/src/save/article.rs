@@ -4,10 +4,12 @@ use biodata::Text;
 use biomcp_query::{Ctx, Outcome, article};
 
 pub(crate) fn text(cx: &Ctx<'_>, query: &biomcp_types::ArticleText, allow: bool) -> Outcome {
-    let filename = format!("{}.md", query.input());
-    let target = target(query.save(), &filename, query.replace(), allow);
+    let target = target(query.save(), &text_filename(query), query.replace(), allow);
     let download = article::text::download(cx, query, target.is_some());
     finish(download, target)
+}
+pub(crate) fn text_filename(query: &biomcp_types::ArticleText) -> String {
+    format!("{}.md", query.input())
 }
 pub(crate) fn supplement(
     cx: &Ctx<'_>,
