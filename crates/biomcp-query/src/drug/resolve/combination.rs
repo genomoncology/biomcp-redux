@@ -172,7 +172,9 @@ fn brand(cx: &Ctx<'_>, typed: &Text) -> (Option<Vec<String>>, SourceOutcome) {
 
 /// The one ingredient set every product sold under a brand lists. Products named exactly as
 /// typed speak first; a brand sold only with a strength or device word after it, as Stalevo 50,
-/// Breo Ellipta and Combivent Respimat are, speaks through those.
+/// Breo Ellipta and Combivent Respimat are, speaks through those. A product whose added words
+/// name another ingredient or a line extension, as Fioricet W/ Codeine and Tylenol PM do, is
+/// another product, not the brand.
 fn sold_as(products: &[(String, Vec<String>)], typed: &str) -> Option<Vec<String>> {
     let exact: Vec<&Vec<String>> = products
         .iter()
@@ -183,14 +185,51 @@ fn sold_as(products: &[(String, Vec<String>)], typed: &str) -> Option<Vec<String
     let sold: Vec<&Vec<String>> = if exact.is_empty() {
         products
             .iter()
-            .filter(|(brand, _)| brand.to_lowercase().starts_with(&prefix))
-            .map(|(_, set)| set)
+            .filter_map(|(brand, set)| {
+                let brand = brand.to_lowercase();
+                let added = brand.strip_prefix(&prefix)?;
+                (!adds_ingredient(added, set)).then_some(set)
+            })
             .collect()
     } else {
         exact
     };
     let first = *sold.first()?;
     (!first.is_empty() && sold.iter().all(|set| *set == first)).then(|| first.clone())
+}
+
+/// Words after a brand that join another ingredient or mark a line extension that adds one.
+const ADDED: [&str; 14] = [
+    "w",
+    "with",
+    "and",
+    "plus",
+    "pm",
+    "dm",
+    "d",
+    "cold",
+    "sinus",
+    "allergy",
+    "cough",
+    "congestion",
+    "night",
+    "nighttime",
+];
+
+/// Whether the words after a brand name add an ingredient: a joining or line-extension word, or
+/// a word of one of the product's own ingredient names.
+fn adds_ingredient(added: &str, ingredients: &[String]) -> bool {
+    let words = |text: &str| -> Vec<String> {
+        text.split(|c: char| !c.is_alphanumeric())
+            .filter(|word| !word.is_empty())
+            .map(str::to_lowercase)
+            .collect()
+    };
+    let named: Vec<String> = ingredients.iter().flat_map(|name| words(name)).collect();
+    added.contains(['+', '&'])
+        || words(added)
+            .iter()
+            .any(|word| ADDED.contains(&word.as_str()) || named.contains(word))
 }
 
 /// "a, b and c".
