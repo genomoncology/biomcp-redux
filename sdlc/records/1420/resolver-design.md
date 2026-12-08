@@ -8,6 +8,21 @@ Short design for ticket 1420, written before the refactor. Code references are t
 - Searches never use that choice. `drug/search_names.rs:76-146` takes the names of whichever source answers a phrase query for the typed text first. `gather` (`name_gather.rs:25-81`) adds the salt's molecule name; `resolve` and `article` do not. Each caller decides what "failed" means; pgx ignores it and tries only four names.
 - Three salt lists: `name_gather.rs:85-115`, `DrugNameMatch::SALT_OR_ESTER_WORDS` (`biomcp-types/src/drug/name_match.rs:39-57`), `drugsfda::SALT_OR_ESTER_RANK` (`biomcp-adapters/src/drugsfda/map.rs:80`).
 
+## Baseline on main (live, 2026-12-08)
+
+`get drug` already opens one record for each pair below; the searches do not follow it.
+
+| Names | get drug | trials | articles | FAERS | labels |
+| --- | --- | --- | --- | --- | --- |
+| warfarin / Coumadin | PJVWKTKQMONHTI both | 20,164 / 790 | 489,170 / 2,193 | 1,247,426 / 1,319,423 | 335 / 375 |
+| clopidogrel / Plavix | GKTWGGQPFAXNFI both | 1,301 / 1,301 | 19,205 / 1,259 | 220,208 / 221,159 | 59 / 45 |
+| acetaminophen / paracetamol / Tylenol | RZVAJINKPMORJF all | 2,160 / 2,860 / 2,787 | 39,320 / 40,327 / 39,624 | 811,575 (partial) / 1,005,333 / 995,271 | 3,450 / 1,629 / 3,454 |
+| aspirin / acetylsalicylic acid | BSYNRYMUTXBXSQ both | 2,218 / 2,843 | 1,248,064 / 1,289,854 | 888,306 / 988,615 | 726 / 29,337 |
+
+Acetaminophen's trial and article searches say "lookups did not finish ... searched only the typed term" and still answer `complete`. Pgx: Plavix, Coumadin and Jantoven give a complete zero on CPIC; Plavix, Coumadin and paracetamol give absent on ClinPGx (case `same-question/pgx-brand-names`).
+
+So the record choice is already the shared answer; the work is to make searches take their names from it.
+
 ## The resolver
 
 One module, `crates/biomcp-query/src/drug/resolver/`, with one entry:
