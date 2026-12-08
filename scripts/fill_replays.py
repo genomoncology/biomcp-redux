@@ -114,6 +114,21 @@ def differences(step, reply):
             yield key, expected, actual
 
 
+def summary(reply):
+    """What a person checks before a case takes a new value: status, totals, sources and names."""
+    sources = reply.get('sources') or []
+    return {
+        'status': reply.get('status'),
+        'total': pointer(reply, '/page/total'),
+        'local_error': reply.get('local_error'),
+        'sources': [[s.get('source'), s.get('state'), s.get('reason'), s.get('count')] for s in sources],
+        'names': [n.get('names') for s in sources for n in s.get('notices') or []
+                  if n.get('kind') == 'drug-name-search'],
+        'messages': [n.get('message') for s in sources for n in s.get('notices') or []
+                     if n.get('kind') == 'drug-name-search'],
+    }
+
+
 def expect(binary, name, replay, case, work):
     home = home_for(case, work)
     copy = work / 'replay'
@@ -131,6 +146,8 @@ def expect(binary, name, replay, case, work):
         print(f'## step {at} exit={done.returncode} {" ".join(args)}', flush=True)
         if reply is None:
             print(f'   stderr {done.stderr.decode()[:300]}')
+        else:
+            print('   reply ' + json.dumps(summary(reply))[:3000], flush=True)
         for key, expected, actual in differences(step, reply):
             print('DIFF ' + json.dumps({'case': name, 'step': at, 'pointer': key,
                                         'expected': expected, 'actual': actual}), flush=True)
@@ -151,6 +168,8 @@ def rerecord(binary, replay, case, work, kept):
             reply = json.loads(done.stdout)
         except ValueError:
             reply = None
+        if reply is not None and done.returncode != 0:
+            print('   reply ' + json.dumps(summary(reply))[:3000], flush=True)
         for key, expected, actual in differences(step, reply):
             print(f'   differs {key} {json.dumps(expected)[:400]} -> {json.dumps(actual)[:400]}')
         for path in sorted(folder.rglob('*.json')) if folder.is_dir() else ():
