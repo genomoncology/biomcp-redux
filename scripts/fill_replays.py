@@ -10,7 +10,7 @@ tar.gz between BEGIN and END lines, paths relative to tests/replies, so the bran
 can unpack them: base64 -d | tar xz -C tests/replies. Only public, keyless sources are reached.
 
 With --replace, a recorded live case is recorded whole, as the case runner runs it: one home with
-the case's configuration and one case cache for all its steps, every reply kept, so the branch
+the case's configuration and one cache for all its steps, every reply kept, so the branch
 replaces the case's replay folder rather than mixing two days' replies. Each expected value the
 live reply no longer holds is printed as `differs POINTER expected -> actual`.
 """
@@ -96,14 +96,13 @@ def rerecord(binary, replay, case, work, kept):
     config = dict(case.get('config') or {})
     config.setdefault('source_data_max_age_days', 1_000_000)
     (home / 'config' / 'biomcp' / 'config.json').write_text(json.dumps(config))
-    cache = home / 'case-cache'
     seen = set()
     for at, step in enumerate(case.get('steps', [])):
         if not step.get('run'):
             continue
         args = [str(arg) for arg in step['run']]
         folder = work / f'record-{at}'
-        done = subprocess.run([binary, '--record', str(folder), '--case-cache', str(cache), *args],
+        done = subprocess.run([binary, '--record', str(folder), *args],
                               capture_output=True, env=environment(home), timeout=600)
         print(f'## step {at} exit={done.returncode} {" ".join(args)}', flush=True)
         try:
