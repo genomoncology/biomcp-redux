@@ -91,7 +91,7 @@ pub(super) fn reason(candidates: &[(Rank, DrugHeader)]) -> Option<Box<str>> {
         } else {
             "labels carry"
         },
-        names.join(", ")
+        named(&names)
     );
     Some(
         match chosen {
@@ -100,6 +100,18 @@ pub(super) fn reason(candidates: &[(Rank, DrugHeader)]) -> Option<Box<str>> {
         }
         .into(),
     )
+}
+
+/// How many brand names a prefix match lists; a store brand or a word such as "Vicks" begins
+/// hundreds of brand names, and the reply keeps its byte ceiling.
+const NAMED: usize = 10;
+
+/// The first brand names, and how many more there are.
+fn named(names: &[String]) -> String {
+    match names.len().checked_sub(NAMED) {
+        Some(more) if more > 0 => format!("{}, and {more} more", names[..NAMED].join(", ")),
+        _ => names.join(", "),
+    }
 }
 
 fn reason_among(candidates: &[(Rank, DrugHeader)]) -> Option<Box<str>> {
@@ -297,5 +309,17 @@ fn original_packagers(
             return Ok(originals);
         };
         offset = next;
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn prefix_reason_names_at_most_ten_brands() {
+        let names: Vec<String> = (1..=143).map(|n| format!("VICKS {n}")).collect();
+        let listed = super::named(&names);
+        assert!(listed.ends_with("VICKS 10, and 133 more"), "{listed}");
+        let few: Vec<String> = names[..10].to_vec();
+        assert_eq!(super::named(&few), few.join(", "));
     }
 }

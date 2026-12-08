@@ -27,6 +27,8 @@ Finding B4 of `sdlc/records/2026-12-08-adversarial-review-1-0.md`: an agent aske
 ## Defers
 
 - Defers: which label to prefer for multi-label generics (reference product against biosimilar, route): a clinical reviewer rules on that first.
+- Defers: dosage form in the label identity. openFDA label records carry `openfda.route` but no structured dosage form (only free text in `spl_product_data_elements` and the title), so the identity shows route alone; a dosage form would need another source, such as the NDC directory.
+- Defers: ketorolac, whose labels are named "ketorolac tromethamine", stays absent until 1420 builds the one salt and ester list; "tromethamine" goes on that list, not on today's 17-word list, so salt matching changes once, under 1420's same-question proof.
 
 ## Changes
 
