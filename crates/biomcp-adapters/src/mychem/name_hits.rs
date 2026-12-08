@@ -101,6 +101,14 @@ impl NameHit {
         self.evidence.score
     }
 
+    /// How many drug identifiers the record carries: its InChIKey, ChEMBL and UNII IDs. A thin
+    /// record, such as a Guide to Pharmacology entry for an antibody, carries few (1420).
+    pub fn identifiers(&self) -> usize {
+        usize::from(self.evidence.inchikey.is_some())
+            + self.evidence.chembl.len()
+            + self.evidence.unii.len()
+    }
+
     /// Whether both hits carry the same native ID or a shared drug identifier.
     pub fn shares_id(&self, other: &Self) -> bool {
         self.header.id == other.header.id

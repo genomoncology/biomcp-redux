@@ -133,6 +133,7 @@ impl MychemNames {
         hits.sort_by(|left, right| compare(left, right, scored, read.own, &yielded));
         let mut seen = HashSet::new();
         hits.retain(|hit| seen.insert(hit.header.id.clone()));
+        richest_first(&mut hits);
         Self {
             hits,
             scored,
@@ -307,6 +308,25 @@ fn name_rank(hit: &NameHit) -> u8 {
 
 fn candidate(hit: &NameHit) -> (Rank, DrugHeader) {
     (plain(name_rank(hit), 0, String::new()), hit.header.clone())
+}
+
+/// Among the winner's records for the same drug, the one with the most drug identifiers opens:
+/// MyChem scores a thin Guide to Pharmacology entry for pembrolizumab above the record carrying
+/// its DrugBank, ChEMBL, UNII and RxNorm links (1420, from the 1410 review).
+fn richest_first(hits: &mut [NameHit]) {
+    let Some(winner) = hits.first() else {
+        return;
+    };
+    let richer = hits
+        .iter()
+        .enumerate()
+        .filter(|(_, hit)| hit.drug() && same_drug(&[winner], hit))
+        .filter(|(_, hit)| hit.identifiers() > winner.identifiers())
+        .max_by_key(|(index, hit)| (hit.identifiers(), std::cmp::Reverse(*index)))
+        .map(|(index, _)| index);
+    if let Some(slice) = richer.and_then(|index| hits.get_mut(..=index)) {
+        slice.rotate_right(1);
+    }
 }
 
 fn same_drug(group: &[&NameHit], hit: &NameHit) -> bool {

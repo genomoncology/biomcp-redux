@@ -127,6 +127,7 @@ pub(super) fn name_records(
                 structure: structure(&id, &rows),
                 names: names
                     .iter()
+                    .map(|name| super::normalize::plain(name))
                     .filter_map(|name| problems.text("name", Some(name.as_str())))
                     .collect(),
                 preferred: preferred(&rows),
