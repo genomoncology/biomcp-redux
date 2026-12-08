@@ -10,7 +10,8 @@ import time
 # Changed-tool-proofs runs the tooling proofs the branch changed, so a broken proof fails the
 # gate; the full suite runs them all (0944). Changed-schema-release-check compares the reply
 # schemas with the release baseline when the branch changed their inputs; the full suite
-# always compares (0997).
+# always compares (0997). The full suite also runs mcp-interop, which the landing gate runs inside
+# pre-job, so a release checks the skill the way real MCP clients see it (1415).
 # In landing order. True marks stages that also run at handoff.
 LANDING = (
     ('rights', False),
@@ -27,7 +28,7 @@ LANDING = (
 )
 # At landing these targets run inside pre-job's check-cheap.
 HANDOFF_PRECHECKS = ('fmt', 'ratchets', 'lint-workspace', 'lint-tools')
-FULL = ('audit', 'secrets-full', 'pre-job', 'workflow-lint', 'docs-check',
+FULL = ('audit', 'secrets-full', 'pre-job', 'mcp-interop', 'workflow-lint', 'docs-check',
         'tensor-proto-check', 'library-tests', 'schema-release-check', 'tool-proofs', 'coverage')
 
 

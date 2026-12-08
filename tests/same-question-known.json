@@ -1,0 +1,206 @@
+{
+ "ae.faers.acetaminophen": {
+  "ticket": "1420",
+  "why": "paracetamol and APAP widen from another source record than acetaminophen: 1,005,333 against 995,271."
+ },
+ "ae.faers.acetaminophen-agg": {
+  "ticket": "1420",
+  "why": "paracetamol counts other reports than acetaminophen and Tylenol."
+ },
+ "ae.faers.aspirin": {
+  "ticket": "1420",
+  "why": "acetylsalicylic acid widens to other names than aspirin: 988,615 against 888,306."
+ },
+ "ae.faers.clopidogrel": {
+  "ticket": "1420",
+  "why": "Plavix widens to other names than clopidogrel: 221,159 against 220,208."
+ },
+ "ae.faers.epinephrine": {
+  "ticket": "1420",
+  "why": "adrenaline widens to other names than epinephrine: 150,531 against 150,461."
+ },
+ "ae.faers.hydrocortisone": {
+  "ticket": "1420",
+  "why": "Cortef widens to other names than hydrocortisone: 133,565 against 135,229."
+ },
+ "ae.faers.ibuprofen": {
+  "ticket": "1420",
+  "why": "Advil widens to other names than ibuprofen: 306,532 against 568,031."
+ },
+ "ae.faers.sertraline": {
+  "ticket": "1420",
+  "why": "Zoloft widens to other names than sertraline: 227,839 against 226,843."
+ },
+ "ae.faers.warfarin": {
+  "ticket": "1420",
+  "why": "Coumadin widens to other names than warfarin: 1,319,423 against 1,247,426."
+ },
+ "ae.faers.warfarin-sjs": {
+  "ticket": "1420",
+  "why": "Coumadin widens to other names than warfarin: 2,678 against 2,622."
+ },
+ "article.search.hydrocortisone": {
+  "ticket": "1411",
+  "why": "A ChEMBL synonym with \"#\" breaks the PubMed term for hydrocortisone: complete 0 against 4,668 for Cortef."
+ },
+ "drug.get.imatinib-codes": {
+  "ticket": "1420",
+  "why": "STI571 is absent; STI-571, \"STI 571\" and imatinib open imatinib."
+ },
+ "drug.get.pembro": {
+  "ticket": "1420",
+  "why": "CHEMBL3137343 opens the MyChem record keyed by that ChEMBL ID; the names and the other IDs open MyChem record DPT0O3T46P. Which record a drug opens is 1420's one-record rule; neither 1417 nor 1420 names this case yet."
+ },
+ "drug.get.sacubitril-valsartan": {
+  "ticket": "1420",
+  "why": "Entresto and \"sacubitril and valsartan\" open different products; sacubitril/valsartan fails."
+ },
+ "drug.get.tdxd": {
+  "ticket": "1420",
+  "why": "Enhertu and fam-trastuzumab deruxtecan-nxki open the product record; trastuzumab deruxtecan opens the ingredient."
+ },
+ "drug.label.boxed.adalimumab": {
+  "ticket": "1422",
+  "why": "adalimumab and Humira open different labels."
+ },
+ "drug.label.boxed.valproate": {
+  "ticket": "1422",
+  "why": "valproate, valproic acid and divalproex open three different labels."
+ },
+ "drug.recall.potassium-chloride": {
+  "ticket": "1420",
+  "why": "Klor-Con widens to other names than potassium chloride: 70 recalls against 56."
+ },
+ "gene.get.egfr-alias": {
+  "ticket": "1421",
+  "why": "get gene HER1 is absent; ERBB1 and EGFR open HGNC:3236. HGNC lists no HER1 alias for EGFR (only ERBB1 and ERRP; UniProt lists HER1), so 1421's HGNC rule alone will not fix it: the PM decides whether gene lookup also reads UniProt gene names."
+ },
+ "gene.get.mst1": {
+  "ticket": "1421",
+  "why": "get gene MST-1 is absent; MST1 opens HGNC:7380."
+ },
+ "gene.get.myc": {
+  "ticket": "1421",
+  "why": "get gene cMYC is absent; c-Myc, C-MYC and MYC open HGNC:7553."
+ },
+ "gene.get.ncbigene": {
+  "ticket": "1417",
+  "why": "NCBIGene:7157 is absent; 7157 opens HGNC:11998."
+ },
+ "gene.get.tp53-ids": {
+  "ticket": "1417",
+  "why": "NCBIGene:7157 and ENTREZ:7157 are absent; 7157 and the Ensembl IDs open HGNC:11998."
+ },
+ "pgx.clinpgx.acetaminophen": {
+  "ticket": "1420",
+  "why": "ClinPGx search by paracetamol sends the name as typed and is absent."
+ },
+ "pgx.clinpgx.clopidogrel": {
+  "ticket": "1420",
+  "why": "ClinPGx search by Plavix sends the brand as typed and is absent."
+ },
+ "pgx.clinpgx.warfarin": {
+  "ticket": "1420",
+  "why": "ClinPGx search by Coumadin is absent; warfarin finds 90."
+ },
+ "pgx.cpic.clopidogrel": {
+  "ticket": "1420",
+  "why": "CPIC search by Plavix tries four salt spellings and finds 0; clopidogrel finds 2."
+ },
+ "pgx.cpic.warfarin": {
+  "ticket": "1420",
+  "why": "CPIC search by Coumadin or Jantoven finds 0; warfarin finds 7."
+ },
+ "phenotype.diseases.seizure-alt": {
+  "ticket": "1417",
+  "why": "The alternate ID HP:0001275 is absent in sections; HP:0001250 lists 2,561 diseases."
+ },
+ "protein.features.p2ry12": {
+  "ticket": "1417",
+  "why": "P2RY12 is read as a UniProt accession and is absent; Q9H244 has 64 features."
+ },
+ "protein.get.b3gat1": {
+  "ticket": "1417",
+  "why": "get protein B3GAT1 is refused as a deleted UniProt accession; Q9P2W7 opens its protein. The sweep skipped refusals until the 1415 review."
+ },
+ "protein.get.egfr": {
+  "ticket": "1421",
+  "why": "get protein HER1 is absent; EGFR and P00533 open P00533. HGNC lists no HER1 alias for EGFR, so 1421's HGNC rule alone will not fix it (see gene.get.egfr-alias)."
+ },
+ "protein.get.egfr-entry": {
+  "ticket": "1417",
+  "why": "The UniProt entry name EGFR_HUMAN is absent."
+ },
+ "protein.get.p2ry12": {
+  "ticket": "1417",
+  "why": "P2RY12 is read as a UniProt accession and is absent; Q9H244 opens the protein."
+ },
+ "protein.get.p2ry13": {
+  "ticket": "1417",
+  "why": "P2RY13 is read as a UniProt accession and is absent; Q9BPV8 opens the protein."
+ },
+ "protein.get.pdcd1": {
+  "ticket": "1417",
+  "why": "The UniProt entry name PDCD1_HUMAN is absent."
+ },
+ "study.get": {
+  "ticket": "1417",
+  "why": "The study ID in upper case is absent. 1417 covers other ID forms but does not yet name study IDs."
+ },
+ "trial.cond.exact-case": {
+  "ticket": "1416",
+  "why": "An exact-condition search in lower case is complete with 0; the registry case finds 13,702."
+ },
+ "trial.intervention.acetaminophen": {
+  "ticket": "1420",
+  "why": "paracetamol widens from another source record than acetaminophen: 2,860 against 2,787."
+ },
+ "trial.intervention.hydrocortisone": {
+  "ticket": "1420",
+  "why": "Cortef widens to other names than hydrocortisone: 1,618 against 1,624."
+ },
+ "trial.intervention.ibuprofen": {
+  "ticket": "1420",
+  "why": "Advil widens to other names than ibuprofen: 1,131 against 1,193."
+ },
+ "trial.intervention.tdxd": {
+  "ticket": "1420",
+  "why": "T-DXd widens to other names than trastuzumab deruxtecan: 262 trials against 238."
+ },
+ "trial.intervention.warfarin": {
+  "ticket": "1420",
+  "why": "Coumadin widens to other names than warfarin: 790 against 20,164."
+ },
+ "variant.get.cdkn2a-a148t": {
+  "ticket": "1421",
+  "why": "get variant \"p16 A148T\" is absent; CDKN2A A148T finds the variant."
+ },
+ "variant.get.f5-leiden": {
+  "ticket": "1417",
+  "why": "The legacy name F5 R506Q is absent; rs6025 and F5 R534Q find the variant."
+ },
+ "variant.get.merged-rs": {
+  "ticket": "1417",
+  "why": "The merged rsID rs8175347 is absent; rs3064744 finds the variant."
+ },
+ "variant.get.mthfr-c677t": {
+  "ticket": "1417",
+  "why": "The legacy name MTHFR C677T is absent; rs1801133 and MTHFR A222V find the variant."
+ },
+ "variant.search.cdkn2a-a148t": {
+  "ticket": "1421",
+  "why": "Variant search by p16 is complete with 0; CDKN2A finds 1."
+ },
+ "variant.search.erbb2-clinvar": {
+  "ticket": "1421",
+  "why": "ClinVar search by HER2 is complete with 0; ERBB2 finds 850."
+ },
+ "variant.search.kmt2d-clinvar": {
+  "ticket": "1421",
+  "why": "ClinVar search by MLL2 is complete with 0; KMT2D finds 7,936."
+ },
+ "variant.search.tafazzin-clinvar": {
+  "ticket": "1421",
+  "why": "ClinVar search by TAZ is complete with 0; TAFAZZIN finds 909."
+ }
+}

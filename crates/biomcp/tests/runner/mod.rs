@@ -90,6 +90,7 @@ mod recurrence;
 mod remote_tools;
 mod replay;
 mod request_keys;
+mod saved_terms;
 mod socket_read;
 mod source_pacing;
 mod source_status;

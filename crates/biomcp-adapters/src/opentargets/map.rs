@@ -34,6 +34,7 @@ fn native_header(
         version: None,
         effective_date: None,
         application_numbers: Box::default(),
+        route: Box::default(),
         identity_level: biodata::DrugIdentityLevel::Unknown,
         r#type: Some("drug".parse()?),
         url: Some(format!("https://platform.opentargets.org/drug/{id}").parse()?),

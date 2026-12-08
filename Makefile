@@ -209,6 +209,7 @@ script-tests:
 	$(PYTHON) scripts/test_trials.py
 	$(PYTHON) scripts/test_cache_process_load.py
 	$(PYTHON) scripts/test_nightly_live_check.py
+	$(PYTHON) scripts/test_same_question_sweep.py
 	$(PYTHON) scripts/test_weekly_reach_census.py
 	$(PYTHON) scripts/test_civic_reach.py
 
@@ -239,9 +240,25 @@ release-linux:
 release-artifacts:
 	sh release/matrix.sh $(CONTAINER_ARGS)
 
-.PHONY: nightly-live-check
+# The schedule runs both live checks and reports each one's failures (1415).
+.PHONY: nightly-live-check live-commands same-question-sweep
 nightly-live-check:
+	+$(MAKE) --no-print-directory --keep-going live-commands same-question-sweep
+
+live-commands:
 	$(PYTHON) scripts/nightly_live_check.py
+
+# Ask each question of the sweep several ways against live sources; fails when answers differ.
+# Release qualification passes SWEEP_FLAGS=--release, which also fails every allow-listed group not accepted for release.
+same-question-sweep:
+	$(PYTHON) scripts/same_question_sweep.py $(SWEEP_FLAGS) tests/same-question-sweep.json $(SWEEP_GROUPS)
+
+# Run every published help example live, save its replies in tests/replies/help-examples, and
+# trim the whole-bundle downloads to the rows the examples use.
+.PHONY: help-examples-record
+help-examples-record:
+	BIOMCP_HELP_EXAMPLES=record cargo test --locked -p biomcp --test cases schema-discovery/help-examples -- --exact --ignored; \
+		status=$$?; $(PYTHON) scripts/help_examples_trim.py && exit $$status
 
 .PHONY: weekly-reach-census
 weekly-reach-census:

@@ -20,6 +20,7 @@ impl From<wire::Record> for Record {
                 spl_set_id: p.optional_fields("openfda.spl_set_id", v.spl_set_id),
                 is_original_packager: p
                     .optional_fields("openfda.is_original_packager", v.is_original_packager),
+                route: p.optional_fields("openfda.route", v.route),
             })
             .unwrap_or(Names {
                 application_number: None,
@@ -27,6 +28,7 @@ impl From<wire::Record> for Record {
                 generic_name: None,
                 spl_set_id: None,
                 is_original_packager: None,
+                route: None,
             });
         let effective_time = p
             .field("effective_time", row.effective_time)

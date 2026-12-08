@@ -1,6 +1,6 @@
 feature: drug-name-get
 story: A default name lookup recovers through ChEMBL when MyChem's selected record is missing or has the wrong identity. An explicit MyChem lookup distinguishes a missing record from an unreadable one.
-live_check: public
+live_check: "derived control: the MyChem key reads for 187051801 and 178101561 are edited from live recordings to a missing record and a record with another ID; live MyChem now serves both"
 replay: drug/antibody-name-recovery
 steps:
   - run: [get, drug, pembrolizumab]

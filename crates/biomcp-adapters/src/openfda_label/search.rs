@@ -74,11 +74,32 @@ const NAME_PAGE: u32 = 50;
 /// openFDA's pacing, since one name can match hundreds of labels and each page takes about a
 /// second to arrive (0871).
 pub fn search_names(leg: &Leg<'_>, name: &Text) -> Result<Vec<Page>, NamePageError> {
-    let selector = {
-        let name = literal(name.as_str());
-        format!("openfda.brand_name:{name} OR openfda.generic_name:{name}")
-    };
-    let first = choice_fields(page(leg, &selector, NAME_PAGE, 0, None)?);
+    name_pages(leg, &name_words(name))
+}
+/// The same word search as [`search_names`], narrowed to labels that carry one native heading,
+/// so a get can say how many labels under a name hold a section its chosen label lacks.
+pub fn search_names_carrying(
+    leg: &Leg<'_>,
+    name: &Text,
+    heading: &str,
+) -> Result<Vec<Page>, NamePageError> {
+    if !super::HEADINGS.contains(&heading) {
+        return Err(NamePageError::Request(biomcp_fetch::bad_reply(
+            biomcp_types::Source::OpenfdaLabel,
+            None,
+        )));
+    }
+    name_pages(
+        leg,
+        &format!("({}) AND _exists_:{heading}", name_words(name)),
+    )
+}
+fn name_words(name: &Text) -> String {
+    let name = literal(name.as_str());
+    format!("openfda.brand_name:{name} OR openfda.generic_name:{name}")
+}
+fn name_pages(leg: &Leg<'_>, selector: &str) -> Result<Vec<Page>, NamePageError> {
+    let first = choice_fields(page(leg, selector, NAME_PAGE, 0, None)?);
     let mut agreement = PageAgreement::default();
     check_name_page(&mut agreement, &first).map_err(NamePageError::Gap)?;
     let Some(next) = first.window.next_offset() else {
@@ -91,7 +112,7 @@ pub fn search_names(leg: &Leg<'_>, name: &Text) -> Result<Vec<Page>, NamePageErr
         .collect();
     let mut pages = vec![first];
     for found in leg.batch(&offsets, |child, offset| {
-        page(child, &selector, NAME_PAGE, *offset, None).map(choice_fields)
+        page(child, selector, NAME_PAGE, *offset, None).map(choice_fields)
     }) {
         let found = found?;
         check_name_page(&mut agreement, &found).map_err(NamePageError::Gap)?;

@@ -1,0 +1,49 @@
+{
+  "feature": "drug-mychem",
+  "story": "get drug trastuzumab, its brand Herceptin and its MyChem record key 178101775 read the same MyChem record. MyChem keys the antibody's GtoPdb record by digits alone; its record endpoint reads those digits as a PubChem compound number and serves an unrelated compound, so the record is read by its key through the query endpoint, and the reply's link is the address that serves it.",
+  "live_check": "public",
+  "verified": "Recorded live from the public sources on 2026-12-07 with scripts/same_question_sweep.py --record (pm job j57524). Before the fix, pm job j57498 got a partial reply for trastuzumab, with MyChem failed as bad-reply and the ChEMBL record opened instead, and a failed reply for Herceptin: MyChem answered the record read for 178101775 with the compound JOVBACILXNHXIL-UHFFFAOYSA-N.",
+  "replay": "same-question/drug-antibody-key",
+  "steps": [
+    {
+      "run": [
+        "get",
+        "drug",
+        "trastuzumab"
+      ],
+      "expect": {
+        "/status": "complete",
+        "/result/header/id": "178101775",
+        "/result/header/name": "trastuzumab",
+        "/result/header/url": "https://mychem.info/v1/query?q=_id:178101775",
+        "/sources/0/source": "mychem",
+        "/sources/0/state": "ok"
+      }
+    },
+    {
+      "run": [
+        "get",
+        "drug",
+        "Herceptin"
+      ],
+      "expect": {
+        "/status": "complete",
+        "/result/header/id": "178101775",
+        "/result/header/name": "trastuzumab",
+        "/result/header/name_resolution/input": "Herceptin"
+      }
+    },
+    {
+      "run": [
+        "get",
+        "drug",
+        "178101775"
+      ],
+      "expect": {
+        "/status": "complete",
+        "/result/header/id": "178101775",
+        "/result/header/name": "trastuzumab"
+      }
+    }
+  ]
+}

@@ -4,7 +4,8 @@
 //! Orphadata's replies are synthetic too, and each Orphadata file body, inline or in a sidecar,
 //! says so and names only "Synthetic" disorders (0990, 0996).
 use super::Check;
-use biomcp_types::{Source, Use};
+use crate::saved_terms;
+use biomcp_types::Source;
 use serde_json::Value;
 use std::{
     collections::BTreeSet,
@@ -12,35 +13,14 @@ use std::{
     path::{Path, PathBuf},
 };
 
-/// Ian, 2026-11-16 (`sdlc/decisions/2026-11-16-review-follow-ups.md`, item 1): the public
-/// Orphadata captures also require synthetic replies, though its terms are attribution.
-const SYNTHETIC_ONLY: &[Source] = &[Source::Orphadata];
 /// Real Orphadata files name Orphanet's database server; authored ones state this instead.
 const ORPHADATA_AUTHORED: &str = "dbserver=\"synthetic\"";
-
-fn requires_synthetic(usage: Use) -> bool {
-    matches!(usage, Use::Licensed | Use::Noncommercial)
-}
 
 pub(super) fn check(root: &Path) -> Check {
     let replies = root.join("tests/replies");
     if !replies.exists() {
         return Ok(());
     }
-    // Use the same registry terms for sources and the fields they carry.
-    let sources: BTreeSet<String> = Source::ALL
-        .iter()
-        .filter(|&&source| {
-            SYNTHETIC_ONLY.contains(&source)
-                || biomcp_adapters::registry::terms(source)
-                    .is_some_and(|terms| requires_synthetic(terms.usage))
-        })
-        .map(ToString::to_string)
-        .collect();
-    let components: Vec<_> = biomcp_adapters::registry::components()
-        .filter(|component| requires_synthetic(component.terms.usage))
-        .map(|component| (component.source.to_string(), component))
-        .collect();
     let mut unmarked = Vec::new();
     for path in json_files(&replies)? {
         // Other JSON under tests/replies (license lists, projections) is not a recording.
@@ -50,13 +30,8 @@ pub(super) fn check(root: &Path) -> Check {
         let Some(source) = record.get("source").and_then(Value::as_str) else {
             continue;
         };
-        let carried = record.get("exchanges").is_some_and(|exchanges| {
-            components.iter().any(|(owner, component)| {
-                owner == source && has_component(exchanges, component.source, component.name)
-            })
-        });
         let relative = path.strip_prefix(root)?.to_string_lossy().into_owned();
-        if (sources.contains(source) || carried) && !marked(&path, source)? {
+        if saved_terms::synthetic_recording(&record).is_some() && !marked(&path, source)? {
             unmarked.push(format!("{relative} ({source})"));
         }
         if source == <&str>::from(Source::Orphadata)
@@ -136,36 +111,6 @@ fn disorder_names(text: &str) -> impl Iterator<Item = &str> {
         let (_, rest) = disorder.split_once("<Name lang=\"en\">")?;
         rest.split_once("</Name>").map(|(name, _)| name)
     })
-}
-
-fn has_component(exchanges: &Value, source: Source, name: &str) -> bool {
-    if source != Source::MyDisease {
-        return has_key(exchanges, name);
-    }
-    // MyDisease components are document fields. MONDO's xrefs can name OMIM IDs
-    // under `mondo.xrefs.omim` without carrying the licensed `omim` component.
-    exchanges
-        .as_array()
-        .into_iter()
-        .flatten()
-        .filter_map(|exchange| exchange.pointer("/body/value"))
-        .any(|body| {
-            body.get(name).is_some()
-                || body
-                    .as_array()
-                    .or_else(|| body.get("hits").and_then(Value::as_array))
-                    .is_some_and(|rows| rows.iter().any(|row| row.get(name).is_some()))
-        })
-}
-
-fn has_key(value: &Value, name: &str) -> bool {
-    match value {
-        Value::Object(map) => map
-            .iter()
-            .any(|(key, item)| key == name || has_key(item, name)),
-        Value::Array(items) => items.iter().any(|item| has_key(item, name)),
-        _ => false,
-    }
 }
 
 /// ORCID's own published test record, a fictitious researcher.

@@ -29,7 +29,7 @@ pub fn search_names(
             if header.matched_name.is_some() {
                 matches.push(NameHit {
                     header: header.clone(),
-                    evidence: NameEvidence::new(&header.id, rows, score, problems),
+                    evidence: NameEvidence::new(&header.id, rows, query, score, problems),
                 });
             }
         },
@@ -77,6 +77,23 @@ impl NameHit {
     /// The single ingredient a product-only hit names, which has a drug record of its own.
     pub fn product_ingredient(&self) -> Option<&str> {
         self.evidence.ingredient.as_deref()
+    }
+
+    /// True when the record's own main name is the asked name, not only a synonym or salt form.
+    pub fn named(&self) -> bool {
+        self.evidence.named
+    }
+
+    /// Whether both hits are InChIKey records of one molecule, differing at most in stereo or
+    /// charge, as the racemic noradrenaline record and L-norepinephrine are.
+    pub fn same_molecule(&self, other: &Self) -> bool {
+        let skeleton = |hit: &Self| {
+            let id = hit.evidence.inchikey.as_ref()?.to_string();
+            super::names::inchikey_skeleton(&id).map(str::to_owned)
+        };
+        skeleton(self)
+            .zip(skeleton(other))
+            .is_some_and(|(left, right)| left == right)
     }
 
     /// MyChem's score for this hit.
@@ -129,6 +146,7 @@ impl NameHit {
 struct NameEvidence {
     drug: bool,
     ingredient: Option<String>,
+    named: bool,
     score: Option<f64>,
     inchikey: Option<DrugId>,
     chembl: Vec<DrugId>,
@@ -139,6 +157,7 @@ impl NameEvidence {
     fn new(
         id: &DrugId,
         rows: &[(&str, Component)],
+        query: &str,
         score: Option<f64>,
         problems: &mut crate::mapped::Problems,
     ) -> Self {
@@ -152,6 +171,7 @@ impl NameEvidence {
         Self {
             drug: super::names::has_drug_rows(rows),
             ingredient: super::names::product_ingredient(rows),
+            named: named(rows, query),
             score,
             inchikey: super::names::inchikey_skeleton(&id.to_string()).map(|_| id.clone()),
             chembl: identifiers("chembl.molecule_chembl_id", |row| {
@@ -160,4 +180,12 @@ impl NameEvidence {
             unii: identifiers("unii.unii", |row| row.unii.as_ref()),
         }
     }
+}
+
+/// Whether the record's own main name is the asked name, not only a synonym or a salt form of it.
+fn named(rows: &[(&str, Component)], query: &str) -> bool {
+    super::names::preferred(rows)
+        .iter()
+        .flat_map(|name| super::names::split(name))
+        .any(|name| DrugNameMatch::same_identity(name, query))
 }

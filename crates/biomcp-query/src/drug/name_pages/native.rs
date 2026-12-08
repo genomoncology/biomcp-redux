@@ -4,7 +4,8 @@ use crate::{Ctx, Outcome, status};
 use biodata::Text;
 use biomcp_adapters::{NamePageError, purple_book::CberProduct};
 use biomcp_types::{
-    DrugGet, DrugHeader, DrugNameMatch, DrugSearch, Reason, ReplyBody, SourceState, SourceStatus,
+    DrugGet, DrugHeader, DrugNameMatch, DrugSearch, DrugSection, Reason, ReplyBody, SourceState,
+    SourceStatus,
 };
 use std::cmp::Reverse;
 
@@ -123,6 +124,10 @@ pub(in crate::drug::resolve) fn label(
                 problems: Vec::new(),
                 refusals: biomcp_adapters::Refusal::None,
             };
+            // Only a label read falls back to brand prefixes; a name lookup for other
+            // sources' evidence keeps whole names.
+            let label_read = get.sections().contains(&DrugSection::Label);
+            let mut prefixed = Vec::new();
             for page in biomcp_adapters::openfda_label::search_names(leg, get.input())? {
                 out.refusals.include(page.window.refusals());
                 out.problems.extend(page.problems);
@@ -130,6 +135,8 @@ pub(in crate::drug::resolve) fn label(
                     if let Some(matched) = row.exact_name_match(get.input()) {
                         let rank = crate::drug::label_choice::rank(matched, row);
                         out.candidates.push((rank, row.header()?));
+                    } else if label_read && row.brand_prefix(get.input()) {
+                        prefixed.push((crate::drug::label_choice::prefix_rank(row), row.header()?));
                     }
                 }
             }
@@ -154,6 +161,11 @@ pub(in crate::drug::resolve) fn label(
                     let rank = crate::drug::label_choice::rank(matched, row);
                     out.candidates.push((rank, row.header()?));
                 }
+            }
+            // A brand no label carries whole, such as Wellbutrin, falls back to the brands
+            // that begin with it (WELLBUTRIN XL, WELLBUTRIN SR); the reply says so.
+            if out.candidates.is_empty() {
+                out.candidates = prefixed;
             }
             Ok(out)
         },

@@ -1,18 +1,39 @@
-//! Run every published help example live, page by page, from a clean store.
+//! Run every published help example, page by page, from a clean store.
 //!
 //! Each command page's examples run in order in a fresh home with no keys and no store, so an
 //! example passes only with the setup that the page itself shows before it, such as
 //! `saved list add` before `saved delete` or `sync gtr` before a GTR search.
+//!
+//! By default the pages replay the saved replies in `tests/replies/help-examples`, so no source
+//! outage can fail the docs check. `BIOMCP_HELP_EXAMPLES=live` runs them against the live sources
+//! (the nightly live check), and `BIOMCP_HELP_EXAMPLES=record` runs them live and saves their
+//! replies (`make help-examples-record`, which then trims the large bundles).
 use super::launch;
 use libtest_mimic::Trial;
-use serde_json::Value;
+use reply::{Failure, bundles, run, unsynced};
 
-/// Pages run side by side; this bounds how many publishers see the gate at once.
+mod recording;
+mod reply;
+use serde_json::Value;
+use std::path::Path;
+
+/// Pages run side by side; this bounds how many publishers see a live run at once.
 const PARALLEL_PAGES: usize = 4;
-/// A command page and its examples, in the order the page shows them.
+/// A command page's words and its examples, in the order the page shows them.
 type Page = (String, Vec<Vec<String>>);
 /// Keyless publisher rate limits reset within seconds; wait this long before a retry.
 const RETRY_PAUSE: std::time::Duration = std::time::Duration::from_secs(20);
+const SAVED_REPLIES: &str = "replies/help-examples";
+const REFRESH: &str = "make help-examples-record";
+/// A recording downloads whole bundles, such as GTR's 176 MiB XML release, on a busy machine.
+const RECORD_SECONDS: u64 = 1800;
+
+#[derive(Clone, Copy, PartialEq)]
+enum Mode {
+    Replay,
+    Live,
+    Record,
+}
 
 pub(super) fn trial() -> Trial {
     Trial::test("schema-discovery/help-examples", || {
@@ -21,61 +42,57 @@ pub(super) fn trial() -> Trial {
     .with_ignored_flag(true)
 }
 
-fn check() -> Result<(), String> {
-    let catalog = std::fs::read(launch::checkout().join("../../site/src/data/help.json"))
-        .map_err(|error| error.to_string())?;
-    let catalog: Value = serde_json::from_slice(&catalog).map_err(|error| error.to_string())?;
-    let mut pages = pages_of(&catalog)?;
-    let env = launch::Environment::new().map_err(|error| error.to_string())?;
-    let saved = match run(&env, &["help".into(), "saved".into()]) {
-        Ok(saved) => saved,
-        Err(Failure::NotRun(reason)) => return Err(format!("saved help was refused: {reason}")),
-        Err(Failure::Other(error)) => return Err(error),
-    };
-    pages.extend(pages_of(
-        saved.get("result").ok_or("saved help has no result")?,
-    )?);
-    pages.retain(|(_, examples)| !examples.is_empty());
-    if pages.is_empty() {
-        return Err("the help catalog contains no runnable examples".into());
+#[expect(
+    clippy::disallowed_methods,
+    reason = "The live and recording runs are selected only by an explicit job variable"
+)]
+fn mode() -> Result<Mode, String> {
+    match std::env::var("BIOMCP_HELP_EXAMPLES").as_deref() {
+        Err(std::env::VarError::NotPresent) | Ok("replay") => Ok(Mode::Replay),
+        Ok("live") => Ok(Mode::Live),
+        Ok("record") => Ok(Mode::Record),
+        _ => Err("BIOMCP_HELP_EXAMPLES must be replay, live or record".into()),
     }
-    // Deal the pages round-robin to a fixed set of workers; each returns its own findings.
-    let (failures, keyed) = std::thread::scope(|scope| {
-        let workers: Vec<_> = (0..PARALLEL_PAGES)
-            .map(|worker| {
-                let share: Vec<&Page> = pages.iter().skip(worker).step_by(PARALLEL_PAGES).collect();
-                scope.spawn(move || {
-                    let mut failed = Vec::new();
-                    let mut skipped = Vec::new();
-                    for (page, examples) in share {
-                        let (f, k) = run_page(page, examples);
-                        failed.extend(f);
-                        skipped.extend(k);
-                    }
-                    (failed, skipped)
-                })
+}
+
+fn check() -> Result<(), String> {
+    let mode = mode()?;
+    let pages = pages()?;
+    let (mut failures, keyed) = match mode {
+        Mode::Record => recording::record(&pages),
+        Mode::Live => run_pages(&pages, |page, examples| {
+            run_page(page, examples, Replies::Live)
+        }),
+        Mode::Replay => {
+            let saved = launch::fixtures().join(SAVED_REPLIES);
+            run_pages(&pages, |page, examples| {
+                run_page(page, examples, Replies::Saved(&saved))
             })
-            .collect();
-        let mut failures = Vec::new();
-        let mut keyed = Vec::new();
-        for worker in workers {
-            match worker.join() {
-                Ok((f, k)) => {
-                    failures.extend(f);
-                    keyed.extend(k);
-                }
-                Err(_) => failures.push("a help-example worker stopped".to_owned()),
-            }
         }
-        (failures, keyed)
-    });
+    };
+    if mode != Mode::Live {
+        failures.extend(stale_live_only(&pages)?);
+    }
+    failures.sort();
     if !keyed.is_empty() {
         use std::io::Write as _;
         let _ = writeln!(
             std::io::stdout().lock(),
-            "help examples a source refused for want of a key, rate limit or time, not checked:\n{}",
+            "help examples not checked here, each with its reason:\n{}",
             keyed.join("\n")
         );
+    }
+    if mode == Mode::Live {
+        // The nightly live check reports these lines, one per failed example.
+        use std::io::Write as _;
+        let mut out = std::io::stdout().lock();
+        for failure in &failures {
+            let _ = writeln!(
+                out,
+                "FAIL {}",
+                failure.split_whitespace().collect::<Vec<_>>().join(" ")
+            );
+        }
     }
     if failures.is_empty() {
         Ok(())
@@ -84,34 +101,220 @@ fn check() -> Result<(), String> {
     }
 }
 
+/// Examples that run only in the nightly live check because their replies could not be saved or
+/// replayed in time, by command with the reason; a source whose terms forbid saved replies needs
+/// no entry here.
+const LIVE_ONLY: &str = "help-examples-live-only.json";
+
+fn live_only() -> Result<std::collections::BTreeMap<String, String>, String> {
+    let path = launch::fixtures().join(LIVE_ONLY);
+    match std::fs::read(&path) {
+        Ok(bytes) => serde_json::from_slice(&bytes).map_err(|e| format!("{}: {e}", path.display())),
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(Default::default()),
+        Err(error) => Err(format!("{}: {error}", path.display())),
+    }
+}
+
+/// Live-only entries that name no published example.
+fn stale_live_only(pages: &[Page]) -> Result<Vec<String>, String> {
+    let shown: std::collections::BTreeSet<String> = pages
+        .iter()
+        .flat_map(|(_, examples)| examples.iter().map(|example| example.join(" ")))
+        .collect();
+    Ok(live_only()?
+        .into_keys()
+        .filter(|command| !shown.contains(command))
+        .map(|command| format!("tests/{LIVE_ONLY} names {command:?}, which no help page shows"))
+        .collect())
+}
+
+/// Every help page with examples: the published catalog's, then saved help's.
+fn pages() -> Result<Vec<Page>, String> {
+    let catalog = std::fs::read(launch::checkout().join("../../site/src/data/help.json"))
+        .map_err(|error| error.to_string())?;
+    let catalog: Value = serde_json::from_slice(&catalog).map_err(|error| error.to_string())?;
+    let mut pages = pages_of(&catalog)?;
+    let env = launch::Environment::new().map_err(|error| error.to_string())?;
+    let saved = match run(&env, &["help".into(), "saved".into()], &[]) {
+        Ok(saved) => saved,
+        Err(Failure::NotRun(reason, _)) => return Err(format!("saved help was refused: {reason}")),
+        Err(Failure::Other(error, _)) => return Err(error),
+        Err(Failure::Missing(_) | Failure::Unsaved(_)) => {
+            return Err("saved help asked a source".into());
+        }
+    };
+    pages.extend(pages_of(
+        saved.get("result").ok_or("saved help has no result")?,
+    )?);
+    pages.retain(|(_, examples)| !examples.is_empty());
+    if pages.is_empty() {
+        return Err("the help catalog contains no runnable examples".into());
+    }
+    Ok(pages)
+}
+
+/// What one page leaves: its failures, its key refusals, and a recording's folder.
+type Outcome = (Vec<String>, Vec<String>, Option<tempfile::TempDir>);
+
+/// Deal the pages round-robin to a fixed set of workers; each returns its own findings.
+fn run_pages_keeping(
+    pages: &[Page],
+    each: impl Fn(&str, &[Vec<String>]) -> Outcome + Sync,
+) -> Outcomes {
+    std::thread::scope(|scope| {
+        let each = &each;
+        let workers: Vec<_> = (0..PARALLEL_PAGES)
+            .map(|worker| {
+                let share: Vec<&Page> = pages.iter().skip(worker).step_by(PARALLEL_PAGES).collect();
+                scope.spawn(move || {
+                    let mut found = (Vec::new(), Vec::new(), Vec::new());
+                    for (page, examples) in share {
+                        let (failed, keyed, kept) = each(page, examples);
+                        found.0.extend(failed);
+                        found.1.extend(keyed);
+                        found.2.extend(kept);
+                    }
+                    found
+                })
+            })
+            .collect();
+        let mut found = (Vec::new(), Vec::new(), Vec::new());
+        for worker in workers {
+            match worker.join() {
+                Ok((failed, keyed, kept)) => {
+                    found.0.extend(failed);
+                    found.1.extend(keyed);
+                    found.2.extend(kept);
+                }
+                Err(_) => found.0.push("a help-example worker stopped".to_owned()),
+            }
+        }
+        found
+    })
+}
+
+/// All pages' failures, key refusals and recording folders.
+type Outcomes = (Vec<String>, Vec<String>, Vec<tempfile::TempDir>);
+
+fn run_pages(
+    pages: &[Page],
+    each: impl Fn(&str, &[Vec<String>]) -> (Vec<String>, Vec<String>) + Sync,
+) -> (Vec<String>, Vec<String>) {
+    let (failures, keyed, _) = run_pages_keeping(pages, |page, examples| {
+        let (failed, keyed) = each(page, examples);
+        (failed, keyed, None)
+    });
+    (failures, keyed)
+}
+
+/// Where a page's source replies come from.
+#[derive(Clone, Copy)]
+enum Replies<'a> {
+    Live,
+    Saved(&'a Path),
+    /// A scratch folder that a live run records into, one subfolder per example.
+    Recording(&'a Path),
+}
+
+impl Replies<'_> {
+    fn globals(self, env: &launch::Environment, step: &str) -> Vec<String> {
+        match self {
+            Self::Live => Vec::new(),
+            Self::Saved(folder) => env.globals(Some(folder), false),
+            Self::Recording(folder) => {
+                vec![
+                    "--record".into(),
+                    folder.join(step).to_string_lossy().into(),
+                ]
+            }
+        }
+    }
+}
+
 /// Run one page's examples in order in a clean environment; return failures and key refusals.
-fn run_page(page: &str, examples: &[Vec<String>]) -> (Vec<String>, Vec<String>) {
+fn run_page(
+    page: &str,
+    examples: &[Vec<String>],
+    replies: Replies<'_>,
+) -> (Vec<String>, Vec<String>) {
     let mut failures = Vec::new();
     let mut keyed = Vec::new();
     let env = match launch::Environment::new() {
         Ok(env) => env,
-        Err(error) => return (vec![format!("{page}: {error}")], keyed),
+        Err(error) => return (vec![format!("help {page}: {error}")], keyed),
     };
-    for example in examples {
-        let shown = format!("{page}: biomcp {}", example.join(" "));
-        // Two retries absorb a publisher's passing outage, slowness or keyless rate limit.
-        let mut outcome = run(&env, example);
-        for _ in 0..2 {
+    if let Replies::Recording(folder) = replies {
+        let config = serde_json::json!({
+            "command_timeout_seconds": RECORD_SECONDS,
+            "sync_timeout_seconds": RECORD_SECONDS,
+        });
+        if let Err(error) = std::fs::create_dir_all(folder).and_then(|()| env.config(&config)) {
+            return (vec![format!("help {page}: {error}")], keyed);
+        }
+    }
+    let live = matches!(replies, Replies::Live);
+    let listed = if live {
+        Default::default()
+    } else {
+        match live_only() {
+            Ok(listed) => listed,
+            Err(error) => return (vec![error], keyed),
+        }
+    };
+    for (index, example) in examples.iter().enumerate() {
+        let shown = format!("help {page}: biomcp {}", example.join(" "));
+        if let Some(reason) = listed.get(&example.join(" ")) {
+            keyed.push(format!("{shown}: {reason}; the nightly live check runs it"));
+            continue;
+        }
+        let globals = replies.globals(&env, &format!("{index:03}"));
+        let mut outcome = run(&env, example, &globals);
+        if !live && let Some(sources) = unsynced(&outcome) {
+            // A recorded or replayed read does not download a missing bundle as a live read
+            // does, so sync the failed sources' bundles, then run the example again.
+            for (step, bundle) in sources
+                .iter()
+                .flat_map(|source| bundles(source))
+                .enumerate()
+            {
+                let globals = replies.globals(&env, &format!("{index:03}-sync-{step}"));
+                let _ = run(&env, &["sync".into(), bundle], &globals);
+            }
+            let globals = replies.globals(&env, &format!("{index:03}-again"));
+            outcome = run(&env, example, &globals);
+        }
+        // Live, two retries absorb a publisher's passing outage, slowness or keyless rate limit;
+        // a recording retries its whole page instead.
+        for _ in 0..if live { 2 } else { 0 } {
             match &outcome {
-                Err(Failure::Other(_)) => {}
-                Err(Failure::NotRun(reason)) if reason != "no-key" => {}
+                Err(Failure::Other(..)) => {}
+                Err(Failure::NotRun(reason, _)) if reason != "no-key" => {}
                 _ => break,
             }
             std::thread::sleep(RETRY_PAUSE);
-            outcome = run(&env, example);
+            outcome = run(&env, example, &globals);
         }
         match outcome {
+            Err(Failure::Unsaved(sources)) => keyed.push(format!(
+                "{shown}: {sources}: source does not allow saved replies; the nightly live check \
+                 runs it"
+            )),
+            Err(Failure::Missing(_)) => failures.push(format!(
+                "{shown}: no saved reply for this example; refresh them with `{REFRESH}`"
+            )),
             Ok(reply) if reply.get("status").and_then(Value::as_str) == Some("absent") => {
                 failures.push(format!("{shown} returned absent"));
             }
             Ok(_) => {}
-            Err(Failure::NotRun(reason)) => keyed.push(format!("{shown} ({reason})")),
-            Err(Failure::Other(error)) => failures.push(format!("{shown}: {error}")),
+            // A missing key, or live a keyless rate limit, is a condition of the run; a live
+            // publisher that still did not answer in time is an outage the nightly check reports.
+            Err(Failure::NotRun(reason, _))
+                if reason == "no-key" || (live && reason == "rate-limited") =>
+            {
+                keyed.push(format!("{shown} ({reason})"));
+            }
+            Err(Failure::NotRun(_, sources)) => failures.push(format!("{shown}: {sources}")),
+            Err(Failure::Other(error, _)) => failures.push(format!("{shown}: {error}")),
         }
     }
     (failures, keyed)
@@ -125,78 +328,16 @@ fn pages_of(help: &Value) -> Result<Vec<Page>, String> {
     commands
         .iter()
         .map(|command| {
-            let name = command
+            let words: Vec<&str> = command
                 .get("command")
                 .and_then(Value::as_array)
-                .map(|words| {
-                    words
-                        .iter()
-                        .filter_map(Value::as_str)
-                        .collect::<Vec<_>>()
-                        .join(" ")
-                })
+                .map(|words| words.iter().filter_map(Value::as_str).collect())
                 .unwrap_or_default();
             let examples = match command.get("examples") {
                 Some(calls) => serde_json::from_value(calls.clone()).map_err(|e| e.to_string())?,
                 None => Vec::new(),
             };
-            Ok((format!("help {name}"), examples))
+            Ok((words.join(" "), examples))
         })
         .collect()
-}
-
-enum Failure {
-    /// Every failing source refused for want of a key, a keyless rate limit or time.
-    NotRun(String),
-    Other(String),
-}
-
-fn run(env: &launch::Environment, args: &[String]) -> Result<Value, Failure> {
-    let output = env
-        .command(env!("CARGO_BIN_EXE_biomcp"), args)
-        .output()
-        .map_err(|error| Failure::Other(error.to_string()))?;
-    let reply: Value = serde_json::from_slice(&output.stdout).unwrap_or(Value::Null);
-    if !output.status.success() {
-        if let Some(reason) = refusal(&reply) {
-            return Err(Failure::NotRun(reason));
-        }
-        return Err(Failure::Other(format!(
-            "{}: {}{}",
-            output.status,
-            String::from_utf8_lossy(&output.stdout)
-                .chars()
-                .take(600)
-                .collect::<String>(),
-            String::from_utf8_lossy(&output.stderr)
-        )));
-    }
-    Ok(reply)
-}
-
-/// The one reason every failing source gave, when it is a missing key, a keyless rate limit or
-/// a publisher that did not answer in time: conditions of the gate run, not of the example.
-fn refusal(reply: &Value) -> Option<String> {
-    let mut reasons = Vec::new();
-    collect_reasons(reply, &mut reasons);
-    let first = reasons.first()?.clone();
-    (["no-key", "rate-limited", "deadline-exceeded"].contains(&first.as_str())
-        && reasons.iter().all(|reason| *reason == first))
-    .then_some(first)
-}
-
-fn collect_reasons(value: &Value, reasons: &mut Vec<String>) {
-    match value {
-        Value::Object(map) => {
-            if let Some(Value::String(reason)) = map.get("reason") {
-                reasons.push(reason.clone());
-            }
-            map.values()
-                .for_each(|value| collect_reasons(value, reasons));
-        }
-        Value::Array(items) => items
-            .iter()
-            .for_each(|value| collect_reasons(value, reasons)),
-        _ => {}
-    }
 }

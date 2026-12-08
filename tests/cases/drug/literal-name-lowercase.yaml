@@ -16,5 +16,5 @@ steps:
   - run: [get, drug, pembrolizumab]
     expect:
       /status: complete
-      /result/header/id: DPT0O3T46P
+      /result/header/id: '187051801'
     max_bytes: 9000
