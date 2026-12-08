@@ -107,7 +107,7 @@ def test_modules(path, content):
 
 def test_indexes(path, tokens, end, external):
     if (external or '/tests/' in path or '/biomcp-test-support/' in path
-            or path.endswith(('_tests.rs', '/tests.rs', '/native_contracts.rs'))):
+            or path.endswith(('_tests.rs', '/tests.rs'))):
         return range(len(tokens))
     selected = set()
     for index, group in attributes(tokens, end):

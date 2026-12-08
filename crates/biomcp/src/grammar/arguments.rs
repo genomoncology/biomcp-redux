@@ -41,7 +41,7 @@ pub(super) fn command_for(
             .flatten()
             .or_else(|| property.get("description").and_then(Value::as_str))
             .unwrap_or_default();
-        let mut argument = Arg::new(name.clone()).help(crate::help::plain(help));
+        let mut argument = Arg::new(name.clone()).help(crate::help::plain(without_pointer(help)));
         if let Some(position) = property.get("x-positional").and_then(Value::as_u64) {
             argument = argument.index(position as usize + 1);
         } else {
@@ -215,4 +215,12 @@ pub(super) fn boolean_literals(
         result.push(word.clone());
     }
     result
+}
+/// Generated schemas put a compact `; help VERB ENTITY` line before an option's full text. Terminal
+/// help prints the full text, so the cut-off pointer line would repeat its first words.
+fn without_pointer(description: &str) -> &str {
+    match description.split_once('\n') {
+        Some((first, rest)) if first.contains("; help ") && !rest.trim().is_empty() => rest,
+        _ => description,
+    }
 }

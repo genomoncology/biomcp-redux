@@ -2,7 +2,7 @@
   "manifest_version": "0.3",
   "name": "biomcp",
   "display_name": "BioMCP",
-  "description": "Search and retrieve cancer care evidence. Stdio supports local dataset sync and file saves.",
+  "description": "Search and retrieve biomedical source records for research. Stdio supports local dataset sync and file saves.",
   "author": {
     "name": "GenomOncology",
     "url": "https://genomoncology.com"

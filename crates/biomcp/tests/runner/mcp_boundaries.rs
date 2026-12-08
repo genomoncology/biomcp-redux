@@ -218,7 +218,28 @@ fn hidden() -> Check {
         std::os::unix::fs::symlink(&hidden, &link)?;
         hidden_destination(&env, &link.join("out.txt"))?;
     }
+    hidden_file_in_folder(&env)?;
     hidden_cwd(&env)
+}
+// A visible folder takes the request's file name, so the save check refuses a dotted name before
+// any request. Without that check the call reaches the source, which refuses an unlisted `file`.
+fn hidden_file_in_folder(env: &Environment) -> Check {
+    let folder = env.root().join("visible-folder");
+    fs::create_dir(&folder)?;
+    let folder_text = folder.to_str().ok_or("path is not UTF-8")?;
+    for (mut args, file) in [
+        (vec!["article", "supplement", "28944238"], ".bashrc"),
+        (vec!["trial", "document", "NCT04303780"], ".SAP_001.pdf"),
+    ] {
+        args.extend([file, "--save", folder_text]);
+        let args = args.into_iter().map(str::to_owned).collect::<Vec<_>>();
+        let value = super::mcp::call_with_globals(env, &args, true, &[])?;
+        refusal(&value, "usage.arguments")?;
+        let option = value.pointer("/error/option").and_then(Value::as_str);
+        assert_eq!(option, Some("--save"), "{value}");
+        assert!(!folder.join(file).exists(), "MCP created a hidden file");
+    }
+    Ok(())
 }
 fn hidden_destination(env: &Environment, path: &std::path::Path) -> Check {
     for mut args in [

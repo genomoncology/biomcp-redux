@@ -202,7 +202,6 @@ Options:
           Read configuration from this file. Example: --config config.json.
 
       --source <source>
-          Explicit keyed NCI source; help search biomarker
           Explicit keyed NCI source.
 
       --offline[=<offline>]
@@ -261,7 +260,6 @@ Options:
           Retained page identity.
 
       --source <source>
-          Source; auto uses PubMed if Semantic Scholar is off; help search author
           Source; auto uses PubMed if Semantic Scholar is off.
           PubMed accepts names or topics and returns unresolved names on papers.
 
@@ -367,7 +365,6 @@ Options:
           Source postal code.
 
       --source <source>
-          Explicit keyed NCI source; help search organization
           Explicit keyed NCI source.
 
       --state <state>
@@ -677,7 +674,6 @@ Options:
           [possible values: json, md]
 
       --group <group>
-          HP IDs only: rank genes, the default, or diseases; help search phenotype
           HP IDs only: rank genes, the default, or diseases.
 
       --disable-sources <disable-sources>
@@ -687,7 +683,6 @@ Options:
           Maximum source headers, default five.
 
       --metric <metric>
-          HP IDs only: the Monarch similarity metric to rank by; help search phenotype
           HP IDs only: the Monarch similarity metric to rank by.
 
       --offset <offset>
@@ -700,11 +695,9 @@ Options:
           Read configuration from this file. Example: --config config.json.
 
       --search-mode <search_mode>
-          HP IDs only: hybrid (default) or slower full; help search phenotype
           HP IDs only: hybrid (default) or slower full.
 
       --source <source>
-          Monarch only; HPO search is unsupported; help search phenotype
           Monarch only; HPO search is unsupported.
 
       --offline[=<offline>]
@@ -781,7 +774,6 @@ Options:
           Retained snapshot identity for deterministic continuation.
 
       --source <source>
-          Sources in caller order; repeated sources take turns; help search pathway
           Sources in caller order; repeated sources take turns without title joins.
 
       --top-level[=<top_level>]
@@ -917,7 +909,6 @@ Options:
           Source offset.
 
       --source <source>
-          Source of pairs or clinical annotations; help search pgx
           Source of pairs or clinical annotations.
 
       --variant <variant>
@@ -958,7 +949,6 @@ Usage: biomcp search diagnostic [OPTIONS] --source <source>
 
 Options:
       --aggregate <aggregate>
-          Count by product code; help search diagnostic
           Count by product code.
           Also counts every matching record by FDA product code, up to openFDA's 1,000 codes, and says whether the counts sum to the total; fda-510k only, first page.
 
@@ -980,7 +970,6 @@ Options:
           Immutable stored bundle revision retained by a continuation.
 
       --classification <classification>
-          FDA recall class; help search diagnostic
           FDA recall class.
           Source enforcement classification; FDA device recalls only. Selects enforcement records, which carry no product code.
 
@@ -1097,17 +1086,14 @@ Options:
           Whole trade or generic name after FDA's combination wording. Rows label matches in matched.
 
       --sort <sort>
-          Row order; help search diagnostic
           Row order.
           Newest row date first over all matching rows, not one page; fda-cdx only. Without it rows keep FDA's order.
 
       --source <source>
-          Source diagnostic source; help search diagnostic
           Source diagnostic source.
           Explicit source GTR, WHO IVD, FDA PMA, 510(k), companion or medical device recall discovery.
 
       --type <type>
-          Source test_type; help search diagnostic
           Source test_type.
           Exact source test_type value.
 
@@ -1121,7 +1107,7 @@ Paging: --limit and --offset.
 - `--aggregate`: Count by product code.
 Also counts every matching record by FDA product code, up to openFDA's 1,000 codes, and says whether the counts sum to the total; fda-510k only, first page. Value form: string; example: --aggregate product-code; only with --source fda-510k.
 - `--biomarker`: Biomarker name in a cell.
-Whole name in the individual table's biomarker cell, any case, surrounding spaces ignored: PIK3CA matches "PIK3CA, AKT1, and PTEN", not PIK3CA2. A cell naming it only as "Not NAME", such as "Not MSI-High", is returned with biomarker_negated: true, kept whatever --fields names. The group table is not searched; problems name it as filter.unsupported. Value form: string; example: --biomarker KRAS; only with --source fda-cdx.
+Whole name in the individual table's biomarker cell, any case, surrounding spaces ignored: PIK3CA matches "PIK3CA, AKT1, and PTEN", not PIK3CA2. A cell naming it only as "Not NAME", such as "Not MSI-High", is returned with biomarker_negated: true, kept whatever --fields names. The group table is not searched; problems name it as filter.unsupported. Value form: string; example: --biomarker PD-L1; only with --source fda-cdx.
 - `--bundle-revision`: Stored bundle revision.
 Immutable stored bundle revision retained by a continuation. Value form: string; example: --bundle-revision sha256:3eb93d3ba1a08b508955b0699d32042584fd8e0c805c72f7eeb470ef04ba959a.
 - `--classification`: FDA recall class.
@@ -1196,7 +1182,6 @@ Arguments:
 
 Options:
       --aggregate <aggregate>
-          Report counts; help search adverse-event
           Report counts.
           reactions: FAERS reaction-term buckets; needs MedDRA. received-year or received-month: FAERS or MAUDE reports per FDA receipt period between --received-from and --received-to, same names and filters as the search; partly covered periods are marked partial. Counts are reports, not rates or causes. Requires offset zero.
 
@@ -1214,12 +1199,10 @@ Options:
           FAERS: repeat --drug to OR names. Each value takes one name. Other filters AND with the name group. FAERS_QUERY_MAX_BYTES caps the escaped query at 4096 bytes.
 
       --drug-role <drug_role>
-          FAERS drug role; help search adverse-event
           FAERS drug role.
           Any (default) counts all roles, including concomitant. Suspect checks whole names on suspect entries. Narrow by receipt date. Report searches only for suspect.
 
       --event-type <event_type>
-          MAUDE event type; help search adverse-event
           MAUDE event type.
           MAUDE report event type on source event_type: malfunction, injury, death or other. Reports with an empty or "No answer provided" event type match no value and fall outside every event-type count.
 
@@ -1290,7 +1273,6 @@ Options:
           Inclusive FAERS or MAUDE FDA receipt upper bound, YYYY-MM-DD, YYYY-MM or YYYY; a month or year ends on its last day.
 
       --serious <serious>
-          FAERS seriousness flag; help search adverse-event
           FAERS seriousness flag.
           FAERS report flag: any uses the source seriousness flag; the specific flags can overlap. Never a reaction outcome.
 
@@ -1299,12 +1281,10 @@ Options:
           Retained VAERS table for source-free continuation.
 
       --sort <sort>
-          VAERS order; help search adverse-event
           VAERS order.
           reports sorts the whole table by decreasing event count, preserving source order for ties. Default: source order (alphabetical for symptoms).
 
       --source <source>
-          Source; default FAERS; help search adverse-event
           Source; default FAERS.
           VAERS requires an exact supported vaccine name.
 
@@ -1394,7 +1374,6 @@ Options:
           Row offset.
 
       --ontology <ontology>
-          OLS ontology, default MONDO; help search disease
           OLS ontology, default MONDO.
 
       --source-pacing <source_pacing>
@@ -1409,7 +1388,6 @@ Options:
           Example: biomcp search disease --source hpo --phenotype HP:0001083.
 
       --source <source>
-          HPO for --phenotype, OLS by default, SEER for sites; help search disease
           HPO for --phenotype, OLS by default, SEER for sites.
 
       --offline[=<offline>]
@@ -1470,7 +1448,6 @@ Options:
           [possible values: json, md]
 
       --application-type <application_type>
-          Filter by application type. For example, nda,bla excludes; help search drug
           Filter by application type. For example, nda,bla excludes generics (ANDA).
 
       --disable-sources <disable-sources>
@@ -1486,7 +1463,6 @@ Options:
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --classification <classification>
-          FDA recall classification; help search drug
           FDA recall classification.
 
       --config <config>
@@ -1538,7 +1514,6 @@ Options:
           Exact Mechanism of Action wording. No synonyms or drug class inference.
 
       --name-selector <name_selector>
-          ChEMBL name to match. Default: preferred name; help search drug
           ChEMBL name to match. Default: preferred name.
 
       --name-snapshot <name_snapshot>
@@ -1563,12 +1538,10 @@ Options:
           Recall reason phrase.
 
       --sort <sort>
-          Drugs@FDA order. newest uses the latest submission status; help search drug
           Drugs@FDA order. newest uses the latest submission status date, including supplements.
           original-approval uses original_approval. Recent first, then application number, with undated last. Default: FDA order.
 
       --source <source>
-          Drug source. An empty name search may retry names from other; help search drug
           Drug source. An empty name search may retry names from other sources.
 
       --status <status>
@@ -1651,7 +1624,6 @@ Options:
           Number of results per page.
 
       --locus-group <locus_group>
-          Optional HGNC locus group intersected with the selector; help search gene
           Optional HGNC locus group intersected with the selector.
 
       --offset <offset>
@@ -1819,7 +1791,6 @@ Options:
           PubMed, Europe PMC and Semantic Scholar only: inclusive lower publication-date bound; PubMed matches electronic or print date.
 
       --sort <sort>
-          rank, date or citations; help search article
           rank, date or citations.
           rank (default): source order; several sources take turns; source search cost.
           date: source search cost; PubMed means date added and Europe PMC means newest first; other sources refuse it.
@@ -1827,7 +1798,6 @@ Options:
           All sources support citations.
 
       --source <source>
-          Sources; default pubmed; help search article
           Sources; default pubmed.
           Sources to search in caller order, comma separated. Default: pubmed.
           Several sources take turns, remove duplicates and show every source rank.
@@ -1839,7 +1809,6 @@ Options:
           pubtator: entity and word search including full text; needs the right entity ID; --gene uses HGNC Entrez identity and cannot run without that join.
 
       --type <type>
-          Publication type; help search article
           Publication type.
           PubMed and Europe PMC only: source publication-type filter.
 
@@ -1956,7 +1925,6 @@ Options:
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --biomarker-use <biomarker_use>
-          NCI criterion; help search trial
           NCI criterion.
           Filter by NCI's source inclusion or exclusion criterion. Check each result's biomarker entry and reported problems.
 
@@ -1979,7 +1947,6 @@ Options:
           [possible values: true, false]
 
       --country <country>...
-          Country label; help search trial
           Country label.
           Exact ClinicalTrials.gov country label; repeat for OR. Trials must list a site in a named country. NCI uses its source country filter.
 
@@ -2069,12 +2036,10 @@ Options:
           Zero-based first row. ClinicalTrials.gov reaches at most 5000 by offset, reading the live registry each time; --next-page goes deeper and keeps pages consistent.
 
       --phase <phase>
-          Source phase; help search trial
           Source phase.
           ClinicalTrials.gov: 1–4, early-1, not-applicable, 1/2, 2/3 or PHASE3-style labels. 1–3 include combined phases. NCI: NA, 0, I, I_II, II, II_III, III, IV.
 
       --sex <sex>
-          Sex; help search trial
           Sex.
           ClinicalTrials.gov only: registry sex facet.
 
@@ -2086,7 +2051,6 @@ Options:
           [possible values: true, false]
 
       --source <source>
-          clinicaltrials/nci; help search trial
           clinicaltrials/nci.
           Explicit source; defaults to ClinicalTrials.gov and never falls back.
 
@@ -2095,22 +2059,18 @@ Options:
           ClinicalTrials.gov only. Lead name by default. Zero hits broaden. Rare lead matches may suggest a spelling.
 
       --sponsor-role <sponsor_role>
-          Sponsor role; help search trial
           Sponsor role.
           ClinicalTrials.gov only: lead (default) or any, which adds collaborators; needs --sponsor.
 
       --sponsor-type <sponsor_type>
-          Funding class; help search trial
           Funding class.
           ClinicalTrials.gov only: registry sponsor funding category; use --sponsor for a sponsor name.
 
       --status <status>
-          Source status; help search trial
           Source status.
           Exact source status. NCI: Active, Administratively Complete, Approved, Closed to Accrual, Closed to Accrual and Intervention, Complete, INACTIVE, Enrolling by Invitation, Temporarily Closed to Accrual, Temporarily Closed to Accrual and Intervention, Withdrawn. ClinicalTrials.gov uses registry labels.
 
       --study-type <study_type>
-          Study type; help search trial
           Study type.
           ClinicalTrials.gov only: exact registry study type.
 
@@ -2226,7 +2186,6 @@ Usage: biomcp search variant [OPTIONS]
 
 Options:
       --build <build>
-          MyVariant assembly. Default GRCh38. Required for regions; help search variant
           MyVariant assembly. Default GRCh38. Required for regions.
 
       --format <format>
@@ -2257,7 +2216,6 @@ Options:
           Gene symbol for a change selector or a ClinVar gene listing.
 
       --has <has>
-          Require the selected component's identifier field. Only; help search variant
           Require the selected component's identifier field. Only source-proven mappings are offered.
 
       --limit <limit>
@@ -2291,7 +2249,6 @@ Options:
           Published review status phrase. ClinVar uses its source index; MyVariant requires a protein or region selector.
 
       --source <source>
-          Use clinvar with --gene to list VCVs. Use myvariant for; help search variant
           Use clinvar with --gene to list VCVs. Use myvariant for raw queries.
 
 ```
@@ -2467,7 +2424,6 @@ Options:
           [possible values: json, md]
 
       --source <source>
-          NCI is the biomarker concept source; help get biomarker
           NCI is the biomarker concept source.
 
       --disable-sources <disable-sources>
@@ -2796,7 +2752,6 @@ Options:
           Retained exact source reply for local text and link pages; unsupported for diseases, genes and ancestors.
 
       --source <source>
-          HPO or Monarch for cards, synonyms and xrefs; Monarch only; help get phenotype
           HPO or Monarch for cards, synonyms and xrefs; Monarch only for hierarchy, diseases and genes; OLS only for ancestors. Defaults to HPO for cards, synonyms and xrefs, OLS for ancestors, otherwise Monarch.
 
       --source-pacing <source_pacing>
@@ -3047,11 +3002,9 @@ Options:
           Explicit source gene symbol.
 
       --kind <kind>
-          One ClinPGx collection; clinical is the default only on; help get pgx
           One ClinPGx collection; clinical is the default only on annotations.
 
       --level <level>
-          Evidence level for ClinPGx clinical annotations; help get pgx
           Evidence level for ClinPGx clinical annotations.
 
       --phenotype <phenotype>
@@ -3079,7 +3032,6 @@ Options:
           Retained collection for local continuation.
 
       --source <source>
-          Required source, checked against the section; help get pgx
           Required source, checked against the section.
 
 ```
@@ -3153,7 +3105,6 @@ Options:
           Read configuration from this file. Example: --config config.json.
 
       --source <source>
-          Explicit source: GTR accession with optional version, WHO; help get diagnostic
           Explicit source: GTR accession with optional version, WHO Product ID, PMA P number,
           510(k) K or De Novo DEN number or device recall Z-NNNN-YYYY or Z-NNNN-YY.
 
@@ -3244,7 +3195,6 @@ Options:
           Read configuration from this file. Example: --config config.json.
 
       --source <source>
-          FAERS by default; MAUDE is explicit; help get adverse-event
           FAERS by default; MAUDE is explicit.
 
       --offline[=<offline>]
@@ -3333,7 +3283,6 @@ Options:
           Read configuration from this file. Example: --config config.json.
 
       --ontology <ontology>
-          OLS ontology. Defaults to the ID’s ontology or MONDO; help get disease
           OLS ontology. Defaults to the ID’s ontology or MONDO.
 
       --period <period>
@@ -3364,7 +3313,6 @@ Options:
           [possible values: true, false]
 
       --source <source>
-          Default MyDisease. Gene validity uses both; help get disease
           Default MyDisease. Gene validity uses both.
 
       --source-title-prefix[=<source_title_prefix>]
@@ -3437,7 +3385,6 @@ Options:
           [possible values: json, md]
 
       --civic-kind <civic_kind>
-          CIViC collection. Evidence or assertions in this profile. Only; help get drug
           CIViC collection. Evidence or assertions in this profile. Only with --source civic.
 
       --disable-sources <disable-sources>
@@ -3469,19 +3416,16 @@ Options:
           [possible values: true, false]
 
       --evidence-level <evidence_level>...
-          A–E; help get drug
           A–E
           Source CIViC evidence levels; repeat to include several levels.
           Only with --source civic on get drug, and the civic section on get variant.
 
       --evidence-significance <evidence_significance>
-          Significance; help get drug
           Significance
           Source CIViC evidence significance, such as resistance or sensitivityresponse.
           Only with --source civic on get drug, and the civic section on get variant.
 
       --evidence-status <evidence_status>
-          Status; help get drug
           Status
           Defaults to accepted and submitted. Also filters assertions.
           Only with --source civic on get drug, and the civic section on get variant.
@@ -3526,7 +3470,6 @@ Options:
           Zero-based section offset. History needs --every-version or --limit.
 
       --source <source>
-          Omit to infer the source from the section. Identity and mixed; help get drug
           Omit to infer the source from the section. Identity and mixed sections default to MyChem.
 
 ```
@@ -3601,7 +3544,6 @@ Arguments:
 
 Options:
       --constraint-release <constraint_release>
-          Choose a gnomAD release for MANE Select; help get gene
           Choose a gnomAD release for MANE Select.
 
       --format <format>
@@ -3779,7 +3721,6 @@ Options:
           Optional intact source sections. Default cards only; diseases; help get trial
 
       --source <source>
-          Defaults to ClinicalTrials.gov. No fallback; help get trial
           Defaults to ClinicalTrials.gov. No fallback.
 
       --state <state>
@@ -3792,7 +3733,6 @@ Options:
           [possible values: true, false]
 
       --status <status>
-          Site status, such as RECRUITING; help get trial
           Site status, such as RECRUITING.
 
       --fresh[=<fresh>]
@@ -3853,7 +3793,6 @@ Arguments:
 
 Options:
       --build <build>
-          Assembly; help get variant
           Assembly
           MyVariant identity assembly defaults to GRCh38; chromosome genomic HGVS requires an explicit build.
 
@@ -3871,7 +3810,6 @@ Options:
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
       --civic-kind <civic_kind>
-          Claims; help get variant
           Claims
           Source CIViC claim collection within the selected profile. Only with section civic or all.
 
@@ -3882,7 +3820,6 @@ Options:
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --clinvar-kind <clinvar_kind>
-          Kind; help get variant
           Kind
           ClinVar record kind: vcv, rcv or scv (one row per submission per classification area); the section total counts only that kind. Only with section clinvar or all.
 
@@ -3898,19 +3835,16 @@ Options:
           CIViC therapy name text; CIViC matches it natively against evidence and assertion therapies. Only with section civic or all.
 
       --evidence-level <evidence_level>...
-          A–E; help get variant
           A–E
           Source CIViC evidence levels; repeat to include several levels.
           Only with --source civic on get drug, and the civic section on get variant.
 
       --evidence-significance <evidence_significance>
-          Significance; help get variant
           Significance
           Source CIViC evidence significance, such as resistance or sensitivityresponse.
           Only with --source civic on get drug, and the civic section on get variant.
 
       --evidence-status <evidence_status>
-          Status; help get variant
           Status
           Defaults to accepted and submitted. Also filters assertions.
           Only with --source civic on get drug, and the civic section on get variant.
@@ -3934,7 +3868,6 @@ Options:
           Candidate rows to skip in source order.
 
       --resolver <resolver>
-          Resolver; help get variant
           Resolver.
           Resolver for reference-qualified notation; never repairs the input locally.
 
@@ -4751,7 +4684,6 @@ Arguments:
           Checked source-owned human pathway identity.
 
   [details]
-          Include every physical entity context for these references;; help pathway genes
           Include every physical entity context for these references; never clips source text.
 
 Options:
@@ -5170,7 +5102,6 @@ Options:
           Fixed snapshot from an earlier page.
 
       --source <source>
-          Graph source; iCite remains the default; help article citations
           Graph source; iCite remains the default.
 
           iCite lists the most-cited papers first by each row's `cited_by`; Semantic Scholar keeps its own order.
@@ -5240,7 +5171,6 @@ Options:
           Fixed snapshot from an earlier page.
 
       --source <source>
-          Graph source; iCite remains the default; help article citations
           Graph source; iCite remains the default.
 
           iCite lists the most-cited papers first by each row's `cited_by`; Semantic Scholar keeps its own order.
@@ -5599,14 +5529,12 @@ Options:
           [possible values: json, md]
 
       --build <build>
-          Identity lookup assembly; omitted uses the shared; help variant assertions
           Identity lookup assembly; omitted uses the shared GRCh38 default.
 
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
       --kind <kind>
-          ClinVar record kind to keep: vcv, rcv or scv (one row; help variant assertions
           ClinVar record kind to keep: vcv, rcv or scv (one row per submission per classification area); the total counts only that kind. Only with --source clinvar.
 
       --limit <limit>
@@ -5622,7 +5550,6 @@ Options:
           Assertions to skip in source order.
 
       --source <source>
-          One source assertion source; shared identity; help variant assertions
           One source assertion source; shared identity conversion precedes source access when needed.
 
       --version <version>
@@ -5670,7 +5597,6 @@ Arguments:
 
 Options:
       --build <build>
-          Explicit source assembly when required by identity; help variant population
           Explicit source assembly when required by identity input.
 
       --format <format>
@@ -5701,7 +5627,6 @@ Options:
           Read configuration from this file. Example: --config config.json.
 
       --resolver <resolver>
-          Resolver for reference-qualified input; help variant population
           Resolver for reference-qualified input.
 
       --offline[=<offline>]
@@ -5744,7 +5669,6 @@ Arguments:
 
 Options:
       --build <build>
-          Identity lookup assembly; omitted uses the shared; help variant recurrence
           Identity lookup assembly; omitted uses the shared GRCh38 default.
 
       --format <format>
@@ -5778,7 +5702,6 @@ Options:
           Explicit sample list; selected size is never an allele denominator.
 
       --source <source>
-          Explicit cohort source; help variant recurrence
           Explicit cohort source.
 
       --study <study>
@@ -5823,7 +5746,6 @@ Usage: biomcp variant normalize [OPTIONS] --hgvs <hgvs> --source <source>
 
 Options:
       --build <build>
-          Caller assembly; required when VariantValidator is; help variant normalize
           Caller assembly; required when VariantValidator is selected.
 
       --format <format>
@@ -5853,7 +5775,6 @@ Options:
           Read configuration from this file. Example: --config config.json.
 
       --source <source>
-          Explicit service; all preserves independent results; help variant normalize
           Explicit service; all preserves independent results without consensus.
 
       --offline[=<offline>]

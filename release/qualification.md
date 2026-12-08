@@ -6,6 +6,7 @@ This document prepares the commands. It does not establish a passing preflight. 
 
 ## Select sources and inputs
 
+- [ ] Before selecting main, date the release in `CHANGELOG.md` and `CITATION.cff` as [the development guide](../docs/development.md#publish-an-approved-release) says. The tag workflow refuses an undated commit, and dating it afterwards makes a new main commit that this preflight did not qualify.
 - [ ] Before each release, download FDA's newest monthly Purple Book CSV by hand and replace the bundled column projection in [crates/biomcp-adapters/src/purple_book/seed.csv](../crates/biomcp-adapters/src/purple_book/seed.csv). Keep both sections and every row. Update the release month in the [seed README](../crates/biomcp-adapters/src/purple_book/README.md). [FDA Purple Book downloads](https://purplebooksearch.fda.gov/downloads)
 
 `MAIN_REVISION` is the full main commit selected after the required changes land. It is the product source, runner source and fixture source for this preflight. `DRIVER_REVISION` is the actual commit of an outer workflow or wrapper if it differs. Record both. `BIOMCP_BUILD_REVISION`, when needed by a Git archive, must identify the source actually being compiled.

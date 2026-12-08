@@ -377,7 +377,7 @@ jobs:
         run: echo 'Rehearsal reached; no channel authentication or publication attempted.' >> "$GITHUB_STEP_SUMMARY"
 
   publish-pypi:
-    needs: [candidate, stage, staged-homebrew, staged-payload, publish-ghcr]
+    needs: [candidate, stage, staged-homebrew, staged-payload, publish-ghcr, publish-github]
     if: (github.event_name == 'push' && github.repository == 'genomoncology/biomcp') || inputs.rehearsal
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -438,38 +438,6 @@ jobs:
         if: inputs.rehearsal
         run: echo 'Rehearsal reached; no channel authentication or publication attempted.' >> "$GITHUB_STEP_SUMMARY"
 
-  publish-installer:
-    needs: [candidate, stage, staged-homebrew, staged-payload, publish-github]
-    if: (github.event_name == 'push' && github.repository == 'genomoncology/biomcp') || inputs.rehearsal
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    environment: release-publication
-    permissions:
-      contents: write
-      pages: write
-    steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-        with:
-          persist-credentials: false
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
-        with:
-          name: release-candidate
-          path: staged
-      - name: Check out the existing Pages publication
-        if: github.event_name == 'push' && github.repository == 'genomoncology/biomcp'
-        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-        with:
-          ref: gh-pages
-          path: site
-      - name: Publish the staged installer to the public site
-        if: github.event_name == 'push' && github.repository == 'genomoncology/biomcp'
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: python3 release/publication.py installer --staged staged --checkout site
-      - name: Report the rehearsal boundary
-        if: inputs.rehearsal
-        run: echo 'Rehearsal reached; no channel authentication or publication attempted.' >> "$GITHUB_STEP_SUMMARY"
-
   publish-registry:
     needs: [candidate, stage, staged-homebrew, staged-payload, publish-pypi]
     if: (github.event_name == 'push' && github.repository == 'genomoncology/biomcp') || inputs.rehearsal
@@ -508,7 +476,7 @@ jobs:
         run: echo 'Rehearsal reached; no channel authentication or publication attempted.' >> "$GITHUB_STEP_SUMMARY"
 
   post-publish:
-    needs: [candidate, publish-github, publish-ghcr, publish-pypi, publish-homebrew, publish-installer, publish-registry]
+    needs: [candidate, publish-github, publish-ghcr, publish-pypi, publish-homebrew, publish-registry]
     if: (github.event_name == 'push' && github.repository == 'genomoncology/biomcp') || inputs.rehearsal
     strategy:
       fail-fast: false
