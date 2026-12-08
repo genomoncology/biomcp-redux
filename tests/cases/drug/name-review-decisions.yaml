@@ -9,39 +9,42 @@ steps:
     expect:
       /status: partial
       /result/header/id: RZVAJINKPMORJF-UHFFFAOYSA-N
-      /result/header/name_resolution/reason: ""
+      /result/header/name_resolution/reason: 'Percocet is a combination product of acetaminophen and oxycodone, so no one drug record is its own; this is acetaminophen''s record, and the alternatives open the other ingredients.'
+      /result/header/name_resolution/alternatives/0/args: [get, drug, oxycodone]
   - run: [get, drug, sacubitril/valsartan]
     exit: 0
     expect:
       /status: partial
       /result/header/id: PYNXFZCZUAOOQC-UTKZUKDTSA-N
-      /result/header/name_resolution/reason: ""
+      /result/header/name_resolution/reason: 'sacubitril/valsartan is a combination product of sacubitril and valsartan, so no one drug record is its own; this is sacubitril''s record, and the alternatives open the other ingredients.'
   - run: [get, drug, Symbicort]
     exit: 0
     expect:
       /status: partial
       /result/header/id: VOVIALXJUBGFJZ-KWVAZRHASA-N
-      /result/header/name_resolution/reason: ""
+      /result/header/name_resolution/reason: 'Symbicort is a combination product of budesonide and formoterol, so no one drug record is its own; this is budesonide''s record, and the alternatives open the other ingredients.'
+      /result/header/name_resolution/alternatives/0/args: [get, drug, formoterol]
   - run: [get, drug, Combivent]
     exit: 0
     expect:
       /status: partial
       /result/header/id: NDAUXUAQIAJITI-UHFFFAOYSA-N
-      /result/header/name_resolution/reason: ""
+      /result/header/name_resolution/reason: 'Combivent is a combination product of albuterol and ipratropium, so no one drug record is its own; this is albuterol''s record, and the alternatives open the other ingredients.'
+      /result/header/name_resolution/alternatives/0/args: [get, drug, ipratropium]
   - run: [get, drug, sodium]
     exit: 0
     expect:
       /status: partial
-      /result/header/name_resolution/reason: ""
+      /result/header/name_resolution/reason: 'No MyChem record carries this name as its own; it is a word in the names of 4 different drugs, such as Sodium acetate, Sodium citrate, Sodium sulfate. This record scored highest of them; the alternatives list others.'
   - run: [get, drug, Inflectra]
     exit: 0
     expect:
       /status: complete
       /result/header/id: B72HH48FLU
-      /result/header/name_resolution/reason: ""
+      /result/header/name_resolution/reason: 'MyChem lists Inflectra only as products of infliximab-dyyb, the FDA''s name for infliximab with the prefix or suffix that tells one product apart, not another molecule. So this is infliximab''s drug record, as `get drug infliximab` gives; the product records are 0069-0809.'
   - run: [get, drug, STI571]
     exit: 0
     expect:
       /status: complete
       /result/header/id: KTUFNOKKBVMGRW-UHFFFAOYSA-N
-      /result/header/name_resolution/reason: ""
+      /result/header/name_resolution/reason: 'MyChem states the code STI571 only as STI-571; this is its record.'
