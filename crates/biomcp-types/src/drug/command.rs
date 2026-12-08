@@ -18,11 +18,12 @@ impl schemars::JsonSchema for DrugGetCommand {
                 object.insert(
                     "description".into(),
                     concat!(
-                        "Source ID or full brand or generic name; fda-dsc requires the communication UUID (search drug NAME --source fda-dsc). ",
+                        "Source ID or full brand or generic name (fda-dsc requires the communication UUID). ",
                         "Keep spaces in WHO references. Exact brands first. ",
                         "Drugs@FDA: NDA/BLA before ANDA, then first approval. EMA: first authorisation. ",
                         "Labels: own name, FDA reference, packager, newest; several products partial; or an application number. ",
-                        "Others: search order. Replies list up to 5 alternatives and the total."
+                        "Others: search order. Replies list up to 5 alternatives and the total. ",
+                        "UUIDs: search drug NAME --source fda-dsc."
                     ).into(),
                 );
             }
