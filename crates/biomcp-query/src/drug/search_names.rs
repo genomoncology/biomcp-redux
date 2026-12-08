@@ -193,36 +193,10 @@ fn unexpanded(
     Resolved::default()
 }
 
-/// One phrase request for the rows stating a name, and its source row.
-pub(super) struct PhraseRead {
-    input: Text,
-    pub(super) result:
-        Result<biomcp_adapters::Mapped<biomcp_adapters::mychem::NamePage>, RequestError>,
-    parent: SourceOutcome,
-}
-
-pub(super) fn phrase_read(cx: &Ctx<'_>, input: &Text) -> PhraseRead {
-    let command = cx.fetch.command_deadline(cx.budget);
-    let leg = cx
-        .fetch
-        .leg(&biomcp_adapters::mychem::SPEC, command.deadline())
-        .fresh(cx.fresh);
-    let result = biomcp_adapters::mychem::name_records(&leg, input.as_str(), NAME_ROWS);
-    let error = result.as_ref().err().copied();
-    let remaining = leg.command_remaining();
-    let parent = status::source(DrugSource::Mychem.source(), leg.finish(), error);
-    command.finish(remaining);
-    PhraseRead {
-        input: input.clone(),
-        result,
-        parent,
-    }
-}
-
 /// The names a phrase read states. Product rows and stereo forms are not separate drugs, and
 /// product rows give no names when the drug has rows of its own.
-pub(super) fn phrase_found(cx: &Ctx<'_>, read: PhraseRead) -> Found {
-    let PhraseRead {
+pub(super) fn phrase_found(cx: &Ctx<'_>, read: super::resolver::PhraseRead) -> Found {
+    let super::resolver::PhraseRead {
         input,
         result,
         parent,

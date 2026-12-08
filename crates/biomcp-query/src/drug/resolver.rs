@@ -5,7 +5,7 @@
 //! A salt or ester form resolves to its base molecule, so a brand that names the salt, such as
 //! Plavix for clopidogrel bisulfate, searches the molecule's names. The phrase request is read
 //! once: when the record is not settled, its own names answer, as before 1420.
-use super::search_names::{Found, PhraseRead, phrase_found, phrase_read, with_other_names};
+use super::search_names::{Found, NAME_ROWS, phrase_found, with_other_names};
 use crate::{Ctx, Outcome};
 use biodata::Text;
 use biomcp_types::{DrugGet, DrugSource, Reason, ReplyData, Status};
@@ -142,5 +142,33 @@ fn structure(read: &PhraseRead) -> Stated {
         (0, _) | (_, None) => Stated::None,
         (1, Some(row)) => Text::new(&row.id).map_or(Stated::None, Stated::One),
         _ => Stated::Several,
+    }
+}
+
+/// One phrase request for the rows stating a name, and its source row.
+pub(super) struct PhraseRead {
+    pub(super) input: Text,
+    pub(super) result: Result<
+        biomcp_adapters::Mapped<biomcp_adapters::mychem::NamePage>,
+        biomcp_fetch::RequestError,
+    >,
+    pub(super) parent: biomcp_types::SourceOutcome,
+}
+
+pub(super) fn phrase_read(cx: &Ctx<'_>, input: &Text) -> PhraseRead {
+    let command = cx.fetch.command_deadline(cx.budget);
+    let leg = cx
+        .fetch
+        .leg(&biomcp_adapters::mychem::SPEC, command.deadline())
+        .fresh(cx.fresh);
+    let result = biomcp_adapters::mychem::name_records(&leg, input.as_str(), NAME_ROWS);
+    let error = result.as_ref().err().copied();
+    let remaining = leg.command_remaining();
+    let parent = crate::status::source(DrugSource::Mychem.source(), leg.finish(), error);
+    command.finish(remaining);
+    PhraseRead {
+        input: input.clone(),
+        result,
+        parent,
     }
 }

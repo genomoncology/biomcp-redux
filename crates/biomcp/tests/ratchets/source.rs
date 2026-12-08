@@ -11,6 +11,26 @@ const GENERATED_PROTO: &str = "crates/biomcp-adapters/src/alphagenome/proto.rs";
 // New exceptions require a reviewed path and reason here.
 const EXCEPTIONS: &[(&str, &str)] = &[
     (
+        "crates/biomcp-query/src/adverse_event/names.rs",
+        "Send drug names the drug resolver stated, the one place each command builds its source query (1420)",
+    ),
+    (
+        "crates/biomcp-query/src/article/sources.rs",
+        "Send drug names the drug resolver stated, the one place each command builds its source query (1420)",
+    ),
+    (
+        "crates/biomcp-query/src/pgx/names.rs",
+        "Send drug names the drug resolver stated, the one place each command builds its source query (1420)",
+    ),
+    (
+        "crates/biomcp-query/src/pgx/search.rs",
+        "Send drug names the drug resolver stated, the one place each command builds its source query (1420)",
+    ),
+    (
+        "crates/biomcp-query/src/trial/drug_names.rs",
+        "Send drug names the drug resolver stated, the one place each command builds its source query (1420)",
+    ),
+    (
         "crates/biomcp-fetch/tests/transport/tls_builds.rs",
         "Count TLS configuration builds on one isolated test thread",
     ),

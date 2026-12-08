@@ -1887,6 +1887,46 @@
       "class": "legitimate_absence",
       "owner": "drug",
       "reason": "A brand's single product ingredient that cannot form a checked name or drug request keeps the existing product-only card; no source record is admitted or dropped (1405)."
+    },
+    {
+      "path": "crates/biomcp-query/src/drug/resolver.rs",
+      "site": "molecule: and_then ( | base | Text : : new ( base ) . ok ( )",
+      "maximum": 1,
+      "class": "legitimate_absence",
+      "owner": "drug",
+      "reason": "A name with no salt word, or one whose base is not valid text, has no molecule form; the record's own names are searched instead (1420)."
+    },
+    {
+      "path": "crates/biomcp-query/src/drug/resolver.rs",
+      "site": "structure: fn structure ( read : & PhraseRead ) - > Stated { let Ok ( page ) = & read . result else { return Stated : :",
+      "maximum": 1,
+      "class": "legitimate_absence",
+      "owner": "drug",
+      "reason": "A failed phrase read settles no structure; the walk reads the same failure from the phrase read and reports it as before 1420."
+    },
+    {
+      "path": "crates/biomcp-query/src/pgx/names.rs",
+      "site": "clinpgx: ( & name . as_str ( ) . to_lowercase ( ) ) . ok ( )",
+      "maximum": 1,
+      "class": "legitimate_absence",
+      "owner": "pgx",
+      "reason": "A lower-cased name that is not valid text is not sent to ClinPGx; the other names still are (1420)."
+    },
+    {
+      "path": "crates/biomcp-query/src/pgx/names.rs",
+      "site": "cpic_name: row | Text : : new ( & row . name ) . ok ( )",
+      "maximum": 1,
+      "class": "legitimate_absence",
+      "owner": "pgx",
+      "reason": "A CPIC drug name that is not valid text gives no name to read pairs under; the reply then lists the names tried (1420)."
+    },
+    {
+      "path": "crates/biomcp-query/src/pgx/names.rs",
+      "site": "widen: filter_map ( | base | Text : : new ( base ) . ok ( )",
+      "maximum": 1,
+      "class": "legitimate_absence",
+      "owner": "pgx",
+      "reason": "A salt name whose base is not valid text adds no molecule name; the stated names are still tried (1420)."
     }
   ],
   "fields": [
