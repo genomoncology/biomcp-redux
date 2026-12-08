@@ -8,7 +8,7 @@
 //! outage can fail the docs check. `BIOMCP_HELP_EXAMPLES=live` runs them against the live sources
 //! (the nightly live check), and `BIOMCP_HELP_EXAMPLES=record` runs them live and saves their
 //! replies (`make help-examples-record`, which then trims the large bundles).
-use super::launch;
+use super::{launch, saved_terms};
 use libtest_mimic::Trial;
 use serde_json::Value;
 use std::path::Path;
@@ -66,12 +66,15 @@ fn check() -> Result<(), String> {
             })
         }
     };
+    if mode != Mode::Live {
+        failures.extend(stale_live_only(&pages)?);
+    }
     failures.sort();
     if !keyed.is_empty() {
         use std::io::Write as _;
         let _ = writeln!(
             std::io::stdout().lock(),
-            "help examples a source refused for want of a key, rate limit or time, not checked:\n{}",
+            "help examples not checked here, each with its reason:\n{}",
             keyed.join("\n")
         );
     }
@@ -94,6 +97,33 @@ fn check() -> Result<(), String> {
     }
 }
 
+/// Examples that run only in the nightly live check because their replies could not be saved or
+/// replayed in time, by command with the reason; a source whose terms forbid saved replies needs
+/// no entry here.
+const LIVE_ONLY: &str = "help-examples-live-only.json";
+
+fn live_only() -> Result<std::collections::BTreeMap<String, String>, String> {
+    let path = launch::fixtures().join(LIVE_ONLY);
+    match std::fs::read(&path) {
+        Ok(bytes) => serde_json::from_slice(&bytes).map_err(|e| format!("{}: {e}", path.display())),
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(Default::default()),
+        Err(error) => Err(format!("{}: {error}", path.display())),
+    }
+}
+
+/// Live-only entries that name no published example.
+fn stale_live_only(pages: &[Page]) -> Result<Vec<String>, String> {
+    let shown: std::collections::BTreeSet<String> = pages
+        .iter()
+        .flat_map(|(_, examples)| examples.iter().map(|example| example.join(" ")))
+        .collect();
+    Ok(live_only()?
+        .into_keys()
+        .filter(|command| !shown.contains(command))
+        .map(|command| format!("tests/{LIVE_ONLY} names {command:?}, which no help page shows"))
+        .collect())
+}
+
 /// Every help page with examples: the published catalog's, then saved help's.
 fn pages() -> Result<Vec<Page>, String> {
     let catalog = std::fs::read(launch::checkout().join("../../site/src/data/help.json"))
@@ -104,8 +134,10 @@ fn pages() -> Result<Vec<Page>, String> {
     let saved = match run(&env, &["help".into(), "saved".into()], &[]) {
         Ok(saved) => saved,
         Err(Failure::NotRun(reason)) => return Err(format!("saved help was refused: {reason}")),
-        Err(Failure::Other(error)) => return Err(error),
-        Err(Failure::Missing) => return Err("saved help asked a source".into()),
+        Err(Failure::Other(error, _)) => return Err(error),
+        Err(Failure::Missing | Failure::Unsaved(_)) => {
+            return Err("saved help asked a source".into());
+        }
     };
     pages.extend(pages_of(
         saved.get("result").ok_or("saved help has no result")?,
@@ -189,6 +221,14 @@ fn record(pages: &[Page]) -> (Vec<String>, Vec<String>) {
         // Replay reads this as today, so recorded publisher dates never age past their limits.
         std::fs::write(saved.join("today.txt"), format!("{}\n", today()))
     });
+    // Saved replies kept from an earlier recording follow the same terms.
+    let written = written.and_then(|()| {
+        if saved.exists() {
+            drop_synthetic(&saved)
+        } else {
+            Ok(())
+        }
+    });
     if let Err(error) = written {
         failures.push(format!("{}: {error}", saved.display()));
     }
@@ -218,12 +258,15 @@ fn record_page(page: &str, examples: &[Vec<String>]) -> Outcome {
             .prefix("biomcp-help-")
             .tempdir()
             .and_then(|merged| {
-                for index in 0..examples.len() {
-                    let example = scratch.path().join(index.to_string());
-                    if example.exists() {
-                        copy_tree(&example, merged.path())?;
-                    }
+                // Steps are named in run order, so a later step's reply wins.
+                let mut steps: Vec<_> = std::fs::read_dir(scratch.path())?
+                    .map(|entry| entry.map(|entry| entry.path()))
+                    .collect::<Result<_, _>>()?;
+                steps.sort();
+                for step in steps.iter().filter(|step| step.is_dir()) {
+                    copy_tree(step, merged.path())?;
                 }
+                drop_synthetic(merged.path())?;
                 Ok(merged)
             });
         let merged = match merged {
@@ -231,9 +274,9 @@ fn record_page(page: &str, examples: &[Vec<String>]) -> Outcome {
             Err(error) => return (vec![format!("help {page}: {error}")], keyed, None),
         };
         // A recording is kept only when the page also passes replaying it.
-        let (replayed, _) = run_page(page, examples, Replies::Saved(merged.path()));
+        let (replayed, unchecked) = run_page(page, examples, Replies::Saved(merged.path()));
         if replayed.is_empty() {
-            return (failed, keyed, Some(merged));
+            return (failed, unchecked, Some(merged));
         }
         let replayed = replayed
             .into_iter()
@@ -241,6 +284,38 @@ fn record_page(page: &str, examples: &[Vec<String>]) -> Outcome {
         outcome = (replayed.collect(), keyed, None);
     }
     outcome
+}
+
+/// Remove the recordings whose source or fields the repository may hold only as synthetic
+/// replies (`saved_terms`), with their binary bodies; replaying then skips their examples.
+fn drop_synthetic(folder: &Path) -> std::io::Result<()> {
+    for entry in std::fs::read_dir(folder)? {
+        let path = entry?.path();
+        if path.is_dir() {
+            drop_synthetic(&path)?;
+            continue;
+        }
+        if path.extension().is_none_or(|extension| extension != "json") {
+            continue;
+        }
+        let record: Value = serde_json::from_slice(&std::fs::read(&path)?).unwrap_or(Value::Null);
+        if saved_terms::synthetic_recording(&record).is_none() {
+            continue;
+        }
+        let stem = path
+            .file_stem()
+            .map(|stem| format!("{}-", stem.to_string_lossy()));
+        if let (Some(stem), Some(parent)) = (stem, path.parent()) {
+            for sibling in std::fs::read_dir(parent)? {
+                let sibling = sibling?;
+                if sibling.file_name().to_string_lossy().starts_with(&stem) {
+                    std::fs::remove_file(sibling.path())?;
+                }
+            }
+        }
+        std::fs::remove_file(&path)?;
+    }
+    Ok(())
 }
 
 fn copy_tree(from: &Path, to: &Path) -> std::io::Result<()> {
@@ -292,14 +367,16 @@ enum Replies<'a> {
 }
 
 impl Replies<'_> {
-    fn globals(self, env: &launch::Environment, example: usize) -> Vec<String> {
+    fn globals(self, env: &launch::Environment, step: &str) -> Vec<String> {
         match self {
             Self::Live => Vec::new(),
             Self::Saved(folder) => env.globals(Some(folder), false),
-            Self::Recording(folder) => vec![
-                "--record".into(),
-                folder.join(example.to_string()).to_string_lossy().into(),
-            ],
+            Self::Recording(folder) => {
+                vec![
+                    "--record".into(),
+                    folder.join(step).to_string_lossy().into(),
+                ]
+            }
         }
     }
 }
@@ -326,15 +403,41 @@ fn run_page(
         }
     }
     let live = matches!(replies, Replies::Live);
+    let listed = if live {
+        Default::default()
+    } else {
+        match live_only() {
+            Ok(listed) => listed,
+            Err(error) => return (vec![error], keyed),
+        }
+    };
     for (index, example) in examples.iter().enumerate() {
         let shown = format!("help {page}: biomcp {}", example.join(" "));
-        let globals = replies.globals(&env, index);
+        if let Some(reason) = listed.get(&example.join(" ")) {
+            keyed.push(format!("{shown}: {reason}; the nightly live check runs it"));
+            continue;
+        }
+        let globals = replies.globals(&env, &format!("{index:03}"));
         let mut outcome = run(&env, example, &globals);
+        if !live && let Some(sources) = unsynced(&outcome) {
+            // A recorded or replayed read does not download a missing bundle as a live read
+            // does, so sync the failed sources' bundles, then run the example again.
+            for (step, bundle) in sources
+                .iter()
+                .flat_map(|source| bundles(source))
+                .enumerate()
+            {
+                let globals = replies.globals(&env, &format!("{index:03}-sync-{step}"));
+                let _ = run(&env, &["sync".into(), bundle], &globals);
+            }
+            let globals = replies.globals(&env, &format!("{index:03}-again"));
+            outcome = run(&env, example, &globals);
+        }
         // Live, two retries absorb a publisher's passing outage, slowness or keyless rate limit;
         // a recording retries its whole page instead.
         for _ in 0..if live { 2 } else { 0 } {
             match &outcome {
-                Err(Failure::Other(_)) => {}
+                Err(Failure::Other(..)) => {}
                 Err(Failure::NotRun(reason)) if reason != "no-key" => {}
                 _ => break,
             }
@@ -342,6 +445,10 @@ fn run_page(
             outcome = run(&env, example, &globals);
         }
         match outcome {
+            Err(Failure::Unsaved(sources)) => keyed.push(format!(
+                "{shown}: {sources}: source does not allow saved replies; the nightly live check \
+                 runs it"
+            )),
             Err(Failure::Missing) => failures.push(format!(
                 "{shown}: no saved reply for this example; refresh them with `{REFRESH}`"
             )),
@@ -353,7 +460,7 @@ fn run_page(
                 keyed.push(format!("{shown} ({reason})"));
             }
             Err(Failure::NotRun(reason)) => failures.push(format!("{shown}: {reason}")),
-            Err(Failure::Other(error)) => failures.push(format!("{shown}: {error}")),
+            Err(Failure::Other(error, _)) => failures.push(format!("{shown}: {error}")),
         }
     }
     (failures, keyed)
@@ -382,11 +489,15 @@ fn pages_of(help: &Value) -> Result<Vec<Page>, String> {
 }
 
 enum Failure {
+    /// Replaying or recording, every failed source's terms keep its replies out of the
+    /// repository (`saved_terms`), so the example runs only live.
+    Unsaved(String),
     /// A source request had no saved reply.
     Missing,
     /// Every failing source refused for want of a key, a keyless rate limit or time.
     NotRun(String),
-    Other(String),
+    /// Any other failure, with the reply when there was one.
+    Other(String, Value),
 }
 
 fn run(env: &launch::Environment, args: &[String], globals: &[String]) -> Result<Value, Failure> {
@@ -395,7 +506,7 @@ fn run(env: &launch::Environment, args: &[String], globals: &[String]) -> Result
     let output = env
         .command(env!("CARGO_BIN_EXE_biomcp"), &full)
         .output()
-        .map_err(|error| Failure::Other(error.to_string()))?;
+        .map_err(|error| Failure::Other(error.to_string(), Value::Null))?;
     let reply: Value = serde_json::from_slice(&output.stdout).unwrap_or(Value::Null);
     // `schema` and `health` take no global options and reach no source, so they run bare.
     if !globals.is_empty()
@@ -403,6 +514,15 @@ fn run(env: &launch::Environment, args: &[String], globals: &[String]) -> Result
         && reply.get("status").and_then(Value::as_str) == Some("usage")
     {
         return run(env, args, &[]);
+    }
+    let failed = failed_names(&reply);
+    if !globals.is_empty()
+        && !failed.is_empty()
+        && failed
+            .iter()
+            .all(|source| saved_terms::synthetic_source(source))
+    {
+        return Err(Failure::Unsaved(failed.join(", ")));
     }
     let mut reasons = Vec::new();
     collect_reasons(&reply, &mut reasons);
@@ -419,19 +539,82 @@ fn run(env: &launch::Environment, args: &[String], globals: &[String]) -> Result
             return Err(Failure::NotRun(reason));
         }
         if let Some(sources) = failed_sources(&reply) {
-            return Err(Failure::Other(format!("{}: {sources}", output.status)));
+            return Err(Failure::Other(
+                format!("{}: {sources}", output.status),
+                reply,
+            ));
         }
-        return Err(Failure::Other(format!(
-            "{}: {}{}",
-            output.status,
-            String::from_utf8_lossy(&output.stdout)
-                .chars()
-                .take(600)
-                .collect::<String>(),
-            String::from_utf8_lossy(&output.stderr)
-        )));
+        return Err(Failure::Other(
+            format!(
+                "{}: {}{}",
+                output.status,
+                String::from_utf8_lossy(&output.stdout)
+                    .chars()
+                    .take(600)
+                    .collect::<String>(),
+                String::from_utf8_lossy(&output.stderr)
+            ),
+            reply,
+        ));
     }
     Ok(reply)
+}
+
+/// The failed sources of an example whose every failed source was unavailable.
+fn unsynced(outcome: &Result<Value, Failure>) -> Option<Vec<String>> {
+    match outcome {
+        Err(Failure::Other(_, reply)) => {
+            let rows: Vec<&Value> = reply
+                .get("sources")
+                .and_then(Value::as_array)
+                .into_iter()
+                .flatten()
+                .filter(|row| row.get("state").and_then(Value::as_str) == Some("failed"))
+                .collect();
+            (!rows.is_empty()
+                && rows
+                    .iter()
+                    .all(|row| row.get("reason").and_then(Value::as_str) == Some("unavailable")))
+            .then(|| failed_names(reply))
+        }
+        _ => None,
+    }
+}
+
+/// The published sync bundles of a source: its own name, or its name and a suffix.
+fn bundles(source: &str) -> Vec<String> {
+    let catalog = std::fs::read(launch::checkout().join("../../site/src/data/help.json"))
+        .ok()
+        .and_then(|bytes| serde_json::from_slice::<Value>(&bytes).ok())
+        .unwrap_or(Value::Null);
+    catalog
+        .get("commands")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .filter(|command| command.get("command") == Some(&serde_json::json!(["sync"])))
+        .filter_map(|command| command.pointer("/arguments/0/choices")?.as_array().cloned())
+        .flatten()
+        .filter_map(|choice| choice.as_str().map(str::to_owned))
+        .filter(|bundle| {
+            bundle == source
+                || bundle
+                    .strip_prefix(source)
+                    .is_some_and(|rest| rest.starts_with('-'))
+        })
+        .collect()
+}
+
+/// The names of the sources a reply says failed.
+fn failed_names(reply: &Value) -> Vec<String> {
+    reply
+        .get("sources")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .filter(|row| row.get("state").and_then(Value::as_str) == Some("failed"))
+        .filter_map(|row| row.get("source").and_then(Value::as_str).map(str::to_owned))
+        .collect()
 }
 
 /// The sources a reply says failed, with their reasons, so a live failure names its source.
