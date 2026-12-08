@@ -74,9 +74,7 @@ fn command(
         .collect::<Vec<_>>()
         .join("\n");
     if parents.is_empty() {
-        rendered = with_saved(&rendered, "\n  help ", |about| {
-            format!("\n  saved       {about}")
-        });
+        rendered = with_saved(&rendered, "\n  help ", "\n  saved       ");
     }
     writeln!(output, "{rendered}\n\n```\n")?;
     if let Some(entry) = help.commands.iter().find(|entry| {
@@ -88,9 +86,7 @@ fn command(
     }) {
         let mut entry = entry.clone();
         if parents.is_empty() {
-            entry.description = with_saved(&entry.description, "\nhelp: ", |about| {
-                format!("\nsaved: {}", about.split(". ").next().unwrap_or_default())
-            });
+            entry.description = with_saved(&entry.description, "\nhelp: ", "\nsaved: ");
         }
         details(output, &entry)?;
     }
@@ -102,12 +98,10 @@ fn command(
 
 /// Saved work sits outside the parser MCP discovery reads, so the root command lists name it
 /// before `help`; the command line's root help names it too.
-fn with_saved(text: &str, before: &str, line: impl Fn(&str) -> String) -> String {
-    let about = crate::saved::grammar()
-        .get_about()
-        .map(ToString::to_string)
-        .unwrap_or_default();
-    text.replacen(before, &format!("{}{before}", line(&about)), 1)
+fn with_saved(text: &str, before: &str, label: &str) -> String {
+    let about = crate::saved::grammar().get_about().map(ToString::to_string);
+    let line = format!("{label}{}{before}", about.unwrap_or_default());
+    text.replacen(before, &line, 1)
 }
 
 fn details(output: &mut String, entry: &biomcp_types::HelpCommand) -> std::fmt::Result {
