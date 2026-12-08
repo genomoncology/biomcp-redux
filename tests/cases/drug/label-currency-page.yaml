@@ -23,11 +23,7 @@
         "/status": "complete",
         "/page/returned": 10,
         "/result/items/0/version": "2",
-        "/result/items/0": {
-          "omits": [
-            "currency_notice"
-          ]
-        },
+        "/result/items/0": {"omits": ["currency_notice"]},
         "/result/items/*/id": [
           "3aef8dbc-34d0-4150-89f0-3b16cf0fbfdb",
           "097d166f-b73b-41d3-9b37-7653cd2a0c41",
@@ -62,11 +58,7 @@
         "/status": "complete",
         "/page/returned": 10,
         "/result/items/0/version": "2",
-        "/result/items/0": {
-          "omits": [
-            "currency_notice"
-          ]
-        },
+        "/result/items/0": {"omits": ["currency_notice"]},
         "/result/items/*/id": [
           "3aef8dbc-34d0-4150-89f0-3b16cf0fbfdb",
           "097d166f-b73b-41d3-9b37-7653cd2a0c41",
