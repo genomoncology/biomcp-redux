@@ -40,6 +40,7 @@ impl Reply for Search {
         let count = r.count;
         let unique: std::collections::BTreeSet<_> = r.idlist.iter().collect();
         if r.error.is_some()
+            || (count == 0 && refused_term(r))
             || r.idlist.len() > 9999
             || r.idlist.len() as u64 > count
             || unique.len() != r.idlist.len()
@@ -48,6 +49,24 @@ impl Reply for Search {
         }
         Ok(())
     }
+}
+/// PubMed's plain empty answer. Any other output message beside a zero count, such as
+/// "Wrong subquery #1" for a term holding `#1`, says PubMed could not run the term, so the zero
+/// is no answer.
+#[cfg(feature = "fetch")]
+const NO_ITEMS: &str = "No items found.";
+#[cfg(feature = "fetch")]
+fn refused_term(r: &SearchResult) -> bool {
+    r.warninglist
+        .as_ref()
+        .and_then(Field::as_ref)
+        .and_then(|warnings| warnings.get("outputmessages"))
+        .and_then(Field::as_ref)
+        .is_some_and(|messages| {
+            messages
+                .iter()
+                .any(|m| m.as_ref().is_none_or(|m| m.trim() != NO_ITEMS))
+        })
 }
 #[derive(Debug, Deserialize)]
 pub(super) struct Summary {

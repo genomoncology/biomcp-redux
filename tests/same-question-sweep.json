@@ -1782,5 +1782,17 @@
   ["get", "drug", "trastuzumab"],
   ["get", "drug", "Herceptin"],
   ["get", "drug", "178101775"]
+ ]},
+ "article.pubmed.gabapentin": {"agree": "total", "ways": [
+  ["search", "article", "--drug", "gabapentin", "--disease", "neuropathic pain", "--source", "pubmed", "--limit", "3"],
+  ["search", "article", "--drug", "Neurontin", "--disease", "neuropathic pain", "--source", "pubmed", "--limit", "3"]
+ ]},
+ "article.pubmed.insulin-glargine": {"agree": "total", "ways": [
+  ["search", "article", "--drug", "insulin glargine", "--disease", "diabetes", "--source", "pubmed", "--limit", "3"],
+  ["search", "article", "--drug", "Lantus", "--disease", "diabetes", "--source", "pubmed", "--limit", "3"]
+ ]},
+ "article.pubmed.cyclosporine": {"agree": "total", "ways": [
+  ["search", "article", "--drug", "cyclosporine", "--disease", "kidney transplantation", "--source", "pubmed", "--limit", "3"],
+  ["search", "article", "--drug", "Neoral", "--disease", "kidney transplantation", "--source", "pubmed", "--limit", "3"]
  ]}
 }
