@@ -45,6 +45,7 @@ impl RawRecord {
                 .cloned()
                 .map(Into::into)
                 .collect(),
+            route: Box::default(),
             name,
             identity_level: DrugIdentityLevel::SplSet,
             r#type: None,

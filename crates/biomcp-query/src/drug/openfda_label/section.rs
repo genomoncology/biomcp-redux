@@ -76,7 +76,7 @@ pub(super) fn select(
     };
     let offset = query.section_offset().unwrap_or(0);
     let limit = fragment_limit(query);
-    let identity = record.header()?;
+    let identity = record.label_header()?;
     let (data, subsection_hint) = if let Some(asked) = subsection {
         subsection_text(record, query, heading, asked, cx.label_bytes, &identity)?
     } else {
@@ -192,7 +192,7 @@ fn find(
     fetched: Option<i64>,
     out: &mut Outcome,
 ) -> Result<(), RequestError> {
-    let identity = record.header()?;
+    let identity = record.label_header()?;
     let Some(asked) = query.label_section().map(biodata::Text::as_str) else {
         out.body = find_all(record, query, fetched, out)?.with_query(query.clone());
         return Ok(());
@@ -294,7 +294,7 @@ fn find_all(
         },
     };
     Ok(DrugLabel {
-        identity: record.header()?,
+        identity: record.label_header()?,
         recent_major_changes: Box::default(),
         label,
         sections: sections.into(),
@@ -363,7 +363,7 @@ fn section_names(
     recent_major_changes: Box<[biodata::Text]>,
 ) -> Result<biomcp_types::ReplyData, RequestError> {
     Ok(DrugLabel {
-        identity: record.header()?,
+        identity: record.label_header()?,
         recent_major_changes,
         label: Section::Empty {
             source: SOURCE,
@@ -388,7 +388,7 @@ fn absent_heading(
     heading: &str,
     recent_major_changes: Box<[biodata::Text]>,
 ) -> Result<biomcp_types::ReplyData, RequestError> {
-    let identity = record.header()?;
+    let identity = record.label_header()?;
     let hint = format!(
         "{} has no {heading} section; sections lists the sections it has, and label_section (--label-section on the command line) reads one",
         label_name(&identity)

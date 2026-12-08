@@ -194,6 +194,7 @@ pub(super) fn header(
         version: None,
         effective_date: None,
         application_numbers: Box::default(),
+        route: Box::default(),
         url: crate::mapped::record(format!("{}/medicines/{number}", SPEC.base)),
     })
 }

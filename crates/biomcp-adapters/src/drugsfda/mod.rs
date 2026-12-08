@@ -239,6 +239,7 @@ impl RawApplication {
             version: None,
             effective_date: None,
             application_numbers: Box::default(),
+            route: Box::default(),
             url: None,
         }
     }
