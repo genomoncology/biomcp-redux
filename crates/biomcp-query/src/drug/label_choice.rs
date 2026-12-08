@@ -10,8 +10,7 @@ use biomcp_fetch::{Deadline, Leg, RequestError};
 use biomcp_types::{DrugGet, DrugHeader, DrugNameMatch, DrugSource, Source, SourceNotice, Status};
 use std::cmp::Reverse;
 
-mod reason;
-pub(super) use reason::reason;
+pub(super) use super::label_reason::reason;
 
 /// The label rule a name get applies, stated in every label name lookup.
 pub(super) const RANKING: &str = "own brand or generic name (exact brand first unless the name is \
@@ -23,7 +22,7 @@ pub(super) const RANKING: &str = "own brand or generic name (exact brand first u
 /// The rank tier of a label no source marks as a reference drug or product.
 const NOT_REFERENCE: u8 = 1;
 /// The rank tier of every label when the reference sources could not be read.
-const UNCHECKED: u8 = 2;
+pub(super) const UNCHECKED: u8 = 2;
 /// The rank tier, before the reference step, of a label sold under its generic name, such as
 /// an authorized generic of a reference application; the step turns it into `NOT_REFERENCE`.
 const GENERIC_NAMED: u8 = 3;
@@ -228,18 +227,18 @@ fn arrange(candidates: &mut [(Rank, DrugHeader)]) {
 }
 
 /// What the rule saw among the labels: the chosen label first.
-struct Analysis<'a> {
-    own: usize,
-    referenced: usize,
+pub(super) struct Analysis<'a> {
+    pub(super) own: usize,
+    pub(super) referenced: usize,
     /// The first label of each application left after the reference step, in order.
-    products: Vec<&'a DrugHeader>,
+    pub(super) products: Vec<&'a DrugHeader>,
     /// Labels of the chosen label's application.
-    in_application: usize,
-    original: usize,
-    newest: usize,
+    pub(super) in_application: usize,
+    pub(super) original: usize,
+    pub(super) newest: usize,
 }
 
-fn analyse(candidates: &[(Rank, DrugHeader)]) -> Option<Analysis<'_>> {
+pub(super) fn analyse(candidates: &[(Rank, DrugHeader)]) -> Option<Analysis<'_>> {
     let ((name, reference, copy, date, _), chosen) = candidates.first()?;
     let own: Vec<&(Rank, DrugHeader)> = candidates.iter().filter(|(r, _)| r.0 == *name).collect();
     let left: Vec<&(Rank, DrugHeader)> = own
