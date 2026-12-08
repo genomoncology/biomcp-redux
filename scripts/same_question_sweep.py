@@ -3,7 +3,8 @@
 Usage: python3 scripts/same_question_sweep.py [--record] SWEEP.json [GROUP_PREFIX...]
 
 SWEEP.json maps a group name to a list of ways to ask the same question: an argument list
-for the CLI, or {"mcp": {"name": TOOL, "arguments": {...}}} for one typed MCP call. Each reply
+for the CLI, or {"mcp": {"name": TOOL, "arguments": {...}}} for one typed MCP call ("mode":
+"single" asks through the single biomcp tool instead). Each reply
 prints as one line, `SQ <json>`, with the group, the way's index, the arguments, the exit code
 and the parsed reply, so the log can be compared offline. Only public, keyless sources are
 reached: no key enters the product's environment. With --record, each CLI way also records its
@@ -62,7 +63,8 @@ def run_group(binary, home, name, ways, record=None):
         env['HOME'] = os.path.join(home, name) if record else home
         os.makedirs(env['HOME'], exist_ok=True)
         if isinstance(args, dict):
-            command, given = [binary, 'serve', '--tool-mode', 'typed'], mcp_input(args['mcp'])
+            command = [binary, 'serve', '--tool-mode', args.get('mode', 'typed')]
+            given = mcp_input(args['mcp'])
         elif record:
             folder = os.path.join(record, name, str(index))
             os.makedirs(folder)
