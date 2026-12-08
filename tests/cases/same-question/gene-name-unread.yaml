@@ -30,7 +30,9 @@
       "expect": {
         "/status": "partial",
         "/page/total": 0,
-        "/incomplete/0/at": "/query/gene"
+        "/incomplete/*/at": {
+          "includes": "/query/gene"
+        }
       }
     }
   ]

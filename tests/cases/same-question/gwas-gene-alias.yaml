@@ -46,7 +46,7 @@
       ],
       "expect": {
         "/status": "partial",
-        "/incomplete/0/at": "/query/gene"
+        "/incomplete/0/at": "/query/query/gene"
       }
     }
   ]

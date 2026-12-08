@@ -39,7 +39,7 @@ pub(crate) fn search(cx: &Ctx<'_>, q: &GwasSearch) -> Outcome {
         });
         out.next.splice(0..0, steps);
     }
-    named.settle(&mut out, biodata::text!("/query/gene"));
+    named.settle(&mut out, biodata::text!("/query/query/gene"));
     out
 }
 

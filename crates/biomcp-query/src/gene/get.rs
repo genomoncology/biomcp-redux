@@ -73,7 +73,7 @@ pub(crate) fn get(cx: &Ctx<'_>, query: &GeneGet) -> Outcome {
     let state = status::status(items.iter().map(|item| item.status));
     let mut next = next::get(query, &items, &sources, &mut problems);
     next::insert_absence_help(&mut next, help, state);
-    let several = several(&items);
+    incomplete.extend(several(&items));
     if query.section_only() {
         retain_identities(&mut items);
     }
@@ -93,21 +93,21 @@ pub(crate) fn get(cx: &Ctx<'_>, query: &GeneGet) -> Outcome {
         },
     );
     out.incomplete = incomplete;
-    for at in several {
-        crate::status::missing(&mut out, at, Source::Hgnc, None);
-    }
     out
 }
 
 /// Where an item names several genes, its answer is what is left open (1421).
-fn several(items: &[GeneItem]) -> Vec<Text> {
+fn several(items: &[GeneItem]) -> Vec<Incomplete> {
     items
         .iter()
         .enumerate()
         .filter(|(_, item)| matches!(item.answer, Some(GeneResolution::Ambiguous { .. })))
-        .map(|(at, _)| {
-            Text::new(&format!("/result/items/{at}/answer"))
-                .unwrap_or_else(|_| biodata::text!("/result/items"))
+        .map(|(at, _)| Incomplete {
+            at: Text::new(&format!("/result/items/{at}/answer"))
+                .unwrap_or_else(|_| biodata::text!("/result/items")),
+            source: Source::Hgnc,
+            reason: None,
+            code: None,
         })
         .collect()
 }
