@@ -209,10 +209,6 @@ pub(super) const ALLOWED: &[(&str, &str)] = &[
         "Exercise checked values and schema contracts through the public library API.",
     ),
     (
-        "crates/biomcp-adapters/src/monarch/native_contracts.rs",
-        "Exercise retained gene-keyed Monarch rows through the private mapper without adding a gene-keyed command.",
-    ),
-    (
         "crates/biomcp-adapters/tests/alphagenome_registration.rs",
         "Exercise restricted source registration and required-key admission before a product section exists.",
     ),
@@ -283,6 +279,10 @@ pub(super) const ALLOWED: &[(&str, &str)] = &[
     (
         "crates/biomcp-adapters/src/article_rights/pubmed_book_tests.rs",
         "Prove that the private PubMed chapter retention filter discards noncitation XML before storage.",
+    ),
+    (
+        "crates/biomcp-adapters/src/pubmed/search_tests.rs",
+        "Prove that PubMed's empty warning lists make no notice; no recorded command reply with rows carries them.",
     ),
     (
         "crates/biomcp-adapters/src/pubmed/efetch_book_tests.rs",

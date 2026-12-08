@@ -1,6 +1,7 @@
 # 1418 — small-release-fixes
 
-Status: OPEN.
+Status: COMPLETE.
+Landed: a402882c0dba6438a0c2e742f94e641e0e523ddb
 
 Milestone: 10
 

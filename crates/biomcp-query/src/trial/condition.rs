@@ -163,6 +163,16 @@ fn assign(out: &mut Outcome, resolution: TrialConditionResolution) {
     }
 }
 
+/// Free-text condition matching depends on the spelling; a condition ID searches one concept.
+pub(super) fn text_notice(query: &TrialSearch, source: &mut biomcp_types::SourceOutcome) {
+    if query.condition_id().is_none() && !query.condition().is_empty() {
+        source.guide(
+            "--condition is matched as registry text, so another spelling of a disease can \
+             return other trials; --condition-id with a MONDO or DOID ID searches one concept.",
+        );
+    }
+}
+
 /// A lexical mismatch does not establish why the registry matched a record.
 pub(super) fn word_notice(
     query: &TrialSearch,

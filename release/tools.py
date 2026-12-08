@@ -47,7 +47,11 @@ def check_read_only(root, tools):
               if tool["annotations"]["readOnlyHint"] is False}
     manifest = json.loads((root / "manifest.json").read_text())
     server = json.loads((root / "server.json").read_text())
-    for filename, package in (("manifest.json", manifest), ("server.json", server)):
+    marketplace = ".claude-plugin/marketplace.json"
+    plugins = json.loads((root / marketplace).read_text())["plugins"]
+    packages = [("manifest.json", manifest), ("server.json", server)]
+    packages += [(marketplace, plugin) for plugin in plugins]
+    for filename, package in packages:
         if writes and claims_read_only(package["description"]):
             raise ValueError(f"{filename}: read-only description conflicts with tools {sorted(writes)}")
     for tool in manifest["tools"]:

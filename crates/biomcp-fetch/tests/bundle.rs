@@ -447,7 +447,7 @@ Err(biomcp_fetch::RequestError::Source(e)) if e.reason==biomcp_types::Reason::Of
     assert!(server.requests.try_recv().is_err());
 }
 #[test]
-#[ignore = "Release proof: body larger than the prior recording-file cap"]
+// A body larger than the prior recording-file cap round-trips through record and replay.
 fn release_large_bundle_capture_round_trips() {
     let server = support::Server::new();
     let b = declared(&server);
