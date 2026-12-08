@@ -212,7 +212,6 @@ The runner tool proof `schema-discovery/capture-retains-replay-owner` drops the 
 | `crates/biomcp-types/tests/schemas/values.rs` | Exercise checked values and schema contracts through the public library API. |
 | `crates/biomcp-types/tests/value_conventions/sweep.rs` | Exercise public text value construction, parsing, JSON and hashing through the Rust consumer boundary. |
 | `crates/biomcp-types/tests/value_conventions.rs` | Exercise checked values and schema contracts through the public library API. |
-| `crates/biomcp-adapters/src/monarch/native_contracts.rs` | Exercise retained gene-keyed Monarch rows through the private mapper without adding a gene-keyed command. |
 | `crates/biomcp-adapters/tests/alphagenome_registration.rs` | Exercise restricted source registration and required-key admission before a product section exists. |
 | `crates/biomcp-adapters/tests/batch_bounds.rs` | Exercise literal indexed lookup inputs outside command validation and empty/oversized batches or chunks beyond command limits. |
 | `crates/biomcp-adapters/tests/ctgov_refusals.rs` | Inspect registry refusal facts, legacy snapshot defaults and native continuation fields omitted from command JSON. |
@@ -231,6 +230,7 @@ The runner tool proof `schema-discovery/capture-retains-replay-owner` drops the 
 | `crates/biomcp-fetch/src/grpc/dns_tests.rs` | Prove a stalled platform lookup cannot outlive its caller budget or begin a stream, without changing the host resolver configuration. |
 | `crates/biomcp-fetch/src/retry_tests.rs` | Cover Retry-After forms and backoff boundaries without one recording per table row. |
 | `crates/biomcp-adapters/src/article_rights/pubmed_book_tests.rs` | Prove that the private PubMed chapter retention filter discards noncitation XML before storage. |
+| `crates/biomcp-adapters/src/pubmed/search_tests.rs` | Prove that PubMed's empty warning lists make no notice; no recorded command reply with rows carries them. |
 | `crates/biomcp-adapters/src/pubmed/efetch_book_tests.rs` | Prove that missing, malformed and conflicting chapter accessions cannot generate a Bookshelf link. |
 | `crates/biomcp-adapters/src/native_window_tests.rs` | Check the private cache admission rule for empty, usable, mixed and all-refused native pages. |
 | `crates/biomcp-adapters/src/native_text_tests.rs` | Show CR, CR-LF and blank-line runs joining to one space through the private source text helper, with other controls still escaped (0961). |

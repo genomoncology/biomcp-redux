@@ -164,11 +164,13 @@ def tools_check(root, readme, original_readme):
                                  capture_output=True, text=True, check=False)
     result = run()
     assert result.returncode == 0, result.stderr
-    for filename, tool_name in (("manifest.json", None), ("server.json", None), ("manifest.json", "biomcp")):
+    for filename, tool_name in (("manifest.json", None), ("server.json", None), ("manifest.json", "biomcp"),
+                                (".claude-plugin/marketplace.json", "biomcp")):
         path = root / filename
         original = path.read_text()
         package = json.loads(original)
-        target = next(tool for tool in package["tools"] if tool["name"] == tool_name) if tool_name else package
+        listed = package.get("tools", package.get("plugins"))
+        target = next(tool for tool in listed if tool["name"] == tool_name) if tool_name else package
         target["description"] = "Read-only biomedical evidence retrieval."
         path.write_text(json.dumps(package))
         result = run()
@@ -255,6 +257,7 @@ def main():
             "sdlc/planning/parity-0.9.3.json",
             "manifest.json",
             "server.json",
+            ".claude-plugin/marketplace.json",
             "crates/biomcp/src/mcp/protocol.rs",
             "crates/biomcp/src/mcp/research.rs",
             "crates/biomcp/src/config/file.rs",

@@ -57,7 +57,7 @@ class HostedWorkflow(unittest.TestCase):
         self.assertIn('published.py installer-bytes', job)
         # Third-party install steps stay out of the job that can sign.
         self.assertNotIn('id-token', job)
-        for name in ['github', 'ghcr', 'pypi', 'homebrew', 'installer', 'registry']:
+        for name in ['github', 'ghcr', 'pypi', 'homebrew', 'registry']:
             job = workflow.split('\n  publish-' + name + ':\n', 1)[1]
             self.assertIn('staged-payload', re.search(r'^    needs: (.*)$', job, re.M)[1])
 

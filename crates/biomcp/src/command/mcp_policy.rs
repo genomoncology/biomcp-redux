@@ -116,16 +116,10 @@ fn must_save(request: &Request) -> bool {
         .is_some_and(|schema| always_refused(&schema, true))
 }
 
+/// The check covers the final file, including a name the request supplies inside a folder.
 fn hidden_save(request: &Request) -> bool {
-    let destination = match request {
-        Request::ArticlePdf(query) => Some(&query.save),
-        Request::TrialDocument(query) => query.save.as_ref(),
-        Request::ArticleText(query) => query.save(),
-        Request::ArticleSupplement(query) => query.save(),
-        _ => None,
-    };
-    destination.is_some_and(|path| {
-        let path = std::path::Path::new(path.as_str());
+    crate::save::request_save(request).is_some_and(|(path, filename)| {
+        let path = crate::save::destination(path, &filename);
         let parent = path
             .parent()
             .filter(|parent| !parent.as_os_str().is_empty())
@@ -134,7 +128,7 @@ fn hidden_save(request: &Request) -> bool {
             .to_string_lossy()
             .split(['/', '\\'])
             .any(|part| part.starts_with('.'))
-            || std::fs::canonicalize(path)
+            || std::fs::canonicalize(&path)
                 .or_else(|_| std::fs::canonicalize(parent))
                 .is_ok_and(|resolved| dotted(&resolved))
     })

@@ -9,7 +9,7 @@
     {
       "name": "biomcp",
       "source": "./",
-      "description": "Read-only biomedical search and evidence retrieval through BioMCP.",
+      "description": "Biomedical research search and source record retrieval through BioMCP, with dataset sync and file saves.",
       "homepage": "https://biomcp.org",
       "repository": "https://github.com/genomoncology/biomcp",
       "license": "MIT",

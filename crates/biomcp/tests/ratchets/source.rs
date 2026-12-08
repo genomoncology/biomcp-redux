@@ -55,10 +55,6 @@ const EXCEPTIONS: &[(&str, &str)] = &[
         "Retain the complete pinned generated provider import closure",
     ),
     (
-        "crates/biomcp-adapters/src/monarch/native_contracts.rs",
-        "Locate and read retained external bodies only inside the ignored private mapper contract",
-    ),
-    (
         "crates/biomcp-adapters/src/registry.rs",
         "Require every source outcome to use its unique publisher declaration",
     ),

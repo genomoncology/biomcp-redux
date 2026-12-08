@@ -287,6 +287,9 @@ impl ErrorDetail {
         let message = arguments.message.unwrap_or_else(|| {
             if self.option.is_some() && arguments.valid_values.is_some() {
                 ErrorMessage::ArgumentValue
+            } else if self.option.is_some() {
+                // The option is the one thing the refusal can name; the generic sentence names nothing.
+                ErrorMessage::ArgumentRefused
             } else {
                 ErrorMessage::Arguments
             }

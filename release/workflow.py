@@ -41,6 +41,20 @@ def macos_floor():
     return floor
 
 
+def release_date(root, version):
+    """The tagged commit dates its release once, alike in the changelog and the citation."""
+    heading = next((line for line in (root / "CHANGELOG.md").read_text().splitlines()
+                    if line.startswith("## ")), "")
+    dated = re.fullmatch(r"## " + re.escape(version) + r" \((\d{4}-\d{2}-\d{2})\)", heading)
+    citation = (root / "CITATION.cff").read_text()
+    cited = re.search(r"(?m)^date-released: '?(\d{4}-\d{2}-\d{2})'?$", citation)
+    if (not dated or not cited or dated[1] != cited[1]
+            or not re.search(r"(?m)^version: " + re.escape(version) + "$", citation)):
+        raise ValueError(f"CHANGELOG.md must open with '## {version} (YYYY-MM-DD)' and CITATION.cff "
+                         f"must carry version: {version} and the same date-released")
+    return dated[1]
+
+
 def identity(args):
     metadata = json.loads(subprocess.check_output(["cargo", "metadata", "--locked", "--no-deps", "--format-version", "1"], text=True))
     version = next(package["version"] for package in metadata["packages"] if package["name"] == "biomcp")
@@ -48,6 +62,8 @@ def identity(args):
         raise ValueError("candidate revision must be a full Git commit")
     if args.event == "push" and args.tag != "v" + version:
         raise ValueError("release tag must match the committed Cargo version")
+    if args.event == "push":
+        release_date(Path("."), version)
     print("version=" + version)
     print("matrix=" + json.dumps({"include": PLATFORMS}, separators=(",", ":")))
 

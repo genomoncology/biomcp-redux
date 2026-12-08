@@ -18,13 +18,13 @@ from release.test_wait import machine_wait
 class Publication(unittest.TestCase):
     def test_every_channel_keeps_its_environment_and_dispatch_cannot_publish(self):
         workflow = Path('.github/workflows/release.yml').read_text()
-        for name in ['github', 'ghcr', 'pypi', 'homebrew', 'installer', 'registry', 'latest']:
+        for name in ['github', 'ghcr', 'pypi', 'homebrew', 'registry', 'latest']:
             job = workflow.split('\n  publish-' + name + ':\n', 1)[1]
             job = re.split(r'\n  [a-z-]+:\n', job, maxsplit=1)[0]
             environment = 'pypi' if name == 'pypi' else 'release-publication'
             self.assertRegex(job, rf'(?m)^    environment: {environment}$')
             if name == 'pypi':
-                self.assertIn('needs: [candidate, stage, staged-homebrew, staged-payload, publish-ghcr]', job)
+                self.assertIn('needs: [candidate, stage, staged-homebrew, staged-payload, publish-ghcr, publish-github]', job)
                 self.assertIn('id-token: write', job)
                 self.assertIn('attestations: true', job)
             self.assertIn("github.event_name == 'push' && github.repository == 'genomoncology/biomcp') || inputs.rehearsal", job)
@@ -42,6 +42,10 @@ class Publication(unittest.TestCase):
         self.assertIn('if: inputs.rehearsal', post)
         for channel in ['pypi', 'ghcr', 'homebrew', 'installer', 'registry']:
             self.assertIn('channel: ' + channel, post)
+        # biomcp.org serves the installer; the release checks it but never commits it.
+        self.assertNotIn('publish-installer', workflow)
+        self.assertNotIn('gh-pages', workflow)
+        for channel in ['pypi', 'ghcr', 'homebrew', 'registry']:
             self.assertIn('publish-' + channel, post)
 
     def test_publication_command_refuses_unapproved_repository_event_or_source(self):
