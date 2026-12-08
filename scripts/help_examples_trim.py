@@ -23,6 +23,8 @@ GTR = 'https://ftp.ncbi.nlm.nih.gov/pub/GTR/data/'
 TOKEN = re.compile(r'[A-Za-z0-9][A-Za-z0-9._-]*')
 ACCESSION = re.compile(r'^(gtr\d+)(\.\d+)?$')
 CHUNK = 1 << 20
+# Tests kept for each gene or condition a GTR example searches.
+TESTS_PER_WORD = 10
 
 
 def tokens(text):
@@ -140,7 +142,9 @@ def trim_xml(path, exchange, keep):
 
 
 def trim_gtr(folder):
-    """Keep the GTR tests the GTR examples name by accession, gene symbol or condition."""
+    """Keep every row of the GTR tests the examples name by accession, and for each gene or
+    condition the examples search, the first tests that carry it and only their matching rows.
+    A search then still answers from real rows, though with fewer tests than live."""
     words = set()
     for example in examples():
         if 'gtr' in tokens(' '.join(example)):
@@ -149,27 +153,38 @@ def trim_gtr(folder):
                if reply['url'].startswith(GTR)}
     if not replies:
         return
-    keep = {match.group(1) for word in words for match in [ACCESSION.match(word)] if match}
+    named = {match.group(1) for word in words for match in [ACCESSION.match(word)] if match}
+    found = {}
     relations = replies.get('test_condition_gene.txt')
     if relations:
         path, reply = relations
         for exchange in reply['exchanges']:
-            text, _ = body_text(path, exchange)
+            text, write = body_text(path, exchange)
             lines = text.split('\n')
             header = lines[0].lstrip('#').split('\t')
-            named = [header.index(name) for name in ('GTR_identifier', 'gene_symbol')]
+            columns = [header.index(name) for name in ('GTR_identifier', 'gene_symbol')]
+            kept = [lines[0]]
             for line in lines[1:]:
                 cells = line.split('\t')
-                if any(index < len(cells) and cells[index].lower() in words for index in named):
-                    keep.add(cells[0].split('.')[0].lower())
-    for name in ('test_condition_gene.txt', 'test_version.gz'):
-        if name in replies:
-            path, reply = replies[name]
-            for exchange in reply['exchanges']:
-                text, write = body_text(path, exchange)
-                write(keep_rows(text, keep))
-            with open(path, 'w') as handle:
-                json.dump(reply, handle, indent=2)
+                test = cells[0].split('.')[0].lower()
+                hits = {cells[index].lower() for index in columns if index < len(cells)} & words
+                for hit in hits:
+                    tests = found.setdefault(hit, [])
+                    if test not in tests and len(tests) < TESTS_PER_WORD:
+                        tests.append(test)
+                if test in named or any(test in found.get(hit, ()) for hit in hits):
+                    kept.append(line)
+            write('\n'.join(kept) + '\n')
+        with open(path, 'w') as handle:
+            json.dump(reply, handle, indent=2)
+    keep = named | {test for tests in found.values() for test in tests}
+    if 'test_version.gz' in replies:
+        path, reply = replies['test_version.gz']
+        for exchange in reply['exchanges']:
+            text, write = body_text(path, exchange)
+            write(keep_rows(text, keep))
+        with open(path, 'w') as handle:
+            json.dump(reply, handle, indent=2)
     if 'gtr_ftp.xml.gz' in replies:
         path, reply = replies['gtr_ftp.xml.gz']
         for exchange in reply['exchanges']:

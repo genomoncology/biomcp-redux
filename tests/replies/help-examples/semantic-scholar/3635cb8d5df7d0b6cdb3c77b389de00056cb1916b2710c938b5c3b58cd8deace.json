@@ -1,0 +1,18 @@
+{
+  "method": "GET",
+  "source": "semantic-scholar",
+  "url": "https://api.semanticscholar.org/recommendations/v1/papers/forpaper/PMID%3A34096690?limit=5&fields=externalIds%2Ctitle%2Cyear",
+  "exchanges": [
+    {
+      "fetched": 1796706358,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 343,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"recommendedPapers": [{"paperId": "7debcafd6be238664b50a4cdceb7416483dc01aa", "externalIds": {"DOI": "10.1056/NEJMoa2605703", "CorpusId": 294234434, "PubMed": "42929675"}, "title": "Divarasib as Compared with Sotorasib or Adagrasib in KRAS G12C-Mutated NSCLC.", "year": 2026}, {"paperId": "f19d358876ce08e635317dd7e737e52301d2ef78", "externalIds": {"DOI": "10.1038/s41586-026-11328-3", "CorpusId": 294234119, "PubMed": "42927884"}, "title": "ctDNA clearance and outcomes for resectable lung cancer from NeoCOAST-2.", "year": 2026}, {"paperId": "7b7eebf947c6417007ea32ed9d6994ea6b1ece44", "externalIds": {"DOI": "10.17650/1994-4098-2026-22-2-85-91", "CorpusId": 293987199}, "title": "Pembrolizumab in the treatment of patients with advanced cervical cancer", "year": 2026}, {"paperId": "a8aba3fc89ab529d511f47a621744c60eca794af", "externalIds": {"DOI": "10.48095/ccko2026325", "CorpusId": 294650345, "PubMed": "42975994"}, "title": "FLAURA2 - a step forward in first-line treatment of advanced EGFR-mutated non-small cell lung cancer.", "year": 2026}, {"paperId": "ba79bcdd550453ccc8cdd6fa68f4ffefa98fe871", "externalIds": {"DOI": "10.1016/j.jtho.2026.106250", "CorpusId": 295816390, "PubMed": "43014696"}, "title": "Clinicogenomic determinants of early progression on first-line osimertinib in EGFR-mutant NSCLC.", "year": 2026}]}
+      }
+    }
+  ]
+}
