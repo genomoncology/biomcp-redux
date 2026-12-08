@@ -19,6 +19,7 @@ pub static SPEC: SourceSpec = SourceSpec {
     deadline: Duration::from_secs(15),
     command_budget: None,
 };
+mod by_key;
 mod chembl_names;
 mod links;
 mod map;
@@ -220,7 +221,7 @@ pub fn get(leg: &Leg<'_>, id: &str) -> Result<crate::Mapped<DrugDocument>, Reque
     let segment = PathSegment::new(id).map_err(RequestError::Input)?;
     let fields = crate::drug_sources::components::allowed_fields(leg, CARD_FIELDS);
     let (reply, received) = if id.bytes().all(|b| b.is_ascii_digit()) {
-        get_by_key(leg, id, &fields)?
+        by_key::get(leg, id, &fields)?
     } else {
         leg.call(
             &GET.clone().with_segments(&[segment]),
@@ -239,47 +240,6 @@ pub fn get(leg: &Leg<'_>, id: &str) -> Result<crate::Mapped<DrugDocument>, Reque
         map::card(reply, leg).map_err(|_| biomcp_fetch::bad_reply(Source::Mychem, None))?;
     card.value.card.retrieved = crate::drug_sources::received_date(received.fetched);
     Ok(card)
-}
-
-/// Read the record stored under an all-digit key. MyChem's record endpoint reads such an ID as
-/// a PubChem compound number and serves that compound, not the record a search lists under the
-/// key, such as an antibody's GtoPdb record keyed by its PubChem substance number. Only the
-/// query endpoint reads the key itself.
-fn get_by_key(
-    leg: &Leg<'_>,
-    id: &str,
-    fields: &str,
-) -> Result<(raw::Hit, biomcp_fetch::ReplyMetadata), RequestError> {
-    let q = format!("_id:\"{id}\"");
-    let received = leg.call(
-        &SEARCH,
-        biomcp_fetch::Input::Params(&[
-            ("q", Arg::Text(&q)),
-            ("size", Arg::Num(1)),
-            ("fields", Arg::Text(fields)),
-        ]),
-        Read::<raw::Page>::json().check(&|page| {
-            let keyed = |hit: &crate::raw::Field<raw::Hit>| {
-                hit.as_ref().is_some_and(|hit| hit.id == id)
-            };
-            if page.hits.len() <= 1 && page.hits.iter().all(keyed) {
-                Ok(())
-            } else {
-                Err(biomcp_decode::BadReply)
-            }
-        }),
-    )?;
-    let hit = received.value.hits.into_iter().next();
-    let hit = hit.and_then(crate::raw::Field::value).ok_or_else(|| {
-        RequestError::from(biomcp_fetch::SourceError {
-            source: Source::Mychem,
-            reason: biomcp_types::Reason::NotFound,
-            status: Some(200),
-            tls_cause: None,
-            retry_after: None,
-        })
-    })?;
-    Ok((hit, received.meta))
 }
 
 /// One exact native document, separating its small identity from complete native links.
