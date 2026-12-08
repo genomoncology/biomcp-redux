@@ -20,6 +20,7 @@ BUILD = ('cargo', 'build', '--locked', '-p', 'biomcp', '--bin', 'biomcp')
 PASSED_ENVIRONMENT = ('PATH', 'LANG', 'http_proxy', 'HTTP_PROXY', 'https_proxy', 'HTTPS_PROXY',
                       'no_proxy', 'NO_PROXY')
 WORKERS = 4
+TRIES = 3
 
 
 def build(folder, out):
@@ -32,18 +33,24 @@ def build(folder, out):
 def opened(binary, home, name):
     env = {key: os.environ[key] for key in PASSED_ENVIRONMENT if key in os.environ}
     env['HOME'] = home
-    done = subprocess.run([binary, 'get', 'drug', name], env=env, capture_output=True, text=True)
-    try:
-        reply = json.loads(done.stdout)
-    except ValueError:
-        return {'exit': done.returncode}
+    # A try whose MyChem read failed says nothing about the ranking, so it is asked again.
+    for _ in range(TRIES):
+        done = subprocess.run([binary, 'get', 'drug', name], env=env, capture_output=True,
+                              text=True)
+        try:
+            reply = json.loads(done.stdout)
+        except ValueError:
+            return {'exit': done.returncode}
+        mychem = next((source for source in reply.get('sources', [])
+                       if source.get('source') == 'mychem'), {})
+        if mychem.get('state') == 'ok' or reply.get('status') not in ('partial', 'failed'):
+            break
     header = (reply.get('result') or {}).get('header') or {}
     resolution = header.get('name_resolution') or {}
-    mychem = next((source for source in reply.get('sources', [])
-                   if source.get('source') == 'mychem'), {})
     return {'exit': done.returncode, 'status': reply.get('status'), 'id': header.get('id'),
             'name': header.get('name'), 'total': resolution.get('total'),
             'reason': resolution.get('reason'), 'read': mychem.get('retrieved_count'),
+            'mychem': mychem.get('state'),
             'bytes': len(done.stdout)}
 
 

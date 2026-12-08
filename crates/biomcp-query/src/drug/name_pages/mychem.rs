@@ -15,6 +15,7 @@ struct Read {
     total: u64,
     tail: Option<f64>,
     best: Option<f64>,
+    named: Option<f64>,
     cutoff: Option<f64>,
 }
 
@@ -25,15 +26,23 @@ impl Read {
         });
         self.rows = offset + page.received;
         self.total = page.total;
-        // Only a record named as asked settles the read: one further down beats any score (1409).
-        for hit in page.matches.iter().filter(|hit| hit.drug() && hit.named()) {
+        for hit in page.matches.iter().filter(|hit| hit.drug()) {
             if let Some(score) = hit.score() {
                 self.best = Some(self.best.map_or(score, |best| best.max(score)));
+                if hit.named() {
+                    self.named = Some(self.named.map_or(score, |named| named.max(score)));
+                }
             }
         }
         self.cutoff = self.tail.filter(|tail| {
             u64::from(self.rows) < self.total && self.best.is_some_and(|best| *tail < best)
         });
+    }
+
+    /// A record named as asked further down would beat any score, so only one scored above
+    /// the last examined hit ends the read early (1409).
+    fn settled(&self) -> bool {
+        (self.cutoff.zip(self.named)).is_some_and(|(tail, named)| tail < named)
     }
 }
 
@@ -53,7 +62,7 @@ pub(in crate::drug::resolve) fn mychem(
         if short {
             read.cutoff = None;
         }
-        let more = read.cutoff.is_none()
+        let more = !read.settled()
             && !short
             && page.received > 0
             && read.rows < NAME_CAP
@@ -88,13 +97,14 @@ pub(in crate::drug::resolve) fn mychem(
         }
     }
     out.dropped |= unfinished && hits.is_empty();
-    (out, MychemNames::new(hits, read.cutoff, unfinished))
+    (out, MychemNames::new(hits, &read, unfinished))
 }
 
 pub(in crate::drug::resolve) struct MychemNames {
     hits: Vec<NameHit>,
     scored: bool,
     cutoff: Option<f64>,
+    read: (u32, u64),
     pub(in crate::drug::resolve) unfinished: bool,
 }
 
@@ -106,7 +116,7 @@ pub(in crate::drug::resolve) struct Choice {
 }
 
 impl MychemNames {
-    fn new(mut hits: Vec<NameHit>, cutoff: Option<f64>, unfinished: bool) -> Self {
+    fn new(mut hits: Vec<NameHit>, read: &Read, unfinished: bool) -> Self {
         let scored = hits.iter().all(|hit| hit.score().is_some());
         hits.sort_by(|left, right| compare(left, right, scored));
         let mut seen = HashSet::new();
@@ -114,7 +124,8 @@ impl MychemNames {
         Self {
             hits,
             scored,
-            cutoff,
+            cutoff: read.cutoff,
+            read: (read.rows, read.total),
             unfinished,
         }
     }
@@ -172,6 +183,13 @@ impl MychemNames {
             Some(format!(
                 "MyChem ranked {level} different drugs equally for this name; this record carries \
                  the name as its own, the others as a synonym or a salt form."
+            ).into())
+        } else if let Some((score, _)) = cutoff_proof.filter(|_| !winner.named()) {
+            let (rows, total) = self.read;
+            Some(format!(
+                "None of the first {rows} of {total} MyChem matches carries this name as its own. \
+                 This record scored highest ({score}) of those that carry it as a synonym or a \
+                 salt form; later matches were not examined."
             ).into())
         } else if let Some((score, tail)) = cutoff_proof {
             Some(format!(
