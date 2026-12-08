@@ -144,3 +144,13 @@ The twelve PubMed brand-and-generic pairs from the 1411 review are sweep groups 
 - **Attribution rows.** A search whose names came from the record read now lists the record's source rows (DrugBank, ChEMBL, DrugCentral, GtoPdb, UNII, NDC, openFDA cross-references) after MyChem's, because those sources supplied the names it searched. The searched provider's row moves after them; cases that pointed at it by position were updated, and EMA's reply size limits grew by about 470 bytes.
 - **Re-recorded cases.** Fourteen live cases were re-recorded whole with `scripts/fill_replays.py --replace`, each case's `verified` text saying what moved and why. Most changes are the record's fuller names (Pradaxa for dabigatran, Glucophage for metformin, potassium chloride's brands); count changes that the typed name alone shows too are openFDA's own data moving. The Gavreto label-currency case lost its ten-row text page, which came from the "CIS-" fragment, and now checks Gavreto's own three sets.
 - **Richer record, same proof.** When a richer record of the same drug opens in place of a thin, higher-scored one, the drug's best score is its cutoff proof; otherwise ustekinumab's UNII record turned `partial` for want of the PubChem entry's score.
+
+## Keeps check (2026-12-08)
+
+`scripts/drug_name_compare.py` ran the 380 names of `sdlc/records/1409/drug-names.txt` against main (47f0d8782) and this branch; every line is in `drug-name-comparison.jsonl`. 32 names open another record or status, each for a stated reason:
+
+- **28 biologic names, brands and codes** (Keytruda, pembrolizumab, MK-3475, Herceptin, trastuzumab, Opdivo, nivolumab, BMS-936558, Enbrel, etanercept, Remicade, infliximab, Rituxan, rituximab, Avastin, bevacizumab, Tecentriq, atezolizumab, Yervoy, ipilimumab, durvalumab, daratumumab, denosumab, filgrastim, blinatumomab, tocilizumab, ustekinumab, dupilumab) now open the record of the same drug that carries its DrugBank, ChEMBL and UNII identifiers, in place of a thin PubChem or Guide to Pharmacology entry MyChem scored higher. This is the one-record rule the review's pembrolizumab group asked for; each stays `complete`.
+- **Enhertu** opens trastuzumab deruxtecan's drug record in place of an NDC product row, as the brand MyChem lists only under the FDA's suffixed name.
+- **Entresto** opens sacubitril as `partial` and names valsartan, by the combination decision.
+- **STI571**, absent on main, opens imatinib through its hyphenated form.
+- **sodium** stays on sodium acetate but says `partial` and lists the other drugs the word names, by the class-word decision.
