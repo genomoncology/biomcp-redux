@@ -39,7 +39,7 @@ Two things block launch that are not on the site. The hosted service would still
 
 ## Ranked fixes
 
-The fixes are ordered by harm to the reader: misled first, then stuck, then slowed. Paths starting `site/` and `docs/` are in biomcp-redux, and `src/` and `config/` paths are in biomcp-hosting.
+The fixes are ordered by harm to the reader: misled first, then stuck, then slowed. Paths starting `site/` and `docs/` are in this repository, and `src/` and `config/` paths are in the hosting repository.
 
 | # | Blocks launch | File and line | What the reader hits | Smallest fix |
 | --- | --- | --- | --- | --- |
