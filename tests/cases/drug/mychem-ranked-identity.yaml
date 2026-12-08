@@ -1,5 +1,5 @@
 feature: drug-name-get
-story: An exact brand on a later MyChem page outranks an exact generic on the first page.
+story: An exact brand on a later MyChem page outranks a lower-scored synonym match on the first page.
 live_check: Synthetic names in MyChem reply shapes.
 replay: drug/name-get-pages-identity
 config: {mcp_tool_mode: typed}
