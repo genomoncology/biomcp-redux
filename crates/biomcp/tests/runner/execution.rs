@@ -33,6 +33,7 @@ pub(super) fn run_step(
     if let (Some(cli), Some(args)) = (&cli, &step.run) {
         names_argument(cli, args)?;
         line_breaks_read_as_text(cli)?;
+        name_reads_recorded(cli)?;
         next_values::check(&Value::from(args.clone()), cli, registry.words(), replay)?;
     }
     let mut answer = if let Some(args) = &step.mcp {
@@ -55,6 +56,7 @@ pub(super) fn run_step(
         let value = named(call, step, environment, expectations, &globals)?;
         names_argument(&value, &call.name)?;
         line_breaks_read_as_text(&value)?;
+        name_reads_recorded(&value)?;
         next_values::check(&call.arguments, &value, registry.words(), replay)?;
         answer = Some(value);
     }
@@ -101,6 +103,7 @@ fn run_mcp(
     }
     names_argument(&result, args)?;
     line_breaks_read_as_text(&result)?;
+    name_reads_recorded(&result)?;
     if let Some(cli) = cli {
         if typed {
             parity(
@@ -290,6 +293,22 @@ fn names_argument(reply: &Value, call: &(impl std::fmt::Debug + ?Sized)) -> Resu
         return Err(format!(
             "usage.arguments names no option or argument: {call:?}"
         ));
+    }
+    Ok(())
+}
+
+/// A recorded case reaches the drug-name resolver's record read: a reply whose lookup fell back
+/// because that read has no recorded reply fails here, so the case is re-recorded rather than
+/// passing on the fallback's names (1420 review).
+fn name_reads_recorded(reply: &Value) -> Result<(), String> {
+    if reply
+        .to_string()
+        .contains("name lookup has no recorded record read")
+    {
+        return Err(
+            "the drug-name lookup's record read has no recorded reply; record it for this case"
+                .into(),
+        );
     }
     Ok(())
 }

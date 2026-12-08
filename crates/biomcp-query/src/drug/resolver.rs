@@ -86,10 +86,25 @@ fn joined(record: Found, rows: Found) -> Found {
 
 /// Why names came from the fallback: get drug's record read failed (1420 review).
 const UNREAD: &str = "name lookup failed";
+/// Why names came from the fallback in a replay: the record read has no recorded reply. Only
+/// replay reaches this, and the case runner fails any step whose reply says it, so a recorded
+/// case cannot pass on the fallback's names unnoticed (1420 review).
+const UNRECORDED: &str = "name lookup has no recorded record read";
 
 /// Whether a lookup notice says its names are the fallback's guess.
 pub(crate) fn guessed(message: &str) -> bool {
-    message.contains(GUESSED) || message.contains(UNREAD)
+    [GUESSED, UNREAD, UNRECORDED]
+        .iter()
+        .any(|why| message.contains(why))
+}
+
+/// The source reason a fallback note stands for.
+pub(super) fn guess_reason(note: &str) -> Reason {
+    match note {
+        GUESSED => Reason::DeadlineExceeded,
+        UNRECORDED => Reason::ReplayMiss,
+        _ => Reason::Unavailable,
+    }
 }
 
 /// What a lookup notice adds when its names are the fallback's guess, so every page says why.
@@ -131,6 +146,10 @@ fn settle<'a>(
     // The shared deadline itself says a read ran out of time, however the read reports it.
     let unfinished =
         why_unfinished(&found.sources).or_else(|| left().budget.is_zero().then_some(GUESSED));
+    // A replay missing any of the record read's replies has not shown what get drug opens.
+    if unfinished == Some(UNRECORDED) {
+        return Settled::Open { unfinished };
+    }
     let ReplyData::DrugCard {
         body: Some(card), ..
     } = &found.body
@@ -251,17 +270,14 @@ fn bracketed_brands(names: &[Text], own: Option<&Text>) -> Vec<Text> {
 
 /// Why a read left the record unsettled: it ran out of time, or a source failed.
 fn why_unfinished(rows: &[biomcp_types::SourceOutcome]) -> Option<&'static str> {
-    if rows
-        .iter()
-        .any(|row| row.reason == Some(Reason::DeadlineExceeded))
-    {
+    let reason = |reason| rows.iter().any(|row| row.reason == Some(reason));
+    if reason(Reason::DeadlineExceeded) {
         Some(GUESSED)
+    } else if reason(Reason::ReplayMiss) {
+        Some(UNRECORDED)
     } else {
-        // A replay that never recorded the record read is a fixture gap, not a source failure:
-        // it keeps the phrase read's names unmarked, as before this review. Recorded cases whose
-        // replays lack the read are listed in the 1420 review for re-recording.
         rows.iter()
-            .any(|row| row.state == SourceState::Failed && row.reason != Some(Reason::ReplayMiss))
+            .any(|row| row.state == SourceState::Failed)
             .then_some(UNREAD)
     }
 }

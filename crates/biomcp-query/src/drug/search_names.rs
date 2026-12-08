@@ -154,22 +154,32 @@ pub(crate) fn resolve<'a>(
             Found::Unknown => unknown = true,
         }
     }
-    unexpanded(out, input, (failed, ambiguous))
+    unexpanded(out, input, (failed, ambiguous), guessed)
 }
 
-/// Say why the term stayed as typed, when a source failed or stated several structures.
+/// Say why the term stayed as typed, when a source failed or stated several structures, and
+/// why the record read did not settle, when it did not.
 fn unexpanded(
     out: &mut Outcome,
     input: &Text,
     (mut failed, ambiguous): (Vec<SourceOutcome>, Option<Vec<SourceOutcome>>),
+    guessed: Option<&'static str>,
 ) -> Resolved {
     let typed = vec![input.clone()];
-    if !failed.is_empty() {
+    if !failed.is_empty() || (guessed.is_some() && ambiguous.is_none()) {
+        if failed.is_empty() {
+            // The phrase read settled nothing either; the record read's row carries the notice.
+            failed.push(biomcp_adapters::registry::outcome(
+                DrugSource::Mychem.source(),
+                SourceStatus::Failed(guessed.map(super::resolver::guess_reason)),
+            ));
+        }
         skip_failed(&mut failed);
-        let message = "Drug-name lookups did not finish, so names were not expanded; \
+        let mut message = "Drug-name lookups did not finish, so names were not expanded; \
                        searched only the typed term. Records under the drug's other names \
                        may be missing; repeat the search to retry the lookup."
             .to_owned();
+        message.push_str(&super::resolver::guess_note(guessed));
         record_evidence(out, failed, input, &typed, message);
         return Resolved {
             names: Vec::new(),
@@ -179,9 +189,10 @@ fn unexpanded(
         };
     }
     if let Some(evidence) = ambiguous {
-        let message = "The name matches more than one drug structure; \
+        let mut message = "The name matches more than one drug structure; \
                        searched the typed term without expansion."
             .to_owned();
+        message.push_str(&super::resolver::guess_note(guessed));
         record_evidence(out, evidence, input, &typed, message);
         return Resolved {
             names: typed,
