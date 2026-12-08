@@ -6,7 +6,7 @@ use serde::{Deserialize, Serialize};
 /// A drug name the drug resolver stated. Only the resolver makes one: `SearchName::stated` is a
 /// disallowed method in the crates' clippy configuration, allowed only where the resolver states
 /// a drug's names, so a command that would send an unchecked name to a source fails lint.
-#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(transparent)]
 pub struct SearchName(Text);
 
