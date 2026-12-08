@@ -27,15 +27,42 @@ pub(super) fn rank(matched: DrugNameMatch, row: &Record) -> Rank {
     )
 }
 
+/// The name rank of a label found only because its brand name begins with the name, as
+/// WELLBUTRIN XL begins with Wellbutrin; used only when no label carries the name whole.
+pub(super) const PREFIX: u8 = 2;
+
+/// Rank a brand-prefix label by the same tiers as a whole-name match.
+pub(super) fn prefix_rank(row: &Record) -> Rank {
+    let (_, holder, copy, indications, key) = rank(DrugNameMatch::Brand, row);
+    (PREFIX, holder, copy, indications, key)
+}
+
 /// When some matching label carries the name as its generic name, the name is a generic name,
 /// so a label whose brand name repeats it (a generic maker filing as "Metformin") is no exact
 /// brand match, and every label is ranked by the tiers alone.
 pub(super) fn generic_name(candidates: &mut [(Rank, DrugHeader)]) {
-    if candidates.iter().any(|((matched, ..), _)| *matched != 0) {
+    if candidates.iter().any(|((matched, ..), _)| *matched == 1) {
         for ((matched, ..), _) in candidates {
             *matched = 1;
         }
     }
+}
+
+/// Whether the labels were found by brand prefix, and the distinct brand names they carry.
+pub(super) fn prefixed(candidates: &[(Rank, DrugHeader)]) -> Option<Vec<String>> {
+    let ((matched, ..), _) = candidates.first()?;
+    if *matched != PREFIX {
+        return None;
+    }
+    let mut names: Vec<String> = Vec::new();
+    for (_, header) in candidates {
+        if let Some(name) = header.name.as_ref().map(|n| n.as_str().to_uppercase())
+            && !names.contains(&name)
+        {
+            names.push(name);
+        }
+    }
+    Some(names)
 }
 
 fn kind(holder: u8) -> &'static str {
@@ -51,6 +78,49 @@ fn kind(holder: u8) -> &'static str {
 /// Which label was chosen and why, with how many others of each kind share the name; none
 /// when only one label matched.
 pub(super) fn reason(candidates: &[(Rank, DrugHeader)]) -> Option<Box<str>> {
+    let chosen = reason_among(candidates);
+    let Some(names) = prefixed(candidates) else {
+        return chosen;
+    };
+    let found = format!(
+        "no label carries this name as a whole brand or generic name; {} {} a brand name that \
+         begins with it: {}",
+        candidates.len(),
+        if candidates.len() == 1 {
+            "label carries"
+        } else {
+            "labels carry"
+        },
+        named(&names)
+    );
+    Some(
+        match chosen {
+            Some(chosen) => format!("{found}; {chosen}"),
+            None => found,
+        }
+        .into(),
+    )
+}
+
+/// How many brand names a prefix match lists; a store brand or a word such as "Vicks" begins
+/// hundreds of brand names, and the reply keeps its byte ceiling.
+const NAMED: usize = 10;
+
+/// The first brand names, and how many more there are.
+fn named(names: &[String]) -> String {
+    let listed = names
+        .iter()
+        .take(NAMED)
+        .cloned()
+        .collect::<Vec<_>>()
+        .join(", ");
+    match names.len().saturating_sub(NAMED) {
+        0 => listed,
+        more => format!("{listed}, and {more} more"),
+    }
+}
+
+fn reason_among(candidates: &[(Rank, DrugHeader)]) -> Option<Box<str>> {
     let (((_, holder, copy, Reverse(numbered), _), chosen), others) = candidates.split_first()?;
     if others.is_empty() {
         return None;

@@ -1142,7 +1142,14 @@
  ]},
  "drug.label.boxed.bupropion": {"agree": "record", "ways": [
   ["get", "drug", "bupropion", "label", "--label-section", "boxed_warning"],
-  ["get", "drug", "Wellbutrin", "label", "--label-section", "boxed_warning"]
+  ["get", "drug", "Wellbutrin", "label", "--label-section", "boxed_warning"],
+  ["get", "drug", "WELLBUTRIN", "label", "--label-section", "boxed_warning"],
+  ["get", "drug", "Wellbutrin XL", "label", "--label-section", "boxed_warning"]
+ ]},
+ "drug.label.boxed.minoxidil": {"agree": "record", "ways": [
+  ["get", "drug", "minoxidil", "label", "--label-section", "boxed_warning"],
+  ["get", "drug", "MINOXIDIL", "label", "--label-section", "boxed_warning"],
+  ["get", "drug", " minoxidil ", "label", "--label-section", "boxed_warning"]
  ]},
  "drug.label.boxed.metformin": {"agree": "record", "ways": [
   ["get", "drug", "metformin", "label", "--label-section", "boxed_warning"],

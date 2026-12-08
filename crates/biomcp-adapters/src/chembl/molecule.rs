@@ -22,6 +22,7 @@ pub(super) fn header(row: &Molecule) -> Result<crate::Mapped<DrugHeader>, Error>
         version: None,
         effective_date: None,
         application_numbers: Box::default(),
+        route: Box::default(),
         identity_level: DrugIdentityLevel::Unknown,
         url: Some(Text::new(&format!(
             "https://www.ebi.ac.uk/chembl/explore/compound/{}",

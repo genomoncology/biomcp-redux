@@ -11,6 +11,7 @@ mod ema;
 mod fda_list;
 mod label_application;
 mod label_choice;
+mod label_elsewhere;
 pub(crate) mod markets;
 mod name_fit;
 mod name_gather;

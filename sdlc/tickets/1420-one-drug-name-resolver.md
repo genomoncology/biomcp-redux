@@ -14,7 +14,7 @@ A typed drug name is resolved once, to one record, by one resolver that `get dru
 
 ## Proof
 
-- Proof: same-question cases from saved replies for the pairs above and for Plavix in pgx, each failing on main; the live same-question sweep (1415) agrees on every drug group it lists; `make landing-gate` passes.
+- Proof: same-question cases from saved replies for the pairs above and for Plavix in pgx, each failing on main; `get drug ketorolac label` finds the "ketorolac tromethamine" labels once the one list holds "tromethamine" (1414 defers it here); the live same-question sweep (1415) agrees on every drug group it lists; `make landing-gate` passes.
 
 ## Starts from
 

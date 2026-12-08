@@ -51,6 +51,7 @@ pub(super) fn therapies(
                 version: None,
                 effective_date: None,
                 application_numbers: Box::default(),
+                route: Box::default(),
                 url: None,
             });
         }
