@@ -168,6 +168,16 @@ impl Record {
             generic,
         )
     }
+    /// Whether the label carries a brand name other than its generic name; an authorized
+    /// generic, sold under its application's approval by the generic name, does not.
+    pub fn own_brand(&self) -> bool {
+        let names = &self.0.openfda;
+        names.brand_name.iter().flatten().any(|brand| {
+            !names.generic_name.iter().flatten().any(|generic| {
+                biomcp_types::DrugNameMatch::same_identity(brand.as_str(), generic.as_str())
+            })
+        })
+    }
     /// Whether openFDA marks the label as its original packager's; a repackager's copy of the
     /// holder's label is not, and can lag the holder's text.
     pub fn original_packager(&self) -> bool {

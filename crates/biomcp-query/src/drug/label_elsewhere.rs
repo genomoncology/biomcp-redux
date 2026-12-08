@@ -92,6 +92,7 @@ fn elsewhere(cx: &Ctx<'_>, query: &DrugGet, candidates: &[(Rank, DrugHeader)], o
     if !prefix {
         label_choice::generic_name(&mut found);
     }
+    label_choice::unmark(&mut found);
     found.sort_by(|a, b| a.0.cmp(&b.0));
     let mut seen = std::collections::BTreeSet::new();
     found.retain(|(_, header)| seen.insert(header.id.to_string()));

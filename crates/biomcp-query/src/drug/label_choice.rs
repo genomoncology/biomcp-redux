@@ -15,13 +15,16 @@ pub(super) const RANKING: &str = "own name: labels whose brand or generic name i
      (an exact brand before generic names unless any label uses the name as its generic name; \
      brands that only begin with the name when no label carries it whole); then reference: the \
      Orange Book Reference Listed Drug (Drugs@FDA reference_drug) or the Purple Book reference \
-     product; then the original packager's label before a repackager's copy; then the most \
+     product, under its own brand rather than as an authorized generic when it has one; then the original packager's label before a repackager's copy; then the most \
      recent effective date; labels still tied make the reply partial and show in set ID order";
 
 /// The rank tier of a label no source marks as a reference drug or product.
 const NOT_REFERENCE: u8 = 1;
 /// The rank tier of every label when the reference sources could not be read.
 const UNCHECKED: u8 = 2;
+/// The rank tier, before the reference step, of a label sold under its generic name, such as
+/// an authorized generic of a reference application; the step turns it into `NOT_REFERENCE`.
+const GENERIC_NAMED: u8 = 3;
 
 /// The name rank of a label found only because its brand name begins with the name, as
 /// WELLBUTRIN XL begins with Wellbutrin; used only when no label carries the name whole.
@@ -51,7 +54,11 @@ fn ranked(name: u8, row: &Record) -> Result<(Rank, DrugHeader), RequestError> {
     });
     let rank = (
         name,
-        NOT_REFERENCE,
+        if row.own_brand() {
+            NOT_REFERENCE
+        } else {
+            GENERIC_NAMED
+        },
         u8::from(!row.original_packager()),
         Reverse(effective),
         header.id.to_string(),
@@ -124,12 +131,24 @@ fn references(
         blas.sort();
         match designated(&within(cx, deadline.remaining()), &fda, &blas, discovery) {
             Ok(found) => {
+                let reference = |header: &DrugHeader| {
+                    header
+                        .application_numbers
+                        .iter()
+                        .find(|number| found.iter().any(|f| f == number.as_str()))
+                        .cloned()
+                };
+                // A reference application's labels under a brand of their own are its reference
+                // labels; its authorized generics count only when it has no branded label.
+                let branded: Vec<Text> = candidates
+                    .iter()
+                    .filter(|(rank, _)| named(rank) && rank.1 == NOT_REFERENCE)
+                    .filter_map(|(_, header)| reference(header))
+                    .collect();
                 for (rank, header) in candidates.iter_mut() {
                     if named(rank)
-                        && header
-                            .application_numbers
-                            .iter()
-                            .any(|number| found.iter().any(|f| f == number.as_str()))
+                        && let Some(application) = reference(header)
+                        && (rank.1 == NOT_REFERENCE || !branded.contains(&application))
                     {
                         rank.1 = 0;
                     }
@@ -146,7 +165,17 @@ fn references(
             }
         }
     }
+    unmark(candidates);
     candidates.sort_by(|a, b| a.0.cmp(&b.0));
+}
+
+/// Outside the reference step a label sold under its generic name ranks as any other label.
+pub(super) fn unmark(candidates: &mut [(Rank, DrugHeader)]) {
+    for (rank, _) in candidates.iter_mut() {
+        if rank.1 == GENERIC_NAMED {
+            rank.1 = NOT_REFERENCE;
+        }
+    }
 }
 
 /// The applications Drugs@FDA marks as a Reference Listed Drug and the BLAs the Purple Book
@@ -358,6 +387,11 @@ fn recover(
 ) -> Option<Vec<Outcome>> {
     let application = repackaged_application(candidates).cloned()?;
     let mut holders = find_holders(&within(cx, deadline.remaining()), &application, discovery);
+    // The holder's labels share the copies' one application, so its reference step too.
+    let reference = candidates.first().map_or(NOT_REFERENCE, |(rank, _)| rank.1);
+    for (rank, _) in &mut holders {
+        rank.1 = reference;
+    }
     holders.sort_by(|a, b| a.0.cmp(&b.0));
     let read = holders.first().and_then(|(_, holder)| {
         crate::next::checked(
