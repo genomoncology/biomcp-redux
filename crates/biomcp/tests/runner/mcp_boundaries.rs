@@ -221,30 +221,22 @@ fn hidden() -> Check {
     hidden_file_in_folder(&env)?;
     hidden_cwd(&env)
 }
-// A visible folder takes the request's file name, so that name is checked too. A supplement
-// name is refused as an argument before any save; a trial document name reaches the save check.
+// A visible folder takes the request's file name, so a dotted name must not land there. Today
+// MCP refuses these names as the file argument; the save check covers the final path as well.
 fn hidden_file_in_folder(env: &Environment) -> Check {
     let folder = env.root().join("visible-folder");
     fs::create_dir(&folder)?;
     let folder_text = folder.to_str().ok_or("path is not UTF-8")?;
-    for (mut args, file, options) in [
-        (
-            vec!["article", "supplement", "28944238"],
-            ".bashrc",
-            &["file", "--save"][..],
-        ),
-        (
-            vec!["trial", "document", "NCT04303780"],
-            ".SAP_001.pdf",
-            &["--save"][..],
-        ),
+    for (mut args, file) in [
+        (vec!["article", "supplement", "28944238"], ".bashrc"),
+        (vec!["trial", "document", "NCT04303780"], ".SAP_001.pdf"),
     ] {
         args.extend([file, "--save", folder_text]);
         let args = args.into_iter().map(str::to_owned).collect::<Vec<_>>();
         let value = super::mcp::call_with_globals(env, &args, true, &[])?;
         refusal(&value, "usage.arguments")?;
         let option = value.pointer("/error/option").and_then(Value::as_str);
-        assert!(option.is_some_and(|o| options.contains(&o)), "{value}");
+        assert!(matches!(option, Some("file" | "--save")), "{value}");
         assert!(!folder.join(file).exists(), "MCP created a hidden file");
     }
     Ok(())
