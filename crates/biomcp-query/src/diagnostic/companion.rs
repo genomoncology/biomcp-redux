@@ -146,7 +146,7 @@ fn spellings(
     let mut message = unmatched(asked);
     if !offered.is_empty() {
         message.push_str(&format!(
-            " FDA's table names {} as {}; search that wording.",
+            " Names of HGNC gene {} that FDA's table uses: {}; next searches each.",
             gene.symbol.as_str(),
             offered.join(" or ")
         ));

@@ -20,9 +20,9 @@ steps:
       /page/total: 0
       /sources/0/source: fda-cdx
       /sources/0/notices/*/message:
-        includes: "No row names \"CD274\" whole: the biomarker filter matches FDA's own wording. FDA's table names CD274 as PD-L1; search that wording."
+        includes: "No row names \"CD274\" whole: the biomarker filter matches FDA's own wording. Names of HGNC gene CD274 that FDA's table uses: PD-L1; next searches each."
       /next/0/kind: configure
-      /next/0/args: [search, diagnostic, --source, fda-cdx, --biomarker, PD-L1]
+      /next/0/args: {includes_all_of: [--source, fda-cdx, --biomarker, PD-L1]}
   - mcp_call:
       name: diagnostic
       arguments:
@@ -34,8 +34,8 @@ steps:
       /status: complete
       /page/total: 0
       /sources/0/notices/*/message:
-        includes: "No row names \"PDL1\" whole: the biomarker filter matches FDA's own wording. FDA's table names CD274 as PD-L1; search that wording."
-      /next/0/args: [search, diagnostic, --source, fda-cdx, --biomarker, PD-L1]
+        includes: "No row names \"PDL1\" whole: the biomarker filter matches FDA's own wording. Names of HGNC gene CD274 that FDA's table uses: PD-L1; next searches each."
+      /next/0/args: {includes_all_of: [--source, fda-cdx, --biomarker, PD-L1]}
   - run: [search, diagnostic, --source, fda-cdx, --biomarker, PDCD1]
     expect:
       /page/total: 0
