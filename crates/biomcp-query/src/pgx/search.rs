@@ -49,7 +49,10 @@ fn other_names<'a>(
     let leg = cx.fetch.leg(&cpic::SPEC, deadline).fresh(cx.fresh);
     let mut widened = names::widen(cx, deadline, drug, Some(&leg));
     let lookups = std::mem::take(&mut widened.lookups.sources);
-    status::append(&mut out.problems, std::mem::take(&mut widened.lookups.problems));
+    status::append(
+        &mut out.problems,
+        std::mem::take(&mut widened.lookups.problems),
+    );
     if let Some(name) = widened.cpic_name() {
         let (mut found, found_consumed, none) = pairs(leg, &query.with_drug(name.clone()));
         let answered = found.status() != Status::Failed;
@@ -212,7 +215,11 @@ fn clinical(
     if let Some((found, answered_as)) = widened
         && let Some(drug) = query.drug()
     {
-        found.disclose_clinpgx(&mut out, drug, (answered_as.as_deref(), answered && total == 0));
+        found.disclose_clinpgx(
+            &mut out,
+            drug,
+            (answered_as.as_deref(), answered && total == 0),
+        );
     }
     (out, consumed)
 }

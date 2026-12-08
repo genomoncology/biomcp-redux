@@ -112,21 +112,12 @@ pub(crate) fn resolve<'a>(
         let started = stage.remaining();
         let lookup = super::resolve::within(cx, deadline.remaining());
         let found = if source == DrugSource::Mychem {
-            // The get keeps a quarter of the share for the phrase lookup, which answers when
-            // the get finds nothing, or as a guess when it ran out of time.
+            // The get keeps a quarter of the share for the phrase lookup's names, which answer
+            // when the get finds nothing, or as a guess when it ran out of time.
             let get = super::resolve::within(cx, deadline.remaining() * 3 / 4);
-            match super::resolver::record(&get, input, out) {
-                Found::Nothing => mychem(&super::resolve::within(cx, stage.remaining()), input),
-                Found::Failed(evidence) => {
-                    // Only a get that ran out of time leaves the names a guess; a source that
-                    // failed is said so by the lookups below, as before.
-                    guessed |= evidence
-                        .iter()
-                        .any(|row| row.reason == Some(Reason::DeadlineExceeded));
-                    mychem(&super::resolve::within(cx, stage.remaining()), input)
-                }
-                found => found,
-            }
+            let (found, timed_out) = super::resolver::record(&get, input, out);
+            guessed |= timed_out;
+            found
         } else if source == DrugSource::Chembl {
             chembl(&lookup, input)
         } else {
@@ -202,9 +193,15 @@ fn unexpanded(
     Resolved::default()
 }
 
-/// Read the rows stating the name. Product rows and stereo forms are not separate drugs, and
-/// product rows give no names when the drug has rows of its own.
-fn mychem(cx: &Ctx<'_>, input: &Text) -> Found {
+/// One phrase request for the rows stating a name, and its source row.
+pub(super) struct PhraseRead {
+    input: Text,
+    pub(super) result:
+        Result<biomcp_adapters::Mapped<biomcp_adapters::mychem::NamePage>, RequestError>,
+    parent: SourceOutcome,
+}
+
+pub(super) fn phrase_read(cx: &Ctx<'_>, input: &Text) -> PhraseRead {
     let command = cx.fetch.command_deadline(cx.budget);
     let leg = cx
         .fetch
@@ -215,6 +212,23 @@ fn mychem(cx: &Ctx<'_>, input: &Text) -> Found {
     let remaining = leg.command_remaining();
     let parent = status::source(DrugSource::Mychem.source(), leg.finish(), error);
     command.finish(remaining);
+    PhraseRead {
+        input: input.clone(),
+        result,
+        parent,
+    }
+}
+
+/// The names a phrase read states. Product rows and stereo forms are not separate drugs, and
+/// product rows give no names when the drug has rows of its own.
+pub(super) fn phrase_found(cx: &Ctx<'_>, read: PhraseRead) -> Found {
+    let PhraseRead {
+        input,
+        result,
+        parent,
+    } = read;
+    let input = &input;
+    let error = result.as_ref().err().copied();
     let mapped = match result {
         Ok(mapped) => mapped,
         Err(_) => return failure(error, vec![parent]),
@@ -416,7 +430,7 @@ pub(super) fn with_other_names(
 }
 
 /// A lookup with no recording says nothing about its source; only replay reaches this.
-pub(super) fn failure(error: Option<RequestError>, evidence: Vec<SourceOutcome>) -> Found {
+fn failure(error: Option<RequestError>, evidence: Vec<SourceOutcome>) -> Found {
     if error.and_then(status::reason) == Some(Reason::ReplayMiss)
         || evidence
             .iter()

@@ -3,47 +3,60 @@
 //! phrase request finds the structure that states the name; only a name that several
 //! structures state, or that too many rows state to read at once, needs get drug's ranking.
 //! A salt or ester form resolves to its base molecule, so a brand that names the salt, such as
-//! Plavix for clopidogrel bisulfate, searches the molecule's names.
-use super::search_names::{Found, NAME_ROWS, failure, with_other_names};
+//! Plavix for clopidogrel bisulfate, searches the molecule's names. The phrase request is read
+//! once: when the record is not settled, its own names answer, as before 1420.
+use super::search_names::{Found, PhraseRead, phrase_found, phrase_read, with_other_names};
 use crate::{Ctx, Outcome};
 use biodata::Text;
-use biomcp_types::{DrugGet, DrugSource, ReplyData, Status};
+use biomcp_types::{DrugGet, DrugSource, Reason, ReplyData, Status};
 
-/// The record for the typed name and its names; a name get drug does not settle gives
-/// `Found::Nothing`, so the phrase lookup answers as before.
-pub(super) fn record(cx: &Ctx<'_>, input: &Text, out: &mut Outcome) -> Found {
-    record_as(cx, input, input, out, true)
+/// The record for the typed name and its names, and whether the record lookup ran out of time,
+/// so the names are the phrase request's guess.
+pub(super) fn record(cx: &Ctx<'_>, input: &Text, out: &mut Outcome) -> (Found, bool) {
+    let read = phrase_read(cx, input);
+    let asked = match structure(&read) {
+        Stated::One(key) => key,
+        Stated::Several => input.clone(),
+        // A name no row states, or a request that failed, is answered by the phrase read.
+        Stated::None => return (phrase_found(cx, read), false),
+    };
+    match card(cx, &asked, input, out, true) {
+        Settled::Names(found) => (found, false),
+        Settled::Open { timed_out } => (phrase_found(cx, read), timed_out),
+    }
 }
 
-fn record_as(cx: &Ctx<'_>, name: &Text, input: &Text, out: &mut Outcome, salt: bool) -> Found {
-    let asked = match structure(cx, name) {
-        Stated::One(key) => key,
-        Stated::Several => name.clone(),
-        // A name no row states, or a lookup that failed, is left to the phrase lookup, which
-        // says which it was.
-        Stated::None => return Found::Nothing,
-    };
+/// What the get-drug read settled.
+enum Settled {
+    /// The record's names.
+    Names(Found),
+    /// No settled record; whether the read ran out of time.
+    Open { timed_out: bool },
+}
+
+fn card(cx: &Ctx<'_>, asked: &Text, input: &Text, out: &mut Outcome, salt: bool) -> Settled {
     let Some(query) = crate::next::checked(
-        DrugGet::named(asked, DrugSource::Mychem),
+        DrugGet::named(asked.clone(), DrugSource::Mychem),
         DrugSource::Mychem.source(),
         &mut out.problems,
     ) else {
-        return Found::Nothing;
+        return Settled::Open { timed_out: false };
     };
     let found = super::aliases::get(cx, &query);
+    let timed_out = found
+        .sources
+        .iter()
+        .any(|row| row.reason == Some(Reason::DeadlineExceeded));
     let ReplyData::DrugCard {
         body: Some(card), ..
     } = &found.body
     else {
-        if found.status() == Status::Failed {
-            return failure(found.local, found.sources);
-        }
-        return Found::Nothing;
+        return Settled::Open { timed_out };
     };
     if found.status() != Status::Complete {
-        // A record get drug could not settle passes to the phrase lookup, which says when the
+        // A record get drug could not settle is left to the phrase read, which says when the
         // name fits several drugs.
-        return Found::Nothing;
+        return Settled::Open { timed_out };
     }
     let names = super::aliases::names(card);
     // A record of a salt form names it so in its own name or its first-ranked names, as
@@ -62,11 +75,13 @@ fn record_as(cx: &Ctx<'_>, name: &Text, input: &Text, out: &mut Outcome, salt: b
                 .as_ref()
                 .is_none_or(|own| !biomcp_types::same_spelling(own.as_str(), base.as_str()))
         });
-    if salt
-        && let Some(base) = base
-        && let based @ Found::Names { .. } = record_as(cx, &base, input, out, false)
-    {
-        return based;
+    if salt && let Some(base) = base {
+        let read = phrase_read(cx, &base);
+        if let Stated::One(key) = structure(&read)
+            && let based @ Settled::Names(_) = card(cx, &key, input, out, false)
+        {
+            return based;
+        }
     }
     let preferred = names
         .first()
@@ -76,16 +91,21 @@ fn record_as(cx: &Ctx<'_>, name: &Text, input: &Text, out: &mut Outcome, salt: b
     let names = names.into_iter().cloned().collect();
     let official = card.official_names.iter().map(Text::to_string).collect();
     let record = card.header.id.to_string();
-    with_other_names(
+    let found = with_other_names(
         (names, preferred, official),
         input,
         record,
         found.sources,
         found.problems,
-    )
+    );
+    if matches!(found, Found::Names { .. }) {
+        Settled::Names(found)
+    } else {
+        Settled::Open { timed_out: false }
+    }
 }
 
-/// The base molecule's name of a record named as a salt or ester form.
+/// The base molecule's name of a name given as a salt or ester form.
 fn molecule(own: &Text) -> Option<Text> {
     super::search_names::salt_base(own.as_str()).and_then(|base| Text::new(base).ok())
 }
@@ -100,18 +120,8 @@ enum Stated {
     None,
 }
 
-/// The structures whose rows state the name, from one phrase request.
-fn structure(cx: &Ctx<'_>, name: &Text) -> Stated {
-    let command = cx.fetch.command_deadline(cx.budget);
-    let leg = cx
-        .fetch
-        .leg(&biomcp_adapters::mychem::SPEC, command.deadline())
-        .fresh(cx.fresh);
-    let result = biomcp_adapters::mychem::name_records(&leg, name.as_str(), NAME_ROWS);
-    let remaining = leg.command_remaining();
-    let _report = leg.finish();
-    command.finish(remaining);
-    let Ok(page) = result else {
+fn structure(read: &PhraseRead) -> Stated {
+    let Ok(page) = &read.result else {
         return Stated::None;
     };
     if page.refusals == biomcp_adapters::Refusal::Refused {

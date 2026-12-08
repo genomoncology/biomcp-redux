@@ -87,9 +87,7 @@ pub(super) fn widen<'a>(
 impl Widened {
     /// The CPIC name to read pairs under.
     pub(super) fn cpic_name(&self) -> Option<Text> {
-        self.cpic
-            .as_ref()
-            .and_then(|row| Text::new(&row.name).ok())
+        self.cpic.as_ref().and_then(|row| Text::new(&row.name).ok())
     }
 
     /// The question stays open: the lookup or CPIC's list did not finish, or the names matched
@@ -122,7 +120,9 @@ impl Widened {
             ));
         }
         if self.unfinished || self.error.is_some() {
-            message.push_str(" The name lookup did not finish or was switched off, so names may be missing.");
+            message.push_str(
+                " The name lookup did not finish or was switched off, so names may be missing.",
+            );
         }
         let names = std::iter::once(drug.clone())
             .chain(self.names.iter().cloned())
@@ -152,9 +152,7 @@ impl Widened {
         leg: &Leg<'_>,
         query: &PgxSearch,
     ) -> Option<(Annotations, Box<str>)> {
-        let answered = |reply: &Annotations| {
-            !matches!(reply, Ok(rows) if rows.value.is_empty())
-        };
+        let answered = |reply: &Annotations| !matches!(reply, Ok(rows) if rows.value.is_empty());
         if let Some(row) = &self.cpic
             && let Some(accession) = &row.clinpgxid
         {
@@ -171,7 +169,11 @@ impl Widened {
             .iter()
             .filter_map(|name| Text::new(&name.as_str().to_lowercase()).ok())
             .filter(|name| seen.insert(name.as_str().to_owned()))
-            .filter(|name| query.drug().is_none_or(|drug| drug.as_str() != name.as_str()))
+            .filter(|name| {
+                query
+                    .drug()
+                    .is_none_or(|drug| drug.as_str() != name.as_str())
+            })
             .take(CLINPGX_NAMES);
         for name in names {
             let reply = clinpgx::search(leg, &query.with_drug(name.clone()), None);
@@ -217,7 +219,10 @@ impl Widened {
     ) {
         out.sources
             .splice(0..0, std::mem::take(&mut self.lookups.sources));
-        status::append(&mut out.problems, std::mem::take(&mut self.lookups.problems));
+        status::append(
+            &mut out.problems,
+            std::mem::take(&mut self.lookups.problems),
+        );
         let at = out.sources.len() - 1;
         if let Some(name) = answered_as {
             if let Some(row) = out.sources.get_mut(at) {
@@ -227,7 +232,13 @@ impl Widened {
                 ));
             }
         } else if empty {
-            self.none_found(out, at, Source::ClinPgx, drug, "ClinPGx lists no annotation");
+            self.none_found(
+                out,
+                at,
+                Source::ClinPgx,
+                drug,
+                "ClinPGx lists no annotation",
+            );
         }
     }
 }
