@@ -1,6 +1,6 @@
 //! The reason a label name lookup states: which label the rule chose and how each step
 //! narrowed the labels that share the name.
-use super::{PREFIX, UNCHECKED, analyse, application, prefixed};
+use super::{Analysis, PREFIX, UNCHECKED, analyse, application, prefixed};
 use crate::drug::resolve::Rank;
 use biomcp_types::DrugHeader;
 use std::cmp::Reverse;
@@ -70,12 +70,31 @@ fn product(header: &DrugHeader) -> String {
 }
 
 fn reason_among(candidates: &[(Rank, DrugHeader)]) -> Option<Box<str>> {
-    let (((name, reference, copy, Reverse(date), _), chosen), others) = candidates.split_first()?;
-    if others.is_empty() {
+    let ((_, _, _, _, _), chosen) = candidates.first()?;
+    if candidates.len() < 2 {
         return None;
     }
     let found = analyse(candidates)?;
-    let total = candidates.len();
+    let mut steps = name_and_reference(candidates, &found);
+    steps.extend(products(candidates, &found));
+    steps.extend(within(candidates, &found));
+    Some(
+        format!(
+            "chose {} ({}) of {} labels: {}",
+            chosen.name.as_ref().map_or("", |n| n.as_str()),
+            chosen.id,
+            candidates.len(),
+            steps.join("; "),
+        )
+        .into(),
+    )
+}
+
+/// The name step and, when several labels carry the name, the reference step.
+fn name_and_reference(candidates: &[(Rank, DrugHeader)], found: &Analysis<'_>) -> Vec<String> {
+    let Some(((name, reference, ..), chosen)) = candidates.first() else {
+        return Vec::new();
+    };
     let (own, referenced) = (found.own, found.referenced);
     let (carry, its) = if own == 1 {
         ("carries", "its")
@@ -106,42 +125,57 @@ fn reason_among(candidates: &[(Rank, DrugHeader)]) -> Option<Box<str>> {
             _ => "none of those is marked a Reference Listed Drug in Drugs@FDA or a reference product in the Purple Book".into(),
         });
     }
+    steps
+}
+
+/// The products the labels left belong to, when there are several.
+fn products(candidates: &[(Rank, DrugHeader)], found: &Analysis<'_>) -> Option<String> {
+    let ((_, reference, ..), _) = candidates.first()?;
     let products = found.products.len();
-    if products > 1 {
-        let what = if *reference == 0 {
-            "FDA reference products"
-        } else {
-            "FDA applications"
-        };
-        let listed: Vec<String> = found
-            .products
-            .iter()
-            .take(PRODUCTS)
-            .map(|h| product(h))
-            .collect();
-        let more = match products.saturating_sub(PRODUCTS) {
-            0 => String::new(),
-            more => format!(", and {more} more"),
-        };
-        steps.push(format!(
-            "the name matches {products} {what}: {}{more}; the first by application number is shown, as one of several",
-            listed.join("; ")
-        ));
+    if products < 2 {
+        return None;
     }
+    let what = if *reference == 0 {
+        "FDA reference products"
+    } else {
+        "FDA applications"
+    };
+    let listed: Vec<String> = found
+        .products
+        .iter()
+        .take(PRODUCTS)
+        .map(|h| product(h))
+        .collect();
+    let more = match products.saturating_sub(PRODUCTS) {
+        0 => String::new(),
+        more => format!(", and {more} more"),
+    };
+    Some(format!(
+        "the name matches {products} {what}: {}{more}; the first by application number is shown, as one of several",
+        listed.join("; ")
+    ))
+}
+
+/// Within the chosen label's application: original packager, then newest effective date.
+fn within(candidates: &[(Rank, DrugHeader)], found: &Analysis<'_>) -> Vec<String> {
+    let Some(((_, _, copy, Reverse(date), _), _)) = candidates.first() else {
+        return Vec::new();
+    };
     let (in_application, original, newest) = (found.in_application, found.original, found.newest);
+    let mut steps = Vec::new();
     if in_application > 1 {
-        let within = if products > 1 {
+        let of = if found.products.len() > 1 {
             " of its application"
         } else {
             ""
         };
         steps.push(if *copy == 0 {
             format!(
-                "{original} of the {in_application} labels{within} {} from the original packager",
+                "{original} of the {in_application} labels{of} {} from the original packager",
                 if original == 1 { "is" } else { "are" }
             )
         } else {
-            format!("all {in_application} labels{within} are repackaged copies")
+            format!("all {in_application} labels{of} are repackaged copies")
         });
     }
     if original > 1 {
@@ -163,13 +197,5 @@ fn reason_among(candidates: &[(Rank, DrugHeader)]) -> Option<Box<str>> {
             )
         });
     }
-    Some(
-        format!(
-            "chose {} ({}) of {total} labels: {}",
-            chosen.name.as_ref().map_or("", |n| n.as_str()),
-            chosen.id,
-            steps.join("; "),
-        )
-        .into(),
-    )
+    steps
 }

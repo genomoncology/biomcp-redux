@@ -206,23 +206,27 @@ fn arrange(candidates: &mut [(Rank, DrugHeader)]) {
         .iter()
         .take_while(|(rank, _)| (rank.0, rank.1) == (name, reference))
         .count();
+    let Some(head) = candidates.get_mut(..left) else {
+        return;
+    };
     let mut seen = Vec::new();
-    let mut heads = Vec::new();
-    for (at, (_, header)) in candidates[..left].iter().enumerate() {
-        let key = application(header);
-        if !seen.contains(&key) {
+    let (mut firsts, mut rest) = (Vec::new(), Vec::new());
+    for entry in head.iter() {
+        let key = application(&entry.1);
+        if seen.contains(&key) {
+            rest.push(entry.clone());
+        } else {
             seen.push(key);
-            heads.push(at);
+            firsts.push(entry.clone());
         }
     }
-    if heads.len() < 2 {
+    if firsts.len() < 2 {
         return;
     }
-    let mut order: Vec<usize> = heads.clone();
-    order.extend((0..left).filter(|at| !heads.contains(at)));
-    let reordered: Vec<(Rank, DrugHeader)> =
-        order.iter().map(|at| candidates[*at].clone()).collect();
-    candidates[..left].clone_from_slice(&reordered);
+    firsts.append(&mut rest);
+    for (slot, entry) in head.iter_mut().zip(firsts) {
+        *slot = entry;
+    }
 }
 
 /// What the rule saw among the labels: the chosen label first.
