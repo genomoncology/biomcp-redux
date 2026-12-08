@@ -281,6 +281,10 @@ pub(super) const ALLOWED: &[(&str, &str)] = &[
         "Prove that the private PubMed chapter retention filter discards noncitation XML before storage.",
     ),
     (
+        "crates/biomcp-adapters/src/pubmed/search_tests.rs",
+        "Prove that PubMed's empty warning lists make no notice; no recorded command reply with rows carries them.",
+    ),
+    (
         "crates/biomcp-adapters/src/pubmed/efetch_book_tests.rs",
         "Prove that missing, malformed and conflicting chapter accessions cannot generate a Bookshelf link.",
     ),

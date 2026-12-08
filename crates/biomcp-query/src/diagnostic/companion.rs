@@ -1,5 +1,5 @@
 use crate::{Action, Bundle, Ctx, Outcome, gene, status};
-use biomcp_adapters::{Mapped, fda_cdx, hgnc};
+use biomcp_adapters::{fda_cdx, hgnc};
 use biomcp_types::Paged;
 use biomcp_types::ReplyBody;
 use biomcp_types::{
@@ -109,12 +109,17 @@ fn spellings(
     let leg = cx.fetch.leg(&hgnc::SPEC, deadline).fresh(cx.fresh);
     let resolved = gene::resolve(&leg, &GeneInput::Text(asked.clone()));
     let report = status::source(Source::Hgnc, leg.finish(), resolved.as_ref().err().copied());
-    let Ok(Mapped {
-        value: GeneResolution::Resolved { gene, .. },
-        ..
-    }) = resolved
-    else {
-        return Some((unmatched(asked), report));
+    let gene = match resolved {
+        Ok(mapped) => {
+            out.include_refusals(mapped.refusals);
+            status::append(&mut out.problems, mapped.problems);
+            match mapped.value {
+                GeneResolution::Resolved { gene, .. } => gene,
+                _ => return Some((unmatched(asked), report)),
+            }
+        }
+        // The HGNC row in sources says why no other spelling was offered.
+        Err(_) => return Some((unmatched(asked), report)),
     };
     let names = std::iter::once(gene.symbol.as_str())
         .chain(gene.previous_symbols.iter().map(|v| v.as_str()))
@@ -126,10 +131,10 @@ fn spellings(
         {
             continue;
         }
-        let Some(other) = biodata::Text::new(name)
-            .ok()
-            .and_then(|text| q.with_biomarker(text).ok())
-        else {
+        let text = crate::next::checked(biodata::Text::new(name), Source::Hgnc, &mut out.problems);
+        let Some(other) = text.and_then(|text| {
+            crate::next::checked(q.with_biomarker(text), Source::FdaCdx, &mut out.problems)
+        }) else {
             continue;
         };
         if fda_cdx::search(cdx, &other).is_ok_and(|page| page.total > 0) {
