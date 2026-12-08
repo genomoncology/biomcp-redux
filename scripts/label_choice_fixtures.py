@@ -104,12 +104,12 @@ def fill(biomcp, folder, plan, out, scratch):
                 continue
             try:
                 with urllib.request.urlopen(url, timeout=60) as reply:
-                    status, data, kind = reply.status, reply.read(), reply.headers.get('Content-Type')
+                    status, data, media = reply.status, reply.read(), reply.headers.get('Content-Type')
             except urllib.error.HTTPError as error:
-                status, data, kind = error.code, error.read(), error.headers.get('Content-Type')
+                status, data, media = error.code, error.read(), error.headers.get('Content-Type')
             value = json.loads(data)
             recording = {'method': 'GET', 'source': kind, 'url': url, 'exchanges': [{
-                'status': status, 'content_type': kind, 'delay_ms': 0, 'retry_after_ms': None,
+                'status': status, 'content_type': media, 'delay_ms': 0, 'retry_after_ms': None,
                 'body': {'kind': 'json', 'value': value}}]}
             originals[relative] = {'url': url, 'status': status,
                                    'sha256': body_hash(recording['exchanges'][0])}

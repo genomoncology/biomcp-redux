@@ -1,10 +1,6 @@
 {
  "drug/spaced-names": {
-  "keep": "fill",
-  "sources": [
-   "openfda-label",
-   "fda-drug-recall"
-  ],
+  "keep": "all",
   "commands": [
    [
     "get",
