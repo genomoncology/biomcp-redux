@@ -13,9 +13,11 @@ product's environment.
 Each group is then judged and prints one `SQ-GROUP` line. A reply that is `complete` or `absent`
 settles the question: a page settles it by its total, a count by its counted terms, a card by
 the records it names, and `absent` by naming none. A `partial` reply that names records is
-compared by them in a record group, since it still says which record it opened, and by the records
-its name lookup offers as alternatives; its total is not compared (1415 review: Humira opened a
-biosimilar under a partial reply). A record is the same in
+compared by them in a record group, since it still says which record it opened; its total is not
+compared (1415 review: Humira opened a biosimilar under a partial reply). Such a reply also
+offers its name lookup's alternatives: another way agrees with it when that way's record is one
+it opened or offers, and two such replies agree only when each one's opened record is among the
+other's, so one shared alternative hides no disagreement (1422). A record is the same in
 two replies when they share any of its IDs other than an rsID, which names a position shared by
 several alleles (KRAS G12V and G12D share rs121913529); a record known only by rsIDs is matched
 by them. A failed reply, or a partial one that names no record, states why the question was not
@@ -310,11 +312,11 @@ def answer(reply, rule):
         return ('absent',)
     if status == 'partial' and rule == 'record':
         # Partial, so its records may be fewer or more than the answer: they count as candidates,
-        # with the records its name lookup offers as alternatives (1422: amlodipine opens Norvasc
-        # as one of several reference products and offers NORLIQVA).
+        # and the records its name lookup offers come along (1422: amlodipine opens Norvasc as
+        # one of several reference products and offers NORLIQVA).
         records, _ = record_ids(reply.get('result'))
         if records:
-            return ('records', records + offered(reply.get('result')), True)
+            return ('records', records, True, offered(reply.get('result')))
     if status not in SETTLED:
         error = reply.get('error') if isinstance(reply.get('error'), dict) else {}
         missing = [row.get('reason') or row.get('source') for row in reply.get('incomplete') or ()
@@ -374,8 +376,9 @@ def matches(record, others):
 
 def agree(first, second):
     """Totals agree when equal. Records agree when each names the same records, a record being
-    the same when the two share any ID; candidates agree with any way they share a record with.
-    Absent agrees only with absent."""
+    the same when the two share any ID; candidates agree with any way they share a record with,
+    and a partial reply's offered records count only for the other way's opened record. Absent
+    agrees only with absent."""
     if first[0] != second[0]:
         return False
     if first[0] == 'absent':
@@ -385,7 +388,13 @@ def agree(first, second):
     if first[0] == 'total':
         return first[1] == second[1]
     if first[2] or second[2]:
-        return any(matches(record, second[1]) for record in first[1])
+        def reaches(one, other):
+            """Whether a record one way opened is one the other opened or offers."""
+            pool = other[1] + (other[3] if len(other) > 3 else ())
+            return any(matches(record, pool) for record in one[1])
+        if first[2] and second[2]:
+            return reaches(first, second) and reaches(second, first)
+        return reaches(second, first) if first[2] else reaches(first, second)
     return (all(matches(record, second[1]) for record in first[1])
             and all(matches(record, first[1]) for record in second[1]))
 
@@ -418,9 +427,11 @@ def linked(answers):
             return ('both', widen(found[1]), widen(found[2]))
         if found[0] != 'records':
             return found
-        return ('records', tuple(frozenset(record).union(*(groups[root(name)] for name in record
-                                                          if not RSID.fullmatch(name)))
-                                 for record in found[1]), found[2])
+        def wide(records):
+            return tuple(frozenset(record).union(*(groups.get(root(name), ()) for name in record
+                                                   if not RSID.fullmatch(name)))
+                         for record in records)
+        return ('records', wide(found[1]), *found[2:3], *(wide(rest) for rest in found[3:]))
 
     return [(index, widen(found)) for index, found in answers]
 

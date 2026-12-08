@@ -22,7 +22,7 @@
         "/result/identity/name_resolution/total": 17,
         "/result/identity/name_resolution/reason": "no label carries this name as a whole brand or generic name; 17 labels carry a brand name that begins with it: SUDAFED SINUS CONGESTION PLUS COLD SEVERE DAY, SUDAFED SINUS CONGESTION 12 HOUR, SUDAFED SINUS 12 HOUR PRESSURE PLUS PAIN, SUDAFED PE HEAD CONGESTION PLUS PAIN, SUDAFED SINUS CONGESTION PLUS COLD SEVERE DAY AND NIGHT, SUDAFED OM SINUS SEVERE NO DRIP NASAL MIST WITH COOLING MENTHOL, SUDAFED OM SINUS SEVERE NO DRIP NASAL MIST, SUDAFED OM SINUS SEVERE ORIGINAL, SUDAFED PE HEAD CONGESTION PLUS FLU SEVERE, SUDAFED PE SINUS CONGESTION, and 4 more; chose Sudafed Sinus Congestion Plus Cold Severe Day (537e1a0d-820d-c3f7-e063-6294a90a56ea) of 17 labels: 17 carry a brand name that begins with the asked name; none of those is marked a Reference Listed Drug in Drugs@FDA or a reference product in the Purple Book; the name matches 4 FDA applications: Sudafed Sinus Congestion Plus Cold Severe Day (M012, ORAL, set 537e1a0d-820d-c3f7-e063-6294a90a56ea); Sudafed Sinus Congestion 12 Hour (ANDA075153, ORAL, set d600b5d5-7d95-4ad6-a95b-6d73502743d7); Sudafed Sinus 12 Hour Pressure plus Pain (ANDA076518, ORAL, set 305adca3-cdae-41e5-a10a-99d9dd0fe390); Sudafed PE Head Congestion Plus Pain (ANDA203200, ORAL, set 76513fb2-7323-4f1f-8a10-92f8f603cf97); the first by application number is shown, as one of several; 12 of the 13 labels of its application are from the original packager; 2 share the most recent effective date, 2026-06-10, so they tie and the first by set ID is shown"
       },
-      "max_bytes": 4300
+      "max_bytes": 3600
     }
   ]
 }

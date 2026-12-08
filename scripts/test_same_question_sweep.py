@@ -112,6 +112,16 @@ GROUPS = {
     'drug.partial-offers-record': ('record', [drug('norvasc-set', 'amlodipine', status='partial',
                                                    offered=['norliqva-set']),
                                               drug('norliqva-set', 'NORLIQVA')], 'agree'),
+    # Two partial replies agree only when each opened record is among the other's opened or
+    # offered records; one shared alternative hides no disagreement (1422 review).
+    'drug.partial-both-offer-opened': ('record', [drug('norvasc-set', 'amlodipine', status='partial',
+                                                       offered=['norliqva-set']),
+                                                  drug('norliqva-set', 'amlodipine besylate', status='partial',
+                                                       offered=['norvasc-set'])], 'agree'),
+    'drug.partial-share-only-offer': ('record', [drug('norvasc-set', 'amlodipine', status='partial',
+                                                      offered=['norliqva-set']),
+                                                 drug('katerzia-set', 'amlodipine besylate', status='partial',
+                                                      offered=['norliqva-set'])], 'disagree'),
     # A complete reply's alternatives are not its answer.
     'drug.complete-offers-record': ('record', [drug('norvasc-set', 'Norvasc', offered=['norliqva-set']),
                                                drug('norliqva-set', 'NORLIQVA')], 'disagree'),

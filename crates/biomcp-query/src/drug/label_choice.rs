@@ -14,10 +14,9 @@ pub(super) use super::label_reason::reason;
 
 /// The label rule a name get applies, stated in every label name lookup.
 pub(super) const RANKING: &str = "own brand or generic name (exact brand first unless the name is \
-     a generic; brand prefix only when none); then Orange Book Reference Listed Drug (Drugs@FDA) or \
-     Purple Book reference product, not its authorized generics; labels of several applications \
-     are partial, the first by application number shown; within one application, original \
-     packager, then newest effective date; ties are partial, shown by set ID";
+     a generic; brand prefix if none); Orange Book or Purple Book reference, not an authorized \
+     generic; several products: partial, first by application number; then original packager, \
+     newest date; ties: partial, by set ID";
 
 /// The rank tier of a label no source marks as a reference drug or product.
 const NOT_REFERENCE: u8 = 1;
@@ -131,30 +130,7 @@ fn references(
         fda.sort_by(|a, b| a.as_str().cmp(b.as_str()));
         blas.sort();
         match designated(&within(cx, deadline.remaining()), &fda, &blas, discovery) {
-            Ok(found) => {
-                let reference = |header: &DrugHeader| {
-                    header
-                        .application_numbers
-                        .iter()
-                        .find(|number| found.iter().any(|f| f == number.as_str()))
-                        .cloned()
-                };
-                // A reference application's labels under a brand of their own are its reference
-                // labels; its authorized generics count only when it has no branded label.
-                let branded: Vec<Text> = candidates
-                    .iter()
-                    .filter(|(rank, _)| named(rank) && rank.1 == NOT_REFERENCE)
-                    .filter_map(|(_, header)| reference(header))
-                    .collect();
-                for (rank, header) in candidates.iter_mut() {
-                    if named(rank)
-                        && let Some(application) = reference(header)
-                        && (rank.1 == NOT_REFERENCE || !branded.contains(&application))
-                    {
-                        rank.1 = 0;
-                    }
-                }
-            }
+            Ok(found) => mark(candidates, best, &found),
             Err(why) => {
                 disclose(
                     discovery,
@@ -170,10 +146,43 @@ fn references(
     arrange(candidates);
 }
 
+/// Mark the labels of the best name match whose application `found` names as a reference. A
+/// reference application's labels under a brand of their own are its reference labels; a label
+/// sold under the generic name (an authorized generic) counts only for a reference application
+/// no branded label carries, so Zoloft's label, which carries both NDA019839 and NDA020990,
+/// keeps the authorized generic of NDA020990 out.
+fn mark(candidates: &mut [(Rank, DrugHeader)], best: u8, found: &[String]) {
+    let references = |header: &DrugHeader| -> Vec<Text> {
+        header
+            .application_numbers
+            .iter()
+            .filter(|number| found.iter().any(|f| f == number.as_str()))
+            .cloned()
+            .collect()
+    };
+    let branded: Vec<Text> = candidates
+        .iter()
+        .filter(|(rank, _)| rank.0 == best && rank.1 == NOT_REFERENCE)
+        .flat_map(|(_, header)| references(header))
+        .collect();
+    for (rank, header) in candidates.iter_mut() {
+        let mine = references(header);
+        if rank.0 == best
+            && !mine.is_empty()
+            && (rank.1 == NOT_REFERENCE || mine.iter().any(|a| !branded.contains(a)))
+        {
+            rank.1 = 0;
+        }
+    }
+}
+
 /// The application a label belongs to, in stable application-number order: the lowest of its
 /// numbers by their digits, so a holder's label that also lists a newer application groups with
-/// its repackaged copies that list only the first; a label with none sorts last.
-fn application(header: &DrugHeader) -> (u32, String) {
+/// its repackaged copies that list only the first. A label under no NDA, ANDA or BLA, such as an
+/// OTC monograph (M012) or unapproved label, is its own product, keyed by its set ID: a monograph
+/// names a rule many firms' products follow, not one product, so the date never chooses among
+/// them. A label with no number sorts last.
+fn application(header: &DrugHeader) -> (u32, String, String) {
     let digits = |number: &Text| {
         number
             .as_str()
@@ -183,9 +192,21 @@ fn application(header: &DrugHeader) -> (u32, String) {
     };
     let mut numbers: Vec<&Text> = header.application_numbers.iter().collect();
     numbers.sort_by_key(|number| (digits(number), number.as_str().to_owned()));
-    numbers.first().map_or((u32::MAX, String::new()), |first| {
-        (digits(first), first.as_str().to_owned())
-    })
+    let Some(first) = numbers.first() else {
+        return (u32::MAX, String::new(), header.id.to_string());
+    };
+    let approved = ["NDA", "ANDA", "BLA"]
+        .iter()
+        .any(|kind| first.as_str().starts_with(kind));
+    (
+        digits(first),
+        first.as_str().to_owned(),
+        if approved {
+            String::new()
+        } else {
+            header.id.to_string()
+        },
+    )
 }
 
 /// Order labels by the rule: name, reference, then application number, and within one
@@ -497,3 +518,7 @@ fn original_packagers(
         offset = next;
     }
 }
+
+#[cfg(test)]
+#[path = "label_choice_tests.rs"]
+mod tests;

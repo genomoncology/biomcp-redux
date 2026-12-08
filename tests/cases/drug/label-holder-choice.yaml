@@ -33,7 +33,7 @@
           "openfda-label"
         ]
       },
-      "max_bytes": 5800
+      "max_bytes": 5400
     },
     {
       "run": [
@@ -59,7 +59,7 @@
           "openfda-label"
         ]
       },
-      "max_bytes": 4500
+      "max_bytes": 4000
     }
   ]
 }
