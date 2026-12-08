@@ -105,7 +105,9 @@ def home_for(case, work):
     return home
 
 
-def differences(step, reply):
+def differences(step, reply, size=None):
+    if size is not None and step.get('max_bytes') is not None and size > step['max_bytes']:
+        yield 'max_bytes', step['max_bytes'], size
     for key, expected in (step.get('expect') or {}).items():
         if not key.startswith('/') or reply is None:
             continue
@@ -150,7 +152,7 @@ def expect(binary, name, replay, case, work):
             print(f'   stderr {done.stderr.decode()[:300]}')
         else:
             print('   reply ' + json.dumps(summary(reply))[:3000], flush=True)
-        for key, expected, actual in differences(step, reply):
+        for key, expected, actual in differences(step, reply, len(done.stdout)):
             print('DIFF ' + json.dumps({'case': name, 'step': at, 'pointer': key,
                                         'expected': expected, 'actual': actual}), flush=True)
 

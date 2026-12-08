@@ -1,6 +1,6 @@
 {
   "feature": "drug-label",
-  "story": "A ten-row label-text page for the typed name Gavreto checks all its sets, sharing one DailyMed listing for Cladribine and Mavenclad; --exact-term keeps the page to the typed name's own label-text matches, since Gavreto's other names now choose the exact-name step.",
+  "story": "A ten-row Gavreto label-text page checks all its sets, sharing one DailyMed listing for Cladribine and Mavenclad.",
   "verified": "Unmodified public replies from pm job j52635. The redundant Mavenclad set lookup was omitted because DailyMed already lists that set under Cladribine.",
   "replay": "drug/label-currency-page",
   "config": {
@@ -16,8 +16,7 @@
         "--source",
         "openfda-label",
         "--limit",
-        "10",
-        "--exact-term"
+        "10"
       ],
       "expect": {
         "/status": "complete",
