@@ -53,12 +53,9 @@ pub(super) fn resolve_parts_from(
 ) -> Vec<Outcome> {
     let mut products_only = false;
     let outs = resolve_named(cx, queries, unsettled, products, &mut products_only);
-    let Some(query) = queries
-        .first()
-        .filter(|query| products && super::combination::applies(query))
-    else {
+    if !products || !queries.first().is_some_and(super::combination::applies) {
         return outs;
-    };
+    }
     if outs
         .first()
         .is_some_and(|out| out.status() == Status::Absent)

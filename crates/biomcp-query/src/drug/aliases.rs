@@ -5,7 +5,7 @@ pub(super) use alias_lookup::names;
 mod chembl_key;
 #[path = "label_brand.rs"]
 mod label_brand;
-pub(super) use chembl_key::richer as chembl_richer;
+pub(in crate::drug) use chembl_key::richer as chembl_richer;
 mod label_fallback;
 #[path = "name_evidence.rs"]
 pub(super) mod name_evidence;

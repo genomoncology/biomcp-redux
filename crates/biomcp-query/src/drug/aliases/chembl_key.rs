@@ -9,7 +9,11 @@ use biomcp_types::{DrugGet, DrugNameMatch, DrugNameResolution, DrugSource, Reply
 /// The one other record that states a typed ChEMBL ID, opened in place of MyChem's
 /// ChEMBL-only record for it; `None` when the ID opened a structure record or several or no
 /// other records state it.
-pub(super) fn richer(cx: &Ctx<'_>, keys: &[DrugGet], native: &[Outcome]) -> Option<Vec<Outcome>> {
+pub(in crate::drug) fn richer(
+    cx: &Ctx<'_>,
+    keys: &[DrugGet],
+    native: &[Outcome],
+) -> Option<Vec<Outcome>> {
     let key = keys.first()?;
     let id = key.input().as_str();
     let chembl_only = key.source() == DrugSource::Mychem
