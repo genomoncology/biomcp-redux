@@ -13,7 +13,8 @@ cases in tests/cases/, and its grammar test compares the generated docs it names
 biomcp-types' schema tests compile in release/schema-reviews.json.
 A change to the workspace manifest, lock file, toolchain or Makefile, which names every
 cargo test command and its features, selects every crate (0997).
-When no base or crate graph can be found it runs every crate rather than none.
+When no base or crate graph can be found, or HEAD is the base itself, as main is at release,
+it runs every crate rather than none (1415).
 """
 import json
 import os
@@ -101,6 +102,10 @@ def main():
         base = git('merge-base', 'HEAD', BASE_REF)
         # Names only, without rename detection, so a partial clone fetches no file contents.
         paths = git('diff', '--name-only', '--no-renames', base, 'HEAD').splitlines()
+        if base == git('rev-parse', 'HEAD'):
+            print(f'library-tests: HEAD is {BASE_REF} itself, so no branch narrows the crates; '
+                  'running every crate', flush=True)
+            paths = None
     except subprocess.CalledProcessError as error:
         print(f'library-tests: no base from {BASE_REF} ({error.stderr.strip()}); running every crate', flush=True)
         base, paths = 'none', None

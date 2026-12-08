@@ -76,7 +76,7 @@ class GateStages(unittest.TestCase):
     def test_gate_runs_its_stages_in_order_and_stops_on_a_failing_stage(self):
         landing = ['rights', 'audit', 'secrets', 'pre-job', 'first-read-check', 'workflow-lint', 'cases',
                    'changed-tool-proofs', 'changed-library-tests', 'changed-schema-release-check']
-        full = ['audit', 'secrets-full', 'pre-job', 'workflow-lint', 'docs-check',
+        full = ['audit', 'secrets-full', 'pre-job', 'mcp-interop', 'workflow-lint', 'docs-check',
                 'tensor-proto-check', 'library-tests', 'schema-release-check', 'tool-proofs', 'coverage']
         with tempfile.TemporaryDirectory() as temporary:
             tools = Path(temporary)
@@ -96,6 +96,17 @@ class GateStages(unittest.TestCase):
                     expected = stages[:stages.index(failing) + 1] if failing in stages else stages
                     self.assertEqual(re.findall(r'gate stage=(\S+)', result.stdout), expected)
                     self.assertEqual(result.returncode, 7 if failing in stages else 0)
+
+    def test_release_qualification_names_the_full_suite_stages_and_live_runs(self):
+        """The release checklist lists the suite's stages and the runs the suite leaves out (1415)."""
+        sys.path.insert(0, str(ROOT / 'scripts'))
+        from landing_gate import FULL
+        text = (ROOT / 'release/qualification.md').read_text()
+        listed = re.search(r'Its stages are (.+?), in that order', text).group(1)
+        self.assertEqual(re.findall(r'`([^`]+)`', listed), list(FULL))
+        for command in ('make plain-cli-build mcp-interop', 'make stress',
+                        'make same-question-sweep SWEEP_FLAGS=--release'):
+            self.assertIn(f'| `{command}` |', text)
 
     def test_handoff_names_the_commit_and_stops_at_failed_workspace_lint_or_cases(self):
         with tempfile.TemporaryDirectory() as temporary:
@@ -163,12 +174,15 @@ class GateStages(unittest.TestCase):
                 for path in paths:
                     commit(path, name)
                 return run()
+            # A commit that is its own base, as main is at release, has no branch to narrow by.
             result = branch('ticket')
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertIn('HEAD is main itself', result.stdout)
+            self.assertIn(every, result.stdout)
+            commit('docs/notes.md')
+            result = run()
             self.assertIn('crates=none', result.stdout)
             self.assertNotIn('cargo test', result.stdout)
-            commit('docs/notes.md')
-            self.assertIn('crates=none', run().stdout)
             # A crate near the top selects only itself and the crates built on it.
             result = branch('query', 'crates/biomcp-query/tests/gene_resolution.rs')
             self.assertIn('crates=biomcp,biomcp-query\n', result.stdout)
@@ -198,7 +212,9 @@ class GateStages(unittest.TestCase):
             commit('Cargo.lock', 'y')
             self.assertIn(every, run().stdout)
             git('checkout', '-q', 'main')
-            self.assertIn('crates=none', run(base='ticket').stdout)
+            result = run(base='ticket')
+            self.assertIn('HEAD is ticket itself', result.stdout)
+            self.assertIn(every, result.stdout)
             result = run(base='missing')
             self.assertIn('running every crate', result.stdout)
             self.assertIn(every, result.stdout)
@@ -260,6 +276,7 @@ class GateStages(unittest.TestCase):
                     (['crates/biomcp-types/schemas/gene-card.json'], 'all', [every]),
                     (['crates/biomcp-query/src/sources/terms.rs'], 'all', [every]),
                     (['crates/biomcp-fetch/src/lib.rs'], 'all', [every]),
+                    (['crates/biomcp-decode/src/lib.rs'], 'all', [every]),
                     (['crates/biomcp/src/main.rs', 'tests/replies/trial/gene/hgnc/reply.json'],
                      'all', [every]),
                     (['crates/biomcp/src/main.rs', 'crates/biomcp/tests/runner/proof.rs'], 'all', [every]),
@@ -277,6 +294,10 @@ class GateStages(unittest.TestCase):
                     self.assertEqual([line for line in result.stdout.splitlines() if line.startswith('cargo ')], ran)
             result = run(CARGO_FAIL='1')
             self.assertEqual(result.returncode, 9)
+            git('checkout', '-q', 'main')
+            result = run()
+            self.assertIn('tool-proofs: HEAD is main itself', result.stdout)
+            self.assertIn(every, result.stdout)
             result = run(base='missing')
             self.assertIn('tool-proofs: no base from missing', result.stdout)
             self.assertIn('proofs=all', result.stdout)
