@@ -41,11 +41,10 @@ pub(crate) fn command() -> Command {
             .value_delimiter(',')
             .action(ArgAction::Append),
     );
-    // Help names each search's row fields; the option stays out of every command's help.
+    // Root help lists the option; each command's help names the row fields it keeps.
     root = root.arg(
         Arg::new("fields")
             .long("fields")
-            .hide(true)
             .help("Keep only these row fields, or dotted paths inside them, of a search or a named section. Example: --fields nct_id,title.")
             .global(true)
             .num_args(1)

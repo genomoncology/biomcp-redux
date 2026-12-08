@@ -19,7 +19,7 @@ fn documents() -> Result<Vec<(&'static str, String)>, Box<dyn std::error::Error>
     writeln!(reference, "{}\n", super::ENUM_CASE_GUIDANCE)?;
     let mut printed = BTreeSet::new();
     command(&mut reference, &parser, &[], &help, &mut printed)?;
-    // Saved work is command-line only, outside the shared tree MCP discovery reads.
+    // Saved work sits outside the shared tree MCP discovery reads; typed MCP has its own saved tool.
     command(
         &mut reference,
         &crate::saved::grammar(),

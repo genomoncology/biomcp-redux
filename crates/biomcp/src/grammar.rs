@@ -276,7 +276,7 @@ pub(crate) fn root() -> Result<Root, ParseInvalid> {
     root = root.subcommand(local::serve_command());
     root = root.subcommand(
         Command::new("schema")
-            .about("List every schema identity and description with biomcp schema, or print one schema artifact with biomcp schema <id>.")
+            .about("List every schema identity and description with biomcp schema, or print one schema artifact with biomcp schema ID.")
             .after_help(format!(
                 concat!(
                     "JSON reply readers ignore unknown fields and unknown growable enum values within a major. ",
