@@ -8,11 +8,21 @@ The live sweep (`make same-question-sweep`) was run on this branch after merging
 | 1411 | 1 | Article search for hydrocortisone is complete with 0 against 4,668 for Cortef |
 | 1414 | 4 | Label lookups: Wellbutrin and Glucophage absent; adalimumab against Humira and the valproate names open different labels |
 | 1416 | 1 | Exact-condition trial search in lower case is complete with 0 |
-| 1417 | 13 | Other ID forms: NCBIGene and ENTREZ gene IDs, UniProt entry names, accession-shaped symbols (P2RY12, P2RY13), legacy variant names (MTHFR C677T, F5 R506Q), a merged rsID, an alternate HPO ID in sections, a ChEMBL ID for pembrolizumab, a study ID in upper case |
-| 1420 | 24 | Drug names widen differently: FAERS and trial totals for paracetamol, aspirin, adrenaline, Cortef, Coumadin, Plavix, Advil, Zoloft and T-DXd; CPIC and ClinPGx for Plavix, Coumadin and paracetamol; Enhertu, Entresto and STI571 records; a Klor-Con recall total |
+| 1417 | 13 | Other ID forms: NCBIGene and ENTREZ gene IDs, UniProt entry names, accession-shaped symbols (P2RY12, P2RY13, and B3GAT1 from the review), legacy variant names (MTHFR C677T, F5 R506Q), a merged rsID, an alternate HPO ID in sections, a study ID in upper case |
+| 1420 | 26 | Drug names widen differently: FAERS and trial totals for paracetamol, aspirin, adrenaline, Cortef, Coumadin, Plavix, Advil, Zoloft and T-DXd; CPIC and ClinPGx for Plavix, Coumadin and paracetamol; Enhertu, Entresto and STI571 records; a Klor-Con recall total; from the review, Humira opening the biosimilar Abrilada and the ChEMBL ID for pembrolizumab opening another MyChem record |
 | 1421 | 9 | Gene aliases: ClinVar and variant search for HER2, MLL2, TAZ and p16 complete with 0; HER1, cMYC and MST-1 absent in `get gene` or `get protein` |
 
-Three listings are a judgement worth checking by the owning ticket: the study ID in upper case and the ChEMBL ID for pembrolizumab are not named in 1417's outcome, and `get gene HER1` absent is filed under 1421 although `get gene` already resolves through HGNC.
+Three listings were a judgement, checked by the 1415 review. The ChEMBL ID for pembrolizumab opens a different MyChem record from the names, so it moved to 1420, which owns which record a drug opens; neither ticket names it yet. The study ID in upper case stays under 1417, whose outcome does not yet name study IDs. `get gene HER1` and `get protein HER1` stay under 1421, but HGNC lists no HER1 alias for EGFR (only ERBB1 and ERRP; UniProt lists HER1), so 1421's HGNC rule alone will not fix them: whether gene lookup also reads UniProt gene names is the PM's call.
+
+## Changed by the 1415 review
+
+The review found three ways a disagreement passed the sweep, and closed them:
+
+- A `usage` reply was skipped, so `get protein B3GAT1`, refused as a deleted UniProt accession while Q9P2W7 opens the protein, passed (a 1417 item). A refusal now fails its group unless the group's `"refused"` map lists that way with the command's reason; 101 ways in 56 groups are listed, each with the reason the live reply gave. Ways whose refusal is worth a product look: `get variant "CFTR p.Phe508del"` and `"TP53 R213X"`, frameshift names such as `BRCA1 E23fs`, `search trial --country USA` and `UK`, and `get disease` by name (retired by design).
+- A `partial` reply was skipped, so `get drug Humira` opening the biosimilar Abrilada passed, and 13 biologic groups whose replies are all partial (MyChem `bad-reply`) were never compared. A partial reply in a record group is now compared by its records, as candidates.
+- A shared rsID made two alleles the same record: KRAS G12V and G12D share rs121913529. An rsID now counts only when no ClinGen or ClinVar ID tells the records apart, and IDs a reply gives one record link the others in its group.
+
+Judged again offline from the live run j57698 on the same file, 0 of 360 groups fail, 55 are on the allow list and 2 are unsettled. Release qualification now runs the sweep with `--release`, which fails every listed group not accepted for release; no entry is accepted (PM, 2026-12-08).
 
 ## Groups taken out
 

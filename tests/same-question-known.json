@@ -43,6 +43,10 @@
   "ticket": "1411",
   "why": "A ChEMBL synonym with \"#\" breaks the PubMed term for hydrocortisone: complete 0 against 4,668 for Cortef."
  },
+ "drug.get.adalimumab": {
+  "ticket": "1420",
+  "why": "Humira opens Abrilada (a biosimilar, 50090-8032) under a partial reply; adalimumab opens CHEMBL1201580. The sweep skipped partial replies until the 1415 review."
+ },
  "drug.get.hydrocortisone": {
   "ticket": "1409",
   "why": "hydrocortisone opens hydrocortisone acetate; cortisol and Cortef open hydrocortisone."
@@ -52,8 +56,8 @@
   "why": "STI571 is absent; STI-571, \"STI 571\" and imatinib open imatinib."
  },
  "drug.get.pembro": {
-  "ticket": "1417",
-  "why": "The ChEMBL ID CHEMBL3137343 opens the ChEMBL record; the names and the other IDs open MyChem record DPT0O3T46P."
+  "ticket": "1420",
+  "why": "CHEMBL3137343 opens the MyChem record keyed by that ChEMBL ID; the names and the other IDs open MyChem record DPT0O3T46P. Which record a drug opens is 1420's one-record rule; neither 1417 nor 1420 names this case yet."
  },
  "drug.get.sacubitril-valsartan": {
   "ticket": "1420",
@@ -85,7 +89,7 @@
  },
  "gene.get.egfr-alias": {
   "ticket": "1421",
-  "why": "get gene HER1 is absent; ERBB1 and EGFR open HGNC:3236."
+  "why": "get gene HER1 is absent; ERBB1 and EGFR open HGNC:3236. HGNC lists no HER1 alias for EGFR (only ERBB1 and ERRP; UniProt lists HER1), so 1421's HGNC rule alone will not fix it: the PM decides whether gene lookup also reads UniProt gene names."
  },
  "gene.get.mst1": {
   "ticket": "1421",
@@ -131,9 +135,13 @@
   "ticket": "1417",
   "why": "P2RY12 is read as a UniProt accession and is absent; Q9H244 has 64 features."
  },
+ "protein.get.b3gat1": {
+  "ticket": "1417",
+  "why": "get protein B3GAT1 is refused as a deleted UniProt accession; Q9P2W7 opens its protein. The sweep skipped refusals until the 1415 review."
+ },
  "protein.get.egfr": {
   "ticket": "1421",
-  "why": "get protein HER1 is absent; EGFR and P00533 open P00533."
+  "why": "get protein HER1 is absent; EGFR and P00533 open P00533. HGNC lists no HER1 alias for EGFR, so 1421's HGNC rule alone will not fix it (see gene.get.egfr-alias)."
  },
  "protein.get.egfr-entry": {
   "ticket": "1417",
@@ -153,7 +161,7 @@
  },
  "study.get": {
   "ticket": "1417",
-  "why": "The study ID in upper case is absent."
+  "why": "The study ID in upper case is absent. 1417 covers other ID forms but does not yet name study IDs."
  },
  "trial.cond.exact-case": {
   "ticket": "1416",

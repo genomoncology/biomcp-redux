@@ -112,7 +112,7 @@
   ["get", "variant", "rs113488022", "clinvar"],
   ["get", "variant", "BRAF V600E", "clinvar"]
  ]},
- "variant.population": {"agree": "record", "ways": [
+ "variant.population": {"agree": "record", "refused": {"1": "this command takes one allele ID, not a gene and protein change"}, "ways": [
   ["variant", "population", "rs113488022"],
   ["variant", "population", "BRAF V600E"],
   ["get", "variant", "rs113488022", "population"]
@@ -121,7 +121,7 @@
   ["search", "variant", "--gene", "BRCA1", "--source", "clinvar", "--limit", "3"],
   ["search", "variant", "--gene", "brca1", "--source", "clinvar", "--limit", "3"]
  ]},
- "disease.get.melanoma": {"agree": "record", "ways": [
+ "disease.get.melanoma": {"agree": "record", "refused": {"2": "get disease takes an ID; a disease name goes through search disease", "3": "get disease takes an ID; a disease name goes through search disease", "5": "get disease takes an ID; a disease name goes through search disease"}, "ways": [
   ["get", "disease", "MONDO:0005105"],
   ["get", "disease", "mondo:0005105"],
   ["get", "disease", "melanoma"],
@@ -129,19 +129,19 @@
   ["get", "disease", "MONDO_0005105"],
   {"mcp": {"name": "disease", "arguments": {"action": "get", "get": {"id": "melanoma"}}}}
  ]},
- "disease.get.nsclc": {"agree": "record", "ways": [
+ "disease.get.nsclc": {"agree": "record", "refused": {"1": "get disease takes an ID; a disease name goes through search disease", "2": "get disease takes an ID; a disease name goes through search disease", "3": "get disease takes an ID; a disease name goes through search disease"}, "ways": [
   ["get", "disease", "MONDO:0005233"],
   ["get", "disease", "non-small cell lung carcinoma"],
   ["get", "disease", "NSCLC"],
   ["get", "disease", "non-small cell lung cancer"]
  ]},
- "disease.get.cml": {"agree": "record", "ways": [
+ "disease.get.cml": {"agree": "record", "refused": {"1": "get disease takes an ID; a disease name goes through search disease", "2": "get disease takes an ID; a disease name goes through search disease", "3": "get disease takes an ID; a disease name goes through search disease"}, "ways": [
   ["get", "disease", "MONDO:0011996"],
   ["get", "disease", "chronic myelogenous leukemia"],
   ["get", "disease", "CML"],
   ["get", "disease", "chronic myeloid leukemia"]
  ]},
- "disease.get.cf": {"agree": "record", "ways": [
+ "disease.get.cf": {"agree": "record", "refused": {"1": "get disease takes an ID; a disease name goes through search disease"}, "ways": [
   ["get", "disease", "MONDO:0009061"],
   ["get", "disease", "cystic fibrosis"],
   ["get", "disease", "DOID:1485"],
@@ -151,7 +151,7 @@
   ["get", "disease", "Orphanet_586"],
   ["get", "disease", "doid:1485"]
  ]},
- "disease.genes": {"agree": "total", "ways": [
+ "disease.genes": {"agree": "total", "refused": {"1": "get disease takes an ID; a disease name goes through search disease"}, "ways": [
   ["get", "disease", "MONDO:0007254", "genes", "--source", "monarch"],
   ["get", "disease", "breast cancer", "genes", "--source", "monarch"]
  ]},
@@ -160,7 +160,7 @@
   ["search", "disease", "Breast Cancer", "--limit", "5"],
   ["search", "disease", "breast  cancer", "--limit", "5"]
  ]},
- "disease.prevalence.cf": {"agree": "total", "ways": [
+ "disease.prevalence.cf": {"agree": "total", "refused": {"1": "prevalence for a MONDO ID needs --source orphadata", "2": "get disease takes an ID; a disease name goes through search disease"}, "ways": [
   ["get", "disease", "ORPHA:586", "prevalence"],
   ["get", "disease", "MONDO:0009061", "prevalence"],
   ["get", "disease", "cystic fibrosis", "prevalence"]
@@ -194,7 +194,7 @@
   ["search", "drug", "imatinib", "--source", "drugsfda", "--limit", "5"],
   ["search", "drug", "gleevec", "--source", "drugsfda", "--limit", "5"]
  ]},
- "drug.drugsfda.get": {"agree": "record", "ways": [
+ "drug.drugsfda.get": {"agree": "record", "refused": {"2": "an application number with a space is not an ID; search drug offers it"}, "ways": [
   ["get", "drug", "NDA021588", "--source", "drugsfda"],
   ["get", "drug", "nda021588", "--source", "drugsfda"],
   ["get", "drug", "NDA 021588", "--source", "drugsfda"]
@@ -327,11 +327,11 @@
   ["search", "protein", "--gene", "EGFR"],
   ["search", "protein", "--gene", "egfr"]
  ]},
- "protein.features": {"agree": "total", "ways": [
+ "protein.features": {"agree": "total", "refused": {"1": "protein features and domains take a UniProt accession, not a gene symbol"}, "ways": [
   ["protein", "features", "P15056", "--limit", "3"],
   ["protein", "features", "BRAF", "--limit", "3"]
  ]},
- "protein.domains": {"agree": "total", "ways": [
+ "protein.domains": {"agree": "total", "refused": {"1": "protein features and domains take a UniProt accession, not a gene symbol"}, "ways": [
   ["protein", "domains", "P00533", "--limit", "3"],
   ["protein", "domains", "EGFR", "--limit", "3"]
  ]},
@@ -389,7 +389,7 @@
   ["search", "adverse-event", "imatinib", "--exact-term", "--limit", "3"],
   ["search", "adverse-event", "Imatinib", "--exact-term", "--limit", "3"]
  ]},
- "ae.vaers": {"agree": "total", "ways": [
+ "ae.vaers": {"agree": "total", "refused": {"3": "VAERS takes COVID19, MMR or one influenza code"}, "ways": [
   ["search", "adverse-event", "COVID19", "--source", "vaers"],
   ["search", "adverse-event", "COVID-19 vaccine", "--source", "vaers"],
   ["search", "adverse-event", "covid19", "--source", "vaers"],
@@ -399,7 +399,7 @@
   ["search", "adverse-event", "insulin pump", "--source", "maude", "--limit", "3"],
   ["search", "adverse-event", "Insulin Pump", "--source", "maude", "--limit", "3"]
  ]},
- "diag.pma": {"agree": "record", "ways": [
+ "diag.pma": {"agree": "record", "refused": {"2": "a PMA or 510(k) number needs --source"}, "ways": [
   ["get", "diagnostic", "P200010", "--source", "fda-pma"],
   ["get", "diagnostic", "p200010", "--source", "fda-pma"],
   ["get", "diagnostic", "P200010"]
@@ -413,12 +413,12 @@
   ["search", "diagnostic", "--source", "gtr", "--gene-id", "672", "--limit", "3"],
   ["search", "diagnostic", "--source", "gtr", "--gene", "brca1", "--limit", "3"]
  ]},
- "diag.510k": {"agree": "record", "ways": [
+ "diag.510k": {"agree": "record", "refused": {"2": "a PMA or 510(k) number needs --source"}, "ways": [
   ["get", "diagnostic", "K201090", "--source", "fda-510k"],
   ["get", "diagnostic", "k201090", "--source", "fda-510k"],
   ["get", "diagnostic", "K201090"]
  ]},
- "cell.get": {"agree": "record", "ways": [
+ "cell.get": {"agree": "record", "refused": {"2": "a Cellosaurus ID takes the CVCL_ form only"}, "ways": [
   ["get", "cell-line", "CVCL_0004"],
   ["get", "cell-line", "cvcl_0004"],
   ["get", "cell-line", "CVCL:0004"],
@@ -606,11 +606,11 @@
   ["protein", "features", "P2RY12", "--limit", "2"],
   ["protein", "features", "Q9H244", "--limit", "2"]
  ]},
- "protein.features.cdkn2a": {"agree": "total", "ways": [
+ "protein.features.cdkn2a": {"agree": "total", "refused": {"0": "protein features and domains take a UniProt accession, not a gene symbol"}, "ways": [
   ["protein", "features", "CDKN2A", "--limit", "3"],
   ["protein", "features", "P42771", "--limit", "3"]
  ]},
- "variant.get.egfr-t790m": {"agree": "record", "ways": [
+ "variant.get.egfr-t790m": {"agree": "record", "refused": {"8": "a genomic HGVS without a reference sequence needs --build", "14": "a ClinGen allele ID keeps its leading zeros"}, "ways": [
   ["get", "variant", "EGFR T790M"],
   ["get", "variant", "EGFR p.T790M"],
   ["get", "variant", "EGFR p.Thr790Met"],
@@ -630,7 +630,7 @@
   ["get", "variant", "Egfr T790M"],
   {"mcp": {"name": "variant", "arguments": {"action": "get", "get": {"id": "EGFR T790M"}}}}
  ]},
- "variant.get.cftr-f508del": {"agree": "record", "ways": [
+ "variant.get.cftr-f508del": {"agree": "record", "refused": {"0": "get variant refuses this name form; it takes a variant ID, RCV/SCV, or gene and protein", "1": "get variant refuses this name form; it takes a variant ID, RCV/SCV, or gene and protein", "2": "get variant refuses this name form; it takes a variant ID, RCV/SCV, or gene and protein", "3": "get variant refuses this name form; it takes a variant ID, RCV/SCV, or gene and protein", "11": "get variant refuses this name form; it takes a variant ID, RCV/SCV, or gene and protein"}, "ways": [
   ["get", "variant", "CFTR F508del"],
   ["get", "variant", "CFTR p.Phe508del"],
   ["get", "variant", "CFTR p.F508del"],
@@ -651,7 +651,7 @@
   ["get", "variant", "NM_004972.4:c.1849G>T"],
   ["get", "variant", "jak2 v617f"]
  ]},
- "variant.get.tp53-r213": {"agree": "record", "ways": [
+ "variant.get.tp53-r213": {"agree": "record", "refused": {"1": "get variant refuses this name form; it takes a variant ID, RCV/SCV, or gene and protein"}, "ways": [
   ["get", "variant", "TP53 R213*"],
   ["get", "variant", "TP53 R213X"],
   ["get", "variant", "TP53 p.Arg213Ter"],
@@ -659,13 +659,13 @@
   ["get", "variant", "TP53 R213Ter"],
   ["get", "variant", "rs397516436"]
  ]},
- "variant.search.tp53-r213": {"agree": "total", "ways": [
+ "variant.search.tp53-r213": {"agree": "total", "refused": {"1": "--protein refuses X for a stop"}, "ways": [
   ["search", "variant", "--gene", "TP53", "--protein", "R213*"],
   ["search", "variant", "--gene", "TP53", "--protein", "R213X"],
   ["search", "variant", "--gene", "TP53", "--protein", "p.Arg213Ter"],
   ["search", "variant", "--gene", "TP53", "--protein", "R213Ter"]
  ]},
- "variant.get.brca1-185delag": {"agree": "record", "ways": [
+ "variant.get.brca1-185delag": {"agree": "record", "refused": {"0": "get variant refuses this name form; it takes a variant ID, RCV/SCV, or gene and protein", "3": "get variant refuses this name form; it takes a variant ID, RCV/SCV, or gene and protein", "4": "get variant refuses this name form; it takes a variant ID, RCV/SCV, or gene and protein"}, "ways": [
   ["get", "variant", "BRCA1 p.Glu23ValfsTer17"],
   ["get", "variant", "NM_007294.4:c.68_69del"],
   ["get", "variant", "rs80357914"],
@@ -673,13 +673,13 @@
   ["get", "variant", "BRCA1 E23fs"],
   ["get", "variant", "NM_007294.4:c.68_69delAG"]
  ]},
- "variant.get.dpyd-2a": {"agree": "record", "ways": [
+ "variant.get.dpyd-2a": {"agree": "record", "refused": {"2": "get variant refuses this name form; it takes a variant ID, RCV/SCV, or gene and protein", "3": "get variant refuses this name form; it takes a variant ID, RCV/SCV, or gene and protein"}, "ways": [
   ["get", "variant", "NM_000110.4:c.1905+1G>A"],
   ["get", "variant", "rs3918290"],
   ["get", "variant", "DPYD*2A"],
   ["get", "variant", "DPYD c.1905+1G>A"]
  ]},
- "variant.get.mthfr-c677t": {"agree": "record", "ways": [
+ "variant.get.mthfr-c677t": {"agree": "record", "refused": {"6": "get variant refuses this name form; it takes a variant ID, RCV/SCV, or gene and protein"}, "ways": [
   ["get", "variant", "MTHFR C677T"],
   ["get", "variant", "rs1801133"],
   ["get", "variant", "rs4134713"],
@@ -688,7 +688,7 @@
   ["get", "variant", "NM_005957.5:c.665C>T"],
   ["get", "variant", "MTHFR 677C>T"]
  ]},
- "variant.get.f5-leiden": {"agree": "record", "ways": [
+ "variant.get.f5-leiden": {"agree": "record", "refused": {"5": "get variant refuses this name form; it takes a variant ID, RCV/SCV, or gene and protein"}, "ways": [
   ["get", "variant", "F5 R506Q"],
   ["get", "variant", "F5 p.Arg534Gln"],
   ["get", "variant", "rs6025"],
@@ -702,7 +702,7 @@
   ["get", "variant", "HFE p.Cys282Tyr"],
   ["get", "variant", "hfe c282y"]
  ]},
- "variant.get.kras-g12v": {"agree": "record", "ways": [
+ "variant.get.kras-g12v": {"agree": "record", "refused": {"5": "a genomic HGVS without a reference sequence needs --build"}, "ways": [
   ["get", "variant", "KRAS G12V"],
   ["get", "variant", "rs121913529"],
   ["get", "variant", "KRAS p.Gly12Val"],
@@ -711,7 +711,7 @@
   ["get", "variant", "chr12:g.25245350C>A"],
   ["get", "variant", "12-25245350-C-A"]
  ]},
- "variant.population.mthfr": {"agree": "record", "ways": [
+ "variant.population.mthfr": {"agree": "record", "refused": {"2": "a genomic HGVS without a reference sequence needs --build"}, "ways": [
   ["variant", "population", "rs1801133"],
   ["variant", "population", "rs4134713"],
   ["variant", "population", "chr1:g.11796321G>A"],
@@ -720,7 +720,7 @@
   ["variant", "population", "chr1:g.11856378G>A", "--build", "GRCh37"],
   ["get", "variant", "rs1801133", "population"]
  ]},
- "variant.assertions.f5-leiden": {"agree": "total", "ways": [
+ "variant.assertions.f5-leiden": {"agree": "total", "refused": {"0": "rs6025 names several alleles; ClinVar assertions need one ClinVar ID", "3": "this command takes one allele ID, not a gene and protein change"}, "ways": [
   ["variant", "assertions", "rs6025", "--source", "clinvar"],
   ["variant", "assertions", "clinvar:642", "--source", "clinvar"],
   ["variant", "assertions", "VCV000000642", "--source", "clinvar"],
@@ -754,7 +754,7 @@
   ["get", "variant", "p16 A148T"],
   ["get", "variant", "CDKN2A A148T"]
  ]},
- "disease.get.als": {"agree": "record", "ways": [
+ "disease.get.als": {"agree": "record", "refused": {"3": "get disease has no route for MeSH IDs", "4": "an NCIt ID needs --source ols", "5": "get disease has no route for this ID prefix", "6": "get disease has no route for this ID prefix", "7": "get disease has no route for this ID prefix", "8": "get disease takes an ID; a disease name goes through search disease", "9": "get disease takes an ID; a disease name goes through search disease", "10": "get disease takes an ID; a disease name goes through search disease"}, "ways": [
   ["get", "disease", "MONDO:0004976"],
   ["get", "disease", "DOID:332"],
   ["get", "disease", "Orphanet:803"],
@@ -767,66 +767,66 @@
   ["get", "disease", "ALS"],
   {"mcp": {"name": "disease", "arguments": {"action": "get", "get": {"id": "ALS"}}}}
  ]},
- "disease.get.crohn": {"agree": "record", "ways": [
+ "disease.get.crohn": {"agree": "record", "refused": {"1": "get disease takes an ID; a disease name goes through search disease", "2": "get disease takes an ID; a disease name goes through search disease", "3": "get disease takes an ID; a disease name goes through search disease", "4": "get disease takes an ID; a disease name goes through search disease"}, "ways": [
   ["get", "disease", "MONDO:0005011"],
   ["get", "disease", "Crohn disease"],
   ["get", "disease", "Crohn's disease"],
   ["get", "disease", "Crohns disease"],
   {"mcp": {"name": "disease", "arguments": {"action": "get", "get": {"id": "Crohn's disease"}}}}
  ]},
- "disease.get.hodgkin": {"agree": "record", "ways": [
+ "disease.get.hodgkin": {"agree": "record", "refused": {"1": "get disease takes an ID; a disease name goes through search disease", "2": "get disease takes an ID; a disease name goes through search disease"}, "ways": [
   ["get", "disease", "MONDO:0004952"],
   ["get", "disease", "Hodgkin lymphoma"],
   ["get", "disease", "Hodgkin's lymphoma"]
  ]},
- "disease.get.aml": {"agree": "record", "ways": [
+ "disease.get.aml": {"agree": "record", "refused": {"1": "get disease takes an ID; a disease name goes through search disease", "2": "get disease takes an ID; a disease name goes through search disease", "3": "get disease takes an ID; a disease name goes through search disease"}, "ways": [
   ["get", "disease", "MONDO:0018874"],
   ["get", "disease", "acute myeloid leukaemia"],
   ["get", "disease", "acute myeloid leukemia"],
   ["get", "disease", "AML"]
  ]},
- "disease.get.gbm": {"agree": "record", "ways": [
+ "disease.get.gbm": {"agree": "record", "refused": {"1": "get disease takes an ID; a disease name goes through search disease", "2": "get disease takes an ID; a disease name goes through search disease", "3": "get disease takes an ID; a disease name goes through search disease"}, "ways": [
   ["get", "disease", "MONDO:0018177"],
   ["get", "disease", "glioblastoma"],
   ["get", "disease", "glioblastoma multiforme"],
   ["get", "disease", "GBM"]
  ]},
- "disease.get.t2d": {"agree": "record", "ways": [
+ "disease.get.t2d": {"agree": "record", "refused": {"1": "get disease takes an ID; a disease name goes through search disease", "2": "get disease takes an ID; a disease name goes through search disease", "3": "get disease takes an ID; a disease name goes through search disease"}, "ways": [
   ["get", "disease", "MONDO:0005148"],
   ["get", "disease", "type 2 diabetes mellitus"],
   ["get", "disease", "type 2 diabetes"],
   ["get", "disease", "T2D"]
  ]},
- "disease.get.mi": {"agree": "record", "ways": [
+ "disease.get.mi": {"agree": "record", "refused": {"1": "get disease takes an ID; a disease name goes through search disease", "2": "get disease takes an ID; a disease name goes through search disease", "3": "get disease takes an ID; a disease name goes through search disease"}, "ways": [
   ["get", "disease", "MONDO:0005068"],
   ["get", "disease", "myocardial infarction"],
   ["get", "disease", "heart attack"],
   {"mcp": {"name": "disease", "arguments": {"action": "get", "get": {"id": "heart attack"}}}}
  ]},
- "disease.get.lynch": {"agree": "record", "ways": [
+ "disease.get.lynch": {"agree": "record", "refused": {"1": "get disease takes an ID; a disease name goes through search disease", "2": "get disease takes an ID; a disease name goes through search disease"}, "ways": [
   ["get", "disease", "MONDO:0005835"],
   ["get", "disease", "Lynch syndrome"],
   ["get", "disease", "HNPCC"]
  ]},
- "disease.get.dmd": {"agree": "record", "ways": [
+ "disease.get.dmd": {"agree": "record", "refused": {"2": "get disease takes an ID; a disease name goes through search disease"}, "ways": [
   ["get", "disease", "MONDO:0010679"],
   ["get", "disease", "OMIM:310200"],
   ["get", "disease", "Duchenne muscular dystrophy"]
  ]},
- "disease.get.down": {"agree": "record", "ways": [
+ "disease.get.down": {"agree": "record", "refused": {"1": "get disease takes an ID; a disease name goes through search disease", "2": "get disease takes an ID; a disease name goes through search disease"}, "ways": [
   ["get", "disease", "MONDO:0008608"],
   ["get", "disease", "Down syndrome"],
   ["get", "disease", "trisomy 21"]
  ]},
- "disease.genes.als": {"agree": "total", "ways": [
+ "disease.genes.als": {"agree": "total", "refused": {"0": "get disease takes an ID; a disease name goes through search disease"}, "ways": [
   ["get", "disease", "ALS", "genes", "--section-limit", "5", "--source", "monarch"],
   ["get", "disease", "MONDO:0004976", "genes", "--section-limit", "5", "--source", "monarch"]
  ]},
- "disease.phenotypes.crohn": {"agree": "total", "ways": [
+ "disease.phenotypes.crohn": {"agree": "total", "refused": {"0": "get disease takes an ID; a disease name goes through search disease"}, "ways": [
   ["get", "disease", "Crohn's disease", "phenotypes", "--section-limit", "5", "--source", "monarch"],
   ["get", "disease", "MONDO:0005011", "phenotypes", "--section-limit", "5", "--source", "monarch"]
  ]},
- "disease.prevalence.dmd": {"agree": "total", "ways": [
+ "disease.prevalence.dmd": {"agree": "total", "refused": {"0": "get disease takes an ID; a disease name goes through search disease", "1": "prevalence for a MONDO ID needs --source orphadata"}, "ways": [
   ["get", "disease", "Duchenne muscular dystrophy", "prevalence"],
   ["get", "disease", "MONDO:0010679", "prevalence"],
   ["get", "disease", "ORPHA:98896", "prevalence"]
@@ -855,7 +855,7 @@
   ["search", "phenotype", "short stature"],
   ["search", "phenotype", "Short stature"]
  ]},
- "trial.idsearch.keynote-189": {"agree": "total", "ways": [
+ "trial.idsearch.keynote-189": {"agree": "total", "refused": {"1": "--id takes an NCT ID", "2": "--id takes an NCT ID", "3": "--id takes an NCT ID"}, "ways": [
   ["search", "trial", "--id", "NCT02578680"],
   ["search", "trial", "--id", "KEYNOTE-189"],
   ["search", "trial", "--id", "2015-003694-15"],
@@ -873,24 +873,24 @@
   ["search", "trial", "--condition", "tumour", "--count-only"],
   ["search", "trial", "--condition", "tumor", "--count-only"]
  ]},
- "trial.phase.gbm": {"agree": "total", "ways": [
+ "trial.phase.gbm": {"agree": "total", "refused": {"1": "roman phase numbers need --source nci", "4": "--phase takes only its listed values"}, "ways": [
   ["search", "trial", "--condition", "glioblastoma", "--phase", "3", "--count-only"],
   ["search", "trial", "--condition", "glioblastoma", "--phase", "III", "--count-only"],
   ["search", "trial", "--condition", "glioblastoma", "--phase", "phase3", "--count-only"],
   ["search", "trial", "--condition", "glioblastoma", "--phase", "PHASE3", "--count-only"],
   ["search", "trial", "--condition", "glioblastoma", "--phase", "Phase 3", "--count-only"]
  ]},
- "trial.country.us": {"agree": "total", "ways": [
+ "trial.country.us": {"agree": "total", "refused": {"1": "--country takes only its listed values", "2": "--country takes only its listed values", "3": "--country takes only its listed values"}, "ways": [
   ["search", "trial", "--condition", "glioblastoma", "--country", "United States", "--count-only"],
   ["search", "trial", "--condition", "glioblastoma", "--country", "USA", "--count-only"],
   ["search", "trial", "--condition", "glioblastoma", "--country", "US", "--count-only"],
   ["search", "trial", "--condition", "glioblastoma", "--country", "united states of america", "--count-only"]
  ]},
- "trial.country.uk": {"agree": "total", "ways": [
+ "trial.country.uk": {"agree": "total", "refused": {"0": "--country takes only its listed values"}, "ways": [
   ["search", "trial", "--condition", "glioblastoma", "--country", "UK", "--count-only"],
   ["search", "trial", "--condition", "glioblastoma", "--country", "United Kingdom", "--count-only"]
  ]},
- "trial.status.nyr": {"agree": "total", "ways": [
+ "trial.status.nyr": {"agree": "total", "refused": {"0": "--status takes only its listed values"}, "ways": [
   ["search", "trial", "--condition", "glioblastoma", "--status", "not yet recruiting", "--count-only"],
   ["search", "trial", "--condition", "glioblastoma", "--status", "not_yet_recruiting", "--count-only"],
   ["search", "trial", "--condition", "glioblastoma", "--status", "NOT_YET_RECRUITING", "--count-only"]
@@ -912,12 +912,12 @@
   ["search", "trial", "--intervention", "hydrocortisone", "--count-only"],
   ["search", "trial", "--intervention", "Cortef", "--count-only"]
  ]},
- "trial.sex.gbm": {"agree": "total", "ways": [
+ "trial.sex.gbm": {"agree": "total", "refused": {"2": "--sex takes only its listed values"}, "ways": [
   ["search", "trial", "--condition", "glioblastoma", "--sex", "female", "--count-only"],
   ["search", "trial", "--condition", "glioblastoma", "--sex", "FEMALE", "--count-only"],
   ["search", "trial", "--condition", "glioblastoma", "--sex", "f", "--count-only"]
  ]},
- "trial.age.gbm": {"agree": "total", "ways": [
+ "trial.age.gbm": {"agree": "total", "refused": {"1": "--age takes only its listed values"}, "ways": [
   ["search", "trial", "--condition", "glioblastoma", "--age", "65", "--count-only"],
   ["search", "trial", "--condition", "glioblastoma", "--age", "65 years", "--count-only"]
  ]},
@@ -930,7 +930,7 @@
   ["search", "trial", "--gene", "MLL2", "--count-only"],
   ["search", "trial", "--gene", "KMT2D", "--count-only"]
  ]},
- "article.get.retracted": {"agree": "record", "ways": [
+ "article.get.retracted": {"agree": "record", "refused": {"4": "get article takes a bare PMID, PMCID or DOI", "6": "get article takes a bare PMID, PMCID or DOI"}, "ways": [
   ["get", "article", "9500320"],
   ["get", "article", "10.1016/S0140-6736(97)11096-0"],
   ["get", "article", "10.1016/s0140-6736(97)11096-0"],
@@ -939,7 +939,7 @@
   ["get", "article", "PMID: 9500320"],
   ["get", "article", "https://pubmed.ncbi.nlm.nih.gov/9500320/"]
  ]},
- "article.get.covid": {"agree": "record", "ways": [
+ "article.get.covid": {"agree": "record", "refused": {"2": "get article takes a bare PMID, PMCID or DOI", "4": "get article takes a bare PMID, PMCID or DOI"}, "ways": [
   ["get", "article", "31978945"],
   ["get", "article", "PMC7092803"],
   ["get", "article", "PMC7092803.1"],
@@ -997,14 +997,14 @@
   ["get", "drug", "T-DM1"],
   {"mcp": {"name": "drug", "arguments": {"action": "get", "get": {"id": "Kadcyla"}}}}
  ]},
- "drug.get.tdxd": {"agree": "record", "ways": [
+ "drug.get.tdxd": {"agree": "record", "refused": {"4": "get drug does not trust a development code; search drug offers it"}, "ways": [
   ["get", "drug", "trastuzumab deruxtecan"],
   ["get", "drug", "fam-trastuzumab deruxtecan-nxki"],
   ["get", "drug", "Enhertu"],
   ["get", "drug", "DS-8201a"],
   ["get", "drug", "T-DXd"]
  ]},
- "drug.get.sacubitril-valsartan": {"agree": "record", "ways": [
+ "drug.get.sacubitril-valsartan": {"agree": "record", "refused": {"3": "get drug does not trust a development code; search drug offers it"}, "ways": [
   ["get", "drug", "sacubitril/valsartan"],
   ["get", "drug", "Entresto"],
   ["get", "drug", "sacubitril and valsartan"],
@@ -1092,7 +1092,7 @@
   ["get", "drug", "STI 571"],
   ["get", "drug", "imatinib"]
  ]},
- "drug.get.vemurafenib-codes": {"agree": "record", "ways": [
+ "drug.get.vemurafenib-codes": {"agree": "record", "refused": {"1": "get drug does not trust a development code; search drug offers it"}, "ways": [
   ["get", "drug", "vemurafenib"],
   ["get", "drug", "RG7204"],
   ["get", "drug", "PLX-4032"],
@@ -1103,7 +1103,7 @@
   ["get", "drug", "AZD-9291"],
   ["get", "drug", "AZD9291"]
  ]},
- "drug.get.pembrolizumab-codes": {"agree": "record", "ways": [
+ "drug.get.pembrolizumab-codes": {"agree": "record", "refused": {"1": "get drug does not trust a development code; search drug offers it"}, "ways": [
   ["get", "drug", "pembrolizumab"],
   ["get", "drug", "MK3475"],
   ["get", "drug", "MK-3475"]
@@ -1214,7 +1214,7 @@
   ["search", "adverse-event", "MMR", "--source", "vaers"],
   ["search", "adverse-event", "mmr", "--source", "vaers"]
  ]},
- "diag.pma.foundationone": {"agree": "record", "ways": [
+ "diag.pma.foundationone": {"agree": "record", "refused": {"2": "a PMA or 510(k) number needs --source"}, "ways": [
   ["get", "diagnostic", "P170019", "--source", "fda-pma"],
   ["get", "diagnostic", "p170019", "--source", "fda-pma"],
   ["get", "diagnostic", "P170019"]
@@ -1274,7 +1274,7 @@
   ["search", "cell-line", "Hela"],
   ["search", "cell-line", "HELA"]
  ]},
- "cell.get.hela": {"agree": "record", "ways": [
+ "cell.get.hela": {"agree": "record", "refused": {"1": "a Cellosaurus ID takes the CVCL_ form only"}, "ways": [
   ["get", "cell-line", "CVCL_0030"],
   ["get", "cell-line", "Cellosaurus:CVCL_0030"]
  ]},
@@ -1282,7 +1282,7 @@
   ["search", "pathway", "--gene", "PD-L1"],
   ["search", "pathway", "--gene", "CD274"]
  ]},
- "pathway.get.wp382": {"agree": "record", "ways": [
+ "pathway.get.wp382": {"agree": "record", "refused": {"1": "a WikiPathways ID takes no WP: prefix"}, "ways": [
   ["get", "pathway", "WP382"],
   ["get", "pathway", "WP:WP382"]
  ]},
@@ -1576,7 +1576,7 @@
   ["get", "drug", "mobocertinib"],
   ["get", "drug", "TAK-788"]
  ]},
- "drug.get.daratumumab-code": {"agree": "record", "ways": [
+ "drug.get.daratumumab-code": {"agree": "record", "refused": {"1": "get drug does not trust a development code; search drug offers it"}, "ways": [
   ["get", "drug", "daratumumab"],
   ["get", "drug", "JNJ-54767414"]
  ]},

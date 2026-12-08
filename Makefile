@@ -246,8 +246,9 @@ live-commands:
 	$(PYTHON) scripts/nightly_live_check.py
 
 # Ask each question of the sweep several ways against live sources; fails when answers differ.
+# Release qualification passes SWEEP_FLAGS=--release, which also fails every allow-listed group not accepted for release.
 same-question-sweep:
-	$(PYTHON) scripts/same_question_sweep.py tests/same-question-sweep.json $(SWEEP_GROUPS)
+	$(PYTHON) scripts/same_question_sweep.py $(SWEEP_FLAGS) tests/same-question-sweep.json $(SWEEP_GROUPS)
 
 .PHONY: weekly-reach-census
 weekly-reach-census:

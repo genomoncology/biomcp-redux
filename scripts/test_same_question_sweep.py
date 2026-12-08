@@ -27,8 +27,8 @@ def page(total):
             'result': {'items': []}}
 
 
-def variant(*records, resolution='resolved', ids=()):
-    return {'schema': 'biomcp.variant-card/16', 'status': 'complete', 'page': {'total': len(records)},
+def variant(*records, resolution='resolved', ids=(), status='complete'):
+    return {'schema': 'biomcp.variant-card/16', 'status': status, 'page': {'total': len(records)},
             'result': {'resolution': resolution, 'source': 'myvariant',
                        'candidates': [{'identity': {'ids': list(ids)},
                                        'record': {'namespace': 'unknown', 'id': record}}
@@ -42,8 +42,8 @@ def counts(*values):
                                                      for n, value in enumerate(values)]}}}
 
 
-def drug(record, name_input):
-    return {'schema': 'biomcp.drug-card/7', 'status': 'complete', 'query': {'input': record},
+def drug(record, name_input, status='complete'):
+    return {'schema': 'biomcp.drug-card/7', 'status': status, 'query': {'input': record},
             'result': {'header': {'name_resolution': {'input': name_input, 'basis': 'brand'},
                                   'id': record, 'source': 'mychem'}}}
 
@@ -54,9 +54,16 @@ PARTIAL = {'schema': 'biomcp.drug-label-history/1', 'status': 'partial',
 USAGE = {'schema': 'biomcp.error/5', 'status': 'usage',
          'error': {'code': 'usage.retired', 'message': 'search diseases by name'}}
 
-# Each group, what its ways must agree on, its replies in way order, and the sweep's verdict.
+# Each group, what its ways must agree on, its replies in way order, the sweep's verdict, and
+# optionally the ways the group lists as refused.
+REFUSED_2 = {'2': 'get disease takes an ID'}
 GROUPS = {
-    'gene.agree': ('record', [gene('HGNC:1097'), gene('HGNC:1097'), USAGE], 'agree'),
+    'gene.agree': ('record', [gene('HGNC:1097'), gene('HGNC:1097'), USAGE], 'agree', REFUSED_2),
+    # A refusal the group does not list is a disagreement: get protein B3GAT1 hid this way (1415 review).
+    'gene.unlisted-refusal': ('record', [gene('HGNC:1097'), gene('HGNC:1097'), USAGE], 'disagree'),
+    # A way listed as refused that answers fails until it leaves the list.
+    'gene.listed-refusal-answers': ('record', [gene('HGNC:1097'), USAGE, gene('HGNC:1097')], 'disagree',
+                                    REFUSED_2),
     'gene.alias-candidates': ('record', [gene('HGNC:7133', 'HGNC:15840', resolution='candidates'),
                                          gene('HGNC:7133')], 'agree'),
     'gene.wrong-candidates': ('record', [gene('HGNC:1', 'HGNC:2', resolution='candidates'),
@@ -71,12 +78,29 @@ GROUPS = {
     # A record is the same when two replies share any of its IDs, here the ClinVar ID.
     'variant.other-ids': ('record', [variant('chr7:g.55181378C>T', ids=['rs121434569', 'clinvar:16613']),
                                      variant('CA090928', ids=['CA090928', 'clinvar:16613'])], 'agree'),
+    # An rsID names a position: KRAS G12V and G12D share rs121913529 but not their ClinGen IDs.
+    'variant.rsid-other-allele': ('record', [variant('CA122540', ids=['rs121913529']),
+                                             variant('CA122538', ids=['rs121913529'])], 'disagree'),
+    # A shared rsID still counts when nothing else tells the records apart.
+    'variant.rsid-only': ('record', [variant('chr17:g.43124028CT[1]', ids=['rs80357914']),
+                                     variant('CA003783', ids=['clinvar:17662', 'rs80357914'])], 'agree'),
+    # One reply links CA118639 to clinvar:7105, so a reply naming only clinvar:7105 agrees.
+    'variant.linked-ids': ('record', [variant('CA118639', ids=['rs113993960'], resolution='candidates'),
+                                      variant('CA118639', ids=['clinvar:7105']),
+                                      variant('chr7:g.117199645_117199647del', ids=['clinvar:7105'])], 'agree'),
+    'variant.vcf-form': ('record', [variant('1-11796321-G-A'), variant('CA170990', ids=['chr1:g.11796321G>A'])],
+                         'agree'),
     'variant.both-agree': ('both', [variant('chr7:g.1A>T'), variant('chr7:g.1A>T')], 'agree'),
     'variant.both-other-total': ('both', [variant('chr7:g.1A>T'),
                                           variant('chr7:g.1A>T', 'chr7:g.1A>G')], 'disagree'),
     'drug.records': ('record', [drug('5384HK7574', 'trastuzumab deruxtecan'), drug('65597-406', 'Enhertu')],
                      'disagree'),
     'drug.partial': ('record', [PARTIAL, PARTIAL], 'unsettled'),
+    # A partial reply still names the record it opened: Humira opened a biosimilar (1415 review).
+    'drug.partial-other-record': ('record', [drug('CHEMBL1201580', 'adalimumab', status='partial'),
+                                             drug('50090-8032', 'Abrilada', status='partial')], 'disagree'),
+    'drug.partial-same-record': ('record', [drug('CHEMBL1201580', 'adalimumab', status='partial'),
+                                            drug('CHEMBL1201580', 'Humira')], 'agree'),
     'drug.page-names-no-record': ('record', [page(5), drug('DPT0O3T46P', 'x')], 'disagree'),
     'drug.unreadable': ('record', ['thread panicked', drug('DPT0O3T46P', 'x')], 'disagree'),
     'drug.names-nothing': ('record', [{'status': 'complete', 'result': {'note': 'x'}},
@@ -87,21 +111,21 @@ GROUPS = {
 
 
 class SameQuestionSweep(unittest.TestCase):
-    def judge(self, groups, known=None, ways=None):
+    def judge(self, groups, known=None, ways=None, flags=()):
         with tempfile.TemporaryDirectory() as folder:
             log, path = Path(folder) / 'sweep.log', Path(folder) / 'sweep.json'
             lines = ['   Compiling biomcp']
-            for name, (_, replies, _) in groups.items():
+            for name, (_, replies, *_) in groups.items():
                 for index, reply in enumerate(replies):
                     lines.append('SQ ' + json.dumps({'g': name, 'i': index, 'args': ['get'], 'exit': 0,
                                                      'reply': reply}))
             log.write_text('\n'.join(lines) + '\n')
-            path.write_text(json.dumps({name: {'agree': rule, 'ways': ways or [['get', str(n)] for n in
-                                                                               range(len(replies))]}
-                                        for name, (rule, replies, _) in groups.items()}))
+            path.write_text(json.dumps({name: {'agree': rule, 'refused': refused[0] if refused else {},
+                                               'ways': ways or [['get', str(n)] for n in range(len(replies))]}
+                                        for name, (rule, replies, _, *refused) in groups.items()}))
             if known is not None:
                 (Path(folder) / 'same-question-known.json').write_text(json.dumps(known))
-            return subprocess.run([sys.executable, str(ROOT / 'scripts/same_question_sweep.py'),
+            return subprocess.run([sys.executable, str(ROOT / 'scripts/same_question_sweep.py'), *flags,
                                    '--log', str(log), str(path)], capture_output=True, text=True)
 
     def verdicts(self, stdout):
@@ -116,11 +140,11 @@ class SameQuestionSweep(unittest.TestCase):
         result = self.judge(GROUPS)
         self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
         self.assertEqual(self.verdicts(result.stdout),
-                         {name: verdict for name, (_, _, verdict) in GROUPS.items()})
-        failed = [name for name, (_, _, verdict) in GROUPS.items() if verdict == 'disagree']
+                         {name: verdict for name, (_, _, verdict, *_) in GROUPS.items()})
+        failed = [name for name, (_, _, verdict, *_) in GROUPS.items() if verdict == 'disagree']
         self.assertEqual(result.stdout.splitlines()[-1],
                          f'same-question sweep: {len(failed)} of {len(GROUPS)} groups fail, '
-                         f'0 on the allow list: ' + ', '.join(failed))
+                         f'0 on the allow list, 1 unsettled: ' + ', '.join(failed))
         self.assertIn('SQ-GROUP disagree trial.totals (total): #0 total 238; #1 total 238; #2 total 262',
                       result.stdout)
         self.assertIn('#2 usage usage.retired', result.stdout)
@@ -130,7 +154,7 @@ class SameQuestionSweep(unittest.TestCase):
         result = self.judge(groups)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertEqual(result.stdout.splitlines()[-1],
-                         f'same-question sweep: 0 of {len(groups)} groups fail, 0 on the allow list')
+                         f'same-question sweep: 0 of {len(groups)} groups fail, 0 on the allow list, 1 unsettled')
 
     def test_a_known_disagreement_passes_until_its_ticket_fixes_it(self):
         groups = {name: GROUPS[name] for name in ('trial.totals', 'trial.same-totals')}
@@ -140,9 +164,24 @@ class SameQuestionSweep(unittest.TestCase):
                          {'trial.totals': 'known-1420', 'trial.same-totals': 'stale-1420'})
         # A listed group that now agrees fails, so its entry leaves the list when its ticket lands.
         self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
-        self.assertTrue(result.stdout.splitlines()[-1].endswith('2 on the allow list: trial.same-totals'))
+        self.assertTrue(result.stdout.splitlines()[-1].endswith('2 on the allow list, 0 unsettled: trial.same-totals'))
         result = self.judge({'trial.totals': GROUPS['trial.totals']}, known={'trial.totals': known['trial.totals']})
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_release_fails_every_listed_group_not_accepted_for_release(self):
+        groups = {name: GROUPS[name] for name in ('trial.totals', 'ae.other-counts')}
+        known = {name: {'ticket': '1420', 'why': 'names widen differently'} for name in groups}
+        known['ae.other-counts']['release'] = {'accepted_by': 'PM', 'reason': 'a count off by one'}
+        result = self.judge(groups, known=known, flags=['--release'])
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertEqual(self.verdicts(result.stdout),
+                         {'trial.totals': 'known-1420-unaccepted', 'ae.other-counts': 'known-1420'})
+        self.assertTrue(result.stdout.splitlines()[-1].endswith(': trial.totals'), result.stdout)
+        # Without --release, as nightly runs it, the listed group passes.
+        self.assertEqual(self.judge(groups, known=known).returncode, 0)
+        known['ae.other-counts']['release'] = {'accepted_by': 'PM'}
+        result = self.judge(groups, known=known, flags=['--release'])
+        self.assertIn('release needs "accepted_by" and "reason"', result.stderr)
 
     def test_an_allow_list_entry_needs_its_ticket_and_reason(self):
         groups = {'trial.totals': GROUPS['trial.totals']}

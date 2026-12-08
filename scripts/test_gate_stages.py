@@ -104,7 +104,8 @@ class GateStages(unittest.TestCase):
         text = (ROOT / 'release/qualification.md').read_text()
         listed = re.search(r'Its stages are (.+?), in that order', text).group(1)
         self.assertEqual(re.findall(r'`([^`]+)`', listed), list(FULL))
-        for command in ('make plain-cli-build mcp-interop', 'make stress', 'make same-question-sweep'):
+        for command in ('make plain-cli-build mcp-interop', 'make stress',
+                        'make same-question-sweep SWEEP_FLAGS=--release'):
             self.assertIn(f'| `{command}` |', text)
 
     def test_handoff_names_the_commit_and_stops_at_failed_workspace_lint_or_cases(self):
