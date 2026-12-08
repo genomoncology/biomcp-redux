@@ -83,7 +83,8 @@ pub(super) fn search(cx: &Ctx<'_>, q: &DiagnosticSearch) -> Outcome {
     }
     out.sources.push(source);
     out.sources.extend(other);
-    status::search(&mut out);
+    // HGNC only finds other spellings to offer; FDA's table alone answers the search.
+    status::search_for(&mut out, &[Source::FdaCdx]);
     command.finish(deadline.remaining());
     out
 }

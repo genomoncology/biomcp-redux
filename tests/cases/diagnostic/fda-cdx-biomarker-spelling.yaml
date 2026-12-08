@@ -1,6 +1,6 @@
 feature: diagnostic-cdx
 live_check: public
-story: A companion diagnostic biomarker search that finds nothing says the filter matches FDA's own wording, and when the asked name is an HGNC symbol or alias of a gene FDA's table spells another way, offers that spelling as the next search.
+story: A companion diagnostic biomarker search that finds nothing says the filter matches FDA's own wording, and when the asked name is an HGNC symbol or alias of a gene FDA's table spells another way, offers that spelling as the next search. When HGNC cannot be read, the reply stays complete, since FDA's table alone answers the search.
 verified: The FDA table is the cdx-group-join capture of 2026-11-13. The HGNC complete-set body is the published file captured by BioMCP, trimmed to its header and the CD274, ERBB2, KRAS and PDCD1 rows with cells unchanged; the withdrawn file is the article search capture. In this table 15 individual rows name PD-L1 whole and none names CD274 or PDL1.
 replay: diagnostic/cdx-group-join
 config:
@@ -13,6 +13,16 @@ steps:
     expect:
       /status: complete
       /page/total: 15
+      /next/*/kind: {excludes: configure}
+  # Before any HGNC read: offline, HGNC cannot look for other spellings, but FDA's table still answered.
+  - run: [search, diagnostic, --source, fda-cdx, --biomarker, CD274]
+    offline: true
+    expect:
+      /status: complete
+      /page/total: 0
+      /sources/0/state: ok
+      /sources/1/source: hgnc
+      /sources/1/state: failed
       /next/*/kind: {excludes: configure}
   - run: [search, diagnostic, --source, fda-cdx, --biomarker, CD274]
     expect:
