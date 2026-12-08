@@ -1,15 +1,25 @@
-"""Ask each question of a sweep file several ways against live sources and print every reply.
+"""Ask each question of a sweep file several ways against live sources, and fail when the answers differ.
 
-Usage: python3 scripts/same_question_sweep.py [--record] SWEEP.json [GROUP_PREFIX...]
+Usage: python3 scripts/same_question_sweep.py [--record | --log LOG] SWEEP.json [GROUP_PREFIX...]
 
-SWEEP.json maps a group name to a list of ways to ask the same question: an argument list
-for the CLI, or {"mcp": {"name": TOOL, "arguments": {...}}} for one typed MCP call ("mode":
-"single" asks through the single biomcp tool instead). Each reply
-prints as one line, `SQ <json>`, with the group, the way's index, the arguments, the exit code
-and the parsed reply, so the log can be compared offline. Only public, keyless sources are
-reached: no key enters the product's environment. With --record, each CLI way also records its
-source replies, and the folder of each group, the union of its ways' replies, prints at the end
-as a base64 tar between BEGIN-FIXTURE and END-FIXTURE lines, so the log hands back fixtures.
+SWEEP.json maps a group name to a list of ways to ask one question: an argument list for the
+CLI, or {"mcp": {"name": TOOL, "arguments": {...}}} for one typed MCP call ("mode": "single"
+asks through the single biomcp tool instead). Each reply prints as one line, `SQ <json>`, with
+the group, the way's index, the arguments, the exit code and the parsed reply, so the log can be
+judged again offline with --log. Only public, keyless sources are reached: no key enters the
+product's environment.
+
+Each group is then judged and prints one `SQ-GROUP` line. A reply that is `complete` or `absent`
+settles the question: a page settles it by its total, a card by the record IDs it names, and
+`absent` by naming none. Any other status (partial, failed, usage) states why the question was
+not settled, so it is listed but not compared. The group disagrees when two settled ways give
+different totals or different records; a reply that offers candidates instead of one record
+agrees with any way whose records it includes. A way with no readable reply also fails its
+group. The last line names the disagreeing groups, and the exit is 1 when any group disagrees.
+
+With --record, each CLI way also records its source replies, and the folder of each group, the
+union of its ways' replies, prints at the end as a base64 tar between BEGIN-FIXTURE and
+END-FIXTURE lines, so the log hands back fixtures.
 """
 import base64
 import concurrent.futures
@@ -27,6 +37,13 @@ PASSED_ENVIRONMENT = ('PATH', 'LANG', 'http_proxy', 'HTTP_PROXY', 'https_proxy',
                       'no_proxy', 'NO_PROXY')
 RAW_LIMIT = 60000
 WORKERS = 4
+SETTLED = ('complete', 'absent')
+# The keys that name a card's record, most specific first; the first one a dict holds names it.
+ID_KEYS = ('returned_id', 'hgnc_id', 'accession', 'pmid', 'nct_id', 'pma_number', 'k_number',
+           'studyId', 'record', 'id')
+# Parts of a card that name other records than the one asked for.
+OTHER_RECORDS = ('query', 'next', 'sources', 'problems', 'sections', 'more', 'match', 'components',
+                 'attribution', 'name_resolution', 'alternatives', 'alternate_names', 'transcripts')
 
 
 def mcp_input(call):
@@ -85,6 +102,123 @@ def run_group(binary, home, name, ways, record=None):
     return lines
 
 
+def page_total(reply):
+    """The total of a page of results, wherever the reply's shape keeps it."""
+    result = reply.get('result')
+    for holder in (reply.get('page'), result.get('page') if isinstance(result, dict) else None,
+                   result):
+        if isinstance(holder, dict) and isinstance(holder.get('total'), int):
+            return holder['total']
+    return None
+
+
+def record_ids(result):
+    """The record IDs a card names at its shallowest level, and whether they are candidates."""
+    found, level, candidates = set(), [result], False
+    while level and not found:
+        deeper = []
+        for node in level:
+            if isinstance(node, list):
+                deeper.extend(node)
+                continue
+            if not isinstance(node, dict):
+                continue
+            if node.get('resolution') not in (None, 'resolved'):
+                candidates = True
+            key = next((key for key in ID_KEYS if node.get(key) not in (None, '')), None)
+            if key is None:
+                deeper.extend(value for name, value in node.items() if name not in OTHER_RECORDS)
+                continue
+            value = node[key]
+            if isinstance(value, dict):
+                value = ':'.join(str(value[part]) for part in ('namespace', 'id') if part in value)
+            found.add(str(value))
+        level = deeper
+    return frozenset(found), candidates
+
+
+def answer(reply):
+    """How one reply settles its question: ('total', n), ('records', ids, candidates) or
+    ('unsettled', reason). An unreadable reply is ('broken', reason)."""
+    if isinstance(reply, dict) and 'status' not in reply:
+        reply = (reply.get('metadata') or {}).get('envelope', reply)
+    if not isinstance(reply, dict) or not isinstance(reply.get('status'), str):
+        return ('broken', 'no readable reply')
+    status = reply['status']
+    if status == 'absent':
+        return ('records', frozenset(), False)
+    if status not in SETTLED:
+        error = reply.get('error') if isinstance(reply.get('error'), dict) else {}
+        missing = [row.get('reason') or row.get('source') for row in reply.get('incomplete') or ()
+                   if isinstance(row, dict)]
+        reason = error.get('code') or ', '.join(str(row) for row in missing if row)
+        return ('unsettled', status + (' ' + reason if reason else ''))
+    result = reply.get('result')
+    total = page_total(reply)
+    if total is not None and not (isinstance(result, dict) and 'candidates' in result):
+        return ('total', total)
+    ids, candidates = record_ids(result)
+    return ('records', ids, candidates)
+
+
+def shown(found):
+    if found[0] == 'total':
+        return f'total {found[1]}'
+    if found[0] == 'records':
+        names = ','.join(sorted(found[1])) or 'absent'
+        return ('candidates ' if found[2] else '') + names
+    return found[1]
+
+
+def agree(first, second):
+    if first[0] != second[0]:
+        return False
+    if first[0] == 'total':
+        return first[1] == second[1]
+    if first[2] or second[2]:
+        return bool(first[1] & second[1])
+    return first[1] == second[1]
+
+
+def judge(name, replies):
+    """One group's verdict line and whether its settled ways disagree."""
+    answers = [(index, answer(reply)) for index, reply in replies]
+    settled = [(index, found) for index, found in answers if found[0] in ('total', 'records')]
+    broken = [index for index, found in answers if found[0] == 'broken']
+    differ = broken or any(not agree(first, second) for _, first in settled for _, second in settled)
+    verdict = 'disagree' if differ else 'agree' if settled else 'unsettled'
+    parts = [f'#{index} {shown(found)}' for index, found in answers]
+    return f'SQ-GROUP {verdict} {name}: ' + '; '.join(parts), bool(differ)
+
+
+def read_log(path):
+    """The replies of each group in a saved sweep log, in way order."""
+    groups = {}
+    for line in open(path, encoding='utf-8'):
+        if line.startswith('SQ {'):
+            row = json.loads(line[3:])
+            groups.setdefault(row['g'], []).append((row['i'], row['reply']))
+    return {name: sorted(replies, key=lambda pair: pair[0]) for name, replies in groups.items()}
+
+
+def report(sweep, groups):
+    """Print each group's verdict and the disagreeing groups last; return the exit code."""
+    failed = []
+    for name, ways in sweep.items():
+        replies = groups.get(name, [])
+        if len(replies) != len(ways):
+            print(f'SQ-GROUP disagree {name}: {len(replies)} of {len(ways)} ways replied', flush=True)
+            failed.append(name)
+            continue
+        line, differ = judge(name, replies)
+        print(line, flush=True)
+        if differ:
+            failed.append(name)
+    named = ': ' + ', '.join(failed) if failed else ''
+    print(f'same-question sweep: {len(failed)} of {len(sweep)} groups disagree{named}', flush=True)
+    return int(bool(failed))
+
+
 def trim_hgnc(path, words):
     """Keep the HGNC set's header and the rows a group's words name, as the case fixtures do."""
     reply = json.load(open(path))
@@ -124,22 +258,27 @@ def merged(record, sweep):
 
 def main():
     arguments = sys.argv[1:]
-    record = arguments[0] == '--record'
-    if record:
-        arguments = arguments[1:]
+    record = arguments[:1] == ['--record']
+    log = arguments[1] if arguments[:1] == ['--log'] else None
+    arguments = arguments[1:] if record else arguments[2:] if log else arguments
     sweep = json.load(open(arguments[0]))
     prefixes = arguments[1:]
+    sweep = {name: ways for name, ways in sweep.items()
+             if not prefixes or any(name.startswith(prefix) for prefix in prefixes)}
+    if log:
+        return report(sweep, read_log(log))
     subprocess.run(BUILD, check=True)
     binary = os.path.join(os.environ.get('CARGO_TARGET_DIR', 'target'), 'debug', 'biomcp')
     binary = os.path.abspath(binary)
+    groups = {}
     with tempfile.TemporaryDirectory() as home, tempfile.TemporaryDirectory() as folder:
-        groups = [(name, ways) for name, ways in sweep.items()
-                  if not prefixes or any(name.startswith(prefix) for prefix in prefixes)]
         target = folder if record else None
         with concurrent.futures.ThreadPoolExecutor(WORKERS) as pool:
-            for lines in pool.map(lambda group: run_group(binary, home, *group, target), groups):
+            for lines in pool.map(lambda group: run_group(binary, home, *group, target), sweep.items()):
                 for line in lines:
                     print(line, flush=True)
+                    row = json.loads(line[3:])
+                    groups.setdefault(row['g'], []).append((row['i'], row['reply']))
         if record and os.listdir(folder):
             data = io.BytesIO()
             with tarfile.open(fileobj=data, mode='w:gz') as tar:
@@ -147,8 +286,7 @@ def main():
             print('BEGIN-FIXTURE')
             print(base64.b64encode(data.getvalue()).decode())
             print('END-FIXTURE')
-    return 0
-
+    return report(sweep, groups)
 
 if __name__ == '__main__':
     raise SystemExit(main())

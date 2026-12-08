@@ -45,13 +45,16 @@ Paths and environment inputs must exist on that job's host. A missing artifact, 
 | Section | Command | Host and inputs |
 | --- | --- | --- |
 | Full suite | `make full-suite` | Any Linux or macOS host; complete selected-main history, not a shallow archive; manifest-pinned `cargo-deny` and `actionlint` installed first |
+| MCP client check | `make plain-cli-build mcp-interop` | Any Linux or macOS host with curl and uv; selected main. The full suite runs it too; run it alone after a fix |
+| Stress run | `make stress` | Any Linux host; selected main. One run is enough; it does not repeat at every landing |
+| Live same-question sweep | `make same-question-sweep` | Any host that reaches the public sources; selected main, no source keys. It passes only when every group agrees; a group that disagrees fails this section until its owning ticket lands |
 | Release schema comparison | `make schema-release-check` | Any Linux or macOS host; selected main and its committed schema baseline/reviews; does not update the baseline |
 | Mutation tool, if the pin is absent | `make release-mutations MUTATION_REPORT="$EVIDENCE/mutation-install.json" MUTATION_ARGS="install --started $STARTED --output $MUTATION_TOOL"` | Any Linux or macOS host; a new owned tool directory and the existing shared 90-minute budget |
 | Mutation plan | `make release-mutations MUTATION_REPORT="$EVIDENCE/mutation-plan.json" MUTATION_ARGS="plan --previous $PREVIOUS --started $STARTED --output $MUTATIONS --cost-seconds $COST --baseline-seconds $BASELINE --shards 1"` | Clean selected main and previous compared commit; measured cost from retained native calibration |
 | Mutation shard | `make release-mutations MUTATION_REPORT="$EVIDENCE/mutation-shard.json" MUTATION_ARGS="shard --plan $MUTATIONS/plan.json --index 0"` | The plan's native host, selected main and retained plan/inventory |
 | Mutation collection | `make release-mutations MUTATION_REPORT="$EVIDENCE/mutation-collect.json" MUTATION_ARGS="collect --plan $MUTATIONS/plan.json"` | The same plan and actual shard outputs; retain survivors, timeouts and unrun work alongside the exit |
 
-`make full-suite` stops at its first failed stage. Its stages are `audit`, `secrets-full`, `pre-job`, `workflow-lint`, `docs-check`, `tensor-proto-check`, `library-tests` and `coverage`, in that order. Each is a Make goal, so after a fix rerun only the failed stage with `make STAGE`. `make coverage` also repeats `docs-check` and `library-tests` unless each is passed with `-o`, as the suite does. The coverage stage reports coverage; no floor gates it.
+`make full-suite` stops at its first failed stage. Its stages are `audit`, `secrets-full`, `pre-job`, `mcp-interop`, `workflow-lint`, `docs-check`, `tensor-proto-check`, `library-tests`, `schema-release-check`, `tool-proofs` and `coverage`, in that order. Each is a Make goal, so after a fix rerun only the failed stage with `make STAGE`. `make coverage` also repeats `docs-check` and `library-tests` unless each is passed with `-o`, as the suite does. The coverage stage reports coverage; no floor gates it.
 
 `install` puts the tool in `$MUTATION_TOOL/tool/bin`. Put that directory first on `PATH` for the later actions, which refuse to plan without the pinned tool.
 
