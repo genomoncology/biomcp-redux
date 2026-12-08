@@ -178,13 +178,13 @@ A good answer gives a PubMed ID for every article it names. Ask the app to read 
 | `complete` | Every source the question needed answered. A source skipped for want of a key, like OncoKB in the gene example above, still leaves a reply complete, so read the sources list too. A search can be complete and still return no rows. |
 | `partial` | There is an answer, but part of it is missing or may be out of date. A source may have failed or answered from an older copy, or the record may lack something you asked for, such as a label without a boxed warning when other labels have one. Ask what the reply says is missing. |
 | `absent` | The sources answered and found no record for what you typed. Check the spelling or the identifier. |
-| `failed` | No source the question needed answered, so nothing was found out. Ask why: each source gives its reason. |
+| `failed` | No source the question needed answered, or a lookup failed so a miss could not be confirmed. Nothing was found out. Ask why: each source gives its reason. |
 
 An identifier no source knows returns `absent`:
 
 <Example id="qs-absent" status="absent" />
 
-Absent and failed are different. Absent means the sources looked and found nothing for that input. Failed means the sources did not answer: each one failed or was skipped. Neither proves that a gene, a trial or an article does not exist, and an empty search describes one source, one query and its filters. [Read BioMCP results](/results/) explains every status and source outcome.
+Absent and failed are different. Absent means the sources looked and found nothing for that input. Failed means the sources did not answer, or a lookup failed, so a miss could not be confirmed. Neither proves that a gene, a trial or an article does not exist, and an empty search describes one source, one query and its filters. [Read BioMCP results](/results/) explains every status and source outcome.
 
 ## Troubleshooting
 
