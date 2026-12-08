@@ -46,4 +46,4 @@ steps:
       /page/total: 0
       /sources/0/notices/*/message:
         includes: "No row names \"PDCD1\" whole: the biomarker filter matches FDA's own wording."
-      /next/*/kind: {excludes: configure}
+      "": {omits: [next]}
