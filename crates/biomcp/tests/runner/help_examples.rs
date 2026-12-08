@@ -461,7 +461,7 @@ enum Failure {
 }
 
 fn run(env: &launch::Environment, args: &[String], globals: &[String]) -> Result<Value, Failure> {
-    // Global options go first, where every command accepts them.
+    // Global options go before the command words.
     let full: Vec<String> = globals.iter().chain(args).cloned().collect();
     let output = env
         .command(env!("CARGO_BIN_EXE_biomcp"), &full)
