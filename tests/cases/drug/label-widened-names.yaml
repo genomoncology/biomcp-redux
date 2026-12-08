@@ -27,7 +27,7 @@
           "BMS-562247-01",
           "Apixaban accord"
         ],
-        "/sources/0/notices/1/message": "one label query, exact names first; skipped non-ascii: apixabán; skipped markup: Eliquis&reg;"
+        "/sources/0/notices/1/message": "one label query, exact names first; skipped non-ascii: apixabán"
       }
     },
     {

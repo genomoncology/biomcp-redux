@@ -310,11 +310,12 @@ fn candidate(hit: &NameHit) -> (Rank, DrugHeader) {
     (plain(name_rank(hit), 0, String::new()), hit.header.clone())
 }
 
-/// Among the winner's records for the same drug, the one with the most drug identifiers opens:
+/// A winner with no InChIKey, ChEMBL or UNII gives way to the richest record for the same drug:
 /// MyChem scores a thin Guide to Pharmacology entry for pembrolizumab above the record carrying
-/// its DrugBank, ChEMBL, UNII and RxNorm links (1420, from the 1410 review).
+/// its DrugBank, ChEMBL, UNII and RxNorm links (1420, from the 1410 review). A winner that has
+/// any of these keeps its place, so the own-name and salt rules above still decide among them.
 fn richest_first(hits: &mut [NameHit]) {
-    let Some(winner) = hits.first() else {
+    let Some(winner) = hits.first().filter(|hit| hit.identifiers() == 0) else {
         return;
     };
     let richer = hits
