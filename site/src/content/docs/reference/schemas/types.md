@@ -7,7 +7,7 @@ reader: A developer or agent parsing BioMCP JSON
 sidebar:
   label: Shared types
 kind: reference
-verified: 2026-12-04
+verified: 2026-12-08
 ---
 
 BioMCP 1.0.0 prints one JSON object, the reply, for each command. Every reply has the same outer fields, the **[envelope](/reference/schemas/types/)**: `schema`, `status`, `query`, `result`, `sources` and `next`. This page defines those fields and every type that more than one reply uses. Each [reply schema](/reference/schemas/) page shows a real reply and the types only that reply has.
@@ -2083,6 +2083,7 @@ One source candidate, without authorization, targets, label text or interactions
 | `matched_sentence` | [Reply_Text](#reply_text) | The label sentence holding the searched mechanism wording; openFDA label mechanism searches only. Optional. |
 | `name` | [Reply_Text](#reply_text) | Original source display name. Optional. |
 | `name_resolution` | [Reply_DrugNameResolution](#reply_drugnameresolution) or null | Exact name choice, ranking rule and bounded alternative commands; omitted for native ID calls. Optional. |
+| `route` | list of [Reply_Text](#reply_text) | The routes of administration openFDA states for the label, such as ORAL or TOPICAL;<br />openFDA label reads only. Optional. |
 | `source` | [Reply_DrugSource](#reply_drugsource) | The single source responsible for this header. |
 | `type` | [Reply_Text](#reply_text) or null | Native record type. Optional. |
 | `url` | [Reply_Text](#reply_text) or null | Source record URL. Optional. |
