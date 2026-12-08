@@ -35,7 +35,7 @@ pub(crate) struct Resolved {
     pub left_out: Vec<String>,
 }
 
-enum Found {
+pub(super) enum Found {
     Names {
         names: Vec<Text>,
         preferred: Vec<String>,
@@ -115,7 +115,7 @@ pub(crate) fn resolve<'a>(
             // The get keeps a quarter of the share for the phrase lookup, which answers when
             // the get finds nothing, or as a guess when it ran out of time.
             let get = super::resolve::within(cx, deadline.remaining() * 3 / 4);
-            match record(&get, input, out) {
+            match super::resolver::record(&get, input, out) {
                 Found::Nothing => mychem(&super::resolve::within(cx, stage.remaining()), input),
                 Found::Failed(_) => {
                     guessed = true;
@@ -196,50 +196,6 @@ fn unexpanded(
         };
     }
     Resolved::default()
-}
-
-/// The record `get drug` opens for the name, by the same path, and that record's names, so every
-/// name of one drug widens a search with one set, whichever of them was typed (1420). A record
-/// get drug cannot settle, or a name it does not resolve, passes to the phrase lookup below.
-fn record(cx: &Ctx<'_>, input: &Text, out: &mut Outcome) -> Found {
-    let Some(query) = crate::next::checked(
-        DrugGet::named(input.clone(), DrugSource::Mychem),
-        DrugSource::Mychem.source(),
-        &mut out.problems,
-    ) else {
-        return Found::Nothing;
-    };
-    let found = super::aliases::get(cx, &query);
-    let ReplyData::DrugCard {
-        body: Some(card), ..
-    } = &found.body
-    else {
-        if found.status() == biomcp_types::Status::Failed {
-            return failure(found.local, found.sources);
-        }
-        return Found::Nothing;
-    };
-    if found.status() != biomcp_types::Status::Complete {
-        // A record get drug could not settle passes to the phrase lookup, which says when the
-        // name fits several drugs.
-        return Found::Nothing;
-    }
-    let names = super::aliases::names(card);
-    let preferred = names
-        .first()
-        .map(|name| name.to_string())
-        .into_iter()
-        .collect();
-    let names = names.into_iter().cloned().collect();
-    let official = card.official_names.iter().map(Text::to_string).collect();
-    let record = card.header.id.to_string();
-    with_other_names(
-        (names, preferred, official),
-        input,
-        record,
-        found.sources,
-        found.problems,
-    )
 }
 
 /// Read the rows stating the name. Product rows and stereo forms are not separate drugs, and
@@ -432,7 +388,7 @@ fn card(cx: &Ctx<'_>, source: DrugSource, input: &Text, out: &mut Outcome) -> Fo
     )
 }
 
-fn with_other_names(
+pub(super) fn with_other_names(
     (names, preferred, official): (Vec<Text>, Vec<String>, Vec<String>),
     input: &Text,
     record: String,
@@ -456,7 +412,7 @@ fn with_other_names(
 }
 
 /// A lookup with no recording says nothing about its source; only replay reaches this.
-fn failure(error: Option<RequestError>, evidence: Vec<SourceOutcome>) -> Found {
+pub(super) fn failure(error: Option<RequestError>, evidence: Vec<SourceOutcome>) -> Found {
     if error.and_then(status::reason) == Some(Reason::ReplayMiss)
         || evidence
             .iter()

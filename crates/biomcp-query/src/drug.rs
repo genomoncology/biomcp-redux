@@ -19,6 +19,7 @@ mod openfda_label;
 pub(crate) mod purple_book;
 mod recall;
 mod resolve;
+mod resolver;
 pub(crate) mod search_names;
 pub(crate) mod signals;
 pub(crate) mod who;
