@@ -104,7 +104,7 @@ fn spellings(
     cdx: &biomcp_fetch::Leg<'_>,
     deadline: biomcp_fetch::Deadline<'_>,
     out: &mut Outcome,
-) -> Option<(String, biomcp_types::SourceStatus)> {
+) -> Option<(String, biomcp_types::SourceOutcome)> {
     let asked = q.biomarker()?;
     let leg = cx.fetch.leg(&hgnc::SPEC, deadline).fresh(cx.fresh);
     let resolved = gene::resolve(&leg, &GeneInput::Text(asked.clone()));
