@@ -3029,5 +3029,32 @@
    "drug",
    "dilevalol hydrochloride"
   ]
+ ],
+ "sq.drug-own-name": [
+  [
+   "get",
+   "drug",
+   "hydrocortisone"
+  ],
+  [
+   "get",
+   "drug",
+   "hydrocortisone acetate"
+  ],
+  [
+   "get",
+   "drug",
+   "prednisolone"
+  ],
+  [
+   "get",
+   "drug",
+   "calcium"
+  ],
+  [
+   "get",
+   "drug",
+   "zinc"
+  ]
  ]
 }
