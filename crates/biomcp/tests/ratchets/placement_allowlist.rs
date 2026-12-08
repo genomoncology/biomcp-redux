@@ -507,7 +507,7 @@ pub(super) const ALLOWED: &[(&str, &str)] = &[
     ),
     (
         "crates/biomcp-query/src/drug/search_names_tests.rs",
-        "Keep a quote inside a drug name's phrase in the private Boolean name group, for PubMed and the escaping providers, which no recorded drug synonym reaches.",
+        "Keep a quote in a drug name inside its phrase in the private Boolean name group, which no recorded drug synonym can reach.",
     ),
     (
         "crates/biomcp-query/tests/gene_resolution.rs",
