@@ -60,12 +60,12 @@ fn short_code(name: &str) -> Option<&'static str> {
 }
 
 /// Characters no provider's quoting makes literal: PubMed reads `#1` as an earlier search even
-/// inside quotes and fails the whole term, as it did for ChEMBL's "Hc #1" for hydrocortisone;
-/// PubMed has no escape for `"`, so one ends the phrase and leaks the rest of the name into the
-/// Boolean term; and `*` truncates, so ClinicalTrials.gov and PubMed match every word with that
-/// start. Such a name is left out of every widened search.
+/// inside quotes and fails the whole term, as it did for ChEMBL's "Hc #1" for hydrocortisone,
+/// and `*` truncates, so ClinicalTrials.gov and PubMed match every word with that start. Such a
+/// name is left out of every widened search. A quote is escaped where the provider allows it and
+/// made a space for PubMed, which has no escape ([`super::search_names::pubmed_alternatives`]).
 fn query_syntax(name: &str) -> Option<&'static str> {
-    name.contains(['#', '"', '*']).then_some("query syntax")
+    name.contains(['#', '*']).then_some("query syntax")
 }
 
 /// A paper's own number for a molecule, such as "20", "3a" or "(r)-38".
