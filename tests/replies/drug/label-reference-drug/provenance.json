@@ -110,7 +110,6 @@
    "url": "https://api.fda.gov/drug/label.json?search=openfda.spl_set_id%3A%22cbc8c074-f080-4489-a5ae-207b5fadeba3%22&limit=1&sort=effective_time%3Adesc",
    "sha256": "33c044aae5ae9675e2841a7f334d71cdcc2f91eed8f6aaafe9c5cd756fbef4d0",
    "status": 200,
-   "retrieved": "2026-12-08",
    "job": "j58765",
    "note": "label read the label rule opens, fetched live for this folder"
   },
@@ -118,8 +117,7 @@
    "file": "drugsfda/34f657763fcbec50284ac1c67da947ccc8b3a4928b841a1ec965f47a21091280.json",
    "url": "https://api.fda.gov/drug/drugsfda.json?search=application_number%3A%28%22ANDA220529%22%20OR%20%22NDA020358%22%20OR%20%22NDA021515%22%20OR%20%22NDA022108%22%20OR%20%22NDA022497%22%29%20AND%20products.reference_drug%3A%22Yes%22&limit=50",
    "sha256": "4c35122883c99db1a8d3a54d708375004076ba16264193b86e31511adfa6b184",
-   "status": 200,
-   "retrieved": "2026-12-08"
+   "status": 200
   }
  ]
 }
