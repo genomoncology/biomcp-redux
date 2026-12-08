@@ -51,6 +51,9 @@ def drug(record, name_input, status='complete'):
 ABSENT = {'schema': 'biomcp.variant-card/16', 'status': 'absent', 'result': {}}
 PARTIAL = {'schema': 'biomcp.drug-label-history/1', 'status': 'partial',
            'incomplete': [{'at': '/result/not_opened', 'source': 'drugsfda'}], 'result': {}}
+RATE_LIMITED = {'schema': 'biomcp.article-page/9', 'status': 'partial',
+                'incomplete': [{'source': 'pubmed', 'reason': 'rate-limited'}], 'result': {}}
+TIMED_OUT = {'schema': 'biomcp.error/5', 'status': 'failed', 'error': {'code': 'source.timeout'}}
 USAGE = {'schema': 'biomcp.error/5', 'status': 'usage',
          'error': {'code': 'usage.retired', 'message': 'search diseases by name'}}
 
@@ -167,6 +170,20 @@ class SameQuestionSweep(unittest.TestCase):
         self.assertTrue(result.stdout.splitlines()[-1].endswith('2 on the allow list, 0 unsettled: trial.same-totals'))
         result = self.judge({'trial.totals': GROUPS['trial.totals']}, known={'trial.totals': known['trial.totals']})
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_a_listed_group_with_a_way_not_settled_stays_unsettled_not_stale(self):
+        # One way hit PubMed's rate limit and the other answered: the group was not asked every way,
+        # so it cannot show the disagreement has gone (1411 review: hydrocortisone reported stale).
+        groups = {'article.rate-limited': ('total', [RATE_LIMITED, page(4668)], ''),
+                  'article.timed-out': ('total', [page(4668), TIMED_OUT, page(4668)], ''),
+                  'drug.partial-same-record': GROUPS['drug.partial-same-record']}
+        known = {name: {'ticket': '1411', 'why': 'a synonym breaks the term'} for name in groups}
+        result = self.judge(groups, known=known)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(self.verdicts(result.stdout), {name: 'unsettled-1411' for name in groups})
+        self.assertIn('#0 partial rate-limited; #1 total 4668', result.stdout)
+        self.assertEqual(result.stdout.splitlines()[-1],
+                         'same-question sweep: 0 of 3 groups fail, 3 on the allow list, 3 unsettled')
 
     def test_release_fails_every_listed_group_not_accepted_for_release(self):
         groups = {name: GROUPS[name] for name in ('trial.totals', 'ae.other-counts')}
