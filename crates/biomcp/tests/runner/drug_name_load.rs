@@ -1,4 +1,5 @@
-//! Many searches at once stay complete while a recorded name source is too slow to answer.
+//! Many searches at once still search the typed term while a recorded name source is too slow
+//! to answer, and each says partial at the unfinished lookup (1420).
 use super::{
     configuration::{cached, invoke},
     launch::Environment,
@@ -15,16 +16,19 @@ const AT_ONCE: usize = 25;
 const COMMAND_SECONDS: usize = AT_ONCE / 2;
 const TERM: &str = "Canonical therapy";
 
+mod shared_budget;
 mod stale;
 
 pub(super) fn trials() -> Vec<libtest_mimic::Trial> {
-    vec![
+    let mut trials = vec![
         super::transcript::trial(
             "drug-name-search/slow-lookup-stays-complete-at-once",
             || at_once().map_err(Into::into),
         ),
         stale::trial(),
-    ]
+    ];
+    trials.extend(shared_budget::trials());
+    trials
 }
 
 fn at_once() -> Result<(), String> {
@@ -75,14 +79,22 @@ fn search(entity: &str, recordings: &Path) -> Result<(), String> {
     let unwidened = reply
         .pointer("/sources/0/notices/0/names")
         .is_some_and(|names| names == &json!([TERM]));
-    if reply.get("status") != Some(&json!("complete"))
+    let at_lookup = reply
+        .get("incomplete")
+        .and_then(Value::as_array)
+        .is_some_and(|rows| {
+            rows.iter()
+                .any(|row| row.get("source") == Some(&json!("mychem")))
+        });
+    if reply.get("status") != Some(&json!("partial"))
+        || !at_lookup
         || reply.pointer("/sources/0/state") != Some(&json!("skipped"))
         || reply.pointer("/sources/0/reason") != Some(&json!("deadline-exceeded"))
         || !unwidened
         || reply.pointer("/page/total") != Some(&Value::from(1))
     {
         return Err(format!(
-            "search {entity} was not complete and unwidened: {reply}"
+            "search {entity} was not partial at the lookup and unwidened: {reply}"
         ));
     }
     Ok(())

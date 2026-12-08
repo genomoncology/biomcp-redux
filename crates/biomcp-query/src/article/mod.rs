@@ -93,7 +93,11 @@ fn execute<'a>(
             pool_error(query, true, out);
             return Ok(());
         }
-        Some(pool) => (pool, Vec::new(), true),
+        // A later page of a pool whose name lookup did not finish stays partial, as its first.
+        Some(pool) => {
+            let whole = !unfinished_lookup(&pool.sources);
+            (pool, Vec::new(), whole)
+        }
         None if explicit.is_some() => {
             pool_error(query, false, out);
             return Ok(());
@@ -120,7 +124,25 @@ fn execute<'a>(
         biomcp_adapters::article_rights::return_unchecked(&mut page.items, &held);
     }
     *deadline = store.deadline();
+    // A drug-name lookup that did not finish, or guessed, may have left articles out (1420).
+    if !whole && out.status() == biomcp_types::Status::Complete {
+        crate::drug::search_names::unfinished_lookup(out, true);
+    }
     result
+}
+/// Whether a lookup row names the drug-name search it left unfinished, or says its names are
+/// the fallback's guess.
+fn unfinished_lookup(sources: &[biomcp_types::SourceOutcome]) -> bool {
+    sources.iter().any(|row| {
+        let unfinished = matches!(
+            row.state,
+            biomcp_types::SourceState::Skipped | biomcp_types::SourceState::Failed
+        );
+        row.notices.iter().any(|notice| {
+            matches!(notice, biomcp_types::SourceNotice::DrugNameSearch { message, .. }
+                if unfinished || crate::drug::resolver::guessed(message))
+        })
+    })
 }
 /// Rebuild the default view from cached provider responses under the current coverage checks.
 fn search_keys(cx: &Ctx<'_>, bytes: &[u8]) -> Result<pool::Keys, CacheError> {

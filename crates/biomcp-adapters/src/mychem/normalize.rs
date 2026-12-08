@@ -30,7 +30,7 @@ fn optional_string(
             .iter()
             .any(|name| field.ends_with(&format!(".{name}")));
             if prose {
-                crate::mapped::source_text(&value)
+                crate::mapped::source_text(&plain(&value))
                     .map(|text| text.to_string())
                     .map_err(|_| ())
             } else {
@@ -188,4 +188,30 @@ fn hierarchy(
                 problems,
             ),
         })
+}
+
+/// A name as a person reads it: Guide to Pharmacology and some labels write brands with HTML
+/// entities, as `Keytruda&reg;`; the marks are dropped and other entities decoded (1420).
+pub(super) fn plain(value: &str) -> String {
+    const MARKS: [&str; 6] = ["&reg;", "&trade;", "&copy;", "&#174;", "&#8482;", "&#169;"];
+    const ENTITIES: [(&str, &str); 7] = [
+        ("&nbsp;", " "),
+        ("&quot;", "\""),
+        ("&#39;", "'"),
+        ("&apos;", "'"),
+        ("&lt;", "<"),
+        ("&gt;", ">"),
+        ("&amp;", "&"),
+    ];
+    if !value.contains('&') {
+        return value.to_owned();
+    }
+    let mut text = value.to_owned();
+    for mark in MARKS {
+        text = text.replace(mark, "");
+    }
+    for (entity, character) in ENTITIES {
+        text = text.replace(entity, character);
+    }
+    text.trim().to_owned()
 }

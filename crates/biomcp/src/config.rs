@@ -168,14 +168,11 @@ pub(crate) fn retired_study_directory() -> bool {
 
 pub(crate) const BUDGET: Duration = Duration::from_secs(20);
 pub(crate) fn budget(settings: &Settings) -> Duration {
-    settings
-        .as_ref()
-        .ok()
-        .and_then(Option::as_ref)
-        .and_then(|file| file.command_timeout_seconds)
-        .map_or(BUDGET, |seconds| {
-            Duration::from_secs(u64::from(seconds.get()))
-        })
+    let file = settings.as_ref().ok().and_then(Option::as_ref);
+    seconds(file.and_then(|file| file.command_timeout_seconds), BUDGET)
+}
+fn seconds(value: Option<std::num::NonZeroU32>, default: Duration) -> Duration {
+    value.map_or(default, |seconds| Duration::from_secs(seconds.get().into()))
 }
 pub(crate) fn drug_name_limit(settings: &Settings) -> usize {
     settings
@@ -184,6 +181,11 @@ pub(crate) fn drug_name_limit(settings: &Settings) -> usize {
         .and_then(Option::as_ref)
         .and_then(|file| file.drug_search_name_limit)
         .map_or(biomcp_query::DRUG_NAME_LIMIT, std::num::NonZeroUsize::get)
+}
+pub(crate) fn drug_name_lookup(settings: &Settings) -> Duration {
+    let file = settings.as_ref().ok().and_then(Option::as_ref);
+    let value = file.and_then(|file| file.drug_name_lookup_seconds);
+    seconds(value, biomcp_query::DRUG_NAME_LOOKUP)
 }
 pub(crate) fn drug_label_bytes(settings: &Settings) -> usize {
     settings

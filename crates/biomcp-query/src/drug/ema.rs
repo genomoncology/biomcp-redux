@@ -110,7 +110,7 @@ const SEARCHED: &str = "each name; medicines once";
 /// Each name's medicines in turn, the typed name's first, each medicine once by its EMA ID.
 fn union(
     leg: &biomcp_fetch::Leg<'_>,
-    names: &[biodata::Text],
+    names: &[biomcp_types::SearchName],
 ) -> Result<ema::NameMatches<biomcp_types::DrugHeader>, biomcp_fetch::RequestError> {
     let mut seen = std::collections::BTreeSet::new();
     let mut veterinary = false;

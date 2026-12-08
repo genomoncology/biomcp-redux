@@ -127,6 +127,7 @@ pub(super) fn name_records(
                 structure: structure(&id, &rows),
                 names: names
                     .iter()
+                    .map(|name| super::normalize::plain(name))
                     .filter_map(|name| problems.text("name", Some(name.as_str())))
                     .collect(),
                 preferred: preferred(&rows),
@@ -142,7 +143,7 @@ pub(super) fn name_records(
     })
 }
 /// A product row describes a product, not the drug whose document holds it.
-fn product(component: &str) -> bool {
+pub(super) fn product(component: &str) -> bool {
     matches!(component, "ndc" | "openfda")
 }
 /// Whether a record states a drug of its own, not only products.

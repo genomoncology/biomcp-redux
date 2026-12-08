@@ -2,7 +2,6 @@
 //! any letter case first and the step kept on later pages.
 use super::{Search, candidates, names};
 use crate::openfda_label::literal;
-use biodata::Text;
 use biomcp_fetch::{Leg, RequestError};
 use serde::{Deserialize, Serialize};
 
@@ -33,7 +32,7 @@ pub struct NameGroup {
 impl NameGroup {
     /// The selectors for these names, narrowed by a search's scope; `None` when the longest
     /// request would pass the bound. One name gives the same requests as its literal search.
-    pub fn new(names: &[Text], scope: Option<&str>) -> Option<Self> {
+    pub fn new(names: &[biomcp_types::SearchName], scope: Option<&str>) -> Option<Self> {
         if names.is_empty() {
             return None;
         }
@@ -83,19 +82,6 @@ impl NameGroup {
             NameStep::Text => candidates(leg, &self.text, limit, offset),
         }
     }
-
-    /// Whether this group finds any label at a step, from a one-row request.
-    fn finds(&self, leg: &Leg<'_>, step: NameStep) -> Result<bool, RequestError> {
-        let selector = match step {
-            NameStep::Names => format!("({}) OR ({})", self.exact, self.words),
-            NameStep::Indication => self.indication.clone(),
-            NameStep::Text => self.text.clone(),
-        };
-        Ok(candidates(leg, &selector, 1, 0)?
-            .window
-            .total()
-            .is_some_and(|total| total > 0))
-    }
 }
 
 fn words(name: &str) -> String {
@@ -104,12 +90,12 @@ fn words(name: &str) -> String {
 }
 
 /// Search one bounded name group in one native request per step; never combine per-name totals.
-/// The first page takes the step the typed name alone would reach, so the group finds at least
-/// what the typed name finds; `typed` is `None` when the group is the typed name alone.
+/// The first page takes the first step at which the group finds a label: its names, then
+/// indication text, then any label text. The group is one drug's names, so no one name of it
+/// decides the step (1420).
 pub fn search_expanded(
     leg: &Leg<'_>,
     group: &NameGroup,
-    typed: Option<&NameGroup>,
     (limit, offset): (u32, u32),
     selected: Option<NameStep>,
 ) -> (Search, NameStep) {
@@ -147,29 +133,15 @@ pub fn search_expanded(
         Ok(page) => page.window.total().is_some_and(|total| total > 0),
     };
     if names_found {
-        match typed.map_or(Ok(true), |typed| typed.finds(leg, NameStep::Names)) {
-            Ok(true) => return found(NameStep::Names, page),
-            Ok(false) => {}
-            Err(error) => return found(NameStep::Names, Err(error)),
-        }
+        return found(NameStep::Names, page);
     }
     let page = group.page(leg, NameStep::Indication, limit, offset);
     let settled = match &page {
         Err(_) => true,
         Ok(page) => page.window.total().is_some_and(|total| total > 0),
     };
-    // Other names' indication hits stand only where the typed name's own search stops there too;
-    // otherwise it reaches label text, and so does the group.
     if settled {
-        let typed_found = match (&page, typed) {
-            (Ok(_), Some(typed)) => typed.finds(leg, NameStep::Indication),
-            _ => Ok(true),
-        };
-        match typed_found {
-            Ok(true) => return found(NameStep::Indication, page),
-            Ok(false) => {}
-            Err(error) => return found(NameStep::Indication, Err(error)),
-        }
+        return found(NameStep::Indication, page);
     }
     found(
         NameStep::Text,

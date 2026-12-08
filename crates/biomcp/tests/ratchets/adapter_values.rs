@@ -108,16 +108,76 @@ fn reviewed_absence(entry: &Site) -> bool {
 }
 const REVIEWED_ABSENCES: &[(&str, &str)] = &[
     (
+        "crates/biomcp-query/src/drug/resolve/products.rs",
+        "as_code: Text : : new ( & hyphenated ( typed ) ? ) . ok ( )",
+    ),
+    (
+        "crates/biomcp-query/src/drug/resolve/products.rs",
+        "as_code: q | q . with_name ( code . clone ( ) ) . ok ( )",
+    ),
+    (
+        "crates/biomcp-query/src/drug/resolve/products.rs",
+        "renamed_parts: > { let name = Text : : new ( name ) . ok ( )",
+    ),
+    (
+        "crates/biomcp-query/src/drug/resolve/products.rs",
+        "renamed_parts: q | q . with_name ( name . clone ( ) ) . ok ( )",
+    ),
+    (
+        "crates/biomcp-query/src/drug/aliases/chembl_key.rs",
+        "richer: . command_remaining ( ) ) ; let [ other ] = found . ok ( )",
+    ),
+    (
+        "crates/biomcp-query/src/drug/aliases/chembl_key.rs",
+        "richer: Result < Vec < _ > , _ > > ( ) . ok ( )",
+    ),
+    (
+        "crates/biomcp-query/src/drug/aliases/chembl_key.rs",
+        "richer: ] = found . ok ( ) ? . try_into ( ) . ok ( )",
+    ),
+    (
+        "crates/biomcp-query/src/drug/aliases/chembl_key.rs",
+        "richer: other : biodata : : DrugId = other . parse ( ) . ok ( )",
+    ),
+    (
+        "crates/biomcp-query/src/drug/resolve/combination.rs",
+        "brand: ) , error ) ; command . finish ( remaining ) ; let Ok ( page ) = result else { return ( None , evidence ) ;",
+    ),
+    (
+        "crates/biomcp-query/src/drug/resolve/named.rs",
+        "resolve_named: , query ) ; let deadline = lookup_deadline ( cx ) ; let Ok ( search ) = DrugSearch : : named ( query . input ( )",
+    ),
+    (
+        "crates/biomcp-query/src/drug/resolver.rs",
+        "of_record: mut self , key : & str ) - > Self { if let Ok ( page ) = & mut self . result { page . value",
+    ),
+    (
+        "crates/biomcp-query/src/drug/resolver.rs",
+        "bracketed_brands: | Text : : new ( brand . trim ( ) ) . ok ( )",
+    ),
+    (
+        "crates/biomcp-query/src/drug/resolver.rs",
+        "molecule: and_then ( | base | Text : : new ( base ) . ok ( )",
+    ),
+    (
+        "crates/biomcp-query/src/drug/resolver.rs",
+        "structure: fn structure ( read : & PhraseRead ) - > Stated { let Ok ( page ) = & read . result else { return Stated : :",
+    ),
+    (
+        "crates/biomcp-query/src/pgx/names.rs",
+        "clinpgx: ( & name . as_str ( ) . to_lowercase ( ) ) . ok ( )",
+    ),
+    (
+        "crates/biomcp-query/src/pgx/names.rs",
+        "cpic_name: row | Text : : new ( & row . name ) . ok ( )",
+    ),
+    (
+        "crates/biomcp-query/src/pgx/names.rs",
+        "widen: filter_map ( | base | Text : : new ( base ) . ok ( )",
+    ),
+    (
         "crates/biomcp-query/src/drug/name_gather.rs",
         "molecule_form: and_then ( | base | Text : : new ( base ) . ok ( )",
-    ),
-    (
-        "crates/biomcp-query/src/drug/resolve/named.rs",
-        "as_ingredient_parts: q | q . with_name ( name . clone ( ) ) . ok ( )",
-    ),
-    (
-        "crates/biomcp-query/src/drug/resolve/named.rs",
-        "as_ingredient_parts: } let name = Text : : new ( & ingredient ) . ok ( )",
     ),
     (
         "crates/biomcp-query/src/phenotype/ancestors.rs",

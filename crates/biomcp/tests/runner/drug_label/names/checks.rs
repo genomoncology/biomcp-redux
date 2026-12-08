@@ -153,23 +153,25 @@ pub(super) fn tier() -> Check {
         return Err("selected native step changed".into());
     }
     let requests = stub.finish()?;
+    // One resolution: the phrase lookup and the read of the record it found by key (1420).
     if requests
         .iter()
-        .filter(|(_, s)| s.contains("/v1/query?"))
+        .filter(|(_, s)| s.contains("/v1/query?") || s.contains("/v1/chem/"))
         .count()
-        != 1
+        != 2
     {
         return Err("continuation re-resolved names".into());
     }
-    // Only the brand's indication wording matches, so the typed name's own search would still
-    // reach label text, and the widened search must not stop at the brand's indication hits.
+    // Only the brand's indication wording matches. The drug's names choose the step, not the
+    // typed name alone, so the search stops at the brand's indication hits, as it would had the
+    // brand been typed (1420 review).
     let (env, stub) = setup(9, json!({}))?;
     let first = invoke(&env, args(true), 0)?;
-    if selector(&first)?.contains("indications_and_usage")
+    if !selector(&first)?.contains("indications_and_usage")
         || first.pointer("/page/total") != Some(&json!(2))
     {
         return Err(format!(
-            "other names' indication hits replaced the typed name's text step: {first}"
+            "the drug's names did not choose the brand's indication step: {first}"
         ));
     }
     stub.finish()?;

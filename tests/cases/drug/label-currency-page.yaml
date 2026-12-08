@@ -1,7 +1,7 @@
 {
   "feature": "drug-label",
-  "story": "A ten-row Gavreto label-text page checks all its sets, sharing one DailyMed listing for Cladribine and Mavenclad.",
-  "verified": "Unmodified public replies from pm job j52635. The redundant Mavenclad set lookup was omitted because DailyMed already lists that set under Cladribine.",
+  "story": "A Gavreto label page checks every set it holds with DailyMed: one set whose openFDA version is behind DailyMed's and two sets DailyMed no longer lists as current, each with its own notice.",
+  "verified": "Re-recorded whole on 2026-12-08 with scripts/fill_replays.py --replace, after the 1420 review made the drug-name resolver read Gavreto's record by its key and leave out the name fragments \"CIS-\" and \":PRALSETINIB\". Before, those fragments matched ten unrelated label sets by text; now no label states Gavreto's names in its openFDA name fields, so the search reads label text and finds Gavreto's own three sets.",
   "replay": "drug/label-currency-page",
   "config": {
     "mcp_tool_mode": "typed",
@@ -20,23 +20,16 @@
       ],
       "expect": {
         "/status": "complete",
-        "/page/returned": 10,
-        "/result/items/0/version": "2",
-        "/result/items/0": {"omits": ["currency_notice"]},
+        "/page/returned": 3,
+        "/result/items/0/version": "8",
+        "/result/items/0/currency_notice": "openFDA supplies version 8; DailyMed lists version 9 for this set.",
         "/result/items/*/id": [
-          "3aef8dbc-34d0-4150-89f0-3b16cf0fbfdb",
-          "097d166f-b73b-41d3-9b37-7653cd2a0c41",
-          "9333c79b-d487-4538-a9f0-71b91a02b287",
-          "d66bdf0d-9d65-45de-ae5b-a58617c27492",
-          "e0b363cb-db83-44d6-89d0-1f7176be7459",
-          "407c52d5-6498-7da5-da35-acc9ca73ced3",
-          "5aeed40d-6841-4adf-8940-f51d439fdfa3",
-          "9c75e30a-a410-40f1-b653-04d532bd9144",
-          "5ca20ed4-da4f-463c-ac2a-ccd6ab3774fa",
-          "c9b74876-e665-442b-87ad-b7333bc9a67a"
+          "16edd46e-28b8-f06d-e063-6394a90ae31b",
+          "59984249-e3ff-4f97-8d7a-c1a905d604a8",
+          "beb226ab-f684-42de-93a4-edb2263ddb11"
         ],
         "/sources/*/notices/*/message": {
-          "includes": "DailyMed lists these sets as current: 3aef8dbc-34d0-4150-89f0-3b16cf0fbfdb, 097d166f-b73b-41d3-9b37-7653cd2a0c41, 9333c79b-d487-4538-a9f0-71b91a02b287, d66bdf0d-9d65-45de-ae5b-a58617c27492, e0b363cb-db83-44d6-89d0-1f7176be7459, 407c52d5-6498-7da5-da35-acc9ca73ced3, 5aeed40d-6841-4adf-8940-f51d439fdfa3, 9c75e30a-a410-40f1-b653-04d532bd9144, 5ca20ed4-da4f-463c-ac2a-ccd6ab3774fa, c9b74876-e665-442b-87ad-b7333bc9a67a.",
+          "includes": "DailyMed does not list these sets as current: 59984249-e3ff-4f97-8d7a-c1a905d604a8, beb226ab-f684-42de-93a4-edb2263ddb11.",
           "excludes": "Label currency wasn't checked with DailyMed."
         }
       }
@@ -55,23 +48,16 @@
       },
       "expect": {
         "/status": "complete",
-        "/page/returned": 10,
-        "/result/items/0/version": "2",
-        "/result/items/0": {"omits": ["currency_notice"]},
+        "/page/returned": 3,
+        "/result/items/0/version": "8",
+        "/result/items/0/currency_notice": "openFDA supplies version 8; DailyMed lists version 9 for this set.",
         "/result/items/*/id": [
-          "3aef8dbc-34d0-4150-89f0-3b16cf0fbfdb",
-          "097d166f-b73b-41d3-9b37-7653cd2a0c41",
-          "9333c79b-d487-4538-a9f0-71b91a02b287",
-          "d66bdf0d-9d65-45de-ae5b-a58617c27492",
-          "e0b363cb-db83-44d6-89d0-1f7176be7459",
-          "407c52d5-6498-7da5-da35-acc9ca73ced3",
-          "5aeed40d-6841-4adf-8940-f51d439fdfa3",
-          "9c75e30a-a410-40f1-b653-04d532bd9144",
-          "5ca20ed4-da4f-463c-ac2a-ccd6ab3774fa",
-          "c9b74876-e665-442b-87ad-b7333bc9a67a"
+          "16edd46e-28b8-f06d-e063-6394a90ae31b",
+          "59984249-e3ff-4f97-8d7a-c1a905d604a8",
+          "beb226ab-f684-42de-93a4-edb2263ddb11"
         ],
         "/sources/*/notices/*/message": {
-          "includes": "DailyMed lists these sets as current: 3aef8dbc-34d0-4150-89f0-3b16cf0fbfdb, 097d166f-b73b-41d3-9b37-7653cd2a0c41, 9333c79b-d487-4538-a9f0-71b91a02b287, d66bdf0d-9d65-45de-ae5b-a58617c27492, e0b363cb-db83-44d6-89d0-1f7176be7459, 407c52d5-6498-7da5-da35-acc9ca73ced3, 5aeed40d-6841-4adf-8940-f51d439fdfa3, 9c75e30a-a410-40f1-b653-04d532bd9144, 5ca20ed4-da4f-463c-ac2a-ccd6ab3774fa, c9b74876-e665-442b-87ad-b7333bc9a67a.",
+          "includes": "DailyMed does not list these sets as current: 59984249-e3ff-4f97-8d7a-c1a905d604a8, beb226ab-f684-42de-93a4-edb2263ddb11.",
           "excludes": "Label currency wasn't checked with DailyMed."
         }
       }

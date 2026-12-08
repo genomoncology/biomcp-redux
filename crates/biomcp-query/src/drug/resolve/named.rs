@@ -1,5 +1,5 @@
 //! Resolve complete source names before the unchanged native-ID path.
-use super::name_pages;
+use super::name_pages::{self, MychemNames};
 use crate::drug::aliases::name_evidence::recovery;
 use crate::drug::{cber, fork, label_choice, rejected_input, selected_as};
 use crate::{Ctx, Outcome, status};
@@ -45,29 +45,65 @@ fn resolve_parts(cx: &Ctx<'_>, queries: &[DrugGet], unsettled: &mut bool) -> Vec
 /// A brand MyChem lists only as products of one ingredient, such as Keytruda, opens that
 /// ingredient's drug record, as the generic name does, and keeps each product as a next read
 /// (1405). `products` is false for the ingredient's own read, so the redirect happens once.
-fn resolve_parts_from(
+pub(super) fn resolve_parts_from(
     cx: &Ctx<'_>,
     queries: &[DrugGet],
     unsettled: &mut bool,
     products: bool,
+) -> Vec<Outcome> {
+    let mut products_only = false;
+    let mut stated = None;
+    let outs = resolve_named(
+        cx,
+        queries,
+        unsettled,
+        products,
+        (&mut products_only, &mut stated),
+    );
+    if !products || !queries.first().is_some_and(super::combination::applies) {
+        return outs;
+    }
+    // A brand whose MyChem product rows name two or more ingredients, or a name that opened no
+    // drug record of its own, may be a combination product's (1420 review).
+    let unopened = outs
+        .first()
+        .is_some_and(|out| super::combination::unopened(out, products_only));
+    let had_record = outs
+        .first()
+        .is_some_and(|out| !super::combination::unopened(out, false));
+    if (stated.is_some() || unopened)
+        && let Some(parts) = super::combination::parts(cx, queries, unsettled, (stated, had_record))
+    {
+        return parts;
+    }
+    outs
+}
+
+fn resolve_named(
+    cx: &Ctx<'_>,
+    queries: &[DrugGet],
+    unsettled: &mut bool,
+    products: bool,
+    (products_only, stated): (&mut bool, &mut Option<Vec<String>>),
 ) -> Vec<Outcome> {
     let Some(query) = queries.first() else {
         return Vec::new();
     };
     let product = cber::for_query(cx, query);
     let deadline = lookup_deadline(cx);
-    let search = match DrugSearch::named(query.input().clone(), query.source(), 50) {
-        Ok(search) => search,
-        Err(_) => {
-            return vec![status::empty(ReplyData::Usage(UsageError::argument(
-                "input".into(),
-            )))];
-        }
+    let Ok(search) = DrugSearch::named(query.input().clone(), query.source(), 50) else {
+        return vec![input_usage()];
     };
     let (mut discovery, mut candidates, mychem) =
         discover(cx, (query, queries), &search, product, unsettled);
+    *products_only = mychem.as_ref().is_some_and(MychemNames::products_only);
+    *stated = mychem
+        .as_ref()
+        .and_then(|names| super::combination::stated(names, query.input().as_str()));
     let names = mychem.as_ref().filter(|_| products);
-    if let Some(outs) = as_ingredient_parts(cx, queries, names, &candidates, unsettled) {
+    if let Some(outs) =
+        super::products::as_ingredient_parts(cx, queries, names, &candidates, unsettled)
+    {
         return outs;
     }
     if crate::drug::ema::scope_only(&discovery) {
@@ -84,8 +120,7 @@ fn resolve_parts_from(
     } else {
         None
     };
-    let mut seen = std::collections::BTreeSet::new();
-    candidates.retain(|(_, header)| seen.insert(header.id.to_string()));
+    distinct(&mut candidates);
     let Some((_, selected)) = candidates.first() else {
         return vec![match product {
             Some(product) => cber::unresolved(cx, query, product, discovery),
@@ -131,6 +166,16 @@ fn resolve_parts_from(
             out
         })
         .collect()
+}
+
+/// Each candidate record once, in first-seen order.
+fn distinct(candidates: &mut Vec<(Rank, DrugHeader)>) {
+    let mut seen = std::collections::BTreeSet::new();
+    candidates.retain(|(_, header)| seen.insert(header.id.to_string()));
+}
+
+fn input_usage() -> Outcome {
+    status::empty(ReplyData::Usage(UsageError::argument("input".into())))
 }
 
 fn disclose_name_source(
@@ -398,74 +443,18 @@ pub(in crate::drug) fn carry(discovery: &Outcome, out: &mut Outcome) {
     }
 }
 
-/// Read the ingredient's record when the name found only products of one ingredient.
-fn as_ingredient_parts(
-    cx: &Ctx<'_>,
-    queries: &[DrugGet],
-    mychem: Option<&name_pages::MychemNames>,
-    candidates: &[(Rank, DrugHeader)],
-    unsettled: &mut bool,
-) -> Option<Vec<Outcome>> {
-    let query = queries.first()?;
-    let ingredient = mychem?.product_ingredient()?;
-    if DrugNameMatch::same_identity(&ingredient, query.input().as_str()) {
-        return None;
+/// Say partial, pointing at the name resolution's reason, when the opened record is not the
+/// one the name asked for and no other record settles it.
+pub(super) fn unsettled_reason(out: &mut Outcome) {
+    if out.status() == Status::Complete {
+        status::item(out, true, false, true);
     }
-    let name = Text::new(&ingredient).ok()?;
-    let renamed = queries
-        .iter()
-        .map(|q| q.with_name(name.clone()).ok())
-        .collect::<Option<Vec<DrugGet>>>()?;
-    Some(
-        resolve_parts_from(cx, &renamed, unsettled, false)
-            .into_iter()
-            .map(|out| as_ingredient(cx, query, &ingredient, candidates, out))
-            .collect(),
-    )
-}
-
-/// Name the typed brand on the ingredient's card, say why it opened, and offer each product.
-fn as_ingredient(
-    cx: &Ctx<'_>,
-    query: &DrugGet,
-    ingredient: &str,
-    products: &[(Rank, DrugHeader)],
-    mut out: Outcome,
-) -> Outcome {
-    let typed = query.input().as_str();
-    let ids: Vec<String> = products.iter().map(|(_, p)| p.id.to_string()).collect();
-    if let Some(header) = header_mut(&mut out.body)
-        && let Some(resolution) = header.name_resolution.as_mut()
-    {
-        resolution.input = query.input().clone();
-        resolution.basis = DrugNameMatch::Brand;
-        resolution.reason = Some(
-            format!(
-                "MyChem lists {typed} only as products of one ingredient, {ingredient}, so this \
-                 is {ingredient}'s drug record, as `get drug {ingredient}` gives; the product \
-                 records are {}.",
-                ids.join(", ")
-            )
-            .into(),
-        );
-    }
-    let mut reads = Vec::new();
-    for (_, product) in products.iter().take(5) {
-        if let Some(get) = crate::next::checked(
-            DrugGet::new(product.id.clone(), DrugSource::Mychem),
-            Source::Mychem,
-            &mut out.problems,
-        ) {
-            reads.push(crate::next::Step::run(
-                StepKind::Disambiguate,
-                &[Source::Mychem],
-                Request::GetDrug(get),
-                cx.fresh,
-            ));
-        }
-    }
-    out.next.extend(reads);
-    out
+    let at = if matches!(out.body, ReplyData::DrugCard { .. }) {
+        biodata::text!("/result/header/name_resolution/reason")
+    } else {
+        biodata::text!("/result/identity/name_resolution/reason")
+    };
+    status::missing(out, at, Source::Mychem, None);
 }
 
 fn annotate(body: &mut ReplyData, resolution: DrugNameResolution) -> bool {
@@ -476,7 +465,7 @@ fn annotate(body: &mut ReplyData, resolution: DrugNameResolution) -> bool {
     true
 }
 
-fn header_mut(body: &mut ReplyData) -> Option<&mut DrugHeader> {
+pub(super) fn header_mut(body: &mut ReplyData) -> Option<&mut DrugHeader> {
     Some(match body {
         ReplyData::DrugCard {
             body: Some(body), ..
@@ -517,6 +506,7 @@ pub(in crate::drug) fn within<'a>(cx: &Ctx<'a>, budget: std::time::Duration) -> 
         budget,
         fresh: cx.fresh,
         drug_name_limit: cx.drug_name_limit,
+        drug_name_lookup: cx.drug_name_lookup,
         label_bytes: cx.label_bytes,
         fit_deadline: cx.fit_deadline,
     }

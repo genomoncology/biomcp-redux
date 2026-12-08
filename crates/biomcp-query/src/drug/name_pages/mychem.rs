@@ -106,7 +106,49 @@ pub(in crate::drug::resolve) fn mychem(
         }
     }
     out.dropped |= unfinished && hits.is_empty();
-    (out, MychemNames::new(hits, &read, unfinished))
+    let mut names = MychemNames::new(hits, &read, unfinished);
+    names.class = class_word(&names.hits, get.input().as_str(), read.own);
+    (out, names)
+}
+
+/// The drugs whose own names hold a name that no record carries as its own, when there are
+/// several: a bare element or class word, such as sodium (sodium acetate, sodium chloride) or
+/// insulin, names a family, not one drug, so the reply lists them and says partial (1420 review).
+fn class_word(hits: &[NameHit], input: &str, own: bool) -> Option<Vec<String>> {
+    if !own || hits.iter().any(NameHit::named) {
+        return None;
+    }
+    let word = input.trim().to_lowercase();
+    let holds = |name: &str| {
+        let name = name.to_lowercase();
+        name != word
+            && name
+                .split(|c: char| !c.is_alphanumeric())
+                .collect::<Vec<_>>()
+                .windows(word.split_whitespace().count().max(1))
+                .any(|words| words.join(" ") == word)
+    };
+    let mut family: Vec<&NameHit> = Vec::new();
+    for hit in hits.iter().filter(|hit| hit.drug()) {
+        let holds_word = hit
+            .header
+            .name
+            .as_ref()
+            .is_some_and(|name| holds(name.as_str()));
+        if holds_word
+            && !family
+                .iter()
+                .any(|member| member.shares_id(hit) || member.same_name(hit))
+        {
+            family.push(hit);
+        }
+    }
+    (family.len() > 1).then(|| {
+        family
+            .iter()
+            .filter_map(|hit| hit.header.name.as_ref().map(|name| name.to_string()))
+            .collect()
+    })
 }
 
 pub(in crate::drug::resolve) struct MychemNames {
@@ -117,6 +159,8 @@ pub(in crate::drug::resolve) struct MychemNames {
     own: bool,
     yielded: HashSet<DrugId>,
     pub(in crate::drug::resolve) unfinished: bool,
+    /// The drugs a class word names, when the name is one (`class_word`).
+    class: Option<Vec<String>>,
 }
 
 pub(in crate::drug::resolve) struct Choice {
@@ -133,6 +177,7 @@ impl MychemNames {
         hits.sort_by(|left, right| compare(left, right, scored, read.own, &yielded));
         let mut seen = HashSet::new();
         hits.retain(|hit| seen.insert(hit.header.id.clone()));
+        richest_first(&mut hits);
         Self {
             hits,
             scored,
@@ -141,12 +186,29 @@ impl MychemNames {
             own: read.own,
             yielded,
             unfinished,
+            class: None,
         }
     }
 
     /// Preserve distinct native IDs for fallback when an indexed record cannot be read.
     pub(in crate::drug::resolve) fn candidates(&self) -> Vec<(Rank, DrugHeader)> {
         self.hits.iter().map(candidate).collect()
+    }
+
+    /// Whether the name found no drug record, only product rows or none.
+    pub(in crate::drug::resolve) fn products_only(&self) -> bool {
+        !self.hits.iter().any(NameHit::drug)
+    }
+
+    /// Every product row's brand and ingredient names among the hits read.
+    pub(in crate::drug::resolve) fn product_rows(&self) -> impl Iterator<Item = &(String, String)> {
+        self.hits.iter().flat_map(NameHit::products)
+    }
+
+    /// Whether some drug record carries the name as its own main name; a product row's brand is
+    /// not a drug's own name.
+    pub(in crate::drug::resolve) fn named(&self) -> bool {
+        self.hits.iter().any(|hit| hit.drug() && hit.named())
     }
 
     /// When the name found only products, all of one ingredient, that ingredient's name.
@@ -160,6 +222,14 @@ impl MychemNames {
             .iter()
             .all(|hit| !hit.drug() && hit.product_ingredient() == Some(first))
             .then(|| first.to_owned())
+    }
+
+    /// The choice is open: the name is a class word, or no record read carries it as its own
+    /// and the read stopped at its cap, so an unread record that does would still win (1409),
+    /// as for insulin and glucose (1420 review).
+    fn left_open(&self) -> bool {
+        self.class.is_some()
+            || (self.cutoff.is_some() && self.own && !self.hits.iter().any(NameHit::named))
     }
 
     pub(in crate::drug::resolve) fn choice(&self, selected: usize) -> Option<Choice> {
@@ -179,7 +249,15 @@ impl MychemNames {
                 compare(winner, hit, self.scored, self.own, &self.yielded) == Ordering::Equal
             })
             .count();
-        let score = winner.score();
+        // The drug's best score speaks for it: a richer record of the same drug that opens in
+        // place of a thin, higher-scored one (`richest_first`) keeps that record's proof, as
+        // ustekinumab's UNII record does for its PubChem entry.
+        let score = groups.first().and_then(|group| {
+            group
+                .iter()
+                .filter_map(|hit| hit.score())
+                .max_by(f64::total_cmp)
+        });
         let cutoff_proof = score.zip(self.cutoff).filter(|(score, tail)| score > tail);
         let missing_proof = self.cutoff.is_some() && cutoff_proof.is_none();
         let rivals = |order| {
@@ -187,7 +265,19 @@ impl MychemNames {
             leaders.clone().filter(same).count()
         };
         let (level, higher) = (rivals(Ordering::Equal), rivals(Ordering::Greater));
-        let reason = if tied > 1 {
+        let reason = if let Some(family) = &self.class {
+            let named: Vec<&str> = family.iter().take(3).map(String::as_str).collect();
+            Some(
+                format!(
+                    "No MyChem record carries this name as its own; it is a word in the names of \
+                 {} different drugs, such as {}. This record scored highest of them; the \
+                 alternatives list others.",
+                    family.len(),
+                    named.join(", ")
+                )
+                .into(),
+            )
+        } else if tied > 1 {
             Some(format!("MyChem returned {tied} different drugs tied for this name.").into())
         } else if higher > 0 {
             Some(format!(
@@ -222,7 +312,7 @@ impl MychemNames {
         };
         Some(Choice {
             distinct: leaders.map(candidate).collect(),
-            unsettled: self.unfinished || tied > 1 || missing_proof,
+            unsettled: self.unfinished || tied > 1 || missing_proof || self.left_open(),
             ranking: ranking(self.scored, self.own),
             reason,
         })
@@ -307,6 +397,26 @@ fn name_rank(hit: &NameHit) -> u8 {
 
 fn candidate(hit: &NameHit) -> (Rank, DrugHeader) {
     (plain(name_rank(hit), 0, String::new()), hit.header.clone())
+}
+
+/// A winner with no InChIKey, ChEMBL or UNII gives way to the richest record for the same drug:
+/// MyChem scores a thin Guide to Pharmacology entry for pembrolizumab above the record carrying
+/// its DrugBank, ChEMBL, UNII and RxNorm links (1420, from the 1410 review). A winner that has
+/// any of these keeps its place, so the own-name and salt rules above still decide among them.
+fn richest_first(hits: &mut [NameHit]) {
+    let Some(winner) = hits.first().filter(|hit| hit.identifiers() == 0) else {
+        return;
+    };
+    let richer = hits
+        .iter()
+        .enumerate()
+        .filter(|(_, hit)| hit.drug() && same_drug(&[winner], hit))
+        .filter(|(_, hit)| hit.identifiers() > winner.identifiers())
+        .max_by_key(|(index, hit)| (hit.identifiers(), std::cmp::Reverse(*index)))
+        .map(|(index, _)| index);
+    if let Some(slice) = richer.and_then(|index| hits.get_mut(..=index)) {
+        slice.rotate_right(1);
+    }
 }
 
 fn same_drug(group: &[&NameHit], hit: &NameHit) -> bool {

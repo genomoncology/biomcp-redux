@@ -1,0 +1,163 @@
+# 1420 resolver design note
+
+Short design for ticket 1420, written before the refactor. Code references are to origin/main 0fe3f7f80 unless named.
+
+## What exists
+
+- `get drug` chooses one record: MyChem free-text pages ranked by score, brand, own name (`drug/name_pages/mychem.rs:194-212`), with ChEMBL, openFDA and EMA fallbacks (`drug/name_pages/fallback.rs`) and the brand-to-ingredient redirect (`drug/resolve/named.rs:43-70`). 1409 adds "own name beats a higher-scored salt" there.
+- Searches never use that choice. `drug/search_names.rs:76-146` takes the names of whichever source answers a phrase query for the typed text first. `gather` (`name_gather.rs:25-81`) adds the salt's molecule name; `resolve` and `article` do not. Each caller decides what "failed" means; pgx ignores it and tries only four names.
+- Three salt lists: `name_gather.rs:85-115`, `DrugNameMatch::SALT_OR_ESTER_WORDS` (`biomcp-types/src/drug/name_match.rs:39-57`), `drugsfda::SALT_OR_ESTER_RANK` (`biomcp-adapters/src/drugsfda/map.rs:80`).
+
+## Baseline on main (live, 2026-12-08)
+
+`get drug` already opens one record for each pair below; the searches do not follow it.
+
+| Names | get drug | trials | articles | FAERS | labels |
+| --- | --- | --- | --- | --- | --- |
+| warfarin / Coumadin | PJVWKTKQMONHTI both | 20,164 / 790 | 489,170 / 2,193 | 1,247,426 / 1,319,423 | 335 / 375 |
+| clopidogrel / Plavix | GKTWGGQPFAXNFI both | 1,301 / 1,301 | 19,205 / 1,259 | 220,208 / 221,159 | 59 / 45 |
+| acetaminophen / paracetamol / Tylenol | RZVAJINKPMORJF all | 2,160 / 2,860 / 2,787 | 39,320 / 40,327 / 39,624 | 811,575 (partial) / 1,005,333 / 995,271 | 3,450 / 1,629 / 3,454 |
+| aspirin / acetylsalicylic acid | BSYNRYMUTXBXSQ both | 2,218 / 2,843 | 1,248,064 / 1,289,854 | 888,306 / 988,615 | 726 / 29,337 |
+
+Acetaminophen's trial and article searches say "lookups did not finish ... searched only the typed term" and still answer `complete`. Pgx: Plavix, Coumadin and Jantoven give a complete zero on CPIC; Plavix, Coumadin and paracetamol give absent on ClinPGx (case `same-question/pgx-brand-names`).
+
+So the record choice is already the shared answer; the work is to make searches take their names from it.
+
+## The resolver
+
+One module, `crates/biomcp-query/src/drug/resolver/`, with one entry:
+
+```
+resolve(cx, typed: &Text, deadline) -> ResolvedDrug
+ResolvedDrug {
+    typed: Text,
+    record: Option<DrugHeader>,     // the record get drug opens for this name
+    molecule: Option<DrugHeader>,   // the base record when `record` is a salt or ester form
+    names: Vec<SearchName>,         // the molecule's names, cleaned and capped, official first
+    verdict: Resolved | Several(Vec<DrugHeader>) | Unfinished(&'static str) | Unknown,
+    evidence: Vec<SourceOutcome>,   // the lookups' source rows, for the reply
+}
+```
+
+1. **Record.** The record choice `get drug` makes today, moved out of `resolve/named.rs` and `name_pages/` unchanged (1407 tie rule, 1409 own-name rule, product-to-ingredient redirect). `get drug` calls the resolver and keeps its card reads.
+2. **Molecule.** When the chosen record's own name is a salt or ester form (one salt list, below), the resolver also resolves the stripped name, so Coumadin (warfarin sodium) and Plavix (clopidogrel bisulfate) reach the warfarin and clopidogrel records. `get drug` still opens `record`; searches use `molecule` when present, else `record`.
+3. **Names.** The names stated by that one record (MyChem by key, ChEMBL copy as now), plus the salt record's names, filtered by one cleaning step: the 1404 short-code and context rules (`name_fit.rs`), the 1411 provider-syntax guard (moved here when 1411 lands), then capped by `drug_name_limit`, official names first, then preferred, then shortest. The cap and order depend on the record only, not on the typed text, so every name of one drug searches one set. The typed name is added when the record does not state it, and the reply says so.
+4. **Verdict.** `Several` (names fit more than one structure, or a tie the ranking cannot break) and `Unfinished` (a lookup failed, a read stopped before settling, or MyChem is off and no fallback found a record) map to `partial` with the reason in one function, `ResolvedDrug::disclose(out, source_index)`. No caller reads lookup failures itself.
+5. **One salt list.** `DrugNameMatch::SALT_OR_ESTER_WORDS` becomes the one list (union of the three); `salt_base` and the Drugs@FDA rank read it.
+
+## Callers
+
+Each widened search calls `resolve` once and applies only its provider's fit (`Fit`) to `names`: trial (`trial/drug_names.rs`), article (`search_names::article`), FAERS (`adverse_event/names.rs`), `drug/widen.rs` (label, recall, Drugs@FDA, EMA, DSC), and pgx. Pgx: CPIC's drug list is asked for all names in one request (`/drug?name=imatch.^(a|b|...)$`), which gives CPIC's name for the pairs and the ClinPGx accession for the ClinPGx route; a drug CPIC does not list is asked of ClinPGx by its first names. `search_names::resolve`, `gather` and `article` are deleted.
+
+## Making it hard to bypass
+
+Query types keep the typed `Text` (it is what the user asked and what replies echo). What reaches an adapter is a `SearchName`, a newtype in `biomcp-types` whose constructor is listed in `clippy.toml` `disallowed-methods` and allowed only in the resolver with `#[expect(..., reason = "1420")]`. The `with_drug`/`with_drug_term(s)` builders take `SearchName`. A command that sends a typed name to a source then fails lint.
+
+## Order of work
+
+1. Failing saved-reply cases (pgx first, whose right answers are known: Plavix gives clopidogrel's pairs, Coumadin and Jantoven warfarin's) and sweep groups for the ticket's pairs. Pushed with this note.
+2. Wait for 1409 on main; rebase.
+3. Resolver module from the get-drug choice; `get drug` on it, with the 1409 comparison unchanged.
+4. Move callers one per commit: pgx, trial, article, FAERS, widen. Re-record each affected case once.
+5. Delete the old helpers; one salt list; `SearchName` and the lint.
+6. 1411's guard into the cleaning step after 1411 lands.
+
+## Costs and risks
+
+- A search now pays for the get-drug record choice (MyChem free-text pages, up to the 250-row cap) where it paid one phrase query. Both are cached; the live sweep will show the time.
+- Name sets change for every widened search, so recorded totals in existing cases change. Each is re-recorded with the reason in its `verified` line, not edited by hand.
+
+## Open questions
+
+- **Typed name outside the record.** Searching the typed name in addition to the record's names keeps a brand findable but lets two names of one drug differ slightly in totals. The sweep's agree rule should compare the resolved record and allow a stated tolerance on totals. Recommendation: keep the typed name, disclose it.
+- **MyChem off.** When MyChem is disabled and a fallback source finds a record, is the reply `complete`? Recommendation: `complete` when a record was resolved, `partial` only when none was (review S1 then covers the remaining case). Not a product change; noted so the reviewer sees the choice.
+- **Class and element words** (sodium, insulin, penicillin). The resolver keeps get drug's current choice; the review asks a clinical reviewer whether these should be `Several`. Unchanged here.
+
+## Finding after the first step (2026-12-08)
+
+The first step, on this branch, takes a search's names from the record `get drug` opens (`search_names::record`, through the same alias-aware path the CLI uses). It fixes Plavix and Coumadin in pgx on both routes, and clopidogrel and Plavix now agree on trials (1,301 both) and articles (19,205 and 19,286). But `get drug` takes 6 to 10 seconds live for common names (aspirin 9.6 s, acetaminophen 6.6 s, run one at a time), mostly MyChem's free-text pages, and a search's name lookups get a third of the 20-second command budget. Under the sweep's parallel load the get did not finish for aspirin, acetaminophen and Tylenol, and those searches fell back to the typed name only (now `partial` for trials). The step now falls back to the old phrase lookup when the get does not finish, so nothing is worse than main, but those names still disagree.
+
+Next design step: make the identity the drug's structure, which is cheap to reach. The phrase lookup (one request) already returns each stating record's structure; when it finds one structure, read that structure's MyChem record by key for the names (one more request); when it finds several, or too many rows (acetaminophen), use the `get drug` choice. A salt structure goes to its base by the stripped name. This keeps the common path at two requests and uses the slow ranking only where the name is ambiguous.
+
+## Time budget (PM decision, 2026-12-08)
+
+- Setting `drug_name_lookup_seconds`, default 8 (`biomcp_query::DRUG_NAME_LOOKUP`, `crates/biomcp-query/src/context.rs`), documented in `docs/configuration.md`. A lookup never takes more than two fifths of what is left of the command, so with the 20-second default budget it gets 8 seconds. Half was tried first; it left a 2-second search too little time for its own source after a stalled lookup (search/drug-names/budget).
+- Within that share the get-drug record step gets three quarters; if it does not finish, main's phrase lookup answers with the rest, and the reply is `partial` with "name lookup ran out of time" (`search_names::GUESSED`). A search that guessed never says `complete`.
+
+## As built so far (2026-12-08)
+
+- `crates/biomcp-query/src/drug/resolver.rs`: one phrase request finds the structures stating the name. One structure: its record is read by key through the `get drug` path. Several, or more rows than one page: `get drug`'s own ranking picks the record. None, or a failed request: main's phrase lookup answers, as before. A record whose own, official or other names name a salt form resolves to the base molecule's record.
+- `search_names::resolve` asks the resolver first, so trial, article, adverse-event, pgx and the `drug/widen.rs` searches (label, recall, Drugs@FDA, EMA, DSC) all take one record's names. Trial and article searches now say `partial` when the lookup did not finish; adverse-event, widen and pgx already did.
+- The lint is a `clippy.toml` `disallowed-methods` entry on the four builders that put drug names into a source query (`PgxSearch::with_drug`, `ArticleSearch::with_drug_term`, `TrialSearch::with_drug_terms`, `AdverseEventSearch::with_literal_drugs`), allowed only where the names come from the resolver. This replaces the `SearchName` newtype in the plan: it gives the same guarantee without changing the public query types. The label-family searches send names through adapter calls in `drug/widen.rs`, not a builder, so the lint does not cover them yet.
+- Label searches still put the typed name first, so acetaminophen (3,461 labels) and paracetamol (1,629) still differ there. Ordering label names by the record changes the requests of five recorded label and recall cases, so it waits for the re-recording step.
+
+## Left open at handoff (2026-12-08)
+
+- **1409's rule** is on main and merged here. The resolver reaches it by calling the same `get drug` path (`drug::aliases::get` and `name_pages/mychem.rs`), so searches and `get drug` use one ranking; the code was not moved into `drug/resolver.rs`, which would only relocate `get drug`'s ranking.
+- **One salt list.** `name_gather::SALT_WORDS` (31 words after 1409) is the list both `salt_base` users read, the resolver and 1409 included. `DrugNameMatch::SALT_OR_ESTER_WORDS` (17 words, a subset) still drives Drugs@FDA generic-name matching and the `get drug` help text and schema; folding it in changes that public text and the FDA match, so it is a follow-up.
+- **Labels.** The label search tries the typed name's exact and word matches before the record's names, so acetaminophen (3,461) and paracetamol (1,629), and aspirin (726) and acetylsalicylic acid (29,337), still differ. Ordering label names by the record changes five recorded label and recall cases' requests; it needs those cases re-recorded and the label search's exact-match step to use the record's names.
+- **ClinPGx replies are licensed**, so the stored `same-question/pgx-brand-names` case keeps only the CPIC steps; the ClinPGx route is proved by the live sweep group `sq.pgx-brands`.
+
+## Added from the 1410 review (2026-12-08)
+
+- **Richest record.** After 1410, MyChem's thin Guide to Pharmacology records (all-digit keys, no InChIKey, ChEMBL or UNII) won for several antibodies. In `name_pages/mychem.rs`, a winner with none of those identifiers gives way to the same-drug record with the most of them (`richest_first`, `NameHit::identifiers`). A winner that has any keeps its place, so the 1407 and 1409 own-name and salt rules still decide among ordinary records; a first version that always preferred the richest record moved Plavix and 5-FU off their records and was narrowed.
+- **HTML in names.** MyChem names are decoded before use (`mychem::normalize::plain`): marks such as `&reg;` are dropped and character entities decoded, so `Keytruda&reg;` is `Keytruda`, and the "skipped markup" notices for `Eliquis&reg;` and `Pradaxa&reg;` are gone because the decoded brand is searched.
+- **Check** (pm job j57965, `get drug NAME xrefs` live, cross-reference records counted): before 1410 (f14243161), main with 1410 (e568ec2bc), and this branch.
+
+| Name | Before 1410 | Main with 1410 | This branch |
+| --- | --- | --- | --- |
+| pembrolizumab, Keytruda | DPT0O3T46P, 10 | 187051801, 3 | DPT0O3T46P, 10 |
+| atezolizumab, Tecentriq | CHEMBL3707227, 4 | 249565671, 3 | CHEMBL3707227, 4 |
+| durvalumab, Imfinzi | CHEMBL3301587, 4 | 249565666, 3 | CHEMBL3301587, 4 |
+| dupilumab, Dupixent | 420K487FSG, 10 | 223365910, 3 | 420K487FSG, 10 |
+| trastuzumab, Herceptin | failed | 178101775, 3 | P188ANX8CK, 10 |
+| nivolumab, Opdivo | failed | 178103907, 3 | 31YO63LBSN, 10 |
+
+## Honest status when a lookup does not finish
+
+- Trial and article searches whose name lookup failed or ran out of time now say `partial`, with the `incomplete` entry at the lookup's name notice (`name_gather::unfinished_lookup`), on the first page and on later pages of the same article pool. On main they said `complete`. The cases and runner checks that asserted `complete` for a failed or slow lookup were changed to expect `partial`: `search/drug-names/budget`, `budget-label`, `ambiguous` steps 3 and 4, `article-search/whole-pool-publication/drug-names` and `drug-name-search/slow-lookup-stays-complete-at-once` (name kept, as other files cite it).
+- The resolver reads the record get drug opens, so a resolution is two MyChem requests (the phrase lookup and the record), and get drug's record read (`/v1/chem/KEY`) is new traffic. The synthetic FAERS and label stubs now answer that read, and their request counts expect two lookups per resolution, never a repeat.
+
+## Live sweep after merging 1415 (2026-12-08, pm jobs j58046 and j58070)
+
+- 18 of the 25 allow-listed 1420 groups now agree and left the list: FAERS for acetaminophen (and its aggregate), aspirin, clopidogrel, warfarin (and with SJS), hydrocortisone, ibuprofen and sertraline; trials for acetaminophen, hydrocortisone, ibuprofen and warfarin (Coumadin 20,164 as warfarin); CPIC and ClinPGx for Plavix, Coumadin, Jantoven and paracetamol.
+- Still listed under 1420: `drug.get.pembro` (the ChEMBL ID opens its own MyChem record), `drug.get.tdxd`, `trial.intervention.tdxd`, `drug.get.sacubitril-valsartan`, `drug.get.imatinib-codes` (STI571 absent), `drug.recall.potassium-chloride` and `ae.faers.epinephrine`.
+- Newly listed: `ae.faers.semaglutide` and `ae.faers.tdxd`, where the record's names differ slightly from the phrase lookup's or ChEMBL's (totals within 0.2%), and `drug.get.trastuzumab`, where the GtoPdb key reads its own thin record while the names open the richest one. When one structure states a name, the phrase rows' names now join the record's, which kept semaglutide's brands for one-structure names; semaglutide states several structures, so it takes get drug's record alone.
+- With these, the sweep reports 4 of 365 groups failing: the three new disagreements before they were listed, and 1411's `article.search.hydrocortisone`, which now agrees and is 1411's to remove.
+
+## The 1411 brand pairs (2026-12-08, pm job j58208)
+
+The twelve PubMed brand-and-generic pairs from the 1411 review are sweep groups `article.pubmed.*`. Run one at a time, all twelve agree: Lipitor and atorvastatin 13,277; Coumadin and warfarin 489,707; Plavix and clopidogrel 19,288; Glucophage and metformin 38,778; Zoloft and sertraline 7,146; Estrace and estradiol 271,613; Prilosec, Prozac, Trexall, Plaquenil and Florinef as their generics; Cortef and hydrocortisone both 0, 1411's own bug. Estradiol first opened polyestradiol (140,116): the salt rule read every name of the record, and "polyestradiol phosphate" is one of estradiol's. It now reads only the record's own, official and first-ranked names. Run all at once, the sweep's PubMed ways are often rate-limited without a key, which leaves them unsettled rather than wrong.
+
+## Review fixes (2026-12-08)
+
+- **Names choose the step, not the typed name.** The label search's exact-match step and `drug/widen.rs` no longer put the typed name first, and Drugs@FDA's widened search no longer checks the typed name alone before choosing its step: the record's names decide every step, so acetaminophen and paracetamol open the same labels (3,461 each) and the same Drugs@FDA applications.
+- **The record read is the main path.** A structure key from the phrase read is now read as a native record (`drug::get`), not as a name; reading an InChIKey as a name found no record, so most one-structure names had fallen back to the phrase read's names. A replay without the record read now says so (`name lookup has no recorded record read`) and the case runner fails the case, so a recorded case can no longer pass on the fallback. The live cases that lacked the read were re-recorded whole; the synthetic `search/drug-names` cases gained hand-written record reads, and two synthetic drugs that shared one structure key with another drug got keys of their own.
+- **Offline proof of the shared budget and the failed read.** `drug-name-search/lookup-reads-share-one-budget` slows every MyChem reply so the lookup share runs out and expects `partial` with the time-out reason; `drug-name-search/failed-record-read-is-partial` fails the record read and expects `partial` with the failure reason.
+- **Searches take `SearchName`.** Every search that sends drug names (trial, article, FAERS, PGx, label, recall, Drugs@FDA, EMA, DSC) takes `biomcp_types::SearchName`, whose only constructor `SearchName::stated` is a disallowed method in the query, adapter and CLI crates' Clippy configuration. `search_names::stated` and `search_names::as_typed` (the typed name searched as typed) are the allowed places, plus two named spellings in PGx (CPIC's own spelling, ClinPGx's lower case) and the Boolean group of resolver names. This replaces the four-builder lint.
+- **Biosimilars.** A product name MyChem lists only under a biosimilar's FDA name (infliximab-dyyb, adalimumab-atto) opens the molecule's record when the FDA name is the molecule's name with a four-letter suffix or a three-letter prefix; the reply names the product's own name and says so. Inflectra no longer opens ZYMFENTRA.
+- **Class words.** A typed word that is no record's own name but a word in the names of several different drugs (sodium, penicillin) answers `partial` and lists them as alternatives, so `get drug sodium` no longer says `complete` on sodium acetate.
+- **Combination products.** A name MyChem holds no record for, or only products for, whose Drugs@FDA products all name the same two or more ingredients (Percocet, Vicodin, Norco, Entresto, Bactrim, Augmentin) or that joins ingredient names ("sacubitril and valsartan", "sacubitril/valsartan"), opens its first ingredient's record, says `partial`, names every ingredient and offers the others as alternatives. A brand that is no drug record's own name, whose MyChem product rows under it all name one set of two or more ingredients, is one too, even when MyChem files the brand under one ingredient: Symbicort had opened budesonide and Combivent albuterol as `complete`. Rows named exactly as typed speak first; a brand sold only with a device word (Combivent Respimat) speaks through those rows. Product rows a drug's own rows leave out are read for this, since a combination row never matches one ingredient's names.
+- **Codes and ChEMBL IDs.** A typed code that opens nothing, whether read as a name or as a native key, and that MyChem states only hyphenated (STI571 as STI-571) retries the hyphenated form through the full `get drug` path and says so. A ChEMBL ID that opens MyChem's ChEMBL-only record opens instead the one other record that states it among its cross-references (CHEMBL3137343 opens pembrolizumab's DPT0O3T46P).
+- **One record's rows.** When one structure states a name, only the phrase rows of that record join its names; racepinephrine's rows no longer join adrenaline's, so adrenaline and epinephrine count the same FAERS reports.
+- **Name fragments.** A name that starts or ends with a joining mark (`:`, `-`, `,`, `;`, `/`) is a piece of a longer name a source split apart, such as pralsetinib's "CIS-" and ":PRALSETINIB", and is left out of every widened search with the reason "fragment". With them, openFDA matched no label for Gavreto's exact names and matched ten unrelated label sets by word.
+- **Attribution rows.** A search whose names came from the record read now lists the record's source rows (DrugBank, ChEMBL, DrugCentral, GtoPdb, UNII, NDC, openFDA cross-references) after MyChem's, because those sources supplied the names it searched. The searched provider's row moves after them; cases that pointed at it by position were updated, and EMA's reply size limits grew by about 470 bytes.
+- **Re-recorded cases.** Fourteen live cases were re-recorded whole with `scripts/fill_replays.py --replace`, each case's `verified` text saying what moved and why. Most changes are the record's fuller names (Pradaxa for dabigatran, Glucophage for metformin, potassium chloride's brands); count changes that the typed name alone shows too are openFDA's own data moving. The Gavreto label-currency case lost its ten-row text page, which came from the "CIS-" fragment, and now checks Gavreto's own three sets.
+- **Richer record, same proof.** When a richer record of the same drug opens in place of a thin, higher-scored one, the drug's best score is its cutoff proof; otherwise ustekinumab's UNII record turned `partial` for want of the PubChem entry's score.
+
+## Keeps check (2026-12-08)
+
+`scripts/drug_name_compare.py` ran the 380 names of `sdlc/records/1409/drug-names.txt` against main (47f0d8782) and this branch; every line is in `drug-name-comparison.jsonl`. 32 names open another record or status, each for a stated reason:
+
+- **28 biologic names, brands and codes** (Keytruda, pembrolizumab, MK-3475, Herceptin, trastuzumab, Opdivo, nivolumab, BMS-936558, Enbrel, etanercept, Remicade, infliximab, Rituxan, rituximab, Avastin, bevacizumab, Tecentriq, atezolizumab, Yervoy, ipilimumab, durvalumab, daratumumab, denosumab, filgrastim, blinatumomab, tocilizumab, ustekinumab, dupilumab) now open the record of the same drug that carries its DrugBank, ChEMBL and UNII identifiers, in place of a thin PubChem or Guide to Pharmacology entry MyChem scored higher. This is the one-record rule the review's pembrolizumab group asked for; each stays `complete`.
+- **Enhertu** opens trastuzumab deruxtecan's drug record in place of an NDC product row, as the brand MyChem lists only under the FDA's suffixed name.
+- **Entresto** opens sacubitril as `partial` and names valsartan, by the combination decision.
+- **STI571**, absent on main, opens imatinib through its hyphenated form.
+- **sodium** stays on sodium acetate but says `partial` and lists the other drugs the word names, by the class-word decision.
+
+## Second review (2026-12-08)
+
+- **The lint's reach.** A function that already carries `#[expect(clippy::disallowed_methods)]` for another reason (the 1038 clock expectations in `search_names.rs`, `resolve/named.rs`, `label_application.rs`, `aliases.rs`, `markets.rs`, and the module-wide ones in `fan_out.rs` and `store/`) could call `SearchName::stated` unseen, and the source ratchet still listed four 1420 exception files that no longer hold an expectation. The ratchet now refuses `SearchName::stated` outside the resolver's three files (`drug/search_names.rs`, `drug/name_fit.rs`, `pgx/names.rs`) and any `SearchName as` rename, and the four stale entries are gone. A planted call in `trial/drug_names.rs` fails the ratchet.
+- **Plain brands without a record.** Drugs@FDA's brand check took only products named exactly as typed, so Stalevo (sold as STALEVO 50 to 200), Breo, Trelegy and Anoro (… ELLIPTA) and Xigduo (XIGDUO XR) were usage errors, and Proventil was absent. Drugs@FDA products and MyChem product rows now share one rule (`combination::sold_as`): exact names first, else names with words after the brand, unless those words name another ingredient or a line extension (W/, PM, DM and the like; Drugs@FDA lists Fioricet only as FIORICET W/ CODEINE). A brand whose products all list one ingredient opens that ingredient's record, as a MyChem product row's one ingredient does (1405). Case `drug/drugsfda-brand-names`.
+- **Unread matches.** `get drug insulin` and `get drug glucose` said `complete` while their own reason said 366 of 616 and 388 of 638 MyChem matches were not examined and none read carries the name as its own; an unread record that does would win by the 1409 rule. They now say `partial`.
+- **Left open.** RG7204, JNJ-54767414 and statin are still usage errors on main and here: `resolve/named.rs` `unresolved` answers a name with no candidate as a usage error, which the alias retry reads as its signal. Tylenol with Codeine names "tylenol" as an ingredient, because a typed name's own joined words are not checked as ingredients.

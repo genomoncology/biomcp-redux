@@ -4,11 +4,13 @@ use super::search_names::{bounded, resolve};
 use crate::{Ctx, Outcome, status};
 use biodata::Text;
 use biomcp_fetch::Deadline;
-use biomcp_types::{ReplyData, Source, SourceNotice, SourceOutcome, Status};
+use biomcp_types::{
+    ReplyData, SearchName, Source, SourceNotice, SourceOutcome, SourceState, Status,
+};
 
 /// What the lookups for a search's typed names found, kept for its later pages.
 pub(crate) struct Gathered {
-    pub names: Vec<Text>,
+    pub names: Vec<SearchName>,
     pub sources: Vec<SourceOutcome>,
     pub problems: Vec<biomcp_types::Problem>,
     /// Why a typed name stayed as typed, for the one notice on the searched source.
@@ -26,15 +28,15 @@ pub(crate) fn gather<'a, 'q>(
     cx: &Ctx<'a>,
     deadline: &mut Deadline<'a>,
     inputs: impl IntoIterator<Item = &'q Text>,
-    mut names: Vec<Text>,
-    fits: impl Fn(&[Text]) -> bool,
+    mut names: Vec<SearchName>,
+    fits: impl Fn(&[SearchName]) -> bool,
 ) -> Gathered {
     let mut out = status::empty(ReplyData::PoolError { mismatch: false });
     let mut omitted = 0;
     let mut unsettled = Vec::new();
     let mut left_out = Vec::new();
     let mut failed = false;
-    bounded(deadline, |lookup| {
+    bounded(cx, deadline, |lookup| {
         for input in inputs {
             let found = resolve(cx, input, &mut out, lookup, openfda);
             failed |= found.failed;
@@ -46,7 +48,7 @@ pub(crate) fn gather<'a, 'q>(
             if let Some(molecule) = molecule_form(input, &stated) {
                 let more = resolve(cx, &molecule, &mut out, lookup, openfda);
                 left_out.extend(more.left_out);
-                stated.push(molecule);
+                stated.extend(super::search_names::stated(vec![molecule]));
                 stated.extend(more.names);
             }
             for name in stated {
@@ -80,41 +82,9 @@ pub(crate) fn gather<'a, 'q>(
     }
 }
 
-/// Salt and hydrate words FDA labels and MyChem add after a molecule's name, as in IMATINIB
-/// MESYLATE or metformin hydrochloride.
-const SALT_WORDS: &[&str] = &[
-    "acetate",
-    "besilate",
-    "besylate",
-    "bisulfate",
-    "bromide",
-    "calcium",
-    "chloride",
-    "citrate",
-    "dihydrate",
-    "dihydrochloride",
-    "ditosylate",
-    "fumarate",
-    "hemifumarate",
-    "hyclate",
-    "hydrobromide",
-    "hydrochloride",
-    "lactate",
-    "magnesium",
-    "malate",
-    "maleate",
-    "mesilate",
-    "mesylate",
-    "monohydrate",
-    "phosphate",
-    "potassium",
-    "sodium",
-    "succinate",
-    "sulfate",
-    "tartrate",
-    "tosylate",
-    "trihydrate",
-];
+/// The one salt and ester word list (1420), which Drugs@FDA and label generic-name matching
+/// also read.
+const SALT_WORDS: &[&str] = &biomcp_types::DrugNameMatch::SALT_OR_ESTER_WORDS;
 
 /// Ions a mineral salt is named for, as potassium in potassium chloride. Left alone after its
 /// salt word is stripped, such a word names every salt of that ion, not one molecule.
@@ -126,7 +96,7 @@ const MINERAL_WORDS: &[&str] = &[
 /// A salt form's molecule name, as imatinib for IMATINIB MESYLATE; `None` for a name with no
 /// salt word after its molecule, or a mineral salt such as potassium chloride, whose base
 /// potassium would also search potassium nitrate and every other potassium product.
-pub(super) fn salt_base(name: &str) -> Option<&str> {
+pub(crate) fn salt_base(name: &str) -> Option<&str> {
     let mut base = name.trim();
     let mut stripped = false;
     while let Some((head, last)) = base.rsplit_once(' ') {
@@ -149,9 +119,9 @@ pub(super) fn salt_base(name: &str) -> Option<&str> {
 /// The molecule of a salt form the typed name states, such as imatinib for Gleevec's IMATINIB
 /// MESYLATE, when it is not the typed name itself. Searching the molecule name also finds labels
 /// and recalls that name only its salt, so a generic needs no salt lookup of its own.
-fn molecule_form(input: &Text, stated: &[Text]) -> Option<Text> {
+fn molecule_form(input: &Text, stated: &[SearchName]) -> Option<Text> {
     std::iter::once(input)
-        .chain(stated)
+        .chain(stated.iter().map(SearchName::text))
         .filter_map(|name| salt_base(name.as_str()))
         .find(|base| {
             !biomcp_types::same_spelling(base, input.as_str())
@@ -183,4 +153,25 @@ pub(crate) fn unfinished(out: &mut Outcome, source: Source, index: usize, notice
         .parse()
         .unwrap_or_else(|_| biodata::text!("/sources"));
     status::missing(out, at, source, None);
+}
+
+/// When `failed`, mark a search partial at the first lookup row that left its name search
+/// unfinished, a skipped or failed row carrying the name notice, or else as a whole (1420).
+pub(crate) fn unfinished_lookup(out: &mut Outcome, failed: bool) {
+    if !failed {
+        return;
+    }
+    let found = out.sources.iter().enumerate().find_map(|(index, row)| {
+        let notice = row
+            .notices
+            .iter()
+            .position(|notice| matches!(notice, SourceNotice::DrugNameSearch { .. }))?;
+        matches!(row.state, SourceState::Skipped | SourceState::Failed)
+            .then_some((row.source, index, notice))
+    });
+    match found {
+        Some((source, index, notice)) => unfinished(out, source, index, notice),
+        None if out.status() != Status::Failed => status::item(out, true, false, true),
+        None => {}
+    }
 }
