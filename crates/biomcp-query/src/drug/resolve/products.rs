@@ -21,7 +21,11 @@ pub(super) fn as_code(
     let typed = query.input().as_str();
     let code = hyphenated(typed)?;
     let found = renamed_parts(cx, queries, &code, unsettled)?;
-    if !found.iter().all(|out| out.status() == Status::Complete) {
+    // The hyphenated code must open a record; a partial one keeps its own reason for partial.
+    if !found
+        .iter()
+        .all(|out| matches!(out.status(), Status::Complete | Status::Partial))
+    {
         return None;
     }
     let reason = format!("MyChem states the code {typed} only as {code}; this is its record.");
@@ -33,7 +37,11 @@ pub(super) fn as_code(
                     header_mut(&mut out.body).and_then(|header| header.name_resolution.as_mut())
                 {
                     resolution.input = query.input().clone();
-                    resolution.reason = Some(reason.clone().into());
+                    let own = resolution.reason.take();
+                    resolution.reason = Some(match own {
+                        Some(own) => format!("{reason} {own}").into(),
+                        None => reason.clone().into(),
+                    });
                 }
                 out
             })
