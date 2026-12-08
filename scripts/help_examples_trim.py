@@ -1,0 +1,191 @@
+"""Trim the whole-bundle downloads in the saved help-example replies to the rows they use.
+
+`make help-examples-record` saves every reply the published help examples receive. Two of them
+are whole bundles: the HGNC complete set (about 20 MB) and GTR's release (a 176 MiB XML file and
+two tables). The examples read a handful of their rows, so this keeps each file's header and only
+the rows that the examples' words, or the other saved replies, name, as the case fixtures do.
+
+Usage: python3 scripts/help_examples_trim.py [FOLDER]
+"""
+import gzip
+import json
+import os
+import re
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, 'scripts'))
+from same_question_sweep import trim_hgnc  # noqa: E402
+
+FOLDER = os.path.join(ROOT, 'tests', 'replies', 'help-examples')
+CATALOG = os.path.join(ROOT, 'site', 'src', 'data', 'help.json')
+GTR = 'https://ftp.ncbi.nlm.nih.gov/pub/GTR/data/'
+TOKEN = re.compile(r'[A-Za-z0-9][A-Za-z0-9._-]*')
+ACCESSION = re.compile(r'^(gtr\d+)(\.\d+)?$')
+CHUNK = 1 << 20
+
+
+def tokens(text):
+    """Lower-case words, also split at dots, so GTR000006692.3 names GTR000006692."""
+    found = set()
+    for word in TOKEN.findall(text):
+        word = word.lower()
+        found.add(word)
+        found.update(part for part in word.split('.') if part)
+    return found
+
+
+def recordings(folder):
+    for directory, _, names in os.walk(folder):
+        for name in sorted(names):
+            if name.endswith('.json'):
+                path = os.path.join(directory, name)
+                with open(path) as handle:
+                    yield path, json.load(handle)
+
+
+def is_bundle(url):
+    return 'hgnc_complete_set' in url or url.startswith(GTR)
+
+
+def examples():
+    """Every published example's arguments."""
+    with open(CATALOG) as handle:
+        catalog = json.load(handle)
+    return [example for command in catalog['commands'] for example in command.get('examples') or ()]
+
+
+def words_of(folder):
+    """The words the examples and every saved reply other than a whole bundle carry."""
+    words = set()
+    for example in examples():
+        words |= tokens(' '.join(example))
+    for path, reply in recordings(folder):
+        if is_bundle(reply['url']):
+            continue
+        with open(path) as handle:
+            words |= tokens(handle.read())
+    return words
+
+
+def sidecar(path, exchange):
+    body = exchange['body']
+    return os.path.join(os.path.dirname(path), body['value']) if body['kind'] == 'sidecar' else None
+
+
+def body_text(path, exchange):
+    """The exchange's text and a writer that stores new text in the same form."""
+    binary = sidecar(path, exchange)
+    if binary is None:
+        def write(text):
+            exchange['body']['value'] = text
+        return exchange['body']['value'], write
+    with open(binary, 'rb') as handle:
+        data = handle.read()
+    zipped = data[:2] == b'\x1f\x8b'
+    text = (gzip.decompress(data) if zipped else data).decode('utf-8')
+
+    def write_binary(text):
+        data = text.encode('utf-8')
+        with open(binary, 'wb') as handle:
+            handle.write(gzip.compress(data, mtime=0) if zipped else data)
+    return text, write_binary
+
+
+def keep_rows(text, keep):
+    """The header (lines starting with #, or the first line) and rows with a kept cell."""
+    lines = text.split('\n')
+    kept = [lines[0]]
+    for line in lines[1:]:
+        if line.startswith('#') or tokens(line.replace('\t', ' ')) & keep:
+            kept.append(line)
+    return '\n'.join(line for line in kept if line) + '\n'
+
+
+def trim_xml(path, exchange, keep):
+    """Keep each GTRLabData block's lab and only the GTRLabTest elements of kept tests."""
+    binary = sidecar(path, exchange)
+    out = binary + '.trimmed'
+    test = re.compile(r'<GTRLabTest\b.*?</GTRLabTest>', re.S)
+    accession = re.compile(r'GTRAccession="([^"]+)"')
+    with gzip.open(binary, 'rt', encoding='utf-8') as source, \
+            gzip.open(out, 'wt', encoding='utf-8', compresslevel=9) as target:
+        buffer, header = '', True
+        while True:
+            chunk = source.read(CHUNK)
+            buffer += chunk
+            if header:
+                start = buffer.find('<GTRLabData')
+                if start < 0 and chunk:
+                    continue
+                start = len(buffer) if start < 0 else start
+                target.write(buffer[:start])
+                buffer, header = buffer[start:], False
+            while True:
+                end = buffer.find('</GTRLabData>')
+                if end < 0:
+                    break
+                end += len('</GTRLabData>')
+                block, buffer = buffer[:end], buffer[end:]
+                tests = [match for match in test.finditer(block)
+                         if (accession.search(match.group(0)) or [None, ''])[1].lower() in keep]
+                if tests:
+                    first = block.find('<GTRLabTest')
+                    last = block.rfind('</GTRLabTest>') + len('</GTRLabTest>')
+                    target.write(block[:first] + ''.join(m.group(0) for m in tests) + block[last:])
+            if not chunk:
+                target.write(buffer)
+                break
+    os.replace(out, binary)
+
+
+def trim_gtr(folder):
+    """Keep the GTR tests the GTR examples name by accession, gene symbol or condition."""
+    words = set()
+    for example in examples():
+        if 'gtr' in tokens(' '.join(example)):
+            words |= tokens(' '.join(example))
+    replies = {reply['url'][len(GTR):]: (path, reply) for path, reply in recordings(folder)
+               if reply['url'].startswith(GTR)}
+    if not replies:
+        return
+    keep = {match.group(1) for word in words for match in [ACCESSION.match(word)] if match}
+    relations = replies.get('test_condition_gene.txt')
+    if relations:
+        path, reply = relations
+        for exchange in reply['exchanges']:
+            text, _ = body_text(path, exchange)
+            lines = text.split('\n')
+            header = lines[0].lstrip('#').split('\t')
+            named = [header.index(name) for name in ('GTR_identifier', 'gene_symbol')]
+            for line in lines[1:]:
+                cells = line.split('\t')
+                if any(index < len(cells) and cells[index].lower() in words for index in named):
+                    keep.add(cells[0].split('.')[0].lower())
+    for name in ('test_condition_gene.txt', 'test_version.gz'):
+        if name in replies:
+            path, reply = replies[name]
+            for exchange in reply['exchanges']:
+                text, write = body_text(path, exchange)
+                write(keep_rows(text, keep))
+            with open(path, 'w') as handle:
+                json.dump(reply, handle, indent=2)
+    if 'gtr_ftp.xml.gz' in replies:
+        path, reply = replies['gtr_ftp.xml.gz']
+        for exchange in reply['exchanges']:
+            if sidecar(path, exchange):
+                trim_xml(path, exchange, keep)
+
+
+def main():
+    folder = sys.argv[1] if len(sys.argv) > 1 else FOLDER
+    words = words_of(folder)
+    for path, reply in recordings(folder):
+        if 'hgnc_complete_set' in reply['url']:
+            trim_hgnc(path, words)
+    trim_gtr(folder)
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

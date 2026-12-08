@@ -4,10 +4,10 @@
 //! example passes only with the setup that the page itself shows before it, such as
 //! `saved list add` before `saved delete` or `sync gtr` before a GTR search.
 //!
-//! By default each page replays its saved replies from `tests/replies/help-examples/<page>`, so
-//! no source outage can fail the docs check. `BIOMCP_HELP_EXAMPLES=live` runs the pages against
-//! the live sources (the nightly live check), and `BIOMCP_HELP_EXAMPLES=record` runs them live
-//! and replaces the saved replies (`make help-examples-record`).
+//! By default the pages replay the saved replies in `tests/replies/help-examples`, so no source
+//! outage can fail the docs check. `BIOMCP_HELP_EXAMPLES=live` runs them against the live sources
+//! (the nightly live check), and `BIOMCP_HELP_EXAMPLES=record` runs them live and saves their
+//! replies (`make help-examples-record`, which then trims the large bundles).
 use super::launch;
 use libtest_mimic::Trial;
 use serde_json::Value;
@@ -21,6 +21,8 @@ type Page = (String, Vec<Vec<String>>);
 const RETRY_PAUSE: std::time::Duration = std::time::Duration::from_secs(20);
 const SAVED_REPLIES: &str = "replies/help-examples";
 const REFRESH: &str = "make help-examples-record";
+/// A recording downloads whole bundles, such as GTR's 176 MiB XML release, on a busy machine.
+const RECORD_SECONDS: u64 = 1800;
 
 #[derive(Clone, Copy, PartialEq)]
 enum Mode {
@@ -51,48 +53,20 @@ fn mode() -> Result<Mode, String> {
 
 fn check() -> Result<(), String> {
     let mode = mode()?;
-    let catalog = std::fs::read(launch::checkout().join("../../site/src/data/help.json"))
-        .map_err(|error| error.to_string())?;
-    let catalog: Value = serde_json::from_slice(&catalog).map_err(|error| error.to_string())?;
-    let mut pages = pages_of(&catalog)?;
-    let env = launch::Environment::new().map_err(|error| error.to_string())?;
-    let saved = match run(&env, &["help".into(), "saved".into()], &[]) {
-        Ok(saved) => saved,
-        Err(Failure::NotRun(reason)) => return Err(format!("saved help was refused: {reason}")),
-        Err(Failure::Other(error)) => return Err(error),
-        Err(Failure::Missing) => return Err("saved help asked a source".into()),
-    };
-    pages.extend(pages_of(
-        saved.get("result").ok_or("saved help has no result")?,
-    )?);
-    pages.retain(|(_, examples)| !examples.is_empty());
-    if pages.is_empty() {
-        return Err("the help catalog contains no runnable examples".into());
-    }
-    let mut names: Vec<String> = pages.iter().map(|(name, _)| folder(name)).collect();
-    names.sort_unstable();
-    if let Some(pair) = names.windows(2).find(|pair| pair[0] == pair[1]) {
-        return Err(format!("two help pages share the folder name {}", pair[0]));
-    }
-    let root = match mode {
-        Mode::Record => {
-            let root = launch::checkout().join("../../tests").join(SAVED_REPLIES);
-            match std::fs::remove_dir_all(&root) {
-                Ok(()) => {}
-                Err(error) if error.kind() == std::io::ErrorKind::NotFound => {}
-                Err(error) => return Err(format!("{}: {error}", root.display())),
-            }
-            root
+    let pages = pages()?;
+    let (mut failures, keyed) = match mode {
+        Mode::Record => record(&pages),
+        Mode::Live => run_pages(&pages, |page, examples| {
+            run_page(page, examples, Replies::Live)
+        }),
+        Mode::Replay => {
+            let saved = launch::fixtures().join(SAVED_REPLIES);
+            run_pages(&pages, |page, examples| {
+                run_page(page, examples, Replies::Saved(&saved))
+            })
         }
-        _ => launch::fixtures().join(SAVED_REPLIES),
     };
-    let mut failures = if mode == Mode::Replay {
-        stale(&root, &names)?
-    } else {
-        Vec::new()
-    };
-    let (found, keyed) = run_pages(&pages, mode, &root);
-    failures.extend(found);
+    failures.sort();
     if !keyed.is_empty() {
         use std::io::Write as _;
         let _ = writeln!(
@@ -120,205 +94,143 @@ fn check() -> Result<(), String> {
     }
 }
 
-/// Saved replies for help pages the catalog no longer shows, which nothing else would read.
-fn stale(root: &Path, names: &[String]) -> Result<Vec<String>, String> {
-    let entries = match std::fs::read_dir(root) {
-        Ok(entries) => entries,
-        Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(Vec::new()),
-        Err(error) => return Err(format!("{}: {error}", root.display())),
+/// Every help page with examples: the published catalog's, then saved help's.
+fn pages() -> Result<Vec<Page>, String> {
+    let catalog = std::fs::read(launch::checkout().join("../../site/src/data/help.json"))
+        .map_err(|error| error.to_string())?;
+    let catalog: Value = serde_json::from_slice(&catalog).map_err(|error| error.to_string())?;
+    let mut pages = pages_of(&catalog)?;
+    let env = launch::Environment::new().map_err(|error| error.to_string())?;
+    let saved = match run(&env, &["help".into(), "saved".into()], &[]) {
+        Ok(saved) => saved,
+        Err(Failure::NotRun(reason)) => return Err(format!("saved help was refused: {reason}")),
+        Err(Failure::Other(error)) => return Err(error),
+        Err(Failure::Missing) => return Err("saved help asked a source".into()),
     };
-    let mut stale = Vec::new();
-    for entry in entries {
-        let name = entry.map_err(|error| error.to_string())?.file_name();
-        let name = name.to_string_lossy();
-        if !names.iter().any(|known| *known == name) {
-            stale.push(format!(
-                "tests/{SAVED_REPLIES}/{name} saves replies for no published help page; \
-                 refresh them with `{REFRESH}`"
-            ));
-        }
+    pages.extend(pages_of(
+        saved.get("result").ok_or("saved help has no result")?,
+    )?);
+    pages.retain(|(_, examples)| !examples.is_empty());
+    if pages.is_empty() {
+        return Err("the help catalog contains no runnable examples".into());
     }
-    Ok(stale)
+    Ok(pages)
 }
 
+/// What one page leaves: its failures, its key refusals, and a recording's folder.
+type Outcome = (Vec<String>, Vec<String>, Option<tempfile::TempDir>);
+
 /// Deal the pages round-robin to a fixed set of workers; each returns its own findings.
-fn run_pages(pages: &[Page], mode: Mode, root: &Path) -> (Vec<String>, Vec<String>) {
+fn run_pages_keeping(
+    pages: &[Page],
+    each: impl Fn(&str, &[Vec<String>]) -> Outcome + Sync,
+) -> Outcomes {
     std::thread::scope(|scope| {
+        let each = &each;
         let workers: Vec<_> = (0..PARALLEL_PAGES)
             .map(|worker| {
                 let share: Vec<&Page> = pages.iter().skip(worker).step_by(PARALLEL_PAGES).collect();
                 scope.spawn(move || {
-                    let mut failed = Vec::new();
-                    let mut skipped = Vec::new();
+                    let mut found = (Vec::new(), Vec::new(), Vec::new());
                     for (page, examples) in share {
-                        let (f, k) = match mode {
-                            Mode::Record => record_page(page, examples, &root.join(folder(page))),
-                            Mode::Live => run_page(page, examples, Replies::Live),
-                            Mode::Replay => {
-                                run_page(page, examples, Replies::Saved(&root.join(folder(page))))
-                            }
-                        };
-                        failed.extend(f);
-                        skipped.extend(k);
+                        let (failed, keyed, kept) = each(page, examples);
+                        found.0.extend(failed);
+                        found.1.extend(keyed);
+                        found.2.extend(kept);
                     }
-                    (failed, skipped)
+                    found
                 })
             })
             .collect();
-        let mut failures = Vec::new();
-        let mut keyed = Vec::new();
+        let mut found = (Vec::new(), Vec::new(), Vec::new());
         for worker in workers {
             match worker.join() {
-                Ok((f, k)) => {
-                    failures.extend(f);
-                    keyed.extend(k);
+                Ok((failed, keyed, kept)) => {
+                    found.0.extend(failed);
+                    found.1.extend(keyed);
+                    found.2.extend(kept);
                 }
-                Err(_) => failures.push("a help-example worker stopped".to_owned()),
+                Err(_) => found.0.push("a help-example worker stopped".to_owned()),
             }
         }
-        (failures, keyed)
+        found
     })
 }
 
-/// The saved-reply folder of a help page: its words joined by hyphens, or `help` for the root.
-fn folder(page: &str) -> String {
-    if page.is_empty() {
-        "help".to_owned()
-    } else {
-        page.replace(' ', "-")
-    }
+/// All pages' failures, key refusals and recording folders.
+type Outcomes = (Vec<String>, Vec<String>, Vec<tempfile::TempDir>);
+
+fn run_pages(
+    pages: &[Page],
+    each: impl Fn(&str, &[Vec<String>]) -> (Vec<String>, Vec<String>) + Sync,
+) -> (Vec<String>, Vec<String>) {
+    let (failures, keyed, _) = run_pages_keeping(pages, |page, examples| {
+        let (failed, keyed) = each(page, examples);
+        (failed, keyed, None)
+    });
+    (failures, keyed)
 }
 
-/// Record one page live into a scratch folder and keep it only when every example passed, so a
-/// passing outage never becomes a saved reply. Two more tries absorb such an outage.
-fn record_page(page: &str, examples: &[Vec<String>], target: &Path) -> (Vec<String>, Vec<String>) {
-    let mut outcome = (vec![format!("help {page}: not recorded")], Vec::new());
+/// Record every page live and save the replies of the pages whose examples all answered. When
+/// every page answered, the saved replies are replaced; otherwise the answered pages' replies
+/// are written over the old ones and the failures are reported, so a rerun can finish the rest.
+fn record(pages: &[Page]) -> (Vec<String>, Vec<String>) {
+    let (mut failures, keyed, kept) = run_pages_keeping(pages, record_page);
+    let saved = launch::checkout().join("../../tests").join(SAVED_REPLIES);
+    if failures.is_empty() {
+        match std::fs::remove_dir_all(&saved) {
+            Ok(()) => {}
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => {}
+            Err(error) => failures.push(format!("{}: {error}", saved.display())),
+        }
+    }
+    let written = kept.iter().try_for_each(|page| {
+        copy_tree(page.path(), &saved)?;
+        // Replay reads this as today, so recorded publisher dates never age past their limits.
+        std::fs::write(saved.join("today.txt"), format!("{}\n", today()))
+    });
+    if let Err(error) = written {
+        failures.push(format!("{}: {error}", saved.display()));
+    }
+    (failures, keyed)
+}
+
+/// Record one page live, each example into its own folder because a recording folder accepts
+/// one process, and keep the merged folder only when every example answered, so a passing
+/// outage never becomes a saved reply. Two more tries absorb such an outage.
+fn record_page(page: &str, examples: &[Vec<String>]) -> Outcome {
+    let mut outcome = (vec![format!("help {page}: not recorded")], Vec::new(), None);
     for attempt in 0..3 {
         if attempt > 0 {
             std::thread::sleep(RETRY_PAUSE);
         }
         let scratch = match tempfile::Builder::new().prefix("biomcp-help-").tempdir() {
             Ok(scratch) => scratch,
-            Err(error) => return (vec![format!("help {page}: {error}")], Vec::new()),
+            Err(error) => return (vec![format!("help {page}: {error}")], Vec::new(), None),
         };
-        let folder = scratch.path().join("replies");
-        // The command creates its recording folder but not that folder's parent.
-        if let Err(error) = std::fs::create_dir_all(&folder) {
-            return (vec![format!("help {page}: {error}")], Vec::new());
+        let (failed, keyed) = run_page(page, examples, Replies::Recording(scratch.path()));
+        if !failed.is_empty() {
+            outcome = (failed, keyed, None);
+            continue;
         }
-        outcome = run_page(page, examples, Replies::Recording(&folder));
-        if outcome.0.is_empty() {
-            if let Err(error) = keep(&folder, target, examples) {
-                outcome.0.push(format!("help {page}: {error}"));
-            }
-            break;
-        }
+        let merged = tempfile::Builder::new()
+            .prefix("biomcp-help-")
+            .tempdir()
+            .and_then(|merged| {
+                for index in 0..examples.len() {
+                    let example = scratch.path().join(index.to_string());
+                    if example.exists() {
+                        copy_tree(&example, merged.path())?;
+                    }
+                }
+                Ok(merged)
+            });
+        return match merged {
+            Ok(merged) => (failed, keyed, Some(merged)),
+            Err(error) => (vec![format!("help {page}: {error}")], keyed, None),
+        };
     }
     outcome
-}
-
-/// Move a page's recordings into the saved replies with the day they were recorded, which
-/// replay reads as today so recorded publisher dates never age past their limits.
-fn keep(folder: &Path, target: &Path, examples: &[Vec<String>]) -> std::io::Result<()> {
-    let mut any = false;
-    for index in 0..examples.len() {
-        let example = folder.join(index.to_string());
-        if example.exists() {
-            copy_tree(&example, target)?;
-            any = true;
-        }
-    }
-    if any {
-        trim_hgnc(target, examples)?;
-        std::fs::write(target.join("today.txt"), format!("{}\n", today()))?;
-    }
-    Ok(())
-}
-
-/// Keep the HGNC complete set's header and only the rows whose symbols the page's commands or
-/// its other saved replies name, as the case fixtures do; the whole set is about 20 MB.
-fn trim_hgnc(target: &Path, examples: &[Vec<String>]) -> std::io::Result<()> {
-    let hgnc = target.join("hgnc");
-    let Ok(entries) = std::fs::read_dir(&hgnc) else {
-        return Ok(());
-    };
-    let mut sets = Vec::new();
-    for entry in entries {
-        let path = entry?.path();
-        let text = std::fs::read_to_string(&path).unwrap_or_default();
-        if text.contains("hgnc_complete_set") {
-            sets.push(path);
-        }
-    }
-    if sets.is_empty() {
-        return Ok(());
-    }
-    let mut words = std::collections::BTreeSet::new();
-    let mut add = |text: &str| {
-        for word in text.split(|c: char| !(c.is_ascii_alphanumeric() || c == '-' || c == '.')) {
-            if !word.is_empty() {
-                words.insert(word.to_ascii_lowercase());
-            }
-        }
-    };
-    examples.iter().flatten().for_each(|arg| add(arg));
-    let mut others = Vec::new();
-    files(target, &mut others)?;
-    for path in others.iter().filter(|path| !sets.contains(path)) {
-        add(&String::from_utf8_lossy(&std::fs::read(path)?));
-    }
-    for path in sets {
-        let mut reply: Value = serde_json::from_slice(&std::fs::read(&path)?)?;
-        if let Some(exchanges) = reply.get_mut("exchanges").and_then(Value::as_array_mut) {
-            for body in exchanges
-                .iter_mut()
-                .filter_map(|e| e.pointer_mut("/body/value"))
-            {
-                if let Some(text) = body.as_str() {
-                    *body = Value::String(hgnc_rows(text, &words));
-                }
-            }
-        }
-        std::fs::write(&path, serde_json::to_vec_pretty(&reply)?)?;
-    }
-    Ok(())
-}
-
-fn hgnc_rows(text: &str, words: &std::collections::BTreeSet<String>) -> String {
-    let mut lines = text.lines();
-    let Some(header) = lines.next() else {
-        return text.to_owned();
-    };
-    let names: Vec<usize> = header
-        .split('\t')
-        .enumerate()
-        .filter(|(_, name)| ["symbol", "alias_symbol", "prev_symbol"].contains(name))
-        .map(|(index, _)| index)
-        .collect();
-    let mut kept = vec![header];
-    kept.extend(lines.filter(|line| {
-        let cells: Vec<&str> = line.split('\t').collect();
-        names
-            .iter()
-            .filter_map(|index| cells.get(*index))
-            .any(|cell| {
-                cell.split('|')
-                    .any(|name| words.contains(&name.trim_matches('"').to_ascii_lowercase()))
-            })
-    }));
-    kept.join("\n") + "\n"
-}
-
-fn files(folder: &Path, found: &mut Vec<std::path::PathBuf>) -> std::io::Result<()> {
-    for entry in std::fs::read_dir(folder)? {
-        let path = entry?.path();
-        if path.is_dir() {
-            files(&path, found)?;
-        } else {
-            found.push(path);
-        }
-    }
-    Ok(())
 }
 
 fn copy_tree(from: &Path, to: &Path) -> std::io::Result<()> {
@@ -365,13 +277,11 @@ fn today() -> String {
 enum Replies<'a> {
     Live,
     Saved(&'a Path),
-    /// A scratch folder that a live run records into.
+    /// A scratch folder that a live run records into, one subfolder per example.
     Recording(&'a Path),
 }
 
 impl Replies<'_> {
-    /// The global options for one example; each recorded example gets its own folder, because
-    /// a recording folder accepts one process.
     fn globals(self, env: &launch::Environment, example: usize) -> Vec<String> {
         match self {
             Self::Live => Vec::new(),
@@ -396,6 +306,15 @@ fn run_page(
         Ok(env) => env,
         Err(error) => return (vec![format!("help {page}: {error}")], keyed),
     };
+    if let Replies::Recording(folder) = replies {
+        let config = serde_json::json!({
+            "command_timeout_seconds": RECORD_SECONDS,
+            "sync_timeout_seconds": RECORD_SECONDS,
+        });
+        if let Err(error) = std::fs::create_dir_all(folder).and_then(|()| env.config(&config)) {
+            return (vec![format!("help {page}: {error}")], keyed);
+        }
+    }
     let live = matches!(replies, Replies::Live);
     for (index, example) in examples.iter().enumerate() {
         let shown = format!("help {page}: biomcp {}", example.join(" "));
@@ -423,7 +342,7 @@ fn run_page(
             Err(Failure::NotRun(reason)) if live || reason == "no-key" => {
                 keyed.push(format!("{shown} ({reason})"));
             }
-            Err(Failure::NotRun(reason)) => failures.push(format!("{shown}: saved reply {reason}")),
+            Err(Failure::NotRun(reason)) => failures.push(format!("{shown}: {reason}")),
             Err(Failure::Other(error)) => failures.push(format!("{shown}: {error}")),
         }
     }
