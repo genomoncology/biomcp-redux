@@ -62,7 +62,7 @@ fn header(id: &str, rows: &[(&str, Component)]) -> Result<DrugHeader, BadReply> 
             })
             .map(text)
             .transpose()?,
-        url: Some(text(&format!("https://mychem.info/v1/chem/{id}"))?),
+        url: Some(text(&super::by_key::url(id))?),
     })
 }
 /// One page, with the native evidence for each mapped item.

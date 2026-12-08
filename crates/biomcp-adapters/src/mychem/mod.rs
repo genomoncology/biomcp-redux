@@ -19,6 +19,7 @@ pub static SPEC: SourceSpec = SourceSpec {
     deadline: Duration::from_secs(15),
     command_budget: None,
 };
+mod by_key;
 mod chembl_names;
 mod links;
 mod map;
@@ -219,8 +220,10 @@ pub fn get_scope(input: &str) -> Option<&'static str> {
 pub fn get(leg: &Leg<'_>, id: &str) -> Result<crate::Mapped<DrugDocument>, RequestError> {
     let segment = PathSegment::new(id).map_err(RequestError::Input)?;
     let fields = crate::drug_sources::components::allowed_fields(leg, CARD_FIELDS);
-    let (reply, received) = leg
-        .call(
+    let (reply, received) = if by_key::keyed(id) {
+        by_key::get(leg, id, &fields)?
+    } else {
+        leg.call(
             &GET.clone().with_segments(&[segment]),
             biomcp_fetch::Input::Params(&[("fields", Arg::Text(&fields))]),
             Read::<raw::Hit>::json().check(&|hit| {
@@ -231,7 +234,8 @@ pub fn get(leg: &Leg<'_>, id: &str) -> Result<crate::Mapped<DrugDocument>, Reque
                 }
             }),
         )
-        .map(|received| (received.value, received.meta))?;
+        .map(|received| (received.value, received.meta))?
+    };
     let mut card =
         map::card(reply, leg).map_err(|_| biomcp_fetch::bad_reply(Source::Mychem, None))?;
     card.value.card.retrieved = crate::drug_sources::received_date(received.fetched);

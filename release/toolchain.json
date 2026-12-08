@@ -65,6 +65,7 @@
   },
   "cosign": "v3.1.4",
   "twine": "7.0.0",
+  "uv": "0.13.5",
   "runtime-zlib": {
     "snapshot": "20261109T000000Z",
     "suite": "trixie-security",
