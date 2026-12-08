@@ -51,6 +51,28 @@ fn resolve_parts_from(
     unsettled: &mut bool,
     products: bool,
 ) -> Vec<Outcome> {
+    let mut products_only = false;
+    let outs = resolve_named(cx, queries, unsettled, products, &mut products_only);
+    // A name that opened no drug record of its own may be a combination product's (1420 review).
+    if products
+        && queries.first().is_some_and(super::combination::applies)
+        && outs
+            .first()
+            .is_some_and(|out| super::combination::unopened(out, products_only))
+        && let Some(parts) = super::combination::parts(cx, queries, unsettled)
+    {
+        return parts;
+    }
+    outs
+}
+
+fn resolve_named(
+    cx: &Ctx<'_>,
+    queries: &[DrugGet],
+    unsettled: &mut bool,
+    products: bool,
+    products_only: &mut bool,
+) -> Vec<Outcome> {
     let Some(query) = queries.first() else {
         return Vec::new();
     };
@@ -66,6 +88,9 @@ fn resolve_parts_from(
     };
     let (mut discovery, mut candidates, mychem) =
         discover(cx, (query, queries), &search, product, unsettled);
+    *products_only = mychem
+        .as_ref()
+        .is_some_and(name_pages::MychemNames::products_only);
     let names = mychem.as_ref().filter(|_| products);
     if let Some(outs) = as_ingredient_parts(cx, queries, names, &candidates, unsettled) {
         return outs;
@@ -437,7 +462,7 @@ fn as_ingredient_parts(
 }
 
 /// Every part of the query, asked by another name, without a second product redirect.
-fn renamed_parts(
+pub(super) fn renamed_parts(
     cx: &Ctx<'_>,
     queries: &[DrugGet],
     name: &str,
@@ -560,7 +585,7 @@ fn as_ingredient(
 
 /// Say partial, pointing at the name resolution's reason, when the opened record is not the
 /// one the name asked for and no other record settles it.
-pub(in crate::drug) fn unsettled_reason(out: &mut Outcome) {
+pub(super) fn unsettled_reason(out: &mut Outcome) {
     if out.status() == Status::Complete {
         status::item(out, true, false, true);
     }
@@ -580,7 +605,7 @@ fn annotate(body: &mut ReplyData, resolution: DrugNameResolution) -> bool {
     true
 }
 
-fn header_mut(body: &mut ReplyData) -> Option<&mut DrugHeader> {
+pub(super) fn header_mut(body: &mut ReplyData) -> Option<&mut DrugHeader> {
     Some(match body {
         ReplyData::DrugCard {
             body: Some(body), ..

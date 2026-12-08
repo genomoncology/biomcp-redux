@@ -1,4 +1,5 @@
 //! Resolve drug names to exact source records.
+mod combination;
 #[path = "name_pages.rs"]
 mod name_pages;
 mod named;
