@@ -108,6 +108,26 @@ fn reviewed_absence(entry: &Site) -> bool {
 }
 const REVIEWED_ABSENCES: &[(&str, &str)] = &[
     (
+        "crates/biomcp-query/src/drug/resolver.rs",
+        "molecule: and_then ( | base | Text : : new ( base ) . ok ( )",
+    ),
+    (
+        "crates/biomcp-query/src/drug/resolver.rs",
+        "structure: fn structure ( read : & PhraseRead ) - > Stated { let Ok ( page ) = & read . result else { return Stated : :",
+    ),
+    (
+        "crates/biomcp-query/src/pgx/names.rs",
+        "clinpgx: ( & name . as_str ( ) . to_lowercase ( ) ) . ok ( )",
+    ),
+    (
+        "crates/biomcp-query/src/pgx/names.rs",
+        "cpic_name: row | Text : : new ( & row . name ) . ok ( )",
+    ),
+    (
+        "crates/biomcp-query/src/pgx/names.rs",
+        "widen: filter_map ( | base | Text : : new ( base ) . ok ( )",
+    ),
+    (
         "crates/biomcp-query/src/drug/name_gather.rs",
         "molecule_form: and_then ( | base | Text : : new ( base ) . ok ( )",
     ),
