@@ -10,7 +10,6 @@ mod dsc;
 mod ema;
 mod fda_list;
 mod label_application;
-mod label_brand;
 mod label_choice;
 mod label_elsewhere;
 pub(crate) mod markets;

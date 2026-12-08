@@ -184,7 +184,10 @@ fn note(out: &mut Outcome, sentence: &str) {
         Some(hint) => format!("{hint}; {sentence}"),
         None => sentence.to_owned(),
     };
-    if let Ok(hint) = hint.parse() {
-        body.hint = Some(hint);
-    }
+    // A sentence that cannot form reply text leaves the hint as it was; the status and the
+    // next reads already carry the finding.
+    body.hint = match hint.parse() {
+        Ok(hint) => Some(hint),
+        Err(_) => body.hint.take(),
+    };
 }

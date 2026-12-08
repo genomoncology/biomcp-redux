@@ -39,7 +39,7 @@ impl LabelFallback {
                 [application] => {
                     let cx = &within(cx, deadline.remaining());
                     return read_brand(cx, queries, input, application, evidence)
-                        .or_else(|| crate::drug::label_brand::read(cx, queries, application));
+                        .or_else(|| super::label_brand::read(cx, queries, application, evidence));
                 }
                 [] => {
                     self.research_names =

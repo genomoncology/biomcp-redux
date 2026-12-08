@@ -21,6 +21,7 @@ pub static SPEC: SourceSpec = SourceSpec {
 mod admit;
 mod excerpt_text;
 mod excerpts;
+mod label_identity;
 mod map;
 mod page;
 mod raw;
