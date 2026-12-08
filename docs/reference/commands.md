@@ -35,6 +35,7 @@ Commands:
   key         Register and manage source credentials without showing values.
   serve       Serve MCP over standard input or HTTP.
   schema      List every schema identity and description with biomcp schema, or print one schema artifact with biomcp schema ID.
+  saved       Keep searches, lists of records and notes in saved.sqlite in the data folder; a cache clean or upgrade keeps them.
   help        Describe commands and their arguments.
 
 Options:
@@ -90,6 +91,7 @@ store: Manage local cached replies and snapshots.
 key: Register and manage source credentials without showing values.
 serve: Serve MCP over standard input or HTTP.
 schema: List every schema identity and description with biomcp schema, or print one schema artifact with biomcp schema ID.
+saved: Keep searches, lists of records and notes in saved.sqlite in the data folder; a cache clean or upgrade keeps them.
 help: Describe commands and their arguments.
 Listed choices accept any letter case; replies use their listed spelling.
 Options are local to the command and independent of source selection.
