@@ -23,4 +23,5 @@ pub(super) struct Names {
     pub spl_set_id: Option<Field<Vec<Field<DrugId>>>>,
     pub application_number: Option<Field<Vec<Field<NativeText>>>>,
     pub is_original_packager: Option<Field<Vec<Field<bool>>>>,
+    pub route: Option<Field<Vec<Field<NativeText>>>>,
 }

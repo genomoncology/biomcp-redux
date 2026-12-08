@@ -6,7 +6,8 @@ Generation checks compatibility before writing. No baseline update occurs.
 With --changed, as the landing gate runs it (0997), compare only when the branch changed
 the comparison's inputs since it left main: the reply types and their checked-in schemas
 (crates/biomcp-types/), the baseline and reviews (release/schema-*), this script, or the
-workspace manifest, lock file, toolchain or Makefile. When no base can be found it compares.
+workspace manifest, lock file, toolchain or Makefile. When no base can be found, or HEAD is the
+base itself, as main is at release, it compares (1415).
 """
 import argparse
 import hashlib
@@ -38,6 +39,12 @@ def changed():
     except subprocess.CalledProcessError as error:
         detail = os.fsdecode(error.stderr or b"").strip()
         print(f"schema-release: no base from {BASE_REF} ({detail}); comparing", flush=True)
+        return True
+    head = subprocess.run(["git", "rev-parse", "HEAD"], check=True, capture_output=True,
+                          text=True).stdout.strip()
+    if base == head:
+        print(f"schema-release: HEAD is {BASE_REF} itself, so no branch narrows the inputs; comparing",
+              flush=True)
         return True
     paths = [os.fsdecode(path) for path in listed.split(b"\0") if path]
     inputs = [path for path in paths if path in WORKSPACE_FILES or path.startswith(INPUTS)]

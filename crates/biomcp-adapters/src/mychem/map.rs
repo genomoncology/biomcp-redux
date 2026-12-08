@@ -45,6 +45,7 @@ fn header(id: &str, rows: &[(&str, Component)]) -> Result<DrugHeader, BadReply> 
         version: None,
         effective_date: None,
         application_numbers: Box::default(),
+        route: Box::default(),
         name: rows
             .iter()
             .find_map(|(_, c)| name(c))
@@ -62,7 +63,7 @@ fn header(id: &str, rows: &[(&str, Component)]) -> Result<DrugHeader, BadReply> 
             })
             .map(text)
             .transpose()?,
-        url: Some(text(&format!("https://mychem.info/v1/chem/{id}"))?),
+        url: Some(text(&super::by_key::url(id))?),
     })
 }
 /// One page, with the native evidence for each mapped item.

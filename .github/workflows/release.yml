@@ -129,9 +129,10 @@ jobs:
         if: matrix.platform == 'manylinux_2_28_x86_64'
         run: |
           cargo install cargo-deny --version "${{ steps.tools.outputs.cargo_deny }}" --locked
+          python -m pip install "uv==${{ steps.tools.outputs.uv }}"
           df -h . "${TMPDIR:-/tmp}"
           trap 'df -h . "${TMPDIR:-/tmp}"' EXIT
-          make fmt lint test docs-check
+          make fmt lint test docs-check plain-cli-build mcp-interop
           du -sh target/debug
           cargo clean --profile dev
       - name: Build native artifacts

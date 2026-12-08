@@ -2,6 +2,8 @@
 #[path = "alias_lookup.rs"]
 mod alias_lookup;
 pub(super) use alias_lookup::names;
+#[path = "label_brand.rs"]
+mod label_brand;
 mod label_fallback;
 #[path = "name_evidence.rs"]
 pub(super) mod name_evidence;
