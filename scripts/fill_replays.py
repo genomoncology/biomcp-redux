@@ -164,24 +164,33 @@ def rerecord(binary, replay, case, work, kept):
         if not step.get('run'):
             continue
         args = [str(arg) for arg in step['run']]
-        folder = work / f'record-{at}'
-        done = subprocess.run([binary, '--record', str(folder), *args],
-                              capture_output=True, env=environment(home), timeout=600)
+        # A provider slow on a request it has not seen, as Europe PMC was on a new name group,
+        # is asked once more; the try that answered is the one kept.
+        for attempt in range(2):
+            folder = work / f'record-{at}-{attempt}'
+            done = subprocess.run([binary, '--record', str(folder), *args],
+                                  capture_output=True, env=environment(home), timeout=600)
+            try:
+                reply = json.loads(done.stdout)
+            except ValueError:
+                reply = None
+            timed_out = reply is not None and any(
+                source.get('reason') == 'deadline-exceeded' for source in reply.get('sources') or [])
+            if not timed_out:
+                break
         print(f'## step {at} exit={done.returncode} {" ".join(args)}', flush=True)
-        try:
-            reply = json.loads(done.stdout)
-        except ValueError:
-            reply = None
         if reply is not None and done.returncode != 0:
             print('   reply ' + json.dumps(summary(reply))[:3000], flush=True)
         for key, expected, actual in differences(step, reply):
             print(f'   differs {key} {json.dumps(expected)[:400]} -> {json.dumps(actual)[:400]}')
-        for path in sorted(folder.rglob('*.json')) if folder.is_dir() else ():
-            relative = path.relative_to(folder)
-            if relative in seen or relative.parts[0] in UNKEPT:
-                continue
-            seen.add(relative)
-            kept[(str(replay), relative)] = (replay.relative_to(REPLIES) / relative, path)
+        # The answering try first; an earlier try's replies stand for what the cache then served.
+        for tried in sorted(work.glob(f'record-{at}-*'), reverse=True):
+            for path in sorted(tried.rglob('*.json')):
+                relative = path.relative_to(tried)
+                if relative in seen or relative.parts[0] in UNKEPT:
+                    continue
+                seen.add(relative)
+                kept[(str(replay), relative)] = (replay.relative_to(REPLIES) / relative, path)
     print(f'   replace {replay.relative_to(REPLIES)} {len(seen)} replies', flush=True)
 
 

@@ -11,10 +11,10 @@
         "/status": "complete",
         "/page/total": 100,
         "/page/pool/size": 100,
-        "/sources/2/source": "europepmc",
-        "/sources/2/count": 1178,
-        "/sources/3/source": "semantic-scholar",
-        "/sources/3/notices/0/message": "Semantic Scholar was searched once per drug name. Its counts per name (\"Imcgp100\" 7, \"Kimmtrak\" 3, \"tebentafusp\" 25, \"Tebentafusp-tebn\" 24) overlap, so BioMCP does not add them; the page total counts the distinct articles read."
+        "/sources/8/source": "europepmc",
+        "/sources/8/count": 1198,
+        "/sources/9/source": "semantic-scholar",
+        "/sources/9/notices/0/message": "Semantic Scholar was searched once per drug name. Its counts per name (\"Imcgp100\" 7, \"Kimmtrak\" 3, \"tebentafusp\" 25, \"Tebentafusp-tebn\" 24) overlap, so BioMCP does not add them; the page total counts the distinct articles read."
       }
     }
   ]

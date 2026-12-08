@@ -4,10 +4,10 @@
   "url": "https://api.fda.gov/drug/label.json?search=indications_and_usage%3A%22Gavreto%22&limit=1&sort=effective_time%3Adesc",
   "exchanges": [
     {
-      "fetched": 1796746740,
+      "fetched": 1796747027,
       "status": 200,
       "content_type": "application/json; charset=utf-8",
-      "delay_ms": 393,
+      "delay_ms": 382,
       "retry_after_ms": null,
       "body": {
         "kind": "json",
