@@ -42,10 +42,7 @@ pub(super) fn search(cx: &Ctx<'_>, q: &DiagnosticSearch) -> Outcome {
                     cx.fresh,
                 );
             }
-            {
-                let unavailable = false;
-                crate::status::item(&mut out, true, false, unavailable);
-            };
+            crate::status::item(&mut out, true, false, false);
             out.problems.extend(page.problems);
             out.page = Some(PageInfo {
                 offset: q.offset(),
@@ -61,9 +58,7 @@ pub(super) fn search(cx: &Ctx<'_>, q: &DiagnosticSearch) -> Outcome {
                 snapshot: page.info.content_revision.clone(),
             })
             .with_query(echo.clone());
-            if page.total == 0 {
-                other = spellings(cx, &q, &leg, deadline, &mut out);
-            }
+            other = spellings(cx, &q, &leg, deadline, &mut out, page.total);
             None
         }
         Err(error) => Some(error),
@@ -73,10 +68,7 @@ pub(super) fn search(cx: &Ctx<'_>, q: &DiagnosticSearch) -> Outcome {
     if error.is_none() && q.biomarker().is_some() {
         source.guide(fda_cdx::BIOMARKER_SCOPE);
     }
-    let other = other.map(|(message, hgnc)| {
-        source.guide(message);
-        hgnc
-    });
+    let other = other.map(|(text, hgnc)| (source.guide(text), hgnc).1);
     if matches!(source.state, SourceState::Stale) && out.status() == Status::Complete {
         crate::status::item(&mut out, true, false, true);
     }
@@ -104,8 +96,9 @@ fn spellings(
     cdx: &biomcp_fetch::Leg<'_>,
     deadline: biomcp_fetch::Deadline<'_>,
     out: &mut Outcome,
+    total: u64,
 ) -> Option<(String, biomcp_types::SourceOutcome)> {
-    let asked = q.biomarker()?;
+    let asked = q.biomarker().filter(|_| total == 0)?;
     let leg = cx.fetch.leg(&hgnc::SPEC, deadline).fresh(cx.fresh);
     let resolved = gene::resolve(&leg, &GeneInput::Text(asked.clone()));
     let report = status::source(Source::Hgnc, leg.finish(), resolved.as_ref().err().copied());
