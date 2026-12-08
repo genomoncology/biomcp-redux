@@ -4,17 +4,19 @@
 use crate::{Ctx, Outcome, status};
 use biodata::{DrugId, Text};
 use biomcp_adapters::drugsfda;
-use biomcp_types::{DrugGet, DrugNameMatch, ReplyData, Source, SourceOutcome, Status};
+use biomcp_types::{DrugGet, DrugNameMatch, DrugSection, ReplyData, Source, SourceOutcome, Status};
 
 /// Read the ingredient's label for a brand whose one Drugs@FDA application has no openFDA
-/// label. Only the application's products that carry the brand count, and only when they
-/// agree on one ingredient list; anything else gives no fallback.
+/// label; label reads only. Only the application's products that carry the brand count, and
+/// only when they agree on one ingredient list; anything else gives no fallback.
 pub(super) fn read(
     cx: &Ctx<'_>,
     queries: &[DrugGet],
     application: &DrugId,
 ) -> Option<Vec<Outcome>> {
-    let query = queries.first()?;
+    let query = queries
+        .first()
+        .filter(|query| query.sections().contains(&DrugSection::Label))?;
     let typed = query.input();
     let command = cx.fetch.command_deadline(cx.budget);
     let leg = cx
