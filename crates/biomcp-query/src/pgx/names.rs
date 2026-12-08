@@ -10,6 +10,9 @@ use biomcp_adapters::{Mapped, clinpgx, cpic};
 use biomcp_fetch::{Deadline, Leg, RequestError};
 use biomcp_types::{PgxSearch, ReplyData, Source, SourceNotice};
 
+/// One ClinPGx clinical annotation read.
+pub(super) type Annotations = Result<Mapped<Vec<PgxAnnotationHeader>>, RequestError>;
+
 /// Most other names sent to ClinPGx, one request each, when CPIC does not list the drug.
 const CLINPGX_NAMES: usize = 4;
 
@@ -86,7 +89,7 @@ impl Widened {
     pub(super) fn cpic_name(&self) -> Option<Text> {
         self.cpic
             .as_ref()
-            .and_then(|row| Text::new(&*row.name).ok())
+            .and_then(|row| Text::new(&row.name).ok())
     }
 
     /// The question stays open: the lookup or CPIC's list did not finish, or the names matched
@@ -144,8 +147,8 @@ impl Widened {
         &self,
         leg: &Leg<'_>,
         query: &PgxSearch,
-    ) -> Option<(Result<Mapped<Vec<PgxAnnotationHeader>>, RequestError>, Box<str>)> {
-        let answered = |reply: &Result<Mapped<Vec<PgxAnnotationHeader>>, RequestError>| {
+    ) -> Option<(Annotations, Box<str>)> {
+        let answered = |reply: &Annotations| {
             !matches!(reply, Ok(rows) if rows.value.is_empty())
         };
         if let Some(row) = &self.cpic
@@ -173,5 +176,54 @@ impl Widened {
             }
         }
         None
+    }
+}
+
+/// When the typed name finds no ClinPGx annotation, look up the drug's other names and ask
+/// again; the lookup and the name that answered, when one did.
+pub(super) fn clinpgx_widen<'a>(
+    cx: &Ctx<'a>,
+    deadline: Deadline<'a>,
+    (query, chemical): (&PgxSearch, bool),
+    (cpic_leg, leg): (Option<&Leg<'_>>, &Leg<'_>),
+    reply: &mut Annotations,
+) -> Option<(Widened, Option<Box<str>>)> {
+    let drug = query.drug()?;
+    if chemical || query.variant().is_some() || !matches!(reply, Ok(rows) if rows.value.is_empty())
+    {
+        return None;
+    }
+    let found = widen(cx, deadline, drug, cpic_leg);
+    let mut answered_as = None;
+    if let Some((other, name)) = found.clinpgx(leg, query) {
+        answered_as = other.is_ok().then_some(name);
+        *reply = other;
+    }
+    Some((found, answered_as))
+}
+
+impl Widened {
+    /// Put the lookups' rows first and say on the ClinPGx row, the last, which name answered or
+    /// which names were tried.
+    pub(super) fn disclose_clinpgx(
+        mut self,
+        out: &mut Outcome,
+        drug: &Text,
+        (answered_as, empty): (Option<&str>, bool),
+    ) {
+        out.sources
+            .splice(0..0, std::mem::take(&mut self.lookups.sources));
+        status::append(&mut out.problems, std::mem::take(&mut self.lookups.problems));
+        let at = out.sources.len() - 1;
+        if let Some(name) = answered_as {
+            if let Some(row) = out.sources.get_mut(at) {
+                row.guide(format!(
+                    "ClinPGx lists no annotation under \"{drug}\"; the drug's other name \
+                     \"{name}\" finds these."
+                ));
+            }
+        } else if empty {
+            self.none_found(out, at, Source::ClinPgx, drug, "ClinPGx lists no annotation");
+        }
     }
 }

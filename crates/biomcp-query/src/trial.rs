@@ -127,6 +127,8 @@ fn search<'a>(
     {
         let missing = version.is_err() || error.is_some() || source.state == SourceState::Stale;
         let (found, identity_failed, unavailable) = item_state(earlier, result.is_ok(), missing);
+        // A drug-name lookup that did not finish may have left records out (1420).
+        let unavailable = unavailable || expanded.failed;
         crate::status::item(&mut outcome, found, identity_failed, unavailable);
     };
     if let Ok(page) = result {

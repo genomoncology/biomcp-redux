@@ -170,22 +170,15 @@ fn clinical(
     };
     let mut reply = clinpgx::search(&leg, query, chemical.as_ref());
     // A brand or synonym ClinPGx does not list finds nothing; its other names are tried.
-    let mut widened = None;
-    let mut answered_as = None;
-    if let Some(drug) = query.drug()
-        && chemical.is_none()
-        && query.variant().is_none()
-        && matches!(&reply, Ok(rows) if rows.value.is_empty())
-    {
-        let found = names::widen(cx, deadline, drug, cpic_leg.as_ref());
-        if let Some((other, name)) = found.clinpgx(&leg, query) {
-            answered_as = other.is_ok().then_some(name);
-            reply = other;
-        }
-        widened = Some(found);
-    }
+    let widened = names::clinpgx_widen(
+        cx,
+        deadline,
+        (query, chemical.is_some()),
+        (cpic_leg.as_ref(), &leg),
+        &mut reply,
+    );
     let lookup = cpic_leg.map(|cpic_leg| {
-        let error = widened.as_ref().and_then(|found| found.error);
+        let error = widened.as_ref().and_then(|(found, _)| found.error);
         status::source(Source::Cpic, cpic_leg.finish(), error)
     });
     let reply = reply.map(|rows| {
@@ -212,22 +205,10 @@ fn clinical(
         }
     }
     status::append(&mut out.problems, problems);
-    if let Some(mut found) = widened
+    if let Some((found, answered_as)) = widened
         && let Some(drug) = query.drug()
     {
-        out.sources.splice(0..0, std::mem::take(&mut found.lookups.sources));
-        status::append(&mut out.problems, std::mem::take(&mut found.lookups.problems));
-        let at = out.sources.len() - 1;
-        if let Some(name) = &answered_as {
-            if let Some(row) = out.sources.get_mut(at) {
-                row.guide(format!(
-                    "ClinPGx lists no annotation under \"{drug}\"; the drug's other name \
-                     \"{name}\" finds these."
-                ));
-            }
-        } else if answered && total == 0 {
-            found.none_found(&mut out, at, Source::ClinPgx, drug, "ClinPGx lists no annotation");
-        }
+        found.disclose_clinpgx(&mut out, drug, (answered_as.as_deref(), answered && total == 0));
     }
     (out, consumed)
 }
