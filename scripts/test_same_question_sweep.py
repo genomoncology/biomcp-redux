@@ -51,6 +51,9 @@ def drug(record, name_input, status='complete'):
 ABSENT = {'schema': 'biomcp.variant-card/16', 'status': 'absent', 'result': {}}
 PARTIAL = {'schema': 'biomcp.drug-label-history/1', 'status': 'partial',
            'incomplete': [{'at': '/result/not_opened', 'source': 'drugsfda'}], 'result': {}}
+RATE_LIMITED = {'schema': 'biomcp.article-page/9', 'status': 'partial',
+                'incomplete': [{'source': 'pubmed', 'reason': 'rate-limited'}], 'result': {}}
+TIMED_OUT = {'schema': 'biomcp.error/5', 'status': 'failed', 'error': {'code': 'source.timeout'}}
 USAGE = {'schema': 'biomcp.error/5', 'status': 'usage',
          'error': {'code': 'usage.retired', 'message': 'search diseases by name'}}
 
@@ -168,6 +171,28 @@ class SameQuestionSweep(unittest.TestCase):
         result = self.judge({'trial.totals': GROUPS['trial.totals']}, known={'trial.totals': known['trial.totals']})
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
+    def test_a_listed_group_with_a_way_not_settled_stays_unsettled_not_stale(self):
+        # One way hit PubMed's rate limit and the other answered: the group was not asked every way,
+        # so it cannot show the disagreement has gone (1411 review: hydrocortisone reported stale).
+        groups = {'article.rate-limited': ('total', [RATE_LIMITED, page(4668)], ''),
+                  'article.timed-out': ('total', [page(4668), TIMED_OUT, page(4668)], ''),
+                  'drug.partial-same-record': GROUPS['drug.partial-same-record']}
+        known = {name: {'ticket': '1411', 'why': 'a synonym breaks the term'} for name in groups}
+        result = self.judge(groups, known=known)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(self.verdicts(result.stdout), {name: 'unsettled-1411' for name in groups})
+        self.assertIn('#0 partial rate-limited; #1 total 4668', result.stdout)
+        self.assertEqual(result.stdout.splitlines()[-1],
+                         'same-question sweep: 0 of 3 groups fail, 3 on the allow list, 3 unsettled')
+        # Release still fails every listed group not accepted for release, unsettled or not.
+        result = self.judge(groups, known=known, flags=['--release'])
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertEqual(self.verdicts(result.stdout), {name: 'unsettled-1411-unaccepted' for name in groups})
+        # Flags go in any order, so SWEEP_FLAGS may set the pace beside --release.
+        result = self.judge(groups, known=known, flags=['--pace', '{}', '--release'])
+        self.assertEqual(self.verdicts(result.stdout), {name: 'unsettled-1411-unaccepted' for name in groups},
+                         result.stderr)
+
     def test_release_fails_every_listed_group_not_accepted_for_release(self):
         groups = {name: GROUPS[name] for name in ('trial.totals', 'ae.other-counts')}
         known = {name: {'ticket': '1420', 'why': 'names widen differently'} for name in groups}
@@ -194,6 +219,29 @@ class SameQuestionSweep(unittest.TestCase):
         result = self.judge(groups, ways=[['a'], ['b'], ['c']])
         self.assertEqual(result.returncode, 1)
         self.assertIn('SQ-GROUP disagree trial.same-totals (total): 2 of 3 ways replied', result.stdout)
+
+    def test_the_default_pace_runs_one_article_way_at_a_time(self):
+        # Four PubMed ways at once draw NCBI's per-address rate limit (1411 review), so every way
+        # that asks an article command, on the command line or over MCP, passes the one NCBI gate.
+        sys.path.insert(0, str(ROOT / 'scripts'))
+        import same_question_sweep as sweep_script
+        gates = sweep_script.lanes(sweep_script.PACE)
+        ways = [['search', 'article', '--drug', 'x'], ['get', 'article', '1'], ['article', 'text', '1'],
+                {'mcp': {'name': 'article', 'arguments': {'action': 'get', 'get': {'id': '1'}}}},
+                {'mcp': {'name': 'biomcp', 'arguments': {'args': ['search', 'article', '-g', 'BRAF']}},
+                 'mode': 'single'},
+                {'mcp': {'name': 'search', 'arguments': {'query': 'BRAF V600E'}}},
+                {'mcp': {'name': 'search', 'arguments': {'query': 'article -g BRAF'}}},
+                {'mcp': {'name': 'fetch', 'arguments': {'id': 'article 22663011'}}}]
+        self.assertEqual({sweep_script.command_of(way) for way in ways}, {'article'})
+        self.assertEqual(sweep_script.command_of({'mcp': {'name': 'search', 'arguments': {'query': 'gene BRAF'}}}),
+                         'gene')
+        self.assertEqual(sweep_script.command_of({'mcp': {'name': 'adverse_event', 'arguments': {}}}),
+                         'adverse-event')
+        self.assertEqual(len(gates['article']), 1)
+        self.assertNotIn(sweep_script.command_of(['search', 'drug', 'article']), gates)
+        with self.assertRaises(SystemExit):
+            sweep_script.lanes({'ncbi-eutils': {'commands': ['article'], 'at_once': 0}})
 
     def test_sweep_file_states_what_each_group_must_agree_on(self):
         sweep = json.loads((ROOT / 'tests/same-question-sweep.json').read_text())

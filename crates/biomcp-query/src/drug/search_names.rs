@@ -565,17 +565,25 @@ pub(crate) fn one_request_each(input: Option<&Text>, names: &[Text]) -> Vec<Text
 
 /// Source names are literal terms inside a native Boolean group.
 pub(crate) fn alternatives(names: &[Text], input: &Text) -> Text {
+    group(names, input, |name| {
+        name.replace('\\', "\\\\").replace('"', "\\\"")
+    })
+}
+
+/// PubMed has no escape inside a phrase and ends the phrase at any quote, which would leak the
+/// rest of the name into the Boolean term. It reads punctuation inside a phrase as a space, so a
+/// quote becomes one, and a backslash stays as written.
+pub(crate) fn pubmed_alternatives(names: &[Text], input: &Text) -> Text {
+    group(names, input, |name| name.replace('"', " "))
+}
+
+fn group(names: &[Text], input: &Text, literal: impl Fn(&str) -> String) -> Text {
     let mut names = names.to_vec();
     // A provider's reply is cached by its request, so the order must not depend on the typed name.
     names.sort_by_key(lowered);
     let terms: Vec<_> = names
         .iter()
-        .map(|name| {
-            format!(
-                "\"{}\"",
-                name.as_str().replace('\\', "\\\\").replace('"', "\\\"")
-            )
-        })
+        .map(|name| format!("\"{}\"", literal(name.as_str())))
         .collect();
     Text::new(&format!("({})", terms.join(" OR "))).unwrap_or_else(|_| input.clone())
 }

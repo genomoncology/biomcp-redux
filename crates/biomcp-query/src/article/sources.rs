@@ -274,9 +274,14 @@ fn drug_queries(query: &ArticleSearch, names: &[Text]) -> Vec<(ArticleSource, Ar
             }
             match source {
                 ArticleSource::Pubmed | ArticleSource::Europepmc | ArticleSource::Pubtator => {
+                    let group = if *source == ArticleSource::Pubmed {
+                        search_names::pubmed_alternatives
+                    } else {
+                        search_names::alternatives
+                    };
                     let expanded = query.drug_name_input().map_or_else(
                         || query.clone(),
-                        |input| query.with_drug_term(search_names::alternatives(names, input)),
+                        |input| query.with_drug_term(group(names, input)),
                     );
                     vec![(*source, expanded)]
                 }
