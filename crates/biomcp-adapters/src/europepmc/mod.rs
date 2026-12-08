@@ -19,7 +19,7 @@ use biomcp_fetch::{
 use biomcp_types::{ArticleItem, ArticleKey, ArticleSort, Source};
 pub use core::{core, read};
 mod doi;
-pub use doi::by_doi;
+pub use doi::{by_doi, by_pmcid};
 use serde::Deserialize;
 use std::time::Duration;
 /// Public search policy with a conservative local quota.

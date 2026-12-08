@@ -68,6 +68,9 @@ fn lookup(leg: &Leg<'_>, item: &ArticleCardItem) -> Option<CardLookup> {
         ArticleInput::Doi(doi) if item.status == Status::Absent => {
             Some(europepmc::by_doi(leg, doi))
         }
+        ArticleInput::Pmcid(id) if item.status == Status::Absent => {
+            Some(europepmc::by_pmcid(leg, id))
+        }
         _ => None,
     }
 }
