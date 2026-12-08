@@ -1,6 +1,6 @@
 # 1412 — pgx-search-finds-brands-and-synonyms
 
-Status: OPEN.
+Status: OPEN. Absorbed by 1420 per the 2026-12-08 name resolution RCA.
 
 Milestone: 10
 
