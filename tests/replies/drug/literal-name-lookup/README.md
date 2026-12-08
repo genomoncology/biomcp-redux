@@ -5,7 +5,7 @@ j50657. The upper- and lower-case cases replay separate searches so a changed re
 spelling misses its recording. The exact record replies are shared across cases.
 The projections retain request and exchange metadata, the search hit IDs,
 scores and order, and the identity fields needed for the named records.
-The three not-found bodies are unchanged.
+The not-found bodies are unchanged. The pembrolizumab record read (`q=_id:187051801`) was recorded again on 2026-12-07, when BioMCP began reading records MyChem keys by digits alone through the query endpoint.
 
 The name fields are from [ChEMBL (CC BY-SA 3.0)](https://chembl.github.io/chembl-licensing/),
 [Guide to PHARMACOLOGY (CC BY-SA 4.0)](https://www.guidetopharmacology.org/download.jsp),
