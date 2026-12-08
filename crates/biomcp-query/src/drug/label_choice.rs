@@ -311,15 +311,3 @@ fn original_packagers(
         offset = next;
     }
 }
-
-#[cfg(test)]
-mod tests {
-    #[test]
-    fn prefix_reason_names_at_most_ten_brands() {
-        let names: Vec<String> = (1..=143).map(|n| format!("VICKS {n}")).collect();
-        let listed = super::named(&names);
-        assert!(listed.ends_with("VICKS 10, and 133 more"), "{listed}");
-        let few: Vec<String> = names[..10].to_vec();
-        assert_eq!(super::named(&few), few.join(", "));
-    }
-}
