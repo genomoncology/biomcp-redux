@@ -497,6 +497,7 @@ fn query_context<'a>(
         budget: crate::config::budget(settings),
         fresh,
         drug_name_limit: crate::config::drug_name_limit(settings),
+        drug_name_lookup: crate::config::drug_name_lookup(settings),
         label_bytes: crate::config::drug_label_bytes(settings),
         fit_deadline: crate::config::transcript_fit_deadline(settings),
     })

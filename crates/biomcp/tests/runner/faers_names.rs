@@ -42,6 +42,10 @@ fn setup(mode: u8, extra: Value) -> Result<(Environment, Stub, mpsc::Sender<()>)
                 }
                 return Ok(lookup(mode).to_string());
             }
+            // get drug's record read, which the resolver makes for the record it opens (1420).
+            if let Some(reply) = chem_record(request, &lookup(mode)) {
+                return Ok(reply);
+            }
             if !request.contains("/drug/event.json?search=") {
                 return Err(format!("unexpected FAERS request: {request}"));
             }
@@ -106,7 +110,19 @@ fn lookup(mode: u8) -> Value {
     json!({"total":if mode == 1 { 2 } else { hits.len() },"hits":hits})
 }
 
-/// Names openFDA cannot take or that name another product, each with the reason the reply gives.
+/// MyChem's reply to a record read for one of the lookup's rows, by its key.
+pub(super) fn chem_record(request: &str, lookup: &Value) -> Option<String> {
+    let target = request.split_whitespace().nth(1)?;
+    let key = target.strip_prefix("/v1/chem/")?.split('?').next()?;
+    let hits = lookup.get("hits")?.as_array()?;
+    let hit = hits
+        .iter()
+        .find(|hit| hit.get("_id") == Some(&json!(key)))?;
+    Some(hit.to_string())
+}
+
+/// Names openFDA cannot take as written or that name another product; the marked brand is
+/// searched decoded, the others are skipped with the reason the reply gives.
 const UNFIT: [&str; 4] = [
     "Brand&reg;",
     "Typed drüg",
@@ -188,13 +204,16 @@ fn complete() -> Check {
     }
     let requests = stub.finish()?;
     verify_native(&requests, query(&first)?)?;
-    if requests
+    // The first search reads the typed name and then the record it states; later calls repeat
+    // neither request.
+    let lookups: Vec<&str> = requests
         .iter()
-        .filter(|(_, line)| line.contains("/v1/query?"))
-        .count()
-        != 1
-    {
-        return Err("warm resolution was not retained".into());
+        .map(|(_, line)| line.as_str())
+        .filter(|line| line.contains("/v1/query?") || line.contains("/v1/chem/"))
+        .collect();
+    let distinct: std::collections::BTreeSet<&str> = lookups.iter().copied().collect();
+    if lookups.is_empty() || distinct.len() != lookups.len() {
+        return Err(format!("warm resolution was not retained: {lookups:?}"));
     }
     Ok(())
 }
@@ -269,7 +288,7 @@ fn controls() -> Check {
     if stub
         .finish()?
         .iter()
-        .any(|(_, line)| line.contains("/v1/query?"))
+        .any(|(_, line)| line.contains("/v1/query?") || line.contains("/v1/chem/"))
     {
         return Err("disabled name lookup ran".into());
     }
@@ -392,7 +411,8 @@ fn provider_names() -> Check {
             .iter()
             .any(|name| query(&reply).is_ok_and(|q| q.contains(name)))
         || !text.contains("skipped non-ascii: Typed drüg")
-        || !text.contains("skipped markup: Brand&reg;")
+        // A registered-mark entity is decoded, so the brand is searched by its plain name (1420).
+        || !query(&reply)?.contains("\"Brand\"")
         || !text.contains("skipped component of another product: Typed drug component")
         || !text.contains("skipped bracketed: Brand (typed drug)")
     {

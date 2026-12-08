@@ -2,6 +2,7 @@
 use super::{Order, Page, applicant_prefix, literal, page};
 use biodata::Text;
 use biomcp_fetch::{Leg, RequestError};
+use biomcp_types::SearchName;
 /// Discover exact brand or ingredient names, then try their native word fields after a zero total.
 /// An applicant narrows either tier by a native sponsor_name prefix wildcard, or selects alone.
 pub fn search(
@@ -12,7 +13,7 @@ pub fn search(
     offset: u32,
     order: Order,
 ) -> Result<Page, RequestError> {
-    let names: Vec<Text> = text.cloned().into_iter().collect();
+    let names: Vec<&str> = text.map(Text::as_str).into_iter().collect();
     let at = |step| {
         let selector = selector(&names, applicant, step);
         page(leg, &selector, order, limit, offset, None)
@@ -27,8 +28,7 @@ pub fn search(
 /// BioMCP's own bound on one native Drugs@FDA request, so a name group stays one request.
 const NAME_QUERY_MAX_BYTES: usize = 4096;
 
-/// Which name step a Drugs@FDA search pages, chosen on its first page as the typed name's own
-/// search would choose it.
+/// Which name step a Drugs@FDA search pages, chosen on its first page by the names it searches.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub enum NameStep {
     /// Exact brand and ingredient names.
@@ -56,7 +56,7 @@ fn sponsor(applicant: &Text) -> String {
 }
 
 /// One native selector for a name group at one step, narrowed by the applicant prefix.
-fn selector(names: &[Text], applicant: Option<&Text>, step: NameStep) -> String {
+fn selector(names: &[&str], applicant: Option<&Text>, step: NameStep) -> String {
     let suffix = if step == NameStep::Exact {
         ".exact"
     } else {
@@ -66,7 +66,7 @@ fn selector(names: &[Text], applicant: Option<&Text>, step: NameStep) -> String 
         names
             .iter()
             .map(|name| {
-                let name = literal(name.as_str());
+                let name = literal(name);
                 format!(
                     "products.brand_name{suffix}:{name} OR products.active_ingredients.name{suffix}:{name}"
                 )
@@ -81,25 +81,30 @@ fn selector(names: &[Text], applicant: Option<&Text>, step: NameStep) -> String 
 }
 
 /// Whether one request can carry this name group.
-pub fn names_fit(names: &[Text], applicant: Option<&Text>) -> bool {
-    selector(names, applicant, NameStep::Exact).len() <= NAME_QUERY_MAX_BYTES
+pub fn names_fit(names: &[SearchName], applicant: Option<&Text>) -> bool {
+    selector(&strs(names), applicant, NameStep::Exact).len() <= NAME_QUERY_MAX_BYTES
 }
 
-/// Search one bounded name group in one native request; never combine per-name totals.
-/// The first page takes the step the typed name alone would reach, so the group finds at least
-/// what the typed name finds.
+fn strs(names: &[SearchName]) -> Vec<&str> {
+    names.iter().map(SearchName::as_str).collect()
+}
+
+/// Search one bounded name group in one native request; never combine per-name totals. The
+/// first page takes the first step the group's names find, so every name of one drug pages the
+/// same step (1420).
 pub fn search_widened(
     leg: &Leg<'_>,
-    (names, typed): (&[Text], &Text),
+    names: &[SearchName],
     applicant: Option<&Text>,
     (limit, offset): (u32, u32),
     selected: Option<NameStep>,
     order: Order,
 ) -> (Result<Page, RequestError>, NameStep) {
+    let names = strs(names);
     let at = |step| {
         page(
             leg,
-            &selector(names, applicant, step),
+            &selector(&names, applicant, step),
             order,
             limit,
             offset,
@@ -110,26 +115,10 @@ pub fn search_widened(
         return (at(step), step);
     }
     let exact = at(NameStep::Exact);
-    let found = match &exact {
+    match &exact {
         Err(_) => return (exact, NameStep::Exact),
-        Ok(page) => page.found(),
-    };
-    if found && names.len() > 1 {
-        let typed = std::slice::from_ref(typed);
-        match page(
-            leg,
-            &selector(typed, applicant, NameStep::Exact),
-            Order::default(),
-            1,
-            0,
-            None,
-        ) {
-            Ok(page) if page.total > 0 => return (exact, NameStep::Exact),
-            Ok(_) => {}
-            Err(error) => return (Err(error), NameStep::Exact),
-        }
-    } else if found {
-        return (exact, NameStep::Exact);
+        Ok(page) if page.found() => return (exact, NameStep::Exact),
+        Ok(_) => {}
     }
     (at(NameStep::Words), NameStep::Words)
 }

@@ -1873,20 +1873,140 @@
       "reason": "A salt name whose molecule part is not valid text gives no molecule form; the search keeps every name the source stated and searches the typed name as before (1405)."
     },
     {
-      "path": "crates/biomcp-query/src/drug/resolve/named.rs",
-      "site": "as_ingredient_parts: q | q . with_name ( name . clone ( ) ) . ok ( )",
+      "path": "crates/biomcp-query/src/drug/resolver.rs",
+      "site": "bracketed_brands: | Text : : new ( brand . trim ( ) ) . ok ( )",
       "maximum": 1,
       "class": "legitimate_absence",
       "owner": "drug",
-      "reason": "A brand's single product ingredient that cannot form a checked name or drug request keeps the existing product-only card; no source record is admitted or dropped (1405)."
+      "reason": "A bracketed brand whose plain name is not valid text adds no name; the record's stated names are still searched (1420 review)."
+    },
+    {
+      "path": "crates/biomcp-query/src/drug/resolver.rs",
+      "site": "molecule: and_then ( | base | Text : : new ( base ) . ok ( )",
+      "maximum": 1,
+      "class": "legitimate_absence",
+      "owner": "drug",
+      "reason": "A name with no salt word, or one whose base is not valid text, has no molecule form; the record's own names are searched instead (1420)."
+    },
+    {
+      "path": "crates/biomcp-query/src/drug/resolver.rs",
+      "site": "structure: fn structure ( read : & PhraseRead ) - > Stated { let Ok ( page ) = & read . result else { return Stated : :",
+      "maximum": 1,
+      "class": "legitimate_absence",
+      "owner": "drug",
+      "reason": "A failed phrase read settles no structure; the walk reads the same failure from the phrase read and reports it as before 1420."
+    },
+    {
+      "path": "crates/biomcp-query/src/pgx/names.rs",
+      "site": "clinpgx: ( & name . as_str ( ) . to_lowercase ( ) ) . ok ( )",
+      "maximum": 1,
+      "class": "legitimate_absence",
+      "owner": "pgx",
+      "reason": "A lower-cased name that is not valid text is not sent to ClinPGx; the other names still are (1420)."
+    },
+    {
+      "path": "crates/biomcp-query/src/pgx/names.rs",
+      "site": "cpic_name: row | Text : : new ( & row . name ) . ok ( )",
+      "maximum": 1,
+      "class": "legitimate_absence",
+      "owner": "pgx",
+      "reason": "A CPIC drug name that is not valid text gives no name to read pairs under; the reply then lists the names tried (1420)."
+    },
+    {
+      "path": "crates/biomcp-query/src/pgx/names.rs",
+      "site": "widen: filter_map ( | base | Text : : new ( base ) . ok ( )",
+      "maximum": 1,
+      "class": "legitimate_absence",
+      "owner": "pgx",
+      "reason": "A salt name whose base is not valid text adds no molecule name; the stated names are still tried (1420)."
+    },
+    {
+      "path": "crates/biomcp-query/src/drug/resolve/products.rs",
+      "site": "as_code: Text : : new ( & hyphenated ( typed ) ? ) . ok ( )",
+      "maximum": 1,
+      "class": "legitimate_absence",
+      "owner": "drug",
+      "reason": "A typed code whose hyphenated form cannot form a checked name keeps the reply the typed code already gave, absent or otherwise; nothing is admitted or dropped (1420)."
+    },
+    {
+      "path": "crates/biomcp-query/src/drug/resolve/products.rs",
+      "site": "as_code: q | q . with_name ( code . clone ( ) ) . ok ( )",
+      "maximum": 1,
+      "class": "legitimate_absence",
+      "owner": "drug",
+      "reason": "A typed code whose hyphenated form cannot form a drug request keeps the reply the typed code already gave; nothing is admitted or dropped (1420)."
+    },
+    {
+      "path": "crates/biomcp-query/src/drug/resolve/products.rs",
+      "site": "renamed_parts: > { let name = Text : : new ( name ) . ok ( )",
+      "maximum": 1,
+      "class": "legitimate_absence",
+      "owner": "drug",
+      "reason": "A brand's single product ingredient that cannot form a checked name keeps the existing product-only card; no source record is admitted or dropped (1405, moved from named.rs in 1420)."
+    },
+    {
+      "path": "crates/biomcp-query/src/drug/resolve/products.rs",
+      "site": "renamed_parts: q | q . with_name ( name . clone ( ) ) . ok ( )",
+      "maximum": 1,
+      "class": "legitimate_absence",
+      "owner": "drug",
+      "reason": "A brand's single product ingredient that cannot form a drug request keeps the existing product-only card; no source record is admitted or dropped (1405, moved from named.rs in 1420)."
+    },
+    {
+      "path": "crates/biomcp-query/src/drug/aliases/chembl_key.rs",
+      "site": "richer: . command_remaining ( ) ) ; let [ other ] = found . ok ( )",
+      "maximum": 1,
+      "class": "legitimate_absence",
+      "owner": "drug",
+      "reason": "A ChEMBL ID whose cross-reference read fails keeps the ChEMBL-keyed record the typed ID opened, which answers that ID exactly; no record is dropped (1420)."
+    },
+    {
+      "path": "crates/biomcp-query/src/drug/aliases/chembl_key.rs",
+      "site": "richer: Result < Vec < _ > , _ > > ( ) . ok ( )",
+      "maximum": 1,
+      "class": "legitimate_absence",
+      "owner": "drug",
+      "reason": "A cross-referenced record key that cannot form a drug request keeps the ChEMBL-keyed record the typed ID opened (1420)."
+    },
+    {
+      "path": "crates/biomcp-query/src/drug/aliases/chembl_key.rs",
+      "site": "richer: ] = found . ok ( ) ? . try_into ( ) . ok ( )",
+      "maximum": 1,
+      "class": "legitimate_absence",
+      "owner": "drug",
+      "reason": "No record or several records stating the ChEMBL ID leave the ChEMBL-keyed record the typed ID opened; only one other record can be the same drug (1420)."
+    },
+    {
+      "path": "crates/biomcp-query/src/drug/aliases/chembl_key.rs",
+      "site": "richer: other : biodata : : DrugId = other . parse ( ) . ok ( )",
+      "maximum": 1,
+      "class": "legitimate_absence",
+      "owner": "drug",
+      "reason": "A cross-referenced key that is no valid drug ID keeps the ChEMBL-keyed record the typed ID opened (1420)."
+    },
+    {
+      "path": "crates/biomcp-query/src/drug/resolve/combination.rs",
+      "site": "brand: ) , error ) ; command . finish ( remaining ) ; let Ok ( page ) = result else { return ( None , evidence ) ;",
+      "maximum": 1,
+      "class": "legitimate_absence",
+      "owner": "drug",
+      "reason": "A failed Drugs@FDA read is returned as its source row with the error, and the name keeps the reply it already had; it is not read as a combination (1420)."
     },
     {
       "path": "crates/biomcp-query/src/drug/resolve/named.rs",
-      "site": "as_ingredient_parts: } let name = Text : : new ( & ingredient ) . ok ( )",
+      "site": "resolve_named: , query ) ; let deadline = lookup_deadline ( cx ) ; let Ok ( search ) = DrugSearch : : named ( query . input ( )",
       "maximum": 1,
       "class": "legitimate_absence",
       "owner": "drug",
-      "reason": "A brand's single product ingredient that cannot form a checked name or drug request keeps the existing product-only card; no source record is admitted or dropped (1405)."
+      "reason": "A typed name that cannot form a name search answers with a usage error for the input, not an empty result (1420)."
+    },
+    {
+      "path": "crates/biomcp-query/src/drug/resolver.rs",
+      "site": "of_record: mut self , key : & str ) - > Self { if let Ok ( page ) = & mut self . result { page . value",
+      "maximum": 1,
+      "class": "legitimate_absence",
+      "owner": "drug",
+      "reason": "A failed phrase read has no rows to narrow; its error stays in the result and is reported as the name lookup's failure (1420)."
     }
   ],
   "fields": [

@@ -1,4 +1,4 @@
-//! Search a widened label name group at the step its typed name selects.
+//! Search a widened label name group at the first step its names find a label.
 use crate::{Ctx, Outcome, drug::search_names, drug::widen};
 use biomcp_adapters::openfda_label::{NameGroup, NameStep, Search};
 use biomcp_fetch::{Deadline, RequestError};
@@ -18,7 +18,7 @@ pub(super) fn prepare<'a>(
 }
 
 /// These names narrowed by the search's label-field and application scope.
-fn group(names: &[biodata::Text], query: &DrugSearch) -> Option<NameGroup> {
+fn group(names: &[biomcp_types::SearchName], query: &DrugSearch) -> Option<NameGroup> {
     NameGroup::new(
         names,
         biomcp_adapters::openfda_label::scope(query).as_deref(),
@@ -27,8 +27,8 @@ fn group(names: &[biodata::Text], query: &DrugSearch) -> Option<NameGroup> {
 
 /// The typed name's own group, which the search falls back to and steps by.
 pub(super) fn typed(query: &DrugSearch) -> Option<NameGroup> {
-    let input = query.query()?;
-    group(std::slice::from_ref(input), query)
+    let input = search_names::as_typed(query.query()?);
+    group(std::slice::from_ref(&input), query)
 }
 
 pub(super) fn search(leg: &biomcp_fetch::Leg<'_>, query: &DrugSearch, saved: &mut Saved) -> Search {
@@ -40,17 +40,17 @@ pub(super) fn search(leg: &biomcp_fetch::Leg<'_>, query: &DrugSearch, saved: &mu
             free_text: None,
         };
     };
-    let widened = (saved.names.len() > 1).then_some(&typed);
+    // The record's names decide every step, so each name of one drug finds the same labels;
+    // the typed name alone does not choose the step (1420).
     let (result, step) =
-        biomcp_adapters::openfda_label::search_expanded(leg, &group, widened, page, saved.step);
+        biomcp_adapters::openfda_label::search_expanded(leg, &group, page, saved.step);
     saved.step = Some(step);
     if saved.names.len() < 2 || !search_names::rejected(result.page.as_ref().err()) {
         return result;
     }
     // The typed name alone is searched and kept for later pages, in place of the refused group.
     saved.reject(query);
-    let (result, step) =
-        biomcp_adapters::openfda_label::search_expanded(leg, &typed, None, page, None);
+    let (result, step) = biomcp_adapters::openfda_label::search_expanded(leg, &typed, page, None);
     saved.step = Some(step);
     result
 }

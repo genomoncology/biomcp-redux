@@ -25,11 +25,13 @@ pub fn search_names(
         leg,
         query,
         super::names::matching,
-        |header, rows, score, problems| {
+        |header, rows, products, score, problems| {
             if header.matched_name.is_some() {
+                let mut evidence = NameEvidence::new(&header.id, rows, query, score, problems);
+                evidence.products = products.to_vec();
                 matches.push(NameHit {
                     header: header.clone(),
-                    evidence: NameEvidence::new(&header.id, rows, query, score, problems),
+                    evidence,
                 });
             }
         },
@@ -79,6 +81,12 @@ impl NameHit {
         self.evidence.ingredient.as_deref()
     }
 
+    /// Each product row's brand and ingredient names, such as ("SYMBICORT", "Budesonide and
+    /// Formoterol Fumarate Dihydrate"), so a brand's ingredients can be read from its rows.
+    pub fn products(&self) -> &[(String, String)] {
+        &self.evidence.products
+    }
+
     /// True when the record's own main name is the asked name, not only a synonym or salt form.
     pub fn named(&self) -> bool {
         self.evidence.named
@@ -99,6 +107,14 @@ impl NameHit {
     /// MyChem's score for this hit.
     pub fn score(&self) -> Option<f64> {
         self.evidence.score
+    }
+
+    /// How many drug identifiers the record carries: its InChIKey, ChEMBL and UNII IDs. A thin
+    /// record, such as a Guide to Pharmacology entry for an antibody, carries few (1420).
+    pub fn identifiers(&self) -> usize {
+        usize::from(self.evidence.inchikey.is_some())
+            + self.evidence.chembl.len()
+            + self.evidence.unii.len()
     }
 
     /// Whether both hits carry the same native ID or a shared drug identifier.
@@ -146,6 +162,7 @@ impl NameHit {
 struct NameEvidence {
     drug: bool,
     ingredient: Option<String>,
+    products: Vec<(String, String)>,
     named: bool,
     score: Option<f64>,
     inchikey: Option<DrugId>,
@@ -171,6 +188,7 @@ impl NameEvidence {
         Self {
             drug: super::names::has_drug_rows(rows),
             ingredient: super::names::product_ingredient(rows),
+            products: Vec::new(),
             named: named(rows, query),
             score,
             inchikey: super::names::inchikey_skeleton(&id.to_string()).map(|_| id.clone()),
@@ -188,4 +206,12 @@ fn named(rows: &[(&str, Component)], query: &str) -> bool {
         .iter()
         .flat_map(|name| super::names::split(name))
         .any(|name| DrugNameMatch::same_identity(name, query))
+}
+
+/// Each product row's brand and ingredient names, when it states both.
+pub(super) fn product_labels(rows: &[(&str, Component)]) -> Vec<(String, String)> {
+    rows.iter()
+        .filter(|(component, _)| super::names::product(component))
+        .filter_map(|(_, c)| c.proprietaryname.clone().zip(c.nonproprietaryname.clone()))
+        .collect()
 }

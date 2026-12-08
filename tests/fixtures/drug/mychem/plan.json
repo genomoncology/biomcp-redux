@@ -117,5 +117,13 @@
     "total": 0,
     "ids": [],
     "subset": false
+  },
+  {
+    "request": "GET /v1/query?q=drugcentral.xrefs.chembl_id%3A%22CHEMBL3989989%22%20OR%20gtopdb.chembl_id%3A%22CHEMBL3989989%22&size=10&from=0&fields=drugcentral.xrefs.chembl_id HTTP/1.1",
+    "retrieved": "2026-12-08T21:37:13.779051+00:00",
+    "original_sha256": "2dc2211ac3300421b4882293d09d75ef11cefde253539438c121c1282926f125",
+    "total": 0,
+    "ids": [],
+    "subset": false
   }
 ]

@@ -73,6 +73,14 @@ fn test(path: &str, text: &str) -> Check {
     super::super::diagnostics(checks)
 }
 
+/// The resolver's files, the only ones that make a `SearchName` (1420). A function-level lint
+/// expectation for another reason must not let any other file make one.
+const STATES_SEARCH_NAMES: [&str; 3] = [
+    "crates/biomcp-query/src/drug/search_names.rs",
+    "crates/biomcp-query/src/drug/name_fit.rs",
+    "crates/biomcp-query/src/pgx/names.rs",
+];
+
 fn source(
     root: &Path,
     path: &str,
@@ -97,6 +105,22 @@ fn source(
     }
     if text.lines().count() > super::FILE_LIMIT {
         checks.push(super::fail(path, "file line limit exceeded"));
+    }
+    if !STATES_SEARCH_NAMES.contains(&path)
+        && input.windows(4).any(|part| {
+            matches!(part, [name, a, b, call] if name == "SearchName" && a == ":" && b == ":" && call == "stated")
+        })
+    {
+        checks.push(super::fail(path, "only the drug resolver states search names (1420)"));
+    }
+    if input
+        .windows(2)
+        .any(|part| matches!(part, [name, alias] if name == "SearchName" && alias == "as"))
+    {
+        checks.push(super::fail(
+            path,
+            "SearchName is not renamed, so the resolver check sees it",
+        ));
     }
     if path != "crates/biomcp-types/src/response/source.rs"
         && path != "crates/biomcp-adapters/src/registry.rs"

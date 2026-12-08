@@ -33,7 +33,7 @@
         "/page/returned": 1,
         "/page/offset": 0
       },
-      "max_bytes": 1087
+      "max_bytes": 1557
     },
     {
       "run": [
@@ -54,7 +54,7 @@
         "/result/items/0/id": "EMEA/H/C/005056",
         "/page/offset": 1
       },
-      "max_bytes": 915
+      "max_bytes": 1385
     },
     {
       "run": [

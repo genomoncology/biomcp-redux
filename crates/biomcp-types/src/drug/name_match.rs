@@ -35,25 +35,42 @@ impl DrugNameMatch {
 }
 
 impl DrugNameMatch {
-    /// The approved single trailing salt or ester terms; this list does not imply chemical equivalence.
-    pub const SALT_OR_ESTER_WORDS: [&'static str; 17] = [
-        "mesylate",
-        "hydrochloride",
-        "sodium",
-        "potassium",
-        "calcium",
-        "sulfate",
-        "maleate",
-        "tartrate",
-        "citrate",
-        "phosphate",
+    /// The one list of trailing salt, ester and hydrate words (1420): a generic input matches a
+    /// source name with one of them after it, and a search widens a salt form's name to its
+    /// molecule by stripping them. This list does not imply chemical equivalence.
+    pub const SALT_OR_ESTER_WORDS: [&'static str; 32] = [
         "acetate",
+        "besilate",
         "besylate",
-        "fumarate",
-        "succinate",
-        "tosylate",
+        "bisulfate",
         "bromide",
+        "calcium",
         "chloride",
+        "citrate",
+        "dihydrate",
+        "dihydrochloride",
+        "ditosylate",
+        "fumarate",
+        "hemifumarate",
+        "hyclate",
+        "hydrobromide",
+        "hydrochloride",
+        "lactate",
+        "magnesium",
+        "malate",
+        "maleate",
+        "mesilate",
+        "mesylate",
+        "monohydrate",
+        "phosphate",
+        "potassium",
+        "sodium",
+        "succinate",
+        "sulfate",
+        "tartrate",
+        "tosylate",
+        "trihydrate",
+        "tromethamine",
     ];
     /// Primary USAN nomenclature guidance for a single modifying salt or ester term.
     pub const NAMING_GUIDANCE: &'static str = "https://www.ama-assn.org/about/united-states-adopted-names-usan/united-states-adopted-names-naming-guidelines";

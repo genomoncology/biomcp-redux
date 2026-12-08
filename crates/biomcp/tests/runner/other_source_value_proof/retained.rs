@@ -11,11 +11,12 @@ pub(super) fn case(file: &str) -> Check<Option<NativeCase>> {
 fn mychem() -> Check<NativeCase> {
     let text = crate::runner::launch::fixture_text("fixtures/drug/mychem/plan.json")?;
     let plan: Value = serde_json::from_str(&text).map_err(|e| e.to_string())?;
-    let request = plan
-        .get(7)
-        .and_then(|row| row.get("request"))
-        .and_then(Value::as_str)
-        .ok_or("missing original MyChem request")?;
+    let request = |row: usize| {
+        plan.get(row)
+            .and_then(|row| row.get("request"))
+            .and_then(Value::as_str)
+            .ok_or("missing original MyChem request")
+    };
     Ok(NativeCase {
         host: "mychem.info",
         root: "fixtures/drug/mychem",
@@ -23,10 +24,17 @@ fn mychem() -> Check<NativeCase> {
             .into_iter()
             .map(str::to_owned)
             .collect(),
-        requests: vec![Route {
-            file: "008.json".into(),
-            request: request.into(),
-        }],
+        // A ChEMBL-only record asks which other record states its ID (1420); none does.
+        requests: vec![
+            Route {
+                file: "008.json".into(),
+                request: request(7)?.into(),
+            },
+            Route {
+                file: "010.json".into(),
+                request: request(9)?.into(),
+            },
+        ],
     })
 }
 fn cellosaurus() -> Check<NativeCase> {

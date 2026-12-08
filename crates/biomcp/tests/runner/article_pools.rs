@@ -202,7 +202,9 @@ fn failed_names() -> Result<(), String> {
         .pointer("/page/total")
         .and_then(Value::as_u64)
         .unwrap_or(0);
-    if first.get("status").and_then(Value::as_str) != Some("complete")
+    // The names may be missing, so the reply says partial and names the lookup (1420).
+    if first.get("status").and_then(Value::as_str) != Some("partial")
+        || first.pointer("/incomplete/0/source") != Some(&json!("mychem"))
         || first.pointer("/page/returned") != Some(&json!(1))
         || total < 2
         || first.pointer("/result/items/0/header/title").is_none()
@@ -226,7 +228,7 @@ fn failed_names() -> Result<(), String> {
     let mut named = cached(&command, &cache, Some(&replay));
     named.extend(["--pool".into(), id.into(), "--offset".into(), "1".into()]);
     let second = invoke(&env, named, 0)?;
-    if second.get("status").and_then(Value::as_str) != Some("complete")
+    if second.get("status") != first.get("status")
         || second.pointer("/page/pool/id") != first.pointer("/page/pool/id")
         || second.pointer("/page/offset") != Some(&json!(1))
         || second.pointer("/page/returned") != Some(&json!(1))

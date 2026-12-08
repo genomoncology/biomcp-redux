@@ -35,6 +35,7 @@ disallowed-types = [
 ]
 
 disallowed-methods = [
+    { path = "biomcp_types::SearchName::stated", reason = "Only the drug resolver states the names a search sends, so every name of one drug searches one set (1420)" },
     { path = "std::env::set_current_dir", reason = "Keep I/O and state at their reviewed boundaries" },
     { path = "std::process::exit", reason = "Keep I/O and state at their reviewed boundaries" },
     { path = "std::process::abort", reason = "Keep I/O and state at their reviewed boundaries" },

@@ -1,15 +1,14 @@
 //! A drug search that widens its typed name: the names are looked up once, kept with the chosen
 //! discovery step for later pages, and named in one notice on the searched source.
 use crate::{Ctx, Outcome, drug::search_names, source_snapshot};
-use biodata::Text;
 use biomcp_fetch::{Deadline, RequestError};
-use biomcp_types::{DrugSearch, Paged, ReplyData, Request, SourceNotice, StepKind};
+use biomcp_types::{DrugSearch, Paged, ReplyData, Request, SearchName, SourceNotice, StepKind};
 use serde::{Deserialize, Serialize, de::DeserializeOwned};
 
 #[derive(Serialize, Deserialize)]
 #[serde(bound(serialize = "S: Serialize", deserialize = "S: DeserializeOwned"))]
 pub(super) struct Saved<S> {
-    pub(super) names: Vec<Text>,
+    pub(super) names: Vec<SearchName>,
     sources: Vec<biomcp_types::SourceOutcome>,
     problems: Vec<biomcp_types::Problem>,
     /// Why the typed name stayed as typed, for the one notice on the searched source.
@@ -28,7 +27,11 @@ pub(super) struct Saved<S> {
 impl<S> Saved<S> {
     /// Keep the typed name alone for this and later pages, after the provider refused the group.
     pub(super) fn reject(&mut self, query: &DrugSearch) {
-        self.names = query.query().cloned().into_iter().collect();
+        self.names = query
+            .query()
+            .map(search_names::as_typed)
+            .into_iter()
+            .collect();
         self.rejected = true;
         self.step = None;
     }
@@ -53,14 +56,14 @@ pub(super) fn begin<'a, S: Serialize + DeserializeOwned>(
     cx: &Ctx<'a>,
     query: &DrugSearch,
     deadline: &mut Deadline<'a>,
-    fits: impl Fn(&[Text]) -> bool,
+    fits: impl Fn(&[SearchName]) -> bool,
     out: &mut Outcome,
 ) -> Start<S> {
     if !query.widens_drug_names()
         || (query.name_snapshot().is_none() && cx.fetch.disabled(query.source().source()))
         || !query
             .query()
-            .is_some_and(|typed| fits(std::slice::from_ref(typed)))
+            .is_some_and(|typed| fits(&[search_names::as_typed(typed)]))
     {
         return Start::Typed;
     }
@@ -83,7 +86,7 @@ pub(super) fn prepare<'a, S: Serialize + DeserializeOwned>(
     cx: &Ctx<'a>,
     query: &DrugSearch,
     deadline: &mut Deadline<'a>,
-    fits: impl Fn(&[Text]) -> bool,
+    fits: impl Fn(&[SearchName]) -> bool,
 ) -> Result<Option<Saved<S>>, RequestError> {
     if let Some(token) = query.name_snapshot() {
         let key = source_snapshot::key(&namespace(query), &query.restart())?;
@@ -97,17 +100,17 @@ fn resolve<'a, S>(
     cx: &Ctx<'a>,
     query: &DrugSearch,
     deadline: &mut Deadline<'a>,
-    fits: impl Fn(&[Text]) -> bool,
+    fits: impl Fn(&[SearchName]) -> bool,
 ) -> Saved<S> {
-    let found = search_names::gather(
-        cx,
-        deadline,
-        query.query(),
-        query.query().cloned().into_iter().collect(),
-        fits,
-    );
+    // The record's names in the record's own order, so every name of one drug searches one
+    // set in one order; the typed name leads only when the lookup found no other (1420).
+    let found = search_names::gather(cx, deadline, query.query(), Vec::new(), fits);
+    let mut names = found.names;
+    if names.is_empty() {
+        names.extend(query.query().map(search_names::as_typed));
+    }
     Saved {
-        names: found.names,
+        names,
         sources: found.sources,
         problems: found.problems,
         unsettled: found.unsettled,
@@ -176,7 +179,7 @@ pub(super) fn finish<S>(query: &DrugSearch, saved: Saved<S>, searched: &str, out
         let notice = outcome.notices.len();
         outcome.notices.push(SourceNotice::DrugNameSearch {
             input: input.clone(),
-            names: saved.names.clone().into(),
+            names: SearchName::texts(&saved.names).into(),
             message: if timed_out {
                 "Name expansion timed out. Searched only the typed name.".into()
             } else {

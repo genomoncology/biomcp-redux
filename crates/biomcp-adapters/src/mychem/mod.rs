@@ -180,7 +180,7 @@ fn search_fields(
 ) -> Result<(crate::Mapped<DrugPage>, u32), RequestError> {
     let reply = search_reply(leg, query, limit, offset, requested)?;
     let received = reply.hits.len() as u32;
-    map::page(reply, leg, query, matching, |_, _, _, _| {})
+    map::page(reply, leg, query, matching, |_, _, _, _, _| {})
         .map(|page| (page, received))
         .map_err(|_| biomcp_fetch::bad_reply(Source::Mychem, None))
 }
@@ -206,6 +206,27 @@ fn search_reply(
                 .cache_if(&raw::Page::identities_admitted),
         )?
         .value)
+}
+/// The other records that state a ChEMBL molecule ID among their cross-references. MyChem keys
+/// a biologic's ChEMBL-only record by the ID itself, while the record carrying its UNII,
+/// DrugBank and RxNorm links states the ID as a cross-reference (1420 review).
+pub fn chembl_xref_records(leg: &Leg<'_>, chembl_id: &str) -> Result<Vec<String>, RequestError> {
+    let id = chembl_id.to_ascii_uppercase();
+    if !id
+        .strip_prefix("CHEMBL")
+        .is_some_and(|digits| !digits.is_empty() && digits.bytes().all(|b| b.is_ascii_digit()))
+    {
+        return Err(biomcp_fetch::bad_reply(Source::Mychem, None));
+    }
+    let query = format!("drugcentral.xrefs.chembl_id:\"{id}\" OR gtopdb.chembl_id:\"{id}\"");
+    let page = search_reply(leg, &query, 10, 0, "drugcentral.xrefs.chembl_id")?;
+    Ok(page
+        .hits
+        .iter()
+        .filter_map(crate::raw::Field::as_ref)
+        .map(|hit| hit.id.clone())
+        .filter(|found| !found.eq_ignore_ascii_case(&id))
+        .collect())
 }
 /// Explain why a DrugBank identifier cannot select a BioMCP MyChem record.
 pub fn get_scope(input: &str) -> Option<&'static str> {

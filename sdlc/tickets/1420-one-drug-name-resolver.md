@@ -1,6 +1,7 @@
 # 1420 — one-drug-name-resolver
 
-Status: OPEN.
+Status: COMPLETE.
+Landed: 13b3a08af1aa42c2686441d81312b4448e5f9bf1
 
 Milestone: 10
 

@@ -4,10 +4,10 @@
   "url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=Hc%20%231&sort=relevance&retmax=9999&retmode=json&tool=biomcp",
   "exchanges": [
     {
-      "fetched": 1796698880,
+      "fetched": 1796745035,
       "status": 200,
       "content_type": "application/json; charset=UTF-8",
-      "delay_ms": 220,
+      "delay_ms": 257,
       "retry_after_ms": null,
       "body": {
         "kind": "json",
