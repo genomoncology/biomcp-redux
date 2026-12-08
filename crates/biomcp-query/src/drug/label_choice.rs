@@ -303,11 +303,11 @@ fn reason_among(candidates: &[(Rank, DrugHeader)]) -> Option<Box<str>> {
     let referenced = count(&|r| r.0 == *name && r.1 == *reference);
     let original = count(&|r| (r.0, r.1, r.2) == (*name, *reference, *copy));
     let newest = tied(candidates);
-    let s = |n: usize| if n == 1 { "" } else { "s" };
+    let carry = if own == 1 { "carries" } else { "carry" };
     let mut steps = vec![if *name == PREFIX {
-        format!("{own} of the {total} labels carry a brand name that begins with the asked name")
+        format!("{own} {carry} a brand name that begins with the asked name")
     } else {
-        format!("{own} of the {total} labels carry the asked name as their own brand or generic name")
+        format!("{own} {carry} the asked name as its own brand or generic name")
     }];
     if own > 1 {
         let kind = if chosen
@@ -351,13 +351,10 @@ fn reason_among(candidates: &[(Rank, DrugHeader)]) -> Option<Box<str>> {
     }
     Some(
         format!(
-            "chose {} ({}): {}; {} other label{} share{} this name",
+            "chose {} ({}) of {total} labels: {}",
             chosen.name.as_ref().map_or("", |n| n.as_str()),
             chosen.id,
             steps.join("; "),
-            others.len(),
-            s(others.len()),
-            if others.len() == 1 { "s" } else { "" },
         )
         .into(),
     )

@@ -2,16 +2,22 @@
 
 Usage: python3 scripts/label_choice_fixtures.py BIOMCP PLAN.json
 
-PLAN maps a replay folder under tests/replies to {"commands": [ARGS, ...], "keep": "all" or
-"reference"}. Each command runs once as `BIOMCP --record DIR ARGS` against live public sources,
-with no key in its environment. "all" keeps every recorded reply, with openFDA label name pages
-cut to the fields a label choice and its reply read; "reference" keeps only the Drugs@FDA
-reference-drug lookups, to add to a folder whose other replies stay as they were recorded.
+PLAN maps a replay folder under tests/replies to {"commands": [ARGS, ...], "keep": "all",
+"reference" or "fill"}. Each command runs once as `BIOMCP --record DIR ARGS` against live public
+sources, with no key in its environment. "all" keeps every recorded reply, with openFDA label
+name pages cut to the fields a label choice and its reply read; "reference" keeps only the
+Drugs@FDA reference-drug lookups, to add to a folder whose other replies stay as they were
+recorded. "fill" instead replays the command from the folder as it stands, and fetches live only
+the reference-drug lookups the replay asks for and the folder lacks, so a folder recorded before
+the lookup existed gains exactly the request its own label pages lead to. A recording is keyed by
+SHA-256 of "GET", a zero byte and the URL.
 Each folder gets a provenance.json naming every reply it holds and the SHA-256 of its body as
 received. The folders print as a base64 tar between BEGIN-FIXTURE and END-FIXTURE lines.
 """
 import base64
 import datetime
+import urllib.error
+import urllib.request
 import hashlib
 import io
 import json
@@ -63,8 +69,58 @@ def record(biomcp, folder, step, scratch):
     return target
 
 
+def fill(biomcp, folder, plan, out, scratch):
+    """Fetch live the reference-drug lookups a replay of the folder asks for and lacks."""
+    source = os.path.join('tests', 'replies', folder)
+    dest = os.path.join(out, folder)
+    originals = {}
+    for index, args in enumerate(plan['commands']):
+        observed = os.path.join(scratch, f'{folder.replace("/", "_")}-{index}.jsonl')
+        env = {key: os.environ[key] for key in PASSED if key in os.environ}
+        env['HOME'] = os.path.join(scratch, 'home')
+        subprocess.run([biomcp, '--replay', source, '--case-cache',
+                        os.path.join(scratch, f'cache-{folder.replace("/", "_")}-{index}'),
+                        '--observe', observed, *args], env=env, capture_output=True)
+        urls = []
+        if os.path.exists(observed):
+            with open(observed) as handle:
+                for line in handle:
+                    url = json.loads(line).get('url', '')
+                    if reference(url) and url not in urls:
+                        urls.append(url)
+        for url in urls:
+            key = hashlib.sha256(b'GET\0' + url.encode()).hexdigest()
+            relative = os.path.join('drugsfda', key + '.json')
+            if os.path.exists(os.path.join(source, relative)) or relative in originals:
+                continue
+            try:
+                with urllib.request.urlopen(url, timeout=60) as reply:
+                    status, data, kind = reply.status, reply.read(), reply.headers.get('Content-Type')
+            except urllib.error.HTTPError as error:
+                status, data, kind = error.code, error.read(), error.headers.get('Content-Type')
+            value = json.loads(data)
+            recording = {'method': 'GET', 'source': 'drugsfda', 'url': url, 'exchanges': [{
+                'status': status, 'content_type': kind, 'delay_ms': 0, 'retry_after_ms': None,
+                'body': {'kind': 'json', 'value': value}}]}
+            originals[relative] = {'url': url, 'status': status,
+                                   'sha256': body_hash(recording['exchanges'][0])}
+            os.makedirs(os.path.join(dest, 'drugsfda'), exist_ok=True)
+            with open(os.path.join(dest, relative), 'w') as handle:
+                json.dump(recording, handle, indent=2)
+                handle.write('\n')
+            print(f'FILLED {folder} #{index}: {url}', flush=True)
+    os.makedirs(dest, exist_ok=True)
+    with open(os.path.join(dest, 'provenance-1422.json'), 'w') as handle:
+        json.dump({'retrieved': datetime.date.today().isoformat(),
+                   'originals': [dict(file=file, **facts)
+                                 for file, facts in sorted(originals.items())]}, handle, indent=1)
+        handle.write('\n')
+
+
 def build(biomcp, folder, plan, out, scratch):
     keep = plan.get('keep', 'all')
+    if keep == 'fill':
+        return fill(biomcp, folder, plan, out, scratch)
     dest = os.path.join(out, folder)
     originals = {}
     for step in enumerate(plan['commands']):
