@@ -200,6 +200,16 @@ impl MychemNames {
         !self.hits.iter().any(NameHit::drug)
     }
 
+    /// Every product row's brand and ingredient names among the hits read.
+    pub(in crate::drug::resolve) fn product_rows(&self) -> impl Iterator<Item = &(String, String)> {
+        self.hits.iter().flat_map(NameHit::products)
+    }
+
+    /// Whether some hit carries the name as its own record's main name.
+    pub(in crate::drug::resolve) fn named(&self) -> bool {
+        self.hits.iter().any(NameHit::named)
+    }
+
     /// When the name found only products, all of one ingredient, that ingredient's name.
     /// A read that stopped early may have left the drug's own record unread, so it has none.
     pub(in crate::drug::resolve) fn product_ingredient(&self) -> Option<String> {

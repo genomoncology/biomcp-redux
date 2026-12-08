@@ -2,6 +2,7 @@
 //! and Entresto are several drugs in one product, so no one drug record is their record. The
 //! reply opens the first ingredient's record, names every component, offers each as a next
 //! read, and says partial.
+use super::name_pages::MychemNames;
 use super::named::{header_mut, unsettled_reason};
 use super::products::renamed_parts;
 use crate::{Ctx, Outcome};
@@ -16,16 +17,18 @@ const JOINTS: [&str; 5] = [" and ", "/", " + ", " with ", ", "];
 const ROWS: u32 = 50;
 
 /// The combination's ingredients and every part opened at the first, when the typed name is a
-/// combination product's: its own words join ingredient names, or every Drugs@FDA product sold
-/// under it as a brand lists the same two or more ingredients.
+/// combination product's: MyChem's product rows under it as a brand name one set of two or
+/// more ingredients (`stated`), its own words join ingredient names, or every Drugs@FDA product
+/// sold under it as a brand lists the same two or more ingredients.
 pub(super) fn parts(
     cx: &Ctx<'_>,
     queries: &[DrugGet],
     unsettled: &mut bool,
+    stated: Option<Vec<String>>,
 ) -> Option<Vec<Outcome>> {
     let query = queries.first()?;
     let typed = query.input();
-    let (components, evidence) = match joined(typed.as_str()) {
+    let (components, evidence) = match stated.or_else(|| joined(typed.as_str())) {
         Some(components) => (components, None),
         None => {
             let (components, evidence) = brand(cx, typed);
@@ -66,6 +69,35 @@ pub(super) fn parts(
         opened.push(out);
     }
     Some(opened)
+}
+
+/// The ingredients MyChem's product rows state for a brand, when the name is no record's own
+/// and every row sold under it names one set of two or more (1420 review: Symbicort opened
+/// budesonide, one of its two ingredients, as complete). Rows named exactly as typed speak
+/// first; a brand sold only with a device word, as Combivent Respimat is, speaks through those.
+pub(super) fn stated(names: &MychemNames, typed: &str) -> Option<Vec<String>> {
+    if names.named() {
+        return None;
+    }
+    let prefix = format!("{} ", typed.to_lowercase());
+    let rows: Vec<&(String, String)> = names.product_rows().collect();
+    let exact: Vec<&str> = rows
+        .iter()
+        .filter(|(brand, _)| DrugNameMatch::same_identity(brand, typed))
+        .map(|(_, ingredients)| ingredients.as_str())
+        .collect();
+    let sold = if exact.is_empty() {
+        rows.iter()
+            .filter(|(brand, _)| brand.to_lowercase().starts_with(&prefix))
+            .map(|(_, ingredients)| ingredients.as_str())
+            .collect()
+    } else {
+        exact
+    };
+    let mut sets = sold.into_iter().map(joined);
+    let first = sets.next()??;
+    sets.all(|set| set.as_ref() == Some(&first))
+        .then_some(first)
 }
 
 /// The ingredients a typed name joins, each as its molecule, in name order.

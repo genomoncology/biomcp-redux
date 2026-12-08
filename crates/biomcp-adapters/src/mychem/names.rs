@@ -179,6 +179,13 @@ pub(super) fn product_ingredient(rows: &[(&str, Component)]) -> Option<String> {
     (!combination(first) && names.all(|name| name.eq_ignore_ascii_case(first)))
         .then(|| first.to_ascii_lowercase())
 }
+/// Each product row's brand and ingredient names, when it states both.
+pub(super) fn product_labels(rows: &[(&str, Component)]) -> Vec<(String, String)> {
+    rows.iter()
+        .filter(|(component, _)| product(component))
+        .filter_map(|(_, c)| Some((c.proprietaryname.clone()?, c.nonproprietaryname.clone()?)))
+        .collect()
+}
 /// The names of the drug itself. A product row can be a combination or a store brand, and even
 /// its generic name cannot show one ingredient, so it speaks only when no drug row exists.
 fn drug_names(rows: &[(&str, Component)]) -> Vec<String> {

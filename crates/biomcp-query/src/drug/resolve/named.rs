@@ -52,15 +52,24 @@ pub(super) fn resolve_parts_from(
     products: bool,
 ) -> Vec<Outcome> {
     let mut products_only = false;
-    let outs = resolve_named(cx, queries, unsettled, products, &mut products_only);
+    let mut stated = None;
+    let outs = resolve_named(
+        cx,
+        queries,
+        unsettled,
+        products,
+        (&mut products_only, &mut stated),
+    );
     if !products || !queries.first().is_some_and(super::combination::applies) {
         return outs;
     }
-    // A name that opened no drug record of its own may be a combination product's (1420 review).
-    if outs
+    // A brand whose MyChem product rows name two or more ingredients, or a name that opened no
+    // drug record of its own, may be a combination product's (1420 review).
+    let unopened = outs
         .first()
-        .is_some_and(|out| super::combination::unopened(out, products_only))
-        && let Some(parts) = super::combination::parts(cx, queries, unsettled)
+        .is_some_and(|out| super::combination::unopened(out, products_only));
+    if (stated.is_some() || unopened)
+        && let Some(parts) = super::combination::parts(cx, queries, unsettled, stated)
     {
         return parts;
     }
@@ -72,7 +81,7 @@ fn resolve_named(
     queries: &[DrugGet],
     unsettled: &mut bool,
     products: bool,
-    products_only: &mut bool,
+    (products_only, stated): (&mut bool, &mut Option<Vec<String>>),
 ) -> Vec<Outcome> {
     let Some(query) = queries.first() else {
         return Vec::new();
@@ -85,6 +94,9 @@ fn resolve_named(
     let (mut discovery, mut candidates, mychem) =
         discover(cx, (query, queries), &search, product, unsettled);
     *products_only = mychem.as_ref().is_some_and(MychemNames::products_only);
+    *stated = mychem
+        .as_ref()
+        .and_then(|names| super::combination::stated(names, query.input().as_str()));
     let names = mychem.as_ref().filter(|_| products);
     if let Some(outs) =
         super::products::as_ingredient_parts(cx, queries, names, &candidates, unsettled)

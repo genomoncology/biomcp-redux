@@ -79,6 +79,12 @@ impl NameHit {
         self.evidence.ingredient.as_deref()
     }
 
+    /// Each product row's brand and ingredient names, such as ("SYMBICORT", "Budesonide and
+    /// Formoterol Fumarate Dihydrate"), so a brand's ingredients can be read from its rows.
+    pub fn products(&self) -> &[(String, String)] {
+        &self.evidence.products
+    }
+
     /// True when the record's own main name is the asked name, not only a synonym or salt form.
     pub fn named(&self) -> bool {
         self.evidence.named
@@ -154,6 +160,7 @@ impl NameHit {
 struct NameEvidence {
     drug: bool,
     ingredient: Option<String>,
+    products: Vec<(String, String)>,
     named: bool,
     score: Option<f64>,
     inchikey: Option<DrugId>,
@@ -179,6 +186,7 @@ impl NameEvidence {
         Self {
             drug: super::names::has_drug_rows(rows),
             ingredient: super::names::product_ingredient(rows),
+            products: super::names::product_labels(rows),
             named: named(rows, query),
             score,
             inchikey: super::names::inchikey_skeleton(&id.to_string()).map(|_| id.clone()),

@@ -1,0 +1,47 @@
+feature: drug-name-get
+story: "A name that is no one drug's own says partial and names what it could mean: a combination brand opens its first ingredient and offers the others, whether its own words join them, Drugs@FDA lists them under the brand, or MyChem's product rows under the brand name them; a class word lists candidates. A biosimilar brand opens its reference drug, and a code MyChem states only hyphenated opens its record."
+live_check: public
+verified: "Recorded live on 2026-12-08 with scripts/fill_replays.py --replace for the 1420 review's decisions. Before the fix Symbicort opened budesonide as complete, sodium opened one salt as complete and STI571 was absent."
+replay: drug/name-review-decisions
+steps:
+  - run: [get, drug, Percocet]
+    exit: 0
+    expect:
+      /status: partial
+      /result/header/id: RZVAJINKPMORJF-UHFFFAOYSA-N
+      /result/header/name_resolution/reason: ""
+  - run: [get, drug, sacubitril/valsartan]
+    exit: 0
+    expect:
+      /status: partial
+      /result/header/id: PYNXFZCZUAOOQC-UTKZUKDTSA-N
+      /result/header/name_resolution/reason: ""
+  - run: [get, drug, Symbicort]
+    exit: 0
+    expect:
+      /status: partial
+      /result/header/id: VOVIALXJUBGFJZ-KWVAZRHASA-N
+      /result/header/name_resolution/reason: ""
+  - run: [get, drug, Combivent]
+    exit: 0
+    expect:
+      /status: partial
+      /result/header/id: NDAUXUAQIAJITI-UHFFFAOYSA-N
+      /result/header/name_resolution/reason: ""
+  - run: [get, drug, sodium]
+    exit: 0
+    expect:
+      /status: partial
+      /result/header/name_resolution/reason: ""
+  - run: [get, drug, Inflectra]
+    exit: 0
+    expect:
+      /status: complete
+      /result/header/id: B72HH48FLU
+      /result/header/name_resolution/reason: ""
+  - run: [get, drug, STI571]
+    exit: 0
+    expect:
+      /status: complete
+      /result/header/id: KTUFNOKKBVMGRW-UHFFFAOYSA-N
+      /result/header/name_resolution/reason: ""
