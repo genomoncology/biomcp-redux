@@ -202,6 +202,10 @@ fn record_page(page: &str, examples: &[Vec<String>], target: &Path) -> (Vec<Stri
             Err(error) => return (vec![format!("help {page}: {error}")], Vec::new()),
         };
         let folder = scratch.path().join("replies");
+        // The command creates its recording folder but not that folder's parent.
+        if let Err(error) = std::fs::create_dir_all(&folder) {
+            return (vec![format!("help {page}: {error}")], Vec::new());
+        }
         outcome = run_page(page, examples, Replies::Recording(&folder));
         if outcome.0.is_empty() {
             if let Err(error) = keep(&folder, target, examples) {
@@ -458,12 +462,19 @@ enum Failure {
 
 fn run(env: &launch::Environment, args: &[String], globals: &[String]) -> Result<Value, Failure> {
     // Global options go first, where every command accepts them.
-    let args: Vec<String> = globals.iter().chain(args).cloned().collect();
+    let full: Vec<String> = globals.iter().chain(args).cloned().collect();
     let output = env
-        .command(env!("CARGO_BIN_EXE_biomcp"), &args)
+        .command(env!("CARGO_BIN_EXE_biomcp"), &full)
         .output()
         .map_err(|error| Failure::Other(error.to_string()))?;
     let reply: Value = serde_json::from_slice(&output.stdout).unwrap_or(Value::Null);
+    // `schema` and `health` take no global options and reach no source, so they run bare.
+    if !globals.is_empty()
+        && !output.status.success()
+        && reply.get("status").and_then(Value::as_str) == Some("usage")
+    {
+        return run(env, args, &[]);
+    }
     let mut reasons = Vec::new();
     collect_reasons(&reply, &mut reasons);
     // Replaying, a source with no saved reply says so, or reports itself offline.
