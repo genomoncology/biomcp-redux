@@ -1,6 +1,6 @@
 //! The reason a label name lookup states: which label the rule chose and how each step
 //! narrowed the labels that share the name.
-use super::{Analysis, PREFIX, UNCHECKED, analyse, application, prefixed};
+use super::{Analysis, PREFIX, UNCHECKED, analyse, prefixed};
 use crate::drug::resolve::Rank;
 use biomcp_types::DrugHeader;
 use std::cmp::Reverse;
@@ -64,7 +64,12 @@ fn product(header: &DrugHeader) -> String {
     format!(
         "{} ({}{route}, set {})",
         header.name.as_ref().map_or("unnamed", |n| n.as_str()),
-        application(header).1,
+        header
+            .application_numbers
+            .iter()
+            .map(|number| number.as_str())
+            .collect::<Vec<_>>()
+            .join(", "),
         header.id
     )
 }

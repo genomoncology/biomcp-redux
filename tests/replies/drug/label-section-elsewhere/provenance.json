@@ -74,6 +74,14 @@
    "status": 200,
    "retrieved": "2026-12-08",
    "job": "j58425"
+  },
+  {
+   "url": "https://api.fda.gov/drug/label.json?search=openfda.spl_set_id%3A%228bf0000c-95f3-4a4d-830b-f5ac1539823d%22&limit=1&sort=effective_time%3Adesc",
+   "sha256": "c4757a23c99c5e87c5e257cce0fe1be99d791baec2a5856212a0d89d6835fcb5",
+   "status": 200,
+   "retrieved": "2026-12-08",
+   "job": "j58765",
+   "note": "label read the label rule opens, fetched live for this folder"
   }
  ]
 }

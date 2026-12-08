@@ -105,6 +105,14 @@
    "url": "https://api.fda.gov/drug/label.json?search=openfda.brand_name%3A%22divalproex%20sodium%22%20OR%20openfda.generic_name%3A%22divalproex%20sodium%22&limit=50&sort=effective_time%3Adesc&skip=100",
    "sha256": "4dfad86aed264cfacf464c96be3b405ab0ce730335ebcf3dd59a0a6a64a50b66",
    "status": 200
+  },
+  {
+   "url": "https://api.fda.gov/drug/label.json?search=openfda.spl_set_id%3A%22cbc8c074-f080-4489-a5ae-207b5fadeba3%22&limit=1&sort=effective_time%3Adesc",
+   "sha256": "33c044aae5ae9675e2841a7f334d71cdcc2f91eed8f6aaafe9c5cd756fbef4d0",
+   "status": 200,
+   "retrieved": "2026-12-08",
+   "job": "j58765",
+   "note": "label read the label rule opens, fetched live for this folder"
   }
  ]
 }

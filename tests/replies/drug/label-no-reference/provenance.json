@@ -51,6 +51,14 @@
    "url": "https://api.fda.gov/drug/label.json?search=openfda.spl_set_id%3A%228d5fc1c1-d3c0-497e-971b-6c4dba9a3fad%22&limit=1&sort=effective_time%3Adesc",
    "sha256": "e7743b49e7cff298c72afa34717be34f81bd7a09dfc8b5f26c477d4b6443624c",
    "status": 200
+  },
+  {
+   "url": "https://api.fda.gov/drug/label.json?search=openfda.spl_set_id%3A%223b124a29-30bd-d30e-e063-6294a90ac4ca%22&limit=1&sort=effective_time%3Adesc",
+   "sha256": "6a728b8f5d35c552b72d920a99c306856a09e1cc4c1b0e644772a21a0e6b49be",
+   "status": 200,
+   "retrieved": "2026-12-08",
+   "job": "j58765",
+   "note": "label read the label rule opens, fetched live for this folder"
   }
  ]
 }

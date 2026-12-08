@@ -171,8 +171,9 @@ fn references(
     arrange(candidates);
 }
 
-/// The application a label belongs to, in stable application-number order: its numbers sorted
-/// by their digits, a label with none last.
+/// The application a label belongs to, in stable application-number order: the lowest of its
+/// numbers by their digits, so a holder's label that also lists a newer application groups with
+/// its repackaged copies that list only the first; a label with none sorts last.
 fn application(header: &DrugHeader) -> (u32, String) {
     let digits = |number: &Text| {
         number
@@ -183,12 +184,9 @@ fn application(header: &DrugHeader) -> (u32, String) {
     };
     let mut numbers: Vec<&Text> = header.application_numbers.iter().collect();
     numbers.sort_by_key(|number| (digits(number), number.as_str().to_owned()));
-    let key = numbers
-        .iter()
-        .map(|number| number.as_str())
-        .collect::<Vec<_>>()
-        .join(", ");
-    (numbers.first().map_or(u32::MAX, |n| digits(n)), key)
+    numbers.first().map_or((u32::MAX, String::new()), |first| {
+        (digits(first), first.as_str().to_owned())
+    })
 }
 
 /// Order labels by the rule: name, reference, then application number, and within one
