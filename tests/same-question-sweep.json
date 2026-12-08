@@ -1770,5 +1770,10 @@
  "drug.get.noradrenaline": {"agree": "record", "ways": [
   ["get", "drug", "noradrenaline"],
   ["get", "drug", "norepinephrine"]
+ ]},
+ "drug.get.trastuzumab": {"agree": "record", "ways": [
+  ["get", "drug", "trastuzumab"],
+  ["get", "drug", "Herceptin"],
+  ["get", "drug", "178101775"]
  ]}
 }
