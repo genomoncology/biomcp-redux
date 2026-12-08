@@ -76,9 +76,13 @@ fn settle(cx: &Ctx<'_>, asked: &Text, input: &Text, out: &mut Outcome, salt: boo
                 .is_none_or(|own| !biomcp_types::same_spelling(own.as_str(), base.as_str()))
         });
     if salt && let Some(base) = base {
-        let read = phrase_read(cx, &base);
-        if let Stated::One(key) = structure(&read)
-            && let based @ Settled::Names(_) = settle(cx, &key, input, out, false)
+        let asked = match structure(&phrase_read(cx, &base)) {
+            Stated::One(key) => Some(key),
+            Stated::Several => Some(base),
+            Stated::None => None,
+        };
+        if let Some(asked) = asked
+            && let based @ Settled::Names(_) = settle(cx, &asked, input, out, false)
         {
             return based;
         }
