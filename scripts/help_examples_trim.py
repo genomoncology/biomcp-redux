@@ -4,6 +4,8 @@
 are whole bundles: the HGNC complete set (about 20 MB) and GTR's release (a 176 MiB XML file and
 two tables). The examples read a handful of their rows, so this keeps each file's header and only
 the rows that the examples' words, or the other saved replies, name, as the case fixtures do.
+Each archived FDA label PDF is replaced, as in the label-history cases, by a small synthetic PDF
+of the text BioMCP's own reader took from it (tests/replies/drug/label-history-README.md).
 
 Usage: python3 scripts/help_examples_trim.py [FOLDER]
 """
@@ -11,10 +13,12 @@ import gzip
 import json
 import os
 import re
+import subprocess
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'scripts'))
+from label_history_fixtures import pdf  # noqa: E402
 from same_question_sweep import trim_hgnc  # noqa: E402
 
 EMA = 'https://www.ema.europa.eu/en/documents/report/'
@@ -229,6 +233,41 @@ def trim_ema(folder):
             json.dump(reply, handle, indent=2)
 
 
+# What label_history_fixtures.pdf writes first; an archived FDA label never starts so.
+SYNTHETIC_PDF = b'%PDF-1.4\n%\xe2\xe3\xcf\xd3\n1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>'
+# The reader's page bound, memory cap and CPU seconds, as label_history_record.sh passes them.
+PDF_READ = ('400', '1073741824', '21')
+
+
+def biomcp():
+    """The biomcp that `make help-examples-record` just built."""
+    target = os.environ.get('CARGO_TARGET_DIR') or os.path.join(ROOT, 'target')
+    return os.environ.get('BIOMCP_BIN') or os.path.join(target, 'debug', 'biomcp')
+
+
+def synthesize_labels(folder):
+    """Replace each recorded Drugs@FDA label PDF with a synthetic PDF of its reader's text."""
+    for path, reply in recordings(folder):
+        if reply.get('source') != 'drugsfda':
+            continue
+        for exchange in reply['exchanges']:
+            binary = sidecar(path, exchange)
+            if binary is None or not (exchange.get('content_type') or '').startswith('application/pdf'):
+                continue
+            with open(binary, 'rb') as handle:
+                original = handle.read()
+            if original.startswith(SYNTHETIC_PDF):
+                continue
+            pages, memory, seconds = PDF_READ
+            read = subprocess.run([biomcp(), '__pdf-read', memory, seconds, str(os.getpid())],
+                                  input=pages.encode() + b'\n' + original, capture_output=True,
+                                  check=True)
+            # The reader prints one header line before the text.
+            text = read.stdout.decode('utf-8').split('\n', 1)[1]
+            with open(binary, 'wb') as handle:
+                handle.write(pdf(text))
+
+
 def main():
     folder = sys.argv[1] if len(sys.argv) > 1 else FOLDER
     words = words_of(folder)
@@ -237,6 +276,7 @@ def main():
             trim_hgnc(path, words)
     trim_gtr(folder)
     trim_ema(folder)
+    synthesize_labels(folder)
     return 0
 
 
