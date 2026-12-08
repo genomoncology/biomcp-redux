@@ -1,7 +1,7 @@
 """Ask each question of a sweep file several ways against live sources, and fail when the answers differ.
 
 Usage: python3 scripts/same_question_sweep.py [--release] [--pace JSON] [--record | --log LOG]
-       SWEEP.json [GROUP_PREFIX...]
+       SWEEP.json [GROUP_PREFIX...]   (flags in any order)
 
 SWEEP.json maps a group name to a list of ways to ask one question: an argument list for the
 CLI, or {"mcp": {"name": TOOL, "arguments": {...}}} for one typed MCP call ("mode": "single"
@@ -34,7 +34,10 @@ one way of an article command at a time, as one process at the product's own pac
 NCBI E-utilities' keyless limit. (Twenty-six PubMed groups run four at a time lost nine to eleven
 of their 52 ways to the rate limit; slowing each process instead ran article searches past their
 deadlines.) A way's command is its entity: the word after get or search, the first word of
-another command, or the MCP tool's name. --pace JSON replaces PACE; '{}' runs every way at once.
+another command, or the MCP tool's name; research search of plain text is an article search.
+--pace JSON replaces PACE; '{}' runs every way at once. ClinVar's variant and gene reads share
+NCBI's limit but stay ungated: a full nightly run drew no rate limit from them (j58248), and a way
+that does draw one leaves its group unsettled, not failed.
 
 With --release, as release qualification runs it, every selected group on the allow list fails
 unless its entry carries "release": {"accepted_by": WHO, "reason": WHY}.
@@ -66,6 +69,9 @@ WORKERS = 4
 # their ways may run at once.
 PACE = {'ncbi-eutils': {'commands': ['article'], 'at_once': 1}}
 VERBS = ('get', 'search')
+# The entities `search ENTITY ...` names, which research search passes on as a CLI search.
+ENTITIES = ('adverse-event', 'article', 'cell-line', 'diagnostic', 'disease', 'drug', 'gene',
+            'pathway', 'phenotype', 'protein', 'study', 'trial', 'variant')
 SETTLED = ('complete', 'absent')
 RSID = re.compile(r'rs[0-9]+')
 # A VCF-style single-base change, which some sources name a variant by instead of genomic HGVS.
@@ -113,14 +119,23 @@ def mcp_reply(out):
 
 def command_of(way):
     """The entity a way asks about: the word after get or search, the first word of another
-    command, or the MCP tool's name (the command its arguments hold for the single tool)."""
+    command, or the MCP tool's name, with _ read as -. The single tool's arguments hold a command;
+    research fetch reads `get ID`, and research search reads `search QUERY` when the query starts
+    with an entity and searches articles otherwise."""
     if isinstance(way, dict):
-        call = way['mcp']
-        if call['name'] != 'biomcp':
-            return call['name']
-        way = call.get('arguments', {}).get('args') or []
+        call, arguments = way['mcp'], way['mcp'].get('arguments', {})
+        if call['name'] == 'biomcp':
+            way = arguments.get('args') or []
+        elif call['name'] == 'fetch':
+            way = ['get', *str(arguments.get('id', '')).split()]
+        elif call['name'] == 'search':
+            first = (str(arguments.get('query', '')).split() or [''])[0].replace('_', '-')
+            return first if first in ENTITIES else 'article'
+        else:
+            return call['name'].replace('_', '-')
     words = [word for word in way if not word.startswith('-')]
-    return words[1] if len(words) > 1 and words[0] in VERBS else words[0] if words else ''
+    found = words[1] if len(words) > 1 and words[0] in VERBS else words[0] if words else ''
+    return found.replace('_', '-')
 
 
 def lanes(pace):
@@ -522,20 +537,32 @@ def merged(record, sweep):
 
 def main():
     arguments = sys.argv[1:]
-    release = arguments[:1] == ['--release']
-    arguments = arguments[1:] if release else arguments
-    pace = PACE
-    if arguments[:1] == ['--pace']:
-        try:
-            pace, arguments = json.loads(arguments[1]), arguments[2:]
-        except (IndexError, ValueError):
-            pace = None
-        if not isinstance(pace, dict):
-            raise SystemExit('--pace needs a JSON map, such as ' + json.dumps(PACE))
+    release = record = False
+    pace, log = PACE, None
+    # The flags come first, in any order, so SWEEP_FLAGS may hold several.
+    while arguments[:1] in (['--release'], ['--record'], ['--pace'], ['--log']):
+        flag, arguments = arguments[0], arguments[1:]
+        if flag in ('--pace', '--log') and not arguments:
+            raise SystemExit(f'{flag} needs a value')
+        if flag == '--release':
+            release = True
+        elif flag == '--record':
+            record = True
+        elif flag == '--log':
+            log, arguments = arguments[0], arguments[1:]
+        else:
+            try:
+                pace = json.loads(arguments[0])
+            except ValueError:
+                pace = None
+            if not isinstance(pace, dict):
+                raise SystemExit('--pace needs a JSON map, such as ' + json.dumps(PACE))
+            arguments = arguments[1:]
+    if record and log:
+        raise SystemExit('--record and --log do not go together')
+    if not arguments:
+        raise SystemExit(__doc__.split('\n\n')[1])
     gates = lanes(pace)
-    record = arguments[:1] == ['--record']
-    log = arguments[1] if arguments[:1] == ['--log'] else None
-    arguments = arguments[1:] if record else arguments[2:] if log else arguments
     sweep, known = load(arguments[0], arguments[1:])
     if log:
         return report(sweep, read_log(log), known, release)

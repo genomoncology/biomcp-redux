@@ -184,6 +184,14 @@ class SameQuestionSweep(unittest.TestCase):
         self.assertIn('#0 partial rate-limited; #1 total 4668', result.stdout)
         self.assertEqual(result.stdout.splitlines()[-1],
                          'same-question sweep: 0 of 3 groups fail, 3 on the allow list, 3 unsettled')
+        # Release still fails every listed group not accepted for release, unsettled or not.
+        result = self.judge(groups, known=known, flags=['--release'])
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertEqual(self.verdicts(result.stdout), {name: 'unsettled-1411-unaccepted' for name in groups})
+        # Flags go in any order, so SWEEP_FLAGS may set the pace beside --release.
+        result = self.judge(groups, known=known, flags=['--pace', '{}', '--release'])
+        self.assertEqual(self.verdicts(result.stdout), {name: 'unsettled-1411-unaccepted' for name in groups},
+                         result.stderr)
 
     def test_release_fails_every_listed_group_not_accepted_for_release(self):
         groups = {name: GROUPS[name] for name in ('trial.totals', 'ae.other-counts')}
@@ -221,8 +229,15 @@ class SameQuestionSweep(unittest.TestCase):
         ways = [['search', 'article', '--drug', 'x'], ['get', 'article', '1'], ['article', 'text', '1'],
                 {'mcp': {'name': 'article', 'arguments': {'action': 'get', 'get': {'id': '1'}}}},
                 {'mcp': {'name': 'biomcp', 'arguments': {'args': ['search', 'article', '-g', 'BRAF']}},
-                 'mode': 'single'}]
+                 'mode': 'single'},
+                {'mcp': {'name': 'search', 'arguments': {'query': 'BRAF V600E'}}},
+                {'mcp': {'name': 'search', 'arguments': {'query': 'article -g BRAF'}}},
+                {'mcp': {'name': 'fetch', 'arguments': {'id': 'article 22663011'}}}]
         self.assertEqual({sweep_script.command_of(way) for way in ways}, {'article'})
+        self.assertEqual(sweep_script.command_of({'mcp': {'name': 'search', 'arguments': {'query': 'gene BRAF'}}}),
+                         'gene')
+        self.assertEqual(sweep_script.command_of({'mcp': {'name': 'adverse_event', 'arguments': {}}}),
+                         'adverse-event')
         self.assertEqual(len(gates['article']), 1)
         self.assertNotIn(sweep_script.command_of(['search', 'drug', 'article']), gates)
         with self.assertRaises(SystemExit):
