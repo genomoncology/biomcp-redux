@@ -25,11 +25,13 @@ pub fn search_names(
         leg,
         query,
         super::names::matching,
-        |header, rows, score, problems| {
+        |header, rows, products, score, problems| {
             if header.matched_name.is_some() {
+                let mut evidence = NameEvidence::new(&header.id, rows, query, score, problems);
+                evidence.products = products.to_vec();
                 matches.push(NameHit {
                     header: header.clone(),
-                    evidence: NameEvidence::new(&header.id, rows, query, score, problems),
+                    evidence,
                 });
             }
         },
@@ -186,7 +188,7 @@ impl NameEvidence {
         Self {
             drug: super::names::has_drug_rows(rows),
             ingredient: super::names::product_ingredient(rows),
-            products: super::names::product_labels(rows),
+            products: Vec::new(),
             named: named(rows, query),
             score,
             inchikey: super::names::inchikey_skeleton(&id.to_string()).map(|_| id.clone()),

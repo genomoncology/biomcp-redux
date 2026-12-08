@@ -180,7 +180,7 @@ fn search_fields(
 ) -> Result<(crate::Mapped<DrugPage>, u32), RequestError> {
     let reply = search_reply(leg, query, limit, offset, requested)?;
     let received = reply.hits.len() as u32;
-    map::page(reply, leg, query, matching, |_, _, _, _| {})
+    map::page(reply, leg, query, matching, |_, _, _, _, _| {})
         .map(|page| (page, received))
         .map_err(|_| biomcp_fetch::bad_reply(Source::Mychem, None))
 }

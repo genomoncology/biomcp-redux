@@ -29,6 +29,9 @@ import sys
 import tarfile
 import tempfile
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from release.test_wait import machine_wait
+
 ROOT = Path(__file__).resolve().parents[1]
 REPLIES = ROOT / 'tests' / 'replies'
 PASSED_ENVIRONMENT = ('PATH', 'LANG', 'http_proxy', 'HTTP_PROXY', 'https_proxy', 'HTTPS_PROXY',
@@ -67,7 +70,7 @@ def record(binary, replay, steps, work, kept):
         home = work / f'home-{at}'
         home.mkdir()
         done = subprocess.run([binary, '--record', str(folder), *args], capture_output=True,
-                              env=environment(home), timeout=600)
+                              env=environment(home), timeout=machine_wait(600))
         print(f'## step {at} exit={done.returncode} {" ".join(args)}', flush=True)
         for path in sorted(folder.rglob('*.json')) if folder.is_dir() else ():
             relative = path.relative_to(folder)
@@ -146,7 +149,7 @@ def expect(binary, name, replay, case, work):
             continue
         args = [str(arg) for arg in step['run']]
         done = subprocess.run([binary, '--replay', str(copy), '--case-cache', str(home / 'case-cache'),
-                               *args], capture_output=True, env=environment(home), timeout=600)
+                               *args], capture_output=True, env=environment(home), timeout=machine_wait(600))
         try:
             reply = json.loads(done.stdout)
         except ValueError:
@@ -173,7 +176,7 @@ def rerecord(binary, replay, case, work, kept):
         for attempt in range(2):
             folder = work / f'record-{at}-{attempt}'
             done = subprocess.run([binary, '--record', str(folder), *args],
-                                  capture_output=True, env=environment(home), timeout=600)
+                                  capture_output=True, env=environment(home), timeout=machine_wait(600))
             try:
                 reply = json.loads(done.stdout)
             except ValueError:
@@ -206,7 +209,7 @@ def observe(binary, replay, steps, work):
         home.mkdir()
         log = work / f'observe-{at}.jsonl'
         done = subprocess.run([binary, '--replay', str(copy), '--observe', str(log), *args],
-                              capture_output=True, env=environment(home), timeout=600)
+                              capture_output=True, env=environment(home), timeout=machine_wait(600))
         print(f'## step {at} exit={done.returncode} {" ".join(args)}', flush=True)
         for line in log.read_text().splitlines() if log.exists() else ():
             item = json.loads(line)

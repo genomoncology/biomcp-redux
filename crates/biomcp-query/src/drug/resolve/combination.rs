@@ -111,7 +111,10 @@ fn joined(typed: &str) -> Option<Vec<String>> {
     }
     let parts: Vec<String> = parts
         .iter()
-        .map(|part| part.trim().to_owned())
+        .map(|part| {
+            part.trim_matches(|c: char| c == ',' || c.is_whitespace())
+                .to_owned()
+        })
         .filter(|part| !part.is_empty())
         .collect();
     let names = parts.len() > 1

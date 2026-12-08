@@ -205,9 +205,10 @@ impl MychemNames {
         self.hits.iter().flat_map(NameHit::products)
     }
 
-    /// Whether some hit carries the name as its own record's main name.
+    /// Whether some drug record carries the name as its own main name; a product row's brand is
+    /// not a drug's own name.
     pub(in crate::drug::resolve) fn named(&self) -> bool {
-        self.hits.iter().any(NameHit::named)
+        self.hits.iter().any(|hit| hit.drug() && hit.named())
     }
 
     /// When the name found only products, all of one ingredient, that ingredient's name.
@@ -240,7 +241,15 @@ impl MychemNames {
                 compare(winner, hit, self.scored, self.own, &self.yielded) == Ordering::Equal
             })
             .count();
-        let score = winner.score();
+        // The drug's best score speaks for it: a richer record of the same drug that opens in
+        // place of a thin, higher-scored one (`richest_first`) keeps that record's proof, as
+        // ustekinumab's UNII record does for its PubChem entry.
+        let score = groups.first().and_then(|group| {
+            group
+                .iter()
+                .filter_map(|hit| hit.score())
+                .max_by(f64::total_cmp)
+        });
         let cutoff_proof = score.zip(self.cutoff).filter(|(score, tail)| score > tail);
         let missing_proof = self.cutoff.is_some() && cutoff_proof.is_none();
         let rivals = |order| {

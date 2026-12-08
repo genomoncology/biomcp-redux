@@ -66,7 +66,8 @@ fn header(id: &str, rows: &[(&str, Component)]) -> Result<DrugHeader, BadReply> 
         url: Some(text(&super::by_key::url(id))?),
     })
 }
-/// One page, with the native evidence for each mapped item.
+/// One page, with the native evidence for each mapped item: its speaking rows, and every product
+/// row's brand and ingredient names, including combination rows the speaking rows leave out.
 pub(super) fn page(
     page: Page,
     leg: &Leg<'_>,
@@ -75,6 +76,7 @@ pub(super) fn page(
     mut observe: impl FnMut(
         &DrugHeader,
         &[(&str, Component)],
+        &[(String, String)],
         Option<f64>,
         &mut crate::mapped::Problems,
     ),
@@ -99,10 +101,11 @@ pub(super) fn page(
         }
         let score = hit.score();
         let (id, _, rows) = components(hit, leg, &mut problems);
+        let products = super::names::product_labels(&rows);
         let rows = super::names::speaking(rows);
         let mut item = header(&id, &rows)?;
         item.matched_name = matching(&rows, query);
-        observe(&item, &rows, score, &mut problems);
+        observe(&item, &rows, &products, score, &mut problems);
         items.push(item);
     }
     Ok(crate::Mapped {
