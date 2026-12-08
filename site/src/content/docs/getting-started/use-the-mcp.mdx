@@ -23,7 +23,7 @@ Your question's words and identifiers go over the network to the public sources 
 
 ## Connect to the hosted service
 
-The hosted service is BioMCP running for you at biomcp.org. It is free, there is nothing to install, and you sign in with a Google account when your app connects. If you would rather run BioMCP yourself, skip to [run your own server](#run-your-own-server).
+The hosted service is BioMCP running for you at biomcp.org. It is free, there is nothing to install, and you sign in with a Google account when your app connects. If you would rather run BioMCP yourself, skip to [run your own server](#run-your-own-server). When your app answers the test question in the last step, go on to [ask your first questions](#ask-your-first-questions).
 
 Copy this connection address into your AI app. It is for AI apps, not a website to open:
 
@@ -53,13 +53,15 @@ More help: [ChatGPT's setup instructions](https://developers.openai.com/api/docs
 
 ### Other apps
 
-In Claude Code, run this command, then open `/mcp` in Claude Code, choose BioMCP and sign in:
+**Claude Code.** Run this command, then open `/mcp` in Claude Code, choose BioMCP and sign in:
 
 ```sh
 claude mcp add --transport http biomcp https://biomcp.org/mcp
 ```
 
-The hosted service works with any AI app that can add a remote MCP server with sign-in. Paste the address above where the app asks for the server URL.
+**Amazon Quick.** In **Connectors**, choose **Create for your team**, then **Model Context Protocol (MCP)**. Paste the address as the server endpoint, choose the public network and user authentication, then connect and sign in. See [Amazon's setup instructions](https://docs.aws.amazon.com/quick/latest/userguide/mcp-integration.html).
+
+**Any other app.** The hosted service works with any AI app that can add a remote MCP server with sign-in. Paste the address above where the app asks for the server URL.
 
 ### If the hosted connection does not work
 
@@ -94,7 +96,7 @@ The output above shows `/home/you/.local/bin/biomcp`; yours names your own path.
 
 **Claude Desktop.** Choose Settings, Developer, Edit Config. Merge the `biomcp` entry into the `mcpServers` object of the file that opens, keep any servers already there, then quit and reopen Claude Desktop. On macOS and Windows you can skip steps 1 and 2 and install the desktop extension. [Add BioMCP to Claude Desktop](/getting-started/mcp-clients/claude-desktop/) has both routes.
 
-**Claude Code.** Run `claude mcp add biomcp -- PATH serve`, where `PATH` is the `command` path from step 2. The BioMCP plugin is the other route. It also teaches Claude the commands:
+**Claude Code.** Run `claude mcp add biomcp -- PATH serve`, where `PATH` is the `command` path from step 2. The BioMCP plugin is the other route. It starts the program you installed in step 1 and also teaches Claude the commands. Type these two lines inside Claude Code, not in the terminal:
 
 <InstallLine k="install.plugin" />
 <InstallLine k="install.plugin_install" />
@@ -105,7 +107,7 @@ The output above shows `/home/you/.local/bin/biomcp`; yours names your own path.
 
 ### 4. Check the connection
 
-Ask your app: "Use BioMCP to get the gene BRAF." When the app answers with the BRAF record, the connection works. Behind that question the app sends a request like this one, which you can also run in a terminal:
+Ask your app: "Use BioMCP to get the gene BRAF." When the app answers with the BRAF record, the connection works. To test the server without the app, run this in a terminal. It starts the server, sends one search for BRAF the way an app does, and needs the `jq` program:
 
 <Example id="mcp-call" />
 
@@ -113,7 +115,7 @@ Ask your app: "Use BioMCP to get the gene BRAF." When the app answers with the B
 
 Ask in your own words. Your app turns each question into one or more BioMCP commands, reads the replies and writes its answer from them. The app's wording varies from one chat to the next, but the facts under it should match what BioMCP returned.
 
-Each example below gives a question, the command BioMCP runs for it, and part of a recorded reply from the live sources. The commands filter the reply with `jq` to keep it short. Rows, counts and dates change as the sources update.
+Each example below gives a question, the command BioMCP runs for it, and part of a recorded reply from the live sources. You do not run these commands; your app does. Here they filter the reply with `jq`, a program that picks fields out of a reply, to keep it short. Rows, counts and dates change as the sources update.
 
 ### A gene
 
@@ -129,7 +131,7 @@ A good answer gives the gene's official symbol and identifier, HGNC:1097 here, a
 
 <Example id="variant-clinvar" />
 
-A good answer keeps ClinVar's own wording and its record, VCV000013961, and keeps the three kinds of classification apart: germline (inherited), somatic clinical impact and oncogenicity. These are ClinVar's statements, not advice about a patient.
+A good answer keeps ClinVar's own wording and its record, VCV000013961, and keeps ClinVar's three kinds of classification apart: germline (the variant's role in inherited disease), somatic clinical impact and oncogenicity. The three can differ, as they do here. They are the classifications ClinVar reports from its submitters, not advice about a patient.
 
 ### A drug label
 
@@ -137,7 +139,7 @@ A good answer keeps ClinVar's own wording and its record, VCV000013961, and keep
 
 <Example id="drug-label-text" />
 
-A good answer quotes the label section, says which label and revision it read, and does not add indications from memory.
+A good answer quotes the label section, says which label and revision it read, and does not add indications from memory. The example prints only the first sentence of the section. The label says more, so ask the app to quote the whole section before you rely on it.
 
 ### Trials
 
@@ -182,7 +184,7 @@ An identifier no source knows returns `absent`:
 
 <Example id="qs-absent" status="absent" />
 
-Absent and failed are different. Absent means the sources looked and found nothing for that input. Failed means they could not be asked. Neither proves that a gene, a trial or an article does not exist, and an empty search describes one source, one query and its filters. [Read BioMCP results](/results/) explains every status and source outcome.
+Absent and failed are different. Absent means the sources looked and found nothing for that input. Failed means the sources did not answer: each one failed or was skipped. Neither proves that a gene, a trial or an article does not exist, and an empty search describes one source, one query and its filters. [Read BioMCP results](/results/) explains every status and source outcome.
 
 ## Troubleshooting
 
