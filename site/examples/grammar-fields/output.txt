@@ -16,3 +16,4 @@
   ],
   "next_keeps": "--fields=nct_id,title"
 }
+{"status":"complete","fields":["facility","city"],"first_rows":[{"facility":"Complejo Hospitalario Universitario A Coruña","city":"A Coruña"},{"facility":"Quiron Dexeus - IOR","city":"Barcelona"}]}

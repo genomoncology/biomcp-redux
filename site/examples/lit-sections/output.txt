@@ -1,8 +1,11 @@
 {
-  "status": "partial",
-  "title": "Effect of AKT1 (p. E17K) Hotspot Mutation on Malignant Tumorigenesis and Prognosis.",
-  "sections": {
-    "match": "{\"kind\":\"pmid\"}",
-    "fetched": "1796743193"
+  "status": "complete",
+  "tldr": {
+    "state": "data",
+    "text": "The phenomenon that E17K impedes tumor growth by interfering with growth-promoting and chemotherapy-resistant AKT1lowQCC generation is described, an intriguing finding that mutants may prolong tumor patient survival by activating feedback mechanisms and disrupting transcription."
+  },
+  "indexing": {
+    "state": "data",
+    "mesh": []
   }
 }

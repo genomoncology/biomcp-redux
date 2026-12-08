@@ -18,7 +18,7 @@ pub(crate) fn help(
     let mut commands = vec![HelpCommand {
         command: vec![
             "search".into(),
-            "<entity>".into(),
+            "ENTITY".into(),
             SAVE_AS.into(),
             "NAME".into(),
         ],

@@ -8,7 +8,7 @@ reader: A BioMCP user checking one data source
 sidebar:
   label: string-db
 kind: reference
-verified: 2026-12-04
+verified: 2026-12-08
 ---
 
 import Example from '../../../components/Example.astro';
@@ -25,22 +25,7 @@ The interactions section of a protein reads functional associations from STRING.
 
 ## Example
 
-Inspect the source registry without a network request:
-
-```sh
-biomcp --offline health | jq '.result.sources[] | select(.source == "string-db") | {source, use, state, reason}'
-```
-
-Output:
-
-```json
-{
-  "source": "string-db",
-  "use": "attribution",
-  "state": "failed",
-  "reason": "offline"
-}
-```
+<Example id="src-string-db" />
 
 ## Commands
 
