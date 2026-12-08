@@ -7,20 +7,20 @@ steps:
     max_bytes: 4747
     expect:
       /$id: biomcp.source/1
-  # Only the command line's root help names saved work, which MCP cannot run (0831).
+  # Only the command line's root help names saved work, which the biomcp MCP tool cannot run (0831); typed MCP has a saved tool.
   - run: [--help]
     expect:
       /schema: biomcp.help/7
       /status: complete
       /result/commands/*/description:
-        includes: "Keep named searches (search ... --save-as NAME), lists of record IDs and notes on this machine; command line only. Run biomcp help saved."
+        includes: "Keep named searches (search ... --save-as NAME), lists of record IDs and notes on this machine. Typed MCP offers the same as its saved tool. Run biomcp help saved."
   - mcp: []
     is_error: false
     expect:
       /schema: biomcp.help/7
       /status: complete
       /result/commands/*/description:
-        excludes: "Keep named searches (search ... --save-as NAME), lists of record IDs and notes on this machine; command line only. Run biomcp help saved."
+        excludes: "Keep named searches (search ... --save-as NAME), lists of record IDs and notes on this machine. Typed MCP offers the same as its saved tool. Run biomcp help saved."
   - mcp: [serve]
     is_error: true
     expect:

@@ -1,5 +1,7 @@
 // Writes the files agents read: a Markdown twin of every page at its address plus .md,
-// llms.txt (the spine and every section) and llms-full.txt (every page's full text).
+// llms.txt (the spine and every section), llms-full.txt (the full text of every guide page) and
+// llms-reference.txt (the full text of the generated reference and source pages). The guides alone
+// fit an agent's context; the reference is several times their size.
 import fs from 'node:fs';
 import path from 'node:path';
 import product from '../product.config.mjs';
@@ -51,18 +53,19 @@ for (const p of all) {
   if (!sections.has(name)) sections.set(name, []);
   sections.get(name).push(p);
 }
-let llms = `# ${product.name}\n\n> ${product.description}\n\nVersion ${site.version}. Every page below is Markdown. The full text of every page is in ${abs('/llms-full.txt')}.\n\n## Start here, in order\n\n${spine.map(line).join('\n')}\n`;
+let llms = `# ${product.name}\n\n> ${product.description}\n\nVersion ${site.version}. Every page below is Markdown. The full text of the guides is in ${abs('/llms-full.txt')}, and of the command, schema and source reference in ${abs('/llms-reference.txt')}.\n\n## Start here, in order\n\n${spine.map(line).join('\n')}\n`;
 for (const [name, ps] of sections) llms += `\n## ${name}\n\n${ps.map(line).join('\n')}\n`;
 if (optional.length) llms += `\n## Optional\n\n${optional.map(line).join('\n')}\n`;
 fs.writeFileSync(path.join(dist, 'llms.txt'), llms);
 
 const ordered = [...spine, ...[...sections.values()].flat(), ...optional];
-fs.writeFileSync(
-  path.join(dist, 'llms-full.txt'),
-  `# ${product.name} ${site.version}: full documentation\n\n` +
-    ordered.map((p) => `<page url="${abs(p.route)}">\n\n# ${p.data.title}\n\n${bodyMarkdown(p.body)}\n\n</page>`).join('\n\n') + '\n',
-);
-console.log(`agent files: ${all.length} Markdown twins, ${moved} moved-page twins, llms.txt, llms-full.txt`);
+// Generated pages: the command, schema and setting reference, the source pages and BioData.
+const isReference = (p) => ['reference', 'sources', 'biodata'].includes(p.slug.split('/')[0]);
+const full = (title, ps) => `# ${product.name} ${site.version}: ${title}\n\n` +
+  ps.map((p) => `<page url="${abs(p.route)}">\n\n# ${p.data.title}\n\n${bodyMarkdown(p.body)}\n\n</page>`).join('\n\n') + '\n';
+fs.writeFileSync(path.join(dist, 'llms-full.txt'), full(`full guides; the reference is in ${abs('/llms-reference.txt')}`, ordered.filter((p) => !isReference(p))));
+fs.writeFileSync(path.join(dist, 'llms-reference.txt'), full('command, schema and source reference', ordered.filter(isReference)));
+console.log(`agent files: ${all.length} Markdown twins, ${moved} moved-page twins, llms.txt, llms-full.txt, llms-reference.txt`);
 
 // Static hosts serve /404.html for a missing address.
 if (fs.existsSync(path.join(dist, '404/index.html'))) fs.copyFileSync(path.join(dist, '404/index.html'), path.join(dist, '404.html'));

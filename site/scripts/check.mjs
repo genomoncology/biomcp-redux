@@ -5,7 +5,7 @@ import { markdownRoute } from '../src/lib/markdown-route.mjs';
 //   types the version, the README's install lines match, no broken internal link or anchor,
 //   every page has an incoming link, BioData filter links resolve and site search holds no
 //   BioData field names, the agent and host files exist (with no raw component
-//   tag in a Markdown twin or llms-full.txt), every old address
+//   tag in a Markdown twin or the llms files, and llms-full.txt within its size), every old address
 //   (and its Markdown twin) still resolves, and each redirect lands on a built page.
 // The other checks run earlier in npm run build: examples, generated reference, astro warnings.
 //   node scripts/check.mjs             the build check
@@ -22,6 +22,8 @@ import redirects from '../src/data/redirects.json' with { type: 'json' };
 import { pages, splitCode } from './pages.mjs';
 import { replyStatuses } from '../src/lib/json-values.mjs';
 import { EXAMPLES, inputFiles, readExample } from '../src/lib/examples.mjs';
+// About 250,000 tokens of English: the most an agent with a large context can load whole.
+const LLMS_FULL_MAX_BYTES = 1_000_000;
 
 const publish = process.argv.includes('--publish');
 const dist = path.resolve('dist');
@@ -211,18 +213,21 @@ else {
 
 // Agent files.
 const llms = path.join(dist, 'llms.txt');
-if (!fs.existsSync(llms) || !fs.existsSync(path.join(dist, 'llms-full.txt'))) errors.push('dist: llms.txt or llms-full.txt missing');
+if (!fs.existsSync(llms) || !['llms-full.txt', 'llms-reference.txt'].every((f) => fs.existsSync(path.join(dist, f)))) errors.push('dist: llms.txt, llms-full.txt or llms-reference.txt missing');
 else {
   const text = fs.readFileSync(llms, 'utf8');
   for (const p of all) {
     if (!fs.existsSync(path.join(dist, p.twin))) errors.push(`${p.twin}: Markdown twin missing`);
     if (!text.includes(p.twin)) errors.push(`llms.txt: does not list ${p.twin}`);
   }
+  // The guides' full text must fit an agent's context; the generated reference has its own file.
+  const fullBytes = fs.statSync(path.join(dist, 'llms-full.txt')).size;
+  if (fullBytes > LLMS_FULL_MAX_BYTES) errors.push(`llms-full.txt: ${fullBytes} bytes, over ${LLMS_FULL_MAX_BYTES}; move generated pages to llms-reference.txt`);
   // A raw component tag outside code means an agent reads a tag where the HTML page shows content.
   const mdFiles = [];
   const walk = (d) => { for (const f of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, f.name); if (f.isDirectory()) walk(p); else if (f.name.endsWith('.md')) mdFiles.push(p); } };
   walk(dist);
-  for (const f of [...mdFiles, path.join(dist, 'llms-full.txt')]) {
+  for (const f of [...mdFiles, path.join(dist, 'llms-full.txt'), path.join(dist, 'llms-reference.txt')]) {
     const prose = splitCode(fs.readFileSync(f, 'utf8')).filter((_, i) => i % 2 === 0).join('');
     const tag = prose.match(/<[A-Z][A-Za-z]+[ />]/);
     if (tag) errors.push(`${path.relative(dist, f)}: holds the raw component tag ${tag[0].trim()}; give it a Markdown form in scripts/pages.mjs`);

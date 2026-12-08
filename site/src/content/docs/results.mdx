@@ -4,7 +4,7 @@ description: How to read a BioMCP 1.0 reply, its JSON envelope, status, source o
 goal: The reader can read any BioMCP reply, tell complete from partial, absent and failed, and knows what an empty result does and does not show.
 reader: A BioMCP user or developer parsing replies, often from an agent
 kind: explanation
-verified: 2026-10-27
+verified: 2026-12-08
 ---
 import Example from '../../components/Example.astro';
 import Fact from '../../components/Fact.astro';
@@ -39,6 +39,24 @@ The [reply envelope reference](/reference/envelope/) lists every value of every 
 <EnvelopeTable field="status" />
 
 Error replies use a separate envelope with `status` `usage` (exit code 2), `expired` (exit code 3) or `local` (exit code 5). [Exit codes](/reference/error-codes/) lists them.
+
+[How status is decided](/reference/envelope/#how-status-is-decided) gives the full rules for searches, single reads and reads of several IDs.
+
+## Partial replies
+
+A `partial` reply has an answer with a gap. The gap is not always a source that failed. Here every source answered, but the label BioMCP chose for minoxidil has no boxed warning while other minoxidil labels do:
+
+<Example id="label-by-name" status="partial" />
+
+The `incomplete` list names each gap: its `source`, a `reason` or problem `code` when one is known, and `at`, a JSON pointer to the part of the reply that holds the detail. Here it points at the empty `label`, and the `hint` and `next` commands say how to read a label that has the section. A source that failed, answered from a stale local copy or is still syncing also makes a reply `partial`, and its `incomplete` entry points at that source in `sources`.
+
+## Failed replies
+
+A `failed` reply means no source the command needed answered. With `--offline`, sources that need the network fail with the reason `offline`:
+
+<Example id="offline-failures" status="failed" />
+
+Each source keeps its name and terms in `sources`, and the reply holds no empty rows in place of an answer. A `next` command, such as a `sync`, says what would let the command answer.
 
 ## Source outcomes
 

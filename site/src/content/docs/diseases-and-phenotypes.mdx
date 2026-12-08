@@ -4,7 +4,7 @@ description: Use BioMCP 1.0 to search MONDO, DOID and NCIt disease terms, read a
 goal: The reader resolves a disease name to an ontology identifier, reads its sections and associated genes, finds a phenotype term and its genes, and searches GWAS associations for a variant.
 reader: A researcher or agent builder starting from a disease name, a symptom or an rsID
 kind: how-to
-verified: 2026-10-27
+verified: 2026-12-08
 ---
 import Example from '../../components/Example.astro';
 import Fact from '../../components/Fact.astro';
@@ -48,6 +48,16 @@ The rows are Monarch's associations for melanoma and its subclasses, here famili
 <Example id="phenotype-genes" />
 
 The `total` line is Monarch's count. See the [get phenotype sections](/reference/commands/get-phenotype/#sections) for other views.
+
+To ask whether one HPO term sits under another, read its `ancestors` section. It lists every ancestor up to the HPO root, with labels, from OLS, so it still answers when Monarch is down:
+
+<Example id="phenotype-ancestors" />
+
+To go the other way, from a set of findings to diseases, `search disease --source hpo --phenotype HP:ID` returns the diseases whose HPO annotations include each term or a term under it. Repeat `--phenotype` for several findings. Annotations include those HPO marks as inferred electronically, and every ID and page comes from one HPO release, which `--hpo-release` can pin:
+
+<Example id="disease-hpo" />
+
+`search phenotype` with HPO IDs separated by commas, such as `biomcp search phenotype HP:0001263,HP:0001252,HP:0001250 --limit 3`, ranks genes, or diseases with `--group diseases`, against the whole set in Monarch. The [search phenotype reference](/reference/commands/search-phenotype/) gives the options.
 
 ## 5. Read SEER cancer sites
 

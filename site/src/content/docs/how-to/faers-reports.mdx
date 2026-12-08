@@ -4,7 +4,7 @@ description: Count and list FAERS adverse event reports for a drug with BioMCP 1
 goal: The reader counts a drug's FAERS reports with and without filters, lists report IDs, and opens one report's sections, knowing what a report count can and cannot show.
 reader: A researcher, pharmacovigilance analyst or agent builder who needs FDA adverse event report data for a drug
 kind: how-to
-verified: 2026-11-10
+verified: 2026-12-08
 ---
 import Example from '../../../components/Example.astro';
 import Fact from '../../../components/Fact.astro';
@@ -30,7 +30,10 @@ The first row shows the native total for the vemurafenib search after drug-name 
 | --- | --- |
 | `--serious death` or `--serious hospitalization` | The report's own seriousness flag, not the outcome of one reaction |
 | `--reaction TERM` | A MedDRA reaction term, matched as a phrase |
-| `--received-from DATE --received-to DATE` | The date the FDA first received the report, inclusive, `YYYY-MM-DD` |
+| `--received-from DATE --received-to DATE` | The date the FDA first received the report, inclusive. `YYYY-MM-DD`, `YYYY-MM` or `YYYY`; a month or year covers all its days |
+| `--drug-role suspect` | Only reports whose entry for the drug is marked suspect |
+
+Each drug entry on a FAERS report carries the role the report gives it, such as suspect or concomitant. By default a count includes every report that names the drug in any role, so it is not a count of reports that mark the drug suspect. `--drug-role suspect` counts only those. BioMCP checks the role on each candidate report itself and checks at most 100 candidates, so narrow a suspect search by receipt date, as the last two rows do. When more reports match, the reply is `partial` with no rows, and its `next` list offers one receipt day that fits when BioMCP can find one. The [FAERS source page](/sources/faers/) gives the details.
 
 FAERS includes other names for a drug by default when it can identify it. Use `--exact-term` to search only the names you supply. Repeat `--drug` to send several names. Read the source notice for the names searched and any uncertainty, then keep the returned page arguments to preserve that selection.
 

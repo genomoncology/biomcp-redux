@@ -935,6 +935,9 @@ write('settings.md', [
   '```json', settingShape('keys'), '```', '',
 ].join('\n'));
 
+// --fields stays out of the root help's option list, which a size ratchet bounds; each search's and
+// section's help names its fields. This sentence restates the option's own help text.
+const FIELDS_NOTE = `${code('--fields NAMES')} keeps only the named row fields, or dotted paths inside them, of a search or of a named section. Each such command's help lists the field names it accepts; other commands refuse it. [Ask for less](/concepts/progressive-disclosure/#ask-for-less-or-for-several-sections) shows it.`;
 // ---------- global options ----------
 write('global-options.md', [
   fm({ title: 'Global options', description: `Options that every ${site.product} ${site.version} command accepts: output format, disabled sources, source pacing, configuration file, offline and fresh.`, goal: 'Look up the options shared by every BioMCP command.', reader: 'A BioMCP user or agent' }),
@@ -944,11 +947,13 @@ write('global-options.md', [
   '| --- | --- | --- | --- | --- | --- |',
   ...globalOptions.map((o) => `| ${code(o.name)} | ${o.value ? code(o.value) : 'none'} | ${o.choices ? o.choices.split(', ').map(code).join(', ') : '—'} | ${o.defaultValue ? code(o.defaultValue) : '—'} | ${cell(o.description)} | ${{ '--format': '[Results](/results/)', '--disable-sources': '[Data sources](/sources/)', '--source-pacing': '[Keys and configuration](/getting-started/api-keys/)', '--config': '[Keys and configuration](/getting-started/api-keys/)', '--offline': '[Local data](/local-data/)', '--fresh': '[Local data](/local-data/)' }[o.name] ?? ''} |`),
   '',
+  FIELDS_NOTE,
+  '',
 ].join('\n'));
 
 // ---------- exit codes ----------
 const MEANING = {
-  Success: 'The command finished with status `complete` or `partial`. Read the source outcomes: a partial result names the sources that failed or were skipped.',
+  Success: 'The command finished with status `complete` or `partial`. A partial reply\'s `incomplete` list names what it is missing and where; read it and the source outcomes. [How status is decided](/reference/envelope/#how-status-is-decided) gives the rules.',
   Absent: 'The command finished and the sources returned no matching record. Status `absent`. This is the answer for that source, query and filters, not proof that the thing does not exist.',
   Usage: 'The arguments were wrong, a selector is retired, or a pool cursor does not match its search. A rejected ClinicalTrials.gov continuation request can also return this code. The error names a code such as `usage.arguments` and often the replacement command.',
   Expired: 'A retained pool or snapshot expired. The reply carries the command that restarts the search.',
@@ -1046,6 +1051,9 @@ const envelopeFacts = {};
     '',
     meaningTable('status'),
     '',
+    '## How status is decided',
+    '',
+    ...meanings.rules.flatMap((rule) => [rule, '']),
     '## sources[].state',
     '',
     `${esc(defs.SourceState.description)} Values: ${list(defs.SourceState)}.`,

@@ -4,7 +4,7 @@ description: Choose how to add BioMCP 1.0 to an AI client or agent, with one pag
 goal: The reader picks the page for their client or agent, and knows the steps every client shares.
 reader: A developer or researcher who uses an AI agent or desktop assistant and has BioMCP installed
 kind: how-to
-verified: 2026-12-03
+verified: 2026-12-08
 ---
 import Example from '../../../components/Example.astro';
 import Fact from '../../../components/Fact.astro';
@@ -38,7 +38,7 @@ BioMCP <Fact k="version" /> runs as an MCP server with `biomcp serve`, so an AI 
 
 ## Entity tools
 
-Over stdio, use `biomcp serve --tool-mode typed` to expose <Fact k="counts.typed_mcp_tools" /> tools. Alongside the entity tools are `biomcp`, `help`, `search`, `fetch` and `saved`. A hosted server exposes `saved` when started with `--saved-folder`. Call `gene` with `{"action":"get","get":{"id":"BRAF"}}` to look up BRAF. Set `"mcp_tool_mode": "typed"` in configuration for the same behavior. The default `single` mode exposes `biomcp`, `search` and `fetch`. The [tool reference](/reference/mcp-server/) lists both modes.
+Over stdio, use `biomcp serve --tool-mode typed` to expose <Fact k="counts.typed_mcp_tools" /> tools. Alongside the entity tools are `biomcp`, `help`, `search`, `fetch` and `saved`. A hosted server exposes `saved` when started with `--saved-folder`. Call `gene` with `{"action":"get","get":{"id":"BRAF"}}` to look up BRAF. Set `"mcp_tool_mode": "typed"` in configuration for the same behavior. The default `single` mode exposes `biomcp`, `search` and `fetch`. For a client with little room for tool descriptions, `biomcp serve --tool-mode typed --catalog compact` lists only two tools, `search_tools` and `call_tool`: the agent finds the tool it needs with the first and runs it with the second. The [tool reference](/reference/mcp-server/) lists both modes and catalogs.
 
 <span id="what-the-tool-can-change"></span>The `biomcp` tool is not read-only over stdio: it can download [bundles](/local-data/), local copies of sources, and clean the store. [What the MCP tool can change](/getting-started/mcp-clients/what-the-tool-can-change/) lists each command and what HTTP refuses.
 

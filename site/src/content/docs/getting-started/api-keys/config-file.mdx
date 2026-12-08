@@ -4,7 +4,7 @@ description: Set BioMCP 1.0's config.json for output format, disabled sources, a
 goal: The reader writes a valid config.json, configures a company proxy and certificate bundle, and fixes a file BioMCP rejects.
 reader: A BioMCP user on a company network, a commercial user turning sources off, or anyone setting a default format
 kind: how-to
-verified: 2026-10-27
+verified: 2026-12-08
 ---
 import Example from '../../../../components/Example.astro';
 
@@ -41,6 +41,12 @@ Without `proxy`, BioMCP reads proxy settings from the environment and prefers lo
 ```
 
 `biomcp help network proxy` and `biomcp help network ca_bundle` print the same rules.
+
+## Slow a source down
+
+Operators who share a source's limit, or who were asked to send fewer requests, can lower a source's request rate and the number of requests BioMCP sends to it at once, in `source_pacing` or for one command with `--source-pacing`. Keys are the source's pacing bucket, such as `ncbi-eutils` for PubMed and the other NCBI services. Each value can only lower the registered limits, never raise them; the [settings reference](/reference/settings/#source-pacing) lists the fields:
+
+<Example id="source-pacing" />
 
 ## Check the file
 

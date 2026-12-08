@@ -8,7 +8,7 @@ reader: A BioMCP user checking one data source
 sidebar:
   label: purple-book
 kind: reference
-verified: 2026-12-04
+verified: 2026-12-08
 ---
 
 import Example from '../../../components/Example.astro';
@@ -26,22 +26,7 @@ BioMCP reads FDA biologics records from a local [bundle](/concepts/glossary/#bun
 
 ## Example
 
-Inspect the source registry without a network request:
-
-```sh
-biomcp --offline health | jq '.result.sources[] | select(.source == "purple-book") | {source, use, state, reason}'
-```
-
-Output:
-
-```json
-{
-  "source": "purple-book",
-  "use": "open",
-  "state": "ok",
-  "reason": null
-}
-```
+<Example id="src-purple-book" />
 
 ## Commands
 
@@ -53,7 +38,7 @@ Pick this source with `--source purple-book` on these commands:
 
 ## Limits
 
-Download the monthly FDA CSV yourself and import it with `biomcp sync purple-book --file PATH`.
+Each search names the release month of the copy it read. To read a newer monthly release, download FDA's CSV yourself and import it with `biomcp sync purple-book --file PATH`; a file that fails to import leaves the last good release in place.
 
 ## Cautions
 

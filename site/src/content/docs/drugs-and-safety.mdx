@@ -4,7 +4,7 @@ description: Use BioMCP 1.0 to find a drug in MyChem.info, ChEMBL, Drugs@FDA, EM
 goal: The reader finds a drug's identity in a chosen source, reads its targets and approval record, and picks the page for its label, interactions, adverse event reports, pharmacogenomic guidelines or companion diagnostics.
 reader: A researcher, pharmacist or agent builder looking up a drug's source records
 kind: how-to
-verified: 2026-10-27
+verified: 2026-12-08
 ---
 import Example from '../../components/Example.astro';
 import Fact from '../../components/Fact.astro';
@@ -37,6 +37,26 @@ Drugs@FDA returns the application and its products:
 <Example id="drug-fda" />
 
 `biomcp get drug NDA202429 approvals --source drugsfda` lists the application and product history.
+
+## How a drug name is resolved
+
+`get drug NAME` with no `--source` and no section reads MyChem.info. A name often matches several MyChem.info records: the drug, its salt forms, and records that list the name only as a synonym. BioMCP opens the record that carries the name as its own before one that only lists it as a synonym or a salt form, even when MyChem.info scores the other one higher. Among records that carry the name the same way, the higher score wins, then an exact brand. The reply's `name_resolution` gives that ranking, the number of candidates, the reason for the choice and `next` reads for the others:
+
+<Example id="drug-own-name" />
+
+MyChem.info scored another record higher for this name, but the hydrocortisone record carries the name as its own, so it opens. Give a salt form's own name, such as `hydrocortisone acetate`, to read that record.
+
+Antibodies and other biologics open the same way. Trastuzumab's MyChem.info record is keyed by a Guide to Pharmacology number rather than a chemical structure key, and the reply gives its type as `antibody`. A brand that MyChem.info lists only as products of one ingredient opens that ingredient's record and says so, so Herceptin and trastuzumab give the same record:
+
+<Example id="drug-antibody" />
+
+Both names open the same record, `178101775`, and the reply names it trastuzumab.
+
+When MyChem.info is turned off or fails, a name read with no `--source` and no section falls back to ChEMBL. The reply lists ChEMBL as the source that answered and adds a notice to MyChem.info's entry. If MyChem.info failed rather than being turned off, the reply is `partial`. With `--source mychem` there is no fallback.
+
+<Example id="drug-chembl-fallback" />
+
+Other drug sources rank a typed name their own way: an exact brand before a generic, then Drugs@FDA puts NDA and BLA applications before ANDA and the earliest approval first, and EMA the earliest authorisation. A label read by name has its own rule; [read a drug's FDA label](/drugs-and-safety/labels/#3-look-up-a-label-by-name) explains it. The [get drug reference](/reference/commands/get-drug/) gives the input rules, including the salt and ester words a generic name may end with.
 
 ## Go further with one drug
 

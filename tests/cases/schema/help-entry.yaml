@@ -12,7 +12,7 @@
         "/result/commands/0/command": [
           "schema"
         ],
-        "/result/commands/0/description": "List every schema identity and description with biomcp schema, or print one schema artifact with biomcp schema <id>.",
+        "/result/commands/0/description": "List every schema identity and description with biomcp schema, or print one schema artifact with biomcp schema ID.",
         "/result/commands/0/examples": [
           [
             "schema"

@@ -8,12 +8,12 @@ reader: A BioMCP user checking one data source
 sidebar:
   label: ols
 kind: reference
-verified: 2026-12-04
+verified: 2026-12-08
 ---
 
 import Example from '../../../components/Example.astro';
 
-BioMCP searches MONDO, DOID and NCIt disease terms through OLS. It is the default disease source. Replies and `--disable-sources` use the name `ols`.
+BioMCP searches MONDO, DOID and NCIt disease terms through OLS. It is the default source for `search disease`; `get disease` reads MyDisease.info by default, and OLS with `--source ols`. Replies and `--disable-sources` use the name `ols`.
 
 | Field | Value |
 | --- | --- |

@@ -59,6 +59,15 @@ fn short_code(name: &str) -> Option<&'static str> {
     (kept().count() < 3 && kept().any(|c| c.is_ascii_digit())).then_some("short code")
 }
 
+/// Characters no provider's quoting makes literal: PubMed reads `#1` as an earlier search even
+/// inside quotes and fails the whole term, as it did for ChEMBL's "Hc #1" for hydrocortisone,
+/// and `*` truncates, so ClinicalTrials.gov and PubMed match every word with that start. Such a
+/// name is left out of every widened search. A quote is escaped where the provider allows it and
+/// made a space for PubMed, which has no escape ([`super::search_names::pubmed_alternatives`]).
+fn query_syntax(name: &str) -> Option<&'static str> {
+    name.contains(['#', '*']).then_some("query syntax")
+}
+
 /// A paper's own number for a molecule, such as "20", "3a" or "(r)-38".
 fn numbered(word: &str) -> bool {
     let number = word
@@ -175,7 +184,9 @@ pub(crate) fn capped(
             let label = if name == input {
                 None
             } else {
-                context_only(name.as_str()).or_else(|| short_code(name.as_str()))
+                context_only(name.as_str())
+                    .or_else(|| short_code(name.as_str()))
+                    .or_else(|| query_syntax(name.as_str()))
             };
             match label.or_else(|| fit(name.as_str())) {
                 Some(reason) => {

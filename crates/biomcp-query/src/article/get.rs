@@ -295,6 +295,15 @@ fn sources(
     if query
         .input()
         .iter()
+        .any(|input| matches!(input, ArticleInput::Pmcid(_)))
+    {
+        source.guide(
+            "PMC ID lookup tries PubMed first and checks Europe PMC when PubMed has no match.",
+        );
+    }
+    if query
+        .input()
+        .iter()
         .any(|i| !matches!(i, ArticleInput::EuropePmc(_)))
     {
         vec![source]

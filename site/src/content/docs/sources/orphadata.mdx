@@ -8,7 +8,7 @@ reader: A BioMCP user checking one data source
 sidebar:
   label: orphadata
 kind: reference
-verified: 2026-12-04
+verified: 2026-12-08
 ---
 
 import Example from '../../../components/Example.astro';
@@ -26,22 +26,7 @@ Read Orphanet disorder records and prevalence. A [bundle](/local-data/) is a loc
 
 ## Example
 
-Inspect the source registry without a network request:
-
-```sh
-biomcp --offline health | jq '.result.sources[] | select(.source == "orphadata") | {source, use, state, reason}'
-```
-
-Output:
-
-```json
-{
-  "source": "orphadata",
-  "use": "attribution",
-  "state": "skipped",
-  "reason": "offline"
-}
-```
+<Example id="src-orphadata" />
 
 ## Commands
 

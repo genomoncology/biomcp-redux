@@ -6,10 +6,10 @@ reader: A BioMCP user or agent checking one command
 sidebar:
   label: saved
 kind: reference
-verified: 2026-12-04
+verified: 2026-12-08
 ---
 
-Keep named searches (search ... --save-as NAME), lists of record IDs and notes on this machine; command line only. Run biomcp help saved.
+Keep named searches (search ... --save-as NAME), lists of record IDs and notes on this machine. Typed MCP offers the same as its saved tool. Run biomcp help saved.
 
 ## Usage
 

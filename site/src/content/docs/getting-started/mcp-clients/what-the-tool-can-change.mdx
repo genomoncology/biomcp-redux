@@ -1,10 +1,10 @@
 ---
 title: What the BioMCP MCP tool can change
-description: Which BioMCP 1.0 commands change local state when an agent calls the biomcp MCP tool over stdio, and which ones the server refuses over HTTP and over both.
+description: Which BioMCP 1.0 commands change local state when an agent calls the biomcp or saved MCP tool over stdio, and which ones the server refuses over HTTP and over both.
 goal: The reader knows which local changes an agent can make through the biomcp tool, and which calls the server refuses.
 reader: A developer or administrator deciding whether to give an agent the BioMCP MCP server
 kind: how-to
-verified: 2026-10-27
+verified: 2026-12-08
 ---
 import Example from '../../../../components/Example.astro';
 
@@ -16,6 +16,7 @@ Over stdio, its `biomcp` tool runs the same commands as your shell, with your ca
 - `store clean` removes expired local state and older cache files.
 - `--fresh` sends a request again in place of a cached reply.
 - Saving commands, such as `article text --save`, write new files. They never replace an existing file over MCP.
+- In typed mode, the `saved` tool writes named searches, lists of record IDs and notes to the saved-work file on this machine, and can delete them. The `biomcp` tool cannot run `saved`. Over HTTP the server offers the `saved` tool only when it was started with `--saved-folder`, which keeps each account's saved work apart. [Save searches and lists](/how-to/saved-work/) shows the commands.
 
 ## See the refusals
 

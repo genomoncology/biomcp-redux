@@ -8,7 +8,7 @@ reader: A BioMCP user checking one data source
 sidebar:
   label: fda-withdrawn-approvals
 kind: reference
-verified: 2026-12-04
+verified: 2026-12-08
 ---
 
 import Example from '../../../components/Example.astro';
@@ -25,22 +25,7 @@ BioMCP reads FDA's list of withdrawn cancer indications with the original indica
 
 ## Example
 
-Inspect the source registry without a network request:
-
-```sh
-biomcp --offline health | jq '.result.sources[] | select(.source == "fda-withdrawn-approvals") | {source, use, state, reason}'
-```
-
-Output:
-
-```json
-{
-  "source": "fda-withdrawn-approvals",
-  "use": "open",
-  "state": "failed",
-  "reason": "offline"
-}
-```
+<Example id="src-fda-withdrawn-approvals" />
 
 ## Commands
 

@@ -18,7 +18,7 @@ pub(crate) fn help(
     let mut commands = vec![HelpCommand {
         command: vec![
             "search".into(),
-            "<entity>".into(),
+            "ENTITY".into(),
             SAVE_AS.into(),
             "NAME".into(),
         ],
@@ -115,12 +115,12 @@ fn argument(arg: &Arg) -> HelpArgument {
     }
 }
 
-/// The command-line root help line for saved work; MCP help never carries it.
+/// The command-line root help line for saved work; MCP help leaves it to the typed saved tool.
 pub(crate) fn root_help() -> HelpCommand {
     HelpCommand {
         command: vec!["saved".into()],
         description: "Keep named searches (search ... --save-as NAME), lists of record IDs and \
-            notes on this machine; command line only. Run biomcp help saved."
+            notes on this machine. Typed MCP offers the same as its saved tool. Run biomcp help saved."
             .into(),
         reply_schemas: vec![Saved::SCHEMA.into()],
         arguments: Vec::new(),

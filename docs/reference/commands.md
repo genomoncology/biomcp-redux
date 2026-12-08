@@ -34,7 +34,8 @@ Commands:
   store       Manage local cached replies and snapshots.
   key         Register and manage source credentials without showing values.
   serve       Serve MCP over standard input or HTTP.
-  schema      List every schema identity and description with biomcp schema, or print one schema artifact with biomcp schema <id>.
+  schema      List every schema identity and description with biomcp schema, or print one schema artifact with biomcp schema ID.
+  saved       Keep searches, lists of records and notes in saved.sqlite in the data folder; a cache clean or upgrade keeps them.
   help        Describe commands and their arguments.
 
 Options:
@@ -89,7 +90,8 @@ health: Report source terms and bounded reachability.
 store: Manage local cached replies and snapshots.
 key: Register and manage source credentials without showing values.
 serve: Serve MCP over standard input or HTTP.
-schema: List every schema identity and description with biomcp schema, or print one schema artifact with biomcp schema <id>.
+schema: List every schema identity and description with biomcp schema, or print one schema artifact with biomcp schema ID.
+saved: Keep searches, lists of records and notes in saved.sqlite in the data folder; a cache clean or upgrade keeps them.
 help: Describe commands and their arguments.
 Listed choices accept any letter case; replies use their listed spelling.
 Options are local to the command and independent of source selection.
@@ -3421,7 +3423,7 @@ Usage: biomcp get drug [OPTIONS] <input> [section]...
 
 Arguments:
   <input>
-          Source ID or full brand or generic name (fda-dsc requires the communication UUID). Keep spaces in WHO references. Exact brands rank first. Drugs@FDA ranks NDA/BLA before ANDA, then earliest approval. EMA uses earliest authorisation. Others use search order. Replies show up to five alternatives and their total. Labels also take application numbers (e.g. NDA216340). Find that UUID with search drug NAME --source fda-dsc. A generic input can match a source name with one trailing salt or ester term: mesylate, hydrochloride, sodium, potassium, calcium, sulfate, maleate, tartrate, citrate, phosphate, acetate, besylate, fumarate, succinate, tosylate, bromide, chloride. Brands identical to their ingredient count as generic. USAN: https://www.ama-assn.org/about/united-states-adopted-names-usan/united-states-adopted-names-naming-guidelines
+          Source ID or full brand or generic name (fda-dsc requires the communication UUID). Keep spaces in WHO references. MyChem ranks own name before salt or synonym, then score. Others rank exact brands first; Drugs@FDA then NDA/BLA before ANDA, earliest approval; EMA earliest authorisation. Replies state the ranking and up to five alternatives. Labels also take application numbers (e.g. NDA216340). Find that UUID with search drug NAME --source fda-dsc. A generic input can match a source name with one trailing salt or ester term: mesylate, hydrochloride, sodium, potassium, calcium, sulfate, maleate, tartrate, citrate, phosphate, acetate, besylate, fumarate, succinate, tosylate, bromide, chloride. Brands identical to their ingredient count as generic. USAN: https://www.ama-assn.org/about/united-states-adopted-names-usan/united-states-adopted-names-naming-guidelines
 
   [section]...
           Source sections; help get drug
@@ -3556,7 +3558,7 @@ Only with --source civic on get drug, and the civic section on get variant. Valu
 - `--find`: Exact label text. Repeat for OR. Ignore case and whitespace breaks. History also ignores hyphenation.
 Label: search all fields if no section. Two excerpts per section, up to five named sections and five SPL sets.
 Only with section label or label-history. Value form: repeatable values (repeat the flag); example: --find vasculitis.
-- `input`: Source ID or full brand or generic name (fda-dsc requires the communication UUID). Keep spaces in WHO references. Exact brands rank first. Drugs@FDA ranks NDA/BLA before ANDA, then earliest approval. EMA uses earliest authorisation. Others use search order. Replies show up to five alternatives and their total. Labels also take application numbers (e.g. NDA216340). Find that UUID with search drug NAME --source fda-dsc. A generic input can match a source name with one trailing salt or ester term: mesylate, hydrochloride, sodium, potassium, calcium, sulfate, maleate, tartrate, citrate, phosphate, acetate, besylate, fumarate, succinate, tosylate, bromide, chloride. Brands identical to their ingredient count as generic. USAN: https://www.ama-assn.org/about/united-states-adopted-names-usan/united-states-adopted-names-naming-guidelines
+- `input`: Source ID or full brand or generic name (fda-dsc requires the communication UUID). Keep spaces in WHO references. MyChem ranks own name before salt or synonym, then score. Others rank exact brands first; Drugs@FDA then NDA/BLA before ANDA, earliest approval; EMA earliest authorisation. Replies state the ranking and up to five alternatives. Labels also take application numbers (e.g. NDA216340). Find that UUID with search drug NAME --source fda-dsc. A generic input can match a source name with one trailing salt or ester term: mesylate, hydrochloride, sodium, potassium, calcium, sulfate, maleate, tartrate, citrate, phosphate, acetate, besylate, fumarate, succinate, tosylate, bromide, chloride. Brands identical to their ingredient count as generic. USAN: https://www.ama-assn.org/about/united-states-adopted-names-usan/united-states-adopted-names-naming-guidelines
 Form: get drug INPUT SECTION...; not --input.
 - `--label-section`: SPL field or section number.
 Comma-separated. Omit to list fields.
@@ -6831,7 +6833,7 @@ Options are local to the command and independent of source selection.
 ## biomcp schema
 
 ```text
-List every schema identity and description with biomcp schema, or print one schema artifact with biomcp schema <id>.
+List every schema identity and description with biomcp schema, or print one schema artifact with biomcp schema ID.
 
 Usage: biomcp schema [OPTIONS] [artifact-id]
 
@@ -6874,7 +6876,7 @@ Example: biomcp schema biomcp.help/7
 
 ```
 
-List every schema identity and description with biomcp schema, or print one schema artifact with biomcp schema <id>.
+List every schema identity and description with biomcp schema, or print one schema artifact with biomcp schema ID.
 
 - `artifact-id`: Artifact ID to print; omit it to list available schemas.
 Form: schema ARTIFACT-ID; not --artifact-id.

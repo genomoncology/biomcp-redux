@@ -4,7 +4,7 @@ description: Use BioMCP 1.0 to list the papers that cite an article from NIH iCi
 goal: The reader lists the papers that cite an article and knows the commands for references, citation sentences and recommendations.
 reader: A researcher or agent builder following the literature forward or backward from one paper
 kind: how-to
-verified: 2026-10-27
+verified: 2026-12-08
 ---
 import Example from '../../../../components/Example.astro';
 
@@ -27,6 +27,14 @@ The columns are the citing paper's PMID, its date and its title.
 | `article references ID` | the papers the article cites |
 | `article citation-evidence ID` | the sentences where one paper cites another |
 | `article recommendations ID` | similar papers, from Semantic Scholar |
+
+`article citation-evidence CITING CITED` returns the sentences in which one paper cites another, here the AKT1 E17K review citing the paper that first described the mutation:
+
+<Example id="lit-evidence" />
+
+`article recommendations` lists papers Semantic Scholar recommends from one or more seed papers, in its own order:
+
+<Example id="lit-recommendations" />
 
 ## Limits
 

@@ -7,7 +7,7 @@ reader: A BioMCP user or agent checking one command
 sidebar:
   label: get drug
 kind: reference
-verified: 2026-12-04
+verified: 2026-12-08
 ---
 
 Get drug or medicine. Sources: chembl, civic, ddinter, drugsfda, ema, fda-drug-recall, fda-dsc, mychem, openfda-label, opentargets, who-eml, who-pq.
@@ -42,7 +42,7 @@ biomcp get drug [OPTIONS] <input> [section]...
 | `--section-limit` | integer | no | min 1, max 200 |  | Page size. History: up to 10 PDFs. Max 200: approvals, interactions, label, regulatory, xrefs, essential-medicines, CIViC claims. Else 50. Value form: integer; example: --section-limit 2. |
 | `--section-offset` | integer | no | min 0 |  | Zero-based section offset. History needs --every-version or --limit. Value form: integer; example: --section-offset 35. |
 | `--source` | string | no |  | `who-pq`, `fda-drug-recall`, `mychem`, `chembl`, `opentargets`, `civic`, `openfda-label`, `drugsfda`, `ema`, `ddinter`, `who-eml`, `fda-dsc` | Omit to infer the source from the section. Identity and mixed sections default to MyChem. Value form: string; example: --source ema. |
-| `input` (position 1) | string | yes |  |  | Source ID or full brand or generic name (fda-dsc requires the communication UUID). Keep spaces in WHO references. Exact brands rank first. Drugs@FDA ranks NDA/BLA before ANDA, then earliest approval. EMA uses earliest authorisation. Others use search order. Replies show up to five alternatives and their total. Labels also take application numbers (e.g. NDA216340). Find that UUID with search drug NAME --source fda-dsc. A generic input can match a source name with one trailing salt or ester term: mesylate, hydrochloride, sodium, potassium, calcium, sulfate, maleate, tartrate, citrate, phosphate, acetate, besylate, fumarate, succinate, tosylate, bromide, chloride. Brands identical to their ingredient count as generic. USAN: https://www.ama-assn.org/about/united-states-adopted-names-usan/united-states-adopted-names-naming-guidelines<br />Form: get drug INPUT SECTION...; not --input. |
+| `input` (position 1) | string | yes |  |  | Source ID or full brand or generic name (fda-dsc requires the communication UUID). Keep spaces in WHO references. MyChem ranks own name before salt or synonym, then score. Others rank exact brands first; Drugs@FDA then NDA/BLA before ANDA, earliest approval; EMA earliest authorisation. Replies state the ranking and up to five alternatives. Labels also take application numbers (e.g. NDA216340). Find that UUID with search drug NAME --source fda-dsc. A generic input can match a source name with one trailing salt or ester term: mesylate, hydrochloride, sodium, potassium, calcium, sulfate, maleate, tartrate, citrate, phosphate, acetate, besylate, fumarate, succinate, tosylate, bromide, chloride. Brands identical to their ingredient count as generic. USAN: https://www.ama-assn.org/about/united-states-adopted-names-usan/united-states-adopted-names-naming-guidelines<br />Form: get drug INPUT SECTION...; not --input. |
 | `section` (position 2) | array | no |  | `xrefs`, `targets`, `indications`, `civic`, `label`, `approvals`, `label-history`, `regulatory`, `interactions`, `markets`, `essential-medicines` | Source sections.<br />Form: get drug INPUT SECTION...; not --section. |
 
 ## Sections

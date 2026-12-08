@@ -5,7 +5,7 @@ description: "Options that every BioMCP 1.0.0 command accepts: output format,
 goal: Look up the options shared by every BioMCP command.
 reader: A BioMCP user or agent
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-08
 ---
 
 Put global options before or after the command.
@@ -18,3 +18,5 @@ Put global options before or after the command.
 | `--config` | `<config>` | — | — | Read configuration from this file. Example: --config config.json. | [Keys and configuration](/getting-started/api-keys/) |
 | `--offline` | `[=<offline>]` | `true`, `false` | `false` | Read local data without source requests. | [Local data](/local-data/) |
 | `--fresh` | `[=<fresh>]` | `true`, `false` | `false` | Request fresh source data instead of cached replies. | [Local data](/local-data/) |
+
+`--fields NAMES` keeps only the named row fields, or dotted paths inside them, of a search or of a named section. Each such command's help lists the field names it accepts; other commands refuse it. [Ask for less](/concepts/progressive-disclosure/#ask-for-less-or-for-several-sections) shows it.

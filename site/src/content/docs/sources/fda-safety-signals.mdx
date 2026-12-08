@@ -8,7 +8,7 @@ reader: A BioMCP user checking one data source
 sidebar:
   label: fda-safety-signals
 kind: reference
-verified: 2026-12-04
+verified: 2026-12-08
 ---
 
 import Example from '../../../components/Example.astro';
@@ -25,22 +25,7 @@ BioMCP searches FDA's quarterly reports of potential drug safety signals, includ
 
 ## Example
 
-Inspect the source registry without a network request:
-
-```sh
-biomcp --offline health | jq '.result.sources[] | select(.source == "fda-safety-signals") | {source, use, state, reason}'
-```
-
-Output:
-
-```json
-{
-  "source": "fda-safety-signals",
-  "use": "open",
-  "state": "ok",
-  "reason": null
-}
-```
+<Example id="src-fda-safety-signals" />
 
 ## Commands
 
