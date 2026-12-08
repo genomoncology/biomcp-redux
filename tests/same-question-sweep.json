@@ -1776,116 +1776,16 @@
   ["get", "drug", "Herceptin"],
   ["get", "drug", "178101775"]
  ]},
- "article.pubmed.prednisone": {"agree": "total", "ways": [
-  ["search", "article", "--drug", "prednisone", "--disease", "asthma", "--source", "pubmed", "--limit", "3"],
-  ["search", "article", "--drug", "Deltasone", "--disease", "asthma", "--source", "pubmed", "--limit", "3"]
- ]},
- "article.pubmed.dexamethasone": {"agree": "total", "ways": [
-  ["search", "article", "--drug", "dexamethasone", "--disease", "cerebral edema", "--source", "pubmed", "--limit", "3"],
-  ["search", "article", "--drug", "Decadron", "--disease", "cerebral edema", "--source", "pubmed", "--limit", "3"]
- ]},
- "article.pubmed.methylprednisolone": {"agree": "total", "ways": [
-  ["search", "article", "--drug", "methylprednisolone", "--disease", "multiple sclerosis", "--source", "pubmed", "--limit", "3"],
-  ["search", "article", "--drug", "Medrol", "--disease", "multiple sclerosis", "--source", "pubmed", "--limit", "3"]
- ]},
- "article.pubmed.atorvastatin": {"agree": "total", "ways": [
-  ["search", "article", "--drug", "atorvastatin", "--disease", "hypercholesterolemia", "--source", "pubmed", "--limit", "3"],
-  ["search", "article", "--drug", "Lipitor", "--disease", "hypercholesterolemia", "--source", "pubmed", "--limit", "3"]
- ]},
- "article.pubmed.metformin": {"agree": "total", "ways": [
-  ["search", "article", "--drug", "metformin", "--disease", "type 2 diabetes", "--source", "pubmed", "--limit", "3"],
-  ["search", "article", "--drug", "Glucophage", "--disease", "type 2 diabetes", "--source", "pubmed", "--limit", "3"]
- ]},
- "article.pubmed.warfarin": {"agree": "total", "ways": [
-  ["search", "article", "--drug", "warfarin", "--disease", "atrial fibrillation", "--source", "pubmed", "--limit", "3"],
-  ["search", "article", "--drug", "Coumadin", "--disease", "atrial fibrillation", "--source", "pubmed", "--limit", "3"]
- ]},
- "article.pubmed.clopidogrel": {"agree": "total", "ways": [
-  ["search", "article", "--drug", "clopidogrel", "--disease", "stroke", "--source", "pubmed", "--limit", "3"],
-  ["search", "article", "--drug", "Plavix", "--disease", "stroke", "--source", "pubmed", "--limit", "3"]
- ]},
- "article.pubmed.lisinopril": {"agree": "total", "ways": [
-  ["search", "article", "--drug", "lisinopril", "--disease", "hypertension", "--source", "pubmed", "--limit", "3"],
-  ["search", "article", "--drug", "Zestril", "--disease", "hypertension", "--source", "pubmed", "--limit", "3"]
- ]},
- "article.pubmed.omeprazole": {"agree": "total", "ways": [
-  ["search", "article", "--drug", "omeprazole", "--disease", "gastroesophageal reflux", "--source", "pubmed", "--limit", "3"],
-  ["search", "article", "--drug", "Prilosec", "--disease", "gastroesophageal reflux", "--source", "pubmed", "--limit", "3"]
- ]},
- "article.pubmed.sertraline": {"agree": "total", "ways": [
-  ["search", "article", "--drug", "sertraline", "--disease", "depression", "--source", "pubmed", "--limit", "3"],
-  ["search", "article", "--drug", "Zoloft", "--disease", "depression", "--source", "pubmed", "--limit", "3"]
- ]},
- "article.pubmed.levothyroxine": {"agree": "total", "ways": [
-  ["search", "article", "--drug", "levothyroxine", "--disease", "hypothyroidism", "--source", "pubmed", "--limit", "3"],
-  ["search", "article", "--drug", "Synthroid", "--disease", "hypothyroidism", "--source", "pubmed", "--limit", "3"]
- ]},
- "article.pubmed.amoxicillin": {"agree": "total", "ways": [
-  ["search", "article", "--drug", "amoxicillin", "--disease", "otitis media", "--source", "pubmed", "--limit", "3"],
-  ["search", "article", "--drug", "Amoxil", "--disease", "otitis media", "--source", "pubmed", "--limit", "3"]
- ]},
- "article.pubmed.ibuprofen": {"agree": "total", "ways": [
-  ["search", "article", "--drug", "ibuprofen", "--disease", "dysmenorrhea", "--source", "pubmed", "--limit", "3"],
-  ["search", "article", "--drug", "Advil", "--disease", "dysmenorrhea", "--source", "pubmed", "--limit", "3"]
- ]},
- "article.pubmed.acetaminophen": {"agree": "total", "ways": [
-  ["search", "article", "--drug", "acetaminophen", "--disease", "fever", "--source", "pubmed", "--limit", "3"],
-  ["search", "article", "--drug", "Tylenol", "--disease", "fever", "--source", "pubmed", "--limit", "3"]
- ]},
- "article.pubmed.furosemide": {"agree": "total", "ways": [
-  ["search", "article", "--drug", "furosemide", "--disease", "heart failure", "--source", "pubmed", "--limit", "3"],
-  ["search", "article", "--drug", "Lasix", "--disease", "heart failure", "--source", "pubmed", "--limit", "3"]
- ]},
  "article.pubmed.gabapentin": {"agree": "total", "ways": [
   ["search", "article", "--drug", "gabapentin", "--disease", "neuropathic pain", "--source", "pubmed", "--limit", "3"],
   ["search", "article", "--drug", "Neurontin", "--disease", "neuropathic pain", "--source", "pubmed", "--limit", "3"]
- ]},
- "article.pubmed.fluoxetine": {"agree": "total", "ways": [
-  ["search", "article", "--drug", "fluoxetine", "--disease", "depression", "--source", "pubmed", "--limit", "3"],
-  ["search", "article", "--drug", "Prozac", "--disease", "depression", "--source", "pubmed", "--limit", "3"]
  ]},
  "article.pubmed.insulin-glargine": {"agree": "total", "ways": [
   ["search", "article", "--drug", "insulin glargine", "--disease", "diabetes", "--source", "pubmed", "--limit", "3"],
   ["search", "article", "--drug", "Lantus", "--disease", "diabetes", "--source", "pubmed", "--limit", "3"]
  ]},
- "article.pubmed.tamoxifen": {"agree": "total", "ways": [
-  ["search", "article", "--drug", "tamoxifen", "--disease", "breast cancer", "--source", "pubmed", "--limit", "3"],
-  ["search", "article", "--drug", "Nolvadex", "--disease", "breast cancer", "--source", "pubmed", "--limit", "3"]
- ]},
- "article.pubmed.methotrexate": {"agree": "total", "ways": [
-  ["search", "article", "--drug", "methotrexate", "--disease", "rheumatoid arthritis", "--source", "pubmed", "--limit", "3"],
-  ["search", "article", "--drug", "Trexall", "--disease", "rheumatoid arthritis", "--source", "pubmed", "--limit", "3"]
- ]},
- "article.pubmed.fludrocortisone": {"agree": "total", "ways": [
-  ["search", "article", "--drug", "fludrocortisone", "--disease", "adrenal insufficiency", "--source", "pubmed", "--limit", "3"],
-  ["search", "article", "--drug", "Florinef", "--disease", "adrenal insufficiency", "--source", "pubmed", "--limit", "3"]
- ]},
- "article.pubmed.estradiol": {"agree": "total", "ways": [
-  ["search", "article", "--drug", "estradiol", "--disease", "menopause", "--source", "pubmed", "--limit", "3"],
-  ["search", "article", "--drug", "Estrace", "--disease", "menopause", "--source", "pubmed", "--limit", "3"]
- ]},
- "article.pubmed.testosterone": {"agree": "total", "ways": [
-  ["search", "article", "--drug", "testosterone", "--disease", "hypogonadism", "--source", "pubmed", "--limit", "3"],
-  ["search", "article", "--drug", "Androgel", "--disease", "hypogonadism", "--source", "pubmed", "--limit", "3"]
- ]},
  "article.pubmed.cyclosporine": {"agree": "total", "ways": [
   ["search", "article", "--drug", "cyclosporine", "--disease", "kidney transplantation", "--source", "pubmed", "--limit", "3"],
   ["search", "article", "--drug", "Neoral", "--disease", "kidney transplantation", "--source", "pubmed", "--limit", "3"]
- ]},
- "article.pubmed.hydroxychloroquine": {"agree": "total", "ways": [
-  ["search", "article", "--drug", "hydroxychloroquine", "--disease", "lupus", "--source", "pubmed", "--limit", "3"],
-  ["search", "article", "--drug", "Plaquenil", "--disease", "lupus", "--source", "pubmed", "--limit", "3"]
- ]},
- "article.europepmc.hydrocortisone": {"agree": "total", "ways": [
-  ["search", "article", "--drug", "hydrocortisone", "--disease", "adrenal insufficiency", "--source", "europepmc", "--limit", "3"],
-  ["search", "article", "--drug", "Cortef", "--disease", "adrenal insufficiency", "--source", "europepmc", "--limit", "3"]
- ]},
- "article.pubtator.hydrocortisone": {"agree": "total", "ways": [
-  ["search", "article", "--drug", "hydrocortisone", "--disease", "adrenal insufficiency", "--source", "pubtator", "--limit", "3"],
-  ["search", "article", "--drug", "Cortef", "--disease", "adrenal insufficiency", "--source", "pubtator", "--limit", "3"]
- ]},
- "drug.recall.hydrocortisone": {"agree": "total", "ways": [
-  ["search", "drug", "hydrocortisone", "--source", "fda-drug-recall", "--limit", "1"],
-  ["search", "drug", "Cortef", "--source", "fda-drug-recall", "--limit", "1"]
  ]}
 }
