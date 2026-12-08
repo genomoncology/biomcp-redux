@@ -29,9 +29,14 @@ pub(super) fn record(
         Stated::None => return (phrase_found(cx, read), None),
     };
     match settle(&left, &asked, input, out, true) {
-        // One structure: its rows' names join the record's, so a brand or code another row of
-        // the same structure states, such as Ozempic for semaglutide, is still searched.
-        Settled::Names(found) if one => (joined(found, phrase_found(cx, read)), None),
+        // One structure: the names its record's own row and its product rows state join the
+        // record's, so a brand only a product row states, such as Ozempic for semaglutide, is
+        // still searched. Another record of the same skeleton is another drug, as racepinephrine
+        // is beside epinephrine, so its names stay out (1420 review).
+        Settled::Names(found) if one => {
+            let rows = phrase_found(cx, read.of_record(asked.as_str()));
+            (joined(found, rows), None)
+        }
         Settled::Names(found) => (found, None),
         Settled::Open { unfinished } => (phrase_found(cx, read), unfinished),
     }
@@ -330,6 +335,18 @@ pub(super) struct PhraseRead {
         biomcp_fetch::RequestError,
     >,
     pub(super) parent: biomcp_types::SourceOutcome,
+}
+
+impl PhraseRead {
+    /// Only the rows of one record and the product rows, which describe no structure.
+    fn of_record(mut self, key: &str) -> Self {
+        if let Ok(page) = &mut self.result {
+            page.value
+                .records
+                .retain(|row| row.id == key || row.structure.is_none());
+        }
+        self
+    }
 }
 
 pub(super) fn phrase_read(cx: &Ctx<'_>, input: &Text) -> PhraseRead {

@@ -45,7 +45,7 @@ fn resolve_parts(cx: &Ctx<'_>, queries: &[DrugGet], unsettled: &mut bool) -> Vec
 /// A brand MyChem lists only as products of one ingredient, such as Keytruda, opens that
 /// ingredient's drug record, as the generic name does, and keeps each product as a next read
 /// (1405). `products` is false for the ingredient's own read, so the redirect happens once.
-fn resolve_parts_from(
+pub(super) fn resolve_parts_from(
     cx: &Ctx<'_>,
     queries: &[DrugGet],
     unsettled: &mut bool,
@@ -53,12 +53,23 @@ fn resolve_parts_from(
 ) -> Vec<Outcome> {
     let mut products_only = false;
     let outs = resolve_named(cx, queries, unsettled, products, &mut products_only);
+    let Some(query) = queries
+        .first()
+        .filter(|query| products && super::combination::applies(query))
+    else {
+        return outs;
+    };
+    if outs
+        .first()
+        .is_some_and(|out| out.status() == Status::Absent)
+        && let Some(found) = super::products::as_code(cx, queries, unsettled)
+    {
+        return found;
+    }
     // A name that opened no drug record of its own may be a combination product's (1420 review).
-    if products
-        && queries.first().is_some_and(super::combination::applies)
-        && outs
-            .first()
-            .is_some_and(|out| super::combination::unopened(out, products_only))
+    if outs
+        .first()
+        .is_some_and(|out| super::combination::unopened(out, products_only))
         && let Some(parts) = super::combination::parts(cx, queries, unsettled)
     {
         return parts;
@@ -92,7 +103,9 @@ fn resolve_named(
         .as_ref()
         .is_some_and(name_pages::MychemNames::products_only);
     let names = mychem.as_ref().filter(|_| products);
-    if let Some(outs) = as_ingredient_parts(cx, queries, names, &candidates, unsettled) {
+    if let Some(outs) =
+        super::products::as_ingredient_parts(cx, queries, names, &candidates, unsettled)
+    {
         return outs;
     }
     if crate::drug::ema::scope_only(&discovery) {
@@ -421,166 +434,6 @@ pub(in crate::drug) fn carry(discovery: &Outcome, out: &mut Outcome) {
             out.sources.push(source.clone());
         }
     }
-}
-
-/// Read the ingredient's record when the name found only products of one ingredient.
-fn as_ingredient_parts(
-    cx: &Ctx<'_>,
-    queries: &[DrugGet],
-    mychem: Option<&name_pages::MychemNames>,
-    candidates: &[(Rank, DrugHeader)],
-    unsettled: &mut bool,
-) -> Option<Vec<Outcome>> {
-    let query = queries.first()?;
-    let ingredient = mychem?.product_ingredient()?;
-    // A biologic's FDA name for one maker's product reaches its molecule's record (1420 review).
-    if let Some(core) = biologic_core(&ingredient) {
-        let mut molecule = false;
-        let outs = renamed_parts(cx, queries, core, &mut molecule)?;
-        if outs.iter().all(|out| opened_drug(out, core)) {
-            *unsettled |= molecule;
-            let named = Named::Biologic {
-                ingredient: &ingredient,
-                core,
-            };
-            return Some(
-                outs.into_iter()
-                    .map(|out| as_ingredient(cx, query, named, candidates, out))
-                    .collect(),
-            );
-        }
-    }
-    if DrugNameMatch::same_identity(&ingredient, query.input().as_str()) {
-        return None;
-    }
-    let outs = renamed_parts(cx, queries, &ingredient, unsettled)?;
-    Some(
-        outs.into_iter()
-            .map(|out| as_ingredient(cx, query, Named::Ingredient(&ingredient), candidates, out))
-            .collect(),
-    )
-}
-
-/// Every part of the query, asked by another name, without a second product redirect.
-pub(super) fn renamed_parts(
-    cx: &Ctx<'_>,
-    queries: &[DrugGet],
-    name: &str,
-    unsettled: &mut bool,
-) -> Option<Vec<Outcome>> {
-    let name = Text::new(name).ok()?;
-    let renamed = queries
-        .iter()
-        .map(|q| q.with_name(name.clone()).ok())
-        .collect::<Option<Vec<DrugGet>>>()?;
-    Some(resolve_parts_from(cx, &renamed, unsettled, false))
-}
-
-/// Whether a reply opened a record whose own name is `name`.
-fn opened_drug(out: &Outcome, name: &str) -> bool {
-    let mut body = out.body.clone();
-    header_mut(&mut body)
-        .and_then(|header| header.name.as_ref())
-        .is_some_and(|own| DrugNameMatch::same_identity(own.as_str(), name))
-}
-
-/// The molecule of a biologic's FDA name for one maker's product: the core name before the
-/// four-letter suffix, as infliximab for infliximab-dyyb and adalimumab for adalimumab-atto,
-/// without the three-letter prefix some carry, as trastuzumab deruxtecan for
-/// fam-trastuzumab deruxtecan-nxki. Only a source's ingredient name reaches this, never a
-/// brand, so a brand such as Ortho-Cept is not read as one.
-fn biologic_core(name: &str) -> Option<&str> {
-    let (core, suffix) = name.rsplit_once('-')?;
-    let lower = |part: &str| part.chars().all(|c| c.is_ascii_lowercase());
-    if suffix.len() != 4 || !lower(suffix) {
-        return None;
-    }
-    let core = match core.split_once('-') {
-        Some((prefix, rest)) if prefix.len() == 3 && lower(prefix) => rest,
-        _ => core,
-    };
-    (core.len() >= 5 && !core.contains('-')).then_some(core)
-}
-
-/// How the product's ingredient names the record opened in its place.
-#[derive(Clone, Copy)]
-enum Named<'a> {
-    /// The ingredient's own record.
-    Ingredient(&'a str),
-    /// A biologic's FDA name for one maker's product, and its molecule.
-    Biologic { ingredient: &'a str, core: &'a str },
-}
-
-/// Name the typed brand on the ingredient's card, say why it opened, and offer each product.
-/// A record that is another product, not the ingredient itself, leaves the reply partial.
-fn as_ingredient(
-    cx: &Ctx<'_>,
-    query: &DrugGet,
-    named: Named<'_>,
-    products: &[(Rank, DrugHeader)],
-    mut out: Outcome,
-) -> Outcome {
-    let typed = query.input().as_str();
-    let ids: Vec<String> = products.iter().map(|(_, p)| p.id.to_string()).collect();
-    let mut other_product = None;
-    if let Some(header) = header_mut(&mut out.body)
-        && let Some(resolution) = header.name_resolution.as_mut()
-    {
-        resolution.input = query.input().clone();
-        resolution.basis = DrugNameMatch::Brand;
-        let reason = match named {
-            Named::Ingredient(ingredient) => {
-                let own = header.name.as_ref().map(|name| name.to_string());
-                other_product = own.filter(|own| {
-                    ![ingredient, typed]
-                        .iter()
-                        .any(|name| DrugNameMatch::same_identity(own, name))
-                });
-                match &other_product {
-                    None => format!(
-                        "MyChem lists {typed} only as products of one ingredient, {ingredient}, \
-                         so this is {ingredient}'s drug record, as `get drug {ingredient}` \
-                         gives; the product records are {}.",
-                        ids.join(", ")
-                    ),
-                    Some(own) => format!(
-                        "MyChem lists {typed} only as products of one ingredient, {ingredient}, \
-                         and has no drug record of {ingredient} itself; this record is another \
-                         product of it, {own}. The product records are {}.",
-                        ids.join(", ")
-                    ),
-                }
-            }
-            Named::Biologic { ingredient, core } => format!(
-                "MyChem lists {typed} only as products of {ingredient}, the FDA's name for one \
-                 maker's {core}: the four-letter suffix names the product, not another \
-                 molecule. So this is {core}'s drug record, as `get drug {core}` gives; the \
-                 product records are {}.",
-                ids.join(", ")
-            ),
-        };
-        resolution.reason = Some(reason.into());
-    }
-    if other_product.is_some() {
-        unsettled_reason(&mut out);
-    }
-    let mut reads = Vec::new();
-    for (_, product) in products.iter().take(5) {
-        if let Some(get) = crate::next::checked(
-            DrugGet::new(product.id.clone(), DrugSource::Mychem),
-            Source::Mychem,
-            &mut out.problems,
-        ) {
-            reads.push(crate::next::Step::run(
-                StepKind::Disambiguate,
-                &[Source::Mychem],
-                Request::GetDrug(get),
-                cx.fresh,
-            ));
-        }
-    }
-    out.next.extend(reads);
-    out
 }
 
 /// Say partial, pointing at the name resolution's reason, when the opened record is not the

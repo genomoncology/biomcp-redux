@@ -239,3 +239,41 @@ pub(crate) fn capped(
         official_left_out,
     }
 }
+
+/// Most names sent to a provider that takes one request per name, under its request pacing.
+const NAME_REQUESTS: usize = 4;
+
+/// Providers taking one request per name get the typed name, then the others in `names` order.
+pub(crate) fn one_request_each(input: Option<&Text>, names: &[Text]) -> Vec<Text> {
+    let mut picked: Vec<_> = names.iter().collect();
+    picked.sort_by_key(|name| Some(*name) != input);
+    picked.truncate(NAME_REQUESTS);
+    // Request order sets result order, so it must not depend on which name was typed.
+    picked.sort_by_key(|name| name.as_str().to_lowercase());
+    picked.into_iter().cloned().collect()
+}
+
+/// Source names are literal terms inside a native Boolean group.
+pub(crate) fn alternatives(names: &[Text], input: &Text) -> Text {
+    group(names, input, |name| {
+        name.replace('\\', "\\\\").replace('"', "\\\"")
+    })
+}
+
+/// PubMed has no escape inside a phrase and ends the phrase at any quote, which would leak the
+/// rest of the name into the Boolean term. It reads punctuation inside a phrase as a space, so a
+/// quote becomes one, and a backslash stays as written.
+pub(crate) fn pubmed_alternatives(names: &[Text], input: &Text) -> Text {
+    group(names, input, |name| name.replace('"', " "))
+}
+
+fn group(names: &[Text], input: &Text, literal: impl Fn(&str) -> String) -> Text {
+    let mut names = names.to_vec();
+    // A provider's reply is cached by its request, so the order must not depend on the typed name.
+    names.sort_by_key(|name| name.as_str().to_lowercase());
+    let terms: Vec<_> = names
+        .iter()
+        .map(|name| format!("\"{}\"", literal(name.as_str())))
+        .collect();
+    Text::new(&format!("({})", terms.join(" OR "))).unwrap_or_else(|_| input.clone())
+}

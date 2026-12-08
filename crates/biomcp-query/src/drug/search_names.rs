@@ -1,6 +1,6 @@
 //! Resolve one typed drug name to the names its sources state, for trial and article search.
 use super::name_fit::capped;
-pub(crate) use super::name_fit::{Fit, any};
+pub(crate) use super::name_fit::{Fit, alternatives, any, one_request_each, pubmed_alternatives};
 pub(crate) use super::name_gather::{gather, salt_base, unfinished, unfinished_lookup};
 use crate::{Ctx, Outcome, status};
 use biodata::Text;
@@ -18,8 +18,6 @@ pub(crate) const UNFINISHED: &str = "name lookup unfinished";
 const LOOKUP_FIFTHS: u32 = 2;
 /// Why names came from the fallback: get drug's record was not reached in time (1420).
 pub(crate) const GUESSED: &str = "name lookup ran out of time";
-/// Most names sent to a provider that takes one request per name, under its request pacing.
-const NAME_REQUESTS: usize = 4;
 
 /// What one lookup settled about a typed name.
 #[derive(Debug, Default)]
@@ -573,39 +571,4 @@ pub(crate) fn retract_sources(sources: &mut [SourceOutcome]) {
                 "The provider rejected the expanded request; searched the typed term.".into();
         }
     }
-}
-
-/// Providers taking one request per name get the typed name, then the others in `names` order.
-pub(crate) fn one_request_each(input: Option<&Text>, names: &[Text]) -> Vec<Text> {
-    let mut picked: Vec<_> = names.iter().collect();
-    picked.sort_by_key(|name| Some(*name) != input);
-    picked.truncate(NAME_REQUESTS);
-    // Request order sets result order, so it must not depend on which name was typed.
-    picked.sort_by_key(|name| name.as_str().to_lowercase());
-    picked.into_iter().cloned().collect()
-}
-
-/// Source names are literal terms inside a native Boolean group.
-pub(crate) fn alternatives(names: &[Text], input: &Text) -> Text {
-    group(names, input, |name| {
-        name.replace('\\', "\\\\").replace('"', "\\\"")
-    })
-}
-
-/// PubMed has no escape inside a phrase and ends the phrase at any quote, which would leak the
-/// rest of the name into the Boolean term. It reads punctuation inside a phrase as a space, so a
-/// quote becomes one, and a backslash stays as written.
-pub(crate) fn pubmed_alternatives(names: &[Text], input: &Text) -> Text {
-    group(names, input, |name| name.replace('"', " "))
-}
-
-fn group(names: &[Text], input: &Text, literal: impl Fn(&str) -> String) -> Text {
-    let mut names = names.to_vec();
-    // A provider's reply is cached by its request, so the order must not depend on the typed name.
-    names.sort_by_key(lowered);
-    let terms: Vec<_> = names
-        .iter()
-        .map(|name| format!("\"{}\"", literal(name.as_str())))
-        .collect();
-    Text::new(&format!("({})", terms.join(" OR "))).unwrap_or_else(|_| input.clone())
 }
