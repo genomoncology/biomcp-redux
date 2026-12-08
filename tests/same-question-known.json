@@ -43,10 +43,6 @@
   "ticket": "1411",
   "why": "A ChEMBL synonym with \"#\" breaks the PubMed term for hydrocortisone: complete 0 against 4,668 for Cortef."
  },
- "drug.get.adalimumab": {
-  "ticket": "1420",
-  "why": "Humira opens Abrilada (a biosimilar, 50090-8032) under a partial reply; adalimumab opens CHEMBL1201580. The sweep skipped partial replies until the 1415 review."
- },
  "drug.get.imatinib-codes": {
   "ticket": "1420",
   "why": "STI571 is absent; STI-571, \"STI 571\" and imatinib open imatinib."
