@@ -69,6 +69,15 @@ fn query_syntax(name: &str) -> Option<&'static str> {
     name.contains(['#', '*']).then_some("query syntax")
 }
 
+/// A piece of a longer name a source split apart, such as "CIS-" and ":PRALSETINIB" from
+/// pralsetinib's "PRALSETINIB, CIS-": it starts or ends with a joining mark. openFDA matched no
+/// label for an exact group holding such pieces, Gavreto's own label among them, and the word
+/// step's "CIS-" matched unrelated labels (1420 review).
+fn fragment(name: &str) -> Option<&'static str> {
+    const JOINS: [char; 5] = [':', '-', ',', ';', '/'];
+    (name.starts_with(JOINS) || name.ends_with(JOINS)).then_some("fragment")
+}
+
 /// A paper's own number for a molecule, such as "20", "3a" or "(r)-38".
 fn numbered(word: &str) -> bool {
     let number = word
@@ -188,6 +197,7 @@ pub(crate) fn capped(
                 context_only(name.as_str())
                     .or_else(|| short_code(name.as_str()))
                     .or_else(|| query_syntax(name.as_str()))
+                    .or_else(|| fragment(name.as_str()))
             };
             match label.or_else(|| fit(name.as_str())) {
                 Some(reason) => {

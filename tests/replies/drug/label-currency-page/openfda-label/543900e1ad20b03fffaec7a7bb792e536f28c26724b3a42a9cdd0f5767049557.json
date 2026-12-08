@@ -4,10 +4,10 @@
   "url": "https://dailymed.nlm.nih.gov/dailymed/services/v2/spls.json?setid=ddf7fc46-95b7-44b4-b7ca-96a066a3fa2b",
   "exchanges": [
     {
-      "fetched": 1796743603,
+      "fetched": 1796746739,
       "status": 200,
       "content_type": "application/json",
-      "delay_ms": 30,
+      "delay_ms": 36,
       "retry_after_ms": null,
       "body": {
         "kind": "json",

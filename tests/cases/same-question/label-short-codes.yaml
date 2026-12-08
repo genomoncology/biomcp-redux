@@ -67,13 +67,17 @@
         ],
         "/sources/0/notices/2/names": [
           "melphalan flufenamide",
+          "MFF",
+          "CK 1535",
+          "Pepaxti",
+          "pepaxto",
           "Melflufen",
           "PRODRUG J1",
           "PRODRUG J 1",
           "PRODRUG J-1",
           "Melfalan flufenamida"
         ],
-        "/sources/0/notices/2/message": "one label query, exact names first; skipped short code: J-1, J1; skipped bracketed: J 1 (PRODRUG), J-1 (PRODRUG), J1 (PRODRUG)"
+        "/sources/0/notices/2/message": "one label query, exact names first; skipped short code: J-1, J1; skipped bracketed: J 1 (PRODRUG), J-1 (PRODRUG), J1 (PRODRUG); 1 past query size"
       }
     }
   ]

@@ -4,10 +4,10 @@
   "url": "https://dailymed.nlm.nih.gov/dailymed/services/v2/spls.json?drug_name=Kidnex%20IV",
   "exchanges": [
     {
-      "fetched": 1796743601,
+      "fetched": 1796746737,
       "status": 200,
       "content_type": "application/json",
-      "delay_ms": 137,
+      "delay_ms": 122,
       "retry_after_ms": null,
       "body": {
         "kind": "json",

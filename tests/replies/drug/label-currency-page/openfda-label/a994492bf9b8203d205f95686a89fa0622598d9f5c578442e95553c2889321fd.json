@@ -4,10 +4,10 @@
   "url": "https://api.fda.gov/drug/label.json?search=openfda.brand_name%3A%22Pralsetinib%22%20OR%20openfda.generic_name%3A%22Pralsetinib%22%20OR%20openfda.brand_name%3A%22%3APRALSETINIB%22%20OR%20openfda.generic_name%3A%22%3APRALSETINIB%22%20OR%20openfda.brand_name%3A%22CIS-%22%20OR%20openfda.generic_name%3A%22CIS-%22%20OR%20openfda.brand_name%3A%22BLU667%22%20OR%20openfda.generic_name%3A%22BLU667%22%20OR%20openfda.brand_name%3A%22Blu-667%22%20OR%20openfda.generic_name%3A%22Blu-667%22%20OR%20openfda.brand_name%3A%22Gavreto%22%20OR%20openfda.generic_name%3A%22Gavreto%22%20OR%20openfda.brand_name%3A%22RG-6396%22%20OR%20openfda.generic_name%3A%22RG-6396%22%20OR%20openfda.brand_name%3A%22X581238%22%20OR%20openfda.generic_name%3A%22X581238%22%20OR%20openfda.brand_name%3A%22X-581238%22%20OR%20openfda.generic_name%3A%22X-581238%22%20OR%20openfda.brand_name%3A%22BLU123244%22%20OR%20openfda.generic_name%3A%22BLU123244%22%20OR%20openfda.brand_name%3A%22BLU-123244%22%20OR%20openfda.generic_name%3A%22BLU-123244%22%20OR%20openfda.brand_name%3A%22CIS-PRALSETINIB%22%20OR%20openfda.generic_name%3A%22CIS-PRALSETINIB%22%20OR%20openfda.brand_name%3A%22Pralsetinib%2C%20cis-%22%20OR%20openfda.generic_name%3A%22Pralsetinib%2C%20cis-%22&limit=10&sort=effective_time%3Adesc",
   "exchanges": [
     {
-      "fetched": 1796743601,
+      "fetched": 1796746737,
       "status": 200,
       "content_type": "application/json; charset=utf-8",
-      "delay_ms": 189,
+      "delay_ms": 195,
       "retry_after_ms": null,
       "body": {
         "kind": "json",

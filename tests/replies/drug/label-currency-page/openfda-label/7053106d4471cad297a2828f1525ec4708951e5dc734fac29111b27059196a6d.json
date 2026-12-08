@@ -4,10 +4,10 @@
   "url": "https://dailymed.nlm.nih.gov/dailymed/services/v2/spls.json?drug_name=Female%20Stimulant",
   "exchanges": [
     {
-      "fetched": 1796743602,
+      "fetched": 1796746738,
       "status": 200,
       "content_type": "application/json",
-      "delay_ms": 51,
+      "delay_ms": 42,
       "retry_after_ms": null,
       "body": {
         "kind": "json",
