@@ -1,6 +1,7 @@
 # 1424 — sweep-stale-needs-settled-ways
 
-Status: OPEN.
+Status: COMPLETE.
+Landed: ffefeecbde9cc40f00cb080a21b46d55ebec6d46
 
 Milestone: 10
 
