@@ -793,6 +793,23 @@
    "IMATINIB"
   ]
  ],
+ "drug.get.trastuzumab": [
+  [
+   "get",
+   "drug",
+   "trastuzumab"
+  ],
+  [
+   "get",
+   "drug",
+   "Herceptin"
+  ],
+  [
+   "get",
+   "drug",
+   "178101775"
+  ]
+ ],
  "drug.label.search.imatinib": [
   [
    "search",
