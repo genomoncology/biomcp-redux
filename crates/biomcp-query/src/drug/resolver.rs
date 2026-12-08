@@ -207,7 +207,7 @@ fn based<'a>(
 /// The brands a record states only with its own name in brackets, as semaglutide's
 /// "Ozempic (injectable semaglutide)": the bracket names this drug, so the brand alone is this
 /// drug's name, and a search that skips bracketed names still searches it (1420 review).
-fn bracketed_brands(names: &[Text], own: Option<&Text>) -> Vec<Text> {
+pub(super) fn bracketed_brands(names: &[Text], own: Option<&Text>) -> Vec<Text> {
     let Some(own) = own.map(|own| own.as_str().to_lowercase()) else {
         return Vec::new();
     };
@@ -313,44 +313,5 @@ pub(super) fn phrase_read(cx: &Ctx<'_>, input: &Text) -> PhraseRead {
         input: input.clone(),
         result,
         parent,
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::bracketed_brands;
-    use biodata::Text;
-
-    fn texts(names: &[&str]) -> Vec<Text> {
-        names.iter().map(|name| Text::new(name).unwrap()).collect()
-    }
-
-    #[test]
-    fn a_brand_bracketed_with_its_own_drug_is_searched_alone() {
-        let names = texts(&[
-            "Semaglutide",
-            "Ozempic (injectable semaglutide)",
-            "Rybelsus (oral semaglutide)",
-            "Wegovy",
-            "Combo (semaglutide and other)",
-            "Other (tirzepatide)",
-            "Partial (semaglutides)",
-        ]);
-        let own = Text::new("Semaglutide").unwrap();
-        let brands: Vec<String> = bracketed_brands(&names, Some(&own))
-            .iter()
-            .map(ToString::to_string)
-            .collect();
-        assert_eq!(brands, ["Ozempic", "Rybelsus"]);
-        let own = Text::new("trastuzumab deruxtecan").unwrap();
-        let names = texts(&[
-            "Enhertu (fam-trastuzumab deruxtecan-nxki)",
-            "X (trastuzumab deruxtecan)",
-        ]);
-        let brands: Vec<String> = bracketed_brands(&names, Some(&own))
-            .iter()
-            .map(ToString::to_string)
-            .collect();
-        assert_eq!(brands, ["X"]);
     }
 }

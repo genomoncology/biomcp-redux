@@ -1890,6 +1890,14 @@
     },
     {
       "path": "crates/biomcp-query/src/drug/resolver.rs",
+      "site": "bracketed_brands: | Text : : new ( brand . trim ( ) ) . ok ( )",
+      "maximum": 1,
+      "class": "legitimate_absence",
+      "owner": "drug",
+      "reason": "A bracketed brand whose plain name is not valid text adds no name; the record's stated names are still searched (1420 review)."
+    },
+    {
+      "path": "crates/biomcp-query/src/drug/resolver.rs",
       "site": "molecule: and_then ( | base | Text : : new ( base ) . ok ( )",
       "maximum": 1,
       "class": "legitimate_absence",
