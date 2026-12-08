@@ -1,17 +1,16 @@
-//! A stale name lookup stays in the reply as skipped evidence when a later name source answers.
+//! A stale phrase read still opens the record it names, so the search keeps the record's names.
 use super::super::{
     configuration::{cached, invoke},
     launch::{Environment, fixtures},
 };
-use serde_json::{Value, json};
+use serde_json::json;
 use std::fs;
 
 const NAME_QUERY: &str = "q=%22metformin%22";
-const GUIDE: &str = "Stale data did not settle the drug-name lookup.";
 
 pub(super) fn trial() -> libtest_mimic::Trial {
     super::super::transcript::trial(
-        "drug-name-search/stale-lookup-stays-as-skipped-evidence",
+        "drug-name-search/stale-phrase-read-keeps-record-names",
         || stale_lookup().map_err(Into::into),
     )
 }
@@ -31,7 +30,7 @@ fn stale_lookup() -> Result<(), String> {
         "--limit",
         "3",
     ];
-    // MyChem's recorded name reply is cut short at 50 of its rows, so ChEMBL's copy gives the names.
+    // MyChem's phrase read finds metformin's structure and the record read by key gives the names.
     let recorded = replies.join("recall-widened-names");
     let first = invoke(&env, cached(&command, &case, Some(&recorded)), 0)?;
     if first.get("status") != Some(&json!("complete")) {
@@ -49,8 +48,8 @@ fn stale_lookup() -> Result<(), String> {
             "expected one cached MyChem name reply, expired {expired}"
         ));
     }
-    // The same search again, with MyChem's name request answering 503, so the cut-short reply
-    // is served stale and ChEMBL's copy, still fresh, gives the names.
+    // The same search again, with MyChem's phrase request answering 503, so its reply is served
+    // stale; the record it names is still read by key, so the names do not change (1420 review).
     let outage = env.root().join("outage");
     fs::create_dir_all(outage.join("mychem")).map_err(|e| e.to_string())?;
     let unavailable = fs::read_dir(replies.join("search-unfinished-names/mychem"))
@@ -73,24 +72,13 @@ fn stale_lookup() -> Result<(), String> {
     }
     fs::copy(&unavailable, outage.join("mychem").join(name)).map_err(|e| e.to_string())?;
     let second = invoke(&env, cached(&command, &case, Some(&outage)), 0)?;
-    let kept = second
-        .get("sources")
-        .and_then(Value::as_array)
-        .into_iter()
-        .flatten()
-        .find(|source| {
-            source.get("source") == Some(&json!("mychem"))
-                && source.get("state") == Some(&json!("skipped"))
-        });
-    let guided = kept.is_some_and(|source| source.to_string().contains(GUIDE));
     if second.get("status") != Some(&json!("complete"))
         || second.pointer("/sources/0/notices/1/names")
             != first.pointer("/sources/0/notices/1/names")
-        || kept.and_then(|source| source.get("reason")) != Some(&json!("unavailable"))
-        || !guided
+        || second.pointer("/page/total") != first.pointer("/page/total")
     {
         return Err(format!(
-            "the stale MyChem lookup left the reply, or the recovered search changed: {second}"
+            "the stale phrase read changed the recovered search: {second}"
         ));
     }
     Ok(())
