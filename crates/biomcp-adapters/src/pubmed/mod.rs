@@ -6,6 +6,8 @@ mod efetch_book;
 mod efetch_book_tests;
 mod indexing;
 mod map;
+#[cfg(all(test, feature = "fetch"))]
+mod search_tests;
 pub use efetch::FetchedArticle;
 pub(crate) use map::publication_type;
 #[cfg(feature = "fetch")]
@@ -145,15 +147,17 @@ fn search_result(raw: raw::SearchResult) -> SearchIds {
             .phrasesnotfound
             .and_then(|v| problems.required("notices.not_found_words", v.value()))
     {
-        notices.push(SourceNotice::NotFoundWords {
-            words: words
-                .into_iter()
-                .filter_map(|v| {
-                    let s = problems.required("notices.not_found_words", v.value())?;
-                    problems.text("notices.not_found_words", Some(&s))
-                })
-                .collect(),
-        });
+        let words: Box<[_]> = words
+            .into_iter()
+            .filter_map(|v| {
+                let s = problems.required("notices.not_found_words", v.value())?;
+                problems.text("notices.not_found_words", Some(&s))
+            })
+            .collect();
+        // NCBI sends empty lists on ordinary replies; a notice says something only with words.
+        if !words.is_empty() {
+            notices.push(SourceNotice::NotFoundWords { words });
+        }
     }
     if let Some(warnings) = raw
         .warninglist
@@ -163,15 +167,13 @@ fn search_result(raw: raw::SearchResult) -> SearchIds {
             if let Some(phrases) =
                 problems.required("notices.pubmed_warning.phrases", phrases.value())
             {
-                notices.push(SourceNotice::PubmedWarning {
-                    name,
-                    phrases: phrases
-                        .into_iter()
-                        .filter_map(|v| {
-                            problems.required("notices.pubmed_warning.phrases", v.value())
-                        })
-                        .collect(),
-                });
+                let phrases: Box<[_]> = phrases
+                    .into_iter()
+                    .filter_map(|v| problems.required("notices.pubmed_warning.phrases", v.value()))
+                    .collect();
+                if !phrases.is_empty() {
+                    notices.push(SourceNotice::PubmedWarning { name, phrases });
+                }
             }
         }
     }
