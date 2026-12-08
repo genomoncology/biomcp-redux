@@ -15,6 +15,7 @@ Finding B1 of `sdlc/records/2026-12-08-adversarial-review-1-0.md`: a source syno
 ## Proof
 
 - Proof: a case from saved replies for the hydrocortisone search that fails before the change, and a live run of both spellings agreeing.
+- Correction (review, 2026-12-08, job j57820): the figure of about 4,668 is Cortef's, not hydrocortisone's. Cortef widens from its label to two names; hydrocortisone widens from ChEMBL to 30, including Cortisol. Live, hydrocortisone's term without both "Hc #" names counts 6,082, without "Hc #1" alone still 0 ("Wrong subquery #4"), and without the Hc names and Cortisol 4,794. So hydrocortisone's 6,082 holds Cortef's 4,668; making the two spellings widen to the same names is 1420.
 
 ## Starts from
 
