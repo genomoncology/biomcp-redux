@@ -20,14 +20,15 @@ mod shared_budget;
 mod stale;
 
 pub(super) fn trials() -> Vec<libtest_mimic::Trial> {
-    vec![
+    let mut trials = vec![
         super::transcript::trial(
             "drug-name-search/slow-lookup-stays-complete-at-once",
             || at_once().map_err(Into::into),
         ),
         stale::trial(),
-        shared_budget::trial(),
-    ]
+    ];
+    trials.extend(shared_budget::trials());
+    trials
 }
 
 fn at_once() -> Result<(), String> {

@@ -130,16 +130,18 @@ fn execute<'a>(
     }
     result
 }
-/// Whether a lookup row names the drug-name search it left unfinished.
+/// Whether a lookup row names the drug-name search it left unfinished, or says its names are
+/// the fallback's guess.
 fn unfinished_lookup(sources: &[biomcp_types::SourceOutcome]) -> bool {
     sources.iter().any(|row| {
-        matches!(
+        let unfinished = matches!(
             row.state,
             biomcp_types::SourceState::Skipped | biomcp_types::SourceState::Failed
-        ) && row
-            .notices
-            .iter()
-            .any(|notice| matches!(notice, biomcp_types::SourceNotice::DrugNameSearch { .. }))
+        );
+        row.notices.iter().any(|notice| {
+            matches!(notice, biomcp_types::SourceNotice::DrugNameSearch { message, .. }
+                if unfinished || crate::drug::search_names::guessed(message))
+        })
     })
 }
 /// Rebuild the default view from cached provider responses under the current coverage checks.

@@ -141,31 +141,11 @@ fn settle<'a>(
                 .as_ref()
                 .is_none_or(|own| !biomcp_types::same_spelling(own.as_str(), base.as_str()))
         });
-    if salt && let Some(base) = base {
-        let read = phrase_read(&left(), &base);
-        let asked = match structure(&read) {
-            Stated::One(key) => Some(key),
-            Stated::Several => Some(base),
-            Stated::None => None,
-        };
-        // The salt record's names stand in only for a base that was read and not found; a base
-        // read that did not finish leaves the names a guess.
-        if let Some(why) = why_unfinished(std::slice::from_ref(&read.parent)) {
-            return Settled::Open {
-                unfinished: Some(why),
-            };
-        }
-        match asked.map(|asked| settle(left, &asked, input, out, false)) {
-            Some(based @ Settled::Names(_)) => return based,
-            Some(Settled::Open {
-                unfinished: Some(why),
-            }) => {
-                return Settled::Open {
-                    unfinished: Some(why),
-                };
-            }
-            _ => {}
-        }
+    if salt
+        && let Some(base) = base
+        && let Some(based) = based(left, base, input, out)
+    {
+        return based;
     }
     let preferred = names
         .first()
@@ -194,6 +174,31 @@ fn settle<'a>(
         Settled::Names(found)
     } else {
         Settled::Open { unfinished: None }
+    }
+}
+
+/// The base molecule's record for a salt record, or why its read did not finish; `None` when
+/// the base was read and not found, so the salt record's names stand in.
+fn based<'a>(
+    left: &dyn Fn() -> Ctx<'a>,
+    base: Text,
+    input: &Text,
+    out: &mut Outcome,
+) -> Option<Settled> {
+    let read = phrase_read(&left(), &base);
+    if let Some(why) = why_unfinished(std::slice::from_ref(&read.parent)) {
+        return Some(Settled::Open {
+            unfinished: Some(why),
+        });
+    }
+    let asked = match structure(&read) {
+        Stated::One(key) => key,
+        Stated::Several => base,
+        Stated::None => return None,
+    };
+    match settle(left, &asked, input, out, false) {
+        Settled::Open { unfinished: None } => None,
+        settled => Some(settled),
     }
 }
 
@@ -312,7 +317,7 @@ mod tests {
     use biodata::Text;
 
     fn texts(names: &[&str]) -> Vec<Text> {
-        names.iter().map(|name| Text::new(*name).unwrap()).collect()
+        names.iter().map(|name| Text::new(name).unwrap()).collect()
     }
 
     #[test]
