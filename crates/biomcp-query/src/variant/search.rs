@@ -47,7 +47,10 @@ pub(super) fn search_gene_names<'a>(
         }
         [_, _, ..] => return several_genes(cx, query, out, &genes, source),
         // The answer stands for the gene as typed; only HGNC's other name for it is unknown.
-        _ => return unchecked(out, gene.as_str(), source, failed.is_some()),
+        _ => {
+            let known = !genes.is_empty();
+            return unchecked(out, gene.as_str(), source, failed.is_some(), known);
+        }
     };
     if let Some(note) = crate::gene::named_note(gene.as_str(), &genes) {
         source.guide(note);
@@ -58,11 +61,23 @@ pub(super) fn search_gene_names<'a>(
 }
 
 /// A zero under a gene HGNC could not be read for is not settled: the typed gene may be an alias.
-fn unchecked(out: Outcome, gene: &str, source: SourceOutcome, failed: bool) -> Outcome {
+/// A zero under a name HGNC does not know says so, so the zero is not read as the gene's.
+fn unchecked(
+    out: Outcome,
+    gene: &str,
+    mut source: SourceOutcome,
+    failed: bool,
+    known: bool,
+) -> Outcome {
     let mut out = crate::gene::unchecked_name(out, gene, failed);
     if failed {
         out.sources.insert(0, source);
         status::item(&mut out, true, false, true);
+    } else if !known {
+        source.guide(format!(
+            "HGNC names no current gene {gene}; this answer is for {gene} as typed."
+        ));
+        out.sources.insert(0, source);
     }
     out
 }

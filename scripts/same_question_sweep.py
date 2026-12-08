@@ -1,6 +1,6 @@
 """Ask each question of a sweep file several ways against live sources and print every reply.
 
-Usage: python3 scripts/same_question_sweep.py [--record] SWEEP.json [GROUP_PREFIX...]
+Usage: python3 scripts/same_question_sweep.py [--record] [--pause SECONDS] SWEEP.json [GROUP_PREFIX...]
 
 SWEEP.json maps a group name to a list of ways to ask the same question: an argument list
 for the CLI, or {"mcp": {"name": TOOL, "arguments": {...}}} for one typed MCP call. Each reply
@@ -9,6 +9,8 @@ and the parsed reply, so the log can be compared offline. Only public, keyless s
 reached: no key enters the product's environment. With --record, each CLI way also records its
 source replies, and the folder of each group, the union of its ways' replies, prints at the end
 as a base64 tar between BEGIN-FIXTURE and END-FIXTURE lines, so the log hands back fixtures.
+With --pause, groups run one at a time with SECONDS between ways, for keyless sources such as
+NCBI that count requests per address across processes.
 """
 import base64
 import concurrent.futures
@@ -20,12 +22,14 @@ import os
 import subprocess
 import sys
 import tempfile
+import time
 
 BUILD = ('cargo', 'build', '--locked', '-p', 'biomcp', '--bin', 'biomcp')
 PASSED_ENVIRONMENT = ('PATH', 'LANG', 'http_proxy', 'HTTP_PROXY', 'https_proxy', 'HTTPS_PROXY',
                       'no_proxy', 'NO_PROXY')
 RAW_LIMIT = 60000
 WORKERS = 4
+PAUSE = 0.0
 
 
 def mcp_input(call):
@@ -58,6 +62,8 @@ def mcp_reply(out):
 def run_group(binary, home, name, ways, record=None):
     lines = []
     for index, args in enumerate(ways):
+        if PAUSE:
+            time.sleep(PAUSE)
         env = {key: os.environ[key] for key in PASSED_ENVIRONMENT if key in os.environ}
         env['HOME'] = os.path.join(home, name) if record else home
         os.makedirs(env['HOME'], exist_ok=True)
@@ -125,6 +131,9 @@ def main():
     record = arguments[0] == '--record'
     if record:
         arguments = arguments[1:]
+    global PAUSE
+    if arguments[0] == '--pause':
+        PAUSE, arguments = float(arguments[1]), arguments[2:]
     sweep = json.load(open(arguments[0]))
     prefixes = arguments[1:]
     subprocess.run(BUILD, check=True)
@@ -134,7 +143,7 @@ def main():
         groups = [(name, ways) for name, ways in sweep.items()
                   if not prefixes or any(name.startswith(prefix) for prefix in prefixes)]
         target = folder if record else None
-        with concurrent.futures.ThreadPoolExecutor(WORKERS) as pool:
+        with concurrent.futures.ThreadPoolExecutor(1 if PAUSE else WORKERS) as pool:
             for lines in pool.map(lambda group: run_group(binary, home, *group, target), groups):
                 for line in lines:
                     print(line, flush=True)

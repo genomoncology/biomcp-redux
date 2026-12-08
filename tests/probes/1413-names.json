@@ -746,5 +746,53 @@
    "--limit",
    "1"
   ]
+ ],
+ "p.HER1": [
+  [
+   "get",
+   "variant",
+   "EGFR L858R"
+  ],
+  [
+   "get",
+   "variant",
+   "HER1 L858R"
+  ]
+ ],
+ "p.ERBB1": [
+  [
+   "get",
+   "variant",
+   "EGFR L858R"
+  ],
+  [
+   "get",
+   "variant",
+   "ERBB1 L858R"
+  ]
+ ],
+ "p.P53": [
+  [
+   "get",
+   "variant",
+   "TP53 R175H"
+  ],
+  [
+   "get",
+   "variant",
+   "P53 R175H"
+  ]
+ ],
+ "p.NEU": [
+  [
+   "get",
+   "variant",
+   "ERBB2 S310F"
+  ],
+  [
+   "get",
+   "variant",
+   "NEU S310F"
+  ]
  ]
 }
