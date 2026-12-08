@@ -31,3 +31,7 @@ Finding B8 of `sdlc/records/2026-12-08-adversarial-review-1-0.md`: every gate wa
 ## Changes
 
 - Changes: the scripts, Makefile, release workflow and qualification doc named above.
+
+## Added by the name resolution RCA
+
+From `sdlc/records/2026-12-08-rca-name-resolution.md`: each sweep group says what must agree (record ID, total or both). Add the 1409 comparison names (`sdlc/records/1409/drug-names.txt`), colliding gene aliases and the 1417 ID forms beside the review's probe groups. Move the drug name comparison script to `scripts/` on main. Known disagreements live in an allow list, each tied to its open ticket, and drop out when that ticket lands. Proof adds: a deliberately broken alias makes the sweep fail.
