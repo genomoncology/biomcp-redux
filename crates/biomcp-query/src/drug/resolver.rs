@@ -20,7 +20,7 @@ pub(super) fn record(cx: &Ctx<'_>, input: &Text, out: &mut Outcome) -> (Found, b
         // A name no row states, or a request that failed, is answered by the phrase read.
         Stated::None => return (phrase_found(cx, read), false),
     };
-    match card(cx, &asked, input, out, true) {
+    match settle(cx, &asked, input, out, true) {
         Settled::Names(found) => (found, false),
         Settled::Open { timed_out } => (phrase_found(cx, read), timed_out),
     }
@@ -34,7 +34,7 @@ enum Settled {
     Open { timed_out: bool },
 }
 
-fn card(cx: &Ctx<'_>, asked: &Text, input: &Text, out: &mut Outcome, salt: bool) -> Settled {
+fn settle(cx: &Ctx<'_>, asked: &Text, input: &Text, out: &mut Outcome, salt: bool) -> Settled {
     let Some(query) = crate::next::checked(
         DrugGet::named(asked.clone(), DrugSource::Mychem),
         DrugSource::Mychem.source(),
@@ -78,7 +78,7 @@ fn card(cx: &Ctx<'_>, asked: &Text, input: &Text, out: &mut Outcome, salt: bool)
     if salt && let Some(base) = base {
         let read = phrase_read(cx, &base);
         if let Stated::One(key) = structure(&read)
-            && let based @ Settled::Names(_) = card(cx, &key, input, out, false)
+            && let based @ Settled::Names(_) = settle(cx, &key, input, out, false)
         {
             return based;
         }
