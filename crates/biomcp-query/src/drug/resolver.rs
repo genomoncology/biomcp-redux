@@ -14,15 +14,65 @@ use biomcp_types::{DrugGet, DrugSource, Reason, ReplyData, Status};
 /// so the names are the phrase request's guess.
 pub(super) fn record(cx: &Ctx<'_>, input: &Text, out: &mut Outcome) -> (Found, bool) {
     let read = phrase_read(cx, input);
-    let asked = match structure(&read) {
-        Stated::One(key) => key,
-        Stated::Several => input.clone(),
+    let (asked, one) = match structure(&read) {
+        Stated::One(key) => (key, true),
+        Stated::Several => (input.clone(), false),
         // A name no row states, or a request that failed, is answered by the phrase read.
         Stated::None => return (phrase_found(cx, read), false),
     };
     match settle(cx, &asked, input, out, true) {
+        // One structure: its rows' names join the record's, so a brand or code another row of
+        // the same structure states, such as Ozempic for semaglutide, is still searched.
+        Settled::Names(found) if one => (joined(found, phrase_found(cx, read)), false),
         Settled::Names(found) => (found, false),
         Settled::Open { timed_out } => (phrase_found(cx, read), timed_out),
+    }
+}
+
+/// The record's names, then each name the phrase read's rows add.
+fn joined(record: Found, rows: Found) -> Found {
+    match (record, rows) {
+        (
+            Found::Names {
+                mut names,
+                preferred,
+                mut official,
+                record,
+                evidence,
+                problems,
+            },
+            Found::Names {
+                names: more,
+                official: more_official,
+                ..
+            },
+        ) => {
+            for name in more {
+                if !names
+                    .iter()
+                    .any(|known| biomcp_types::same_spelling(known.as_str(), name.as_str()))
+                {
+                    names.push(name);
+                }
+            }
+            for name in more_official {
+                if !official
+                    .iter()
+                    .any(|known| known.eq_ignore_ascii_case(&name))
+                {
+                    official.push(name);
+                }
+            }
+            Found::Names {
+                names,
+                preferred,
+                official,
+                record,
+                evidence,
+                problems,
+            }
+        }
+        (record, _) => record,
     }
 }
 
