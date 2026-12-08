@@ -105,7 +105,10 @@ pub(crate) fn resolve<'a>(
         let started = stage.remaining();
         let lookup = super::resolve::within(cx, deadline.remaining());
         let found = if source == DrugSource::Mychem {
-            mychem(&lookup, input)
+            match record(&lookup, input, out) {
+                Found::Nothing => mychem(&lookup, input),
+                found => found,
+            }
         } else if source == DrugSource::Chembl {
             chembl(&lookup, input)
         } else {
@@ -179,6 +182,48 @@ fn unexpanded(
         };
     }
     Resolved::default()
+}
+
+/// The record `get drug` opens for the name, and that record's names, so every name of one
+/// drug widens a search with one set, whichever of them was typed (1420). A tie get drug cannot
+/// break is several drugs; a name it does not resolve passes to the phrase lookup below.
+fn record(cx: &Ctx<'_>, input: &Text, out: &mut Outcome) -> Found {
+    let Some(query) = crate::next::checked(
+        DrugGet::named(input.clone(), DrugSource::Mychem),
+        DrugSource::Mychem.source(),
+        &mut out.problems,
+    ) else {
+        return Found::Nothing;
+    };
+    let (found, unsettled) = super::resolve::get_with_name_state(cx, &query);
+    let ReplyData::DrugCard {
+        body: Some(card), ..
+    } = &found.body
+    else {
+        if found.status() == biomcp_types::Status::Failed {
+            return failure(found.local, found.sources);
+        }
+        return Found::Nothing;
+    };
+    if unsettled {
+        return Found::Ambiguous(found.sources);
+    }
+    let names = super::aliases::names(card);
+    let preferred = names
+        .first()
+        .map(|name| name.to_string())
+        .into_iter()
+        .collect();
+    let names = names.into_iter().cloned().collect();
+    let official = card.official_names.iter().map(Text::to_string).collect();
+    let record = card.header.id.to_string();
+    with_other_names(
+        (names, preferred, official),
+        input,
+        record,
+        found.sources,
+        found.problems,
+    )
 }
 
 /// Read the rows stating the name. Product rows and stereo forms are not separate drugs, and

@@ -48,9 +48,8 @@ fn other_names<'a>(
     status::append(&mut out.problems, std::mem::take(&mut widened.lookups.problems));
     if let Some(name) = widened.cpic_name() {
         let (mut found, found_consumed, none) = pairs(leg, &query.with_drug(name.clone()));
-        if let Some(source) = found.sources.first_mut()
-            && found.status() != Status::Failed
-        {
+        let answered = found.status() != Status::Failed;
+        if let Some(source) = found.sources.first_mut().filter(|_| answered) {
             source.guide(if none {
                 format!(
                     "CPIC lists no pair under \"{drug}\"; it lists this drug as \"{name}\", \
