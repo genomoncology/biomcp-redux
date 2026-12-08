@@ -25,7 +25,7 @@
         ],
         "/result/identity/name_resolution/basis": "brand",
         "/result/identity/name_resolution/total": 2,
-        "/result/identity/name_resolution/reason": "no label carries this name as a whole brand or generic name; 2 labels carry a brand name that begins with it: WELLBUTRIN XL, WELLBUTRIN SR; chose WELLBUTRIN XL (a435da9d-f6e8-4ddc-897d-8cd2bf777b21): 2 of the 2 labels carry a brand name that begins with the asked name; 2 of those carry an application Drugs@FDA marks as the Orange Book Reference Listed Drug; 2 of those are from the original packager; it has the most recent effective date, 2026-02-10; 1 other label shares this name",
+        "/result/identity/name_resolution/reason": "no label carries this name as a whole brand or generic name; 2 labels carry a brand name that begins with it: WELLBUTRIN XL, WELLBUTRIN SR; chose WELLBUTRIN XL (a435da9d-f6e8-4ddc-897d-8cd2bf777b21) of 2 labels: 2 carry a brand name that begins with the asked name; 2 of those carry an application Drugs@FDA marks as the Orange Book Reference Listed Drug; 2 of those are from the original packager; it has the most recent effective date, 2026-02-10",
         "/result/identity/name_resolution/alternatives/0/args": [
           "get",
           "drug",
@@ -35,7 +35,7 @@
         ],
         "/result/label/state": "data"
       },
-      "max_bytes": 4500
+      "max_bytes": 4200
     }
   ]
 }

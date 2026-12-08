@@ -11,12 +11,10 @@ use biomcp_types::{DrugGet, DrugHeader, DrugNameMatch, DrugSource, Source, Sourc
 use std::cmp::Reverse;
 
 /// The label rule a name get applies, stated in every label name lookup.
-pub(super) const RANKING: &str = "own name: labels whose brand or generic name is the asked name \
-     (an exact brand before generic names unless any label uses the name as its generic name; \
-     brands that only begin with the name when no label carries it whole); then reference: the \
-     Orange Book Reference Listed Drug (Drugs@FDA reference_drug) or the Purple Book reference \
-     product, under its own brand rather than as an authorized generic when it has one; then the original packager's label before a repackager's copy; then the most \
-     recent effective date; labels still tied make the reply partial and show in set ID order";
+pub(super) const RANKING: &str = "own brand or generic name (exact brand first unless the name is \
+     a generic; brand prefix only when none); then Orange Book Reference Listed Drug (Drugs@FDA) or \
+     Purple Book reference product, not its authorized generics; then original packager; then \
+     newest effective date; ties are partial, shown by set ID";
 
 /// The rank tier of a label no source marks as a reference drug or product.
 const NOT_REFERENCE: u8 = 1;
@@ -303,11 +301,15 @@ fn reason_among(candidates: &[(Rank, DrugHeader)]) -> Option<Box<str>> {
     let referenced = count(&|r| r.0 == *name && r.1 == *reference);
     let original = count(&|r| (r.0, r.1, r.2) == (*name, *reference, *copy));
     let newest = tied(candidates);
-    let carry = if own == 1 { "carries" } else { "carry" };
+    let (carry, its) = if own == 1 {
+        ("carries", "its")
+    } else {
+        ("carry", "their")
+    };
     let mut steps = vec![if *name == PREFIX {
         format!("{own} {carry} a brand name that begins with the asked name")
     } else {
-        format!("{own} {carry} the asked name as its own brand or generic name")
+        format!("{own} {carry} the asked name as {its} own brand or generic name")
     }];
     if own > 1 {
         let kind = if chosen

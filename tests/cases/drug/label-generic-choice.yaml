@@ -1,8 +1,8 @@
 {
-  "verified": "tests/replies/drug/label-generic-choice/provenance.json records the live openFDA replies of 2026-11-12 (job j38722) and their body hashes.",
+  "verified": "tests/replies/drug/label-generic-choice/provenance.json records the live openFDA replies of 2026-11-12 (job j38722) and their body hashes. The Drugs@FDA reference-drug lookup the label rule adds was fetched live on 2026-12-08 for the URL these label pages lead to (job j58507) and is listed in the same provenance file.",
   "live_check": "public",
   "feature": "drug-name-get",
-  "story": "A label read by generic name chooses the brand holder's current label: rivaroxaban matches 27 labels, and the reply reads the newest XARELTO label with all 10 numbered indications rather than the newest generic label, which lists 2, and says which label it chose, why, and how many others of each kind share the name.",
+  "story": "A label read by generic name follows the label rule: rivaroxaban matches 27 labels; 7 sit under XARELTO's application, which Drugs@FDA marks as the Orange Book Reference Listed Drug; one of those, Janssen's, is from the original packager, so the reply reads it, says how each step narrowed the labels, and lists the others as alternatives.",
   "replay": "drug/label-generic-choice",
   "steps": [
     {
@@ -22,7 +22,7 @@
         "/result/identity/name": "Xarelto",
         "/result/identity/name_resolution/basis": "generic",
         "/result/identity/name_resolution/total": 27,
-        "/result/identity/name_resolution/reason": "chose Xarelto (10db92f9-2300-4a80-836b-673e1ae91610), a brand-name NDA/BLA label from its original packager listing 10 numbered indications; 26 other labels share this name: 6 brand-name NDA/BLA labels, 20 generic or other labels; 6 are repackaged copies",
+        "/result/identity/name_resolution/reason": "chose Xarelto (10db92f9-2300-4a80-836b-673e1ae91610) of 27 labels: 27 carry the asked name as their own brand or generic name; 7 of those carry an application Drugs@FDA marks as the Orange Book Reference Listed Drug; 1 of those is from the original packager",
         "/result/identity/name_resolution/alternatives": {
           "count": 5
         },

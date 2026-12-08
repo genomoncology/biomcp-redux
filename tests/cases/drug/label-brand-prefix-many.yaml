@@ -20,9 +20,9 @@
         "/incomplete/0/at": "/result/identity/name_resolution/reason",
         "/result/identity/id": "537e1a0d-820d-c3f7-e063-6294a90a56ea",
         "/result/identity/name_resolution/total": 17,
-        "/result/identity/name_resolution/reason": "no label carries this name as a whole brand or generic name; 17 labels carry a brand name that begins with it: SUDAFED SINUS CONGESTION PLUS COLD SEVERE DAY, SUDAFED SINUS CONGESTION PLUS COLD SEVERE DAY AND NIGHT, SUDAFED OM SINUS SEVERE NO DRIP NASAL MIST WITH COOLING MENTHOL, SUDAFED OM SINUS SEVERE NO DRIP NASAL MIST, SUDAFED PE HEAD CONGESTION PLUS PAIN, SUDAFED OM SINUS SEVERE ORIGINAL, SUDAFED PE HEAD CONGESTION PLUS FLU SEVERE, SUDAFED PE SINUS CONGESTION, SUDAFED SINUS 12 HOUR PRESSURE PLUS PAIN, SUDAFED PE SINUS PRESSURE PLUS PAIN, and 4 more; chose Sudafed Sinus Congestion Plus Cold Severe Day (537e1a0d-820d-c3f7-e063-6294a90a56ea): 17 of the 17 labels carry a brand name that begins with the asked name; none of those is marked a Reference Listed Drug in Drugs@FDA or a reference product in the Purple Book; 15 of those are from the original packager; 2 share the most recent effective date, 2026-06-10, so they tie and the first by set ID is shown; 16 other labels share this name"
+        "/result/identity/name_resolution/reason": "no label carries this name as a whole brand or generic name; 17 labels carry a brand name that begins with it: SUDAFED SINUS CONGESTION PLUS COLD SEVERE DAY, SUDAFED SINUS CONGESTION PLUS COLD SEVERE DAY AND NIGHT, SUDAFED OM SINUS SEVERE NO DRIP NASAL MIST WITH COOLING MENTHOL, SUDAFED OM SINUS SEVERE NO DRIP NASAL MIST, SUDAFED PE HEAD CONGESTION PLUS PAIN, SUDAFED OM SINUS SEVERE ORIGINAL, SUDAFED PE HEAD CONGESTION PLUS FLU SEVERE, SUDAFED PE SINUS CONGESTION, SUDAFED SINUS 12 HOUR PRESSURE PLUS PAIN, SUDAFED PE SINUS PRESSURE PLUS PAIN, and 4 more; chose Sudafed Sinus Congestion Plus Cold Severe Day (537e1a0d-820d-c3f7-e063-6294a90a56ea) of 17 labels: 17 carry a brand name that begins with the asked name; none of those is marked a Reference Listed Drug in Drugs@FDA or a reference product in the Purple Book; 15 of those are from the original packager; 2 share the most recent effective date, 2026-06-10, so they tie and the first by set ID is shown"
       },
-      "max_bytes": 4700
+      "max_bytes": 4300
     }
   ]
 }
