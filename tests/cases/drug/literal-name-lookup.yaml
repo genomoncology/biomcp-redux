@@ -1,5 +1,5 @@
 feature: drug-name-get
-story: Each spelling of a drug name resolves to the same record, including names shaped like a MyChem key and a name whose first ranked record is missing. A real key still reads its exact record.
+story: Each spelling of a drug name resolves to the same record, including names shaped like a MyChem key and an antibody whose first-ranked record MyChem keys by digits alone. A real key still reads its exact record.
 live_check: public
 replay: drug/literal-name-lookup/upper
 steps:
@@ -21,9 +21,8 @@ steps:
     expect:
       /status: complete
       /result/header/source: mychem
-      /result/header/id: DPT0O3T46P
+      /result/header/id: '187051801'
       /result/header/name_resolution/input: PEMBROLIZUMAB
-      /sources/0/notices/0/message: MyChem.info could not serve 1 higher-ranked name matches.
     max_bytes: 9000
   - run: [get, drug, DPT0O3T46P]
     expect:
