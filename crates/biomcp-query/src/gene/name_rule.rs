@@ -1,0 +1,222 @@
+//! One rule for every command that takes a gene name (1421): look the name up in HGNC first,
+//! as `get gene` does, then search the approved symbol, offer every candidate of an ambiguous
+//! alias, or say the lookup failed, in the same words everywhere. A name HGNC does not list at
+//! all, such as HER1, is tried against UniProt's human gene-name synonyms (PM, 2026-12-08).
+use biodata::{Gene, GeneSymbol, MatchKind};
+use biomcp_adapters::{hgnc, uniprot};
+use biomcp_fetch::{Deadline, Find, KeyKind, Leg, RequestError};
+use biomcp_types::{Match, Source, SourceOutcome};
+
+use crate::{Ctx, Outcome, status};
+
+/// What a typed gene name means to HGNC.
+pub(crate) enum GeneName {
+    /// One current gene: search its approved symbol.
+    One(Box<Gene>),
+    /// An alias or previous symbol of several current genes: search none of them as a guess.
+    Several(Vec<GeneSymbol>),
+    /// HGNC names no current gene: the name stands as typed.
+    Unknown,
+    /// HGNC could not be read: the name stands as typed and the answer is unsettled.
+    Failed,
+    /// The caller turned HGNC off: the name stands as typed, as asked.
+    Skipped,
+}
+
+/// The meaning of a typed gene name and the HGNC source row that says how it was read.
+pub(crate) struct NamedGene {
+    pub(crate) name: GeneName,
+    pub(crate) source: Option<SourceOutcome>,
+    /// UniProt's row, when HGNC listed nothing and its gene-name synonyms were read.
+    pub(crate) synonyms: Option<SourceOutcome>,
+}
+
+impl NamedGene {
+    /// The symbol to send to a source: the approved one, or the name as typed.
+    pub(crate) fn symbol<'a>(&'a self, typed: &'a GeneSymbol) -> &'a GeneSymbol {
+        match &self.name {
+            GeneName::One(gene) => &gene.symbol,
+            _ => typed,
+        }
+    }
+
+    /// Put the HGNC row first and settle the reply by the one rule: several genes leave an
+    /// otherwise complete answer `partial`, naming the typed gene as what is missing; a failed
+    /// lookup's row makes the reply `partial` where the reply is settled.
+    pub(crate) fn settle(self, out: &mut Outcome, at: biodata::Text) {
+        let several = matches!(self.name, GeneName::Several(_));
+        if let Some(source) = self.synonyms {
+            out.sources.insert(0, source);
+        }
+        if let Some(source) = self.source {
+            out.sources.insert(0, source);
+        }
+        if several {
+            if out.status() == biomcp_types::Status::Complete {
+                status::item(out, true, false, true);
+            }
+            status::missing(out, at, Source::Hgnc, None);
+        }
+    }
+}
+
+/// Look a typed gene name up in HGNC once, before any source is asked.
+pub(crate) fn gene_name<'a>(
+    cx: &Ctx<'a>,
+    typed: &GeneSymbol,
+    deadline: &mut Deadline<'a>,
+    problems: &mut Vec<biomcp_types::Problem>,
+) -> NamedGene {
+    if cx.fetch.disabled(Source::Hgnc) {
+        return NamedGene {
+            name: GeneName::Skipped,
+            source: None,
+            synonyms: None,
+        };
+    }
+    let leg = cx.fetch.leg(&hgnc::SPEC, *deadline).fresh(cx.fresh);
+    let started = leg.remaining();
+    let text = typed.as_str();
+    let mut named = super::named_genes(&leg, text).map(|named| {
+        status::append(problems, named.problems);
+        named.value
+    });
+    let mut synonyms = None;
+    if matches!(&named, Ok(genes) if genes.is_empty()) && !cx.fetch.disabled(Source::UniProt) {
+        let names = cx.fetch.leg(&uniprot::SPEC, *deadline).fresh(cx.fresh);
+        let found = uniprot_synonyms(&leg, &names, text);
+        let error = found.as_ref().err().copied();
+        synonyms = Some((
+            status::source(Source::UniProt, names.finish(), error),
+            found,
+        ));
+    }
+    *deadline = deadline.after_stage(started.saturating_sub(leg.remaining()));
+    let error: Option<RequestError> = named.as_ref().err().copied();
+    let mut source = status::source(Source::Hgnc, leg.finish(), error);
+    let mut by_uniprot = false;
+    let synonyms = synonyms.map(|(row, found)| {
+        match found {
+            Ok(genes) => {
+                by_uniprot = !genes.is_empty();
+                named = Ok(genes);
+            }
+            Err(_) => named = Err(biomcp_fetch::bad_reply(Source::UniProt, None)),
+        }
+        row
+    });
+    let genes = named.as_ref().map(Vec::as_slice).unwrap_or_default();
+    let name = match genes {
+        _ if named.is_err() => {
+            source.guide(format!(
+                "HGNC or UniProt could not be read to check whether {text} is another name of a \
+                 gene; this answer is for {text} as typed."
+            ));
+            GeneName::Failed
+        }
+        [] => {
+            source.guide(format!(
+                "HGNC names no current gene {text}; this answer is for {text} as typed."
+            ));
+            GeneName::Unknown
+        }
+        _ if by_uniprot => {
+            source.guide(synonym_note(text, genes));
+            one_or_several(genes)
+        }
+        [_] => {
+            if let Some(note) = super::named_note(text, genes) {
+                source.guide(note);
+            }
+            one_or_several(genes)
+        }
+        _ => {
+            source.guide(several_note(text, genes));
+            one_or_several(genes)
+        }
+    };
+    NamedGene {
+        name,
+        source: Some(source),
+        synonyms,
+    }
+}
+
+fn one_or_several(genes: &[(Gene, Match)]) -> GeneName {
+    match genes {
+        [(gene, _)] => GeneName::One(Box::new(gene.clone())),
+        _ => GeneName::Several(genes.iter().map(|(gene, _)| gene.symbol.clone()).collect()),
+    }
+}
+
+/// The current HGNC genes whose reviewed human UniProt entries list the text among their gene
+/// names, synonyms included, for a name HGNC itself does not list (PM, 2026-12-08: HER1).
+pub(crate) fn uniprot_synonyms(
+    hgnc_leg: &Leg<'_>,
+    uniprot_leg: &Leg<'_>,
+    text: &str,
+) -> Result<Vec<(Gene, Match)>, RequestError> {
+    let Ok(symbol) = text.parse::<GeneSymbol>() else {
+        return Ok(Vec::new());
+    };
+    let Ok(matched) = biodata::Text::new(text) else {
+        return Ok(Vec::new());
+    };
+    let entries = uniprot::gene_name_entries(uniprot_leg, &symbol)?;
+    let mut genes: Vec<(Gene, Match)> = Vec::new();
+    for entry in entries.value {
+        let names = &entry.gene_names;
+        if !names
+            .iter()
+            .any(|name| name.as_str().eq_ignore_ascii_case(text))
+        {
+            continue;
+        }
+        let Some(primary) = names.first() else {
+            continue;
+        };
+        let rows = hgnc::lookup(hgnc_leg, Find::Exact(KeyKind::Symbol, primary.as_str()))?;
+        for gene in rows.value {
+            if gene.symbol.as_str() == primary.as_str()
+                && !genes.iter().any(|(seen, _)| seen.hgnc_id == gene.hgnc_id)
+            {
+                // biodata has no UniProt-synonym match kind; the notice names the source.
+                let kind = MatchKind::Alias;
+                genes.push((
+                    gene,
+                    Match {
+                        kind,
+                        text: matched.clone(),
+                    },
+                ));
+            }
+        }
+    }
+    Ok(genes)
+}
+
+/// Say that a name came from UniProt's gene-name synonyms, not from HGNC.
+pub(crate) fn synonym_note(text: &str, genes: &[(Gene, Match)]) -> String {
+    let symbols: Vec<&str> = genes.iter().map(|(gene, _)| gene.symbol.as_str()).collect();
+    match symbols.as_slice() {
+        [symbol] => format!(
+            "HGNC does not list {text}; UniProt lists it as a gene-name synonym of {symbol}, \
+             so this answer is for {symbol}."
+        ),
+        _ => format!(
+            "HGNC does not list {text}; UniProt lists it as a gene-name synonym of {} genes: \
+             {}; ask again with one of them.",
+            symbols.len(),
+            symbols.join(", ")
+        ),
+    }
+}
+
+fn several_note(text: &str, genes: &[(Gene, Match)]) -> String {
+    let symbols: Vec<&str> = genes.iter().map(|(gene, _)| gene.symbol.as_str()).collect();
+    format!(
+        "{text} names {} HGNC genes: {}; ask again with one of them.",
+        symbols.len(),
+        symbols.join(", ")
+    )
+}

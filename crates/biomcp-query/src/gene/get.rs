@@ -25,11 +25,13 @@ pub(crate) fn get(cx: &Ctx<'_>, query: &GeneGet) -> Outcome {
     let mut problems = Vec::new();
     let mut hgnc_error = None;
     let mut local = None;
-    let mut items: Vec<_> = query
-        .input()
-        .iter()
-        .map(|input| resolve_item(&leg, input, &mut problems, &mut hgnc_error, &mut local))
-        .collect();
+    let (mut items, synonyms) = resolve_items(
+        cx,
+        (&leg, deadline),
+        query,
+        &mut problems,
+        (&mut hgnc_error, &mut local),
+    );
     let genes = sections::prepare(query, &mut items);
     let mappings = if requested.contains(&biomcp_types::GeneSection::Pathways) {
         sections::pathway_mappings(&leg, &genes, &mut hgnc_error, &mut local)
@@ -37,9 +39,11 @@ pub(crate) fn get(cx: &Ctx<'_>, query: &GeneGet) -> Outcome {
         Vec::new()
     };
     let mut hgnc = status::source(Source::Hgnc, leg.finish(), hgnc_error);
+    let synonym_row = synonyms.finish(&mut hgnc);
     let help = next::absence(query, &items, &mut hgnc, &mut problems);
     mark_stale_identity(hgnc.state, &mut items);
     let mut sources = vec![hgnc];
+    sources.extend(synonym_row);
     let mut jobs = sections::jobs(cx, deadline, query, &genes, &mappings);
     if !query.section_only()
         && let Some(job) = mygene_job(cx, deadline, &genes)
@@ -168,6 +172,101 @@ fn join(
                 code: ProblemCode::ValueUnknown,
             }],
         );
+    }
+}
+
+/// Each input read by HGNC, then by UniProt's gene-name synonyms when HGNC lists nothing.
+fn resolve_items<'a>(
+    cx: &Ctx<'a>,
+    (leg, deadline): (&biomcp_fetch::Leg<'_>, Deadline<'a>),
+    query: &GeneGet,
+    problems: &mut Vec<Problem>,
+    (hgnc_error, local): (
+        &mut Option<biomcp_fetch::RequestError>,
+        &mut Option<biomcp_fetch::RequestError>,
+    ),
+) -> (Vec<GeneItem>, Synonyms<'a>) {
+    let mut synonyms = Synonyms {
+        leg: (!cx.fetch.disabled(Source::UniProt)).then(|| {
+            cx.fetch
+                .leg(&biomcp_adapters::uniprot::SPEC, deadline)
+                .fresh(cx.fresh)
+        }),
+        used: false,
+        error: None,
+        notes: Vec::new(),
+    };
+    let items = query
+        .input()
+        .iter()
+        .map(|input| {
+            let mut item = resolve_item(leg, input, problems, hgnc_error, local);
+            synonyms.resolve(leg, &mut item);
+            item
+        })
+        .collect();
+    (items, synonyms)
+}
+
+/// UniProt's human gene-name synonyms, read only for a name HGNC does not list (1421).
+struct Synonyms<'a> {
+    leg: Option<biomcp_fetch::Leg<'a>>,
+    used: bool,
+    error: Option<biomcp_fetch::RequestError>,
+    notes: Vec<String>,
+}
+
+impl Synonyms<'_> {
+    fn resolve(&mut self, hgnc_leg: &biomcp_fetch::Leg<'_>, item: &mut GeneItem) {
+        let (Some(leg), biomcp_types::GeneInput::Text(text), Some(GeneResolution::NotFound {})) =
+            (&self.leg, &item.input, &item.answer)
+        else {
+            return;
+        };
+        self.used = true;
+        let text = text.as_str();
+        let genes = match crate::gene::uniprot_synonyms(hgnc_leg, leg, text) {
+            Ok(genes) => genes,
+            Err(error) => {
+                self.error = Some(error);
+                return;
+            }
+        };
+        let answer = match genes.as_slice() {
+            [] => return,
+            [(gene, matched)] => GeneResolution::Resolved {
+                gene: Box::new(gene.clone()),
+                r#match: matched.clone(),
+            },
+            _ => GeneResolution::Ambiguous {
+                candidates: genes
+                    .iter()
+                    .map(|(gene, matched)| biomcp_types::GeneHeader {
+                        hgnc_id: gene.hgnc_id,
+                        symbol: gene.symbol.clone(),
+                        locus_group: gene.locus_group,
+                        location: gene.location.clone(),
+                        status: gene.status,
+                        name: gene.name.clone(),
+                        r#match: Some(matched.clone()),
+                    })
+                    .collect(),
+            },
+        };
+        self.notes.push(crate::gene::synonym_note(text, &genes));
+        item.answer = Some(answer);
+        item.status = crate::status::item_status(true, false, false);
+    }
+
+    /// Put the notes on the HGNC row and return UniProt's row when its synonyms were read.
+    fn finish(self, hgnc: &mut biomcp_types::SourceOutcome) -> Option<biomcp_types::SourceOutcome> {
+        for note in self.notes {
+            hgnc.guide(note);
+        }
+        let leg = self.leg?;
+        let report = leg.finish();
+        self.used
+            .then(|| status::source(Source::UniProt, report, self.error))
     }
 }
 

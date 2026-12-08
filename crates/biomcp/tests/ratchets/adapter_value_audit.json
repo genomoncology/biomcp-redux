@@ -1289,6 +1289,22 @@
       "reason": "The optional disclosure or projection parses an already checked identifier or bounded text. Its absence does not remove the independently retained source record or its existing source problems."
     },
     {
+      "path": "crates/biomcp-query/src/gene/name_rule.rs",
+      "site": "uniprot_synonyms: Vec < ( Gene , Match ) > , RequestError > { let Ok ( symbol ) = text . parse : : < GeneSymbol > ( )",
+      "maximum": 1,
+      "class": "legitimate_absence",
+      "owner": "gene",
+      "reason": "A typed name that is not a gene symbol cannot be a UniProt gene-name synonym; the reply keeps HGNC's own answer for it."
+    },
+    {
+      "path": "crates/biomcp-query/src/gene/name_rule.rs",
+      "site": "uniprot_synonyms: Ok ( Vec : : new ( ) ) ; } ; let Ok ( matched ) = biodata : : Text : : new ( text )",
+      "maximum": 1,
+      "class": "legitimate_absence",
+      "owner": "gene",
+      "reason": "The typed name was already checked as a gene symbol, so it is bounded text; without it no synonym match is claimed and HGNC's own answer stands."
+    },
+    {
       "path": "crates/biomcp-query/src/gwas/next.rs",
       "site": "search: { let key = serde_json : : to_string ( & request ) . ok ( )",
       "maximum": 1,
@@ -1503,6 +1519,14 @@
       "class": "migrated",
       "owner": "protein",
       "reason": "This existing success or checked-selector branch retains its established failure or absence path in the owning function; it does not admit a source record by ignoring an identity error."
+    },
+    {
+      "path": "crates/biomcp-query/src/protein/get.rs",
+      "site": "read_input: . 0 , found . 1 , false ) ; } ; let Ok ( symbol ) = id . to_string ( ) . parse : : <",
+      "maximum": 1,
+      "class": "legitimate_absence",
+      "owner": "protein",
+      "reason": "An accession that is not also shaped like a gene symbol is never read as a gene; the accession's own answer stands unchanged."
     },
     {
       "path": "crates/biomcp-query/src/study/get.rs",

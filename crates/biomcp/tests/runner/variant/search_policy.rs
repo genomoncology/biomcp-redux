@@ -13,6 +13,9 @@ pub(super) fn enabled() -> Result<(), String> {
         "BRAF",
         "--protein",
         "V600E",
+        // The gene rule's HGNC lookup is proved elsewhere; this stub serves MyVariant only.
+        "--disable-sources",
+        "hgnc",
         "--record",
     ]
     .into_iter()
@@ -100,7 +103,7 @@ fn check_policy(protein: &str) -> Result<(), String> {
         "--protein",
         protein,
         "--disable-sources",
-        "noncommercial",
+        "noncommercial,hgnc",
     ];
     let mut args: Vec<String> = words.into_iter().map(str::to_owned).collect();
     args.extend(["--record".into(), replay.to_string_lossy().into()]);

@@ -117,7 +117,8 @@
         "/sources/*/source": {
           "equals": [
             "myvariant",
-            "clinvar"
+            "clinvar",
+            "hgnc"
           ]
         },
         "/query/build": "GRCh38",
@@ -214,7 +215,7 @@
       "expect": {
         "/status": "absent",
         "/result/resolution": "absent",
-        "/sources/0/state": "ok"
+        "/sources/1/state": "ok"
       }
     },
     {
@@ -225,7 +226,7 @@
       ],
       "expect": {
         "/status": "failed",
-        "/sources/0/state": "failed",
+        "/sources/1/state": "failed",
         "": {
           "omits": [
             "result",
@@ -277,8 +278,8 @@
       "expect": {
         "/schema": "biomcp.variant-card/16",
         "/status": "failed",
-        "/sources/0/state": "skipped",
-        "/sources/0/reason": "disabled",
+        "/sources/1/state": "skipped",
+        "/sources/1/reason": "disabled",
         "": {
           "omits": [
             "result",

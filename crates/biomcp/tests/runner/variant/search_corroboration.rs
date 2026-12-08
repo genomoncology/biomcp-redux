@@ -29,10 +29,11 @@ fn run(disable_clinvar: bool, pair: bool) -> Result<(), String> {
         "--protein",
         "V600E",
         "--disable-sources",
+        // The gene rule's HGNC lookup is proved elsewhere; this stub serves its two sources.
         if disable_clinvar {
-            "noncommercial,clinvar"
+            "noncommercial,clinvar,hgnc"
         } else {
-            "noncommercial"
+            "noncommercial,hgnc"
         },
         "--record",
     ]

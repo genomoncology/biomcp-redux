@@ -421,6 +421,15 @@ impl VariantGet {
         fields.offset = 0;
         fields.try_into()
     }
+    /// The same gene-and-change lookup under another gene, such as one HGNC candidate for an
+    /// alias that names several genes (1413).
+    pub fn with_shorthand_gene(&self, gene: &crate::GeneSymbol) -> Option<Self> {
+        let (_, protein) = self.input().protein()?;
+        let mut fields = self.0.clone();
+        fields.input = VariantInput::lookup(&format!("{} {protein}", gene.as_str())).ok()?;
+        fields.offset = 0;
+        fields.try_into().ok()
+    }
     /// Get the CIViC profile with this name, keeping the claim kind and filters; the selected
     /// profile, cursor and section offset belong to the old input and are dropped (1252).
     pub fn for_profile_name(&self, name: &str) -> Result<Self, super::gene::QueryInvalid> {

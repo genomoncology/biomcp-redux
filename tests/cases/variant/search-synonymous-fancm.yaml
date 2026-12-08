@@ -6,7 +6,7 @@ steps:
   - run: [search, variant, --gene, FANCM, --protein, Q1701=]
     expect:
       /status: complete
-      /sources/0/source: clinvar
+      /sources/1/source: clinvar
       /page/total: 2
       /page/returned: 1
       /result/items:

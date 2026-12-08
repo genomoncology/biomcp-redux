@@ -7,7 +7,7 @@ steps:
   - run: [search, variant, --gene, DMD, --source, clinvar, --limit, "10"]
     expect:
       /status: complete
-      /sources/0/source: clinvar
+      /sources/1/source: clinvar
       /page/total: 12246
       /page/returned: 10
       /page/truncated: true

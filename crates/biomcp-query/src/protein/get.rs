@@ -34,25 +34,15 @@ pub(crate) fn get(cx: &Ctx<'_>, q: &ProteinGet) -> Outcome {
     let mut protein = ProteinReads::default();
     let mut items = Vec::new();
     let mut unread = Vec::new();
+    let mut hgnc_asked = q.input().iter().any(|v| matches!(v, ProteinInput::Gene(_)));
     for input in q.input() {
-        let mut item = empty_item(input.clone());
-        match ids(&hgnc_leg, &leg, input, &mut out, &mut protein) {
-            Ok(ids) => {
-                protein.asked |= !ids.is_empty();
-                unread.extend(hydrate(&leg, ids, q, &mut item, &mut out, &mut protein));
-            }
-            Err((source, e)) => {
-                if source == Source::UniProt {
-                    protein.error = Some(e);
-                } else {
-                    hgnc_error = Some(e);
-                }
-                out.local = out.local.or(status::local(e));
-            }
-        }
-        items.push(item);
+        let legs = (&hgnc_leg, &leg);
+        let found = read_input(legs, q, input, &mut out, &mut protein, &mut hgnc_error);
+        hgnc_asked |= found.2;
+        unread.extend(found.1);
+        items.push(found.0);
     }
-    if q.input().iter().any(|v| matches!(v, ProteinInput::Gene(_))) {
+    if hgnc_asked {
         out.sources
             .push(status::source(Source::Hgnc, hgnc_leg.finish(), hgnc_error));
     }
@@ -90,6 +80,79 @@ pub(crate) fn get(cx: &Ctx<'_>, q: &ProteinGet) -> Outcome {
     out.body = card(q, items);
     command.finish(deadline.remaining());
     out
+}
+
+/// A gene symbol shaped like an accession, such as P2RY12, reads as its gene when UniProt holds
+/// no active entry under it, by the one HGNC rule (1421). The flag says HGNC was asked.
+fn read_input(
+    legs: (&Leg<'_>, &Leg<'_>),
+    q: &ProteinGet,
+    input: &ProteinInput,
+    out: &mut Outcome,
+    protein: &mut ProteinReads,
+    hgnc_error: &mut Option<RequestError>,
+) -> (ProteinCardItem, Vec<UniProtIsoform>, bool) {
+    let before = (protein.scope, protein.notices.len());
+    let found = read(legs, q, input, out, protein, hgnc_error);
+    let ProteinInput::Accession(id) = input else {
+        return (found.0, found.1, false);
+    };
+    let Ok(symbol) = id.to_string().parse::<biodata::GeneSymbol>() else {
+        return (found.0, found.1, false);
+    };
+    // UniProt holds no active reviewed human entry under the name (missing, deleted, non-human
+    // or unreviewed, as B4GAT1 is): it is read as a gene only when HGNC names one for it.
+    if found.0.status != Status::Absent {
+        return (found.0, found.1, false);
+    }
+    let after = std::mem::replace(&mut protein.scope, before.0);
+    let notices = protein.notices.split_off(before.1);
+    let kept = (*hgnc_error, out.local, out.problems.len());
+    let gene = ProteinInput::Gene(symbol);
+    let mut again = read(legs, q, &gene, out, protein, hgnc_error);
+    if again.0.header.is_none() && again.0.candidates.is_empty() {
+        // HGNC names no gene for it either: the accession's own answer stands unchanged.
+        protein.scope = after;
+        protein.notices.truncate(before.1);
+        protein.notices.extend(notices);
+        (*hgnc_error, out.local) = (kept.0, kept.1);
+        out.problems.truncate(kept.2);
+        return (found.0, found.1, false);
+    }
+    protein.notice(format!(
+        "{id} is an HGNC gene symbol, not a UniProt accession; this answer is for the gene's \
+         protein."
+    ));
+    again.0.input = input.clone();
+    (again.0, again.1, true)
+}
+
+/// One input's card item and the accessions whose entries could not be read.
+fn read(
+    (hgnc_leg, leg): (&Leg<'_>, &Leg<'_>),
+    q: &ProteinGet,
+    input: &ProteinInput,
+    out: &mut Outcome,
+    protein: &mut ProteinReads,
+    hgnc_error: &mut Option<RequestError>,
+) -> (ProteinCardItem, Vec<UniProtIsoform>) {
+    let mut item = empty_item(input.clone());
+    let mut unread = Vec::new();
+    match ids(hgnc_leg, leg, input, out, protein) {
+        Ok(ids) => {
+            protein.asked |= !ids.is_empty();
+            unread = hydrate(leg, ids, q, &mut item, out, protein);
+        }
+        Err((source, e)) => {
+            if source == Source::UniProt {
+                protein.error = Some(e);
+            } else {
+                *hgnc_error = Some(e);
+            }
+            out.local = out.local.or(status::local(e));
+        }
+    }
+    (item, unread)
 }
 
 fn card(q: &ProteinGet, items: Vec<ProteinCardItem>) -> ReplyData {
@@ -152,7 +215,7 @@ fn ids(
             _ => Vec::new(),
         });
     };
-    let genes = genes(hgnc_leg, symbol, out, protein).map_err(|error| (Source::Hgnc, error))?;
+    let genes = genes((hgnc_leg, leg), symbol, out, protein)?;
     if genes.is_empty()
         && let Some(id) = UniProtIsoform::new(symbol.as_str().to_ascii_uppercase())
     {
@@ -181,19 +244,29 @@ fn ids(
     Ok(ids)
 }
 /// The approved genes a typed symbol names, as `get gene` resolves it, with a notice when the
-/// text was an alias, a previous symbol or another letter case.
+/// text was an alias, a previous symbol, another letter case, or a UniProt gene-name synonym
+/// HGNC does not list (1421).
 fn genes(
-    hgnc_leg: &Leg<'_>,
+    (hgnc_leg, leg): (&Leg<'_>, &Leg<'_>),
     symbol: &biodata::GeneSymbol,
     out: &mut Outcome,
     protein: &mut ProteinReads,
-) -> Result<Vec<biodata::Gene>, RequestError> {
-    let named = crate::gene::named_genes(hgnc_leg, symbol.as_str())?;
+) -> Result<Vec<biodata::Gene>, (Source, RequestError)> {
+    let text = symbol.as_str();
+    let named = crate::gene::named_genes(hgnc_leg, text).map_err(|e| (Source::Hgnc, e))?;
     status::append(&mut out.problems, named.problems);
-    if let Some(note) = crate::gene::named_note(symbol.as_str(), &named.value) {
+    let mut genes = named.value;
+    if genes.is_empty() && UniProtIsoform::new(text.to_ascii_uppercase()).is_none() {
+        protein.asked = true;
+        genes =
+            crate::gene::uniprot_synonyms(hgnc_leg, leg, text).map_err(|e| (Source::UniProt, e))?;
+        if !genes.is_empty() {
+            protein.notice(crate::gene::synonym_note(text, &genes));
+        }
+    } else if let Some(note) = crate::gene::named_note(text, &genes) {
         protein.notice(note);
     }
-    Ok(named.value.into_iter().map(|(gene, _)| gene).collect())
+    Ok(genes.into_iter().map(|(gene, _)| gene).collect())
 }
 /// Return the accessions whose entries failed; their other sources can still answer.
 fn hydrate(
