@@ -105,8 +105,9 @@ pub(crate) fn resolve<'a>(
         let started = stage.remaining();
         let lookup = super::resolve::within(cx, deadline.remaining());
         let found = if source == DrugSource::Mychem {
+            // A get that did not finish in the lookup share leaves the phrase lookup to answer.
             match record(&lookup, input, out) {
-                Found::Nothing => mychem(&lookup, input),
+                Found::Nothing | Found::Failed(_) => mychem(&lookup, input),
                 found => found,
             }
         } else if source == DrugSource::Chembl {
@@ -184,9 +185,9 @@ fn unexpanded(
     Resolved::default()
 }
 
-/// The record `get drug` opens for the name, and that record's names, so every name of one
-/// drug widens a search with one set, whichever of them was typed (1420). A tie get drug cannot
-/// break is several drugs; a name it does not resolve passes to the phrase lookup below.
+/// The record `get drug` opens for the name, by the same path, and that record's names, so every
+/// name of one drug widens a search with one set, whichever of them was typed (1420). A record
+/// get drug cannot settle, or a name it does not resolve, passes to the phrase lookup below.
 fn record(cx: &Ctx<'_>, input: &Text, out: &mut Outcome) -> Found {
     let Some(query) = crate::next::checked(
         DrugGet::named(input.clone(), DrugSource::Mychem),
@@ -195,7 +196,7 @@ fn record(cx: &Ctx<'_>, input: &Text, out: &mut Outcome) -> Found {
     ) else {
         return Found::Nothing;
     };
-    let (found, unsettled) = super::resolve::get_with_name_state(cx, &query);
+    let found = super::aliases::get(cx, &query);
     let ReplyData::DrugCard {
         body: Some(card), ..
     } = &found.body
@@ -205,8 +206,10 @@ fn record(cx: &Ctx<'_>, input: &Text, out: &mut Outcome) -> Found {
         }
         return Found::Nothing;
     };
-    if unsettled {
-        return Found::Ambiguous(found.sources);
+    if found.status() != biomcp_types::Status::Complete {
+        // A record get drug could not settle passes to the phrase lookup, which says when the
+        // name fits several drugs.
+        return Found::Nothing;
     }
     let names = super::aliases::names(card);
     let preferred = names
