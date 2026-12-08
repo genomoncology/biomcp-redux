@@ -1782,5 +1782,53 @@
   ["get", "drug", "trastuzumab"],
   ["get", "drug", "Herceptin"],
   ["get", "drug", "178101775"]
+ ]},
+ "article.pubmed.atorvastatin": {"agree": "total", "ways": [
+  ["search", "article", "--drug", "atorvastatin", "--source", "pubmed", "--limit", "1"],
+  ["search", "article", "--drug", "Lipitor", "--source", "pubmed", "--limit", "1"]
+ ]},
+ "article.pubmed.warfarin": {"agree": "total", "ways": [
+  ["search", "article", "--drug", "warfarin", "--source", "pubmed", "--limit", "1"],
+  ["search", "article", "--drug", "Coumadin", "--source", "pubmed", "--limit", "1"]
+ ]},
+ "article.pubmed.clopidogrel": {"agree": "total", "ways": [
+  ["search", "article", "--drug", "clopidogrel", "--source", "pubmed", "--limit", "1"],
+  ["search", "article", "--drug", "Plavix", "--source", "pubmed", "--limit", "1"]
+ ]},
+ "article.pubmed.metformin": {"agree": "total", "ways": [
+  ["search", "article", "--drug", "metformin", "--source", "pubmed", "--limit", "1"],
+  ["search", "article", "--drug", "Glucophage", "--source", "pubmed", "--limit", "1"]
+ ]},
+ "article.pubmed.omeprazole": {"agree": "total", "ways": [
+  ["search", "article", "--drug", "omeprazole", "--source", "pubmed", "--limit", "1"],
+  ["search", "article", "--drug", "Prilosec", "--source", "pubmed", "--limit", "1"]
+ ]},
+ "article.pubmed.sertraline": {"agree": "total", "ways": [
+  ["search", "article", "--drug", "sertraline", "--source", "pubmed", "--limit", "1"],
+  ["search", "article", "--drug", "Zoloft", "--source", "pubmed", "--limit", "1"]
+ ]},
+ "article.pubmed.fluoxetine": {"agree": "total", "ways": [
+  ["search", "article", "--drug", "fluoxetine", "--source", "pubmed", "--limit", "1"],
+  ["search", "article", "--drug", "Prozac", "--source", "pubmed", "--limit", "1"]
+ ]},
+ "article.pubmed.methotrexate": {"agree": "total", "ways": [
+  ["search", "article", "--drug", "methotrexate", "--source", "pubmed", "--limit", "1"],
+  ["search", "article", "--drug", "Trexall", "--source", "pubmed", "--limit", "1"]
+ ]},
+ "article.pubmed.hydroxychloroquine": {"agree": "total", "ways": [
+  ["search", "article", "--drug", "hydroxychloroquine", "--source", "pubmed", "--limit", "1"],
+  ["search", "article", "--drug", "Plaquenil", "--source", "pubmed", "--limit", "1"]
+ ]},
+ "article.pubmed.estradiol": {"agree": "total", "ways": [
+  ["search", "article", "--drug", "estradiol", "--source", "pubmed", "--limit", "1"],
+  ["search", "article", "--drug", "Estrace", "--source", "pubmed", "--limit", "1"]
+ ]},
+ "article.pubmed.fludrocortisone": {"agree": "total", "ways": [
+  ["search", "article", "--drug", "fludrocortisone", "--source", "pubmed", "--limit", "1"],
+  ["search", "article", "--drug", "Florinef", "--source", "pubmed", "--limit", "1"]
+ ]},
+ "article.pubmed.hydrocortisone": {"agree": "total", "ways": [
+  ["search", "article", "--drug", "hydrocortisone", "--source", "pubmed", "--limit", "1"],
+  ["search", "article", "--drug", "Cortef", "--source", "pubmed", "--limit", "1"]
  ]}
 }
