@@ -412,15 +412,13 @@ impl ArticleSearch {
     pub fn drug_name_input(&self) -> Option<&Text> {
         self.0.drug.as_ref().or(self.0.text.as_ref())
     }
-    /// Replace only the selector that supplied the whole drug name with the drug resolver's
-    /// term for it (1420).
+    /// Replace only the selector that supplied the whole drug name with the resolver's term.
     pub fn with_drug_term(&self, term: &crate::SearchName) -> Self {
         let mut next = self.clone();
-        let term = term.text().clone();
         if next.0.drug.is_some() {
-            next.0.drug = Some(term);
+            next.0.drug = Some(term.text().clone());
         } else {
-            next.0.text = Some(term);
+            next.0.text = Some(term.text().clone());
         }
         next
     }

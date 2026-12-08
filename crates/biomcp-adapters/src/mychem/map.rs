@@ -101,7 +101,7 @@ pub(super) fn page(
         }
         let score = hit.score();
         let (id, _, rows) = components(hit, leg, &mut problems);
-        let products = super::names::product_labels(&rows);
+        let products = super::name_hits::product_labels(&rows);
         let rows = super::names::speaking(rows);
         let mut item = header(&id, &rows)?;
         item.matched_name = matching(&rows, query);

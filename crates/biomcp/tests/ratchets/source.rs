@@ -31,6 +31,10 @@ const EXCEPTIONS: &[(&str, &str)] = &[
         "Send drug names the drug resolver stated, the one place each command builds its source query (1420)",
     ),
     (
+        "crates/biomcp-query/src/drug/name_fit.rs",
+        "Keep the typed name as the one search name when a source can take none of the resolver's (1420)",
+    ),
+    (
         "crates/biomcp-fetch/tests/transport/tls_builds.rs",
         "Count TLS configuration builds on one isolated test thread",
     ),

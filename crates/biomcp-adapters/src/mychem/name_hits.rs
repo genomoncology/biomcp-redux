@@ -207,3 +207,11 @@ fn named(rows: &[(&str, Component)], query: &str) -> bool {
         .flat_map(|name| super::names::split(name))
         .any(|name| DrugNameMatch::same_identity(name, query))
 }
+
+/// Each product row's brand and ingredient names, when it states both.
+pub(super) fn product_labels(rows: &[(&str, Component)]) -> Vec<(String, String)> {
+    rows.iter()
+        .filter(|(component, _)| super::names::product(component))
+        .filter_map(|(_, c)| c.proprietaryname.clone().zip(c.nonproprietaryname.clone()))
+        .collect()
+}
