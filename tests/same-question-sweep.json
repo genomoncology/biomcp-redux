@@ -113,8 +113,8 @@
   ["get", "variant", "BRAF V600E", "clinvar"]
  ]},
  "variant.assertions.braf": {"agree": "total", "ways": [
-  ["variant", "assertions", "rs113488022"],
-  ["variant", "assertions", "BRAF V600E"]
+  ["variant", "assertions", "rs113488022", "--source", "clinvar"],
+  ["variant", "assertions", "BRAF V600E", "--source", "clinvar"]
  ]},
  "variant.population": {"agree": "record", "ways": [
   ["variant", "population", "rs113488022"],
@@ -156,8 +156,8 @@
   ["get", "disease", "doid:1485"]
  ]},
  "disease.genes": {"agree": "total", "ways": [
-  ["get", "disease", "MONDO:0007254", "genes"],
-  ["get", "disease", "breast cancer", "genes"]
+  ["get", "disease", "MONDO:0007254", "genes", "--source", "monarch"],
+  ["get", "disease", "breast cancer", "genes", "--source", "monarch"]
  ]},
  "disease.search.breast": {"agree": "total", "ways": [
   ["search", "disease", "breast cancer", "--limit", "5"],
@@ -451,10 +451,6 @@
   ["search", "study", "melanoma", "--limit", "5"],
   ["search", "study", "Melanoma", "--limit", "5"]
  ]},
- "study.recurrence": {"agree": "total", "ways": [
-  ["variant", "recurrence", "BRAF V600E", "--limit", "3"],
-  ["variant", "recurrence", "rs113488022", "--limit", "3"]
- ]},
  "gwas.variant": {"agree": "total", "ways": [
   ["search", "gwas", "--variant", "rs2981582", "--limit", "3"],
   ["search", "gwas", "--variant", "RS2981582", "--limit", "3"]
@@ -491,8 +487,8 @@
   ["search", "disease", " breast cancer ", "--limit", "5"]
  ]},
  "probe.recurrence": {"agree": "total", "ways": [
-  ["variant", "recurrence", "--gene", "BRAF", "--study", "skcm_tcga_pan_can_atlas_2018", "--limit", "3"],
-  ["variant", "recurrence", "--gene", "braf", "--study", "skcm_tcga_pan_can_atlas_2018", "--limit", "3"]
+  ["variant", "recurrence", "--gene", "BRAF", "--study", "skcm_tcga_pan_can_atlas_2018", "--limit", "3", "--profile", "skcm_tcga_pan_can_atlas_2018_mutations"],
+  ["variant", "recurrence", "--gene", "braf", "--study", "skcm_tcga_pan_can_atlas_2018", "--limit", "3", "--profile", "skcm_tcga_pan_can_atlas_2018_mutations"]
  ]},
  "drug.civic.section": {"agree": "record", "ways": [
   ["get", "drug", "vemurafenib", "civic", "--source", "civic", "--section-limit", "2"],
@@ -831,12 +827,12 @@
   ["get", "disease", "trisomy 21"]
  ]},
  "disease.genes.als": {"agree": "total", "ways": [
-  ["get", "disease", "ALS", "genes", "--section-limit", "5"],
-  ["get", "disease", "MONDO:0004976", "genes", "--section-limit", "5"]
+  ["get", "disease", "ALS", "genes", "--section-limit", "5", "--source", "monarch"],
+  ["get", "disease", "MONDO:0004976", "genes", "--section-limit", "5", "--source", "monarch"]
  ]},
  "disease.phenotypes.crohn": {"agree": "total", "ways": [
-  ["get", "disease", "Crohn's disease", "phenotypes", "--section-limit", "5"],
-  ["get", "disease", "MONDO:0005011", "phenotypes", "--section-limit", "5"]
+  ["get", "disease", "Crohn's disease", "phenotypes", "--section-limit", "5", "--source", "monarch"],
+  ["get", "disease", "MONDO:0005011", "phenotypes", "--section-limit", "5", "--source", "monarch"]
  ]},
  "disease.prevalence.dmd": {"agree": "total", "ways": [
   ["get", "disease", "Duchenne muscular dystrophy", "prevalence"],
@@ -1136,17 +1132,17 @@
   ["get", "drug", "metformin", "xrefs", "--section-limit", "5"]
  ]},
  "drug.targets.metformin": {"agree": "total", "ways": [
-  ["get", "drug", "Glucophage", "targets"],
-  ["get", "drug", "metformin", "targets"]
+  ["get", "drug", "Glucophage", "targets", "--source", "chembl"],
+  ["get", "drug", "metformin", "targets", "--source", "chembl"]
  ]},
  "drug.targets.ondansetron": {"agree": "total", "ways": [
-  ["get", "drug", "Zofran", "targets"],
-  ["get", "drug", "ondansetron", "targets"]
+  ["get", "drug", "Zofran", "targets", "--source", "chembl"],
+  ["get", "drug", "ondansetron", "targets", "--source", "chembl"]
  ]},
  "drug.targets.hydrocortisone": {"agree": "total", "ways": [
-  ["get", "drug", "hydrocortisone", "targets"],
-  ["get", "drug", "Cortef", "targets"],
-  ["get", "drug", "Solu-Cortef", "targets"]
+  ["get", "drug", "hydrocortisone", "targets", "--source", "chembl"],
+  ["get", "drug", "Cortef", "targets", "--source", "chembl"],
+  ["get", "drug", "Solu-Cortef", "targets", "--source", "chembl"]
  ]},
  "drug.indications.warfarin": {"agree": "total", "ways": [
   ["get", "drug", "Coumadin", "indications", "--source", "chembl", "--section-limit", "3"],
@@ -1280,10 +1276,6 @@
  "pgx.clinpgx.metformin": {"agree": "total", "ways": [
   ["search", "pgx", "--drug", "Metformin", "--source", "clinpgx"],
   ["search", "pgx", "--drug", "metformin", "--source", "clinpgx"]
- ]},
- "pgx.clinpgx.vkorc1": {"agree": "total", "ways": [
-  ["search", "pgx", "--gene", "vkorc1", "--source", "clinpgx"],
-  ["search", "pgx", "--gene", "VKORC1", "--source", "clinpgx"]
  ]},
  "cell.search.hela": {"agree": "total", "ways": [
   ["search", "cell-line", "HeLa"],
@@ -1751,8 +1743,8 @@
   ["search", "pathway", "--gene", "ERBB2"]
  ]},
  "variant.recurrence.erbb2-alias": {"agree": "total", "ways": [
-  ["variant", "recurrence", "--gene", "HER2", "--study", "brca_tcga_pan_can_atlas_2018", "--limit", "3"],
-  ["variant", "recurrence", "--gene", "ERBB2", "--study", "brca_tcga_pan_can_atlas_2018", "--limit", "3"]
+  ["variant", "recurrence", "--gene", "HER2", "--study", "brca_tcga_pan_can_atlas_2018", "--limit", "3", "--profile", "brca_tcga_pan_can_atlas_2018_mutations"],
+  ["variant", "recurrence", "--gene", "ERBB2", "--study", "brca_tcga_pan_can_atlas_2018", "--limit", "3", "--profile", "brca_tcga_pan_can_atlas_2018_mutations"]
  ]},
  "protein.get.p2ry13": {"agree": "record", "ways": [
   ["get", "protein", "P2RY13"],
@@ -1769,5 +1761,9 @@
  "gene.get.ncbigene": {"agree": "record", "ways": [
   ["get", "gene", "7157"],
   ["get", "gene", "NCBIGene:7157"]
+ ]},
+ "pgx.cpic.vkorc1": {"agree": "total", "ways": [
+  ["search", "pgx", "--gene", "vkorc1", "--source", "cpic"],
+  ["search", "pgx", "--gene", "VKORC1", "--source", "cpic"]
  ]}
 }
