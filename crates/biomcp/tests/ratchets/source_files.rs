@@ -95,7 +95,7 @@ fn source(
         super::attributes(path, &input),
         super::references(root, path, text, &input, sqlite, keys),
     ];
-    if !path.ends_with("_tests.rs") && !path.ends_with("native_contracts.rs") {
+    if !path.ends_with("_tests.rs") {
         checks.push(super::super::errors::signatures(text));
     }
     if path.starts_with("crates/biodata/src/") && !path.ends_with("/error.rs") {

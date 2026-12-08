@@ -478,6 +478,13 @@ impl DiagnosticSearch {
         v.offset = 0;
         v.try_into()
     }
+    /// The same first page for another spelling of its biomarker.
+    pub fn with_biomarker(&self, biomarker: Text) -> Result<Self, QueryInvalid> {
+        let mut v = self.0.clone();
+        v.biomarker = Some(biomarker);
+        v.offset = 0;
+        v.try_into()
+    }
     /// Native rows per page.
     pub fn limit(&self) -> u32 {
         self.0.limit

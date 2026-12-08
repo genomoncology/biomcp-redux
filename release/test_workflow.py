@@ -16,6 +16,27 @@ EXPANDED = "---\nname: biomcp\n---\n\nGenerated command map\n\nBioMCP guide\n"
 
 
 class Staging(unittest.TestCase):
+    def test_tag_requires_one_release_date_in_changelog_and_citation(self):
+        from release.workflow import release_date
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            citation = "cff-version: 1.2.0\nversion: 1.0.0\n"
+            for changelog, cited, accepted in [
+                ("# Changelog\n\n## 1.0.0 (2026-12-15)\n", "date-released: '2026-12-15'\n", True),
+                ("# Changelog\n\n## 1.0.0\n", "date-released: '2026-12-15'\n", False),
+                ("# Changelog\n\n## 1.0.0 (2026-12-15)\n", "", False),
+                ("# Changelog\n\n## 1.0.0 (2026-12-15)\n", "date-released: '2026-12-16'\n", False),
+                ("# Changelog\n\n## 0.9.3 (2026-12-15)\n", "date-released: '2026-12-15'\n", False),
+            ]:
+                with self.subTest(changelog=changelog, cited=cited):
+                    (root / "CHANGELOG.md").write_text(changelog)
+                    (root / "CITATION.cff").write_text(citation + cited)
+                    if accepted:
+                        self.assertEqual(release_date(root, "1.0.0"), "2026-12-15")
+                    else:
+                        with self.assertRaisesRegex(ValueError, "date-released"):
+                            release_date(root, "1.0.0")
+
     def test_workflow_attests_all_subjects_before_candidate_upload(self):
         workflow = Path(".github/workflows/release.yml").read_text()
         stage = workflow.split("\n  stage:\n", 1)[1].split("\n  staged-homebrew:\n", 1)[0]

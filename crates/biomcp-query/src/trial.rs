@@ -145,6 +145,7 @@ fn search<'a>(
         outcome.body = ReplyData::Usage(biomcp_types::UsageError::TextPositionError("query"));
     }
     outcome.local = finish_version(&mut outcome, version, error);
+    condition::text_notice(query, &mut source);
     outcome.sources.push(source);
     // A drug-name lookup that did not finish may have left records out (1420).
     crate::drug::search_names::unfinished_lookup(&mut outcome, expanded.failed);

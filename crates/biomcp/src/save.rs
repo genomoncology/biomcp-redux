@@ -25,15 +25,39 @@ pub(crate) struct SavedFile {
     /// Hexadecimal SHA-256.
     pub sha256: String,
 }
+/// The file a save writes: the caller's path, or the request's file name inside a folder.
+pub(crate) fn destination(path: &str, filename: &str) -> PathBuf {
+    let input = Path::new(path);
+    if input.is_dir() {
+        input.join(filename)
+    } else {
+        input.to_owned()
+    }
+}
+/// The caller's save path and the file name used when that path is a folder.
+pub(crate) fn request_save(request: &biomcp_types::Request) -> Option<(&str, String)> {
+    use biomcp_types::Request;
+    match request {
+        Request::ArticlePdf(query) => Some((
+            query.save.as_str(),
+            biomcp_types::ArticlePdf::filename(&query.input),
+        )),
+        Request::TrialDocument(query) => {
+            Some((query.save.as_ref()?.as_str(), query.file.to_string()))
+        }
+        Request::ArticleText(query) => {
+            Some((query.save()?.as_str(), article::text_filename(query)))
+        }
+        Request::ArticleSupplement(query) => {
+            Some((query.save()?.as_str(), query.file().to_string()))
+        }
+        _ => None,
+    }
+}
 impl SaveTarget {
     /// Resolve a file or existing folder and refuse clobbering before downloading.
     pub(crate) fn new(path: &str, filename: &str, replace: bool) -> io::Result<Self> {
-        let input = Path::new(path);
-        let path = if input.is_dir() {
-            input.join(filename)
-        } else {
-            input.to_owned()
-        };
+        let path = destination(path, filename);
         let name = path
             .file_name()
             .ok_or_else(|| io::Error::other("missing filename"))?;

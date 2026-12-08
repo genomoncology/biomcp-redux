@@ -1,4 +1,4 @@
-//! Credential-free bounded publisher downloads; PDF content is never parsed.
+//! Credential-free bounded publisher downloads. PDF text is read separately, in a capped child process.
 use biomcp_fetch::Input;
 /// Maximum publisher bytes independent of ordinary API response limits.
 pub const MAX_BYTES: u64 = 25 * 1024 * 1024;
@@ -11,7 +11,7 @@ pub fn download(
 }
 
 /// Ask for a PDF by name: FDA answered `application/octet-stream` with HTTP 406
-/// from the M5 while serving `application/pdf` (pm job j40668).
+/// to one build machine while serving `application/pdf` (pm job j40668).
 pub(crate) fn pdf() -> biomcp_fetch::Read<'static, biomcp_fetch::Bytes> {
     biomcp_fetch::Read::bytes().document_media(biomcp_fetch::DocumentMedia::Pdf)
 }
