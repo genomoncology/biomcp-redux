@@ -273,6 +273,52 @@ fn analyse(candidates: &[(Rank, DrugHeader)]) -> Option<Analysis<'_>> {
     })
 }
 
+/// Outside the reference step a label sold under its generic name ranks as any other label.
+pub(super) fn unmark(candidates: &mut [(Rank, DrugHeader)]) {
+    for (rank, _) in candidates.iter_mut() {
+        if rank.1 == GENERIC_NAMED {
+            rank.1 = NOT_REFERENCE;
+        }
+    }
+}
+
+/// The applications Drugs@FDA marks as a Reference Listed Drug and the BLAs the Purple Book
+/// names as a reference product, or why they could not be read.
+fn designated(
+    cx: &Ctx<'_>,
+    fda: &[Text],
+    blas: &[String],
+    discovery: &mut Outcome,
+) -> Result<Vec<String>, String> {
+    let mut found = Vec::new();
+    if !fda.is_empty() {
+        let command = cx.fetch.command_deadline(cx.budget);
+        let leg = cx
+            .fetch
+            .leg(&drugsfda::SPEC, command.deadline())
+            .fresh(cx.fresh);
+        let read = drugsfda::reference_listed(&leg, fda);
+        let remaining = leg.command_remaining();
+        let attempt = status::source(Source::Drugsfda, leg.finish(), read.as_ref().err().copied());
+        command.finish(remaining);
+        if let Some(source) = discovery.sources.first_mut() {
+            source.notices.extend(attempt.notices);
+        }
+        found.extend(read.map_err(|error| format!("Drugs@FDA: {error}"))?);
+    }
+    if !blas.is_empty() {
+        let command = cx.fetch.command_deadline(cx.budget);
+        let leg = cx.fetch.leg(&purple_book::SPEC, command.deadline());
+        let names: Vec<&str> = blas.iter().map(String::as_str).collect();
+        let read = purple_book::reference_products(&leg, &names);
+        let remaining = leg.command_remaining();
+        drop(leg.finish());
+        command.finish(remaining);
+        found.extend(read.map_err(|error| format!("Purple Book: {error}"))?);
+    }
+    Ok(found)
+}
+
 /// Mark the reply partial when the labels left belong to several applications, when labels
 /// of one application tie on every step, or when the reference step could not be read; the
 /// reason says which.
