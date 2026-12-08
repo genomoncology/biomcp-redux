@@ -110,7 +110,9 @@ fn settle<'a>(
     let found = super::aliases::get(cx, &query);
     // A read that ran out of time or failed leaves the record unsettled, not absent: the
     // phrase read's names are then a guess, and the search says partial (1420 review).
-    let unfinished = why_unfinished(&found.sources);
+    // The shared deadline itself says a read ran out of time, however the read reports it.
+    let unfinished =
+        why_unfinished(&found.sources).or_else(|| left().budget.is_zero().then_some(GUESSED));
     let ReplyData::DrugCard {
         body: Some(card), ..
     } = &found.body
