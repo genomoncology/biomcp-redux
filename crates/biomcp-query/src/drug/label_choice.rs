@@ -92,7 +92,7 @@ pub(super) fn prefixed(candidates: &[(Rank, DrugHeader)]) -> Option<Vec<String>>
 /// Drug), or a BLA the bundled Purple Book names as a biosimilar's reference product. Then sort
 /// by the whole rule. Only labels still tied on the name step are checked, and only when more
 /// than one is.
-pub(super) fn references(
+fn references(
     cx: &Ctx<'_>,
     deadline: &Deadline<'_>,
     candidates: &mut [(Rank, DrugHeader)],
@@ -119,6 +119,9 @@ pub(super) fn references(
                 }
             }
         }
+        // Sorted, so one set of labels always asks the same request.
+        fda.sort_by(|a, b| a.as_str().cmp(b.as_str()));
+        blas.sort();
         match designated(&within(cx, deadline.remaining()), &fda, &blas, discovery) {
             Ok(found) => {
                 for (rank, header) in candidates.iter_mut() {
@@ -331,9 +334,22 @@ fn reason_among(candidates: &[(Rank, DrugHeader)]) -> Option<Box<str>> {
     )
 }
 
+/// Apply the reference step, then recover a holder's label for a brand found only on
+/// repackaged copies; returns the recovered label's reads.
+pub(super) fn choose(
+    cx: &Ctx<'_>,
+    deadline: &Deadline<'_>,
+    queries: &[DrugGet],
+    candidates: &mut Vec<(Rank, DrugHeader)>,
+    discovery: &mut Outcome,
+) -> Option<Vec<Outcome>> {
+    references(cx, deadline, candidates, discovery);
+    recover(cx, deadline, queries, candidates, discovery)
+}
+
 /// A brand found only on repackager copies can use the original packager's label from the
 /// same application. Multiple possible applications give no basis for recovering one holder.
-pub(super) fn recover(
+fn recover(
     cx: &Ctx<'_>,
     deadline: &Deadline<'_>,
     queries: &[DrugGet],

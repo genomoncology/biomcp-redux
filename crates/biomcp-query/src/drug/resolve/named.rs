@@ -80,8 +80,7 @@ fn resolve_parts_from(
             .collect();
     }
     let recovered = if query.source() == DrugSource::OpenfdaLabel {
-        label_choice::references(cx, &deadline, &mut candidates, &mut discovery);
-        label_choice::recover(cx, &deadline, queries, &mut candidates, &mut discovery)
+        label_choice::choose(cx, &deadline, queries, &mut candidates, &mut discovery)
     } else {
         None
     };
@@ -127,7 +126,6 @@ fn resolve_parts_from(
             }
             disclose_name_source(cx, query, product, &mut out);
             if query.source() == DrugSource::OpenfdaLabel {
-                label_choice::settle(candidates, &mut out);
                 crate::drug::label_elsewhere::settle(cx, &deadline, query, candidates, &mut out);
             }
             out

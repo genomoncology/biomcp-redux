@@ -19,6 +19,7 @@ pub(super) fn settle(
     candidates: &[(Rank, DrugHeader)],
     out: &mut Outcome,
 ) {
+    label_choice::settle(candidates, out);
     // A label found by brand prefix is another product's label (Glucotrol XL for Glucotrol).
     if label_choice::prefixed(candidates).is_some() {
         partial(
