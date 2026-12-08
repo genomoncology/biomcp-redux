@@ -80,22 +80,15 @@ impl RawApplication {
 pub const SALT_OR_ESTER_RANK: u8 = 2;
 
 fn ingredient_rank(ingredient: &str, name: &str, approvals: bool) -> Option<u8> {
-    if DrugNameMatch::generic_name(ingredient, name) {
-        return Some(
-            if approvals && !DrugNameMatch::same_identity(ingredient, name) {
-                SALT_OR_ESTER_RANK
-            } else {
-                1
-            },
-        );
-    }
-    // FDA lists dihydrochloride as a single trailing form, e.g. on NDA209936.
-    let dihydrochloride = approvals
-        && ingredient.rsplit_once(' ').is_some_and(|(base, suffix)| {
-            DrugNameMatch::same_identity(base, name)
-                && DrugNameMatch::same_identity(suffix, "dihydrochloride")
-        });
-    dihydrochloride.then_some(SALT_OR_ESTER_RANK)
+    // The one salt list (1420) holds dihydrochloride, which FDA lists as a single trailing
+    // form, e.g. on NDA209936.
+    DrugNameMatch::generic_name(ingredient, name).then_some(
+        if approvals && !DrugNameMatch::same_identity(ingredient, name) {
+            SALT_OR_ESTER_RANK
+        } else {
+            1
+        },
+    )
 }
 
 /// Accepted application facts with native wire fields private to the adapter.

@@ -80,41 +80,9 @@ pub(crate) fn gather<'a, 'q>(
     }
 }
 
-/// Salt and hydrate words FDA labels and MyChem add after a molecule's name, as in IMATINIB
-/// MESYLATE or metformin hydrochloride.
-const SALT_WORDS: &[&str] = &[
-    "acetate",
-    "besilate",
-    "besylate",
-    "bisulfate",
-    "bromide",
-    "calcium",
-    "chloride",
-    "citrate",
-    "dihydrate",
-    "dihydrochloride",
-    "ditosylate",
-    "fumarate",
-    "hemifumarate",
-    "hyclate",
-    "hydrobromide",
-    "hydrochloride",
-    "lactate",
-    "magnesium",
-    "malate",
-    "maleate",
-    "mesilate",
-    "mesylate",
-    "monohydrate",
-    "phosphate",
-    "potassium",
-    "sodium",
-    "succinate",
-    "sulfate",
-    "tartrate",
-    "tosylate",
-    "trihydrate",
-];
+/// The one salt and ester word list (1420), which Drugs@FDA and label generic-name matching
+/// also read.
+const SALT_WORDS: &[&str] = &biomcp_types::DrugNameMatch::SALT_OR_ESTER_WORDS;
 
 /// Ions a mineral salt is named for, as potassium in potassium chloride. Left alone after its
 /// salt word is stripped, such a word names every salt of that ion, not one molecule.
