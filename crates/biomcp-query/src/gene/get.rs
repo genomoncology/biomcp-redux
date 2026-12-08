@@ -50,7 +50,7 @@ pub(crate) fn get(cx: &Ctx<'_>, query: &GeneGet) -> Outcome {
     {
         jobs.insert(0, job);
     }
-    let mut incomplete = Vec::new();
+    let mut incomplete = several(&items);
     for job in crate::fan_out::run(jobs) {
         match job {
             Job::MyGene(batches, report) => incomplete.extend(mygene_join(
@@ -73,7 +73,6 @@ pub(crate) fn get(cx: &Ctx<'_>, query: &GeneGet) -> Outcome {
     let state = status::status(items.iter().map(|item| item.status));
     let mut next = next::get(query, &items, &sources, &mut problems);
     next::insert_absence_help(&mut next, help, state);
-    incomplete.extend(several(&items));
     if query.section_only() {
         retain_identities(&mut items);
     }
