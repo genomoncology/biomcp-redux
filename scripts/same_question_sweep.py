@@ -1,6 +1,7 @@
 """Ask each question of a sweep file several ways against live sources, and fail when the answers differ.
 
-Usage: python3 scripts/same_question_sweep.py [--release] [--record | --log LOG] SWEEP.json [GROUP_PREFIX...]
+Usage: python3 scripts/same_question_sweep.py [--release] [--source-pacing JSON] [--record | --log LOG]
+       SWEEP.json [GROUP_PREFIX...]
 
 SWEEP.json maps a group name to a list of ways to ask one question: an argument list for the
 CLI, or {"mcp": {"name": TOOL, "arguments": {...}}} for one typed MCP call ("mode": "single"
@@ -23,7 +24,14 @@ too, until it leaves the list. The group disagrees when two settled ways give di
 different records; a reply that offers candidates instead of one record agrees with any way it
 shares a record with. A way with no readable reply, or a complete reply that names no record the
 sweep can read, also fails its group. The last line names the disagreeing groups, and the exit is
-1 when any group disagrees.
+1 when any group disagrees. A group on the allow list that agrees is stale, and fails, only when
+every way settled; a way that failed, was rate-limited or timed out leaves it unsettled.
+
+Several ways run at once, each its own process with its own pacing, so a provider that limits
+requests per address would see their sum. Each command is given --source-pacing, by default
+PACING, which shares NCBI E-utilities' keyless default of five requests per two seconds among the
+workers (a 1411 review run of four PubMed groups was rate-limited). --source-pacing JSON replaces
+it, in the product's own format; '{}' leaves every source at the product's default.
 
 With --release, as release qualification runs it, every selected group on the allow list fails
 unless its entry carries "release": {"accepted_by": WHO, "reason": WHY}.
@@ -49,6 +57,8 @@ PASSED_ENVIRONMENT = ('PATH', 'LANG', 'http_proxy', 'HTTP_PROXY', 'https_proxy',
                       'no_proxy', 'NO_PROXY')
 RAW_LIMIT = 60000
 WORKERS = 4
+# Per-source pacing for each command, so the workers together stay within each provider's limit.
+PACING = {'ncbi-eutils': {'rate': {'requests': 5, 'seconds': 2 * WORKERS}}}
 SETTLED = ('complete', 'absent')
 RSID = re.compile(r'rs[0-9]+')
 # A VCF-style single-base change, which some sources name a variant by instead of genomic HGVS.
@@ -94,21 +104,21 @@ def mcp_reply(out):
     return out
 
 
-def run_group(binary, home, name, ways, record=None):
+def run_group(binary, home, name, ways, record=None, pacing=json.dumps(PACING)):
     lines = []
     for index, args in enumerate(ways):
         env = {key: os.environ[key] for key in PASSED_ENVIRONMENT if key in os.environ}
         env['HOME'] = os.path.join(home, name) if record else home
         os.makedirs(env['HOME'], exist_ok=True)
         if isinstance(args, dict):
-            command = [binary, 'serve', '--tool-mode', args.get('mode', 'typed')]
+            command = [binary, '--source-pacing', pacing, 'serve', '--tool-mode', args.get('mode', 'typed')]
             given = mcp_input(args['mcp'])
         elif record:
             folder = os.path.join(record, name, str(index))
             os.makedirs(folder)
-            command, given = [binary, '--record', folder, *args], None
+            command, given = [binary, '--source-pacing', pacing, '--record', folder, *args], None
         else:
-            command, given = [binary, *args], None
+            command, given = [binary, '--source-pacing', pacing, *args], None
         # Each command keeps its own source deadlines; the pm job bounds the whole sweep.
         done = subprocess.run(command, env=env, capture_output=True, text=True, input=given)
         code, out = done.returncode, done.stdout
@@ -186,15 +196,32 @@ def record_ids(result):
     return tuple(found), candidates
 
 
+def fetched(reply):
+    """Whether a reply is an MCP fetch result, which carries no status."""
+    return (isinstance(reply, dict) and 'status' not in reply and isinstance(reply.get('title'), str)
+            and 'text' in reply)
+
+
+def envelope(reply):
+    """The reply's envelope, which states its status."""
+    if isinstance(reply, dict) and 'status' not in reply:
+        return (reply.get('metadata') or {}).get('envelope', reply)
+    return reply
+
+
+def settles(reply):
+    """Whether a reply settles its question: complete or absent, or an MCP fetch result."""
+    return fetched(reply) or isinstance(envelope(reply), dict) and envelope(reply).get('status') in SETTLED
+
+
 def answer(reply, rule):
     """How one reply settles its question by the group's rule: ('total', n) or ('records',
     records, candidates), both for the rule "both", or ('unsettled', reason). A reply the
     sweep cannot read by the rule is ('broken', reason)."""
-    if isinstance(reply, dict) and 'status' not in reply:
-        if isinstance(reply.get('title'), str) and 'text' in reply:
-            # An MCP fetch result echoes the asked ID, so its title names the record.
-            return ('records', (frozenset([reply['title']]),), False)
-        reply = (reply.get('metadata') or {}).get('envelope', reply)
+    if fetched(reply):
+        # An MCP fetch result echoes the asked ID, so its title names the record.
+        return ('records', (frozenset([reply['title']]),), False)
+    reply = envelope(reply)
     if not isinstance(reply, dict) or not isinstance(reply.get('status'), str):
         return ('broken', 'no readable reply')
     status = reply['status']
@@ -331,7 +358,9 @@ def judge(name, rule, replies, refused=()):
     broken = any(found[0] == 'broken' for _, found in answers)
     differ = broken or any(not agree(first, second) for first in settled for second in settled)
     verdict = 'disagree' if differ else 'agree' if settled else 'unsettled'
-    return verdict, '; '.join(f'#{index} {shown(found)}' for index, found in answers)
+    # Every way settled when each answered complete or absent, or is a refusal the group lists.
+    whole = all(index in refused or settles(reply) for index, reply in replies)
+    return verdict, '; '.join(f'#{index} {shown(found)}' for index, found in answers), whole
 
 
 def read_log(path):
@@ -349,21 +378,27 @@ def report(sweep, groups, known, release=False):
 
     A group that disagrees fails unless the allow list names it with its open ticket; then it
     prints as known. A listed group that agrees fails too, so its entry leaves the list when its
-    ticket lands. With release, a listed group fails unless its entry was accepted for release."""
+    ticket lands, but only when every way settled: a way that failed, was rate-limited or timed out
+    leaves the listed group unsettled, since the way that disagreed may be the one that did not
+    answer. With release, a listed group fails unless its entry was accepted for release."""
     failed, listed, unsettled = [], 0, 0
     for name, group in sweep.items():
         replies = groups.get(name, [])
         if len(replies) != len(group['ways']):
-            verdict, shown_ways = 'disagree', f'{len(replies)} of {len(group["ways"])} ways replied'
+            verdict, shown_ways, whole = 'disagree', f'{len(replies)} of {len(group["ways"])} ways replied', False
         else:
             refused = {int(index) for index in group.get('refused', {})}
-            verdict, shown_ways = judge(name, group['agree'], replies, refused)
+            verdict, shown_ways, whole = judge(name, group['agree'], replies, refused)
+        if name in known and verdict == 'agree' and not whole:
+            verdict = 'unsettled'
         unsettled += verdict == 'unsettled'
         if name in known:
             listed += 1
             ticket = known[name]['ticket']
             if verdict == 'disagree':
                 verdict = f'known-{ticket}'
+            elif verdict == 'unsettled':
+                verdict = f'unsettled-{ticket}'
             elif verdict == 'agree':
                 verdict = f'stale-{ticket}'
                 failed.append(name)
@@ -443,6 +478,11 @@ def main():
     arguments = sys.argv[1:]
     release = arguments[:1] == ['--release']
     arguments = arguments[1:] if release else arguments
+    pacing = json.dumps(PACING)
+    if arguments[:1] == ['--source-pacing']:
+        pacing, arguments = arguments[1], arguments[2:]
+        if not isinstance(json.loads(pacing), dict):
+            raise SystemExit('--source-pacing needs a JSON map of sources, such as ' + json.dumps(PACING))
     record = arguments[:1] == ['--record']
     log = arguments[1] if arguments[:1] == ['--log'] else None
     arguments = arguments[1:] if record else arguments[2:] if log else arguments
@@ -457,7 +497,7 @@ def main():
         target = folder if record else None
         with concurrent.futures.ThreadPoolExecutor(WORKERS) as pool:
             def ask(item):
-                return run_group(binary, home, item[0], item[1]['ways'], target)
+                return run_group(binary, home, item[0], item[1]['ways'], target, pacing)
             for lines in pool.map(ask, sweep.items()):
                 for line in lines:
                     print(line, flush=True)
