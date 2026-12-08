@@ -221,8 +221,8 @@ fn hidden() -> Check {
     hidden_file_in_folder(&env)?;
     hidden_cwd(&env)
 }
-// A visible folder takes the request's file name, so a dotted name must not land there. Today
-// MCP refuses these names as the file argument; the save check covers the final path as well.
+// A visible folder takes the request's file name, so the save check refuses a dotted name before
+// any request. Without that check the call reaches the source, which refuses an unlisted `file`.
 fn hidden_file_in_folder(env: &Environment) -> Check {
     let folder = env.root().join("visible-folder");
     fs::create_dir(&folder)?;
@@ -236,7 +236,7 @@ fn hidden_file_in_folder(env: &Environment) -> Check {
         let value = super::mcp::call_with_globals(env, &args, true, &[])?;
         refusal(&value, "usage.arguments")?;
         let option = value.pointer("/error/option").and_then(Value::as_str);
-        assert!(matches!(option, Some("file" | "--save")), "{value}");
+        assert_eq!(option, Some("--save"), "{value}");
         assert!(!folder.join(file).exists(), "MCP created a hidden file");
     }
     Ok(())
