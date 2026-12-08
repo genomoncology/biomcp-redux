@@ -2,6 +2,8 @@
 
 Date: 2026-10-24
 
+Superseded in part on 2026-11-04: ticket 0611 (Ian, m24566 and m24609) brought back one pure-Rust PDF text reader for FDA's own published documents, bounded to 100 pages and 4 MiB of expanded text and run in a capped child process (1075). ClinicalTrials.gov trial documents use the same reader. The rules for saving files below still hold.
+
 Decided by Ian. This replaces the PDF text reader in `2026-10-24-article-keeps-every-source-one-option-away.md` and PM rulings m4389, m4490 and m4506.
 
 BioMCP does not extract text from PDFs. Turning a PDF into text is a hard problem that other tools solve, and BioMCP's clean full text comes from JATS in the PMC open access set and Europe PMC preprints. On the four papers checked on 2026-10-24, one open PDF link gave a PDF: one paper was closed, one publisher refused the download and one link led to an HTML page.

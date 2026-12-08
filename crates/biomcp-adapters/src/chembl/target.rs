@@ -6,7 +6,7 @@ use biomcp_fetch::{Arg, BadReply, Freshness, Input, Leg, Reply, RequestError};
 use biomcp_types::{ProteinChembl, ProteinChemblTarget, Source};
 use serde::Deserialize;
 /// One protein's section takes three paced ChEMBL reads: on 2026-11-17 a fresh target lookup took
-/// 2.7 s from the M5 and each count about 1 s, and fresh cards for EGFR alone and for POLQ with
+/// 2.7 s from one build machine and each count about 1 s, and fresh cards for EGFR alone and for POLQ with
 /// PARP1 ran out of the 20 s default after UniProt (pm job j42227). The section gets 30 s per protein and its command 60 s, the paced ceiling.
 pub static TARGET_COUNTS: biomcp_fetch::SourceSpec = biomcp_fetch::SourceSpec {
     destinations: CHEMBL.destinations,
