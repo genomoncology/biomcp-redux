@@ -1,66 +1,10 @@
 {
- "drug/label-generic-choice": {
-  "keep": "fill",
-  "commands": [
-   [
-    "get",
-    "drug",
-    "rivaroxaban",
-    "label",
-    "--label-section",
-    "indications_and_usage"
-   ]
-  ]
- },
- "drug/label-many-names": {
-  "keep": "fill",
-  "commands": [
-   [
-    "get",
-    "drug",
-    "metformin",
-    "label",
-    "--label-section",
-    "indications_and_usage"
-   ]
-  ]
- },
- "drug/label-brand-choice": {
-  "keep": "fill",
-  "commands": [
-   [
-    "get",
-    "drug",
-    "Xarelto",
-    "label",
-    "--label-section",
-    "indications_and_usage"
-   ]
-  ]
- },
- "drug/label-holder-choice": {
-  "keep": "fill",
-  "commands": [
-   [
-    "get",
-    "drug",
-    "ELIQUIS",
-    "label",
-    "--label-section",
-    "indications_and_usage"
-   ],
-   [
-    "get",
-    "drug",
-    "JANUVIA",
-    "label",
-    "--label-section",
-    "indications_and_usage"
-   ]
-  ]
- },
  "drug/spaced-names": {
   "keep": "fill",
+  "sources": [
+   "openfda-label",
+   "fda-drug-recall"
+  ],
   "commands": [
    [
     "get",
@@ -68,69 +12,6 @@
     "dabigatran etexilate",
     "--source",
     "fda-drug-recall"
-   ]
-  ]
- },
- "drug/label-brand-ingredient": {
-  "keep": "fill",
-  "commands": [
-   [
-    "get",
-    "drug",
-    "Glucophage",
-    "label",
-    "--label-section",
-    "boxed_warning"
-   ]
-  ]
- },
- "drug/label-brand-fallbacks": {
-  "keep": "fill",
-  "commands": [
-   [
-    "get",
-    "drug",
-    "Zyban",
-    "label",
-    "--label-section",
-    "boxed_warning"
-   ],
-   [
-    "get",
-    "drug",
-    "Coumadin",
-    "label",
-    "--label-section",
-    "boxed_warning"
-   ],
-   [
-    "get",
-    "drug",
-    "Lamisil",
-    "label",
-    "--label-section",
-    "boxed_warning"
-   ]
-  ]
- },
- "drug/label-reference-drug": {
-  "keep": "fill",
-  "commands": [
-   [
-    "get",
-    "drug",
-    "bupropion",
-    "label",
-    "--label-section",
-    "boxed_warning"
-   ],
-   [
-    "get",
-    "drug",
-    "divalproex sodium",
-    "label",
-    "--label-section",
-    "boxed_warning"
    ]
   ]
  }

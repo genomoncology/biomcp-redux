@@ -8,7 +8,8 @@ sources, with no key in its environment. "all" keeps every recorded reply, with 
 name pages cut to the fields a label choice and its reply read; "reference" keeps only the
 Drugs@FDA reference-drug lookups, to add to a folder whose other replies stay as they were
 recorded. "fill" instead replays the command from the folder as it stands, and fetches live only
-the reference-drug lookups the replay asks for and the folder lacks, so a folder recorded before
+the openFDA reference-drug lookups the replay asks for and the folder lacks (and any other missing
+openFDA request of a source the entry lists under "sources"), so a folder recorded before
 the lookup existed gains exactly the request its own label pages lead to. A recording is keyed by
 SHA-256 of "GET", a zero byte and the URL.
 Each folder gets a provenance.json naming every reply it holds and the SHA-256 of its body as
@@ -31,6 +32,8 @@ import tempfile
 # The fields a name page keeps: identity, harmonized names, product data and indications.
 NAME_PAGE_FIELDS = ('effective_time', 'id', 'openfda', 'set_id', 'spl_product_data_elements',
                     'version', 'indications_and_usage')
+# The only host "fill" fetches from: openFDA's keyless public API.
+OPENFDA = 'https://api.fda.gov/'
 # The environment a recording run keeps; no source key enters it.
 PASSED = ('PATH', 'TMPDIR', 'LANG', 'LC_ALL')
 
@@ -89,12 +92,14 @@ def fill(biomcp, folder, plan, out, scratch):
         if os.path.exists(observed):
             with open(observed) as handle:
                 for line in handle:
-                    url = json.loads(line).get('url', '')
-                    if reference(url) and url not in urls:
-                        urls.append(url)
-        for url in urls:
+                    seen = json.loads(line)
+                    url, kind = seen.get('url', ''), seen.get('source', '')
+                    wanted = reference(url) or kind in plan.get('sources', ())
+                    if wanted and url.startswith(OPENFDA) and (kind, url) not in urls:
+                        urls.append((kind, url))
+        for kind, url in urls:
             key = hashlib.sha256(b'GET\0' + url.encode()).hexdigest()
-            relative = os.path.join('drugsfda', key + '.json')
+            relative = os.path.join(kind, key + '.json')
             if os.path.exists(os.path.join(source, relative)):
                 continue
             try:
@@ -103,13 +108,13 @@ def fill(biomcp, folder, plan, out, scratch):
             except urllib.error.HTTPError as error:
                 status, data, kind = error.code, error.read(), error.headers.get('Content-Type')
             value = json.loads(data)
-            recording = {'method': 'GET', 'source': 'drugsfda', 'url': url, 'exchanges': [{
+            recording = {'method': 'GET', 'source': kind, 'url': url, 'exchanges': [{
                 'status': status, 'content_type': kind, 'delay_ms': 0, 'retry_after_ms': None,
                 'body': {'kind': 'json', 'value': value}}]}
             originals[relative] = {'url': url, 'status': status,
                                    'sha256': body_hash(recording['exchanges'][0])}
             for root in (dest, source):
-                os.makedirs(os.path.join(root, 'drugsfda'), exist_ok=True)
+                os.makedirs(os.path.join(root, kind), exist_ok=True)
                 with open(os.path.join(root, relative), 'w') as handle:
                     json.dump(recording, handle, indent=2)
                     handle.write('\n')
