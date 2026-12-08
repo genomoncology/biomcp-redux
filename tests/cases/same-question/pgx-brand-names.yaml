@@ -1,0 +1,204 @@
+{
+  "feature": "cpic-pgx",
+  "story": "A brand or synonym finds the same pharmacogenomic pairs and annotations as the generic, on both routes: Plavix gives clopidogrel's two CPIC pairs and 51 ClinPGx annotations, Coumadin and Jantoven give warfarin's seven pairs and 90 annotations, and paracetamol gives acetaminophen's 35 annotations. get drug already opens one record for each of these names; pgx search takes its names from that record.",
+  "live_check": "public",
+  "verified": "Replies recorded live from the public sources on 2026-12-08 with scripts/same_question_sweep.py --record on main (0fe3f7f80), where the generics give these totals and Plavix, Coumadin and Jantoven give a complete zero on CPIC and Plavix, Coumadin and paracetamol give absent on ClinPGx. Re-record after the 1420 resolver changes the requests.",
+  "replay": "same-question/pgx-brand-names",
+  "steps": [
+    {
+      "run": [
+        "search",
+        "pgx",
+        "--drug",
+        "clopidogrel",
+        "--source",
+        "cpic"
+      ],
+      "expect": {
+        "/status": "complete",
+        "/result/page/total": 2,
+        "/result/items/*/pairid/id": [
+          110091,
+          110318
+        ]
+      }
+    },
+    {
+      "run": [
+        "search",
+        "pgx",
+        "--drug",
+        "Plavix",
+        "--source",
+        "cpic"
+      ],
+      "expect": {
+        "/status": "complete",
+        "/result/page/total": 2,
+        "/result/items/*/pairid/id": [
+          110091,
+          110318
+        ]
+      }
+    },
+    {
+      "run": [
+        "search",
+        "pgx",
+        "--drug",
+        "warfarin",
+        "--source",
+        "cpic"
+      ],
+      "expect": {
+        "/status": "complete",
+        "/result/page/total": 7,
+        "/result/items/*/pairid/id": [
+          110148,
+          110149,
+          110150,
+          110551,
+          110552
+        ]
+      }
+    },
+    {
+      "run": [
+        "search",
+        "pgx",
+        "--drug",
+        "Coumadin",
+        "--source",
+        "cpic"
+      ],
+      "expect": {
+        "/status": "complete",
+        "/result/page/total": 7,
+        "/result/items/*/pairid/id": [
+          110148,
+          110149,
+          110150,
+          110551,
+          110552
+        ]
+      }
+    },
+    {
+      "run": [
+        "search",
+        "pgx",
+        "--drug",
+        "Jantoven",
+        "--source",
+        "cpic"
+      ],
+      "expect": {
+        "/status": "complete",
+        "/result/page/total": 7,
+        "/result/items/*/pairid/id": [
+          110148,
+          110149,
+          110150,
+          110551,
+          110552
+        ]
+      }
+    },
+    {
+      "run": [
+        "search",
+        "pgx",
+        "--drug",
+        "clopidogrel",
+        "--source",
+        "clinpgx",
+        "--limit",
+        "3"
+      ],
+      "expect": {
+        "/status": "complete",
+        "/result/page/total": 51
+      }
+    },
+    {
+      "run": [
+        "search",
+        "pgx",
+        "--drug",
+        "Plavix",
+        "--source",
+        "clinpgx",
+        "--limit",
+        "3"
+      ],
+      "expect": {
+        "/status": "complete",
+        "/result/page/total": 51
+      }
+    },
+    {
+      "run": [
+        "search",
+        "pgx",
+        "--drug",
+        "warfarin",
+        "--source",
+        "clinpgx",
+        "--limit",
+        "3"
+      ],
+      "expect": {
+        "/status": "complete",
+        "/result/page/total": 90
+      }
+    },
+    {
+      "run": [
+        "search",
+        "pgx",
+        "--drug",
+        "Coumadin",
+        "--source",
+        "clinpgx",
+        "--limit",
+        "3"
+      ],
+      "expect": {
+        "/status": "complete",
+        "/result/page/total": 90
+      }
+    },
+    {
+      "run": [
+        "search",
+        "pgx",
+        "--drug",
+        "acetaminophen",
+        "--source",
+        "clinpgx",
+        "--limit",
+        "3"
+      ],
+      "expect": {
+        "/status": "complete",
+        "/result/page/total": 35
+      }
+    },
+    {
+      "run": [
+        "search",
+        "pgx",
+        "--drug",
+        "paracetamol",
+        "--source",
+        "clinpgx",
+        "--limit",
+        "3"
+      ],
+      "expect": {
+        "/status": "complete",
+        "/result/page/total": 35
+      }
+    }
+  ]
+}

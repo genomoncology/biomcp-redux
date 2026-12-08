@@ -1,0 +1,19 @@
+{
+  "method": "GET",
+  "source": "cpic",
+  "url": "https://api.cpicpgx.org/v1/drug?select=clinpgxid&name=imatch.%5Eparacetamol%24&limit=2",
+  "exchanges": [
+    {
+      "fetched": 1796700094,
+      "status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "content_range": "*/*",
+      "delay_ms": 223,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": []
+      }
+    }
+  ]
+}
