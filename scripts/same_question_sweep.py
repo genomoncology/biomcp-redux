@@ -29,9 +29,11 @@ every way settled; a way that failed, was rate-limited or timed out leaves it un
 
 Several ways run at once, each its own process with its own pacing, so a provider that limits
 requests per address would see their sum. Each command is given --source-pacing, by default
-PACING, which shares NCBI E-utilities' keyless default of five requests per two seconds among the
-workers (a 1411 review run of four PubMed groups was rate-limited). --source-pacing JSON replaces
-it, in the product's own format; '{}' leaves every source at the product's default.
+PACING: one NCBI E-utilities request per second among all the workers, a third of NCBI's keyless
+limit, since each new process sends its first request at once and other work may share the
+address. (Twenty-six PubMed groups at the product's default lost nine to eleven ways to the rate
+limit, at 2.5 a second together one to five, and at this pace none.) --source-pacing JSON
+replaces it, in the product's own format; '{}' leaves every source at the product's default.
 
 With --release, as release qualification runs it, every selected group on the allow list fails
 unless its entry carries "release": {"accepted_by": WHO, "reason": WHY}.
@@ -58,7 +60,7 @@ PASSED_ENVIRONMENT = ('PATH', 'LANG', 'http_proxy', 'HTTP_PROXY', 'https_proxy',
 RAW_LIMIT = 60000
 WORKERS = 4
 # Per-source pacing for each command, so the workers together stay within each provider's limit.
-PACING = {'ncbi-eutils': {'rate': {'requests': 5, 'seconds': 2 * WORKERS}}}
+PACING = {'ncbi-eutils': {'rate': {'requests': 1, 'seconds': WORKERS}}}
 SETTLED = ('complete', 'absent')
 RSID = re.compile(r'rs[0-9]+')
 # A VCF-style single-base change, which some sources name a variant by instead of genomic HGVS.

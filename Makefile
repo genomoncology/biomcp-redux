@@ -247,7 +247,7 @@ live-commands:
 
 # Ask each question of the sweep several ways against live sources; fails when answers differ.
 # Release qualification passes SWEEP_FLAGS=--release, which also fails every allow-listed group not accepted for release.
-# Each command shares NCBI's keyless pace among the workers; SWEEP_FLAGS="--source-pacing JSON" sets another pace per source.
+# The workers together send NCBI one request a second; SWEEP_FLAGS="--source-pacing JSON" sets another pace per source.
 same-question-sweep:
 	$(PYTHON) scripts/same_question_sweep.py $(SWEEP_FLAGS) tests/same-question-sweep.json $(SWEEP_GROUPS)
 
