@@ -39,3 +39,7 @@ The live sweep lists these as refused today; each is a standard way to write the
 ## Added from the 1423 review
 
 `article citations PMC6711238 --source semantic-scholar` (and `article references`) still say `absent` after asking only PubMed for a PMC ID PubMed does not index (`crates/biomcp-query/src/article/semantic_edges.rs`, `resolve_input`, near line 197). Route a PMC-only ID through the same PubMed-then-Europe-PMC lookup 1423 added before asking Semantic Scholar, or verify live that Semantic Scholar's own PMC ID lookup is trustworthy.
+
+## Added 2026-12-08: legacy variant names
+
+Legacy variant names such as `MTHFR C677T` (and `A1298C`, `Factor V Leiden`, `HFE C282Y`) resolve through the names the sources themselves carry (ClinVar, dbSNP, LitVar synonyms) to the HGVS variant, or say `partial` with candidates; no clinical judgement, only the sources' own synonym data.

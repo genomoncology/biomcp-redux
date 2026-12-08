@@ -1,21 +1,21 @@
 # 1422 — label-choice-clinical-review
 
-Status: OPEN. Waits on a clinical reviewer named by Ian.
+Status: OPEN. No clinical review: BioMCP proxies FDA label data, so label choice follows a stated factual rule (Ian, 2026-12-08: "My system doesn't make any clinical decisions. All it does is proxy stuff, so if there's something that's incorrect with how it's being proxied, fix the bug.").
 
 Milestone: 10
 
 ## Outcome
 
-When one name has several FDA labels, the label BioMCP opens first is one a clinician would expect, by a rule a clinical reviewer has approved and that is written down with its reasons. Cases the rule must settle: adalimumab and Humira (one label for both), valproate, valproic acid and divalproex, minoxidil (oral over topical for safety sections), brand prefix matches (Sudafed, Lamisil), and the ingredient fallbacks (Coumadin to Jantoven, Zyban to WELLBUTRIN XL, Glucophage to Glumetza).
+When one name matches several FDA labels, BioMCP picks the first label by a written, factual rule from the data itself and says which rule picked it, and never presents one label as the drug's only label: the reply names how many labels match and offers the others. The rule, in order: a label whose own brand or generic name equals the asked name; the Reference Listed Drug for that name (FDA Orange Book designation) or, for biologics, the reference product (Purple Book); the most recent effective label. Ties that remain say `partial` with the candidates. No rule depends on clinical judgment (route preference, indication). Cases: adalimumab and Humira (one label for both), valproate, valproic acid and divalproex, minoxidil, bupropion and Wellbutrin, brand prefix matches (Sudafed, Lamisil), and the ingredient fallbacks (Coumadin, Zyban, Glucophage).
 
 ## Why
 
-1414 made label replies honest (partial, with other labels offered) but deferred which label to choose to a clinical reviewer. The 1415 sweep allow-lists the adalimumab and valproate groups until this lands.
+1414 made label replies honest but left the first pick to the old ranking. The 1415 sweep allow-lists the adalimumab, valproate and bupropion groups under this ticket.
 
 ## Proof
 
-- Proof: the reviewer's approved rule in `sdlc/records/`; saved-reply cases for each listed name; the two allow-list entries removed because the sweep agrees.
+- Proof: the rule written in `sdlc/features.md` and the label help text; saved-reply cases for each listed name; the three allow-list entries removed because the sweep agrees; `make landing-gate` passes.
 
 ## Starts from
 
-- Starts from: `crates/biomcp-query/src/drug/label_choice.rs`, the 1414 record and cases.
+- Starts from: `crates/biomcp-query/src/drug/label_choice.rs`, the 1414 cases, and the Orange Book and Purple Book data BioMCP can already reach or the openFDA fields that carry the same designation.
