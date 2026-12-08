@@ -49,6 +49,19 @@ pub(super) fn as_code(
     )
 }
 
+/// A typed code that opened no native record, as STI571 does, opens the record its hyphenated
+/// form names (1420 review); `None` when the code has no such form or that form opens nothing.
+pub(in crate::drug) fn coded(
+    cx: &Ctx<'_>,
+    queries: &[DrugGet],
+    found: &[Outcome],
+) -> Option<Vec<Outcome>> {
+    if !found.iter().all(|out| out.status() == Status::Absent) {
+        return None;
+    }
+    as_code(cx, queries, &mut false)
+}
+
 /// A development code's hyphenated form: letters, then digits and at most one letter, as
 /// STI-571 for STI571 and MK-3475 for MK3475.
 fn hyphenated(code: &str) -> Option<String> {

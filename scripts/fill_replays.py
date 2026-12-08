@@ -130,6 +130,10 @@ def summary(reply):
                   if n.get('kind') == 'drug-name-search'],
         'messages': [n.get('message') for s in sources for n in s.get('notices') or []
                      if n.get('kind') == 'drug-name-search'],
+        'other_notices': [n.get('message') for s in sources for n in s.get('notices') or []
+                          if n.get('kind') != 'drug-name-search'],
+        'items': [{k: item.get(k) for k in ('id', 'version', 'currency_notice') if k in item}
+                  for item in (pointer(reply, '/result/items') or [])][:10],
     }
 
 
