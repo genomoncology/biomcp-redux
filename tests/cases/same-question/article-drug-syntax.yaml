@@ -26,9 +26,9 @@
           "excludes": "Hc #1"
         },
         "/sources/0/notices/0/message": "Searched the names stated by mychem record JYGXADMDTFJGBT-VWUMJDOOSA-N. Left out 2 of 127 names: \"Hc #1\" (query syntax), \"Hc #4\" (query syntax). Left out 95 of 127 names, past the drug_search_name_limit setting.",
-        "/sources/2/source": "pubmed",
+        "/sources/8/source": "pubmed",
         "/sources/2/state": "ok",
-        "/sources/2/count": 6082
+        "/sources/8/count": 6098
       }
     },
     {

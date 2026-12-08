@@ -99,6 +99,8 @@ def home_for(case, work):
     (home / 'config' / 'biomcp').mkdir(parents=True)
     config = dict(case.get('config') or {})
     config.setdefault('source_data_max_age_days', 1_000_000)
+    # A slow provider can be given more time to record; a replay answers at once either way.
+    config.update(json.loads(os.environ.get('FILL_REPLAYS_CONFIG') or '{}'))
     (home / 'config' / 'biomcp' / 'config.json').write_text(json.dumps(config))
     return home
 
