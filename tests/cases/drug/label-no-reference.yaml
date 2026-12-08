@@ -18,9 +18,9 @@
       "expect": {
         "/status": "complete",
         "/result/identity/id": "8d5fc1c1-d3c0-497e-971b-6c4dba9a3fad",
-        "/result/identity/name_resolution/reason": "X"
+        "/result/identity/name_resolution/reason": "chose Valproate Sodium (8d5fc1c1-d3c0-497e-971b-6c4dba9a3fad): 5 of the 5 labels carry the asked name as their own brand or generic name; none of those is marked a Reference Listed Drug in Drugs@FDA or a reference product in the Purple Book; 5 of those are from the original packager; it has the most recent effective date, 2026-03-12; 4 other labels share this name"
       },
-      "max_bytes": 7000
+      "max_bytes": 8900
     },
     {
       "run": [
@@ -35,9 +35,9 @@
       "expect": {
         "/status": "complete",
         "/result/identity/id": "cef3e335-5891-412f-89c4-79fcd2f145b7",
-        "/result/identity/name_resolution/reason": "X"
+        "/result/identity/name_resolution/reason": "chose Valproic (cef3e335-5891-412f-89c4-79fcd2f145b7): 23 of the 23 labels carry the asked name as their own brand or generic name; none of those is marked a Reference Listed Drug in Drugs@FDA or a reference product in the Purple Book; 12 of those are from the original packager; it has the most recent effective date, 2026-09-01; 22 other labels share this name"
       },
-      "max_bytes": 7000
+      "max_bytes": 9400
     }
   ]
 }

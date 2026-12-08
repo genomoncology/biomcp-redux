@@ -1,5 +1,5 @@
 {
-  "verified": "tests/replies/drug/label-brand-prefix/provenance.json records the live openFDA replies of 2026-12-08 (job j57622) and their body hashes; openFDA held no label named Wellbutrin and two, WELLBUTRIN XL and WELLBUTRIN SR, whose brand names begin with it. The base commit 6c875b51a answered the same command absent, exit 1 (job j57591).",
+  "verified": "tests/replies/drug/label-brand-prefix/provenance.json records the live openFDA replies of 2026-12-08 (job j57622) and their body hashes; openFDA held no label named Wellbutrin and two, WELLBUTRIN XL and WELLBUTRIN SR, whose brand names begin with it. The base commit 6c875b51a answered the same command absent, exit 1 (job j57591). The Drugs@FDA reference-drug lookup the label rule adds was recorded live on 2026-12-08 (job j58425) and is listed in the same provenance file.",
   "live_check": "public",
   "feature": "drug-name-get",
   "story": "A brand no label carries whole, Wellbutrin, reads a label whose brand name begins with it instead of coming back absent: the reply reads WELLBUTRIN XL's boxed warning, says no label carries the name whole and which brand names begin with it, offers the other, and is partial because WELLBUTRIN XL is not the product the name alone settles.",
@@ -25,7 +25,7 @@
         ],
         "/result/identity/name_resolution/basis": "brand",
         "/result/identity/name_resolution/total": 2,
-        "/result/identity/name_resolution/reason": "no label carries this name as a whole brand or generic name; 2 labels carry a brand name that begins with it: WELLBUTRIN XL, WELLBUTRIN SR; chose WELLBUTRIN XL (a435da9d-f6e8-4ddc-897d-8cd2bf777b21), a brand-name NDA/BLA label from its original packager listing 2 numbered indications; 1 other label shares this name: 1 brand-name NDA/BLA labels",
+        "/result/identity/name_resolution/reason": "no label carries this name as a whole brand or generic name; 2 labels carry a brand name that begins with it: WELLBUTRIN XL, WELLBUTRIN SR; chose WELLBUTRIN XL (a435da9d-f6e8-4ddc-897d-8cd2bf777b21): 2 of the 2 labels carry a brand name that begins with the asked name; 2 of those carry an application Drugs@FDA marks as the Orange Book Reference Listed Drug; 2 of those are from the original packager; it has the most recent effective date, 2026-02-10; 1 other label shares this name",
         "/result/identity/name_resolution/alternatives/0/args": [
           "get",
           "drug",
@@ -35,7 +35,7 @@
         ],
         "/result/label/state": "data"
       },
-      "max_bytes": 3800
+      "max_bytes": 4500
     }
   ]
 }

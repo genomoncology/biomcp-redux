@@ -17,9 +17,11 @@
       "exit": 0,
       "expect": {
         "/status": "partial",
-        "/result/identity/name_resolution/reason": "X"
+        "/result/identity/name_resolution/reason": "no label carries this name as a whole brand or generic name; 7 labels carry a brand name that begins with it: LAMISIL AT, LAMISIL AT CREAM, LAMISIL AT TERBINAFINE HYDROCHLORIDE; chose Lamisil AT (21f1bf77-4338-4b75-b513-80a0d98a722a): 7 of the 7 labels carry a brand name that begins with the asked name; 7 of those carry an application Drugs@FDA marks as the Orange Book Reference Listed Drug; 7 of those are from the original packager; 2 share the most recent effective date, 2025-12-12, so they tie and the first by set ID is shown; 6 other labels share this name",
+        "/result/identity/id": "21f1bf77-4338-4b75-b513-80a0d98a722a",
+        "/incomplete/0/at": "/result/identity/name_resolution/reason"
       },
-      "max_bytes": 7000
+      "max_bytes": 4200
     },
     {
       "run": [
@@ -33,9 +35,11 @@
       "exit": 0,
       "expect": {
         "/status": "partial",
-        "/result/identity/name_resolution/reason": "X"
+        "/result/identity/name_resolution/reason": "No openFDA label carries the name Coumadin, and none carries its Drugs@FDA application NDA009218. That application lists Coumadin with the ingredient WARFARIN SODIUM, so this is the label chosen for that ingredient, as `get drug \"WARFARIN SODIUM\" label` gives; it is not Coumadin's own label. Among its labels: chose Jantoven (19a69a72-ac5d-45d5-a94d-a5aaecbe4730): 78 of the 78 labels carry the asked name as their own brand or generic name; none of those is marked a Reference Listed Drug in Drugs@FDA or a reference product in the Purple Book; 6 of those are from the original packager; it has the most recent effective date, 2026-10-28; 77 other labels share this name",
+        "/result/identity/id": "19a69a72-ac5d-45d5-a94d-a5aaecbe4730",
+        "/incomplete/0/at": "/result/identity/name_resolution/reason"
       },
-      "max_bytes": 7000
+      "max_bytes": 5900
     },
     {
       "run": [
@@ -49,9 +53,11 @@
       "exit": 0,
       "expect": {
         "/status": "partial",
-        "/result/identity/name_resolution/reason": "X"
+        "/result/identity/name_resolution/reason": "No openFDA label carries the name Zyban, and none carries its Drugs@FDA application NDA020711. That application lists Zyban with the ingredient BUPROPION HYDROCHLORIDE, so this is the label chosen for that ingredient, as `get drug \"BUPROPION HYDROCHLORIDE\" label` gives; it is not Zyban's own label. Among its labels: chose WELLBUTRIN XL (a435da9d-f6e8-4ddc-897d-8cd2bf777b21): 238 of the 238 labels carry the asked name as their own brand or generic name; 4 of those carry an application Drugs@FDA marks as the Orange Book Reference Listed Drug; 4 of those are from the original packager; it has the most recent effective date, 2026-02-10; 237 other labels share this name",
+        "/result/identity/id": "a435da9d-f6e8-4ddc-897d-8cd2bf777b21",
+        "/incomplete/0/at": "/result/identity/name_resolution/reason"
       },
-      "max_bytes": 7000
+      "max_bytes": 5900
     }
   ]
 }

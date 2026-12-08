@@ -18,9 +18,9 @@
       "expect": {
         "/status": "complete",
         "/result/identity/id": "a435da9d-f6e8-4ddc-897d-8cd2bf777b21",
-        "/result/identity/name_resolution/reason": "X"
+        "/result/identity/name_resolution/reason": "chose WELLBUTRIN XL (a435da9d-f6e8-4ddc-897d-8cd2bf777b21): 241 of the 241 labels carry the asked name as their own brand or generic name; 4 of those carry an application Drugs@FDA marks as the Orange Book Reference Listed Drug; 4 of those are from the original packager; it has the most recent effective date, 2026-02-10; 240 other labels share this name"
       },
-      "max_bytes": 7000
+      "max_bytes": 5000
     },
     {
       "run": [
@@ -36,9 +36,9 @@
         "/status": "partial",
         "/incomplete/0/at": "/result/identity/name_resolution/reason",
         "/result/identity/id": "08a65cf4-7749-4ceb-6895-8f4805e2b01f",
-        "/result/identity/name_resolution/reason": "X"
+        "/result/identity/name_resolution/reason": "chose Depakote (08a65cf4-7749-4ceb-6895-8f4805e2b01f): 136 of the 136 labels carry the asked name as their own brand or generic name; 3 of those carry an application Drugs@FDA marks as the Orange Book Reference Listed Drug; 3 of those are from the original packager; 3 share the most recent effective date, 2026-03-31, so they tie and the first by set ID is shown; 135 other labels share this name"
       },
-      "max_bytes": 7000
+      "max_bytes": 9500
     },
     {
       "run": [
@@ -54,7 +54,7 @@
         "/status": "complete",
         "/result/identity/id": "08a65cf4-7749-4ceb-6895-8f4805e2b01f"
       },
-      "max_bytes": 7000
+      "max_bytes": 8000
     }
   ]
 }

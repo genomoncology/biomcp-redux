@@ -286,14 +286,14 @@ fn reason_among(candidates: &[(Rank, DrugHeader)]) -> Option<Box<str>> {
             .iter()
             .any(|number| number.as_str().starts_with("BLA"))
         {
-            "the Purple Book reference product"
+            "the BLA the Purple Book names as the reference product"
         } else {
-            "an Orange Book Reference Listed Drug in Drugs@FDA"
+            "an application Drugs@FDA marks as the Orange Book Reference Listed Drug"
         };
         steps.push(match *reference {
             0 => format!(
                 "{referenced} of those {} {kind}",
-                if referenced == 1 { "is" } else { "are" }
+                if referenced == 1 { "carries" } else { "carry" }
             ),
             UNCHECKED => "which of those is a reference drug or product could not be read, so none was preferred".into(),
             _ => "none of those is marked a Reference Listed Drug in Drugs@FDA or a reference product in the Purple Book".into(),
