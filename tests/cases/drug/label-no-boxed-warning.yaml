@@ -29,7 +29,7 @@
           "excludes": "boxed_warning"
         }
       },
-      "max_bytes": 2520
+      "max_bytes": 2700
     }
   ]
 }

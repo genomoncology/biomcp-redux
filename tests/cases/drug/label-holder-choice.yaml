@@ -21,7 +21,7 @@
         "/result/identity/id": "e9481622-7cc6-418a-acb6-c5450daae9b0",
         "/result/identity/name_resolution/basis": "brand",
         "/result/identity/name_resolution/total": 9,
-        "/result/identity/name_resolution/reason": "chose ELIQUIS (e9481622-7cc6-418a-acb6-c5450daae9b0) of 9 labels: 9 carry the asked name as their own brand or generic name; 9 of those carry an application Drugs@FDA marks as the Orange Book Reference Listed Drug; 1 of those is from the original packager",
+        "/result/identity/name_resolution/reason": "chose ELIQUIS (e9481622-7cc6-418a-acb6-c5450daae9b0) of 9 labels: 9 carry the asked name as their own brand or generic name; 9 of those carry an application Drugs@FDA marks as the Orange Book Reference Listed Drug; 1 of the 9 labels is from the original packager",
         "/result/identity/name_resolution/alternatives": {
           "count": 5
         },
@@ -50,7 +50,7 @@
         "/query/source": "openfda-label",
         "/result/identity/id": "f85a48d0-0407-4c50-b0fa-7673a160bf01",
         "/result/identity/name_resolution/total": 9,
-        "/result/identity/name_resolution/reason": "chose JANUVIA (f85a48d0-0407-4c50-b0fa-7673a160bf01) of 9 labels: 9 carry the asked name as their own brand or generic name; 9 of those carry an application Drugs@FDA marks as the Orange Book Reference Listed Drug; 1 of those is from the original packager",
+        "/result/identity/name_resolution/reason": "chose JANUVIA (f85a48d0-0407-4c50-b0fa-7673a160bf01) of 9 labels: 9 carry the asked name as their own brand or generic name; 9 of those carry an application Drugs@FDA marks as the Orange Book Reference Listed Drug; 1 of the 9 labels is from the original packager",
         "/result/identity/name_resolution/alternatives/0/args": [
           "get",
           "drug",

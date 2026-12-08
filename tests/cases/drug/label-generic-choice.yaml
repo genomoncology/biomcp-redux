@@ -22,7 +22,7 @@
         "/result/identity/name": "Xarelto",
         "/result/identity/name_resolution/basis": "generic",
         "/result/identity/name_resolution/total": 27,
-        "/result/identity/name_resolution/reason": "chose Xarelto (10db92f9-2300-4a80-836b-673e1ae91610) of 27 labels: 27 carry the asked name as their own brand or generic name; 7 of those carry an application Drugs@FDA marks as the Orange Book Reference Listed Drug; 1 of those is from the original packager",
+        "/result/identity/name_resolution/reason": "chose Xarelto (10db92f9-2300-4a80-836b-673e1ae91610) of 27 labels: 27 carry the asked name as their own brand or generic name; 7 of those carry an application Drugs@FDA marks as the Orange Book Reference Listed Drug; 1 of the 7 labels is from the original packager",
         "/result/identity/name_resolution/alternatives": {
           "count": 5
         },
