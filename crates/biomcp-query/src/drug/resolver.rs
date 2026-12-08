@@ -48,7 +48,14 @@ fn record_as(cx: &Ctx<'_>, name: &Text, input: &Text, out: &mut Outcome, salt: b
         .iter()
         .chain(card.official_names.iter())
         .chain(names.iter().copied())
-        .find_map(molecule);
+        .find_map(molecule)
+        .filter(|base| {
+            // A base record that lists its salts as synonyms is already the molecule.
+            card.header
+                .name
+                .as_ref()
+                .is_none_or(|own| !biomcp_types::same_spelling(own.as_str(), base.as_str()))
+        });
     if salt
         && let Some(base) = base
         && let based @ Found::Names { .. } = record_as(cx, &base, input, out, false)
