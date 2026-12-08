@@ -18,6 +18,8 @@ pub(crate) const UNFINISHED: &str = "name lookup unfinished";
 const LOOKUP_FIFTHS: u32 = 2;
 /// Why names came from the fallback: get drug's record was not reached in time (1420).
 pub(crate) const GUESSED: &str = "name lookup ran out of time";
+/// Why names came from the fallback: get drug's record read failed (1420 review).
+pub(crate) const UNREAD: &str = "name lookup failed";
 /// Most names sent to a provider that takes one request per name, under its request pacing.
 const NAME_REQUESTS: usize = 4;
 
@@ -89,7 +91,7 @@ pub(crate) fn resolve<'a>(
     let mut ambiguous = None;
     let mut failed = Vec::new();
     let mut unknown = false;
-    let mut guessed = false;
+    let mut guessed = None;
     for source in [
         DrugSource::Mychem,
         DrugSource::Chembl,
@@ -114,8 +116,8 @@ pub(crate) fn resolve<'a>(
         let found = if source == DrugSource::Mychem {
             // A quarter of the share stays for the phrase names, the fallback when the get fails.
             let get = super::resolve::within(cx, deadline.remaining() * 3 / 4);
-            let (found, timed_out) = super::resolver::record(&get, input, out);
-            guessed |= timed_out;
+            let (found, unfinished) = super::resolver::record(&get, input, out);
+            guessed = guessed.or(unfinished);
             found
         } else if source == DrugSource::Chembl {
             chembl(&lookup, input)
@@ -143,8 +145,8 @@ pub(crate) fn resolve<'a>(
                 return Resolved {
                     left_out: kept.left_out(),
                     names: kept.names,
-                    failed: guessed,
-                    unsettled: guessed.then_some(GUESSED),
+                    failed: guessed.is_some(),
+                    unsettled: guessed,
                 };
             }
             Found::Ambiguous(evidence) => ambiguous = ambiguous.or(Some(evidence)),
@@ -486,7 +488,7 @@ pub(crate) fn compact(
     }
     if !rejected {
         parts.extend(unsettled.iter().map(|note| {
-            if note == GUESSED {
+            if note == GUESSED || note == UNREAD {
                 format!("{note}; other names from the typed name's own source")
             } else {
                 format!("{note}; typed only")

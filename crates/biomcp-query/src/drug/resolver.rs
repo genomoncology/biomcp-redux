@@ -5,27 +5,35 @@
 //! A salt or ester form resolves to its base molecule, so a brand that names the salt, such as
 //! Plavix for clopidogrel bisulfate, searches the molecule's names. The phrase request is read
 //! once: when the record is not settled, its own names answer, as before 1420.
-use super::search_names::{Found, NAME_ROWS, phrase_found, with_other_names};
+use super::search_names::{Found, GUESSED, NAME_ROWS, UNREAD, phrase_found, with_other_names};
 use crate::{Ctx, Outcome};
 use biodata::Text;
-use biomcp_types::{DrugGet, DrugSource, Reason, ReplyData, Status};
+use biomcp_types::{DrugGet, DrugSource, Reason, ReplyData, SourceState, Status};
 
-/// The record for the typed name and its names, and whether the record lookup ran out of time,
-/// so the names are the phrase request's guess.
-pub(super) fn record(cx: &Ctx<'_>, input: &Text, out: &mut Outcome) -> (Found, bool) {
-    let read = phrase_read(cx, input);
+/// The record for the typed name and its names, and why, when the record read did not finish
+/// (it ran out of time or a source failed), the names are the phrase request's guess.
+/// Every read, the base molecule's included, shares one budget: `cx.budget` from the start, so
+/// the lookup ends within `drug_name_lookup_seconds` however many reads a name takes.
+pub(super) fn record(
+    cx: &Ctx<'_>,
+    input: &Text,
+    out: &mut Outcome,
+) -> (Found, Option<&'static str>) {
+    let deadline = super::resolve::lookup_deadline(cx);
+    let left = || super::resolve::within(cx, deadline.remaining());
+    let read = phrase_read(&left(), input);
     let (asked, one) = match structure(&read) {
         Stated::One(key) => (key, true),
         Stated::Several => (input.clone(), false),
         // A name no row states, or a request that failed, is answered by the phrase read.
-        Stated::None => return (phrase_found(cx, read), false),
+        Stated::None => return (phrase_found(cx, read), None),
     };
-    match settle(cx, &asked, input, out, true) {
+    match settle(&left, &asked, input, out, true) {
         // One structure: its rows' names join the record's, so a brand or code another row of
         // the same structure states, such as Ozempic for semaglutide, is still searched.
-        Settled::Names(found) if one => (joined(found, phrase_found(cx, read)), false),
-        Settled::Names(found) => (found, false),
-        Settled::Open { timed_out } => (phrase_found(cx, read), timed_out),
+        Settled::Names(found) if one => (joined(found, phrase_found(cx, read)), None),
+        Settled::Names(found) => (found, None),
+        Settled::Open { unfinished } => (phrase_found(cx, read), unfinished),
     }
 }
 
@@ -80,33 +88,39 @@ fn joined(record: Found, rows: Found) -> Found {
 enum Settled {
     /// The record's names.
     Names(Found),
-    /// No settled record; whether the read ran out of time.
-    Open { timed_out: bool },
+    /// No settled record; why, when the read did not finish.
+    Open { unfinished: Option<&'static str> },
 }
 
-fn settle(cx: &Ctx<'_>, asked: &Text, input: &Text, out: &mut Outcome, salt: bool) -> Settled {
+fn settle<'a>(
+    left: &dyn Fn() -> Ctx<'a>,
+    asked: &Text,
+    input: &Text,
+    out: &mut Outcome,
+    salt: bool,
+) -> Settled {
+    let cx = &left();
     let Some(query) = crate::next::checked(
         DrugGet::named(asked.clone(), DrugSource::Mychem),
         DrugSource::Mychem.source(),
         &mut out.problems,
     ) else {
-        return Settled::Open { timed_out: false };
+        return Settled::Open { unfinished: None };
     };
     let found = super::aliases::get(cx, &query);
-    let timed_out = found
-        .sources
-        .iter()
-        .any(|row| row.reason == Some(Reason::DeadlineExceeded));
+    // A read that ran out of time or failed leaves the record unsettled, not absent: the
+    // phrase read's names are then a guess, and the search says partial (1420 review).
+    let unfinished = unfinished(&found.sources);
     let ReplyData::DrugCard {
         body: Some(card), ..
     } = &found.body
     else {
-        return Settled::Open { timed_out };
+        return Settled::Open { unfinished };
     };
     if found.status() != Status::Complete {
         // A record get drug could not settle is left to the phrase read, which says when the
         // name fits several drugs.
-        return Settled::Open { timed_out };
+        return Settled::Open { unfinished };
     }
     let names = super::aliases::names(card);
     // A record of a salt form names it so in its own name or its first-ranked names, as
@@ -128,15 +142,29 @@ fn settle(cx: &Ctx<'_>, asked: &Text, input: &Text, out: &mut Outcome, salt: boo
                 .is_none_or(|own| !biomcp_types::same_spelling(own.as_str(), base.as_str()))
         });
     if salt && let Some(base) = base {
-        let asked = match structure(&phrase_read(cx, &base)) {
+        let read = phrase_read(&left(), &base);
+        let asked = match structure(&read) {
             Stated::One(key) => Some(key),
             Stated::Several => Some(base),
             Stated::None => None,
         };
-        if let Some(asked) = asked
-            && let based @ Settled::Names(_) = settle(cx, &asked, input, out, false)
-        {
-            return based;
+        // The salt record's names stand in only for a base that was read and not found; a base
+        // read that did not finish leaves the names a guess.
+        if let Some(why) = unfinished(std::slice::from_ref(&read.parent)) {
+            return Settled::Open {
+                unfinished: Some(why),
+            };
+        }
+        match asked.map(|asked| settle(left, &asked, input, out, false)) {
+            Some(based @ Settled::Names(_)) => return based,
+            Some(Settled::Open {
+                unfinished: Some(why),
+            }) => {
+                return Settled::Open {
+                    unfinished: Some(why),
+                };
+            }
+            _ => {}
         }
     }
     let preferred = names
@@ -144,7 +172,15 @@ fn settle(cx: &Ctx<'_>, asked: &Text, input: &Text, out: &mut Outcome, salt: boo
         .map(|name| name.to_string())
         .into_iter()
         .collect();
-    let names = names.into_iter().cloned().collect();
+    let mut names: Vec<Text> = names.into_iter().cloned().collect();
+    for brand in bracketed_brands(&names, card.header.name.as_ref()) {
+        if !names
+            .iter()
+            .any(|name| biomcp_types::same_spelling(name.as_str(), brand.as_str()))
+        {
+            names.push(brand);
+        }
+    }
     let official = card.official_names.iter().map(Text::to_string).collect();
     let record = card.header.id.to_string();
     let found = with_other_names(
@@ -157,7 +193,48 @@ fn settle(cx: &Ctx<'_>, asked: &Text, input: &Text, out: &mut Outcome, salt: boo
     if matches!(found, Found::Names { .. }) {
         Settled::Names(found)
     } else {
-        Settled::Open { timed_out: false }
+        Settled::Open { unfinished: None }
+    }
+}
+
+/// The brands a record states only with its own name in brackets, as semaglutide's
+/// "Ozempic (injectable semaglutide)": the bracket names this drug, so the brand alone is this
+/// drug's name, and a search that skips bracketed names still searches it (1420 review).
+fn bracketed_brands(names: &[Text], own: Option<&Text>) -> Vec<Text> {
+    let Some(own) = own.map(|own| own.as_str().to_lowercase()) else {
+        return Vec::new();
+    };
+    names
+        .iter()
+        .filter_map(|name| {
+            let (brand, qualifier) = name.as_str().split_once(" (")?;
+            let qualifier = qualifier.strip_suffix(')')?.to_lowercase();
+            let names_own = qualifier
+                .split(|c: char| !c.is_alphanumeric() && c != '-')
+                .collect::<Vec<_>>()
+                .windows(own.split(' ').count())
+                .any(|words| words.join(" ") == own);
+            // A bracket naming another drug too is a combination product's, not this drug's.
+            let combined = [" and ", " with ", "/", "+", ","]
+                .iter()
+                .any(|joint| qualifier.contains(joint));
+            (names_own && !combined && !brand.contains(['(', ')']))
+                .then(|| Text::new(brand.trim()).ok())?
+        })
+        .collect()
+}
+
+/// Why a read left the record unsettled: it ran out of time, or a source failed.
+fn unfinished(rows: &[biomcp_types::SourceOutcome]) -> Option<&'static str> {
+    if rows
+        .iter()
+        .any(|row| row.reason == Some(Reason::DeadlineExceeded))
+    {
+        Some(GUESSED)
+    } else {
+        rows.iter()
+            .any(|row| row.state == SourceState::Failed)
+            .then_some(UNREAD)
     }
 }
 
@@ -226,5 +303,44 @@ pub(super) fn phrase_read(cx: &Ctx<'_>, input: &Text) -> PhraseRead {
         input: input.clone(),
         result,
         parent,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::bracketed_brands;
+    use biodata::Text;
+
+    fn texts(names: &[&str]) -> Vec<Text> {
+        names.iter().map(|name| Text::new(*name).unwrap()).collect()
+    }
+
+    #[test]
+    fn a_brand_bracketed_with_its_own_drug_is_searched_alone() {
+        let names = texts(&[
+            "Semaglutide",
+            "Ozempic (injectable semaglutide)",
+            "Rybelsus (oral semaglutide)",
+            "Wegovy",
+            "Combo (semaglutide and other)",
+            "Other (tirzepatide)",
+            "Partial (semaglutides)",
+        ]);
+        let own = Text::new("Semaglutide").unwrap();
+        let brands: Vec<String> = bracketed_brands(&names, Some(&own))
+            .iter()
+            .map(ToString::to_string)
+            .collect();
+        assert_eq!(brands, ["Ozempic", "Rybelsus"]);
+        let own = Text::new("trastuzumab deruxtecan").unwrap();
+        let names = texts(&[
+            "Enhertu (fam-trastuzumab deruxtecan-nxki)",
+            "X (trastuzumab deruxtecan)",
+        ]);
+        let brands: Vec<String> = bracketed_brands(&names, Some(&own))
+            .iter()
+            .map(ToString::to_string)
+            .collect();
+        assert_eq!(brands, ["X"]);
     }
 }
