@@ -25,7 +25,7 @@ steps:
         includes: "No row names \"CD274\" whole: the biomarker filter matches FDA's own wording."
       /sources/1/source: hgnc
       /sources/1/state: failed
-      /next/*/kind: {excludes: configure}
+      "": {omits: [next]}
   - run: [search, diagnostic, --source, fda-cdx, --biomarker, CD274]
     expect:
       /status: complete
