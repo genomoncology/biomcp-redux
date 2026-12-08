@@ -131,7 +131,7 @@ pub(super) fn renamed_parts(
 }
 
 /// Whether a reply opened a record whose own name is `name`.
-fn opened_drug(out: &Outcome, name: &str) -> bool {
+pub(super) fn opened_drug(out: &Outcome, name: &str) -> bool {
     let mut body = out.body.clone();
     header_mut(&mut body)
         .and_then(|header| header.name.as_ref())

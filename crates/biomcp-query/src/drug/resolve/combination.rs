@@ -4,7 +4,7 @@
 //! read, and says partial.
 use super::name_pages::MychemNames;
 use super::named::{header_mut, unsettled_reason};
-use super::products::renamed_parts;
+use super::products::{opened_drug, renamed_parts};
 use crate::{Ctx, Outcome};
 use biodata::Text;
 use biomcp_types::{DrugGet, DrugNameMatch, DrugSource, Source, SourceOutcome, Step, StepKind};
@@ -21,12 +21,13 @@ const ROWS: u32 = 50;
 /// more ingredients (`stated`), its own words join ingredient names, or every Drugs@FDA product
 /// sold under it as a brand lists the same two or more ingredients. A brand whose Drugs@FDA
 /// products all list one ingredient opens that ingredient's record, as a MyChem product row's
-/// one ingredient does (1405).
+/// one ingredient does (1405), only when the get opened no record and Drugs@FDA's ingredient
+/// opens its own; `had_record` says the get opened one, as Enhertu's biologic redirect does.
 pub(super) fn parts(
     cx: &Ctx<'_>,
     queries: &[DrugGet],
     unsettled: &mut bool,
-    stated: Option<Vec<String>>,
+    (stated, had_record): (Option<Vec<String>>, bool),
 ) -> Option<Vec<Outcome>> {
     let query = queries.first()?;
     let typed = query.input();
@@ -38,14 +39,20 @@ pub(super) fn parts(
         }
     };
     let first = components.first()?;
+    let combination = components.len() > 1;
+    if !combination && had_record {
+        return None;
+    }
     let outs = renamed_parts(cx, queries, first, unsettled)?;
+    if !combination && !outs.iter().all(|out| opened_drug(out, first)) {
+        return None;
+    }
     let mut opened = Vec::new();
     for mut out in outs {
         let header = header_mut(&mut out.body)?;
         let resolution = header.name_resolution.as_mut()?;
         resolution.input = typed.clone();
         resolution.basis = DrugNameMatch::Brand;
-        let combination = components.len() > 1;
         resolution.reason = Some(
             if combination {
                 format!(

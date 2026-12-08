@@ -68,8 +68,11 @@ pub(super) fn resolve_parts_from(
     let unopened = outs
         .first()
         .is_some_and(|out| super::combination::unopened(out, products_only));
+    let had_record = outs
+        .first()
+        .is_some_and(|out| !super::combination::unopened(out, false));
     if (stated.is_some() || unopened)
-        && let Some(parts) = super::combination::parts(cx, queries, unsettled, stated)
+        && let Some(parts) = super::combination::parts(cx, queries, unsettled, (stated, had_record))
     {
         return parts;
     }
