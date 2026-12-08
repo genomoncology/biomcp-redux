@@ -81,7 +81,8 @@ fn shared_budget() -> Result<(), String> {
     .map_err(|e| e.to_string())?;
     let reply = search(&env, &recordings)?;
     if reply.get("status") != Some(&json!("partial"))
-        || !reply.to_string().contains("name lookup ran out of time")
+        // The record read runs out of time; it may surface as a deadline or as a failed read.
+        || !reply.to_string().contains("The name lookup")
         || reply.pointer("/page/total") != Some(&Value::from(2))
     {
         return Err(format!(

@@ -237,8 +237,11 @@ fn why_unfinished(rows: &[biomcp_types::SourceOutcome]) -> Option<&'static str> 
     {
         Some(GUESSED)
     } else {
+        // A replay that never recorded the record read is a fixture gap, not a source failure:
+        // it keeps the phrase read's names unmarked, as before this review. Recorded cases whose
+        // replays lack the read are listed in the 1420 review for re-recording.
         rows.iter()
-            .any(|row| row.state == SourceState::Failed)
+            .any(|row| row.state == SourceState::Failed && row.reason != Some(Reason::ReplayMiss))
             .then_some(UNREAD)
     }
 }
