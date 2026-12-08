@@ -125,11 +125,8 @@ fn execute<'a>(
     }
     *deadline = store.deadline();
     // A drug-name lookup that did not finish, or guessed, may have left articles out (1420).
-    if !whole
-        && out.status() == biomcp_types::Status::Complete
-        && !crate::drug::search_names::unfinished_lookup(out)
-    {
-        crate::status::item(out, true, false, true);
+    if !whole && out.status() == biomcp_types::Status::Complete {
+        crate::drug::search_names::unfinished_lookup(out, true);
     }
     result
 }

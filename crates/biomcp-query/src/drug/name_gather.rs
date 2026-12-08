@@ -185,9 +185,12 @@ pub(crate) fn unfinished(out: &mut Outcome, source: Source, index: usize, notice
     status::missing(out, at, source, None);
 }
 
-/// Mark a search partial at the first lookup row that left its name search unfinished: a
-/// skipped or failed row carrying the name notice. False when no row says so (1420).
-pub(crate) fn unfinished_lookup(out: &mut Outcome) -> bool {
+/// When `failed`, mark a search partial at the first lookup row that left its name search
+/// unfinished, a skipped or failed row carrying the name notice, or else as a whole (1420).
+pub(crate) fn unfinished_lookup(out: &mut Outcome, failed: bool) {
+    if !failed {
+        return;
+    }
     let found = out.sources.iter().enumerate().find_map(|(index, row)| {
         let notice = row
             .notices
@@ -196,8 +199,9 @@ pub(crate) fn unfinished_lookup(out: &mut Outcome) -> bool {
         matches!(row.state, SourceState::Skipped | SourceState::Failed)
             .then_some((row.source, index, notice))
     });
-    if let Some((source, index, notice)) = found {
-        unfinished(out, source, index, notice);
+    match found {
+        Some((source, index, notice)) => unfinished(out, source, index, notice),
+        None if out.status() != Status::Failed => status::item(out, true, false, true),
+        None => {}
     }
-    found.is_some()
 }

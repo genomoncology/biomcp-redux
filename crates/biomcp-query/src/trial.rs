@@ -129,9 +129,7 @@ fn search<'a>(
         let (found, identity_failed, unavailable) = item_state(earlier, result.is_ok(), missing);
         crate::status::item(&mut outcome, found, identity_failed, unavailable);
         // A drug-name lookup that did not finish may have left records out (1420).
-        if expanded.failed && !crate::drug::search_names::unfinished_lookup(&mut outcome) {
-            crate::status::item(&mut outcome, true, false, true);
-        }
+        crate::drug::search_names::unfinished_lookup(&mut outcome, expanded.failed);
     };
     if let Ok(page) = result {
         if page.condition_word_mismatch {
