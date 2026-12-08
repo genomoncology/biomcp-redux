@@ -82,17 +82,7 @@ pub(crate) fn gene_name<'a>(
         status::append(problems, named.problems);
         named.value
     });
-    let mut respelling = None;
-    if matches!(&named, Ok(genes) if genes.is_empty()) {
-        match respelled(&leg, text) {
-            Ok(Some((form, genes))) => {
-                respelling = Some(respelled_note(text, &form, &genes));
-                named = Ok(genes);
-            }
-            Ok(None) => {}
-            Err(error) => named = Err(error),
-        }
-    }
+    let respelling = respell(&leg, text, &mut named);
     let mut synonyms = None;
     if matches!(&named, Ok(genes) if genes.is_empty()) && !cx.fetch.disabled(Source::UniProt) {
         let names = cx.fetch.leg(&uniprot::SPEC, *deadline).fresh(cx.fresh);
@@ -154,6 +144,33 @@ pub(crate) fn gene_name<'a>(
     }
 }
 
+/// Read the name in its one other spelling when HGNC named nothing for it as typed, and return
+/// the note that says which spelling matched.
+fn respell(
+    leg: &Leg<'_>,
+    text: &str,
+    named: &mut Result<Vec<(Gene, Match)>, RequestError>,
+) -> Option<String> {
+    if !matches!(named, Ok(genes) if genes.is_empty()) {
+        return None;
+    }
+    match respelled(leg, text) {
+        Ok(Some((form, genes))) => {
+            let note = respelled_note(text, &form, &genes);
+            *named = Ok(genes);
+            Some(note)
+        }
+        Ok(None) => None,
+        Err(error) => {
+            *named = Err(error);
+            None
+        }
+    }
+}
+
+/// A name's other spelling and the genes HGNC names for it.
+pub(crate) type Respelled = (String, Vec<(Gene, Match)>);
+
 fn one_or_several(genes: &[(Gene, Match)]) -> GeneName {
     match genes {
         [(gene, _)] => GeneName::One(Box::new(gene.clone())),
@@ -164,10 +181,7 @@ fn one_or_several(genes: &[(Gene, Match)]) -> GeneName {
 /// The one other spelling HGNC is asked for, when the name as typed names no gene, and the
 /// genes it names: hyphens and spaces dropped (MST-1 as MST1), then a leading c dropped before a
 /// symbol (cMYC and c-MYC as MYC). Letter case is already ignored by the HGNC lookup.
-pub(crate) fn respelled(
-    hgnc_leg: &Leg<'_>,
-    text: &str,
-) -> Result<Option<(String, Vec<(Gene, Match)>)>, RequestError> {
+pub(crate) fn respelled(hgnc_leg: &Leg<'_>, text: &str) -> Result<Option<Respelled>, RequestError> {
     let joined: String = text
         .chars()
         .filter(|ch| *ch != '-' && !ch.is_whitespace())
