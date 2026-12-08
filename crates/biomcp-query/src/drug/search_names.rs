@@ -14,8 +14,9 @@ use biomcp_types::{
 /// phrase query; a name get pages free text until a page holds an exact name.
 pub(crate) const NAME_ROWS: u32 = 50;
 pub(crate) const UNFINISHED: &str = "name lookup unfinished";
-/// Lookups never spend more than half of what is left, so the search always keeps the rest.
-const LOOKUP_SHARE: u32 = 2;
+/// Lookups never spend more than two fifths of what is left, so the search keeps the rest: with the
+/// 20-second default budget that is the 8-second default lookup (1420).
+const LOOKUP_SHARE: (u32, u32) = (2, 5);
 /// Why a search's names came from the fallback lookup: the record get drug opens was not
 /// reached in time, so the names may not be the drug's own (1420).
 pub(crate) const GUESSED: &str = "name lookup ran out of time";
@@ -51,14 +52,14 @@ pub(super) enum Found {
     Unknown,
 }
 
-/// Run lookups under the `drug_name_lookup_seconds` setting, at most half of what is left,
+/// Run lookups under the `drug_name_lookup_seconds` setting, at most two fifths of what is left,
 /// charging only what they spent.
 pub(crate) fn bounded<'a, T>(
     cx: &Ctx<'a>,
     deadline: &mut Deadline<'a>,
     run: impl FnOnce(&mut Deadline<'a>) -> T,
 ) -> T {
-    let share = cx.drug_name_lookup.min(deadline.remaining() / LOOKUP_SHARE);
+    let share = cx.drug_name_lookup.min(deadline.remaining() * LOOKUP_SHARE.0 / LOOKUP_SHARE.1);
     let mut lookup = deadline.child(share);
     let started = lookup.remaining();
     let value = run(&mut lookup);

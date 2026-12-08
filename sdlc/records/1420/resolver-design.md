@@ -81,7 +81,7 @@ Next design step: make the identity the drug's structure, which is cheap to reac
 
 ## Time budget (PM decision, 2026-12-08)
 
-- Setting `drug_name_lookup_seconds`, default 8 (`biomcp_query::DRUG_NAME_LOOKUP`, `crates/biomcp-query/src/context.rs`), documented in `docs/configuration.md`. A lookup never takes more than half of what is left of the command, so with the 20-second default budget it gets 8 seconds.
+- Setting `drug_name_lookup_seconds`, default 8 (`biomcp_query::DRUG_NAME_LOOKUP`, `crates/biomcp-query/src/context.rs`), documented in `docs/configuration.md`. A lookup never takes more than two fifths of what is left of the command, so with the 20-second default budget it gets 8 seconds. Half was tried first; it left a 2-second search too little time for its own source after a stalled lookup (search/drug-names/budget).
 - Within that share the get-drug record step gets three quarters; if it does not finish, main's phrase lookup answers with the rest, and the reply is `partial` with "name lookup ran out of time" (`search_names::GUESSED`). A search that guessed never says `complete`.
 
 ## As built so far (2026-12-08)

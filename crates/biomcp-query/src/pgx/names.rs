@@ -119,10 +119,13 @@ impl Widened {
                 self.several.join(", ")
             ));
         }
-        if self.unfinished || self.error.is_some() {
+        if self.unfinished {
             message.push_str(
                 " The name lookup did not finish or was switched off, so names may be missing.",
             );
+        }
+        if self.error.is_some() {
+            message.push_str(" CPIC's drug list could not be read, so a listed name may be missed.");
         }
         let names = std::iter::once(drug.clone())
             .chain(self.names.iter().cloned())
