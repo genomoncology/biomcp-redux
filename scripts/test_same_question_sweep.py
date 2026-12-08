@@ -112,7 +112,7 @@ class SameQuestionSweep(unittest.TestCase):
                          + ', '.join(failed))
         self.assertIn('SQ-GROUP disagree trial.totals: #0 total 238; #1 total 238; #2 total 262',
                       result.stdout)
-        self.assertIn('#1 usage usage.retired', result.stdout)
+        self.assertIn('#2 usage usage.retired', result.stdout)
 
     def test_agreeing_groups_pass(self):
         groups = {name: group for name, group in GROUPS.items() if group[1] != 'disagree'}
