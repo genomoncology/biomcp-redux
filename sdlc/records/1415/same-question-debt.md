@@ -4,7 +4,7 @@ The live sweep (`make same-question-sweep`) was run on this branch after merging
 
 | Ticket | Groups | What disagrees |
 | --- | --- | --- |
-| 1409 | 1 | `get drug hydrocortisone` opens the acetate; cortisol and Cortef open hydrocortisone |
+| 1409 | 1 | `get drug hydrocortisone` opens the acetate; cortisol and Cortef open hydrocortisone (fixed when 1409 landed; entry removed after live run j57852) |
 | 1411 | 1 | Article search for hydrocortisone is complete with 0 against 4,668 for Cortef |
 | 1414 | 4 | Label lookups: Wellbutrin and Glucophage absent; adalimumab against Humira and the valproate names open different labels |
 | 1416 | 1 | Exact-condition trial search in lower case is complete with 0 |
@@ -22,7 +22,7 @@ The review found three ways a disagreement passed the sweep, and closed them:
 - A `partial` reply was skipped, so `get drug Humira` opening the biosimilar Abrilada passed, and 13 biologic groups whose replies are all partial (MyChem `bad-reply`) were never compared. A partial reply in a record group is now compared by its records, as candidates.
 - A shared rsID made two alleles the same record: KRAS G12V and G12D share rs121913529. An rsID now counts only when no ClinGen or ClinVar ID tells the records apart, and IDs a reply gives one record link the others in its group.
 
-Judged again offline from the live run j57698 on the same file, 0 of 360 groups fail, 55 are on the allow list and 2 are unsettled. Release qualification now runs the sweep with `--release`, which fails every listed group not accepted for release; no entry is accepted (PM, 2026-12-08).
+After 1409 landed, its own-name group became four one-question groups (hydrocortisone acetate, prednisolone, metformin hydrochloride, noradrenaline), which agree live (j57852), and `drug.get.hydrocortisone` went stale and left the allow list, which now holds 54 entries. Judged again offline from the live run j57698 on the same file, 0 of 360 groups fail, 55 are on the allow list and 2 are unsettled. Release qualification now runs the sweep with `--release`, which fails every listed group not accepted for release; no entry is accepted (PM, 2026-12-08).
 
 ## Groups taken out
 

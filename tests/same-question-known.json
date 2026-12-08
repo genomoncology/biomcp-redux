@@ -47,10 +47,6 @@
   "ticket": "1420",
   "why": "Humira opens Abrilada (a biosimilar, 50090-8032) under a partial reply; adalimumab opens CHEMBL1201580. The sweep skipped partial replies until the 1415 review."
  },
- "drug.get.hydrocortisone": {
-  "ticket": "1409",
-  "why": "hydrocortisone opens hydrocortisone acetate; cortisol and Cortef open hydrocortisone."
- },
  "drug.get.imatinib-codes": {
   "ticket": "1420",
   "why": "STI571 is absent; STI-571, \"STI 571\" and imatinib open imatinib."
