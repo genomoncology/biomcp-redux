@@ -154,8 +154,17 @@ impl MychemNames {
         let score = winner.score();
         let cutoff_proof = score.zip(self.cutoff).filter(|(score, tail)| score > tail);
         let missing_proof = self.cutoff.is_some() && cutoff_proof.is_none();
+        let level = leaders
+            .clone()
+            .take_while(|hit| level(winner, hit, self.scored) == Ordering::Equal)
+            .count();
         let reason = if tied > 1 {
             Some(format!("MyChem returned {tied} different drugs tied for this name.").into())
+        } else if level > 1 {
+            Some(format!(
+                "MyChem ranked {level} different drugs equally for this name; this record carries \
+                 the name as its own, the others as a synonym or a salt form."
+            ).into())
         } else if let Some((score, tail)) = cutoff_proof {
             Some(format!(
                 "The verified name match scored {score}, above the last examined MyChem hit ({tail}). \
@@ -170,16 +179,23 @@ impl MychemNames {
             distinct: leaders.map(candidate).collect(),
             unsettled: self.unfinished || tied > 1 || missing_proof,
             ranking: if self.scored {
-                "drug records before product-only records; highest MyChem score among name matches, then exact brand before generic"
+                "drug records before product-only records; highest MyChem score among name matches, \
+                 then exact brand before generic, then own name before synonym or salt form"
             } else {
-                "drug records before product-only records; exact brand before generic"
+                "drug records before product-only records; exact brand before generic, then own name before synonym or salt form"
             },
             reason,
         })
     }
 }
 
+/// Among hits MyChem ranks level, the record named as asked goes before one that only lists the
+/// name as a synonym or matches it as a salt form (1407).
 fn compare(left: &NameHit, right: &NameHit, scored: bool) -> Ordering {
+    level(left, right, scored).then_with(|| right.named().cmp(&left.named()))
+}
+
+fn level(left: &NameHit, right: &NameHit, scored: bool) -> Ordering {
     let score = if scored {
         right
             .score()
