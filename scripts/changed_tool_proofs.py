@@ -7,7 +7,7 @@ against its merge base with main and runs only the proofs those paths can change
 
 Every proof runs product code, so every proof is selected by a change to product code
 (crates/biomcp/src/, crates/biomcp-types/, crates/biomcp-query/, crates/biomcp-fetch/,
-crates/biomcp-adapters/), to the case runner and proof code (crates/biomcp/tests/,
+crates/biomcp-adapters/, crates/biomcp-decode/), to the case runner and proof code (crates/biomcp/tests/,
 crates/biomcp/Cargo.toml, crates/biomcp/build.rs, crates/biomcp/build/,
 crates/biomcp-test-support/, and sdlc/features.md, which the proof binary embeds), the
 Makefile that names the proof command, this script, or the workspace manifest, lock file,
@@ -20,7 +20,8 @@ add the proofs that read them (PROOF_INPUTS): recorded HGNC, gene search and art
 replies, the CIViC fixtures, and skills/, tests/cases/ and the embedded docs. The native
 evidence proof discovers and checks the whole tests/cases/ catalog, so tests/cases/ selects it too.
 Every other path, such as other tests/replies/ data, docs and scripts,
-selects no proof. When no base can be found it runs every proof rather than none.
+selects no proof. When no base can be found, or HEAD is the base itself, as main is at release,
+it runs every proof rather than none (1415).
 """
 import os
 import subprocess
@@ -32,7 +33,8 @@ WORKSPACE_FILES = ('Cargo.toml', 'Cargo.lock', 'rust-toolchain', 'rust-toolchain
 EVERY_INPUTS = ('.cargo/', 'crates/biomcp/tests/', 'crates/biomcp/Cargo.toml', 'crates/biomcp/build.rs',
                 'crates/biomcp/build/', 'crates/biomcp-test-support/', 'scripts/changed_tool_proofs.py',
                 'crates/biomcp/src/', 'sdlc/features.md',
-                'crates/biomcp-types/', 'crates/biomcp-query/', 'crates/biomcp-fetch/', 'crates/biomcp-adapters/')
+                'crates/biomcp-types/', 'crates/biomcp-query/', 'crates/biomcp-fetch/', 'crates/biomcp-adapters/',
+                'crates/biomcp-decode/')
 HELP = 'schema-discovery/catalog-and-help-reply-discovery'
 NATIVE = 'schema-discovery/persistent-native-evidence'
 # Files a proof reads, or the binary's build script embeds, and the proofs they select.
@@ -76,6 +78,11 @@ def main():
         listed = subprocess.run(['git', 'diff', '-z', '--name-only', '--no-renames', base, 'HEAD'],
                                 check=True, capture_output=True).stdout
         names = selected(os.fsdecode(path) for path in listed.split(b'\0') if path)
+        if base == subprocess.run(['git', 'rev-parse', 'HEAD'], check=True, capture_output=True,
+                                  text=True).stdout.strip():
+            print(f'tool-proofs: HEAD is {BASE_REF} itself, so no branch narrows the proofs; '
+                  'running every proof', flush=True)
+            names = [EVERY]
     except subprocess.CalledProcessError as error:
         detail = os.fsdecode(error.stderr or b'').strip()
         print(f'tool-proofs: no base from {BASE_REF} ({detail}); running every proof', flush=True)
