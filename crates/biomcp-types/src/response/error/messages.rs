@@ -34,6 +34,7 @@ singleton! {
  McpResultTooBroad => "MCP tool result exceeds the character cap in error.count; narrow \
  --limit or --section-limit, select one source or section, or fetch one exact record",
  SchemaUsage => "use biomcp schema to list known artifact IDs", Arguments => "expected a supported command with checked arguments",
+ ArgumentRefused => "error.option is missing or not accepted for this input; follow next, or read help for its accepted forms",
  ArgumentMissing => "required option missing: add error.option with a value valid_values accepts",
  ArgumentNoValue => "option given without a value: give error.option a value valid_values accepts",
  ArgumentUnknown => "unknown option: this command has no error.option; run next, or use an option valid_values lists",
