@@ -63,14 +63,6 @@
   "ticket": "1414",
   "why": "adalimumab and Humira open different labels."
  },
- "drug.label.boxed.bupropion": {
-  "ticket": "1414",
-  "why": "get drug Wellbutrin label is absent; bupropion opens WELLBUTRIN XL."
- },
- "drug.label.boxed.metformin": {
-  "ticket": "1414",
-  "why": "get drug Glucophage label is absent; metformin opens a label with the boxed warning."
- },
  "drug.label.boxed.valproate": {
   "ticket": "1414",
   "why": "valproate, valproic acid and divalproex open three different labels."
