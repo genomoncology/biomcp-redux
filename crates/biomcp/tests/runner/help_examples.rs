@@ -196,8 +196,9 @@ fn record(pages: &[Page]) -> (Vec<String>, Vec<String>) {
 }
 
 /// Record one page live, each example into its own folder because a recording folder accepts
-/// one process, and keep the merged folder only when every example answered, so a passing
-/// outage never becomes a saved reply. Two more tries absorb such an outage.
+/// one process, and keep the merged folder only when every example answered live and again from
+/// the merged folder, so a passing outage never becomes a saved reply. Two more tries absorb such
+/// an outage.
 fn record_page(page: &str, examples: &[Vec<String>]) -> Outcome {
     let mut outcome = (vec![format!("help {page}: not recorded")], Vec::new(), None);
     for attempt in 0..3 {
@@ -225,10 +226,19 @@ fn record_page(page: &str, examples: &[Vec<String>]) -> Outcome {
                 }
                 Ok(merged)
             });
-        return match merged {
-            Ok(merged) => (failed, keyed, Some(merged)),
-            Err(error) => (vec![format!("help {page}: {error}")], keyed, None),
+        let merged = match merged {
+            Ok(merged) => merged,
+            Err(error) => return (vec![format!("help {page}: {error}")], keyed, None),
         };
+        // A recording is kept only when the page also passes replaying it.
+        let (replayed, _) = run_page(page, examples, Replies::Saved(merged.path()));
+        if replayed.is_empty() {
+            return (failed, keyed, Some(merged));
+        }
+        let replayed = replayed
+            .into_iter()
+            .map(|failure| format!("{failure} (replaying it)"));
+        outcome = (replayed.collect(), keyed, None);
     }
     outcome
 }
