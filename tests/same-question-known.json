@@ -60,11 +60,11 @@
   "why": "Enhertu and fam-trastuzumab deruxtecan-nxki open the product record; trastuzumab deruxtecan opens the ingredient."
  },
  "drug.label.boxed.adalimumab": {
-  "ticket": "1414",
+  "ticket": "1422",
   "why": "adalimumab and Humira open different labels."
  },
  "drug.label.boxed.valproate": {
-  "ticket": "1414",
+  "ticket": "1422",
   "why": "valproate, valproic acid and divalproex open three different labels."
  },
  "drug.recall.potassium-chloride": {
