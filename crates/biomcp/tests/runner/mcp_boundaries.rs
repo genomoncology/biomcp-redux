@@ -218,7 +218,24 @@ fn hidden() -> Check {
         std::os::unix::fs::symlink(&hidden, &link)?;
         hidden_destination(&env, &link.join("out.txt"))?;
     }
+    hidden_file_in_folder(&env)?;
     hidden_cwd(&env)
+}
+// A visible folder takes the request's file name, so that name is checked too.
+fn hidden_file_in_folder(env: &Environment) -> Check {
+    let folder = env.root().join("visible-folder");
+    fs::create_dir(&folder)?;
+    for (mut args, file) in [
+        (vec!["article", "supplement", "28944238"], ".bashrc"),
+        (vec!["trial", "document", "NCT04303780"], ".profile"),
+    ] {
+        args.extend([file, "--save", folder.to_str().ok_or("path is not UTF-8")?]);
+        let args = args.into_iter().map(str::to_owned).collect::<Vec<_>>();
+        let value = super::mcp::call_with_globals(env, &args, true, &[])?;
+        refusal(&value, "usage.arguments")?;
+        assert!(!folder.join(file).exists(), "MCP created a hidden file");
+    }
+    Ok(())
 }
 fn hidden_destination(env: &Environment, path: &std::path::Path) -> Check {
     for mut args in [
