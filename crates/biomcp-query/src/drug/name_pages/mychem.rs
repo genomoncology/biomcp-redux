@@ -25,7 +25,8 @@ impl Read {
         });
         self.rows = offset + page.received;
         self.total = page.total;
-        for hit in page.matches.iter().filter(|hit| hit.drug()) {
+        // Only a record named as asked settles the read: one further down beats any score (1409).
+        for hit in page.matches.iter().filter(|hit| hit.drug() && hit.named()) {
             if let Some(score) = hit.score() {
                 self.best = Some(self.best.map_or(score, |best| best.max(score)));
             }
@@ -154,12 +155,19 @@ impl MychemNames {
         let score = winner.score();
         let cutoff_proof = score.zip(self.cutoff).filter(|(score, tail)| score > tail);
         let missing_proof = self.cutoff.is_some() && cutoff_proof.is_none();
-        let level = leaders
-            .clone()
-            .take_while(|hit| level(winner, hit, self.scored) == Ordering::Equal)
-            .count();
+        let rivals = |order| {
+            let same = |hit: &&NameHit| level(winner, hit, self.scored) == order;
+            leaders.clone().filter(same).count()
+        };
+        let (level, higher) = (rivals(Ordering::Equal), rivals(Ordering::Greater));
         let reason = if tied > 1 {
             Some(format!("MyChem returned {tied} different drugs tied for this name.").into())
+        } else if higher > 0 {
+            Some(format!(
+                "MyChem scored {higher} other {} higher for this name; this record opens because \
+                 it carries the name as its own, the others as a synonym or a salt form.",
+                if higher == 1 { "drug" } else { "drugs" }
+            ).into())
         } else if level > 1 {
             Some(format!(
                 "MyChem ranked {level} different drugs equally for this name; this record carries \
@@ -179,20 +187,21 @@ impl MychemNames {
             distinct: leaders.map(candidate).collect(),
             unsettled: self.unfinished || tied > 1 || missing_proof,
             ranking: if self.scored {
-                "drug records before product-only records; highest MyChem score among name matches, \
-                 then exact brand before generic, then own name before synonym or salt form"
+                "drug records before product-only records; own name before synonym or salt form, \
+                 then highest MyChem score among name matches, then exact brand before generic"
             } else {
-                "drug records before product-only records; exact brand before generic, then own name before synonym or salt form"
+                "drug records before product-only records; own name before synonym or salt form, then exact brand before generic"
             },
             reason,
         })
     }
 }
 
-/// Among hits MyChem ranks level, the record named as asked goes before one that only lists the
-/// name as a synonym or matches it as a salt form (1407).
+/// The record named as asked goes before one that only lists the name as a synonym or matches
+/// it as a salt form, whatever MyChem scores them: hydrocortisone acetate outscores
+/// hydrocortisone for `hydrocortisone` (1407, 1409).
 fn compare(left: &NameHit, right: &NameHit, scored: bool) -> Ordering {
-    level(left, right, scored).then_with(|| right.named().cmp(&left.named()))
+    (right.named().cmp(&left.named())).then_with(|| level(left, right, scored))
 }
 
 fn level(left: &NameHit, right: &NameHit, scored: bool) -> Ordering {
