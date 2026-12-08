@@ -192,6 +192,14 @@ class SchemaRelease(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             self.assertIn("no base from missing", result.stdout)
             self.assertEqual(calls.read_text().split(), compared)
+            # Main at release is its own base, so no branch narrows the inputs.
+            git("checkout", "-q", "main")
+            calls.write_text("")
+            result = subprocess.run([sys.executable, str(ROOT / "scripts/schema_release.py"), "--changed"],
+                                    cwd=root, env=env, capture_output=True, text=True)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertIn("HEAD is main itself", result.stdout)
+            self.assertEqual(calls.read_text().split(), compared)
 
 
 if __name__ == "__main__":

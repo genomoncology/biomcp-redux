@@ -118,6 +118,9 @@ class HostedWorkflow(unittest.TestCase):
         self.assertIn("runner.os == 'Windows' && 'python' || 'python3'", bootstrap)
         self.assertIn('make fmt lint test', qualify)
         checks = qualify.split('make fmt lint test docs-check', 1)[1]
+        # The MCP client check runs on the release commit with the pinned uv it needs (1415).
+        self.assertTrue(checks.startswith(' plain-cli-build mcp-interop\n'), checks[:80])
+        self.assertIn('python -m pip install "uv==${{ steps.tools.outputs.uv }}"', qualify)
         self.assertLess(checks.index('cargo clean --profile dev'), checks.index('run: make release-linux'))
         self.assertIn("matrix.platform == 'manylinux_2_28_x86_64'", qualify)
         self.assertIn('--staged-formula staged/biomcp.rb', workflow)

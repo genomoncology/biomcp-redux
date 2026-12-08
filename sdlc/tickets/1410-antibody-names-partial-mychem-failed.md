@@ -1,6 +1,7 @@
 # 1410 — antibody-names-partial-mychem-failed
 
-Status: OPEN.
+Status: COMPLETE.
+Landed: 3c808548ad55eaa9bbe449585916eb74493b0899
 
 Milestone: 10
 

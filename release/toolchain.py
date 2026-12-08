@@ -163,7 +163,7 @@ def main():
     elif args.command == 'image':
         print(pins['images'][args.key])
     elif args.command == 'outputs':
-        for key in ('rust', 'rustup', 'python', 'cargo-deny', 'cosign', 'twine'):
+        for key in ('rust', 'rustup', 'python', 'cargo-deny', 'cosign', 'twine', 'uv'):
             print(key.replace('-', '_') + '=' + pins[key])
     elif args.command == 'check':
         check()
