@@ -54,85 +54,122 @@ PARTIAL = {'schema': 'biomcp.drug-label-history/1', 'status': 'partial',
 USAGE = {'schema': 'biomcp.error/5', 'status': 'usage',
          'error': {'code': 'usage.retired', 'message': 'search diseases by name'}}
 
-# Each group, its replies in way order, and the verdict the sweep must give.
+# Each group, what its ways must agree on, its replies in way order, and the sweep's verdict.
 GROUPS = {
-    'gene.agree': ([gene('HGNC:1097'), gene('HGNC:1097'), USAGE], 'agree'),
-    'gene.alias-candidates': ([gene('HGNC:7133', 'HGNC:15840', resolution='candidates'),
-                               gene('HGNC:7133')], 'agree'),
-    'gene.wrong-candidates': ([gene('HGNC:1', 'HGNC:2', resolution='candidates'),
-                               gene('HGNC:3')], 'disagree'),
-    'trial.totals': ([page(238), page(238), page(262)], 'disagree'),
-    'trial.same-totals': ([page(3792), page(3792)], 'agree'),
-    'variant.absent': ([variant('chr1:g.1A>G'), ABSENT], 'disagree'),
-    'variant.both-absent': ([ABSENT, ABSENT], 'agree'),
-    'variant.candidates-overlap': ([variant('chr7:g.1A>T', 'chr7:g.1A>G', resolution='candidates'),
-                                    variant('chr7:g.1A>T')], 'agree'),
-    'drug.records': ([drug('5384HK7574', 'trastuzumab deruxtecan'), drug('65597-406', 'Enhertu')],
-                     'disagree'),
-    'drug.partial': ([PARTIAL, PARTIAL], 'unsettled'),
-    'drug.total-against-card': ([page(5), drug('DPT0O3T46P', 'x')], 'disagree'),
-    'drug.unreadable': (['thread panicked', drug('DPT0O3T46P', 'x')], 'disagree'),
-    'drug.names-nothing': ([{'status': 'complete', 'result': {'note': 'x'}}, drug('DPT0O3T46P', 'x')],
-                           'disagree'),
+    'gene.agree': ('record', [gene('HGNC:1097'), gene('HGNC:1097'), USAGE], 'agree'),
+    'gene.alias-candidates': ('record', [gene('HGNC:7133', 'HGNC:15840', resolution='candidates'),
+                                         gene('HGNC:7133')], 'agree'),
+    'gene.wrong-candidates': ('record', [gene('HGNC:1', 'HGNC:2', resolution='candidates'),
+                                         gene('HGNC:3')], 'disagree'),
+    'trial.totals': ('total', [page(238), page(238), page(262)], 'disagree'),
+    'trial.same-totals': ('total', [page(3792), page(3792)], 'agree'),
+    'trial.zero-against-absent': ('total', [page(0), ABSENT], 'disagree'),
+    'variant.absent': ('record', [variant('chr1:g.1A>G'), ABSENT], 'disagree'),
+    'variant.both-absent': ('record', [ABSENT, ABSENT], 'agree'),
+    'variant.candidates-overlap': ('record', [variant('chr7:g.1A>T', 'chr7:g.1A>G', resolution='candidates'),
+                                              variant('chr7:g.1A>T')], 'agree'),
     # A record is the same when two replies share any of its IDs, here the ClinVar ID.
-    'variant.other-ids': ([variant('chr7:g.55181378C>T', ids=['rs121434569', 'clinvar:16613']),
-                           variant('CA090928', ids=['CA090928', 'clinvar:16613'])], 'agree'),
-    'ae.counts': ([counts(5, 3), counts(5, 3)], 'agree'),
-    'ae.other-counts': ([counts(5, 3), counts(6, 3)], 'disagree'),
+    'variant.other-ids': ('record', [variant('chr7:g.55181378C>T', ids=['rs121434569', 'clinvar:16613']),
+                                     variant('CA090928', ids=['CA090928', 'clinvar:16613'])], 'agree'),
+    'variant.both-agree': ('both', [variant('chr7:g.1A>T'), variant('chr7:g.1A>T')], 'agree'),
+    'variant.both-other-total': ('both', [variant('chr7:g.1A>T'),
+                                          variant('chr7:g.1A>T', 'chr7:g.1A>G')], 'disagree'),
+    'drug.records': ('record', [drug('5384HK7574', 'trastuzumab deruxtecan'), drug('65597-406', 'Enhertu')],
+                     'disagree'),
+    'drug.partial': ('record', [PARTIAL, PARTIAL], 'unsettled'),
+    'drug.page-names-no-record': ('record', [page(5), drug('DPT0O3T46P', 'x')], 'disagree'),
+    'drug.unreadable': ('record', ['thread panicked', drug('DPT0O3T46P', 'x')], 'disagree'),
+    'drug.names-nothing': ('record', [{'status': 'complete', 'result': {'note': 'x'}},
+                                      drug('DPT0O3T46P', 'x')], 'disagree'),
+    'ae.counts': ('total', [counts(5, 3), counts(5, 3)], 'agree'),
+    'ae.other-counts': ('total', [counts(5, 3), counts(6, 3)], 'disagree'),
 }
 
 
 class SameQuestionSweep(unittest.TestCase):
-    def judge(self, groups, sweep=None):
+    def judge(self, groups, known=None, ways=None):
         with tempfile.TemporaryDirectory() as folder:
             log, path = Path(folder) / 'sweep.log', Path(folder) / 'sweep.json'
             lines = ['   Compiling biomcp']
-            for name, (replies, _) in groups.items():
+            for name, (_, replies, _) in groups.items():
                 for index, reply in enumerate(replies):
                     lines.append('SQ ' + json.dumps({'g': name, 'i': index, 'args': ['get'], 'exit': 0,
                                                      'reply': reply}))
             log.write_text('\n'.join(lines) + '\n')
-            path.write_text(json.dumps(sweep or {name: [['get']] * len(replies)
-                                                 for name, (replies, _) in groups.items()}))
+            path.write_text(json.dumps({name: {'agree': rule, 'ways': ways or [['get', str(n)] for n in
+                                                                               range(len(replies))]}
+                                        for name, (rule, replies, _) in groups.items()}))
+            if known is not None:
+                (Path(folder) / 'same-question-known.json').write_text(json.dumps(known))
             return subprocess.run([sys.executable, str(ROOT / 'scripts/same_question_sweep.py'),
                                    '--log', str(log), str(path)], capture_output=True, text=True)
 
-    def test_each_group_gets_its_verdict_and_the_last_line_names_the_disagreements(self):
+    def verdicts(self, stdout):
+        found = {}
+        for line in stdout.splitlines():
+            if line.startswith('SQ-GROUP '):
+                _, verdict, name = line.split(' ')[:3]
+                found[name] = verdict
+        return found
+
+    def test_each_group_gets_its_verdict_and_the_last_line_names_the_failures(self):
         result = self.judge(GROUPS)
         self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
-        verdicts = {}
-        for line in result.stdout.splitlines():
-            if line.startswith('SQ-GROUP '):
-                _, verdict, name = line.split(':', 1)[0].split(' ')
-                verdicts[name] = verdict
-        self.assertEqual(verdicts, {name: verdict for name, (_, verdict) in GROUPS.items()})
-        failed = [name for name, (_, verdict) in GROUPS.items() if verdict == 'disagree']
+        self.assertEqual(self.verdicts(result.stdout),
+                         {name: verdict for name, (_, _, verdict) in GROUPS.items()})
+        failed = [name for name, (_, _, verdict) in GROUPS.items() if verdict == 'disagree']
         self.assertEqual(result.stdout.splitlines()[-1],
-                         f'same-question sweep: {len(failed)} of {len(GROUPS)} groups disagree: '
-                         + ', '.join(failed))
-        self.assertIn('SQ-GROUP disagree trial.totals: #0 total 238; #1 total 238; #2 total 262',
+                         f'same-question sweep: {len(failed)} of {len(GROUPS)} groups fail, '
+                         f'0 on the allow list: ' + ', '.join(failed))
+        self.assertIn('SQ-GROUP disagree trial.totals (total): #0 total 238; #1 total 238; #2 total 262',
                       result.stdout)
         self.assertIn('#2 usage usage.retired', result.stdout)
 
     def test_agreeing_groups_pass(self):
-        groups = {name: group for name, group in GROUPS.items() if group[1] != 'disagree'}
+        groups = {name: group for name, group in GROUPS.items() if group[2] != 'disagree'}
         result = self.judge(groups)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertEqual(result.stdout.splitlines()[-1],
-                         f'same-question sweep: 0 of {len(groups)} groups disagree')
+                         f'same-question sweep: 0 of {len(groups)} groups fail, 0 on the allow list')
+
+    def test_a_known_disagreement_passes_until_its_ticket_fixes_it(self):
+        groups = {name: GROUPS[name] for name in ('trial.totals', 'trial.same-totals')}
+        known = {name: {'ticket': '1420', 'why': 'names widen differently'} for name in groups}
+        result = self.judge(groups, known=known)
+        self.assertEqual(self.verdicts(result.stdout),
+                         {'trial.totals': 'known-1420', 'trial.same-totals': 'stale-1420'})
+        # A listed group that now agrees fails, so its entry leaves the list when its ticket lands.
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertTrue(result.stdout.splitlines()[-1].endswith('2 on the allow list: trial.same-totals'))
+        result = self.judge({'trial.totals': GROUPS['trial.totals']}, known={'trial.totals': known['trial.totals']})
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_an_allow_list_entry_needs_its_ticket_and_reason(self):
+        groups = {'trial.totals': GROUPS['trial.totals']}
+        result = self.judge(groups, known={'trial.totals': {'why': 'no ticket'}})
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('needs a sweep group, a ticket number and a why', result.stderr)
 
     def test_a_way_without_a_reply_fails_its_group(self):
         groups = {'trial.same-totals': GROUPS['trial.same-totals']}
-        result = self.judge(groups, sweep={'trial.same-totals': [['a'], ['b'], ['c']]})
+        result = self.judge(groups, ways=[['a'], ['b'], ['c']])
         self.assertEqual(result.returncode, 1)
-        self.assertIn('SQ-GROUP disagree trial.same-totals: 2 of 3 ways replied', result.stdout)
+        self.assertIn('SQ-GROUP disagree trial.same-totals (total): 2 of 3 ways replied', result.stdout)
 
-    def test_sweep_file_groups_are_one_question_each(self):
+    def test_sweep_file_states_what_each_group_must_agree_on(self):
         sweep = json.loads((ROOT / 'tests/same-question-sweep.json').read_text())
-        for name, ways in sweep.items():
+        known = json.loads((ROOT / 'tests/same-question-known.json').read_text())
+        for name, group in sweep.items():
             with self.subTest(group=name):
-                self.assertGreaterEqual(len(ways), 2, 'a group compares at least two ways')
-                self.assertEqual(len({json.dumps(way) for way in ways}), len(ways), 'repeated way')
+                self.assertIn(group['agree'], ('record', 'total', 'both'))
+                self.assertGreaterEqual(len(group['ways']), 2, 'a group compares at least two ways')
+                self.assertEqual(len({json.dumps(way) for way in group['ways']}), len(group['ways']),
+                                 'repeated way')
+        for name, entry in known.items():
+            with self.subTest(known=name):
+                self.assertIn(name, sweep)
+                self.assertTrue(list((ROOT / 'sdlc/tickets').glob(entry['ticket'] + '-*.md')),
+                                f'ticket {entry["ticket"]} has no ticket file')
 
 
 if __name__ == '__main__':

@@ -39,6 +39,10 @@ PASSED_ENVIRONMENT = ('PATH', 'LANG', 'http_proxy', 'HTTP_PROXY', 'https_proxy',
 RAW_LIMIT = 60000
 WORKERS = 4
 SETTLED = ('complete', 'absent')
+# What a group's ways must agree on.
+RULES = ('record', 'total', 'both')
+# The allow list of known disagreements, beside the sweep file.
+KNOWN = 'same-question-known.json'
 # The keys that name a card's record; a dict holding any of them names one record by all it holds.
 ID_KEYS = ('returned_id', 'hgnc_id', 'accession', 'pmid', 'pmcid', 'nct_id', 'pma_number', 'k_number',
            'studyId', 'variant', 'record', 'id')
@@ -163,9 +167,10 @@ def record_ids(result):
     return tuple(found), candidates
 
 
-def answer(reply):
-    """How one reply settles its question: ('total', n), ('records', records, candidates) or
-    ('unsettled', reason). A reply the sweep cannot read is ('broken', reason)."""
+def answer(reply, rule):
+    """How one reply settles its question by the group's rule: ('total', n) or ('records',
+    records, candidates), both for the rule "both", or ('unsettled', reason). A reply the
+    sweep cannot read by the rule is ('broken', reason)."""
     if isinstance(reply, dict) and 'status' not in reply:
         if isinstance(reply.get('title'), str) and 'text' in reply:
             # An MCP fetch result echoes the asked ID, so its title names the record.
@@ -175,7 +180,7 @@ def answer(reply):
         return ('broken', 'no readable reply')
     status = reply['status']
     if status == 'absent':
-        return ('records', (), False)
+        return ('absent',)
     if status not in SETTLED:
         error = reply.get('error') if isinstance(reply.get('error'), dict) else {}
         missing = [row.get('reason') or row.get('source') for row in reply.get('incomplete') or ()
@@ -183,25 +188,32 @@ def answer(reply):
         reason = error.get('code') or ', '.join(str(row) for row in missing if row)
         return ('unsettled', status + (' ' + reason if reason else ''))
     result = reply.get('result')
-    total = page_total(reply)
-    if total is not None and not (isinstance(result, dict) and 'candidates' in result):
-        return ('total', total)
-    records, candidates = record_ids(result)
-    if not records and counted(result):
-        return ('total', counted(result))
-    if not records:
-        return ('broken', 'complete, but names no record the sweep can read')
-    return ('records', records, candidates)
+    found = []
+    if rule in ('total', 'both'):
+        total = page_total(reply)
+        total = counted(result) if total is None else total
+        if total in (None, ()):
+            return ('broken', 'complete, but states no total the sweep can read')
+        found.append(('total', total))
+    if rule in ('record', 'both'):
+        records, candidates = record_ids(result)
+        if not records:
+            return ('broken', 'complete, but names no record the sweep can read')
+        found.append(('records', records, candidates))
+    return found[0] if len(found) == 1 else ('both', *found)
 
 
 def shown(found):
+    if found[0] == 'absent':
+        return 'absent'
+    if found[0] == 'both':
+        return shown(found[1]) + ' ' + shown(found[2])
     if found[0] == 'total':
         if isinstance(found[1], tuple):
             return 'counts ' + ','.join(f'{term}={count}' for term, count in found[1])
         return f'total {found[1]}'
     if found[0] == 'records':
-        names = ','.join(sorted(min(record) for record in found[1])) or 'absent'
-        return ('candidates ' if found[2] else '') + names
+        return ('candidates ' if found[2] else '') + ','.join(sorted(min(record) for record in found[1]))
     return found[1]
 
 
@@ -211,9 +223,14 @@ def matches(record, others):
 
 def agree(first, second):
     """Totals agree when equal. Records agree when each names the same records, a record being
-    the same when the two share any ID; candidates agree with any way they share a record with."""
+    the same when the two share any ID; candidates agree with any way they share a record with.
+    Absent agrees only with absent."""
     if first[0] != second[0]:
         return False
+    if first[0] == 'absent':
+        return True
+    if first[0] == 'both':
+        return agree(first[1], second[1]) and agree(first[2], second[2])
     if first[0] == 'total':
         return first[1] == second[1]
     if first[2] or second[2]:
@@ -222,15 +239,14 @@ def agree(first, second):
             and all(matches(record, first[1]) for record in second[1]))
 
 
-def judge(name, replies):
-    """One group's verdict line and whether its settled ways disagree."""
-    answers = [(index, answer(reply)) for index, reply in replies]
-    settled = [(index, found) for index, found in answers if found[0] in ('total', 'records')]
-    broken = [index for index, found in answers if found[0] == 'broken']
-    differ = broken or any(not agree(first, second) for _, first in settled for _, second in settled)
+def judge(name, rule, replies):
+    """One group's verdict and the line that shows each way's answer."""
+    answers = [(index, answer(reply, rule)) for index, reply in replies]
+    settled = [found for _, found in answers if found[0] in ('total', 'records', 'both', 'absent')]
+    broken = any(found[0] == 'broken' for _, found in answers)
+    differ = broken or any(not agree(first, second) for first in settled for second in settled)
     verdict = 'disagree' if differ else 'agree' if settled else 'unsettled'
-    parts = [f'#{index} {shown(found)}' for index, found in answers]
-    return f'SQ-GROUP {verdict} {name}: ' + '; '.join(parts), bool(differ)
+    return verdict, '; '.join(f'#{index} {shown(found)}' for index, found in answers)
 
 
 def read_log(path):
@@ -243,22 +259,50 @@ def read_log(path):
     return {name: sorted(replies, key=lambda pair: pair[0]) for name, replies in groups.items()}
 
 
-def report(sweep, groups):
-    """Print each group's verdict and the disagreeing groups last; return the exit code."""
-    failed = []
-    for name, ways in sweep.items():
+def report(sweep, groups, known):
+    """Print each group's verdict and, last, the groups that fail; return the exit code.
+
+    A group that disagrees fails unless the allow list names it with its open ticket; then it
+    prints as known. A listed group that agrees fails too, so its entry leaves the list when its
+    ticket lands."""
+    failed, listed = [], 0
+    for name, group in sweep.items():
         replies = groups.get(name, [])
-        if len(replies) != len(ways):
-            print(f'SQ-GROUP disagree {name}: {len(replies)} of {len(ways)} ways replied', flush=True)
+        if len(replies) != len(group['ways']):
+            verdict, shown_ways = 'disagree', f'{len(replies)} of {len(group["ways"])} ways replied'
+        else:
+            verdict, shown_ways = judge(name, group['agree'], replies)
+        if name in known:
+            listed += 1
+            ticket = known[name]['ticket']
+            if verdict == 'disagree':
+                verdict = f'known-{ticket}'
+            elif verdict == 'agree':
+                verdict = f'stale-{ticket}'
+                failed.append(name)
+        elif verdict == 'disagree':
             failed.append(name)
-            continue
-        line, differ = judge(name, replies)
-        print(line, flush=True)
-        if differ:
-            failed.append(name)
+        print(f'SQ-GROUP {verdict} {name} ({group["agree"]}): {shown_ways}', flush=True)
     named = ': ' + ', '.join(failed) if failed else ''
-    print(f'same-question sweep: {len(failed)} of {len(sweep)} groups disagree{named}', flush=True)
+    print(f'same-question sweep: {len(failed)} of {len(sweep)} groups fail, {listed} on the allow list'
+          f'{named}', flush=True)
     return int(bool(failed))
+
+
+def load(path, prefixes):
+    """The sweep's groups, and its allow list of known disagreements beside it."""
+    sweep = json.load(open(path))
+    for name, group in sweep.items():
+        if group.get('agree') not in RULES or len(group.get('ways') or ()) < 2:
+            raise SystemExit(f'{path}: {name} needs "agree" ({", ".join(RULES)}) and two or more ways')
+    known_path = os.path.join(os.path.dirname(path), KNOWN)
+    known = json.load(open(known_path)) if os.path.exists(known_path) else {}
+    for name, entry in known.items():
+        if name not in sweep or not str(entry.get('ticket', '')).isdigit() or not entry.get('why'):
+            raise SystemExit(f'{known_path}: {name} needs a sweep group, a ticket number and a why')
+    sweep = {name: group for name, group in sweep.items()
+             if not prefixes or any(name.startswith(prefix) for prefix in prefixes)}
+    return sweep, known
 
 
 def trim_hgnc(path, words):
@@ -303,12 +347,9 @@ def main():
     record = arguments[:1] == ['--record']
     log = arguments[1] if arguments[:1] == ['--log'] else None
     arguments = arguments[1:] if record else arguments[2:] if log else arguments
-    sweep = json.load(open(arguments[0]))
-    prefixes = arguments[1:]
-    sweep = {name: ways for name, ways in sweep.items()
-             if not prefixes or any(name.startswith(prefix) for prefix in prefixes)}
+    sweep, known = load(arguments[0], arguments[1:])
     if log:
-        return report(sweep, read_log(log))
+        return report(sweep, read_log(log), known)
     subprocess.run(BUILD, check=True)
     binary = os.path.join(os.environ.get('CARGO_TARGET_DIR', 'target'), 'debug', 'biomcp')
     binary = os.path.abspath(binary)
@@ -316,7 +357,9 @@ def main():
     with tempfile.TemporaryDirectory() as home, tempfile.TemporaryDirectory() as folder:
         target = folder if record else None
         with concurrent.futures.ThreadPoolExecutor(WORKERS) as pool:
-            for lines in pool.map(lambda group: run_group(binary, home, *group, target), sweep.items()):
+            def ask(item):
+                return run_group(binary, home, item[0], item[1]['ways'], target)
+            for lines in pool.map(ask, sweep.items()):
                 for line in lines:
                     print(line, flush=True)
                     row = json.loads(line[3:])
@@ -324,11 +367,12 @@ def main():
         if record and os.listdir(folder):
             data = io.BytesIO()
             with tarfile.open(fileobj=data, mode='w:gz') as tar:
-                tar.add(merged(folder, sweep), arcname='.')
+                tar.add(merged(folder, {name: group['ways'] for name, group in sweep.items()}),
+                        arcname='.')
             print('BEGIN-FIXTURE')
             print(base64.b64encode(data.getvalue()).decode())
             print('END-FIXTURE')
-    return report(sweep, groups)
+    return report(sweep, groups, known)
 
 if __name__ == '__main__':
     raise SystemExit(main())
