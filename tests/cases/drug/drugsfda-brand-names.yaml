@@ -1,0 +1,18 @@
+feature: drug-name-get
+story: "A plain brand name no drug record holds still opens a drug record from Drugs@FDA's products, never a usage error or absent: a brand sold only with a strength or device word after it (Stalevo 50, Breo Ellipta) is a combination when every product lists the same ingredients, so it says partial and names them; a brand whose products all list one ingredient (Proventil HFA) opens that ingredient's record."
+live_check: public
+verified: "Recorded live on 2026-12-08 with scripts/fill_replays.py --replace in the second 1420 review. Before the fix Stalevo and Breo were usage errors and Proventil was absent."
+replay: drug/drugsfda-brand-names
+steps:
+  - run: [get, drug, Stalevo]
+    exit: 0
+    expect:
+      /status: partial
+  - run: [get, drug, Breo]
+    exit: 0
+    expect:
+      /status: partial
+  - run: [get, drug, Proventil]
+    exit: 0
+    expect:
+      /status: complete

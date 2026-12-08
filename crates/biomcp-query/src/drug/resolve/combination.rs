@@ -19,7 +19,9 @@ const ROWS: u32 = 50;
 /// The combination's ingredients and every part opened at the first, when the typed name is a
 /// combination product's: MyChem's product rows under it as a brand name one set of two or
 /// more ingredients (`stated`), its own words join ingredient names, or every Drugs@FDA product
-/// sold under it as a brand lists the same two or more ingredients.
+/// sold under it as a brand lists the same two or more ingredients. A brand whose Drugs@FDA
+/// products all list one ingredient opens that ingredient's record, as a MyChem product row's
+/// one ingredient does (1405).
 pub(super) fn parts(
     cx: &Ctx<'_>,
     queries: &[DrugGet],
@@ -43,12 +45,21 @@ pub(super) fn parts(
         let resolution = header.name_resolution.as_mut()?;
         resolution.input = typed.clone();
         resolution.basis = DrugNameMatch::Brand;
+        let combination = components.len() > 1;
         resolution.reason = Some(
-            format!(
-                "{typed} is a combination product of {}, so no one drug record is its own; this \
-                 is {first}'s record, and the alternatives open the other ingredients.",
-                listed(&components)
-            )
+            if combination {
+                format!(
+                    "{typed} is a combination product of {}, so no one drug record is its own; \
+                     this is {first}'s record, and the alternatives open the other ingredients.",
+                    listed(&components)
+                )
+            } else {
+                // Only Drugs@FDA's products give one ingredient, as for Proventil HFA.
+                format!(
+                    "Drugs@FDA lists {typed} only as products of one ingredient, {first}, so \
+                     this is {first}'s drug record, as `get drug {first}` gives."
+                )
+            }
             .into(),
         );
         resolution.alternatives = components
@@ -65,7 +76,9 @@ pub(super) fn parts(
         {
             out.sources.push(evidence.clone());
         }
-        unsettled_reason(&mut out);
+        if combination {
+            unsettled_reason(&mut out);
+        }
         opened.push(out);
     }
     Some(opened)
@@ -138,8 +151,8 @@ fn molecules(ingredients: impl IntoIterator<Item = String>) -> Vec<String> {
     names
 }
 
-/// The ingredients every Drugs@FDA product sold under this brand lists, when they are the same
-/// two or more; the read's source row either way.
+/// The ingredients every Drugs@FDA product sold under this brand lists, when they are the same;
+/// the read's source row either way.
 fn brand(cx: &Ctx<'_>, typed: &Text) -> (Option<Vec<String>>, SourceOutcome) {
     let spec = &biomcp_adapters::drugsfda::SPEC;
     let command = cx.fetch.command_deadline(cx.budget);
@@ -152,29 +165,46 @@ fn brand(cx: &Ctx<'_>, typed: &Text) -> (Option<Vec<String>>, SourceOutcome) {
     let Ok(page) = result else {
         return (None, evidence);
     };
-    let mut sets =
-        page.records
+    let products: Vec<_> = page
+        .records
+        .iter()
+        .flat_map(|application| application.products().into_vec())
+        .filter_map(|product| {
+            let brand = product.brand_name.as_ref()?.to_string();
+            let ingredients = molecules(
+                product
+                    .active_ingredients
+                    .iter()
+                    .filter_map(|ingredient| ingredient.name.as_ref())
+                    .map(|name| name.to_string()),
+            );
+            Some((brand, ingredients))
+        })
+        .collect();
+    (sold_as(&products, typed.as_str()), evidence)
+}
+
+/// The one ingredient set every product sold under a brand lists. Products named exactly as
+/// typed speak first; a brand sold only with a strength or device word after it, as Stalevo 50
+/// and Breo Ellipta are, speaks through those (1420 review: Stalevo and Breo were usage errors).
+fn sold_as(products: &[(String, Vec<String>)], typed: &str) -> Option<Vec<String>> {
+    let exact: Vec<&Vec<String>> = products
+        .iter()
+        .filter(|(brand, _)| DrugNameMatch::same_identity(brand, typed))
+        .map(|(_, set)| set)
+        .collect();
+    let prefix = format!("{} ", typed.to_lowercase());
+    let sold: Vec<&Vec<String>> = if exact.is_empty() {
+        products
             .iter()
-            .flat_map(|application| application.products().into_vec())
-            .filter(|product| {
-                product.brand_name.as_ref().is_some_and(|brand| {
-                    DrugNameMatch::same_identity(brand.as_str(), typed.as_str())
-                })
-            })
-            .map(|product| {
-                molecules(
-                    product
-                        .active_ingredients
-                        .iter()
-                        .filter_map(|ingredient| ingredient.name.as_ref())
-                        .map(|name| name.to_string()),
-                )
-            });
-    let Some(first) = sets.next() else {
-        return (None, evidence);
+            .filter(|(brand, _)| brand.to_lowercase().starts_with(&prefix))
+            .map(|(_, set)| set)
+            .collect()
+    } else {
+        exact
     };
-    let combination = first.len() > 1 && sets.all(|set| set == first);
-    (combination.then_some(first), evidence)
+    let first = *sold.first()?;
+    (!first.is_empty() && sold.iter().all(|set| *set == first)).then(|| first.clone())
 }
 
 /// "a, b and c".
