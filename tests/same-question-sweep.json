@@ -1146,6 +1146,10 @@
   ["get", "drug", "WELLBUTRIN", "label", "--label-section", "boxed_warning"],
   ["get", "drug", "Wellbutrin XL", "label", "--label-section", "boxed_warning"]
  ]},
+ "drug.label.boxed.ketorolac": {"agree": "record", "ways": [
+  ["get", "drug", "ketorolac", "label", "--label-section", "boxed_warning"],
+  ["get", "drug", "ketorolac tromethamine", "label", "--label-section", "boxed_warning"]
+ ]},
  "drug.label.boxed.minoxidil": {"agree": "record", "ways": [
   ["get", "drug", "minoxidil", "label", "--label-section", "boxed_warning"],
   ["get", "drug", "MINOXIDIL", "label", "--label-section", "boxed_warning"],

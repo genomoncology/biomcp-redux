@@ -11,10 +11,6 @@
   "ticket": "1420",
   "why": "trastuzumab deruxtecan widens with its record's names (T-DXd, TDXd); Enhertu, a product-only name, keeps the phrase lookup's names: 14,713 against 14,711."
  },
- "article.search.hydrocortisone": {
-  "ticket": "1420",
-  "why": "Since 1411, hydrocortisone widens from ChEMBL to 30 names, Cortisol among them, and Cortef from its label to two: 6,082 against 4,668."
- },
  "drug.get.imatinib-codes": {
   "ticket": "1420",
   "why": "STI571 is absent; STI-571, \"STI 571\" and imatinib open imatinib."
@@ -38,10 +34,6 @@
  "drug.label.boxed.valproate": {
   "ticket": "1422",
   "why": "valproate, valproic acid and divalproex open three different labels."
- },
- "drug.recall.potassium-chloride": {
-  "ticket": "1420",
-  "why": "Klor-Con widens to other names than potassium chloride: 70 recalls against 56."
  },
  "gene.get.egfr-alias": {
   "ticket": "1421",

@@ -110,7 +110,7 @@ fn settle<'a>(
     let found = super::aliases::get(cx, &query);
     // A read that ran out of time or failed leaves the record unsettled, not absent: the
     // phrase read's names are then a guess, and the search says partial (1420 review).
-    let unfinished = unfinished(&found.sources);
+    let unfinished = why_unfinished(&found.sources);
     let ReplyData::DrugCard {
         body: Some(card), ..
     } = &found.body
@@ -150,7 +150,7 @@ fn settle<'a>(
         };
         // The salt record's names stand in only for a base that was read and not found; a base
         // read that did not finish leaves the names a guess.
-        if let Some(why) = unfinished(std::slice::from_ref(&read.parent)) {
+        if let Some(why) = why_unfinished(std::slice::from_ref(&read.parent)) {
             return Settled::Open {
                 unfinished: Some(why),
             };
@@ -225,7 +225,7 @@ fn bracketed_brands(names: &[Text], own: Option<&Text>) -> Vec<Text> {
 }
 
 /// Why a read left the record unsettled: it ran out of time, or a source failed.
-fn unfinished(rows: &[biomcp_types::SourceOutcome]) -> Option<&'static str> {
+fn why_unfinished(rows: &[biomcp_types::SourceOutcome]) -> Option<&'static str> {
     if rows
         .iter()
         .any(|row| row.reason == Some(Reason::DeadlineExceeded))
