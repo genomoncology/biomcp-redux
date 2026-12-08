@@ -44,6 +44,10 @@ pub struct DrugHeader {
     /// The label's FDA application numbers, such as NDA216340, as openFDA states them; openFDA labels only.
     #[serde(default, skip_serializing_if = "<[ _ ]>::is_empty")]
     pub application_numbers: Box<[Text]>,
+    /// The routes of administration openFDA states for the label, such as ORAL or TOPICAL;
+    /// openFDA label reads only.
+    #[serde(default, skip_serializing_if = "<[ _ ]>::is_empty")]
+    pub route: Box<[Text]>,
     /// Source record URL.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(extend("format" = "uri")))]

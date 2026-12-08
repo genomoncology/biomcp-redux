@@ -32,6 +32,8 @@ pub(super) struct Names {
     /// `[true]` on a label filed by its product's original packager; openFDA omits it on a
     /// repackager's copy, which instead names the original product NDC.
     pub is_original_packager: Option<Vec<bool>>,
+    /// Routes of administration, such as ORAL or TOPICAL.
+    pub route: Option<Vec<NativeText>>,
 }
 impl Record {
     /// Only published native sections survive admission; absent remains absent.

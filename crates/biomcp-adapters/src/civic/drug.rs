@@ -58,6 +58,7 @@ impl Therapy {
             version: None,
             effective_date: None,
             application_numbers: Box::default(),
+            route: Box::default(),
             name,
             identity_level: DrugIdentityLevel::Unknown,
             r#type: cx.optional("type", Some(Text::new("Therapy"))),

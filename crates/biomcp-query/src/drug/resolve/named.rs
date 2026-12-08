@@ -125,6 +125,9 @@ fn resolve_parts_from(
                 crate::drug::civic::matched_therapies(query, candidates, cx.fresh, &mut out);
             }
             disclose_name_source(cx, query, product, &mut out);
+            if query.source() == DrugSource::OpenfdaLabel {
+                crate::drug::label_elsewhere::settle(cx, &deadline, query, candidates, &mut out);
+            }
             out
         })
         .collect()
@@ -319,7 +322,10 @@ fn chosen_name(
     };
     let resolution = DrugNameResolution {
         input: query.input().clone(),
-        basis: if candidates.first().is_some_and(|(rank, _)| rank.0 == 0) {
+        basis: if candidates.first().is_some_and(|(rank, _)| {
+            rank.0 == 0
+                || (query.source() == DrugSource::OpenfdaLabel && rank.0 == label_choice::PREFIX)
+        }) {
             DrugNameMatch::Brand
         } else {
             DrugNameMatch::Generic
