@@ -4,10 +4,10 @@
   "url": "https://dailymed.nlm.nih.gov/dailymed/services/v2/spls.json?drug_name=Rivaroxaban",
   "exchanges": [
     {
-      "fetched": 1796743611,
+      "fetched": 1796745050,
       "status": 200,
       "content_type": "application/json",
-      "delay_ms": 107,
+      "delay_ms": 235,
       "retry_after_ms": null,
       "body": {
         "kind": "json",

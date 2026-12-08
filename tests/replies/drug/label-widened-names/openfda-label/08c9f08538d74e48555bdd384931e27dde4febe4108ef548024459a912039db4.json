@@ -4,10 +4,10 @@
   "url": "https://api.fda.gov/drug/label.json?search=openfda.brand_name.exact%3A%22DABIGATRAN%22%20OR%20openfda.generic_name.exact%3A%22DABIGATRAN%22%20OR%20openfda.brand_name.exact%3A%22Dabigatran%22%20OR%20openfda.generic_name.exact%3A%22Dabigatran%22%20OR%20openfda.brand_name.exact%3A%22dabigatran%22%20OR%20openfda.generic_name.exact%3A%22dabigatran%22%20OR%20openfda.brand_name.exact%3A%22PRADAXA%22%20OR%20openfda.generic_name.exact%3A%22PRADAXA%22%20OR%20openfda.brand_name.exact%3A%22Pradaxa%22%20OR%20openfda.generic_name.exact%3A%22Pradaxa%22%20OR%20openfda.brand_name.exact%3A%22pradaxa%22%20OR%20openfda.generic_name.exact%3A%22pradaxa%22%20OR%20openfda.brand_name.exact%3A%22BIBR-953%22%20OR%20openfda.generic_name.exact%3A%22BIBR-953%22%20OR%20openfda.brand_name.exact%3A%22Bibr-953%22%20OR%20openfda.generic_name.exact%3A%22Bibr-953%22%20OR%20openfda.brand_name.exact%3A%22bibr-953%22%20OR%20openfda.generic_name.exact%3A%22bibr-953%22%20OR%20openfda.brand_name.exact%3A%22BIBR%20953%20ZW%22%20OR%20openfda.generic_name.exact%3A%22BIBR%20953%20ZW%22%20OR%20openfda.brand_name.exact%3A%22Bibr%20953%20Zw%22%20OR%20openfda.generic_name.exact%3A%22Bibr%20953%20Zw%22%20OR%20openfda.brand_name.exact%3A%22Bibr%20953%20zw%22%20OR%20openfda.generic_name.exact%3A%22Bibr%20953%20zw%22%20OR%20openfda.brand_name.exact%3A%22bibr%20953%20zw%22%20OR%20openfda.generic_name.exact%3A%22bibr%20953%20zw%22%20OR%20openfda.brand_name.exact%3A%22BIBR-953-ZW%22%20OR%20openfda.generic_name.exact%3A%22BIBR-953-ZW%22%20OR%20openfda.brand_name.exact%3A%22Bibr-953-zw%22%20OR%20openfda.generic_name.exact%3A%22Bibr-953-zw%22%20OR%20openfda.brand_name.exact%3A%22bibr-953-zw%22%20OR%20openfda.generic_name.exact%3A%22bibr-953-zw%22&limit=3&sort=effective_time%3Adesc",
   "exchanges": [
     {
-      "fetched": 1796743608,
+      "fetched": 1796745046,
       "status": 200,
       "content_type": "application/json; charset=utf-8",
-      "delay_ms": 496,
+      "delay_ms": 523,
       "retry_after_ms": null,
       "body": {
         "kind": "json",

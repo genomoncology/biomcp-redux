@@ -4,10 +4,10 @@
   "url": "https://dailymed.nlm.nih.gov/dailymed/services/v2/spls.json?drug_name=DABIGATRAN",
   "exchanges": [
     {
-      "fetched": 1796743608,
+      "fetched": 1796745046,
       "status": 200,
       "content_type": "application/json",
-      "delay_ms": 101,
+      "delay_ms": 114,
       "retry_after_ms": null,
       "body": {
         "kind": "json",

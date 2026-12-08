@@ -4,10 +4,10 @@
   "url": "https://api.fda.gov/drug/enforcement.json?search=%28product_description%3A%22metformin%22%20OR%20openfda.brand_name%3A%22metformin%22%20OR%20openfda.generic_name%3A%22metformin%22%20OR%20product_description%3A%22LA%206023%22%20OR%20openfda.brand_name%3A%22LA%206023%22%20OR%20openfda.generic_name%3A%22LA%206023%22%20OR%20product_description%3A%22LA-6023%22%20OR%20openfda.brand_name%3A%22LA-6023%22%20OR%20openfda.generic_name%3A%22LA-6023%22%20OR%20product_description%3A%22glucophage%22%20OR%20openfda.brand_name%3A%22glucophage%22%20OR%20openfda.generic_name%3A%22glucophage%22%20OR%20product_description%3A%22Metformina%22%20OR%20openfda.brand_name%3A%22Metformina%22%20OR%20openfda.generic_name%3A%22Metformina%22%20OR%20product_description%3A%22Metformine%22%20OR%20openfda.brand_name%3A%22Metformine%22%20OR%20openfda.generic_name%3A%22Metformine%22%20OR%20product_description%3A%22Metforminum%22%20OR%20openfda.brand_name%3A%22Metforminum%22%20OR%20openfda.generic_name%3A%22Metforminum%22%20OR%20product_description%3A%22metformin%20HCl%22%20OR%20openfda.brand_name%3A%22metformin%20HCl%22%20OR%20openfda.generic_name%3A%22metformin%20HCl%22%20OR%20product_description%3A%22Dimethylbiguanid%22%20OR%20openfda.brand_name%3A%22Dimethylbiguanid%22%20OR%20openfda.generic_name%3A%22Dimethylbiguanid%22%20OR%20product_description%3A%221%2C1-Dimethylbiguanide%22%20OR%20openfda.brand_name%3A%221%2C1-Dimethylbiguanide%22%20OR%20openfda.generic_name%3A%221%2C1-Dimethylbiguanide%22%20OR%20product_description%3A%22metformin%20hydrochloride%22%20OR%20openfda.brand_name%3A%22metformin%20hydrochloride%22%20OR%20openfda.generic_name%3A%22metformin%20hydrochloride%22%20OR%20product_description%3A%22Metformin%20extended%20release%22%20OR%20openfda.brand_name%3A%22Metformin%20extended%20release%22%20OR%20openfda.generic_name%3A%22Metformin%20extended%20release%22%20OR%20product_description%3A%22N%2CN-dimethylguanylguanidine%22%20OR%20openfda.brand_name%3A%22N%2CN-dimethylguanylguanidine%22%20OR%20openfda.generic_name%3A%22N%2CN-dimethylguanylguanidine%22%29&limit=3&skip=0&sort=recall_initiation_date%3Adesc",
   "exchanges": [
     {
-      "fetched": 1796743670,
+      "fetched": 1796745069,
       "status": 200,
       "content_type": "application/json; charset=utf-8",
-      "delay_ms": 712,
+      "delay_ms": 308,
       "retry_after_ms": null,
       "body": {
         "kind": "json",

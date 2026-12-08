@@ -4,10 +4,10 @@
   "url": "https://api.fda.gov/drug/event.json?search=%28%28patient.drug.openfda.generic_name%3A%22valsartan%22%20OR%20patient.drug.openfda.brand_name%3A%22valsartan%22%20OR%20patient.drug.medicinalproduct%3A%22valsartan%22%29%20OR%20%28patient.drug.openfda.generic_name%3A%22Diovan%22%20OR%20patient.drug.openfda.brand_name%3A%22Diovan%22%20OR%20patient.drug.medicinalproduct%3A%22Diovan%22%29%20OR%20%28patient.drug.openfda.generic_name%3A%22cardopan%22%20OR%20patient.drug.openfda.brand_name%3A%22cardopan%22%20OR%20patient.drug.medicinalproduct%3A%22cardopan%22%29%20OR%20%28patient.drug.openfda.generic_name%3A%22CGP%2048933%22%20OR%20patient.drug.openfda.brand_name%3A%22CGP%2048933%22%20OR%20patient.drug.medicinalproduct%3A%22CGP%2048933%22%29%20OR%20%28patient.drug.openfda.generic_name%3A%22CGP-48933%22%20OR%20patient.drug.openfda.brand_name%3A%22CGP-48933%22%20OR%20patient.drug.medicinalproduct%3A%22CGP-48933%22%29%20OR%20%28patient.drug.openfda.generic_name%3A%22NSC-758927%22%20OR%20patient.drug.openfda.brand_name%3A%22NSC-758927%22%20OR%20patient.drug.medicinalproduct%3A%22NSC-758927%22%29%20OR%20%28patient.drug.openfda.generic_name%3A%22Prexxartan%22%20OR%20patient.drug.openfda.brand_name%3A%22Prexxartan%22%20OR%20patient.drug.medicinalproduct%3A%22Prexxartan%22%29%20OR%20%28patient.drug.openfda.generic_name%3A%22valsartanin%22%20OR%20patient.drug.openfda.brand_name%3A%22valsartanin%22%20OR%20patient.drug.medicinalproduct%3A%22valsartanin%22%29%29&limit=1&skip=0&sort=receivedate%3Adesc",
   "exchanges": [
     {
-      "fetched": 1796743472,
+      "fetched": 1796744980,
       "status": 200,
       "content_type": "application/json; charset=utf-8",
-      "delay_ms": 373,
+      "delay_ms": 332,
       "retry_after_ms": null,
       "body": {
         "kind": "json",

@@ -1,6 +1,6 @@
 """Record the replies a recorded case's replay lacks, without replacing any it holds.
 
-Usage: python3 scripts/fill_replays.py [--replace] BINARY CASE.yaml...
+Usage: python3 scripts/fill_replays.py [--replace | --expect] BINARY CASE.yaml...
 
 For a case recorded from public sources, each `run` step runs live with --record into an empty
 folder, with a fresh cache, and every reply file the case's replay folder lacks is kept. For a
@@ -13,6 +13,10 @@ With --replace, a recorded live case is recorded whole, as the case runner runs 
 the case's configuration and one cache for all its steps, every reply kept, so the branch
 replaces the case's replay folder rather than mixing two days' replies. Each expected value the
 live reply no longer holds is printed as `differs POINTER expected -> actual`.
+
+With --expect, nothing is recorded: each case replays its folder as the case runner does, and
+each expected value the reply no longer holds is printed whole, one JSON line per value after
+`DIFF `, for a person to review before the case takes it.
 """
 import base64
 import io
@@ -90,12 +94,50 @@ def pointer(value, path):
     return walk(value, parts)
 
 
-def rerecord(binary, replay, case, work, kept):
+def home_for(case, work):
     home = work / 'home'
     (home / 'config' / 'biomcp').mkdir(parents=True)
     config = dict(case.get('config') or {})
     config.setdefault('source_data_max_age_days', 1_000_000)
     (home / 'config' / 'biomcp' / 'config.json').write_text(json.dumps(config))
+    return home
+
+
+def differences(step, reply):
+    for key, expected in (step.get('expect') or {}).items():
+        if not key.startswith('/') or reply is None:
+            continue
+        actual = pointer(reply, key)
+        if isinstance(expected, dict) and 'equals' in expected:
+            expected = expected['equals']
+        if not isinstance(expected, dict) and actual != expected:
+            yield key, expected, actual
+
+
+def expect(binary, name, replay, case, work):
+    home = home_for(case, work)
+    copy = work / 'replay'
+    shutil.copytree(replay, copy)
+    for at, step in enumerate(case.get('steps', [])):
+        if not step.get('run'):
+            continue
+        args = [str(arg) for arg in step['run']]
+        done = subprocess.run([binary, '--replay', str(copy), '--case-cache', str(home / 'case-cache'),
+                               *args], capture_output=True, env=environment(home), timeout=600)
+        try:
+            reply = json.loads(done.stdout)
+        except ValueError:
+            reply = None
+        print(f'## step {at} exit={done.returncode} {" ".join(args)}', flush=True)
+        if reply is None:
+            print(f'   stderr {done.stderr.decode()[:300]}')
+        for key, expected, actual in differences(step, reply):
+            print('DIFF ' + json.dumps({'case': name, 'step': at, 'pointer': key,
+                                        'expected': expected, 'actual': actual}), flush=True)
+
+
+def rerecord(binary, replay, case, work, kept):
+    home = home_for(case, work)
     seen = set()
     for at, step in enumerate(case.get('steps', [])):
         if not step.get('run'):
@@ -109,13 +151,8 @@ def rerecord(binary, replay, case, work, kept):
             reply = json.loads(done.stdout)
         except ValueError:
             reply = None
-        for key, expected in (step.get('expect') or {}).items():
-            if key.startswith('/') and reply is not None:
-                actual = pointer(reply, key)
-                if isinstance(expected, dict) and 'equals' in expected:
-                    expected = expected['equals']
-                if not isinstance(expected, dict) and actual != expected:
-                    print(f'   differs {key} {json.dumps(expected)[:400]} -> {json.dumps(actual)[:400]}')
+        for key, expected, actual in differences(step, reply):
+            print(f'   differs {key} {json.dumps(expected)[:400]} -> {json.dumps(actual)[:400]}')
         for path in sorted(folder.rglob('*.json')) if folder.is_dir() else ():
             relative = path.relative_to(folder)
             if relative in seen or relative.parts[0] in UNKEPT:
@@ -142,8 +179,9 @@ def observe(binary, replay, steps, work):
 
 
 def main():
-    replace = sys.argv[1:2] == ['--replace']
-    binary, *cases = sys.argv[2:] if replace else sys.argv[1:]
+    mode = sys.argv[1] if sys.argv[1:2] in (['--replace'], ['--expect']) else None
+    binary, *cases = sys.argv[2:] if mode else sys.argv[1:]
+    replace = mode == '--replace'
     kept = {}
     with tempfile.TemporaryDirectory() as scratch:
         for number, name in enumerate(cases):
@@ -153,7 +191,9 @@ def main():
             work = Path(scratch) / str(number)
             work.mkdir()
             print(f'# {name} {"live" if live(case) else "synthetic"} {case["replay"]}', flush=True)
-            if live(case) and replace:
+            if mode == '--expect':
+                expect(binary, name, replay, case, work)
+            elif live(case) and replace:
                 rerecord(binary, replay, case, work, kept)
             elif live(case):
                 record(binary, replay, steps, work, kept)

@@ -4,10 +4,10 @@
   "url": "https://api.fda.gov/device/event.json?search=device.generic_name%3A%22insulin%20pump%22%20AND%20date_received%3A%5B20240101%20TO%2020241231%5D&limit=1&skip=0&sort=date_received%3Adesc",
   "exchanges": [
     {
-      "fetched": 1794598160,
+      "fetched": 1796744971,
       "status": 200,
       "content_type": "application/json; charset=utf-8",
-      "delay_ms": 399,
+      "delay_ms": 330,
       "retry_after_ms": null,
       "body": {
         "kind": "json",
@@ -16,7 +16,7 @@
     "disclaimer": "Do not rely on openFDA to make decisions regarding medical care. While we make every effort to ensure that data is accurate, you should assume all results are unvalidated. We may limit or otherwise restrict your access to the API in line with our Terms of Service.",
     "terms": "https://open.fda.gov/terms/",
     "license": "https://open.fda.gov/license/",
-    "last_updated": "2026-11-04",
+    "last_updated": "2026-11-25",
     "results": {
       "skip": 0,
       "limit": 1,
