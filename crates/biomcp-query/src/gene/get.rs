@@ -73,13 +73,7 @@ pub(crate) fn get(cx: &Ctx<'_>, query: &GeneGet) -> Outcome {
     let state = status::status(items.iter().map(|item| item.status));
     let mut next = next::get(query, &items, &sources, &mut problems);
     next::insert_absence_help(&mut next, help, state);
-    // An item that names several genes leaves the gene open, at that item's answer (1421).
-    let several: Vec<usize> = items
-        .iter()
-        .enumerate()
-        .filter(|(_, item)| matches!(item.answer, Some(GeneResolution::Ambiguous { .. })))
-        .map(|(at, _)| at)
-        .collect();
+    let several = several(&items);
     if query.section_only() {
         retain_identities(&mut items);
     }
@@ -100,15 +94,22 @@ pub(crate) fn get(cx: &Ctx<'_>, query: &GeneGet) -> Outcome {
     );
     out.incomplete = incomplete;
     for at in several {
-        crate::status::missing(
-            &mut out,
-            Text::new(&format!("/result/items/{at}/answer"))
-                .unwrap_or_else(|_| biodata::text!("/result/items")),
-            Source::Hgnc,
-            None,
-        );
+        crate::status::missing(&mut out, at, Source::Hgnc, None);
     }
     out
+}
+
+/// Where an item names several genes, its answer is what is left open (1421).
+fn several(items: &[GeneItem]) -> Vec<Text> {
+    items
+        .iter()
+        .enumerate()
+        .filter(|(_, item)| matches!(item.answer, Some(GeneResolution::Ambiguous { .. })))
+        .map(|(at, _)| {
+            Text::new(&format!("/result/items/{at}/answer"))
+                .unwrap_or_else(|_| biodata::text!("/result/items"))
+        })
+        .collect()
 }
 fn mark_stale_identity(state: SourceState, items: &mut [GeneItem]) {
     if state == SourceState::Stale {
