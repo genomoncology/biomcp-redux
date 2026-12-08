@@ -1,6 +1,6 @@
 """Record the replies a recorded case's replay lacks, without replacing any it holds.
 
-Usage: python3 scripts/fill_replays.py BINARY CASE.yaml...
+Usage: python3 scripts/fill_replays.py [--replace] BINARY CASE.yaml...
 
 For a case recorded from public sources, each `run` step runs live with --record into an empty
 folder, with a fresh cache, and every reply file the case's replay folder lacks is kept. For a
@@ -8,6 +8,11 @@ synthetic case, nothing is recorded: each step replays its folder with --observe
 no reply answers are printed, for a person to write. Kept files go to stdout as one base64
 tar.gz between BEGIN and END lines, paths relative to tests/replies, so the branch that asked
 can unpack them: base64 -d | tar xz -C tests/replies. Only public, keyless sources are reached.
+
+With --replace, a recorded live case is recorded whole, as the case runner runs it: one home with
+the case's configuration and one case cache for all its steps, every reply kept, so the branch
+replaces the case's replay folder rather than mixing two days' replies. Each expected value the
+live reply no longer holds is printed as `differs POINTER expected -> actual`.
 """
 import base64
 import io
@@ -70,6 +75,57 @@ def record(binary, replay, steps, work, kept):
             print(f'   kept {relative.parts[0]} {url[:300]}', flush=True)
 
 
+def pointer(value, path):
+    """The values at a case pointer, `*` standing for every item of a list."""
+    parts = [part.replace('~1', '/').replace('~0', '~') for part in path.split('/')[1:]]
+    def walk(node, rest):
+        if not rest:
+            return node
+        head, *tail = rest
+        if head == '*':
+            return [walk(item, tail) for item in node] if isinstance(node, list) else None
+        if isinstance(node, list):
+            return walk(node[int(head)], tail) if head.isdigit() and int(head) < len(node) else None
+        return walk(node.get(head), tail) if isinstance(node, dict) else None
+    return walk(value, parts)
+
+
+def rerecord(binary, replay, case, work, kept):
+    home = work / 'home'
+    (home / 'config' / 'biomcp').mkdir(parents=True)
+    config = dict(case.get('config') or {})
+    config.setdefault('source_data_max_age_days', 1_000_000)
+    (home / 'config' / 'biomcp' / 'config.json').write_text(json.dumps(config))
+    cache = home / 'case-cache'
+    seen = set()
+    for at, step in enumerate(case.get('steps', [])):
+        if not step.get('run'):
+            continue
+        args = [str(arg) for arg in step['run']]
+        folder = work / f'record-{at}'
+        done = subprocess.run([binary, '--record', str(folder), '--case-cache', str(cache), *args],
+                              capture_output=True, env=environment(home), timeout=600)
+        print(f'## step {at} exit={done.returncode} {" ".join(args)}', flush=True)
+        try:
+            reply = json.loads(done.stdout)
+        except ValueError:
+            reply = None
+        for key, expected in (step.get('expect') or {}).items():
+            if key.startswith('/') and reply is not None:
+                actual = pointer(reply, key)
+                if isinstance(expected, dict) and 'equals' in expected:
+                    expected = expected['equals']
+                if not isinstance(expected, dict) and actual != expected:
+                    print(f'   differs {key} {json.dumps(expected)[:400]} -> {json.dumps(actual)[:400]}')
+        for path in sorted(folder.rglob('*.json')) if folder.is_dir() else ():
+            relative = path.relative_to(folder)
+            if relative in seen or relative.parts[0] in UNKEPT:
+                continue
+            seen.add(relative)
+            kept[(str(replay), relative)] = (replay.relative_to(REPLIES) / relative, path)
+    print(f'   replace {replay.relative_to(REPLIES)} {len(seen)} replies', flush=True)
+
+
 def observe(binary, replay, steps, work):
     copy = work / 'replay'
     shutil.copytree(replay, copy)
@@ -87,7 +143,8 @@ def observe(binary, replay, steps, work):
 
 
 def main():
-    binary, *cases = sys.argv[1:]
+    replace = sys.argv[1:2] == ['--replace']
+    binary, *cases = sys.argv[2:] if replace else sys.argv[1:]
     kept = {}
     with tempfile.TemporaryDirectory() as scratch:
         for number, name in enumerate(cases):
@@ -97,7 +154,9 @@ def main():
             work = Path(scratch) / str(number)
             work.mkdir()
             print(f'# {name} {"live" if live(case) else "synthetic"} {case["replay"]}', flush=True)
-            if live(case):
+            if live(case) and replace:
+                rerecord(binary, replay, case, work, kept)
+            elif live(case):
                 record(binary, replay, steps, work, kept)
             else:
                 observe(binary, replay, steps, work)

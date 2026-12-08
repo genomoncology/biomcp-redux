@@ -16,13 +16,18 @@
      "_version": 1,
      "chembl": {
       "molecule_chembl_id": "CHEMBL941",
-      "pref_name": "Refused therapy",
+      "pref_name": "Canonical therapy",
       "molecule_type": "Small molecule",
       "molecule_synonyms": [
        {
-        "molecule_synonym": "RF-1"
+        "molecule_synonym": "EX-66"
        }
       ]
+     },
+     "gtopdb": {
+      "ligand_id": "5687",
+      "name": "Canonical therapy",
+      "synonyms": "EX-66|Example brand"
      }
     }
    }
