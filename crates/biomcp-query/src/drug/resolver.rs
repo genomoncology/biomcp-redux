@@ -116,7 +116,9 @@ fn settle(cx: &Ctx<'_>, asked: &Text, input: &Text, out: &mut Outcome, salt: boo
         .name
         .iter()
         .chain(card.official_names.iter())
-        .chain(names.iter().copied())
+        // Only the first-ranked name: a later synonym may be another drug's salt, as
+        // polyestradiol phosphate is among estradiol's names (1420, the 1411 brand pairs).
+        .chain(names.first().copied())
         .find_map(molecule)
         .filter(|base| {
             // A base record that lists its salts as synonyms is already the molecule.
