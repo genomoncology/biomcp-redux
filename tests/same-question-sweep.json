@@ -3811,5 +3811,39 @@
    "--limit",
    "3"
   ]
+ ],
+ "sq.drug-own-name": [
+  [
+   "get",
+   "drug",
+   "hydrocortisone"
+  ],
+  [
+   "get",
+   "drug",
+   "hydrocortisone acetate"
+  ],
+  [
+   "get",
+   "drug",
+   "prednisolone"
+  ],
+  [
+   "get",
+   "drug",
+   "metformin hydrochloride"
+  ]
+ ],
+ "sq.drug-stereo-name": [
+  [
+   "get",
+   "drug",
+   "noradrenaline"
+  ],
+  [
+   "get",
+   "drug",
+   "norepinephrine"
+  ]
  ]
 }
