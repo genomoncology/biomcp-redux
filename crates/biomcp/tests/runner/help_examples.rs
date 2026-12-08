@@ -60,6 +60,7 @@ fn check() -> Result<(), String> {
         Ok(saved) => saved,
         Err(Failure::NotRun(reason)) => return Err(format!("saved help was refused: {reason}")),
         Err(Failure::Other(error)) => return Err(error),
+        Err(Failure::Missing) => return Err("saved help asked a source".into()),
     };
     pages.extend(pages_of(
         saved.get("result").ok_or("saved help has no result")?,
