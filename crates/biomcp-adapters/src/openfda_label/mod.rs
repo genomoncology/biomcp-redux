@@ -60,8 +60,8 @@ pub struct Page {
 use biomcp_types::openfda_phrase as literal;
 mod search;
 pub use search::{
-    NameGroup, NameStep, Search, scope, search, search_expanded, search_names, search_product,
-    search_scoped,
+    NameGroup, NameStep, Search, scope, search, search_expanded, search_names,
+    search_names_carrying, search_product, search_scoped,
 };
 impl RawRecord {
     /// Compare complete publisher names under the one drug name identity rule.

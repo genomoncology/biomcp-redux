@@ -91,6 +91,7 @@ pub(super) fn header(row: &raw::Medicine, problems: &mut crate::mapped::Problems
         version: None,
         effective_date: None,
         application_numbers: Box::default(),
+        route: Box::default(),
         // The feed's category describes Human/Veterinary, not identity granularity.
         identity_level: DrugIdentityLevel::Unknown,
         r#type: {

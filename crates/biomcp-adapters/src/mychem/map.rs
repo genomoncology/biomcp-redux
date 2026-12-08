@@ -45,6 +45,7 @@ fn header(id: &str, rows: &[(&str, Component)]) -> Result<DrugHeader, BadReply> 
         version: None,
         effective_date: None,
         application_numbers: Box::default(),
+        route: Box::default(),
         name: rows
             .iter()
             .find_map(|(_, c)| name(c))

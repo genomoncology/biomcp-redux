@@ -56,5 +56,6 @@ pub(super) fn header(identity: DrugIdentity) -> DrugHeader {
         version: None,
         effective_date: None,
         application_numbers: Box::default(),
+        route: Box::default(),
     }
 }

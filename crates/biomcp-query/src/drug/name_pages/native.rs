@@ -123,6 +123,7 @@ pub(in crate::drug::resolve) fn label(
                 problems: Vec::new(),
                 refusals: biomcp_adapters::Refusal::None,
             };
+            let mut prefixed = Vec::new();
             for page in biomcp_adapters::openfda_label::search_names(leg, get.input())? {
                 out.refusals.include(page.window.refusals());
                 out.problems.extend(page.problems);
@@ -130,6 +131,8 @@ pub(in crate::drug::resolve) fn label(
                     if let Some(matched) = row.exact_name_match(get.input()) {
                         let rank = crate::drug::label_choice::rank(matched, row);
                         out.candidates.push((rank, row.header()?));
+                    } else if row.brand_prefix(get.input()) {
+                        prefixed.push((crate::drug::label_choice::prefix_rank(row), row.header()?));
                     }
                 }
             }
@@ -154,6 +157,11 @@ pub(in crate::drug::resolve) fn label(
                     let rank = crate::drug::label_choice::rank(matched, row);
                     out.candidates.push((rank, row.header()?));
                 }
+            }
+            // A brand no label carries whole, such as Wellbutrin, falls back to the brands
+            // that begin with it (WELLBUTRIN XL, WELLBUTRIN SR); the reply says so.
+            if out.candidates.is_empty() {
+                out.candidates = prefixed;
             }
             Ok(out)
         },
