@@ -47,7 +47,9 @@
           "Failing medicine"
         ],
         "/sources/1/source": "ctgov",
-        "/incomplete/0/source": "mychem"
+        "/incomplete/*/source": {
+          "includes": "mychem"
+        }
       }
     },
     {
@@ -61,7 +63,9 @@
         "/sources/0/notices/0/names": [
           "Failing medicine"
         ],
-        "/incomplete/0/source": "mychem"
+        "/incomplete/*/source": {
+          "includes": "mychem"
+        }
       }
     },
     {

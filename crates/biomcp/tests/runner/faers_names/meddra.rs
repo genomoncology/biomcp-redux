@@ -77,7 +77,8 @@ fn wire(requests: &[(String, String)], expression: &str, reports: usize) -> Chec
             searches += 1;
         }
     }
-    if lookups != 1 || searches != reports {
+    // One resolution: the phrase lookup and get drug's lookup of the record it found (1420).
+    if lookups != 2 || searches != reports {
         return Err(format!(
             "unexpected MedDRA-off source traffic: lookups={lookups} reports={searches}"
         ));

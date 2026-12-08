@@ -38,6 +38,12 @@ fn setup(mode: u8, extra: Value) -> Result<(Environment, Stub), String> {
                 lookups += 1;
                 return Ok(lookup(mode, lookups).to_string());
             }
+            // get drug's record read, which the resolver makes for the record it opens (1420).
+            if let Some(reply) =
+                crate::runner::faers_names::chem_record(request, &lookup(mode, lookups))
+            {
+                return Ok(reply);
+            }
             if !target.starts_with("/drug/label.json?") {
                 return Err(format!("unexpected request {request}"));
             }
@@ -99,7 +105,7 @@ fn lookup(mode: u8, lookups: u32) -> Value {
     let row = |id| {
         json!({"_id":id,"drugcentral":{"synonyms":["Typed drug", match mode {
             4 => "Long alias ".repeat(200), 5 => "Brand \"quoted\" \\name".into(),
-            7 if lookups > 1 => "Changed brand".into(), _ => "Brand name".into()
+            7 if lookups > 2 => "Changed brand".into(), _ => "Brand name".into()
         }]}})
     };
     if mode == 3 {

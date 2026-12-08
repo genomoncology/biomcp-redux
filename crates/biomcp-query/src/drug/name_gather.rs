@@ -4,7 +4,7 @@ use super::search_names::{bounded, resolve};
 use crate::{Ctx, Outcome, status};
 use biodata::Text;
 use biomcp_fetch::Deadline;
-use biomcp_types::{ReplyData, Source, SourceNotice, SourceOutcome, Status};
+use biomcp_types::{ReplyData, Source, SourceNotice, SourceOutcome, SourceState, Status};
 
 /// What the lookups for a search's typed names found, kept for its later pages.
 pub(crate) struct Gathered {
@@ -183,4 +183,21 @@ pub(crate) fn unfinished(out: &mut Outcome, source: Source, index: usize, notice
         .parse()
         .unwrap_or_else(|_| biodata::text!("/sources"));
     status::missing(out, at, source, None);
+}
+
+/// Mark a search partial at the first lookup row that left its name search unfinished: a
+/// skipped or failed row carrying the name notice. False when no row says so (1420).
+pub(crate) fn unfinished_lookup(out: &mut Outcome) -> bool {
+    let found = out.sources.iter().enumerate().find_map(|(index, row)| {
+        let notice = row
+            .notices
+            .iter()
+            .position(|notice| matches!(notice, SourceNotice::DrugNameSearch { .. }))?;
+        matches!(row.state, SourceState::Skipped | SourceState::Failed)
+            .then_some((row.source, index, notice))
+    });
+    if let Some((source, index, notice)) = found {
+        unfinished(out, source, index, notice);
+    }
+    found.is_some()
 }

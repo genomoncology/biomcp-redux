@@ -153,11 +153,12 @@ pub(super) fn tier() -> Check {
         return Err("selected native step changed".into());
     }
     let requests = stub.finish()?;
+    // One resolution: the phrase lookup and get drug's lookup of the record it found (1420).
     if requests
         .iter()
         .filter(|(_, s)| s.contains("/v1/query?"))
         .count()
-        != 1
+        != 2
     {
         return Err("continuation re-resolved names".into());
     }
