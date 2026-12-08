@@ -109,7 +109,7 @@ def promote(staged, version, digest):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('channel', choices=['github', 'ghcr', 'wheels', 'homebrew', 'installer', 'registry', 'promote'])
+    parser.add_argument('channel', choices=['github', 'ghcr', 'wheels', 'homebrew', 'registry', 'promote'])
     parser.add_argument('--staged', type=Path, required=True)
     parser.add_argument('--checkout', type=Path)
     parser.add_argument('--digest')
@@ -125,11 +125,7 @@ def main():
     else:
         if args.checkout is None:
             raise ValueError('publication requires the destination checkout')
-        if args.channel == 'homebrew':
-            commit_payload(args.checkout, args.staged / 'biomcp.rb', Path('Formula/biomcp.rb'), version, 'main')
-        else:
-            commit_payload(args.checkout, args.staged / 'install.sh', Path('install.sh'), version, 'gh-pages')
-            run(['gh', 'api', '--method', 'POST', 'repos/' + REPOSITORY + '/pages/builds'])
+        commit_payload(args.checkout, args.staged / 'biomcp.rb', Path('Formula/biomcp.rb'), version, 'main')
 
 
 if __name__ == '__main__':
