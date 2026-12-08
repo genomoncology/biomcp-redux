@@ -1,0 +1,33 @@
+# 1417 — ids-and-names-in-other-forms
+
+Status: OPEN.
+
+Milestone: 10
+
+## Outcome
+
+Each of these returns the record or an honest pointer, not `absent` or a false error: `get phenotype HP:0001275 diseases` (alternate ID; point to HP:0001250 as the card does); `get protein P2RY12`, `P2RY13`, `B3GAT1`, `H2AC11` (gene symbols shaped like accessions: try as a gene symbol before answering); merged rsIDs `rs8175347`, `rs4134713`, `rs1801711`, `rs199826652` (say what they merged into); `get variant "MTHFR C677T"` and `"F5 R506Q"` (when a gene-and-protein lookup finds nothing, say the name may be a legacy or DNA-level name and offer a search); `get article PMC6711238` (in PMC with no PMID); `get gene NCBIGene:7157`, `get protein EGFR_HUMAN` (unsupported ID forms are usage errors naming the supported forms, or are supported).
+
+## Why
+
+Findings S2, S3, S4 and S5 of `sdlc/records/2026-12-08-adversarial-review-1-0.md`.
+
+## Proof
+
+- Proof: one case per item from saved replies, failing before the change.
+
+## Starts from
+
+- Starts from: findings S2 to S5 with their file references (`phenotype/obsolete.rs:13`, `biomcp-types/src/protein/query.rs:42`, `pubmed/query.rs:114`).
+
+## Keeps
+
+- Keeps: existing ID forms, the 1405 retries, byte ceilings.
+
+## Defers
+
+- Defers: legacy variant name translation (C677T to A222V): after launch, with a clinical reviewer.
+
+## Changes
+
+- Changes: the resolvers named in the findings, cases.

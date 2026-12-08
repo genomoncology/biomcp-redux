@@ -1,6 +1,7 @@
 # 1408 — serde-json-security-update
 
-Status: OPEN.
+Status: COMPLETE.
+Landed: c82c483e88f09a1e41d7b2984b47fb803cd7764e
 
 Milestone: 10
 
