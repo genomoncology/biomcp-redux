@@ -157,7 +157,12 @@ pub(crate) fn get(cx: &Ctx<'_>, query: &DrugGet) -> Outcome {
     } else if query.is_name() {
         aliases::get(cx, query)
     } else {
-        selected_get(cx, query, true)
+        let parts = std::slice::from_ref(query);
+        let native = vec![selected_get(cx, query, true)];
+        let mut found = aliases::chembl_richer(cx, parts, &native).unwrap_or(native);
+        found
+            .pop()
+            .unwrap_or_else(|| empty(biomcp_types::DrugCard::into_reply(query.clone(), None)))
     };
     mark_bad_reply(query, &mut out);
     out
@@ -183,7 +188,8 @@ pub(crate) fn get_parts(cx: &Ctx<'_>, parts: &[DrugGet]) -> Vec<Outcome> {
     } else if parts.first().is_some_and(DrugGet::is_name) {
         aliases::get_parts(cx, parts)
     } else {
-        native_parts(cx, parts, true)
+        let native = native_parts(cx, parts, true);
+        aliases::chembl_richer(cx, parts, &native).unwrap_or(native)
     };
     for (part, out) in parts.iter().zip(&mut outcomes) {
         mark_bad_reply(part, out);

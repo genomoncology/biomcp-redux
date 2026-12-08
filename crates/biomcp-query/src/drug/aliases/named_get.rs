@@ -38,11 +38,6 @@ pub(in crate::drug) fn get_parts(cx: &Ctx<'_>, queries: &[DrugGet]) -> Vec<Outco
 fn get_key_or_name(cx: &Ctx<'_>, keys: &[DrugGet], names: &[DrugGet]) -> Vec<Outcome> {
     let deadline = lookup_deadline(cx);
     let native = selected_parts(cx, keys);
-    if let Some(richer) =
-        super::chembl_key::richer(&within(cx, deadline.remaining()), keys, &native)
-    {
-        return richer;
-    }
     // The parent get settles a not-found reply after its recovery paths have run.
     if !resolve::mychem_not_found(&native) {
         return native;

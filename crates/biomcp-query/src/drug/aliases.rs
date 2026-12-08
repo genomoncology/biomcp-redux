@@ -1,10 +1,11 @@
 //! Recover empty selected-source lookups using source-stated aliases.
 #[path = "alias_lookup.rs"]
 mod alias_lookup;
-mod chembl_key;
 pub(super) use alias_lookup::names;
+mod chembl_key;
 #[path = "label_brand.rs"]
 mod label_brand;
+pub(super) use chembl_key::richer as chembl_richer;
 mod label_fallback;
 #[path = "name_evidence.rs"]
 pub(super) mod name_evidence;
