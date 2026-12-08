@@ -49,6 +49,12 @@ const BUILT: &[(&str, &str)] = &[
         "crates/biomcp/tests/runner/saved_files.rs",
     ),
 ];
+/// Folders whose children code reaches by joining a name at runtime, with the code that does it
+/// and refuses a child it does not read.
+const BUILT_PARENTS: &[(&str, &str)] = &[(
+    "help-examples",
+    "crates/biomcp/tests/runner/help_examples.rs replays one folder per published help page",
+)];
 const SCANNED: &[&str] = &["crates", "scripts", "release", "tests", "Makefile"];
 const TEXT: &[&str] = &["rs", "py", "json", "yaml", "yml", "toml", "sh"];
 
@@ -84,7 +90,14 @@ pub(super) fn unread(root: &Path, built: &[(&str, &str)]) -> Check {
         }
         named.insert((*folder).to_owned());
     }
-    for folder in folders.difference(&named) {
+    let built_child = |folder: &str| {
+        BUILT_PARENTS.iter().any(|(parent, _)| {
+            folder
+                .strip_prefix(parent)
+                .is_some_and(|rest| rest.starts_with('/'))
+        })
+    };
+    for folder in folders.difference(&named).filter(|f| !built_child(f)) {
         problems.push(format!(
             "tests/replies/{folder} holds recordings that no case, proof or code names (1338)"
         ));

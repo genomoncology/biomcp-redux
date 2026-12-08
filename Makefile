@@ -243,6 +243,11 @@ release-artifacts:
 nightly-live-check:
 	$(PYTHON) scripts/nightly_live_check.py
 
+# Run every published help example live and replace its saved replies in tests/replies/help-examples.
+.PHONY: help-examples-record
+help-examples-record:
+	BIOMCP_HELP_EXAMPLES=record cargo test --locked -p biomcp --test cases schema-discovery/help-examples -- --exact --ignored
+
 .PHONY: weekly-reach-census
 weekly-reach-census:
 	$(PYTHON) scripts/weekly_reach_census.py
