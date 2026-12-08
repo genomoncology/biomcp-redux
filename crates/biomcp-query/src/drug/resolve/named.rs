@@ -1,5 +1,5 @@
 //! Resolve complete source names before the unchanged native-ID path.
-use super::name_pages;
+use super::name_pages::{self, MychemNames};
 use crate::drug::aliases::name_evidence::recovery;
 use crate::drug::{cber, fork, label_choice, rejected_input, selected_as};
 use crate::{Ctx, Outcome, status};
@@ -86,19 +86,12 @@ fn resolve_named(
     };
     let product = cber::for_query(cx, query);
     let deadline = lookup_deadline(cx);
-    let search = match DrugSearch::named(query.input().clone(), query.source(), 50) {
-        Ok(search) => search,
-        Err(_) => {
-            return vec![status::empty(ReplyData::Usage(UsageError::argument(
-                "input".into(),
-            )))];
-        }
+    let Ok(search) = DrugSearch::named(query.input().clone(), query.source(), 50) else {
+        return vec![input_usage()];
     };
     let (mut discovery, mut candidates, mychem) =
         discover(cx, (query, queries), &search, product, unsettled);
-    *products_only = mychem
-        .as_ref()
-        .is_some_and(name_pages::MychemNames::products_only);
+    *products_only = mychem.as_ref().is_some_and(MychemNames::products_only);
     let names = mychem.as_ref().filter(|_| products);
     if let Some(outs) =
         super::products::as_ingredient_parts(cx, queries, names, &candidates, unsettled)
@@ -119,8 +112,7 @@ fn resolve_named(
     } else {
         None
     };
-    let mut seen = std::collections::BTreeSet::new();
-    candidates.retain(|(_, header)| seen.insert(header.id.to_string()));
+    distinct(&mut candidates);
     let Some((_, selected)) = candidates.first() else {
         return vec![match product {
             Some(product) => cber::unresolved(cx, query, product, discovery),
@@ -166,6 +158,16 @@ fn resolve_named(
             out
         })
         .collect()
+}
+
+/// Each candidate record once, in first-seen order.
+fn distinct(candidates: &mut Vec<(Rank, DrugHeader)>) {
+    let mut seen = std::collections::BTreeSet::new();
+    candidates.retain(|(_, header)| seen.insert(header.id.to_string()));
+}
+
+fn input_usage() -> Outcome {
+    status::empty(ReplyData::Usage(UsageError::argument("input".into())))
 }
 
 fn disclose_name_source(
