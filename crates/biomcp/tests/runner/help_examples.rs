@@ -204,7 +204,7 @@ fn record_page(page: &str, examples: &[Vec<String>], target: &Path) -> (Vec<Stri
         let folder = scratch.path().join("replies");
         outcome = run_page(page, examples, Replies::Recording(&folder));
         if outcome.0.is_empty() {
-            if let Err(error) = keep(&folder, target) {
+            if let Err(error) = keep(&folder, target, examples) {
                 outcome.0.push(format!("help {page}: {error}"));
             }
             break;
@@ -215,26 +215,115 @@ fn record_page(page: &str, examples: &[Vec<String>], target: &Path) -> (Vec<Stri
 
 /// Move a page's recordings into the saved replies with the day they were recorded, which
 /// replay reads as today so recorded publisher dates never age past their limits.
-fn keep(folder: &Path, target: &Path) -> std::io::Result<()> {
-    if !folder.exists() {
+fn keep(folder: &Path, target: &Path, examples: &[Vec<String>]) -> std::io::Result<()> {
+    let mut any = false;
+    for index in 0..examples.len() {
+        let example = folder.join(index.to_string());
+        if example.exists() {
+            copy_tree(&example, target)?;
+            any = true;
+        }
+    }
+    if any {
+        trim_hgnc(target, examples)?;
+        std::fs::write(target.join("today.txt"), format!("{}\n", today()))?;
+    }
+    Ok(())
+}
+
+/// Keep the HGNC complete set's header and only the rows whose symbols the page's commands or
+/// its other saved replies name, as the case fixtures do; the whole set is about 20 MB.
+fn trim_hgnc(target: &Path, examples: &[Vec<String>]) -> std::io::Result<()> {
+    let hgnc = target.join("hgnc");
+    let Ok(entries) = std::fs::read_dir(&hgnc) else {
+        return Ok(());
+    };
+    let mut sets = Vec::new();
+    for entry in entries {
+        let path = entry?.path();
+        let text = std::fs::read_to_string(&path).unwrap_or_default();
+        if text.contains("hgnc_complete_set") {
+            sets.push(path);
+        }
+    }
+    if sets.is_empty() {
         return Ok(());
     }
-    std::fs::remove_file(folder.join(".record-owner")).or_else(|error| {
-        (error.kind() == std::io::ErrorKind::NotFound)
-            .then_some(())
-            .ok_or(error)
-    })?;
-    std::fs::write(folder.join("today.txt"), format!("{}\n", today()))?;
-    if let Some(parent) = target.parent() {
-        std::fs::create_dir_all(parent)?;
+    let mut words = std::collections::BTreeSet::new();
+    let mut add = |text: &str| {
+        for word in text.split(|c: char| !(c.is_ascii_alphanumeric() || c == '-' || c == '.')) {
+            if !word.is_empty() {
+                words.insert(word.to_ascii_lowercase());
+            }
+        }
+    };
+    examples.iter().flatten().for_each(|arg| add(arg));
+    let mut others = Vec::new();
+    files(target, &mut others)?;
+    for path in others.iter().filter(|path| !sets.contains(path)) {
+        add(&String::from_utf8_lossy(&std::fs::read(path)?));
     }
-    copy_tree(folder, target)
+    for path in sets {
+        let mut reply: Value = serde_json::from_slice(&std::fs::read(&path)?)?;
+        if let Some(exchanges) = reply.get_mut("exchanges").and_then(Value::as_array_mut) {
+            for body in exchanges
+                .iter_mut()
+                .filter_map(|e| e.pointer_mut("/body/value"))
+            {
+                if let Some(text) = body.as_str() {
+                    *body = Value::String(hgnc_rows(text, &words));
+                }
+            }
+        }
+        std::fs::write(&path, serde_json::to_vec_pretty(&reply)?)?;
+    }
+    Ok(())
+}
+
+fn hgnc_rows(text: &str, words: &std::collections::BTreeSet<String>) -> String {
+    let mut lines = text.lines();
+    let Some(header) = lines.next() else {
+        return text.to_owned();
+    };
+    let names: Vec<usize> = header
+        .split('\t')
+        .enumerate()
+        .filter(|(_, name)| ["symbol", "alias_symbol", "prev_symbol"].contains(name))
+        .map(|(index, _)| index)
+        .collect();
+    let mut kept = vec![header];
+    kept.extend(lines.filter(|line| {
+        let cells: Vec<&str> = line.split('\t').collect();
+        names
+            .iter()
+            .filter_map(|index| cells.get(*index))
+            .any(|cell| {
+                cell.split('|')
+                    .any(|name| words.contains(&name.trim_matches('"').to_ascii_lowercase()))
+            })
+    }));
+    kept.join("\n") + "\n"
+}
+
+fn files(folder: &Path, found: &mut Vec<std::path::PathBuf>) -> std::io::Result<()> {
+    for entry in std::fs::read_dir(folder)? {
+        let path = entry?.path();
+        if path.is_dir() {
+            files(&path, found)?;
+        } else {
+            found.push(path);
+        }
+    }
+    Ok(())
 }
 
 fn copy_tree(from: &Path, to: &Path) -> std::io::Result<()> {
     std::fs::create_dir_all(to)?;
     for entry in std::fs::read_dir(from)? {
         let entry = entry?;
+        if entry.file_name() == ".record-owner" {
+            continue;
+        }
         let destination = to.join(entry.file_name());
         if entry.file_type()?.is_dir() {
             copy_tree(&entry.path(), &destination)?;
@@ -277,15 +366,17 @@ enum Replies<'a> {
 }
 
 impl Replies<'_> {
-    fn globals(self, env: &launch::Environment) -> Vec<String> {
+    /// The global options for one example; each recorded example gets its own folder, because
+    /// a recording folder accepts one process.
+    fn globals(self, env: &launch::Environment, example: usize) -> Vec<String> {
         match self {
             Self::Live => Vec::new(),
             Self::Saved(folder) => env.globals(Some(folder), false),
-            Self::Recording(folder) => vec!["--record".into(), folder.to_string_lossy().into()],
+            Self::Recording(folder) => vec![
+                "--record".into(),
+                folder.join(example.to_string()).to_string_lossy().into(),
+            ],
         }
-    }
-    fn live(self) -> bool {
-        !matches!(self, Self::Saved(_))
     }
 }
 
@@ -301,12 +392,13 @@ fn run_page(
         Ok(env) => env,
         Err(error) => return (vec![format!("help {page}: {error}")], keyed),
     };
-    let globals = replies.globals(&env);
-    let live = replies.live();
-    for example in examples {
+    let live = matches!(replies, Replies::Live);
+    for (index, example) in examples.iter().enumerate() {
         let shown = format!("help {page}: biomcp {}", example.join(" "));
+        let globals = replies.globals(&env, index);
         let mut outcome = run(&env, example, &globals);
-        // Two retries absorb a publisher's passing outage, slowness or keyless rate limit.
+        // Live, two retries absorb a publisher's passing outage, slowness or keyless rate limit;
+        // a recording retries its whole page instead.
         for _ in 0..if live { 2 } else { 0 } {
             match &outcome {
                 Err(Failure::Other(_)) => {}
@@ -365,7 +457,8 @@ enum Failure {
 }
 
 fn run(env: &launch::Environment, args: &[String], globals: &[String]) -> Result<Value, Failure> {
-    let args = launch::arguments(args, globals);
+    // Global options go first, where every command accepts them.
+    let args: Vec<String> = globals.iter().chain(args).cloned().collect();
     let output = env
         .command(env!("CARGO_BIN_EXE_biomcp"), &args)
         .output()
@@ -373,7 +466,12 @@ fn run(env: &launch::Environment, args: &[String], globals: &[String]) -> Result
     let reply: Value = serde_json::from_slice(&output.stdout).unwrap_or(Value::Null);
     let mut reasons = Vec::new();
     collect_reasons(&reply, &mut reasons);
-    if reasons.iter().any(|reason| reason == "replay-miss") {
+    // Replaying, a source with no saved reply says so, or reports itself offline.
+    let replaying = globals.first().is_some_and(|flag| flag == "--replay");
+    if reasons
+        .iter()
+        .any(|reason| reason == "replay-miss" || (replaying && reason == "offline"))
+    {
         return Err(Failure::Missing);
     }
     if !output.status.success() {
