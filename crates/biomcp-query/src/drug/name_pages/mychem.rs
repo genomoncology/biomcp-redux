@@ -224,6 +224,14 @@ impl MychemNames {
             .then(|| first.to_owned())
     }
 
+    /// The choice is open: the name is a class word, or no record read carries it as its own
+    /// and the read stopped at its cap, so an unread record that does would still win (1409),
+    /// as for insulin and glucose (1420 review).
+    fn left_open(&self) -> bool {
+        self.class.is_some()
+            || (self.cutoff.is_some() && self.own && !self.hits.iter().any(NameHit::named))
+    }
+
     pub(in crate::drug::resolve) fn choice(&self, selected: usize) -> Option<Choice> {
         let hits = self.hits.get(selected..)?;
         let winner = hits.first()?;
@@ -304,7 +312,7 @@ impl MychemNames {
         };
         Some(Choice {
             distinct: leaders.map(candidate).collect(),
-            unsettled: self.unfinished || tied > 1 || missing_proof || self.class.is_some(),
+            unsettled: self.unfinished || tied > 1 || missing_proof || self.left_open(),
             ranking: ranking(self.scored, self.own),
             reason,
         })

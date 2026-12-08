@@ -117,7 +117,10 @@ fn source(
         .windows(2)
         .any(|part| matches!(part, [name, alias] if name == "SearchName" && alias == "as"))
     {
-        checks.push(super::fail(path, "SearchName is not renamed, so the resolver check sees it"));
+        checks.push(super::fail(
+            path,
+            "SearchName is not renamed, so the resolver check sees it",
+        ));
     }
     if path != "crates/biomcp-types/src/response/source.rs"
         && path != "crates/biomcp-adapters/src/registry.rs"
