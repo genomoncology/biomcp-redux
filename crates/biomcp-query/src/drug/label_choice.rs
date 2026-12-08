@@ -108,7 +108,12 @@ const NAMED: usize = 10;
 
 /// The first brand names, and how many more there are.
 fn named(names: &[String]) -> String {
-    let listed = names.iter().take(NAMED).cloned().collect::<Vec<_>>().join(", ");
+    let listed = names
+        .iter()
+        .take(NAMED)
+        .cloned()
+        .collect::<Vec<_>>()
+        .join(", ");
     match names.len().saturating_sub(NAMED) {
         0 => listed,
         more => format!("{listed}, and {more} more"),
