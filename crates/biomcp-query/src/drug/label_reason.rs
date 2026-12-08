@@ -143,7 +143,7 @@ fn products(candidates: &[(Rank, DrugHeader)], found: &Analysis<'_>) -> Option<S
     let what = if *reference == 0 {
         "FDA reference products"
     } else {
-        "FDA applications"
+        "FDA products"
     };
     let listed: Vec<String> = found
         .products

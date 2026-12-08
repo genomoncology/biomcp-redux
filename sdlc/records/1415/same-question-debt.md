@@ -26,6 +26,8 @@ After 1409 landed, its own-name group became four one-question groups (hydrocort
 
 With 1422 a label is chosen by a written factual rule (own name, then the Orange Book or Purple Book reference, then original packager, then newest effective date). Its `drug.label.boxed.valproate` group became one question, `drug.label.boxed.divalproex` (divalproex sodium, divalproex, Depakote): valproate names the valproate sodium injection labels and valproic acid the valproic acid capsule and syrup labels, which are other FDA products, so under that proxy rule they are not the same question. `drug.label.boxed.adalimumab` and the divalproex group agree live (j58548) and left the list.
 
+The 1422 review tightened how partial replies compare: a partial reply also offers its name lookup's alternatives, another way agrees with it when that way's record is one it opened or offers, and two partial replies agree only when each one's opened record is among the other's opened or offered records, so one shared alternative no longer hides a disagreement.
+
 ## Groups taken out
 
 The earlier sweep file mixed questions in some groups. Each group now holds one question and states what must agree. Removed as not one promised question:
