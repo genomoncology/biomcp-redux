@@ -1,6 +1,6 @@
 # 1413 — variant-search-resolves-gene-aliases
 
-Status: OPEN.
+Status: OPEN. Absorbed by 1421 per the 2026-12-08 name resolution RCA.
 
 Milestone: 10
 
