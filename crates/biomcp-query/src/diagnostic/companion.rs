@@ -1,10 +1,10 @@
-use crate::{Action, Bundle, Ctx, Outcome, status};
-use biomcp_adapters::fda_cdx;
+use crate::{Action, Bundle, Ctx, Outcome, gene, status};
+use biomcp_adapters::{Mapped, fda_cdx, hgnc};
 use biomcp_types::Paged;
 use biomcp_types::ReplyBody;
 use biomcp_types::{
-    DiagnosticCompanion, DiagnosticSearch, DrugGet, DrugSource, PageInfo, Request, Source,
-    SourceState, Status, StepKind,
+    DiagnosticCompanion, DiagnosticSearch, DrugGet, DrugSource, GeneInput, GeneResolution,
+    PageInfo, Request, Source, SourceState, Status, StepKind,
 };
 use std::collections::HashSet;
 
@@ -22,6 +22,7 @@ pub(super) fn search(cx: &Ctx<'_>, q: &DiagnosticSearch) -> Outcome {
     let command = cx.fetch.command_deadline(cx.budget);
     let deadline = command.deadline();
     let leg = cx.fetch.leg(&fda_cdx::SPEC, deadline);
+    let mut other = None;
     let error = match fda_cdx::search(&leg, q) {
         Ok(page) => {
             let q = page
@@ -60,6 +61,9 @@ pub(super) fn search(cx: &Ctx<'_>, q: &DiagnosticSearch) -> Outcome {
                 snapshot: page.info.content_revision.clone(),
             })
             .with_query(echo.clone());
+            if page.total == 0 {
+                other = spellings(cx, &q, &leg, deadline, &mut out);
+            }
             None
         }
         Err(error) => Some(error),
@@ -69,6 +73,10 @@ pub(super) fn search(cx: &Ctx<'_>, q: &DiagnosticSearch) -> Outcome {
     if error.is_none() && q.biomarker().is_some() {
         source.guide(fda_cdx::BIOMARKER_SCOPE);
     }
+    let other = other.map(|(message, hgnc)| {
+        source.guide(message);
+        hgnc
+    });
     if matches!(source.state, SourceState::Stale) && out.status() == Status::Complete {
         crate::status::item(&mut out, true, false, true);
     }
@@ -82,9 +90,74 @@ pub(super) fn search(cx: &Ctx<'_>, q: &DiagnosticSearch) -> Outcome {
         ));
     }
     out.sources.push(source);
+    out.sources.extend(other);
     status::search(&mut out);
     command.finish(deadline.remaining());
     out
+}
+/// A biomarker FDA does not use whole may be a gene name FDA spells another way, such as
+/// CD274 or PDL1 for FDA's PD-L1. HGNC names the gene's other spellings; the reply offers
+/// those that find rows in the same snapshot, and says so, rather than searching them itself.
+fn spellings(
+    cx: &Ctx<'_>,
+    q: &DiagnosticSearch,
+    cdx: &biomcp_fetch::Leg<'_>,
+    deadline: biomcp_fetch::Deadline<'_>,
+    out: &mut Outcome,
+) -> Option<(String, biomcp_types::SourceStatus)> {
+    let asked = q.biomarker()?;
+    let leg = cx.fetch.leg(&hgnc::SPEC, deadline).fresh(cx.fresh);
+    let resolved = gene::resolve(&leg, &GeneInput::Text(asked.clone()));
+    let report = status::source(Source::Hgnc, leg.finish(), resolved.as_ref().err().copied());
+    let Ok(Mapped {
+        value: GeneResolution::Resolved { gene, .. },
+        ..
+    }) = resolved
+    else {
+        return Some((unmatched(asked), report));
+    };
+    let names = std::iter::once(gene.symbol.as_str())
+        .chain(gene.previous_symbols.iter().map(|v| v.as_str()))
+        .chain(gene.aliases.iter().map(|v| v.as_str()));
+    let mut offered: Vec<&str> = Vec::new();
+    for name in names {
+        if name.eq_ignore_ascii_case(asked.as_str())
+            || offered.iter().any(|o| o.eq_ignore_ascii_case(name))
+        {
+            continue;
+        }
+        let Some(other) = biodata::Text::new(name)
+            .ok()
+            .and_then(|text| q.with_biomarker(text).ok())
+        else {
+            continue;
+        };
+        if fda_cdx::search(cdx, &other).is_ok_and(|page| page.total > 0) {
+            offered.push(name);
+            super::next::push(
+                out,
+                StepKind::Configure,
+                &[Source::FdaCdx],
+                Request::SearchDiagnostic(other),
+                cx.fresh,
+            );
+        }
+    }
+    let mut message = unmatched(asked);
+    if !offered.is_empty() {
+        message.push_str(&format!(
+            " FDA's table names {} as {}; search that wording.",
+            gene.symbol.as_str(),
+            offered.join(" or ")
+        ));
+    }
+    Some((message, report))
+}
+fn unmatched(asked: &biodata::Text) -> String {
+    format!(
+        "No row names \"{}\" whole: the biomarker filter matches FDA's own wording.",
+        asked.as_str()
+    )
 }
 fn pivots(out: &mut Outcome, rows: &[biomcp_types::CompanionDiagnosticRow], fresh: bool) {
     let mut seen = HashSet::new();
