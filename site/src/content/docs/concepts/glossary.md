@@ -1,10 +1,10 @@
 ---
 title: Glossary
-description: Definitions of BioMCP source and reply terms.
+description: Definitions of BioMCP source and reply terms, including the reply statuses.
 goal: Look up the terms used to describe sources, records and paging.
 reader: A BioMCP reader checking terminology
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-08
 ---
 
 ## Registry
@@ -38,3 +38,11 @@ A **pool** is a search result that BioMCP keeps in the store so that the next pa
 ## Native
 
 **Native** means as the source publishes it: the source's own field names, values, codes, order and totals, before BioMCP adds anything. A native total is the count the source reports, not a count BioMCP made.
+
+## Status
+
+A reply's **status** says how much of the request it answered: `complete`, `partial`, `absent` or `failed`. A **complete** reply holds everything the command needed from the sources that answered; a source skipped on purpose, such as one without a key, can still leave it complete. A **partial** reply holds an answer with a gap: a source failed or answered from an older copy, or part of what was asked for could not be read. Its `incomplete` list names each gap. **Absent** means the sources answered and found no record for the input. **Failed** means no source the command needed answered. See [how status is decided](/reference/envelope/#how-status-is-decided).
+
+## Name resolution
+
+**Name resolution** is how a `get drug` reply turns a typed name into one record. The reply's `name_resolution` says which record it chose, how it ranked the candidates and why, and lists the others it found. See [look up drugs](/drugs-and-safety/#how-a-drug-name-is-resolved).

@@ -65,7 +65,7 @@ A scheduled job can run `make site-live-check` to check recorded live examples w
 - two source files make the same page;
 - front matter is incomplete;
 - a rejected word appears in prose (quoted words and blockquotes are exempt), or prose, a title or a description types the version;
-- the agent files miss a page, or a Markdown twin or `llms-full.txt` holds a raw component tag;
+- the agent files miss a page, a Markdown twin, `llms-full.txt` or `llms-reference.txt` holds a raw component tag, or `llms-full.txt`, the guides only, grows past 1,000,000 bytes;
 - prose beside an example or its `<Example status="…">` attribute claims a reply status that the displayed output does not show;
 - a page runs an example that reads a file from its folder, and neither the page nor a page it links shows that file;
 - an old address in `src/data/old-addresses.txt`, or the `.md` twin of an old page address, no longer resolves, or a redirect in `src/data/redirects.json` lands on anything but a built page;
@@ -79,6 +79,6 @@ The normal build checks content, generated reference, links, examples and the ex
 
 Publish only after the release that `site.json` names has its artifacts, since every install line installs that release.
 
-`dist/` holds every page, its Markdown twin, `llms.txt`, `llms-full.txt`, `robots.txt`, `sitemap-index.xml` and the same index at `sitemap.xml`, and `version.json` (the version, the source commit and branch, the program's build commit and the build time).
+`dist/` holds every page, its Markdown twin, `llms.txt`, `llms-full.txt` (the guides), `llms-reference.txt` (the generated reference and source pages), `robots.txt`, `sitemap-index.xml` and the same index at `sitemap.xml`, and `version.json` (the version, the source commit and branch, the program's build commit and the build time).
 
 The shell installer lives at `https://biomcp.org/install.sh`. The build copies `release/install.sh` to `dist/install.sh` and refuses a missing or changed copy. Publishing preserves that file.

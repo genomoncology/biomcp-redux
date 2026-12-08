@@ -30,7 +30,10 @@ The first row shows the native total for the vemurafenib search after drug-name 
 | --- | --- |
 | `--serious death` or `--serious hospitalization` | The report's own seriousness flag, not the outcome of one reaction |
 | `--reaction TERM` | A MedDRA reaction term, matched as a phrase |
-| `--received-from DATE --received-to DATE` | The date the FDA first received the report, inclusive, `YYYY-MM-DD` |
+| `--received-from DATE --received-to DATE` | The date the FDA first received the report, inclusive. `YYYY-MM-DD`, `YYYY-MM` or `YYYY`; a month or year covers all its days |
+| `--drug-role suspect` | Only reports that list the drug as a suspect, not as a drug the patient was also taking |
+
+By default a count includes every report that names the drug in any role, including concomitant drugs the patient was also taking. It is not a count of reports in which the drug was suspected. Add `--drug-role suspect` for those. BioMCP checks the drug's role on each report itself and can check at most 100 reports per search, so narrow a suspect search by receipt date, as the last two rows do. A suspect search with more candidates returns `partial`, and its `next` list offers a date range that fits.
 
 FAERS includes other names for a drug by default when it can identify it. Use `--exact-term` to search only the names you supply. Repeat `--drug` to send several names. Read the source notice for the names searched and any uncertainty, then keep the returned page arguments to preserve that selection.
 
