@@ -34,7 +34,7 @@ pub(crate) fn gather<'a, 'q>(
     let mut unsettled = Vec::new();
     let mut left_out = Vec::new();
     let mut failed = false;
-    bounded(deadline, |lookup| {
+    bounded(cx, deadline, |lookup| {
         for input in inputs {
             let found = resolve(cx, input, &mut out, lookup, openfda);
             failed |= found.failed;

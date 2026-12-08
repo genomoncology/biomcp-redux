@@ -45,6 +45,7 @@ fn context(fetch: &Fetch) -> biomcp_query::Ctx<'_> {
         budget: machine_wait(Duration::from_secs(20)),
         fresh: false,
         drug_name_limit: biomcp_query::DRUG_NAME_LIMIT,
+        drug_name_lookup: biomcp_query::DRUG_NAME_LOOKUP,
         label_bytes: biomcp_query::LABEL_BYTES,
         fit_deadline: biomcp_query::FIT_DEADLINE,
     }
@@ -178,6 +179,7 @@ fn clingen_local_failure_survives_later_source_deadline() {
             budget: Duration::from_millis(5500),
             fresh: false,
             drug_name_limit: biomcp_query::DRUG_NAME_LIMIT,
+            drug_name_lookup: biomcp_query::DRUG_NAME_LOOKUP,
             label_bytes: biomcp_query::LABEL_BYTES,
             fit_deadline: biomcp_query::FIT_DEADLINE,
         },

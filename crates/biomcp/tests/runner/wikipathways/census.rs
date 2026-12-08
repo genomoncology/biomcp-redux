@@ -61,6 +61,7 @@ pub(super) fn run() -> Result<(), Error> {
         fresh: false,
         ncbi_email: None,
         drug_name_limit: DRUG_NAME_LIMIT,
+        drug_name_lookup: biomcp_query::DRUG_NAME_LOOKUP,
         label_bytes: LABEL_BYTES,
         fit_deadline: FIT_DEADLINE,
     };

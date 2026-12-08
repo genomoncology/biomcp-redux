@@ -14,8 +14,11 @@ use biomcp_types::{
 /// phrase query; a name get pages free text until a page holds an exact name.
 pub(crate) const NAME_ROWS: u32 = 50;
 pub(crate) const UNFINISHED: &str = "name lookup unfinished";
-/// Lookups may spend one part in this many of what is left, so the search always keeps the rest.
-const LOOKUP_SHARE: u32 = 3;
+/// Lookups never spend more than half of what is left, so the search always keeps the rest.
+const LOOKUP_SHARE: u32 = 2;
+/// Why a search's names came from the fallback lookup: the record get drug opens was not
+/// reached in time, so the names may not be the drug's own (1420).
+pub(crate) const GUESSED: &str = "name lookup ran out of time";
 /// Most names sent to a provider that takes one request per name, under its request pacing.
 const NAME_REQUESTS: usize = 4;
 
@@ -48,12 +51,15 @@ enum Found {
     Unknown,
 }
 
-/// Run lookups under a bounded share of the command, charging only what they spent.
+/// Run lookups under the `drug_name_lookup_seconds` setting, at most half of what is left,
+/// charging only what they spent.
 pub(crate) fn bounded<'a, T>(
+    cx: &Ctx<'a>,
     deadline: &mut Deadline<'a>,
     run: impl FnOnce(&mut Deadline<'a>) -> T,
 ) -> T {
-    let mut lookup = deadline.child(deadline.remaining() / LOOKUP_SHARE);
+    let share = cx.drug_name_lookup.min(deadline.remaining() / LOOKUP_SHARE);
+    let mut lookup = deadline.child(share);
     let started = lookup.remaining();
     let value = run(&mut lookup);
     *deadline = deadline.after_stage(started.saturating_sub(lookup.remaining()));
@@ -83,6 +89,7 @@ pub(crate) fn resolve<'a>(
     let mut ambiguous = None;
     let mut failed = Vec::new();
     let mut unknown = false;
+    let mut guessed = false;
     for source in [
         DrugSource::Mychem,
         DrugSource::Chembl,
@@ -105,9 +112,15 @@ pub(crate) fn resolve<'a>(
         let started = stage.remaining();
         let lookup = super::resolve::within(cx, deadline.remaining());
         let found = if source == DrugSource::Mychem {
-            // A get that did not finish in the lookup share leaves the phrase lookup to answer.
-            match record(&lookup, input, out) {
-                Found::Nothing | Found::Failed(_) => mychem(&lookup, input),
+            // The get keeps a quarter of the share for the phrase lookup, which answers when
+            // the get finds nothing, or as a guess when it ran out of time.
+            let get = super::resolve::within(cx, deadline.remaining() * 3 / 4);
+            match record(&get, input, out) {
+                Found::Nothing => mychem(&super::resolve::within(cx, stage.remaining()), input),
+                Found::Failed(_) => {
+                    guessed = true;
+                    mychem(&super::resolve::within(cx, stage.remaining()), input)
+                }
                 found => found,
             }
         } else if source == DrugSource::Chembl {
@@ -136,8 +149,8 @@ pub(crate) fn resolve<'a>(
                 return Resolved {
                     left_out: kept.left_out(),
                     names: kept.names,
-                    failed: false,
-                    unsettled: None,
+                    failed: guessed,
+                    unsettled: guessed.then_some(GUESSED),
                 };
             }
             Found::Ambiguous(evidence) => ambiguous = ambiguous.or(Some(evidence)),
@@ -529,7 +542,13 @@ pub(crate) fn compact(
         parts.push("no other names".into());
     }
     if !rejected {
-        parts.extend(unsettled.iter().map(|note| format!("{note}; typed only")));
+        parts.extend(unsettled.iter().map(|note| {
+            if note == GUESSED {
+                format!("{note}; other names from the typed name's own source")
+            } else {
+                format!("{note}; typed only")
+            }
+        }));
         parts.extend(left_out.iter().cloned());
     }
     parts.join("; ")
@@ -552,7 +571,7 @@ pub(crate) fn article<'a>(
     query
         .drug_name_input()
         .map_or_else(Resolved::default, |input| {
-            bounded(deadline, |lookup| resolve(cx, input, out, lookup, any))
+            bounded(cx, deadline, |lookup| resolve(cx, input, out, lookup, any))
         })
 }
 

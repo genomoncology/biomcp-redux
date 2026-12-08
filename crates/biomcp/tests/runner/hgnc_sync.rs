@@ -372,6 +372,7 @@ tool_only! {
                                 ncbi_email: None,
                                 fresh: false,
                                 drug_name_limit: biomcp_query::DRUG_NAME_LIMIT,
+                                drug_name_lookup: biomcp_query::DRUG_NAME_LOOKUP,
                                 label_bytes: biomcp_query::LABEL_BYTES,
                                 fit_deadline: biomcp_query::FIT_DEADLINE,
                             },

@@ -13,6 +13,8 @@ pub struct Ctx<'a> {
     pub fresh: bool,
     /// Most names one search may send for a drug.
     pub drug_name_limit: usize,
+    /// Longest a search spends resolving a drug name before it falls back and says so (1420).
+    pub drug_name_lookup: Duration,
     /// Most escaped bytes of label section text one reply returns, across all its sections.
     pub label_bytes: usize,
     /// Longest wait for each VariantValidator call of the transcript-fit check.
@@ -20,6 +22,10 @@ pub struct Ctx<'a> {
 }
 /// Default for [`Ctx::drug_name_limit`].
 pub const DRUG_NAME_LIMIT: usize = 30;
+/// Default for [`Ctx::drug_name_lookup`]: 8 of the default 20-second command budget, the PM
+/// ruling of 2026-12-08 for 1420. Resolving a common name through the get drug record took
+/// 6.6 to 9.6 seconds live on 2026-12-08.
+pub const DRUG_NAME_LOOKUP: Duration = Duration::from_secs(8);
 /// Default for [`Ctx::label_bytes`]: Keytruda's Indications and Usage, the largest measured
 /// on 2026-11-13 at 23,683 bytes, takes four whole 6,144-byte fragments (24,576); that plus
 /// 15 percent is 28,262, rounded up to whole KiB

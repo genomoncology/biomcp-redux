@@ -123,6 +123,7 @@ pub(crate) struct ConfigFile {
     pub(super) drug_approvals_limit: Option<u32>,
     pub(super) article_access_lookup: Option<bool>,
     pub(super) drug_search_name_limit: Option<std::num::NonZeroUsize>,
+    pub(super) drug_name_lookup_seconds: Option<std::num::NonZeroU32>,
     pub(super) drug_label_bytes: Option<usize>,
     pub(super) transcript_fit_seconds: Option<std::num::NonZeroU32>,
     pub(super) source_pacing: Option<BTreeMap<String, biomcp_fetch::PacingOverride>>,
@@ -257,6 +258,7 @@ fn diagnose(bytes: &[u8]) -> Result<ConfigFile, ConfigError> {
         drug_approvals_limit: take(&mut map, "drug_approvals_limit")?,
         article_access_lookup: take(&mut map, "article_access_lookup")?,
         drug_search_name_limit: take(&mut map, "drug_search_name_limit")?,
+        drug_name_lookup_seconds: take(&mut map, "drug_name_lookup_seconds")?,
         drug_label_bytes: take(&mut map, "drug_label_bytes")?,
         transcript_fit_seconds: take(&mut map, "transcript_fit_seconds")?,
         source_pacing: map
