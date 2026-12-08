@@ -227,12 +227,14 @@ fn hidden_file_in_folder(env: &Environment) -> Check {
     fs::create_dir(&folder)?;
     for (mut args, file) in [
         (vec!["article", "supplement", "28944238"], ".bashrc"),
-        (vec!["trial", "document", "NCT04303780"], ".profile"),
+        (vec!["trial", "document", "NCT04303780"], ".SAP_001.pdf"),
     ] {
         args.extend([file, "--save", folder.to_str().ok_or("path is not UTF-8")?]);
         let args = args.into_iter().map(str::to_owned).collect::<Vec<_>>();
         let value = super::mcp::call_with_globals(env, &args, true, &[])?;
         refusal(&value, "usage.arguments")?;
+        // The transport refuses the save itself, not the file name.
+        assert!(value["error"].to_string().contains("--save"), "{value}");
         assert!(!folder.join(file).exists(), "MCP created a hidden file");
     }
     Ok(())
