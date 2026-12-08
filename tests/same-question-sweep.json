@@ -1753,5 +1753,22 @@
  "pgx.cpic.vkorc1": {"agree": "total", "ways": [
   ["search", "pgx", "--gene", "vkorc1", "--source", "cpic"],
   ["search", "pgx", "--gene", "VKORC1", "--source", "cpic"]
+ ]},
+ "drug.get.hydrocortisone-acetate": {"agree": "record", "ways": [
+  ["get", "drug", "hydrocortisone acetate"],
+  ["get", "drug", "HYDROCORTISONE ACETATE"]
+ ]},
+ "drug.get.prednisolone": {"agree": "record", "ways": [
+  ["get", "drug", "prednisolone"],
+  ["get", "drug", "PREDNISOLONE"],
+  {"mcp": {"name": "drug", "arguments": {"action": "get", "get": {"id": "Prednisolone"}}}}
+ ]},
+ "drug.get.metformin-hydrochloride": {"agree": "record", "ways": [
+  ["get", "drug", "metformin hydrochloride"],
+  ["get", "drug", "Metformin Hydrochloride"]
+ ]},
+ "drug.get.noradrenaline": {"agree": "record", "ways": [
+  ["get", "drug", "noradrenaline"],
+  ["get", "drug", "norepinephrine"]
  ]}
 }
