@@ -50,8 +50,7 @@ pub(super) fn search(leg: &biomcp_fetch::Leg<'_>, query: &DrugSearch, saved: &mu
     }
     // The typed name alone is searched and kept for later pages, in place of the refused group.
     saved.reject(query);
-    let (result, step) =
-        biomcp_adapters::openfda_label::search_expanded(leg, &typed, page, None);
+    let (result, step) = biomcp_adapters::openfda_label::search_expanded(leg, &typed, page, None);
     saved.step = Some(step);
     result
 }

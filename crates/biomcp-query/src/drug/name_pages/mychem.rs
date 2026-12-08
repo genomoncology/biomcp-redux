@@ -106,7 +106,49 @@ pub(in crate::drug::resolve) fn mychem(
         }
     }
     out.dropped |= unfinished && hits.is_empty();
-    (out, MychemNames::new(hits, &read, unfinished))
+    let mut names = MychemNames::new(hits, &read, unfinished);
+    names.class = class_word(&names.hits, get.input().as_str(), read.own);
+    (out, names)
+}
+
+/// The drugs whose own names hold a name that no record carries as its own, when there are
+/// several: a bare element or class word, such as sodium (sodium acetate, sodium chloride) or
+/// insulin, names a family, not one drug, so the reply lists them and says partial (1420 review).
+fn class_word(hits: &[NameHit], input: &str, own: bool) -> Option<Vec<String>> {
+    if !own || hits.iter().any(NameHit::named) {
+        return None;
+    }
+    let word = input.trim().to_lowercase();
+    let holds = |name: &str| {
+        let name = name.to_lowercase();
+        name != word
+            && name
+                .split(|c: char| !c.is_alphanumeric())
+                .collect::<Vec<_>>()
+                .windows(word.split_whitespace().count().max(1))
+                .any(|words| words.join(" ") == word)
+    };
+    let mut family: Vec<&NameHit> = Vec::new();
+    for hit in hits.iter().filter(|hit| hit.drug()) {
+        let holds_word = hit
+            .header
+            .name
+            .as_ref()
+            .is_some_and(|name| holds(name.as_str()));
+        if holds_word
+            && !family
+                .iter()
+                .any(|member| member.shares_id(hit) || member.same_name(hit))
+        {
+            family.push(hit);
+        }
+    }
+    (family.len() > 1).then(|| {
+        family
+            .iter()
+            .filter_map(|hit| hit.header.name.as_ref().map(|name| name.to_string()))
+            .collect()
+    })
 }
 
 pub(in crate::drug::resolve) struct MychemNames {
@@ -117,6 +159,8 @@ pub(in crate::drug::resolve) struct MychemNames {
     own: bool,
     yielded: HashSet<DrugId>,
     pub(in crate::drug::resolve) unfinished: bool,
+    /// The drugs a class word names, when the name is one (`class_word`).
+    class: Option<Vec<String>>,
 }
 
 pub(in crate::drug::resolve) struct Choice {
@@ -142,6 +186,7 @@ impl MychemNames {
             own: read.own,
             yielded,
             unfinished,
+            class: None,
         }
     }
 
@@ -188,7 +233,19 @@ impl MychemNames {
             leaders.clone().filter(same).count()
         };
         let (level, higher) = (rivals(Ordering::Equal), rivals(Ordering::Greater));
-        let reason = if tied > 1 {
+        let reason = if let Some(family) = &self.class {
+            let named: Vec<&str> = family.iter().take(3).map(String::as_str).collect();
+            Some(
+                format!(
+                    "No MyChem record carries this name as its own; it is a word in the names of \
+                 {} different drugs, such as {}. This record scored highest of them; the \
+                 alternatives list others.",
+                    family.len(),
+                    named.join(", ")
+                )
+                .into(),
+            )
+        } else if tied > 1 {
             Some(format!("MyChem returned {tied} different drugs tied for this name.").into())
         } else if higher > 0 {
             Some(format!(
@@ -223,7 +280,7 @@ impl MychemNames {
         };
         Some(Choice {
             distinct: leaders.map(candidate).collect(),
-            unsettled: self.unfinished || tied > 1 || missing_proof,
+            unsettled: self.unfinished || tied > 1 || missing_proof || self.class.is_some(),
             ranking: ranking(self.scored, self.own),
             reason,
         })
