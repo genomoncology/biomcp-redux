@@ -1,5 +1,5 @@
 {
-  "verified": "tests/replies/drug/label-brand-ingredient/provenance.json records the live openFDA and Drugs@FDA replies of 2026-12-08 and their body hashes; openFDA held no label named Glucophage or under its application NDA020357, which Drugs@FDA lists with METFORMIN HYDROCHLORIDE. The base commit 6c875b51a answered the same command absent, exit 1 (job j57591).",
+  "verified": "tests/replies/drug/label-brand-ingredient/provenance.json records the live openFDA, Drugs@FDA, DailyMed and MyChem replies of 2026-12-08 (job j57691) and their body hashes; openFDA held no label named Glucophage or under its application NDA020357, which Drugs@FDA lists with METFORMIN HYDROCHLORIDE; the reply measured 6,102 bytes. The base commit 6c875b51a answered the same command absent, exit 1 (job j57591).",
   "live_check": "public",
   "feature": "drug-name-get",
   "story": "A brand with no openFDA label of its own, Glucophage, reads the label chosen for the ingredient its Drugs@FDA application lists, metformin hydrochloride, instead of coming back absent; the reply names Glucophage as the input, says the label is not Glucophage's own and why it opened, and is partial.",
@@ -21,9 +21,11 @@
         "/result/identity/name_resolution/input": "Glucophage",
         "/result/identity/name_resolution/basis": "brand",
         "/result/label/state": "data",
-        "/result/label/data/heading": "boxed_warning"
+        "/result/label/data/heading": "boxed_warning",
+        "/result/identity/id": "fb832474-88d9-4e29-95cd-fbc446944cc4",
+        "/result/identity/name_resolution/reason": "No openFDA label carries the name Glucophage, and none carries its Drugs@FDA application NDA020357. That application lists Glucophage with the ingredient METFORMIN HYDROCHLORIDE, so this is the label chosen for that ingredient, as `get drug \"METFORMIN HYDROCHLORIDE\" label` gives; it is not Glucophage's own label. Among its labels: chose Glumetza (fb832474-88d9-4e29-95cd-fbc446944cc4), a brand-name NDA/BLA label from its original packager; 273 other labels share this name: 1 NDA/BLA labels under the generic name, 272 generic or other labels; 203 are repackaged copies"
       },
-      "max_bytes": 8000
+      "max_bytes": 7000
     }
   ]
 }
