@@ -117,8 +117,12 @@ pub(crate) fn resolve<'a>(
             let get = super::resolve::within(cx, deadline.remaining() * 3 / 4);
             match super::resolver::record(&get, input, out) {
                 Found::Nothing => mychem(&super::resolve::within(cx, stage.remaining()), input),
-                Found::Failed(_) => {
-                    guessed = true;
+                Found::Failed(evidence) => {
+                    // Only a get that ran out of time leaves the names a guess; a source that
+                    // failed is said so by the lookups below, as before.
+                    guessed |= evidence
+                        .iter()
+                        .any(|row| row.reason == Some(Reason::DeadlineExceeded));
                     mychem(&super::resolve::within(cx, stage.remaining()), input)
                 }
                 found => found,
