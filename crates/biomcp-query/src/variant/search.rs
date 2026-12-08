@@ -6,8 +6,8 @@ use biomcp_types::VariantSearchExclusionReason as ExclusionReason;
 
 use biomcp_adapters::{clinvar, hgnc, myvariant};
 use biomcp_types::{
-    PageInfo, ReplyData, Request, Source, StepKind, VariantGet, VariantPage, VariantResolver,
-    VariantSearch,
+    PageInfo, ReplyData, Request, Source, SourceOutcome, StepKind, VariantGet, VariantPage,
+    VariantResolver, VariantSearch,
 };
 const PROTEIN_COMPONENT: &str = myvariant::components::SNPEFF.name;
 /// Discover one source-native page; a zero result remains distinct from a failed source.
@@ -20,14 +20,15 @@ pub(crate) fn discover(cx: &Ctx<'_>, query: &VariantSearch) -> Outcome {
 }
 
 /// A gene the source finds nothing for, such as the alias HER2, is searched again under the
-/// approved symbol HGNC gives it, as `get gene` resolves it, and the reply says so.
+/// approved symbol HGNC gives it, as `get gene` resolves it, and the reply says so. An alias
+/// HGNC gives to several genes, such as MLL2, is `partial` with one search per candidate.
 pub(super) fn search_gene_names<'a>(
     cx: &Ctx<'a>,
     query: &VariantSearch,
     deadline: &mut biomcp_fetch::Deadline<'a>,
 ) -> Outcome {
     let out = search(cx, query, deadline);
-    let Some(gene) = query.gene().filter(|_| query.uses_protein_selector()) else {
+    let Some(gene) = query.gene() else {
         return out;
     };
     if out.page.as_ref().is_none_or(|page| page.total != 0) || cx.fetch.disabled(Source::Hgnc) {
@@ -37,15 +38,16 @@ pub(super) fn search_gene_names<'a>(
     let started = leg.remaining();
     let named = crate::gene::named_genes(&leg, gene.as_str());
     *deadline = deadline.after_stage(started.saturating_sub(leg.remaining()));
-    let failed = named.is_err();
-    let mut source = status::source(Source::Hgnc, leg.finish(), named.as_ref().err().copied());
+    let failed = named.as_ref().err().copied();
+    let mut source = status::source(Source::Hgnc, leg.finish(), failed);
     let genes = named.map(|named| named.value).unwrap_or_default();
     let approved = match genes.as_slice() {
         [(found, _)] if !found.symbol.as_str().eq_ignore_ascii_case(gene.as_str()) => {
             found.symbol.clone()
         }
+        [_, _, ..] => return several_genes(cx, query, out, &genes, source),
         // The answer stands for the gene as typed; only HGNC's other name for it is unknown.
-        _ => return crate::gene::unchecked_name(out, gene.as_str(), failed),
+        _ => return unchecked(out, gene.as_str(), source, failed.is_some()),
     };
     if let Some(note) = crate::gene::named_note(gene.as_str(), &genes) {
         source.guide(note);
@@ -53,6 +55,52 @@ pub(super) fn search_gene_names<'a>(
     let mut again = search(cx, &query.clone().with_gene(approved), deadline);
     again.sources.insert(0, source);
     again
+}
+
+/// A zero under a gene HGNC could not be read for is not settled: the typed gene may be an alias.
+fn unchecked(out: Outcome, gene: &str, source: SourceOutcome, failed: bool) -> Outcome {
+    let mut out = crate::gene::unchecked_name(out, gene, failed);
+    if failed {
+        out.sources.insert(0, source);
+        status::item(&mut out, true, false, true);
+    }
+    out
+}
+
+/// Search nothing under a guess: name each HGNC candidate and offer the same search for it.
+fn several_genes(
+    cx: &Ctx<'_>,
+    query: &VariantSearch,
+    mut out: Outcome,
+    genes: &[(biodata::Gene, biomcp_types::Match)],
+    mut source: SourceOutcome,
+) -> Outcome {
+    let typed = query.gene().map_or("", |gene| gene.as_str());
+    let symbols: Vec<&str> = genes.iter().map(|(gene, _)| gene.symbol.as_str()).collect();
+    source.guide(format!(
+        "{typed} names {} HGNC genes: {}; this search found nothing under {typed} as typed \
+         and was not run under any of them. Search again with one.",
+        symbols.len(),
+        symbols.join(", ")
+    ));
+    let provider = if query.uses_clinvar_selector() {
+        Source::ClinVar
+    } else {
+        Source::MyVariant
+    };
+    let steps = genes.iter().map(|(gene, _)| {
+        crate::next::Step::run(
+            StepKind::Disambiguate,
+            &[provider],
+            Request::SearchVariant(query.clone().with_gene(gene.symbol.clone())),
+            cx.fresh,
+        )
+    });
+    out.next.splice(0..0, steps);
+    out.sources.insert(0, source);
+    status::item(&mut out, true, false, true);
+    status::missing(&mut out, biodata::text!("/query/gene"), Source::Hgnc, None);
+    out
 }
 
 fn search<'a>(

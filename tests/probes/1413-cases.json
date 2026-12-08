@@ -1,0 +1,93 @@
+{
+ "variant-gene-alias-search": [
+  [
+   "search",
+   "variant",
+   "--gene",
+   "ERBB2",
+   "--source",
+   "clinvar",
+   "--limit",
+   "3"
+  ],
+  [
+   "search",
+   "variant",
+   "--gene",
+   "HER2",
+   "--source",
+   "clinvar",
+   "--limit",
+   "3"
+  ],
+  [
+   "search",
+   "variant",
+   "--gene",
+   "her2",
+   "--source",
+   "clinvar",
+   "--limit",
+   "3"
+  ],
+  [
+   "search",
+   "variant",
+   "--gene",
+   "KMT2D",
+   "--source",
+   "clinvar",
+   "--limit",
+   "3"
+  ],
+  [
+   "search",
+   "variant",
+   "--gene",
+   "MLL2",
+   "--source",
+   "clinvar",
+   "--limit",
+   "3"
+  ],
+  [
+   "search",
+   "variant",
+   "--gene",
+   "CDKN2A",
+   "--protein",
+   "A148T"
+  ],
+  [
+   "search",
+   "variant",
+   "--gene",
+   "p16",
+   "--protein",
+   "A148T"
+  ],
+  [
+   "get",
+   "variant",
+   "CDKN2A A148T"
+  ],
+  [
+   "get",
+   "variant",
+   "p16 A148T"
+  ],
+  {
+   "mcp": {
+    "name": "variant",
+    "arguments": {
+     "action": "search",
+     "search": {
+      "gene": "HER2",
+      "source": "clinvar",
+      "limit": 3
+     }
+    }
+   }
+  }
+ ]
+}
