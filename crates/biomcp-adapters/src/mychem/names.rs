@@ -219,7 +219,7 @@ pub(super) fn speaking(rows: Vec<(&'static str, Component)>) -> Vec<(&'static st
         .collect()
 }
 /// The main name each source gives the row.
-fn preferred(rows: &[(&str, Component)]) -> Vec<String> {
+pub(super) fn preferred(rows: &[(&str, Component)]) -> Vec<String> {
     rows.iter()
         .flat_map(|(_, c)| {
             [

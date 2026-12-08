@@ -3029,5 +3029,22 @@
    "--source",
    "fda-drug-recall"
   ]
+ ],
+ "sq.drug-name-tie": [
+  [
+   "get",
+   "drug",
+   "dilevalol"
+  ],
+  [
+   "get",
+   "drug",
+   "DILEVALOL"
+  ],
+  [
+   "get",
+   "drug",
+   "dilevalol hydrochloride"
+  ]
  ]
 }
