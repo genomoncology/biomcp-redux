@@ -27,11 +27,19 @@ def page(total):
             'result': {'items': []}}
 
 
-def variant(*records, resolution='resolved'):
+def variant(*records, resolution='resolved', ids=()):
     return {'schema': 'biomcp.variant-card/16', 'status': 'complete', 'page': {'total': len(records)},
             'result': {'resolution': resolution, 'source': 'myvariant',
-                       'candidates': [{'record': {'namespace': 'myvariant', 'id': record}}
+                       'candidates': [{'identity': {'ids': list(ids)},
+                                       'record': {'namespace': 'unknown', 'id': record}}
                                       for record in records]}}
+
+
+def counts(*values):
+    """An aggregate reply in the shape `search adverse-event --aggregate reactions` prints."""
+    return {'schema': 'biomcp.adverse-event-page/7', 'status': 'complete',
+            'result': {'reaction_counts': {'items': [{'term': f'R{n}', 'count': value}
+                                                     for n, value in enumerate(values)]}}}
 
 
 def drug(record, name_input):
@@ -64,6 +72,13 @@ GROUPS = {
     'drug.partial': ([PARTIAL, PARTIAL], 'unsettled'),
     'drug.total-against-card': ([page(5), drug('DPT0O3T46P', 'x')], 'disagree'),
     'drug.unreadable': (['thread panicked', drug('DPT0O3T46P', 'x')], 'disagree'),
+    'drug.names-nothing': ([{'status': 'complete', 'result': {'note': 'x'}}, drug('DPT0O3T46P', 'x')],
+                           'disagree'),
+    # A record is the same when two replies share any of its IDs, here the ClinVar ID.
+    'variant.other-ids': ([variant('chr7:g.55181378C>T', ids=['rs121434569', 'clinvar:16613']),
+                           variant('CA090928', ids=['CA090928', 'clinvar:16613'])], 'agree'),
+    'ae.counts': ([counts(5, 3), counts(5, 3)], 'agree'),
+    'ae.other-counts': ([counts(5, 3), counts(6, 3)], 'disagree'),
 }
 
 

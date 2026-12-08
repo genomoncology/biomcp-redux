@@ -10,12 +10,13 @@ judged again offline with --log. Only public, keyless sources are reached: no ke
 product's environment.
 
 Each group is then judged and prints one `SQ-GROUP` line. A reply that is `complete` or `absent`
-settles the question: a page settles it by its total, a card by the record IDs it names, and
-`absent` by naming none. Any other status (partial, failed, usage) states why the question was
-not settled, so it is listed but not compared. The group disagrees when two settled ways give
+settles the question: a page settles it by its total, a count by its counted terms, a card by
+the records it names, and `absent` by naming none. A record is the same in two replies when they
+share any of its IDs. Any other status (partial, failed, usage) states why the question was not
+settled, so it is listed but not compared. The group disagrees when two settled ways give
 different totals or different records; a reply that offers candidates instead of one record
-agrees with any way whose records it includes. A way with no readable reply also fails its
-group. The last line names the disagreeing groups, and the exit is 1 when any group disagrees.
+agrees with any way it shares a record with. A way with no readable reply, or a complete reply
+that names no record the sweep can read, also fails its group. The last line names the disagreeing groups, and the exit is 1 when any group disagrees.
 
 With --record, each CLI way also records its source replies, and the folder of each group, the
 union of its ways' replies, prints at the end as a base64 tar between BEGIN-FIXTURE and
@@ -38,9 +39,9 @@ PASSED_ENVIRONMENT = ('PATH', 'LANG', 'http_proxy', 'HTTP_PROXY', 'https_proxy',
 RAW_LIMIT = 60000
 WORKERS = 4
 SETTLED = ('complete', 'absent')
-# The keys that name a card's record, most specific first; the first one a dict holds names it.
-ID_KEYS = ('returned_id', 'hgnc_id', 'accession', 'pmid', 'nct_id', 'pma_number', 'k_number',
-           'studyId', 'record', 'id')
+# The keys that name a card's record; a dict holding any of them names one record by all it holds.
+ID_KEYS = ('returned_id', 'hgnc_id', 'accession', 'pmid', 'pmcid', 'nct_id', 'pma_number', 'k_number',
+           'studyId', 'variant', 'record', 'id')
 # Parts of a card that name other records than the one asked for.
 OTHER_RECORDS = ('query', 'next', 'sources', 'problems', 'sections', 'more', 'match', 'components',
                  'attribution', 'name_resolution', 'alternatives', 'alternate_names', 'transcripts')
@@ -112,9 +113,27 @@ def page_total(reply):
     return None
 
 
+def counted(node, depth=0):
+    """The first list of counted terms in a reply, such as the reactions an aggregate counts."""
+    if isinstance(node, list) and node and all(isinstance(row, dict) and 'count' in row for row in node):
+        return tuple((row.get('term'), row['count']) for row in node)
+    children = node.values() if isinstance(node, dict) else node if isinstance(node, list) else ()
+    for child in children if depth < 4 else ():
+        found = counted(child, depth + 1)
+        if found:
+            return found
+    return ()
+
+
 def record_ids(result):
-    """The record IDs a card names at its shallowest level, and whether they are candidates."""
-    found, level, candidates = set(), [result], False
+    """The records a card names at its shallowest level, each as the set of IDs it is known by,
+    and whether they are candidates. A card that could not resolve the asked name has its records
+    in its sections."""
+    found, candidates = [], False
+    level = [result]
+    if isinstance(result, dict) and result.get('resolution') == 'unresolved':
+        level = [candidate.get('sections') for candidate in result.get('candidates') or ()
+                 if isinstance(candidate, dict)]
     while level and not found:
         deeper = []
         for node in level:
@@ -125,28 +144,38 @@ def record_ids(result):
                 continue
             if node.get('resolution') not in (None, 'resolved'):
                 candidates = True
-            key = next((key for key in ID_KEYS if node.get(key) not in (None, '')), None)
-            if key is None:
+            names = set()
+            for key in ID_KEYS:
+                value = node.get(key)
+                if isinstance(value, dict):
+                    value = value.get('id')
+                if isinstance(value, (str, int)) and value != '':
+                    names.add(str(value))
+            if not names:
                 deeper.extend(value for name, value in node.items() if name not in OTHER_RECORDS)
                 continue
-            value = node[key]
-            if isinstance(value, dict):
-                value = ':'.join(str(value[part]) for part in ('namespace', 'id') if part in value)
-            found.add(str(value))
+            # A variant also names the IDs other sources know it by.
+            identity = node.get('identity')
+            if isinstance(identity, dict):
+                names.update(str(value) for value in identity.get('ids') or () if value)
+            found.append(frozenset(names))
         level = deeper
-    return frozenset(found), candidates
+    return tuple(found), candidates
 
 
 def answer(reply):
-    """How one reply settles its question: ('total', n), ('records', ids, candidates) or
-    ('unsettled', reason). An unreadable reply is ('broken', reason)."""
+    """How one reply settles its question: ('total', n), ('records', records, candidates) or
+    ('unsettled', reason). A reply the sweep cannot read is ('broken', reason)."""
     if isinstance(reply, dict) and 'status' not in reply:
+        if isinstance(reply.get('title'), str) and 'text' in reply:
+            # An MCP fetch result echoes the asked ID, so its title names the record.
+            return ('records', (frozenset([reply['title']]),), False)
         reply = (reply.get('metadata') or {}).get('envelope', reply)
     if not isinstance(reply, dict) or not isinstance(reply.get('status'), str):
         return ('broken', 'no readable reply')
     status = reply['status']
     if status == 'absent':
-        return ('records', frozenset(), False)
+        return ('records', (), False)
     if status not in SETTLED:
         error = reply.get('error') if isinstance(reply.get('error'), dict) else {}
         missing = [row.get('reason') or row.get('source') for row in reply.get('incomplete') or ()
@@ -157,27 +186,40 @@ def answer(reply):
     total = page_total(reply)
     if total is not None and not (isinstance(result, dict) and 'candidates' in result):
         return ('total', total)
-    ids, candidates = record_ids(result)
-    return ('records', ids, candidates)
+    records, candidates = record_ids(result)
+    if not records and counted(result):
+        return ('total', counted(result))
+    if not records:
+        return ('broken', 'complete, but names no record the sweep can read')
+    return ('records', records, candidates)
 
 
 def shown(found):
     if found[0] == 'total':
+        if isinstance(found[1], tuple):
+            return 'counts ' + ','.join(f'{term}={count}' for term, count in found[1])
         return f'total {found[1]}'
     if found[0] == 'records':
-        names = ','.join(sorted(found[1])) or 'absent'
+        names = ','.join(sorted(min(record) for record in found[1])) or 'absent'
         return ('candidates ' if found[2] else '') + names
     return found[1]
 
 
+def matches(record, others):
+    return any(record & other for other in others)
+
+
 def agree(first, second):
+    """Totals agree when equal. Records agree when each names the same records, a record being
+    the same when the two share any ID; candidates agree with any way they share a record with."""
     if first[0] != second[0]:
         return False
     if first[0] == 'total':
         return first[1] == second[1]
     if first[2] or second[2]:
-        return bool(first[1] & second[1])
-    return first[1] == second[1]
+        return any(matches(record, second[1]) for record in first[1])
+    return (all(matches(record, second[1]) for record in first[1])
+            and all(matches(record, first[1]) for record in second[1]))
 
 
 def judge(name, replies):

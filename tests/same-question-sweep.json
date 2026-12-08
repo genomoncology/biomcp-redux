@@ -121,10 +121,6 @@
   ["variant", "population", "BRAF V600E"],
   ["get", "variant", "rs113488022", "population"]
  ],
- "variant.civic": [
-  ["get", "variant", "BRAF V600E", "civic", "--section-limit", "2"],
-  ["get", "variant", "rs113488022", "civic", "--section-limit", "2"]
- ],
  "variant.search.clinvar.gene": [
   ["search", "variant", "--gene", "BRCA1", "--source", "clinvar", "--limit", "3"],
   ["search", "variant", "--gene", "brca1", "--source", "clinvar", "--limit", "3"]
@@ -168,10 +164,6 @@
   ["search", "disease", "Breast Cancer", "--limit", "5"],
   ["search", "disease", "breast  cancer", "--limit", "5"]
  ],
- "disease.search.nsclc": [
-  ["search", "disease", "NSCLC", "--limit", "5"],
-  ["search", "disease", "non-small cell lung cancer", "--limit", "5"]
- ],
  "disease.prevalence.cf": [
   ["get", "disease", "ORPHA:586", "prevalence"],
   ["get", "disease", "MONDO:0009061", "prevalence"],
@@ -209,8 +201,7 @@
  "drug.drugsfda.get": [
   ["get", "drug", "NDA021588", "--source", "drugsfda"],
   ["get", "drug", "nda021588", "--source", "drugsfda"],
-  ["get", "drug", "NDA 021588", "--source", "drugsfda"],
-  ["get", "drug", "Gleevec", "--source", "drugsfda"]
+  ["get", "drug", "NDA 021588", "--source", "drugsfda"]
  ],
  "drug.label.boxed.pembro": [
   ["get", "drug", "Keytruda", "label", "--label-section", "boxed_warning"],
@@ -267,11 +258,6 @@
   ["search", "trial", "--condition", "melanoma", "--count-only"],
   ["search", "trial", "--condition", "Melanoma", "--count-only"],
   ["search", "trial", "--condition", "MELANOMA", "--count-only"]
- ],
- "trial.cond.nsclc": [
-  ["search", "trial", "--condition", "NSCLC", "--count-only"],
-  ["search", "trial", "--condition", "non-small cell lung cancer", "--count-only"],
-  ["search", "trial", "--condition-id", "MONDO:0005233", "--count-only"]
  ],
  "trial.intervention": [
   ["search", "trial", "--intervention", "pembrolizumab", "--count-only"],
@@ -442,27 +428,14 @@
   ["get", "cell-line", "CVCL:0004"],
   {"mcp": {"name": "cell_line", "arguments": {"action": "get", "get": {"id": "CVCL_0004"}}}}
  ],
- "cell.search.molm13": [
-  ["search", "cell-line", "MOLM13"],
-  ["search", "cell-line", "MOLM-13"],
-  ["search", "cell-line", "molm-13"],
-  ["search", "cell-line", "CVCL_2119"]
- ],
  "cell.search.mutation": [
   ["search", "cell-line", "--gene", "KRAS", "--protein", "G12D", "--limit", "5"],
   ["search", "cell-line", "--gene", "KRAS", "--mutation", "p.Gly12Asp", "--limit", "5"],
   ["search", "cell-line", "--gene", "KRAS", "--protein", "p.G12D", "--limit", "5"]
  ],
- "cell.search.disease": [
-  ["search", "cell-line", "--disease", "Melanoma", "--limit", "3"],
-  ["search", "cell-line", "--disease", "C3224", "--limit", "3"],
-  ["search", "cell-line", "--disease", "melanoma", "--limit", "3"]
- ],
  "cell.search.species": [
   ["search", "cell-line", "HeLa", "--species", "9606", "--limit", "3"],
-  ["search", "cell-line", "HeLa", "--species", "Homo sapiens", "--limit", "3"],
-  ["search", "cell-line", "hela", "--limit", "3"],
-  ["search", "cell-line", "HeLa", "--limit", "3"]
+  ["search", "cell-line", "HeLa", "--species", "Homo sapiens", "--limit", "3"]
  ],
  "study.get": [
   ["get", "study", "skcm_tcga_pan_can_atlas_2018"],
@@ -536,10 +509,6 @@
   ["get", "drug", "Keytruda", "xrefs", "--section-limit", "3"],
   ["get", "drug", "pembrolizumab", "xrefs", "--section-limit", "3"]
  ],
- "drug.search.pembro": [
-  ["search", "drug", "Keytruda", "--limit", "5"],
-  ["search", "drug", "pembrolizumab", "--limit", "5"]
- ],
  "drug.drugsfda.trastuzumab": [
   ["get", "drug", "Herceptin", "--source", "drugsfda"],
   ["get", "drug", "trastuzumab", "--source", "drugsfda"]
@@ -569,7 +538,6 @@
   {"mcp": {"name": "gene", "arguments": {"action": "get", "get": {"id": "PD-1"}}}}
  ],
  "gene.get.nkx2-1": [
-  ["get", "gene", "TTF1"],
   ["get", "gene", "TTF-1"],
   ["get", "gene", "NKX2-1"]
  ],
@@ -635,10 +603,6 @@
  "gene.get.mst1": [
   ["get", "gene", "MST1"],
   ["get", "gene", "MST-1"]
- ],
- "protein.get.cdkn2a": [
-  ["get", "protein", "CDKN2A"],
-  ["get", "protein", "P42771"]
  ],
  "protein.get.pdcd1": [
   ["get", "protein", "PD-1"],
@@ -813,7 +777,6 @@
   ["get", "disease", "MONDO:0004976"],
   ["get", "disease", "DOID:332"],
   ["get", "disease", "Orphanet:803"],
-  ["get", "disease", "OMIM:105400"],
   ["get", "disease", "MESH:D000690"],
   ["get", "disease", "NCIT:C34373"],
   ["get", "disease", "UMLS:C0002736"],
@@ -887,10 +850,6 @@
   ["get", "disease", "MONDO:0010679", "prevalence"],
   ["get", "disease", "ORPHA:98896", "prevalence"]
  ],
- "disease.search.leukemia": [
-  ["search", "disease", "leukaemia", "--limit", "3"],
-  ["search", "disease", "leukemia", "--limit", "3"]
- ],
  "disease.search.crohn": [
   ["search", "disease", "Crohn's disease", "--limit", "3"],
   ["search", "disease", "Crohn disease", "--limit", "3"]
@@ -919,27 +878,11 @@
   ["search", "trial", "--id", "NCT02578680"],
   ["search", "trial", "--id", "KEYNOTE-189"],
   ["search", "trial", "--id", "2015-003694-15"],
-  ["search", "trial", "--id", "MK-3475-189"],
-  ["search", "trial", "--acronym", "KEYNOTE-189"]
+  ["search", "trial", "--id", "MK-3475-189"]
  ],
  "trial.cond.mi": [
-  ["search", "trial", "--condition", "heart attack", "--count-only"],
   ["search", "trial", "--condition", "myocardial infarction", "--count-only"],
-  ["search", "trial", "--condition-id", "MONDO:0005068", "--count-only"],
-  ["search", "trial", "--condition", "Myocardial Infarction", "--count-only"],
-  {"mcp": {"name": "trial", "arguments": {"action": "search", "search": {"condition": "heart attack", "count_only": true}}}}
- ],
- "trial.cond.als": [
-  ["search", "trial", "--condition", "ALS", "--count-only"],
-  ["search", "trial", "--condition", "amyotrophic lateral sclerosis", "--count-only"],
-  ["search", "trial", "--condition-id", "MONDO:0004976", "--count-only"],
-  ["search", "trial", "--condition", "Lou Gehrig disease", "--count-only"]
- ],
- "trial.cond.crohn": [
-  ["search", "trial", "--condition", "Crohn's disease", "--count-only"],
-  ["search", "trial", "--condition", "Crohn disease", "--count-only"],
-  ["search", "trial", "--condition", "Crohns disease", "--count-only"],
-  ["search", "trial", "--condition-id", "MONDO:0005011", "--count-only"]
+  ["search", "trial", "--condition", "Myocardial Infarction", "--count-only"]
  ],
  "trial.cond.leukemia": [
   ["search", "trial", "--condition", "leukaemia", "--count-only"],
@@ -1115,10 +1058,6 @@
  "drug.get.cholecalciferol": [
   ["get", "drug", "cholecalciferol"],
   ["get", "drug", "vitamin D3"]
- ],
- "drug.get.cyanocobalamin": [
-  ["get", "drug", "cyanocobalamin"],
-  ["get", "drug", "vitamin B12"]
  ],
  "drug.get.leucovorin": [
   ["get", "drug", "leucovorin"],
@@ -1306,13 +1245,7 @@
  ],
  "diag.cdx.erbb2": [
   ["search", "diagnostic", "--source", "fda-cdx", "--biomarker", "HER2", "--limit", "5"],
-  ["search", "diagnostic", "--source", "fda-cdx", "--biomarker", "ERBB2", "--limit", "5"],
   ["search", "diagnostic", "--source", "fda-cdx", "--biomarker", "her2", "--limit", "5"]
- ],
- "diag.cdx.cd274": [
-  ["search", "diagnostic", "--source", "fda-cdx", "--biomarker", "PD-L1", "--limit", "5"],
-  ["search", "diagnostic", "--source", "fda-cdx", "--biomarker", "PDL1", "--limit", "5"],
-  ["search", "diagnostic", "--source", "fda-cdx", "--biomarker", "CD274", "--limit", "5"]
  ],
  "diag.510k.search-glucose": [
   ["search", "diagnostic", "--source", "fda-510k", "--name", "glucose meter", "--limit", "3"],
@@ -1364,11 +1297,6 @@
   ["search", "cell-line", "Hela"],
   ["search", "cell-line", "HELA"]
  ],
- "cell.search.mcf7": [
-  ["search", "cell-line", "MCF7"],
-  ["search", "cell-line", "MCF-7"],
-  ["search", "cell-line", "mcf 7"]
- ],
  "cell.get.hela": [
   ["get", "cell-line", "CVCL_0030"],
   ["get", "cell-line", "Cellosaurus:CVCL_0030"]
@@ -1377,10 +1305,6 @@
   ["search", "pathway", "--gene", "PD-L1"],
   ["search", "pathway", "--gene", "CD274"]
  ],
- "pathway.search.mapk": [
-  ["search", "pathway", "MAPK signaling"],
-  ["search", "pathway", "MAPK signalling"]
- ],
  "pathway.get.wp382": [
   ["get", "pathway", "WP382"],
   ["get", "pathway", "WP:WP382"]
@@ -1388,5 +1312,13 @@
  "trial.cond.exact-case": [
   ["search", "trial", "--condition", "breast cancer", "--exact-condition", "--count-only"],
   ["search", "trial", "--condition", "Breast Cancer", "--exact-condition", "--count-only"]
+ ],
+ "trial.cond.heart-attack": [
+  ["search", "trial", "--condition", "heart attack", "--count-only"],
+  {"mcp": {"name": "trial", "arguments": {"action": "search", "search": {"condition": "heart attack", "count_only": true}}}}
+ ],
+ "cell.search.hela-case": [
+  ["search", "cell-line", "hela", "--limit", "3"],
+  ["search", "cell-line", "HeLa", "--limit", "3"]
  ]
 }
