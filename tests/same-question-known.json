@@ -3,6 +3,14 @@
   "ticket": "1420",
   "why": "adrenaline widens to other names than epinephrine: 150,531 against 150,461."
  },
+ "ae.faers.semaglutide": {
+  "ticket": "1420",
+  "why": "semaglutide states several MyChem structures, so get drug's ranking picks the record; its names give Ozempic and Rybelsus only with bracketed qualifiers, which FAERS skips: 111,337 against 111,471 for Ozempic (main searched ChEMBL's names: 111,493 both)."
+ },
+ "ae.faers.tdxd": {
+  "ticket": "1420",
+  "why": "trastuzumab deruxtecan widens with its record's names (T-DXd, TDXd); Enhertu, a product-only name, keeps the phrase lookup's names: 14,713 against 14,711."
+ },
  "article.search.hydrocortisone": {
   "ticket": "1411",
   "why": "A ChEMBL synonym with \"#\" breaks the PubMed term for hydrocortisone: complete 0 against 4,668 for Cortef."
@@ -22,6 +30,10 @@
  "drug.get.tdxd": {
   "ticket": "1420",
   "why": "Enhertu and fam-trastuzumab deruxtecan-nxki open the product record; trastuzumab deruxtecan opens the ingredient."
+ },
+ "drug.get.trastuzumab": {
+  "ticket": "1420",
+  "why": "The names open the richest MyChem record, P188ANX8CK; the key 178101775 reads the thin Guide to Pharmacology record it names, which shares no identifier with it."
  },
  "drug.label.boxed.adalimumab": {
   "ticket": "1422",
