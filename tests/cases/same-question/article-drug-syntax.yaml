@@ -1,0 +1,71 @@
+{
+  "feature": "article-search",
+  "story": "An article search for hydrocortisone in adrenal insufficiency finds the literature, not a complete zero: the source synonyms \"Hc #1\" and \"Hc #4\" hold PubMed's earlier-search syntax, so they are left out of every widened search with the reason \"query syntax\", and a PubMed term PubMed could not run, such as a typed \"Hc #1\", fails rather than reading as zero articles. Hydrocortisone's names include Cortef and hydrocortisone, so its total holds Cortef's.",
+  "live_check": "public",
+  "verified": "Recorded live from the public sources on 2026-12-07 with scripts/same_question_sweep.py --record, at the commit before the fix and after it; the replies are their union. Before the fix the first step was complete with total 0 (PubMed answered \"Wrong subquery #1\") and the third complete with total 0. After it, hydrocortisone found 6,082 and Cortef 4,668; hydrocortisone's group also holds Cortisol, which PubMed counts beyond Cortef's two names.",
+  "replay": "same-question/article-drug-syntax",
+  "steps": [
+    {
+      "run": [
+        "search",
+        "article",
+        "--drug",
+        "hydrocortisone",
+        "--disease",
+        "adrenal insufficiency",
+        "--source",
+        "pubmed",
+        "--limit",
+        "3"
+      ],
+      "expect": {
+        "/status": "complete",
+        "/page/total": 6082,
+        "/sources/0/notices/0/names": {
+          "includes": "Cortef",
+          "excludes": "Hc #1"
+        },
+        "/sources/0/notices/0/message": "Searched the names stated by chembl record CHEMBL389621. Left out 2 of 114 names: \"Hc #1\" (query syntax), \"Hc #4\" (query syntax). Left out 82 of 114 names, past the drug_search_name_limit setting.",
+        "/sources/2/source": "pubmed",
+        "/sources/2/state": "ok",
+        "/sources/2/count": 6082
+      }
+    },
+    {
+      "run": [
+        "search",
+        "article",
+        "--drug",
+        "Cortef",
+        "--disease",
+        "adrenal insufficiency",
+        "--source",
+        "pubmed",
+        "--limit",
+        "3"
+      ],
+      "expect": {
+        "/status": "complete",
+        "/page/total": 4668
+      }
+    },
+    {
+      "run": [
+        "search",
+        "article",
+        "Hc #1",
+        "--exact-term",
+        "--source",
+        "pubmed",
+        "--limit",
+        "3"
+      ],
+      "expect": {
+        "/status": "failed",
+        "/sources/0/source": "pubmed",
+        "/sources/0/state": "failed",
+        "/sources/0/reason": "bad-reply"
+      }
+    }
+  ]
+}
