@@ -1,5 +1,5 @@
 //! PGx discovery keeps CPIC pairs and ClinPGx annotations in separate replies.
-use super::{finish, next, page_info};
+use super::{finish, names, next, page_info};
 use crate::{Ctx, Outcome, status};
 use biomcp_adapters::{clinpgx, cpic};
 use biomcp_fetch::Leg;
@@ -26,12 +26,10 @@ pub(crate) fn search(cx: &Ctx<'_>, query: &PgxSearch) -> Outcome {
     out
 }
 
-/// Most other names tried, one CPIC request each, after the typed name finds no pair.
-const OTHER_NAMES: usize = 4;
-
-/// CPIC lists each drug under one name, so a brand or abbreviation such as Adrucil or 5-FU
-/// finds no pair. When the typed name finds none, the drug's other names, as trial and article
-/// search widen them, are tried in turn, and the reply names the one that answered.
+/// CPIC lists each drug under one name, so a brand, salt form or abbreviation such as Plavix,
+/// Coumadin or 5-FU finds no pair. When the typed name finds none, CPIC's drug list is asked for
+/// all the drug's other names at once, and the reply names the one CPIC lists; when none is
+/// listed, the reply lists the names tried.
 fn other_names<'a>(
     cx: &Ctx<'a>,
     deadline: biomcp_fetch::Deadline<'a>,
@@ -44,37 +42,37 @@ fn other_names<'a>(
     if !empty || query.offset() != 0 {
         return (out, consumed);
     }
-    let asked = out.sources.len();
-    let mut lookup = deadline;
-    let resolved = crate::drug::search_names::bounded(&mut lookup, |lookup| {
-        crate::drug::search_names::resolve(
-            cx,
-            drug,
-            &mut out,
-            lookup,
-            crate::drug::search_names::any,
-        )
-    });
-    let others = resolved
-        .names
-        .iter()
-        .filter(|name| !name.as_str().eq_ignore_ascii_case(drug.as_str()))
-        .take(OTHER_NAMES);
-    for name in others {
-        let leg = cx.fetch.leg(&cpic::SPEC, lookup).fresh(cx.fresh);
+    let leg = cx.fetch.leg(&cpic::SPEC, deadline).fresh(cx.fresh);
+    let mut widened = names::widen(cx, deadline, drug, Some(&leg));
+    let lookups = std::mem::take(&mut widened.lookups.sources);
+    status::append(&mut out.problems, std::mem::take(&mut widened.lookups.problems));
+    if let Some(name) = widened.cpic_name() {
         let (mut found, found_consumed, none) = pairs(leg, &query.with_drug(name.clone()));
-        if !none && found.status() != Status::Failed {
-            if let Some(source) = found.sources.first_mut() {
-                source.guide(format!(
+        if let Some(source) = found.sources.first_mut()
+            && found.status() != Status::Failed
+        {
+            source.guide(if none {
+                format!(
+                    "CPIC lists no pair under \"{drug}\"; it lists this drug as \"{name}\", \
+                     one of the drug's other names, and holds no pair for it."
+                )
+            } else {
+                format!(
                     "CPIC lists no pair under \"{drug}\"; it lists this drug as \"{name}\", \
                      one of the drug's other names, and these are its pairs."
-                ));
-            }
-            found.sources.splice(0..0, out.sources.drain(asked..));
-            status::append(&mut found.problems, std::mem::take(&mut out.problems));
-            return (found, found_consumed);
+                )
+            });
         }
+        found.sources.splice(0..0, lookups);
+        status::append(&mut found.problems, std::mem::take(&mut out.problems));
+        return (found, found_consumed);
     }
+    let read = status::source(Source::Cpic, leg.finish(), widened.error);
+    if let Some(row) = out.sources.first_mut() {
+        status::retain_source_state(row, &read);
+    }
+    out.sources.extend(lookups);
+    widened.none_found(&mut out, 0, Source::Cpic, drug, "CPIC lists no pair");
     (out, consumed)
 }
 
@@ -155,25 +153,43 @@ fn clinical(
     let mut refusals = biomcp_adapters::Refusal::None;
     // ClinPGx matches drug names case-sensitively; CPIC's case-insensitive drug match supplies
     // the ClinPGx accession when it knows the drug, and otherwise the name goes as typed.
-    let mut lookup = None;
+    let mut cpic_leg = None;
     let chemical = match query.drug() {
         Some(drug) if query.variant().is_none() && !cx.fetch.disabled(Source::Cpic) => {
-            let cpic_leg = cx.fetch.leg(&cpic::SPEC, deadline).fresh(cx.fresh);
-            let chemical = match cpic::clinpgx_drug(&cpic_leg, drug.as_str()) {
-                Ok(chemical) => chemical,
-                Err(error) => {
-                    return (
-                        finish(cpic_leg, Err(error), body(vec![], 0), Source::Cpic),
-                        0,
-                    );
+            let leg = cx.fetch.leg(&cpic::SPEC, deadline).fresh(cx.fresh);
+            match cpic::clinpgx_drug(&leg, drug.as_str()) {
+                Ok(chemical) => {
+                    cpic_leg = Some(leg);
+                    chemical
                 }
-            };
-            lookup = Some(status::source(Source::Cpic, cpic_leg.finish(), None));
-            chemical
+                Err(error) => {
+                    return (finish(leg, Err(error), body(vec![], 0), Source::Cpic), 0);
+                }
+            }
         }
         _ => None,
     };
-    let reply = clinpgx::search(&leg, query, chemical.as_ref()).map(|rows| {
+    let mut reply = clinpgx::search(&leg, query, chemical.as_ref());
+    // A brand or synonym ClinPGx does not list finds nothing; its other names are tried.
+    let mut widened = None;
+    let mut answered_as = None;
+    if let Some(drug) = query.drug()
+        && chemical.is_none()
+        && query.variant().is_none()
+        && matches!(&reply, Ok(rows) if rows.value.is_empty())
+    {
+        let found = names::widen(cx, deadline, drug, cpic_leg.as_ref());
+        if let Some((other, name)) = found.clinpgx(&leg, query) {
+            answered_as = other.is_ok().then_some(name);
+            reply = other;
+        }
+        widened = Some(found);
+    }
+    let lookup = cpic_leg.map(|cpic_leg| {
+        let error = widened.as_ref().and_then(|found| found.error);
+        status::source(Source::Cpic, cpic_leg.finish(), error)
+    });
+    let reply = reply.map(|rows| {
         refusals = rows.refusals;
         problems = rows.problems;
         total = rows.value.len() as u64;
@@ -197,5 +213,22 @@ fn clinical(
         }
     }
     status::append(&mut out.problems, problems);
+    if let Some(mut found) = widened
+        && let Some(drug) = query.drug()
+    {
+        out.sources.splice(0..0, std::mem::take(&mut found.lookups.sources));
+        status::append(&mut out.problems, std::mem::take(&mut found.lookups.problems));
+        let at = out.sources.len() - 1;
+        if let Some(name) = &answered_as {
+            if let Some(row) = out.sources.get_mut(at) {
+                row.guide(format!(
+                    "ClinPGx lists no annotation under \"{drug}\"; the drug's other name \
+                     \"{name}\" finds these."
+                ));
+            }
+        } else if answered && total == 0 {
+            found.none_found(&mut out, at, Source::ClinPgx, drug, "ClinPGx lists no annotation");
+        }
+    }
     (out, consumed)
 }

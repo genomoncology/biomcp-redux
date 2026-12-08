@@ -3,6 +3,7 @@ use biomcp_types::ReplyBody;
 mod annotations;
 mod annotations_record;
 mod clinpgx_identity;
+mod names;
 mod next;
 mod search;
 use crate::{Ctx, Outcome, status};
