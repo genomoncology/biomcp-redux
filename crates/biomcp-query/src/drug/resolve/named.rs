@@ -87,12 +87,6 @@ fn resolve_parts_from(
     let mut seen = std::collections::BTreeSet::new();
     candidates.retain(|(_, header)| seen.insert(header.id.to_string()));
     let Some((_, selected)) = candidates.first() else {
-        if products
-            && product.is_none()
-            && let Some(outs) = label_brand_parts(cx, queries, unsettled, &mut discovery)
-        {
-            return outs;
-        }
         return vec![match product {
             Some(product) => cber::unresolved(cx, query, product, discovery),
             None => unresolved(query, discovery),
@@ -137,26 +131,6 @@ fn resolve_parts_from(
             out
         })
         .collect()
-}
-
-/// A brand no openFDA label carries reads its Drugs@FDA ingredient's label, once.
-fn label_brand_parts(
-    cx: &Ctx<'_>,
-    queries: &[DrugGet],
-    unsettled: &mut bool,
-    discovery: &mut Outcome,
-) -> Option<Vec<Outcome>> {
-    let query = queries
-        .first()
-        .filter(|query| query.source() == DrugSource::OpenfdaLabel)?;
-    let brand = crate::drug::label_brand::ingredient(cx, query, discovery)?;
-    let renamed = brand.queries(queries)?;
-    Some(
-        resolve_parts_from(cx, &renamed, unsettled, false)
-            .into_iter()
-            .map(|out| brand.explain(query, out))
-            .collect(),
-    )
 }
 
 fn disclose_name_source(

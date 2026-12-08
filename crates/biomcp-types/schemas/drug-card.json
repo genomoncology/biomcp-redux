@@ -602,6 +602,13 @@
           ],
           "description": "Exact name choice, ranking rule and bounded alternative commands; omitted for native ID calls."
         },
+        "route": {
+          "description": "The routes of administration openFDA states for the label, such as ORAL or TOPICAL;\nopenFDA label reads only.",
+          "items": {
+            "$ref": "#/$defs/Reply_Text"
+          },
+          "type": "array"
+        },
         "source": {
           "$ref": "#/$defs/Reply_DrugSource",
           "description": "The single source responsible for this header."

@@ -1,5 +1,5 @@
-//! Say when the label a name chose is not the whole answer: a name that matched several brands
-//! only by prefix, or an asked section the chosen label lacks while other labels under the same
+//! Say when the label a name chose is not the whole answer: a name that matched brands only by
+//! prefix, or an asked section the chosen label lacks while other labels under the same
 //! name carry it (minoxidil's oral tablets carry a boxed warning; its topical labels do not).
 use super::label_choice;
 use super::resolve::{Rank, within};
@@ -19,7 +19,8 @@ pub(super) fn settle(
     candidates: &[(Rank, DrugHeader)],
     out: &mut Outcome,
 ) {
-    if label_choice::prefixed(candidates).is_some_and(|names| names.len() > 1) {
+    // A label found by brand prefix is another product's label (Glucotrol XL for Glucotrol).
+    if label_choice::prefixed(candidates).is_some() {
         partial(
             out,
             biodata::text!("/result/identity/name_resolution/reason"),
@@ -162,7 +163,11 @@ fn carriers(
         .iter_mut()
         .find(|s| s.source == Source::OpenfdaLabel)
     {
-        source.notices.extend(attempt.notices);
+        for notice in attempt.notices {
+            if !source.notices.contains(&notice) {
+                source.notices.push(notice);
+            }
+        }
     }
     matches!(read, Ok(true)).then_some(found)
 }

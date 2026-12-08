@@ -37,13 +37,9 @@ impl LabelFallback {
             let original = applications(cx, input, true, evidence)?;
             match original.as_slice() {
                 [application] => {
-                    return read_brand(
-                        &within(cx, deadline.remaining()),
-                        queries,
-                        input,
-                        application,
-                        evidence,
-                    );
+                    let cx = &within(cx, deadline.remaining());
+                    return read_brand(cx, queries, input, application, evidence)
+                        .or_else(|| crate::drug::label_brand::read(cx, queries, application));
                 }
                 [] => {
                     self.research_names =

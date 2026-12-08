@@ -1,0 +1,29 @@
+{
+  "verified": "tests/replies/drug/label-brand-ingredient/provenance.json records the live openFDA and Drugs@FDA replies of 2026-12-08 and their body hashes; openFDA held no label named Glucophage or under its application NDA020357, which Drugs@FDA lists with METFORMIN HYDROCHLORIDE. The base commit 6c875b51a answered the same command absent, exit 1 (job j57591).",
+  "live_check": "public",
+  "feature": "drug-name-get",
+  "story": "A brand with no openFDA label of its own, Glucophage, reads the label chosen for the ingredient its Drugs@FDA application lists, metformin hydrochloride, instead of coming back absent; the reply names Glucophage as the input, says the label is not Glucophage's own and why it opened, and is partial.",
+  "replay": "drug/label-brand-ingredient",
+  "steps": [
+    {
+      "run": [
+        "get",
+        "drug",
+        "Glucophage",
+        "label",
+        "--label-section",
+        "boxed_warning"
+      ],
+      "exit": 0,
+      "expect": {
+        "/status": "partial",
+        "/incomplete/0/at": "/result/identity/name_resolution/reason",
+        "/result/identity/name_resolution/input": "Glucophage",
+        "/result/identity/name_resolution/basis": "brand",
+        "/result/label/state": "data",
+        "/result/label/data/heading": "boxed_warning"
+      },
+      "max_bytes": 8000
+    }
+  ]
+}
