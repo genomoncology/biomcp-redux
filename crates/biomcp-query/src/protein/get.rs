@@ -256,6 +256,13 @@ fn genes(
     let named = crate::gene::named_genes(hgnc_leg, text).map_err(|e| (Source::Hgnc, e))?;
     status::append(&mut out.problems, named.problems);
     let mut genes = named.value;
+    if genes.is_empty()
+        && let Some((form, found)) =
+            crate::gene::respelled(hgnc_leg, text).map_err(|e| (Source::Hgnc, e))?
+    {
+        protein.notice(crate::gene::respelled_note(text, &form, &found));
+        return Ok(found.into_iter().map(|(gene, _)| gene).collect());
+    }
     if genes.is_empty() && UniProtIsoform::new(text.to_ascii_uppercase()).is_none() {
         protein.asked = true;
         genes =

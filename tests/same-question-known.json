@@ -71,14 +71,6 @@
   "ticket": "1420",
   "why": "Klor-Con widens to other names than potassium chloride: 70 recalls against 56."
  },
- "gene.get.mst1": {
-  "ticket": "1421",
-  "why": "get gene MST-1 is absent; MST1 opens HGNC:7380."
- },
- "gene.get.myc": {
-  "ticket": "1421",
-  "why": "get gene cMYC is absent; c-Myc, C-MYC and MYC open HGNC:7553."
- },
  "gene.get.ncbigene": {
   "ticket": "1417",
   "why": "NCBIGene:7157 is absent; 7157 opens HGNC:11998."

@@ -218,18 +218,39 @@ struct Synonyms<'a> {
 
 impl Synonyms<'_> {
     fn resolve(&mut self, hgnc_leg: &biomcp_fetch::Leg<'_>, item: &mut GeneItem) {
-        let (Some(leg), biomcp_types::GeneInput::Text(text), Some(GeneResolution::NotFound {})) =
-            (&self.leg, &item.input, &item.answer)
+        let (biomcp_types::GeneInput::Text(text), Some(GeneResolution::NotFound {})) =
+            (&item.input, &item.answer)
         else {
             return;
         };
-        self.used = true;
         let text = text.as_str();
-        let genes = match crate::gene::uniprot_synonyms(hgnc_leg, leg, text) {
-            Ok(genes) => genes,
-            Err(error) => {
-                self.error = Some(error);
+        let (genes, note) = match crate::gene::respelled(hgnc_leg, text) {
+            Ok(Some((form, genes))) => {
+                let note = crate::gene::respelled_note(text, &form, &genes);
+                (genes, note)
+            }
+            // The typed name read cleanly; a failed second spelling leaves it absent and says so.
+            Err(_) => {
+                self.notes.push(format!(
+                    "HGNC could not be read for another spelling of {text}; it stays absent as typed."
+                ));
                 return;
+            }
+            Ok(None) => {
+                let Some(leg) = &self.leg else {
+                    return;
+                };
+                self.used = true;
+                match crate::gene::uniprot_synonyms(hgnc_leg, leg, text) {
+                    Ok(genes) => {
+                        let note = crate::gene::synonym_note(text, &genes);
+                        (genes, note)
+                    }
+                    Err(error) => {
+                        self.error = Some(error);
+                        return;
+                    }
+                }
             }
         };
         let answer = match genes.as_slice() {
@@ -253,7 +274,7 @@ impl Synonyms<'_> {
                     .collect(),
             },
         };
-        self.notes.push(crate::gene::synonym_note(text, &genes));
+        self.notes.push(note);
         item.answer = Some(answer);
         item.status = crate::status::item_status(true, false, false);
     }

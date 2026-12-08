@@ -1,7 +1,8 @@
 //! One rule for every command that takes a gene name (1421): look the name up in HGNC first,
 //! as `get gene` does, then search the approved symbol, offer every candidate of an ambiguous
 //! alias, or say the lookup failed, in the same words everywhere. A name HGNC does not list at
-//! all, such as HER1, is tried against UniProt's human gene-name synonyms (PM, 2026-12-08).
+//! all, such as HER1, is tried first in one other spelling (cMYC as MYC, MST-1 as MST1), then
+//! against UniProt's human gene-name synonyms (PM, 2026-12-08).
 use biodata::{Gene, GeneSymbol, MatchKind};
 use biomcp_adapters::{hgnc, uniprot};
 use biomcp_fetch::{Deadline, Find, KeyKind, Leg, RequestError};
@@ -81,6 +82,17 @@ pub(crate) fn gene_name<'a>(
         status::append(problems, named.problems);
         named.value
     });
+    let mut respelling = None;
+    if matches!(&named, Ok(genes) if genes.is_empty()) {
+        match respelled(&leg, text) {
+            Ok(Some((form, genes))) => {
+                respelling = Some(respelled_note(text, &form, &genes));
+                named = Ok(genes);
+            }
+            Ok(None) => {}
+            Err(error) => named = Err(error),
+        }
+    }
     let mut synonyms = None;
     if matches!(&named, Ok(genes) if genes.is_empty()) && !cx.fetch.disabled(Source::UniProt) {
         let names = cx.fetch.leg(&uniprot::SPEC, *deadline).fresh(cx.fresh);
@@ -120,8 +132,8 @@ pub(crate) fn gene_name<'a>(
             ));
             GeneName::Unknown
         }
-        _ if by_uniprot => {
-            source.guide(synonym_note(text, genes));
+        _ if by_uniprot || respelling.is_some() => {
+            source.guide(respelling.unwrap_or_else(|| synonym_note(text, genes)));
             one_or_several(genes)
         }
         [_] => {
@@ -146,6 +158,53 @@ fn one_or_several(genes: &[(Gene, Match)]) -> GeneName {
     match genes {
         [(gene, _)] => GeneName::One(Box::new(gene.clone())),
         _ => GeneName::Several(genes.iter().map(|(gene, _)| gene.symbol.clone()).collect()),
+    }
+}
+
+/// The one other spelling HGNC is asked for, when the name as typed names no gene, and the
+/// genes it names: hyphens and spaces dropped (MST-1 as MST1), then a leading c dropped before a
+/// symbol (cMYC and c-MYC as MYC). Letter case is already ignored by the HGNC lookup.
+pub(crate) fn respelled(
+    hgnc_leg: &Leg<'_>,
+    text: &str,
+) -> Result<Option<(String, Vec<(Gene, Match)>)>, RequestError> {
+    let joined: String = text
+        .chars()
+        .filter(|ch| *ch != '-' && !ch.is_whitespace())
+        .collect();
+    let mut forms = Vec::new();
+    if !joined.eq_ignore_ascii_case(text) {
+        forms.push(joined.clone());
+    }
+    if let Some(rest) = joined.strip_prefix(['c', 'C'])
+        && rest.starts_with(|ch: char| ch.is_ascii_alphabetic())
+        && rest.len() > 1
+    {
+        forms.push(rest.to_owned());
+    }
+    for form in forms {
+        let genes = super::named_genes(hgnc_leg, &form)?.value;
+        if !genes.is_empty() {
+            return Ok(Some((form, genes)));
+        }
+    }
+    Ok(None)
+}
+
+/// Say which spelling of a name HGNC matched, and for which gene or genes.
+pub(crate) fn respelled_note(text: &str, form: &str, genes: &[(Gene, Match)]) -> String {
+    let symbols: Vec<&str> = genes.iter().map(|(gene, _)| gene.symbol.as_str()).collect();
+    match symbols.as_slice() {
+        [symbol] => format!(
+            "HGNC does not list {text}; spelled {form}, it names {symbol}, so this answer is for \
+             {symbol}."
+        ),
+        _ => format!(
+            "HGNC does not list {text}; spelled {form}, it names {} HGNC genes: {}; ask again \
+             with one of them.",
+            symbols.len(),
+            symbols.join(", ")
+        ),
     }
 }
 

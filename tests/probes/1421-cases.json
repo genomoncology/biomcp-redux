@@ -233,5 +233,70 @@
     "3"
    ]
   ]
+ },
+ "gene-spelling": {
+  "agree": "record",
+  "ways": [
+   [
+    "get",
+    "gene",
+    "MYC"
+   ],
+   [
+    "get",
+    "gene",
+    "cMYC"
+   ],
+   [
+    "get",
+    "gene",
+    "c-MYC"
+   ],
+   [
+    "get",
+    "gene",
+    "c-Myc"
+   ],
+   [
+    "get",
+    "gene",
+    "MST1"
+   ],
+   [
+    "get",
+    "gene",
+    "MST-1"
+   ],
+   [
+    "get",
+    "protein",
+    "MYC"
+   ],
+   [
+    "get",
+    "protein",
+    "cMYC"
+   ],
+   [
+    "search",
+    "variant",
+    "--gene",
+    "MYC",
+    "--source",
+    "clinvar",
+    "--limit",
+    "3"
+   ],
+   [
+    "search",
+    "variant",
+    "--gene",
+    "c-MYC",
+    "--source",
+    "clinvar",
+    "--limit",
+    "3"
+   ]
+  ]
  }
 }
