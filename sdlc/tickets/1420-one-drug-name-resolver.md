@@ -31,3 +31,7 @@ A typed drug name is resolved once, to one record, by one resolver that `get dru
 ## Defers
 
 - Defers: label ranking that needs a clinical reviewer (1414 holds the factual part).
+
+## Added from the 1410 review
+
+Since 1410, MyChem's all-digit records are readable, and for pembrolizumab, Keytruda, atezolizumab, Tecentriq, durvalumab and dupilumab the top-scored record is now the thin Guide to Pharmacology entry: pembrolizumab's cross-references fall from 24 to 3 (no DrugBank, ChEMBL, RxNorm, UNII or NCI Thesaurus IDs), atezolizumab loses its ATC code, and brand names carry HTML entities (`Keytruda&reg;`). Among MyChem records for the same drug, the resolver merges or prefers the record with the richest identifiers, and names are HTML-decoded. Release-blocking: these six names must show at least main-before-1410's identifiers.
