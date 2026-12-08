@@ -1,0 +1,18 @@
+{
+  "method": "GET",
+  "source": "openfda-label",
+  "url": "https://dailymed.nlm.nih.gov/dailymed/services/v2/spls.json?drug_name=Female%20Stimulant",
+  "exchanges": [
+    {
+      "fetched": 1796743602,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 51,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"data": [{"spl_version": 1, "published_date": "Feb 23, 2026", "title": "FEMALE STIMULANT (ACONITICUM ACIDUM, CIS-, APIS VENENUM PURUM, AQUILEGIA VULGARIS, BOVISTA, CYPRIPEDIUM PUBESCENS, ESTRADIOL, FAECALIS (ALKALIGENES), FOLLICULINUM, FUNICULUS UMBILICALIS SUIS, GLANDULA SUPRARENALIS SUIS, HEART (SUIS), HYDRASTIS CANADENSIS, HYPOPHYSIS SUIS, KREOSOTUM, LACHESIS MUTUS, LILIUM TIGRINUM, MAGNESIA PHOSPHORICA, MERCURIUS SOLUBILIS, MUTABILE BACILLUS (BACH), OOPHORINUM (SUIS), PETROSELINUM SATIVUM, PINEAL GLAND (SUIS), PLACENTA TOTALIS SUIS, PROGESTERONE, SEPIA, TESTOSTERONE, UTERUS (SUIS)) LIQUID [DESERET BIOLOGICALS, INC.]", "setid": "0d4b8cbf-8f57-43ca-a904-c69d9056c865"}, {"spl_version": 5, "published_date": "May 29, 2025", "title": "FEMALE STIMULANT (LILIUM TIGRINUM, BOVISTA, CYPRIPEDIUM PUBESCENS, HYDRASTIS CANADENSIS, PETROSELINUM SATIVUM, AQUILEGIA VULGARIS, FUNICULUS UMBILICALIS SUIS, GLANDULA SUPRARENALIS SUIS, HEART (SUIS), KREOSOTUM, OOPHORINUM (SUIS), UTERUS (SUIS), FOLLICULINUM, LACHESIS MUTUS, MAGNESIA PHOSPHORICA, MERCURIUS SOLUBILIS, SEPIA, PINEAL GLAND (SUIS), HYPOPHYSIS SUIS, ACONITICUM ACIDUM CIS-, APIS VENENUM PURUM, ESTRADIOL, PROGESTERONE, TESTOSTERONE, PLACENTA TOTALIS SUIS, FAECALIS (ALKALIGENES), MUTABILE BACILLUS (BACH)) LIQUID [DESERET BIOLOGICALS, INC.]", "setid": "18d072ec-93e1-4e20-82db-98e80b81c363"}], "metadata": {"db_published_date": "Dec 07, 2026 11:07:36PM EST", "elements_per_page": 100, "current_url": "https://dailymed.nlm.nih.gov/dailymed/services/v2/spls.json?drug_name=Female%20Stimulant", "next_page_url": "null", "total_elements": 2, "total_pages": 1, "current_page": 1, "previous_page": "null", "previous_page_url": "null", "next_page": "null"}}
+      }
+    }
+  ]
+}

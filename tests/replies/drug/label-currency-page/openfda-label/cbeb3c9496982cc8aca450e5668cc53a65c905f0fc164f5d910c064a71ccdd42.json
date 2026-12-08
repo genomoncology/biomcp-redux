@@ -1,0 +1,18 @@
+{
+  "method": "GET",
+  "source": "openfda-label",
+  "url": "https://dailymed.nlm.nih.gov/dailymed/services/v2/spls.json?setid=afad858e-064f-454d-be78-da1501ffe853",
+  "exchanges": [
+    {
+      "fetched": 1796743603,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 30,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"data": [{"spl_version": 4, "published_date": "Oct 07, 2024", "title": "BIO CO-ENZYME PHASE (CARDUUS MARIANUS, ASCORBICUM ACIDUM, CYSTEINUM, NATRUM OXALACETICUM, NICOTINAMIDUM, PULSATILLA (PRATENSIS), PYRIDOXINUM HYDROCHLORICUM, RIBOFLAVINUM, THIAMINUM HYDROCHLORICUM, ALPHA-KETOGLUTARICUM ACIDUM, ALPHA-LIPOICUM ACIDUM, CERIUM OXALICUM, CITRICUM ACIDUM, FUMARICUM ACIDUM, MAGNESIUM OROTICUM DIHYDRICUM, MALICUM ACIDUM, NADIDUM, NATRUM PYRUVICUM, PANTOTHENIC ACID, SUCCINICUM ACIDUM, ADRENALINUM, ADENOSINUM TRIPHOSPHORICUM DINATRUM, HEPAR SULPHURIS CALCAREUM, SULPHUR, ACONITICUM ACIDUM, CIS-,) LIQUID [DESERET BIOLOGICALS, INC.]", "setid": "afad858e-064f-454d-be78-da1501ffe853"}], "metadata": {"db_published_date": "Dec 07, 2026 11:07:36PM EST", "elements_per_page": 100, "current_url": "https://dailymed.nlm.nih.gov/dailymed/services/v2/spls.json?setid=afad858e-064f-454d-be78-da1501ffe853", "next_page_url": "null", "total_elements": 1, "total_pages": 1, "current_page": 1, "previous_page": "null", "previous_page_url": "null", "next_page": "null"}}
+      }
+    }
+  ]
+}

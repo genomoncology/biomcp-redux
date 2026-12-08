@@ -1,0 +1,18 @@
+{
+  "method": "GET",
+  "source": "openfda-label",
+  "url": "https://dailymed.nlm.nih.gov/dailymed/services/v2/spls.json?setid=ddf7fc46-95b7-44b4-b7ca-96a066a3fa2b",
+  "exchanges": [
+    {
+      "fetched": 1796743603,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 30,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"data": [{"spl_version": 5, "published_date": "Oct 30, 2024", "title": "LUNGEX II (GINKGO BILOBA, COLON (SUIS), LUNG (SUIS), PANCREAS SUIS, GERMANIUM SESQUIOXIDE, CUPRUM METALLICUM, MANGANUM METALLICUM, STANNUM METALLICUM, ALPHA-KETOGLUTARICUM ACIDUM, CITRICUM ACIDUM, FUMARICUM ACIDUM, MALIC ACID, PYRUVIC ACID, SUCCINICUM ACIDUM, NAPHTHOQUINONE, ARSENICUM METALLICUM, CALCAREA CARBONICA, ACONITICUM ACIDUM, CIS, NATRUM OXALACETICUM, PHOSPHORUS) LIQUID [ENERGIQUE, INC.]", "setid": "ddf7fc46-95b7-44b4-b7ca-96a066a3fa2b"}], "metadata": {"db_published_date": "Dec 07, 2026 11:07:36PM EST", "elements_per_page": 100, "current_url": "https://dailymed.nlm.nih.gov/dailymed/services/v2/spls.json?setid=ddf7fc46-95b7-44b4-b7ca-96a066a3fa2b", "next_page_url": "null", "total_elements": 1, "total_pages": 1, "current_page": 1, "previous_page": "null", "previous_page_url": "null", "next_page": "null"}}
+      }
+    }
+  ]
+}

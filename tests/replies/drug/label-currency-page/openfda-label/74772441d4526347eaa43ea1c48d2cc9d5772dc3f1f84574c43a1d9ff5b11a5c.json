@@ -1,0 +1,18 @@
+{
+  "method": "GET",
+  "source": "openfda-label",
+  "url": "https://dailymed.nlm.nih.gov/dailymed/services/v2/spls.json?drug_name=Kidnex%20IV",
+  "exchanges": [
+    {
+      "fetched": 1796743601,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 137,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"data": [{"spl_version": 1, "published_date": "Mar 02, 2026", "title": "KIDNEX IV (GINKGO BILOBA, ALPHA-KETOGLUTARICUM ACIDUM, CITRICUM ACIDUM, FUMARICUM ACIDUM, MALICUM ACIDUM, PYRUVIC ACID, SUCCINICUM ACIDUM, ARGENTUM METALLICUM, AURUM METALLICUM, CUPRUM METALLICUM, GERMANIUM SESQUIOXIDE, MERCURIUS VIVUS, NUX VOMICA, KIDNEY (SUIS), LYMPH NODE (SUIS), NAPHTHOCHINONUM, NATRUM OXALACETICUM, PHOSPHORUS, URINARY BLADDER (SUIS), ACONITICUM ACIDUM, CIS-) LIQUID [ENERGIQUE, INC.]", "setid": "23de6b8e-7622-4ba6-89f7-37bd151687e2"}, {"spl_version": 3, "published_date": "Nov 17, 2025", "title": "KIDNEX IV (GINKGO BILOBA, ALPHA-KETOGLUTARICUM ACIDUM, CITRICUM ACIDUM, FUMARICUM ACIDUM, MALICUM ACIDUM, PYRUVIC ACID, SUCCINICUM ACIDUM, ARGENTUM METALLICUM, AURUM METALLICUM, CUPRUM METALLICUM, GERMANIUM SESQUIOXIDE, MERCURIUS VIVUS, NUX VOMICA, KIDNEY (SUIS), LYMPH NODE (SUIS), NAPHTHOCHINONUM, NATRUM OXALACETICUM, PHOSPHORUS, URINARY BLADDER (SUIS), ACONITICUM ACIDUM, CIS-) LIQUID [ENERGIQUE, INC.]", "setid": "121eb51a-befe-47ea-85c6-d77e8c7e5864"}], "metadata": {"db_published_date": "Dec 07, 2026 11:07:36PM EST", "elements_per_page": 100, "current_url": "https://dailymed.nlm.nih.gov/dailymed/services/v2/spls.json?drug_name=Kidnex%20IV", "next_page_url": "null", "total_elements": 2, "total_pages": 1, "current_page": 1, "previous_page": "null", "previous_page_url": "null", "next_page": "null"}}
+      }
+    }
+  ]
+}
