@@ -12,8 +12,8 @@
   "why": "trastuzumab deruxtecan widens with its record's names (T-DXd, TDXd); Enhertu, a product-only name, keeps the phrase lookup's names: 14,713 against 14,711."
  },
  "article.search.hydrocortisone": {
-  "ticket": "1411",
-  "why": "A ChEMBL synonym with \"#\" breaks the PubMed term for hydrocortisone: complete 0 against 4,668 for Cortef."
+  "ticket": "1420",
+  "why": "Since 1411, hydrocortisone widens from ChEMBL to 30 names, Cortisol among them, and Cortef from its label to two: 6,082 against 4,668."
  },
  "drug.get.imatinib-codes": {
   "ticket": "1420",

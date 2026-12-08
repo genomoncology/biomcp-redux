@@ -22,6 +22,8 @@ mod recall;
 mod resolve;
 mod resolver;
 pub(crate) mod search_names;
+#[cfg(test)]
+mod search_names_tests;
 pub(crate) mod signals;
 pub(crate) mod who;
 mod who_eml;

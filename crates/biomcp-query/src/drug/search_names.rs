@@ -14,11 +14,9 @@ use biomcp_types::{
 /// phrase query; a name get pages free text until a page holds an exact name.
 pub(crate) const NAME_ROWS: u32 = 50;
 pub(crate) const UNFINISHED: &str = "name lookup unfinished";
-/// Lookups never spend more than two fifths of what is left, so the search keeps the rest: with the
-/// 20-second default budget that is the 8-second default lookup (1420).
-const LOOKUP_SHARE: (u32, u32) = (2, 5);
-/// Why a search's names came from the fallback lookup: the record get drug opens was not
-/// reached in time, so the names may not be the drug's own (1420).
+/// Fifths of what is left lookups may spend: 8 of the default 20 seconds (1420).
+const LOOKUP_FIFTHS: u32 = 2;
+/// Why names came from the fallback: get drug's record was not reached in time (1420).
 pub(crate) const GUESSED: &str = "name lookup ran out of time";
 /// Most names sent to a provider that takes one request per name, under its request pacing.
 const NAME_REQUESTS: usize = 4;
@@ -52,8 +50,7 @@ pub(super) enum Found {
     Unknown,
 }
 
-/// Run lookups under the `drug_name_lookup_seconds` setting, at most two fifths of what is left,
-/// charging only what they spent.
+/// Run lookups under `drug_name_lookup_seconds`, charging only what they spent.
 pub(crate) fn bounded<'a, T>(
     cx: &Ctx<'a>,
     deadline: &mut Deadline<'a>,
@@ -61,7 +58,7 @@ pub(crate) fn bounded<'a, T>(
 ) -> T {
     let share = cx
         .drug_name_lookup
-        .min(deadline.remaining() * LOOKUP_SHARE.0 / LOOKUP_SHARE.1);
+        .min(deadline.remaining() * LOOKUP_FIFTHS / 5);
     let mut lookup = deadline.child(share);
     let started = lookup.remaining();
     let value = run(&mut lookup);
@@ -115,8 +112,7 @@ pub(crate) fn resolve<'a>(
         let started = stage.remaining();
         let lookup = super::resolve::within(cx, deadline.remaining());
         let found = if source == DrugSource::Mychem {
-            // The get keeps a quarter of the share for the phrase lookup's names, which answer
-            // when the get finds nothing, or as a guess when it ran out of time.
+            // A quarter of the share stays for the phrase names, the fallback when the get fails.
             let get = super::resolve::within(cx, deadline.remaining() * 3 / 4);
             let (found, timed_out) = super::resolver::record(&get, input, out);
             guessed |= timed_out;
@@ -199,11 +195,7 @@ fn unexpanded(
 /// The names a phrase read states. Product rows and stereo forms are not separate drugs, and
 /// product rows give no names when the drug has rows of its own.
 pub(super) fn phrase_found(cx: &Ctx<'_>, read: super::resolver::PhraseRead) -> Found {
-    let super::resolver::PhraseRead {
-        input,
-        result,
-        parent,
-    } = read;
+    let (input, result, parent) = (read.input, read.result, read.parent);
     let input = &input;
     let error = result.as_ref().err().copied();
     let mapped = match result {
@@ -583,17 +575,25 @@ pub(crate) fn one_request_each(input: Option<&Text>, names: &[Text]) -> Vec<Text
 
 /// Source names are literal terms inside a native Boolean group.
 pub(crate) fn alternatives(names: &[Text], input: &Text) -> Text {
+    group(names, input, |name| {
+        name.replace('\\', "\\\\").replace('"', "\\\"")
+    })
+}
+
+/// PubMed has no escape inside a phrase and ends the phrase at any quote, which would leak the
+/// rest of the name into the Boolean term. It reads punctuation inside a phrase as a space, so a
+/// quote becomes one, and a backslash stays as written.
+pub(crate) fn pubmed_alternatives(names: &[Text], input: &Text) -> Text {
+    group(names, input, |name| name.replace('"', " "))
+}
+
+fn group(names: &[Text], input: &Text, literal: impl Fn(&str) -> String) -> Text {
     let mut names = names.to_vec();
     // A provider's reply is cached by its request, so the order must not depend on the typed name.
     names.sort_by_key(lowered);
     let terms: Vec<_> = names
         .iter()
-        .map(|name| {
-            format!(
-                "\"{}\"",
-                name.as_str().replace('\\', "\\\\").replace('"', "\\\"")
-            )
-        })
+        .map(|name| format!("\"{}\"", literal(name.as_str())))
         .collect();
     Text::new(&format!("({})", terms.join(" OR "))).unwrap_or_else(|_| input.clone())
 }
