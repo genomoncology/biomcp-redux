@@ -506,6 +506,10 @@ pub(super) const ALLOWED: &[(&str, &str)] = &[
         "Find every match in synthetic long extracted lines at the private PMA summary passage cut, which a recorded document cannot shape on demand.",
     ),
     (
+        "crates/biomcp-query/src/drug/search_names_tests.rs",
+        "Keep a quote inside a drug name's phrase in the private Boolean name group, for PubMed and the escaping providers, which no recorded drug synonym reaches.",
+    ),
+    (
         "crates/biomcp-query/tests/gene_resolution.rs",
         "Mutate isolated cache freshness and preserve a local bundle failure under an API-only short command deadline.",
     ),
