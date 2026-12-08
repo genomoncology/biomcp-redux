@@ -21,6 +21,8 @@ pub(crate) mod purple_book;
 mod recall;
 mod resolve;
 pub(crate) mod search_names;
+#[cfg(test)]
+mod search_names_tests;
 pub(crate) mod signals;
 pub(crate) mod who;
 mod who_eml;

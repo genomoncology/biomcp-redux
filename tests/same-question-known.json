@@ -40,8 +40,8 @@
   "why": "Coumadin widens to other names than warfarin: 2,678 against 2,622."
  },
  "article.search.hydrocortisone": {
-  "ticket": "1411",
-  "why": "A ChEMBL synonym with \"#\" breaks the PubMed term for hydrocortisone: complete 0 against 4,668 for Cortef."
+  "ticket": "1420",
+  "why": "Since 1411, hydrocortisone widens from ChEMBL to 30 names, Cortisol among them, and Cortef from its label to two: 6,082 against 4,668."
  },
  "drug.get.imatinib-codes": {
   "ticket": "1420",
