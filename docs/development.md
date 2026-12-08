@@ -92,7 +92,7 @@ A calibration that hits the cap before all selected mutants finish is incomplete
 
 ## Publish an approved release
 
-Before tagging, date the release in the commit to be tagged: the first heading of `CHANGELOG.md` reads `## VERSION (YYYY-MM-DD)` and `CITATION.cff` carries `date-released: 'YYYY-MM-DD'` with the same date. The tag workflow refuses a release without both.
+Date the release before selecting the main commit for [qualification](../release/qualification.md), so the commit that is qualified, rehearsed and tagged is the same: the first heading of `CHANGELOG.md` reads `## VERSION (YYYY-MM-DD)` and `CITATION.cff` carries `date-released: 'YYYY-MM-DD'` with the same date. The tag workflow refuses a release without both.
 
 Before pushing the tag, run this from the checkout of the exact commit to be tagged:
 
