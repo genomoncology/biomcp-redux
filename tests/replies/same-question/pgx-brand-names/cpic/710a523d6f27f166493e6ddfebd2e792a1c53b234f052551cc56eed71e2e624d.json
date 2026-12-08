@@ -4,11 +4,11 @@
   "url": "https://api.cpicpgx.org/v1/pair_view?select=%2A&drugname=imatch.%5Ewarfarin%24&order=pairid.asc&limit=5&offset=0",
   "exchanges": [
     {
-      "fetched": 1796700081,
+      "fetched": 1796706101,
       "status": 206,
       "content_type": "application/json; charset=utf-8",
       "content_range": "0-4/7",
-      "delay_ms": 229,
+      "delay_ms": 103,
       "retry_after_ms": null,
       "body": {
         "kind": "json",

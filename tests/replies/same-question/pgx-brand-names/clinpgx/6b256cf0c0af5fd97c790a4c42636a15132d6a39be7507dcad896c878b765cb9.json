@@ -4,10 +4,10 @@
   "url": "https://api.clinpgx.org/v1/data/clinicalAnnotation?relatedChemicals.accessionId=PA449053&view=min",
   "exchanges": [
     {
-      "fetched": 1796700091,
+      "fetched": 1796706107,
       "status": 200,
       "content_type": "application/json; charset=utf-8",
-      "delay_ms": 494,
+      "delay_ms": 191,
       "retry_after_ms": null,
       "body": {
         "kind": "json",

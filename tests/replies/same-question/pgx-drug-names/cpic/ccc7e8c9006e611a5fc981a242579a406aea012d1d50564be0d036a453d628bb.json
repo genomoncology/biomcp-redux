@@ -4,11 +4,11 @@
   "url": "https://api.cpicpgx.org/v1/pair_view?select=%2A&drugname=imatch.%5EAdrucil%24&order=pairid.asc&limit=5&offset=0",
   "exchanges": [
     {
-      "fetched": 1796419667,
+      "fetched": 1796706092,
       "status": 200,
       "content_type": "application/json; charset=utf-8",
       "content_range": "*/0",
-      "delay_ms": 480,
+      "delay_ms": 293,
       "retry_after_ms": null,
       "body": {
         "kind": "json",

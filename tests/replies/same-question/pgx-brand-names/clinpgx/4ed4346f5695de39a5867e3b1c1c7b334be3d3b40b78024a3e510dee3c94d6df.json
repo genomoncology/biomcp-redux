@@ -4,10 +4,10 @@
   "url": "https://api.clinpgx.org/v1/data/clinicalAnnotation?relatedChemicals.name=acetaminophen&view=min",
   "exchanges": [
     {
-      "fetched": 1796700094,
+      "fetched": 1796706123,
       "status": 200,
       "content_type": "application/json; charset=utf-8",
-      "delay_ms": 523,
+      "delay_ms": 184,
       "retry_after_ms": null,
       "body": {
         "kind": "json",

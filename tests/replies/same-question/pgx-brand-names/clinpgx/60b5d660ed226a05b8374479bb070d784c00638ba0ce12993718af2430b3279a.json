@@ -4,10 +4,10 @@
   "url": "https://api.clinpgx.org/v1/data/clinicalAnnotation?relatedChemicals.name=paracetamol&view=min",
   "exchanges": [
     {
-      "fetched": 1796700095,
+      "fetched": 1796706113,
       "status": 404,
       "content_type": "application/json; charset=utf-8",
-      "delay_ms": 230,
+      "delay_ms": 324,
       "retry_after_ms": null,
       "body": {
         "kind": "json",

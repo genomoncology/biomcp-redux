@@ -4,11 +4,11 @@
   "url": "https://api.cpicpgx.org/v1/drug?select=clinpgxid&name=imatch.%5ECoumadin%24&limit=2",
   "exchanges": [
     {
-      "fetched": 1796700093,
+      "fetched": 1796706108,
       "status": 200,
       "content_type": "application/json; charset=utf-8",
       "content_range": "*/*",
-      "delay_ms": 227,
+      "delay_ms": 147,
       "retry_after_ms": null,
       "body": {
         "kind": "json",

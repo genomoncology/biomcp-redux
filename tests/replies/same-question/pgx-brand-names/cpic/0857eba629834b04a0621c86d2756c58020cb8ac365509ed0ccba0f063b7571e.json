@@ -4,11 +4,11 @@
   "url": "https://api.cpicpgx.org/v1/pair_view?select=%2A&drugname=imatch.%5EPlavix%24&order=pairid.asc&limit=5&offset=0",
   "exchanges": [
     {
-      "fetched": 1796700080,
+      "fetched": 1796706091,
       "status": 200,
       "content_type": "application/json; charset=utf-8",
       "content_range": "*/0",
-      "delay_ms": 232,
+      "delay_ms": 333,
       "retry_after_ms": null,
       "body": {
         "kind": "json",

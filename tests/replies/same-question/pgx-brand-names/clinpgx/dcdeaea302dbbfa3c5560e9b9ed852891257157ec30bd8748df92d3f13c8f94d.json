@@ -4,10 +4,10 @@
   "url": "https://api.clinpgx.org/v1/data/clinicalAnnotation?relatedChemicals.name=Coumadin&view=min",
   "exchanges": [
     {
-      "fetched": 1796700093,
+      "fetched": 1796706108,
       "status": 404,
       "content_type": "application/json; charset=utf-8",
-      "delay_ms": 237,
+      "delay_ms": 303,
       "retry_after_ms": null,
       "body": {
         "kind": "json",
