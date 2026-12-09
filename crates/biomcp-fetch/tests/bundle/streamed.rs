@@ -136,3 +136,86 @@ fn a_stored_set_over_the_held_ceiling_copies_from_an_older_cache() {
     assert_eq!(rows.len(), 1);
     assert_eq!(info.bytes, u64::from(size));
 }
+
+/// Each `<i>` row takes a tenth of a second to check, as a large XML part does in a debug build.
+#[derive(Debug, Deserialize)]
+struct Slow {
+    symbol: String,
+}
+impl Row for Slow {
+    fn stream_xml(
+        xml: &mut dyn BufRead,
+        emit: &mut dyn FnMut(Option<String>),
+    ) -> Result<(), biomcp_fetch::BadReply> {
+        for line in xml.lines() {
+            let line = line.map_err(|_| biomcp_fetch::BadReply)?;
+            if let Some(symbol) = line
+                .strip_prefix("<i>")
+                .and_then(|l| l.strip_suffix("</i>"))
+            {
+                std::thread::sleep(ROW_CHECK);
+                emit(Some(format!("{{\"symbol\":\"{symbol}\"}}")));
+            }
+        }
+        Ok(())
+    }
+    fn keys(&self) -> Keys {
+        Keys {
+            exact: vec![(KeyKind::Symbol, self.symbol.clone().into())],
+            words: Vec::new(),
+        }
+    }
+}
+const ROW_CHECK: Duration = Duration::from_millis(100);
+
+/// The sync time limit holds while a streamed part is checked, not only after it (1429): a
+/// 30-row part that takes three seconds to check stops soon after a half-second limit, with
+/// `deadline-exceeded`.
+#[test]
+fn a_streamed_part_check_stops_at_the_sync_time_limit() {
+    let server = support::Server::new();
+    let dir = tempfile::tempdir().unwrap();
+    let fetch = Fetch::open(FetchConfig {
+        cache: Some(dir.path().join("cache.sqlite")),
+        sync_budget: Duration::from_millis(500),
+        ..Default::default()
+    })
+    .unwrap();
+    // A padding line wider than the reader's buffer makes each row need a fresh read.
+    let padding = format!("<skip>{}</skip>\n", "x".repeat(16 * 1024));
+    let xml: String = (0..30)
+        .map(|n| format!("{padding}<i>G{n}</i>\n"))
+        .collect();
+    let body = gzip(xml.as_bytes());
+    let parts: &'static [BundlePart] = Box::leak(Box::new([BundlePart {
+        name: "xml",
+        path: "/all.xml.gz",
+        format: Some(RowFormat::StreamedXml {
+            max_bytes: 1024 * 1024,
+            max_decoded_bytes: xml.len() as u64,
+        }),
+    }]));
+    let slow = BundleSet::<Slow> {
+        spec: server.spec(&QUOTA, KeyUse::None),
+        name: "streamed-slow",
+        parts,
+        format: RowFormat::Tsv,
+        fresh: Freshness::Days(1),
+        row: PhantomData,
+    };
+    let started = std::time::Instant::now();
+    std::thread::scope(|scope| {
+        let call = scope.spawn(|| fetch.sync_set(&slow));
+        reply(&server, &body);
+        assert!(matches!(
+            call.join().unwrap(),
+            Err(biomcp_fetch::RequestError::Source(e))
+                if e.reason == biomcp_types::Reason::DeadlineExceeded
+        ));
+    });
+    assert!(
+        started.elapsed() < ROW_CHECK * 20,
+        "the check ran on past the time limit: {:?}",
+        started.elapsed()
+    );
+}
