@@ -84,11 +84,13 @@ pub(in crate::drug) fn search(cx: &Ctx<'_>, query: &DrugSearch) -> Outcome {
         widen::Start::Answered => return out,
     };
     let leg = cx.fetch.leg(&source::SPEC, deadline).fresh(cx.fresh);
+    // Without a widened group the typed name, if any, is sent as typed.
+    let typed = query.query().map(crate::drug::search_names::as_typed);
     let result = match (widened.as_mut(), query.query()) {
         (Some(saved), Some(_)) => widened_page(&leg, query, saved),
         _ => source::search(
             &leg,
-            query.query(),
+            typed.as_ref(),
             query.applicant(),
             query.limit(),
             query.offset(),

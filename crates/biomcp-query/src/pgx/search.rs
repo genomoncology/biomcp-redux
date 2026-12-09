@@ -18,7 +18,8 @@ pub(crate) fn search(cx: &Ctx<'_>, query: &PgxSearch) -> Outcome {
     };
     let leg = cx.fetch.leg(spec, deadline).fresh(cx.fresh);
     let (mut out, consumed) = match source {
-        PgxSource::Cpic => other_names(cx, deadline, query, pairs(leg, query)),
+        // CPIC is asked the typed name first; the drug's other names follow when it lists none.
+        PgxSource::Cpic => other_names(cx, deadline, query, pairs(leg, &typed(query))),
         PgxSource::Clinpgx => clinical(cx, deadline, leg, query),
     };
     out.next = next::steps_with(&Request::SearchPgx(query.clone()), &mut out, Some(consumed));
@@ -86,7 +87,13 @@ fn header(query: &PgxSearch) -> PgxSearchHeader {
     }
 }
 
-fn pairs(leg: Leg<'_>, query: &PgxSearch) -> (Outcome, u32, bool) {
+/// The search as typed: ClinPGx and CPIC are asked the typed name, or CPIC's accession for it,
+/// before the drug's other names.
+fn typed(query: &PgxSearch) -> biomcp_types::ResolvedSearch<PgxSearch> {
+    crate::drug::search_names::typed_search(query.clone())
+}
+
+fn pairs(leg: Leg<'_>, query: &biomcp_types::ResolvedSearch<PgxSearch>) -> (Outcome, u32, bool) {
     let gene = query.gene().zip(query.gene_context());
     let header = header(query);
     let body = |items: Vec<_>, total| {
@@ -108,7 +115,7 @@ fn pairs(leg: Leg<'_>, query: &PgxSearch) -> (Outcome, u32, bool) {
                 page,
                 items,
             }
-            .with_query(query.clone())
+            .with_query(PgxSearch::clone(query))
         }
     };
     let mut consumed = 0;
@@ -171,7 +178,7 @@ fn clinical(
         }
         _ => None,
     };
-    let mut reply = clinpgx::search(&leg, query, chemical.as_ref());
+    let mut reply = clinpgx::search(&leg, &typed(query), chemical.as_ref());
     // A brand or synonym ClinPGx does not list finds nothing; its other names are tried.
     let widened = names::clinpgx_widen(
         cx,

@@ -1,11 +1,11 @@
 //! Substitute source-stated drug names without changing the caller's other filters.
 use crate::{Ctx, Outcome, drug::search_names};
 use biodata::Text;
-use biomcp_types::{SourceNotice, TrialSearch};
+use biomcp_types::{ResolvedSearch, SourceNotice, TrialSearch};
 
 /// The registry request, and which typed terms it replaced.
 pub(super) struct Expanded {
-    pub query: TrialSearch,
+    pub query: ResolvedSearch<TrialSearch>,
     pub inputs: Vec<Text>,
     pub failed: bool,
 }
@@ -17,8 +17,10 @@ pub(super) fn expand<'a>(
     out: &mut Outcome,
     deadline: &mut biomcp_fetch::Deadline<'a>,
 ) -> Expanded {
+    // An exact-term search, a page token's continuation and a disabled registry send the
+    // terms as typed; every other request takes the resolver's terms below.
     let mut expanded = Expanded {
-        query: query.clone(),
+        query: search_names::typed_search(query.clone()),
         inputs: Vec::new(),
         failed: false,
     };

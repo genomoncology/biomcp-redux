@@ -4,11 +4,11 @@ use biodata::{NcbiGeneId, Text};
 
 use biomcp_adapters::{litsense, pubtator};
 use biomcp_fetch::Deadline;
-use biomcp_types::{ArticleItem, ArticleKey, ArticleSearch, ArticleSource, Source};
+use biomcp_types::{ArticleItem, ArticleKey, ArticleSearch, ArticleSource, ResolvedSearch, Source};
 /// Literal gene input and words remain separate from HGNC's resolved entity join.
 pub(super) fn litsense<'a>(
     cx: &Ctx<'a>,
-    query: &ArticleSearch,
+    query: &ResolvedSearch<ArticleSearch>,
     deadline: Deadline<'a>,
 ) -> ResultLeg {
     let leg = cx.fetch.leg(&litsense::SPEC, deadline).fresh(cx.fresh);
@@ -42,7 +42,7 @@ pub(super) fn litsense<'a>(
 }
 pub(super) fn pubtator<'a>(
     cx: &Ctx<'a>,
-    query: &ArticleSearch,
+    query: &ResolvedSearch<ArticleSearch>,
     entrez: Option<NcbiGeneId>,
     deadline: Deadline<'a>,
 ) -> ResultLeg {
@@ -72,7 +72,7 @@ pub(super) fn pubtator<'a>(
         .copied()
         .or_else(|| result.as_ref().ok().and_then(|r| r.error));
     let mut outcome = status::source(Source::PubTator, leg.finish(), error);
-    outcome.term = Text::new(&term).ok();
+    outcome.term = Text::new(term.as_str()).ok();
     let dropped = result.as_ref().is_ok_and(|reply| reply.short);
     let items = match result {
         Ok(reply) => {

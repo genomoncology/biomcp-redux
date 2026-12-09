@@ -36,7 +36,10 @@ impl AdverseEventSearch {
     }
     /// Check the escaped whole native query after replacing only drug spellings.
     /// The names are the drug resolver's (1420).
-    pub fn with_literal_drugs(&self, names: &[crate::SearchName]) -> Result<Self, QueryInvalid> {
+    pub fn with_literal_drugs(
+        &self,
+        names: &[crate::SearchName],
+    ) -> Result<crate::ResolvedSearch<Self>, QueryInvalid> {
         let mut fields = self.0.clone();
         fields.drug = names
             .iter()
@@ -46,6 +49,6 @@ impl AdverseEventSearch {
         fields.expand_drug_names = false;
         fields.exact_term = true;
         fields.name_snapshot = None;
-        Self::try_from(fields)
+        Self::try_from(fields).map(crate::ResolvedSearch::stated)
     }
 }

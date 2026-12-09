@@ -30,7 +30,15 @@ pub(super) fn search(cx: &Ctx<'_>, q: &DrugSearch) -> Outcome {
     let leg = cx.fetch.leg(&source::SPEC, deadline).fresh(cx.fresh);
     let result = match widened.as_mut() {
         Some(saved) => widened_page(&leg, q, saved),
-        None => source::search(&leg, q),
+        // The search sends its typed name, or none, as typed: no other names were looked up.
+        None => {
+            let typed: Vec<_> = q
+                .query()
+                .map(super::search_names::as_typed)
+                .into_iter()
+                .collect();
+            source::search_names(&leg, q, &typed)
+        }
     };
     let error = result.as_ref().err().copied();
     if let Ok(page) = result {

@@ -152,7 +152,7 @@ pub fn window_notice(capped: bool) -> String {
 /// Search typed article selectors with the original provider word composition.
 pub fn search_query(
     leg: &Leg<'_>,
-    query: &biomcp_types::ArticleSearch,
+    query: &biomcp_types::ResolvedSearch<biomcp_types::ArticleSearch>,
 ) -> (Result<Search, RequestError>, String) {
     let term = query
         .gene()

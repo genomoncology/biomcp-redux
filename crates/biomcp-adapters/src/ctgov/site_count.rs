@@ -69,7 +69,7 @@ impl Study {
 /// Count the facilities of every matched trial and keep the `limit` most.
 pub fn site_count(
     leg: &Leg<'_>,
-    query: &TrialSearch,
+    query: &biomcp_types::ResolvedSearch<TrialSearch>,
     gene: Option<&str>,
     conditions: &[Text],
 ) -> Result<TrialSiteCounts, RequestError> {

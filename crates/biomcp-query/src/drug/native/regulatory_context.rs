@@ -24,9 +24,11 @@ pub(super) fn attach(cx: &Ctx<'_>, query: &DrugGet, deadline: Deadline<'_>, out:
     };
     let limit = query.section_limit().unwrap_or(10);
     let leg = cx.fetch.leg(&drugsfda::SPEC, deadline).fresh(cx.fresh);
+    // The opened record's own name is the resolver's name for the drug.
+    let names = crate::drug::search_names::stated(vec![name]);
     let reply = drugsfda::search(
         &leg,
-        Some(&name),
+        names.first(),
         None,
         limit,
         query.section_offset().unwrap_or(0),

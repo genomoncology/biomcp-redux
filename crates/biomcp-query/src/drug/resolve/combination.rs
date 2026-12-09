@@ -143,7 +143,11 @@ fn ingredients(cx: &Ctx<'_>, query: &DrugGet, parts: &[String]) -> bool {
         };
         let (Ok(get), Ok(search)) = (
             query.with_name(name.clone()),
-            DrugSearch::named(name, DrugSource::Mychem, super::super::search_names::NAME_ROWS),
+            DrugSearch::named(
+                name,
+                DrugSource::Mychem,
+                super::super::search_names::NAME_ROWS,
+            ),
         ) else {
             return false;
         };

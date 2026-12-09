@@ -48,18 +48,30 @@ fn never_usage(queries: &[DrugGet], outcomes: Vec<Outcome>, fresh: bool) -> Vec<
     outcomes
         .into_iter()
         .enumerate()
-        .map(|(index, out)| match queries.get(index).or(queries.first()) {
-            Some(query) if matches!(out.body, ReplyData::Usage(_)) => absent(query, &out, fresh),
-            _ => out,
-        })
+        .map(
+            |(index, out)| match queries.get(index).or(queries.first()) {
+                Some(query) if matches!(out.body, ReplyData::Usage(_)) => {
+                    absent(query, &out, fresh)
+                }
+                _ => out,
+            },
+        )
         .collect()
 }
 
 fn absent(query: &DrugGet, unresolved: &Outcome, fresh: bool) -> Outcome {
     let mut out = fork(unresolved, DrugCard::into_reply(query.clone(), None));
     let selected = query.source();
-    let asked: Vec<String> = out.sources.iter().map(|row| row.source.text().to_string()).collect();
-    if !out.sources.iter().any(|row| row.source == selected.source()) {
+    let asked: Vec<String> = out
+        .sources
+        .iter()
+        .map(|row| row.source.text().to_string())
+        .collect();
+    if !out
+        .sources
+        .iter()
+        .any(|row| row.source == selected.source())
+    {
         out.sources.push(biomcp_adapters::registry::outcome(
             selected.source(),
             biomcp_types::SourceStatus::Ok,

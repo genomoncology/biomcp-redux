@@ -5,7 +5,7 @@ use biomcp_fetch::{Deadline, RequestError};
 use biomcp_types::{
     ArticleItem, ArticleKey, ArticleSearch, ArticleSource, Source, SourceOutcome, SourceState,
 };
-use biomcp_types::{ReplyBody, SearchName};
+use biomcp_types::{ReplyBody, ResolvedSearch, SearchName};
 use std::time::Duration;
 pub(super) struct ResultLeg {
     pub(super) dropped: bool,
@@ -108,7 +108,8 @@ fn retry_typed<'a>(
             all = false;
             continue;
         }
-        let batch = [(result.source, query.clone())];
+        // The provider refused the resolver's names, so the typed term alone is sent.
+        let batch = [(result.source, search_names::typed_search(query.clone()))];
         if let Some(mut typed) = fetch_batch(cx, &batch, resolved, *deadline, prepared).pop() {
             *deadline = deadline.after_stage(typed.elapsed);
             typed
@@ -160,7 +161,7 @@ fn grouped(source: ArticleSource) -> bool {
 }
 fn fetch_batch<'a>(
     cx: &Ctx<'a>,
-    batch: &[(ArticleSource, ArticleSearch)],
+    batch: &[(ArticleSource, ResolvedSearch<ArticleSearch>)],
     resolved: &super::term::Resolved,
     start: Deadline<'a>,
     prepared: &mut Option<PreparedLitvar<'a>>,
@@ -267,13 +268,16 @@ fn note_overlapping_counts(out: &mut Outcome, results: &[ResultLeg]) {
 fn drug_queries(
     query: &ArticleSearch,
     names: &[SearchName],
-) -> Vec<(ArticleSource, ArticleSearch)> {
+) -> Vec<(ArticleSource, ResolvedSearch<ArticleSearch>)> {
+    // The resolver left the term as typed (fewer than two names), or LitVar, which searches a
+    // variant and takes no drug term, is asked: the term is sent as typed.
+    let typed = || search_names::typed_search(query.clone());
     query
         .sources()
         .iter()
         .flat_map(|source| {
             if names.len() < 2 {
-                return vec![(*source, query.clone())];
+                return vec![(*source, typed())];
             }
             match source {
                 ArticleSource::Pubmed | ArticleSource::Europepmc | ArticleSource::Pubtator => {
@@ -282,13 +286,12 @@ fn drug_queries(
                     } else {
                         search_names::alternatives
                     };
-                    let expanded = query.drug_name_input().map_or_else(
-                        || query.clone(),
-                        |input| query.with_drug_term(&group(names, input)),
-                    );
+                    let expanded = query
+                        .drug_name_input()
+                        .map_or_else(typed, |input| query.with_drug_term(&group(names, input)));
                     vec![(*source, expanded)]
                 }
-                ArticleSource::Litvar => vec![(*source, query.clone())],
+                ArticleSource::Litvar => vec![(*source, typed())],
                 ArticleSource::SemanticScholar | ArticleSource::Litsense => {
                     search_names::one_request_each(query.drug_name_input(), names)
                         .into_iter()
@@ -348,7 +351,7 @@ fn resolve_rows<'a>(
 }
 fn pubmed_search<'a>(
     cx: &Ctx<'a>,
-    query: &ArticleSearch,
+    query: &ResolvedSearch<ArticleSearch>,
     names: &[String],
     deadline: Deadline<'a>,
 ) -> ResultLeg {
@@ -402,7 +405,11 @@ fn pubmed_search<'a>(
         error,
     }
 }
-fn europe_search<'a>(cx: &Ctx<'a>, query: &ArticleSearch, deadline: Deadline<'a>) -> ResultLeg {
+fn europe_search<'a>(
+    cx: &Ctx<'a>,
+    query: &ResolvedSearch<ArticleSearch>,
+    deadline: Deadline<'a>,
+) -> ResultLeg {
     let leg = cx.fetch.leg(&europepmc::SPEC, deadline).fresh(cx.fresh);
     let start = leg.remaining();
     let (result, term) = europepmc::search_query(&leg, query);

@@ -27,6 +27,8 @@ mod proof;
 mod proof_support;
 #[path = "ratchets/reasons.rs"]
 mod reasons;
+#[path = "ratchets/resolver_proof.rs"]
+mod resolver_proof;
 #[path = "ratchets/source.rs"]
 mod source;
 #[path = "ratchets/source_declaration_proof.rs"]

@@ -14,7 +14,7 @@ impl TrialSearch {
         text: Option<crate::SearchName>,
         interventions: Vec<crate::SearchName>,
         keywords: Vec<crate::SearchName>,
-    ) -> Self {
+    ) -> crate::ResolvedSearch<Self> {
         let mut next = self.clone();
         next.0.query = text.map(|term| term.text().clone());
         next.0.intervention = interventions
@@ -22,7 +22,7 @@ impl TrialSearch {
             .map(|term| term.text().clone())
             .collect();
         next.0.keyword = keywords.iter().map(|term| term.text().clone()).collect();
-        next
+        crate::ResolvedSearch::stated(next)
     }
     /// Substitute the variant and criteria terms the registry is sent.
     pub fn with_variant_terms(&self, variant: Option<Text>, criteria: Option<Text>) -> Self {
@@ -36,5 +36,12 @@ impl TrialSearch {
         let mut next = self.clone();
         next.0.exact_term = true;
         next
+    }
+}
+
+impl crate::ResolvedSearch<TrialSearch> {
+    /// The same resolved drug terms, with the variant and criteria terms the registry is sent.
+    pub fn with_variant_terms(&self, variant: Option<Text>, criteria: Option<Text>) -> Self {
+        self.keeping_drugs(|query| query.with_variant_terms(variant, criteria))
     }
 }

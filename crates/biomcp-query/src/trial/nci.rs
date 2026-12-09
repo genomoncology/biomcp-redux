@@ -49,7 +49,8 @@ pub(super) fn search(cx: &Ctx<'_>, q: &TrialSearch) -> Outcome {
         return out;
     };
     let leg = cx.fetch.leg(&nci::SPEC, deadline).fresh(cx.fresh);
-    let mut params = nci::parameters(q);
+    // NCI search takes no name group, so its terms are sent as typed and the reply says so.
+    let mut params = nci::parameters(&crate::drug::search_names::typed_search(q.clone()));
     if let Some(condition) = condition {
         params.insert(
             2,

@@ -97,10 +97,12 @@ fn search<'a>(
         ctgov::search_query(&leg, &widened.query, gene.as_deref(), conditions);
     let changed = !expanded.inputs.is_empty() || !widened.notices.is_empty();
     let typed_only = changed && crate::drug::search_names::rejected(result.as_ref().err());
+    // The registry refused the resolver's names, so the typed terms alone are sent.
+    let typed = crate::drug::search_names::typed_search(query.clone());
     if typed_only {
-        (result, search_notices) = ctgov::search_query(&leg, query, gene.as_deref(), conditions);
+        (result, search_notices) = ctgov::search_query(&leg, &typed, gene.as_deref(), conditions);
     }
-    let searched = if typed_only { query } else { &widened.query };
+    let searched = if typed_only { &typed } else { &widened.query };
     let rejected = request_rejected(result.as_ref().err());
     let generic_rejected = search_notices.is_empty() && rejected;
     let version = version_and_sponsor_notice(
@@ -153,7 +155,7 @@ fn search<'a>(
 }
 fn version_and_sponsor_notice(
     leg: &biomcp_fetch::Leg<'_>,
-    searched: &TrialSearch,
+    searched: &biomcp_types::ResolvedSearch<TrialSearch>,
     gene: Option<&str>,
     conditions: &[biodata::Text],
     result: &Result<ctgov::SearchPage, biomcp_fetch::RequestError>,

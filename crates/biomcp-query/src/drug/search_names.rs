@@ -175,6 +175,18 @@ pub(crate) fn as_typed(name: &Text) -> SearchName {
     SearchName::stated(name.clone())
 }
 
+/// A search whose drug terms go to the source as typed (1426): the caller asked for exact
+/// terms, the query names no drug, the source takes no other names, a page continues terms
+/// already sent, or the provider refused the resolver's names. The one reviewed escape from
+/// `ResolvedSearch`; each caller says which case it is.
+#[expect(
+    clippy::disallowed_methods,
+    reason = "The drug resolver's one escape for terms sent as typed (1426)"
+)]
+pub(crate) fn typed_search<Q>(query: Q) -> biomcp_types::ResolvedSearch<Q> {
+    biomcp_types::ResolvedSearch::as_typed(query)
+}
+
 /// Say why the term stayed as typed, when a source failed or stated several structures, and
 /// why the record read did not settle, when it did not.
 fn unexpanded(
