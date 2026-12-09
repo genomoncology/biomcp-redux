@@ -97,8 +97,7 @@ fn search<'a>(
         ctgov::search_query(&leg, &widened.query, gene.as_deref(), conditions);
     let changed = !expanded.inputs.is_empty() || !widened.notices.is_empty();
     let typed_only = changed && crate::drug::search_names::rejected(result.as_ref().err());
-    // The registry refused the resolver's names, so the typed terms alone are sent.
-    let typed = crate::drug::search_names::typed_search(query.clone());
+    let typed = crate::drug::search_names::typed_search(query.clone()); // after a refusal
     if typed_only {
         (result, search_notices) = ctgov::search_query(&leg, &typed, gene.as_deref(), conditions);
     }
