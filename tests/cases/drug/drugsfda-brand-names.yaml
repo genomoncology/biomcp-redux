@@ -16,7 +16,7 @@ steps:
     expect:
       /status: partial
       /result/header/id: XTULMSXFIHGYFS-VLSRWLAYSA-N
-      /result/header/name_resolution/alternatives/0/args: [get, drug, vilanterol trifenatate]
+      /result/header/name_resolution/alternatives/0/args: [get, drug, vilanterol]
   - run: [get, drug, Proventil]
     exit: 0
     expect:
