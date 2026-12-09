@@ -131,23 +131,23 @@ fn joined(typed: &str) -> Option<Vec<String>> {
     names.then(|| molecules(parts))
 }
 
-/// Whether every part a typed name joins is itself an ingredient: a MyChem drug record, not a
-/// product row, gives it as its own main name. Tylenol in "Tylenol with Codeine" is a brand, so
-/// the name is not split and no brand is called an ingredient (1426). One small phrase read per
-/// part, the one a search's name lookup makes; a read that fails splits nothing.
+/// Whether every part a typed name joins is itself an ingredient: a ChEMBL molecule, in MyChem's
+/// copy, has it as its preferred name. Tylenol in "Tylenol with Codeine" is only a synonym of
+/// acetaminophen's, a brand, so the name is not split and no brand is called an ingredient
+/// (1426). One small read of ChEMBL's name fields per part, the one a search's name lookup
+/// makes; a read that fails splits nothing.
 fn ingredients(cx: &Ctx<'_>, parts: &[String]) -> bool {
     let command = cx.fetch.command_deadline(cx.budget);
     let spec = &biomcp_adapters::mychem::SPEC;
     let leg = cx.fetch.leg(spec, command.deadline()).fresh(cx.fresh);
     let rows = super::super::search_names::NAME_ROWS;
     let all = parts.iter().all(|part| {
-        biomcp_adapters::mychem::name_records(&leg, part, rows).is_ok_and(|page| {
-            page.value.records.iter().any(|row| {
-                row.structure.is_some()
-                    && row
-                        .preferred
-                        .iter()
-                        .any(|own| DrugNameMatch::same_identity(own, part))
+        biomcp_adapters::mychem::chembl_names(&leg, part, rows).is_ok_and(|read| {
+            read.value.molecules.iter().any(|molecule| {
+                molecule
+                    .preferred
+                    .iter()
+                    .any(|own| DrugNameMatch::same_identity(own, part))
             })
         })
     });
