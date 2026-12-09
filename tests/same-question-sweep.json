@@ -1848,5 +1848,38 @@
  "article.pubmed.cyclosporine": {"agree": "total", "ways": [
   ["search", "article", "--drug", "cyclosporine", "--disease", "kidney transplantation", "--source", "pubmed", "--limit", "3"],
   ["search", "article", "--drug", "Neoral", "--disease", "kidney transplantation", "--source", "pubmed", "--limit", "3"]
+ ]},
+ "study.gene.erbb2-alias": {"agree": "total", "ways": [
+  ["get", "study", "brca_tcga_pan_can_atlas_2018", "mutations", "--gene", "ERBB2", "--section-limit", "2"],
+  ["get", "study", "brca_tcga_pan_can_atlas_2018", "mutations", "--gene", "HER2", "--section-limit", "2"]
+ ]},
+ "pgx.cpic.slco1b1-alias": {"agree": "total", "ways": [
+  ["search", "pgx", "--gene", "SLCO1B1", "--source", "cpic"],
+  ["search", "pgx", "--gene", "OATP1B1", "--source", "cpic"]
+ ]},
+ "pgx.cpic.gba-previous": {"agree": "total", "ways": [
+  ["search", "pgx", "--gene", "GBA", "--source", "cpic"],
+  ["search", "pgx", "--gene", "gba", "--source", "cpic"],
+  ["search", "pgx", "--gene", "GBA1", "--source", "cpic"]
+ ]},
+ "pgx.clinpgx.erbb2-alias": {"agree": "total", "ways": [
+  ["get", "pgx", "annotations", "--gene", "ERBB2", "--source", "clinpgx"],
+  ["get", "pgx", "annotations", "--gene", "HER2", "--source", "clinpgx"]
+ ]},
+ "protein.search.erbb2-alias": {"agree": "total", "ways": [
+  ["search", "protein", "--gene", "ERBB2"],
+  ["search", "protein", "--gene", "HER2"]
+ ]},
+ "pathway.search.slco1b1-alias": {"agree": "total", "ways": [
+  ["search", "pathway", "--gene", "SLCO1B1"],
+  ["search", "pathway", "--gene", "OATP1B1"]
+ ]},
+ "diag.gtr.erbb2-alias": {"agree": "total", "ways": [
+  ["search", "diagnostic", "--source", "gtr", "--gene", "ERBB2", "--limit", "3"],
+  ["search", "diagnostic", "--source", "gtr", "--gene", "HER2", "--limit", "3"]
+ ]},
+ "cell.search.erbb2-alias": {"agree": "total", "ways": [
+  ["search", "cell-line", "--gene", "ERBB2", "--limit", "3"],
+  ["search", "cell-line", "--gene", "HER2", "--limit", "3"]
  ]}
 }

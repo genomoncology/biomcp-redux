@@ -1,7 +1,7 @@
 {
   "method": "GET",
   "source": "cpic",
-  "url": "https://api.cpicpgx.org/v1/pair_view?select=%2A&genesymbol=imatch.%5Eg6pd%24&order=pairid.asc&limit=5&offset=0&cpiclevel=imatch.%5Ec%24",
+  "url": "https://api.cpicpgx.org/v1/pair_view?select=%2A&genesymbol=imatch.%5EG6PD%24&order=pairid.asc&limit=5&offset=0&cpiclevel=imatch.%5Ec%24",
   "exchanges": [
     {
       "fetched": 1792918640,

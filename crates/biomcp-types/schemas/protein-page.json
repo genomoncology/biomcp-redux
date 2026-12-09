@@ -360,7 +360,7 @@
       "properties": {
         "gene": {
           "$ref": "#/$defs/Reply_GeneSymbol",
-          "description": "Exact native gene field, without identifier inference."
+          "description": "Gene symbol, alias or previous symbol; looked up in HGNC first and searched under the approved symbol."
         },
         "limit": {
           "default": 5,

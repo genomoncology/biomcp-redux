@@ -223,3 +223,163 @@ fn registered_spellings(
         })
         .collect()
 }
+
+/// The registry's exact operator matches letter case, while its broad condition search does
+/// not, so the same condition typed in two cases found different trials. On a first exact page
+/// the exact search also covers the typed text in lower, title and sentence case, and each other
+/// case of it that trials on one broad page register, so either case finds the same trials (1416).
+pub(super) struct Registered {
+    /// The typed spellings and their other letter cases, when there are others.
+    pub(super) spellings: Option<Box<[Text]>>,
+    /// What the reply says about the spellings searched.
+    pub(super) notice: Option<biomcp_types::SourceNotice>,
+    /// The broad page failed, so cases only trials register were not searched: partial.
+    pub(super) unread: bool,
+}
+
+pub(super) fn registered_case(
+    leg: &biomcp_fetch::Leg<'_>,
+    query: &biomcp_types::ResolvedSearch<TrialSearch>,
+    (gene, conditions): (Option<&str>, &[Text]),
+) -> Registered {
+    let Some(probe) = query.condition_case_probe() else {
+        return Registered {
+            spellings: None,
+            notice: None,
+            unread: false,
+        };
+    };
+    let (page, _) = biomcp_adapters::ctgov::search_query(leg, &probe, gene, conditions);
+    let typed = query.condition();
+    let registered = page.as_ref().map_or(&[][..], |page| page.items.as_slice());
+    let (spellings, capped) = case_spellings(typed, registered);
+    let added: Vec<_> = spellings
+        .get(typed.len()..)
+        .unwrap_or_default()
+        .iter()
+        .map(|spelling| format!("{:?}", spelling.as_str()))
+        .collect();
+    let unread = page.is_err();
+    let mut message = if added.is_empty() {
+        CASE.to_owned()
+    } else {
+        format!("{CASE} BioMCP also searched {}.", added.join(", "))
+    };
+    if capped {
+        message.push_str(&format!(
+            " One search takes at most {CONDITION_ALTERNATIVES} conditions, so other letter \
+             cases of the typed conditions were not searched."
+        ));
+    }
+    if unread {
+        message.push_str(
+            " The broader condition search that shows the spellings trials register failed, so \
+             a letter case only trials use may be missing.",
+        );
+    }
+    Registered {
+        notice: (!added.is_empty() || unread || capped).then(|| guidance(message)),
+        spellings: (!added.is_empty()).then_some(spellings),
+        unread,
+    }
+}
+
+const CASE: &str = "--exact-condition matches the registered condition in its letter case.";
+
+/// An exact search that found nothing says why, so its zero is never silent (1416).
+pub(super) fn empty_exact(
+    query: &TrialSearch,
+    page: &biomcp_adapters::ctgov::SearchPage,
+    source: &mut biomcp_types::SourceOutcome,
+) {
+    if query.exact_condition() && query.next_page().is_none() && page.total == Some(0) {
+        source.guide(format!(
+            "{CASE} No trial registers the condition in the typed letter case or in another \
+             that trials found by the broader condition search register. Search without \
+             --exact-condition to use the registry's broader match."
+        ));
+    }
+}
+
+fn guidance(message: String) -> biomcp_types::SourceNotice {
+    biomcp_types::SourceNotice::RequestGuidance {
+        data_date: None,
+        message: message.into(),
+        retry_after_seconds: None,
+    }
+}
+
+/// The typed conditions, then their lower, title and sentence case, then each other letter case
+/// of them that a returned row registers, up to the number of conditions one search takes, and
+/// whether that limit left a spelling out (1416 review).
+pub(super) fn case_spellings(
+    typed: &[Text],
+    rows: &[biomcp_types::TrialHeader],
+) -> (Box<[Text]>, bool) {
+    let wanted: Vec<_> = typed.iter().map(|t| t.as_str().to_lowercase()).collect();
+    let forms = typed.iter().flat_map(|text| letter_cases(text.as_str()));
+    let registered = rows
+        .iter()
+        .flat_map(|row| &row.conditions.items)
+        .filter(|registered| wanted.contains(&registered.as_str().to_lowercase()))
+        .cloned();
+    let mut spellings = typed.to_vec();
+    let mut capped = false;
+    for spelling in forms.chain(registered) {
+        if spellings.contains(&spelling) {
+            continue;
+        }
+        if spellings.len() >= CONDITION_ALTERNATIVES {
+            capped = true;
+            break;
+        }
+        spellings.push(spelling);
+    }
+    (spellings.into(), capped)
+}
+
+/// The text in lower case, in title case and in sentence case. A word typed in capitals, such
+/// as ALL, AS or AIDS, keeps them: its lower case is another phrase ("as", "hearing aids"), and
+/// the registry's phrase match would read it so (1416 review).
+fn letter_cases(text: &str) -> impl Iterator<Item = Text> {
+    [Case::Lower, Case::Title, Case::Sentence]
+        .into_iter()
+        .filter_map(move |case| Text::new(&recased(text, case)).ok())
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Case {
+    Lower,
+    Title,
+    Sentence,
+}
+
+fn recased(text: &str, case: Case) -> String {
+    let mut out = String::with_capacity(text.len());
+    for (index, word) in text.split_inclusive(char::is_whitespace).enumerate() {
+        if capitals(word) {
+            out.push_str(word);
+            continue;
+        }
+        let lower = word.to_lowercase();
+        let mut chars = lower.chars();
+        let upper = case == Case::Title || (case == Case::Sentence && index == 0);
+        match chars.next() {
+            Some(c) if upper => {
+                out.extend(c.to_uppercase());
+                out.extend(chars);
+            }
+            _ => out.push_str(&lower),
+        }
+    }
+    out
+}
+
+/// Whether a word is typed in capitals, with at least two letters.
+fn capitals(word: &str) -> bool {
+    let letters: Vec<char> = word.chars().filter(|c| c.is_alphabetic()).collect();
+    letters.len() > 1 && letters.iter().all(|c| c.is_uppercase())
+}
+
+/// The most conditions one search takes.
+const CONDITION_ALTERNATIVES: usize = 5;

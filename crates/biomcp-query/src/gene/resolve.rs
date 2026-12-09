@@ -273,15 +273,3 @@ pub(crate) fn named_note(text: &str, genes: &[(Gene, Match)]) -> Option<String> 
         )),
     }
 }
-
-/// A search that found nothing under a typed gene keeps that answer when HGNC names no other
-/// gene for it; when the HGNC lookup itself failed, the reply says the typed gene was not checked.
-pub(crate) fn unchecked_name(mut out: crate::Outcome, text: &str, failed: bool) -> crate::Outcome {
-    if failed && let Some(source) = out.sources.first_mut() {
-        source.guide(format!(
-            "HGNC could not be read to check whether {text} is another name of a gene; \
-             this answer is for {text} as typed."
-        ));
-    }
-    out
-}

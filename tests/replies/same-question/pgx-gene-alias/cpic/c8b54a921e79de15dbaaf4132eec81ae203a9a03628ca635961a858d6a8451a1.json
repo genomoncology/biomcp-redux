@@ -1,14 +1,14 @@
 {
   "method": "GET",
   "source": "cpic",
-  "url": "https://api.cpicpgx.org/v1/pair_view?select=%2A&genesymbol=eq.g6pd&order=pairid.asc&limit=5&offset=0&cpiclevel=eq.c",
+  "url": "https://api.cpicpgx.org/v1/pair_view?select=%2A&genesymbol=eq.GBA1&order=pairid.asc&limit=5&offset=0",
   "exchanges": [
     {
-      "fetched": 1792918640,
+      "fetched": 1796778967,
       "status": 200,
-      "content_type": "application/json",
+      "content_type": "application/json; charset=utf-8",
       "content_range": "*/0",
-      "delay_ms": 0,
+      "delay_ms": 240,
       "retry_after_ms": null,
       "body": {
         "kind": "json",

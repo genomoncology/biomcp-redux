@@ -103,7 +103,7 @@ struct SearchFields {
     )]
     #[cfg_attr(feature = "schema", schemars(with = "Text", extend("x-positional" = 0)))]
     query: Option<Text>,
-    /// Exact native gene field, without identifier inference.
+    /// Gene symbol, alias or previous symbol; looked up in HGNC first and searched under the approved symbol.
     #[serde(
         default,
         deserialize_with = "present",
@@ -162,6 +162,12 @@ impl ProteinSearch {
     /// Exact native gene selector.
     pub fn gene(&self) -> Option<&GeneSymbol> {
         self.0.gene.as_ref()
+    }
+    /// The same search under another gene, such as the approved symbol HGNC gives an alias.
+    pub fn with_gene(&self, gene: GeneSymbol) -> Self {
+        let mut q = self.clone();
+        q.0.gene = Some(gene);
+        q
     }
     /// Explicit reviewed scope.
     pub fn reviewed(&self) -> bool {

@@ -16,4 +16,4 @@ steps:
       /status: complete
       /query/condition: [Breast Cancer]
       /query/exact_condition: true
-      /page/total: 13682
+      /page/total: 13707

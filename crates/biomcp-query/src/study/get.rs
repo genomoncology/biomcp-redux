@@ -12,43 +12,33 @@ use biomcp_types::{
     CopyReceipt, PageInfo, Problem, ProblemCode, ReplyData, Request, Section, Source, Status,
     StepKind, StudyCard, StudyGet, StudyProfiles, StudySampleLists, StudySection,
 };
-/// A gene cBioPortal does not know as typed, such as `braf` or an alias, is read again under
-/// the approved symbol HGNC gives it, as `get gene` resolves it, and the reply says so.
+/// A typed gene is looked up in HGNC before the study is read, by the one rule every
+/// gene-taking command shares (1427): `braf` and HER2 are read as BRAF and ERBB2 and the reply
+/// says so; an alias of several genes, or a failed lookup, leaves the answer `partial`. An
+/// Entrez GeneID, which cBioPortal reads itself, goes as typed.
 pub(crate) fn get(cx: &Ctx<'_>, q: &StudyGet) -> Outcome {
-    let out = get_spelled(cx, q);
-    let Some(gene) = q.gene() else {
-        return out;
+    let Some(typed) = q
+        .gene()
+        .filter(|gene| !gene.as_str().bytes().all(|b| b.is_ascii_digit()))
+        .and_then(|gene| gene.as_str().parse::<biodata::GeneSymbol>().ok())
+    else {
+        return get_spelled(cx, q);
     };
-    // cBioPortal answers an unknown gene with not found, which the reply calls absent.
-    if matches!(out.status(), Status::Complete | Status::Partial)
-        || gene.as_str().bytes().all(|b| b.is_ascii_digit())
-        || cx.fetch.disabled(Source::Hgnc)
-    {
-        return out;
-    }
-    let command = cx.fetch.command_deadline(cx.budget);
-    let deadline = command.deadline();
-    let leg = cx
-        .fetch
-        .leg(&biomcp_adapters::hgnc::SPEC, deadline)
-        .fresh(cx.fresh);
-    let named = crate::gene::named_genes(&leg, gene.as_str());
-    let failed = named.is_err();
-    let mut source =
-        crate::status::source(Source::Hgnc, leg.finish(), named.as_ref().err().copied());
-    command.finish(deadline.remaining());
-    let genes = named.map(|named| named.value).unwrap_or_default();
-    let approved = match genes.as_slice() {
-        [(found, _)] if found.symbol.as_str() != gene.as_str() => found.symbol.clone(),
-        // The answer stands for the gene as typed; only HGNC's other name for it is unknown.
-        _ => return crate::gene::unchecked_name(out, gene.as_str(), failed),
-    };
-    if let Some(note) = crate::gene::named_note(gene.as_str(), &genes) {
-        source.guide(note);
-    }
-    let mut again = get_spelled(cx, &q.with_gene(&approved));
-    again.sources.insert(0, source);
-    again
+    crate::gene::run_named(
+        cx,
+        &typed,
+        biodata::text!("/query/gene"),
+        crate::gene::found,
+        |symbol| get_spelled(cx, &q.with_gene(symbol)),
+        |gene| {
+            crate::next::Step::run(
+                StepKind::Disambiguate,
+                &[Source::Cbioportal],
+                Request::GetStudy(q.with_gene(gene)),
+                cx.fresh,
+            )
+        },
+    )
 }
 
 /// A study ID typed in another letter case, such as SKCM_TCGA_PAN_CAN_ATLAS_2018, is read again

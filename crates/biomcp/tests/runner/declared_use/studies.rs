@@ -259,15 +259,22 @@ fn notice(reply: &Value, id: &str, reason: &str) -> Result<(), String> {
     if reply.get("status") != Some(&json!("complete")) {
         return Err(format!("policy omission changed the status: {reply}"));
     }
-    if reply.pointer("/sources/0/use") != Some(&json!("attribution")) {
+    if cbioportal(reply).and_then(|s| s.get("use")) != Some(&json!("attribution")) {
         return Err(format!("cBioPortal lost attribution: {reply}"));
     }
     Ok(())
 }
+/// cBioPortal's source row; a gene's HGNC row may come first (1427).
+fn cbioportal(reply: &Value) -> Option<&Value> {
+    reply
+        .get("sources")
+        .and_then(Value::as_array)
+        .and_then(|sources| sources.iter().find(|s| s["source"] == "cbioportal"))
+}
 fn blocked(reply: &Value, id: &str, reason: &str) -> Result<(), String> {
     notice(reply, id, reason)?;
-    if reply
-        .pointer("/sources/0/notices")
+    if cbioportal(reply)
+        .and_then(|s| s.get("notices"))
         .and_then(Value::as_array)
         .map(Vec::len)
         != Some(1)
@@ -278,7 +285,7 @@ fn blocked(reply: &Value, id: &str, reason: &str) -> Result<(), String> {
     }
     if reply.pointer("/result/study").is_some_and(|v| !v.is_null())
         || reply.pointer("/result/items").is_some()
-        || reply.pointer("/sources/0/reason") != Some(&json!("disabled"))
+        || cbioportal(reply).and_then(|s| s.get("reason")) != Some(&json!("disabled"))
         || reply
             .get("next")
             .and_then(Value::as_array)

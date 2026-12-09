@@ -91,7 +91,7 @@ struct SearchFields {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(extend("x-required-component" = crate::Source::Gtr)))]
     gene_id: Option<NcbiGeneId>,
-    #[doc = "Exact gene symbol.\nExact source gene_symbol field, without alias expansion."]
+    #[doc = "Gene symbol, alias or previous symbol.\nLooked up in HGNC first; GTR gene_symbol is matched under the approved symbol."]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(extend("x-required-component" = crate::Source::Gtr)))]
     gene: Option<GeneSymbol>,
@@ -355,6 +355,12 @@ impl DiagnosticSearch {
     /// Exact source symbol.
     pub fn gene(&self) -> Option<&GeneSymbol> {
         self.0.gene.as_ref()
+    }
+    /// The same search under another gene, such as the approved symbol HGNC gives an alias.
+    pub fn with_gene(&self, gene: GeneSymbol) -> Self {
+        let mut q = self.clone();
+        q.0.gene = Some(gene);
+        q
     }
     /// Exact source MedGen CUI.
     pub fn condition_id(&self) -> Option<&Text> {

@@ -1,6 +1,1 @@
-{
- "trial.cond.exact-case": {
-  "ticket": "1416",
-  "why": "An exact-condition search in lower case is complete with 0; the registry case finds 13,702."
- }
-}
+{}
