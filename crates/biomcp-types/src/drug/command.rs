@@ -39,7 +39,7 @@ impl schemars::JsonSchema for DrugGetCommand {
                     "{original} A generic input also matches its name plus one salt or ester word: {}. ",
                     "A brand spelled as its ingredient is generic. USAN: {}"
                 ),
-                // One comma apart, so the one 32-word list keeps get drug's help under 9,000 bytes.
+                // One comma apart, so the one list keeps get drug's help under 9,000 bytes.
                 super::DrugNameMatch::SALT_OR_ESTER_WORDS.join(","),
                 super::DrugNameMatch::NAMING_GUIDANCE,
                 original = original

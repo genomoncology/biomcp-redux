@@ -61,9 +61,9 @@ pub(super) fn resolve_parts_from(
     if !products || !queries.first().is_some_and(super::combination::applies) {
         return outs;
     }
-    // A name read cut short by time or load (a reason a retry could cure) has not shown which
-    // record the name opens, so no other source's reading of the brand stands in for it: under
-    // load, Lexapro's failed read let Drugs@FDA's ingredient open escitalopram oxalate as
+    // A name read that failed for any reason but MyChem's refusal of the input has not shown
+    // which record the name opens, so no other source's reading of the brand stands in for it:
+    // under load, Lexapro's failed read let Drugs@FDA's ingredient open escitalopram oxalate as
     // `complete` (1431). The failure stands, and the caller's recovery says why. A read MyChem
     // refuses for its input, as sacubitril/valsartan, still goes on to the combination check.
     if outs.first().is_some_and(cut_short) {
@@ -92,13 +92,22 @@ pub(super) fn resolve_parts_from(
     }
 }
 
-/// Whether a get failed because MyChem's name read ran out of time or was refused for load,
-/// so another read could answer differently.
+/// Whether a get failed because MyChem's read did not finish, so another read could answer
+/// differently. Time and load (deadline, rate limit, quota, unavailable) are the common causes,
+/// but a body cut off mid-read is a bad reply, and a handshake can fail the same way (1431
+/// review), so every failure counts except the two that answer for the input: MyChem refused
+/// the query (sacubitril/valsartan's 400) or found no such record.
 fn cut_short(out: &Outcome) -> bool {
     out.status() == Status::Failed
         && out.sources.iter().any(|row| {
-            row.source == Source::Mychem && row.reason.is_some_and(|why| why.allows_retry(false))
+            row.source == Source::Mychem
+                && row.reason.is_some_and(unfinished)
         })
+}
+
+/// Whether a MyChem failure leaves its answer for the name unknown, rather than answering it.
+fn unfinished(why: Reason) -> bool {
+    !matches!(why, Reason::Rejected | Reason::NotFound)
 }
 
 /// What MyChem's name read says about a brand, for the combination and product-line rules.
@@ -568,4 +577,30 @@ pub(in crate::drug) fn within<'a>(cx: &Ctx<'a>, budget: std::time::Duration) -> 
 )]
 pub(in crate::drug) fn lookup_deadline<'a>(cx: &Ctx<'a>) -> biomcp_fetch::Deadline<'a> {
     cx.fetch.deadline(cx.budget)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::unfinished;
+    use biomcp_types::Reason;
+
+    /// A read cut off mid-body is a bad reply, not a deadline, and still settles nothing (1431
+    /// review); only MyChem's refusal of the query or its definite miss answers for the name.
+    #[test]
+    fn only_an_answer_for_the_input_lets_another_source_read_the_brand() {
+        for why in [
+            Reason::DeadlineExceeded,
+            Reason::RateLimited,
+            Reason::LocalQuota,
+            Reason::Unavailable,
+            Reason::BadReply,
+            Reason::Tls,
+            Reason::Proxy,
+            Reason::ReplayMiss,
+        ] {
+            assert!(unfinished(why), "{why:?}");
+        }
+        assert!(!unfinished(Reason::Rejected));
+        assert!(!unfinished(Reason::NotFound));
+    }
 }
