@@ -108,6 +108,10 @@ fn reviewed_absence(entry: &Site) -> bool {
 }
 const REVIEWED_ABSENCES: &[(&str, &str)] = &[
     (
+        "crates/biomcp-query/src/drug/resolve/combination.rs",
+        "ingredients: parts . iter ( ) . all ( | part | { let Ok ( name ) = Text : : new ( part ) else { return",
+    ),
+    (
         "crates/biomcp-query/src/drug/resolve/products.rs",
         "as_code: Text : : new ( & hyphenated ( typed ) ? ) . ok ( )",
     ),
