@@ -51,15 +51,13 @@ pub(super) fn resolve_parts_from(
     unsettled: &mut bool,
     products: bool,
 ) -> Vec<Outcome> {
-    let mut products_only = false;
-    let mut stated = None;
-    let outs = resolve_named(
-        cx,
-        queries,
-        unsettled,
-        products,
-        (&mut products_only, &mut stated),
-    );
+    let mut read = NameRead::default();
+    let outs = resolve_named(cx, queries, unsettled, products, &mut read);
+    let NameRead {
+        products_only,
+        stated,
+        line,
+    } = read;
     if !products || !queries.first().is_some_and(super::combination::applies) {
         return outs;
     }
@@ -76,7 +74,35 @@ pub(super) fn resolve_parts_from(
     {
         return parts;
     }
-    outs
+    // A brand sold as products of different ingredients names no one drug (1428 review).
+    match (line, queries.first()) {
+        (Some(sets), Some(query)) => outs
+            .into_iter()
+            .map(|out| super::combination::line_reason(out, query.input().as_str(), &sets))
+            .collect(),
+        _ => outs,
+    }
+}
+
+/// What MyChem's name read says about a brand, for the combination and product-line rules.
+#[derive(Default)]
+struct NameRead {
+    /// The name found no drug record, only product rows or none.
+    products_only: bool,
+    /// The one ingredient set of two or more the product rows sold under the name give.
+    stated: Option<Vec<String>>,
+    /// The different ingredient sets of products sold as the name (1428 review).
+    line: Option<Vec<Vec<String>>>,
+}
+
+impl NameRead {
+    fn of(names: &MychemNames, typed: &str) -> Self {
+        Self {
+            products_only: names.products_only(),
+            stated: super::combination::stated(names, typed),
+            line: super::combination::line(names, typed),
+        }
+    }
 }
 
 fn resolve_named(
@@ -84,7 +110,7 @@ fn resolve_named(
     queries: &[DrugGet],
     unsettled: &mut bool,
     products: bool,
-    (products_only, stated): (&mut bool, &mut Option<Vec<String>>),
+    read: &mut NameRead,
 ) -> Vec<Outcome> {
     let Some(query) = queries.first() else {
         return Vec::new();
@@ -96,10 +122,9 @@ fn resolve_named(
     };
     let (mut discovery, mut candidates, mychem) =
         discover(cx, (query, queries), &search, product, unsettled);
-    *products_only = mychem.as_ref().is_some_and(MychemNames::products_only);
-    *stated = mychem
-        .as_ref()
-        .and_then(|names| super::combination::stated(names, query.input().as_str()));
+    if let Some(names) = &mychem {
+        *read = NameRead::of(names, query.input().as_str());
+    }
     let names = mychem.as_ref().filter(|_| products);
     if let Some(outs) =
         super::products::as_ingredient_parts(cx, queries, names, &candidates, unsettled)
@@ -463,6 +488,13 @@ fn annotate(body: &mut ReplyData, resolution: DrugNameResolution) -> bool {
     };
     header.name_resolution = Some(resolution);
     true
+}
+
+/// The name resolution on a reply's drug header, when it has one.
+pub(in crate::drug) fn header_name_resolution(
+    out: &mut Outcome,
+) -> Option<&mut DrugNameResolution> {
+    header_mut(&mut out.body)?.name_resolution.as_mut()
 }
 
 pub(super) fn header_mut(body: &mut ReplyData) -> Option<&mut DrugHeader> {

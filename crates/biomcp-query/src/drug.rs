@@ -157,6 +157,10 @@ pub(crate) fn get(cx: &Ctx<'_>, query: &DrugGet) -> Outcome {
         dsc::get(cx, query)
     } else if query.is_label_application() {
         label_application::get(cx, query)
+    } else if let Some(native) = spaced_application(std::slice::from_ref(query)) {
+        get_parts(cx, &native)
+            .pop()
+            .unwrap_or_else(|| empty(biomcp_types::DrugCard::into_reply(query.clone(), None)))
     } else if query.is_name() {
         aliases::get(cx, query)
     } else {
@@ -190,6 +194,8 @@ pub(crate) fn get_parts(cx: &Ctx<'_>, parts: &[DrugGet]) -> Vec<Outcome> {
         parts.iter().map(|part| dsc::get(cx, part)).collect()
     } else if parts.first().is_some_and(DrugGet::is_label_application) {
         label_application::get_parts(cx, parts)
+    } else if let Some(native) = spaced_application(parts) {
+        return get_parts(cx, &native);
     } else if parts.first().is_some_and(DrugGet::is_name) {
         aliases::get_parts(cx, parts)
     } else {
@@ -202,6 +208,30 @@ pub(crate) fn get_parts(cx: &Ctx<'_>, parts: &[DrugGet]) -> Vec<Outcome> {
         mark_bad_reply(part, out);
     }
     outcomes
+}
+/// A Drugs@FDA application number typed with a space, as "NDA 021588", read as the number it
+/// names: Drugs@FDA prints the type and number apart, and the number is no drug's name (1428).
+fn spaced_application(parts: &[DrugGet]) -> Option<Vec<DrugGet>> {
+    let first = parts.first()?;
+    let typed = first.input().as_str();
+    if first.source() != DrugSource::Drugsfda
+        || !first.is_name()
+        || !typed.contains(char::is_whitespace)
+    {
+        return None;
+    }
+    let compact: String = typed
+        .split_whitespace()
+        .collect::<String>()
+        .to_ascii_uppercase();
+    let id: biodata::DrugId = compact
+        .parse()
+        .ok()
+        .filter(|id| DrugSource::Drugsfda.accepts(id))?;
+    parts
+        .iter()
+        .map(|part| part.with_native_id(id.clone()).ok())
+        .collect()
 }
 fn mychem_scope(query: &DrugGet) -> Option<Outcome> {
     if query.source() != DrugSource::Mychem {

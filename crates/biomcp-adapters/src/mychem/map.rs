@@ -169,9 +169,13 @@ pub(super) fn card(
         }
     }
     card.official_names = names.into();
+    // Thousands of product rows give thousands of links, so each is keyed once rather than
+    // compared with every link kept: the pairwise check took seconds for acetaminophen (1428).
+    // The derived `Debug` text holds every field, so equal keys are equal links.
     let mut distinct = Vec::new();
+    let mut seen = std::collections::HashSet::new();
     for reference in refs.into_iter().chain(parents) {
-        if !distinct.contains(&reference) {
+        if seen.insert(format!("{reference:?}")) {
             distinct.push(reference);
         }
     }

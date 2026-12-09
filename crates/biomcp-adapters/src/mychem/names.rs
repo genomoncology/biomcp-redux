@@ -194,11 +194,11 @@ fn drug_names(rows: &[(&str, Component)]) -> Vec<String> {
 /// combination product under every ingredient's document, so on a document with drug rows of its
 /// own, a product row speaks only when its generic name is that drug's.
 pub(super) fn speaking(rows: Vec<(&'static str, Component)>) -> Vec<(&'static str, Component)> {
-    let drug: Vec<String> = rows
-        .iter()
-        .filter(|(component, _)| !product(component))
-        .flat_map(|row| stated(std::slice::from_ref(row)))
-        .collect();
+    let drug = DrugNameMatch::identity_keys(
+        rows.iter()
+            .filter(|(component, _)| !product(component))
+            .flat_map(|row| stated(std::slice::from_ref(row))),
+    );
     if drug.is_empty() {
         return rows;
     }
@@ -210,12 +210,7 @@ pub(super) fn speaking(rows: Vec<(&'static str, Component)>) -> Vec<(&'static st
                     .into_iter()
                     .chain(c.generic_name.as_ref().map(strings).unwrap_or_default())
                     .flat_map(split)
-                    .any(|generic| {
-                        drug.iter().any(|name| {
-                            DrugNameMatch::same_identity(generic, name)
-                                || DrugNameMatch::generic_name(generic, name)
-                        })
-                    })
+                    .any(|generic| DrugNameMatch::generic_in(generic, &drug))
         })
         .collect()
 }
