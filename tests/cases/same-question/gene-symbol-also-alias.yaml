@@ -71,5 +71,8 @@
         "/sources/0/notices/0/message": "TTF1 is also an HGNC alias of NKX2-1; this answer is for TTF1."
       }
     }
-  ]
+  ],
+  "config": {
+    "mcp_tool_mode": "typed"
+  }
 }

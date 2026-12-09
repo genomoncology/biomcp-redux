@@ -178,6 +178,7 @@
   "config": {
     "keys": {
       "nci_api_key": "synthetic-nci-replay"
-    }
+    },
+    "mcp_tool_mode": "typed"
   }
 }
