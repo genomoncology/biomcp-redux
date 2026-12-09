@@ -8,6 +8,8 @@ mod gene_notice;
 pub(crate) mod get;
 mod nci;
 #[cfg(test)]
+mod case_tests;
+#[cfg(test)]
 mod page_tests;
 mod portable_continuation;
 mod site_count;
