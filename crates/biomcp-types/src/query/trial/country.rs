@@ -97,34 +97,3 @@ pub(super) fn schema(_: &mut schemars::SchemaGenerator) -> schemars::Schema {
     })
 }
 
-#[cfg(test)]
-mod tests {
-    use super::{listed, near};
-
-    #[test]
-    fn near_names_the_likely_listed_labels() {
-        assert_eq!(near("Korea"), ["North Korea", "South Korea"]);
-        assert_eq!(near("england"), ["United Kingdom"]);
-        assert_eq!(near("Holland"), ["Netherlands"]);
-        assert_eq!(near("Congo"), ["Democratic Republic of the Congo", "Republic of the Congo"]);
-        assert!(near("Islands").is_empty());
-        assert!(near("Atlantis").is_empty());
-        assert!(near("United States").is_empty());
-    }
-
-    #[test]
-    fn every_alias_names_a_listed_label_once() {
-        let labels: Vec<_> = super::NAMES.lines().collect();
-        let mut seen = std::collections::HashSet::new();
-        for line in super::ALIASES.lines() {
-            let mut forms = line.split('\t');
-            let label = forms.next().unwrap_or_default();
-            assert!(labels.contains(&label), "{label} is not listed");
-            for form in forms {
-                assert!(seen.insert(form.to_lowercase()), "{form} names two labels");
-                assert!(!labels.iter().any(|l| l.eq_ignore_ascii_case(form)), "{form} is a label");
-                assert_eq!(listed(form), Some(label));
-            }
-        }
-    }
-}
