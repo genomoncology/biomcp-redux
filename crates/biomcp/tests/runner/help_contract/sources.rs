@@ -248,6 +248,14 @@ fn implicit_form(verb: &str, entity: &str, source: &str) -> Option<&'static [&'s
         ("get", "pathway", "reactome") => &["R-HSA-5673001", "summary"],
         ("get", "gene", "mygene") => &["BRAF"],
         ("get", "protein", "hgnc") => &["EGFR"],
+        // A gene symbol shaped like a UniProt accession reads its protein through HGNC (1417).
+        ("protein", "features" | "isoforms" | "structures", "hgnc") => &["P2RY13"],
+        // A PMC ID PubMed holds no PMID for reads its DOI from Europe PMC (1417).
+        ("article", "citations" | "references", "europepmc") => {
+            &["PMC6711238", "--source", "semantic-scholar"]
+        }
+        // An rsID dbSNP merged into another reads the current one (1417).
+        ("get", "variant", "dbsnp") => &["rs4134713"],
         ("get", "article", "europepmc") => &["PMC6549796"],
         ("get", "pathway", "wikipathways") | ("pathway", "genes", "wikipathways") => &["WP254"],
         ("article", "text", "pubmed") => &["30545842"],

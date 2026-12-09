@@ -82,7 +82,7 @@ fn an_empty_page_cannot_define_an_inventory() -> Check {
 }
 
 use biomcp_adapters::{
-    allele_registry, cellosaurus, chembl, civic, clinpgx, complex_portal, drugsfda, erepo,
+    allele_registry, cellosaurus, chembl, civic, clinpgx, complex_portal, dbsnp, drugsfda, erepo,
     europepmc, fda_510k, fda_device_recall, fda_drug_recall, fda_pma, gnomad, gwas, icite, litvar,
     mychem, mydisease, myvariant, nih_reporter, ols, oncokb, openfda_label, opentargets, pubmed,
     reactome, seer, semantic_scholar, uniprot,
@@ -321,6 +321,11 @@ inventory_trials![
         Format::JsonRows("/data"),
         false,
         |_fetch, leg| icite::publications(leg, &["33123537".parse()?])
+    ),
+    source!(
+        dbsnp,
+        "same-question/variant-merged-rs/dbsnp/50c8de3ee6603c4a86050ac00d3f8eb900d1950467ef7cc382d012e06366f888.json",
+        |leg| dbsnp::merged_into(leg, &"rs4134713".parse()?)
     ),
     source!(
         litvar,

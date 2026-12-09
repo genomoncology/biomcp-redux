@@ -15,9 +15,16 @@ enum InputKind {
     ClinvarAssertion(crate::AssertionId),
     Hgvs(crate::HgvsText),
     Chromosome,
-    Coordinates { hgvs: String, single_base: bool },
+    Coordinates {
+        hgvs: String,
+        single_base: bool,
+    },
     Protein(Box<(crate::GeneSymbol, super::ProteinQuery)>),
-    CivicProfile { id: Option<u64> },
+    /// A gene and a variant name in another form, such as F508del, R213X or DPYD*2A.
+    Named(Box<(crate::GeneSymbol, crate::Text)>),
+    CivicProfile {
+        id: Option<u64>,
+    },
 }
 /// Namespace selected solely from the published identifier form.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -34,6 +41,8 @@ pub enum VariantNamespace {
     Chromosome,
     /// Checked gene and protein substitution, admitted only by variant get.
     Protein,
+    /// A gene and a variant name ClinVar may carry, such as CFTR F508del, admitted only by variant get.
+    Named,
     /// Native CIViC molecular-profile ID or exact name.
     CivicProfile,
     /// Identifier vocabulary is recognized but this get slice has no source route.
@@ -102,7 +111,35 @@ impl VariantInput {
                 kind: InputKind::Protein(Box::new(pair)),
             });
         }
-        Self::new(value).or_else(|_| Self::civic_profile(value))
+        Self::new(value)
+            .or_else(|_| Self::named(value))
+            .or_else(|_| Self::civic_profile(value))
+    }
+
+    /// A gene followed by a variant name in another form (CFTR F508del, TP53 R213X, BRCA1
+    /// 185delAG, MTHFR 677C>T), or a gene's star allele written as one word (DPYD*2A). Only the
+    /// names ClinVar itself carries resolve them; nothing is translated here.
+    fn named(value: &str) -> Result<Self, Error> {
+        let (gene, name) = super::variant_name::split(value).ok_or(Error::VariantInputInvalid)?;
+        Ok(Self {
+            text: crate::Text::new(value).map_err(|_| Error::VariantInputInvalid)?,
+            kind: InputKind::Named(Box::new((gene, name))),
+        })
+    }
+
+    /// The gene and the change as typed, when the input is a gene-and-protein phrase.
+    pub fn protein_words(&self) -> Option<(&crate::GeneSymbol, &str)> {
+        let (gene, _) = self.protein()?;
+        let change = self.as_str().split_ascii_whitespace().nth(1)?;
+        Some((gene, change))
+    }
+
+    /// The gene and the variant name in another form, when the input is one.
+    pub fn named_gene(&self) -> Option<(&crate::GeneSymbol, &crate::Text)> {
+        match &self.kind {
+            InputKind::Named(pair) => Some((&pair.0, &pair.1)),
+            _ => None,
+        }
     }
 
     /// A profile name matches after trimming whitespace on both sides (1252).
@@ -119,7 +156,7 @@ impl VariantInput {
 
     pub(super) fn for_get(mut self, civic_only: bool) -> Result<Self, Error> {
         let numeric = self.as_str().bytes().all(|b| b.is_ascii_digit());
-        if civic_only && (numeric || self.protein().is_some()) {
+        if civic_only && (numeric || self.protein().is_some() || self.named_gene().is_some()) {
             let id = if numeric {
                 let id = self
                     .as_str()
@@ -305,6 +342,7 @@ impl VariantInput {
             InputKind::Id(_) | InputKind::ClinvarAssertion(_) => VariantNamespace::Unsupported,
             InputKind::Hgvs(_) => VariantNamespace::Hgvs,
             InputKind::Protein(_) => VariantNamespace::Protein,
+            InputKind::Named(_) => VariantNamespace::Named,
             InputKind::CivicProfile { .. } => VariantNamespace::CivicProfile,
             InputKind::Chromosome | InputKind::Coordinates { .. } => VariantNamespace::Chromosome,
         }
