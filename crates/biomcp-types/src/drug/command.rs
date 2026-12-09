@@ -36,11 +36,13 @@ impl schemars::JsonSchema for DrugGetCommand {
             let original = input["description"].as_str().unwrap_or_default();
             input["description"] = format!(
                 concat!(
-                    "{original} A generic input also matches its name plus one salt or ester word: {}. ",
+                    "{original} A generic input also matches its name plus one of {} salt, ester or ",
+                    "hydrate words, such as hydrochloride, sodium, mesylate or oxalate. ",
                     "A brand spelled as its ingredient is generic. USAN: {}"
                 ),
-                // One comma apart, so the one list keeps get drug's help under 9,000 bytes.
-                super::DrugNameMatch::SALT_OR_ESTER_WORDS.join(","),
+                // A count and examples, not the list itself, keep get drug's help under 9,000
+                // bytes (1121); the list grew past what fits in the 1431 review.
+                super::DrugNameMatch::SALT_OR_ESTER_WORDS.len(),
                 super::DrugNameMatch::NAMING_GUIDANCE,
                 original = original
             )
