@@ -15,13 +15,16 @@ impl DrugNameMatch {
     /// Whether a source-stated name is the same drug name as the input, ignoring case, spaces and
     /// hyphens. Use only on candidates the source returned: this confirms identity, never finds it.
     pub fn same_identity(value: &str, input: &str) -> bool {
-        let key = |text: &str| {
-            text.chars()
-                .filter(|c| !c.is_whitespace() && *c != '-')
-                .flat_map(char::to_lowercase)
-                .collect::<String>()
-        };
-        key(value) == key(input)
+        Self::identity_key(value) == Self::identity_key(input)
+    }
+    /// The form `same_identity` compares: lower case, without spaces or hyphens. Two names are
+    /// the same identity exactly when their keys are equal, so a caller comparing one name with
+    /// many can key each once (1428).
+    pub fn identity_key(text: &str) -> String {
+        text.chars()
+            .filter(|c| !c.is_whitespace() && *c != '-')
+            .flat_map(char::to_lowercase)
+            .collect()
     }
     /// Retain the source fields establishing equality.
     pub fn from_fields(brand: bool, generic: bool) -> Option<Self> {
@@ -77,11 +80,14 @@ impl DrugNameMatch {
     /// Exact generic name or the input followed by one approved term, with no recursive stripping.
     pub fn generic_name(value: &str, input: &str) -> bool {
         Self::same_identity(value, input)
-            || value.rsplit_once(' ').is_some_and(|(base, suffix)| {
-                Self::same_identity(base, input)
-                    && Self::SALT_OR_ESTER_WORDS
-                        .iter()
-                        .any(|word| Self::same_identity(suffix, word))
-            })
+            || Self::salt_form_base(value).is_some_and(|base| Self::same_identity(base, input))
+    }
+    /// The name before one approved trailing term, as `generic_name` reads it.
+    pub fn salt_form_base(value: &str) -> Option<&str> {
+        let (base, suffix) = value.rsplit_once(' ')?;
+        Self::SALT_OR_ESTER_WORDS
+            .iter()
+            .any(|word| Self::same_identity(suffix, word))
+            .then_some(base)
     }
 }
