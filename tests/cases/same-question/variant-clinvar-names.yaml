@@ -170,7 +170,8 @@
         "/sources/*/notices/*/message": {
           "includes": "ClinVar files no single variant named zz9zz for BRAF. Other names, legacy or DNA-level ones included, resolve only when ClinVar carries them; search variant --gene BRAF lists the gene's variants."
         }
-      }
+      },
+      "exit": 1
     }
   ]
 }
