@@ -1,6 +1,7 @@
 # 1421 — one-gene-name-rule
 
-Status: OPEN.
+Status: COMPLETE.
+Landed: ceaf66a84b9bf6c5dd389843a3737ca3d51263d6
 
 Milestone: 10
 

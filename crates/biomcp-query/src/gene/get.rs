@@ -25,11 +25,13 @@ pub(crate) fn get(cx: &Ctx<'_>, query: &GeneGet) -> Outcome {
     let mut problems = Vec::new();
     let mut hgnc_error = None;
     let mut local = None;
-    let mut items: Vec<_> = query
-        .input()
-        .iter()
-        .map(|input| resolve_item(&leg, input, &mut problems, &mut hgnc_error, &mut local))
-        .collect();
+    let (mut items, synonyms) = resolve_items(
+        cx,
+        (&leg, deadline),
+        query,
+        &mut problems,
+        (&mut hgnc_error, &mut local),
+    );
     let genes = sections::prepare(query, &mut items);
     let mappings = if requested.contains(&biomcp_types::GeneSection::Pathways) {
         sections::pathway_mappings(&leg, &genes, &mut hgnc_error, &mut local)
@@ -37,16 +39,18 @@ pub(crate) fn get(cx: &Ctx<'_>, query: &GeneGet) -> Outcome {
         Vec::new()
     };
     let mut hgnc = status::source(Source::Hgnc, leg.finish(), hgnc_error);
+    let synonym_row = synonyms.finish(&mut hgnc);
     let help = next::absence(query, &items, &mut hgnc, &mut problems);
     mark_stale_identity(hgnc.state, &mut items);
     let mut sources = vec![hgnc];
+    sources.extend(synonym_row);
     let mut jobs = sections::jobs(cx, deadline, query, &genes, &mappings);
     if !query.section_only()
         && let Some(job) = mygene_job(cx, deadline, &genes)
     {
         jobs.insert(0, job);
     }
-    let mut incomplete = Vec::new();
+    let mut incomplete = several(&items);
     for job in crate::fan_out::run(jobs) {
         match job {
             Job::MyGene(batches, report) => incomplete.extend(mygene_join(
@@ -89,6 +93,22 @@ pub(crate) fn get(cx: &Ctx<'_>, query: &GeneGet) -> Outcome {
     );
     out.incomplete = incomplete;
     out
+}
+
+/// Where an item names several genes, its answer is what is left open (1421).
+fn several(items: &[GeneItem]) -> Vec<Incomplete> {
+    items
+        .iter()
+        .enumerate()
+        .filter(|(_, item)| matches!(item.answer, Some(GeneResolution::Ambiguous { .. })))
+        .map(|(at, _)| Incomplete {
+            at: Text::new(&format!("/result/items/{at}/answer"))
+                .unwrap_or_else(|_| biodata::text!("/result/items")),
+            source: Source::Hgnc,
+            reason: None,
+            code: None,
+        })
+        .collect()
 }
 fn mark_stale_identity(state: SourceState, items: &mut [GeneItem]) {
     if state == SourceState::Stale {
@@ -171,6 +191,137 @@ fn join(
     }
 }
 
+/// Each input read by HGNC, then by UniProt's gene-name synonyms when HGNC lists nothing.
+fn resolve_items<'a>(
+    cx: &Ctx<'a>,
+    (leg, deadline): (&biomcp_fetch::Leg<'_>, Deadline<'a>),
+    query: &GeneGet,
+    problems: &mut Vec<Problem>,
+    (hgnc_error, local): (
+        &mut Option<biomcp_fetch::RequestError>,
+        &mut Option<biomcp_fetch::RequestError>,
+    ),
+) -> (Vec<GeneItem>, Synonyms<'a>) {
+    let mut synonyms = Synonyms {
+        leg: (!cx.fetch.disabled(Source::UniProt)).then(|| {
+            cx.fetch
+                .leg(&biomcp_adapters::uniprot::SPEC, deadline)
+                .fresh(cx.fresh)
+        }),
+        used: false,
+        error: None,
+        notes: Vec::new(),
+    };
+    let items = query
+        .input()
+        .iter()
+        .map(|input| {
+            let mut item = resolve_item(leg, input, problems, hgnc_error, local);
+            synonyms.resolve(leg, &mut item, hgnc_error);
+            item
+        })
+        .collect();
+    (items, synonyms)
+}
+
+/// UniProt's human gene-name synonyms, read only for a name HGNC does not list (1421).
+struct Synonyms<'a> {
+    leg: Option<biomcp_fetch::Leg<'a>>,
+    used: bool,
+    error: Option<biomcp_fetch::RequestError>,
+    notes: Vec<String>,
+}
+
+impl Synonyms<'_> {
+    /// A lookup that failed leaves the name unsettled: `partial`, never `absent` (1421 review).
+    fn resolve(
+        &mut self,
+        hgnc_leg: &biomcp_fetch::Leg<'_>,
+        item: &mut GeneItem,
+        hgnc_error: &mut Option<biomcp_fetch::RequestError>,
+    ) {
+        let (biomcp_types::GeneInput::Text(text), Some(GeneResolution::NotFound {})) =
+            (&item.input, &item.answer)
+        else {
+            return;
+        };
+        let text = text.as_str();
+        let (genes, note) = match crate::gene::respelled(hgnc_leg, text) {
+            Ok(Some((form, genes))) => {
+                let note = crate::gene::respelled_note(text, &form, &genes);
+                (genes, note)
+            }
+            // The typed name read cleanly, but its other spelling could not be checked.
+            Err(error) => {
+                *hgnc_error = Some(error);
+                self.notes.push(format!(
+                    "HGNC could not be read for another spelling of {text}; whether it names a \
+                     gene is unsettled."
+                ));
+                item.status = crate::status::item_status(true, false, true);
+                return;
+            }
+            Ok(None) => {
+                let Some(leg) = &self.leg else {
+                    return;
+                };
+                self.used = true;
+                match crate::gene::uniprot_synonyms(hgnc_leg, leg, text) {
+                    Ok(genes) => {
+                        let note = crate::gene::synonym_note(text, &genes);
+                        (genes, note)
+                    }
+                    Err(error) => {
+                        self.error = Some(error);
+                        self.notes.push(format!(
+                            "UniProt could not be read to check whether {text} is a gene-name \
+                             synonym; whether it names a gene is unsettled."
+                        ));
+                        item.status = crate::status::item_status(true, false, true);
+                        return;
+                    }
+                }
+            }
+        };
+        let answer = match genes.as_slice() {
+            [] => return,
+            [(gene, matched)] => GeneResolution::Resolved {
+                gene: Box::new(gene.clone()),
+                r#match: matched.clone(),
+            },
+            _ => GeneResolution::Ambiguous {
+                candidates: genes
+                    .iter()
+                    .map(|(gene, matched)| biomcp_types::GeneHeader {
+                        hgnc_id: gene.hgnc_id,
+                        symbol: gene.symbol.clone(),
+                        locus_group: gene.locus_group,
+                        location: gene.location.clone(),
+                        status: gene.status,
+                        name: gene.name.clone(),
+                        r#match: Some(matched.clone()),
+                    })
+                    .collect(),
+            },
+        };
+        let several = matches!(answer, GeneResolution::Ambiguous { .. });
+        self.notes.push(note);
+        item.answer = Some(answer);
+        item.status = crate::status::item_status(true, false, several);
+    }
+
+    /// Put the notes on the HGNC row and return UniProt's row when its synonyms were read.
+    fn finish(self, hgnc: &mut biomcp_types::SourceOutcome) -> Option<biomcp_types::SourceOutcome> {
+        for note in self.notes {
+            hgnc.guide(note);
+        }
+        let leg = self.leg?;
+        let report = leg.finish();
+        self.used
+            .then(|| status::source(Source::UniProt, report, self.error))
+    }
+}
+
 fn resolve_item(
     leg: &biomcp_fetch::Leg<'_>,
     input: &biomcp_types::GeneInput,
@@ -183,6 +334,9 @@ fn resolve_item(
             status::append(problems, mapped.problems);
             let state = if matches!(mapped.value, GeneResolution::NotFound {}) {
                 crate::status::item_status(false, false, false)
+            } else if matches!(mapped.value, GeneResolution::Ambiguous { .. }) {
+                // Several genes answer the name: candidates, not one settled gene (1421).
+                crate::status::item_status(true, false, true)
             } else {
                 crate::status::item_status(
                     true,

@@ -91,6 +91,13 @@ impl VariantRecurrenceQuery {
     pub fn gene(&self) -> &GeneSymbol {
         &self.0.gene
     }
+    /// The same cohort read for another gene, such as one HGNC candidate for an alias (1421).
+    pub fn with_gene(&self, gene: GeneSymbol) -> Self {
+        let mut q = self.clone();
+        q.0.gene = gene;
+        q.0.page = 0;
+        q
+    }
     /// Caller-selected study.
     pub fn study(&self) -> &Text {
         &self.0.study

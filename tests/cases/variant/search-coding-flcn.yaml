@@ -20,7 +20,7 @@
         "/status": "complete",
         "/result/source_query": "FLCN[GENE] AND \"c.780-4C>G\"[VRNM]",
         "/result/items/0/identity/ids/0": "clinvar:1760704",
-        "/sources/0/source": "clinvar",
+        "/sources/1/source": "clinvar",
         "/next/0/args": {
           "equals": [
             "get",
