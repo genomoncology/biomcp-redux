@@ -248,7 +248,8 @@ const REVIEWED_ABSENCES: &[(&str, &str)] = &[
     (
         "crates/biomcp-adapters/src/fda_cdx/date.rs",
         "date: year , Some ( month ) , Some ( day ) ) . ok ( )",
-    ),    // 1416: a letter-case form of a checked condition that is not valid text is not searched;
+    ),
+    // 1416: a letter-case form of a checked condition that is not valid text is not searched;
     // the typed spelling always is.
     (
         "crates/biomcp-query/src/trial/condition.rs",
