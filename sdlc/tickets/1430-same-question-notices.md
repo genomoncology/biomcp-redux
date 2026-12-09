@@ -1,6 +1,8 @@
 # 1430 — same-question-notices
 
-Status: OPEN. Release-blocking.
+Status: COMPLETE.
+Landed: bdb6f770792e3cd75a020d4291b602465aff0aca
+Opened as: 2026-12-09. Release-blocking.
 
 Milestone: 10
 

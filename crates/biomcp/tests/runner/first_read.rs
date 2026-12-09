@@ -123,6 +123,15 @@ fn words(args: &[&str]) -> Vec<String> {
 }
 
 const COMPANION: &str = "diagnostic/fda-cdx-synthetic/fda-cdx";
+/// A companion search that finds rows also asks HGNC for the biomarker's other names (1430);
+/// these first-read checks reach only FDA, so HGNC is off.
+fn fda_only(extra: Value) -> Value {
+    let mut config = json!({"disable_sources": ["hgnc"]});
+    if let (Some(config), Some(extra)) = (config.as_object_mut(), extra.as_object()) {
+        config.extend(extra.clone());
+    }
+    config
+}
 const SEARCH: &[&str] = &[
     "search",
     "diagnostic",
@@ -133,7 +142,7 @@ const SEARCH: &[&str] = &[
 ];
 
 fn companion() -> Check {
-    let (env, stub) = live("www.fda.gov", COMPANION, json!({}))?;
+    let (env, stub) = live("www.fda.gov", COMPANION, fda_only(json!({})))?;
     let reply = invoke(&env, words(SEARCH), 0)?;
     stub.finish()?;
     let answered = reply.get("status") == Some(&json!("complete"))
@@ -154,7 +163,7 @@ fn backoff() -> Check {
     let (env, stub) = live(
         "www.fda.gov",
         COMPANION,
-        json!({"auto_sync_max_bytes":1000}),
+        fda_only(json!({"auto_sync_max_bytes":1000})),
     )?;
     let size = bodies(COMPANION)?
         .first()

@@ -39,7 +39,7 @@ pub(crate) fn get(cx: &Ctx<'_>, query: &GeneGet) -> Outcome {
         Vec::new()
     };
     let mut hgnc = status::source(Source::Hgnc, leg.finish(), hgnc_error);
-    let synonym_row = synonyms.finish(&mut hgnc);
+    let (synonym_row, also_ids) = synonyms.finish(&mut hgnc);
     let help = next::absence(query, &items, &mut hgnc, &mut problems);
     mark_stale_identity(hgnc.state, &mut items);
     let mut sources = vec![hgnc];
@@ -71,7 +71,7 @@ pub(crate) fn get(cx: &Ctx<'_>, query: &GeneGet) -> Outcome {
     }
     sections::offer_oncokb(query, &mut items, &sources);
     let state = status::status(items.iter().map(|item| item.status));
-    let mut next = next::get(query, &items, &sources, &mut problems);
+    let mut next = next::get(query, &items, &sources, &also_ids, &mut problems);
     next::insert_absence_help(&mut next, help, state);
     if query.section_only() {
         retain_identities(&mut items);
@@ -93,6 +93,38 @@ pub(crate) fn get(cx: &Ctx<'_>, query: &GeneGet) -> Outcome {
     );
     out.incomplete = incomplete;
     out
+}
+
+/// Where a typed approved symbol is also another gene's HGNC alias or previous symbol, as TTF1
+/// is NKX2-1's, the answer stays the symbol's gene by HGNC's rules; the notes say so and the
+/// other genes are offered (1430).
+fn also(
+    leg: &biomcp_fetch::Leg<'_>,
+    items: &[GeneItem],
+    notes: &mut Vec<String>,
+    error: &mut Option<biomcp_fetch::RequestError>,
+) -> Vec<HgncId> {
+    let mut ids = Vec::new();
+    for item in items {
+        let (biomcp_types::GeneInput::Text(text), Some(GeneResolution::Resolved { gene, r#match })) =
+            (&item.input, &item.answer)
+        else {
+            continue;
+        };
+        if r#match.kind != biodata::MatchKind::Symbol
+            || !text.as_str().eq_ignore_ascii_case(gene.symbol.as_str())
+        {
+            continue;
+        }
+        match super::also_named(leg, gene) {
+            Ok(others) => {
+                notes.extend(super::also_note(gene, &others, true));
+                ids.extend(others.iter().map(|(other, _)| other.hgnc_id));
+            }
+            Err(failure) => *error = Some(failure),
+        }
+    }
+    ids
 }
 
 /// Where an item names several genes, its answer is what is left open (1421).
@@ -211,8 +243,9 @@ fn resolve_items<'a>(
         used: false,
         error: None,
         notes: Vec::new(),
+        also: Vec::new(),
     };
-    let items = query
+    let items: Vec<_> = query
         .input()
         .iter()
         .map(|input| {
@@ -221,6 +254,7 @@ fn resolve_items<'a>(
             item
         })
         .collect();
+    synonyms.also = also(leg, &items, &mut synonyms.notes, hgnc_error);
     (items, synonyms)
 }
 
@@ -230,6 +264,8 @@ struct Synonyms<'a> {
     used: bool,
     error: Option<biomcp_fetch::RequestError>,
     notes: Vec<String>,
+    /// Other genes a typed symbol is also an alias or previous symbol of, to offer (1430).
+    also: Vec<HgncId>,
 }
 
 impl Synonyms<'_> {
@@ -310,15 +346,21 @@ impl Synonyms<'_> {
         item.status = crate::status::item_status(true, false, several);
     }
 
-    /// Put the notes on the HGNC row and return UniProt's row when its synonyms were read.
-    fn finish(self, hgnc: &mut biomcp_types::SourceOutcome) -> Option<biomcp_types::SourceOutcome> {
+    /// Put the notes on the HGNC row; return UniProt's row when its synonyms were read, and the
+    /// other genes to offer.
+    fn finish(
+        self,
+        hgnc: &mut biomcp_types::SourceOutcome,
+    ) -> (Option<biomcp_types::SourceOutcome>, Vec<HgncId>) {
         for note in self.notes {
             hgnc.guide(note);
         }
-        let leg = self.leg?;
-        let report = leg.finish();
-        self.used
-            .then(|| status::source(Source::UniProt, report, self.error))
+        let row = self.leg.and_then(|leg| {
+            let report = leg.finish();
+            self.used
+                .then(|| status::source(Source::UniProt, report, self.error))
+        });
+        (row, self.also)
     }
 }
 

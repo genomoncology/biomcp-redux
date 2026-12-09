@@ -33,7 +33,7 @@ impl TryFrom<Fields> for TrialSearch {
         validate_source_filters(&f)?;
         validate_biomarker(&f)?;
         validate_alternatives(&f)?;
-        super::country::validate(&f.country)?;
+        super::country::validate(&mut f.country)?;
         validate_exact_condition(&f)?;
         super::continuation::validate(&f)?;
         if !(1..=100).contains(&f.limit) {
