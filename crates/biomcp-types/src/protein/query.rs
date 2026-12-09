@@ -42,10 +42,11 @@ biodata::wire_enum! { described
 pub enum ProteinInput {
     /// Source accession, preserving an explicit isoform suffix.
     Accession(UniProtIsoform),
+    /// A UniProt entry name, such as EGFR_HUMAN, which UniProt maps to its accession. HGNC
+    /// symbols hold no underscore, so it is read before a symbol.
+    EntryName(ProteinEntryName),
     /// A symbol requests candidates; no first-hit selection.
     Gene(GeneSymbol),
-    /// A UniProt entry name, such as EGFR_HUMAN, which UniProt maps to its accession.
-    EntryName(ProteinEntryName),
 }
 /// A UniProt entry name: a mnemonic, an underscore and a species code, such as EGFR_HUMAN.
 /// <https://www.uniprot.org/help/entry_name>

@@ -21,7 +21,7 @@ pub(super) fn get<'a>(
 ) -> Outcome {
     let leg = cx.fetch.leg(&clinvar::SPEC, *deadline).fresh(cx.fresh);
     let started = leg.remaining();
-    let result = clinvar::names(&leg, gene, name);
+    let result = clinvar::names(&leg, gene, name, query.limit() as usize);
     *deadline = deadline.after_stage(started.saturating_sub(leg.remaining()));
     let error = result.as_ref().err().copied();
     let mut source = status::source(Source::ClinVar, leg.finish(), error);
@@ -162,7 +162,7 @@ pub(super) fn after_merge<'a>(
             return out;
         }
     };
-    let Some(again) = VariantInput::from_identity(VariantId::Rs(current.clone()))
+    let Some(again) = VariantInput::from_identity(VariantId::Rs(current))
         .ok()
         .and_then(|input| query.for_candidate(input).ok())
     else {

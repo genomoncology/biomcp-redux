@@ -10,15 +10,13 @@ use biomcp_fetch::{Arg, Endpoint, Freshness, Input, Leg, Read, RequestError};
 use biomcp_types::{Source, SourceRecord, VariantHeader};
 
 const SEARCH: Endpoint = SPEC.get("/esearch.fcgi").fresh(Freshness::Days(1));
-/// Records read per search; more than this many single-allele matches only offers the first.
-const READ: u64 = 20;
-/// Candidates offered when the name does not settle one allele.
-pub const CANDIDATES: usize = 5;
+/// Records read per search, the most candidates a variant page offers.
+const READ: u64 = 50;
 
 /// How ClinVar matched the name.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum NameMatch {
-    /// One single-allele record carries the name in ClinVar's variant-name index.
+    /// One single-allele record lists the name among the other names its submitters gave it.
     Named,
     /// Several records, or only ClinVar's whole-record text search, match it.
     Candidates,
@@ -29,14 +27,21 @@ pub enum NameMatch {
 pub struct Names {
     /// How the name matched; meaningless when `rows` is empty.
     pub matched: NameMatch,
-    /// Single-allele records in ClinVar's order, at most [`CANDIDATES`].
+    /// Single-allele records in ClinVar's order, at most the asked limit.
     pub rows: Mapped<Vec<VariantHeader>>,
 }
 
-/// Search ClinVar's variant-name index for the gene and name, then its whole-record text when
-/// the index holds none; keep single-allele records, and prefer those whose submitted other
-/// names include the name exactly.
-pub fn names(leg: &Leg<'_>, gene: &GeneSymbol, name: &str) -> Result<Names, RequestError> {
+/// Search ClinVar's variant-name index for the gene and name (and the name without a `p.`
+/// prefix), then its whole-record text when the index holds none; keep single-allele records.
+/// One record is the answer only when it alone lists the name among its other names; otherwise
+/// the records that list it, or else every match, are candidates in ClinVar's order.
+pub fn names(
+    leg: &Leg<'_>,
+    gene: &GeneSymbol,
+    name: &str,
+    limit: usize,
+) -> Result<Names, RequestError> {
+    let bare = name.strip_prefix("p.").unwrap_or(name);
     if name.contains('"') {
         return Ok(Names {
             matched: NameMatch::Candidates,
@@ -47,10 +52,18 @@ pub fn names(leg: &Leg<'_>, gene: &GeneSymbol, name: &str) -> Result<Names, Requ
             },
         });
     }
-    let mut indexed = true;
-    let mut ids = search(leg, &format!("{gene}[gene] AND \"{name}\"[VRNM]"))?;
+    let mut ids = Vec::new();
+    for form in [name, bare] {
+        for id in search(leg, &format!("{gene}[gene] AND \"{form}\"[VRNM]"))? {
+            if !ids.contains(&id) {
+                ids.push(id);
+            }
+        }
+        if form == bare {
+            break;
+        }
+    }
     if ids.is_empty() {
-        indexed = false;
         ids = search(
             leg,
             &format!("{gene}[gene] AND \"{name}\"[ALL] AND \"single gene\"[prop]"),
@@ -62,7 +75,6 @@ pub fn names(leg: &Leg<'_>, gene: &GeneSymbol, name: &str) -> Result<Names, Requ
         .filter_map(|id| found.get(id.as_ref()).map(|row| (id.as_ref(), row)))
         .filter(|(_, row)| row.variation_set.len() == 1)
         .collect();
-    let bare = name.strip_prefix("p.").unwrap_or(name);
     let carries = |row: &&(&str, &VariationSummary)| {
         row.1.variation_set.iter().any(|member| {
             member.aliases.iter().any(|alias| {
@@ -71,7 +83,7 @@ pub fn names(leg: &Leg<'_>, gene: &GeneSymbol, name: &str) -> Result<Names, Requ
         })
     };
     let exact: Vec<_> = single.iter().filter(carries).copied().collect();
-    let matched = if indexed && (exact.len() == 1 || (exact.is_empty() && single.len() == 1)) {
+    let matched = if exact.len() == 1 {
         NameMatch::Named
     } else {
         NameMatch::Candidates
@@ -79,7 +91,7 @@ pub fn names(leg: &Leg<'_>, gene: &GeneSymbol, name: &str) -> Result<Names, Requ
     let chosen = if exact.is_empty() { single } else { exact };
     Ok(Names {
         matched,
-        rows: rows(chosen.into_iter().take(CANDIDATES)),
+        rows: rows(chosen.into_iter().take(limit)),
     })
 }
 

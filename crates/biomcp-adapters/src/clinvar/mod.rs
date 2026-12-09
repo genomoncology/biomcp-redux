@@ -9,7 +9,7 @@ mod gene_review;
 pub use gene::gene_counts;
 mod map;
 mod names;
-pub use names::{CANDIDATES, NameMatch, Names, names};
+pub use names::{NameMatch, Names, names};
 mod raw;
 mod reference;
 pub(crate) use reference::reference_agrees;
