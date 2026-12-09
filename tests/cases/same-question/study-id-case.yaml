@@ -22,7 +22,7 @@
       ],
       "expect": {
         "/status": "complete",
-        "/query/id": "SKCM_TCGA_PAN_CAN_ATLAS_2018",
+        "/query/id": "skcm_tcga_pan_can_atlas_2018",
         "/result/source_url": "https://www.cbioportal.org/study/summary?id=skcm_tcga_pan_can_atlas_2018",
         "/sources/*/notices/*/message": {
           "includes": "cBioPortal study IDs are case-sensitive; SKCM_TCGA_PAN_CAN_ATLAS_2018 is read as skcm_tcga_pan_can_atlas_2018."

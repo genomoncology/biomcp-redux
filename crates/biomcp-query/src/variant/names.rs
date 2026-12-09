@@ -27,18 +27,7 @@ pub(super) fn get<'a>(
     let mut source = status::source(Source::ClinVar, leg.finish(), error);
     let found = match result {
         Ok(found) => found,
-        Err(error) => {
-            let mut out = card(query, VariantResolution::Unavailable, Vec::new(), vec![source]);
-            out.local = status::local(error);
-            out.next.push(Step::run(
-                StepKind::Fresh,
-                &[Source::ClinVar],
-                Request::GetVariant(query.clone()),
-                true,
-            ));
-            status::item(&mut out, false, true, false);
-            return out;
-        }
+        Err(error) => return failed(query, source, error),
     };
     let ids: Vec<_> = found.rows.value.iter().filter_map(variation).collect();
     let settled = found.matched == NameMatch::Named;
@@ -59,21 +48,7 @@ pub(super) fn get<'a>(
         && let Some(mut exact) = named(cx, query, *id, deadline, &mut source, message(id))
     {
         if !settled {
-            // ClinVar's text finds one record but none of its names is this one: it is read so
-            // the reply shows which allele it is, and offered, not chosen.
-            if let ReplyData::VariantCard {
-                body: Some(card), ..
-            } = &mut exact.body
-            {
-                card.resolution = VariantResolution::Unresolved;
-            }
-            status::item(&mut exact, true, false, true);
-            status::missing(
-                &mut exact,
-                biodata::text!("/result/resolution"),
-                Source::ClinVar,
-                None,
-            );
+            offered(&mut exact);
         }
         return exact;
     }
@@ -114,6 +89,41 @@ pub(super) fn get<'a>(
         None,
     );
     out
+}
+
+fn failed(
+    query: &VariantGet,
+    source: biomcp_types::SourceOutcome,
+    error: biomcp_fetch::RequestError,
+) -> Outcome {
+    let mut out = card(query, VariantResolution::Unavailable, Vec::new(), vec![source]);
+    out.local = status::local(error);
+    out.next.push(Step::run(
+        StepKind::Fresh,
+        &[Source::ClinVar],
+        Request::GetVariant(query.clone()),
+        true,
+    ));
+    status::item(&mut out, false, true, false);
+    out
+}
+
+/// ClinVar's text finds one record but none of its names is this one: it is read so the reply
+/// shows which allele it is, and offered as the one candidate, not chosen.
+fn offered(exact: &mut Outcome) {
+    if let ReplyData::VariantCard {
+        body: Some(card), ..
+    } = &mut exact.body
+    {
+        card.resolution = VariantResolution::Candidates;
+    }
+    status::item(exact, true, false, true);
+    status::missing(
+        exact,
+        biodata::text!("/result/resolution"),
+        Source::ClinVar,
+        None,
+    );
 }
 
 /// A gene-and-protein phrase MyVariant has no allele for, such as MTHFR C677T (a DNA-level
