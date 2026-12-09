@@ -33,11 +33,12 @@ pub(super) fn split(value: &str) -> Option<(crate::GeneSymbol, crate::Text)> {
     Some((gene, crate::Text::new(name).ok()?))
 }
 
-/// Words variant names are written in: amino acids, change operators and intron prefixes.
-const NOTATION: [&str; 32] = [
-    "delins", "del", "ins", "dup", "inv", "fs", "ext", "Ter", "IVS", "Ala", "Arg", "Asn", "Asp",
-    "Cys", "Gln", "Glu", "Gly", "His", "Ile", "Leu", "Lys", "Met", "Phe", "Pro", "Ser", "Thr",
-    "Trp", "Tyr", "Val", "Sec", "Pyl", "Xaa",
+/// Words variant names are written in: amino acids, change operators (with `delta` for the
+/// legacy Δ, as in deltaF508) and intron prefixes.
+const NOTATION: [&str; 33] = [
+    "delins", "delta", "del", "ins", "dup", "inv", "fs", "ext", "Ter", "IVS", "Ala", "Arg", "Asn",
+    "Asp", "Cys", "Gln", "Glu", "Gly", "His", "Ile", "Leu", "Lys", "Met", "Phe", "Pro", "Ser",
+    "Thr", "Trp", "Tyr", "Val", "Sec", "Pyl", "Xaa",
 ];
 
 /// A name written in variant notation, such as F508del, p.Glu23ValfsTer17, 185delAG or
