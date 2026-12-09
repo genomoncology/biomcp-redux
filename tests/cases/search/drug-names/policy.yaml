@@ -28,7 +28,7 @@
         "mychem,chembl"
       ],
       "expect": {
-        "/status": "complete",
+        "/status": "partial",
         "/page/total": 2,
         "/sources/0/term": "EX-66",
         "/sources/0": {

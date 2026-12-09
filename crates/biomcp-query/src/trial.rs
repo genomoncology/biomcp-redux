@@ -101,6 +101,14 @@ fn search<'a>(
         (result, search_notices) = ctgov::search_query(&leg, query, gene.as_deref(), conditions);
     }
     let searched = if typed_only { query } else { &widened.query };
+    let (retried, case_note) = condition::exact_case(
+        &leg,
+        searched,
+        (gene.as_deref(), conditions),
+        &mut result,
+        &mut search_notices,
+    );
+    let searched = retried.as_ref().unwrap_or(searched);
     let rejected = request_rejected(result.as_ref().err());
     let generic_rejected = search_notices.is_empty() && rejected;
     let version = version_and_sponsor_notice(
@@ -120,6 +128,9 @@ fn search<'a>(
     *deadline = deadline.after_stage(started.saturating_sub(leg.remaining()));
     let mut source = status::source(Source::ClinicalTrialsGov, leg.finish(), error);
     source.notices.extend(search_notices);
+    if let Some(note) = case_note {
+        source.guide(note);
+    }
     source.notices.extend(widened.notices);
     if typed_only {
         retract(&expanded.inputs, &mut source, &mut outcome);
@@ -135,7 +146,9 @@ fn search<'a>(
         }
         page_notices(searched, gene.as_deref(), &page, &mut source);
         // The registry's token belongs to the request that was sent, so the next page repeats it.
-        let sent = (changed && !typed_only).then(|| searched.exact());
+        let sent = (changed && !typed_only)
+            .then(|| searched.exact())
+            .or_else(|| retried.clone());
         let sent = sent.as_ref().unwrap_or(query);
         apply_page(query, sent, cx.fresh, gene.as_deref(), &mut outcome, page);
     }

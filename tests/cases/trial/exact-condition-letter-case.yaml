@@ -1,0 +1,20 @@
+feature: trial-search
+story: An exact-condition search typed in another letter case than the registry's also searches the registered spelling and says so; with no registered spelling, its zero says why.
+live_check: public
+verified: BioMCP recorded the exact, broad and retried ClinicalTrials.gov searches.
+replay: trial/exact-condition-letter-case
+steps:
+  - run: [search, trial, --condition, breast cancer, --exact-condition, --count-only]
+    expect:
+      /status: complete
+      /page/total: 1
+      /sources/0/notices/*/message: {includes: "also searched the registered spelling \"Breast Cancer\""}
+  - run: [search, trial, --condition, Breast Cancer, --exact-condition, --count-only]
+    expect:
+      /status: complete
+      /page/total: 1
+  - run: [search, trial, --condition, qqzx unregistered condition, --exact-condition, --count-only]
+    expect:
+      /status: complete
+      /page/total: 0
+      /sources/0/notices/*/message: {includes: "Search without --exact-condition"}

@@ -55,10 +55,6 @@
   "ticket": "1417",
   "why": "The study ID in upper case is absent. 1417 covers other ID forms but does not yet name study IDs."
  },
- "trial.cond.exact-case": {
-  "ticket": "1416",
-  "why": "An exact-condition search in lower case is complete with 0; the registry case finds 13,702."
- },
  "variant.get.cdkn2a-a148t": {
   "ticket": "1421",
   "why": "get variant \"p16 A148T\" is absent; CDKN2A A148T finds the variant."

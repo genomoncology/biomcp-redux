@@ -357,15 +357,16 @@ fn read(
             selection,
         )
         .map(|mapped| {
+            let record = archived(mapped.value.archive.as_ref().ok().copied().flatten());
             (
-                mapped.value.rows,
+                (mapped.value.rows, record),
                 mapped.value.included_only,
                 mapped.problems,
                 mapped.refusals,
             )
         }),
         AssertionSource::Erepo => biomcp_adapters::erepo::assertions(&leg, input, selection)
-            .map(|mapped| (mapped.value, None, mapped.problems, mapped.refusals)),
+            .map(|mapped| ((mapped.value, None), None, mapped.problems, mapped.refusals)),
     };
     let error = result.as_ref().err().copied();
     let mut outcome = status::source(spec.source, leg.finish(), error);
@@ -375,14 +376,16 @@ fn read(
     let mut dropped = false;
     let mut problems = Vec::new();
     let section = match result {
-        Ok((rows, included_only, mapped_problems, refusals)) => {
+        Ok(((rows, record), included_only, mapped_problems, refusals)) => {
             dropped = refusals == biomcp_adapters::Refusal::Refused;
             problems = mapped_problems;
             let data = page(query, rows, included_only);
             if data.page.total == 0 && data.included_only.is_none() {
+                // An empty section names the archive ClinVar served, as the archive route's does;
+                // with no archive there is no such variation (1416).
                 Section::Empty {
                     source: spec.source,
-                    record: None,
+                    record,
                 }
             } else {
                 Section::Data {
@@ -404,6 +407,25 @@ fn read(
         dropped,
     )
 }
+/// The Variation ID record of the archive ClinVar served, or `None` when it served none.
+fn archived(vcv: Option<biodata::VcvId>) -> Option<biomcp_types::SourceRecord> {
+    let id = VariantId::ClinVarVariation(ClinVarVariationId::new(vcv?.get()).ok()?);
+    biomcp_types::SourceRecord::asked(None, &id)
+}
+
+/// A ClinVar Variation ID whose ClinVar section found no archive names no variation, so the
+/// reply is absent, as the same ID without a section is (1416).
+pub(super) fn absent_variation(query: &VariantGet, candidates: &[VariantHeader]) -> bool {
+    matches!(query.input().namespace(), biomcp_types::VariantNamespace::ClinVar)
+        && matches!(
+            candidates
+                .first()
+                .and_then(|candidate| candidate.sections.as_ref())
+                .and_then(|sections| sections.clinvar.as_ref()),
+            Some(Section::Empty { record: None, .. })
+        )
+}
+
 pub(super) fn page(
     query: &VariantAssertionsGet,
     mut rows: Vec<VariantAssertion>,

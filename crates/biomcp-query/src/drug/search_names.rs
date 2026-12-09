@@ -18,6 +18,8 @@ pub(crate) const UNFINISHED: &str = "name lookup unfinished";
 const LOOKUP_FIFTHS: u32 = 2;
 /// Why names came from the fallback: get drug's record was not reached in time (1420).
 pub(crate) const GUESSED: &str = "name lookup ran out of time";
+/// Why the term stayed as typed: the caller disabled MyChem, the drug-name source (1416).
+const SOURCE_OFF: &str = "name source disabled";
 
 /// What one lookup settled about a typed name.
 #[derive(Debug, Default)]
@@ -88,6 +90,14 @@ pub(crate) fn resolve<'a>(
     let mut failed = Vec::new();
     let mut unknown = false;
     let mut guessed = None;
+    // MyChem holds the record get drug opens. When the caller disabled it or it failed, any
+    // names a later source gives are that source's, not the record's, so the search is partial
+    // with the reason, never complete (1416).
+    let disabled = cx
+        .fetch
+        .disabled(DrugSource::Mychem.source())
+        .then_some(super::resolver::DISABLED);
+    let mut unread = None;
     for source in [
         DrugSource::Mychem,
         DrugSource::Chembl,
@@ -132,6 +142,7 @@ pub(crate) fn resolve<'a>(
             } => {
                 let ranked = (preferred.as_slice(), official.as_slice());
                 let kept = capped(names, ranked, input, cx.drug_name_limit, fit);
+                let guessed = guessed.or(disabled).or(unread);
                 let mut message = kept.message(source.source(), &record);
                 message.push_str(&super::resolver::guess_note(guessed));
                 let mut listed = kept.names.clone();
@@ -147,12 +158,17 @@ pub(crate) fn resolve<'a>(
                 };
             }
             Found::Ambiguous(evidence) => ambiguous = ambiguous.or(Some(evidence)),
-            Found::Failed(evidence) => failed.extend(evidence),
+            Found::Failed(evidence) => {
+                if source == DrugSource::Mychem {
+                    unread = Some(super::resolver::UNREAD);
+                }
+                failed.extend(evidence);
+            }
             Found::Nothing => {}
             Found::Unknown => unknown = true,
         }
     }
-    unexpanded(out, input, (failed, ambiguous), guessed)
+    unexpanded(out, input, (failed, ambiguous), guessed.or(disabled))
 }
 
 /// The names the resolver settled on for a typed name: the only place a search's drug names are
@@ -193,16 +209,24 @@ fn unexpanded(
             ));
         }
         skip_failed(&mut failed);
-        let mut message = "Drug-name lookups did not finish, so names were not expanded; \
+        let off = guessed == Some(super::resolver::DISABLED) && ambiguous.is_none();
+        let message = if off {
+            "MyChem, the drug-name source, is disabled, so names were not expanded; searched \
+             only the typed term. Records under the drug's other names may be missing."
+                .to_owned()
+        } else {
+            let mut message = "Drug-name lookups did not finish, so names were not expanded; \
                        searched only the typed term. Records under the drug's other names \
                        may be missing; repeat the search to retry the lookup."
-            .to_owned();
-        message.push_str(&super::resolver::guess_note(guessed));
+                .to_owned();
+            message.push_str(&super::resolver::guess_note(guessed));
+            message
+        };
         record_evidence(out, failed, input, &typed, message);
         return Resolved {
             names: Vec::new(),
             failed: true,
-            unsettled: Some(UNFINISHED),
+            unsettled: Some(if off { SOURCE_OFF } else { UNFINISHED }),
             left_out: Vec::new(),
         };
     }

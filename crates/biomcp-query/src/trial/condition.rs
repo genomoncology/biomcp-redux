@@ -223,3 +223,81 @@ fn registered_spellings(
         })
         .collect()
 }
+
+type Page = Result<biomcp_adapters::ctgov::SearchPage, biomcp_fetch::RequestError>;
+
+/// The registry's exact operator matches letter case, so a first exact page that found nothing
+/// reads one broad page for the spellings its trials register, equal to the typed text apart
+/// from case, and searches those too, replacing `result` and `notices` (1416). Returns the
+/// search sent, when it was retried, and what the registry's row says, so an empty exact page
+/// is never silent.
+pub(super) fn exact_case(
+    leg: &biomcp_fetch::Leg<'_>,
+    query: &TrialSearch,
+    (gene, conditions): (Option<&str>, &[Text]),
+    result: &mut Page,
+    notices: &mut Vec<biomcp_types::SourceNotice>,
+) -> (Option<TrialSearch>, Option<String>) {
+    if !result.as_ref().is_ok_and(|page| page.total == Some(0)) {
+        return (None, None);
+    }
+    let Some(probe) = query.condition_case_probe() else {
+        return (None, None);
+    };
+    let (page, _) = biomcp_adapters::ctgov::search_query(leg, &probe, gene, conditions);
+    let typed = query.condition();
+    let retried = page
+        .as_ref()
+        .ok()
+        .map(|page| case_spellings(typed, page))
+        .filter(|spellings| spellings.len() > typed.len())
+        .and_then(|spellings| query.with_exact_spellings(spellings));
+    let Some(retried) = retried else {
+        let read = if page.is_ok() {
+            format!("none of the first {} trials", probe.limit())
+        } else {
+            "the broader condition search failed, so no trial".to_owned()
+        };
+        return (
+            None,
+            Some(format!(
+                "--exact-condition matches the registered condition in its letter case. No \
+                 trial registers the typed spelling, and {read} found by the broader condition \
+                 search registers it in another case. Search without --exact-condition to use \
+                 the registry's broader match."
+            )),
+        );
+    };
+    let added: Vec<_> = retried.condition()[typed.len()..]
+        .iter()
+        .map(|spelling| format!("{:?}", spelling.as_str()))
+        .collect();
+    (*result, *notices) = biomcp_adapters::ctgov::search_query(leg, &retried, gene, conditions);
+    let message = format!(
+        "--exact-condition matches the registered condition in its letter case. No trial \
+         registers the typed spelling, so BioMCP also searched the registered spelling {}.",
+        added.join(", ")
+    );
+    (Some(retried), Some(message))
+}
+
+/// The typed conditions, then each other letter case of them that a returned row registers, up
+/// to the number of conditions one search takes.
+fn case_spellings(typed: &[Text], page: &biomcp_adapters::ctgov::SearchPage) -> Box<[Text]> {
+    let mut spellings = typed.to_vec();
+    let wanted: Vec<_> = typed.iter().map(|t| t.as_str().to_lowercase()).collect();
+    for registered in page.items.iter().flat_map(|row| &row.conditions.items) {
+        if spellings.len() >= CONDITION_ALTERNATIVES {
+            break;
+        }
+        if wanted.contains(&registered.as_str().to_lowercase())
+            && !spellings.iter().any(|known| known == registered)
+        {
+            spellings.push(registered.clone());
+        }
+    }
+    spellings.into()
+}
+
+/// The most conditions one search takes.
+const CONDITION_ALTERNATIVES: usize = 5;
