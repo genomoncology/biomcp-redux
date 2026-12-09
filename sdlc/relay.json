@@ -1,0 +1,1 @@
+{"gate": ["sh", "-c", "RUSTUP_TOOLCHAIN=1.95.0 make landing-gate"], "machine": "m5", "memory": 8}
