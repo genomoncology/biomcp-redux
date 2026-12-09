@@ -61,6 +61,11 @@ pub(super) fn check(env: &Environment) -> Result<(), String> {
             if matches!(key.as_str(), "pool" | "snapshot") {
                 continue; // Command help describes continuation tokens.
             }
+            // Only the empty schema an action object publishes for `fields` goes undescribed:
+            // the tool's `fields` beside `action` describes that list (1435).
+            if key == "fields" && property == &json!({}) {
+                continue;
+            }
             let description = property["description"]
                 .as_str()
                 .ok_or("parameter description")?;

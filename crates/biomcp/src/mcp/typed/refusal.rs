@@ -201,6 +201,16 @@ pub(super) fn take_fields(
     Ok((!names.is_empty()).then(|| names.join(",")))
 }
 
+/// What a refused `fields` should be: two different lists, or a value that is not a list of
+/// names.
+pub(super) fn fields_form(cause: &biomcp_types::ErrorMessage) -> String {
+    if *cause == biomcp_types::ErrorMessage::ArgumentRepeated {
+        "one list, beside action".into()
+    } else {
+        "a list of field names".into()
+    }
+}
+
 /// A single-ID action with several IDs is answered by one checked call per ID.
 pub(super) fn split(
     root: &crate::grammar::Root,

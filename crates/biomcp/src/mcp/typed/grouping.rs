@@ -164,6 +164,10 @@ fn entity(
             names.join(", ")
         )}),
     );
+    // Any list action keeps only the named row fields; help lists a search's names.
+    let listed = actions
+        .iter()
+        .any(|(_, command)| command.path.0 == "search");
     for (action, command) in &actions {
         let mut input = command.input.clone();
         super::arguments::advertise_action(&mut input, command.path, enum_limit);
@@ -181,13 +185,16 @@ fn entity(
             };
             fields.insert("description".into(), json!(description));
         }
+        // Callers also put the list inside the action object, with every other option. The
+        // empty schema lets a client that checks arguments send it; the documented, typed
+        // list stays beside `action`, and the server checks the value either way (1435).
+        if listed && let Some(options) = input.get_mut("properties").and_then(Value::as_object_mut)
+        {
+            options.insert("fields".into(), json!({}));
+        }
         properties.insert((*action).into(), input);
     }
-    // Any list action keeps only the named row fields; help lists a search's names.
-    if actions
-        .iter()
-        .any(|(_, command)| command.path.0 == "search")
-    {
+    if listed {
         properties.insert(
             "fields".into(),
             json!({"type":["array","null"],"items":{"type":"string"},"description":FIELDS}),

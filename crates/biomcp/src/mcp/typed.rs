@@ -252,7 +252,8 @@ pub(super) fn parse(
     let chosen = match refusal::take_fields(fields.get("fields"), &mut values) {
         Ok(chosen) => chosen,
         Err(cause) => {
-            return Some(Err(rejected("fields", &[], None, catalog, cause)));
+            let form = refusal::fields_form(&cause);
+            return Some(Err(rejected("fields", &[form], None, catalog, cause)));
         }
     };
     command_call(
