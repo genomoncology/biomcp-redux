@@ -188,10 +188,16 @@ fn request_matches(name: &str, r: &str) -> Check {
     }
     Ok(())
 }
+/// ClinPGx's source row; the gene's HGNC row comes first (1427).
+fn clinpgx_row(v: &Value) -> Option<&Value> {
+    v.get("sources")
+        .and_then(Value::as_array)
+        .and_then(|sources| sources.iter().find(|s| s["source"] == "clinpgx"))
+}
 fn verify(name: &str, v: &Value, native: &Value) -> Check {
     if name == "empty"
         && (v.get("status") != Some(&json!("complete"))
-            || v.pointer("/sources/0/state") != Some(&json!("ok")))
+            || clinpgx_row(v).and_then(|s| s.get("state")) != Some(&json!("ok")))
     {
         return Err("Q33 successful source-local zero became failure or inferred normal".into());
     }
@@ -295,11 +301,7 @@ fn walk(env: &Environment, v: &Value) -> Check {
     let mut disabled = vec!["--disable-sources".into(), "noncommercial".into()];
     disabled.extend(next.clone());
     let blocked = both(env, disabled, 4)?;
-    let clinpgx = blocked
-        .get("sources")
-        .and_then(Value::as_array)
-        .and_then(|sources| sources.iter().find(|s| s["source"] == "clinpgx"));
-    if clinpgx.and_then(|s| s.get("reason")) != Some(&json!("disabled")) {
+    if clinpgx_row(&blocked).and_then(|s| s.get("reason")) != Some(&json!("disabled")) {
         return Err("retained collection bypassed source admission".into());
     }
     let second = both(env, next, 0)?;
@@ -334,7 +336,7 @@ fn blocked(env: &Environment, args: &[String], record: &std::path::Path) -> Chec
             }
             command.extend(args.iter().cloned());
             let v = both(env, command, 4)?;
-            if v.pointer("/sources/0/reason") != Some(&json!("disabled")) {
+            if clinpgx_row(&v).and_then(|s| s.get("reason")) != Some(&json!("disabled")) {
                 return Err("disabled source restored data".into());
             }
         }
