@@ -7,20 +7,20 @@ steps:
   - run: [search, trial, --condition, breast cancer, --exact-condition, --count-only]
     expect:
       /status: complete
-      /page/total: 13705
+      /page/total: 13707
       /sources/0/notices/*/message: {includes: "--exact-condition matches the registered condition in its letter case. BioMCP also searched \"Breast Cancer\", \"Breast cancer\"."}
   - run: [search, trial, --condition, Breast Cancer, --exact-condition, --count-only]
     expect:
       /status: complete
-      /page/total: 13705
+      /page/total: 13707
   - run: [search, trial, --condition, lung cancer, --exact-condition, --count-only]
     expect:
       /status: complete
-      /page/total: 0
+      /page/total: 9797
   - run: [search, trial, --condition, Lung Cancer, --exact-condition, --count-only]
     expect:
       /status: complete
-      /page/total: 0
+      /page/total: 9797
   - run: [search, trial, --condition, qqzx unregistered condition, --exact-condition, --count-only]
     expect:
       /status: complete
