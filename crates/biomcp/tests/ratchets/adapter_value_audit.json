@@ -1538,7 +1538,7 @@
     },
     {
       "path": "crates/biomcp-query/src/trial/condition.rs",
-      "site": "letter_cases: ( | form | Text : : new ( & form ) . ok ( )",
+      "site": "letter_cases: : : new ( & recased ( text , case ) ) . ok ( )",
       "maximum": 1,
       "class": "legitimate_absence",
       "owner": "trial",

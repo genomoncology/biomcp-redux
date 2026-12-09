@@ -253,7 +253,7 @@ const REVIEWED_ABSENCES: &[(&str, &str)] = &[
     // the typed spelling always is.
     (
         "crates/biomcp-query/src/trial/condition.rs",
-        "letter_cases: ( | form | Text : : new ( & form ) . ok ( )",
+        "letter_cases: : : new ( & recased ( text , case ) ) . ok ( )",
     ),
 ];
 fn initial_entry(entry: &Site) -> bool {
