@@ -120,41 +120,10 @@ impl VariantInput {
     /// 185delAG, MTHFR 677C>T), or a gene's star allele written as one word (DPYD*2A). Only the
     /// names ClinVar itself carries resolve them; nothing is translated here.
     fn named(value: &str) -> Result<Self, Error> {
-        let invalid = || Error::VariantInputInvalid;
-        // A gene and protein change in another letter case, such as braf v600e, is respelled
-        // as one before it could read as a name.
-        if super::variant_shorthand::parse_shorthand(&value.to_ascii_uppercase()).is_some() {
-            return Err(invalid());
-        }
-        let name_like = |name: &str| {
-            (2..=64).contains(&name.len())
-                && name.bytes().any(|b| b.is_ascii_digit())
-                && name
-                    .bytes()
-                    .all(|b| b.is_ascii_graphic() && !b"\"[]".contains(&b))
-        };
-        let (gene, name) = match super::variant_shorthand::shorthand_words(value) {
-            Some((gene, name)) => (gene, name),
-            None => {
-                let word = value.trim();
-                let (gene, allele) = word.split_once('*').ok_or_else(invalid)?;
-                if allele.is_empty() || word.contains(char::is_whitespace) {
-                    return Err(invalid());
-                }
-                (gene, word)
-            }
-        };
-        let gene = gene.parse::<crate::GeneSymbol>().map_err(|_| invalid())?;
-        let starred = name.contains('*') && !name.contains(char::is_whitespace);
-        if !name_like(name) || !(starred || notation(name)) {
-            return Err(invalid());
-        }
+        let (gene, name) = super::variant_name::split(value).ok_or(Error::VariantInputInvalid)?;
         Ok(Self {
-            text: crate::Text::new(value).map_err(|_| invalid())?,
-            kind: InputKind::Named(Box::new((
-                gene,
-                crate::Text::new(name).map_err(|_| invalid())?,
-            ))),
+            text: crate::Text::new(value).map_err(|_| Error::VariantInputInvalid)?,
+            kind: InputKind::Named(Box::new((gene, name))),
         })
     }
 
@@ -584,43 +553,4 @@ impl schemars::JsonSchema for RecurrenceInput {
         );
         schema
     }
-}
-
-/// Words variant names are written in: amino acids, change operators and intron prefixes.
-const NOTATION: [&str; 32] = [
-    "delins", "del", "ins", "dup", "inv", "fs", "ext", "Ter", "IVS", "Ala", "Arg", "Asn", "Asp",
-    "Cys", "Gln", "Glu", "Gly", "His", "Ile", "Leu", "Lys", "Met", "Phe", "Pro", "Ser", "Thr",
-    "Trp", "Tyr", "Val", "Sec", "Pyl", "Xaa",
-];
-
-/// A name written in variant notation, such as F508del, p.Glu23ValfsTer17, 185delAG or
-/// 677C>T: after an optional `p.`-style prefix, every run of letters is made of notation
-/// words and single capital letters, at most three capitals in a row unless all are bases, so
-/// text such as V600bogus, or V600BOGUS as the upper-case retry spells it, is not a name.
-fn notation(name: &str) -> bool {
-    let name = ["p.", "c.", "g.", "n.", "r.", "m."]
-        .iter()
-        .find_map(|prefix| name.strip_prefix(prefix))
-        .unwrap_or(name);
-    name.split(|c: char| !c.is_ascii_alphabetic())
-        .all(|run| spelled(run.as_bytes(), 0, true))
-}
-
-/// `capitals` counts the single capitals just read and `bases` says whether all were A, C, G
-/// or T.
-fn spelled(run: &[u8], capitals: usize, bases: bool) -> bool {
-    if run.is_empty() {
-        return true;
-    }
-    let single = run.first().is_some_and(|letter| {
-        let bases = bases && b"ACGT".contains(letter);
-        letter.is_ascii_uppercase()
-            && (capitals < 3 || bases)
-            && spelled(run.get(1..).unwrap_or_default(), capitals + 1, bases)
-    });
-    single
-        || NOTATION.iter().any(|word| {
-            run.strip_prefix(word.as_bytes())
-                .is_some_and(|rest| spelled(rest, 0, true))
-        })
 }
