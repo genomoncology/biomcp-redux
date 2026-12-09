@@ -99,10 +99,10 @@ pub(super) fn resolve_parts_from(
 /// the query (sacubitril/valsartan's 400) or found no such record.
 fn cut_short(out: &Outcome) -> bool {
     out.status() == Status::Failed
-        && out.sources.iter().any(|row| {
-            row.source == Source::Mychem
-                && row.reason.is_some_and(unfinished)
-        })
+        && out
+            .sources
+            .iter()
+            .any(|row| row.source == Source::Mychem && row.reason.is_some_and(unfinished))
 }
 
 /// Whether a MyChem failure leaves its answer for the name unknown, rather than answering it.

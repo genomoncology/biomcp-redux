@@ -63,10 +63,12 @@ pub(in crate::drug::resolve) fn mychem(
         ..Read::default()
     };
     let mut listed = Vec::new();
+    let mut listers = Vec::new();
     let (mut out, mut hits) = native_names(cx, query, &mychem::SPEC, |leg, offset| {
         let mapped = mychem::search_names(leg, get.input().as_str(), rows, offset)?;
         let mut page = mapped.value;
         listed.append(&mut page.listed);
+        listers.append(&mut page.listers);
         read.page(offset, &page);
         let short =
             biomcp_adapters::native_page_short(offset, rows, Some(page.total), page.received);
@@ -118,6 +120,7 @@ pub(in crate::drug::resolve) fn mychem(
     out.dropped |= unfinished && hits.is_empty();
     let mut names = MychemNames::new(hits, &read, unfinished);
     names.listed = listed;
+    names.listers = listers;
     names.sold = sold;
     names.class = class_word(&names.hits, get.input().as_str(), read.own);
     (out, names)
@@ -175,6 +178,8 @@ pub(in crate::drug::resolve) struct MychemNames {
     class: Option<Vec<String>>,
     /// Product rows sold under the name on records that state no name match (1428).
     listed: Vec<(String, String)>,
+    /// The own names of the records `listed` rows were read from.
+    listers: Vec<String>,
     /// Product rows of the product records a drug record outranked (1428 review).
     sold: Vec<(String, String)>,
 }
@@ -204,6 +209,7 @@ impl MychemNames {
             unfinished,
             class: None,
             listed: Vec::new(),
+            listers: Vec::new(),
             sold: Vec::new(),
         }
     }
@@ -235,12 +241,14 @@ impl MychemNames {
         self.product_rows().chain(&self.sold).chain(&self.listed)
     }
 
-    /// The own names of the drug records read, each once, as MyChem states them.
+    /// The own names of the drug records read and of the records whose rows were listed, as
+    /// MyChem states them.
     pub(in crate::drug::resolve) fn record_names(&self) -> Vec<String> {
         self.hits
             .iter()
             .filter(|hit| hit.drug())
             .filter_map(|hit| hit.header.name.as_ref().map(ToString::to_string))
+            .chain(self.listers.iter().cloned())
             .collect()
     }
 

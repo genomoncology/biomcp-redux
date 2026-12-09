@@ -492,7 +492,11 @@ mod tests {
         );
         // A record of another drug, or a count that differs, renames nothing.
         assert_eq!(
-            as_records_name(owned(&["apap", "hydrocodone"]), &owned(&["Hydrocodone"]), &apap),
+            as_records_name(
+                owned(&["apap", "hydrocodone"]),
+                &owned(&["Hydrocodone"]),
+                &apap
+            ),
             owned(&["apap", "hydrocodone"])
         );
         assert_eq!(
