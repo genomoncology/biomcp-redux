@@ -19,3 +19,7 @@ The 1426 review (`sdlc/records/1420/resolver-design.md`, "1426 review") found th
 ## Starts from
 
 - Starts from: the brand check in `crates/biomcp-query/src/drug/resolver.rs` and the MyChem product rows used by 1420's Drugs@FDA product rule.
+
+## Added from the 1416 review
+
+- `search adverse-event Advil` and `search adverse-event Tylenol` (ibuprofen, acetaminophen) are `partial` on main because the name lookup regularly exceeds its 8-second budget for very common over-the-counter drugs (cold cache: drug record alone 4.5–7.8 s). Make the lookup fit the budget for these names (fewer or smaller reads, or reuse of the `get drug` record) so they settle `complete`; keep `partial` with the reason when a source is really slow. Proof: the three unsettled ibuprofen/acetaminophen sweep groups settle.

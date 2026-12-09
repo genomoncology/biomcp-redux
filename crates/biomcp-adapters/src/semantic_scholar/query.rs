@@ -4,7 +4,7 @@ use biomcp_fetch::{Leg, RequestError};
 /// Search checked article selectors using the provider's term and year syntax.
 pub fn search_query(
     leg: &Leg<'_>,
-    query: &biomcp_types::ArticleSearch,
+    query: &biomcp_types::ResolvedSearch<biomcp_types::ArticleSearch>,
 ) -> (Result<Search, RequestError>, String) {
     let term = query
         .gene()

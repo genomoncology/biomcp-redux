@@ -21,7 +21,10 @@ type Response = crate::openfda::Envelope<AdverseEventReactionCount, crate::openf
 impl crate::openfda::Item<crate::openfda::CountMeta> for AdverseEventReactionCount {}
 
 /// Count exact reaction terms over the matching reports in one native request.
-pub fn reactions(leg: &Leg<'_>, query: &AdverseEventSearch) -> Result<CountPage, RequestError> {
+pub fn reactions(
+    leg: &Leg<'_>,
+    query: &biomcp_types::ResolvedSearch<AdverseEventSearch>,
+) -> Result<CountPage, RequestError> {
     if query.aggregate().is_none() || query.source() != biomcp_types::AdverseEventSource::Faers {
         return Err(biomcp_fetch::InputError::Serialization.into());
     }

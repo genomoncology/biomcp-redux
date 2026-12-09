@@ -35,7 +35,10 @@ pub fn expression(query: &AdverseEventSearch) -> String {
     query.faers_expression()
 }
 /// Read one checked native page; component policy applies before cache, replay or HTTP.
-pub fn search(leg: &Leg<'_>, query: &AdverseEventSearch) -> Result<SearchResult, RequestError> {
+pub fn search(
+    leg: &Leg<'_>,
+    query: &biomcp_types::ResolvedSearch<AdverseEventSearch>,
+) -> Result<SearchResult, RequestError> {
     if query.source() != AdverseEventSource::Faers {
         return Err(biomcp_fetch::InputError::Serialization.into());
     }

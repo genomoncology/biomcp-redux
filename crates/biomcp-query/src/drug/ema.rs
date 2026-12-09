@@ -64,7 +64,8 @@ pub(super) fn search(cx: &Ctx<'_>, query: &DrugSearch) -> Outcome {
     let leg = cx.fetch.leg(&ema::SPEC, deadline).fresh(cx.fresh);
     let result = match &widened {
         Some(saved) => union(&leg, &saved.names),
-        None => ema::search(&leg, name.as_str()),
+        // No other names were looked up, so the typed name is sent as typed.
+        None => ema::search(&leg, &super::search_names::as_typed(name)),
     };
     let (matches, error) = match result {
         Ok(matches) => (Some(matches), None),
@@ -123,7 +124,7 @@ fn union(
         let ema::NameMatches {
             rows: found,
             veterinary: excluded,
-        } = ema::search(leg, name.as_str())?;
+        } = ema::search(leg, name)?;
         veterinary |= excluded;
         all.refusals.include(found.refusals);
         for problem in found.problems {

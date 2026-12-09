@@ -500,7 +500,9 @@ fn original_packagers(
     let mut offset = 0;
     let mut originals = Vec::new();
     loop {
-        let page = source::search(leg, application, 50, offset).page?;
+        // An application number, not a drug name, is sent as typed.
+        let number = crate::drug::search_names::as_typed(application);
+        let page = source::search(leg, &number, 50, offset).page?;
         problems.extend(page.problems);
         for row in &page.window.rows {
             if row.original_packager() {

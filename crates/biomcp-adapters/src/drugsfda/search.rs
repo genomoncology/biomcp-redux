@@ -7,13 +7,13 @@ use biomcp_types::SearchName;
 /// An applicant narrows either tier by a native sponsor_name prefix wildcard, or selects alone.
 pub fn search(
     leg: &Leg<'_>,
-    text: Option<&Text>,
+    text: Option<&SearchName>,
     applicant: Option<&Text>,
     limit: u32,
     offset: u32,
     order: Order,
 ) -> Result<Page, RequestError> {
-    let names: Vec<&str> = text.map(Text::as_str).into_iter().collect();
+    let names: Vec<&str> = text.map(SearchName::as_str).into_iter().collect();
     let at = |step| {
         let selector = selector(&names, applicant, step);
         page(leg, &selector, order, limit, offset, None)

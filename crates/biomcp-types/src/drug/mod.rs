@@ -49,6 +49,8 @@ mod name_selector;
 pub use name_selector::DrugNameSelector;
 mod search_name;
 pub use search_name::SearchName;
+mod resolved_search;
+pub use resolved_search::ResolvedSearch;
 
 mod markets;
 pub use markets::{DrugMarket, DrugMarketState, DrugMarkets, DrugMarketsGet};

@@ -4,7 +4,7 @@ use biomcp_types::{ArticleSearch, ArticleType};
 /// Search typed selectors and retain the exact provider term for disclosure.
 pub fn search_query(
     leg: &Leg<'_>,
-    query: &ArticleSearch,
+    query: &biomcp_types::ResolvedSearch<ArticleSearch>,
 ) -> (Result<super::Search, RequestError>, String) {
     let term = term(query);
     (super::search(leg, &term, query.sort()), term)

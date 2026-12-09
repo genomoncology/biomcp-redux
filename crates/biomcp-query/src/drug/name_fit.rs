@@ -294,3 +294,15 @@ fn group(names: &[SearchName], input: &Text, literal: impl Fn(&str) -> String) -
     Text::new(&format!("({})", terms.join(" OR ")))
         .map_or_else(|_| super::search_names::as_typed(input), SearchName::stated)
 }
+
+/// A search whose drug terms go to the source as typed (1426): the caller asked for exact
+/// terms, the query names no drug, the source takes no other names, a page continues terms
+/// already sent, or the provider refused the resolver's names. The one reviewed escape from
+/// `ResolvedSearch`; each caller says which case it is.
+#[expect(
+    clippy::disallowed_methods,
+    reason = "The drug resolver's one escape for terms sent as typed (1426)"
+)]
+pub(crate) fn typed_search<Q>(query: Q) -> biomcp_types::ResolvedSearch<Q> {
+    biomcp_types::ResolvedSearch::as_typed(query)
+}

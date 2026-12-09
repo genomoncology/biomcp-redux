@@ -89,6 +89,15 @@ use biomcp_adapters::{
 };
 use biomcp_types::ArticleSort;
 
+/// A PGx search sent as typed, as the query layer's exact-term escape sends one (1426).
+#[expect(
+    clippy::disallowed_methods,
+    reason = "An adapter test sends its search as typed (1426)"
+)]
+fn typed(query: PgxSearch) -> biomcp_types::ResolvedSearch<PgxSearch> {
+    biomcp_types::ResolvedSearch::as_typed(query)
+}
+
 macro_rules! query {
     ($($json:tt)*) => {
         serde_json::from_value(json!($($json)*))?
@@ -136,7 +145,7 @@ inventory_trials![
         |leg| {
             let query: PgxSearch =
                 serde_json::from_value(json!({"drug":"warfarin","source":"cpic","limit":7}))?;
-            cpic::search(leg, &query)
+            cpic::search(leg, &typed(query))
         }
     ),
     source!(
@@ -237,7 +246,7 @@ inventory_trials![
         false,
         |_fetch, leg| clinpgx::search(
             leg,
-            &query!({"variant":"rs12777823","source":"clinpgx"}),
+            &typed(query!({"variant":"rs12777823","source":"clinpgx"})),
             None
         )
     ),

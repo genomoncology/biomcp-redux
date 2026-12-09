@@ -1,6 +1,6 @@
 {
   "feature": "drug-name-get",
-  "story": "Complete source names resolve deterministically, source selection follows sections, alternatives are bounded and partial names never select a record.",
+  "story": "Complete source names resolve deterministically, source selection follows sections, alternatives are bounded and partial names never select a record; a name no source resolves is absent, never a usage error, and offers the source's search (1426).",
   "live_check": "Synthetic source-shaped responses; no live provider observation.",
   "replay": "drug/name-get",
   "steps": [
@@ -72,9 +72,9 @@
         "Missing name",
         "approvals"
       ],
-      "exit": 2,
+      "exit": 1,
       "expect": {
-        "/error/code": "usage.arguments",
+        "/status": "absent",
         "/next/0/args": [
           "search",
           "drug",
@@ -92,9 +92,9 @@
         "Example",
         "approvals"
       ],
-      "exit": 2,
+      "exit": 1,
       "expect": {
-        "/error/code": "usage.arguments",
+        "/status": "absent",
         "/next/0/args": [
           "search",
           "drug",
@@ -264,9 +264,9 @@
         "Compound",
         "approvals"
       ],
-      "exit": 2,
+      "exit": 1,
       "expect": {
-        "/error/code": "usage.arguments",
+        "/status": "absent",
         "/next/0/args": [
           "search",
           "drug",
@@ -284,9 +284,9 @@
         "Unlisted medicine",
         "approvals"
       ],
-      "exit": 2,
+      "exit": 1,
       "expect": {
-        "/error/code": "usage.arguments",
+        "/status": "absent",
         "/next/0/args": [
           "search",
           "drug",
@@ -304,9 +304,9 @@
         "Double medicine",
         "approvals"
       ],
-      "exit": 2,
+      "exit": 1,
       "expect": {
-        "/error/code": "usage.arguments",
+        "/status": "absent",
         "/next/0/args": [
           "search",
           "drug",
@@ -339,9 +339,9 @@
     },
     {
       "run": ["get", "drug", "Missing name", "--source", "chembl"],
-      "exit": 2,
+      "exit": 1,
       "expect": {
-        "/error/code": "usage.arguments",
+        "/status": "absent",
         "/next/0/args": ["search", "drug", "Missing name", "--source", "chembl"]
       },
       "max_bytes": 1500

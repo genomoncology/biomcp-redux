@@ -38,7 +38,7 @@ fn cpic_record_identity_refusal_preserves_native_consumption() -> Check {
             &cpic::SPEC,
             fetch.deadline(machine_wait(Duration::from_secs(20))),
         );
-        let page = cpic::search(&leg, &query)?;
+        let page = cpic::search(&leg, &typed(query))?;
         assert_eq!(page.refusals, expected, "CPIC lost actual identity refusal");
         assert_eq!(page.items.len(), accepted);
         assert_eq!(page.consumed, 1);
@@ -179,4 +179,13 @@ fn report_member_refusal_preserves_native_indexes_and_optional_values() -> Check
         }
     }
     Ok(())
+}
+
+/// A PGx search sent as typed, as the query layer's exact-term escape sends one (1426).
+#[expect(
+    clippy::disallowed_methods,
+    reason = "An adapter test sends its search as typed (1426)"
+)]
+fn typed(query: biomcp_types::PgxSearch) -> biomcp_types::ResolvedSearch<biomcp_types::PgxSearch> {
+    biomcp_types::ResolvedSearch::as_typed(query)
 }

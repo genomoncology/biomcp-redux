@@ -28,7 +28,10 @@ pub(crate) fn search_command(cx: &Ctx<'_>, query: &AdverseEventSearch) -> Outcom
     {
         names::search(cx, query, &mut deadline)
     } else {
-        search(cx, query, query, deadline)
+        // MAUDE stays literal, and an exact-term FAERS search or one whose names cannot be
+        // looked up sends its terms as typed.
+        let typed = crate::drug::search_names::typed_search(query.clone());
+        search(cx, &typed, query, deadline)
     };
     command.finish(deadline.remaining());
     disclose(out, query)
@@ -114,7 +117,7 @@ fn guidance(report: &mut biomcp_types::SourceOutcome, message: String) {
 
 fn search<'a>(
     cx: &Ctx<'a>,
-    query: &AdverseEventSearch,
+    query: &biomcp_types::ResolvedSearch<AdverseEventSearch>,
     navigation_query: &AdverseEventSearch,
     deadline: biomcp_fetch::Deadline<'a>,
 ) -> Outcome {
