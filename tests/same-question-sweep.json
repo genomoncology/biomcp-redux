@@ -670,8 +670,12 @@
   ["get", "variant", "NM_007294.4:c.68_69del"],
   ["get", "variant", "rs80357914"],
   ["get", "variant", "BRCA1 185delAG"],
-  ["get", "variant", "BRCA1 E23fs"],
   ["get", "variant", "NM_007294.4:c.68_69delAG"]
+ ]},
+ "variant.get.brca1-e23fs": {"agree": "record", "ways": [
+  ["get", "variant", "BRCA1 E23fs"],
+  ["get", "variant", "BRCA1 p.E23fs"],
+  ["get", "variant", "BRCA1 p.Glu23fs"]
  ]},
  "variant.get.dpyd-2a": {"agree": "record", "ways": [
   ["get", "variant", "NM_000110.4:c.1905+1G>A"],

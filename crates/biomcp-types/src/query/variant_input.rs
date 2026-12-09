@@ -116,6 +116,11 @@ impl VariantInput {
     /// names ClinVar itself carries resolve them; nothing is translated here.
     fn named(value: &str) -> Result<Self, Error> {
         let invalid = || Error::VariantInputInvalid;
+        // A gene and protein change in another letter case, such as braf v600e, is respelled
+        // as one before it could read as a name.
+        if super::variant_shorthand::parse_shorthand(&value.to_ascii_uppercase()).is_some() {
+            return Err(invalid());
+        }
         let name_like = |name: &str| {
             (2..=64).contains(&name.len())
                 && name.bytes().any(|b| b.is_ascii_digit())

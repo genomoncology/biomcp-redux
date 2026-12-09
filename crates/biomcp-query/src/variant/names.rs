@@ -41,9 +41,40 @@ pub(super) fn get<'a>(
         }
     };
     let ids: Vec<_> = found.rows.value.iter().filter_map(variation).collect();
-    if let (NameMatch::Named, [id]) = (found.matched, ids.as_slice())
-        && let Some(exact) = named(cx, query, *id, deadline, &mut source, gene, name)
+    let settled = found.matched == NameMatch::Named;
+    let message = |id: &biodata::ClinVarVariationId| {
+        if settled {
+            format!(
+                "ClinVar files {name} for {gene} under one variant, {id}; this answer is that \
+                 record."
+            )
+        } else {
+            format!(
+                "ClinVar's text search finds one {gene} variant for {name}, {id}, but does not \
+                 list {name} among its names, so it is offered, not chosen."
+            )
+        }
+    };
+    if let [id] = ids.as_slice()
+        && let Some(mut exact) = named(cx, query, *id, deadline, &mut source, message(id))
     {
+        if !settled {
+            // ClinVar's text finds one record but none of its names is this one: it is read so
+            // the reply shows which allele it is, and offered, not chosen.
+            if let ReplyData::VariantCard {
+                body: Some(card), ..
+            } = &mut exact.body
+            {
+                card.resolution = VariantResolution::Unresolved;
+            }
+            status::item(&mut exact, true, false, true);
+            status::missing(
+                &mut exact,
+                biodata::text!("/result/resolution"),
+                Source::ClinVar,
+                None,
+            );
+        }
         return exact;
     }
     if ids.is_empty() {
@@ -188,17 +219,13 @@ fn named<'a>(
     id: biodata::ClinVarVariationId,
     deadline: &mut Deadline<'a>,
     source: &mut biomcp_types::SourceOutcome,
-    gene: &GeneSymbol,
-    name: &str,
+    message: String,
 ) -> Option<Outcome> {
     let candidate = candidate(query, id)?;
     let mut exact = super::get(cx, &candidate, deadline);
     let notice = SourceNotice::RequestGuidance {
         data_date: None,
-        message: format!(
-            "ClinVar files {name} for {gene} under one variant, {id}; this answer is that record."
-        )
-        .into(),
+        message: message.into(),
         retry_after_seconds: None,
     };
     match exact.sources.iter_mut().find(|s| s.source == Source::ClinVar) {
