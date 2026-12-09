@@ -7,9 +7,7 @@ use super::named::{header_mut, unsettled_reason};
 use super::products::{opened_drug, renamed_parts};
 use crate::{Ctx, Outcome};
 use biodata::Text;
-use biomcp_types::{
-    DrugGet, DrugNameMatch, DrugSearch, DrugSource, Source, SourceOutcome, Step, StepKind,
-};
+use biomcp_types::{DrugGet, DrugNameMatch, DrugSource, Source, SourceOutcome, Step, StepKind};
 
 /// How a typed name joins its ingredients, as "sacubitril and valsartan" or
 /// "sacubitril/valsartan".
@@ -33,7 +31,7 @@ pub(super) fn parts(
 ) -> Option<Vec<Outcome>> {
     let query = queries.first()?;
     let typed = query.input();
-    let joined = || joined(typed.as_str()).filter(|parts| ingredients(cx, query, parts));
+    let joined = || joined(typed.as_str()).filter(|parts| ingredients(cx, parts));
     let (components, evidence) = match stated.or_else(joined) {
         Some(components) => (components, None),
         None => {
@@ -134,25 +132,29 @@ fn joined(typed: &str) -> Option<Vec<String>> {
 }
 
 /// Whether every part a typed name joins is itself an ingredient: a MyChem drug record, not a
-/// product row, carries it as its own main name. Tylenol in "Tylenol with Codeine" is a brand,
-/// so the name is not split and no brand is called an ingredient (1426).
-fn ingredients(cx: &Ctx<'_>, query: &DrugGet, parts: &[String]) -> bool {
-    parts.iter().all(|part| {
-        let Ok(name) = Text::new(part) else {
-            return false;
-        };
-        let (Ok(get), Ok(search)) = (
-            query.with_name(name.clone()),
-            DrugSearch::named(
-                name,
-                DrugSource::Mychem,
-                super::super::search_names::NAME_ROWS,
-            ),
-        ) else {
-            return false;
-        };
-        super::name_pages::mychem(cx, &get, &search).1.named()
-    })
+/// product row, gives it as its own main name. Tylenol in "Tylenol with Codeine" is a brand, so
+/// the name is not split and no brand is called an ingredient (1426). One small phrase read per
+/// part, the one a search's name lookup makes; a read that fails splits nothing.
+fn ingredients(cx: &Ctx<'_>, parts: &[String]) -> bool {
+    let command = cx.fetch.command_deadline(cx.budget);
+    let spec = &biomcp_adapters::mychem::SPEC;
+    let leg = cx.fetch.leg(spec, command.deadline()).fresh(cx.fresh);
+    let rows = super::super::search_names::NAME_ROWS;
+    let all = parts.iter().all(|part| {
+        biomcp_adapters::mychem::name_records(&leg, part, rows).is_ok_and(|page| {
+            page.value.records.iter().any(|row| {
+                row.structure.is_some()
+                    && row
+                        .preferred
+                        .iter()
+                        .any(|own| DrugNameMatch::same_identity(own, part))
+            })
+        })
+    });
+    let remaining = leg.command_remaining();
+    leg.finish();
+    command.finish(remaining);
+    all
 }
 
 /// Each ingredient's molecule name, sorted, so every name of one combination opens one record.

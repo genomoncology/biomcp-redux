@@ -1953,14 +1953,6 @@
       "reason": "A typed code whose hyphenated form cannot form a drug request keeps the reply the typed code already gave; nothing is admitted or dropped (1420)."
     },
     {
-      "path": "crates/biomcp-query/src/drug/resolve/combination.rs",
-      "site": "ingredients: parts . iter ( ) . all ( | part | { let Ok ( name ) = Text : : new ( part ) else { return",
-      "maximum": 1,
-      "class": "legitimate_absence",
-      "owner": "drug",
-      "reason": "A joined part that cannot form a checked name is not an ingredient, so the typed name is not split; no source record is admitted or dropped (1426)."
-    },
-    {
       "path": "crates/biomcp-query/src/drug/resolve/products.rs",
       "site": "renamed_parts: > { let name = Text : : new ( name ) . ok ( )",
       "maximum": 1,

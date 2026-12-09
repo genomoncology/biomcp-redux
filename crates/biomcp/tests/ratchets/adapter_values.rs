@@ -118,10 +118,6 @@ const REVIEWED_ABSENCES: &[(&str, &str)] = &[
         "read_input: . 0 , found . 1 , false ) ; } ; let Ok ( symbol ) = id . to_string ( ) . parse : : <",
     ),
     (
-        "crates/biomcp-query/src/drug/resolve/combination.rs",
-        "ingredients: parts . iter ( ) . all ( | part | { let Ok ( name ) = Text : : new ( part ) else { return",
-    ),
-    (
         "crates/biomcp-query/src/drug/resolve/products.rs",
         "as_code: Text : : new ( & hyphenated ( typed ) ? ) . ok ( )",
     ),
