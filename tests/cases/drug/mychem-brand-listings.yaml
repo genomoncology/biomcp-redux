@@ -19,6 +19,6 @@ steps:
       /result/header/id: RZVAJINKPMORJF-UHFFFAOYSA-N
       /result/header/name_resolution/reason: 'Excedrin PM is a combination product of acetaminophen, aspirin and diphenhydramine, so no one drug record is its own; this is acetaminophen''s record, and the alternatives open the other ingredients.'
   - run: [get, drug, Zorblatrex]
-    exit: 0
+    exit: 1
     expect:
       /status: absent
