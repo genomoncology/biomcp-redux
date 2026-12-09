@@ -137,7 +137,10 @@ fn source(
         checks.push(super::fail(path, "only the drug resolver sends a search as typed (1426)"));
     }
     if !SENDS_TYPED.contains(&path) && input.iter().any(|token| token == "typed_search") {
-        checks.push(super::fail(path, "only reviewed callers send a search as typed (1426)"));
+        checks.push(super::fail(
+            path,
+            "only reviewed callers send a search as typed (1426)",
+        ));
     }
     if input.windows(2).any(|part| {
         matches!(part, [name, alias] if (name == "SearchName" || name == "ResolvedSearch") && alias == "as")
