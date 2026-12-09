@@ -1,0 +1,18 @@
+{
+  "method": "GET",
+  "source": "mychem",
+  "url": "https://mychem.info/v1/chem/58602-914?fields=drugbank.id%2Cdrugbank.name%2Cchembl.molecule_chembl_id%2Cchembl.pref_name%2Cchembl.molecule_type%2Cgtopdb.ligand_id%2Cgtopdb.name%2Cgtopdb.type%2Cunii.unii%2Cunii.display_name%2Cunii.ingredient_type%2Cndc.product_id%2Cndc.productndc%2Cndc.producttypename%2Cndc.nonproprietaryname%2Cndc.proprietaryname%2Cdrugbank.synonyms%2Cchembl.atc_classifications%2Cchembl.molecule_hierarchy%2Cchembl.molecule_synonyms%2Cdrugcentral.id%2Cdrugcentral.synonyms%2Cdrugcentral.xrefs%2Cgtopdb.synonyms%2Cgtopdb.chembl_id%2Cgtopdb.xrefs%2Cunii.rxcui%2Cunii.ncit%2Cndc.applicationnumber%2Cndc.dosageformname%2Cndc.package%2Copenfda.generic_name%2Copenfda.brand_name%2Copenfda.spl_set_id%2Copenfda.application_number",
+  "exchanges": [
+    {
+      "fetched": 1796803055,
+      "status": 200,
+      "content_type": "application/json; charset=UTF-8",
+      "delay_ms": 79,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"_id":"58602-914","_version":1,"ndc":{"_license":"https://www.fda.gov/AboutFDA/AboutThisWebsite/WebsitePolicies/default.htm#linking","applicationnumber":"ANDA216204","dosageformname":"TABLET, COATED","nonproprietaryname":"Ibuprofen and Diphenhydramine Citrate","package":{"ndc_exclude_flag":"N","package":{"ndcpackagecode":"58602-914-34","packagedescription":"200 TABLET, COATED in 1 BOTTLE (58602-914-34) "},"sample_package":"N","startmarketingdate":"20261101"},"product_id":"58602-914_b4f91b85-223d-453c-985c-ad299e9f690c","productndc":"58602-914","producttypename":"HUMAN OTC DRUG","proprietaryname":"Ibuprofen and Diphenhydramine Citrate"}}
+      }
+    }
+  ]
+}

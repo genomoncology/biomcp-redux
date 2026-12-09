@@ -1,0 +1,167 @@
+{
+  "method": "GET",
+  "source": "openfda-label",
+  "url": "https://api.fda.gov/drug/label.json?search=openfda.brand_name%3A%22Motrin%20PM%22%20OR%20openfda.generic_name%3A%22Motrin%20PM%22&limit=50&sort=effective_time%3Adesc",
+  "exchanges": [
+    {
+      "fetched": 1796803054,
+      "status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "delay_ms": 141,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {
+  "meta": {
+    "disclaimer": "Do not rely on openFDA to make decisions regarding medical care. While we make every effort to ensure that data is accurate, you should assume all results are unvalidated. We may limit or otherwise restrict your access to the API in line with our Terms of Service.",
+    "terms": "https://open.fda.gov/terms/",
+    "license": "https://open.fda.gov/license/",
+    "last_updated": "2026-12-09",
+    "results": {
+      "skip": 0,
+      "limit": 50,
+      "total": 1
+    }
+  },
+  "results": [
+    {
+      "spl_product_data_elements": [
+        "Motrin PM Ibuprofen and Diphenhydramine Citrate SILICON DIOXIDE CROSCARMELLOSE SODIUM GLYCERYL BEHENATE/EICOSADIOATE HYDROXYPROPYL CELLULOSE, UNSPECIFIED LACTOSE MONOHYDRATE MAGNESIUM STEARATE MICROCRYSTALLINE CELLULOSE POLYETHYLENE GLYCOL, UNSPECIFIED POLYVINYL ALCOHOL, UNSPECIFIED TALC TITANIUM DIOXIDE IBUPROFEN IBUPROFEN DIPHENHYDRAMINE CITRATE DIPHENHYDRAMINE MOTRIN;PM"
+      ],
+      "spl_unclassified_section": [
+        "Drug Facts"
+      ],
+      "active_ingredient": [
+        "Active ingredients (in each caplet) Purposes Diphenhydramine citrate 38 mg Nighttime sleep-aid Ibuprofen 200 mg (NSAID) nonsteroidal anti-inflammatory drug Pain reliever"
+      ],
+      "active_ingredient_table": [
+        "<table width=\"50%\"><col width=\"70%\" align=\"left\" valign=\"top\"/><col width=\"30%\" align=\"right\" valign=\"top\"/><thead><tr><th>Active ingredients (in each caplet)</th><th>Purposes</th></tr></thead><tbody><tr><td>Diphenhydramine citrate 38 mg</td><td>Nighttime sleep-aid</td></tr><tr><td>Ibuprofen 200 mg (NSAID) <footnote ID=\"K482\">nonsteroidal anti-inflammatory drug</footnote></td><td>Pain reliever</td></tr></tbody></table>"
+      ],
+      "purpose": [
+        "Active ingredients (in each caplet) Purposes Diphenhydramine citrate 38 mg Nighttime sleep-aid Ibuprofen 200 mg (NSAID) nonsteroidal anti-inflammatory drug Pain reliever"
+      ],
+      "purpose_table": [
+        "<table width=\"50%\"><col width=\"70%\" align=\"left\" valign=\"top\"/><col width=\"30%\" align=\"right\" valign=\"top\"/><thead><tr><th>Active ingredients (in each caplet)</th><th>Purposes</th></tr></thead><tbody><tr><td>Diphenhydramine citrate 38 mg</td><td>Nighttime sleep-aid</td></tr><tr><td>Ibuprofen 200 mg (NSAID) <footnote ID=\"K482\">nonsteroidal anti-inflammatory drug</footnote></td><td>Pain reliever</td></tr></tbody></table>"
+      ],
+      "indications_and_usage": [
+        "Uses for relief of occasional sleeplessness when associated with minor aches and pains helps you fall asleep and stay asleep"
+      ],
+      "warnings": [
+        "Warnings Allergy alert Ibuprofen may cause a severe allergic reaction, especially in people allergic to aspirin. Symptoms may include: hives facial swelling asthma (wheezing) shock skin reddening rash blisters If an allergic reaction occurs, stop use and seek medical help right away. Stomach bleeding warning This product contains an NSAID, which may cause severe stomach bleeding. The chance is higher if you are age 60 or older have had stomach ulcers or bleeding problems take a blood thinning (anticoagulant) or steroid drug take other drugs containing prescription or nonprescription NSAIDs [aspirin, ibuprofen, naproxen, or others] have 3 or more alcoholic drinks every day while using this product take more or for a longer time than directed Heart attack and stroke warning NSAIDs, except aspirin, increase the risk of heart attack, heart failure, and stroke. These can be fatal. The risk is higher if you use more than directed or for longer than directed. Do not use if you have ever had an allergic reaction to any other pain reliever/fever reducer unless you have time for a full night's sleep in children under 12 years of age right before or after heart surgery with any other product containing diphenhydramine, even one used on skin if you have sleeplessness without pain Ask a doctor before use if stomach bleeding warning applies to you you have problems or serious side effects from taking pain relievers or fever reducers you have a history of stomach problems, such as heartburn you have high blood pressure, heart disease, liver cirrhosis, kidney disease, asthma, or had a stroke you are taking a diuretic you have a breathing problem such as emphysema or chronic bronchitis you have glaucoma you have trouble urinating due to an enlarged prostate gland Ask a doctor or pharmacist before use if you are taking sedatives or tranquilizers, or any other sleep-aid under a doctor's care for any continuing medical illness taking any other antihistamines taking aspirin for heart attack or stroke, because ibuprofen may decrease this benefit of aspirin taking any other drug When using this product drowsiness will occur avoid alcoholic drinks do not drive a motor vehicle or operate machinery take with food or milk if stomach upset occurs Stop use and ask a doctor if you experience any of the following signs of stomach bleeding: feel faint vomit blood have bloody or black stools have stomach pain that does not get better you have symptoms of heart problems or stroke: chest pain trouble breathing weakness in one part or side of body slurred speech leg swelling pain gets worse or lasts more than 10 days sleeplessness persists continuously for more than 2 weeks. Insomnia may be a symptom of a serious underlying medical illness. redness or swelling is present in the painful area any new symptoms appear If pregnant or breast-feeding, ask a health professional before use. It is especially important not to use ibuprofen at 20 weeks or later in pregnancy unless definitely directed to do so by a doctor because it may cause problems in the unborn child or complications during delivery. Keep out of reach of children. In case of overdose, get medical help or contact a Poison Control Center right away. (1-800-222-1222)"
+      ],
+      "do_not_use": [
+        "Do not use if you have ever had an allergic reaction to any other pain reliever/fever reducer unless you have time for a full night's sleep in children under 12 years of age right before or after heart surgery with any other product containing diphenhydramine, even one used on skin if you have sleeplessness without pain"
+      ],
+      "ask_doctor": [
+        "Ask a doctor before use if stomach bleeding warning applies to you you have problems or serious side effects from taking pain relievers or fever reducers you have a history of stomach problems, such as heartburn you have high blood pressure, heart disease, liver cirrhosis, kidney disease, asthma, or had a stroke you are taking a diuretic you have a breathing problem such as emphysema or chronic bronchitis you have glaucoma you have trouble urinating due to an enlarged prostate gland"
+      ],
+      "ask_doctor_or_pharmacist": [
+        "Ask a doctor or pharmacist before use if you are taking sedatives or tranquilizers, or any other sleep-aid under a doctor's care for any continuing medical illness taking any other antihistamines taking aspirin for heart attack or stroke, because ibuprofen may decrease this benefit of aspirin taking any other drug"
+      ],
+      "when_using": [
+        "When using this product drowsiness will occur avoid alcoholic drinks do not drive a motor vehicle or operate machinery take with food or milk if stomach upset occurs"
+      ],
+      "stop_use": [
+        "Stop use and ask a doctor if you experience any of the following signs of stomach bleeding: feel faint vomit blood have bloody or black stools have stomach pain that does not get better you have symptoms of heart problems or stroke: chest pain trouble breathing weakness in one part or side of body slurred speech leg swelling pain gets worse or lasts more than 10 days sleeplessness persists continuously for more than 2 weeks. Insomnia may be a symptom of a serious underlying medical illness. redness or swelling is present in the painful area any new symptoms appear"
+      ],
+      "pregnancy_or_breast_feeding": [
+        "If pregnant or breast-feeding, ask a health professional before use. It is especially important not to use ibuprofen at 20 weeks or later in pregnancy unless definitely directed to do so by a doctor because it may cause problems in the unborn child or complications during delivery."
+      ],
+      "keep_out_of_reach_of_children": [
+        "Keep out of reach of children. In case of overdose, get medical help or contact a Poison Control Center right away. (1-800-222-1222)"
+      ],
+      "dosage_and_administration": [
+        "Directions do not take more than directed adults and children 12 years and over: take 2 caplets at bedtime do not take more than 2 caplets in 24 hours"
+      ],
+      "storage_and_handling": [
+        "Other information read all warnings and directions before use. Keep carton. store at 20-25°C (68-77°F) avoid excessive heat above 40°C (104°F)"
+      ],
+      "inactive_ingredient": [
+        "Inactive ingredients colloidal silicon dioxide, croscarmellose sodium, glyceryl behenate, hydroxypropyl cellulose, lactose monohydrate, magnesium stearate, microcrystalline cellulose, polyethylene glycol, polyvinyl alcohol, pregelatinized starch, talc, titanium dioxide"
+      ],
+      "questions": [
+        "Questions or comments? call 1-800-962-5357 (toll-free) or 215-273-8755 (collect)"
+      ],
+      "other_safety_information": [
+        "Do not use if foil inner seal printed “SEALED for YOUR PROTECTION” is broken or missing."
+      ],
+      "package_label_principal_display_panel": [
+        "PRINCIPAL DISPLAY PANEL See Revised Warning NDC 50580-563-80 Motrin ® PM Ibuprofen, 200 mg / Diphenhydramine citrate, 38 mg Tablets Pain Reliever (NSAID)/Nighttime Sleep-Aid 80 Coated Caplets** **Capsule-Shaped Tablets Actual Size CAPLETS** motrin-01"
+      ],
+      "set_id": "55403f19-58ae-450b-8a7b-0bc544088f20",
+      "id": "39a34ab2-9fae-444e-e063-6294a90a9152",
+      "effective_time": "20250711",
+      "version": "12",
+      "openfda": {
+        "application_number": [
+          "ANDA079113"
+        ],
+        "brand_name": [
+          "Motrin PM"
+        ],
+        "generic_name": [
+          "IBUPROFEN AND DIPHENHYDRAMINE CITRATE"
+        ],
+        "manufacturer_name": [
+          "Kenvue Brands LLC"
+        ],
+        "product_ndc": [
+          "50580-563"
+        ],
+        "product_type": [
+          "HUMAN OTC DRUG"
+        ],
+        "route": [
+          "ORAL"
+        ],
+        "substance_name": [
+          "IBUPROFEN",
+          "DIPHENHYDRAMINE CITRATE"
+        ],
+        "rxcui": [
+          "895664",
+          "895666"
+        ],
+        "spl_id": [
+          "39a34ab2-9fae-444e-e063-6294a90a9152"
+        ],
+        "spl_set_id": [
+          "55403f19-58ae-450b-8a7b-0bc544088f20"
+        ],
+        "package_ndc": [
+          "50580-563-20",
+          "50580-563-40",
+          "50580-563-80"
+        ],
+        "is_original_packager": [
+          true
+        ],
+        "upc": [
+          "0300450563804"
+        ],
+        "nui": [
+          "N0000000160",
+          "M0001335",
+          "N0000175722"
+        ],
+        "pharm_class_moa": [
+          "Cyclooxygenase Inhibitors [MoA]"
+        ],
+        "pharm_class_cs": [
+          "Anti-Inflammatory Agents, Non-Steroidal [CS]"
+        ],
+        "pharm_class_epc": [
+          "Nonsteroidal Anti-inflammatory Drug [EPC]"
+        ],
+        "unii": [
+          "WK2XYI10QM",
+          "4OD433S209"
+        ]
+      }
+    }
+  ]
+}
+      }
+    }
+  ]
+}

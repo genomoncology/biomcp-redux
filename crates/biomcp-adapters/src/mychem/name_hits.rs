@@ -20,6 +20,7 @@ pub fn search_names(
     let total = reply.total;
     let score_bounds = reply.score_bounds();
     let mut matches = Vec::new();
+    let mut listed = Vec::new();
     let page = super::map::page(
         reply,
         leg,
@@ -33,6 +34,13 @@ pub fn search_names(
                     header: header.clone(),
                     evidence,
                 });
+            } else {
+                listed.extend(
+                    products
+                        .iter()
+                        .filter(|(brand, _)| sold_under(brand, query))
+                        .cloned(),
+                );
             }
         },
     )
@@ -40,6 +48,7 @@ pub fn search_names(
     Ok(crate::Mapped {
         value: NameHits {
             matches,
+            listed,
             received,
             total,
             score_bounds,
@@ -54,6 +63,11 @@ pub fn search_names(
 pub struct NameHits {
     /// Exact or source-stated name matches.
     pub matches: Vec<NameHit>,
+    /// Product rows of hits that state no name match, whose brand is the asked name or the
+    /// asked name with words after it. MyChem files a combination product's rows under each
+    /// ingredient's record, where they never match that one ingredient's names, so a brand such
+    /// as Excedrin Migraine is stated only there (1428).
+    pub listed: Vec<(String, String)>,
     /// Number of hits before row filtering.
     pub received: u32,
     /// Total reported by MyChem.
@@ -206,6 +220,16 @@ fn named(rows: &[(&str, Component)], query: &str) -> bool {
         .iter()
         .flat_map(|name| super::names::split(name))
         .any(|name| DrugNameMatch::same_identity(name, query))
+}
+
+/// Whether a product row's brand is the asked name, or the asked name with words after it.
+fn sold_under(brand: &str, query: &str) -> bool {
+    let query = query.trim().to_lowercase();
+    DrugNameMatch::same_identity(brand, &query)
+        || brand
+            .to_lowercase()
+            .strip_prefix(&query)
+            .is_some_and(|rest| rest.starts_with(' '))
 }
 
 /// Each product row's brand and ingredient names, when it states both.

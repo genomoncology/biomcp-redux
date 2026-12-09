@@ -5,7 +5,7 @@ mod name_pages;
 mod named;
 mod products;
 pub(super) use named::{
-    Rank, applications, carry, get, get_parts, get_with_name_state, lookup_deadline,
-    mychem_not_found, within,
+    Rank, applications, carry, get, get_parts, get_with_name_state, header_name_resolution,
+    lookup_deadline, mychem_not_found, within,
 };
 pub(super) use products::coded;

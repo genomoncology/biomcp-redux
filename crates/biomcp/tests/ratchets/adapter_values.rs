@@ -107,6 +107,28 @@ fn reviewed_absence(entry: &Site) -> bool {
             .any(|(path, site)| *path == entry.path && *site == entry.site)
 }
 const REVIEWED_ABSENCES: &[(&str, &str)] = &[
+    // 1428: a synonym-field name or spaced application number that cannot form a request
+    // keeps the reply the typed name already gave.
+    (
+        "crates/biomcp-query/src/drug/aliases/named_get.rs",
+        "synonym_of: ( cx , typed ) ; let page = read . result . ok ( )",
+    ),
+    (
+        "crates/biomcp-query/src/drug/aliases/named_get.rs",
+        "synonym_of: Text : : new ( own ? . as_str ( ) ) . ok ( )",
+    ),
+    (
+        "crates/biomcp-query/src/drug/aliases/named_get.rs",
+        "synonym_of: q | q . with_name ( own . clone ( ) ) . ok ( )",
+    ),
+    (
+        "crates/biomcp-query/src/drug.rs",
+        "spaced_application: id : biodata : : DrugId = compact . parse ( ) . ok ( )",
+    ),
+    (
+        "crates/biomcp-query/src/drug.rs",
+        "spaced_application: part | part . with_native_id ( id . clone ( ) ) . ok ( )",
+    ),
     // 1427: a typed gene that is not a gene symbol is read as typed, as before the rule.
     (
         "crates/biomcp-query/src/cell_line/mod.rs",

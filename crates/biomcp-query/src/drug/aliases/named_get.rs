@@ -34,8 +34,80 @@ pub(in crate::drug) fn get_parts(cx: &Ctx<'_>, queries: &[DrugGet]) -> Vec<Outco
         None => get_named_parts(cx, queries),
     };
     let outcomes = never_usage(queries, outcomes, cx.fresh);
+    // A code or synonym MyChem's free-text search does not reach may be stated in a record's
+    // synonym fields (1428).
+    let outcomes = synonym_of(cx, queries, &outcomes).unwrap_or(outcomes);
     // A code that opens nothing may be one MyChem states only hyphenated (1420 review).
     resolve::coded(cx, queries, &outcomes).unwrap_or(outcomes)
+}
+
+/// The record a name opens when MyChem states it only in synonym fields its free-text search
+/// does not reach, such as the code JNJ-54767414 on daratumumab's Guide to Pharmacology entry
+/// or T-DXd on trastuzumab deruxtecan's DrugBank entry (1428). The scoped phrase read the
+/// search resolver makes finds those records; when every record it states names one drug, that
+/// drug's own name opens the record its get would, so every name of the drug opens one record.
+/// A name stated by records of several drugs, a read past one page, or none opens nothing here.
+fn synonym_of(cx: &Ctx<'_>, queries: &[DrugGet], found: &[Outcome]) -> Option<Vec<Outcome>> {
+    let query = queries.first()?;
+    if query.source() != DrugSource::Mychem
+        || !found.iter().all(|out| out.status() == Status::Absent)
+    {
+        return None;
+    }
+    let typed = query.input();
+    let read = crate::drug::resolver::phrase_read(cx, typed);
+    let page = read.result.ok()?;
+    if page.refusals == biomcp_adapters::Refusal::Refused
+        || u64::from(page.value.received) != page.value.total
+    {
+        return None;
+    }
+    let mut own: Option<String> = None;
+    for record in &page.value.records {
+        let name = record.preferred.first()?;
+        match &own {
+            Some(known) if !biomcp_types::DrugNameMatch::same_identity(known, name) => {
+                return None;
+            }
+            Some(_) => {}
+            None => own = Some(name.clone()),
+        }
+    }
+    let own = Text::new(own?.as_str()).ok()?;
+    if biomcp_types::DrugNameMatch::same_identity(own.as_str(), typed.as_str()) {
+        return None;
+    }
+    let renamed = queries
+        .iter()
+        .map(|q| q.with_name(own.clone()).ok())
+        .collect::<Option<Vec<DrugGet>>>()?;
+    // The full get drug path, so the own name opens what typing it opens.
+    let opened = crate::drug::get_parts(cx, &renamed);
+    if !opened
+        .iter()
+        .all(|out| matches!(out.status(), Status::Complete | Status::Partial))
+    {
+        return None;
+    }
+    let reason = format!(
+        "MyChem states {typed} only as a synonym of {own}, in fields its name search does not \
+         reach; this is the record `get drug {own}` opens."
+    );
+    Some(
+        opened
+            .into_iter()
+            .map(|mut out| {
+                if let Some(resolution) = resolve::header_name_resolution(&mut out) {
+                    resolution.input = typed.clone();
+                    resolution.reason = Some(match resolution.reason.take() {
+                        Some(earlier) => format!("{reason} {earlier}").into(),
+                        None => reason.clone().into(),
+                    });
+                }
+                out
+            })
+            .collect(),
+    )
 }
 
 /// A plain drug name, code or class word never answers with a usage error (1426): BioMCP
@@ -272,6 +344,22 @@ pub(super) fn retry_name(
         return None;
     }
     for found in &mut found {
+        // A combination found under the source's name speaks of the typed brand, as Motrin PM,
+        // not of the label's ingredient text (1428 review).
+        if let Some(resolution) = resolve::header_name_resolution(found)
+            && biomcp_types::DrugNameMatch::same_identity(resolution.input.as_str(), name.as_str())
+        {
+            let combination = format!("{} is a combination product of", name.as_str());
+            if let Some(rest) = resolution
+                .reason
+                .as_deref()
+                .and_then(|reason| reason.strip_prefix(combination.as_str()))
+            {
+                resolution.reason =
+                    Some(format!("{input} is a combination product of{rest}").into());
+                resolution.input = input.clone();
+            }
+        }
         notice(
             found,
             query.source(),
