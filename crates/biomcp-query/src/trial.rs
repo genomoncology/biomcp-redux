@@ -94,11 +94,9 @@ fn search<'a>(
         return outcome;
     }
     let changed = !expanded.inputs.is_empty() || !widened.notices.is_empty();
-    let (result, mut search_notices, typed_only, respelled, unread) =
-        send(&leg, query, &widened.query, (gene.as_deref(), conditions), changed);
-    let searched = respelled
-        .as_ref()
-        .unwrap_or(if typed_only { query } else { &widened.query });
+    let sent = send(&leg, query, &widened.query, (gene.as_deref(), conditions), changed);
+    let (result, mut search_notices) = (sent.result, sent.notices);
+    let (searched, typed_only) = (&sent.searched, sent.typed_only);
     let rejected = request_rejected(result.as_ref().err());
     let generic_rejected = search_notices.is_empty() && rejected;
     let version = version_and_sponsor_notice(
@@ -123,8 +121,8 @@ fn search<'a>(
         retract(&expanded.inputs, &mut source, &mut outcome);
     }
     {
-        let missing = version.is_err() || error.is_some() || source.state == SourceState::Stale;
-        let missing = missing || unread;
+        let stale = source.state == SourceState::Stale;
+        let missing = version.is_err() || error.is_some() || stale || sent.unread;
         let (found, identity_failed, unavailable) = item_state(earlier, result.is_ok(), missing);
         crate::status::item(&mut outcome, found, identity_failed, unavailable);
     };
@@ -133,13 +131,9 @@ fn search<'a>(
             condition::word_notice(query, &page, cx.fresh, &mut source, &mut outcome);
         }
         page_notices(searched, gene.as_deref(), &page, &mut source);
-        condition::empty_exact(query, &page, &mut source);
         // The registry's token belongs to the request that was sent, so the next page repeats it.
-        let sent = (changed && !typed_only)
-            .then(|| searched.exact())
-            .or_else(|| respelled.clone());
-        let sent = sent.as_ref().unwrap_or(query);
-        apply_page(query, sent, cx.fresh, gene.as_deref(), &mut outcome, page);
+        let repeat = sent.next.as_ref().unwrap_or(query);
+        apply_page(query, repeat, cx.fresh, gene.as_deref(), &mut outcome, page);
     }
     if rejected && query.next_page().is_some() {
         continuation::rejected(query, &mut outcome);
@@ -153,15 +147,19 @@ fn search<'a>(
     crate::drug::search_names::unfinished_lookup(&mut outcome, expanded.failed);
     outcome
 }
-/// The page, its notices, whether the typed search was sent, the search respelled in the
-/// registry's letter cases, and whether those spellings could not be read.
-type Sent = (
-    Result<ctgov::SearchPage, biomcp_fetch::RequestError>,
-    Vec<biomcp_types::SourceNotice>,
-    bool,
-    Option<TrialSearch>,
-    bool,
-);
+/// What `send` sent and what came back.
+struct Sent {
+    result: Result<ctgov::SearchPage, biomcp_fetch::RequestError>,
+    notices: Vec<biomcp_types::SourceNotice>,
+    /// The registry refused the widened names, so the typed search was sent.
+    typed_only: bool,
+    /// The search sent.
+    searched: TrialSearch,
+    /// What later pages repeat, when it is not the caller's query.
+    next: Option<TrialSearch>,
+    /// The spellings trials register could not be read, so the reply is partial.
+    unread: bool,
+}
 
 /// Send the widened search, or the typed one when the registry refused the widened names, each
 /// over every letter case trials register for an exact condition (1416).
@@ -188,7 +186,22 @@ fn send(
     if result.is_ok() {
         notices.extend(registered.notice);
     }
-    (result, notices, typed_only, respelled, registered.unread)
+    let searched = (respelled.clone()).unwrap_or_else(|| {
+        if typed_only { query } else { widened }.clone()
+    });
+    let next = if changed && !typed_only {
+        Some(searched.exact())
+    } else {
+        respelled
+    };
+    Sent {
+        result,
+        notices,
+        typed_only,
+        searched,
+        next,
+        unread: registered.unread,
+    }
 }
 fn version_and_sponsor_notice(
     leg: &biomcp_fetch::Leg<'_>,
@@ -281,6 +294,7 @@ fn page_notices(
     source.count = page.total;
     source.retrieved_count = Some(page.items.len() as u32);
     variant_spellings::codon_notice(query, &page.codon_only, page.codon_error.is_some(), source);
+    condition::empty_exact(query, page, source);
     source
         .notices
         .extend(ctgov::text_search_notice(query, gene));
