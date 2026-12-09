@@ -13,8 +13,35 @@ use biomcp_types::{
     CellLineFilteredPage, CellLineGet, CellLinePage, CellLineSearchCommand, ReplyData, Request,
     Source, Status, StepKind,
 };
+/// A typed gene is looked up in HGNC before Cellosaurus is asked, by the one rule every
+/// gene-taking command shares (1427): HER2 is matched as ERBB2 and the reply says so; an alias
+/// of several genes, or a failed lookup, leaves the answer `partial`.
+pub(crate) fn search_gene(cx: &Ctx<'_>, query: &CellLineSearchCommand) -> Outcome {
+    let Some(typed) = query
+        .gene()
+        .and_then(|gene| gene.as_str().parse::<biodata::GeneSymbol>().ok())
+    else {
+        return search(cx, query);
+    };
+    crate::gene::run_named(
+        cx,
+        &typed,
+        biodata::text!("/query/gene"),
+        crate::gene::found,
+        |symbol| search(cx, &query.with_gene(symbol)),
+        |gene| {
+            crate::next::Step::run(
+                StepKind::Disambiguate,
+                &[Source::Cellosaurus],
+                Request::SearchCellLine(query.restart().with_gene(gene)),
+                cx.fresh,
+            )
+        },
+    )
+}
+
 /// One native window; a full or past-the-end one also reads Cellosaurus's own count.
-pub(crate) fn search(cx: &Ctx<'_>, query: &CellLineSearchCommand) -> Outcome {
+fn search(cx: &Ctx<'_>, query: &CellLineSearchCommand) -> Outcome {
     let command = cx.fetch.command_deadline(cx.budget);
     let deadline = command.deadline();
     let leg = cx.fetch.leg(&cellosaurus::SPEC, deadline).fresh(cx.fresh);

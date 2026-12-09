@@ -123,7 +123,7 @@
         "/result/phenotypes/*/phenotype": {
           "includes": "Poor Metabolizer"
         },
-        "/sources/0/notices/*/message": {
+        "/sources/1/notices/*/message": {
           "includes": "CPIC has no CYP2C19 recommendations for RxNorm:32968 with phenotype poor metabolizer; result.phenotypes lists the phenotypes it has, spelled as --phenotype needs them."
         }
       },
@@ -146,7 +146,7 @@
       "expect": {
         "/status": "complete",
         "/result/page/total": 0,
-        "/sources/0/notices/*/message": {
+        "/sources/1/notices/*/message": {
           "includes": "CPIC's 2 HLA-B recommendation rows for RxNorm:190521 carry no phenotype, so --phenotype cannot select them; drop --phenotype to read them."
         }
       },

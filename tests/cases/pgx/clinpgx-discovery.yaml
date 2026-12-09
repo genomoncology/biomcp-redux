@@ -61,14 +61,30 @@ steps:
       /sources/*/source: {includes_all_of: [hgnc, clinpgx]}
   - run: [get, pgx, annotations, --gene, NUDT15, --source, clinpgx]
     expect: *nudt15
+  - run: [get, pgx, annotations, --gene, MTH2, --source, clinpgx]
+    expect:
+      /status: complete
+      /result/header/gene: NUDT15
+      /result/page/total: 1
+      /result/items/0/accessionId: PA100006
+      /sources/0/source: hgnc
+      /sources/0/notices/0/message: MTH2 is an HGNC alias of NUDT15; this answer is for NUDT15.
+  - run: [get, pgx, annotations, --gene, MLL2, --source, clinpgx]
+    expect:
+      /status: partial
+      /incomplete/0/at: /query/gene
+      /incomplete/0/source: hgnc
+      /sources/0/notices/0/message: "MLL2 names 2 HGNC genes: KMT2D, KMT2B; ask again with one of them."
+      /next/0/kind: disambiguate
+      /next/1/kind: disambiguate
   - run: [get, pgx, annotations, --gene, NOTAREALGENE, --source, clinpgx]
     exit: 1
     expect:
       /status: absent
       /result/page/total: 0
-      /sources/1/source: clinpgx
-      /sources/1/reason: no-join-id
-      "": {omits: [next]}
+      /sources/0/source: hgnc
+      /sources/0/notices/0/message: HGNC names no current gene NOTAREALGENE; this answer is for NOTAREALGENE as typed.
+      /sources/*/source: {includes_all_of: [clinpgx]}
   - run: [search, pgx, --drug, not-a-real-drug, --source, clinpgx]
     exit: 1
     expect:

@@ -48,7 +48,7 @@
         "/result/items/2/header/name": "NonSmall Cell Lung Cancer Genetic Panel",
         "/result/items/2/name_match": "whole-word",
         "/result/items/3/header/id": "GTR000604346.1",
-        "/sources/0/notices/*/message": {
+        "/sources/1/notices/*/message": {
           "includes": "--name matched GTR lab_test_name ignoring letter case and hyphens; hyphens and spaces in your text are optional, so non-small cell also finds Nonsmall cell; no synonym or abbreviation expansion."
         }
       }

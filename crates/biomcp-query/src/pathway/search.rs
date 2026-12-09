@@ -21,8 +21,58 @@ fn page(q: &PathwaySearch) -> PathwayPage {
         },
     }
 }
-/// Read a retained native page or request only its next bounded native window.
+/// A typed gene name is looked up in HGNC before Reactome is asked, by the one rule every
+/// gene-taking command shares (1427): HER2 is searched as ERBB2 and the reply says so; an alias
+/// of several genes, or a failed lookup, leaves the answer `partial`. A gene ID, or text shaped
+/// like a UniProt accession, keeps its own exact reading.
 pub(crate) fn search(cx: &Ctx<'_>, q: &PathwaySearch) -> Outcome {
+    let Some(typed) = q.gene().and_then(|gene| match gene {
+        biomcp_types::GeneInput::Text(text)
+            if biodata::UniProtAcc::new(&text.as_str().to_ascii_uppercase()).is_err() =>
+        {
+            text.as_str().parse::<biodata::GeneSymbol>().ok()
+        }
+        _ => None,
+    }) else {
+        return search_named(cx, q);
+    };
+    let as_gene = |gene: &biodata::GeneSymbol| {
+        biodata::Text::new(gene.as_str()).map_or_else(
+            |_| q.clone(),
+            |text| q.with_gene(biomcp_types::GeneInput::Text(text)),
+        )
+    };
+    crate::gene::run_named(
+        cx,
+        &typed,
+        biodata::text!("/query/gene"),
+        |out| {
+            crate::gene::found(out)
+                && !matches!(
+                    &out.body,
+                    ReplyData::PathwayPage { body: Some(body), .. } if body.page.total == 0
+                )
+        },
+        |symbol| {
+            let mut out = search_named(cx, &as_gene(symbol));
+            // The rule's HGNC row comes first; a second read that agreed adds nothing.
+            out.sources
+                .retain(|s| s.source != Source::Hgnc || s.reason.is_some());
+            out
+        },
+        |gene| {
+            crate::next::Step::run(
+                StepKind::Disambiguate,
+                &[Source::Reactome],
+                Request::SearchPathway(as_gene(gene).restart()),
+                cx.fresh,
+            )
+        },
+    )
+}
+
+/// Read a retained native page or request only its next bounded native window.
+fn search_named(cx: &Ctx<'_>, q: &PathwaySearch) -> Outcome {
     if q.sources().len() > 1 {
         return super::union::search(cx, q);
     }
