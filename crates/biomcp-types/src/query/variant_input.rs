@@ -15,11 +15,16 @@ enum InputKind {
     ClinvarAssertion(crate::AssertionId),
     Hgvs(crate::HgvsText),
     Chromosome,
-    Coordinates { hgvs: String, single_base: bool },
+    Coordinates {
+        hgvs: String,
+        single_base: bool,
+    },
     Protein(Box<(crate::GeneSymbol, super::ProteinQuery)>),
     /// A gene and a variant name in another form, such as F508del, R213X or DPYD*2A.
     Named(Box<(crate::GeneSymbol, crate::Text)>),
-    CivicProfile { id: Option<u64> },
+    CivicProfile {
+        id: Option<u64>,
+    },
 }
 /// Namespace selected solely from the published identifier form.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

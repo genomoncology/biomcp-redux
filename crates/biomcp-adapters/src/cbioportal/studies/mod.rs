@@ -150,7 +150,10 @@ pub fn card(
 }
 /// The catalog's own spelling of a study ID typed in another letter case, when exactly one
 /// study differs from it only by case. cBioPortal IDs are case-sensitive and lower case.
-pub fn spelled(leg: &Leg<'_>, id: &biodata::StudyId) -> Result<Option<biodata::StudyId>, RequestError> {
+pub fn spelled(
+    leg: &Leg<'_>,
+    id: &biodata::StudyId,
+) -> Result<Option<biodata::StudyId>, RequestError> {
     let (rows, _) = leg.stored_rows(&CATALOG, Find::Exact(KeyKind::Id, id.as_str()))?;
     let mut found = Vec::new();
     for row in rows {

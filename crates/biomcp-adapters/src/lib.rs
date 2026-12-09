@@ -92,6 +92,9 @@ pub mod clinvar;
 #[cfg(feature = "fetch")]
 pub mod dailymed;
 #[cfg(feature = "fetch")]
+/// NCBI dbSNP merge history.
+pub mod dbsnp;
+#[cfg(feature = "fetch")]
 pub mod ddinter;
 #[cfg(feature = "fetch")]
 /// Disease publisher policy and pre-request component admission.
@@ -129,7 +132,6 @@ pub mod key_check;
 pub mod litsense;
 #[cfg(feature = "fetch")]
 /// Exact variant publication lookup.
-pub mod dbsnp;
 pub mod litvar;
 #[cfg(feature = "fetch")]
 pub mod monarch;

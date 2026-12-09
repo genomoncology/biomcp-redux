@@ -78,13 +78,14 @@ pub fn names(
         .filter_map(|id| found.get(id.as_ref()).map(|row| (id.as_ref(), row)))
         .filter(|(_, row)| row.variation_set.as_ref().is_some_and(|set| set.len() == 1))
         .collect();
-    let carries = |row: &&(&str, &VariationSummary)| {
-        row.1.variation_set.iter().flatten().any(|member| {
-            member.aliases.iter().flatten().any(|alias| {
-                alias.eq_ignore_ascii_case(name) || alias.eq_ignore_ascii_case(bare)
+    let carries =
+        |row: &&(&str, &VariationSummary)| {
+            row.1.variation_set.iter().flatten().any(|member| {
+                member.aliases.iter().flatten().any(|alias| {
+                    alias.eq_ignore_ascii_case(name) || alias.eq_ignore_ascii_case(bare)
+                })
             })
-        })
-    };
+        };
     let exact: Vec<_> = single.iter().filter(carries).copied().collect();
     // ClinVar's name index naming one single allele, with no other names to choose by, settles it.
     let matched = if exact.len() == 1 || (exact.is_empty() && indexed && single.len() == 1) {

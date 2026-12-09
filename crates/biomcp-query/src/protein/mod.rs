@@ -90,8 +90,11 @@ fn symbol_entry(
         },
         // HGNC's failure is the answer's: whether the symbol names a gene is unknown.
         Err(error) => {
-            out.sources
-                .push(crate::status::source(Source::Hgnc, hgnc_leg.finish(), Some(*error)));
+            out.sources.push(crate::status::source(
+                Source::Hgnc,
+                hgnc_leg.finish(),
+                Some(*error),
+            ));
             return Some(Err(*error));
         }
     };
@@ -109,7 +112,8 @@ fn symbol_entry(
         "{accession} is an HGNC gene symbol, not a UniProt accession; this answer is for the \
          gene's protein {id}."
     ));
-    out.sources.retain(|report| report.source != Source::UniProt);
+    out.sources
+        .retain(|report| report.source != Source::UniProt);
     out.sources.push(source);
     Some(found)
 }

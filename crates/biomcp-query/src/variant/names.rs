@@ -46,8 +46,15 @@ pub(super) fn get<'a>(
     };
     let mut unbuilt = Vec::new();
     if let [id] = ids.as_slice()
-        && let Some(mut exact) =
-            named(cx, query, *id, deadline, &mut source, message(id), &mut unbuilt)
+        && let Some(mut exact) = named(
+            cx,
+            query,
+            *id,
+            deadline,
+            &mut source,
+            message(id),
+            &mut unbuilt,
+        )
     {
         if !settled {
             offered(&mut exact);
@@ -73,7 +80,14 @@ pub(super) fn get<'a>(
     let steps: Vec<_> = ids
         .iter()
         .filter_map(|id| candidate(query, *id, &mut unbuilt))
-        .map(|q| Step::run(StepKind::Disambiguate, &[Source::ClinVar], Request::GetVariant(q), false))
+        .map(|q| {
+            Step::run(
+                StepKind::Disambiguate,
+                &[Source::ClinVar],
+                Request::GetVariant(q),
+                false,
+            )
+        })
         .collect();
     let mut out = card(
         query,
@@ -99,7 +113,12 @@ fn failed(
     source: biomcp_types::SourceOutcome,
     error: biomcp_fetch::RequestError,
 ) -> Outcome {
-    let mut out = card(query, VariantResolution::Unavailable, Vec::new(), vec![source]);
+    let mut out = card(
+        query,
+        VariantResolution::Unavailable,
+        Vec::new(),
+        vec![source],
+    );
     out.local = status::local(error);
     out.next.push(Step::run(
         StepKind::Fresh,
@@ -222,7 +241,12 @@ pub(super) fn after_merge<'a>(
     source.guide(format!(
         "dbSNP merged {id} into {current}; this answer is for {current}."
     ));
-    let Some(again) = rerun(query, VariantId::Rs(current), Source::Dbsnp, &mut out.problems) else {
+    let Some(again) = rerun(
+        query,
+        VariantId::Rs(current),
+        Source::Dbsnp,
+        &mut out.problems,
+    ) else {
         out.sources.push(source);
         return out;
     };
@@ -253,7 +277,11 @@ fn named<'a>(
         message: message.into(),
         retry_after_seconds: None,
     };
-    match exact.sources.iter_mut().find(|s| s.source == Source::ClinVar) {
+    match exact
+        .sources
+        .iter_mut()
+        .find(|s| s.source == Source::ClinVar)
+    {
         Some(report) => report.notices.push(notice),
         None => {
             source.notices.push(notice);
@@ -276,7 +304,12 @@ fn candidate(
     id: biodata::ClinVarVariationId,
     problems: &mut Vec<biomcp_types::Problem>,
 ) -> Option<VariantGet> {
-    rerun(query, VariantId::ClinVarVariation(id), Source::ClinVar, problems)
+    rerun(
+        query,
+        VariantId::ClinVarVariation(id),
+        Source::ClinVar,
+        problems,
+    )
 }
 
 fn rerun(

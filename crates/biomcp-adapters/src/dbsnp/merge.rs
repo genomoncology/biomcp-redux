@@ -96,4 +96,3 @@ pub fn merged_into(leg: &Leg<'_>, id: &RsId) -> Result<Option<RsId>, RequestErro
         .map(Some)
         .map_err(|_| biomcp_fetch::bad_reply(Source::Dbsnp, Some(200)))
 }
-

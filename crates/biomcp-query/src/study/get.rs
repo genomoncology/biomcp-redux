@@ -72,8 +72,11 @@ fn get_spelled(cx: &Ctx<'_>, q: &StudyGet) -> Outcome {
             let mut out = out;
             out.sources
                 .retain(|source| source.source != Source::Cbioportal);
-            out.sources
-                .push(crate::status::source(Source::Cbioportal, report, Some(error)));
+            out.sources.push(crate::status::source(
+                Source::Cbioportal,
+                report,
+                Some(error),
+            ));
             out.local = out.local.or(crate::status::local(error));
             crate::status::item(&mut out, false, true, false);
             return out;
