@@ -69,6 +69,8 @@ canonical_enum! {
         Mutalyzer => "mutalyzer",
         /// VariantValidator.
         VariantValidator => "variantvalidator",
+        /// NCBI dbSNP merge history.
+        Dbsnp => "dbsnp",
         /// MyChem.info aggregation.
         Mychem => "mychem",
         /// ChEMBL native records and carried component.

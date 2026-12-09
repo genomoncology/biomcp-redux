@@ -1,0 +1,251 @@
+//! A gene with a variant name in another form, such as CFTR F508del, TP53 R213X, MTHFR C677T or
+//! DPYD*2A, resolves only through the names ClinVar itself files for its records. Nothing is
+//! translated: one record ClinVar names this way is the answer, several are candidates, and a
+//! name ClinVar does not carry is absent with a notice saying so.
+use crate::{Ctx, Outcome, next::Step, status};
+use biodata::{GeneSymbol, VariantId};
+use biomcp_adapters::clinvar::{self, NameMatch};
+use biomcp_fetch::Deadline;
+use biomcp_types::{
+    ReplyData, Request, Source, SourceNotice, Status, StepKind, VariantCard, VariantGet,
+    VariantInput, VariantResolution,
+};
+
+/// Read a gene and name in another form through ClinVar's own names.
+pub(super) fn get<'a>(
+    cx: &Ctx<'a>,
+    query: &VariantGet,
+    gene: &GeneSymbol,
+    name: &str,
+    deadline: &mut Deadline<'a>,
+) -> Outcome {
+    let leg = cx.fetch.leg(&clinvar::SPEC, *deadline).fresh(cx.fresh);
+    let started = leg.remaining();
+    let result = clinvar::names(&leg, gene, name);
+    *deadline = deadline.after_stage(started.saturating_sub(leg.remaining()));
+    let error = result.as_ref().err().copied();
+    let mut source = status::source(Source::ClinVar, leg.finish(), error);
+    let found = match result {
+        Ok(found) => found,
+        Err(error) => {
+            let mut out = card(query, VariantResolution::Unavailable, Vec::new(), vec![source]);
+            out.local = status::local(error);
+            out.next.push(Step::run(
+                StepKind::Fresh,
+                &[Source::ClinVar],
+                Request::GetVariant(query.clone()),
+                true,
+            ));
+            status::item(&mut out, false, true, false);
+            return out;
+        }
+    };
+    let ids: Vec<_> = found.rows.value.iter().filter_map(variation).collect();
+    if let (NameMatch::Named, [id]) = (found.matched, ids.as_slice())
+        && let Some(exact) = named(cx, query, *id, deadline, &mut source, gene, name)
+    {
+        return exact;
+    }
+    if ids.is_empty() {
+        source.guide(format!(
+            "ClinVar files no single variant named {name} for {gene}. Other names, legacy or \
+             DNA-level ones included, resolve only when ClinVar carries them; search variant \
+             --gene {gene} lists the gene's variants."
+        ));
+        let mut out = card(query, VariantResolution::Absent, Vec::new(), vec![source]);
+        status::append(&mut out.problems, found.rows.problems);
+        status::item(&mut out, false, false, false);
+        return out;
+    }
+    source.guide(format!(
+        "ClinVar files {name} for {gene} under {} records; none is chosen. Read one with get \
+         variant and its ClinVar ID.",
+        ids.len()
+    ));
+    let steps: Vec<_> = ids
+        .iter()
+        .filter_map(|id| candidate(query, *id))
+        .map(|q| Step::run(StepKind::Disambiguate, &[Source::ClinVar], Request::GetVariant(q), false))
+        .collect();
+    let mut out = card(
+        query,
+        VariantResolution::Candidates,
+        found.rows.value,
+        vec![source],
+    );
+    status::append(&mut out.problems, found.rows.problems);
+    out.next = steps;
+    status::item(&mut out, true, false, true);
+    status::missing(
+        &mut out,
+        biodata::text!("/result/resolution"),
+        Source::ClinVar,
+        None,
+    );
+    out
+}
+
+/// A gene-and-protein phrase MyVariant has no allele for, such as MTHFR C677T (a DNA-level
+/// name) or F5 R506Q (older numbering), is read again as a name ClinVar may carry.
+pub(super) fn after_absent<'a>(
+    cx: &Ctx<'a>,
+    query: &VariantGet,
+    absent: Outcome,
+    deadline: &mut Deadline<'a>,
+) -> Outcome {
+    let Some((gene, change)) = query.input().protein().map(|(gene, _)| gene).and_then(|gene| {
+        let change = query.input().as_str().split_ascii_whitespace().nth(1)?;
+        Some((gene.clone(), change.to_owned()))
+    }) else {
+        return absent;
+    };
+    if absent.status() != Status::Absent || cx.fetch.disabled(Source::ClinVar) {
+        return absent;
+    }
+    let mut named = get(cx, query, &gene, &change, deadline);
+    if named.status() == Status::Absent || named.status() == Status::Failed {
+        // ClinVar adds nothing: the protein reading's absence stands, with ClinVar's report.
+        let mut absent = absent;
+        absent.sources.extend(named.sources);
+        absent.local = absent.local.or(named.local);
+        return absent;
+    }
+    let mut sources = absent.sources;
+    if let Some(report) = sources.iter_mut().find(|s| s.source == Source::MyVariant) {
+        report.guide(format!(
+            "MyVariant holds no {gene} allele with the protein change {change}; it may be a \
+             legacy or DNA-level name, so ClinVar's names were read."
+        ));
+    }
+    sources.retain(|s| !named.sources.iter().any(|n| n.source == s.source));
+    named.sources.splice(0..0, sources);
+    named
+}
+
+/// An rsID dbSNP merged into another, such as rs4134713 into rs1801133, that the variant
+/// sources do not hold is read again under the rsID dbSNP now files it under, and says so.
+pub(super) fn after_merge<'a>(
+    cx: &Ctx<'a>,
+    query: &VariantGet,
+    out: Outcome,
+    deadline: &mut Deadline<'a>,
+) -> Outcome {
+    let Some(VariantId::Rs(id)) = query.input().identity() else {
+        return out;
+    };
+    let missing = match out.status() {
+        Status::Absent => true,
+        Status::Failed => !matches!(
+            &out.body,
+            ReplyData::VariantCard { body: Some(card), .. } if !card.candidates.is_empty()
+        ),
+        _ => false,
+    };
+    if !missing || cx.fetch.disabled(Source::Dbsnp) {
+        return out;
+    }
+    let leg = cx
+        .fetch
+        .leg(&biomcp_adapters::dbsnp::SPEC, *deadline)
+        .fresh(cx.fresh);
+    let started = leg.remaining();
+    let result = biomcp_adapters::dbsnp::merged_into(&leg, id);
+    *deadline = deadline.after_stage(started.saturating_sub(leg.remaining()));
+    let mut source = status::source(Source::Dbsnp, leg.finish(), result.as_ref().err().copied());
+    let current = match result {
+        Ok(Some(current)) => current,
+        // dbSNP files no other rsID for it: the variant sources' answer stands, with dbSNP's report.
+        _ => {
+            let mut out = out;
+            out.sources.push(source);
+            return out;
+        }
+    };
+    let Some(again) = VariantInput::from_identity(VariantId::Rs(current.clone()))
+        .ok()
+        .and_then(|input| query.for_candidate(input).ok())
+    else {
+        return out;
+    };
+    let mut merged = super::get(cx, &again, deadline);
+    source.guide(format!(
+        "dbSNP merged {id} into {current}; this answer is for {current}."
+    ));
+    merged.sources.insert(0, source);
+    if let ReplyData::VariantCard {
+        body: Some(card), ..
+    } = merged.body
+    {
+        merged.body = super::reply(query, card, &merged.sources, None);
+    }
+    merged
+}
+
+fn named<'a>(
+    cx: &Ctx<'a>,
+    query: &VariantGet,
+    id: biodata::ClinVarVariationId,
+    deadline: &mut Deadline<'a>,
+    source: &mut biomcp_types::SourceOutcome,
+    gene: &GeneSymbol,
+    name: &str,
+) -> Option<Outcome> {
+    let candidate = candidate(query, id)?;
+    let mut exact = super::get(cx, &candidate, deadline);
+    let notice = SourceNotice::RequestGuidance {
+        data_date: None,
+        message: format!(
+            "ClinVar files {name} for {gene} under one variant, {id}; this answer is that record."
+        )
+        .into(),
+        retry_after_seconds: None,
+    };
+    match exact.sources.iter_mut().find(|s| s.source == Source::ClinVar) {
+        Some(report) => report.notices.push(notice),
+        None => {
+            source.notices.push(notice);
+            exact.sources.insert(0, source.clone());
+        }
+    }
+    let ReplyData::VariantCard {
+        body: Some(card), ..
+    } = exact.body
+    else {
+        return None;
+    };
+    exact.body = super::reply(query, card, &exact.sources, None);
+    Some(exact)
+}
+
+fn candidate(query: &VariantGet, id: biodata::ClinVarVariationId) -> Option<VariantGet> {
+    let input = VariantInput::from_identity(VariantId::ClinVarVariation(id)).ok()?;
+    query.for_candidate(input).ok()
+}
+
+fn variation(row: &biomcp_types::VariantHeader) -> Option<biodata::ClinVarVariationId> {
+    row.identity.ids.iter().find_map(|id| match id {
+        VariantId::ClinVarVariation(id) => Some(*id),
+        _ => None,
+    })
+}
+
+fn card(
+    query: &VariantGet,
+    resolution: VariantResolution,
+    candidates: Vec<biomcp_types::VariantHeader>,
+    sources: Vec<biomcp_types::SourceOutcome>,
+) -> Outcome {
+    let mut out = status::empty(super::reply(
+        query,
+        VariantCard {
+            source: Source::ClinVar,
+            resolution,
+            candidates: candidates.into(),
+            rejection: None,
+        },
+        &sources,
+        None,
+    ));
+    out.sources = sources;
+    out
+}

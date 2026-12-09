@@ -129,6 +129,7 @@ pub mod key_check;
 pub mod litsense;
 #[cfg(feature = "fetch")]
 /// Exact variant publication lookup.
+pub mod dbsnp;
 pub mod litvar;
 #[cfg(feature = "fetch")]
 pub mod monarch;

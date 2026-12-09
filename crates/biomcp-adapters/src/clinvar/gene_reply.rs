@@ -96,6 +96,15 @@ pub(super) struct VariationSummary {
     pub(super) uid: String,
     pub(super) accession: biodata::VcvId,
     pub(super) title: String,
+    /// One member per allele; a haplotype or compound record has several.
+    #[serde(default)]
+    pub(super) variation_set: Vec<VariationMember>,
+}
+#[derive(Deserialize)]
+pub(super) struct VariationMember {
+    /// Other names submitters gave the allele, such as F508del or factor V Leiden.
+    #[serde(default)]
+    pub(super) aliases: Vec<String>,
 }
 #[derive(Deserialize)]
 pub(super) struct Germline {

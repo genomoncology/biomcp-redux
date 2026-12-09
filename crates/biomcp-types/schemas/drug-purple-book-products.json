@@ -994,6 +994,7 @@
         "car",
         "mutalyzer",
         "variantvalidator",
+        "dbsnp",
         "mychem",
         "chembl",
         "opentargets",

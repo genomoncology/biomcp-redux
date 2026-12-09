@@ -20,7 +20,8 @@ pub fn command_section_component(verb: &str, entity: &str, word: &str) -> Option
 pub fn command_implicit_sources(verb: &str, entity: &str) -> &'static [Source] {
     use Source::{
         AlleleRegistry, AlphaGenome, CancerHotspots, Cbioportal, Cellosaurus, Chembl, Civic,
-        ClinGen, ClinVar, ClinicalTrialsGov, ComplexPortal, Erepo, EuropePmc, Gencc, Gnomad, Gwas,
+        ClinGen, ClinVar, ClinicalTrialsGov, ComplexPortal, Dbsnp, Erepo, EuropePmc, Gencc, Gnomad,
+        Gwas,
         Hgnc, Hpa, Icite, InterPro, Mutalyzer, MyGene, MyVariant, NihReporter, Oncokb, Orcid,
         PmcOa, PubMed, PubTator, Reactome, SemanticScholar, StringDb, UniProt, VariantValidator,
         WikiPathways,
@@ -28,6 +29,7 @@ pub fn command_implicit_sources(verb: &str, entity: &str) -> &'static [Source] {
     match (verb, entity) {
         ("protein", "domains") => &[InterPro],
         ("protein", "complexes" | "complex-members") => &[ComplexPortal],
+        ("protein", "features" | "isoforms" | "structures") => &[UniProt, Hgnc],
         ("protein", _) | ("search", "protein") => &[UniProt],
         ("get", "protein") => &[Hgnc, UniProt, InterPro, ComplexPortal, StringDb, Chembl],
         ("cell-line", _) => &[Chembl],
@@ -49,6 +51,7 @@ pub fn command_implicit_sources(verb: &str, entity: &str) -> &'static [Source] {
             AlphaGenome,
             Oncokb,
             AlleleRegistry,
+            Dbsnp,
         ],
         ("search", "gene") => &[Hgnc, ClinGen],
         ("search", "grant") => &[NihReporter],
@@ -61,6 +64,7 @@ pub fn command_implicit_sources(verb: &str, entity: &str) -> &'static [Source] {
         ("article", "citation-evidence") => &[SemanticScholar, PubMed, PmcOa],
         ("article", "recommendations") => &[SemanticScholar],
         ("get", "article") => &[PubMed, EuropePmc, PmcOa, Icite, PubTator, SemanticScholar],
+        ("article", "citations" | "references") => &[PubMed, EuropePmc],
         ("article", _) => &[PubMed],
         ("trial", _) => &[ClinicalTrialsGov],
         ("author", _) | ("get", "author") => &[SemanticScholar, Orcid],

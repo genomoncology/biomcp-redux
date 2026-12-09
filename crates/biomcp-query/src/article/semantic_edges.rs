@@ -221,10 +221,63 @@ fn resolve_input<'a>(
         Err(error) if status::local(error).is_some() => return Err(error),
         Err(_) => None,
     };
+    let not_found = source.reason == Some(Reason::NotFound);
     out.sources.push(source);
+    let input = match (input, query.input()) {
+        (None, biomcp_types::ArticleInput::Pmcid(pmcid)) if not_found => {
+            let found = europe_pmc(cx, pmcid, deadline, out)?;
+            if found.is_some()
+                && let Some(pubmed) = out.sources.iter_mut().find(|s| s.source == Source::PubMed)
+            {
+                // PubMed answered: it indexes no article under this PMC ID.
+                pubmed.set_status(biomcp_types::SourceStatus::Ok);
+            }
+            found
+        }
+        (input, _) => input,
+    };
     if input.is_none() {
         crate::status::item(out, false, true, false);
         failure(query, references, out);
     }
+    Ok(input)
+}
+
+/// A PMC ID PubMed does not index, such as PMC6711238, is read through Europe PMC's record
+/// for it, as `get article` does (1423), and asked of Semantic Scholar by that record's PMID
+/// or DOI.
+fn europe_pmc<'a>(
+    cx: &Ctx<'a>,
+    pmcid: &biodata::Pmcid,
+    deadline: &mut Deadline<'a>,
+    out: &mut Outcome,
+) -> Result<Option<biomcp_types::ArticleInput>, RequestError> {
+    let leg = cx
+        .fetch
+        .leg(&biomcp_adapters::europepmc::SPEC, *deadline)
+        .fresh(cx.fresh);
+    let started = leg.remaining();
+    let result = biomcp_adapters::europepmc::by_pmcid(&leg, pmcid);
+    *deadline = super::consume(*deadline, started, leg.remaining());
+    let error = result.as_ref().err().copied();
+    let mut source = status::source(Source::EuropePmc, leg.finish(), error);
+    let input = match result {
+        Ok(Some((card, _))) => {
+            let identity = &card.value.identity;
+            identity
+                .pmid()
+                .map(biomcp_types::ArticleInput::Pmid)
+                .or_else(|| identity.doi().cloned().map(biomcp_types::ArticleInput::Doi))
+        }
+        Err(error) if status::local(error).is_some() => return Err(error),
+        _ => None,
+    };
+    if let Some(input) = &input {
+        source.guide(format!(
+            "PubMed holds no PMID for {pmcid}; Europe PMC's record for it gives {input}, which \
+             Semantic Scholar is asked for."
+        ));
+    }
+    out.sources.push(source);
     Ok(input)
 }
