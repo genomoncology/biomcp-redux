@@ -1,6 +1,7 @@
 # 1434 — label-history-refusals-and-limits
 
-Status: OPEN.
+Status: COMPLETE.
+Landed: 64822cfb1a8c124ef2f20764375d27d578de6fd5
 
 ## Outcome
 

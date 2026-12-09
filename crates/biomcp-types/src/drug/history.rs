@@ -126,6 +126,11 @@ pub(super) fn checked(
         if let Some((names, message)) = refused {
             return Err(crate::QueryInvalid::new(names).with_message(message));
         }
+        // Text without a section is still a history request: name the one thing missing (1434).
+        if !options.0.is_empty() && options.2.is_none() {
+            return Err(crate::QueryInvalid::new(&["label_section"])
+                .with_message(crate::ErrorMessage::DrugHistoryNeedsSection));
+        }
     }
     if !valid(sections, drugsfda, options) {
         return Err(crate::QueryInvalid::new(&[

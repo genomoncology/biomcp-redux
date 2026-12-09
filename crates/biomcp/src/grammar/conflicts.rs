@@ -99,11 +99,12 @@ fn drug(fields: &mut Map<String, Value>, cause: &QueryInvalid) -> Option<ErrorMe
 }
 
 fn history(fields: &mut Map<String, Value>, cause: &QueryInvalid) -> Option<ErrorMessage> {
-    if cause.message() == Some(ErrorMessage::DrugHistoryLimitNeedsText) {
-        return Some(history_search(
-            fields,
-            ErrorMessage::DrugHistoryLimitNeedsText,
-        ));
+    // Text or a section is missing: the correction stays a label-history call (1388, 1434).
+    if let Some(
+        message @ (ErrorMessage::DrugHistoryLimitNeedsText | ErrorMessage::DrugHistoryNeedsSection),
+    ) = cause.message()
+    {
+        return Some(history_search(fields, message));
     }
     let metadata = !present(fields, "find") && !present(fields, "label_section");
     if metadata && exact(cause, &["section", "find", "label_section"]) && application(fields)

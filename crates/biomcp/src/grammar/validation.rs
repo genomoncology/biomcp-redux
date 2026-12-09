@@ -119,8 +119,8 @@ fn identity(name: &str, property: &Value) -> String {
 /// description: the markets' sources, the sections label-history reads, or label headings.
 fn choices(name: &str, message: biomcp_types::ErrorMessage) -> Option<Box<[biodata::Text]>> {
     use biomcp_types::ErrorMessage::{
-        DrugMarketsSourceUnknown, LabelHistoryOffsetIncomplete, LabelHistoryOffsetSection,
-        LabelHistorySectionUnknown,
+        DrugHistoryNeedsSection, DrugMarketsSourceUnknown, LabelHistoryOffsetIncomplete,
+        LabelHistoryOffsetSection, LabelHistorySectionUnknown,
     };
     let values: Vec<&str> = match (name, message) {
         (_, DrugMarketsSourceUnknown) => biomcp_types::DrugMarketsGet::SOURCES
@@ -128,7 +128,10 @@ fn choices(name: &str, message: biomcp_types::ErrorMessage) -> Option<Box<[bioda
             .into(),
         (
             _,
-            LabelHistorySectionUnknown | LabelHistoryOffsetSection | LabelHistoryOffsetIncomplete,
+            LabelHistorySectionUnknown
+            | LabelHistoryOffsetSection
+            | LabelHistoryOffsetIncomplete
+            | DrugHistoryNeedsSection,
         ) => biomcp_types::LabelHistorySection::ALL
             .iter()
             .map(|&section| section.into())

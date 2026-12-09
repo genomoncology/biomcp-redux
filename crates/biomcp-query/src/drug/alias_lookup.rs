@@ -31,6 +31,14 @@ impl Stated {
                 .is_none_or(|r| r.total != 1),
         }
     }
+    /// The record states a name for veterinary use, as ChEMBL's "Carprofen for veterinary use".
+    fn veterinary(&self) -> bool {
+        self.names.iter().any(|name| {
+            name.as_str()
+                .split(|c: char| !c.is_alphanumeric())
+                .any(|word| word.eq_ignore_ascii_case("veterinary"))
+        })
+    }
     /// The record states the name itself, ignoring letter case.
     pub(super) fn literal(&self, input: &Text) -> bool {
         self.names
@@ -81,6 +89,7 @@ pub(super) fn with_aliases<T>(
             continue;
         };
         let exact = !stated.ambiguous && stated.literal(input);
+        evidence.veterinary |= exact && stated.veterinary();
         if exact {
             for name in &stated.names {
                 if !tried.insert(name.as_str().to_lowercase()) {

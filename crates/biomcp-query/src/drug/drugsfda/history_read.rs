@@ -11,6 +11,17 @@ use std::collections::BTreeMap;
 /// Keytruda's 102, and reading in order stops here.
 pub(crate) const MOST_READS: usize = 10;
 
+/// Why a call stopped opening labels before its search finished.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(super) enum Stop {
+    /// The per-call bound on label PDFs, or the caller's lower limit.
+    Reads,
+    /// Under a second of the call's time was left.
+    Time,
+    /// The hosted PDF reader was busy.
+    Busy,
+}
+
 /// What reading one version found.
 pub(super) struct Opened {
     pub(super) state: State,
@@ -41,6 +52,8 @@ pub(super) struct Search<'a, 'b> {
     pub(super) opened: BTreeMap<usize, Opened>,
     /// The read bound or the time limit stopped the search before it finished.
     pub(super) stopped: bool,
+    /// The first cause that stopped it.
+    pub(super) why: Option<Stop>,
     pub(super) pdf_busy: bool,
     pub(super) coverage_gap: bool,
     pub(super) limit: usize,
@@ -61,10 +74,16 @@ impl Search<'_, '_> {
             return false;
         };
         // A read needs time to fetch and parse; with under a second left, stop and say so.
-        if self.opened.len() >= self.limit
-            || self.leg.remaining() < std::time::Duration::from_secs(1)
-        {
+        let spent = if self.opened.len() >= self.limit {
+            Some(Stop::Reads)
+        } else if self.leg.remaining() < std::time::Duration::from_secs(1) {
+            Some(Stop::Time)
+        } else {
+            None
+        };
+        if spent.is_some() {
             self.stopped = true;
+            self.why = self.why.or(spent);
             return false;
         }
         let result = version
@@ -78,6 +97,7 @@ impl Search<'_, '_> {
             {
                 self.pdf_busy = true;
                 self.stopped = true;
+                self.why = self.why.or(Some(Stop::Busy));
                 return false;
             }
             _ => state(State::NotFetched),

@@ -1,5 +1,5 @@
 //! Run one bounded Drugs@FDA label-history query and offer a continuation when needed.
-use super::history_read::{MOST_READS, Opened, Search};
+use super::history_read::{MOST_READS, Opened, Search, Stop};
 use super::history_reply::reply;
 use super::history_search::{Path, search};
 use super::history_timeline::timeline;
@@ -31,9 +31,6 @@ pub(super) fn select(
     };
     let omitted_earlier = versions.first().is_some_and(|first| !inside(first));
     versions.retain(inside);
-    let limit = query
-        .section_limit()
-        .map(|limit| (limit as usize).min(MOST_READS));
     let leg = cx.fetch.leg(&source::DOCUMENTS, deadline).fresh(cx.fresh);
     let mut found = Search {
         leg: &leg,
@@ -42,13 +39,15 @@ pub(super) fn select(
         section,
         opened: BTreeMap::new(),
         stopped: false,
+        why: None,
         pdf_busy: false,
         coverage_gap,
-        limit: limit.unwrap_or(MOST_READS),
+        limit: reads(query),
         windowed: window.0.is_some() || window.1.is_some(),
         omitted_earlier,
     };
-    let path = if every || limit.is_some() || found.windowed {
+    // A limit alone bounds the same search (1434).
+    let path = if every || query.section_offset().is_some() || found.windowed {
         let from = query.section_offset().unwrap_or(0) as usize;
         found.in_order(from);
         Path::Every(from)
@@ -77,8 +76,9 @@ pub(super) fn select(
     } else {
         resume(&found, path)
     };
+    let bounds = bounds(query.section_limit(), &found, body.not_opened);
     drop(found);
-    merge(leg, out);
+    merge(leg, out, bounds);
     if open && body.not_opened > 0 {
         status::missing(out, text("/result/not_opened")?, Source::Drugsfda, None);
     }
@@ -116,6 +116,41 @@ fn warnings_step(cx: &Ctx<'_>, query: &DrugGet, out: &mut Outcome) -> Result<(),
     Ok(())
 }
 
+/// The label PDFs this call may open: the caller's limit, never over the per-call bound.
+fn reads(query: &DrugGet) -> usize {
+    query
+        .section_limit()
+        .map_or(MOST_READS, |limit| (limit as usize).min(MOST_READS))
+}
+
+/// Say when the caller's limit was reduced and why the call stopped before its search finished,
+/// so a short page is not read as the whole history (1434).
+fn bounds(asked: Option<u32>, search: &Search<'_, '_>, not_opened: u32) -> Vec<String> {
+    let mut said = Vec::new();
+    if let Some(asked) = asked.filter(|asked| *asked as usize > MOST_READS) {
+        said.push(format!(
+            "--section-limit {asked} was reduced to {MOST_READS}, the most label PDFs one call opens."
+        ));
+    }
+    let left = format!(
+        "{not_opened} of {} versions not opened",
+        search.versions.len()
+    );
+    match search.why {
+        Some(Stop::Reads) => said.push(format!(
+            "Stopped at this call's limit of {} label PDFs; {left}.",
+            search.limit
+        )),
+        Some(Stop::Time) => said.push(format!(
+            "Stopped at this call's time limit after {} label PDFs; {left}.",
+            search.opened.len()
+        )),
+        // The answer already says the PDF reader was busy.
+        Some(Stop::Busy) | None => {}
+    }
+    said
+}
+
 /// An ordered page continues after its last read. A search resumes at the oldest unopened label.
 fn resume(search: &Search<'_, '_>, path: Path) -> Option<usize> {
     match path {
@@ -129,8 +164,8 @@ pub(super) fn text(value: &str) -> Result<biodata::Text, RequestError> {
         .map_err(|_| biomcp_fetch::bad_reply(Source::Drugsfda, Some(200)))
 }
 
-/// Fold the document reads' report into the Drugs@FDA source row.
-fn merge(leg: Leg<'_>, out: &mut Outcome) {
+/// Fold the document reads' report and the call's bound notices into the Drugs@FDA source row.
+fn merge(leg: Leg<'_>, out: &mut Outcome, bounds: Vec<String>) {
     let report = status::source(Source::Drugsfda, leg.finish(), None);
     if let Some(row) = out
         .sources
@@ -138,6 +173,9 @@ fn merge(leg: Leg<'_>, out: &mut Outcome) {
         .find(|s| s.source == Source::Drugsfda)
     {
         row.notices.extend(report.notices);
+        for message in bounds {
+            row.guide(message);
+        }
     }
 }
 

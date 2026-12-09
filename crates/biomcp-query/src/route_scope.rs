@@ -68,7 +68,7 @@ pub(crate) fn explain(request: &Request, out: &mut Outcome) {
 }
 
 fn notes(request: &Request, source: Source, empty: bool) -> &'static [&'static str] {
-    use biomcp_types::{DrugSection, StudySection};
+    use biomcp_types::StudySection;
     match (request, source) {
         (Request::GetStudy(q), Source::Cbioportal)
             if matches!(
@@ -80,11 +80,6 @@ fn notes(request: &Request, source: Source, empty: bool) -> &'static [&'static s
         }
         (Request::SearchGene(q), Source::Hgnc) if empty && q.query().is_some() => {
             &[HGNC_GROUPS, CLINGEN_REGIONS]
-        }
-        (Request::GetDrug(q), Source::OpenfdaLabel)
-            if q.sections().contains(&DrugSection::Label) && empty =>
-        {
-            &[VETERINARY_LABELS]
         }
         (Request::GetDiagnostic(q), Source::Fda510k) if q.record().as_str().starts_with("DEN") => {
             &[DE_NOVO]

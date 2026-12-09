@@ -269,10 +269,23 @@ fn get_named_parts(cx: &Ctx<'_>, queries: &[DrugGet]) -> Vec<Outcome> {
                 label.offer_candidate(&mut part, input, cx.fresh);
                 hint(&mut part, stated, input, query.source(), cx.fresh);
                 status::item(&mut part, false, false, false);
+                veterinary_label(&mut part, query, evidence.veterinary);
             }
             part
         })
         .collect()
+}
+
+/// Said only for a name a source states for veterinary use: a withdrawn human brand such as
+/// Pepaxto is absent without it (1434).
+fn veterinary_label(part: &mut Outcome, query: &DrugGet, stated: bool) {
+    if stated
+        && query.source() == DrugSource::OpenfdaLabel
+        && query.sections().contains(&biomcp_types::DrugSection::Label)
+    {
+        let scope = crate::route_scope::VETERINARY_LABELS.into();
+        notice(part, DrugSource::OpenfdaLabel, scope);
+    }
 }
 
 fn chembl_identity(cx: &Ctx<'_>, query: &DrugGet, primary: &mut Outcome) -> Option<Outcome> {

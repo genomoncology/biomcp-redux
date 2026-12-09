@@ -9,6 +9,8 @@ pub(super) struct Evidence {
     pub(super) sources: Vec<SourceOutcome>,
     pub(super) problems: Vec<biomcp_types::Problem>,
     pub(super) local: Option<biomcp_fetch::RequestError>,
+    /// A source's one record for the typed name also names it for veterinary use.
+    pub(super) veterinary: bool,
 }
 impl Evidence {
     /// Not finding the record is an answer only when every name lookup read a current copy

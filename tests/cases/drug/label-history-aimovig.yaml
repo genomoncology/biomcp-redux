@@ -1,6 +1,6 @@
 {
   "feature": "drug-label-history",
-  "story": "Aimovig's SUPPL 26 is an upper bound for Raynaud. Instructions for Use are excluded.",
+  "story": "Aimovig's SUPPL 26 is an upper bound for Raynaud. Instructions for Use are excluded. The page that stops at the bound says the limit was reduced and why it stopped (1434).",
   "live_check": "public",
   "replay": "drug/label-history-aimovig",
   "steps": [
@@ -85,6 +85,12 @@
         "/result/stopped": true,
         "/next/*/kind": {
           "includes": "page"
+        },
+        "/sources/0/notices/*/message": {
+          "includes_all_of": [
+            "--section-limit 50 was reduced to 10, the most label PDFs one call opens.",
+            "Stopped at this call's limit of 10 label PDFs; 2 of 12 versions not opened."
+          ]
         }
       }
     }
