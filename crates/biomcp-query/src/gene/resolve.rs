@@ -273,3 +273,57 @@ pub(crate) fn named_note(text: &str, genes: &[(Gene, Match)]) -> Option<String> 
         )),
     }
 }
+
+/// Other current genes that HGNC lists the approved symbol `gene` answers for as an alias or
+/// previous symbol, such as NKX2-1 for TTF1 and STK4 for MST1 (1430). The symbol still names
+/// its own gene, as HGNC's rules say; these are only named, for a reply's notice.
+pub(crate) fn also_named(leg: &Leg<'_>, gene: &Gene) -> Result<Vec<(Gene, Match)>, RequestError> {
+    let text = gene.symbol.as_str();
+    let mut others = Vec::new();
+    let (mut problems, mut refusals) = (Vec::new(), biomcp_adapters::Refusal::None);
+    for (key, kind) in [
+        (KeyKind::Alias, MatchKind::Alias),
+        (KeyKind::PreviousSymbol, MatchKind::PreviousSymbol),
+    ] {
+        collect(leg, key, text, kind, &mut others, &mut problems, &mut refusals)?;
+    }
+    let mut seen = vec![gene.hgnc_id];
+    others.retain(|(other, _)| {
+        let new = !seen.contains(&other.hgnc_id);
+        seen.push(other.hgnc_id);
+        new
+    });
+    Ok(others)
+}
+
+/// Say that a typed approved symbol is also another gene's alias or previous symbol, and that
+/// this answer is for the symbol's own gene; `next` adds that the reply's next step opens the
+/// other gene.
+pub(crate) fn also_note(gene: &Gene, others: &[(Gene, Match)], next: bool) -> Option<String> {
+    let list = |kind: MatchKind| {
+        let symbols: Vec<&str> = others
+            .iter()
+            .filter(|(_, matched)| matched.kind == kind)
+            .map(|(other, _)| other.symbol.as_str())
+            .collect();
+        (!symbols.is_empty()).then(|| symbols.join(", "))
+    };
+    let parts: Vec<String> = [
+        list(MatchKind::Alias).map(|genes| format!("an HGNC alias of {genes}")),
+        list(MatchKind::PreviousSymbol).map(|genes| format!("a previous HGNC symbol of {genes}")),
+    ]
+    .into_iter()
+    .flatten()
+    .collect();
+    if parts.is_empty() {
+        return None;
+    }
+    let symbol = gene.symbol.as_str();
+    let tail = if next {
+        let which = if others.len() == 1 { "that gene" } else { "each" };
+        format!("; this answer is for {symbol}, and next opens {which}.")
+    } else {
+        format!("; this answer is for {symbol}.")
+    };
+    Some(format!("{symbol} is also {}{tail}", parts.join(" and ")))
+}

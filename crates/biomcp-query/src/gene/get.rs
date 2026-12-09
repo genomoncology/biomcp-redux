@@ -32,6 +32,7 @@ pub(crate) fn get(cx: &Ctx<'_>, query: &GeneGet) -> Outcome {
         &mut problems,
         (&mut hgnc_error, &mut local),
     );
+    let (also_notes, also_ids) = also(&leg, &items, &mut hgnc_error);
     let genes = sections::prepare(query, &mut items);
     let mappings = if requested.contains(&biomcp_types::GeneSection::Pathways) {
         sections::pathway_mappings(&leg, &genes, &mut hgnc_error, &mut local)
@@ -40,6 +41,9 @@ pub(crate) fn get(cx: &Ctx<'_>, query: &GeneGet) -> Outcome {
     };
     let mut hgnc = status::source(Source::Hgnc, leg.finish(), hgnc_error);
     let synonym_row = synonyms.finish(&mut hgnc);
+    for note in also_notes {
+        hgnc.guide(note);
+    }
     let help = next::absence(query, &items, &mut hgnc, &mut problems);
     mark_stale_identity(hgnc.state, &mut items);
     let mut sources = vec![hgnc];
@@ -72,6 +76,7 @@ pub(crate) fn get(cx: &Ctx<'_>, query: &GeneGet) -> Outcome {
     sections::offer_oncokb(query, &mut items, &sources);
     let state = status::status(items.iter().map(|item| item.status));
     let mut next = next::get(query, &items, &sources, &mut problems);
+    next::also(&mut next, &also_ids, &mut problems);
     next::insert_absence_help(&mut next, help, state);
     if query.section_only() {
         retain_identities(&mut items);
@@ -93,6 +98,39 @@ pub(crate) fn get(cx: &Ctx<'_>, query: &GeneGet) -> Outcome {
     );
     out.incomplete = incomplete;
     out
+}
+
+/// Where a typed approved symbol is also another gene's HGNC alias or previous symbol, as TTF1
+/// is NKX2-1's, the answer stays the symbol's gene by HGNC's rules; the notes say so and the
+/// other genes are offered (1430).
+fn also(
+    leg: &biomcp_fetch::Leg<'_>,
+    items: &[GeneItem],
+    error: &mut Option<biomcp_fetch::RequestError>,
+) -> (Vec<String>, Vec<HgncId>) {
+    let (mut notes, mut ids) = (Vec::new(), Vec::new());
+    for item in items {
+        let (
+            biomcp_types::GeneInput::Text(text),
+            Some(GeneResolution::Resolved { gene, r#match }),
+        ) = (&item.input, &item.answer)
+        else {
+            continue;
+        };
+        if r#match.kind != biodata::MatchKind::Symbol
+            || !text.as_str().eq_ignore_ascii_case(gene.symbol.as_str())
+        {
+            continue;
+        }
+        match super::also_named(leg, gene) {
+            Ok(others) => {
+                notes.extend(super::also_note(gene, &others, true));
+                ids.extend(others.iter().map(|(other, _)| other.hgnc_id));
+            }
+            Err(failure) => *error = Some(failure),
+        }
+    }
+    (notes, ids)
 }
 
 /// Where an item names several genes, its answer is what is left open (1421).

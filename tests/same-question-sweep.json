@@ -880,14 +880,16 @@
   ["search", "trial", "--condition", "glioblastoma", "--phase", "PHASE3", "--count-only"],
   ["search", "trial", "--condition", "glioblastoma", "--phase", "Phase 3", "--count-only"]
  ]},
- "trial.country.us": {"agree": "total", "refused": {"1": "--country takes only its listed values", "2": "--country takes only its listed values", "3": "--country takes only its listed values"}, "ways": [
+ "trial.country.us": {"agree": "total", "ways": [
   ["search", "trial", "--condition", "glioblastoma", "--country", "United States", "--count-only"],
   ["search", "trial", "--condition", "glioblastoma", "--country", "USA", "--count-only"],
   ["search", "trial", "--condition", "glioblastoma", "--country", "US", "--count-only"],
-  ["search", "trial", "--condition", "glioblastoma", "--country", "united states of america", "--count-only"]
+  ["search", "trial", "--condition", "glioblastoma", "--country", "united states of america", "--count-only"],
+  {"mcp": {"name": "trial", "arguments": {"action": "search", "search": {"condition": ["glioblastoma"], "country": ["USA"], "count_only": true}}}}
  ]},
- "trial.country.uk": {"agree": "total", "refused": {"0": "--country takes only its listed values"}, "ways": [
+ "trial.country.uk": {"agree": "total", "ways": [
   ["search", "trial", "--condition", "glioblastoma", "--country", "UK", "--count-only"],
+  ["search", "trial", "--condition", "glioblastoma", "--country", "GB", "--count-only"],
   ["search", "trial", "--condition", "glioblastoma", "--country", "United Kingdom", "--count-only"]
  ]},
  "trial.status.nyr": {"agree": "total", "refused": {"0": "--status takes only its listed values"}, "ways": [
@@ -1877,5 +1879,16 @@
  "cell.search.erbb2-alias": {"agree": "total", "ways": [
   ["search", "cell-line", "--gene", "ERBB2", "--limit", "3"],
   ["search", "cell-line", "--gene", "HER2", "--limit", "3"]
+ ]},
+ "gene.get.ttf1": {"agree": "record", "ways": [
+  ["get", "gene", "TTF1"],
+  ["get", "gene", "ttf1"],
+  ["get", "gene", "HGNC:12397"],
+  {"mcp": {"name": "gene", "arguments": {"action": "get", "get": {"id": "TTF1"}}}}
+ ]},
+ "diag.cdx.cd274": {"agree": "total", "ways": [
+  ["search", "diagnostic", "--source", "fda-cdx", "--biomarker", "PD-L1", "--limit", "5"],
+  ["search", "diagnostic", "--source", "fda-cdx", "--biomarker", "pd-l1", "--limit", "5"],
+  {"mcp": {"name": "diagnostic", "arguments": {"action": "search", "search": {"source": "fda-cdx", "biomarker": "PD-L1", "limit": 5}}}}
  ]}
 }

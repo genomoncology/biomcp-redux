@@ -87,9 +87,11 @@ pub(super) fn search(cx: &Ctx<'_>, q: &DiagnosticSearch) -> Outcome {
     command.finish(deadline.remaining());
     out
 }
-/// A biomarker FDA does not use whole may be a gene name FDA spells another way, such as
-/// CD274 or PDL1 for FDA's PD-L1. HGNC names the gene's other spellings; the reply offers
-/// those that find rows in the same snapshot, and says so, rather than searching them itself.
+/// A biomarker may be a gene name FDA spells another way, such as CD274 or PDL1 for FDA's
+/// PD-L1, or HER2 beside ERBB2. HGNC names the gene's other spellings; the reply offers those
+/// that find rows in the same snapshot, and says so, rather than searching them itself. A
+/// search that finds nothing always says the filter matches FDA's own wording; one that finds
+/// rows says so when the biomarker names an HGNC gene (1430).
 fn spellings(
     cx: &Ctx<'_>,
     q: &DiagnosticSearch,
@@ -98,9 +100,30 @@ fn spellings(
     out: &mut Outcome,
     total: u64,
 ) -> Option<(String, biomcp_types::SourceOutcome)> {
-    let asked = q.biomarker().filter(|_| total == 0)?;
+    let asked = q.biomarker()?;
     let leg = cx.fetch.leg(&hgnc::SPEC, deadline).fresh(cx.fresh);
-    let resolved = gene::resolve(&leg, &GeneInput::Text(asked.clone()));
+    let resolved = gene::resolve(&leg, &GeneInput::Text(asked.clone())).and_then(|mapped| {
+        // A spelling HGNC lists only without its hyphen or space, such as PD L1, by the one
+        // gene rule's other spelling.
+        if !matches!(mapped.value, GeneResolution::NotFound {}) {
+            return Ok(mapped);
+        }
+        Ok(match gene::respelled(&leg, asked.as_str())? {
+            Some((_, genes)) if genes.len() == 1 => biomcp_adapters::Mapped {
+                refusals: mapped.refusals,
+                problems: mapped.problems,
+                value: genes
+                    .into_iter()
+                    .map(|(gene, r#match)| GeneResolution::Resolved {
+                        gene: Box::new(gene),
+                        r#match,
+                    })
+                    .next()
+                    .unwrap_or(GeneResolution::NotFound {}),
+            },
+            _ => mapped,
+        })
+    });
     let report = status::source(Source::Hgnc, leg.finish(), resolved.as_ref().err().copied());
     let gene = match resolved {
         Ok(mapped) => {
@@ -108,11 +131,14 @@ fn spellings(
             status::append(&mut out.problems, mapped.problems);
             match mapped.value {
                 GeneResolution::Resolved { gene, .. } => gene,
-                _ => return Some((unmatched(asked), report)),
+                _ if total == 0 => return Some((unmatched(asked), report)),
+                _ => return None,
             }
         }
         // The HGNC row in sources says why no other spelling was offered.
-        Err(_) => return Some((unmatched(asked), report)),
+        Err(_) if total == 0 => return Some((unmatched(asked), report)),
+        // FDA's rows answered the question asked; only the note on other spellings is missing.
+        Err(_) => return None,
     };
     let names = std::iter::once(gene.symbol.as_str())
         .chain(gene.previous_symbols.iter().map(|v| v.as_str()))
@@ -141,11 +167,19 @@ fn spellings(
             );
         }
     }
-    let mut message = unmatched(asked);
+    let symbol = gene.symbol.as_str();
+    let mut message = if total == 0 {
+        unmatched(asked)
+    } else {
+        format!(
+            "\"{}\" names HGNC gene {symbol}, but the biomarker filter matches FDA's own wording.",
+            asked.as_str()
+        )
+    };
     if !offered.is_empty() {
         message.push_str(&format!(
-            " Names of HGNC gene {} that FDA's table uses: {}; next searches each.",
-            gene.symbol.as_str(),
+            " Names of HGNC gene {symbol} that FDA's table {}uses: {}; next searches each.",
+            if total == 0 { "" } else { "also " },
             offered.join(" or ")
         ));
     }

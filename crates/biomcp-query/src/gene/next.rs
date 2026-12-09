@@ -114,6 +114,21 @@ pub(crate) fn get(
     steps
 }
 
+/// Offer first each other gene a typed symbol is also an alias or previous symbol of (1430).
+pub(super) fn also(
+    steps: &mut Vec<crate::next::Step>,
+    ids: &[biodata::HgncId],
+    problems: &mut Vec<biomcp_types::Problem>,
+) {
+    let offered: Vec<_> = ids
+        .iter()
+        .filter_map(|id| get_id(*id, problems))
+        .filter(|step| !steps.contains(step))
+        .take(5)
+        .collect();
+    steps.splice(0..0, offered);
+}
+
 /// Offer help first for a clean miss and preserve recovery steps for incomplete reads.
 pub(super) fn insert_absence_help(
     steps: &mut Vec<crate::next::Step>,

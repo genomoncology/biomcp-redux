@@ -206,6 +206,7 @@ pub(crate) fn gene_name<'a>(
         named.value
     });
     let respelling = respell(&leg, text, &mut named);
+    let also = also(&leg, text, &mut named);
     let mut synonyms = None;
     if matches!(&named, Ok(genes) if genes.is_empty()) && !cx.fetch.disabled(Source::UniProt) {
         let names = cx.fetch.leg(&uniprot::SPEC, *deadline).fresh(cx.fresh);
@@ -249,8 +250,10 @@ pub(crate) fn gene_name<'a>(
             source.guide(respelling.unwrap_or_else(|| synonym_note(text, genes)));
             one_or_several(genes)
         }
-        [_] => {
-            if let Some(note) = super::named_note(text, genes) {
+        [(gene, _)] => {
+            let note = super::named_note(text, genes);
+            let also = also.and_then(|others| super::also_note(gene, &others, false));
+            for note in note.into_iter().chain(also) {
                 source.guide(note);
             }
             one_or_several(genes)
@@ -264,6 +267,28 @@ pub(crate) fn gene_name<'a>(
         name,
         source: Some(source),
         synonyms,
+    }
+}
+
+/// The other genes a typed approved symbol is also an alias or previous symbol of (1430); a
+/// failed read leaves the name unsettled, as any failed HGNC read does.
+fn also(
+    leg: &Leg<'_>,
+    text: &str,
+    named: &mut Result<Vec<(Gene, Match)>, RequestError>,
+) -> Option<Vec<(Gene, Match)>> {
+    let Ok([(gene, matched)]) = named.as_deref() else {
+        return None;
+    };
+    if matched.kind != MatchKind::Symbol || !text.eq_ignore_ascii_case(gene.symbol.as_str()) {
+        return None;
+    }
+    match super::also_named(leg, gene) {
+        Ok(others) => Some(others),
+        Err(error) => {
+            *named = Err(error);
+            None
+        }
     }
 }
 
