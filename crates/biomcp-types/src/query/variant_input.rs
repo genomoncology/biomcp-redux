@@ -147,6 +147,13 @@ impl VariantInput {
         })
     }
 
+    /// The gene and the change as typed, when the input is a gene-and-protein phrase.
+    pub fn protein_words(&self) -> Option<(&crate::GeneSymbol, &str)> {
+        let (gene, _) = self.protein()?;
+        let change = self.as_str().split_ascii_whitespace().nth(1)?;
+        Some((gene, change))
+    }
+
     /// The gene and the variant name in another form, when the input is one.
     pub fn named_gene(&self) -> Option<(&crate::GeneSymbol, &crate::Text)> {
         match &self.kind {

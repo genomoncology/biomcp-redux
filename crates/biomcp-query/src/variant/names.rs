@@ -93,10 +93,11 @@ pub(super) fn after_absent<'a>(
     absent: Outcome,
     deadline: &mut Deadline<'a>,
 ) -> Outcome {
-    let Some((gene, change)) = query.input().protein().map(|(gene, _)| gene).and_then(|gene| {
-        let change = query.input().as_str().split_ascii_whitespace().nth(1)?;
-        Some((gene.clone(), change.to_owned()))
-    }) else {
+    let Some((gene, change)) = query
+        .input()
+        .protein_words()
+        .map(|(gene, change)| (gene.clone(), change.to_owned()))
+    else {
         return absent;
     };
     if absent.status() != Status::Absent || cx.fetch.disabled(Source::ClinVar) {
