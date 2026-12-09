@@ -169,7 +169,8 @@ impl Widened {
         if let Some(row) = &self.cpic
             && let Some(accession) = &row.clinpgxid
         {
-            let reply = clinpgx::search(leg, query, Some(accession));
+            let by_accession = search_names::typed_search(query.clone());
+            let reply = clinpgx::search(leg, &by_accession, Some(accession));
             return answered(&reply).then(|| (reply, row.name.clone()));
         }
         if !self.several.is_empty() {

@@ -2,7 +2,7 @@
 use super as ctgov;
 use biodata::NctId;
 use biomcp_fetch::{Leg, RequestError};
-use biomcp_types::{SourceNotice, TrialSearch};
+use biomcp_types::{ResolvedSearch, SourceNotice, TrialSearch};
 use std::collections::BTreeMap;
 
 /// Most words the registry accepts in one quoted name, measured live: a longer name fails the
@@ -30,9 +30,27 @@ pub(super) fn resolved_parameters(
 }
 
 /// Search typed selectors with the registry name and obsolete-ID fallbacks.
+///
+/// The search must carry the drug resolver's terms (1426), so a command that hands the
+/// registry the caller's typed query does not compile:
+///
+/// ```compile_fail
+/// fn send(leg: &biomcp_fetch::Leg<'_>, typed: &biomcp_types::TrialSearch) {
+///     let _ = biomcp_adapters::ctgov::search_query(leg, typed, None, &[]);
+/// }
+/// ```
+///
+/// while the same call with the resolver's one escape for terms sent as typed does:
+///
+/// ```
+/// fn send(leg: &biomcp_fetch::Leg<'_>, typed: biomcp_types::TrialSearch) {
+///     let sent = biomcp_types::ResolvedSearch::as_typed(typed);
+///     let _ = biomcp_adapters::ctgov::search_query(leg, &sent, None, &[]);
+/// }
+/// ```
 pub fn search_query(
     leg: &Leg<'_>,
-    query: &TrialSearch,
+    query: &ResolvedSearch<TrialSearch>,
     gene: Option<&str>,
     conditions: &[biodata::Text],
 ) -> (Result<ctgov::SearchPage, RequestError>, Vec<SourceNotice>) {

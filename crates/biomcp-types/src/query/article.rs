@@ -413,14 +413,14 @@ impl ArticleSearch {
         self.0.drug.as_ref().or(self.0.text.as_ref())
     }
     /// Replace only the selector that supplied the whole drug name with the resolver's term.
-    pub fn with_drug_term(&self, term: &crate::SearchName) -> Self {
+    pub fn with_drug_term(&self, term: &crate::SearchName) -> crate::ResolvedSearch<Self> {
         let mut next = self.clone();
         if next.0.drug.is_some() {
             next.0.drug = Some(term.text().clone());
         } else {
             next.0.text = Some(term.text().clone());
         }
-        next
+        crate::ResolvedSearch::stated(next)
     }
     /// Optional gene identity selector.
     pub fn gene(&self) -> Option<&GeneInput> {

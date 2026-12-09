@@ -1,6 +1,7 @@
 # 1426 — drug-names-never-usage-errors
 
-Status: OPEN.
+Status: COMPLETE.
+Landed: b739b91e8806a265c2520155eb3d1e2cdea87fc0
 
 Milestone: 10
 

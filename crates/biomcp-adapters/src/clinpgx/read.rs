@@ -127,7 +127,7 @@ pub fn clinical(
 /// another source supplied the drug's ClinPGx accession.
 pub fn search(
     leg: &Leg<'_>,
-    q: &PgxSearch,
+    q: &biomcp_types::ResolvedSearch<PgxSearch>,
     chemical: Option<&ClinPgxAccession>,
 ) -> Result<Mapped<Vec<PgxAnnotationHeader>>, RequestError> {
     if let Some(variant) = q.variant() {

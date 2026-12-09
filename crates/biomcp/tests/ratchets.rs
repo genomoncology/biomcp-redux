@@ -297,3 +297,31 @@ fn a_planted_recording_folder_fails_until_something_names_it() -> Check {
     }
     Ok(())
 }
+
+/// A command that would send a drug search's typed name unresolved fails the ratchet (1420, 1426).
+#[test]
+fn a_drug_search_sent_unresolved_outside_the_resolver_is_rejected() -> Check {
+    let path = "crates/biomcp-query/src/trial/drug_names.rs";
+    for (planted, rule) in [
+        (
+            "fn send(query: TrialSearch) -> ResolvedSearch<TrialSearch> { ResolvedSearch::as_typed(query) }",
+            "only the drug resolver sends a search as typed",
+        ),
+        (
+            "fn name(typed: Text) -> SearchName { SearchName::stated(typed) }",
+            "only the drug resolver states search names",
+        ),
+        (
+            "use biomcp_types::ResolvedSearch as Sent;",
+            "are not renamed",
+        ),
+    ] {
+        proof_support::rejects(path, planted, rule)?;
+    }
+    // A file that is not a reviewed caller of the resolver's escape cannot reach it either.
+    proof_support::rejects(
+        "crates/biomcp-query/src/trial/site_count.rs",
+        "fn send(query: TrialSearch) -> ResolvedSearch<TrialSearch> { crate::drug::search_names::typed_search(query) }",
+        "only reviewed callers send a search as typed",
+    )
+}

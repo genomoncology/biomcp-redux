@@ -5,7 +5,7 @@ use biomcp_types::{ArticleInput, ArticleSearch, ArticleType};
 /// Search typed selectors and retain the exact provider term for disclosure.
 pub fn search_query(
     leg: &Leg<'_>,
-    query: &ArticleSearch,
+    query: &biomcp_types::ResolvedSearch<ArticleSearch>,
     names: &[String],
     email: Option<&Secret>,
 ) -> (Result<super::SearchIds, RequestError>, String) {

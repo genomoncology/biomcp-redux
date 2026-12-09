@@ -19,8 +19,20 @@ pub struct Search {
     /// A later-page failure never discards earlier successful pages.
     pub error: Option<RequestError>,
 }
+/// The native term for one article search, made only from a resolved search (1426).
+#[derive(Debug)]
+pub struct Term(String);
+
+impl std::ops::Deref for Term {
+    type Target = str;
+    fn deref(&self) -> &str {
+        &self.0
+    }
+}
+
 /// Fetch until the native-row bound, terminal pagination, repeated page or typed failure.
-pub fn search(leg: &Leg<'_>, term: &str) -> Result<Search, RequestError> {
+pub fn search(leg: &Leg<'_>, term: &Term) -> Result<Search, RequestError> {
+    let term: &str = term;
     let mut result = Search {
         ids: Vec::new(),
         count: 0,
@@ -116,16 +128,18 @@ impl Reply for Page {
 
 /// Compose the native term for checked gene and literal article selectors.
 pub fn query_term(
-    query: &biomcp_types::ArticleSearch,
+    query: &biomcp_types::ResolvedSearch<biomcp_types::ArticleSearch>,
     entrez: Option<biodata::NcbiGeneId>,
-) -> String {
-    entrez
-        .map(|id| format!("@GENE_{id}"))
-        .into_iter()
-        .chain([query.words()])
-        .filter(|s| !s.is_empty())
-        .collect::<Vec<_>>()
-        .join(" AND ")
+) -> Term {
+    Term(
+        entrez
+            .map(|id| format!("@GENE_{id}"))
+            .into_iter()
+            .chain([query.words()])
+            .filter(|s| !s.is_empty())
+            .collect::<Vec<_>>()
+            .join(" AND "),
+    )
 }
 
 /// Explain the identity required by the native PubTator gene selector.
