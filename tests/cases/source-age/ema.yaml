@@ -27,7 +27,7 @@
       ],
       "expect": {
         "/schema": "biomcp.drug-page/8",
-        "/status": "complete",
+        "/status": "partial",
         "/result/total": 2,
         "/result/items/0/id": "EMEA/H/C/005936",
         "/page/returned": 1,

@@ -1,5 +1,5 @@
 feature: drug-recall
-story: A drug search returns typed-name results marked partial when its name lookups cannot finish, on its first and later pages, and complete when those lookups are disabled.
+story: A drug search returns typed-name results marked partial when its name lookups cannot finish or MyChem, the name source, is disabled, on its first and later pages.
 live_check: Recorded public recall response, synthetic EMA rows and authored name-source outages.
 replay: drug/search-unfinished-names
 config:
@@ -28,9 +28,14 @@ steps:
     expect: *partial
   - run: [--disable-sources, mychem, search, drug, metformin, --source, fda-drug-recall, --limit, "3"]
     expect:
-      /status: complete
+      /status: partial
       /page/total: 91
-      /sources: {count: 1}
+      /sources/0/notices/*/message: {includes: "name source disabled; typed only"}
+      /sources/1/source: mychem
+      /sources/1/state: skipped
+      /sources/1/reason: disabled
+      /incomplete/0/source: fda-drug-recall
+      /incomplete/0/at: /sources/0/notices/1
   - run: [sync, ema]
     expect:
       /status: complete

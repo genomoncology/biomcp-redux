@@ -3,6 +3,7 @@ use super::name_fit::capped;
 pub(crate) use super::name_fit::{
     Fit, alternatives, any, one_request_each, pubmed_alternatives, typed_search,
 };
+use super::name_gather::unexpanded;
 pub(crate) use super::name_gather::{gather, salt_base, unfinished, unfinished_lookup};
 use crate::{Ctx, Outcome, status};
 use biodata::Text;
@@ -90,6 +91,14 @@ pub(crate) fn resolve<'a>(
     let mut failed = Vec::new();
     let mut unknown = false;
     let mut guessed = None;
+    // MyChem holds the record get drug opens. When the caller disabled it or it failed, any
+    // names a later source gives are that source's, not the record's, so the search is partial
+    // with the reason, never complete (1416).
+    let disabled = cx
+        .fetch
+        .disabled(DrugSource::Mychem.source())
+        .then_some(super::resolver::DISABLED);
+    let mut unread = None;
     for source in [
         DrugSource::Mychem,
         DrugSource::Chembl,
@@ -134,6 +143,7 @@ pub(crate) fn resolve<'a>(
             } => {
                 let ranked = (preferred.as_slice(), official.as_slice());
                 let kept = capped(names, ranked, input, cx.drug_name_limit, fit);
+                let guessed = guessed.or(disabled).or(unread);
                 let mut message = kept.message(source.source(), &record);
                 message.push_str(&super::resolver::guess_note(guessed));
                 let mut listed = kept.names.clone();
@@ -149,12 +159,25 @@ pub(crate) fn resolve<'a>(
                 };
             }
             Found::Ambiguous(evidence) => ambiguous = ambiguous.or(Some(evidence)),
-            Found::Failed(evidence) => failed.extend(evidence),
+            Found::Failed(evidence) => {
+                unread = unread.or(mychem_down(source, &evidence));
+                failed.extend(evidence);
+            }
             Found::Nothing => {}
             Found::Unknown => unknown = true,
         }
     }
-    unexpanded(out, input, (failed, ambiguous), guessed)
+    unexpanded(out, input, (failed, ambiguous), guessed.or(disabled))
+}
+
+/// Why MyChem's record read failed, when MyChem itself failed, as against a reply too long to
+/// read whole (1416).
+fn mychem_down(source: DrugSource, evidence: &[SourceOutcome]) -> Option<&'static str> {
+    let down = evidence.iter().any(|row| {
+        row.source == DrugSource::Mychem.source()
+            && matches!(row.state, SourceState::Failed | SourceState::Syncing)
+    });
+    (source == DrugSource::Mychem && down).then_some(super::resolver::UNREAD)
 }
 
 /// The names the resolver settled on for a typed name: the only place a search's drug names are
@@ -175,53 +198,6 @@ pub(crate) fn stated(names: Vec<Text>) -> Vec<SearchName> {
 )]
 pub(crate) fn as_typed(name: &Text) -> SearchName {
     SearchName::stated(name.clone())
-}
-
-/// Say why the term stayed as typed, when a source failed or stated several structures, and
-/// why the record read did not settle, when it did not.
-fn unexpanded(
-    out: &mut Outcome,
-    input: &Text,
-    (mut failed, ambiguous): (Vec<SourceOutcome>, Option<Vec<SourceOutcome>>),
-    guessed: Option<&'static str>,
-) -> Resolved {
-    let typed = vec![input.clone()];
-    if !failed.is_empty() || (guessed.is_some() && ambiguous.is_none()) {
-        if failed.is_empty() {
-            // The phrase read settled nothing either; the record read's row carries the notice.
-            failed.push(biomcp_adapters::registry::outcome(
-                DrugSource::Mychem.source(),
-                SourceStatus::Failed(guessed.map(super::resolver::guess_reason)),
-            ));
-        }
-        skip_failed(&mut failed);
-        let mut message = "Drug-name lookups did not finish, so names were not expanded; \
-                       searched only the typed term. Records under the drug's other names \
-                       may be missing; repeat the search to retry the lookup."
-            .to_owned();
-        message.push_str(&super::resolver::guess_note(guessed));
-        record_evidence(out, failed, input, &typed, message);
-        return Resolved {
-            names: Vec::new(),
-            failed: true,
-            unsettled: Some(UNFINISHED),
-            left_out: Vec::new(),
-        };
-    }
-    if let Some(evidence) = ambiguous {
-        let mut message = "The name matches more than one drug structure; \
-                       searched the typed term without expansion."
-            .to_owned();
-        message.push_str(&super::resolver::guess_note(guessed));
-        record_evidence(out, evidence, input, &typed, message);
-        return Resolved {
-            names: stated(typed),
-            failed: false,
-            unsettled: Some("name fits several drugs"),
-            left_out: Vec::new(),
-        };
-    }
-    Resolved::default()
 }
 
 /// The names a phrase read states. Product rows and stereo forms are not separate drugs, and
@@ -446,7 +422,7 @@ fn lowered(name: &Text) -> String {
     name.as_str().to_lowercase()
 }
 
-fn record_evidence(
+pub(super) fn record_evidence(
     out: &mut Outcome,
     mut evidence: Vec<SourceOutcome>,
     input: &Text,
@@ -461,14 +437,6 @@ fn record_evidence(
         });
     }
     retain_evidence(out, evidence);
-}
-
-fn skip_failed(evidence: &mut [SourceOutcome]) {
-    for source in evidence {
-        if source.state == SourceState::Failed {
-            source.set_status(SourceStatus::Skipped(source.reason));
-        }
-    }
 }
 
 fn retain_unfinished(out: &mut Outcome, mut evidence: Vec<SourceOutcome>) {

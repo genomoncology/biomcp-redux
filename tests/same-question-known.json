@@ -31,10 +31,6 @@
   "ticket": "1417",
   "why": "The study ID in upper case is absent. 1417 covers other ID forms but does not yet name study IDs."
  },
- "trial.cond.exact-case": {
-  "ticket": "1416",
-  "why": "An exact-condition search in lower case is complete with 0; the registry case finds 13,702."
- },
  "variant.get.f5-leiden": {
   "ticket": "1417",
   "why": "The legacy name F5 R506Q is absent; rs6025 and F5 R534Q find the variant."

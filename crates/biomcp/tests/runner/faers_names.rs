@@ -282,7 +282,7 @@ fn controls() -> Check {
         json!({"disable_sources":["mychem","chembl","openfda-label"]}),
     )?;
     let reply = invoke(&env, args(true), 0)?;
-    if query(&reply)?.contains("Brand name") || reply.get("status") != Some(&json!("complete")) {
+    if query(&reply)?.contains("Brand name") || reply.get("status") != Some(&json!("partial")) {
         return Err("disabled lookup sources silently satisfied expansion".into());
     }
     if stub
