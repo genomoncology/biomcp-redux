@@ -82,7 +82,7 @@ const STATES_SEARCH_NAMES: [&str; 3] = [
 ];
 
 /// The resolver's one escape for a search sent as typed (1426).
-const TYPED_SEARCH: &str = "crates/biomcp-query/src/drug/search_names.rs";
+const TYPED_SEARCH: &str = "crates/biomcp-query/src/drug/name_fit.rs";
 
 fn source(
     root: &Path,

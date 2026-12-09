@@ -14,22 +14,22 @@ steps:
     exit: 1
     expect:
       /status: absent
-      /next/0/args: [search, drug, JNJ-54767414, --source, mychem]
+      /next/0/args: [search, drug, JNJ-54767414]
   - run: [get, drug, statin]
     exit: 1
     expect:
       /status: absent
-      /next/0/args: [search, drug, statin, --source, mychem]
+      /next/0/args: [search, drug, statin]
   - run: [get, drug, Excedrin PM]
     exit: 1
     expect:
       /status: absent
-      /next/0/args: [search, drug, Excedrin PM, --source, mychem]
+      /next/0/args: [search, drug, Excedrin PM]
   - run: [get, drug, Tylenol with Codeine]
     exit: 1
     expect:
       /status: absent
-      /next/0/args: [search, drug, Tylenol with Codeine, --source, mychem]
+      /next/0/args: [search, drug, Tylenol with Codeine]
   - run: [get, drug, acetaminophen with codeine]
     exit: 0
     expect:

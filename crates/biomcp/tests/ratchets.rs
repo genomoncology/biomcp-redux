@@ -27,8 +27,6 @@ mod proof;
 mod proof_support;
 #[path = "ratchets/reasons.rs"]
 mod reasons;
-#[path = "ratchets/resolver_proof.rs"]
-mod resolver_proof;
 #[path = "ratchets/source.rs"]
 mod source;
 #[path = "ratchets/source_declaration_proof.rs"]
@@ -296,6 +294,29 @@ fn a_planted_recording_folder_fails_until_something_names_it() -> Check {
         )?;
         proof_support::put(named.path(), file, text)?;
         unread_replies::unread(named.path(), &[])?;
+    }
+    Ok(())
+}
+
+/// A command that would send a drug search's typed name unresolved fails the ratchet (1420, 1426).
+#[test]
+fn a_drug_search_sent_unresolved_outside_the_resolver_is_rejected() -> Check {
+    let path = "crates/biomcp-query/src/trial/drug_names.rs";
+    for (planted, rule) in [
+        (
+            "fn send(query: TrialSearch) -> ResolvedSearch<TrialSearch> { ResolvedSearch::as_typed(query) }",
+            "only the drug resolver sends a search as typed",
+        ),
+        (
+            "fn name(typed: Text) -> SearchName { SearchName::stated(typed) }",
+            "only the drug resolver states search names",
+        ),
+        (
+            "use biomcp_types::ResolvedSearch as Sent;",
+            "are not renamed",
+        ),
+    ] {
+        proof_support::rejects(path, planted, rule)?;
     }
     Ok(())
 }

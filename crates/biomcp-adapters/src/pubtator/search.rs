@@ -23,16 +23,16 @@ pub struct Search {
 #[derive(Debug)]
 pub struct Term(String);
 
-impl Term {
-    /// The term as sent.
-    pub fn as_str(&self) -> &str {
+impl std::ops::Deref for Term {
+    type Target = str;
+    fn deref(&self) -> &str {
         &self.0
     }
 }
 
 /// Fetch until the native-row bound, terminal pagination, repeated page or typed failure.
 pub fn search(leg: &Leg<'_>, term: &Term) -> Result<Search, RequestError> {
-    let term = term.as_str();
+    let term: &str = term;
     let mut result = Search {
         ids: Vec::new(),
         count: 0,

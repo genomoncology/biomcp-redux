@@ -72,7 +72,7 @@ pub(super) fn pubtator<'a>(
         .copied()
         .or_else(|| result.as_ref().ok().and_then(|r| r.error));
     let mut outcome = status::source(Source::PubTator, leg.finish(), error);
-    outcome.term = Text::new(term.as_str()).ok();
+    outcome.term = Text::new(&term).ok();
     let dropped = result.as_ref().is_ok_and(|reply| reply.short);
     let items = match result {
         Ok(reply) => {
