@@ -61,6 +61,13 @@ pub(super) fn resolve_parts_from(
     if !products || !queries.first().is_some_and(super::combination::applies) {
         return outs;
     }
+    // A name read that failed or ran out of time has not shown which record the name opens, so
+    // no other source's reading of the brand stands in for it: under load, Lexapro's timed-out
+    // read let Drugs@FDA's ingredient open escitalopram oxalate as `complete` (1431). The
+    // failure stands, and the caller's recovery says why.
+    if outs.first().is_some_and(|out| out.status() == Status::Failed) {
+        return outs;
+    }
     // A brand whose MyChem product rows name two or more ingredients, or a name that opened no
     // drug record of its own, may be a combination product's (1420 review).
     let unopened = outs
