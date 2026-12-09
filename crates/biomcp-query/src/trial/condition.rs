@@ -252,7 +252,7 @@ pub(super) fn registered_case(
     let (page, _) = biomcp_adapters::ctgov::search_query(leg, &probe, gene, conditions);
     let typed = query.condition();
     let registered = page.as_ref().map_or(&[][..], |page| page.items.as_slice());
-    let spellings = case_spellings(typed, registered);
+    let (spellings, capped) = case_spellings(typed, registered);
     let added: Vec<_> = spellings
         .get(typed.len()..)
         .unwrap_or_default()
@@ -260,7 +260,17 @@ pub(super) fn registered_case(
         .map(|spelling| format!("{:?}", spelling.as_str()))
         .collect();
     let unread = page.is_err();
-    let mut message = format!("{CASE} BioMCP also searched {}.", added.join(", "));
+    let mut message = if added.is_empty() {
+        CASE.to_owned()
+    } else {
+        format!("{CASE} BioMCP also searched {}.", added.join(", "))
+    };
+    if capped {
+        message.push_str(&format!(
+            " One search takes at most {CONDITION_ALTERNATIVES} conditions, so other letter \
+             cases of the typed conditions were not searched."
+        ));
+    }
     if unread {
         message.push_str(
             " The broader condition search that shows the spellings trials register failed, so \
@@ -268,7 +278,7 @@ pub(super) fn registered_case(
         );
     }
     Registered {
-        notice: (!added.is_empty() || unread).then(|| guidance(message)),
+        notice: (!added.is_empty() || unread || capped).then(|| guidance(message)),
         spellings: (!added.is_empty()).then_some(spellings),
         unread,
     }
@@ -300,8 +310,9 @@ fn guidance(message: String) -> biomcp_types::SourceNotice {
 }
 
 /// The typed conditions, then their lower, title and sentence case, then each other letter case
-/// of them that a returned row registers, up to the number of conditions one search takes.
-fn case_spellings(typed: &[Text], rows: &[biomcp_types::TrialHeader]) -> Box<[Text]> {
+/// of them that a returned row registers, up to the number of conditions one search takes, and
+/// whether that limit left a spelling out (1416 review).
+fn case_spellings(typed: &[Text], rows: &[biomcp_types::TrialHeader]) -> (Box<[Text]>, bool) {
     let wanted: Vec<_> = typed.iter().map(|t| t.as_str().to_lowercase()).collect();
     let forms = typed.iter().flat_map(|text| letter_cases(text.as_str()));
     let registered = rows
@@ -310,15 +321,18 @@ fn case_spellings(typed: &[Text], rows: &[biomcp_types::TrialHeader]) -> Box<[Te
         .filter(|registered| wanted.contains(&registered.as_str().to_lowercase()))
         .cloned();
     let mut spellings = typed.to_vec();
+    let mut capped = false;
     for spelling in forms.chain(registered) {
+        if spellings.contains(&spelling) {
+            continue;
+        }
         if spellings.len() >= CONDITION_ALTERNATIVES {
+            capped = true;
             break;
         }
-        if !spellings.contains(&spelling) {
-            spellings.push(spelling);
-        }
+        spellings.push(spelling);
     }
-    spellings.into()
+    (spellings.into(), capped)
 }
 
 /// The text in lower case, in title case and in sentence case.
@@ -346,3 +360,35 @@ fn letter_cases(text: &str) -> impl Iterator<Item = Text> {
 
 /// The most conditions one search takes.
 const CONDITION_ALTERNATIVES: usize = 5;
+
+#[cfg(test)]
+mod case_tests {
+    //! Shape check: which letter cases an exact search adds, and when the limit drops one.
+    use super::{Text, case_spellings};
+
+    type Check = Result<(), Box<dyn std::error::Error>>;
+
+    fn texts(values: &[&str]) -> Result<Vec<Text>, Box<dyn std::error::Error>> {
+        Ok(values
+            .iter()
+            .map(|value| Text::new(value))
+            .collect::<Result<_, _>>()?)
+    }
+
+    #[test]
+    fn one_condition_adds_its_letter_cases() -> Check {
+        let (spellings, capped) = case_spellings(&texts(&["breast cancer"])?, &[]);
+        let wanted = texts(&["breast cancer", "Breast Cancer", "Breast cancer"])?;
+        assert_eq!(spellings.as_ref(), wanted.as_slice(), "letter cases");
+        assert!(!capped, "nothing was left out");
+        Ok(())
+    }
+
+    #[test]
+    fn the_condition_limit_says_a_letter_case_was_left_out() -> Check {
+        let (spellings, capped) = case_spellings(&texts(&["breast cancer", "lung cancer"])?, &[]);
+        assert_eq!(spellings.len(), 5, "one search takes five conditions");
+        assert!(capped, "\"Lung cancer\" was left out");
+        Ok(())
+    }
+}

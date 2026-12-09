@@ -60,7 +60,7 @@ struct Fields {
     #[serde(default, skip_serializing_if = "<[ _ ]>::is_empty")]
     #[cfg_attr(feature = "schema", schemars(length(max = MAX_ALTERNATIVES)))]
     condition: Box<[Text]>,
-    #[doc = "Exact condition.\nClinicalTrials.gov matches registered condition phrases in any letter case trials register. Support is partial."]
+    #[doc = "Exact condition.\nClinicalTrials.gov matches whole registered condition phrases in their letter case; BioMCP also searches the lower, title and sentence case and other cases that matching trials register. Support is partial."]
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     exact_condition: bool,
     #[doc = "Exact terms.\nSearch typed drug names and variant text as written, without other names or spellings."]

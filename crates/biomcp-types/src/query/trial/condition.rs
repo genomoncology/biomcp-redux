@@ -23,8 +23,8 @@ impl TrialSearch {
         Some(next)
     }
 
-    /// The broad condition search whose rows show how the registry spells an exact condition
-    /// in letter case, for a first exact page that found nothing (1416).
+    /// The broad condition search whose rows show how trials spell an exact condition in
+    /// letter case, read before every first exact page (1416).
     pub fn condition_case_probe(&self) -> Option<Self> {
         if self.source() != TrialSource::Ctgov
             || !self.exact_condition()
