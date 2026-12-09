@@ -1,1 +1,1 @@
-{"gate": ["sh", "-c", "RUSTUP_TOOLCHAIN=1.95.0 make landing-gate"], "machine": "m5", "memory": 8}
+{"gate": ["sh", "-c", "CARGO_BUILD_JOBS=6 RUST_TEST_THREADS=6 RUSTUP_TOOLCHAIN=1.95.0 make landing-gate"], "machine": "m5", "memory": 8, "timeout": 90}
