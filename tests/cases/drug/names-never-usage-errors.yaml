@@ -30,9 +30,9 @@ steps:
     expect:
       /status: absent
       /next/0/args: [search, drug, Tylenol with Codeine]
-  - run: [get, drug, acetaminophen with codeine]
+  - run: [get, drug, sacubitril with valsartan]
     exit: 0
     expect:
       /status: partial
-      /result/header/id: RZVAJINKPMORJF-UHFFFAOYSA-N
-      /result/header/name_resolution/alternatives/0/args: [get, drug, codeine]
+      /result/header/id: PYNXFZCZUAOOQC-UTKZUKDTSA-N
+      /result/header/name_resolution/alternatives/0/args: [get, drug, valsartan]
