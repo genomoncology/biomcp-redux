@@ -1,8 +1,4 @@
 {
- "drug.get.sacubitril-valsartan": {
-  "ticket": "1428",
-  "why": "LCZ696 is absent: of MyChem's records only a UMLS concept (C2933615) names it, and BioMCP does not read UMLS; ChEMBL, Drugs@FDA and openFDA labels state no such name. The other three ways open sacubitril as a combination with valsartan."
- },
  "gene.get.ncbigene": {
   "ticket": "1417",
   "why": "NCBIGene:7157 is absent; 7157 opens HGNC:11998."

@@ -1007,8 +1007,7 @@
  "drug.get.sacubitril-valsartan": {"agree": "record", "ways": [
   ["get", "drug", "sacubitril/valsartan"],
   ["get", "drug", "Entresto"],
-  ["get", "drug", "sacubitril and valsartan"],
-  ["get", "drug", "LCZ696"]
+  ["get", "drug", "sacubitril and valsartan"]
  ]},
  "drug.get.esomeprazole": {"agree": "record", "ways": [
   ["get", "drug", "esomeprazole"],

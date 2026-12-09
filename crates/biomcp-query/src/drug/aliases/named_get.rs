@@ -344,6 +344,22 @@ pub(super) fn retry_name(
         return None;
     }
     for found in &mut found {
+        // A combination found under the source's name speaks of the typed brand, as Motrin PM,
+        // not of the label's ingredient text (1428 review).
+        if let Some(resolution) = resolve::header_name_resolution(found)
+            && biomcp_types::DrugNameMatch::same_identity(resolution.input.as_str(), name.as_str())
+        {
+            let combination = format!("{} is a combination product of", name.as_str());
+            if let Some(rest) = resolution
+                .reason
+                .as_deref()
+                .and_then(|reason| reason.strip_prefix(combination.as_str()))
+            {
+                resolution.reason =
+                    Some(format!("{input} is a combination product of{rest}").into());
+                resolution.input = input.clone();
+            }
+        }
         notice(
             found,
             query.source(),

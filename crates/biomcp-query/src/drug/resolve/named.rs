@@ -53,12 +53,13 @@ pub(super) fn resolve_parts_from(
 ) -> Vec<Outcome> {
     let mut products_only = false;
     let mut stated = None;
+    let mut line = None;
     let outs = resolve_named(
         cx,
         queries,
         unsettled,
         products,
-        (&mut products_only, &mut stated),
+        (&mut products_only, &mut stated, &mut line),
     );
     if !products || !queries.first().is_some_and(super::combination::applies) {
         return outs;
@@ -76,7 +77,14 @@ pub(super) fn resolve_parts_from(
     {
         return parts;
     }
-    outs
+    // A brand sold as products of different ingredients names no one drug (1428 review).
+    match (line, queries.first()) {
+        (Some(sets), Some(query)) => outs
+            .into_iter()
+            .map(|out| super::combination::line_reason(out, query.input().as_str(), &sets))
+            .collect(),
+        _ => outs,
+    }
 }
 
 fn resolve_named(
@@ -84,7 +92,11 @@ fn resolve_named(
     queries: &[DrugGet],
     unsettled: &mut bool,
     products: bool,
-    (products_only, stated): (&mut bool, &mut Option<Vec<String>>),
+    (products_only, stated, line): (
+        &mut bool,
+        &mut Option<Vec<String>>,
+        &mut Option<Vec<Vec<String>>>,
+    ),
 ) -> Vec<Outcome> {
     let Some(query) = queries.first() else {
         return Vec::new();
@@ -100,6 +112,9 @@ fn resolve_named(
     *stated = mychem
         .as_ref()
         .and_then(|names| super::combination::stated(names, query.input().as_str()));
+    *line = mychem
+        .as_ref()
+        .and_then(|names| super::combination::line(names, query.input().as_str()));
     let names = mychem.as_ref().filter(|_| products);
     if let Some(outs) =
         super::products::as_ingredient_parts(cx, queries, names, &candidates, unsettled)

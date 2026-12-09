@@ -116,23 +116,95 @@ pub(super) fn stated(names: &MychemNames, typed: &str) -> Option<Vec<String>> {
     })
 }
 
-/// The ingredients a typed name joins, each as its molecule, in name order.
-fn joined(typed: &str) -> Option<Vec<String>> {
-    let mut parts = vec![typed.to_lowercase()];
+/// The distinct ingredient sets of the products MyChem lists sold exactly as the typed name,
+/// when there are two or more and the name is no record's own. MyChem's products named
+/// Robitussin list dextromethorphan, guaifenesin and doxylamine or chlorpheniramine, while
+/// ChEMBL names guaifenesin Robitussin; Theraflu is eleven products of different ingredients
+/// (1428 review).
+pub(super) fn line(names: &MychemNames, typed: &str) -> Option<Vec<Vec<String>>> {
+    if names.named() {
+        return None;
+    }
+    let mut sets: Vec<Vec<String>> = Vec::new();
+    for (brand, ingredients) in names.product_rows().chain(names.listed_rows()) {
+        if !DrugNameMatch::same_identity(brand, typed) {
+            continue;
+        }
+        let set = molecules(split(ingredients));
+        if !set.is_empty() && !sets.contains(&set) {
+            sets.push(set);
+        }
+    }
+    (sets.len() > 1).then_some(sets)
+}
+
+/// A reply opened for a brand sold as products of different ingredients is `partial` unless
+/// one of those products is the opened drug alone, as plain Tylenol is acetaminophen: the
+/// record is then not what every product sold under the name contains, and the reason lists
+/// the sets (1428 review: Robitussin opened guaifenesin as `complete`).
+pub(super) fn line_reason(mut out: Outcome, typed: &str, sets: &[Vec<String>]) -> Outcome {
+    let Some(header) = header_mut(&mut out.body) else {
+        return out;
+    };
+    let Some(own) = header
+        .name
+        .as_ref()
+        .map(|name| molecules(split(name.as_str())))
+    else {
+        return out;
+    };
+    let Some(resolution) = header.name_resolution.as_mut() else {
+        return out;
+    };
+    if sets.contains(&own) {
+        return out;
+    }
+    const SHOWN: usize = 5;
+    let shown: Vec<String> = sets.iter().take(SHOWN).map(|set| listed(set)).collect();
+    let more = match sets.len().saturating_sub(SHOWN) {
+        0 => String::new(),
+        n => format!("; and {n} more"),
+    };
+    let note = format!(
+        "MyChem lists products sold as {typed} with {} different sets of ingredients ({}{more}), \
+         and none is this record's drug alone, so this record is not what every product sold \
+         as {typed} contains.",
+        sets.len(),
+        shown.join("; ")
+    );
+    resolution.reason = Some(
+        match resolution.reason.take() {
+            Some(earlier) => format!("{earlier} {note}"),
+            None => note,
+        }
+        .into(),
+    );
+    unsettled_reason(&mut out);
+    out
+}
+
+/// The ingredient names a text joins, one or more, as written.
+fn split(text: &str) -> Vec<String> {
+    let mut parts = vec![text.to_lowercase()];
     for joint in JOINTS {
         parts = parts
             .iter()
             .flat_map(|part| part.split(joint).map(str::to_owned).collect::<Vec<_>>())
             .collect();
     }
-    let parts: Vec<String> = parts
+    parts
         .iter()
         .map(|part| {
             part.trim_matches(|c: char| c == ',' || c.is_whitespace())
                 .to_owned()
         })
         .filter(|part| !part.is_empty())
-        .collect();
+        .collect()
+}
+
+/// The ingredients a typed name joins, each as its molecule, in name order.
+fn joined(typed: &str) -> Option<Vec<String>> {
+    let parts = split(typed);
     let names = parts.len() > 1
         && parts
             .iter()
