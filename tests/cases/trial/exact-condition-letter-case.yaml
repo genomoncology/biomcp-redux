@@ -8,7 +8,7 @@ steps:
     expect:
       /status: complete
       /page/total: 13705
-      /sources/0/notices/*/message: {includes: "also searched the registered spelling \"Breast Cancer\""}
+      /sources/0/notices/*/message: {includes: "--exact-condition matches the registered condition in its letter case. No trial registers the typed spelling, so BioMCP also searched the registered spelling \"Breast Cancer\"."}
   - run: [search, trial, --condition, Breast Cancer, --exact-condition, --count-only]
     expect:
       /status: complete
@@ -17,4 +17,4 @@ steps:
     expect:
       /status: complete
       /page/total: 0
-      /sources/0/notices/*/message: {includes: "Search without --exact-condition"}
+      /sources/0/notices/*/message: {includes: "--exact-condition matches the registered condition in its letter case. No trial registers the typed spelling, and none of the first 100 trials found by the broader condition search registers it in another case. Search without --exact-condition to use the registry's broader match."}

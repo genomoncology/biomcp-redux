@@ -26,7 +26,6 @@
       "expect": {
         "/status": "partial",
         "/page/total": 268039,
-        "/sources/0/notices/*/message": {"includes": "name lookup failed; other names from the typed name's own source"},
         "/incomplete/0/source": "faers",
         "/sources/1/source": "mychem",
         "/sources/1/state": "ok",

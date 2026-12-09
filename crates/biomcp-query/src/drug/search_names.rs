@@ -159,7 +159,12 @@ pub(crate) fn resolve<'a>(
             }
             Found::Ambiguous(evidence) => ambiguous = ambiguous.or(Some(evidence)),
             Found::Failed(evidence) => {
-                if source == DrugSource::Mychem {
+                // MyChem itself failed, as against a reply too long to read whole (1416).
+                let down = evidence.iter().any(|row| {
+                    row.source == DrugSource::Mychem.source()
+                        && matches!(row.state, SourceState::Failed | SourceState::Syncing)
+                });
+                if source == DrugSource::Mychem && down {
                     unread = Some(super::resolver::UNREAD);
                 }
                 failed.extend(evidence);

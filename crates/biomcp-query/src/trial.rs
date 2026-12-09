@@ -93,22 +93,12 @@ fn search<'a>(
         outcome.sources.push(source);
         return outcome;
     }
-    let (mut result, mut search_notices) =
-        ctgov::search_query(&leg, &widened.query, gene.as_deref(), conditions);
     let changed = !expanded.inputs.is_empty() || !widened.notices.is_empty();
-    let typed_only = changed && crate::drug::search_names::rejected(result.as_ref().err());
-    if typed_only {
-        (result, search_notices) = ctgov::search_query(&leg, query, gene.as_deref(), conditions);
-    }
-    let searched = if typed_only { query } else { &widened.query };
-    let (retried, case_note) = condition::exact_case(
-        &leg,
-        searched,
-        (gene.as_deref(), conditions),
-        &mut result,
-        &mut search_notices,
-    );
-    let searched = retried.as_ref().unwrap_or(searched);
+    let (result, mut search_notices, typed_only, retried) =
+        send(&leg, query, &widened.query, (gene.as_deref(), conditions), changed);
+    let searched = retried
+        .as_ref()
+        .unwrap_or(if typed_only { query } else { &widened.query });
     let rejected = request_rejected(result.as_ref().err());
     let generic_rejected = search_notices.is_empty() && rejected;
     let version = version_and_sponsor_notice(
@@ -128,9 +118,6 @@ fn search<'a>(
     *deadline = deadline.after_stage(started.saturating_sub(leg.remaining()));
     let mut source = status::source(Source::ClinicalTrialsGov, leg.finish(), error);
     source.notices.extend(search_notices);
-    if let Some(note) = case_note {
-        source.guide(note);
-    }
     source.notices.extend(widened.notices);
     if typed_only {
         retract(&expanded.inputs, &mut source, &mut outcome);
@@ -163,6 +150,33 @@ fn search<'a>(
     // A drug-name lookup that did not finish may have left records out (1420).
     crate::drug::search_names::unfinished_lookup(&mut outcome, expanded.failed);
     outcome
+}
+type Sent = (
+    Result<ctgov::SearchPage, biomcp_fetch::RequestError>,
+    Vec<biomcp_types::SourceNotice>,
+    bool,
+    Option<TrialSearch>,
+);
+
+/// Send the widened search, the typed one when the registry refused the widened names, and an
+/// exact-condition retry in the registry's letter case. Returns the page, its notices, whether
+/// the typed search was sent, and the retried search (1416).
+fn send(
+    leg: &biomcp_fetch::Leg<'_>,
+    query: &TrialSearch,
+    widened: &TrialSearch,
+    (gene, conditions): (Option<&str>, &[biodata::Text]),
+    changed: bool,
+) -> Sent {
+    let (mut result, mut notices) = ctgov::search_query(leg, widened, gene, conditions);
+    let typed_only = changed && crate::drug::search_names::rejected(result.as_ref().err());
+    if typed_only {
+        (result, notices) = ctgov::search_query(leg, query, gene, conditions);
+    }
+    let searched = if typed_only { query } else { widened };
+    let retried =
+        condition::exact_case(leg, searched, (gene, conditions), &mut result, &mut notices);
+    (result, notices, typed_only, retried)
 }
 fn version_and_sponsor_notice(
     leg: &biomcp_fetch::Leg<'_>,
