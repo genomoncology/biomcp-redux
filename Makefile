@@ -207,6 +207,7 @@ script-tests:
 	$(PYTHON) scripts/test_cache_process_load.py
 	$(PYTHON) scripts/test_nightly_live_check.py
 	$(PYTHON) scripts/test_same_question_sweep.py
+	$(PYTHON) scripts/test_same_question_compare.py
 	$(PYTHON) scripts/test_weekly_reach_census.py
 	$(PYTHON) scripts/test_civic_reach.py
 

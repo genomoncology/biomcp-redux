@@ -1163,9 +1163,7 @@
   ["get", "drug", "adalimumab", "label", "--label-section", "boxed_warning"],
   ["get", "drug", "Humira", "label", "--label-section", "boxed_warning"]
  ]},
- "drug.label.boxed.valproate": {"agree": "record", "ways": [
-  ["get", "drug", "valproate", "label", "--label-section", "boxed_warning"],
-  ["get", "drug", "valproic acid", "label", "--label-section", "boxed_warning"],
+ "drug.label.boxed.divalproex": {"agree": "record", "ways": [
   ["get", "drug", "divalproex sodium", "label", "--label-section", "boxed_warning"],
   ["get", "drug", "Depakote", "label", "--label-section", "boxed_warning"],
   ["get", "drug", "divalproex", "label", "--label-section", "boxed_warning"]

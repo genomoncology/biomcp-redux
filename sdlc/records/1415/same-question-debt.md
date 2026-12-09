@@ -24,6 +24,10 @@ The review found three ways a disagreement passed the sweep, and closed them:
 
 After 1409 landed, its own-name group became four one-question groups (hydrocortisone acetate, prednisolone, metformin hydrochloride, noradrenaline), which agree live (j57852), and `drug.get.hydrocortisone` went stale and left the allow list. After 1410 landed, its `drug.get.trastuzumab` group took the new format, the 13 antibody groups compare complete replies, and `drug.get.adalimumab` went stale and left the list, which now holds 53 entries (j57966). Judged again offline from the live run j57698 on the same file, 0 of 360 groups fail, 55 are on the allow list and 2 are unsettled. Release qualification now runs the sweep with `--release`, which fails every listed group not accepted for release; no entry is accepted (PM, 2026-12-08).
 
+With 1422 a label is chosen by a written factual rule (own name, then the Orange Book or Purple Book reference, then original packager, then newest effective date). Its `drug.label.boxed.valproate` group became one question, `drug.label.boxed.divalproex` (divalproex sodium, divalproex, Depakote): valproate names the valproate sodium injection labels and valproic acid the valproic acid capsule and syrup labels, which are other FDA products, so under that proxy rule they are not the same question. `drug.label.boxed.adalimumab` and the divalproex group agree live (j58548) and left the list.
+
+The 1422 review tightened how partial replies compare: a partial reply also offers its name lookup's alternatives, another way agrees with it when that way's record is one it opened or offers, and two partial replies agree only when each one's opened record is among the other's opened or offered records, so one shared alternative no longer hides a disagreement.
+
 ## Groups taken out
 
 The earlier sweep file mixed questions in some groups. Each group now holds one question and states what must agree. Removed as not one promised question:

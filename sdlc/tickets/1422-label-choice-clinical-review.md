@@ -1,6 +1,8 @@
 # 1422 — label-choice-clinical-review
 
-Status: OPEN. No clinical review: BioMCP proxies FDA label data, so label choice follows a stated factual rule (Ian, 2026-12-08: "My system doesn't make any clinical decisions. All it does is proxy stuff, so if there's something that's incorrect with how it's being proxied, fix the bug.").
+Status: COMPLETE.
+Landed: 1eb4a3468c5bd603faaf21edf2495795dc5df130
+Opened as: 2026-12-08. No clinical review: BioMCP proxies FDA label data, so label choice follows a stated factual rule (Ian, 2026-12-08: "My system doesn't make any clinical decisions. All it does is proxy stuff, so if there's something that's incorrect with how it's being proxied, fix the bug.").
 
 Milestone: 10
 

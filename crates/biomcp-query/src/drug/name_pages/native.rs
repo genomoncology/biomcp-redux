@@ -9,7 +9,7 @@ use biomcp_types::{
 };
 use std::cmp::Reverse;
 
-/// The rank of a source without label packagers or numbered indications.
+/// The rank of a source without label packagers or effective dates.
 pub(super) fn plain(name: u8, tier: u8, key: String) -> Rank {
     (name, tier, 0, Reverse(0), key)
 }
@@ -67,8 +67,8 @@ pub(super) fn native_names<C>(
     (out, candidates)
 }
 /// Drugs@FDA and openFDA label name lookups read every page on purpose, unlike MyChem's
-/// 250-row cap: the ranking (NDA/BLA before ANDA, then earliest approval; labels by holder,
-/// then indications) needs the whole set, so a lookup answers whole or fails, never partly.
+/// 250-row cap: the ranking (NDA/BLA before ANDA, then earliest approval; labels by the label
+/// rule) needs the whole set, so a lookup answers whole or fails, never partly.
 pub(in crate::drug::resolve) fn fda(
     cx: &Ctx<'_>,
     name: &Text,
@@ -133,10 +133,10 @@ pub(in crate::drug::resolve) fn label(
                 out.problems.extend(page.problems);
                 for row in &page.window.rows {
                     if let Some(matched) = row.exact_name_match(get.input()) {
-                        let rank = crate::drug::label_choice::rank(matched, row);
-                        out.candidates.push((rank, row.header()?));
+                        out.candidates
+                            .push(crate::drug::label_choice::candidate(matched, row)?);
                     } else if label_read && row.brand_prefix(get.input()) {
-                        prefixed.push((crate::drug::label_choice::prefix_rank(row), row.header()?));
+                        prefixed.push(crate::drug::label_choice::prefix_candidate(row)?);
                     }
                 }
             }
@@ -158,8 +158,8 @@ pub(in crate::drug::resolve) fn label(
                     DrugNameMatch::Generic
                 };
                 for row in &page.window.rows {
-                    let rank = crate::drug::label_choice::rank(matched, row);
-                    out.candidates.push((rank, row.header()?));
+                    out.candidates
+                        .push(crate::drug::label_choice::candidate(matched, row)?);
                 }
             }
             // A brand no label carries whole, such as Wellbutrin, falls back to the brands

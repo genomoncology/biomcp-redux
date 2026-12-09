@@ -1,16 +1,4 @@
 {
- "drug.label.boxed.adalimumab": {
-  "ticket": "1422",
-  "why": "adalimumab and Humira open different labels."
- },
- "drug.label.boxed.bupropion": {
-  "ticket": "1422",
-  "why": "Since 1420's one salt list holds hydrobromide, bupropion matches bupropion hydrobromide labels as its generic, and the label choice among them differs: bupropion opens 6494d2d9, Wellbutrin opens a435da9d. Which label to open is 1422's clinical review."
- },
- "drug.label.boxed.valproate": {
-  "ticket": "1422",
-  "why": "valproate, valproic acid and divalproex open three different labels."
- },
  "gene.get.ncbigene": {
   "ticket": "1417",
   "why": "NCBIGene:7157 is absent; 7157 opens HGNC:11998."

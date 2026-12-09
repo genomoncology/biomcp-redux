@@ -18,12 +18,12 @@ fn name_pages_keep_only_what_the_label_choice_reads() {
     let mut rows = vec![Record(
         serde_json::from_value::<raw::Record>(label).expect("label decodes"),
     )];
-    let chosen = |row: &Record| format!("{:?} {:?}", row.header(), row.choice());
+    let chosen = |row: &Record| format!("{:?} {:?}", row.header(), row.original_packager());
     let before = chosen(&rows[0]);
     super::choice_sections(&mut rows);
     assert!(!rows[0].has_heading("adverse_reactions"));
     assert!(!rows[0].has_heading("clinical_studies_table"));
-    assert!(rows[0].has_heading("indications_and_usage"));
+    assert!(!rows[0].has_heading("indications_and_usage"));
     assert_eq!(chosen(&rows[0]), before);
 }
 
