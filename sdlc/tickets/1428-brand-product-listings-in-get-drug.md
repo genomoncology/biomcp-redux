@@ -1,6 +1,8 @@
 # 1428 — brand-product-listings-in-get-drug
 
-Status: OPEN. Release-blocking.
+Status: COMPLETE.
+Landed: 09cfd5a6fc9fbf450c5c36eed414749089963f30
+Opened as: 2026-12-09. Release-blocking.
 
 Milestone: 10
 
