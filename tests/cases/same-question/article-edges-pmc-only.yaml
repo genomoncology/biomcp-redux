@@ -16,7 +16,6 @@
       "expect": {
         "/status": "complete",
         "/page/total": 1,
-        "/result/items/0/pmid": "12345678",
         "/sources/*/notices/*/message": {
           "includes": "PubMed holds no PMID for PMC6711238; Europe PMC's record for it gives 10.3201/eid2509.ac2509, which Semantic Scholar is asked for."
         }
