@@ -18,9 +18,9 @@ pub struct Search {
     pub free_text: Option<Text>,
 }
 /// Discover applications or names, then indication wording, then other label text.
-pub fn search(leg: &Leg<'_>, name: &Text, limit: u32, offset: u32) -> Search {
+pub fn search(leg: &Leg<'_>, name: &biomcp_types::SearchName, limit: u32, offset: u32) -> Search {
     let mut free_text = None;
-    let page = discover(leg, name, limit, offset, &mut free_text, None);
+    let page = discover(leg, name.text(), limit, offset, &mut free_text, None);
     Search { page, free_text }
 }
 /// The selector that narrows every request of one search: the label's own indication and
@@ -56,13 +56,13 @@ pub fn scope(query: &biomcp_types::DrugSearch) -> Option<String> {
 pub fn search_scoped(
     leg: &Leg<'_>,
     scope: &str,
-    name: Option<&Text>,
+    name: Option<&biomcp_types::SearchName>,
     limit: u32,
     offset: u32,
 ) -> Search {
     let mut free_text = None;
     let page = match name {
-        Some(name) => discover(leg, name, limit, offset, &mut free_text, Some(scope)),
+        Some(name) => discover(leg, name.text(), limit, offset, &mut free_text, Some(scope)),
         None => candidates(leg, scope, limit, offset),
     };
     Search { page, free_text }

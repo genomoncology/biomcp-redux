@@ -73,11 +73,7 @@ fn search<'a>(
     let Some(gene) = gene(cx, query, &mut outcome, deadline) else {
         return outcome;
     };
-    // A name lookup that did not finish leaves skipped sources, which cost the reply nothing.
-    let earlier = outcome
-        .sources
-        .iter()
-        .any(|source| source.state != SourceState::Ok);
+    let earlier = earlier(&outcome);
     let expanded = drug_names::expand(cx, query, &mut outcome, deadline);
     let widened = variant_spellings::widen(&expanded.query, gene.is_some());
     let leg = cx.fetch.leg(&ctgov::SPEC, *deadline).fresh(cx.fresh);
@@ -97,10 +93,11 @@ fn search<'a>(
         ctgov::search_query(&leg, &widened.query, gene.as_deref(), conditions);
     let changed = !expanded.inputs.is_empty() || !widened.notices.is_empty();
     let typed_only = changed && crate::drug::search_names::rejected(result.as_ref().err());
+    let typed = &expanded.typed;
     if typed_only {
-        (result, search_notices) = ctgov::search_query(&leg, query, gene.as_deref(), conditions);
+        (result, search_notices) = ctgov::search_query(&leg, typed, gene.as_deref(), conditions);
     }
-    let searched = if typed_only { query } else { &widened.query };
+    let searched = if typed_only { typed } else { &widened.query };
     let rejected = request_rejected(result.as_ref().err());
     let generic_rejected = search_notices.is_empty() && rejected;
     let version = version_and_sponsor_notice(
@@ -153,7 +150,7 @@ fn search<'a>(
 }
 fn version_and_sponsor_notice(
     leg: &biomcp_fetch::Leg<'_>,
-    searched: &TrialSearch,
+    searched: &biomcp_types::ResolvedSearch<TrialSearch>,
     gene: Option<&str>,
     conditions: &[biodata::Text],
     result: &Result<ctgov::SearchPage, biomcp_fetch::RequestError>,
@@ -200,6 +197,14 @@ fn apply_version(
     {
         body.source_updated = version.value.map(Into::into);
     }
+}
+/// Whether an earlier source did not answer: a name lookup that did not finish leaves skipped
+/// sources, which cost the reply nothing.
+fn earlier(outcome: &Outcome) -> bool {
+    outcome
+        .sources
+        .iter()
+        .any(|source| source.state != SourceState::Ok)
 }
 /// The found, identity-failed and unavailable states, counting earlier source outcomes.
 fn item_state(earlier: bool, answered: bool, missing: bool) -> (bool, bool, bool) {

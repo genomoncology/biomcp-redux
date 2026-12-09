@@ -93,7 +93,10 @@ fn source_parts(
 }
 
 /// Count matching reports by FDA receipt date with the search's own expression and filters.
-pub fn counts(leg: &Leg<'_>, query: &AdverseEventSearch) -> Result<ReceivedPage, RequestError> {
+pub fn counts(
+    leg: &Leg<'_>,
+    query: &biomcp_types::ResolvedSearch<AdverseEventSearch>,
+) -> Result<ReceivedPage, RequestError> {
     let (Some(aggregate), Some(from), Some(to)) = (
         query
             .aggregate()

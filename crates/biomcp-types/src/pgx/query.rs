@@ -108,10 +108,10 @@ impl PgxSearch {
     }
     /// The same search for another name of its drug, such as the name CPIC lists; the name is
     /// the drug resolver's (1420).
-    pub fn with_drug(&self, drug: &crate::SearchName) -> Self {
+    pub fn with_drug(&self, drug: &crate::SearchName) -> crate::ResolvedSearch<Self> {
         let mut q = self.clone();
         q.0.drug = Some(drug.text().clone());
-        q
+        crate::ResolvedSearch::stated(q)
     }
     /// Checked source selector.
     pub fn source(&self) -> PgxSource {

@@ -3,7 +3,7 @@ use biodata::Text;
 use biomcp_types::TrialSearch;
 
 /// Exact native parameters. Repeated includes remain separate parameters.
-pub fn parameters(query: &TrialSearch) -> Vec<(String, String)> {
+pub fn parameters(query: &biomcp_types::ResolvedSearch<TrialSearch>) -> Vec<(String, String)> {
     let mut params = vec![
         ("size".into(), query.limit().to_string()),
         (

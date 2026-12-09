@@ -217,7 +217,8 @@ pub use drug::{
     DrugWithdrawalPage, DrugXrefs, DrugXrefsPart, LabelApplicationType, LabelHistorySection,
     LabelVersion, LabelVersionMatch, LabelVersionState, OPENFDA_LABEL_HEADINGS,
     PurpleBookDesignationCount, PurpleBookLicense, PurpleBookPresentation, PurpleBookProduct,
-    PurpleBookReference, SearchName, WhoDateStatus, in_decision_window, openfda_label_field,
+    PurpleBookReference, ResolvedSearch, SearchName, WhoDateStatus, in_decision_window,
+    openfda_label_field,
 };
 
 pub use query::{CheckedQuery, QueryInvalid};

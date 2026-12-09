@@ -11,7 +11,7 @@ const SUGGESTION_BUDGET: Duration = Duration::from_secs(4);
 /// Give first-page spelling guidance using two one-row registry reads within the search budget.
 pub fn sponsor_notice(
     leg: &Leg<'_>,
-    query: &TrialSearch,
+    query: &biomcp_types::ResolvedSearch<TrialSearch>,
     gene: Option<&str>,
     conditions: &[biodata::Text],
     page: &SearchPage,

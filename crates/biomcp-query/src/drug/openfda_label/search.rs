@@ -46,7 +46,9 @@ fn run(cx: &Ctx<'_>, query: &DrugSearch, read_single: bool) -> Outcome {
     let discovery = if let Some(saved) = expanded.as_mut() {
         names::search(&leg, query, saved)
     } else {
-        match (source::scope(query), query.query()) {
+        // Without a widened group the typed name, if any, is sent as typed.
+        let typed = query.query().map(crate::drug::search_names::as_typed);
+        match (source::scope(query), typed.as_ref()) {
             (Some(scope), name) => {
                 source::search_scoped(&leg, &scope, name, query.limit(), query.offset())
             }

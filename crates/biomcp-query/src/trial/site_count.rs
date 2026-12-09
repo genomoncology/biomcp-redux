@@ -9,7 +9,7 @@ const ATTRIBUTION: &str = "ClinicalTrials.gov; facility names counted exactly as
 /// Count the matched trials' facilities and the registry version beside them.
 pub(super) fn count<'a>(
     leg: biomcp_fetch::Leg<'_>,
-    query: &TrialSearch,
+    query: &biomcp_types::ResolvedSearch<TrialSearch>,
     gene: Option<&str>,
     conditions: &[biodata::Text],
     earlier: bool,

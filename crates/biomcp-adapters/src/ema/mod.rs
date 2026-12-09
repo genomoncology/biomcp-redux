@@ -54,7 +54,11 @@ pub fn sync(fetch: &Fetch) -> Result<crate::Mapped<biomcp_types::SyncResult>, Re
     Ok(sync)
 }
 /// Literal medicine-name candidates in native bundle order; reads never refresh the bundle.
-pub fn search(leg: &Leg<'_>, query: &str) -> Result<NameMatches<DrugHeader>, RequestError> {
+pub fn search(
+    leg: &Leg<'_>,
+    query: &biomcp_types::SearchName,
+) -> Result<NameMatches<DrugHeader>, RequestError> {
+    let query = query.as_str();
     let (rows, _) = leg.stored_rows(&MEDICINES, Find::Words(query))?;
     let NameMatches { rows, veterinary } = name_headers(&rows, query, false);
     Ok(NameMatches {

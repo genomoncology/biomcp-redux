@@ -1,6 +1,8 @@
 //! Resolve one typed drug name to the names its sources state, for trial and article search.
 use super::name_fit::capped;
-pub(crate) use super::name_fit::{Fit, alternatives, any, one_request_each, pubmed_alternatives};
+pub(crate) use super::name_fit::{
+    Fit, alternatives, any, one_request_each, pubmed_alternatives, typed_search,
+};
 pub(crate) use super::name_gather::{gather, salt_base, unfinished, unfinished_lookup};
 use crate::{Ctx, Outcome, status};
 use biodata::Text;

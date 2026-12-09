@@ -33,8 +33,74 @@ pub(in crate::drug) fn get_parts(cx: &Ctx<'_>, queries: &[DrugGet]) -> Vec<Outco
         Some(names) => get_key_or_name(cx, queries, &names),
         None => get_named_parts(cx, queries),
     };
+    let outcomes = never_usage(queries, outcomes, cx.fresh);
     // A code that opens nothing may be one MyChem states only hyphenated (1420 review).
     resolve::coded(cx, queries, &outcomes).unwrap_or(outcomes)
+}
+
+/// A plain drug name, code or class word never answers with a usage error (1426): BioMCP
+/// proxies its sources and decides nothing, so a name none of them resolves is absent. The
+/// resolver's no-candidate reply is a usage reply only inside the drug module, where the
+/// other-names retry reads it; here it becomes the card the caller asked for, keeping every
+/// source asked, saying so on the selected source, and offering that source's search, whose
+/// rows are the name's candidates.
+fn never_usage(queries: &[DrugGet], outcomes: Vec<Outcome>, fresh: bool) -> Vec<Outcome> {
+    outcomes
+        .into_iter()
+        .enumerate()
+        .map(
+            |(index, out)| match queries.get(index).or(queries.first()) {
+                Some(query) if matches!(out.body, ReplyData::Usage(_)) => {
+                    absent(query, &out, fresh)
+                }
+                _ => out,
+            },
+        )
+        .collect()
+}
+
+fn absent(query: &DrugGet, unresolved: &Outcome, fresh: bool) -> Outcome {
+    let mut out = fork(unresolved, DrugCard::into_reply(query.clone(), None));
+    let selected = query.source();
+    let asked: Vec<String> = out
+        .sources
+        .iter()
+        .map(|row| row.source.text().to_string())
+        .collect();
+    if !out
+        .sources
+        .iter()
+        .any(|row| row.source == selected.source())
+    {
+        out.sources.push(biomcp_adapters::registry::outcome(
+            selected.source(),
+            biomcp_types::SourceStatus::Ok,
+        ));
+    }
+    notice(
+        &mut out,
+        selected,
+        format!(
+            "No {selected} record is named {:?}, and no source asked ({}) states a name for it \
+             that {selected} holds. Search {selected} to see records whose names contain it.",
+            query.input().as_str(),
+            asked.join(", ")
+        ),
+    );
+    if let Some(search) = crate::next::checked(
+        DrugSearch::named(query.input().clone(), selected, 10),
+        selected.source(),
+        &mut out.problems,
+    ) {
+        out.next.push(crate::next::Step::run(
+            StepKind::Disambiguate,
+            &[selected.source()],
+            Request::SearchDrug(search),
+            fresh,
+        ));
+    }
+    status::item(&mut out, false, false, false);
+    out
 }
 
 fn get_key_or_name(cx: &Ctx<'_>, keys: &[DrugGet], names: &[DrugGet]) -> Vec<Outcome> {
