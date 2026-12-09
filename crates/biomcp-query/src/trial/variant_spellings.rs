@@ -1,15 +1,17 @@
 //! Search a typed variant's other spellings, and its general text with its eligibility criteria.
 use biodata::Text;
-use biomcp_types::{SourceNotice, SourceOutcome, TrialSearch, VariantSpellings, variant_terms};
+use biomcp_types::{
+    ResolvedSearch, SourceNotice, SourceOutcome, TrialSearch, VariantSpellings, variant_terms,
+};
 
 /// The registry request, and one notice per widened term.
 pub(super) struct Widened {
-    pub query: TrialSearch,
+    pub query: ResolvedSearch<TrialSearch>,
     pub notices: Vec<SourceNotice>,
 }
 
 /// A page token already belongs to one registry query, so continuing never widens again.
-pub(super) fn widen(query: &TrialSearch, gene: bool) -> Widened {
+pub(super) fn widen(query: &ResolvedSearch<TrialSearch>, gene: bool) -> Widened {
     let mut notices = Vec::new();
     if query.exact_term() || query.next_page().is_some() {
         return Widened {

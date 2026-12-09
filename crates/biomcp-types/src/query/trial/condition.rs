@@ -23,9 +23,7 @@ impl TrialSearch {
         Some(next)
     }
 
-    /// The broad condition search whose rows show how trials spell an exact condition in
-    /// letter case, read before every first exact page (1416).
-    pub fn condition_case_probe(&self) -> Option<Self> {
+    fn case_probe(&self) -> Option<Self> {
         if self.source() != TrialSource::Ctgov
             || !self.exact_condition()
             || self.condition().is_empty()
@@ -42,10 +40,25 @@ impl TrialSearch {
         Self::try_from(*probe.0).ok()
     }
 
-    /// The same exact search over these spellings of its conditions.
-    pub fn with_exact_spellings(&self, spellings: Box<[Text]>) -> Option<Self> {
+    fn respelled(&self, spellings: Box<[Text]>) -> Option<Self> {
         let mut next = self.clone();
         next.0.condition = spellings;
         Self::try_from(*next.0).ok()
+    }
+}
+
+impl crate::ResolvedSearch<TrialSearch> {
+    /// The broad condition search whose rows show how trials spell an exact condition in
+    /// letter case, read before every first exact page (1416). Only the condition selectors
+    /// and page size change, so the resolved drug terms stay as they are.
+    pub fn condition_case_probe(&self) -> Option<Self> {
+        let probe = self.case_probe()?;
+        Some(self.keeping_drugs(|_| probe))
+    }
+
+    /// The same exact search over these spellings of its conditions, with its drug terms.
+    pub fn with_exact_spellings(&self, spellings: Box<[Text]>) -> Option<Self> {
+        let respelled = self.respelled(spellings)?;
+        Some(self.keeping_drugs(|_| respelled))
     }
 }

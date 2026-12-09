@@ -16,6 +16,7 @@ use crate::{Action, Ctx, Outcome, status};
 
 use biomcp_adapters::{ctgov, hgnc};
 use biomcp_types::GeneResolution;
+use biomcp_types::ResolvedSearch;
 use biomcp_types::{
     ReplyData, Request, Source, SourceState, Status, StepKind, TrialPage, TrialSearch,
 };
@@ -73,11 +74,7 @@ fn search<'a>(
     let Some(gene) = gene(cx, query, &mut outcome, deadline) else {
         return outcome;
     };
-    // A name lookup that did not finish leaves skipped sources, which cost the reply nothing.
-    let earlier = outcome
-        .sources
-        .iter()
-        .any(|source| source.state != SourceState::Ok);
+    let earlier = earlier(&outcome);
     let expanded = drug_names::expand(cx, query, &mut outcome, deadline);
     let widened = variant_spellings::widen(&expanded.query, gene.is_some());
     let leg = cx.fetch.leg(&ctgov::SPEC, *deadline).fresh(cx.fresh);
@@ -95,7 +92,7 @@ fn search<'a>(
     }
     let changed = !expanded.inputs.is_empty() || !widened.notices.is_empty();
     let call = (gene.as_deref(), conditions, changed);
-    let sent = send(&leg, query, &widened.query, call);
+    let sent = send(&leg, &expanded.typed, &widened.query, call);
     let (result, mut search_notices) = (sent.result, sent.notices);
     let (searched, typed_only) = (&sent.searched, sent.typed_only);
     let rejected = request_rejected(result.as_ref().err());
@@ -155,7 +152,7 @@ struct Sent {
     /// The registry refused the widened names, so the typed search was sent.
     typed_only: bool,
     /// The search sent.
-    searched: TrialSearch,
+    searched: ResolvedSearch<TrialSearch>,
     /// What later pages repeat, when it is not the caller's query.
     next: Option<TrialSearch>,
     /// The spellings trials register could not be read, so the reply is partial.
@@ -166,12 +163,12 @@ struct Sent {
 /// over every letter case trials register for an exact condition (1416).
 fn send(
     leg: &biomcp_fetch::Leg<'_>,
-    query: &TrialSearch,
-    widened: &TrialSearch,
+    typed: &ResolvedSearch<TrialSearch>,
+    widened: &ResolvedSearch<TrialSearch>,
     (gene, conditions, changed): (Option<&str>, &[biodata::Text], bool),
 ) -> Sent {
-    let registered = condition::registered_case(leg, query, (gene, conditions));
-    let spell = |q: &TrialSearch| {
+    let registered = condition::registered_case(leg, widened, (gene, conditions));
+    let spell = |q: &ResolvedSearch<TrialSearch>| {
         (registered.spellings.clone()).and_then(|spellings| q.with_exact_spellings(spellings))
     };
     let mut respelled = spell(widened);
@@ -179,19 +176,19 @@ fn send(
     let (mut result, mut notices) = ctgov::search_query(leg, first, gene, conditions);
     let typed_only = changed && crate::drug::search_names::rejected(result.as_ref().err());
     if typed_only {
-        respelled = spell(query);
-        let typed = respelled.as_ref().unwrap_or(query);
+        respelled = spell(typed);
+        let typed = respelled.as_ref().unwrap_or(typed);
         (result, notices) = ctgov::search_query(leg, typed, gene, conditions);
     }
     if result.is_ok() {
         notices.extend(registered.notice);
     }
     let searched =
-        (respelled.clone()).unwrap_or_else(|| if typed_only { query } else { widened }.clone());
+        (respelled.clone()).unwrap_or_else(|| if typed_only { typed } else { widened }.clone());
     let next = if changed && !typed_only {
         Some(searched.exact())
     } else {
-        respelled
+        respelled.map(|respelled| (*respelled).clone())
     };
     Sent {
         result,
@@ -204,7 +201,7 @@ fn send(
 }
 fn version_and_sponsor_notice(
     leg: &biomcp_fetch::Leg<'_>,
-    searched: &TrialSearch,
+    searched: &biomcp_types::ResolvedSearch<TrialSearch>,
     gene: Option<&str>,
     conditions: &[biodata::Text],
     result: &Result<ctgov::SearchPage, biomcp_fetch::RequestError>,
@@ -251,6 +248,14 @@ fn apply_version(
     {
         body.source_updated = version.value.map(Into::into);
     }
+}
+/// Whether an earlier source did not answer: a name lookup that did not finish leaves skipped
+/// sources, which cost the reply nothing.
+fn earlier(outcome: &Outcome) -> bool {
+    outcome
+        .sources
+        .iter()
+        .any(|source| source.state != SourceState::Ok)
 }
 /// The found, identity-failed and unavailable states, counting earlier source outcomes.
 fn item_state(earlier: bool, answered: bool, missing: bool) -> (bool, bool, bool) {

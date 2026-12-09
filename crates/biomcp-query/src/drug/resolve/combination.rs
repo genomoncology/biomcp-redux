@@ -31,7 +31,8 @@ pub(super) fn parts(
 ) -> Option<Vec<Outcome>> {
     let query = queries.first()?;
     let typed = query.input();
-    let (components, evidence) = match stated.or_else(|| joined(typed.as_str())) {
+    let joined = || joined(typed.as_str()).filter(|parts| ingredients(cx, parts));
+    let (components, evidence) = match stated.or_else(joined) {
         Some(components) => (components, None),
         None => {
             let (components, evidence) = brand(cx, typed);
@@ -128,6 +129,32 @@ fn joined(typed: &str) -> Option<Vec<String>> {
             .iter()
             .all(|part| part.chars().filter(char::is_ascii_alphabetic).count() > 2);
     names.then(|| molecules(parts))
+}
+
+/// Whether every part a typed name joins is itself an ingredient: a ChEMBL molecule, in MyChem's
+/// copy, has it as its preferred name. Tylenol in "Tylenol with Codeine" is only a synonym of
+/// acetaminophen's, a brand, so the name is not split and no brand is called an ingredient
+/// (1426). One small read of ChEMBL's name fields per part, the one a search's name lookup
+/// makes; a read that fails splits nothing.
+fn ingredients(cx: &Ctx<'_>, parts: &[String]) -> bool {
+    let command = cx.fetch.command_deadline(cx.budget);
+    let spec = &biomcp_adapters::mychem::SPEC;
+    let leg = cx.fetch.leg(spec, command.deadline()).fresh(cx.fresh);
+    let rows = super::super::search_names::NAME_ROWS;
+    let all = parts.iter().all(|part| {
+        biomcp_adapters::mychem::chembl_names(&leg, part, rows).is_ok_and(|read| {
+            read.value.molecules.iter().any(|molecule| {
+                molecule
+                    .preferred
+                    .iter()
+                    .any(|own| DrugNameMatch::same_identity(own, part))
+            })
+        })
+    });
+    let remaining = leg.command_remaining();
+    leg.finish();
+    command.finish(remaining);
+    all
 }
 
 /// Each ingredient's molecule name, sorted, so every name of one combination opens one record.

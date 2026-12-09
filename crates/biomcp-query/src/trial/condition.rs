@@ -239,7 +239,7 @@ pub(super) struct Registered {
 
 pub(super) fn registered_case(
     leg: &biomcp_fetch::Leg<'_>,
-    query: &TrialSearch,
+    query: &biomcp_types::ResolvedSearch<TrialSearch>,
     (gene, conditions): (Option<&str>, &[Text]),
 ) -> Registered {
     let Some(probe) = query.condition_case_probe() else {

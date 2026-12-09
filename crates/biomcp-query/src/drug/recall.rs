@@ -30,7 +30,7 @@ pub(super) fn search(cx: &Ctx<'_>, q: &DrugSearch) -> Outcome {
     let leg = cx.fetch.leg(&source::SPEC, deadline).fresh(cx.fresh);
     let result = match widened.as_mut() {
         Some(saved) => widened_page(&leg, q, saved),
-        None => source::search(&leg, q),
+        None => source::search_names(&leg, q, &typed(q)),
     };
     let error = result.as_ref().err().copied();
     if let Ok(page) = result {
@@ -168,4 +168,12 @@ fn finish(out: &mut Outcome, leg: Leg<'_>, error: Option<RequestError>) {
         crate::status::item(out, true, false, true);
     }
     out.sources.push(source);
+}
+
+/// The typed name, or none, sent as typed: no other names were looked up.
+fn typed(q: &biomcp_types::DrugSearch) -> Vec<biomcp_types::SearchName> {
+    q.query()
+        .map(super::search_names::as_typed)
+        .into_iter()
+        .collect()
 }

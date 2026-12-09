@@ -7,7 +7,7 @@ use biomcp_types::{
 
 pub(super) fn search<'a>(
     cx: &Ctx<'a>,
-    query: &AdverseEventSearch,
+    query: &biomcp_types::ResolvedSearch<AdverseEventSearch>,
     navigation_query: &AdverseEventSearch,
     deadline: biomcp_fetch::Deadline<'a>,
 ) -> Outcome {
@@ -63,7 +63,7 @@ pub(super) fn search<'a>(
 /// Report counts by FDA receipt year or month, through the same expression as the search.
 pub(super) fn received<'a>(
     cx: &Ctx<'a>,
-    query: &AdverseEventSearch,
+    query: &biomcp_types::ResolvedSearch<AdverseEventSearch>,
     navigation_query: &AdverseEventSearch,
     deadline: biomcp_fetch::Deadline<'a>,
 ) -> Outcome {

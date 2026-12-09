@@ -81,6 +81,22 @@ const STATES_SEARCH_NAMES: [&str; 3] = [
     "crates/biomcp-query/src/pgx/names.rs",
 ];
 
+/// The resolver's one escape for a search sent as typed (1426).
+const TYPED_SEARCH: &str = "crates/biomcp-query/src/drug/name_fit.rs";
+
+/// The reviewed callers of that escape, each saying which case sends its terms as typed (1426
+/// review): a new caller is reviewed here, not added unseen.
+const SENDS_TYPED: [&str; 8] = [
+    "crates/biomcp-query/src/drug/name_fit.rs",
+    "crates/biomcp-query/src/drug/search_names.rs",
+    "crates/biomcp-query/src/adverse_event.rs",
+    "crates/biomcp-query/src/article/sources.rs",
+    "crates/biomcp-query/src/pgx/names.rs",
+    "crates/biomcp-query/src/pgx/search.rs",
+    "crates/biomcp-query/src/trial/drug_names.rs",
+    "crates/biomcp-query/src/trial/nci.rs",
+];
+
 fn source(
     root: &Path,
     path: &str,
@@ -113,13 +129,25 @@ fn source(
     {
         checks.push(super::fail(path, "only the drug resolver states search names (1420)"));
     }
-    if input
-        .windows(2)
-        .any(|part| matches!(part, [name, alias] if name == "SearchName" && alias == "as"))
+    if path != TYPED_SEARCH
+        && input.windows(4).any(|part| {
+            matches!(part, [name, a, b, call] if name == "ResolvedSearch" && a == ":" && b == ":" && call == "as_typed")
+        })
     {
+        checks.push(super::fail(path, "only the drug resolver sends a search as typed (1426)"));
+    }
+    if !SENDS_TYPED.contains(&path) && input.iter().any(|token| token == "typed_search") {
         checks.push(super::fail(
             path,
-            "SearchName is not renamed, so the resolver check sees it",
+            "only reviewed callers send a search as typed (1426)",
+        ));
+    }
+    if input.windows(2).any(|part| {
+        matches!(part, [name, alias] if (name == "SearchName" || name == "ResolvedSearch") && alias == "as")
+    }) {
+        checks.push(super::fail(
+            path,
+            "SearchName and ResolvedSearch are not renamed, so the resolver check sees them",
         ));
     }
     if path != "crates/biomcp-types/src/response/source.rs"

@@ -4,10 +4,10 @@ use biodata::{Doi, Text};
 
 use biomcp_adapters::{pubmed, semantic_scholar};
 use biomcp_fetch::{Deadline, RequestError};
-use biomcp_types::{ArticleItem, ArticleKey, ArticleSearch, ArticleSource, Source};
+use biomcp_types::{ArticleItem, ArticleKey, ArticleSearch, ArticleSource, ResolvedSearch, Source};
 pub(super) fn search<'a>(
     cx: &Ctx<'a>,
-    query: &ArticleSearch,
+    query: &ResolvedSearch<ArticleSearch>,
     deadline: Deadline<'a>,
 ) -> super::sources::ResultLeg {
     let leg = cx

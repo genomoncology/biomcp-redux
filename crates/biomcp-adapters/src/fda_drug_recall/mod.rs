@@ -79,12 +79,6 @@ fn expression(q: &DrugSearch, names: &[&str]) -> String {
     }
     terms.join(" AND ")
 }
-/// Search one bounded source-ordered native page.
-pub fn search(leg: &Leg<'_>, q: &DrugSearch) -> Result<Page, RequestError> {
-    let names: Vec<&str> = q.query().map(Text::as_str).into_iter().collect();
-    search_selector(leg, q, &expression(q, &names))
-}
-
 fn strs(names: &[SearchName]) -> Vec<&str> {
     names.iter().map(SearchName::as_str).collect()
 }
