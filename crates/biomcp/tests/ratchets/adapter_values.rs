@@ -107,6 +107,16 @@ fn reviewed_absence(entry: &Site) -> bool {
             .any(|(path, site)| *path == entry.path && *site == entry.site)
 }
 const REVIEWED_ABSENCES: &[(&str, &str)] = &[
+    // 1421: a name that is not a gene symbol is never a UniProt gene-name synonym, and an
+    // accession that is not shaped like a symbol is never read as a gene.
+    (
+        "crates/biomcp-query/src/gene/name_rule.rs",
+        "uniprot_synonyms: Vec < ( Gene , Match ) > , RequestError > { let Ok ( symbol ) = text . parse : : < GeneSymbol > ( )",
+    ),
+    (
+        "crates/biomcp-query/src/protein/get.rs",
+        "read_input: . 0 , found . 1 , false ) ; } ; let Ok ( symbol ) = id . to_string ( ) . parse : : <",
+    ),
     (
         "crates/biomcp-query/src/drug/resolve/combination.rs",
         "ingredients: parts . iter ( ) . all ( | part | { let Ok ( name ) = Text : : new ( part ) else { return",

@@ -1,16 +1,4 @@
 {
- "gene.get.egfr-alias": {
-  "ticket": "1421",
-  "why": "get gene HER1 is absent; ERBB1 and EGFR open HGNC:3236. HGNC lists no HER1 alias for EGFR (only ERBB1 and ERRP; UniProt lists HER1), so 1421's HGNC rule alone will not fix it: the PM decides whether gene lookup also reads UniProt gene names."
- },
- "gene.get.mst1": {
-  "ticket": "1421",
-  "why": "get gene MST-1 is absent; MST1 opens HGNC:7380."
- },
- "gene.get.myc": {
-  "ticket": "1421",
-  "why": "get gene cMYC is absent; c-Myc, C-MYC and MYC open HGNC:7553."
- },
  "gene.get.ncbigene": {
   "ticket": "1417",
   "why": "NCBIGene:7157 is absent; 7157 opens HGNC:11998."
@@ -27,25 +15,9 @@
   "ticket": "1417",
   "why": "P2RY12 is read as a UniProt accession and is absent; Q9H244 has 64 features."
  },
- "protein.get.b3gat1": {
-  "ticket": "1417",
-  "why": "get protein B3GAT1 is refused as a deleted UniProt accession; Q9P2W7 opens its protein. The sweep skipped refusals until the 1415 review."
- },
- "protein.get.egfr": {
-  "ticket": "1421",
-  "why": "get protein HER1 is absent; EGFR and P00533 open P00533. HGNC lists no HER1 alias for EGFR, so 1421's HGNC rule alone will not fix it (see gene.get.egfr-alias)."
- },
  "protein.get.egfr-entry": {
   "ticket": "1417",
   "why": "The UniProt entry name EGFR_HUMAN is absent."
- },
- "protein.get.p2ry12": {
-  "ticket": "1417",
-  "why": "P2RY12 is read as a UniProt accession and is absent; Q9H244 opens the protein."
- },
- "protein.get.p2ry13": {
-  "ticket": "1417",
-  "why": "P2RY13 is read as a UniProt accession and is absent; Q9BPV8 opens the protein."
  },
  "protein.get.pdcd1": {
   "ticket": "1417",
@@ -59,10 +31,6 @@
   "ticket": "1416",
   "why": "An exact-condition search in lower case is complete with 0; the registry case finds 13,702."
  },
- "variant.get.cdkn2a-a148t": {
-  "ticket": "1421",
-  "why": "get variant \"p16 A148T\" is absent; CDKN2A A148T finds the variant."
- },
  "variant.get.f5-leiden": {
   "ticket": "1417",
   "why": "The legacy name F5 R506Q is absent; rs6025 and F5 R534Q find the variant."
@@ -74,21 +42,5 @@
  "variant.get.mthfr-c677t": {
   "ticket": "1417",
   "why": "The legacy name MTHFR C677T is absent; rs1801133 and MTHFR A222V find the variant."
- },
- "variant.search.cdkn2a-a148t": {
-  "ticket": "1421",
-  "why": "Variant search by p16 is complete with 0; CDKN2A finds 1."
- },
- "variant.search.erbb2-clinvar": {
-  "ticket": "1421",
-  "why": "ClinVar search by HER2 is complete with 0; ERBB2 finds 850."
- },
- "variant.search.kmt2d-clinvar": {
-  "ticket": "1421",
-  "why": "ClinVar search by MLL2 is complete with 0; KMT2D finds 7,936."
- },
- "variant.search.tafazzin-clinvar": {
-  "ticket": "1421",
-  "why": "ClinVar search by TAZ is complete with 0; TAFAZZIN finds 909."
  }
 }
