@@ -4,10 +4,10 @@
   "url": "https://api.fda.gov/drug/label.json?search=openfda.brand_name%3A%22Excedrin%20PM%22%20OR%20openfda.generic_name%3A%22Excedrin%20PM%22&limit=50&sort=effective_time%3Adesc",
   "exchanges": [
     {
-      "fetched": 1796780466,
+      "fetched": 1796785592,
       "status": 200,
       "content_type": "application/json; charset=utf-8",
-      "delay_ms": 378,
+      "delay_ms": 186,
       "retry_after_ms": null,
       "body": {
         "kind": "json",
