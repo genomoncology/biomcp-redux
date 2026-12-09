@@ -51,16 +51,13 @@ pub(super) fn resolve_parts_from(
     unsettled: &mut bool,
     products: bool,
 ) -> Vec<Outcome> {
-    let mut products_only = false;
-    let mut stated = None;
-    let mut line = None;
-    let outs = resolve_named(
-        cx,
-        queries,
-        unsettled,
-        products,
-        (&mut products_only, &mut stated, &mut line),
-    );
+    let mut read = NameRead::default();
+    let outs = resolve_named(cx, queries, unsettled, products, &mut read);
+    let NameRead {
+        products_only,
+        stated,
+        line,
+    } = read;
     if !products || !queries.first().is_some_and(super::combination::applies) {
         return outs;
     }
@@ -87,16 +84,33 @@ pub(super) fn resolve_parts_from(
     }
 }
 
+/// What MyChem's name read says about a brand, for the combination and product-line rules.
+#[derive(Default)]
+struct NameRead {
+    /// The name found no drug record, only product rows or none.
+    products_only: bool,
+    /// The one ingredient set of two or more the product rows sold under the name give.
+    stated: Option<Vec<String>>,
+    /// The different ingredient sets of products sold as the name (1428 review).
+    line: Option<Vec<Vec<String>>>,
+}
+
+impl NameRead {
+    fn of(names: &MychemNames, typed: &str) -> Self {
+        Self {
+            products_only: names.products_only(),
+            stated: super::combination::stated(names, typed),
+            line: super::combination::line(names, typed),
+        }
+    }
+}
+
 fn resolve_named(
     cx: &Ctx<'_>,
     queries: &[DrugGet],
     unsettled: &mut bool,
     products: bool,
-    (products_only, stated, line): (
-        &mut bool,
-        &mut Option<Vec<String>>,
-        &mut Option<Vec<Vec<String>>>,
-    ),
+    read: &mut NameRead,
 ) -> Vec<Outcome> {
     let Some(query) = queries.first() else {
         return Vec::new();
@@ -108,13 +122,9 @@ fn resolve_named(
     };
     let (mut discovery, mut candidates, mychem) =
         discover(cx, (query, queries), &search, product, unsettled);
-    *products_only = mychem.as_ref().is_some_and(MychemNames::products_only);
-    *stated = mychem
-        .as_ref()
-        .and_then(|names| super::combination::stated(names, query.input().as_str()));
-    *line = mychem
-        .as_ref()
-        .and_then(|names| super::combination::line(names, query.input().as_str()));
+    if let Some(names) = &mychem {
+        *read = NameRead::of(names, query.input().as_str());
+    }
     let names = mychem.as_ref().filter(|_| products);
     if let Some(outs) =
         super::products::as_ingredient_parts(cx, queries, names, &candidates, unsettled)

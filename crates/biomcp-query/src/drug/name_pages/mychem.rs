@@ -86,7 +86,15 @@ pub(in crate::drug::resolve) fn mychem(
         })
     });
     let drug = hits.iter().any(NameHit::drug);
+    // The product records a drug record outranks still say what is sold under the name, as
+    // Robitussin's NDC records do (1428 review).
+    let mut sold = Vec::new();
     if drug {
+        sold.extend(
+            hits.iter()
+                .filter(|hit| !hit.drug())
+                .flat_map(|hit| hit.products().iter().cloned()),
+        );
         hits.retain(NameHit::drug);
     }
     let unfinished = read.cutoff.is_none() && u64::from(read.rows) < read.total;
@@ -110,6 +118,7 @@ pub(in crate::drug::resolve) fn mychem(
     out.dropped |= unfinished && hits.is_empty();
     let mut names = MychemNames::new(hits, &read, unfinished);
     names.listed = listed;
+    names.sold = sold;
     names.class = class_word(&names.hits, get.input().as_str(), read.own);
     (out, names)
 }
@@ -166,6 +175,8 @@ pub(in crate::drug::resolve) struct MychemNames {
     class: Option<Vec<String>>,
     /// Product rows sold under the name on records that state no name match (1428).
     listed: Vec<(String, String)>,
+    /// Product rows of the product records a drug record outranked (1428 review).
+    sold: Vec<(String, String)>,
 }
 
 pub(in crate::drug::resolve) struct Choice {
@@ -193,6 +204,7 @@ impl MychemNames {
             unfinished,
             class: None,
             listed: Vec::new(),
+            sold: Vec::new(),
         }
     }
 
@@ -215,6 +227,12 @@ impl MychemNames {
     /// files Excedrin Migraine's rows only under its three ingredients' records (1428).
     pub(in crate::drug::resolve) fn listed_rows(&self) -> &[(String, String)] {
         &self.listed
+    }
+
+    /// Every product row read under the name: the hits' own, those of product records a drug
+    /// record outranked, and those listed on records that state no match (1428 review).
+    pub(in crate::drug::resolve) fn sold_rows(&self) -> impl Iterator<Item = &(String, String)> {
+        self.product_rows().chain(&self.sold).chain(&self.listed)
     }
 
     /// Whether some drug record carries the name as its own main name; a product row's brand is

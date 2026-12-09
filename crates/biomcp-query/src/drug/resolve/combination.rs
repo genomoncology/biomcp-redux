@@ -126,11 +126,16 @@ pub(super) fn line(names: &MychemNames, typed: &str) -> Option<Vec<Vec<String>>>
         return None;
     }
     let mut sets: Vec<Vec<String>> = Vec::new();
-    for (brand, ingredients) in names.product_rows().chain(names.listed_rows()) {
+    for (brand, ingredients) in names.sold_rows() {
         if !DrugNameMatch::same_identity(brand, typed) {
             continue;
         }
-        let set = molecules(split(ingredients));
+        // NDC rows abbreviate salts ("dextromethorphan HBr"), which the salt list does not.
+        let set = molecules(split(ingredients).into_iter().map(|name| {
+            name.strip_suffix(" hbr")
+                .or_else(|| name.strip_suffix(" hcl"))
+                .map_or_else(|| name.clone(), str::to_owned)
+        }));
         if !set.is_empty() && !sets.contains(&set) {
             sets.push(set);
         }
@@ -143,20 +148,33 @@ pub(super) fn line(names: &MychemNames, typed: &str) -> Option<Vec<Vec<String>>>
 /// record is then not what every product sold under the name contains, and the reason lists
 /// the sets (1428 review: Robitussin opened guaifenesin as `complete`).
 pub(super) fn line_reason(mut out: Outcome, typed: &str, sets: &[Vec<String>]) -> Outcome {
+    // The record's own name, and on a card the names it states, as aspirin for acetylsalicylic
+    // acid, so a product sold under any of them counts as the drug alone.
+    let mut own: Vec<String> = match &out.body {
+        biomcp_types::ReplyData::DrugCard {
+            body: Some(card), ..
+        } => card
+            .alternate_names
+            .iter()
+            .chain(card.official_names.iter())
+            .map(ToString::to_string)
+            .collect(),
+        _ => Vec::new(),
+    };
     let Some(header) = header_mut(&mut out.body) else {
         return out;
     };
-    let Some(own) = header
-        .name
-        .as_ref()
-        .map(|name| molecules(split(name.as_str())))
-    else {
-        return out;
-    };
+    own.extend(header.name.as_ref().map(ToString::to_string));
+    // Only a product of one ingredient is a drug alone; a product record's own ingredient text
+    // names its own set, which is one of the line's, not the line.
+    let alone = own.iter().any(|name| {
+        let set = molecules(split(name));
+        set.len() == 1 && sets.contains(&set)
+    });
     let Some(resolution) = header.name_resolution.as_mut() else {
         return out;
     };
-    if sets.contains(&own) {
+    if alone {
         return out;
     }
     const SHOWN: usize = 5;
