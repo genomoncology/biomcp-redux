@@ -2,6 +2,7 @@
 use super::name_fit::capped;
 pub(crate) use super::name_fit::{Fit, alternatives, any, one_request_each, pubmed_alternatives};
 pub(crate) use super::name_gather::{gather, salt_base, unfinished, unfinished_lookup};
+use super::name_gather::unexpanded;
 use crate::{Ctx, Outcome, status};
 use biodata::Text;
 use biomcp_fetch::{Deadline, RequestError};
@@ -18,8 +19,6 @@ pub(crate) const UNFINISHED: &str = "name lookup unfinished";
 const LOOKUP_FIFTHS: u32 = 2;
 /// Why names came from the fallback: get drug's record was not reached in time (1420).
 pub(crate) const GUESSED: &str = "name lookup ran out of time";
-/// Why the term stayed as typed: the caller disabled MyChem, the drug-name source (1416).
-const SOURCE_OFF: &str = "name source disabled";
 
 /// What one lookup settled about a typed name.
 #[derive(Debug, Default)]
@@ -197,61 +196,6 @@ pub(crate) fn stated(names: Vec<Text>) -> Vec<SearchName> {
 )]
 pub(crate) fn as_typed(name: &Text) -> SearchName {
     SearchName::stated(name.clone())
-}
-
-/// Say why the term stayed as typed, when a source failed or stated several structures, and
-/// why the record read did not settle, when it did not.
-fn unexpanded(
-    out: &mut Outcome,
-    input: &Text,
-    (mut failed, ambiguous): (Vec<SourceOutcome>, Option<Vec<SourceOutcome>>),
-    guessed: Option<&'static str>,
-) -> Resolved {
-    let typed = vec![input.clone()];
-    if !failed.is_empty() || (guessed.is_some() && ambiguous.is_none()) {
-        if failed.is_empty() {
-            // The phrase read settled nothing either; the record read's row carries the notice.
-            failed.push(biomcp_adapters::registry::outcome(
-                DrugSource::Mychem.source(),
-                SourceStatus::Failed(guessed.map(super::resolver::guess_reason)),
-            ));
-        }
-        skip_failed(&mut failed);
-        let off = guessed == Some(super::resolver::DISABLED) && ambiguous.is_none();
-        let message = if off {
-            "MyChem, the drug-name source, is disabled, so names were not expanded; searched \
-             only the typed term. Records under the drug's other names may be missing."
-                .to_owned()
-        } else {
-            let mut message = "Drug-name lookups did not finish, so names were not expanded; \
-                       searched only the typed term. Records under the drug's other names \
-                       may be missing; repeat the search to retry the lookup."
-                .to_owned();
-            message.push_str(&super::resolver::guess_note(guessed));
-            message
-        };
-        record_evidence(out, failed, input, &typed, message);
-        return Resolved {
-            names: Vec::new(),
-            failed: true,
-            unsettled: Some(if off { SOURCE_OFF } else { UNFINISHED }),
-            left_out: Vec::new(),
-        };
-    }
-    if let Some(evidence) = ambiguous {
-        let mut message = "The name matches more than one drug structure; \
-                       searched the typed term without expansion."
-            .to_owned();
-        message.push_str(&super::resolver::guess_note(guessed));
-        record_evidence(out, evidence, input, &typed, message);
-        return Resolved {
-            names: stated(typed),
-            failed: false,
-            unsettled: Some("name fits several drugs"),
-            left_out: Vec::new(),
-        };
-    }
-    Resolved::default()
 }
 
 /// The names a phrase read states. Product rows and stereo forms are not separate drugs, and
@@ -476,7 +420,7 @@ fn lowered(name: &Text) -> String {
     name.as_str().to_lowercase()
 }
 
-fn record_evidence(
+pub(super) fn record_evidence(
     out: &mut Outcome,
     mut evidence: Vec<SourceOutcome>,
     input: &Text,
@@ -491,14 +435,6 @@ fn record_evidence(
         });
     }
     retain_evidence(out, evidence);
-}
-
-fn skip_failed(evidence: &mut [SourceOutcome]) {
-    for source in evidence {
-        if source.state == SourceState::Failed {
-            source.set_status(SourceStatus::Skipped(source.reason));
-        }
-    }
 }
 
 fn retain_unfinished(out: &mut Outcome, mut evidence: Vec<SourceOutcome>) {

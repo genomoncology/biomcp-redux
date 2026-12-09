@@ -357,7 +357,12 @@ fn read(
             selection,
         )
         .map(|mapped| {
-            let record = archived(mapped.value.archive.as_ref().ok().copied().flatten());
+            let record = match mapped.value.archive {
+                Ok(Some(vcv)) => archived(vcv),
+                Ok(None) => None,
+                // An archive ClinVar served unreadably still names the asked record.
+                Err(_) => biomcp_types::SourceRecord::asked(None, input),
+            };
             (
                 (mapped.value.rows, record),
                 mapped.value.included_only,
@@ -407,10 +412,9 @@ fn read(
         dropped,
     )
 }
-/// The Variation ID record of the archive ClinVar served, or `None` when it served none.
-fn archived(vcv: Option<biodata::VcvId>) -> Option<biomcp_types::SourceRecord> {
-    let id = VariantId::ClinVarVariation(ClinVarVariationId::new(vcv?.get()).ok()?);
-    biomcp_types::SourceRecord::asked(None, &id)
+/// The Variation ID record of the archive ClinVar served.
+fn archived(vcv: biodata::VcvId) -> Option<biomcp_types::SourceRecord> {
+    biomcp_types::SourceRecord::asked(None, format_args!("clinvar:{}", vcv.get()))
 }
 
 /// A ClinVar Variation ID whose ClinVar section found no archive names no variation, so the
