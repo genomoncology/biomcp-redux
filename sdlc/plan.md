@@ -6,7 +6,16 @@ This plan covers the remaining work for 1.0, including milestone 10: a useful an
 
 Ian made agent tooling the content of 1.0, parked publication and the AWS rollout, and put one PM in charge. See [milestones 7 and 8](planning/milestones.md) for the release outcomes. On November 12 Ian set the bar for 1.0 at efficient tools and all eleven personas at A- or better, judged by a top-model review of each persona's run. Beating curl is outside that bar. [1.0 release decision](decisions/2026-11-12-1-0-is-done-when-tools-are-efficient-and-personas-reach-a-minus.md)
 
-## First when work resumes: instructions for using the MCP
+## Current state, 2026-12-09 (paused by Ian after a passing full run)
+
+- Main 229d86bac is the 1.0 release candidate. Full run j59735 (m5) passed `make landing-gate` and `make nightly-live-check`: the same-question sweep had 0 of 394 groups failing, 0 on the allow list and 2 unsettled. The name-resolution RCA work has all landed: 1415, 1416, 1417, 1419 (docs line), 1420–1431, plus hosting 0160.
+- Docs line: ticket/0401-refresh-docs-site is at 8fc8c49c8, which includes 1400, 1406, 1419 and 1425 (all accepted). It merges main only through 1432.
+- Open before release, in order: 1433 (combination names without commas, Exforge HCT), then 1432 (docs after the name rules: merge main into 0401, update pages, remove any draft language, run a fresh docs-review graded A or better, retitle the BioData pages, re-record site examples), then re-pin hosting `config/service.json` and `config/documentation.json` to the release commit and the final docs commit (hosting 0058).
+- Waiting on Ian: the LICENSE holder; confirming the privacy and terms facts (effective date, entity and address, Ohio law and JAMS, age 16, support hours); the Sol persona pass (about $12–15); and one go-ahead to land the docs, tag the release (0294), re-pin and deploy hosting, and publish the site (0401).
+- Asked Jarvis (m-pending) to raise the nightly-live-check booking to 6 GiB disk and 3 GiB memory for the GTR sync added by 1429.
+- The beelink is not a biomcp-redux build machine; pm jobs run on m5.
+
+## Earlier: instructions for using the MCP
 
 Ian, 2026-12-04: "Well we are going to need instructions on how to use the MCP. Put that at the top of the list for when we pick back up." Ticket 1406 writes one page: connect (hosted and your own server), first questions, better answers, troubleshooting. It joins the docs branch (0401) before the publish go-ahead.
 
