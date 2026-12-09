@@ -110,10 +110,8 @@ fn also(
 ) -> (Vec<String>, Vec<HgncId>) {
     let (mut notes, mut ids) = (Vec::new(), Vec::new());
     for item in items {
-        let (
-            biomcp_types::GeneInput::Text(text),
-            Some(GeneResolution::Resolved { gene, r#match }),
-        ) = (&item.input, &item.answer)
+        let (biomcp_types::GeneInput::Text(text), Some(GeneResolution::Resolved { gene, r#match })) =
+            (&item.input, &item.answer)
         else {
             continue;
         };

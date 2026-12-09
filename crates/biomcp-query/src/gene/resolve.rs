@@ -285,7 +285,15 @@ pub(crate) fn also_named(leg: &Leg<'_>, gene: &Gene) -> Result<Vec<(Gene, Match)
         (KeyKind::Alias, MatchKind::Alias),
         (KeyKind::PreviousSymbol, MatchKind::PreviousSymbol),
     ] {
-        collect(leg, key, text, kind, &mut others, &mut problems, &mut refusals)?;
+        collect(
+            leg,
+            key,
+            text,
+            kind,
+            &mut others,
+            &mut problems,
+            &mut refusals,
+        )?;
     }
     let mut seen = vec![gene.hgnc_id];
     others.retain(|(other, _)| {
@@ -320,7 +328,11 @@ pub(crate) fn also_note(gene: &Gene, others: &[(Gene, Match)], next: bool) -> Op
     }
     let symbol = gene.symbol.as_str();
     let tail = if next {
-        let which = if others.len() == 1 { "that gene" } else { "each" };
+        let which = if others.len() == 1 {
+            "that gene"
+        } else {
+            "each"
+        };
         format!("; this answer is for {symbol}, and next opens {which}.")
     } else {
         format!("; this answer is for {symbol}.")

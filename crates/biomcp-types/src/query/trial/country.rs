@@ -53,7 +53,10 @@ mod tests {
             for form in forms {
                 let form = form.to_lowercase();
                 assert!(seen.insert(form.clone()), "{form:?} names two labels");
-                assert!(!labels.iter().any(|l| l.to_lowercase() == form), "{form:?} is a label");
+                assert!(
+                    !labels.iter().any(|l| l.to_lowercase() == form),
+                    "{form:?} is a label"
+                );
             }
         }
     }
