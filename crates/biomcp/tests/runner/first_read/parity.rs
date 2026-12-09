@@ -1,5 +1,5 @@
 //! Fresh CLI and MCP processes read the same publisher recordings through a local stub.
-use super::{COMPANION, Check, SEARCH, ema, invoke, live, words};
+use super::{COMPANION, Check, SEARCH, ema, fda_only, invoke, live, words};
 use crate::runner::{
     launch::Environment, mcp, network_stub::Stub, protocol::recent_parity, transcript,
 };
@@ -9,7 +9,10 @@ use serde_json::json;
 pub(super) fn trials() -> Vec<Trial> {
     vec![
         transcript::trial("mcp-parity/recent/1055/cdx-first-read", || {
-            compare(SEARCH, 0, || live("www.fda.gov", COMPANION, json!({}))).map_err(Into::into)
+            compare(SEARCH, 0, || {
+                live("www.fda.gov", COMPANION, fda_only(json!({})))
+            })
+            .map_err(Into::into)
         }),
         transcript::trial("mcp-parity/recent/1070/cdx-size-refusal", || {
             compare(SEARCH, 4, || {

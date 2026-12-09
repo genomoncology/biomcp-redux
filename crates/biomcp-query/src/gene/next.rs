@@ -39,6 +39,7 @@ pub(crate) fn get(
     query: &GeneGet,
     items: &[GeneItem],
     sources: &[SourceOutcome],
+    also_ids: &[biodata::HgncId],
     problems: &mut Vec<biomcp_types::Problem>,
 ) -> Vec<crate::next::Step> {
     let outcome = |source| sources.iter().find(|outcome| outcome.source == source);
@@ -111,7 +112,23 @@ pub(crate) fn get(
         }
     }
     section_steps(items, &mut steps, problems);
+    also(&mut steps, also_ids, problems);
     steps
+}
+
+/// Offer first each other gene a typed symbol is also an alias or previous symbol of (1430).
+fn also(
+    steps: &mut Vec<crate::next::Step>,
+    ids: &[biodata::HgncId],
+    problems: &mut Vec<biomcp_types::Problem>,
+) {
+    let offered: Vec<_> = ids
+        .iter()
+        .filter_map(|id| get_id(*id, problems))
+        .filter(|step| !steps.contains(step))
+        .take(5)
+        .collect();
+    steps.splice(0..0, offered);
 }
 
 /// Offer help first for a clean miss and preserve recovery steps for incomplete reads.
