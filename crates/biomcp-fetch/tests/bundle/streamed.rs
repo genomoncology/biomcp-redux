@@ -183,9 +183,7 @@ fn a_streamed_part_check_stops_at_the_sync_time_limit() {
     .unwrap();
     // A padding line wider than the reader's buffer makes each row need a fresh read.
     let padding = format!("<skip>{}</skip>\n", "x".repeat(16 * 1024));
-    let xml: String = (0..30)
-        .map(|n| format!("{padding}<i>G{n}</i>\n"))
-        .collect();
+    let xml: String = (0..30).map(|n| format!("{padding}<i>G{n}</i>\n")).collect();
     let body = gzip(xml.as_bytes());
     let parts: &'static [BundlePart] = Box::leak(Box::new([BundlePart {
         name: "xml",
