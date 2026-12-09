@@ -48,7 +48,7 @@ fn oversized() -> Check {
     }
     // The offer says how long the sync it suggests may take (1429).
     let took = format!(
-        "may take up to its {}-second time limit",
+        "may take up to its {}-second limit",
         biomcp_fetch::FetchConfig::default().sync_budget.as_secs()
     );
     for reply in [get, search] {

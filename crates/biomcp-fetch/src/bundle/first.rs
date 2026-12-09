@@ -308,8 +308,7 @@ impl Leg<'_> {
             // Hosted servers never offer one.
             if limit.is_some() && !self.fetch.hosted {
                 message.push_str(&format!(
-                    " An explicit sync downloads and stores the whole source and may take up to \
-                    its {}-second time limit (sync_timeout_seconds in config.json).",
+                    " The sync may take up to its {}-second limit (sync_timeout_seconds).",
                     self.fetch.config.sync_budget.as_secs()
                 ));
             }
