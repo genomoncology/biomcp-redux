@@ -25,14 +25,13 @@ pub(crate) fn get(cx: &Ctx<'_>, query: &GeneGet) -> Outcome {
     let mut problems = Vec::new();
     let mut hgnc_error = None;
     let mut local = None;
-    let (mut items, mut synonyms) = resolve_items(
+    let (mut items, synonyms) = resolve_items(
         cx,
         (&leg, deadline),
         query,
         &mut problems,
         (&mut hgnc_error, &mut local),
     );
-    let also_ids = also(&leg, &items, &mut synonyms.notes, &mut hgnc_error);
     let genes = sections::prepare(query, &mut items);
     let mappings = if requested.contains(&biomcp_types::GeneSection::Pathways) {
         sections::pathway_mappings(&leg, &genes, &mut hgnc_error, &mut local)
@@ -40,7 +39,7 @@ pub(crate) fn get(cx: &Ctx<'_>, query: &GeneGet) -> Outcome {
         Vec::new()
     };
     let mut hgnc = status::source(Source::Hgnc, leg.finish(), hgnc_error);
-    let synonym_row = synonyms.finish(&mut hgnc);
+    let (synonym_row, also_ids) = synonyms.finish(&mut hgnc);
     let help = next::absence(query, &items, &mut hgnc, &mut problems);
     mark_stale_identity(hgnc.state, &mut items);
     let mut sources = vec![hgnc];
@@ -244,8 +243,9 @@ fn resolve_items<'a>(
         used: false,
         error: None,
         notes: Vec::new(),
+        also: Vec::new(),
     };
-    let items = query
+    let items: Vec<_> = query
         .input()
         .iter()
         .map(|input| {
@@ -254,6 +254,7 @@ fn resolve_items<'a>(
             item
         })
         .collect();
+    synonyms.also = also(leg, &items, &mut synonyms.notes, hgnc_error);
     (items, synonyms)
 }
 
@@ -263,6 +264,8 @@ struct Synonyms<'a> {
     used: bool,
     error: Option<biomcp_fetch::RequestError>,
     notes: Vec<String>,
+    /// Other genes a typed symbol is also an alias or previous symbol of, to offer (1430).
+    also: Vec<HgncId>,
 }
 
 impl Synonyms<'_> {
@@ -343,15 +346,21 @@ impl Synonyms<'_> {
         item.status = crate::status::item_status(true, false, several);
     }
 
-    /// Put the notes on the HGNC row and return UniProt's row when its synonyms were read.
-    fn finish(self, hgnc: &mut biomcp_types::SourceOutcome) -> Option<biomcp_types::SourceOutcome> {
+    /// Put the notes on the HGNC row; return UniProt's row when its synonyms were read, and the
+    /// other genes to offer.
+    fn finish(
+        self,
+        hgnc: &mut biomcp_types::SourceOutcome,
+    ) -> (Option<biomcp_types::SourceOutcome>, Vec<HgncId>) {
         for note in self.notes {
             hgnc.guide(note);
         }
-        let leg = self.leg?;
-        let report = leg.finish();
-        self.used
-            .then(|| status::source(Source::UniProt, report, self.error))
+        let row = self.leg.and_then(|leg| {
+            let report = leg.finish();
+            self.used
+                .then(|| status::source(Source::UniProt, report, self.error))
+        });
+        (row, self.also)
     }
 }
 

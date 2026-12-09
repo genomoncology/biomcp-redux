@@ -102,28 +102,7 @@ fn spellings(
 ) -> Option<(String, Option<biomcp_types::SourceOutcome>)> {
     let asked = q.biomarker()?;
     let leg = cx.fetch.leg(&hgnc::SPEC, deadline).fresh(cx.fresh);
-    let resolved = gene::resolve(&leg, &GeneInput::Text(asked.clone())).and_then(|mapped| {
-        // A spelling HGNC lists only without its hyphen or space, such as PD L1, by the one
-        // gene rule's other spelling.
-        if !matches!(mapped.value, GeneResolution::NotFound {}) {
-            return Ok(mapped);
-        }
-        Ok(match gene::respelled(&leg, asked.as_str())? {
-            Some((_, genes)) if genes.len() == 1 => biomcp_adapters::Mapped {
-                refusals: mapped.refusals,
-                problems: mapped.problems,
-                value: genes
-                    .into_iter()
-                    .map(|(gene, r#match)| GeneResolution::Resolved {
-                        gene: Box::new(gene),
-                        r#match,
-                    })
-                    .next()
-                    .unwrap_or(GeneResolution::NotFound {}),
-            },
-            _ => mapped,
-        })
-    });
+    let resolved = named_gene(&leg, asked);
     let report = status::source(Source::Hgnc, leg.finish(), resolved.as_ref().err().copied());
     let gene = match resolved {
         Ok(mapped) => {
@@ -146,6 +125,20 @@ fn spellings(
             return Some((note, None));
         }
     };
+    let offered = offer(cx, q, cdx, out, &gene, asked);
+    let message = message(asked, gene.symbol.as_str(), total, &offered);
+    Some((message, Some(report)))
+}
+
+/// The gene's other names that find rows in the same snapshot, each offered as the next search.
+fn offer<'g>(
+    cx: &Ctx<'_>,
+    q: &DiagnosticSearch,
+    cdx: &biomcp_fetch::Leg<'_>,
+    out: &mut Outcome,
+    gene: &'g biodata::Gene,
+    asked: &biodata::Text,
+) -> Vec<&'g str> {
     let names = std::iter::once(gene.symbol.as_str())
         .chain(gene.previous_symbols.iter().map(|v| v.as_str()))
         .chain(gene.aliases.iter().map(|v| v.as_str()));
@@ -173,7 +166,37 @@ fn spellings(
             );
         }
     }
-    let symbol = gene.symbol.as_str();
+    offered
+}
+
+/// The gene HGNC names by a biomarker, read as `get gene` reads it, then in the one gene rule's
+/// other spelling, such as PD L1 for PDL1.
+fn named_gene(
+    leg: &biomcp_fetch::Leg<'_>,
+    asked: &biodata::Text,
+) -> Result<biomcp_adapters::Mapped<GeneResolution>, biomcp_fetch::RequestError> {
+    let mapped = gene::resolve(leg, &GeneInput::Text(asked.clone()))?;
+    if !matches!(mapped.value, GeneResolution::NotFound {}) {
+        return Ok(mapped);
+    }
+    Ok(match gene::respelled(leg, asked.as_str())? {
+        Some((_, genes)) if genes.len() == 1 => biomcp_adapters::Mapped {
+            refusals: mapped.refusals,
+            problems: mapped.problems,
+            value: genes
+                .into_iter()
+                .map(|(gene, r#match)| GeneResolution::Resolved {
+                    gene: Box::new(gene),
+                    r#match,
+                })
+                .next()
+                .unwrap_or(GeneResolution::NotFound {}),
+        },
+        _ => mapped,
+    })
+}
+
+fn message(asked: &biodata::Text, symbol: &str, total: u64, offered: &[&str]) -> String {
     let mut message = if total == 0 {
         unmatched(asked)
     } else {
@@ -189,7 +212,7 @@ fn spellings(
             offered.join(" or ")
         ));
     }
-    Some((message, Some(report)))
+    message
 }
 fn unmatched(asked: &biodata::Text) -> String {
     format!(
