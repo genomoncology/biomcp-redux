@@ -4,39 +4,6 @@
 
 Nothing found here blocks 1.0. Six persona cases ran once each on core `cc7514d4c8b404c95949ee89074c1eb0d3a14ea3` through the MCP chatbot arm with GPT-6.1 Terra answering. All six finished, well under the $1 cap, with every multiple-choice question right and 85 of 86 facts agreed right by both graders (the one split is an agent presentation slip, not a wrong fact). No BioMCP reply gave a wrong fact. The two faults from 2026-12-04 (label history changing with search phrasing; name search widening to short codes) did not recur. I found five small BioMCP usability faults, all "after 1.0", and two gaps in the eval runner now that GLM is gone.
 
-## 1. How to run a Terra spot check (exact, minimal)
-
-How the earlier runs were launched (from `pm job show j54755`, `j54758`, `j54880`, `j54897`): not from biomcp-eval and not on the M5. They were pm jobs in `/home/ian/workspace/repos/biomcp-code-mode-redux`, ticket `0025`, commit `3f8fa211b3988ed8a5610a1e015891bcf19bfed0`, on the Beelink (this Linux machine), calling `tools/validate-codex.sh`, which checks out biomcp-eval at a pinned commit and calls its `runner/build-biomcp.sh` and `runner/sweep-mcp.sh`. I followed that. The M5/0294 route in the brief was not what the records show, so I did not use it. pm refused nothing.
-
-Build (job `j59837`, passed, 9.4 minutes):
-
-```
-cd /home/ian/workspace/repos/biomcp-code-mode-redux
-pm job run --wait --for 30 0025 3f8fa211b3988ed8a5610a1e015891bcf19bfed0 --timeout 40 -- \
-  env RUN_DATA_DIR=/home/ian/workspace/data/agent-runs BIOMCP_REPO=/home/ian/workspace/repos/biomcp-redux \
-  BIOMCP_CORE=cc7514d4c8b404c95949ee89074c1eb0d3a14ea3 CARGO_BUILD_JOBS=2 \
-  bash tools/validate-codex.sh git@github.com:genomoncology/biomcp-eval.git de6c5730287816a2531572e9cbae793fc00d38de --build-only
-```
-
-Result: `BIOMCP_PIN=1.0.0-cc7514d4c8b4:cc7514d4c8b404c95949ee89074c1eb0d3a14ea3`, binary SHA-256 `92630434e933a51c0f9697807c892631e2bbc200456ab65521a3377aef95b477`, build folder `/home/ian/workspace/data/agent-runs/biomcp/1.0.0-cc7514d4c8b4`.
-
-Run (job `j59852`, passed, 5.2 minutes). `validate-codex.sh` hard-codes Sol or GLM as the answering model, so the job makes a temporary copy of the script with the one model name swapped to Terra and runs that; everything else (launcher, arm, caps, graders, eval commit `de6c573`, single attempt per case) is identical to the 2026-12-04 Sol batches:
-
-```
-pm job run --wait --for 40 0025 3f8fa211b3988ed8a5610a1e015891bcf19bfed0 --timeout 45 -- \
-  env RUN_DATA_DIR=/home/ian/workspace/data/agent-runs BIOMCP_CORE=cc7514d4c8b404c95949ee89074c1eb0d3a14ea3 \
-  BIOMCP_PIN=1.0.0-cc7514d4c8b4:cc7514d4c8b404c95949ee89074c1eb0d3a14ea3 BATCH_DOLLARS=6.00 \
-  EXPOSED_PATHS=/home/ian/workspace/repos/biomcp-eval:/home/ian/workspace/repos/biomcp-code-mode-redux:/home/ian/workspace/worktrees \
-  bash -c 'set -euo pipefail; t=$(mktemp -d); mkdir "$t/tools"; sed "s#AGENT_MODEL=openai-codex/gpt-6.2-sol#AGENT_MODEL=openai-codex/gpt-6.1-terra#" tools/validate-codex.sh >"$t/tools/validate-codex.sh"; grep -q "AGENT_MODEL=openai-codex/gpt-6.1-terra AGENT_THINKING=medium" "$t/tools/validate-codex.sh"; printf "#!/bin/sh\nexec sh %s/tools/check.sh\n" "$PWD" >"$t/tools/check.sh"; exec bash "$t/tools/validate-codex.sh" "$@"' \
-  terra git@github.com:genomoncology/biomcp-eval.git de6c5730287816a2531572e9cbae793fc00d38de terra-spot-check-cc7514d4 sol pv-2,ra-3,msl-3,to-3,tb-2b,pv-3b
-```
-
-Arm: `arm-o` (direct MCP tools in a chatbot, no shell, default typed catalog). It is the main product interface and the arm every earlier 1.0 record used, so results compare directly. I did not add the CLI arm: it would have doubled the agent runs past the cap of 8.
-
-Grading without GLM: GLM was only ever the answering model. The grader in `runner/config/models.yaml` is already `openai-codex/gpt-6.1-terra` at medium, two independent blinded runs per answer against the fixed `items.md` key, with the tool name masked and the method withheld (`cases/round-1/checks/facts.md`). The choices check is mechanical against a saved key. Terra grading Terra is acceptable for a spot check: the grader does not know which model wrote the answer, it marks against a written key rather than judging quality, and I read the answers and call logs myself. For a counted qualification run a different grader (Sol at medium) would be cleaner, but the runner does not support it: `prepare-batch.py` only swaps the answering model (`AGENT_MODEL`); the grader can only be changed by editing `models.yaml` in a commit.
-
-Cost: Codex subscription only. Catalog-price figure for the six agent runs is $0.41. Wall time: 15 minutes of jobs.
-
 ## 2. Cases and why
 
 All round 1, so the keys and the earlier results apply.
@@ -144,10 +111,6 @@ Proposed ticket — "Show the veterinary-label notice only when the name is know
 - `to-3` call 5: asked for eight trials' full participant flow at once (45 KB); the Codex harness cut it at about 20 KB ("truncated output"), forcing re-reads. `pv-2` call 6 (22 KB) and `msl-3` call 5 (27 KB) were cut the same way without harm.
 - `ra-3`: did not state the count of 14.
 
-## 6. Eval runner gaps now that GLM is gone (eval project, not BioMCP 1.0)
-
-SHOULD FIX BEFORE the next eval run, not a 1.0 blocker. `runner/config/models.yaml` and `runner/prepare-batch.py` still default the answering model to `zai/glm-5.3`; `runner/README.md` and `README.md` describe GLM as the default; and `biomcp-code-mode-redux/tools/validate-codex.sh` accepts only `sol` or `glm`, so a Terra run needs the inline substitution shown in section 1. The grader model cannot be set from the environment. Proposed ticket — "Make the answering and grading models settings with a working default": default the answering model to one that exists, let the launcher take any model name, and add a `GRADER_MODEL` setting. Fixed when the section 1 run works with no `sed`, and a Sol-graded batch can be launched without editing a committed file.
-
 ## 7. Could not determine
 
 - GTR sync time limit (1429): no eval case uses GTR.
@@ -155,13 +118,3 @@ SHOULD FIX BEFORE the next eval run, not a 1.0 blocker. `runner/config/models.ya
 - Run-to-run noise: one repeat per case. Terra was cheaper and faster than Sol here, but one run each proves nothing about the spread.
 - The CLI arm was not run.
 
-## 8. Where the records are
-
-- Batch report: `/home/ian/workspace/data/agent-runs/batches/terra-spot-check-cc7514d4/report.md`
-- Answers, call logs, usage: `/home/ian/workspace/data/agent-runs/records/terra-spot-check-cc7514d4/<case>/arm-o/1/1/` (`answer.json`, `grades/`, `record/calls-01-answer.jsonl`, `record/usage.json`)
-- Export used: `/home/ian/workspace/data/agent-runs/evals/terra-spot-check-cc7514d4`
-- Build: `/home/ian/workspace/data/agent-runs/biomcp/1.0.0-cc7514d4c8b4`
-- Job logs: `pm job log j59837` (build), `pm job log j59852` (run)
-- My scratch scripts: `/tmp/claude-1000/s/524781310522/scratchpad/assess/terra/`
-
-Nothing was committed or edited in biomcp-eval, biomcp-redux or biomcp-code-mode-redux. Both jobs have ended and no background process of mine is still running.

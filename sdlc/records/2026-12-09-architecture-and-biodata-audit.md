@@ -1,6 +1,6 @@
 # BioMCP core at the 1.0 release candidate: architecture, layering and maintainability
 
-Read-only audit, 2026-12-09. Core: `/home/ian/workspace/worktrees/biomcp-redux-pm-main` at `cc7514d4c` (the release candidate is `229d86bac` plus planning records). BioData: `genomoncology/biodata` at `59d5331fbaa3fa523dd0191853766eac0d3cb193` (pinned in `Cargo.toml:41` and `Cargo.lock:187`; read from `/home/ian/workspace/repos/biodata-public` with `git show`; that commit is the tip of its `origin/main`). Nothing was built or run. Paths are relative to the core checkout unless they say otherwise.
+Read-only audit, 2026-12-09. Core: the core repository at `cc7514d4c` (the release candidate is `229d86bac` plus planning records). BioData: `genomoncology/biodata` at `59d5331fbaa3fa523dd0191853766eac0d3cb193` (pinned in `Cargo.toml:41` and `Cargo.lock:187`; read from a local checkout with `git show`; that commit is the tip of its `origin/main`). Nothing was built or run. Paths are relative to the core checkout unless they say otherwise.
 
 ## Verdict
 

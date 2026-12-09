@@ -1,6 +1,6 @@
 # Plan: finish BioMCP 1.0
 
-Ticket state lives in Relay (`relay board --team biomcp-redux`); tickets filed before 2026-12-09 and parked for publication (0294, 0401) finish on pm. This plan gives the promises and the order. Earlier versions of this file are in Git.
+Ticket state lives in Relay; tickets filed before 2026-12-09 and parked for publication (0294, 0401) finish on pm. This plan gives the promises and the order. Earlier versions of this file are in Git.
 
 ## Promises
 
@@ -12,7 +12,7 @@ Ticket state lives in Relay (`relay board --team biomcp-redux`); tickets filed b
 
 ## Where things stand, 2026-12-09
 
-Main 229d86bac passed the full run (landing gate and nightly live check; the same-question sweep had 0 of 394 groups failing). Ian then asked for a whole-project assessment before release. Its records: [architecture and BioData audit](records/2026-12-09-architecture-and-biodata-audit.md), [docs review](records/2026-12-09-docs-review-release-candidate.md), [spot check with a third model](records/2026-12-09-terra-spot-check.md), [branch and worktree cleanup](records/2026-12-09-branch-and-worktree-cleanup.md), and the hosting audit in the hosting repository.
+Main 229d86bac passed the full run (landing gate and nightly live check; the same-question sweep had 0 of 394 groups failing). Ian then asked for a whole-project assessment before release. Its records: [architecture and BioData audit](records/2026-12-09-architecture-and-biodata-audit.md), [docs review](records/2026-12-09-docs-review-release-candidate.md), [spot check with a third model](records/2026-12-09-terra-spot-check.md) and the hosting audit in the hosting repository. Old branches and worktrees of landed tickets were removed the same day.
 
 What it found:
 

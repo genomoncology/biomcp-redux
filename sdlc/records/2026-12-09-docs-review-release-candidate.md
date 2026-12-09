@@ -12,10 +12,10 @@ Provisional for three reasons: I could not build the site, I could not install 1
 
 ### Snapshot
 
-- Docs branch: `/home/ian/workspace/worktrees/biomcp-redux-1406`, `8fc8c49c8` (2026-12-08 14:26), clean tree.
-- Code: `/home/ian/workspace/worktrees/biomcp-redux-pm-main`, `cc7514d4c`.
+- Docs branch: the docs branch checkout, `8fc8c49c8` (2026-12-08 14:26), clean tree.
+- Code: the core repository, `cc7514d4c`.
 - Merge base: `00aa682e1` ("File the launch docs review and 1425", 2026-12-08 10:02). Main has 29 commits the docs branch lacks; the docs branch has 291 commits main lacks.
-- Hosting repo: `/home/ian/workspace/repos/biomcp-hosting` at `a06a197`.
+- Hosting repo: `biomcp-hosting` at `a06a197`.
 - Site: Astro 7 + Starlight 0.42.6, 583 committed pages (255 command pages, 156 schema pages, 68 source pages, 16 answers, about 88 hand-written). BioData pages, `llms.txt`, `llms-full.txt`, `llms-reference.txt`, the sitemap, `robots.txt` and the Markdown twins exist only after a build.
 - Pages read in full: `README.md`, site `index.mdx`, `getting-started/use-the-mcp`, `installation`, `first-query`, `mcp-clients`, `api-keys`, `api-keys/config-file`, `remote-http`, `mcp-clients/chatgpt`, `claude-desktop`, `claude-code`, `codex`, `check-connection`, `agent-skill`, `what-the-tool-can-change`, `sources/index`, `reference/data-sources`, `troubleshooting`, `troubleshooting/usage-errors`, `results`, `drugs-and-safety`, `drugs-and-safety/labels`, `genes-and-proteins`, `how-to/annotate-variants`, `find-trials`, `companion-diagnostics`, `pgx-guidelines`, `saved-work`, `local-data`, `changes`. Read in part: `concepts/progressive-disclosure`, `reference/envelope`, `reference/mcp-server`, `reference/entities`, `reference/settings`, eight `user-guide` pages, `sources/faers`, `docs/cautions.md`, `docs/configuration.md`, `release/notes.md`, `ROADMAP.md`, and all hosted pages (`home`, `support`, `tools`, `privacy`, `terms`, `account`).
 

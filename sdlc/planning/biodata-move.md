@@ -1,8 +1,8 @@
 # Finishing the move of BioMCP's content types into BioData: inventory, guard and tickets
 
-Read-only planning study, 2026-12-09. Nothing was built or run. Core: `/home/ian/workspace/worktrees/biomcp-redux-pm-main` at `5be130bd5` (origin/main; the code is the release candidate `229d86bac`, the two later commits are planning records and `sdlc/relay.json`). BioData: `genomoncology/biodata` `origin/main` at `59d5331f`, read with `git show` from `/home/ian/workspace/repos/biodata-public`. `git ls-remote` on 2026-12-09 shows BioData `main` is still `59d5331f`, so core's pin is the tip; nothing has moved past it. Paths are relative to the core checkout unless they say BioData.
+Read-only planning study, 2026-12-09. Nothing was built or run. Core: the core repository at `5be130bd5` (origin/main; the code is the release candidate `229d86bac`, the two later commits are planning records and `sdlc/relay.json`). BioData: `genomoncology/biodata` `origin/main` at `59d5331f`, read with `git show` from a local checkout. `git ls-remote` on 2026-12-09 shows BioData `main` is still `59d5331f`, so core's pin is the tip; nothing has moved past it. Paths are relative to the core checkout unless they say BioData.
 
-The machine-readable classification behind section 1 is `/tmp/claude-1000/s/524781310522/scratchpad/assess/biodata-move-classification.json` (each content type with its family and mark, and every other type grouped by wrapper kind). The scripts that produced it are in `/tmp/claude-1000/s/524781310522/scratchpad/assess/bd/`.
+The machine-readable classification behind section 1 is `biodata-move-classification.json` (each content type with its family and mark, and every other type grouped by wrapper kind). The scripts that produced it are in `bd/`.
 
 ## Verdict
 
