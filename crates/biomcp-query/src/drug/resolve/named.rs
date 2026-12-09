@@ -106,7 +106,7 @@ fn cut_short(out: &Outcome) -> bool {
 }
 
 /// Whether a MyChem failure leaves its answer for the name unknown, rather than answering it.
-fn unfinished(why: Reason) -> bool {
+pub(super) fn unfinished(why: Reason) -> bool {
     !matches!(why, Reason::Rejected | Reason::NotFound)
 }
 
@@ -577,30 +577,4 @@ pub(in crate::drug) fn within<'a>(cx: &Ctx<'a>, budget: std::time::Duration) -> 
 )]
 pub(in crate::drug) fn lookup_deadline<'a>(cx: &Ctx<'a>) -> biomcp_fetch::Deadline<'a> {
     cx.fetch.deadline(cx.budget)
-}
-
-#[cfg(test)]
-mod tests {
-    use super::unfinished;
-    use biomcp_types::Reason;
-
-    /// A read cut off mid-body is a bad reply, not a deadline, and still settles nothing (1431
-    /// review); only MyChem's refusal of the query or its definite miss answers for the name.
-    #[test]
-    fn only_an_answer_for_the_input_lets_another_source_read_the_brand() {
-        for why in [
-            Reason::DeadlineExceeded,
-            Reason::RateLimited,
-            Reason::LocalQuota,
-            Reason::Unavailable,
-            Reason::BadReply,
-            Reason::Tls,
-            Reason::Proxy,
-            Reason::ReplayMiss,
-        ] {
-            assert!(unfinished(why), "{why:?}");
-        }
-        assert!(!unfinished(Reason::Rejected));
-        assert!(!unfinished(Reason::NotFound));
-    }
 }
