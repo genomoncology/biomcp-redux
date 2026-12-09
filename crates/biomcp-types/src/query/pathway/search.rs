@@ -106,6 +106,12 @@ impl PathwaySearch {
     pub fn gene(&self) -> Option<&GeneInput> {
         self.0.gene.as_ref()
     }
+    /// The same search under another gene, such as the approved symbol HGNC gives an alias.
+    pub fn with_gene(&self, gene: GeneInput) -> Self {
+        let mut q = self.clone();
+        q.0.gene = Some(gene);
+        q
+    }
     /// Whether native top-level discovery was selected.
     pub fn top_level(&self) -> bool {
         self.0.top_level

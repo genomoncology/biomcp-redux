@@ -41,7 +41,7 @@
       "expect": {
         "/status": "complete",
         "/result/page/total": 0,
-        "/sources/0/notices/*/message": {
+        "/sources/1/notices/*/message": {
           "includes": "CPIC marks the UGT1A1 and irinotecan (RxNorm:51499) pair provisional; the pair has no CPIC guideline and has no CPIC recommendations."
         }
       },
@@ -62,7 +62,7 @@
       "expect": {
         "/status": "complete",
         "/result/page/total": 0,
-        "/sources/0/notices/*/message": {
+        "/sources/1/notices/*/message": {
           "includes": "CPIC lists no UGT1A1 pair with drug RxNorm:11289 in its pair view. CPIC's pair view excludes pairs that CPIC has removed."
         }
       },

@@ -36,7 +36,10 @@ fn oversized() -> Check {
         },
         |_, _| 4096,
     )?;
-    let (env, stub) = configured(stub, json!({"auto_sync_max_bytes":1024}))?;
+    let (env, stub) = configured(
+        stub,
+        json!({"auto_sync_max_bytes":1024,"disable_sources":["hgnc"]}),
+    )?;
     let get = invoke(&env, words(GET), 4)?;
     let search = invoke(&env, words(SEARCH), 4)?;
     let requests = stub.finish()?;

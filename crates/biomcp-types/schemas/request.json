@@ -1755,7 +1755,7 @@
         },
         "gene": {
           "$ref": "#/$defs/Text",
-          "description": "Cellosaurus variation gene, as the source writes it (for example KRAS)."
+          "description": "Gene symbol, alias or previous symbol (for example KRAS); looked up in HGNC first and matched under the approved symbol."
         },
         "limit": {
           "default": 5,
@@ -2308,7 +2308,7 @@
         },
         "gene": {
           "$ref": "#/$defs/GeneSymbol",
-          "description": "Exact native gene field, without identifier inference."
+          "description": "Gene symbol, alias or previous symbol; looked up in HGNC first and searched under the approved symbol."
         },
         "limit": {
           "default": 5,
@@ -3247,7 +3247,7 @@
               "type": "null"
             }
           ],
-          "description": "Exact gene symbol.\nExact source gene_symbol field, without alias expansion.",
+          "description": "Gene symbol, alias or previous symbol.\nLooked up in HGNC first; GTR gene_symbol is matched under the approved symbol.",
           "x-required-component": "gtr"
         },
         "gene_id": {

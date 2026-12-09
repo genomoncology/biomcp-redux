@@ -98,6 +98,12 @@ impl PgxSearch {
     pub fn gene(&self) -> Option<&GeneSymbol> {
         self.0.gene.as_ref()
     }
+    /// The same search under another gene, such as the approved symbol HGNC gives an alias.
+    pub fn with_gene(&self, gene: GeneSymbol) -> Self {
+        let mut q = self.clone();
+        q.0.gene = Some(gene);
+        q
+    }
     /// Checked dbSNP selector.
     pub fn variant(&self) -> Option<&RsId> {
         self.0.variant.as_ref()
@@ -318,6 +324,12 @@ impl PgxGet {
     /// Checked gene selector.
     pub fn gene(&self) -> &GeneSymbol {
         &self.0.gene
+    }
+    /// The same read under another gene, such as the approved symbol HGNC gives an alias.
+    pub fn with_gene(&self, gene: GeneSymbol) -> Self {
+        let mut q = self.clone();
+        q.0.gene = gene;
+        q
     }
     /// Checked source selector.
     pub fn source(&self) -> PgxSource {

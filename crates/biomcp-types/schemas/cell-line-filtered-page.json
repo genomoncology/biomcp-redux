@@ -330,7 +330,7 @@
         },
         "gene": {
           "$ref": "#/$defs/Reply_Text",
-          "description": "Cellosaurus variation gene, as the source writes it (for example KRAS)."
+          "description": "Gene symbol, alias or previous symbol (for example KRAS); looked up in HGNC first and matched under the approved symbol."
         },
         "limit": {
           "default": 5,

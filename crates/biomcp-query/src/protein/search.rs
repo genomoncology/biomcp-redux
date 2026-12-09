@@ -20,8 +20,32 @@ struct Loaded {
     saved: Saved,
     prior: Option<Pool>,
 }
-/// Walk the retained collection; an invalid pool never silently refetches.
+/// A typed gene is looked up in HGNC before UniProt is asked, by the one rule every gene-taking
+/// command shares (1427): HER2 is searched as ERBB2 and the reply says so; an alias of several
+/// genes, or a failed lookup, leaves the answer `partial`.
 pub(crate) fn search(cx: &Ctx<'_>, q: &ProteinSearch) -> Outcome {
+    let Some(typed) = q.gene() else {
+        return search_named(cx, q);
+    };
+    crate::gene::run_named(
+        cx,
+        typed,
+        biodata::text!("/query/gene"),
+        crate::gene::found,
+        |symbol| search_named(cx, &q.with_gene(symbol.clone())),
+        |gene| {
+            crate::next::Step::run(
+                StepKind::Disambiguate,
+                &[Source::UniProt],
+                Request::SearchProtein(q.restart().with_gene(gene.clone())),
+                cx.fresh,
+            )
+        },
+    )
+}
+
+/// Walk the retained collection; an invalid pool never silently refetches.
+fn search_named(cx: &Ctx<'_>, q: &ProteinSearch) -> Outcome {
     let command = cx.fetch.command_deadline(cx.budget);
     let deadline = command.deadline();
     let mut out = super::empty(

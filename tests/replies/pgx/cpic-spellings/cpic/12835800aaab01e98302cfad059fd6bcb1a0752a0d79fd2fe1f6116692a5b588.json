@@ -1,7 +1,7 @@
 {
   "method": "GET",
   "source": "cpic",
-  "url": "https://api.cpicpgx.org/v1/gene?select=symbol%2Chgncid%2Cncbiid%2Censemblid%2Cclinpgxid%2Clookupmethod%2Cversion&symbol=eq.g6pd&limit=5&offset=0",
+  "url": "https://api.cpicpgx.org/v1/pair_view?select=%2A&genesymbol=eq.G6PD&order=pairid.asc&limit=5&offset=0&cpiclevel=eq.c",
   "exchanges": [
     {
       "fetched": 1792918640,
