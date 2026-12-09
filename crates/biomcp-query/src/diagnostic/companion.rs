@@ -101,6 +101,10 @@ fn spellings(
     total: u64,
 ) -> Option<(String, Option<biomcp_types::SourceOutcome>)> {
     let asked = q.biomarker()?;
+    // Rows answered the question; with HGNC turned off, other spellings are not asked about.
+    if total > 0 && cx.fetch.disabled(Source::Hgnc) {
+        return None;
+    }
     let leg = cx.fetch.leg(&hgnc::SPEC, deadline).fresh(cx.fresh);
     let resolved = named_gene(&leg, asked);
     let report = status::source(Source::Hgnc, leg.finish(), resolved.as_ref().err().copied());
