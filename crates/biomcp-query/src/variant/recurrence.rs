@@ -3,8 +3,8 @@ use biomcp_types::ReplyBody;
 mod matching;
 use crate::{Ctx, Outcome, status};
 
-use biomcp_adapters::{cbioportal, hgnc};
-use biomcp_fetch::{Deadline, Find, KeyKind, RequestError};
+use biomcp_adapters::cbioportal;
+use biomcp_fetch::{Deadline, RequestError};
 use biomcp_types::{
     Reason, Request, Source, SourceNotice, StepKind, VariantRecurrence, VariantRecurrenceQuery,
 };
@@ -37,10 +37,10 @@ fn empty() -> VariantRecurrence {
         },
     }
 }
-fn execute(
-    cx: &Ctx<'_>,
+fn execute<'a>(
+    cx: &Ctx<'a>,
     query: &VariantRecurrenceQuery,
-    deadline: Deadline<'_>,
+    deadline: Deadline<'a>,
     out: &mut Outcome,
 ) -> Result<(), RequestError> {
     if crate::study::blocked(cx, query.study().as_str(), out) {
@@ -64,7 +64,9 @@ fn execute(
         outside_scope(out);
         return Ok(());
     };
-    let gene = gene(cx, query, deadline, out)?;
+    let Some(gene) = gene(cx, query, deadline, out)? else {
+        return Ok(());
+    };
     let leg = cx.fetch.leg(&cbioportal::SPEC, deadline).fresh(cx.fresh);
     let result = cbioportal::cohort(&leg, query)
         .and_then(|cohort| cbioportal::mutations(&leg, query, gene).map(|rows| (cohort, rows)));
@@ -199,34 +201,63 @@ fn identity(
     }
     Err(rejected(spec.source, Reason::Rejected))
 }
-fn gene(
-    cx: &Ctx<'_>,
+/// The cohort's gene by the one HGNC rule (1421): an alias reads its one approved gene; an alias
+/// of several genes reads none and offers each; a failed lookup or unknown name is refused.
+fn gene<'a>(
+    cx: &Ctx<'a>,
     query: &VariantRecurrenceQuery,
-    deadline: Deadline<'_>,
+    mut deadline: Deadline<'a>,
     out: &mut Outcome,
-) -> Result<biodata::NcbiGeneId, RequestError> {
-    let leg = cx.fetch.leg(&hgnc::SPEC, deadline).fresh(cx.fresh);
-    let result = hgnc::lookup(&leg, Find::Exact(KeyKind::Symbol, query.gene().as_str()));
-    out.sources.push(status::source(
-        Source::Hgnc,
-        leg.finish(),
-        result.as_ref().err().copied(),
-    ));
-    let mapped = result?;
-    out.include_refusals(mapped.refusals);
-    out.include_refusals(mapped.refusals);
-    out.problems.extend(mapped.problems);
-    if mapped.value.len() == 1
-        && let Some(id) = mapped.value.first().and_then(|v| v.entrez_id)
-    {
-        return Ok(id);
+) -> Result<Option<biodata::NcbiGeneId>, RequestError> {
+    let mut problems = Vec::new();
+    let named = crate::gene::gene_name(cx, query.gene(), &mut deadline, &mut problems);
+    status::append(&mut out.problems, problems);
+    let found = match &named.name {
+        crate::gene::GeneName::One(gene) => gene.entrez_id,
+        crate::gene::GeneName::Several(genes) => {
+            for gene in genes {
+                out.next.push(crate::next::Step::run(
+                    StepKind::Disambiguate,
+                    &[Source::Cbioportal],
+                    Request::VariantRecurrence(query.with_gene(gene.clone())),
+                    cx.fresh,
+                ));
+            }
+            // No cohort was read: the answer is the candidates, not a failure.
+            status::item(out, true, false, true);
+            named.settle(out, biodata::text!("/query/gene"));
+            return Ok(None);
+        }
+        _ => None,
+    };
+    let failed = matches!(named.name, crate::gene::GeneName::Failed);
+    let skipped = matches!(named.name, crate::gene::GeneName::Skipped);
+    out.sources.push(named.source.unwrap_or_else(|| {
+        biomcp_adapters::registry::outcome(
+            Source::Hgnc,
+            biomcp_types::SourceStatus::Skipped(Some(Reason::Disabled)),
+        )
+    }));
+    if let Some(id) = found {
+        return Ok(Some(id));
     }
-    out.problems.push(matching::problem(
-        Source::Hgnc,
-        query.gene().as_str(),
-        "gene.entrez_id",
-    ));
-    Err(rejected(Source::Hgnc, Reason::Rejected))
+    let reason = if skipped {
+        Reason::Disabled
+    } else if failed {
+        out.sources
+            .iter()
+            .find(|s| s.source == Source::Hgnc)
+            .and_then(|s| s.reason)
+            .unwrap_or(Reason::Unavailable)
+    } else {
+        out.problems.push(matching::problem(
+            Source::Hgnc,
+            query.gene().as_str(),
+            "gene.entrez_id",
+        ));
+        Reason::Rejected
+    };
+    Err(rejected(Source::Hgnc, reason))
 }
 fn rejected(source: Source, reason: Reason) -> RequestError {
     biomcp_fetch::SourceError {

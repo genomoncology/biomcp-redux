@@ -19,8 +19,26 @@ pub(super) fn get<'a>(
     let Some(body) = body.take() else {
         return out;
     };
+    // An alias HGNC gives to several genes leaves one candidate request per gene, none chosen.
+    let several_genes = out.next.iter().any(|step| {
+        matches!(
+            step,
+            Step(
+                StepKind::Disambiguate,
+                Action::Run {
+                    request: Request::SearchVariant(_),
+                    ..
+                },
+                _
+            )
+        )
+    });
     let mut actions = followups(cx, query, &body.items, body.build, &mut out);
-    let mut resolution = classify(&body, &out, &actions);
+    let mut resolution = if several_genes {
+        VariantResolution::Candidates
+    } else {
+        classify(&body, &out, &actions)
+    };
     if resolution == VariantResolution::Resolved && !query.sections().is_empty() {
         if let Some(candidate) = exact_choice(&actions)
             && let Some(exact) = attach(cx, query, candidate, deadline, &mut out)
@@ -38,7 +56,8 @@ pub(super) fn get<'a>(
         ));
     }
     out.next = actions;
-    let unresolved = resolution == VariantResolution::Candidates && !query.sections().is_empty();
+    let unresolved = several_genes
+        || resolution == VariantResolution::Candidates && !query.sections().is_empty();
     status::item(
         &mut out,
         !body.items.is_empty() || resolution == VariantResolution::Candidates,
@@ -46,11 +65,17 @@ pub(super) fn get<'a>(
         unresolved,
     );
     if unresolved && out.status() == Status::Partial {
-        // The asked sections wait for one candidate; `resolution` says so.
+        // The asked sections, or the gene, wait for one candidate; `resolution` says so.
+        out.incomplete
+            .retain(|item| item.at.as_str() != "/query/gene");
         status::missing(
             &mut out,
             biodata::text!("/result/resolution"),
-            Source::MyVariant,
+            if several_genes {
+                Source::Hgnc
+            } else {
+                Source::MyVariant
+            },
             None,
         );
     }
@@ -138,6 +163,10 @@ fn followups(
             fresh,
         } = &step.1
         {
+            if step.0 == StepKind::Disambiguate {
+                actions.extend(gene_choice(query, page, &step.2, *fresh, &mut out.problems));
+                continue;
+            }
             actions.push(Step::run(
                 StepKind::Page,
                 &step.2,
@@ -147,6 +176,24 @@ fn followups(
         }
     }
     actions
+}
+
+/// The same gene-and-change lookup under one of the genes HGNC gives the typed alias.
+fn gene_choice(
+    query: &VariantGet,
+    search: &VariantSearch,
+    sources: &[Source],
+    fresh: bool,
+    problems: &mut Vec<biomcp_types::Problem>,
+) -> Option<Step> {
+    let request = query.with_shorthand_gene(search.gene()?);
+    let request = crate::next::checked(request.ok_or(()), Source::Hgnc, problems)?;
+    Some(Step::run(
+        StepKind::Disambiguate,
+        sources,
+        Request::GetVariant(request),
+        fresh,
+    ))
 }
 
 fn attach<'a>(

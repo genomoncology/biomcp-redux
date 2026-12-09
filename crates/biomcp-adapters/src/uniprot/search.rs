@@ -76,6 +76,23 @@ pub fn gene_candidates(
     })
 }
 
+/// Reviewed human entries whose gene names, synonyms included, hold the exact text, first page
+/// only, for a gene name HGNC does not list (1421).
+pub fn gene_name_entries(
+    leg: &Leg<'_>,
+    symbol: &GeneSymbol,
+) -> Result<Mapped<Vec<ProteinHeader>>, RequestError> {
+    let mapped = search_page(leg, &gene_selector(symbol), None)?;
+    if mapped.refusals == crate::Refusal::Refused {
+        return Err(biomcp_fetch::bad_reply(Source::UniProt, Some(200)));
+    }
+    Ok(Mapped {
+        value: mapped.value.items,
+        refusals: mapped.refusals,
+        problems: mapped.problems,
+    })
+}
+
 fn gene_selector(symbol: &GeneSymbol) -> String {
     format!("gene_exact:{symbol}")
 }

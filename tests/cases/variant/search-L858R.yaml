@@ -21,7 +21,7 @@
         "--offset",
         "1"
       ],
-      "max_bytes": 1248,
+      "max_bytes": 1448,
       "expect": {
         "/schema": "biomcp.variant-page/17",
         "/status": "complete",
@@ -92,7 +92,7 @@
             "total": 2
           }
         },
-        "/sources/0/source": "myvariant",
+        "/sources/1/source": "myvariant",
         "": {
           "omits": [
             "problems"

@@ -6,7 +6,7 @@ steps:
   - run: [search, variant, --gene, CDKN2A, --protein, P3=]
     expect:
       /status: complete
-      /sources/0/source: clinvar
+      /sources/1/source: clinvar
       /page/total: 7
       /page/returned: 0
       /result/items:

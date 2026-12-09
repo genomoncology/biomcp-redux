@@ -222,6 +222,13 @@ impl GwasSearch {
     pub fn gene(&self) -> Option<&GeneSymbol> {
         self.0.gene.as_ref()
     }
+    /// The same search under another gene, such as the approved symbol HGNC gives an alias
+    /// (1421); the page stays where it was.
+    pub fn with_gene(&self, gene: GeneSymbol) -> Self {
+        let mut query = self.clone();
+        query.0.gene = Some(gene);
+        query
+    }
     /// Checked study selector.
     pub fn study(&self) -> Option<&GwasStudyId> {
         self.0.study.as_ref()

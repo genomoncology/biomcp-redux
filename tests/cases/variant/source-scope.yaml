@@ -10,10 +10,10 @@ steps:
       /status: complete
       /page/total: 0
       /result/items: []
-      /sources/0/source: clinvar
-      /sources/0/state: ok
-      /sources/0/count: 0
-      /sources/0/notices/0/message: ClinVar reported zero records for this search.
+      /sources/1/source: clinvar
+      /sources/1/state: ok
+      /sources/1/count: 0
+      /sources/1/notices/0/message: ClinVar reported zero records for this search.
   - run: [get, gene, RNA5SP141, clinvar]
     expect:
       /status: complete
