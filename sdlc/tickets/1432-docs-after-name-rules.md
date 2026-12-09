@@ -19,3 +19,7 @@ Ian, 2026-12-08: "We want the website to be fully done. Make sure we do a full r
 ## Starts from
 
 - Starts from: ticket/0401-refresh-docs-site at 8fc8c49c8, `sdlc/features.md`, the 1425 developer's page list in `sdlc/tickets/1425-docs-launch-fixes.md`, and each ticket above.
+
+## Added 2026-12-09
+
+- The BioData family pages from 1400 are titled "BioData: Drugs" and so on, so site search never shows two pages with the same title (sdlc/plan.md line 16).
