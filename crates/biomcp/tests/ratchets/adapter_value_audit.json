@@ -2085,7 +2085,7 @@
       "site": "spaced_application: id : biodata : : DrugId = compact . parse ( ) . ok ( )",
       "maximum": 1,
       "class": "legitimate_absence",
-      "owner": "drug",
+      "owner": "drug.rs",
       "reason": "Typed text that is no application number once its spaces are removed stays a name and resolves as one (1428)."
     },
     {
@@ -2093,7 +2093,7 @@
       "site": "spaced_application: part | part . with_native_id ( id . clone ( ) ) . ok ( )",
       "maximum": 1,
       "class": "legitimate_absence",
-      "owner": "drug",
+      "owner": "drug.rs",
       "reason": "An application number that cannot form a native request stays a name and resolves as one (1428)."
     }
   ],
