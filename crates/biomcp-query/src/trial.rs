@@ -94,7 +94,8 @@ fn search<'a>(
         return outcome;
     }
     let changed = !expanded.inputs.is_empty() || !widened.notices.is_empty();
-    let sent = send(&leg, query, &widened.query, (gene.as_deref(), conditions), changed);
+    let call = (gene.as_deref(), conditions, changed);
+    let sent = send(&leg, query, &widened.query, call);
     let (result, mut search_notices) = (sent.result, sent.notices);
     let (searched, typed_only) = (&sent.searched, sent.typed_only);
     let rejected = request_rejected(result.as_ref().err());
@@ -167,8 +168,7 @@ fn send(
     leg: &biomcp_fetch::Leg<'_>,
     query: &TrialSearch,
     widened: &TrialSearch,
-    (gene, conditions): (Option<&str>, &[biodata::Text]),
-    changed: bool,
+    (gene, conditions, changed): (Option<&str>, &[biodata::Text], bool),
 ) -> Sent {
     let registered = condition::registered_case(leg, query, (gene, conditions));
     let spell = |q: &TrialSearch| {
@@ -186,9 +186,8 @@ fn send(
     if result.is_ok() {
         notices.extend(registered.notice);
     }
-    let searched = (respelled.clone()).unwrap_or_else(|| {
-        if typed_only { query } else { widened }.clone()
-    });
+    let searched =
+        (respelled.clone()).unwrap_or_else(|| if typed_only { query } else { widened }.clone());
     let next = if changed && !typed_only {
         Some(searched.exact())
     } else {

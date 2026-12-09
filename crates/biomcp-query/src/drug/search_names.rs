@@ -159,14 +159,7 @@ pub(crate) fn resolve<'a>(
             }
             Found::Ambiguous(evidence) => ambiguous = ambiguous.or(Some(evidence)),
             Found::Failed(evidence) => {
-                // MyChem itself failed, as against a reply too long to read whole (1416).
-                let down = evidence.iter().any(|row| {
-                    row.source == DrugSource::Mychem.source()
-                        && matches!(row.state, SourceState::Failed | SourceState::Syncing)
-                });
-                if source == DrugSource::Mychem && down {
-                    unread = Some(super::resolver::UNREAD);
-                }
+                unread = unread.or(mychem_down(source, &evidence));
                 failed.extend(evidence);
             }
             Found::Nothing => {}
@@ -174,6 +167,16 @@ pub(crate) fn resolve<'a>(
         }
     }
     unexpanded(out, input, (failed, ambiguous), guessed.or(disabled))
+}
+
+/// Why MyChem's record read failed, when MyChem itself failed, as against a reply too long to
+/// read whole (1416).
+fn mychem_down(source: DrugSource, evidence: &[SourceOutcome]) -> Option<&'static str> {
+    let down = evidence.iter().any(|row| {
+        row.source == DrugSource::Mychem.source()
+            && matches!(row.state, SourceState::Failed | SourceState::Syncing)
+    });
+    (source == DrugSource::Mychem && down).then_some(super::resolver::UNREAD)
 }
 
 /// The names the resolver settled on for a typed name: the only place a search's drug names are

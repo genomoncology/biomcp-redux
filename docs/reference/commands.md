@@ -1972,7 +1972,7 @@ Options:
 
       --exact-condition[=<exact_condition>]
           Exact condition.
-          ClinicalTrials.gov matches registered condition phrases in each letter case that matching trials register. Support is partial.
+          ClinicalTrials.gov matches registered condition phrases in any letter case trials register. Support is partial.
 
           [default: false]
           [possible values: true, false]
@@ -2120,7 +2120,7 @@ ClinicalTrials.gov only: search registry eligibility text with other variant spe
 - `--distance`: Radius.
 ClinicalTrials.gov only: supply units (mi or km). Value form: string; example: --distance 50mi.
 - `--exact-condition`: Exact condition.
-ClinicalTrials.gov matches registered condition phrases in each letter case that matching trials register. Support is partial. Value form: boolean; example: --exact-condition.
+ClinicalTrials.gov matches registered condition phrases in any letter case trials register. Support is partial. Value form: boolean; example: --exact-condition.
 - `--exact-term`: Exact terms.
 Search typed drug names and variant text as written, without other names or spellings. Value form: boolean; example: --exact-term.
 - `--facility`: Facility.

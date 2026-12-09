@@ -225,15 +225,15 @@ fn registered_spellings(
 }
 
 /// The registry's exact operator matches letter case, while its broad condition search does
-/// not, so the same condition typed in two cases found different trials. On a first exact page,
-/// one broad page shows the spellings matching trials register, equal to the typed text apart
-/// from case, and the exact search covers each of them (1416).
+/// not, so the same condition typed in two cases found different trials. On a first exact page
+/// the exact search also covers the typed text in lower, title and sentence case, and each other
+/// case of it that trials on one broad page register, so either case finds the same trials (1416).
 pub(super) struct Registered {
-    /// The typed and registered spellings, when trials register another.
+    /// The typed spellings and their other letter cases, when there are others.
     pub(super) spellings: Option<Box<[Text]>>,
     /// What the reply says about the spellings searched.
     pub(super) notice: Option<biomcp_types::SourceNotice>,
-    /// The broad page failed, so other letter cases were not searched and the reply is partial.
+    /// The broad page failed, so cases only trials register were not searched: partial.
     pub(super) unread: bool,
 }
 
@@ -242,40 +242,36 @@ pub(super) fn registered_case(
     query: &TrialSearch,
     (gene, conditions): (Option<&str>, &[Text]),
 ) -> Registered {
-    let mut registered = Registered {
-        spellings: None,
-        notice: None,
-        unread: false,
-    };
     let Some(probe) = query.condition_case_probe() else {
-        return registered;
+        return Registered {
+            spellings: None,
+            notice: None,
+            unread: false,
+        };
     };
     let (page, _) = biomcp_adapters::ctgov::search_query(leg, &probe, gene, conditions);
-    let Ok(page) = page else {
-        registered.unread = true;
-        registered.notice = Some(guidance(format!(
-            "{CASE} The broader condition search that shows the spellings trials register \
-             failed, so only the typed spelling was searched."
-        )));
-        return registered;
-    };
     let typed = query.condition();
-    let spellings = case_spellings(typed, &page);
+    let registered = page.as_ref().map_or(&[][..], |page| page.items.as_slice());
+    let spellings = case_spellings(typed, registered);
     let added: Vec<_> = spellings
         .get(typed.len()..)
         .unwrap_or_default()
         .iter()
         .map(|spelling| format!("{:?}", spelling.as_str()))
         .collect();
-    if added.is_empty() {
-        return registered;
+    let unread = page.is_err();
+    let mut message = format!("{CASE} BioMCP also searched {}.", added.join(", "));
+    if unread {
+        message.push_str(
+            " The broader condition search that shows the spellings trials register failed, so \
+             a letter case only trials use may be missing.",
+        );
     }
-    registered.spellings = Some(spellings);
-    registered.notice = Some(guidance(format!(
-        "{CASE} Trials also register it as {}, so BioMCP searched those spellings too.",
-        added.join(", ")
-    )));
-    registered
+    Registered {
+        notice: (!added.is_empty() || unread).then(|| guidance(message)),
+        spellings: (!added.is_empty()).then_some(spellings),
+        unread,
+    }
 }
 
 const CASE: &str = "--exact-condition matches the registered condition in its letter case.";
@@ -303,22 +299,49 @@ fn guidance(message: String) -> biomcp_types::SourceNotice {
     }
 }
 
-/// The typed conditions, then each other letter case of them that a returned row registers, up
-/// to the number of conditions one search takes.
-fn case_spellings(typed: &[Text], page: &biomcp_adapters::ctgov::SearchPage) -> Box<[Text]> {
-    let mut spellings = typed.to_vec();
+/// The typed conditions, then their lower, title and sentence case, then each other letter case
+/// of them that a returned row registers, up to the number of conditions one search takes.
+fn case_spellings(typed: &[Text], rows: &[biomcp_types::TrialHeader]) -> Box<[Text]> {
     let wanted: Vec<_> = typed.iter().map(|t| t.as_str().to_lowercase()).collect();
-    for registered in page.items.iter().flat_map(|row| &row.conditions.items) {
+    let forms = typed.iter().flat_map(|text| letter_cases(text.as_str()));
+    let registered = rows
+        .iter()
+        .flat_map(|row| &row.conditions.items)
+        .filter(|registered| wanted.contains(&registered.as_str().to_lowercase()))
+        .cloned();
+    let mut spellings = typed.to_vec();
+    for spelling in forms.chain(registered) {
         if spellings.len() >= CONDITION_ALTERNATIVES {
             break;
         }
-        if wanted.contains(&registered.as_str().to_lowercase())
-            && !spellings.iter().any(|known| known == registered)
-        {
-            spellings.push(registered.clone());
+        if !spellings.contains(&spelling) {
+            spellings.push(spelling);
         }
     }
     spellings.into()
+}
+
+/// The text in lower case, in title case and in sentence case.
+fn letter_cases(text: &str) -> impl Iterator<Item = Text> {
+    let lower = text.to_lowercase();
+    let mut title = String::with_capacity(lower.len());
+    let mut start = true;
+    for c in lower.chars() {
+        if start {
+            title.extend(c.to_uppercase());
+        } else {
+            title.push(c);
+        }
+        start = c.is_whitespace();
+    }
+    let mut chars = lower.chars();
+    let sentence: String = chars
+        .next()
+        .map(|first| first.to_uppercase().chain(chars).collect())
+        .unwrap_or_default();
+    [lower, title, sentence]
+        .into_iter()
+        .filter_map(|form| Text::new(&form).ok())
 }
 
 /// The most conditions one search takes.
