@@ -31,19 +31,6 @@ pub(super) fn get<'a>(
     };
     let ids: Vec<_> = found.rows.value.iter().filter_map(variation).collect();
     let settled = found.matched == NameMatch::Named;
-    let message = |id: &biodata::ClinVarVariationId| {
-        if settled {
-            format!(
-                "ClinVar files {name} for {gene} under one variant, {id}; this answer is that \
-                 record."
-            )
-        } else {
-            format!(
-                "ClinVar's text search finds one {gene} variant for {name}, {id}, but does not \
-                 list {name} among its names, so it is offered, not chosen."
-            )
-        }
-    };
     let mut unbuilt = Vec::new();
     if let [id] = ids.as_slice()
         && let Some(mut exact) = named(
@@ -52,7 +39,7 @@ pub(super) fn get<'a>(
             *id,
             deadline,
             &mut source,
-            message(id),
+            one(settled, gene, name, *id),
             &mut unbuilt,
         )
     {
@@ -77,18 +64,7 @@ pub(super) fn get<'a>(
          variant and its ClinVar ID.",
         ids.len()
     ));
-    let steps: Vec<_> = ids
-        .iter()
-        .filter_map(|id| candidate(query, *id, &mut unbuilt))
-        .map(|q| {
-            Step::run(
-                StepKind::Disambiguate,
-                &[Source::ClinVar],
-                Request::GetVariant(q),
-                false,
-            )
-        })
-        .collect();
+    let steps = choices(query, &ids, &mut unbuilt);
     let mut out = card(
         query,
         VariantResolution::Candidates,
@@ -296,6 +272,39 @@ fn named<'a>(
     };
     exact.body = super::reply(query, card, &exact.sources, None);
     Some(exact)
+}
+
+/// The notice for one ClinVar record: chosen when it carries the name, offered otherwise.
+fn one(settled: bool, gene: &GeneSymbol, name: &str, id: biodata::ClinVarVariationId) -> String {
+    if settled {
+        format!(
+            "ClinVar files {name} for {gene} under one variant, {id}; this answer is that record."
+        )
+    } else {
+        format!(
+            "ClinVar's text search finds one {gene} variant for {name}, {id}, but does not list \
+             {name} among its names, so it is offered, not chosen."
+        )
+    }
+}
+
+/// One step per candidate, each a lookup by its ClinVar ID.
+fn choices(
+    query: &VariantGet,
+    ids: &[biodata::ClinVarVariationId],
+    unbuilt: &mut Vec<biomcp_types::Problem>,
+) -> Vec<Step> {
+    ids.iter()
+        .filter_map(|id| candidate(query, *id, unbuilt))
+        .map(|q| {
+            Step::run(
+                StepKind::Disambiguate,
+                &[Source::ClinVar],
+                Request::GetVariant(q),
+                false,
+            )
+        })
+        .collect()
 }
 
 /// The lookup by ClinVar ID for one candidate; one that cannot be built is a reply problem.
