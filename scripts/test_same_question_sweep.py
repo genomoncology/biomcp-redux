@@ -280,6 +280,11 @@ class SameQuestionSweep(unittest.TestCase):
             self.assertEqual(len(lines), 1)
             self.assertEqual({key: value for key, value in json.loads(lines[0][8:]).items() if key != 'seconds'},
                              {'sync': 'gtr', 'exit': 0})
+            # A failed sync says why, so its unsettled groups are explained.
+            failed = {'sources': [{'reason': 'deadline-exceeded', 'notices': [{'message': 'stopped'}]}]}
+            binary.write_text(f"#!/bin/sh\necho '{json.dumps(failed)}'\nexit 4\n")
+            line = json.loads(sweep_script.sync_catalogs(str(binary), home, sweep)[0][8:])
+            self.assertEqual((line['exit'], line['why']), (4, 'deadline-exceeded stopped'))
             path = Path(folder) / 'sweep.json'
             path.write_text(json.dumps({'g': {'agree': 'total', 'sync': 'gtr', 'ways': [['a'], ['b']]}}))
             with self.assertRaises(SystemExit):

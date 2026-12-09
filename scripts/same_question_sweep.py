@@ -44,7 +44,7 @@ that does draw one leaves its group unsettled, not failed.
 
 A group that reads a local catalog names it, as "sync": ["gtr"]; before any way runs, the sweep
 syncs each named catalog once, with default settings, into the home every way shares, and prints
-one `SQ-SYNC` line with its exit and seconds. A failed sync leaves its groups' ways failed, so
+one `SQ-SYNC` line with its exit and seconds, and for a failed sync its reason. A failed sync leaves its groups' ways failed, so
 they stay unsettled (1429: without the sync, GTR's ways only offered `sync gtr`). --record gives
 each group its own home and records no sync, so it skips them.
 
@@ -174,9 +174,21 @@ def sync_catalogs(binary, home, sweep):
     for bundle in sorted({name for group in sweep.values() for name in group.get('sync', ())}):
         started = time.monotonic()
         done = subprocess.run([binary, 'sync', bundle], env=environment(home), capture_output=True, text=True)
-        lines.append('SQ-SYNC ' + json.dumps({'sync': bundle, 'exit': done.returncode,
-                                              'seconds': round(time.monotonic() - started, 1)}))
+        line = {'sync': bundle, 'exit': done.returncode, 'seconds': round(time.monotonic() - started, 1)}
+        if done.returncode:
+            line['why'] = sync_failure(done.stdout, done.stderr)
+        lines.append('SQ-SYNC ' + json.dumps(line))
     return lines
+
+
+def sync_failure(stdout, stderr):
+    """A failed sync's reason and first notice, or the start of its output when it has none."""
+    try:
+        source = (json.loads(stdout).get('sources') or [{}])[0]
+        notices = source.get('notices') or [{}]
+        return ' '.join(str(part) for part in (source.get('reason'), notices[0].get('message')) if part)
+    except (ValueError, AttributeError, TypeError, IndexError):
+        return (stdout or stderr).strip()[:300]
 
 
 def run_group(binary, home, name, ways, record=None, gates=None):
