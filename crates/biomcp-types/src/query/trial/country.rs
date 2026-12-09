@@ -63,7 +63,10 @@ pub fn near(value: &str) -> Vec<&'static str> {
             .chars()
             .map(|c| if c.is_alphanumeric() { c } else { ' ' })
             .collect();
-        format!(" {} ", spaced.split_whitespace().collect::<Vec<_>>().join(" "))
+        format!(
+            " {} ",
+            spaced.split_whitespace().collect::<Vec<_>>().join(" ")
+        )
     };
     let typed = words(value);
     if typed.trim().is_empty() || NAMES.lines().any(|name| name == value) {
@@ -96,4 +99,3 @@ pub(super) fn schema(_: &mut schemars::SchemaGenerator) -> schemars::Schema {
         "items": {"type": "string", "enum": values}
     })
 }
-

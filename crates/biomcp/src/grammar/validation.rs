@@ -65,7 +65,12 @@ fn near(verb: &str, entity: &str, name: &str, value: &Value) -> Option<Box<[biod
         return None;
     }
     let mut labels: Vec<&str> = Vec::new();
-    for given in value.get(name)?.as_array()?.iter().filter_map(Value::as_str) {
+    for given in value
+        .get(name)?
+        .as_array()?
+        .iter()
+        .filter_map(Value::as_str)
+    {
         for label in biomcp_types::country_near(given) {
             if !labels.contains(&label) {
                 labels.push(label);
