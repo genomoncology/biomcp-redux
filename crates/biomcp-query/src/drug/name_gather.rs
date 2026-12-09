@@ -1,11 +1,12 @@
 //! Gather drug names for searches that widen multiple typed names.
 use super::name_fit::openfda;
-use super::search_names::{bounded, resolve};
+use super::search_names::{Resolved, UNFINISHED, bounded, record_evidence, resolve, stated};
 use crate::{Ctx, Outcome, status};
 use biodata::Text;
 use biomcp_fetch::Deadline;
 use biomcp_types::{
-    ReplyData, SearchName, Source, SourceNotice, SourceOutcome, SourceState, Status,
+    DrugSource, ReplyData, SearchName, Source, SourceNotice, SourceOutcome, SourceState,
+    SourceStatus, Status,
 };
 
 /// What the lookups for a search's typed names found, kept for its later pages.
@@ -173,5 +174,71 @@ pub(crate) fn unfinished_lookup(out: &mut Outcome, failed: bool) {
         Some((source, index, notice)) => unfinished(out, source, index, notice),
         None if out.status() != Status::Failed => status::item(out, true, false, true),
         None => {}
+    }
+}
+
+/// Why the term stayed as typed: the caller disabled MyChem, the drug-name source (1416).
+const SOURCE_OFF: &str = "name source disabled";
+
+/// Say why the term stayed as typed, when a source failed or stated several structures, and
+/// why the record read did not settle, when it did not.
+pub(super) fn unexpanded(
+    out: &mut Outcome,
+    input: &Text,
+    (mut failed, ambiguous): (Vec<SourceOutcome>, Option<Vec<SourceOutcome>>),
+    guessed: Option<&'static str>,
+) -> Resolved {
+    let typed = vec![input.clone()];
+    if !failed.is_empty() || (guessed.is_some() && ambiguous.is_none()) {
+        if failed.is_empty() {
+            // The phrase read settled nothing either; the record read's row carries the notice.
+            failed.push(biomcp_adapters::registry::outcome(
+                DrugSource::Mychem.source(),
+                SourceStatus::Failed(guessed.map(super::resolver::guess_reason)),
+            ));
+        }
+        skip_failed(&mut failed);
+        let off = guessed == Some(super::resolver::DISABLED) && ambiguous.is_none();
+        let message = if off {
+            "MyChem, the drug-name source, is disabled, so names were not expanded; searched \
+             only the typed term. Records under the drug's other names may be missing."
+                .to_owned()
+        } else {
+            let mut message = "Drug-name lookups did not finish, so names were not expanded; \
+                       searched only the typed term. Records under the drug's other names \
+                       may be missing; repeat the search to retry the lookup."
+                .to_owned();
+            message.push_str(&super::resolver::guess_note(guessed));
+            message
+        };
+        record_evidence(out, failed, input, &typed, message);
+        return Resolved {
+            names: Vec::new(),
+            failed: true,
+            unsettled: Some(if off { SOURCE_OFF } else { UNFINISHED }),
+            left_out: Vec::new(),
+        };
+    }
+    if let Some(evidence) = ambiguous {
+        let mut message = "The name matches more than one drug structure; \
+                       searched the typed term without expansion."
+            .to_owned();
+        message.push_str(&super::resolver::guess_note(guessed));
+        record_evidence(out, evidence, input, &typed, message);
+        return Resolved {
+            names: stated(typed),
+            failed: false,
+            unsettled: Some("name fits several drugs"),
+            left_out: Vec::new(),
+        };
+    }
+    Resolved::default()
+}
+
+fn skip_failed(evidence: &mut [SourceOutcome]) {
+    for source in evidence {
+        if source.state == SourceState::Failed {
+            source.set_status(SourceStatus::Skipped(source.reason));
+        }
     }
 }

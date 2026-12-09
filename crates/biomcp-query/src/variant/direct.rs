@@ -90,7 +90,9 @@ pub(super) fn get(
     if let Some(refused) = super::civic::mismatch(query, &candidates, &sources, None) {
         return refused;
     }
-    let (resolution, status) = if !incomplete && super::civic::absent_profile(query, &candidates) {
+    let absent = super::civic::absent_profile(query, &candidates)
+        || super::assertions::absent_variation(query, &candidates);
+    let (resolution, status) = if !incomplete && absent {
         (
             VariantResolution::Absent,
             crate::status::item_status(false, false, false),

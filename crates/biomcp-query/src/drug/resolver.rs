@@ -90,7 +90,10 @@ fn joined(record: Found, rows: Found) -> Found {
 }
 
 /// Why names came from the fallback: get drug's record read failed (1420 review).
-const UNREAD: &str = "name lookup failed";
+pub(super) const UNREAD: &str = "name lookup failed";
+/// Why names came from the fallback: the caller disabled MyChem, which holds get drug's
+/// record (1416).
+pub(super) const DISABLED: &str = "drug record source is disabled";
 /// Why names came from the fallback in a replay: the record read has no recorded reply. Only
 /// replay reaches this, and the case runner fails any step whose reply says it, so a recorded
 /// case cannot pass on the fallback's names unnoticed (1420 review).
@@ -98,7 +101,7 @@ const UNRECORDED: &str = "name lookup has no recorded record read";
 
 /// Whether a lookup notice says its names are the fallback's guess.
 pub(crate) fn guessed(message: &str) -> bool {
-    [GUESSED, UNREAD, UNRECORDED]
+    [GUESSED, UNREAD, UNRECORDED, DISABLED]
         .iter()
         .any(|why| message.contains(why))
 }
@@ -108,6 +111,7 @@ pub(super) fn guess_reason(note: &str) -> Reason {
     match note {
         GUESSED => Reason::DeadlineExceeded,
         UNRECORDED => Reason::ReplayMiss,
+        DISABLED => Reason::Disabled,
         _ => Reason::Unavailable,
     }
 }
