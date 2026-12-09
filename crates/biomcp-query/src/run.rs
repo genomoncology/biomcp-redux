@@ -59,7 +59,7 @@ pub fn run_with_arm_projection(
         Request::SearchAuthor(q) => crate::author::search(cx, q),
         Request::GetAuthor(q) => crate::author::get(cx, q),
         Request::CellLineAssayCount(q) => crate::cell_line::assay_count(cx, q),
-        Request::SearchCellLine(q) => crate::cell_line::search(cx, q),
+        Request::SearchCellLine(q) => crate::cell_line::search_gene(cx, q),
         Request::GetCellLine(q) => crate::cell_line::get(cx, q),
         Request::GetGwasAssociation(q) => crate::gwas::get(cx, &q.clone().into()),
         Request::GetGwasStudy(q) => crate::gwas::get(cx, &q.clone().into()),
@@ -88,7 +88,7 @@ pub fn run_with_arm_projection(
         Request::SearchPgx(query) => crate::pgx::search(cx, query),
         Request::GetPgx(query) => crate::pgx::get(cx, query),
         Request::GetPgxAnnotation(query) => crate::pgx::annotation(cx, query),
-        Request::SearchDiagnostic(q) => crate::diagnostic::search(cx, q),
+        Request::SearchDiagnostic(q) => crate::diagnostic::search_gene(cx, q),
         Request::GetDiagnostic(q) => crate::diagnostic::get(cx, q),
         Request::SearchAdverseEvent(query) => crate::adverse_event::search_command(cx, query),
         Request::GetAdverseEvent(q) if q.source() == biomcp_types::AdverseEventSource::Maude => {

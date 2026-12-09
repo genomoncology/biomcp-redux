@@ -21,7 +21,7 @@ steps:
     expect:
       /status: complete
       /result: {omits: [diplotypes]}
-      /sources/0/notices/*/message:
+      /sources/1/notices/*/message:
         includes: 'CPIC diplotype spelling not found for CYP2C19. Examples: *1/*1, *1/*2, *2/*2.'
     max_bytes: 907
   - run: [get, pgx, --gene, G6PD, --source, cpic]
@@ -45,5 +45,5 @@ steps:
   - run: [get, pgx, --gene, BRAF, --source, cpic]
     expect:
       /status: complete
-      /sources/0/notices/*/message:
+      /sources/1/notices/*/message:
         includes: CPIC has no gene record for BRAF.

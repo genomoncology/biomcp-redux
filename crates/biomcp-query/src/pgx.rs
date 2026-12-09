@@ -1,4 +1,5 @@
 //! CPIC retrieval preserves source contexts and performs no clinical inference.
+use biomcp_types::Paged;
 use biomcp_types::ReplyBody;
 mod annotations;
 mod annotations_record;
@@ -16,8 +17,27 @@ use biomcp_types::{
     SourceOutcome, SourceState,
 };
 pub(crate) use search::search;
-/// Read one explicit card or section with the same source policy on every path.
+/// Read one explicit card or section with the same source policy on every path. The gene is
+/// looked up in HGNC first, by the one rule every gene-taking command shares (1427).
 pub(crate) fn get(cx: &Ctx<'_>, query: &PgxGet) -> Outcome {
+    crate::gene::run_named(
+        cx,
+        query.gene(),
+        biodata::text!("/query/gene"),
+        crate::gene::found,
+        |symbol| get_named(cx, &query.with_gene(symbol.clone())),
+        |gene| {
+            crate::next::Step::run(
+                biomcp_types::StepKind::Disambiguate,
+                &[query.source().source()],
+                Request::GetPgx(query.restart().with_gene(gene.clone())),
+                cx.fresh,
+            )
+        },
+    )
+}
+
+fn get_named(cx: &Ctx<'_>, query: &PgxGet) -> Outcome {
     if query.source() == PgxSource::Clinpgx {
         return annotations::get(cx, query);
     }

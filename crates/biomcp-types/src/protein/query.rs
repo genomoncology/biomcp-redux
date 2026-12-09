@@ -124,6 +124,12 @@ impl ProteinSearch {
     pub fn gene(&self) -> Option<&GeneSymbol> {
         self.0.gene.as_ref()
     }
+    /// The same search under another gene, such as the approved symbol HGNC gives an alias.
+    pub fn with_gene(&self, gene: GeneSymbol) -> Self {
+        let mut q = self.clone();
+        q.0.gene = Some(gene);
+        q
+    }
     /// Explicit reviewed scope.
     pub fn reviewed(&self) -> bool {
         self.0.reviewed

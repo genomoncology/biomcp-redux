@@ -3,12 +3,53 @@ use super::{finish, names, next, page_info};
 use crate::{Ctx, Outcome, status};
 use biomcp_adapters::{clinpgx, cpic};
 use biomcp_fetch::Leg;
+use biomcp_types::Paged;
 use biomcp_types::{
     PgxDiscovery, PgxHeader, PgxPage, PgxSearch, PgxSearchHeader, PgxSource, PgxTotalKind,
     ReplyBody, Request, Source, Status,
 };
 
+/// A typed gene is looked up in HGNC before CPIC is asked, by the one rule every gene-taking
+/// command shares (1427): HER2 is searched as ERBB2 and the reply says so; an alias of several
+/// genes, or a failed lookup, leaves the answer `partial`.
 pub(crate) fn search(cx: &Ctx<'_>, query: &PgxSearch) -> Outcome {
+    let Some(typed) = query.gene() else {
+        return search_named(cx, query);
+    };
+    crate::gene::run_named(
+        cx,
+        typed,
+        biodata::text!("/query/gene"),
+        |out| {
+            crate::gene::found(out)
+                && match &out.body {
+                    biomcp_types::ReplyData::PgxPage {
+                        body: Some(body), ..
+                    } => body.page.total > 0,
+                    biomcp_types::ReplyData::PgxDiscovery {
+                        body:
+                            Some(
+                                PgxDiscovery::Pairs { page, .. }
+                                | PgxDiscovery::Clinical { page, .. },
+                            ),
+                        ..
+                    } => page.total > 0,
+                    _ => true,
+                }
+        },
+        |symbol| search_named(cx, &query.with_gene(symbol.clone())),
+        |gene| {
+            crate::next::Step::run(
+                biomcp_types::StepKind::Disambiguate,
+                &[query.source().source()],
+                Request::SearchPgx(query.restart().with_gene(gene.clone())),
+                cx.fresh,
+            )
+        },
+    )
+}
+
+fn search_named(cx: &Ctx<'_>, query: &PgxSearch) -> Outcome {
     let command = cx.fetch.command_deadline(cx.budget);
     let deadline = command.deadline();
     let source = query.source();

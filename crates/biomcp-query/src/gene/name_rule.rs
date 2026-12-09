@@ -69,6 +69,68 @@ impl NamedGene {
     }
 }
 
+/// Run a command that takes one gene by the rule (1427): look the typed name up first, run the
+/// command for the gene it names (or the name as typed), offer one step per gene when the name
+/// is an alias of several, and settle the reply. `at` is where the reply echoes the typed gene.
+///
+/// A source can still list a gene under a name HGNC has retired, as CPIC lists GBA1 as GBA. When
+/// the approved symbol finds nothing (`found` says no) and the typed name is another HGNC name
+/// of the same one gene, the typed name is tried too, and the reply says which name answered.
+pub(crate) fn run_named(
+    cx: &Ctx<'_>,
+    typed: &GeneSymbol,
+    at: biodata::Text,
+    found: impl Fn(&Outcome) -> bool,
+    run: impl Fn(&GeneSymbol) -> Outcome,
+    offer: impl Fn(&GeneSymbol) -> crate::next::Step,
+) -> Outcome {
+    let command = cx.fetch.command_deadline(cx.budget);
+    let mut deadline = command.deadline();
+    let mut problems = Vec::new();
+    let mut named = gene_name(cx, typed, &mut deadline, &mut problems);
+    command.finish(deadline.remaining());
+    let mut out = run(named.symbol(typed));
+    if let GeneName::One(gene) = &named.name
+        && !gene.symbol.as_str().eq_ignore_ascii_case(typed.as_str())
+        && !found(&out)
+    {
+        let again = run(typed);
+        if found(&again) {
+            if let Some(source) = named.source.as_mut() {
+                source.notices.retain(|notice| {
+                    !matches!(notice, biomcp_types::SourceNotice::RequestGuidance { .. })
+                });
+                source.guide(format!(
+                    "{typed} is another HGNC name of {}; the source lists nothing under {} and \
+                     lists the gene as {typed}, so this answer is for {typed} as typed.",
+                    gene.symbol, gene.symbol
+                ));
+            }
+            out = again;
+        }
+    }
+    status::append(&mut out.problems, problems);
+    if let GeneName::Several(genes) = &named.name {
+        out.next.splice(0..0, genes.iter().map(offer));
+        // A source that knows no gene by the typed name finds nothing or refuses it; the answer
+        // is then the candidates, not a failure or an absence.
+        if matches!(
+            out.status(),
+            biomcp_types::Status::Failed | biomcp_types::Status::Absent
+        ) {
+            status::item(&mut out, true, false, true);
+        }
+    }
+    named.settle(&mut out, at);
+    out
+}
+
+/// Whether a reply holds anything: not absent, and a counted page counts some rows.
+pub(crate) fn found(out: &Outcome) -> bool {
+    out.status() != biomcp_types::Status::Absent
+        && out.page.as_ref().is_none_or(|page| page.total > 0)
+}
+
 /// Look a typed gene name up in HGNC once, before any source is asked.
 pub(crate) fn gene_name<'a>(
     cx: &Ctx<'a>,

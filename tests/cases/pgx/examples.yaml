@@ -18,8 +18,8 @@
         "/query/gene": "DPYD",
         "/query/source": "cpic"
       },
-      "max_bytes": 933,
-      "max_tokens": 233
+      "max_bytes": 942,
+      "max_tokens": 236
     },
     {
       "run": [
@@ -39,7 +39,7 @@
         "/query/gene": "DPYD",
         "/query/source": "cpic"
       },
-      "max_bytes": 995
+      "max_bytes": 1004
     },
     {
       "run": [
@@ -55,7 +55,7 @@
         "/query/gene": "DPYD",
         "/query/source": "cpic"
       },
-      "max_bytes": 1000
+      "max_bytes": 1009
     },
     {
       "run": [
@@ -75,7 +75,7 @@
         "/query/source": "cpic",
         "/result/diplotypes/0/diplotype": "c.1905+1G>A (*2A)/Reference"
       },
-      "max_bytes": 907
+      "max_bytes": 916
     },
     {
       "run": [
@@ -91,9 +91,10 @@
       "expect": {
         "/status": "complete",
         "/sources": {
-          "count": 1
+          "count": 2
         },
-        "/sources/0/source": "cpic",
+        "/sources/0/source": "hgnc",
+        "/sources/1/source": "cpic",
         "/next": {
           "count": 2
         },

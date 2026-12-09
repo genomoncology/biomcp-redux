@@ -107,6 +107,19 @@ fn reviewed_absence(entry: &Site) -> bool {
             .any(|(path, site)| *path == entry.path && *site == entry.site)
 }
 const REVIEWED_ABSENCES: &[(&str, &str)] = &[
+    // 1427: a typed gene that is not a gene symbol is read as typed, as before the rule.
+    (
+        "crates/biomcp-query/src/cell_line/mod.rs",
+        "search_gene: . parse : : < biodata : : GeneSymbol > ( ) . ok ( )",
+    ),
+    (
+        "crates/biomcp-query/src/pathway/search.rs",
+        "search: . parse : : < biodata : : GeneSymbol > ( ) . ok ( )",
+    ),
+    (
+        "crates/biomcp-query/src/study/get.rs",
+        "get: . parse : : < biodata : : GeneSymbol > ( ) . ok ( )",
+    ),
     // 1421: a name that is not a gene symbol is never a UniProt gene-name synonym, and an
     // accession that is not shaped like a symbol is never read as a gene.
     (

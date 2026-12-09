@@ -113,6 +113,14 @@ impl CellLineSearchCommand {
     pub fn gene(&self) -> Option<&Text> {
         self.0.gene.as_ref()
     }
+    /// The same search under another gene, such as the approved symbol HGNC gives an alias.
+    pub fn with_gene(&self, gene: &biodata::GeneSymbol) -> Self {
+        let mut q = self.clone();
+        if let Ok(text) = Text::new(gene.as_str()) {
+            q.0.gene = Some(text);
+        }
+        q
+    }
     /// Mutation terms in the source's spelling: literal text, then the parsed protein change.
     pub fn mutation_terms(&self) -> Vec<Text> {
         let protein = self.0.protein.as_ref().and_then(|protein| {

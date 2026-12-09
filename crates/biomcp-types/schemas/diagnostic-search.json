@@ -273,7 +273,7 @@
           "type": "null"
         }
       ],
-      "description": "Exact gene symbol.\nExact source gene_symbol field, without alias expansion.",
+      "description": "Gene symbol, alias or previous symbol.\nLooked up in HGNC first; GTR gene_symbol is matched under the approved symbol.",
       "x-required-component": "gtr"
     },
     "gene_id": {
