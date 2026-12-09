@@ -416,14 +416,16 @@ fn archived(vcv: Option<biodata::VcvId>) -> Option<biomcp_types::SourceRecord> {
 /// A ClinVar Variation ID whose ClinVar section found no archive names no variation, so the
 /// reply is absent, as the same ID without a section is (1416).
 pub(super) fn absent_variation(query: &VariantGet, candidates: &[VariantHeader]) -> bool {
-    matches!(query.input().namespace(), biomcp_types::VariantNamespace::ClinVar)
-        && matches!(
-            candidates
-                .first()
-                .and_then(|candidate| candidate.sections.as_ref())
-                .and_then(|sections| sections.clinvar.as_ref()),
-            Some(Section::Empty { record: None, .. })
-        )
+    matches!(
+        query.input().namespace(),
+        biomcp_types::VariantNamespace::ClinVar
+    ) && matches!(
+        candidates
+            .first()
+            .and_then(|candidate| candidate.sections.as_ref())
+            .and_then(|sections| sections.clinvar.as_ref()),
+        Some(Section::Empty { record: None, .. })
+    )
 }
 
 pub(super) fn page(

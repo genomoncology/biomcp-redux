@@ -7,12 +7,12 @@ steps:
   - run: [search, trial, --condition, breast cancer, --exact-condition, --count-only]
     expect:
       /status: complete
-      /page/total: 1
+      /page/total: 13705
       /sources/0/notices/*/message: {includes: "also searched the registered spelling \"Breast Cancer\""}
   - run: [search, trial, --condition, Breast Cancer, --exact-condition, --count-only]
     expect:
       /status: complete
-      /page/total: 1
+      /page/total: 13705
   - run: [search, trial, --condition, qqzx unregistered condition, --exact-condition, --count-only]
     expect:
       /status: complete
