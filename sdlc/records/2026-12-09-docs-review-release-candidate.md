@@ -147,7 +147,7 @@ No page asks for or promises clinical review except `ROADMAP.md`.
 - **CITATION.cff**: version 1.0.0, no `date-released`. **CHANGELOG.md**: heading `## 1.0.0` with no date. Main's `docs/development.md` says the tag workflow refuses a release without both.
 - **Privacy** (`biomcp-hosting/src/pages/privacy.html`): "Effective December 8, 2026"; operator "GenomOncology LLC"; runs on AWS us-east-1; sign-in through Stytch with Google; operational logs kept 30 days; "not intended for anyone under 16"; address "GenomOncology LLC, 1138 West 9th Street, Suite 400, Cleveland, OH 44113".
 - **Terms** (`terms.html`): "Effective December 8, 2026"; minimum age 16; "Ohio law governs these terms. Disputes will be resolved by binding arbitration in Cuyahoga County, Ohio, under JAMS Streamlined Rules"; same address; restricted mode stated.
-- **Support** (`support.html`): "Monday to Friday, 9 a.m. to 5 p.m. US Eastern, excluding US holidays… best effort". The technical contact shown is `support_email` from `config/service.json`, currently `ian@genomoncology.com`, while the plugin marketplace file gives `support@genomoncology.com`.
+- **Support** (`support.html`): "Monday to Friday, 9 a.m. to 5 p.m. US Eastern, excluding US holidays… best effort". The technical contact shown is `support_email` from `config/service.json`, currently a personal work address, while the plugin marketplace file gives `support@genomoncology.com`.
 
 ## 5. Understandable: the first-run path
 
