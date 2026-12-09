@@ -318,5 +318,10 @@ fn a_drug_search_sent_unresolved_outside_the_resolver_is_rejected() -> Check {
     ] {
         proof_support::rejects(path, planted, rule)?;
     }
-    Ok(())
+    // A file that is not a reviewed caller of the resolver's escape cannot reach it either.
+    proof_support::rejects(
+        "crates/biomcp-query/src/trial/site_count.rs",
+        "fn send(query: TrialSearch) -> ResolvedSearch<TrialSearch> { crate::drug::search_names::typed_search(query) }",
+        "only reviewed callers send a search as typed",
+    )
 }
