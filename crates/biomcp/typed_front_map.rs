@@ -294,6 +294,11 @@ pub(crate) fn placement(command: &str) -> Option<(&'static str, &'static str)> {
     })
 }
 
+/// Sources asked only to follow an ID to its current form, never answering on their own: dbSNP
+/// gives the rsID a merged one now names (1417). The first-read map lists where each tool's
+/// answers come from, so it leaves them out; help and the command docs still name them.
+const FOLLOW_ONLY: [&str; 1] = ["dbsnp"];
+
 pub(crate) fn generate(
     commands: &[(&str, &str, &str)],
     schemas: &BTreeMap<String, String>,
@@ -307,7 +312,9 @@ pub(crate) fn generate(
             command_name(verb, entity),
             command_sources(verb, entity, &schema)
                 .into_iter()
-                .filter(|source| !excluded.contains(source))
+                .filter(|source| {
+                    !excluded.contains(source) && !FOLLOW_ONLY.contains(&source.as_str())
+                })
                 .collect(),
         );
     }

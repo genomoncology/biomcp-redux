@@ -39,10 +39,22 @@ pub(super) fn load(
         restart(q, out, mismatch);
         return Ok(None);
     }
-    let result = uniprot::lookup(&leg, q.accession());
+    let mut result = uniprot::lookup(&leg, q.accession());
     let error = result.as_ref().err().copied();
     out.sources
         .push(status::source(Source::UniProt, leg.finish(), error));
+    // Only an accession UniProt does not hold may be a gene symbol; one it holds outside the
+    // reviewed human set keeps its refusal.
+    let missing = match &result {
+        Ok(uniprot::Lookup::Outside(_)) => false,
+        Ok(uniprot::Lookup::Card(mapped)) => {
+            mapped.value.is_none() && mapped.refusals != biomcp_adapters::Refusal::Refused
+        }
+        Err(_) => false,
+    };
+    if missing && let Some(found) = super::super::symbol_entry(cx, deadline, q.accession(), out) {
+        result = found;
+    }
     let mapped = match result? {
         uniprot::Lookup::Card(mapped) => mapped,
         uniprot::Lookup::Outside(scope) => {
@@ -59,6 +71,7 @@ pub(super) fn load(
         return Ok(None);
     };
     if let Some(notice) = super::super::merge_notice(q.accession(), &entry.header.protein.accession)
+        && !missing
         && let Some(source) = out.sources.last_mut()
     {
         source.guide(notice);

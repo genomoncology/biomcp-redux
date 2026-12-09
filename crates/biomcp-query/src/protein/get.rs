@@ -223,11 +223,24 @@ fn ids(
     out: &mut Outcome,
     protein: &mut ProteinReads,
 ) -> Result<Vec<UniProtIsoform>, (Source, RequestError)> {
-    let ProteinInput::Gene(symbol) = input else {
-        return Ok(match input {
-            ProteinInput::Accession(id) => vec![id.clone()],
-            _ => Vec::new(),
-        });
+    let symbol = match input {
+        ProteinInput::Gene(symbol) => symbol,
+        ProteinInput::Accession(id) => return Ok(vec![id.clone()]),
+        ProteinInput::EntryName(name) => {
+            protein.asked = true;
+            let mapped =
+                uniprot::entry_name(leg, name.as_str()).map_err(|e| (Source::UniProt, e))?;
+            status::append(&mut out.problems, mapped.problems);
+            let ids: Vec<_> = mapped
+                .value
+                .iter()
+                .filter_map(|id| UniProtIsoform::new(id.as_str()))
+                .collect();
+            if let [id] = ids.as_slice() {
+                protein.notice(format!("UniProt names {id} by the entry name {name}."));
+            }
+            return Ok(ids);
+        }
     };
     let genes = genes((hgnc_leg, leg), symbol, out, protein)?;
     if genes.is_empty()

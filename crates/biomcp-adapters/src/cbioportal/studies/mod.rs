@@ -148,6 +148,29 @@ pub fn card(
         info,
     ))
 }
+/// The catalog's own spelling of a study ID typed in another letter case, when exactly one
+/// study differs from it only by case. cBioPortal IDs are case-sensitive and lower case.
+pub fn spelled(
+    leg: &Leg<'_>,
+    id: &biodata::StudyId,
+) -> Result<Option<biodata::StudyId>, RequestError> {
+    let (rows, _) = leg.stored_rows(&CATALOG, Find::Exact(KeyKind::Id, id.as_str()))?;
+    let mut found = Vec::new();
+    for row in rows {
+        let card = row
+            .card()
+            .map_err(|_| biomcp_fetch::bad_reply(biomcp_types::Source::Cbioportal, None))?;
+        let other = card.value.header.study_id;
+        if other == *id {
+            return Ok(None);
+        }
+        if other.as_str().eq_ignore_ascii_case(id.as_str()) && !found.contains(&other) {
+            found.push(other);
+        }
+    }
+    // Two catalog studies that differ only by case leave the typed ID unresolved.
+    Ok(if found.len() == 1 { found.pop() } else { None })
+}
 /// Catalog provenance never substitutes acquisition time for a publisher revision.
 pub fn snapshot(info: &BundleInfo) -> Result<StudySnapshot, RequestError> {
     Ok(StudySnapshot {

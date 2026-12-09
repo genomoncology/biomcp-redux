@@ -22,14 +22,14 @@ pub(crate) fn get(cx: &Ctx<'_>, q: &StudyGet) -> Outcome {
         .filter(|gene| !gene.as_str().bytes().all(|b| b.is_ascii_digit()))
         .and_then(|gene| gene.as_str().parse::<biodata::GeneSymbol>().ok())
     else {
-        return get_once(cx, q);
+        return get_spelled(cx, q);
     };
     crate::gene::run_named(
         cx,
         &typed,
         biodata::text!("/query/gene"),
         crate::gene::found,
-        |symbol| get_once(cx, &q.with_gene(symbol)),
+        |symbol| get_spelled(cx, &q.with_gene(symbol)),
         |gene| {
             crate::next::Step::run(
                 StepKind::Disambiguate,
@@ -39,6 +39,56 @@ pub(crate) fn get(cx: &Ctx<'_>, q: &StudyGet) -> Outcome {
             )
         },
     )
+}
+
+/// A study ID typed in another letter case, such as SKCM_TCGA_PAN_CAN_ATLAS_2018, is read again
+/// under the catalog's one spelling of it, and the reply says so.
+fn get_spelled(cx: &Ctx<'_>, q: &StudyGet) -> Outcome {
+    let out = get_once(cx, q);
+    // cBioPortal study IDs are lower case, so only an ID typed with capitals is read again.
+    let typed = q.id().as_str();
+    if out.status() != Status::Absent
+        || q.gwas_accession().is_some()
+        || typed == typed.to_ascii_lowercase()
+    {
+        return out;
+    }
+    let command = cx.fetch.command_deadline(cx.budget);
+    let deadline = command.deadline();
+    let leg = cx.fetch.leg(&SPEC, deadline);
+    let spelled = studies::spelled(&leg, q.id());
+    let report = leg.finish();
+    command.finish(deadline.remaining());
+    let id = match spelled {
+        Ok(Some(id)) => id,
+        Ok(None) => return out,
+        // Whether the catalog holds the ID in another case is unknown, so it is not absent.
+        Err(error) => {
+            let mut out = out;
+            out.sources
+                .retain(|source| source.source != Source::Cbioportal);
+            out.sources.push(crate::status::source(
+                Source::Cbioportal,
+                report,
+                Some(error),
+            ));
+            out.local = out.local.or(crate::status::local(error));
+            crate::status::item(&mut out, false, true, false);
+            return out;
+        }
+    };
+    let mut again = get_once(cx, &q.with_id(id.clone()));
+    if let Some(source) = again
+        .sources
+        .iter_mut()
+        .find(|source| source.source == Source::Cbioportal)
+    {
+        source.guide(format!(
+            "cBioPortal study IDs are case-sensitive; {} is read as {id}.",
+            q.id()
+        ));
+    }
+    again
 }
 
 /// Exact case-sensitive catalog card or one bounded independent metadata collection.

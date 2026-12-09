@@ -41,6 +41,7 @@ pub use variant::{CivicClaimKind, VariantGet, VariantGetEcho, VariantResolver, V
 pub use variant_normalize::{NormalizationSource, VariantNormalize};
 
 mod variant_input;
+mod variant_name;
 pub use variant_input::{VariantInput, VariantNamespace};
 mod trial;
 pub use trial::{

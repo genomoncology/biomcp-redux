@@ -14,6 +14,7 @@ mod cosmic;
 mod direct;
 pub(crate) use direct::requirements as next_sources;
 mod hotspots;
+mod names;
 pub(crate) mod normalize;
 mod oncokb;
 mod predict;
@@ -34,9 +35,16 @@ use biomcp_types::{
 pub(crate) fn lookup(cx: &Ctx<'_>, query: &VariantGet) -> Outcome {
     let command = cx.fetch.command_deadline(cx.budget);
     let mut deadline = command.deadline();
-    let out = match query.shorthand_search() {
-        Some(search) => shorthand::get(cx, query, &search, &mut deadline),
-        None => get(cx, query, &mut deadline),
+    let out = match (query.shorthand_search(), query.input().named_gene()) {
+        (Some(search), _) => {
+            let out = shorthand::get(cx, query, &search, &mut deadline);
+            names::after_absent(cx, query, out, &mut deadline)
+        }
+        (None, Some((gene, name))) => names::by_gene(cx, query, gene, name.as_str(), &mut deadline),
+        (None, None) => {
+            let out = get(cx, query, &mut deadline);
+            names::after_merge(cx, query, out, &mut deadline)
+        }
     };
     command.finish(deadline.remaining());
     out

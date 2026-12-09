@@ -3889,7 +3889,7 @@ Options:
 
 ```
 
-Get genetic variants. Sources: alphagenome, car, civic, clinvar, erepo, gnomad, gwas, hotspots, mutalyzer, myvariant, oncokb, variantvalidator.
+Get genetic variants. Sources: alphagenome, car, civic, clinvar, dbsnp, erepo, gnomad, gwas, hotspots, mutalyzer, myvariant, oncokb, variantvalidator.
 Listed choices accept any letter case; replies use their listed spelling.
 Options apply to every listed source unless noted.
 Paging: --limit and --offset page the named section, else the candidates; --candidate-limit and --candidate-offset page the candidates when a section is named.
@@ -4261,7 +4261,7 @@ Options:
 
 ```
 
-Get protein features by residue or region. Sources: uniprot.
+Get protein features by residue or region. Sources: hgnc, uniprot.
 Options apply to every listed source unless noted.
 Paging: --limit and --offset.
 
@@ -4323,7 +4323,7 @@ Options:
 
 ```
 
-Get protein isoforms and alternative products. Sources: uniprot.
+Get protein isoforms and alternative products. Sources: hgnc, uniprot.
 Options apply to every listed source unless noted.
 Paging: --limit and --offset.
 
@@ -4571,7 +4571,7 @@ Options:
 
 ```
 
-Get protein structure references from PDB. Sources: uniprot.
+Get protein structure references from PDB. Sources: hgnc, uniprot.
 Options apply to every listed source unless noted.
 Paging: --limit and --offset.
 
@@ -5126,7 +5126,7 @@ Options:
 
 ```
 
-List research papers citing an article. Sources: icite, pubmed, semantic-scholar.
+List research papers citing an article. Sources: europepmc, icite, pubmed, semantic-scholar.
 Listed choices accept any letter case; replies use their listed spelling.
 Options apply to every listed source unless noted.
 Paging: --limit and --offset.
@@ -5195,7 +5195,7 @@ Options:
 
 ```
 
-List research papers referenced by an article. Sources: icite, pubmed, semantic-scholar.
+List research papers referenced by an article. Sources: europepmc, icite, pubmed, semantic-scholar.
 Listed choices accept any letter case; replies use their listed spelling.
 Options apply to every listed source unless noted.
 Paging: --limit and --offset.
