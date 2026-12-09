@@ -466,7 +466,9 @@ fn annotate(body: &mut ReplyData, resolution: DrugNameResolution) -> bool {
 }
 
 /// The name resolution on a reply's drug header, when it has one.
-pub(in crate::drug) fn header_name_resolution(out: &mut Outcome) -> Option<&mut DrugNameResolution> {
+pub(in crate::drug) fn header_name_resolution(
+    out: &mut Outcome,
+) -> Option<&mut DrugNameResolution> {
     header_mut(&mut out.body)?.name_resolution.as_mut()
 }
 

@@ -82,6 +82,23 @@ impl DrugNameMatch {
         Self::same_identity(value, input)
             || Self::salt_form_base(value).is_some_and(|base| Self::same_identity(base, input))
     }
+    /// Each name's `identity_key`, so one name can be checked against many at once: a MyChem
+    /// record such as acetaminophen's holds thousands of product rows and hundreds of names,
+    /// and comparing every pair afresh took seconds (1428).
+    pub fn identity_keys(
+        names: impl IntoIterator<Item = String>,
+    ) -> std::collections::HashSet<String> {
+        names
+            .into_iter()
+            .map(|name| Self::identity_key(&name))
+            .collect()
+    }
+    /// `generic_name` against every name keyed by `identity_keys`.
+    pub fn generic_in(value: &str, keys: &std::collections::HashSet<String>) -> bool {
+        keys.contains(&Self::identity_key(value))
+            || Self::salt_form_base(value)
+                .is_some_and(|base| keys.contains(&Self::identity_key(base)))
+    }
     /// The name before one approved trailing term, as `generic_name` reads it.
     pub fn salt_form_base(value: &str) -> Option<&str> {
         let (base, suffix) = value.rsplit_once(' ')?;
