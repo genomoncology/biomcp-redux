@@ -4,10 +4,10 @@
   "url": "https://api.fda.gov/drug/drugsfda.json?search=products.brand_name%3A%22statin%22%20OR%20products.active_ingredients.name%3A%22statin%22&limit=50",
   "exchanges": [
     {
-      "fetched": 1796776404,
+      "fetched": 1796779293,
       "status": 200,
       "content_type": "application/json; charset=utf-8",
-      "delay_ms": 398,
+      "delay_ms": 459,
       "retry_after_ms": null,
       "body": {
         "kind": "json",

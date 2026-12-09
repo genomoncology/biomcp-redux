@@ -4,10 +4,10 @@
   "url": "https://api.fda.gov/drug/drugsfda.json?search=products.brand_name%3A%22Tylenol%20with%20Codeine%22%20OR%20products.active_ingredients.name%3A%22Tylenol%20with%20Codeine%22&limit=50",
   "exchanges": [
     {
-      "fetched": 1796776423,
+      "fetched": 1796779314,
       "status": 404,
       "content_type": "application/json; charset=utf-8",
-      "delay_ms": 326,
+      "delay_ms": 961,
       "retry_after_ms": null,
       "body": {
         "kind": "json",
