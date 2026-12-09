@@ -200,6 +200,11 @@
     "get",
     "variant",
     "BRAF 99999delAG"
+   ],
+   [
+    "get",
+    "variant",
+    "BRAF 99999delGA"
    ]
   ]
  },
@@ -210,6 +215,11 @@
     "get",
     "variant",
     "BRAF V9999E"
+   ],
+   [
+    "get",
+    "variant",
+    "BRAF p.V9999E"
    ]
   ]
  },
@@ -221,6 +231,12 @@
     "phenotype",
     "HP:9999999",
     "diseases"
+   ],
+   [
+    "get",
+    "phenotype",
+    "HP:9999999",
+    "genes"
    ]
   ]
  },
@@ -230,6 +246,11 @@
    [
     "protein",
     "features",
+    "P02340"
+   ],
+   [
+    "protein",
+    "isoforms",
     "P02340"
    ]
   ]

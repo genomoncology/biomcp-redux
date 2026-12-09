@@ -595,24 +595,32 @@ const NOTATION: [&str; 32] = [
 
 /// A name written in variant notation, such as F508del, p.Glu23ValfsTer17, 185delAG or
 /// 677C>T: after an optional `p.`-style prefix, every run of letters is made of notation
-/// words and single capital letters, so text such as V600bogus is not read as a name.
+/// words and single capital letters, at most three capitals in a row unless all are bases, so
+/// text such as V600bogus, or V600BOGUS as the upper-case retry spells it, is not a name.
 fn notation(name: &str) -> bool {
     let name = ["p.", "c.", "g.", "n.", "r.", "m."]
         .iter()
         .find_map(|prefix| name.strip_prefix(prefix))
         .unwrap_or(name);
     name.split(|c: char| !c.is_ascii_alphabetic())
-        .all(|run| spelled(run.as_bytes()))
+        .all(|run| spelled(run.as_bytes(), 0, true))
 }
 
-fn spelled(run: &[u8]) -> bool {
+/// `capitals` counts the single capitals just read and `bases` says whether all were A, C, G
+/// or T.
+fn spelled(run: &[u8], capitals: usize, bases: bool) -> bool {
     if run.is_empty() {
         return true;
     }
-    let capital = run.first().is_some_and(u8::is_ascii_uppercase)
-        && spelled(run.get(1..).unwrap_or_default());
-    capital
-        || NOTATION
-            .iter()
-            .any(|word| run.strip_prefix(word.as_bytes()).is_some_and(spelled))
+    let single = run.first().is_some_and(|letter| {
+        let bases = bases && b"ACGT".contains(letter);
+        letter.is_ascii_uppercase()
+            && (capitals < 3 || bases)
+            && spelled(run.get(1..).unwrap_or_default(), capitals + 1, bases)
+    });
+    single
+        || NOTATION.iter().any(|word| {
+            run.strip_prefix(word.as_bytes())
+                .is_some_and(|rest| spelled(rest, 0, true))
+        })
 }
