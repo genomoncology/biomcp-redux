@@ -93,7 +93,7 @@ pub fn merged_into(leg: &Leg<'_>, id: &RsId) -> Result<Option<RsId>, RequestErro
 
 /// Source facts shared by discovery, health and commands.
 pub(crate) static DECL: SourceDecl = SourceDecl {
-    spec: &super::SPEC,
+    spec: &SPEC,
     display: "dbSNP",
     discovery_aliases: &[],
     registry_order: Some(69),
