@@ -43,7 +43,10 @@ pub(super) fn clinpgx_server(assets: &Environment) -> Check<(Stub, Server)> {
     std::fs::write(&ca, &stub.certificate).map_err(|e| e.to_string())?;
     let server = Server::configured_globals(
         "127.0.0.1:0",
-        Some(json!({"proxy":format!("http://{}",stub.address),"ca_bundle":ca})),
+        // The stub serves ClinPGx only; the HGNC gene lookup (1427) is turned off.
+        Some(
+            json!({"proxy":format!("http://{}",stub.address),"ca_bundle":ca,"disable_sources":["hgnc"]}),
+        ),
         None,
         None,
         None,

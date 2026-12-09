@@ -294,7 +294,12 @@ fn walk(env: &Environment, v: &Value) -> Check {
     }
     let mut disabled = vec!["--disable-sources".into(), "noncommercial".into()];
     disabled.extend(next.clone());
-    if both(env, disabled, 4)?.pointer("/sources/0/reason") != Some(&json!("disabled")) {
+    let blocked = both(env, disabled, 4)?;
+    let clinpgx = blocked
+        .get("sources")
+        .and_then(Value::as_array)
+        .and_then(|sources| sources.iter().find(|s| s["source"] == "clinpgx"));
+    if clinpgx.and_then(|s| s.get("reason")) != Some(&json!("disabled")) {
         return Err("retained collection bypassed source admission".into());
     }
     let second = both(env, next, 0)?;

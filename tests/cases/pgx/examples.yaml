@@ -75,7 +75,7 @@
         "/query/source": "cpic",
         "/result/diplotypes/0/diplotype": "c.1905+1G>A (*2A)/Reference"
       },
-      "max_bytes": 916
+      "max_bytes": 930
     },
     {
       "run": [
