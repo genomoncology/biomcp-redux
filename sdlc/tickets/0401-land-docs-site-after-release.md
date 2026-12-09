@@ -4,7 +4,7 @@ Status: OPEN.
 
 Milestone: 5
 
-Parked: accepted, and held on purpose until Ian approves publishing 1.0 (Ian, 2026-11-11: 1.0 is not published until agent tooling is right). Land only on his publish decision.
+Parked: accepted. PM decision, 2026-12-09: the docs line lands on private main through ticket 1432, before the tag, so the tagged code and the published reference agree; this ticket then closes as landed through 1432. Publishing the site stays Ian's decision (Ian, 2026-11-11: 1.0 is not published until agent tooling is right).
 
 Depends on: 0294
 
