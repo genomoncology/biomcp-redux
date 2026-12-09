@@ -43,8 +43,10 @@ pub(super) fn load(
     let error = result.as_ref().err().copied();
     out.sources
         .push(status::source(Source::UniProt, leg.finish(), error));
+    // Only an accession UniProt does not hold may be a gene symbol; one it holds outside the
+    // reviewed human set keeps its refusal.
     let missing = match &result {
-        Ok(uniprot::Lookup::Outside(_)) => true,
+        Ok(uniprot::Lookup::Outside(_)) => false,
         Ok(uniprot::Lookup::Card(mapped)) => {
             mapped.value.is_none() && mapped.refusals != biomcp_adapters::Refusal::Refused
         }

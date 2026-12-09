@@ -1,8 +1,8 @@
 {
   "feature": "variant-identity",
-  "story": "A gene with a variant name in another form, as clinicians write it (CFTR F508del, three-letter p.Phe508del, TP53 R213X with X for stop, BRCA1 185delAG, F5 R506Q in older numbering, MTHFR 677C>T, DPYD*2A), resolves only through the names ClinVar files for its records: one allele that carries the name is the answer, a name ClinVar's text alone matches (MTHFR C677T) or that several alleles share (BRCA1 E23fs) is offered as candidates, and a name ClinVar does not carry is absent with a notice. Nothing is translated locally.",
+  "story": "A gene with a variant name in another form, as clinicians write it (CFTR F508del, three-letter p.Phe508del, TP53 R213X with X for stop, BRCA1 185delAG, F5 R506Q in older numbering, MTHFR 677C>T, DPYD*2A), resolves only through the names ClinVar files for its records: one allele that carries the name is the answer, a name ClinVar's text alone matches (MTHFR C677T) or that several alleles share (BRCA1 E23fs) is offered as candidates, a name ClinVar does not carry is absent with a notice, and text not written in variant notation (V600bogus) is refused before any source is asked. Nothing is translated locally.",
   "live_check": "public",
-  "verified": "Recorded live from the public sources on 2026-12-09 with scripts/same_question_sweep.py --record tests/probes/1417-cases.json variant-clinvar-names (pm job j59180). Before the fix, the sweep in pm job j59112 got absent for MTHFR C677T and F5 R506Q and usage refusals for CFTR F508del, CFTR p.Phe508del, TP53 R213X, BRCA1 185delAG, BRCA1 E23fs, MTHFR 677C>T and DPYD*2A.",
+  "verified": "Recorded live from the public sources on 2026-12-09 with scripts/same_question_sweep.py --record tests/probes/1417-cases.json variant-clinvar-names (pm job j59180). Before the fix, the sweep in pm job j59112 got absent for MTHFR C677T and F5 R506Q and usage refusals for CFTR F508del, CFTR p.Phe508del, TP53 R213X, BRCA1 185delAG, BRCA1 E23fs, MTHFR 677C>T and DPYD*2A. The absent step for BRAF 99999delAG was recorded in pm job j59338.",
   "replay": "same-question/variant-clinvar-names",
   "steps": [
     {
@@ -162,16 +162,27 @@
       "run": [
         "get",
         "variant",
-        "BRAF zz9zz"
+        "BRAF 99999delAG"
       ],
       "expect": {
         "/status": "absent",
         "/result/resolution": "absent",
         "/sources/*/notices/*/message": {
-          "includes": "ClinVar files no single variant named zz9zz for BRAF. Other names, legacy or DNA-level ones included, resolve only when ClinVar carries them; search variant --gene BRAF lists the gene's variants."
+          "includes": "ClinVar files no single variant named 99999delAG for BRAF. Other names, legacy or DNA-level ones included, resolve only when ClinVar carries them; search variant --gene BRAF lists the gene's variants."
         }
       },
       "exit": 1
+    },
+    {
+      "run": [
+        "get",
+        "variant",
+        "BRAF V600bogus"
+      ],
+      "exit": 2,
+      "expect": {
+        "/status": "usage"
+      }
     }
   ]
 }

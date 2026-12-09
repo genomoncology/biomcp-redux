@@ -63,6 +63,12 @@ pub(super) fn alternate(
     let leg = cx.fetch.leg(&hpo::SPEC, deadline).fresh(cx.fresh);
     let record = match hpo::get(&leg, q) {
         Ok(record) => record,
+        // HPO does not hold the ID either, so it names no other one.
+        Err(biomcp_fetch::RequestError::Source(failure))
+            if failure.reason == biomcp_types::Reason::NotFound =>
+        {
+            return false;
+        }
         // Whether HPO files the ID under another one is unknown: the failed report keeps the
         // reply from reading as absent.
         Err(error) => {
