@@ -112,7 +112,7 @@ crates/biomcp-fetch/tests/bundle.rs	1	Duration :: from_secs ( limit )	product fe
 crates/biomcp-fetch/tests/bundle.rs	1	Duration :: from_secs ( expected )	product fetch/bundle: follows the configured sync cap even when it is shorter or longer than the provider cap
 crates/biomcp-fetch/tests/bundle.rs	1	deadline ( f . sync_budget ( ) )	product fetch/bundle: follows the configured sync cap even when it is shorter or longer than the provider cap
 crates/biomcp-fetch/tests/bundle.rs	1	Duration :: from_secs ( expected . min ( 15 ) )	product fetch/bundle: follows the configured sync cap even when it is shorter or longer than the provider cap
-crates/biomcp-fetch/tests/bundle.rs	1	Duration :: from_secs ( 120 )	product fetch/bundle: follows the configured sync cap even when it is shorter or longer than the provider cap
+crates/biomcp-fetch/tests/bundle.rs	1	Duration :: from_secs ( 600 )	product fetch/bundle: follows the configured sync cap even when it is shorter or longer than the provider cap
 crates/biomcp-fetch/tests/cache/freshness.rs	1	const CACHE_WAIT : Duration = Duration :: from_secs ( 10 )	machine forwarded: named base allowance is scaled by all fixture deadline callers
 crates/biomcp-fetch/tests/cache/freshness.rs	1	deadline ( Duration :: from_secs ( 15 ) )	product fetch/cache: checks cache fallback or lock handling before or after a fixed product deadline
 crates/biomcp-fetch/tests/cache/freshness.rs	1	deadline ( Duration :: from_millis ( 100 ) )	product fetch/cache: checks cache fallback or lock handling before or after a fixed product deadline
