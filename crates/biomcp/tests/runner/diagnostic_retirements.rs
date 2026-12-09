@@ -39,7 +39,8 @@ pub(super) fn bounded(value: &serde_json::Value) -> Result<(), String> {
         ("biomcp.diagnostic-card/5", "who-ivd-product", "complete") => "diagnostic-baseline-2578",
         ("biomcp.diagnostic-card/5", "who-ivd-product", "partial") => "diagnostic-baseline-2576",
         ("biomcp.diagnostic-companion/6", "", "complete") => "diagnostic-baseline-7879",
-        ("biomcp.diagnostic-companion/6", "", "failed") => "diagnostic-baseline-410",
+        // A first-read failure now names the sync time limit (1429).
+        ("biomcp.diagnostic-companion/6", "", "failed") => "diagnostic-baseline-478",
         ("biomcp.diagnostic-companion/6", "", "partial") => "diagnostic-baseline-7035",
         // New GTR field-refusal views measured together by j21540.
         ("biomcp.diagnostic-page/7", "", "complete")

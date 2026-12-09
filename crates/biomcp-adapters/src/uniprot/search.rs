@@ -93,6 +93,25 @@ pub fn gene_name_entries(
     })
 }
 
+/// The reviewed human accession UniProt gives an entry name, such as P00533 for EGFR_HUMAN.
+pub fn entry_name(leg: &Leg<'_>, name: &str) -> Result<Mapped<Vec<UniProtAcc>>, RequestError> {
+    let mapped = search_page(leg, &format!("id:{name}"), None)?;
+    if mapped.refusals == crate::Refusal::Refused {
+        return Err(biomcp_fetch::bad_reply(Source::UniProt, Some(200)));
+    }
+    Ok(Mapped {
+        value: mapped
+            .value
+            .items
+            .into_iter()
+            .map(|row| row.protein.accession.as_str().parse())
+            .collect::<Result<_, _>>()
+            .map_err(|_| biomcp_fetch::bad_reply(Source::UniProt, Some(200)))?,
+        refusals: mapped.refusals,
+        problems: mapped.problems,
+    })
+}
+
 fn gene_selector(symbol: &GeneSymbol) -> String {
     format!("gene_exact:{symbol}")
 }

@@ -42,8 +42,47 @@ biodata::wire_enum! { described
 pub enum ProteinInput {
     /// Source accession, preserving an explicit isoform suffix.
     Accession(UniProtIsoform),
+    /// A UniProt entry name, such as EGFR_HUMAN, which UniProt maps to its accession. HGNC
+    /// symbols hold no underscore, so it is read before a symbol.
+    EntryName(ProteinEntryName),
     /// A symbol requests candidates; no first-hit selection.
     Gene(GeneSymbol),
+}
+/// A UniProt entry name: a mnemonic, an underscore and a species code, such as EGFR_HUMAN.
+/// <https://www.uniprot.org/help/entry_name>
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(try_from = "String", into = "String")]
+pub struct ProteinEntryName(Box<str>);
+impl TryFrom<String> for ProteinEntryName {
+    type Error = QueryInvalid;
+    fn try_from(value: String) -> Result<Self, QueryInvalid> {
+        let upper = value.trim().to_ascii_uppercase();
+        let word = |part: &str, most: usize| {
+            (1..=most).contains(&part.len()) && part.bytes().all(|b| b.is_ascii_alphanumeric())
+        };
+        match upper.split_once('_') {
+            Some((mnemonic, species)) if word(mnemonic, 16) && word(species, 5) => {
+                Ok(Self(upper.into()))
+            }
+            _ => Err(QueryInvalid::new(&["input"])),
+        }
+    }
+}
+impl From<ProteinEntryName> for String {
+    fn from(value: ProteinEntryName) -> Self {
+        value.0.into()
+    }
+}
+impl ProteinEntryName {
+    /// The entry name in UniProt's upper-case spelling.
+    pub fn as_str(&self) -> &str {
+        &self.0
+    }
+}
+impl std::fmt::Display for ProteinEntryName {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(&self.0)
+    }
 }
 /// Search five reviewed human UniProt headers by literal text or exact gene.
 /// No variant effect, structure, interaction or clinical meaning is inferred. No bioinformatics tool runs.

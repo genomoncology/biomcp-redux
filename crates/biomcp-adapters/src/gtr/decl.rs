@@ -15,8 +15,13 @@ pub(crate) static DECL: SourceDecl = SourceDecl {
     },
     key: None,
 };
+/// The shared replacement help, plus how long this sync takes (1429: 49 seconds for a release
+/// build on a fast connection; the 252 MB download alone takes about four minutes at 1 MB/s).
+const SYNC_HELP: &str = "Replace the complete validated local bundle atomically. Reads use stored data and never \
+    synchronize. Failed replacement preserves the last usable bundle. Downloads about 252 MB and stores \
+    about 780,000 rows: about a minute on a fast connection, about five minutes at 1 MB/s.";
 pub(crate) static BUNDLE: crate::decl::BundleDecl = crate::decl::BundleDecl {
-    help: crate::decl::bundle::REPLACE_HELP,
+    help: SYNC_HELP,
     name: "gtr",
     source: biomcp_types::Source::Gtr,
     order: 8,

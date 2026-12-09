@@ -39,3 +39,7 @@ The earlier sweep file mixed questions in some groups. Each group now holds one 
 ## A broken alias fails the sweep
 
 With HGNC's alias lookup in `crates/biomcp-query/src/gene/resolve.rs` pointed at previous symbols instead, `make same-question-sweep SWEEP_GROUPS="gene.get.erbb2 trial.gene.erbb2-alias"` failed: HER2 and Her2 became absent while ERBB2 opened HGNC:3430, so `gene.get.erbb2` and `gene.get.erbb2-alias-case` disagreed. The same groups passed on the unchanged code. Trial search by HER2 turned `partial` under the break, which is honest and so not a disagreement.
+
+## Changed by 1417
+
+1417 resolves a gene with a variant name in another form only through the names ClinVar files (its variant-name index, then the other names submitters gave each allele), follows dbSNP merges, and reads NCBIGene IDs, UniProt entry names, study IDs in upper case and alternate HPO IDs in sections; its 10 allow-list entries left the list, and the ways the sweep listed as refused for CFTR F508del, TP53 R213X, BRCA1 185delAG, DPYD*2A and MTHFR 677C>T now answer and left the refused maps. `BRCA1 E23fs` moved out of `variant.get.brca1-185delag` into its own group: ClinVar files eight different BRCA1 frameshifts at codon 23 under p.Glu23fs, so the short form is a question about all of them, answered as candidates, not the one allele 185delAG names. `factor V Leiden` (three words) and `--country USA` and `UK` stay refused.

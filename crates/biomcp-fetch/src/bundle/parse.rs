@@ -115,13 +115,25 @@ fn tsv_cell(value: &str) -> Result<&str, BadReply> {
     }
 }
 
+/// Check one set part's rows. `expired` stops a long check once the sync's time limit has
+/// passed (1429); the caller reports that as the time limit, not as a bad reply.
 pub(super) fn part_rows<R: Row>(
     body: &[u8],
     format: RowFormat,
     part: &str,
+    expired: &dyn Fn() -> bool,
 ) -> Result<ParsedRows, BadReply> {
-    let rows = rows::<R>(body, format)?;
-    for row in rows.iter() {
+    let rows = match format {
+        RowFormat::StreamedXml {
+            max_bytes,
+            max_decoded_bytes,
+        } => super::streamed::rows::<R>(body, max_bytes, max_decoded_bytes, expired)?,
+        _ => rows::<R>(body, format)?,
+    };
+    for (index, row) in rows.iter().enumerate() {
+        if index % 4096 == 0 && expired() {
+            return Err(BadReply);
+        }
         let decoded: R = serde_json::from_str(&row.row).map_err(|_| BadReply)?;
         decoded.check_part(part)?;
     }
@@ -151,7 +163,7 @@ pub(super) fn rows<R: Row>(body: &[u8], format: RowFormat) -> Result<ParsedRows,
         RowFormat::StreamedXml {
             max_bytes,
             max_decoded_bytes,
-        } => super::streamed::rows::<R>(body, max_bytes, max_decoded_bytes),
+        } => super::streamed::rows::<R>(body, max_bytes, max_decoded_bytes, &|| false),
         RowFormat::Tsv => tsv::<R>(body),
         RowFormat::CommentedTsv => commented_tsv::<R>(body),
         RowFormat::Csv { banner_lines } => csv::<R>(body, banner_lines, false),

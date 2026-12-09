@@ -37,9 +37,12 @@ pub(super) fn get(cx: &Ctx<'_>, q: &PhenotypeGet) -> Outcome {
             page.received,
         );
         out.problems.extend(page.problems);
+        let alternate = page.total == 0
+            && matches!(&held, Err(e) if unknown(e))
+            && super::obsolete::alternate(cx, deadline, q, &mut out);
         if matches!(held, Ok(Some(true))) {
             super::obsolete::monarch(cx, deadline, q, &mut out, record.clone());
-        } else {
+        } else if !alternate {
             let returned = page.items.len() as u32;
             out.page = Some(PageInfo {
                 offset: q.section_offset(),
@@ -71,7 +74,13 @@ pub(super) fn get(cx: &Ctx<'_>, q: &PhenotypeGet) -> Outcome {
             );
             match held {
                 // Monarch holds the term: no direct associations is a complete answer.
-                Err(e) => crate::status::item(&mut out, false, !unknown(&e), false),
+                Err(e) => {
+                    let unchecked = out.sources.iter().any(|source| {
+                        source.source == Source::Hpo
+                            && matches!(source.state, biomcp_types::SourceState::Failed)
+                    });
+                    crate::status::item(&mut out, false, !unknown(&e) || unchecked, false);
+                }
                 _ => crate::status::item(&mut out, true, false, unchecked_empty),
             }
         }

@@ -408,7 +408,7 @@
   ["search", "diagnostic", "--source", "fda-cdx", "--biomarker", "EGFR", "--limit", "5"],
   ["search", "diagnostic", "--source", "fda-cdx", "--biomarker", "egfr", "--limit", "5"]
  ]},
- "diag.gtr.gene": {"agree": "total", "ways": [
+ "diag.gtr.gene": {"agree": "total", "sync": ["gtr"], "ways": [
   ["search", "diagnostic", "--source", "gtr", "--gene", "BRCA1", "--limit", "3"],
   ["search", "diagnostic", "--source", "gtr", "--gene-id", "672", "--limit", "3"],
   ["search", "diagnostic", "--source", "gtr", "--gene", "brca1", "--limit", "3"]
@@ -630,7 +630,7 @@
   ["get", "variant", "Egfr T790M"],
   {"mcp": {"name": "variant", "arguments": {"action": "get", "get": {"id": "EGFR T790M"}}}}
  ]},
- "variant.get.cftr-f508del": {"agree": "record", "refused": {"0": "get variant refuses this name form; it takes a variant ID, RCV/SCV, or gene and protein", "1": "get variant refuses this name form; it takes a variant ID, RCV/SCV, or gene and protein", "2": "get variant refuses this name form; it takes a variant ID, RCV/SCV, or gene and protein", "3": "get variant refuses this name form; it takes a variant ID, RCV/SCV, or gene and protein", "11": "get variant refuses this name form; it takes a variant ID, RCV/SCV, or gene and protein"}, "ways": [
+ "variant.get.cftr-f508del": {"agree": "record", "ways": [
   ["get", "variant", "CFTR F508del"],
   ["get", "variant", "CFTR p.Phe508del"],
   ["get", "variant", "CFTR p.F508del"],
@@ -651,7 +651,7 @@
   ["get", "variant", "NM_004972.4:c.1849G>T"],
   ["get", "variant", "jak2 v617f"]
  ]},
- "variant.get.tp53-r213": {"agree": "record", "refused": {"1": "get variant refuses this name form; it takes a variant ID, RCV/SCV, or gene and protein"}, "ways": [
+ "variant.get.tp53-r213": {"agree": "record", "ways": [
   ["get", "variant", "TP53 R213*"],
   ["get", "variant", "TP53 R213X"],
   ["get", "variant", "TP53 p.Arg213Ter"],
@@ -665,21 +665,30 @@
   ["search", "variant", "--gene", "TP53", "--protein", "p.Arg213Ter"],
   ["search", "variant", "--gene", "TP53", "--protein", "R213Ter"]
  ]},
- "variant.get.brca1-185delag": {"agree": "record", "refused": {"0": "get variant refuses this name form; it takes a variant ID, RCV/SCV, or gene and protein", "3": "get variant refuses this name form; it takes a variant ID, RCV/SCV, or gene and protein", "4": "get variant refuses this name form; it takes a variant ID, RCV/SCV, or gene and protein"}, "ways": [
+ "variant.get.brca1-185delag": {"agree": "record", "ways": [
   ["get", "variant", "BRCA1 p.Glu23ValfsTer17"],
   ["get", "variant", "NM_007294.4:c.68_69del"],
   ["get", "variant", "rs80357914"],
   ["get", "variant", "BRCA1 185delAG"],
-  ["get", "variant", "BRCA1 E23fs"],
   ["get", "variant", "NM_007294.4:c.68_69delAG"]
  ]},
- "variant.get.dpyd-2a": {"agree": "record", "refused": {"2": "get variant refuses this name form; it takes a variant ID, RCV/SCV, or gene and protein", "3": "get variant refuses this name form; it takes a variant ID, RCV/SCV, or gene and protein"}, "ways": [
+ "variant.get.brca1-e23fs": {"agree": "record", "ways": [
+  ["get", "variant", "BRCA1 E23fs"],
+  ["get", "variant", "BRCA1 p.E23fs"],
+  ["get", "variant", "BRCA1 p.Glu23fs"]
+ ]},
+ "variant.get.dpyd-2a": {"agree": "record", "ways": [
   ["get", "variant", "NM_000110.4:c.1905+1G>A"],
   ["get", "variant", "rs3918290"],
   ["get", "variant", "DPYD*2A"],
   ["get", "variant", "DPYD c.1905+1G>A"]
  ]},
- "variant.get.mthfr-c677t": {"agree": "record", "refused": {"6": "get variant refuses this name form; it takes a variant ID, RCV/SCV, or gene and protein"}, "ways": [
+ "variant.get.gba1-n370s": {"agree": "record", "ways": [
+  ["get", "variant", "GBA1 N370S"],
+  ["get", "variant", "GBA N370S"],
+  ["get", "variant", "rs76763715"]
+ ]},
+ "variant.get.mthfr-c677t": {"agree": "record", "ways": [
   ["get", "variant", "MTHFR C677T"],
   ["get", "variant", "rs1801133"],
   ["get", "variant", "rs4134713"],
@@ -1871,7 +1880,7 @@
   ["search", "pathway", "--gene", "SLCO1B1"],
   ["search", "pathway", "--gene", "OATP1B1"]
  ]},
- "diag.gtr.erbb2-alias": {"agree": "total", "ways": [
+ "diag.gtr.erbb2-alias": {"agree": "total", "sync": ["gtr"], "ways": [
   ["search", "diagnostic", "--source", "gtr", "--gene", "ERBB2", "--limit", "3"],
   ["search", "diagnostic", "--source", "gtr", "--gene", "HER2", "--limit", "3"]
  ]},

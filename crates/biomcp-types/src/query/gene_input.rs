@@ -2,6 +2,9 @@ use crate::text_value;
 use crate::{Cytoband, EnsemblGeneId, Error, HgncId, NcbiGeneId, Text};
 use std::{fmt, str::FromStr};
 
+/// Namespaces written before a decimal NCBI Gene ID, such as NCBIGene:7157.
+const NCBI_PREFIXES: [&str; 4] = ["NCBIGene:", "EntrezGene:", "Entrez:", "GeneID:"];
+
 /// An input classified before source resolution; aliases remain free text.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum GeneInput {
@@ -33,6 +36,17 @@ impl GeneInput {
         {
             return value.parse().map(Self::EnsemblId);
         }
+        // NCBI Gene IDs are also written with a namespace, as Monarch, Ensembl and NCBI do.
+        let value = NCBI_PREFIXES
+            .iter()
+            .find_map(|prefix| {
+                let (head, digits) = value.split_at_checked(prefix.len())?;
+                (head.eq_ignore_ascii_case(prefix)
+                    && !digits.is_empty()
+                    && digits.bytes().all(|ch| ch.is_ascii_digit()))
+                .then_some(digits)
+            })
+            .unwrap_or(value);
         if !value.is_empty() && value.bytes().all(|ch| ch.is_ascii_digit()) {
             return value
                 .parse()

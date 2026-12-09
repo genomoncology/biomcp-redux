@@ -144,7 +144,7 @@ impl crate::Leg<'_> {
                 rejection.reason = format!("{}: {}", part.name, rejection.reason);
                 rejection
             }));
-            append_part(&mut complete, part, rows.rows)?;
+            append_part(leg, &mut complete, part, rows.rows)?;
         }
         if set.parts.is_empty() {
             return Err(leg.failure(Reason::BadReply, None).into());
@@ -204,11 +204,15 @@ fn checked_part<R: Row>(
     format: RowFormat,
     body: &[u8],
 ) -> Result<parse::ParsedRows, RequestError> {
-    let parsed = parse::part_rows::<R>(body, format, part.name);
+    let parsed = parse::part_rows::<R>(body, format, part.name, &|| leg.budget().expired());
     if let Ok(rows) = parsed
         && (!matches!(format, RowFormat::StreamedXml { .. }) || !rows.is_empty())
     {
         return Ok(rows);
+    }
+    // A check stopped by the time limit keeps the finished download for the next sync (1429).
+    if leg.budget().expired() {
+        return Err(leg.failure(Reason::DeadlineExceeded, None).into());
     }
     downloads.reject_last();
     Err(leg.failure(Reason::BadReply, Some(200)).into())
@@ -232,7 +236,7 @@ fn part_body<R: Row>(
     .min(ceiling.unwrap_or(u64::MAX));
     let endpoint = set.spec.get(part.path).bytes(limit).fresh(Freshness::Never);
     let check = |body: &[u8]| {
-        let parsed = parse::part_rows::<R>(body, format, part.name)
+        let parsed = parse::part_rows::<R>(body, format, part.name, &|| false)
             .map_err(|_| biomcp_types::Reason::BadReply)?;
         if parsed.is_empty() {
             return Err(biomcp_types::Reason::BadReply);
@@ -259,11 +263,15 @@ fn part_body<R: Row>(
     Ok(body)
 }
 fn append_part(
+    leg: &crate::Leg<'_>,
     complete: &mut Vec<parse::Parsed>,
     part: &BundlePart,
     rows: Vec<parse::Parsed>,
 ) -> Result<(), RequestError> {
-    for row in rows {
+    for (index, row) in rows.into_iter().enumerate() {
+        if index % 4096 == 0 && leg.budget().expired() {
+            return Err(leg.failure(Reason::DeadlineExceeded, None).into());
+        }
         let value: serde_json::Value =
             serde_json::from_str(&row.row).map_err(|_| crate::CacheError::Encoding)?;
         let document = serde_json::json!({"part":part.name,"row":row.number,"value":value});

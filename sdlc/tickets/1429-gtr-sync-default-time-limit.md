@@ -1,6 +1,8 @@
 # 1429 — gtr-sync-default-time-limit
 
-Status: OPEN. Release-blocking.
+Status: COMPLETE.
+Landed: 8cba81db632f4e3c1db4f0e08dbd6f62ef24c8c9
+Opened as: 2026-12-09. Release-blocking.
 
 Milestone: 10
 

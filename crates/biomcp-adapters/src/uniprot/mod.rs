@@ -10,7 +10,7 @@ use biodata::UniProtAcc;
 use biomcp_fetch::{Arg, Endpoint, Freshness, KeyUse, Leg, RequestError, SourceSpec};
 use biomcp_types::{Protein, Source};
 pub use entry::{Entry, Lookup, Scope, lookup};
-pub use search::{SearchPage, gene_candidates, gene_name_entries, search};
+pub use search::{SearchPage, entry_name, gene_candidates, gene_name_entries, search};
 pub use sequence::sequence;
 use std::time::Duration;
 /// Source policy for UniProt's accession endpoint.
