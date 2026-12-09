@@ -9,7 +9,17 @@ steps:
   - run: [sync, fda-cdx]
     expect:
       /result/rows: 244
-  # Before any HGNC read: offline, HGNC cannot look for other spellings; FDA's table still answered.
+  # Before any HGNC read: offline, HGNC cannot look for other spellings. Rows FDA's table
+  # found still answer the question, and the reply says what was not checked (1430).
+  - run: [search, diagnostic, --source, fda-cdx, --biomarker, PD-L1]
+    offline: true
+    expect:
+      /status: complete
+      /page/total: 15
+      /sources/0/notices/*/message:
+        includes: "HGNC could not be read to check whether FDA's table spells \"PD-L1\" another way."
+      /sources/*/source: {excludes: hgnc}
+  # Offline, a search that finds nothing is partial; FDA's table still answered.
   - run: [search, diagnostic, --source, fda-cdx, --biomarker, CD274]
     offline: true
     expect:
