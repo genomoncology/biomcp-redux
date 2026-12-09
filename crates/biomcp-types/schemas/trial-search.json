@@ -485,7 +485,7 @@
       "description": "Radius.\nClinicalTrials.gov only: supply units (mi or km)."
     },
     "exact_condition": {
-      "description": "Exact condition.\nClinicalTrials.gov matches whole registered condition phrases in their letter case; BioMCP also searches the lower, title and sentence case and other cases that matching trials register. Support is partial.",
+      "description": "Exact condition.\nRegistry match is case-sensitive; BioMCP also searches other letter cases and names them. Support is partial.",
       "type": "boolean"
     },
     "exact_term": {

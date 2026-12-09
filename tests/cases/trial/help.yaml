@@ -7,7 +7,7 @@
         "/result/commands/0/arguments/*/description": {
           "includes_all_of": [
             "Source phase.\nClinicalTrials.gov: 1–4, early-1, not-applicable, 1/2, 2/3 or PHASE3-style labels. 1–3 include combined phases. NCI: NA, 0, I, I_II, II, II_III, III, IV. Value form: string; example: --phase 3.",
-            "Exact condition.\nClinicalTrials.gov matches whole registered condition phrases in their letter case; BioMCP also searches the lower, title and sentence case and other cases that matching trials register. Support is partial. Value form: boolean; example: --exact-condition."
+            "Exact condition.\nRegistry match is case-sensitive; BioMCP also searches other letter cases and names them. Support is partial. Value form: boolean; example: --exact-condition."
           ]
         },
         "/result/commands/0/arguments/*/name": [

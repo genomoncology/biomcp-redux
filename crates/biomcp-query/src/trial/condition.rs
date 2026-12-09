@@ -335,27 +335,47 @@ fn case_spellings(typed: &[Text], rows: &[biomcp_types::TrialHeader]) -> (Box<[T
     (spellings.into(), capped)
 }
 
-/// The text in lower case, in title case and in sentence case.
+/// The text in lower case, in title case and in sentence case. A word typed in capitals, such
+/// as ALL, AS or AIDS, keeps them: its lower case is another phrase ("as", "hearing aids"), and
+/// the registry's phrase match would read it so (1416 review).
 fn letter_cases(text: &str) -> impl Iterator<Item = Text> {
-    let lower = text.to_lowercase();
-    let mut title = String::with_capacity(lower.len());
-    let mut start = true;
-    for c in lower.chars() {
-        if start {
-            title.extend(c.to_uppercase());
-        } else {
-            title.push(c);
-        }
-        start = c.is_whitespace();
-    }
-    let mut chars = lower.chars();
-    let sentence: String = chars
-        .next()
-        .map(|first| first.to_uppercase().chain(chars).collect())
-        .unwrap_or_default();
-    [lower, title, sentence]
+    [Case::Lower, Case::Title, Case::Sentence]
         .into_iter()
-        .filter_map(|form| Text::new(&form).ok())
+        .filter_map(move |case| Text::new(&recased(text, case)).ok())
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Case {
+    Lower,
+    Title,
+    Sentence,
+}
+
+fn recased(text: &str, case: Case) -> String {
+    let mut out = String::with_capacity(text.len());
+    for (index, word) in text.split_inclusive(char::is_whitespace).enumerate() {
+        if capitals(word) {
+            out.push_str(word);
+            continue;
+        }
+        let lower = word.to_lowercase();
+        let mut chars = lower.chars();
+        let upper = case == Case::Title || (case == Case::Sentence && index == 0);
+        match chars.next() {
+            Some(c) if upper => {
+                out.extend(c.to_uppercase());
+                out.extend(chars);
+            }
+            _ => out.push_str(&lower),
+        }
+    }
+    out
+}
+
+/// Whether a word is typed in capitals, with at least two letters.
+fn capitals(word: &str) -> bool {
+    let letters: Vec<char> = word.chars().filter(|c| c.is_alphabetic()).collect();
+    letters.len() > 1 && letters.iter().all(|c| c.is_uppercase())
 }
 
 /// The most conditions one search takes.
@@ -389,6 +409,23 @@ mod case_tests {
         let (spellings, capped) = case_spellings(&texts(&["breast cancer", "lung cancer"])?, &[]);
         assert_eq!(spellings.len(), 5, "one search takes five conditions");
         assert!(capped, "\"Lung cancer\" was left out");
+        Ok(())
+    }
+
+    #[test]
+    fn a_word_in_capitals_keeps_them() -> Check {
+        for typed in ["ALL", "AS", "AIDS"] {
+            let (spellings, capped) = case_spellings(&texts(&[typed])?, &[]);
+            assert_eq!(spellings.as_ref(), texts(&[typed])?.as_slice(), "{typed}");
+            assert!(!capped, "{typed}: nothing was left out");
+        }
+        let (spellings, _) = case_spellings(&texts(&["HIV infections"])?, &[]);
+        let wanted = texts(&["HIV infections", "HIV Infections"])?;
+        assert_eq!(
+            spellings.as_ref(),
+            wanted.as_slice(),
+            "HIV stays in capitals"
+        );
         Ok(())
     }
 }
