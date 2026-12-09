@@ -49,7 +49,7 @@ struct CommandFields {
     )]
     #[cfg_attr(feature = "schema", schemars(with = "Text"))]
     disease: Option<Text>,
-    /// Cellosaurus variation gene, as the source writes it (for example KRAS).
+    /// Gene symbol, alias or previous symbol (for example KRAS); looked up in HGNC first and matched under the approved symbol.
     #[serde(
         default,
         deserialize_with = "crate::query::present",

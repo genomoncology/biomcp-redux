@@ -1855,7 +1855,8 @@
  ]},
  "pgx.cpic.gba-previous": {"agree": "total", "ways": [
   ["search", "pgx", "--gene", "GBA", "--source", "cpic"],
-  ["search", "pgx", "--gene", "gba", "--source", "cpic"]
+  ["search", "pgx", "--gene", "gba", "--source", "cpic"],
+  ["search", "pgx", "--gene", "GBA1", "--source", "cpic"]
  ]},
  "pgx.clinpgx.erbb2-alias": {"agree": "total", "ways": [
   ["get", "pgx", "annotations", "--gene", "ERBB2", "--source", "clinpgx"],

@@ -73,9 +73,10 @@ impl NamedGene {
 /// command for the gene it names (or the name as typed), offer one step per gene when the name
 /// is an alias of several, and settle the reply. `at` is where the reply echoes the typed gene.
 ///
-/// A source can still list a gene under a name HGNC has retired, as CPIC lists GBA1 as GBA. When
-/// the approved symbol finds nothing (`found` says no) and the typed name is another HGNC name
-/// of the same one gene, the typed name is tried too, and the reply says which name answered.
+/// A source can still list a gene under a symbol HGNC has retired, as CPIC lists GBA1 as GBA.
+/// When the approved symbol finds nothing (`found` says no), the gene's previous HGNC symbols
+/// are tried in turn, the typed one first, and the reply says which name answered. A previous
+/// symbol is tried only when HGNC names this gene alone by it, so no other gene's rows answer.
 pub(crate) fn run_named(
     cx: &Ctx<'_>,
     typed: &GeneSymbol,
@@ -91,22 +92,29 @@ pub(crate) fn run_named(
     command.finish(deadline.remaining());
     let mut out = run(named.symbol(typed));
     if let GeneName::One(gene) = &named.name
-        && !gene.symbol.as_str().eq_ignore_ascii_case(typed.as_str())
         && !found(&out)
     {
-        let again = run(typed);
-        if found(&again) {
+        let (names, read) = previous_symbols(cx, gene, typed);
+        if let (Some(row), Some(read)) = (named.source.as_mut(), read.as_ref()) {
+            status::retain_source_state(row, read);
+        }
+        for name in names {
+            let again = run(&name);
+            if !found(&again) {
+                continue;
+            }
             if let Some(source) = named.source.as_mut() {
                 source.notices.retain(|notice| {
                     !matches!(notice, biomcp_types::SourceNotice::RequestGuidance { .. })
                 });
                 source.guide(format!(
-                    "{typed} is another HGNC name of {}; the source lists nothing under {} and \
-                     lists the gene as {typed}, so this answer is for {typed} as typed.",
+                    "{name} is a previous HGNC symbol of {}; the source lists nothing under {} \
+                     and lists the gene as {name}, so this answer is for {name}.",
                     gene.symbol, gene.symbol
                 ));
             }
             out = again;
+            break;
         }
     }
     status::append(&mut out.problems, problems);
@@ -123,6 +131,51 @@ pub(crate) fn run_named(
     }
     named.settle(&mut out, at);
     out
+}
+
+/// The gene's previous HGNC symbols that HGNC names this gene alone by, the typed one first,
+/// and the HGNC row of the reads that checked them when any were read.
+fn previous_symbols(
+    cx: &Ctx<'_>,
+    gene: &Gene,
+    typed: &GeneSymbol,
+) -> (Vec<GeneSymbol>, Option<SourceOutcome>) {
+    let mut names: Vec<&GeneSymbol> = gene
+        .previous_symbols
+        .iter()
+        .filter(|name| !name.as_str().eq_ignore_ascii_case(gene.symbol.as_str()))
+        .collect();
+    names.sort_by_key(|name| !name.as_str().eq_ignore_ascii_case(typed.as_str()));
+    if names.is_empty() || cx.fetch.disabled(Source::Hgnc) {
+        return (Vec::new(), None);
+    }
+    let command = cx.fetch.command_deadline(cx.budget);
+    let leg = cx
+        .fetch
+        .leg(&hgnc::SPEC, command.deadline())
+        .fresh(cx.fresh);
+    let mut kept = Vec::new();
+    let mut error = None;
+    for name in names {
+        match super::named_genes(&leg, name.as_str()) {
+            Ok(named) => {
+                if let [(only, _)] = named.value.as_slice()
+                    && only.hgnc_id == gene.hgnc_id
+                {
+                    kept.push(name.clone());
+                }
+            }
+            Err(failed) => {
+                // A name HGNC could not check is never tried: it might name another gene.
+                error = Some(failed);
+                break;
+            }
+        }
+    }
+    let remaining = leg.remaining();
+    let read = status::source(Source::Hgnc, leg.finish(), error);
+    command.finish(remaining);
+    (kept, Some(read))
 }
 
 /// Whether a reply holds anything: not absent, and a counted page counts some rows.
