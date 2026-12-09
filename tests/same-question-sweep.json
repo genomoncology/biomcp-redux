@@ -1870,7 +1870,7 @@
   ["search", "pathway", "--gene", "SLCO1B1"],
   ["search", "pathway", "--gene", "OATP1B1"]
  ]},
- "diag.gtr.erbb2-alias": {"agree": "total", "ways": [
+ "diag.gtr.erbb2-alias": {"agree": "total", "sync": ["gtr"], "ways": [
   ["search", "diagnostic", "--source", "gtr", "--gene", "ERBB2", "--limit", "3"],
   ["search", "diagnostic", "--source", "gtr", "--gene", "HER2", "--limit", "3"]
  ]},
