@@ -1,0 +1,42 @@
+{
+  "feature": "id-spellings",
+  "story": "An NCBI Gene ID written with its namespace, as Monarch and NCBI write it (NCBIGene:7157, ENTREZ:7157), opens the same gene as the bare number 7157.",
+  "live_check": "public",
+  "verified": "Recorded live from the public sources on 2026-12-09 with scripts/same_question_sweep.py --record tests/probes/1417-cases.json (pm job j59142). Before the fix, the sweep in pm job j59112 got TP53 for 7157 but absent for NCBIGene:7157 and ENTREZ:7157.",
+  "replay": "same-question/gene-ncbi-id",
+  "steps": [
+    {
+      "run": [
+        "get",
+        "gene",
+        "7157"
+      ],
+      "expect": {
+        "/status": "complete",
+        "/result/items/0/answer/gene/hgnc_id": "HGNC:11998"
+      }
+    },
+    {
+      "run": [
+        "get",
+        "gene",
+        "NCBIGene:7157"
+      ],
+      "expect": {
+        "/status": "complete",
+        "/result/items/0/answer/gene/hgnc_id": "HGNC:11998"
+      }
+    },
+    {
+      "run": [
+        "get",
+        "gene",
+        "ENTREZ:7157"
+      ],
+      "expect": {
+        "/status": "complete",
+        "/result/items/0/answer/gene/hgnc_id": "HGNC:11998"
+      }
+    }
+  ]
+}

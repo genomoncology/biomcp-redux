@@ -1,0 +1,22 @@
+{
+  "method": "POST",
+  "source": "pubmed",
+  "url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi",
+  "post": {
+    "request_content_type": "application/x-www-form-urlencoded",
+    "request_body_sha256": "86b6fd701ace74181d2f36ca02d468e5c52a1cfb1712989d0fa715045c7646fb"
+  },
+  "exchanges": [
+    {
+      "fetched": 1796779112,
+      "status": 200,
+      "content_type": "application/json; charset=UTF-8",
+      "delay_ms": 122,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"header":{"type":"esummary","version":"0.3"},"result":{"uids":["40078810"],"40078810":{"uid":"40078810","pubdate":"2024","epubdate":"2024 Nov 22","source":"Camb Prism Extinct","authors":[{"name":"Turton-Hughes S","authtype":"Author","clusterid":""},{"name":"Holmes G","authtype":"Author","clusterid":""},{"name":"Hassall C","authtype":"Author","clusterid":""}],"lastauthor":"Hassall C","title":"The diversity of ignorance and the ignorance of diversity: origins and implications of \"shadow diversity\" for conservation biology and extinction.","sorttitle":"diversity of ignorance and the ignorance of diversity origins and implications of shadow diversity for conservation biology and extinction","volume":"2","issue":"","pages":"e18","lang":["eng"],"nlmuniqueid":"9918863346006676","issn":"","essn":"2755-0958","pubtype":["Journal Article","Review"],"recordstatus":"PubMed","pubstatus":"258","articleids":[{"idtype":"pubmed","idtypen":1,"value":"40078810"},{"idtype":"pmc","idtypen":8,"value":"PMC11895729"},{"idtype":"pmcid","idtypen":5,"value":"pmc-id: PMC11895729;"},{"idtype":"doi","idtypen":3,"value":"10.1017/ext.2024.21"},{"idtype":"pii","idtypen":4,"value":"S2755095824000214"}],"history":[{"pubstatus":"received","date":"2023/09/29 00:00"},{"pubstatus":"revised","date":"2024/05/05 00:00"},{"pubstatus":"accepted","date":"2024/06/19 00:00"},{"pubstatus":"medline","date":"2025/03/13 06:28"},{"pubstatus":"pubmed","date":"2025/03/13 06:27"},{"pubstatus":"entrez","date":"2025/03/13 04:42"},{"pubstatus":"pmc-release","date":"2024/11/22 00:00"}],"references":[],"attributes":["Has Abstract"],"pmcrefcount":194,"fulljournalname":"Cambridge prisms. Extinction","elocationid":"doi: 10.1017/ext.2024.21","doctype":"citation","srccontriblist":[],"booktitle":"","medium":"","edition":"","publisherlocation":"","publishername":"","srcdate":"","reportnumber":"","availablefromurl":"","locationlabel":"","doccontriblist":[],"docdate":"","bookname":"","chapter":"","sortpubdate":"2024/11/22 00:00","sortfirstauthor":"Turton-Hughes S","vernaculartitle":""}}}
+      }
+    }
+  ]
+}

@@ -16,7 +16,8 @@ const READ: u64 = 50;
 /// How ClinVar matched the name.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum NameMatch {
-    /// One single-allele record lists the name among the other names its submitters gave it.
+    /// One single-allele record lists the name among its other names, or alone matches it in
+    /// ClinVar's name index.
     Named,
     /// Several records, or only ClinVar's whole-record text search, match it.
     Candidates,
@@ -33,8 +34,9 @@ pub struct Names {
 
 /// Search ClinVar's variant-name index for the gene and name (and the name without a `p.`
 /// prefix), then its whole-record text when the index holds none; keep single-allele records.
-/// One record is the answer only when it alone lists the name among its other names; otherwise
-/// the records that list it, or else every match, are candidates in ClinVar's order.
+/// One record is the answer when it alone lists the name among its other names, or, when none
+/// does, when the name index matches only it; otherwise the records that list the name, or else
+/// every match, are candidates in ClinVar's order.
 pub fn names(
     leg: &Leg<'_>,
     gene: &GeneSymbol,
@@ -63,7 +65,8 @@ pub fn names(
             break;
         }
     }
-    if ids.is_empty() {
+    let indexed = !ids.is_empty();
+    if !indexed {
         ids = search(
             leg,
             &format!("{gene}[gene] AND \"{name}\"[ALL] AND \"single gene\"[prop]"),
@@ -83,7 +86,8 @@ pub fn names(
         })
     };
     let exact: Vec<_> = single.iter().filter(carries).copied().collect();
-    let matched = if exact.len() == 1 {
+    // ClinVar's name index naming one single allele, with no other names to choose by, settles it.
+    let matched = if exact.len() == 1 || (exact.is_empty() && indexed && single.len() == 1) {
         NameMatch::Named
     } else {
         NameMatch::Candidates
