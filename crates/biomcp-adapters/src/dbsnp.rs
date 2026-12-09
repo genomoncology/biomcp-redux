@@ -1,7 +1,7 @@
 //! The current rsID dbSNP gives an rsID it merged into another, such as rs4134713 into
 //! rs1801133, from its own merge history through E-utilities.
 //! <https://www.ncbi.nlm.nih.gov/books/NBK25499/>
-pub(crate) mod decl;
+use crate::decl::{Guidance, Probe, SourceDecl};
 use crate::quotas;
 use biodata::RsId;
 use biomcp_fetch::{
@@ -90,3 +90,23 @@ pub fn merged_into(leg: &Leg<'_>, id: &RsId) -> Result<Option<RsId>, RequestErro
         .map(Some)
         .map_err(|_| biomcp_fetch::bad_reply(Source::Dbsnp, Some(200)))
 }
+
+/// Source facts shared by discovery, health and commands.
+pub(crate) static DECL: SourceDecl = SourceDecl {
+    spec: &super::SPEC,
+    display: "dbSNP",
+    discovery_aliases: &[],
+    registry_order: Some(69),
+    probe: Probe::Get(
+        "/einfo.fcgi",
+        &[("db", Arg::Text("snp")), ("retmode", Arg::Text("json"))],
+    ),
+    components: &[],
+    auxiliary: &[],
+    bundles: &[],
+    guidance: Guidance {
+        deadline: None,
+        quota: None,
+    },
+    key: None,
+};
