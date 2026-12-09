@@ -145,7 +145,8 @@ impl VariantInput {
             }
         };
         let gene = gene.parse::<crate::GeneSymbol>().map_err(|_| invalid())?;
-        if !name_like(name) {
+        let starred = name.contains('*') && !name.contains(char::is_whitespace);
+        if !name_like(name) || !(starred || notation(name)) {
             return Err(invalid());
         }
         Ok(Self {
@@ -583,4 +584,35 @@ impl schemars::JsonSchema for RecurrenceInput {
         );
         schema
     }
+}
+
+/// Words variant names are written in: amino acids, change operators and intron prefixes.
+const NOTATION: [&str; 32] = [
+    "delins", "del", "ins", "dup", "inv", "fs", "ext", "Ter", "IVS", "Ala", "Arg", "Asn", "Asp",
+    "Cys", "Gln", "Glu", "Gly", "His", "Ile", "Leu", "Lys", "Met", "Phe", "Pro", "Ser", "Thr",
+    "Trp", "Tyr", "Val", "Sec", "Pyl", "Xaa",
+];
+
+/// A name written in variant notation, such as F508del, p.Glu23ValfsTer17, 185delAG or
+/// 677C>T: after an optional `p.`-style prefix, every run of letters is made of notation
+/// words and single capital letters, so text such as V600bogus is not read as a name.
+fn notation(name: &str) -> bool {
+    let name = ["p.", "c.", "g.", "n.", "r.", "m."]
+        .iter()
+        .find_map(|prefix| name.strip_prefix(prefix))
+        .unwrap_or(name);
+    name.split(|c: char| !c.is_ascii_alphabetic())
+        .all(|run| spelled(run.as_bytes()))
+}
+
+fn spelled(run: &[u8]) -> bool {
+    if run.is_empty() {
+        return true;
+    }
+    let capital = run.first().is_some_and(u8::is_ascii_uppercase)
+        && spelled(run.get(1..).unwrap_or_default());
+    capital
+        || NOTATION
+            .iter()
+            .any(|word| run.strip_prefix(word.as_bytes()).is_some_and(spelled))
 }

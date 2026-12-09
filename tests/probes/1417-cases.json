@@ -192,5 +192,46 @@
     "semantic-scholar"
    ]
   ]
+ },
+ "variant-name-absent": {
+  "agree": "record",
+  "ways": [
+   [
+    "get",
+    "variant",
+    "BRAF 99999delAG"
+   ]
+  ]
+ },
+ "replay-shorthand-clinvar": {
+  "agree": "record",
+  "ways": [
+   [
+    "get",
+    "variant",
+    "BRAF V9999E"
+   ]
+  ]
+ },
+ "replay-phenotype-hpo": {
+  "agree": "record",
+  "ways": [
+   [
+    "get",
+    "phenotype",
+    "HP:9999999",
+    "diseases"
+   ]
+  ]
+ },
+ "replay-protein-hgnc": {
+  "agree": "record",
+  "ways": [
+   [
+    "protein",
+    "features",
+    "P02340"
+   ]
+  ]
  }
 }

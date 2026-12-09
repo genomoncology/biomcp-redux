@@ -55,7 +55,12 @@ pub(crate) fn get(cx: &Ctx<'_>, q: &StudyGet) -> Outcome {
 /// under the catalog's one spelling of it, and the reply says so.
 fn get_spelled(cx: &Ctx<'_>, q: &StudyGet) -> Outcome {
     let out = get_once(cx, q);
-    if out.status() != Status::Absent || q.gwas_accession().is_some() {
+    // cBioPortal study IDs are lower case, so only an ID typed with capitals is read again.
+    let typed = q.id().as_str();
+    if out.status() != Status::Absent
+        || q.gwas_accession().is_some()
+        || typed == typed.to_ascii_lowercase()
+    {
         return out;
     }
     let command = cx.fetch.command_deadline(cx.budget);
