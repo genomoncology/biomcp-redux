@@ -51,7 +51,7 @@ pub(super) fn load(
         Err(_) => false,
     };
     if missing && let Some(found) = super::super::symbol_entry(cx, deadline, q.accession(), out) {
-        result = Ok(found);
+        result = found;
     }
     let mapped = match result? {
         uniprot::Lookup::Card(mapped) => mapped,

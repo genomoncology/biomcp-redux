@@ -100,7 +100,7 @@ source_registry! {
     Source::AlleleRegistry => &crate::allele_registry::decl::DECL,
     Source::Mutalyzer => &crate::mutalyzer::decl::DECL,
     Source::VariantValidator => &crate::variantvalidator::decl::DECL,
-    Source::Dbsnp => &crate::dbsnp::DECL,
+    Source::Dbsnp => &crate::dbsnp::decl::DECL,
     Source::Mychem => &crate::mychem::decl::DECL,
     Source::Chembl => &crate::chembl::decl::DECL,
     Source::Opentargets => &crate::opentargets::decl::DECL,

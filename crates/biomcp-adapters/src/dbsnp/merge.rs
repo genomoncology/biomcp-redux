@@ -1,7 +1,6 @@
 //! The current rsID dbSNP gives an rsID it merged into another, such as rs4134713 into
 //! rs1801133, from its own merge history through E-utilities.
 //! <https://www.ncbi.nlm.nih.gov/books/NBK25499/>
-use crate::decl::{Guidance, Probe, SourceDecl};
 use crate::quotas;
 use biodata::RsId;
 use biomcp_fetch::{
@@ -36,21 +35,26 @@ const SUMMARY: Endpoint = SPEC.get("/esummary.fcgi").fresh(Freshness::Days(1));
 
 #[derive(Deserialize)]
 struct Summary {
-    result: SummaryResult,
+    result: Option<SummaryResult>,
+    /// E-utilities' own message list when it reads none of the requested IDs, such as an
+    /// rsID number dbSNP never issued.
+    esummaryresult: Option<Vec<String>>,
 }
 #[derive(Deserialize)]
 struct SummaryResult {
-    #[serde(default)]
+    // E-utilities always lists the requested IDs it found, an empty list when none.
     uids: Vec<String>,
     #[serde(flatten)]
     records: BTreeMap<String, serde_json::Value>,
 }
 impl Reply for Summary {
     fn check(&self) -> Result<(), BadReply> {
-        if self.result.uids.len() > 1 {
-            return Err(BadReply);
+        // A reply with neither a result nor E-utilities' message list is not an answer.
+        match (&self.result, &self.esummaryresult) {
+            (Some(result), _) if result.uids.len() <= 1 => Ok(()),
+            (None, Some(_)) => Ok(()),
+            _ => Err(BadReply),
         }
-        Ok(())
     }
 }
 
@@ -73,7 +77,9 @@ pub fn merged_into(leg: &Leg<'_>, id: &RsId) -> Result<Option<RsId>, RequestErro
         ]),
         Read::<Summary>::json(),
     )?;
-    let result = reply.value.result;
+    let Some(result) = reply.value.result else {
+        return Ok(None);
+    };
     let Some(record) = result.uids.first().and_then(|uid| result.records.get(uid)) else {
         return Ok(None);
     };
@@ -91,22 +97,3 @@ pub fn merged_into(leg: &Leg<'_>, id: &RsId) -> Result<Option<RsId>, RequestErro
         .map_err(|_| biomcp_fetch::bad_reply(Source::Dbsnp, Some(200)))
 }
 
-/// Source facts shared by discovery, health and commands.
-pub(crate) static DECL: SourceDecl = SourceDecl {
-    spec: &SPEC,
-    display: "dbSNP",
-    discovery_aliases: &[],
-    registry_order: Some(69),
-    probe: Probe::Get(
-        "/einfo.fcgi",
-        &[("db", Arg::Text("snp")), ("retmode", Arg::Text("json"))],
-    ),
-    components: &[],
-    auxiliary: &[],
-    bundles: &[],
-    guidance: Guidance {
-        deadline: None,
-        quota: None,
-    },
-    key: None,
-};

@@ -44,8 +44,10 @@ pub(super) fn get<'a>(
             )
         }
     };
+    let mut unbuilt = Vec::new();
     if let [id] = ids.as_slice()
-        && let Some(mut exact) = named(cx, query, *id, deadline, &mut source, message(id))
+        && let Some(mut exact) =
+            named(cx, query, *id, deadline, &mut source, message(id), &mut unbuilt)
     {
         if !settled {
             offered(&mut exact);
@@ -70,7 +72,7 @@ pub(super) fn get<'a>(
     ));
     let steps: Vec<_> = ids
         .iter()
-        .filter_map(|id| candidate(query, *id))
+        .filter_map(|id| candidate(query, *id, &mut unbuilt))
         .map(|q| Step::run(StepKind::Disambiguate, &[Source::ClinVar], Request::GetVariant(q), false))
         .collect();
     let mut out = card(
@@ -80,6 +82,7 @@ pub(super) fn get<'a>(
         vec![source],
     );
     status::append(&mut out.problems, found.rows.problems);
+    out.problems.extend(unbuilt);
     out.next = steps;
     status::item(&mut out, true, false, true);
     status::missing(
@@ -194,25 +197,36 @@ pub(super) fn after_merge<'a>(
     let result = biomcp_adapters::dbsnp::merged_into(&leg, id);
     *deadline = deadline.after_stage(started.saturating_sub(leg.remaining()));
     let mut source = status::source(Source::Dbsnp, leg.finish(), result.as_ref().err().copied());
+    let mut out = out;
     let current = match result {
         Ok(Some(current)) => current,
         // dbSNP files no other rsID for it: the variant sources' answer stands, with dbSNP's report.
-        _ => {
-            let mut out = out;
+        Ok(None) => {
             out.sources.push(source);
             return out;
         }
+        // Whether dbSNP moved the rsID is unknown, so the reply cannot read as absent.
+        Err(error) => {
+            out.sources.push(source);
+            out.local = out.local.or(status::local(error));
+            out.next.push(Step::run(
+                StepKind::Fresh,
+                &[Source::Dbsnp],
+                Request::GetVariant(query.clone()),
+                true,
+            ));
+            status::item(&mut out, false, true, false);
+            return out;
+        }
     };
-    let Some(again) = VariantInput::from_identity(VariantId::Rs(current))
-        .ok()
-        .and_then(|input| query.for_candidate(input).ok())
-    else {
-        return out;
-    };
-    let mut merged = super::get(cx, &again, deadline);
     source.guide(format!(
         "dbSNP merged {id} into {current}; this answer is for {current}."
     ));
+    let Some(again) = rerun(query, VariantId::Rs(current), Source::Dbsnp, &mut out.problems) else {
+        out.sources.push(source);
+        return out;
+    };
+    let mut merged = super::get(cx, &again, deadline);
     merged.sources.insert(0, source);
     if let ReplyData::VariantCard {
         body: Some(card), ..
@@ -230,8 +244,9 @@ fn named<'a>(
     deadline: &mut Deadline<'a>,
     source: &mut biomcp_types::SourceOutcome,
     message: String,
+    unbuilt: &mut Vec<biomcp_types::Problem>,
 ) -> Option<Outcome> {
-    let candidate = candidate(query, id)?;
+    let candidate = candidate(query, id, unbuilt)?;
     let mut exact = super::get(cx, &candidate, deadline);
     let notice = SourceNotice::RequestGuidance {
         data_date: None,
@@ -255,9 +270,26 @@ fn named<'a>(
     Some(exact)
 }
 
-fn candidate(query: &VariantGet, id: biodata::ClinVarVariationId) -> Option<VariantGet> {
-    let input = VariantInput::from_identity(VariantId::ClinVarVariation(id)).ok()?;
-    query.for_candidate(input).ok()
+/// The lookup by ClinVar ID for one candidate; one that cannot be built is a reply problem.
+fn candidate(
+    query: &VariantGet,
+    id: biodata::ClinVarVariationId,
+    problems: &mut Vec<biomcp_types::Problem>,
+) -> Option<VariantGet> {
+    rerun(query, VariantId::ClinVarVariation(id), Source::ClinVar, problems)
+}
+
+fn rerun(
+    query: &VariantGet,
+    id: VariantId,
+    source: Source,
+    problems: &mut Vec<biomcp_types::Problem>,
+) -> Option<VariantGet> {
+    let built = match VariantInput::from_identity(id) {
+        Ok(input) => query.for_candidate(input).map_err(|_| ()),
+        Err(_) => Err(()),
+    };
+    crate::next::checked(built, source, problems)
 }
 
 fn variation(row: &biomcp_types::VariantHeader) -> Option<biodata::ClinVarVariationId> {

@@ -74,7 +74,13 @@ pub(super) fn get(cx: &Ctx<'_>, q: &PhenotypeGet) -> Outcome {
             );
             match held {
                 // Monarch holds the term: no direct associations is a complete answer.
-                Err(e) => crate::status::item(&mut out, false, !unknown(&e), false),
+                Err(e) => {
+                    let unchecked = out.sources.iter().any(|source| {
+                        source.source == Source::Hpo
+                            && matches!(source.state, biomcp_types::SourceState::Failed)
+                    });
+                    crate::status::item(&mut out, false, !unknown(&e) || unchecked, false);
+                }
                 _ => crate::status::item(&mut out, true, false, unchecked_empty),
             }
         }

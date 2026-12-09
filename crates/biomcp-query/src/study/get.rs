@@ -62,10 +62,22 @@ fn get_spelled(cx: &Ctx<'_>, q: &StudyGet) -> Outcome {
     let deadline = command.deadline();
     let leg = cx.fetch.leg(&SPEC, deadline);
     let spelled = studies::spelled(&leg, q.id());
-    drop(leg);
+    let report = leg.finish();
     command.finish(deadline.remaining());
-    let Ok(Some(id)) = spelled else {
-        return out;
+    let id = match spelled {
+        Ok(Some(id)) => id,
+        Ok(None) => return out,
+        // Whether the catalog holds the ID in another case is unknown, so it is not absent.
+        Err(error) => {
+            let mut out = out;
+            out.sources
+                .retain(|source| source.source != Source::Cbioportal);
+            out.sources
+                .push(crate::status::source(Source::Cbioportal, report, Some(error)));
+            out.local = out.local.or(crate::status::local(error));
+            crate::status::item(&mut out, false, true, false);
+            return out;
+        }
     };
     let mut again = get_once(cx, &q.with_id(id.clone()));
     if let Some(source) = again

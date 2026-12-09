@@ -1,18 +1,1 @@
-{
-  "method": "GET",
-  "source": "semantic-scholar",
-  "url": "https://api.semanticscholar.org/graph/v1/paper/DOI%3A10.3201%2Feid2509.ac2509/citations?limit=1000&fields=contexts%2Cintents%2CisInfluential%2CexternalIds%2Ctitle%2Cyear",
-  "exchanges": [
-    {
-      "fetched": 1796779112,
-      "status": 200,
-      "content_type": "application/json",
-      "delay_ms": 270,
-      "retry_after_ms": null,
-      "body": {
-        "kind": "json",
-        "value": {"offset": 0, "data": [{"contexts": ["\u2026self-studying lichenology and mycology in nineteenth-century Britain, she was excluded from the Linnaean Society of London due to being female, despite her advanced illustrations, microscopy, studies of fungi and lichens and submitting a paper in 1897 (Schmid 1999; Watling 2000; Breedlove 2019)."], "isInfluential": false, "intents": [], "citingPaper": {"paperId": "29753a0b0eba274f166ba9a15528b7ac2abaa0b7", "externalIds": {"PubMedCentral": "11895729", "DOI": "10.1017/ext.2024.21", "CorpusId": 274224989, "PubMed": "40078810"}, "title": "The diversity of ignorance and the ignorance of diversity: origins and implications of \u201cshadow diversity\u201d for conservation biology and extinction", "year": 2024}}]}
-      }
-    }
-  ]
-}
+{"method": "GET", "source": "semantic-scholar", "url": "https://api.semanticscholar.org/graph/v1/paper/DOI%3A10.3201%2Feid2509.ac2509/citations?limit=1000&fields=contexts%2Cintents%2CisInfluential%2CexternalIds%2Ctitle%2Cyear", "exchanges": [{"fetched": 1796779112, "status": 200, "content_type": "application/json", "delay_ms": 270, "retry_after_ms": null, "body": {"kind": "json", "value": {"offset": 0, "data": [{"contexts": ["Synthetic citation context."], "isInfluential": false, "intents": [], "citingPaper": {"paperId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "externalIds": {"DOI": "10.1234/synthetic-citing", "PubMed": "12345678"}, "title": "Synthetic citing paper", "year": 2024}}]}}}]}

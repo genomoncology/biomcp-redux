@@ -165,10 +165,8 @@ pub fn spelled(leg: &Leg<'_>, id: &biodata::StudyId) -> Result<Option<biodata::S
             found.push(other);
         }
     }
-    Ok(match <[_; 1]>::try_from(found) {
-        Ok([one]) => Some(one),
-        Err(_) => None,
-    })
+    // Two catalog studies that differ only by case leave the typed ID unresolved.
+    Ok(if found.len() == 1 { found.pop() } else { None })
 }
 /// Catalog provenance never substitutes acquisition time for a publisher revision.
 pub fn snapshot(info: &BundleInfo) -> Result<StudySnapshot, RequestError> {

@@ -61,8 +61,15 @@ pub(super) fn alternate(
         return false;
     }
     let leg = cx.fetch.leg(&hpo::SPEC, deadline).fresh(cx.fresh);
-    let Ok(record) = hpo::get(&leg, q) else {
-        return false;
+    let record = match hpo::get(&leg, q) {
+        Ok(record) => record,
+        // Whether HPO files the ID under another one is unknown: the failed report keeps the
+        // reply from reading as absent.
+        Err(error) => {
+            out.sources
+                .push(status::source(Source::Hpo, leg.finish(), Some(error)));
+            return false;
+        }
     };
     let Some(Card::Hpo(returned)) = card(&record.card) else {
         return false;

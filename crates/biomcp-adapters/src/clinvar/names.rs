@@ -76,11 +76,11 @@ pub fn names(
     let single: Vec<_> = ids
         .iter()
         .filter_map(|id| found.get(id.as_ref()).map(|row| (id.as_ref(), row)))
-        .filter(|(_, row)| row.variation_set.len() == 1)
+        .filter(|(_, row)| row.variation_set.as_ref().is_some_and(|set| set.len() == 1))
         .collect();
     let carries = |row: &&(&str, &VariationSummary)| {
-        row.1.variation_set.iter().any(|member| {
-            member.aliases.iter().any(|alias| {
+        row.1.variation_set.iter().flatten().any(|member| {
+            member.aliases.iter().flatten().any(|alias| {
                 alias.eq_ignore_ascii_case(name) || alias.eq_ignore_ascii_case(bare)
             })
         })
@@ -130,9 +130,14 @@ fn rows<'a>(
     let mut refusals = crate::Refusal::None;
     let mut value = Vec::new();
     for (id, summary) in chosen {
-        let Ok(identity) = format!("clinvar:{id}").parse::<ClinVarVariationId>() else {
-            refusals = crate::Refusal::Refused;
-            continue;
+        // An ID ClinVar lists that is not a Variation ID is refused, so the page says a row
+        // is missing.
+        let identity = match format!("clinvar:{id}").parse::<ClinVarVariationId>() {
+            Ok(identity) => identity,
+            Err(_) => {
+                refusals = crate::Refusal::Refused;
+                continue;
+            }
         };
         let Some(record_id) = problems.optional(
             "accession",

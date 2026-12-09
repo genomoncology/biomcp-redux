@@ -73,31 +73,34 @@ fn symbol_entry(
     deadline: biomcp_fetch::Deadline<'_>,
     accession: &biodata::UniProtIsoform,
     out: &mut Outcome,
-) -> Option<biomcp_adapters::uniprot::Lookup> {
+) -> Option<Result<biomcp_adapters::uniprot::Lookup, biomcp_fetch::RequestError>> {
     use biomcp_adapters::{hgnc, uniprot};
     use biomcp_types::Source;
-    let symbol = accession.as_str().parse::<biodata::GeneSymbol>().ok()?;
-    if cx.fetch.disabled(Source::Hgnc) {
+    // An accession not shaped like a gene symbol is never read as one (1421).
+    let symbol_shaped = accession.as_str().parse::<biodata::GeneSymbol>().is_ok();
+    if cx.fetch.disabled(Source::Hgnc) || !symbol_shaped {
         return None;
     }
     let hgnc_leg = cx.fetch.leg(&hgnc::SPEC, deadline).fresh(cx.fresh);
-    let named = crate::gene::named_genes(&hgnc_leg, symbol.as_str());
+    let named = crate::gene::named_genes(&hgnc_leg, accession.as_str());
     let links = match &named {
         Ok(named) => match named.value.as_slice() {
             [(gene, _)] => gene.uniprot.clone(),
             _ => Box::default(),
         },
-        Err(_) => Box::default(),
+        // HGNC's failure is the answer's: whether the symbol names a gene is unknown.
+        Err(error) => {
+            out.sources
+                .push(crate::status::source(Source::Hgnc, hgnc_leg.finish(), Some(*error)));
+            return Some(Err(*error));
+        }
     };
     let [link] = links.as_ref() else {
         return None;
     };
     let id = biodata::UniProtIsoform::new(link.as_str())?;
-    out.sources.push(crate::status::source(
-        Source::Hgnc,
-        hgnc_leg.finish(),
-        named.err(),
-    ));
+    out.sources
+        .push(crate::status::source(Source::Hgnc, hgnc_leg.finish(), None));
     let leg = cx.fetch.leg(&uniprot::SPEC, deadline).fresh(cx.fresh);
     let found = uniprot::lookup(&leg, &id);
     let mut source =
@@ -108,7 +111,7 @@ fn symbol_entry(
     ));
     out.sources.retain(|report| report.source != Source::UniProt);
     out.sources.push(source);
-    found.ok()
+    Some(found)
 }
 
 fn merge_notice(
