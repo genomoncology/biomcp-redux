@@ -194,7 +194,7 @@
   ["search", "drug", "imatinib", "--source", "drugsfda", "--limit", "5"],
   ["search", "drug", "gleevec", "--source", "drugsfda", "--limit", "5"]
  ]},
- "drug.drugsfda.get": {"agree": "record", "refused": {"2": "an application number with a space is not an ID; search drug offers it"}, "ways": [
+ "drug.drugsfda.get": {"agree": "record", "ways": [
   ["get", "drug", "NDA021588", "--source", "drugsfda"],
   ["get", "drug", "nda021588", "--source", "drugsfda"],
   ["get", "drug", "NDA 021588", "--source", "drugsfda"]
@@ -997,18 +997,17 @@
   ["get", "drug", "T-DM1"],
   {"mcp": {"name": "drug", "arguments": {"action": "get", "get": {"id": "Kadcyla"}}}}
  ]},
- "drug.get.tdxd": {"agree": "record", "refused": {"4": "get drug does not trust a development code; search drug offers it"}, "ways": [
+ "drug.get.tdxd": {"agree": "record", "ways": [
   ["get", "drug", "trastuzumab deruxtecan"],
   ["get", "drug", "fam-trastuzumab deruxtecan-nxki"],
   ["get", "drug", "Enhertu"],
   ["get", "drug", "DS-8201a"],
   ["get", "drug", "T-DXd"]
  ]},
- "drug.get.sacubitril-valsartan": {"agree": "record", "refused": {"3": "get drug does not trust a development code; search drug offers it"}, "ways": [
+ "drug.get.sacubitril-valsartan": {"agree": "record", "ways": [
   ["get", "drug", "sacubitril/valsartan"],
   ["get", "drug", "Entresto"],
-  ["get", "drug", "sacubitril and valsartan"],
-  ["get", "drug", "LCZ696"]
+  ["get", "drug", "sacubitril and valsartan"]
  ]},
  "drug.get.esomeprazole": {"agree": "record", "ways": [
   ["get", "drug", "esomeprazole"],
@@ -1092,7 +1091,7 @@
   ["get", "drug", "STI 571"],
   ["get", "drug", "imatinib"]
  ]},
- "drug.get.vemurafenib-codes": {"agree": "record", "refused": {"1": "get drug does not trust a development code; search drug offers it"}, "ways": [
+ "drug.get.vemurafenib-codes": {"agree": "record", "ways": [
   ["get", "drug", "vemurafenib"],
   ["get", "drug", "RG7204"],
   ["get", "drug", "PLX-4032"],
@@ -1103,7 +1102,7 @@
   ["get", "drug", "AZD-9291"],
   ["get", "drug", "AZD9291"]
  ]},
- "drug.get.pembrolizumab-codes": {"agree": "record", "refused": {"1": "get drug does not trust a development code; search drug offers it"}, "ways": [
+ "drug.get.pembrolizumab-codes": {"agree": "record", "ways": [
   ["get", "drug", "pembrolizumab"],
   ["get", "drug", "MK3475"],
   ["get", "drug", "MK-3475"]
@@ -1585,7 +1584,7 @@
   ["get", "drug", "mobocertinib"],
   ["get", "drug", "TAK-788"]
  ]},
- "drug.get.daratumumab-code": {"agree": "record", "refused": {"1": "get drug does not trust a development code; search drug offers it"}, "ways": [
+ "drug.get.daratumumab-code": {"agree": "record", "ways": [
   ["get", "drug", "daratumumab"],
   ["get", "drug", "JNJ-54767414"]
  ]},

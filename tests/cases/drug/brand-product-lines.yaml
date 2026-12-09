@@ -1,0 +1,24 @@
+feature: drug-name-get
+story: "A brand MyChem lists as products of different ingredients, none of them the opened drug alone, never says complete: Robitussin opens guaifenesin, which ChEMBL names Robitussin, but every product sold as Robitussin adds dextromethorphan and another drug, so the reply is partial and lists the sets; Theraflu opens one of its products and says the same. A combination found under a label's ingredient text names the typed brand: Motrin PM, not IBUPROFEN AND DIPHENHYDRAMINE CITRATE."
+live_check: public
+verified: "Recorded live on 2026-12-09 with scripts/fill_replays.py --replace in the 1428 review. Before the review Robitussin and Theraflu said complete on guaifenesin and on product 0067-0107, and Motrin PM's reason began with the label's ingredient text."
+replay: drug/brand-product-lines
+steps:
+  - run: [get, drug, Robitussin]
+    exit: 0
+    expect:
+      /status: partial
+      /result/header/id: HSRJKNPTNIJEKV-UHFFFAOYSA-N
+      /result/header/name_resolution/reason: 'MyChem lists products sold as Robitussin with 2 different sets of ingredients (dextromethorphan, doxylamine and guaifenesin; chlorpheniramine, dextromethorphan and guaifenesin), and none is this record''s drug alone, so this record is not what every product sold as Robitussin contains.'
+  - run: [get, drug, Theraflu]
+    exit: 0
+    expect:
+      /status: partial
+      /result/header/name_resolution/reason: 'MyChem lists products sold as Theraflu with 8 different sets of ingredients (acetaminophen, dextromethorphan, diphenphydramine and guaifenesin; acetaminophen, dextromethorphan and phenylephrine; acetaminophen and diphenhydramine; oxymetazoline; acetaminophen, dextromethorphan and diphenhydramine; and 3 more), and none is this record''s drug alone, so this record is not what every product sold as Theraflu contains.'
+      /result/header/id: 0067-0107
+  - run: [get, drug, Motrin PM]
+    exit: 0
+    expect:
+      /status: partial
+      /result/header/name_resolution/input: Motrin PM
+      /result/header/name_resolution/reason: 'Motrin PM is a combination product of diphenhydramine and ibuprofen, so no one drug record is its own; this is diphenhydramine''s record, and the alternatives open the other ingredients.'
