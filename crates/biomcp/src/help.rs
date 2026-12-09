@@ -381,7 +381,9 @@ fn extra_commands(commands: &mut Vec<HelpCommand>, examples: &BTreeMap<String, V
         ),
         (
             vec!["sync", "[hgnc|clingen|gencc]"],
-            "Synchronize a local source bundle. Most finish in seconds; ddinter takes about a minute and gtr (252 MB) one to five minutes, depending on the connection. Set sync_timeout_seconds in config.json to change the time limit (default 600).",
+            "Synchronize a local source bundle. Most finish in seconds; ddinter takes about a minute \
+                and gtr (252 MB) one to five minutes, depending on the connection. Set \
+                sync_timeout_seconds in config.json to change the time limit (default 600).",
         ),
         (
             vec!["help", "[COMMAND...]"],
