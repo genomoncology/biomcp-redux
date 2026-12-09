@@ -11,8 +11,28 @@ use biomcp_types::{
     VariantInput, VariantResolution,
 };
 
+/// Read a gene and name in another form through ClinVar's own names, under the gene HGNC names
+/// by the one rule every gene-taking command shares (1427): GBA N370S is read as GBA1 N370S, as
+/// ClinVar files it, and the reply says so; an alias of several genes, or a failed lookup,
+/// leaves the answer `partial`.
+pub(super) fn by_gene<'a>(
+    cx: &Ctx<'a>,
+    query: &VariantGet,
+    gene: &GeneSymbol,
+    name: &str,
+    deadline: &mut Deadline<'a>,
+) -> Outcome {
+    let mut problems = Vec::new();
+    let named = crate::gene::gene_name(cx, gene, deadline, &mut problems);
+    let symbol = named.symbol(gene).clone();
+    let mut out = get(cx, query, &symbol, name, deadline);
+    status::append(&mut out.problems, problems);
+    named.settle(&mut out, biodata::text!("/query/input"));
+    out
+}
+
 /// Read a gene and name in another form through ClinVar's own names.
-pub(super) fn get<'a>(
+fn get<'a>(
     cx: &Ctx<'a>,
     query: &VariantGet,
     gene: &GeneSymbol,
@@ -142,11 +162,17 @@ pub(super) fn after_absent<'a>(
     if absent.status() != Status::Absent || cx.fetch.disabled(Source::ClinVar) {
         return absent;
     }
-    let mut named = get(cx, query, &gene, &change, deadline);
+    let mut named = by_gene(cx, query, &gene, &change, deadline);
     if named.status() == Status::Absent || named.status() == Status::Failed {
         // ClinVar adds nothing: the protein reading's absence stands, with ClinVar's report.
         let mut absent = absent;
-        absent.sources.extend(named.sources);
+        // HGNC was read for the protein reading too; its row is kept once.
+        let fresh: Vec<_> = named
+            .sources
+            .into_iter()
+            .filter(|n| n.source != Source::Hgnc || absent.sources.iter().all(|s| s.source != n.source))
+            .collect();
+        absent.sources.extend(fresh);
         absent.local = absent.local.or(named.local);
         return absent;
     }

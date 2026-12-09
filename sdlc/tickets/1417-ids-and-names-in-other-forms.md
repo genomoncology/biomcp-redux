@@ -27,6 +27,7 @@ Findings S2, S3, S4 and S5 of `sdlc/records/2026-12-08-adversarial-review-1-0.md
 ## Defers
 
 - Defers: legacy variant name translation (C677T to A222V): after launch, with a clinical reviewer.
+- Defers: the trial country aliases (`--country USA`, `US`, `UK`) and the rest of finding S5 (companion-diagnostic biomarker wording, symbols that are another gene's alias, free-text trial conditions) to 1430 (same-question-notices).
 
 ## Changes
 

@@ -40,7 +40,9 @@ pub(crate) fn lookup(cx: &Ctx<'_>, query: &VariantGet) -> Outcome {
             let out = shorthand::get(cx, query, &search, &mut deadline);
             names::after_absent(cx, query, out, &mut deadline)
         }
-        (None, Some((gene, name))) => names::get(cx, query, gene, name.as_str(), &mut deadline),
+        (None, Some((gene, name))) => {
+            names::by_gene(cx, query, gene, name.as_str(), &mut deadline)
+        }
         (None, None) => {
             let out = get(cx, query, &mut deadline);
             names::after_merge(cx, query, out, &mut deadline)

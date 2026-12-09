@@ -36,7 +36,8 @@ pub struct Names {
 /// prefix), then its whole-record text when the index holds none; keep single-allele records.
 /// One record is the answer when it alone lists the name among its other names, or, when none
 /// does, when the name index matches only it; otherwise the records that list the name, or else
-/// every match, are candidates in ClinVar's order.
+/// every match, are candidates in ClinVar's order. A search that matches more records than it
+/// reads settles none.
 pub fn names(
     leg: &Leg<'_>,
     gene: &GeneSymbol,
@@ -55,8 +56,12 @@ pub fn names(
         });
     }
     let mut ids = Vec::new();
+    // A search that matches more records than it reads may hide another allele with the name.
+    let mut unread = false;
     for form in [name, bare] {
-        for id in search(leg, &format!("{gene}[gene] AND \"{form}\"[VRNM]"))? {
+        let (found, more) = search(leg, &format!("{gene}[gene] AND \"{form}\"[VRNM]"))?;
+        unread |= more;
+        for id in found {
             if !ids.contains(&id) {
                 ids.push(id);
             }
@@ -67,10 +72,12 @@ pub fn names(
     }
     let indexed = !ids.is_empty();
     if !indexed {
-        ids = search(
+        let more;
+        (ids, more) = search(
             leg,
             &format!("{gene}[gene] AND \"{name}\"[ALL] AND \"single gene\"[prop]"),
         )?;
+        unread |= more;
     }
     let found = summaries(leg, &ids)?;
     let single: Vec<_> = ids
@@ -88,7 +95,9 @@ pub fn names(
         };
     let exact: Vec<_> = single.iter().filter(carries).copied().collect();
     // ClinVar's name index naming one single allele, with no other names to choose by, settles it.
-    let matched = if exact.len() == 1 || (exact.is_empty() && indexed && single.len() == 1) {
+    let matched = if !unread
+        && (exact.len() == 1 || (exact.is_empty() && indexed && single.len() == 1))
+    {
         NameMatch::Named
     } else {
         NameMatch::Candidates
@@ -100,7 +109,8 @@ pub fn names(
     })
 }
 
-fn search(leg: &Leg<'_>, term: &str) -> Result<Vec<Box<str>>, RequestError> {
+/// The record IDs read, and whether ClinVar matched more than were read.
+fn search(leg: &Leg<'_>, term: &str) -> Result<(Vec<Box<str>>, bool), RequestError> {
     let reply = leg.call(
         &SEARCH,
         Input::Params(&[
@@ -112,12 +122,11 @@ fn search(leg: &Leg<'_>, term: &str) -> Result<Vec<Box<str>>, RequestError> {
         ]),
         Read::<Search>::json(),
     )?;
-    let ids = reply
-        .value
-        .esearchresult
-        .ids()
-        .map_err(|_| biomcp_fetch::bad_reply(Source::ClinVar, Some(200)))?;
-    Ok(ids.into_iter().map(|id| id.to_string().into()).collect())
+    let found = &reply.value.esearchresult;
+    let bad = |_| biomcp_fetch::bad_reply(Source::ClinVar, Some(200));
+    let ids = found.ids().map_err(bad)?;
+    let more = found.total().map_err(bad)? > ids.len() as u64;
+    Ok((ids.into_iter().map(|id| id.to_string().into()).collect(), more))
 }
 
 fn rows<'a>(

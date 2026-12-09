@@ -683,6 +683,11 @@
   ["get", "variant", "DPYD*2A"],
   ["get", "variant", "DPYD c.1905+1G>A"]
  ]},
+ "variant.get.gba1-n370s": {"agree": "record", "ways": [
+  ["get", "variant", "GBA1 N370S"],
+  ["get", "variant", "GBA N370S"],
+  ["get", "variant", "rs76763715"]
+ ]},
  "variant.get.mthfr-c677t": {"agree": "record", "ways": [
   ["get", "variant", "MTHFR C677T"],
   ["get", "variant", "rs1801133"],
