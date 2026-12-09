@@ -37,9 +37,12 @@ pub(super) fn get(cx: &Ctx<'_>, q: &PhenotypeGet) -> Outcome {
             page.received,
         );
         out.problems.extend(page.problems);
+        let alternate = page.total == 0
+            && matches!(&held, Err(e) if unknown(e))
+            && super::obsolete::alternate(cx, deadline, q, &mut out);
         if matches!(held, Ok(Some(true))) {
             super::obsolete::monarch(cx, deadline, q, &mut out, record.clone());
-        } else {
+        } else if !alternate {
             let returned = page.items.len() as u32;
             out.page = Some(PageInfo {
                 offset: q.section_offset(),

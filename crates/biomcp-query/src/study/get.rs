@@ -15,7 +15,7 @@ use biomcp_types::{
 /// A gene cBioPortal does not know as typed, such as `braf` or an alias, is read again under
 /// the approved symbol HGNC gives it, as `get gene` resolves it, and the reply says so.
 pub(crate) fn get(cx: &Ctx<'_>, q: &StudyGet) -> Outcome {
-    let out = get_once(cx, q);
+    let out = get_spelled(cx, q);
     let Some(gene) = q.gene() else {
         return out;
     };
@@ -46,8 +46,38 @@ pub(crate) fn get(cx: &Ctx<'_>, q: &StudyGet) -> Outcome {
     if let Some(note) = crate::gene::named_note(gene.as_str(), &genes) {
         source.guide(note);
     }
-    let mut again = get_once(cx, &q.with_gene(&approved));
+    let mut again = get_spelled(cx, &q.with_gene(&approved));
     again.sources.insert(0, source);
+    again
+}
+
+/// A study ID typed in another letter case, such as SKCM_TCGA_PAN_CAN_ATLAS_2018, is read again
+/// under the catalog's one spelling of it, and the reply says so.
+fn get_spelled(cx: &Ctx<'_>, q: &StudyGet) -> Outcome {
+    let out = get_once(cx, q);
+    if out.status() != Status::Absent || q.gwas_accession().is_some() {
+        return out;
+    }
+    let command = cx.fetch.command_deadline(cx.budget);
+    let deadline = command.deadline();
+    let leg = cx.fetch.leg(&SPEC, deadline);
+    let spelled = studies::spelled(&leg, q.id());
+    drop(leg);
+    command.finish(deadline.remaining());
+    let Ok(Some(id)) = spelled else {
+        return out;
+    };
+    let mut again = get_once(cx, &q.with_id(id.clone()));
+    if let Some(source) = again
+        .sources
+        .iter_mut()
+        .find(|source| source.source == Source::Cbioportal)
+    {
+        source.guide(format!(
+            "cBioPortal study IDs are case-sensitive; {} is read as {id}.",
+            q.id()
+        ));
+    }
     again
 }
 

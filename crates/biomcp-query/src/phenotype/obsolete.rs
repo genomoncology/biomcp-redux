@@ -1,7 +1,7 @@
 //! Preserve obsolete phenotype identity and offer only named replacements.
 use crate::{Ctx, Outcome, status};
 use biodata::HpId;
-use biomcp_adapters::ols;
+use biomcp_adapters::{hpo, ols};
 use biomcp_fetch::Deadline;
 use biomcp_types::{PhenotypeAncestor, PhenotypeGet, PhenotypeTermCard, Request, Source, StepKind};
 
@@ -46,6 +46,32 @@ pub(super) fn monarch(
         _ => Vec::new(),
     };
     apply(out, q, Source::Monarch, "Monarch", &ids);
+}
+
+/// Monarch keys sections on a term's primary ID and holds no entity for an alternate ID, such as
+/// HP:0001275 for seizure. HPO serves the primary term's card for it, so the section points
+/// there as the card route does. Says whether it did.
+pub(super) fn alternate(
+    cx: &Ctx<'_>,
+    deadline: Deadline<'_>,
+    q: &PhenotypeGet,
+    out: &mut Outcome,
+) -> bool {
+    if cx.fetch.disabled(Source::Hpo) {
+        return false;
+    }
+    let leg = cx.fetch.leg(&hpo::SPEC, deadline).fresh(cx.fresh);
+    let Ok(record) = hpo::get(&leg, q) else {
+        return false;
+    };
+    let Some(Card::Hpo(returned)) = card(&record.card) else {
+        return false;
+    };
+    let returned = returned.clone();
+    out.sources
+        .push(status::source(Source::Hpo, leg.finish(), None));
+    apply(out, q, Source::Hpo, "HPO", &[returned]);
+    true
 }
 
 pub(super) fn ols_ids(out: &mut Outcome, terms: &[PhenotypeAncestor]) -> Vec<HpId> {

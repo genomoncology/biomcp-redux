@@ -193,6 +193,12 @@ impl StudyGet {
     pub fn gene(&self) -> Option<&Text> {
         self.0.gene.as_ref()
     }
+    /// The same read under the catalog's own spelling of its study ID.
+    pub fn with_id(&self, id: StudyId) -> Self {
+        let mut q = self.clone();
+        q.0.id = id;
+        q
+    }
     /// The same read for another spelling of its gene, such as HGNC's approved symbol.
     pub fn with_gene(&self, gene: &biodata::GeneSymbol) -> Self {
         let mut q = self.clone();
