@@ -264,6 +264,27 @@ class SameQuestionSweep(unittest.TestCase):
         with self.assertRaises(SystemExit):
             sweep_script.lanes({'ncbi-eutils': {'commands': ['article'], 'at_once': 0}})
 
+    def test_a_named_catalog_syncs_once_into_the_shared_home_before_the_ways(self):
+        # Without a stored GTR catalog every GTR way only offered `sync gtr`, so its groups never
+        # settled (1429).
+        sys.path.insert(0, str(ROOT / 'scripts'))
+        import same_question_sweep as sweep_script
+        with tempfile.TemporaryDirectory() as folder:
+            binary, calls = Path(folder) / 'biomcp', Path(folder) / 'calls'
+            binary.write_text(f'#!/bin/sh\necho "$HOME $*" >> {calls}\n')
+            binary.chmod(0o755)
+            home = str(Path(folder) / 'home')
+            sweep = {'diag.a': {'sync': ['gtr']}, 'diag.b': {'sync': ['gtr']}, 'gene.c': {}}
+            lines = sweep_script.sync_catalogs(str(binary), home, sweep)
+            self.assertEqual(calls.read_text(), f'{home} sync gtr\n')
+            self.assertEqual(len(lines), 1)
+            self.assertEqual({key: value for key, value in json.loads(lines[0][8:]).items() if key != 'seconds'},
+                             {'sync': 'gtr', 'exit': 0})
+            path = Path(folder) / 'sweep.json'
+            path.write_text(json.dumps({'g': {'agree': 'total', 'sync': 'gtr', 'ways': [['a'], ['b']]}}))
+            with self.assertRaises(SystemExit):
+                sweep_script.load(str(path), [])
+
     def test_sweep_file_states_what_each_group_must_agree_on(self):
         sweep = json.loads((ROOT / 'tests/same-question-sweep.json').read_text())
         known = json.loads((ROOT / 'tests/same-question-known.json').read_text())

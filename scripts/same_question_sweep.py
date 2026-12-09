@@ -42,6 +42,12 @@ another command, or the MCP tool's name; research search of plain text is an art
 NCBI's limit but stay ungated: a full nightly run drew no rate limit from them (j58248), and a way
 that does draw one leaves its group unsettled, not failed.
 
+A group that reads a local catalog names it, as "sync": ["gtr"]; before any way runs, the sweep
+syncs each named catalog once, with default settings, into the home every way shares, and prints
+one `SQ-SYNC` line with its exit and seconds. A failed sync leaves its groups' ways failed, so
+they stay unsettled (1429: without the sync, GTR's ways only offered `sync gtr`). --record gives
+each group its own home and records no sync, so it skips them.
+
 With --release, as release qualification runs it, every selected group on the allow list fails
 unless its entry carries "release": {"accepted_by": WHO, "reason": WHY}.
 
@@ -56,6 +62,7 @@ import io
 import shutil
 import tarfile
 import json
+import time
 import os
 import subprocess
 import sys
@@ -154,12 +161,28 @@ def spread(sweep, gates):
     return [name for _, name in sorted(keyed, key=lambda pair: pair[0])]
 
 
+def environment(home):
+    env = {key: os.environ[key] for key in PASSED_ENVIRONMENT if key in os.environ}
+    env['HOME'] = home
+    os.makedirs(home, exist_ok=True)
+    return env
+
+
+def sync_catalogs(binary, home, sweep):
+    """Sync each catalog the groups name, once, into the shared home; return the SQ-SYNC lines."""
+    lines = []
+    for bundle in sorted({name for group in sweep.values() for name in group.get('sync', ())}):
+        started = time.monotonic()
+        done = subprocess.run([binary, 'sync', bundle], env=environment(home), capture_output=True, text=True)
+        lines.append('SQ-SYNC ' + json.dumps({'sync': bundle, 'exit': done.returncode,
+                                              'seconds': round(time.monotonic() - started, 1)}))
+    return lines
+
+
 def run_group(binary, home, name, ways, record=None, gates=None):
     lines = []
     for index, args in enumerate(ways):
-        env = {key: os.environ[key] for key in PASSED_ENVIRONMENT if key in os.environ}
-        env['HOME'] = os.path.join(home, name) if record else home
-        os.makedirs(env['HOME'], exist_ok=True)
+        env = environment(os.path.join(home, name) if record else home)
         if isinstance(args, dict):
             command = [binary, 'serve', '--tool-mode', args.get('mode', 'typed')]
             given = mcp_input(args['mcp'])
@@ -243,6 +266,9 @@ def load(path, prefixes):
     for name, group in sweep.items():
         if group.get('agree') not in RULES or len(group.get('ways') or ()) < 2:
             raise SystemExit(f'{path}: {name} needs "agree" ({", ".join(RULES)}) and two or more ways')
+        syncs = group.get('sync', [])
+        if not (isinstance(syncs, list) and all(isinstance(bundle, str) and bundle for bundle in syncs)):
+            raise SystemExit(f'{path}: {name} sync needs a list of catalog names')
         for index, why in group.get('refused', {}).items():
             if not index.isdigit() or int(index) >= len(group['ways']) or not why:
                 raise SystemExit(f'{path}: {name} refused {index} needs a way index and a reason')
@@ -334,6 +360,8 @@ def main():
     groups = {}
     with tempfile.TemporaryDirectory() as home, tempfile.TemporaryDirectory() as folder:
         target = folder if record else None
+        for line in () if record else sync_catalogs(binary, home, sweep):
+            print(line, flush=True)
         with concurrent.futures.ThreadPoolExecutor(WORKERS) as pool:
             def ask(item):
                 return run_group(binary, home, item[0], item[1]['ways'], target, gates)

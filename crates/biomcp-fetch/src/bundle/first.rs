@@ -303,7 +303,17 @@ impl Leg<'_> {
                 Some(Limit::Time) => "ran out of time".to_owned(),
                 None => format!("failed ({error})"),
             };
-            format!("The first-read fetch {reason}. Source size: {bytes}.")
+            let mut message = format!("The first-read fetch {reason}. Source size: {bytes}.");
+            // The reply offers the explicit sync here; say how long it may take (1429).
+            // Hosted servers never offer one.
+            if limit.is_some() && !self.fetch.hosted {
+                message.push_str(&format!(
+                    " An explicit sync downloads and stores the whole source and may take up to \
+                    its {}-second time limit (sync_timeout_seconds in config.json).",
+                    self.fetch.config.sync_budget.as_secs()
+                ));
+            }
+            message
         };
         FirstFailure {
             until: current.saturating_add(self.fetch.config.auto_sync_retry_seconds.into()),

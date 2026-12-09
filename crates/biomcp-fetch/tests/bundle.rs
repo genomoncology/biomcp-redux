@@ -586,5 +586,5 @@ fn sync_leg_follows_the_configured_limit() {
             Duration::from_secs(expected.min(15))
         );
     }
-    assert_eq!(FetchConfig::default().sync_budget, Duration::from_secs(120));
+    assert_eq!(FetchConfig::default().sync_budget, Duration::from_secs(600));
 }
