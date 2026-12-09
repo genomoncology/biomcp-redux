@@ -8,6 +8,7 @@ mod filters;
 use crate::{CtgovStudyType, CtgovTrialStatus, GeneInput, NctId, PartialDate, Text, TrialSex};
 pub use biomarker::NciBiomarkerUse;
 pub use capability::TrialFilter;
+pub use country::near as country_near;
 pub use filters::{
     NciStatusFilter, PhaseFilter, SponsorRole, SponsorType, TrialPhaseFilter, TrialStatusFilter,
 };

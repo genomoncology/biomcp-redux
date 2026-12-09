@@ -41,6 +41,52 @@ fn listed(value: &str) -> Option<&'static str> {
     })
 }
 
+// Places that lie inside one listed country but are not listed themselves; a refusal names the
+// country (1430). They are not read as it, since a search for England is not one for the UK.
+const PARTS: &[(&str, &str)] = &[
+    ("england", "United Kingdom"),
+    ("scotland", "United Kingdom"),
+    ("wales", "United Kingdom"),
+    ("northern ireland", "United Kingdom"),
+    ("holland", "Netherlands"),
+];
+// More likely labels than this say too little; the refusal lists every label instead.
+const NEAR_MAX: usize = 4;
+
+/// The listed labels a refused country value most likely means, for its refusal to name instead
+/// of every label: the country a part such as England or Holland lies in, or the labels one of
+/// whose forms holds the value as whole words, such as North Korea and South Korea for Korea.
+pub fn near(value: &str) -> Vec<&'static str> {
+    let words = |text: &str| {
+        let spaced: String = text
+            .to_lowercase()
+            .chars()
+            .map(|c| if c.is_alphanumeric() { c } else { ' ' })
+            .collect();
+        format!(" {} ", spaced.split_whitespace().collect::<Vec<_>>().join(" "))
+    };
+    let typed = words(value);
+    if typed.trim().is_empty() || NAMES.lines().any(|name| name == value) {
+        return Vec::new();
+    }
+    let mut labels: Vec<&'static str> = PARTS
+        .iter()
+        .filter(|(part, _)| words(part) == typed)
+        .map(|(_, label)| *label)
+        .collect();
+    let lines = NAMES.lines().chain(ALIASES.lines());
+    for line in lines {
+        let label = line.split('\t').next().unwrap_or_default();
+        if !labels.contains(&label) && line.split('\t').any(|form| words(form).contains(&typed)) {
+            labels.push(label);
+        }
+    }
+    if labels.len() > NEAR_MAX {
+        labels.clear();
+    }
+    labels
+}
+
 #[cfg(feature = "schema")]
 pub(super) fn schema(_: &mut schemars::SchemaGenerator) -> schemars::Schema {
     let values: Vec<_> = NAMES.lines().collect();
@@ -49,4 +95,36 @@ pub(super) fn schema(_: &mut schemars::SchemaGenerator) -> schemars::Schema {
         "maxItems": super::MAX_ALTERNATIVES,
         "items": {"type": "string", "enum": values}
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{listed, near};
+
+    #[test]
+    fn near_names_the_likely_listed_labels() {
+        assert_eq!(near("Korea"), ["North Korea", "South Korea"]);
+        assert_eq!(near("england"), ["United Kingdom"]);
+        assert_eq!(near("Holland"), ["Netherlands"]);
+        assert_eq!(near("Congo"), ["Democratic Republic of the Congo", "Republic of the Congo"]);
+        assert!(near("Islands").is_empty());
+        assert!(near("Atlantis").is_empty());
+        assert!(near("United States").is_empty());
+    }
+
+    #[test]
+    fn every_alias_names_a_listed_label_once() {
+        let labels: Vec<_> = super::NAMES.lines().collect();
+        let mut seen = std::collections::HashSet::new();
+        for line in super::ALIASES.lines() {
+            let mut forms = line.split('\t');
+            let label = forms.next().unwrap_or_default();
+            assert!(labels.contains(&label), "{label} is not listed");
+            for form in forms {
+                assert!(seen.insert(form.to_lowercase()), "{form} names two labels");
+                assert!(!labels.iter().any(|l| l.eq_ignore_ascii_case(form)), "{form} is a label");
+                assert_eq!(listed(form), Some(label));
+            }
+        }
+    }
 }

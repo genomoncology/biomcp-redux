@@ -43,7 +43,7 @@ pub(super) fn checked(
     } else if named.len() > 1 {
         (ErrorMessage::ArgumentCombination, Some(options()?))
     } else {
-        (ErrorMessage::ArgumentValue, None)
+        (ErrorMessage::ArgumentValue, near(verb, entity, name, value))
     };
     Some(UsageArguments {
         argument: Some(identity(name, property).into()),
@@ -56,6 +56,24 @@ pub(super) fn checked(
         }),
         next: vec![help([verb, entity])],
     })
+}
+
+/// A refused trial country names the listed labels it most likely means, such as South Korea
+/// and North Korea for Korea, instead of all of them (1430).
+fn near(verb: &str, entity: &str, name: &str, value: &Value) -> Option<Box<[biodata::Text]>> {
+    if (verb, entity, name) != ("search", "trial", "country") {
+        return None;
+    }
+    let mut labels: Vec<&str> = Vec::new();
+    for given in value.get(name)?.as_array()?.iter().filter_map(Value::as_str) {
+        for label in biomcp_types::country_near(given) {
+            if !labels.contains(&label) {
+                labels.push(label);
+            }
+        }
+    }
+    let labels: Option<Vec<_>> = labels.iter().map(|l| biodata::Text::new(l).ok()).collect();
+    labels.filter(|labels| !labels.is_empty()).map(Into::into)
 }
 
 pub(super) fn unknown_option_message(path: &[&str], spelling: &str) -> biomcp_types::ErrorMessage {

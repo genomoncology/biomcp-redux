@@ -23,7 +23,7 @@ Belize	BZ	BLZ
 Benin	BJ	BEN
 Bermuda	BM	BMU
 Bhutan	BT	BTN
-Bolivia	BO	BOL	Bolivia (Plurinational State of)
+Bolivia	BO	BOL	Bolivia (Plurinational State of)	Bolivia, Plurinational State of
 Bonaire, Saint Eustatius and Saba 	BQ	BES	Bonaire, Sint Eustatius and Saba
 Bosnia and Herzegovina	BA	BIH
 Botswana	BW	BWA
@@ -129,7 +129,7 @@ Mauritania	MR	MRT
 Mauritius	MU	MUS
 Mayotte	YT	MYT
 Mexico	MX	MEX
-Micronesia	FM	FSM	Micronesia (Federated States of)
+Micronesia	FM	FSM	Micronesia (Federated States of)	Micronesia, Federated States of
 Moldova	MD	MDA	Moldova, Republic of	Republic of Moldova
 Monaco	MC	MCO
 Mongolia	MN	MNG
@@ -139,20 +139,20 @@ Morocco	MA	MAR
 Mozambique	MZ	MOZ
 Namibia	NA	NAM
 Nepal	NP	NPL
-Netherlands	NL	NLD	The Netherlands
+Netherlands	NL	NLD	The Netherlands	Netherlands, Kingdom of the
 New Caledonia	NC	NCL
 New Zealand	NZ	NZL
 Nicaragua	NI	NIC
 Niger	NE	NER
 Nigeria	NG	NGA
 Niue	NU	NIU
-North Korea	KP	PRK	Democratic People's Republic of Korea
+North Korea	KP	PRK	Democratic People's Republic of Korea	Korea, Democratic People's Republic of
 North Macedonia	MK	MKD	Macedonia
 Northern Mariana Islands	MP	MNP
 Norway	NO	NOR
 Oman	OM	OMN
 Pakistan	PK	PAK
-Palestinian Territories	PS	PSE	Palestine
+Palestinian Territories	PS	PSE	Palestine	Palestine, State of
 Panama	PA	PAN
 Papua New Guinea	PG	PNG
 Paraguay	PY	PRY
@@ -169,7 +169,7 @@ Russia	RU	RUS	Russian Federation
 Rwanda	RW	RWA
 Saint Kitts and Nevis	KN	KNA
 Saint Lucia	LC	LCA
-Saint Martin	MF	MAF
+Saint Martin	MF	MAF	Saint Martin (French part)
 Saint Vincent and the Grenadines	VC	VCT
 Samoa	WS	WSM
 San Marino	SM	SMR
@@ -214,7 +214,7 @@ United States Minor Outlying Islands	UM	UMI
 Uruguay	UY	URY
 Uzbekistan	UZ	UZB
 Vanuatu	VU	VUT
-Venezuela	VE	VEN	Venezuela (Bolivarian Republic of)
+Venezuela	VE	VEN	Venezuela (Bolivarian Republic of)	Venezuela, Bolivarian Republic of
 Vietnam	VN	VNM	Viet Nam
 Yemen	YE	YEM
 Zambia	ZM	ZMB

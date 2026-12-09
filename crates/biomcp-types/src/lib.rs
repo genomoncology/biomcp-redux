@@ -72,7 +72,7 @@ pub use query::{
     NormalizationSource, VariantGet, VariantGetEcho, VariantNormalize, VariantResolver,
 };
 pub use query::{RecurrenceSource, VariantRecurrenceQuery};
-pub use query::{SponsorRole, SponsorType};
+pub use query::{SponsorRole, SponsorType, country_near};
 pub use query::{TrialGet, TrialSection};
 pub use query::{VariantInput, VariantNamespace};
 pub use query::{VariantPopulationQuery, VariantPopulationQueryEcho};
