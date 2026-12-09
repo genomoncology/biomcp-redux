@@ -7,7 +7,9 @@ use super::named::{header_mut, unsettled_reason};
 use super::products::{opened_drug, renamed_parts};
 use crate::{Ctx, Outcome};
 use biodata::Text;
-use biomcp_types::{DrugGet, DrugNameMatch, DrugSource, Source, SourceOutcome, Step, StepKind};
+use biomcp_types::{
+    DrugGet, DrugNameMatch, DrugSearch, DrugSource, Source, SourceOutcome, Step, StepKind,
+};
 
 /// How a typed name joins its ingredients, as "sacubitril and valsartan" or
 /// "sacubitril/valsartan".
@@ -31,7 +33,8 @@ pub(super) fn parts(
 ) -> Option<Vec<Outcome>> {
     let query = queries.first()?;
     let typed = query.input();
-    let (components, evidence) = match stated.or_else(|| joined(typed.as_str())) {
+    let joined = || joined(typed.as_str()).filter(|parts| ingredients(cx, query, parts));
+    let (components, evidence) = match stated.or_else(joined) {
         Some(components) => (components, None),
         None => {
             let (components, evidence) = brand(cx, typed);
@@ -128,6 +131,24 @@ fn joined(typed: &str) -> Option<Vec<String>> {
             .iter()
             .all(|part| part.chars().filter(char::is_ascii_alphabetic).count() > 2);
     names.then(|| molecules(parts))
+}
+
+/// Whether every part a typed name joins is itself an ingredient: a MyChem drug record, not a
+/// product row, carries it as its own main name. Tylenol in "Tylenol with Codeine" is a brand,
+/// so the name is not split and no brand is called an ingredient (1426).
+fn ingredients(cx: &Ctx<'_>, query: &DrugGet, parts: &[String]) -> bool {
+    parts.iter().all(|part| {
+        let Ok(name) = Text::new(part) else {
+            return false;
+        };
+        let (Ok(get), Ok(search)) = (
+            query.with_name(name.clone()),
+            DrugSearch::named(name, DrugSource::Mychem, super::super::search_names::NAME_ROWS),
+        ) else {
+            return false;
+        };
+        super::name_pages::mychem(cx, &get, &search).1.named()
+    })
 }
 
 /// Each ingredient's molecule name, sorted, so every name of one combination opens one record.
