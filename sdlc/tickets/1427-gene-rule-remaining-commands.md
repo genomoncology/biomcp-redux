@@ -1,6 +1,8 @@
 # 1427 — gene-rule-remaining-commands
 
-Status: OPEN. Release-blocking.
+Status: COMPLETE.
+Landed: 29823d1f4cf50da1e9c8930f630c5887ffea3919
+Opened as: 2026-12-09. Release-blocking.
 
 Milestone: 10
 

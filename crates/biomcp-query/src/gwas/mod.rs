@@ -21,26 +21,21 @@ pub(crate) fn search(cx: &Ctx<'_>, q: &GwasSearch) -> Outcome {
     let Some(typed) = q.gene() else {
         return search_named(cx, q);
     };
-    let command = cx.fetch.command_deadline(cx.budget);
-    let mut deadline = command.deadline();
-    let mut problems = Vec::new();
-    let named = crate::gene::gene_name(cx, typed, &mut deadline, &mut problems);
-    command.finish(deadline.remaining());
-    let mut out = search_named(cx, &q.with_gene(named.symbol(typed).clone()));
-    status::append(&mut out.problems, problems);
-    if let crate::gene::GeneName::Several(genes) = &named.name {
-        let steps = genes.iter().map(|gene| {
+    crate::gene::run_named(
+        cx,
+        typed,
+        biodata::text!("/query/query/gene"),
+        |_| true,
+        |symbol| search_named(cx, &q.with_gene(symbol.clone())),
+        |gene| {
             crate::next::Step::run(
                 biomcp_types::StepKind::Disambiguate,
                 &[Source::Gwas],
                 biomcp_types::Request::SearchGwas(q.restart().with_gene(gene.clone())),
                 cx.fresh,
             )
-        });
-        out.next.splice(0..0, steps);
-    }
-    named.settle(&mut out, biodata::text!("/query/query/gene"));
-    out
+        },
+    )
 }
 
 /// One bounded native page; no per-hit metadata calls.

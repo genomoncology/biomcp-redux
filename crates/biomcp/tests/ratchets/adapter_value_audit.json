@@ -1073,6 +1073,14 @@
       "reason": "This existing success or checked-selector branch retains its established failure or absence path in the owning function; it does not admit a source record by ignoring an identity error."
     },
     {
+      "path": "crates/biomcp-query/src/cell_line/mod.rs",
+      "site": "search_gene: . parse : : < biodata : : GeneSymbol > ( ) . ok ( )",
+      "maximum": 1,
+      "class": "legitimate_absence",
+      "owner": "cell_line",
+      "reason": "A typed gene that is not a gene symbol, or an Entrez GeneID, is not looked up in HGNC; the command reads it as typed, as before the gene rule (1427)."
+    },
+    {
       "path": "crates/biomcp-query/src/cell_line/provenance.rs",
       "site": "attach: : : ValueUnknown , } ) ; } let release = release . ok ( )",
       "maximum": 1,
@@ -1527,6 +1535,14 @@
       "class": "legitimate_absence",
       "owner": "study",
       "reason": "The optional disclosure or projection parses an already checked identifier or bounded text. Its absence does not remove the independently retained source record or its existing source problems."
+    },
+    {
+      "path": "crates/biomcp-query/src/study/get.rs",
+      "site": "get: . parse : : < biodata : : GeneSymbol > ( ) . ok ( )",
+      "maximum": 1,
+      "class": "legitimate_absence",
+      "owner": "study",
+      "reason": "A typed gene that is not a gene symbol, or an Entrez GeneID, is not looked up in HGNC; the command reads it as typed, as before the gene rule (1427)."
     },
     {
       "path": "crates/biomcp-query/src/trial/portable_continuation.rs",
@@ -2023,6 +2039,14 @@
       "class": "legitimate_absence",
       "owner": "drug",
       "reason": "A failed phrase read has no rows to narrow; its error stays in the result and is reported as the name lookup's failure (1420)."
+    },
+    {
+      "path": "crates/biomcp-query/src/pathway/search.rs",
+      "site": "search: . parse : : < biodata : : GeneSymbol > ( ) . ok ( )",
+      "maximum": 1,
+      "class": "legitimate_absence",
+      "owner": "pathway",
+      "reason": "A typed gene that is not a gene symbol, or an Entrez GeneID, is not looked up in HGNC; the command reads it as typed, as before the gene rule (1427)."
     }
   ],
   "fields": [

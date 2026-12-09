@@ -47,9 +47,8 @@ pub(super) fn load(
         };
         (saved, Some(snapshot.clone()))
     } else {
-        let Some(symbol) = super::clinpgx_identity::resolve(cx, q.gene(), deadline, out)? else {
-            return Ok(None);
-        };
+        // The gene was looked up in HGNC before this read (1427).
+        let symbol = q.gene().clone();
         let leg = cx.fetch.leg(&clinpgx::SPEC, deadline).fresh(cx.fresh);
         let reply = read_collection(&leg, q, &symbol, out);
         let error = reply.as_ref().err().copied();

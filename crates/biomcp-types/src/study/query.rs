@@ -189,7 +189,7 @@ impl StudyGet {
         })
     }
 
-    /// Caller gene selector, resolved by cBioPortal, then by HGNC when cBioPortal has no such gene.
+    /// Caller gene selector: an Entrez GeneID as typed, otherwise read under the gene HGNC names.
     pub fn gene(&self) -> Option<&Text> {
         self.0.gene.as_ref()
     }

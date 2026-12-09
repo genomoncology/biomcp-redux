@@ -93,6 +93,8 @@ fn study_rows(section: &str, path: &'static str) -> Result<(), String> {
         .map(str::to_owned)
         .to_vec();
     if section != "samples" {
+        // The stub serves cBioPortal only; the HGNC gene lookup (1427) is turned off.
+        args.splice(0..0, ["--disable-sources".into(), "hgnc".into()]);
         args.extend(["--gene".into(), "BRAF".into()]);
     }
     for _ in 0..2 {

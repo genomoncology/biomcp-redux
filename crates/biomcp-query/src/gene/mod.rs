@@ -2,9 +2,10 @@
 mod name_rule;
 mod resolve;
 pub(crate) use name_rule::{
-    GeneName, gene_name, respelled, respelled_note, synonym_note, uniprot_synonyms,
+    GeneName, found, gene_name, respelled, respelled_note, run_named, synonym_note,
+    uniprot_synonyms,
 };
-pub(crate) use resolve::{named_genes, named_note, needs_uniprot_lookup, resolve, unchecked_name};
+pub(crate) use resolve::{named_genes, named_note, needs_uniprot_lookup, resolve};
 
 pub(crate) mod get;
 mod next;

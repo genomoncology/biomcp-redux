@@ -26,7 +26,8 @@ fn environment(stub: &Stub) -> Result<Environment, String> {
     let ca = env.root().join("ca.pem");
     stub.retain(env.shared_root());
     std::fs::write(&ca, &stub.certificate).map_err(|e| e.to_string())?;
-    env.config(&json!({"ca_bundle":ca,"proxy":format!("http://{}",stub.address)}))
+    // The stub serves CPIC only; the HGNC gene lookup (1427) is turned off, so DPYD goes as typed.
+    env.config(&json!({"ca_bundle":ca,"proxy":format!("http://{}",stub.address),"disable_sources":["hgnc"]}))
         .map_err(|e| e.to_string())?;
     Ok(env)
 }
@@ -49,6 +50,13 @@ fn both(env: &Environment, args: Vec<String>, exit: i32) -> Result<Value, String
         return Err(format!("CLI/MCP differs: {cli} {mcp}"));
     }
     Ok(cli)
+}
+/// An environment that reads CPIC alone, as the stub serves it (1427).
+fn without_hgnc() -> Result<Environment, String> {
+    let env = Environment::new().map_err(|e| e.to_string())?;
+    env.config(&json!({"disable_sources":["hgnc"]}))
+        .map_err(|e| e.to_string())?;
+    Ok(env)
 }
 fn with_origin(mut reply: Value, origin: &str) -> Value {
     if let Some(value) = reply.pointer_mut(COPY_ORIGIN) {
@@ -122,7 +130,7 @@ fn scenario(name: &'static str) -> Check {
     if with_origin(cold.clone(), "cache") != warm {
         return Err("warm cache lost native response".into());
     }
-    let replay_env = Environment::new().map_err(|e| e.to_string())?;
+    let replay_env = without_hgnc()?;
     let mut replay = vec!["--replay".into(), record.to_string_lossy().into()];
     replay.extend(args.clone());
     if both(&replay_env, replay, 0)? != with_origin(cold.clone(), "archive") {

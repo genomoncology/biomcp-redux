@@ -99,8 +99,33 @@ fn openfda_search(cx: &Ctx<'_>, q: &DiagnosticSearch) -> Option<Outcome> {
     crate::openfda_text::disclose(&mut out, source, values.into_iter().chain(firm(q)));
     Some(out)
 }
+/// A GTR gene symbol is looked up in HGNC before GTR is read, by the one rule every gene-taking
+/// command shares (1427): HER2 is searched as ERBB2 and the reply says so; an alias of several
+/// genes, or a failed lookup, leaves the answer `partial`. FDA's biomarker cell is FDA's own
+/// wording, not a gene, and keeps its spelling offers.
+pub(crate) fn search_gene(cx: &Ctx<'_>, q: &DiagnosticSearch) -> Outcome {
+    let Some(typed) = q.gene() else {
+        return search(cx, q);
+    };
+    crate::gene::run_named(
+        cx,
+        typed,
+        biodata::text!("/query/gene"),
+        crate::gene::found,
+        |symbol| search(cx, &q.with_gene(symbol.clone())),
+        |gene| {
+            crate::next::Step::run(
+                StepKind::Disambiguate,
+                &[q.source().source()],
+                Request::SearchDiagnostic(q.restart().with_gene(gene.clone())),
+                cx.fresh,
+            )
+        },
+    )
+}
+
 /// Search only stored source-native GTR relations and retain matched selectors.
-pub(crate) fn search(cx: &Ctx<'_>, q: &DiagnosticSearch) -> Outcome {
+fn search(cx: &Ctx<'_>, q: &DiagnosticSearch) -> Outcome {
     if let Some(out) = openfda_search(cx, q) {
         return out;
     }
