@@ -94,17 +94,26 @@ pub(super) fn parts(
 
 /// The ingredients MyChem's product rows state for a brand, when the name is no record's own
 /// and every row sold under it names one set of two or more (1420 review: Symbicort opened
-/// budesonide, one of its two ingredients, as complete). Rows speak as `sold_as` says.
+/// budesonide, one of its two ingredients, as complete). Rows speak as `sold_as` says. The
+/// rows of the records that state the name speak first; when they settle nothing, the rows
+/// sold under it on the other records read join them, as for Excedrin Migraine, whose rows
+/// MyChem files only under its ingredients' records (1428).
 pub(super) fn stated(names: &MychemNames, typed: &str) -> Option<Vec<String>> {
     if names.named() {
         return None;
     }
     // A row of one ingredient joins none, so it never agrees with a combination's rows.
-    let rows: Vec<(String, Vec<String>)> = names
-        .product_rows()
-        .map(|(brand, ingredients)| (brand.clone(), joined(ingredients).unwrap_or_default()))
-        .collect();
-    sold_as(&rows, typed).filter(|set| set.len() > 1)
+    let row = |(brand, ingredients): &(String, String)| {
+        (brand.clone(), joined(ingredients).unwrap_or_default())
+    };
+    let mut rows: Vec<(String, Vec<String>)> = names.product_rows().map(row).collect();
+    let combination = |rows: &[(String, Vec<String>)]| {
+        sold_as(rows, typed).filter(|set: &Vec<String>| set.len() > 1)
+    };
+    combination(&rows).or_else(|| {
+        rows.extend(names.listed_rows().iter().map(row));
+        combination(&rows)
+    })
 }
 
 /// The ingredients a typed name joins, each as its molecule, in name order.
@@ -158,17 +167,33 @@ fn ingredients(cx: &Ctx<'_>, parts: &[String]) -> bool {
 }
 
 /// Each ingredient's molecule name, sorted, so every name of one combination opens one record.
+/// A bracketed note is not part of the name: NDC rows give "Aspirin (NSAID)" (1428).
 fn molecules(ingredients: impl IntoIterator<Item = String>) -> Vec<String> {
     let mut names: Vec<String> = ingredients
         .into_iter()
         .map(|name| {
-            let name = name.trim().to_lowercase();
+            let name = unbracketed(&name).trim().to_lowercase();
             crate::drug::search_names::salt_base(&name).map_or_else(|| name.clone(), str::to_owned)
         })
         .collect();
     names.sort();
     names.dedup();
     names
+}
+
+/// A name without its bracketed notes, as "Aspirin" for "Aspirin (NSAID)".
+fn unbracketed(name: &str) -> String {
+    let mut kept = String::new();
+    let mut depth = 0_usize;
+    for c in name.chars() {
+        match c {
+            '(' => depth += 1,
+            ')' => depth = depth.saturating_sub(1),
+            _ if depth == 0 => kept.push(c),
+            _ => {}
+        }
+    }
+    kept.split_whitespace().collect::<Vec<_>>().join(" ")
 }
 
 /// The ingredients every Drugs@FDA product sold under this brand lists, when they are the same;

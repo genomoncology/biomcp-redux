@@ -62,9 +62,11 @@ pub(in crate::drug::resolve) fn mychem(
         own,
         ..Read::default()
     };
+    let mut listed = Vec::new();
     let (mut out, mut hits) = native_names(cx, query, &mychem::SPEC, |leg, offset| {
         let mapped = mychem::search_names(leg, get.input().as_str(), rows, offset)?;
-        let page = mapped.value;
+        let mut page = mapped.value;
+        listed.append(&mut page.listed);
         read.page(offset, &page);
         let short =
             biomcp_adapters::native_page_short(offset, rows, Some(page.total), page.received);
@@ -107,6 +109,7 @@ pub(in crate::drug::resolve) fn mychem(
     }
     out.dropped |= unfinished && hits.is_empty();
     let mut names = MychemNames::new(hits, &read, unfinished);
+    names.listed = listed;
     names.class = class_word(&names.hits, get.input().as_str(), read.own);
     (out, names)
 }
@@ -161,6 +164,8 @@ pub(in crate::drug::resolve) struct MychemNames {
     pub(in crate::drug::resolve) unfinished: bool,
     /// The drugs a class word names, when the name is one (`class_word`).
     class: Option<Vec<String>>,
+    /// Product rows sold under the name on records that state no name match (1428).
+    listed: Vec<(String, String)>,
 }
 
 pub(in crate::drug::resolve) struct Choice {
@@ -187,6 +192,7 @@ impl MychemNames {
             yielded,
             unfinished,
             class: None,
+            listed: Vec::new(),
         }
     }
 
@@ -203,6 +209,12 @@ impl MychemNames {
     /// Every product row's brand and ingredient names among the hits read.
     pub(in crate::drug::resolve) fn product_rows(&self) -> impl Iterator<Item = &(String, String)> {
         self.hits.iter().flat_map(NameHit::products)
+    }
+
+    /// The product rows sold under the name on records that state no match for it: MyChem
+    /// files Excedrin Migraine's rows only under its three ingredients' records (1428).
+    pub(in crate::drug::resolve) fn listed_rows(&self) -> &[(String, String)] {
+        &self.listed
     }
 
     /// Whether some drug record carries the name as its own main name; a product row's brand is
