@@ -5857,7 +5857,7 @@ Options:
 
 ```
 
-Synchronize a local source bundle. Set sync_timeout_seconds in config.json to change its time limit (default 120).
+Synchronize a local source bundle. Most finish in seconds; ddinter takes about a minute and gtr (252 MB) one to five minutes, depending on the connection. Set sync_timeout_seconds in config.json to change the time limit (default 600).
 Listed choices accept any letter case; replies use their listed spelling.
 Options are local to the command and independent of source selection.
 

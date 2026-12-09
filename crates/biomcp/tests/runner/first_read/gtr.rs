@@ -1,4 +1,5 @@
-//! Feature diagnostic-gtr: an oversized cold catalog read offers explicit synchronization.
+//! Feature diagnostic-gtr: an oversized cold catalog read offers explicit synchronization
+//! and says how long it may take.
 use super::{Check, Stub, configured, invoke, words};
 use crate::runner::{configuration::cached, launch::fixtures, transcript};
 use libtest_mimic::Trial;
@@ -45,6 +46,11 @@ fn oversized() -> Check {
     if requests.len() != 1 {
         return Err(format!("expected one first fetch, got {requests:?}"));
     }
+    // The offer says how long the sync it suggests may take (1429).
+    let took = format!(
+        "may take up to its {}-second limit",
+        biomcp_fetch::FetchConfig::default().sync_budget.as_secs()
+    );
     for reply in [get, search] {
         let message = reply
             .pointer("/sources/0/notices/0/message")
@@ -52,6 +58,7 @@ fn oversized() -> Check {
             .unwrap_or_default();
         if reply.pointer("/sources/0/state") != Some(&json!("failed"))
             || !message.contains("size limit")
+            || !message.contains(&took)
             || reply.pointer("/next/0/args") != Some(&json!(["sync", "gtr"]))
         {
             return Err(format!("missing size refusal and sync command: {reply}"));

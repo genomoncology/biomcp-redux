@@ -408,7 +408,7 @@
   ["search", "diagnostic", "--source", "fda-cdx", "--biomarker", "EGFR", "--limit", "5"],
   ["search", "diagnostic", "--source", "fda-cdx", "--biomarker", "egfr", "--limit", "5"]
  ]},
- "diag.gtr.gene": {"agree": "total", "ways": [
+ "diag.gtr.gene": {"agree": "total", "sync": ["gtr"], "ways": [
   ["search", "diagnostic", "--source", "gtr", "--gene", "BRCA1", "--limit", "3"],
   ["search", "diagnostic", "--source", "gtr", "--gene-id", "672", "--limit", "3"],
   ["search", "diagnostic", "--source", "gtr", "--gene", "brca1", "--limit", "3"]
@@ -1878,7 +1878,7 @@
   ["search", "pathway", "--gene", "SLCO1B1"],
   ["search", "pathway", "--gene", "OATP1B1"]
  ]},
- "diag.gtr.erbb2-alias": {"agree": "total", "ways": [
+ "diag.gtr.erbb2-alias": {"agree": "total", "sync": ["gtr"], "ways": [
   ["search", "diagnostic", "--source", "gtr", "--gene", "ERBB2", "--limit", "3"],
   ["search", "diagnostic", "--source", "gtr", "--gene", "HER2", "--limit", "3"]
  ]},
