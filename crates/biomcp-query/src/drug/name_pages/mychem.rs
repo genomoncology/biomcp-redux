@@ -235,6 +235,15 @@ impl MychemNames {
         self.product_rows().chain(&self.sold).chain(&self.listed)
     }
 
+    /// The own names of the drug records read, each once, as MyChem states them.
+    pub(in crate::drug::resolve) fn record_names(&self) -> Vec<String> {
+        self.hits
+            .iter()
+            .filter(|hit| hit.drug())
+            .filter_map(|hit| hit.header.name.as_ref().map(ToString::to_string))
+            .collect()
+    }
+
     /// Whether some drug record carries the name as its own main name; a product row's brand is
     /// not a drug's own name.
     pub(in crate::drug::resolve) fn named(&self) -> bool {
