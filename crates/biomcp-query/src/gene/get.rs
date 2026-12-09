@@ -25,14 +25,14 @@ pub(crate) fn get(cx: &Ctx<'_>, query: &GeneGet) -> Outcome {
     let mut problems = Vec::new();
     let mut hgnc_error = None;
     let mut local = None;
-    let (mut items, synonyms) = resolve_items(
+    let (mut items, mut synonyms) = resolve_items(
         cx,
         (&leg, deadline),
         query,
         &mut problems,
         (&mut hgnc_error, &mut local),
     );
-    let (also_notes, also_ids) = also(&leg, &items, &mut hgnc_error);
+    let also_ids = also(&leg, &items, &mut synonyms.notes, &mut hgnc_error);
     let genes = sections::prepare(query, &mut items);
     let mappings = if requested.contains(&biomcp_types::GeneSection::Pathways) {
         sections::pathway_mappings(&leg, &genes, &mut hgnc_error, &mut local)
@@ -41,9 +41,6 @@ pub(crate) fn get(cx: &Ctx<'_>, query: &GeneGet) -> Outcome {
     };
     let mut hgnc = status::source(Source::Hgnc, leg.finish(), hgnc_error);
     let synonym_row = synonyms.finish(&mut hgnc);
-    for note in also_notes {
-        hgnc.guide(note);
-    }
     let help = next::absence(query, &items, &mut hgnc, &mut problems);
     mark_stale_identity(hgnc.state, &mut items);
     let mut sources = vec![hgnc];
@@ -75,8 +72,7 @@ pub(crate) fn get(cx: &Ctx<'_>, query: &GeneGet) -> Outcome {
     }
     sections::offer_oncokb(query, &mut items, &sources);
     let state = status::status(items.iter().map(|item| item.status));
-    let mut next = next::get(query, &items, &sources, &mut problems);
-    next::also(&mut next, &also_ids, &mut problems);
+    let mut next = next::get(query, &items, &sources, &also_ids, &mut problems);
     next::insert_absence_help(&mut next, help, state);
     if query.section_only() {
         retain_identities(&mut items);
@@ -106,9 +102,10 @@ pub(crate) fn get(cx: &Ctx<'_>, query: &GeneGet) -> Outcome {
 fn also(
     leg: &biomcp_fetch::Leg<'_>,
     items: &[GeneItem],
+    notes: &mut Vec<String>,
     error: &mut Option<biomcp_fetch::RequestError>,
-) -> (Vec<String>, Vec<HgncId>) {
-    let (mut notes, mut ids) = (Vec::new(), Vec::new());
+) -> Vec<HgncId> {
+    let mut ids = Vec::new();
     for item in items {
         let (biomcp_types::GeneInput::Text(text), Some(GeneResolution::Resolved { gene, r#match })) =
             (&item.input, &item.answer)
@@ -128,7 +125,7 @@ fn also(
             Err(failure) => *error = Some(failure),
         }
     }
-    (notes, ids)
+    ids
 }
 
 /// Where an item names several genes, its answer is what is left open (1421).

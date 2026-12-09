@@ -68,7 +68,7 @@ pub(super) fn search(cx: &Ctx<'_>, q: &DiagnosticSearch) -> Outcome {
     if error.is_none() && q.biomarker().is_some() {
         source.guide(fda_cdx::BIOMARKER_SCOPE);
     }
-    let other = other.map(|(text, hgnc)| (source.guide(text), hgnc).1);
+    let other = other.and_then(|(text, hgnc)| (source.guide(text), hgnc).1);
     if matches!(source.state, SourceState::Stale) && out.status() == Status::Complete {
         crate::status::item(&mut out, true, false, true);
     }
@@ -99,7 +99,7 @@ fn spellings(
     deadline: biomcp_fetch::Deadline<'_>,
     out: &mut Outcome,
     total: u64,
-) -> Option<(String, biomcp_types::SourceOutcome)> {
+) -> Option<(String, Option<biomcp_types::SourceOutcome>)> {
     let asked = q.biomarker()?;
     let leg = cx.fetch.leg(&hgnc::SPEC, deadline).fresh(cx.fresh);
     let resolved = gene::resolve(&leg, &GeneInput::Text(asked.clone())).and_then(|mapped| {
@@ -131,14 +131,20 @@ fn spellings(
             status::append(&mut out.problems, mapped.problems);
             match mapped.value {
                 GeneResolution::Resolved { gene, .. } => gene,
-                _ if total == 0 => return Some((unmatched(asked), report)),
+                _ if total == 0 => return Some((unmatched(asked), Some(report))),
                 _ => return None,
             }
         }
         // The HGNC row in sources says why no other spelling was offered.
-        Err(_) if total == 0 => return Some((unmatched(asked), report)),
-        // FDA's rows answered the question asked; only the note on other spellings is missing.
-        Err(_) => return None,
+        Err(_) if total == 0 => return Some((unmatched(asked), Some(report))),
+        // FDA's rows answered the question asked; the note says what was not checked.
+        Err(_) => {
+            let note = format!(
+                "HGNC could not be read to check whether FDA's table spells \"{}\" another way.",
+                asked.as_str()
+            );
+            return Some((note, None));
+        }
     };
     let names = std::iter::once(gene.symbol.as_str())
         .chain(gene.previous_symbols.iter().map(|v| v.as_str()))
@@ -183,7 +189,7 @@ fn spellings(
             offered.join(" or ")
         ));
     }
-    Some((message, report))
+    Some((message, Some(report)))
 }
 fn unmatched(asked: &biodata::Text) -> String {
     format!(

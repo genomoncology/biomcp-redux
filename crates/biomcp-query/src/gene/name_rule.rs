@@ -277,12 +277,15 @@ fn also(
     text: &str,
     named: &mut Result<Vec<(Gene, Match)>, RequestError>,
 ) -> Option<Vec<(Gene, Match)>> {
-    let Ok([(gene, matched)]) = named.as_deref() else {
-        return None;
+    let gene = match named.as_deref() {
+        Ok([(gene, matched)])
+            if matched.kind == MatchKind::Symbol
+                && text.eq_ignore_ascii_case(gene.symbol.as_str()) =>
+        {
+            gene
+        }
+        _ => return None,
     };
-    if matched.kind != MatchKind::Symbol || !text.eq_ignore_ascii_case(gene.symbol.as_str()) {
-        return None;
-    }
     match super::also_named(leg, gene) {
         Ok(others) => Some(others),
         Err(error) => {

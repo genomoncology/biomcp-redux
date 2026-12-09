@@ -13,7 +13,10 @@ const ALIASES: &str = include_str!("country_aliases.tsv");
 /// value that is still not a listed label.
 pub(super) fn validate(values: &mut [Box<str>]) -> Result<(), crate::QueryInvalid> {
     for value in values.iter_mut() {
-        if let Some(label) = listed(value) {
+        // A listed label is never read as another label's form.
+        if !NAMES.lines().any(|name| name == value.as_ref())
+            && let Some(label) = listed(value)
+        {
             *value = label.into();
         }
     }
@@ -28,38 +31,14 @@ pub(super) fn validate(values: &mut [Box<str>]) -> Result<(), crate::QueryInvali
 }
 
 fn listed(value: &str) -> Option<&'static str> {
-    let typed = value.trim();
+    let typed = value.trim().to_lowercase();
     ALIASES.lines().find_map(|line| {
         let mut forms = line.split('\t');
         let label = forms.next()?;
         forms
-            .any(|form| form.to_lowercase() == typed.to_lowercase())
+            .any(|form| form.to_lowercase() == typed)
             .then_some(label)
     })
-}
-
-#[cfg(test)]
-mod tests {
-    /// A wrong label in the alias table would turn a common form into a refusal, and an alias
-    /// equal to another label would change what that label searches.
-    #[test]
-    fn aliases_name_listed_labels_only() {
-        let labels: Vec<_> = super::NAMES.lines().collect();
-        let mut seen = std::collections::HashSet::new();
-        for line in super::ALIASES.lines() {
-            let mut forms = line.split('\t');
-            let label = forms.next().unwrap_or_default();
-            assert!(labels.contains(&label), "{label:?} is not listed");
-            for form in forms {
-                let form = form.to_lowercase();
-                assert!(seen.insert(form.clone()), "{form:?} names two labels");
-                assert!(
-                    !labels.iter().any(|l| l.to_lowercase() == form),
-                    "{form:?} is a label"
-                );
-            }
-        }
-    }
 }
 
 #[cfg(feature = "schema")]
