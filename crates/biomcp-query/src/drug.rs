@@ -220,7 +220,10 @@ fn spaced_application(parts: &[DrugGet]) -> Option<Vec<DrugGet>> {
     {
         return None;
     }
-    let compact: String = typed.split_whitespace().collect::<String>().to_ascii_uppercase();
+    let compact: String = typed
+        .split_whitespace()
+        .collect::<String>()
+        .to_ascii_uppercase();
     let id: biodata::DrugId = compact
         .parse()
         .ok()
