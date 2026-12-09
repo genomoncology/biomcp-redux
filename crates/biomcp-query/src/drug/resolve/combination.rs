@@ -110,10 +110,63 @@ pub(super) fn stated(names: &MychemNames, typed: &str) -> Option<Vec<String>> {
     let combination = |rows: &[(String, Vec<String>)]| {
         sold_as(rows, typed).filter(|set: &Vec<String>| set.len() > 1)
     };
-    combination(&rows).or_else(|| {
-        rows.extend(names.listed_rows().iter().map(row));
-        combination(&rows)
-    })
+    combination(&rows)
+        .or_else(|| {
+            rows.extend(names.listed_rows().iter().map(row));
+            combination(&rows)
+        })
+        .map(|set| as_records_name(set, &names.record_names(), &abbreviations(names)))
+}
+
+/// The words the product rows write in capitals inside mixed-case ingredient text, as APAP in
+/// "Hydrocodone/APAP": the rows' abbreviations, lower-cased. All-capital text marks none.
+fn abbreviations(names: &MychemNames) -> Vec<String> {
+    names
+        .sold_rows()
+        .filter(|(_, text)| text.chars().any(char::is_lowercase))
+        .flat_map(|(_, text)| {
+            text.split(|c: char| !c.is_ascii_alphanumeric())
+                .filter(|word| {
+                    (2..=5).contains(&word.len()) && word.chars().all(|c| c.is_ascii_uppercase())
+                })
+                .map(str::to_lowercase)
+                .collect::<Vec<_>>()
+        })
+        .collect()
+}
+
+/// The set with a component the product rows abbreviate named as its record does. MyChem files
+/// a combination's rows under each ingredient's record, and Norco's rows say "Hydrocodone/APAP"
+/// under the records of hydrocodone and acetaminophen; when every component but one is a record
+/// read and the one left is an abbreviation the rows write, and one record is no component,
+/// that record's own name is the source's name for it, so the reason never calls an
+/// abbreviation an ingredient (1431 review). Aspirin, which the rows spell out, keeps its name.
+pub(super) fn as_records_name(
+    mut set: Vec<String>,
+    records: &[String],
+    short: &[String],
+) -> Vec<String> {
+    let records = molecules(records.iter().cloned());
+    if records.len() != set.len() {
+        return set;
+    }
+    let found = |name: &str, among: &[String]| {
+        among
+            .iter()
+            .any(|other| DrugNameMatch::same_identity(other, name))
+    };
+    let unread: Vec<usize> = (0..set.len())
+        .filter(|&at| set.get(at).is_some_and(|name| !found(name, &records)))
+        .collect();
+    let unnamed: Vec<&String> = records.iter().filter(|name| !found(name, &set)).collect();
+    if let ([at], [record]) = (unread.as_slice(), unnamed.as_slice())
+        && let Some(component) = set.get_mut(*at)
+        && short.contains(component)
+    {
+        component.clone_from(record);
+        set.sort();
+    }
+    set
 }
 
 /// The distinct ingredient sets of the products MyChem lists sold exactly as the typed name,
@@ -177,19 +230,7 @@ pub(super) fn line_reason(mut out: Outcome, typed: &str, sets: &[Vec<String>]) -
     if alone {
         return out;
     }
-    const SHOWN: usize = 5;
-    let shown: Vec<String> = sets.iter().take(SHOWN).map(|set| listed(set)).collect();
-    let more = match sets.len().saturating_sub(SHOWN) {
-        0 => String::new(),
-        n => format!("; and {n} more"),
-    };
-    let note = format!(
-        "MyChem lists products sold as {typed} with {} different sets of ingredients ({}{more}), \
-         and none is this record's drug alone, so this record is not what every product sold \
-         as {typed} contains.",
-        sets.len(),
-        shown.join("; ")
-    );
+    let note = line_note(typed, sets);
     resolution.reason = Some(
         match resolution.reason.take() {
             Some(earlier) => format!("{earlier} {note}"),
@@ -199,6 +240,23 @@ pub(super) fn line_reason(mut out: Outcome, typed: &str, sets: &[Vec<String>]) -
     );
     unsettled_reason(&mut out);
     out
+}
+
+/// The reason a product line gives: the first five sets, then how many more.
+pub(super) fn line_note(typed: &str, sets: &[Vec<String>]) -> String {
+    const SHOWN: usize = 5;
+    let shown: Vec<String> = sets.iter().take(SHOWN).map(|set| listed(set)).collect();
+    let more = match sets.len().saturating_sub(SHOWN) {
+        0 => String::new(),
+        n => format!("; and {n} more"),
+    };
+    format!(
+        "MyChem lists products sold as {typed} with {} different sets of ingredients ({}{more}), \
+         and none is this record's drug alone, so this record is not what every product sold \
+         as {typed} contains.",
+        sets.len(),
+        shown.join("; ")
+    )
 }
 
 /// The ingredient names a text joins, one or more, as written.

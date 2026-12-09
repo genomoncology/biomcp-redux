@@ -35,7 +35,7 @@ steps:
     exit: 0
     expect:
       /status: partial
-      /result/header/name_resolution/reason: 'No MyChem record carries this name as its own; it is a word in the names of 4 different drugs, such as Sodium acetate, Sodium citrate, Sodium sulfate. This record scored highest of them; the alternatives list others.'
+      /result/header/name_resolution/reason: 'No MyChem record carries this name as its own; it is a word in the names of 7 different drugs, such as Sodium acetate, Sodium citrate, Sodium sulfate. This record scored highest of them; the alternatives list others.'
   - run: [get, drug, Inflectra]
     exit: 0
     expect:

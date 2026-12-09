@@ -2,7 +2,7 @@
   "feature": "drug-civic",
   "live_check": "public",
   "story": "Submitted CIViC evidence can dispute the stated sensitivity claim for a native variant with no protein HGVS.",
-  "verified": "CIViC CC0 https://civicdb.org/releases/licensing. Public keyless replies captured by BioMCP on 2026-12-02 in pm job j52427.",
+  "verified": "CIViC CC0 https://civicdb.org/releases/licensing. Public keyless replies captured by BioMCP on 2026-12-02 in pm job j52427. Partial since the 1431 review put isethionate on the salt list: CIViC also lists Palbociclib Isethionate (therapy 1896), whose evidence this reply does not read, and offers it.",
   "replay": "drug/civic-disputed-statement",
   "steps": [
     {
@@ -15,7 +15,15 @@
         "submitted"
       ],
       "expect": {
-        "/status": "complete",
+        "/status": "partial",
+        "/result/identity/name_resolution/alternatives/0/args": [
+          "get",
+          "drug",
+          "1896",
+          "civic",
+          "--source",
+          "civic"
+        ],
         "/result/civic/data/evidence/records/0/claim/statement/attribution/record": "EID7311",
         "/result/civic/data/evidence/records/0/claim/direction": "DOES_NOT_SUPPORT",
         "/result/civic/data/evidence/records/0/claim/statement/direction": "disputes",

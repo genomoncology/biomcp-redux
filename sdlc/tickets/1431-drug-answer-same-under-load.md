@@ -1,6 +1,8 @@
 # 1431 — drug-answer-same-under-load
 
-Status: OPEN. Release-blocking.
+Status: COMPLETE.
+Landed: 1ab9fa6153735d24da8516e000e110bc0525d5de
+Opened as: 2026-12-09. Release-blocking.
 
 Milestone: 10
 

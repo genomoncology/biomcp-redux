@@ -21,6 +21,7 @@ pub fn search_names(
     let score_bounds = reply.score_bounds();
     let mut matches = Vec::new();
     let mut listed = Vec::new();
+    let mut listers = Vec::new();
     let page = super::map::page(
         reply,
         leg,
@@ -35,12 +36,15 @@ pub fn search_names(
                     evidence,
                 });
             } else {
-                listed.extend(
-                    products
-                        .iter()
-                        .filter(|(brand, _)| sold_under(brand, query))
-                        .cloned(),
-                );
+                let sold: Vec<_> = products
+                    .iter()
+                    .filter(|(brand, _)| sold_under(brand, query))
+                    .cloned()
+                    .collect();
+                if !sold.is_empty() {
+                    listers.extend(header.name.as_ref().map(ToString::to_string));
+                }
+                listed.extend(sold);
             }
         },
     )
@@ -49,6 +53,7 @@ pub fn search_names(
         value: NameHits {
             matches,
             listed,
+            listers,
             received,
             total,
             score_bounds,
@@ -68,6 +73,9 @@ pub struct NameHits {
     /// ingredient's record, where they never match that one ingredient's names, so a brand such
     /// as Excedrin Migraine is stated only there (1428).
     pub listed: Vec<(String, String)>,
+    /// The own names of the records `listed` rows were read from, as hydrocodone's and
+    /// acetaminophen's for Norco, whose rows abbreviate one of them (1431 review).
+    pub listers: Vec<String>,
     /// Number of hits before row filtering.
     pub received: u32,
     /// Total reported by MyChem.

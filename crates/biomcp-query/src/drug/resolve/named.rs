@@ -61,6 +61,14 @@ pub(super) fn resolve_parts_from(
     if !products || !queries.first().is_some_and(super::combination::applies) {
         return outs;
     }
+    // A name read that failed for any reason but MyChem's refusal of the input has not shown
+    // which record the name opens, so no other source's reading of the brand stands in for it:
+    // under load, Lexapro's failed read let Drugs@FDA's ingredient open escitalopram oxalate as
+    // `complete` (1431). The failure stands, and the caller's recovery says why. A read MyChem
+    // refuses for its input, as sacubitril/valsartan, still goes on to the combination check.
+    if outs.first().is_some_and(cut_short) {
+        return outs;
+    }
     // A brand whose MyChem product rows name two or more ingredients, or a name that opened no
     // drug record of its own, may be a combination product's (1420 review).
     let unopened = outs
@@ -82,6 +90,24 @@ pub(super) fn resolve_parts_from(
             .collect(),
         _ => outs,
     }
+}
+
+/// Whether a get failed because MyChem's read did not finish, so another read could answer
+/// differently. Time and load (deadline, rate limit, quota, unavailable) are the common causes,
+/// but a body cut off mid-read is a bad reply, and a handshake can fail the same way (1431
+/// review), so every failure counts except the two that answer for the input: MyChem refused
+/// the query (sacubitril/valsartan's 400) or found no such record.
+fn cut_short(out: &Outcome) -> bool {
+    out.status() == Status::Failed
+        && out
+            .sources
+            .iter()
+            .any(|row| row.source == Source::Mychem && row.reason.is_some_and(unfinished))
+}
+
+/// Whether a MyChem failure leaves its answer for the name unknown, rather than answering it.
+pub(super) fn unfinished(why: Reason) -> bool {
+    !matches!(why, Reason::Rejected | Reason::NotFound)
 }
 
 /// What MyChem's name read says about a brand, for the combination and product-line rules.
