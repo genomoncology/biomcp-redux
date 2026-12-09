@@ -94,9 +94,9 @@ fn search<'a>(
         return outcome;
     }
     let changed = !expanded.inputs.is_empty() || !widened.notices.is_empty();
-    let (result, mut search_notices, typed_only, retried) =
+    let (result, mut search_notices, typed_only, respelled, unread) =
         send(&leg, query, &widened.query, (gene.as_deref(), conditions), changed);
-    let searched = retried
+    let searched = respelled
         .as_ref()
         .unwrap_or(if typed_only { query } else { &widened.query });
     let rejected = request_rejected(result.as_ref().err());
@@ -124,6 +124,7 @@ fn search<'a>(
     }
     {
         let missing = version.is_err() || error.is_some() || source.state == SourceState::Stale;
+        let missing = missing || unread;
         let (found, identity_failed, unavailable) = item_state(earlier, result.is_ok(), missing);
         crate::status::item(&mut outcome, found, identity_failed, unavailable);
     };
@@ -132,10 +133,11 @@ fn search<'a>(
             condition::word_notice(query, &page, cx.fresh, &mut source, &mut outcome);
         }
         page_notices(searched, gene.as_deref(), &page, &mut source);
+        condition::empty_exact(query, &page, &mut source);
         // The registry's token belongs to the request that was sent, so the next page repeats it.
         let sent = (changed && !typed_only)
             .then(|| searched.exact())
-            .or_else(|| retried.clone());
+            .or_else(|| respelled.clone());
         let sent = sent.as_ref().unwrap_or(query);
         apply_page(query, sent, cx.fresh, gene.as_deref(), &mut outcome, page);
     }
@@ -151,16 +153,18 @@ fn search<'a>(
     crate::drug::search_names::unfinished_lookup(&mut outcome, expanded.failed);
     outcome
 }
+/// The page, its notices, whether the typed search was sent, the search respelled in the
+/// registry's letter cases, and whether those spellings could not be read.
 type Sent = (
     Result<ctgov::SearchPage, biomcp_fetch::RequestError>,
     Vec<biomcp_types::SourceNotice>,
     bool,
     Option<TrialSearch>,
+    bool,
 );
 
-/// Send the widened search, the typed one when the registry refused the widened names, and an
-/// exact-condition retry in the registry's letter case. Returns the page, its notices, whether
-/// the typed search was sent, and the retried search (1416).
+/// Send the widened search, or the typed one when the registry refused the widened names, each
+/// over every letter case trials register for an exact condition (1416).
 fn send(
     leg: &biomcp_fetch::Leg<'_>,
     query: &TrialSearch,
@@ -168,15 +172,23 @@ fn send(
     (gene, conditions): (Option<&str>, &[biodata::Text]),
     changed: bool,
 ) -> Sent {
-    let (mut result, mut notices) = ctgov::search_query(leg, widened, gene, conditions);
+    let registered = condition::registered_case(leg, query, (gene, conditions));
+    let spell = |q: &TrialSearch| {
+        (registered.spellings.clone()).and_then(|spellings| q.with_exact_spellings(spellings))
+    };
+    let mut respelled = spell(widened);
+    let first = respelled.as_ref().unwrap_or(widened);
+    let (mut result, mut notices) = ctgov::search_query(leg, first, gene, conditions);
     let typed_only = changed && crate::drug::search_names::rejected(result.as_ref().err());
     if typed_only {
-        (result, notices) = ctgov::search_query(leg, query, gene, conditions);
+        respelled = spell(query);
+        let typed = respelled.as_ref().unwrap_or(query);
+        (result, notices) = ctgov::search_query(leg, typed, gene, conditions);
     }
-    let searched = if typed_only { query } else { widened };
-    let retried =
-        condition::exact_case(leg, searched, (gene, conditions), &mut result, &mut notices);
-    (result, notices, typed_only, retried)
+    if result.is_ok() {
+        notices.extend(registered.notice);
+    }
+    (result, notices, typed_only, respelled, registered.unread)
 }
 fn version_and_sponsor_notice(
     leg: &biomcp_fetch::Leg<'_>,
