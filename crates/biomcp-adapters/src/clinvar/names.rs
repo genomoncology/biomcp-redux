@@ -59,11 +59,11 @@ pub fn names(leg: &Leg<'_>, gene: &GeneSymbol, name: &str) -> Result<Names, Requ
     let found = summaries(leg, &ids)?;
     let single: Vec<_> = ids
         .iter()
-        .filter_map(|id| found.get(id.as_ref()).map(|row| (id, row)))
+        .filter_map(|id| found.get(id.as_ref()).map(|row| (id.as_ref(), row)))
         .filter(|(_, row)| row.variation_set.len() == 1)
         .collect();
     let bare = name.strip_prefix("p.").unwrap_or(name);
-    let carries = |row: &&(&Box<str>, &VariationSummary)| {
+    let carries = |row: &&(&str, &VariationSummary)| {
         row.1.variation_set.iter().any(|member| {
             member.aliases.iter().any(|alias| {
                 alias.eq_ignore_ascii_case(name) || alias.eq_ignore_ascii_case(bare)
@@ -104,7 +104,7 @@ fn search(leg: &Leg<'_>, term: &str) -> Result<Vec<Box<str>>, RequestError> {
 }
 
 fn rows<'a>(
-    chosen: impl Iterator<Item = (&'a Box<str>, &'a VariationSummary)>,
+    chosen: impl Iterator<Item = (&'a str, &'a VariationSummary)>,
 ) -> Mapped<Vec<VariantHeader>> {
     let mut problems = crate::mapped::Problems {
         source: Source::ClinVar,

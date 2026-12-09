@@ -971,6 +971,7 @@
         " ClinGen Allele Registry.",
         " Mutalyzer.",
         " VariantValidator.",
+        " NCBI dbSNP merge history.",
         " MyChem.info aggregation.",
         " ChEMBL native records and carried component.",
         " Open Targets.",
