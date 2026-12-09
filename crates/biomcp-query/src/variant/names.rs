@@ -170,7 +170,9 @@ pub(super) fn after_absent<'a>(
         let fresh: Vec<_> = named
             .sources
             .into_iter()
-            .filter(|n| n.source != Source::Hgnc || absent.sources.iter().all(|s| s.source != n.source))
+            .filter(|n| {
+                n.source != Source::Hgnc || absent.sources.iter().all(|s| s.source != n.source)
+            })
             .collect();
         absent.sources.extend(fresh);
         absent.local = absent.local.or(named.local);

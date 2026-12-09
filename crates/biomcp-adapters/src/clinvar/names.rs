@@ -95,13 +95,12 @@ pub fn names(
         };
     let exact: Vec<_> = single.iter().filter(carries).copied().collect();
     // ClinVar's name index naming one single allele, with no other names to choose by, settles it.
-    let matched = if !unread
-        && (exact.len() == 1 || (exact.is_empty() && indexed && single.len() == 1))
-    {
-        NameMatch::Named
-    } else {
-        NameMatch::Candidates
-    };
+    let matched =
+        if !unread && (exact.len() == 1 || (exact.is_empty() && indexed && single.len() == 1)) {
+            NameMatch::Named
+        } else {
+            NameMatch::Candidates
+        };
     let chosen = if exact.is_empty() { single } else { exact };
     Ok(Names {
         matched,
@@ -126,7 +125,10 @@ fn search(leg: &Leg<'_>, term: &str) -> Result<(Vec<Box<str>>, bool), RequestErr
     let bad = |_| biomcp_fetch::bad_reply(Source::ClinVar, Some(200));
     let ids = found.ids().map_err(bad)?;
     let more = found.total().map_err(bad)? > ids.len() as u64;
-    Ok((ids.into_iter().map(|id| id.to_string().into()).collect(), more))
+    Ok((
+        ids.into_iter().map(|id| id.to_string().into()).collect(),
+        more,
+    ))
 }
 
 fn rows<'a>(
