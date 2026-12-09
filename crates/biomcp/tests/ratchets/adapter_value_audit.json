@@ -1553,6 +1553,14 @@
       "reason": "An authenticated but undecodable cursor receives first-page restart guidance before any resolver or registry request."
     },
     {
+      "path": "crates/biomcp-query/src/trial/condition.rs",
+      "site": "letter_cases: : : new ( & recased ( text , case ) ) . ok ( )",
+      "maximum": 1,
+      "class": "legitimate_absence",
+      "owner": "trial",
+      "reason": "A lower, title or sentence case form of a checked condition that is not valid text is not searched; the typed spelling always is, so no source record is dropped (1416)."
+    },
+    {
       "path": "crates/biomcp-query/src/trial.rs",
       "site": "apply_page: value | biodata : : Text : : new ( value ) . ok ( )",
       "maximum": 1,

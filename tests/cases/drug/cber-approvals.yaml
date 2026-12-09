@@ -1,6 +1,6 @@
 {
   "feature": "drug-approvals",
-  "story": "For a CBER product missing from Drugs@FDA, search and approvals both answer partial with the same coverage notice and exact Purple Book licence; a name the Purple Book does not list stays a plain complete zero.",
+  "story": "For a CBER product missing from Drugs@FDA, search and approvals both answer partial with the same coverage notice and exact Purple Book licence; a name the Purple Book does not list stays a plain zero, partial only because the drug-name source is disabled.",
   "replay": "drug/cber-coverage",
   "config": {
     "disable_sources": [
@@ -54,11 +54,13 @@
         "/result/items": [],
         "/sources/0/source": "drugsfda",
         "/sources/0/state": "ok",
-        "/sources/1/source": "purple-book",
-        "/sources/1/copies/0/origin": "bundled",
-        "/sources/1/copies/0/captured": "2026-11-28",
-        "/sources/1/copies/*/origin": ["bundled"],
-        "/sources/1/notices/0/message": "Drugs@FDA excludes CBER-regulated products. Purple Book record: https://purplebooksearch.fda.gov/index.cfm?blaNo=125646&event=productdetails",
+        "/sources/1/source": "mychem",
+        "/sources/1/reason": "disabled",
+        "/sources/2/source": "purple-book",
+        "/sources/2/copies/0/origin": "bundled",
+        "/sources/2/copies/0/captured": "2026-11-28",
+        "/sources/2/copies/*/origin": ["bundled"],
+        "/sources/2/notices/0/message": "Drugs@FDA excludes CBER-regulated products. Purple Book record: https://purplebooksearch.fda.gov/index.cfm?blaNo=125646&event=productdetails",
         "/next/0/args": [
           "search",
           "drug",
@@ -84,11 +86,11 @@
       "expect": {
         "/status": "partial",
         "/page/total": 0,
-        "/sources/1/source": "purple-book",
-        "/sources/1/copies/0/origin": "bundled",
-        "/sources/1/copies/0/captured": "2026-11-28",
-        "/sources/1/copies/*/origin": ["bundled"],
-        "/sources/1/notices/0/message": "Drugs@FDA excludes CBER-regulated products. Purple Book record: https://purplebooksearch.fda.gov/index.cfm?blaNo=125646&event=productdetails"
+        "/sources/2/source": "purple-book",
+        "/sources/2/copies/0/origin": "bundled",
+        "/sources/2/copies/0/captured": "2026-11-28",
+        "/sources/2/copies/*/origin": ["bundled"],
+        "/sources/2/notices/0/message": "Drugs@FDA excludes CBER-regulated products. Purple Book record: https://purplebooksearch.fda.gov/index.cfm?blaNo=125646&event=productdetails"
       }
     },
     {
@@ -100,12 +102,12 @@
         "drugsfda"
       ],
       "expect": {
-        "/status": "complete",
+        "/status": "partial",
         "/page/total": 0,
         "/sources/0/source": "drugsfda",
         "/sources/0/state": "ok",
         "/sources/0/notices/0/names": ["qzxvbnt"],
-        "/sources/0/notices/0/message": "no other names",
+        "/sources/0/notices/0/message": "name source disabled; typed only",
         "/sources/1/source": "mychem",
         "/sources/*/source": {
           "excludes": "purple-book"

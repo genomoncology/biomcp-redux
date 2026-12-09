@@ -28,10 +28,11 @@
         "mychem,chembl"
       ],
       "expect": {
-        "/status": "complete",
+        "/status": "partial",
         "/page/total": 2,
-        "/sources/0/term": "EX-66",
-        "/sources/0": {
+        "/sources/0/reason": "disabled",
+        "/sources/1/term": "EX-66",
+        "/sources/1": {
           "omits": [
             "notices"
           ]
