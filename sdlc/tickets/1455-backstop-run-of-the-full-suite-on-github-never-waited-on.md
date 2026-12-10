@@ -1,6 +1,7 @@
 # 1455 — Backstop run of the full suite on GitHub, never waited on
 
-Status: OPEN.
+Status: COMPLETE.
+Landed: ea81bf7ac81783383db1a03919929b0170183384
 
 ## Outcome
 
@@ -23,3 +24,11 @@ Ian, 2026-12-10 (`repos/agents/instructions/decisions/2026-12-10-backstop-runs.m
 ## Proof
 
 - Proof: the workflow in core and in BioData; one dispatched run on each landed main, green or with its failures ticketed; the docs check.
+
+## Notes
+
+- Core's backstop runs `make full-suite` in `.github/workflows/backstop.yml`: manual dispatch on main only (a first step fails on any other ref), an optional `revision` input for an older main commit, `contents: read`, no secrets, one run at a time. Relay dispatches it on main and finds the run by commit.
+- The full suite already ran every landing stage in full (audit, full-history secrets, pre-job, docs-check with rights and the first-read check, library tests, schema comparison, every tool proof, and cases under coverage) but skipped two: the pinned CIViC reach check and the site build. It now runs `reach-check` (about 13 seconds) and `site-build` (about 45 seconds) before coverage, so a backstop covers everything a landing checks; the release checklist names the new stages.
+- `cargo-llvm-cov` 0.9.1 and `actionlint` 1.7.12 (the build machine's versions) join the tool manifest, since the coverage and workflow-lint stages need them and nothing pinned them.
+- `sdlc/relay.json` sets `"public": true` and the backstop: every 10 landings or 24 hours, at most 3 runs a day.
+- Not done here: the first dispatched run on each landed main, which is the PM's call. Its time sets the workflow's 300-minute timeout.

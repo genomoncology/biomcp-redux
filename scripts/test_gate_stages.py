@@ -77,7 +77,8 @@ class GateStages(unittest.TestCase):
         landing = ['rights', 'audit', 'secrets', 'pre-job', 'first-read-check', 'workflow-lint', 'cases',
                    'changed-tool-proofs', 'changed-library-tests', 'changed-schema-release-check', 'site-build']
         full = ['audit', 'secrets-full', 'pre-job', 'mcp-interop', 'workflow-lint', 'docs-check',
-                'tensor-proto-check', 'library-tests', 'schema-release-check', 'tool-proofs', 'coverage']
+                'tensor-proto-check', 'library-tests', 'schema-release-check', 'tool-proofs', 'reach-check',
+                'site-build', 'coverage']
         with tempfile.TemporaryDirectory() as temporary:
             tools = Path(temporary)
             make = tools / 'make'
