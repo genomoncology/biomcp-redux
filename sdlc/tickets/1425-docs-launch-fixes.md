@@ -1,6 +1,6 @@
 # 1425 — docs-launch-fixes
 
-Status: COMPLETE. Landed on main through Relay ticket biomcp-redux/1432 at ead6e69f3 (gate m5:50), per the PM decision of 2026-12-09. Publishing the site stays Ian's decision.
+Status: COMPLETE. Landed on main through Relay ticket biomcp-redux/1432 at ead6e69f3, per the PM decision of 2026-12-09. Publishing the site stays Ian's decision.
 
 Milestone: 10
 
