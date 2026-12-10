@@ -40,10 +40,10 @@ What it found:
 
 ## Waiting on Ian
 
-- The LICENSE holder (the file names a person and 2025; the manifests name the company).
-- The hosted legal facts: effective date, operator name and address, minimum age 16, Ohio law and JAMS, support hours, the public support address, and whether the privacy officer and CFO review is done or waived.
-- Commercial versus academic on the hosted service: built, and switched off by the 2026-11-03 restricted ruling.
-- The one go-ahead in step 6, with an AWS sign-in on the build machine and about 30 minutes of sign-in and client checks after the deploy.
+Ian answered the publish decisions on 2026-12-10 (Jarvis question 866): the LICENSE names the company (ticket 1466); the hosted legal pages follow GenomOncology's website terms and privacy policy, which the privacy officer and CFO reviewed (hosting 0165); the sign-in provider's test clients are cleaned up just before the deploy; Ian signs in to AWS when the release is tagged; internal names in public history stay; the old local `biomcp` folder is archived after 1.0.
+
+- Governing law and venue for the hosted terms (the company terms page leaves them blank): asked through Jarvis.
+- Whether the hosted service offers commercial and academic, or stays restricted (question 879; restricted by default).
 
 ## Publication
 

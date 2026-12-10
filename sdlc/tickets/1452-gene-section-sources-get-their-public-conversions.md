@@ -21,3 +21,7 @@ The BioData move decision (`sdlc/decisions/2026-12-09-finish-the-biodata-move-fo
 ## Proof
 
 - Proof: one conversion per listed source, each with an example arm and a test against a saved reply; the no-fetch build and lint; the conversion example tests; the fast check; the docs check.
+
+## Widened 2026-12-10
+
+Families L and M (drug identity and drug regulatory records, tickets 1461 and 1462) also deferred their conversion functions (question 867); add one public conversion per drug source the same way.
