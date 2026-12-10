@@ -1,6 +1,6 @@
 # 1400 — biodata-reference-on-docs-site
 
-Status: OPEN.
+Status: COMPLETE. Landed on main through Relay ticket biomcp-redux/1432 at ead6e69f3 (gate m5:50), per the PM decision of 2026-12-09. Publishing the site stays Ian's decision.
 
 Milestone: 10
 
