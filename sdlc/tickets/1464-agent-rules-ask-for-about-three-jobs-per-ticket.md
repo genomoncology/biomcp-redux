@@ -1,6 +1,7 @@
 # 1464 — Agent rules ask for about three jobs per ticket
 
-Status: OPEN.
+Status: COMPLETE.
+Landed: 56487461696ea3e67dded9d121957a0f7cfe216c
 
 ## Outcome
 
