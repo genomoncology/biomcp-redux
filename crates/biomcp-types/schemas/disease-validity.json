@@ -22,7 +22,7 @@
       "type": "string"
     },
     "Reply_ClinGenValidity": {
-      "description": "One published ClinGen gene–disease validity record.",
+      "description": "One published ClinGen gene-disease validity record.",
       "properties": {
         "classification": {
           "anyOf": [
@@ -33,7 +33,7 @@
               "type": "null"
             }
           ],
-          "description": "Source classification without inference."
+          "description": "ClinGen's validity classification, such as Definitive, with nothing inferred."
         },
         "classification_date": {
           "anyOf": [
@@ -44,7 +44,7 @@
               "type": "null"
             }
           ],
-          "description": "Source classification date, preserving its original spelling."
+          "description": "Date of the classification, spelled as ClinGen spells it."
         },
         "disease": {
           "anyOf": [
@@ -55,7 +55,7 @@
               "type": "null"
             }
           ],
-          "description": "Source disease label."
+          "description": "Disease named in ClinGen's record, in its words."
         },
         "expert_panel": {
           "anyOf": [
@@ -66,15 +66,15 @@
               "type": "null"
             }
           ],
-          "description": "Source expert panel."
+          "description": "ClinGen expert panel that made the classification."
         },
         "mode_of_inheritance": {
           "$ref": "#/$defs/Reply_Text",
-          "description": "Source mode of inheritance."
+          "description": "Inheritance pattern ClinGen states for the gene-disease pair."
         },
         "mondo_id": {
           "$ref": "#/$defs/Reply_MondoId",
-          "description": "Source MONDO identifier."
+          "description": "MONDO identifier of the disease in ClinGen's record."
         },
         "report_url": {
           "anyOf": [
@@ -85,7 +85,7 @@
               "type": "null"
             }
           ],
-          "description": "Source report URL.",
+          "description": "Link to ClinGen's curation report.",
           "format": "uri"
         }
       },
@@ -456,7 +456,7 @@
       "type": "object"
     },
     "Reply_GenccSubmission": {
-      "description": "One source submission; no clinical validity is inferred.",
+      "description": "One GenCC submission from one submitter; no clinical validity is inferred.",
       "properties": {
         "classification": {
           "anyOf": [
@@ -467,7 +467,7 @@
               "type": "null"
             }
           ],
-          "description": "Source classification title without inference."
+          "description": "Classification title GenCC gives, such as Strong, with nothing inferred."
         },
         "classification_id": {
           "anyOf": [
@@ -478,7 +478,7 @@
               "type": "null"
             }
           ],
-          "description": "Source classification identifier."
+          "description": "GenCC's identifier for the classification."
         },
         "disease": {
           "anyOf": [
@@ -489,7 +489,7 @@
               "type": "null"
             }
           ],
-          "description": "Source disease title."
+          "description": "Disease title GenCC gives."
         },
         "disease_id": {
           "anyOf": [
@@ -500,7 +500,7 @@
               "type": "null"
             }
           ],
-          "description": "Source disease identifier."
+          "description": "Identifier of the disease, usually MONDO, as GenCC gives it."
         },
         "evaluated_date": {
           "anyOf": [
@@ -511,11 +511,11 @@
               "type": "null"
             }
           ],
-          "description": "Source submitted_as_date, preserving its spelling."
+          "description": "Evaluation date from GenCC's `submitted_as_date`, spelled as GenCC spells it."
         },
         "id": {
           "$ref": "#/$defs/Reply_Text",
-          "description": "Source submission identifier."
+          "description": "GenCC's identifier for the submission."
         },
         "mode_of_inheritance": {
           "anyOf": [
@@ -526,7 +526,7 @@
               "type": "null"
             }
           ],
-          "description": "Source inheritance title."
+          "description": "Inheritance pattern title GenCC gives."
         },
         "mode_of_inheritance_id": {
           "anyOf": [
@@ -537,7 +537,7 @@
               "type": "null"
             }
           ],
-          "description": "Source inheritance identifier."
+          "description": "GenCC's identifier for the inheritance pattern."
         },
         "submitted_date": {
           "anyOf": [
@@ -548,7 +548,7 @@
               "type": "null"
             }
           ],
-          "description": "Source submitted_run_date, preserving its spelling."
+          "description": "Submission date from GenCC's `submitted_run_date`, spelled as GenCC spells it."
         },
         "submitter": {
           "anyOf": [
@@ -559,7 +559,7 @@
               "type": "null"
             }
           ],
-          "description": "Source submitter title."
+          "description": "Submitter title GenCC gives, such as the submitting laboratory or panel."
         },
         "submitter_id": {
           "anyOf": [
@@ -570,11 +570,11 @@
               "type": "null"
             }
           ],
-          "description": "Source submitter identifier."
+          "description": "GenCC's identifier for the submitter."
         },
         "version": {
           "$ref": "#/$defs/Reply_Text",
-          "description": "Source submission version."
+          "description": "GenCC's version of the submission."
         }
       },
       "required": [

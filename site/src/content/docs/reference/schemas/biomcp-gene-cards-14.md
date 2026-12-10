@@ -7,7 +7,7 @@ reader: A developer or agent parsing BioMCP JSON
 sidebar:
   label: biomcp.gene-cards/14
 kind: reference
-verified: 2026-12-04
+verified: 2026-12-10
 ---
 
 BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp get gene`](/reference/commands/get-gene/) replies with `schema` set to `biomcp.gene-cards/14`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
@@ -54,12 +54,12 @@ Type: string.
 
 ### Reply_CancerPtpm
 
-HPA cancer RNA abundance in protein-coding transcripts per million.
+One cancer's RNA abundance from the Human Protein Atlas, in protein-coding transcripts per million.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `ptpm` | [Reply_WithUnit_RnaAbundance_RnaUnit](#reply_withunit_rnaabundance_rnaunit) | Finite nonnegative pTPM. |
-| `tissue` | [Reply_Text](/reference/schemas/types/#reply_text) | Exact source cancer tissue name. |
+| `ptpm` | [Reply_WithUnit_RnaAbundance_RnaUnit](#reply_withunit_rnaabundance_rnaunit) | Finite nonnegative abundance in pTPM. |
+| `tissue` | [Reply_Text](/reference/schemas/types/#reply_text) | Cancer tissue name exactly as the atlas gives it. |
 
 ### Reply_Capped_PathwayRef
 
@@ -72,14 +72,14 @@ A list cut to a maximum length. `total` counts the items before the cut.
 
 ### Reply_CivicGene
 
-CIViC's gene-level entry without evidence or variant lists.
+CIViC's gene-level entry, without its evidence or variant lists.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `description` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Complete source description, absent when the source has none. Optional. |
-| `id` | [Reply_Identifier_uint64](/reference/schemas/types/#reply_identifier_uint64) | CIViC feature identifier. |
-| `url` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Link to the source entry. Optional. |
-| `variant_count` | integer or null | Number of curated variants reported by the source. Optional. |
+| `description` | [Reply_Text](/reference/schemas/types/#reply_text) or null | CIViC's whole gene description, absent when CIViC has none. Optional. |
+| `id` | [Reply_Identifier_uint64](/reference/schemas/types/#reply_identifier_uint64) | CIViC feature identifier of the gene. |
+| `url` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Link to the gene's CIViC page. Optional. |
+| `variant_count` | integer or null | Number of curated variants CIViC reports for the gene. Optional. |
 
 ### Reply_ClinGenActionability
 
@@ -102,28 +102,28 @@ Result of looking up one gene in one actionability summary.
 
 ### Reply_ClinGenActionabilityPair
 
-A published outcome–intervention pair and its working group scores.
+A published outcome-intervention pair and its working group scores.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `effectiveness` | [Reply_Text](/reference/schemas/types/#reply_text) | Effectiveness score and evidence grade as published. |
-| `intervention` | [Reply_Text](/reference/schemas/types/#reply_text) | Intervention described by ClinGen. |
+| `intervention` | [Reply_Text](/reference/schemas/types/#reply_text) | Intervention the working group scored for that outcome. |
 | `likelihood` | [Reply_Text](/reference/schemas/types/#reply_text) | Likelihood score and evidence grade as published. |
-| `nature_of_intervention` | [Reply_Text](/reference/schemas/types/#reply_text) | Nature of intervention score as published. |
-| `outcome` | [Reply_Text](/reference/schemas/types/#reply_text) | Outcome described by ClinGen. |
-| `overall` | [Reply_Text](/reference/schemas/types/#reply_text) | Overall score and evidence grades as published. |
+| `nature_of_intervention` | [Reply_Text](/reference/schemas/types/#reply_text) | Score for how burdensome or risky the intervention is, as published. |
+| `outcome` | [Reply_Text](/reference/schemas/types/#reply_text) | Health outcome the working group scored. |
+| `overall` | [Reply_Text](/reference/schemas/types/#reply_text) | Total score and evidence grades as published. |
 | `severity` | [Reply_Text](/reference/schemas/types/#reply_text) | Severity score as published. |
 
 ### Reply_ClinGenActionabilityRow
 
-One gene-condition row from the ClinGen actionability score summary.
+One gene-condition row from a ClinGen actionability score summary.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `disease` | [Reply_Text](/reference/schemas/types/#reply_text) | [Native](/concepts/glossary/#native) condition label. |
+| `disease` | [Reply_Text](/reference/schemas/types/#reply_text) | Condition named by the working group, in its own words. |
 | `early_rule_out` | [Reply_Text](/reference/schemas/types/#reply_text) | Published status of the early rule-out stage. |
-| `pair` | [Reply_ClinGenActionabilityPair](#reply_clingenactionabilitypair) or null | The outcome and intervention when supplied by the working group. Optional. |
-| `report_url` | [Reply_Text](/reference/schemas/types/#reply_text) | Link to the evidence summary report. |
+| `pair` | [Reply_ClinGenActionabilityPair](#reply_clingenactionabilitypair) or null | The outcome and intervention, when the working group scored one. Optional. |
+| `report_url` | [Reply_Text](/reference/schemas/types/#reply_text) | Link to the working group's evidence summary report. |
 | `status` | [Reply_Text](/reference/schemas/types/#reply_text) | Curation status as published, including retractions. |
 
 ### Reply_ClinGenGene
@@ -133,24 +133,24 @@ ClinGen gene validity, dosage and actionability in published source order.
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `actionability` | [Reply_ClinGenActionability](#reply_clingenactionability) or null | Clinical actionability summaries for single-gene requests. Optional. |
-| `dosage_date` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Source dosage assessment date, preserving its original spelling. Optional. |
+| `dosage_date` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Date ClinGen gives for the dosage assessment, spelled as ClinGen spells it. Optional. |
 | `dosage_evidence_status` | [Reply_SourceOutcome](/reference/schemas/types/#reply_sourceoutcome) or null | Outcome of reading the detailed gene dosage file, when the gene has an NCBI ID. Optional. |
 | `dosage_status` | [Reply_SourceOutcome](/reference/schemas/types/#reply_sourceoutcome) | Outcome of the dosage sensitivity source read. |
-| `haploinsufficiency` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Source haploinsufficiency assessment, when a dosage record exists. Optional. |
+| `haploinsufficiency` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Haploinsufficiency (copy loss) assessment in ClinGen's words, when a dosage row exists. Optional. |
 | `haploinsufficiency_evidence` | [Reply_ClinGenGeneDosage](#reply_clingengenedosage) or null | Published copy-loss score and the papers supporting it. Optional. |
-| `triplosensitivity` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Source triplosensitivity assessment, when a dosage record exists. Optional. |
+| `triplosensitivity` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Triplosensitivity (copy gain) assessment in ClinGen's words, when a dosage row exists. Optional. |
 | `triplosensitivity_evidence` | [Reply_ClinGenGeneDosage](#reply_clingengenedosage) or null | Published copy-gain score and the papers supporting it. Optional. |
 | `validity` | list of [Reply_ClinGenValidity](/reference/schemas/types/#reply_clingenvalidity) | Whole gene–disease validity records in file order. Optional. |
 | `validity_status` | [Reply_SourceOutcome](/reference/schemas/types/#reply_sourceoutcome) | Outcome of the gene–disease validity source read. |
 
 ### Reply_ClinGenGeneDosage
 
-Evidence from the detailed ClinGen gene dosage file for one direction.
+Evidence from ClinGen's detailed gene dosage file for one direction, copy loss or gain.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `pmids` | list of [Reply_Pmid](/reference/schemas/types/#reply_pmid) | Supporting PubMed identifiers in source order. Optional. |
-| `score` | integer or null | Published score, when evaluated. Zero means no evidence. Optional. |
+| `pmids` | list of [Reply_Pmid](/reference/schemas/types/#reply_pmid) | PubMed identifiers of the supporting papers, in ClinGen's order. Optional. |
+| `score` | integer or null | Dosage score ClinGen published, when evaluated; zero means no evidence. Optional. |
 
 ### Reply_ClinVarGeneCounts
 
@@ -199,18 +199,18 @@ Disjoint germline review status counts.
 
 ### Reply_Constraint
 
-Source constraint metrics for the source's preferred transcript.
+gnomAD's gene constraint metrics for its preferred transcript of the gene.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `flags` | list of [Reply_Text](/reference/schemas/types/#reply_text) | Source flags, omitted when empty. Optional. |
-| `loeuf` | [Reply_FiniteNumber](/reference/schemas/types/#reply_finitenumber) or null | Upper confidence bound of the observed-to-expected loss-of-function ratio. Optional. |
+| `flags` | list of [Reply_Text](/reference/schemas/types/#reply_text) | Quality flags gnomAD sets on the metrics, omitted when it sets none. Optional. |
+| `loeuf` | [Reply_FiniteNumber](/reference/schemas/types/#reply_finitenumber) or null | Upper confidence bound of the observed-to-expected loss-of-function ratio (LOEUF). Optional. |
 | `mis_z` | [Reply_FiniteNumber](/reference/schemas/types/#reply_finitenumber) or null | Missense Z score. Optional. |
 | `oe_lof` | [Reply_FiniteNumber](/reference/schemas/types/#reply_finitenumber) or null | Observed-to-expected loss-of-function ratio. Optional. |
-| `pli` | [Reply_FiniteNumber](/reference/schemas/types/#reply_finitenumber) or null | Probability of loss-of-function intolerance. Optional. |
+| `pli` | [Reply_FiniteNumber](/reference/schemas/types/#reply_finitenumber) or null | Probability of loss-of-function intolerance (pLI). Optional. |
 | `syn_z` | [Reply_FiniteNumber](/reference/schemas/types/#reply_finitenumber) or null | Synonymous Z score. Optional. |
-| `transcript` | [Reply_AccessionBase](#reply_accessionbase) | Source MANE Select transcript, otherwise the source canonical transcript. |
-| `version` | [Reply_Text](/reference/schemas/types/#reply_text) | Source dataset family for the default read, or the selected table's exact release. |
+| `transcript` | [Reply_AccessionBase](#reply_accessionbase) | gnomAD's MANE Select transcript for the gene, otherwise its canonical transcript. |
+| `version` | [Reply_Text](/reference/schemas/types/#reply_text) | gnomAD dataset family for the default read, or the exact release of a chosen table. |
 
 ### Reply_ConstraintRelease
 
@@ -231,17 +231,17 @@ GenCC records in published order without merged classifications.
 
 ### Reply_GeneExpression
 
-Gene-level HPA expression and subcellular annotations.
+A gene's Human Protein Atlas expression and subcellular location annotations.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `rna_cancer_ptpm` | list of [Reply_CancerPtpm](#reply_cancerptpm) | Cancer-specific pTPM pairs. Optional. |
-| `rna_cancer_specificity` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Source RNA cancer specificity. Optional. |
-| `rna_tissue_distribution` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Source RNA tissue distribution. Optional. |
-| `rna_tissue_ntpm` | list of [Reply_TissueNtpm](#reply_tissuentpm) | Tissue-specific nTPM pairs. Optional. |
-| `rna_tissue_specificity` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Source RNA tissue specificity. Optional. |
-| `subcellular_additional` | list of [Reply_Text](/reference/schemas/types/#reply_text) | Source additional subcellular locations. Optional. |
-| `subcellular_main` | list of [Reply_Text](/reference/schemas/types/#reply_text) | Source main subcellular locations. Optional. |
+| `rna_cancer_ptpm` | list of [Reply_CancerPtpm](#reply_cancerptpm) | Abundance in each cancer the atlas lists for this gene, in pTPM. Optional. |
+| `rna_cancer_specificity` | [Reply_Text](/reference/schemas/types/#reply_text) or null | The atlas's RNA cancer specificity category. Optional. |
+| `rna_tissue_distribution` | [Reply_Text](/reference/schemas/types/#reply_text) or null | The atlas's RNA tissue distribution category, such as "Detected in many". Optional. |
+| `rna_tissue_ntpm` | list of [Reply_TissueNtpm](#reply_tissuentpm) | Abundance in each tissue the atlas lists for this gene, in nTPM. Optional. |
+| `rna_tissue_specificity` | [Reply_Text](/reference/schemas/types/#reply_text) or null | The atlas's RNA tissue specificity category, such as "Tissue enhanced". Optional. |
+| `subcellular_additional` | list of [Reply_Text](/reference/schemas/types/#reply_text) | Additional subcellular locations the atlas assigns to the protein. Optional. |
+| `subcellular_main` | list of [Reply_Text](/reference/schemas/types/#reply_text) | Main subcellular locations the atlas assigns to the protein. Optional. |
 
 ### Reply_GeneItem
 
@@ -286,27 +286,27 @@ Landed gene sections, each retaining its source and explicit state.
 
 ### Reply_Oncokb
 
-Whole OncoKB gene prose and independent transcript annotations.
+OncoKB's whole gene summary and background, and its transcript on each build.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `background` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Whole source background. Optional. |
-| `grch37` | [Reply_OncokbTranscript](#reply_oncokbtranscript) | GRCh37 source transcripts. |
-| `grch38` | [Reply_OncokbTranscript](#reply_oncokbtranscript) | GRCh38 source transcripts. |
-| `summary` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Whole source summary. Optional. |
-| `version` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Verified data release version. Optional. |
+| `background` | [Reply_Text](/reference/schemas/types/#reply_text) or null | OncoKB's whole gene background prose. Optional. |
+| `grch37` | [Reply_OncokbTranscript](#reply_oncokbtranscript) | Transcripts OncoKB names on GRCh37. |
+| `grch38` | [Reply_OncokbTranscript](#reply_oncokbtranscript) | Transcripts OncoKB names on GRCh38. |
+| `summary` | [Reply_Text](/reference/schemas/types/#reply_text) or null | OncoKB's whole gene summary. Optional. |
+| `version` | [Reply_Text](/reference/schemas/types/#reply_text) or null | OncoKB data release the text comes from, when the release was confirmed. Optional. |
 
 ### Reply_OncokbCard
 
-Short source-stated annotation on a gene card.
+OncoKB's short gene annotation: its gene type and highest levels.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `gene_type` | [Reply_SourceText](/reference/schemas/types/#reply_sourcetext) or null | Exact native classification, including an unpublished future literal. Optional. |
-| `gene_type_code` | [Reply_OncokbGeneType](#reply_oncokbgenetype) or null | Coding for the five published source literals only. Optional. |
-| `highest_resistance_level` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Highest resistance level, as stated by the source. Optional. |
-| `highest_sensitive_level` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Highest sensitive level, as stated by the source. Optional. |
-| `version` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Data release version, when verified. Optional. |
+| `gene_type` | [Reply_SourceText](/reference/schemas/types/#reply_sourcetext) or null | OncoKB's gene classification in its own spelling, including one it adds later. Optional. |
+| `gene_type_code` | [Reply_OncokbGeneType](#reply_oncokbgenetype) or null | Coded classification, given only for the five spellings OncoKB publishes today. Optional. |
+| `highest_resistance_level` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Highest resistance level OncoKB states for the gene, such as LEVEL_R1. Optional. |
+| `highest_sensitive_level` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Highest therapeutic sensitivity level OncoKB states for the gene, such as LEVEL_1. Optional. |
+| `version` | [Reply_Text](/reference/schemas/types/#reply_text) or null | OncoKB data release the annotation comes from, when the release was confirmed. Optional. |
 
 ### Reply_OncokbGeneType
 
@@ -316,12 +316,12 @@ Type: string.
 
 ### Reply_OncokbTranscript
 
-Source transcript annotation for one genome build.
+The transcript OncoKB uses for a gene on one genome build.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `isoform` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Source-stated isoform, kept separate from HGNC MANE. Optional. |
-| `refseq` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Source-stated RefSeq transcript. Optional. |
+| `isoform` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Ensembl isoform OncoKB names, kept apart from HGNC's MANE transcript. Optional. |
+| `refseq` | [Reply_Text](/reference/schemas/types/#reply_text) or null | RefSeq transcript OncoKB names. Optional. |
 
 ### Reply_PathwayRef
 
@@ -352,7 +352,7 @@ Type: number (double).
 
 ### Reply_RnaUnit
 
-Publisher RNA abundance units.
+RNA abundance units the Human Protein Atlas publishes.
 
 Values: `nTPM`, `pTPM`.
 
@@ -466,12 +466,12 @@ One of these forms:
 
 ### Reply_TissueNtpm
 
-HPA tissue RNA abundance in normalized transcripts per million.
+One tissue's RNA abundance from the Human Protein Atlas, in normalized transcripts per million.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `ntpm` | [Reply_WithUnit_RnaAbundance_RnaUnit](#reply_withunit_rnaabundance_rnaunit) | Finite nonnegative nTPM. |
-| `tissue` | [Reply_Text](/reference/schemas/types/#reply_text) | Exact source tissue name. |
+| `ntpm` | [Reply_WithUnit_RnaAbundance_RnaUnit](#reply_withunit_rnaabundance_rnaunit) | Finite nonnegative abundance in nTPM. |
+| `tissue` | [Reply_Text](/reference/schemas/types/#reply_text) | Tissue name exactly as the atlas gives it. |
 
 ### Reply_WithUnit_RnaAbundance_RnaUnit
 

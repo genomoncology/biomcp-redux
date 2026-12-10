@@ -7,7 +7,7 @@ reader: A developer or agent parsing BioMCP JSON
 sidebar:
   label: biomcp.gene-page/9
 kind: reference
-verified: 2026-12-04
+verified: 2026-12-10
 ---
 
 BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp search gene`](/reference/commands/search-gene/) replies with `schema` set to `biomcp.gene-page/9`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
@@ -58,12 +58,12 @@ One ClinGen region dosage curation (an ISCA region) from the GRCh38 region file.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `cytoband` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Source cytoband, such as 16p11.2. Optional. |
-| `date` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Source date last evaluated, preserving its original spelling. Optional. |
+| `cytoband` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Chromosome band ClinGen gives for the region, such as 16p11.2. Optional. |
+| `date` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Date ClinGen last evaluated the region, spelled as ClinGen spells it. Optional. |
 | `haploinsufficiency` | [Reply_ClinGenRegionDosage](#reply_clingenregiondosage) or null | Haploinsufficiency (copy loss) assessment. Optional. |
 | `id` | [Reply_Text](/reference/schemas/types/#reply_text) | ClinGen ISCA region identifier, such as ISCA-37400. |
 | `location` | [Reply_Text](/reference/schemas/types/#reply_text) or null | GRCh38 location as published, such as chr16:29638676-30188531. Optional. |
-| `name` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Source region name. Optional. |
+| `name` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Region name in ClinGen's words. Optional. |
 | `triplosensitivity` | [Reply_ClinGenRegionDosage](#reply_clingenregiondosage) or null | Triplosensitivity (copy gain) assessment. Optional. |
 
 ### Reply_ClinGenRegionDosage
@@ -72,9 +72,9 @@ One ClinGen region dosage assessment.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `description` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Source description of the score. Optional. |
-| `disease_id` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Source disease identifier, usually MONDO. Optional. |
-| `pmids` | list of [Reply_Pmid](/reference/schemas/types/#reply_pmid) | Supporting PubMed identifiers in source order. Optional. |
+| `description` | [Reply_Text](/reference/schemas/types/#reply_text) or null | ClinGen's wording of what the score means. Optional. |
+| `disease_id` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Disease the assessment names, usually a MONDO identifier. Optional. |
+| `pmids` | list of [Reply_Pmid](/reference/schemas/types/#reply_pmid) | PubMed identifiers of the supporting papers, in ClinGen's order. Optional. |
 | `score` | integer (uint32) | ClinGen score: 0 no evidence, 1 little, 2 some, 3 sufficient evidence for dosage pathogenicity, 30 autosomal recessive, 40 dosage sensitivity unlikely. |
 
 ### Reply_Cytoband

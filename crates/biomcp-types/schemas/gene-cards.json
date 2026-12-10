@@ -39,15 +39,15 @@
       "type": "string"
     },
     "Reply_CancerPtpm": {
-      "description": "HPA cancer RNA abundance in protein-coding transcripts per million.",
+      "description": "One cancer's RNA abundance from the Human Protein Atlas, in protein-coding transcripts per million.",
       "properties": {
         "ptpm": {
           "$ref": "#/$defs/Reply_WithUnit_RnaAbundance_RnaUnit",
-          "description": "Finite nonnegative pTPM."
+          "description": "Finite nonnegative abundance in pTPM."
         },
         "tissue": {
           "$ref": "#/$defs/Reply_Text",
-          "description": "Exact source cancer tissue name."
+          "description": "Cancer tissue name exactly as the atlas gives it."
         }
       },
       "required": [
@@ -84,7 +84,7 @@
       "type": "string"
     },
     "Reply_CivicGene": {
-      "description": "CIViC's gene-level entry without evidence or variant lists.",
+      "description": "CIViC's gene-level entry, without its evidence or variant lists.",
       "properties": {
         "description": {
           "anyOf": [
@@ -95,11 +95,11 @@
               "type": "null"
             }
           ],
-          "description": "Complete source description, absent when the source has none."
+          "description": "CIViC's whole gene description, absent when CIViC has none."
         },
         "id": {
           "$ref": "#/$defs/Reply_Identifier_uint64",
-          "description": "CIViC feature identifier."
+          "description": "CIViC feature identifier of the gene."
         },
         "url": {
           "anyOf": [
@@ -110,11 +110,11 @@
               "type": "null"
             }
           ],
-          "description": "Link to the source entry.",
+          "description": "Link to the gene's CIViC page.",
           "format": "uri"
         },
         "variant_count": {
-          "description": "Number of curated variants reported by the source.",
+          "description": "Number of curated variants CIViC reports for the gene.",
           "format": "uint64",
           "minimum": 0,
           "type": [
@@ -173,7 +173,7 @@
       "type": "object"
     },
     "Reply_ClinGenActionabilityPair": {
-      "description": "A published outcome–intervention pair and its working group scores.",
+      "description": "A published outcome-intervention pair and its working group scores.",
       "properties": {
         "effectiveness": {
           "$ref": "#/$defs/Reply_Text",
@@ -181,7 +181,7 @@
         },
         "intervention": {
           "$ref": "#/$defs/Reply_Text",
-          "description": "Intervention described by ClinGen."
+          "description": "Intervention the working group scored for that outcome."
         },
         "likelihood": {
           "$ref": "#/$defs/Reply_Text",
@@ -189,15 +189,15 @@
         },
         "nature_of_intervention": {
           "$ref": "#/$defs/Reply_Text",
-          "description": "Nature of intervention score as published."
+          "description": "Score for how burdensome or risky the intervention is, as published."
         },
         "outcome": {
           "$ref": "#/$defs/Reply_Text",
-          "description": "Outcome described by ClinGen."
+          "description": "Health outcome the working group scored."
         },
         "overall": {
           "$ref": "#/$defs/Reply_Text",
-          "description": "Overall score and evidence grades as published."
+          "description": "Total score and evidence grades as published."
         },
         "severity": {
           "$ref": "#/$defs/Reply_Text",
@@ -216,11 +216,11 @@
       "type": "object"
     },
     "Reply_ClinGenActionabilityRow": {
-      "description": "One gene-condition row from the ClinGen actionability score summary.",
+      "description": "One gene-condition row from a ClinGen actionability score summary.",
       "properties": {
         "disease": {
           "$ref": "#/$defs/Reply_Text",
-          "description": "Native condition label."
+          "description": "Condition named by the working group, in its own words."
         },
         "early_rule_out": {
           "$ref": "#/$defs/Reply_Text",
@@ -235,11 +235,11 @@
               "type": "null"
             }
           ],
-          "description": "The outcome and intervention when supplied by the working group."
+          "description": "The outcome and intervention, when the working group scored one."
         },
         "report_url": {
           "$ref": "#/$defs/Reply_Text",
-          "description": "Link to the evidence summary report.",
+          "description": "Link to the working group's evidence summary report.",
           "format": "uri"
         },
         "status": {
@@ -278,7 +278,7 @@
               "type": "null"
             }
           ],
-          "description": "Source dosage assessment date, preserving its original spelling."
+          "description": "Date ClinGen gives for the dosage assessment, spelled as ClinGen spells it."
         },
         "dosage_evidence_status": {
           "anyOf": [
@@ -304,7 +304,7 @@
               "type": "null"
             }
           ],
-          "description": "Source haploinsufficiency assessment, when a dosage record exists."
+          "description": "Haploinsufficiency (copy loss) assessment in ClinGen's words, when a dosage row exists."
         },
         "haploinsufficiency_evidence": {
           "anyOf": [
@@ -326,7 +326,7 @@
               "type": "null"
             }
           ],
-          "description": "Source triplosensitivity assessment, when a dosage record exists."
+          "description": "Triplosensitivity (copy gain) assessment in ClinGen's words, when a dosage row exists."
         },
         "triplosensitivity_evidence": {
           "anyOf": [
@@ -358,17 +358,17 @@
       "type": "object"
     },
     "Reply_ClinGenGeneDosage": {
-      "description": "Evidence from the detailed ClinGen gene dosage file for one direction.",
+      "description": "Evidence from ClinGen's detailed gene dosage file for one direction, copy loss or gain.",
       "properties": {
         "pmids": {
-          "description": "Supporting PubMed identifiers in source order.",
+          "description": "PubMed identifiers of the supporting papers, in ClinGen's order.",
           "items": {
             "$ref": "#/$defs/Reply_Pmid"
           },
           "type": "array"
         },
         "score": {
-          "description": "Published score, when evaluated. Zero means no evidence.",
+          "description": "Dosage score ClinGen published, when evaluated; zero means no evidence.",
           "format": "uint32",
           "minimum": 0,
           "type": [
@@ -380,7 +380,7 @@
       "type": "object"
     },
     "Reply_ClinGenValidity": {
-      "description": "One published ClinGen gene–disease validity record.",
+      "description": "One published ClinGen gene-disease validity record.",
       "properties": {
         "classification": {
           "anyOf": [
@@ -391,7 +391,7 @@
               "type": "null"
             }
           ],
-          "description": "Source classification without inference."
+          "description": "ClinGen's validity classification, such as Definitive, with nothing inferred."
         },
         "classification_date": {
           "anyOf": [
@@ -402,7 +402,7 @@
               "type": "null"
             }
           ],
-          "description": "Source classification date, preserving its original spelling."
+          "description": "Date of the classification, spelled as ClinGen spells it."
         },
         "disease": {
           "anyOf": [
@@ -413,7 +413,7 @@
               "type": "null"
             }
           ],
-          "description": "Source disease label."
+          "description": "Disease named in ClinGen's record, in its words."
         },
         "expert_panel": {
           "anyOf": [
@@ -424,15 +424,15 @@
               "type": "null"
             }
           ],
-          "description": "Source expert panel."
+          "description": "ClinGen expert panel that made the classification."
         },
         "mode_of_inheritance": {
           "$ref": "#/$defs/Reply_Text",
-          "description": "Source mode of inheritance."
+          "description": "Inheritance pattern ClinGen states for the gene-disease pair."
         },
         "mondo_id": {
           "$ref": "#/$defs/Reply_MondoId",
-          "description": "Source MONDO identifier."
+          "description": "MONDO identifier of the disease in ClinGen's record."
         },
         "report_url": {
           "anyOf": [
@@ -443,7 +443,7 @@
               "type": "null"
             }
           ],
-          "description": "Source report URL.",
+          "description": "Link to ClinGen's curation report.",
           "format": "uri"
         }
       },
@@ -634,10 +634,10 @@
       "type": "object"
     },
     "Reply_Constraint": {
-      "description": "Source constraint metrics for the source's preferred transcript.",
+      "description": "gnomAD's gene constraint metrics for its preferred transcript of the gene.",
       "properties": {
         "flags": {
-          "description": "Source flags, omitted when empty.",
+          "description": "Quality flags gnomAD sets on the metrics, omitted when it sets none.",
           "items": {
             "$ref": "#/$defs/Reply_Text"
           },
@@ -652,7 +652,7 @@
               "type": "null"
             }
           ],
-          "description": "Upper confidence bound of the observed-to-expected loss-of-function ratio."
+          "description": "Upper confidence bound of the observed-to-expected loss-of-function ratio (LOEUF)."
         },
         "mis_z": {
           "anyOf": [
@@ -685,7 +685,7 @@
               "type": "null"
             }
           ],
-          "description": "Probability of loss-of-function intolerance."
+          "description": "Probability of loss-of-function intolerance (pLI)."
         },
         "syn_z": {
           "anyOf": [
@@ -700,11 +700,11 @@
         },
         "transcript": {
           "$ref": "#/$defs/Reply_AccessionBase",
-          "description": "Source MANE Select transcript, otherwise the source canonical transcript."
+          "description": "gnomAD's MANE Select transcript for the gene, otherwise its canonical transcript."
         },
         "version": {
           "$ref": "#/$defs/Reply_Text",
-          "description": "Source dataset family for the default read, or the selected table's exact release."
+          "description": "gnomAD dataset family for the default read, or the exact release of a chosen table."
         }
       },
       "required": [
@@ -816,7 +816,7 @@
       "type": "object"
     },
     "Reply_GenccSubmission": {
-      "description": "One source submission; no clinical validity is inferred.",
+      "description": "One GenCC submission from one submitter; no clinical validity is inferred.",
       "properties": {
         "classification": {
           "anyOf": [
@@ -827,7 +827,7 @@
               "type": "null"
             }
           ],
-          "description": "Source classification title without inference."
+          "description": "Classification title GenCC gives, such as Strong, with nothing inferred."
         },
         "classification_id": {
           "anyOf": [
@@ -838,7 +838,7 @@
               "type": "null"
             }
           ],
-          "description": "Source classification identifier."
+          "description": "GenCC's identifier for the classification."
         },
         "disease": {
           "anyOf": [
@@ -849,7 +849,7 @@
               "type": "null"
             }
           ],
-          "description": "Source disease title."
+          "description": "Disease title GenCC gives."
         },
         "disease_id": {
           "anyOf": [
@@ -860,7 +860,7 @@
               "type": "null"
             }
           ],
-          "description": "Source disease identifier."
+          "description": "Identifier of the disease, usually MONDO, as GenCC gives it."
         },
         "evaluated_date": {
           "anyOf": [
@@ -871,11 +871,11 @@
               "type": "null"
             }
           ],
-          "description": "Source submitted_as_date, preserving its spelling."
+          "description": "Evaluation date from GenCC's `submitted_as_date`, spelled as GenCC spells it."
         },
         "id": {
           "$ref": "#/$defs/Reply_Text",
-          "description": "Source submission identifier."
+          "description": "GenCC's identifier for the submission."
         },
         "mode_of_inheritance": {
           "anyOf": [
@@ -886,7 +886,7 @@
               "type": "null"
             }
           ],
-          "description": "Source inheritance title."
+          "description": "Inheritance pattern title GenCC gives."
         },
         "mode_of_inheritance_id": {
           "anyOf": [
@@ -897,7 +897,7 @@
               "type": "null"
             }
           ],
-          "description": "Source inheritance identifier."
+          "description": "GenCC's identifier for the inheritance pattern."
         },
         "submitted_date": {
           "anyOf": [
@@ -908,7 +908,7 @@
               "type": "null"
             }
           ],
-          "description": "Source submitted_run_date, preserving its spelling."
+          "description": "Submission date from GenCC's `submitted_run_date`, spelled as GenCC spells it."
         },
         "submitter": {
           "anyOf": [
@@ -919,7 +919,7 @@
               "type": "null"
             }
           ],
-          "description": "Source submitter title."
+          "description": "Submitter title GenCC gives, such as the submitting laboratory or panel."
         },
         "submitter_id": {
           "anyOf": [
@@ -930,11 +930,11 @@
               "type": "null"
             }
           ],
-          "description": "Source submitter identifier."
+          "description": "GenCC's identifier for the submitter."
         },
         "version": {
           "$ref": "#/$defs/Reply_Text",
-          "description": "Source submission version."
+          "description": "GenCC's version of the submission."
         }
       },
       "required": [
@@ -1099,10 +1099,10 @@
       "type": "object"
     },
     "Reply_GeneExpression": {
-      "description": "Gene-level HPA expression and subcellular annotations.",
+      "description": "A gene's Human Protein Atlas expression and subcellular location annotations.",
       "properties": {
         "rna_cancer_ptpm": {
-          "description": "Cancer-specific pTPM pairs.",
+          "description": "Abundance in each cancer the atlas lists for this gene, in pTPM.",
           "items": {
             "$ref": "#/$defs/Reply_CancerPtpm"
           },
@@ -1117,7 +1117,7 @@
               "type": "null"
             }
           ],
-          "description": "Source RNA cancer specificity."
+          "description": "The atlas's RNA cancer specificity category."
         },
         "rna_tissue_distribution": {
           "anyOf": [
@@ -1128,10 +1128,10 @@
               "type": "null"
             }
           ],
-          "description": "Source RNA tissue distribution."
+          "description": "The atlas's RNA tissue distribution category, such as \"Detected in many\"."
         },
         "rna_tissue_ntpm": {
-          "description": "Tissue-specific nTPM pairs.",
+          "description": "Abundance in each tissue the atlas lists for this gene, in nTPM.",
           "items": {
             "$ref": "#/$defs/Reply_TissueNtpm"
           },
@@ -1146,17 +1146,17 @@
               "type": "null"
             }
           ],
-          "description": "Source RNA tissue specificity."
+          "description": "The atlas's RNA tissue specificity category, such as \"Tissue enhanced\"."
         },
         "subcellular_additional": {
-          "description": "Source additional subcellular locations.",
+          "description": "Additional subcellular locations the atlas assigns to the protein.",
           "items": {
             "$ref": "#/$defs/Reply_Text"
           },
           "type": "array"
         },
         "subcellular_main": {
-          "description": "Source main subcellular locations.",
+          "description": "Main subcellular locations the atlas assigns to the protein.",
           "items": {
             "$ref": "#/$defs/Reply_Text"
           },
@@ -1964,7 +1964,7 @@
       "type": "string"
     },
     "Reply_Oncokb": {
-      "description": "Whole OncoKB gene prose and independent transcript annotations.",
+      "description": "OncoKB's whole gene summary and background, and its transcript on each build.",
       "properties": {
         "background": {
           "anyOf": [
@@ -1975,15 +1975,15 @@
               "type": "null"
             }
           ],
-          "description": "Whole source background."
+          "description": "OncoKB's whole gene background prose."
         },
         "grch37": {
           "$ref": "#/$defs/Reply_OncokbTranscript",
-          "description": "GRCh37 source transcripts."
+          "description": "Transcripts OncoKB names on GRCh37."
         },
         "grch38": {
           "$ref": "#/$defs/Reply_OncokbTranscript",
-          "description": "GRCh38 source transcripts."
+          "description": "Transcripts OncoKB names on GRCh38."
         },
         "summary": {
           "anyOf": [
@@ -1994,7 +1994,7 @@
               "type": "null"
             }
           ],
-          "description": "Whole source summary."
+          "description": "OncoKB's whole gene summary."
         },
         "version": {
           "anyOf": [
@@ -2005,7 +2005,7 @@
               "type": "null"
             }
           ],
-          "description": "Verified data release version."
+          "description": "OncoKB data release the text comes from, when the release was confirmed."
         }
       },
       "required": [
@@ -2015,7 +2015,7 @@
       "type": "object"
     },
     "Reply_OncokbCard": {
-      "description": "Short source-stated annotation on a gene card.",
+      "description": "OncoKB's short gene annotation: its gene type and highest levels.",
       "properties": {
         "gene_type": {
           "anyOf": [
@@ -2026,7 +2026,7 @@
               "type": "null"
             }
           ],
-          "description": "Exact native classification, including an unpublished future literal."
+          "description": "OncoKB's gene classification in its own spelling, including one it adds later."
         },
         "gene_type_code": {
           "anyOf": [
@@ -2037,7 +2037,7 @@
               "type": "null"
             }
           ],
-          "description": "Coding for the five published source literals only."
+          "description": "Coded classification, given only for the five spellings OncoKB publishes today."
         },
         "highest_resistance_level": {
           "anyOf": [
@@ -2048,7 +2048,7 @@
               "type": "null"
             }
           ],
-          "description": "Highest resistance level, as stated by the source."
+          "description": "Highest resistance level OncoKB states for the gene, such as LEVEL_R1."
         },
         "highest_sensitive_level": {
           "anyOf": [
@@ -2059,7 +2059,7 @@
               "type": "null"
             }
           ],
-          "description": "Highest sensitive level, as stated by the source."
+          "description": "Highest therapeutic sensitivity level OncoKB states for the gene, such as LEVEL_1."
         },
         "version": {
           "anyOf": [
@@ -2070,7 +2070,7 @@
               "type": "null"
             }
           ],
-          "description": "Data release version, when verified."
+          "description": "OncoKB data release the annotation comes from, when the release was confirmed."
         }
       },
       "type": "object"
@@ -2079,11 +2079,11 @@
       "description": "OncoKB's stated gene classification.",
       "type": "string",
       "x-enum-descriptions": [
-        " Both stated roles.",
-        " Source-stated oncogene.",
-        " Source-stated tumor suppressor.",
-        " Source states insufficient evidence.",
-        " Source states neither role."
+        " OncoKB states both roles.",
+        " OncoKB states an oncogene.",
+        " OncoKB states a tumor suppressor.",
+        " OncoKB states insufficient evidence.",
+        " OncoKB states neither role."
       ],
       "x-extensible-enum": [
         "ONCOGENE_AND_TSG",
@@ -2094,7 +2094,7 @@
       ]
     },
     "Reply_OncokbTranscript": {
-      "description": "Source transcript annotation for one genome build.",
+      "description": "The transcript OncoKB uses for a gene on one genome build.",
       "properties": {
         "isoform": {
           "anyOf": [
@@ -2105,7 +2105,7 @@
               "type": "null"
             }
           ],
-          "description": "Source-stated isoform, kept separate from HGNC MANE."
+          "description": "Ensembl isoform OncoKB names, kept apart from HGNC's MANE transcript."
         },
         "refseq": {
           "anyOf": [
@@ -2116,7 +2116,7 @@
               "type": "null"
             }
           ],
-          "description": "Source-stated RefSeq transcript."
+          "description": "RefSeq transcript OncoKB names."
         }
       },
       "type": "object"
@@ -2397,7 +2397,7 @@
       "type": "number"
     },
     "Reply_RnaUnit": {
-      "description": "Publisher RNA abundance units.",
+      "description": "RNA abundance units the Human Protein Atlas publishes.",
       "enum": [
         "nTPM",
         "pTPM"
@@ -4143,15 +4143,15 @@
       "type": "string"
     },
     "Reply_TissueNtpm": {
-      "description": "HPA tissue RNA abundance in normalized transcripts per million.",
+      "description": "One tissue's RNA abundance from the Human Protein Atlas, in normalized transcripts per million.",
       "properties": {
         "ntpm": {
           "$ref": "#/$defs/Reply_WithUnit_RnaAbundance_RnaUnit",
-          "description": "Finite nonnegative nTPM."
+          "description": "Finite nonnegative abundance in nTPM."
         },
         "tissue": {
           "$ref": "#/$defs/Reply_Text",
-          "description": "Exact source tissue name."
+          "description": "Tissue name exactly as the atlas gives it."
         }
       },
       "required": [
@@ -4201,18 +4201,18 @@
       "type": "object"
     },
     "Reply_WithdrawnGene": {
-      "description": "One withdrawn HGNC record and its source-stated successors.",
+      "description": "One withdrawn HGNC record and the records HGNC says it was merged into.",
       "properties": {
         "hgnc_id": {
           "$ref": "#/$defs/Reply_HgncId",
-          "description": "Original HGNC identifier."
+          "description": "HGNC identifier the withdrawn record had."
         },
         "hgnc_status": {
           "$ref": "#/$defs/Reply_HgncStatus",
-          "description": "Stated HGNC withdrawn-file status."
+          "description": "Status HGNC's withdrawn file gives the record."
         },
         "merged_into": {
-          "description": "All stated merge destinations.",
+          "description": "Every HGNC record the withdrawn file names as a merge destination.",
           "items": {
             "$ref": "#/$defs/Reply_HgncId"
           },
@@ -4220,7 +4220,7 @@
         },
         "symbol": {
           "$ref": "#/$defs/Reply_GeneSymbol",
-          "description": "Original symbol."
+          "description": "Symbol the withdrawn record had."
         }
       },
       "required": [

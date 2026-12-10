@@ -1,5 +1,4 @@
 use crate::raw::Field;
-use biomcp_fetch::{BadReply, Reply};
 use serde::Deserialize;
 use std::collections::BTreeMap;
 #[derive(Debug, Deserialize)]
@@ -21,11 +20,13 @@ pub(super) struct Gene {
     #[serde(rename = "Subcellular additional location")]
     pub additional: Option<Field<Vec<Field<String>>>>,
 }
-impl Reply for Gene {
-    fn check(&self) -> Result<(), BadReply> {
+fetch! {
+impl biomcp_fetch::Reply for Gene {
+    fn check(&self) -> Result<(), biomcp_fetch::BadReply> {
         self.ensembl
             .parse::<biodata::EnsemblGeneId>()
-            .map_err(|_| BadReply)?;
+            .map_err(|_| biomcp_fetch::BadReply)?;
         Ok(())
     }
+}
 }

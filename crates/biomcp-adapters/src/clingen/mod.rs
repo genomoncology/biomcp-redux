@@ -130,22 +130,12 @@ pub fn validity(
         problems: problems.list,
     })
 }
-/// Checked dosage fields from the independent dosage summary.
-#[derive(Debug)]
-pub struct Dosage {
-    /// Published haploinsufficiency assessment.
-    pub haploinsufficiency: Option<biodata::Text>,
-    /// Published triplosensitivity assessment.
-    pub triplosensitivity: Option<biodata::Text>,
-    /// Published assessment date.
-    pub date: Option<biodata::Text>,
-}
 /// Read dosage sensitivity without depending on the validity summary.
 pub fn dosage(
     leg: &Leg<'_>,
     id: HgncId,
     symbol: &GeneSymbol,
-) -> Result<Mapped<Option<Dosage>>, RequestError> {
+) -> Result<Mapped<Option<biodata::ClinGenDosage>>, RequestError> {
     let key = id.to_string();
     let rejected = raw::rejected_key(symbol);
     let rows = leg.rows(&DOSAGE, Find::AnyExact(KeyKind::Id, &[&key, &rejected]))?;
@@ -170,7 +160,7 @@ pub fn dosage(
         1 => rows.pop(),
         _ => {
             refusals = crate::Refusal::Refused;
-            problems.required::<Dosage>("HGNC ID", None)
+            problems.required::<biodata::ClinGenDosage>("HGNC ID", None)
         }
     };
     Ok(Mapped {

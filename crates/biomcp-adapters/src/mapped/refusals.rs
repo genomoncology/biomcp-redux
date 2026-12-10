@@ -1,6 +1,5 @@
 //! Shared facts for actually declined native records.
 use super::{Field, Problems};
-#[cfg(feature = "fetch")]
 use biomcp_types::{Problem, ProblemCode};
 
 /// Whether a mapper refused a record, independent of field diagnostics.
@@ -21,7 +20,6 @@ impl Refusal {
 }
 
 impl Problems {
-    #[cfg(feature = "fetch")]
     /// Name a native member that was present but could not be admitted.
     pub(crate) fn member<T, E>(
         &mut self,

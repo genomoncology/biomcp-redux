@@ -1321,17 +1321,17 @@ Variant classification code from the 2024 ClinGen guidance on low penetrance and
 
 ### Reply_ClinGenValidity
 
-One published ClinGen gene–disease validity record.
+One published ClinGen gene-disease validity record.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `classification` | [Reply_Text](#reply_text) or null | Source classification without inference. Optional. |
-| `classification_date` | [Reply_Text](#reply_text) or null | Source classification date, preserving its original spelling. Optional. |
-| `disease` | [Reply_Text](#reply_text) or null | Source disease label. Optional. |
-| `expert_panel` | [Reply_Text](#reply_text) or null | Source expert panel. Optional. |
-| `mode_of_inheritance` | [Reply_Text](#reply_text) | Source mode of inheritance. |
-| `mondo_id` | [Reply_MondoId](#reply_mondoid) | Source MONDO identifier. |
-| `report_url` | [Reply_Text](#reply_text) or null | Source report URL. Optional. |
+| `classification` | [Reply_Text](#reply_text) or null | ClinGen's validity classification, such as Definitive, with nothing inferred. Optional. |
+| `classification_date` | [Reply_Text](#reply_text) or null | Date of the classification, spelled as ClinGen spells it. Optional. |
+| `disease` | [Reply_Text](#reply_text) or null | Disease named in ClinGen's record, in its words. Optional. |
+| `expert_panel` | [Reply_Text](#reply_text) or null | ClinGen expert panel that made the classification. Optional. |
+| `mode_of_inheritance` | [Reply_Text](#reply_text) | Inheritance pattern ClinGen states for the gene-disease pair. |
+| `mondo_id` | [Reply_MondoId](#reply_mondoid) | MONDO identifier of the disease in ClinGen's record. |
+| `report_url` | [Reply_Text](#reply_text) or null | Link to ClinGen's curation report. Optional. |
 
 ### Reply_ClinPgxAccession
 
@@ -2550,22 +2550,22 @@ Type: number.
 
 ### Reply_GenccSubmission
 
-One source submission; no clinical validity is inferred.
+One GenCC submission from one submitter; no clinical validity is inferred.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `classification` | [Reply_Text](#reply_text) or null | Source classification title without inference. Optional. |
-| `classification_id` | [Reply_Text](#reply_text) or null | Source classification identifier. Optional. |
-| `disease` | [Reply_Text](#reply_text) or null | Source disease title. Optional. |
-| `disease_id` | [Reply_Text](#reply_text) or null | Source disease identifier. Optional. |
-| `evaluated_date` | [Reply_Text](#reply_text) or null | Source submitted_as_date, preserving its spelling. Optional. |
-| `id` | [Reply_Text](#reply_text) | Source submission identifier. |
-| `mode_of_inheritance` | [Reply_Text](#reply_text) or null | Source inheritance title. Optional. |
-| `mode_of_inheritance_id` | [Reply_Text](#reply_text) or null | Source inheritance identifier. Optional. |
-| `submitted_date` | [Reply_Text](#reply_text) or null | Source submitted_run_date, preserving its spelling. Optional. |
-| `submitter` | [Reply_Text](#reply_text) or null | Source submitter title. Optional. |
-| `submitter_id` | [Reply_Text](#reply_text) or null | Source submitter identifier. Optional. |
-| `version` | [Reply_Text](#reply_text) | Source submission version. |
+| `classification` | [Reply_Text](#reply_text) or null | Classification title GenCC gives, such as Strong, with nothing inferred. Optional. |
+| `classification_id` | [Reply_Text](#reply_text) or null | GenCC's identifier for the classification. Optional. |
+| `disease` | [Reply_Text](#reply_text) or null | Disease title GenCC gives. Optional. |
+| `disease_id` | [Reply_Text](#reply_text) or null | Identifier of the disease, usually MONDO, as GenCC gives it. Optional. |
+| `evaluated_date` | [Reply_Text](#reply_text) or null | Evaluation date from GenCC's `submitted_as_date`, spelled as GenCC spells it. Optional. |
+| `id` | [Reply_Text](#reply_text) | GenCC's identifier for the submission. |
+| `mode_of_inheritance` | [Reply_Text](#reply_text) or null | Inheritance pattern title GenCC gives. Optional. |
+| `mode_of_inheritance_id` | [Reply_Text](#reply_text) or null | GenCC's identifier for the inheritance pattern. Optional. |
+| `submitted_date` | [Reply_Text](#reply_text) or null | Submission date from GenCC's `submitted_run_date`, spelled as GenCC spells it. Optional. |
+| `submitter` | [Reply_Text](#reply_text) or null | Submitter title GenCC gives, such as the submitting laboratory or panel. Optional. |
+| `submitter_id` | [Reply_Text](#reply_text) or null | GenCC's identifier for the submitter. Optional. |
+| `version` | [Reply_Text](#reply_text) | GenCC's version of the submission. |
 
 ### Reply_Gene
 
@@ -5704,14 +5704,14 @@ Type: string.
 
 ### Reply_WithdrawnGene
 
-One withdrawn HGNC record and its source-stated successors.
+One withdrawn HGNC record and the records HGNC says it was merged into.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `hgnc_id` | [Reply_HgncId](#reply_hgncid) | Original HGNC identifier. |
-| `hgnc_status` | [Reply_HgncStatus](#reply_hgncstatus) | Stated HGNC withdrawn-file status. |
-| `merged_into` | list of [Reply_HgncId](#reply_hgncid) | All stated merge destinations. Optional. |
-| `symbol` | [Reply_GeneSymbol](#reply_genesymbol) | Original symbol. |
+| `hgnc_id` | [Reply_HgncId](#reply_hgncid) | HGNC identifier the withdrawn record had. |
+| `hgnc_status` | [Reply_HgncStatus](#reply_hgncstatus) | Status HGNC's withdrawn file gives the record. |
+| `merged_into` | list of [Reply_HgncId](#reply_hgncid) | Every HGNC record the withdrawn file names as a merge destination. Optional. |
+| `symbol` | [Reply_GeneSymbol](#reply_genesymbol) | Symbol the withdrawn record had. |
 
 ### Reply_WithheldArticleText
 

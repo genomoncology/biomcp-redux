@@ -108,14 +108,14 @@ pub(super) fn rejected_key(symbol: &GeneSymbol) -> String {
     format!("rejected-hgnc:{symbol}")
 }
 impl Dosage {
-    pub(super) fn checked(self, problems: &mut Problems) -> Option<super::Dosage> {
+    pub(super) fn checked(self, problems: &mut Problems) -> Option<biodata::ClinGenDosage> {
         problems.record = None;
         let id = problems.required_field("HGNC ID", self.id)?;
         problems.record = crate::mapped::record(id);
-        Some(super::Dosage {
+        Some(biodata::ClinGenDosage {
             haploinsufficiency: problems.field("HAPLOINSUFFICIENCY", self.haploinsufficiency),
             triplosensitivity: problems.field("TRIPLOSENSITIVITY", self.triplosensitivity),
-            date: problems.field("DATE", self.date),
+            dosage_date: problems.field("DATE", self.date),
         })
     }
 }

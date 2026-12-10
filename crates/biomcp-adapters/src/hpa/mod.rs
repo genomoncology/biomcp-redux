@@ -1,7 +1,21 @@
 //! Human Protein Atlas gene-level RNA expression and subcellular annotations.
-use biomcp_fetch::{Absent, Input, Read};
 mod map;
 mod raw;
+
+/// Turn a saved Human Protein Atlas gene reply (`/ENSG….json`) into its BioData expression
+/// record, with no network. BioMCP's expression section maps the same reply the same way;
+/// malformed members are left out, as in BioMCP's replies.
+pub fn to_expression(reply: &[u8]) -> Result<biodata::GeneExpression, crate::ConvertError> {
+    let raw: raw::Gene = crate::convert::json(reply)?;
+    let id: biodata::EnsemblGeneId = raw
+        .ensembl
+        .parse()
+        .map_err(|_| crate::ConvertError::Record)?;
+    Ok(map::expression(raw, &id).value)
+}
+
+fetch! {
+use biomcp_fetch::{Absent, Input, Read};
 use crate::{Mapped, quotas};
 use biodata::EnsemblGeneId;
 use biomcp_fetch::{Freshness, KeyUse, Leg, RequestError, SourceError, SourceSpec};
@@ -54,3 +68,4 @@ pub fn expression(
 
 /// Complete source policy and command declaration.
 pub(crate) mod decl;
+}

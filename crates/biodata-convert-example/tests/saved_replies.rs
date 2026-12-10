@@ -1,8 +1,8 @@
 //! A program that is not BioMCP turns a saved source reply into its BioData record by calling one
 //! public function, with no network and no BioMCP settings.
 use biomcp_adapters::{
-    ctgov, faers, fda_510k, fda_cdx, fda_device_recall, fda_pma, gtr, maude, mydisease, nci, ols,
-    orphadata, pubmed,
+    ctgov, faers, fda_510k, fda_cdx, fda_device_recall, fda_pma, gtr, hpa, maude, mydisease, nci,
+    ols, orphadata, pubmed,
 };
 use serde_json::{Value, json};
 use std::path::Path;
@@ -73,6 +73,24 @@ fn faers_single_report_get_becomes_a_faers_report() {
     .unwrap();
     let report = record(report).unwrap();
     assert_eq!(report["report_id"], "101", "{report:#}");
+}
+
+#[test]
+fn hpa_gene_becomes_gene_expression() {
+    let expression: biodata::GeneExpression = hpa::to_expression(&reply(
+        "gene/expression/hpa/e4e87df6f04fe798b33820464253401a35ceefcc7d40cdd966adfc68d5bf56b6.json",
+    ).unwrap())
+    .unwrap();
+    let expression = record(expression).unwrap();
+    assert_eq!(
+        expression["rna_tissue_specificity"], "Group enriched",
+        "{expression:#}"
+    );
+    assert_eq!(
+        expression["rna_tissue_ntpm"][0],
+        json!({"tissue": "lung", "ntpm": {"value": 237.8, "unit": "nTPM"}}),
+        "{expression:#}"
+    );
 }
 
 #[test]

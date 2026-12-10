@@ -44,7 +44,7 @@ const PENDING: &[(&str, usize)] = &[
     ("a_adverse_events", 31),
     ("b_diagnostics", 0),
     ("c_gwas_population", 27),
-    ("d_gene_sections", 53),
+    ("d_gene_sections", 0),
     ("e_nci_biomarker_organization", 26),
     ("f_disease_phenotype_pathway", 60),
     ("g_protein_cell_line_study_grant", 47),

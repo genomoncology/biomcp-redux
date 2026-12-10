@@ -1,3 +1,4 @@
+pub use biodata::WithdrawnGene;
 use biodata::{
     Gene, GeneLocation, GeneStatus, GeneSymbol, HgncId, HgncStatus, LocusGroup, MatchKind, Text,
 };
@@ -42,20 +43,6 @@ pub struct GeneIdentity {
     pub hgnc_id: HgncId,
     /// Source-preserved symbol.
     pub symbol: GeneSymbol,
-}
-/// One withdrawn HGNC record and its source-stated successors.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
-pub struct WithdrawnGene {
-    /// Original HGNC identifier.
-    pub hgnc_id: HgncId,
-    /// Original symbol.
-    pub symbol: GeneSymbol,
-    /// Stated HGNC withdrawn-file status.
-    pub hgnc_status: HgncStatus,
-    /// All stated merge destinations.
-    #[serde(default, skip_serializing_if = "<[_]>::is_empty")]
-    pub merged_into: Box<[HgncId]>,
 }
 /// Resolution outcomes preserve ambiguity and withdrawn identity.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]

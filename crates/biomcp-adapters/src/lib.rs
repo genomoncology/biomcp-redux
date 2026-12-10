@@ -16,6 +16,8 @@ pub use mapped::{Mapped, Refusal};
 pub mod ctgov;
 /// FAERS publisher declaration.
 pub mod faers;
+/// Human Protein Atlas expression.
+pub mod hpa;
 pub mod jats;
 /// MAUDE publisher declaration.
 pub mod maude;
@@ -120,8 +122,6 @@ pub mod guidance;
 pub mod gwas;
 #[cfg(feature = "fetch")]
 pub mod hotspots;
-#[cfg(feature = "fetch")]
-pub mod hpa;
 #[cfg(feature = "fetch")]
 pub mod icite;
 #[cfg(feature = "fetch")]

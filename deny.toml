@@ -115,4 +115,4 @@ unknown-git = "deny"
 allow-registry = ["https://github.com/rust-lang/crates.io-index"]
 required-git-spec = "rev"
 # The dependency ratchet also checks these revisions; cargo-deny compares repository paths.
-allow-git = ["https://github.com/genomoncology/biodata?rev=994f1883fbf56565b3393d269943c12645b4a00b"]
+allow-git = ["https://github.com/genomoncology/biodata?rev=dc43ff827dff325d143a5cd171c533ed57a1005c"]

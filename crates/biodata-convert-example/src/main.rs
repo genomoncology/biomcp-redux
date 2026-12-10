@@ -1,11 +1,11 @@
 //! Turn one saved source reply into its BioData record and print it as JSON.
 //!
 //! Usage: `biodata-convert-example SOURCE FILE`, where SOURCE is one of `ctgov`, `nci`, `faers`,
-//! `maude`, `mydisease`, `ols`, `orphadata`, `pubmed`, `gtr`, `fda-pma`, `fda-510k`,
+//! `hpa`, `maude`, `mydisease`, `ols`, `orphadata`, `pubmed`, `gtr`, `fda-pma`, `fda-510k`,
 //! `fda-device-recall` or `fda-cdx`, and FILE holds the source's reply body (for `gtr`, the
 //! decompressed test-version report).
 use biomcp_adapters::{
-    ConvertError, ctgov, faers, fda_510k, fda_cdx, fda_device_recall, fda_pma, gtr, maude,
+    ConvertError, ctgov, faers, fda_510k, fda_cdx, fda_device_recall, fda_pma, gtr, hpa, maude,
     mydisease, nci, ols, orphadata, pubmed,
 };
 use std::io::Write as _;
@@ -21,6 +21,7 @@ fn convert(source: &str, reply: &[u8]) -> Result<serde_json::Value, String> {
         "ctgov" => json(ctgov::to_trial(reply)),
         "nci" => json(nci::to_trial(reply)),
         "faers" => json(faers::to_report(reply)),
+        "hpa" => json(hpa::to_expression(reply)),
         "maude" => json(maude::to_reports(reply)),
         "mydisease" => json(mydisease::to_disease(reply)),
         "ols" => json(ols::to_disease(reply)),

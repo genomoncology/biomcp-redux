@@ -33,7 +33,7 @@
               "type": "null"
             }
           ],
-          "description": "Source cytoband, such as 16p11.2."
+          "description": "Chromosome band ClinGen gives for the region, such as 16p11.2."
         },
         "date": {
           "anyOf": [
@@ -44,7 +44,7 @@
               "type": "null"
             }
           ],
-          "description": "Source date last evaluated, preserving its original spelling."
+          "description": "Date ClinGen last evaluated the region, spelled as ClinGen spells it."
         },
         "haploinsufficiency": {
           "anyOf": [
@@ -81,7 +81,7 @@
               "type": "null"
             }
           ],
-          "description": "Source region name."
+          "description": "Region name in ClinGen's words."
         },
         "triplosensitivity": {
           "anyOf": [
@@ -112,7 +112,7 @@
               "type": "null"
             }
           ],
-          "description": "Source description of the score."
+          "description": "ClinGen's wording of what the score means."
         },
         "disease_id": {
           "anyOf": [
@@ -123,10 +123,10 @@
               "type": "null"
             }
           ],
-          "description": "Source disease identifier, usually MONDO."
+          "description": "Disease the assessment names, usually a MONDO identifier."
         },
         "pmids": {
-          "description": "Supporting PubMed identifiers in source order.",
+          "description": "PubMed identifiers of the supporting papers, in ClinGen's order.",
           "items": {
             "$ref": "#/$defs/Reply_Pmid"
           },

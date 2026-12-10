@@ -585,18 +585,18 @@
       "type": "string"
     },
     "Reply_WithdrawnGene": {
-      "description": "One withdrawn HGNC record and its source-stated successors.",
+      "description": "One withdrawn HGNC record and the records HGNC says it was merged into.",
       "properties": {
         "hgnc_id": {
           "$ref": "#/$defs/Reply_HgncId",
-          "description": "Original HGNC identifier."
+          "description": "HGNC identifier the withdrawn record had."
         },
         "hgnc_status": {
           "$ref": "#/$defs/Reply_HgncStatus",
-          "description": "Stated HGNC withdrawn-file status."
+          "description": "Status HGNC's withdrawn file gives the record."
         },
         "merged_into": {
-          "description": "All stated merge destinations.",
+          "description": "Every HGNC record the withdrawn file names as a merge destination.",
           "items": {
             "$ref": "#/$defs/Reply_HgncId"
           },
@@ -604,7 +604,7 @@
         },
         "symbol": {
           "$ref": "#/$defs/Reply_GeneSymbol",
-          "description": "Original symbol."
+          "description": "Symbol the withdrawn record had."
         }
       },
       "required": [

@@ -1,26 +1,20 @@
-mod civic;
 mod clingen;
 mod clinvar;
 mod gencc;
-pub use gencc::{GenccGene, GenccSubmission};
-mod constraint;
-mod expression;
-mod oncokb;
+pub use gencc::GenccGene;
 mod pathways;
 mod protein;
 use super::{ItemStatus, ResponseBody, Section};
 use crate::GeneSection;
 use crate::{GeneGet, GeneHeader, GeneInput, GeneResolution, GeneSearch};
-pub use civic::CivicGene;
-pub use clingen::{
-    ClinGenActionability, ClinGenActionabilityContext, ClinGenActionabilityPair,
-    ClinGenActionabilityRow, ClinGenGene, ClinGenGeneDosage, ClinGenRegion, ClinGenRegionDosage,
-    ClinGenValidity,
+pub use biodata::{
+    CancerPtpm, CivicGene, ClinGenActionabilityPair, ClinGenActionabilityRow, ClinGenGeneDosage,
+    ClinGenRegion, ClinGenRegionDosage, ClinGenValidity, Constraint, GenccSubmission,
+    GeneExpression, Oncokb, OncokbCard, OncokbGeneType, OncokbTranscript, RnaAbundance, RnaUnit,
+    TissueNtpm,
 };
+pub use clingen::{ClinGenActionability, ClinGenActionabilityContext, ClinGenGene};
 pub use clinvar::{ClinVarGeneCounts, ClinVarGermlineCounts, ClinVarReviewCounts};
-pub use constraint::Constraint;
-pub use expression::{CancerPtpm, GeneExpression, RnaAbundance, RnaUnit, TissueNtpm};
-pub use oncokb::{Oncokb, OncokbCard, OncokbGeneType, OncokbTranscript};
 pub use pathways::{Capped, PathwayRef, ReactomeId};
 pub use protein::Protein;
 use serde::{Deserialize, Serialize};

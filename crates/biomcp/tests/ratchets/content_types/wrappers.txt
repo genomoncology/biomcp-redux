@@ -31,6 +31,11 @@ crates/biomcp-adapters/src/civic/variant_profile.rs::Named | adapter-result | se
 crates/biomcp-adapters/src/clingen/actionability.rs::Context | adapter-result | seeded: an adapter result or an exposed decode row
 crates/biomcp-adapters/src/clingen/gene_dosage.rs::Evidence | adapter-result | seeded: an adapter result or an exposed decode row
 crates/biomcp-adapters/src/clingen/mod.rs::RegionFind | adapter-result | seeded: an adapter result or an exposed decode row
+crates/biomcp-adapters/src/clingen/mod.rs::RegionFind.Band.0 | the cytoband the caller searched for
+crates/biomcp-adapters/src/clingen/mod.rs::RegionFind.Id.0 | the ISCA region identifier the caller searched for
+crates/biomcp-adapters/src/clingen/mod.rs::RegionFind.Overlap.0 | the chromosome of the GRCh38 interval the caller searched
+crates/biomcp-adapters/src/clingen/mod.rs::RegionFind.Overlap.1 | the start of the GRCh38 interval the caller searched
+crates/biomcp-adapters/src/clingen/mod.rs::RegionFind.Overlap.2 | the end of the GRCh38 interval the caller searched
 crates/biomcp-adapters/src/clinvar/mod.rs::Assertions | adapter-result | seeded: an adapter result or an exposed decode row
 crates/biomcp-adapters/src/clinvar/names.rs::NameMatch | adapter-result | seeded: an adapter result or an exposed decode row
 crates/biomcp-adapters/src/clinvar/names.rs::Names | adapter-result | seeded: an adapter result or an exposed decode row
@@ -704,6 +709,9 @@ crates/biomcp-types/src/response/disease_hpo.rs::HpoDiseasePage | section-holder
 crates/biomcp-types/src/response/disease_hpo.rs::HpoTermMatch | section-holder | seeded: reply card, page, section or computed aggregate
 crates/biomcp-types/src/response/disease_validity.rs::DiseaseCuration | section-holder | seeded: reply card, page, section or computed aggregate
 crates/biomcp-types/src/response/disease_validity.rs::DiseaseCurationCoverage | section-holder | seeded: reply card, page, section or computed aggregate
+crates/biomcp-types/src/response/disease_validity.rs::DiseaseCurationCoverage.export_rows | rows BioMCP indexed from its local copy of the export
+crates/biomcp-types/src/response/disease_validity.rs::DiseaseCurationCoverage.matched | disease matches BioMCP counted before applying the caller's filters
+crates/biomcp-types/src/response/disease_validity.rs::DiseaseCurationGene | section-holder | holds only BioData identifiers (HgncId, GeneSymbol), flattened into a curation row
 crates/biomcp-types/src/response/disease_validity.rs::DiseaseValidity | section-holder | seeded: reply card, page, section or computed aggregate
 crates/biomcp-types/src/response/envelope.rs::EmptyQuery | envelope | seeded: envelope, status, problem, next step, source identity, timestamps, paging
 crates/biomcp-types/src/response/envelope.rs::Envelope | envelope | seeded: envelope, status, problem, next step, source identity, timestamps, paging
@@ -722,12 +730,39 @@ crates/biomcp-types/src/response/gene.rs::GenePage | section-holder | seeded: re
 crates/biomcp-types/src/response/gene.rs::GeneSections | section-holder | seeded: reply card, page, section or computed aggregate
 crates/biomcp-types/src/response/gene.rs::SyncQuery | section-holder | seeded: reply card, page, section or computed aggregate
 crates/biomcp-types/src/response/gene.rs::SyncResult | source-identity | source identity, licence terms or a snapshot
+crates/biomcp-types/src/response/gene/clingen.rs::ClinGenActionability | section-holder | holds the adult and pediatric read results and BioMCP's fixed link to the report index
+crates/biomcp-types/src/response/gene/clingen.rs::ClinGenActionability.report_index | a fixed link to ClinGen's report index that BioMCP adds; no source row states it
 crates/biomcp-types/src/response/gene/clingen.rs::ClinGenActionabilityContext | section-holder | seeded: reply card, page, section or computed aggregate
+crates/biomcp-types/src/response/gene/clingen.rs::ClinGenGene | section-holder | holds the three ClinGen read outcomes beside BioData validity, dosage and evidence records
 crates/biomcp-types/src/response/gene/clinvar.rs::ClinVarGeneCounts | aggregate | a total BioMCP computes from its own searches
+crates/biomcp-types/src/response/gene/clinvar.rs::ClinVarGeneCounts.build | the ClinVar build that answered BioMCP's searches, as E-utilities einfo names it
+crates/biomcp-types/src/response/gene/clinvar.rs::ClinVarGeneCounts.build_updated | the last update of the build that answered BioMCP's searches, from einfo
+crates/biomcp-types/src/response/gene/clinvar.rs::ClinVarGeneCounts.pathogenic_or_likely | a count BioMCP computes from its own ClinVar searches
+crates/biomcp-types/src/response/gene/clinvar.rs::ClinVarGeneCounts.pathogenic_or_likely_grch38 | a count BioMCP computes from its own ClinVar searches
+crates/biomcp-types/src/response/gene/clinvar.rs::ClinVarGeneCounts.records | a count BioMCP computes from its own ClinVar searches
+crates/biomcp-types/src/response/gene/clinvar.rs::ClinVarGeneCounts.scope | BioMCP's plain words for what its counts cover
+crates/biomcp-types/src/response/gene/clinvar.rs::ClinVarGeneCounts.term | the search term BioMCP sent to ClinVar
 crates/biomcp-types/src/response/gene/clinvar.rs::ClinVarGermlineCounts | aggregate | a total BioMCP computes from its own searches
+crates/biomcp-types/src/response/gene/clinvar.rs::ClinVarGermlineCounts.benign | a count BioMCP computes from its own ClinVar searches
+crates/biomcp-types/src/response/gene/clinvar.rs::ClinVarGermlineCounts.benign_likely_benign | a count BioMCP computes from its own ClinVar searches
+crates/biomcp-types/src/response/gene/clinvar.rs::ClinVarGermlineCounts.conflicting | a count BioMCP computes from its own ClinVar searches
+crates/biomcp-types/src/response/gene/clinvar.rs::ClinVarGermlineCounts.likely_benign | a count BioMCP computes from its own ClinVar searches
+crates/biomcp-types/src/response/gene/clinvar.rs::ClinVarGermlineCounts.likely_pathogenic | a count BioMCP computes from its own ClinVar searches
+crates/biomcp-types/src/response/gene/clinvar.rs::ClinVarGermlineCounts.other | a count BioMCP computes from its own ClinVar searches
+crates/biomcp-types/src/response/gene/clinvar.rs::ClinVarGermlineCounts.pathogenic | a count BioMCP computes from its own ClinVar searches
+crates/biomcp-types/src/response/gene/clinvar.rs::ClinVarGermlineCounts.pathogenic_likely_pathogenic | a count BioMCP computes from its own ClinVar searches
+crates/biomcp-types/src/response/gene/clinvar.rs::ClinVarGermlineCounts.uncertain_significance | a count BioMCP computes from its own ClinVar searches
 crates/biomcp-types/src/response/gene/clinvar.rs::ClinVarReviewCounts | aggregate | a total BioMCP computes from its own searches
+crates/biomcp-types/src/response/gene/clinvar.rs::ClinVarReviewCounts.expert_panel | a count BioMCP computes from its own ClinVar searches
+crates/biomcp-types/src/response/gene/clinvar.rs::ClinVarReviewCounts.multiple_submitters | a count BioMCP computes from its own ClinVar searches
+crates/biomcp-types/src/response/gene/clinvar.rs::ClinVarReviewCounts.no_assertion_criteria | a count BioMCP computes from its own ClinVar searches
+crates/biomcp-types/src/response/gene/clinvar.rs::ClinVarReviewCounts.other | a count BioMCP computes from its own ClinVar searches
+crates/biomcp-types/src/response/gene/clinvar.rs::ClinVarReviewCounts.practice_guideline | a count BioMCP computes from its own ClinVar searches
+crates/biomcp-types/src/response/gene/clinvar.rs::ClinVarReviewCounts.single_submitter | a count BioMCP computes from its own ClinVar searches
 crates/biomcp-types/src/response/gene/gencc.rs::GenccGene | section-holder | seeded: reply card, page, section or computed aggregate
 crates/biomcp-types/src/response/gene/pathways.rs::Capped | section-holder | seeded: reply card, page, section or computed aggregate
+crates/biomcp-types/src/response/gene_discovery.rs::GeneHeader | section-holder | a search row: five BioData gene values, the gene name and BioMCP's match
+crates/biomcp-types/src/response/gene_discovery.rs::GeneHeader.name | biodata::Gene's name copied onto a search row, which projects Gene to fit the row budget
 crates/biomcp-types/src/response/gene_discovery.rs::GeneIdentity | name-resolution | a trace of how BioMCP resolved a name
 crates/biomcp-types/src/response/gene_discovery.rs::GeneResolution | name-resolution | a trace of how BioMCP resolved a name
 crates/biomcp-types/src/response/gene_discovery.rs::Match | name-resolution | a trace of how BioMCP resolved a name

@@ -2,14 +2,13 @@
 // The fixed migration-message schema expands one enum of wire literals.
 #![recursion_limit = "512"]
 use biodata::{
-    AccessionBase, Attribution, Build, Concept, CtgovStudyType, CtgovTrialPhase, CtgovTrialStatus,
-    Curie, Cytoband, Doi, EnsemblGeneId, Error, EuropePmcId, Expression, ExpressionSyntax,
-    FiniteNumber, GeneSymbol, HgncId, HgvsText, License, LocusGroup, Markdown, NcbiGeneId, NctId,
-    PartialDate, Pmcid, Pmid, PopulationDataType, PopulationFrequency, PopulationSex,
-    PredictorScore, RcvId, RsId, ScvId, SemanticScholarId, Statement, Term, Text, TrialAgeBound,
-    TrialArm, TrialContact, TrialDocument, TrialIntervention, TrialLocation, TrialOfficial,
-    TrialOutcome, TrialReference, TrialSex, Variant, VariantId, VariantRef, VcvId, canonical_enum,
-    text_value,
+    Attribution, Build, Concept, CtgovStudyType, CtgovTrialPhase, CtgovTrialStatus, Curie,
+    Cytoband, Doi, EnsemblGeneId, Error, EuropePmcId, Expression, ExpressionSyntax, FiniteNumber,
+    GeneSymbol, HgncId, HgvsText, License, LocusGroup, Markdown, NcbiGeneId, NctId, PartialDate,
+    Pmcid, Pmid, PopulationDataType, PopulationFrequency, PopulationSex, PredictorScore, RcvId,
+    RsId, ScvId, SemanticScholarId, Statement, Term, Text, TrialAgeBound, TrialArm, TrialContact,
+    TrialDocument, TrialIntervention, TrialLocation, TrialOfficial, TrialOutcome, TrialReference,
+    TrialSex, Variant, VariantId, VariantRef, VcvId, canonical_enum, text_value,
 };
 
 #[macro_use]
