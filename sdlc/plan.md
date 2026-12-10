@@ -33,7 +33,7 @@ What it found:
 
 ## How work lands
 
-- Developers and reviewers follow `repos/agents/skills/team.md` on Relay. A developer runs focused checks through jobs while working and `relay ticket check` once on the final pushed tip; a fresh reviewer accepts or rejects; `relay ticket land` runs `make landing-gate` on the squashed candidate. Nothing lands on a narrower check: on 2026-12-04 hand-landed batches gated with handoff-check let a broken client check reach main.
+- Developers and reviewers follow `repos/agents/skills/team.md` on Relay. A developer runs about three jobs per ticket (`repos/agents/skills/developer.md`): the targeted test red, then green with every focused target in one combined job, then `relay ticket check` once on the final pushed tip; more only for a question it names. A fresh reviewer reads the developer's job logs, runs at most one job for a question it names in the verdict, and accepts or rejects; `relay ticket land` runs `make landing-gate` on the squashed candidate. Nothing lands on a narrower check: on 2026-12-04 hand-landed batches gated with handoff-check let a broken client check reach main.
 - When a ticket changes the shared Rust case runner, run `cargo clippy --locked -p biomcp --test cases --test tools -- -D warnings` first in its focused check.
 - Use the answer, command and reply to find the cause before filing a fix, and put a confirmed gap in the owning tool, reply or guidance. Rewrite a question that asks for something the source does not return ([source fidelity decision](decisions/2026-12-01-review-answers-against-source-apis.md)).
 - The long stress suite runs once at final qualification, not at every landing.

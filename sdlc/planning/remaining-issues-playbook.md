@@ -4,13 +4,13 @@ Use this with the [November 10 findings register](../records/2026-11-10-product-
 
 ## Handoff to a testing agent
 
-Read workspace/repo instructions, the owning ticket and its source paths. Use a clean worktree or pinned export. Do builds and tests through `pm job` on M5 or Yellow; M5 is the first choice because Yellow's November 10 compile failed at its configured missing sccache wrapper. Preserve that infrastructure failure rather than calling it a negative product test. Reuse a verified matching artifact where possible. The reviewed native macOS artifact and exact successful probe are in the findings register.
+Read workspace/repo instructions, the owning ticket and its source paths. Use a clean worktree or pinned export. Do builds and tests through `relay-job` (one combined job per question; `repos/agents/skills/throughput.md`). Preserve that infrastructure failure rather than calling it a negative product test. Reuse a verified matching artifact where possible. The reviewed native macOS artifact and exact successful probe are in the findings register.
 
 Give each run a ticket, hypothesis and stop condition. Pin Rust 1.95.0 and Python 3.13 where those tools are used. Isolate HOME, configuration and cache using the existing test helpers. Pass no ambient source keys or user state. Use synthetic recordings for malformed data, refusal, concurrency and authentication; live checks use only the existing public keyless source scope. Do not call KEGG or the licensed LitSense subset, spend on model calls, change real accounts, deploy or publish for these checks.
 
 For each case return: source/artifact identity, host, initial cache/config state, exact command or MCP frames, exit/protocol result, relevant expected versus observed fields, request count and elapsed time where meaningful, and a path to bounded raw evidence. Label it confirmed, not reproduced, test setup failure or untested. Stop on a decisive witness and preserve it. A test passing once does not diagnose an earlier intermittent failure.
 
-The existing case runner rejects an empty selection. List its actual names before choosing a narrow filter. Typical existing entry points, run through the owning `pm job`, are:
+The existing case runner rejects an empty selection. List its actual names before choosing a narrow filter. Typical existing entry points, run inside one combined `relay-job` for the question, are:
 
 ```sh
 cargo test --locked -p biomcp --test cases -- --list
@@ -75,6 +75,6 @@ For policy docs, move the complete local instructions first. `scripts/check_docs
 
 ## End the test assignment cleanly
 
-Report actual counts and skipped cases. Keep raw output on Yellow with a manifest and verify the receiving copy. Preserve failed results alongside later successes. Let pm remove its job checkout and temporary folder; do not delete unrelated data or open work. File a new finding only when evidence establishes it, attach it to an existing ticket when it has the same owner/cause, and record uncertain cases with their next discriminating test.
+Report actual counts and skipped cases. Keep raw output on Yellow with a manifest and verify the receiving copy. Preserve failed results alongside later successes. Let relay-job remove its checkout and temporary folder; do not delete unrelated data or open work. File a new finding only when evidence establishes it, attach it to an existing ticket when it has the same owner/cause, and record uncertain cases with their next discriminating test.
 
 Once accepted fixes settle, use the existing final qualification ticket for affected release sections and its three manual installed checks. No broad cold build, full mutation sample, all-platform rehearsal or AWS rollout is part of this exploratory playbook by default.
