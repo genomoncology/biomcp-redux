@@ -1,6 +1,7 @@
 # 1441 — only-narrows case makes no network call
 
-Status: OPEN.
+Status: COMPLETE.
+Landed: e6cfd8e5cc98b9df25fdd77f59209aa72f0541d3
 
 ## Outcome
 

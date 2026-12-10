@@ -83,10 +83,17 @@ fn left_out() -> Check {
     stub.finish().map(|_| ())
 }
 
+/// Every call is answered before any source is read: the server turns off ClinPGx and the HGNC
+/// gene lookup (1427), and its proxy accepts no destination, so a network call fails the case.
 fn only_narrows() -> Check {
+    let sink = Stub::for_source("no-source.invalid", "text/plain", |request| {
+        Err(format!("no source may be read: {request}"))
+    })?;
     let mut server = Server::configured_globals(
         "127.0.0.1:0",
-        Some(json!({"disable_sources":["clinpgx"]})),
+        Some(
+            json!({"proxy":format!("http://{}",sink.address),"disable_sources":["clinpgx","hgnc"]}),
+        ),
         None,
         None,
         None,
@@ -111,7 +118,11 @@ fn only_narrows() -> Check {
             return Err(format!("{names:?} widened declared use: {restricted}"));
         }
     }
-    server.stop()
+    server.stop()?;
+    match sink.finish() {
+        Ok(requests) if requests.is_empty() => Ok(()),
+        reached => Err(format!("the case reached the network: {reached:?}")),
+    }
 }
 
 fn post(server: &Server, method: &str, params: Value, extra: &str) -> Check<(u16, Value)> {
