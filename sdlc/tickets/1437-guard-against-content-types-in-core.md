@@ -1,6 +1,7 @@
 # 1437 — guard-against-content-types-in-core
 
-Status: OPEN.
+Status: COMPLETE.
+Landed: a5067a99c1f4065df60d8fe80aaec9e9a4182d02
 
 ## Outcome
 
