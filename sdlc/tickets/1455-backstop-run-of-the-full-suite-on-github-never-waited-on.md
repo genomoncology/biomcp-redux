@@ -12,6 +12,8 @@ Ian, 2026-12-10 (`repos/agents/instructions/decisions/2026-12-10-backstop-runs.m
 
 ## Starts from
 
+- Starts from: Relay's backstop support (relay/0101, `repos/relay/docs/agents.md`): an optional `backstop` entry in `sdlc/relay.json` with target `github:<workflow>` for public repos, `everyLandings` 10, `everyHours` 24, `maxPerDay` a few; Relay triggers it after landings and asks the PM on failure.
+
 - Starts from: the existing workflows in `.github/workflows/`; the full-suite Make target; BioData's `make gate`; the 2026-10-17 GitHub decision it amends (658 runs in a day once rate-limited the API).
 
 ## Keeps
