@@ -4,6 +4,8 @@ mod hpo;
 pub(crate) mod monarch;
 /// MyDisease exact annotation outcomes.
 pub(crate) mod mydisease;
+mod name_listing;
+mod name_search;
 mod obsolete;
 /// OLS source-owned identity and discovery outcomes.
 pub(crate) mod ols;

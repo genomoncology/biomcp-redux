@@ -844,6 +844,16 @@
   ["search", "disease", "Crohn's disease", "--limit", "3"],
   ["search", "disease", "Crohn disease", "--limit", "3"]
  ]},
+ "disease.search.alzheimer": {"agree": "total", "ways": [
+  ["search", "disease", "Alzheimer disease", "--limit", "5"],
+  ["search", "disease", "Alzheimer's disease", "--limit", "5"],
+  ["search", "disease", "Alzheimer\u2019s disease", "--limit", "5"]
+ ]},
+ "disease.search.parkinson": {"agree": "total", "ways": [
+  ["search", "disease", "Parkinson disease", "--limit", "5"],
+  ["search", "disease", "Parkinson's disease", "--limit", "5"],
+  ["search", "disease", "Parkinson\u2019s disease", "--limit", "5"]
+ ]},
  "phenotype.get.seizure-alt": {"agree": "record", "ways": [
   ["get", "phenotype", "HP:0001250"],
   ["get", "phenotype", "HP:0001275"]

@@ -1,6 +1,6 @@
 {
   "feature": "disease-ols",
-  "live_check": "Recorded public OLS hits and response-only controls. No live requests.",
+  "live_check": "Recorded public OLS hits and response-only controls. No live requests. The bodies predate the name-field query of 1439 and keep one row OLS matched by its description (MONDO:0014633); only their request addresses changed, and the second SLC6A1 page's reply, now read from the first row, joins the full listing's first two rows to that page's rows.",
   "story": "OLS disease search keeps imported gene and cross-species terms in source order and pages by source rows.",
   "replay": "disease/ols-source-rows",
   "steps": [

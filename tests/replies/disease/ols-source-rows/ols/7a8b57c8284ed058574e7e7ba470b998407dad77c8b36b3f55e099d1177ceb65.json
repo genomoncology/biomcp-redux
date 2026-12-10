@@ -1,7 +1,7 @@
 {
   "method": "GET",
   "source": "ols",
-  "url": "https://www.ebi.ac.uk/ols4/api/search?q=STXBP1&rows=12&start=0&ontology=mondo&groupField=iri",
+  "url": "https://www.ebi.ac.uk/ols4/api/search?q=STXBP1&rows=12&start=0&ontology=mondo&groupField=iri&queryFields=label%2Csynonym%2Cobo_id%2Cshort_form",
   "exchanges": [
     {
       "fetched": 1795389677,

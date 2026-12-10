@@ -108,7 +108,7 @@ fn ontology() -> Check {
         );
         let query =
             serde_json::from_value(json!({"text":"synthetic","ontology":"mondo","limit":5}))?;
-        let page = ols::search(&leg, &query)?;
+        let page = ols::search(&leg, &query, 0, 5)?;
         let expected = if case == "identity" {
             Refusal::Refused
         } else {

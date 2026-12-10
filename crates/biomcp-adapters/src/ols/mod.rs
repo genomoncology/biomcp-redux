@@ -38,12 +38,14 @@ pub static SPEC: SourceSpec = SourceSpec {
 mod ancestors;
 mod descendants;
 mod get;
+mod named;
 mod search;
 mod xrefs;
 pub use ancestors::{Ancestors, ancestors};
 pub use descendants::{DescendantLookup, Descendants, MAX_DESCENDANTS, descendants};
 pub use get::{Record, get};
 pub use map::components;
+pub use named::{NamedTerms, named, plain_name};
 pub use search::{SearchPage, search};
 
 /// Complete source policy and command declaration.

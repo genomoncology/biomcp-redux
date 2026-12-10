@@ -1,18 +1,23 @@
 use super::page::{empty, page_info, run, slice};
 use crate::{Ctx, Outcome, status};
 use biomcp_adapters::ols;
-use biomcp_types::Paged;
 use biomcp_types::ReplyBody;
 use biomcp_types::{
-    DiseaseGet, DiseaseHeader, DiseaseOntology, DiseasePage, DiseaseSearch, DiseaseSection,
-    DiseaseSynonyms, DiseaseXrefs, ReplyData, Request, Source, SourceNotice, StepKind,
+    DiseaseGet, DiseaseHeader, DiseasePage, DiseaseSearch, DiseaseSection, DiseaseSynonyms,
+    DiseaseXrefs, Request, Source, SourceNotice, StepKind,
 };
-/// Discover one source-ordered page from one explicit ontology.
+/// Discover one page from one explicit ontology, the terms named exactly as typed first.
 pub(crate) fn search(cx: &Ctx<'_>, query: &DiseaseSearch) -> Outcome {
     let command = cx.fetch.command_deadline(cx.budget);
     let deadline = command.deadline();
     let leg = cx.fetch.leg(&ols::SPEC, deadline).fresh(cx.fresh);
-    let reply = ols::search(&leg, query);
+    let reply = ols::named(&leg, query).and_then(|named| {
+        let lead = super::name_search::lead(query, &named);
+        let listing = super::name_listing::read(query, &lead, |start, rows| {
+            ols::search(&leg, query, start, rows)
+        })?;
+        Ok((named, listing))
+    });
     let error = reply.as_ref().err().copied();
     let mut out = empty(
         (DiseasePage {
@@ -26,52 +31,8 @@ pub(crate) fn search(cx: &Ctx<'_>, query: &DiseaseSearch) -> Outcome {
     );
     let mut source = status::source(Source::Ols, leg.finish(), error);
     match reply {
-        Ok(page) => {
-            let returned = page.received;
-            let total = page.total;
-            let count = page.missing_ids();
-            let rows = page.into_display_rows();
-            out.include_refusals(rows.refusals);
-            if count > 0 {
-                let noun = if count == 1 { "row" } else { "rows" };
-                source.notices.push(search_notice(format!(
-                    "OLS returned {count} {noun} without a usable identifier on this page."
-                )));
-            }
-            if returned > 0 && query.ontology() == Some(DiseaseOntology::Mondo) {
-                source.notices.push(search_notice(
-                "MONDO results can include non-human terms. The source labels retain any stated species.".into(),
-            ));
-            }
-            disambiguate(&mut out, &rows.value);
-            let offset = query.offset();
-            let end = u64::from(offset) + u64::from(returned);
-            crate::status::native_page(
-                &mut out,
-                Source::Ols,
-                offset,
-                query.limit(),
-                Some(total),
-                returned,
-            );
-            if let Some(next) = offset.checked_add(returned)
-                && returned > 0
-                && end < total
-            {
-                out.next.push(crate::next::Step::new(
-                    StepKind::Page,
-                    &[biomcp_types::Source::Ols],
-                    run(Request::SearchDisease(query.at_offset(next))),
-                ));
-            }
-            out.page = Some(page_info(offset, returned, total));
-            out.problems.extend(rows.problems);
-            if let ReplyData::DiseasePage {
-                body: Some(body), ..
-            } = &mut out.body
-            {
-                body.items = rows.value.into();
-            }
+        Ok((named, listing)) => {
+            super::name_search::apply(&mut out, &mut source, query, named, listing)
         }
         Err(error) => out.local = status::local(error),
     }
@@ -82,7 +43,7 @@ pub(crate) fn search(cx: &Ctx<'_>, query: &DiseaseSearch) -> Outcome {
     command.finish(deadline.remaining());
     out
 }
-fn disambiguate(out: &mut Outcome, rows: &[DiseaseHeader]) {
+pub(super) fn disambiguate(out: &mut Outcome, rows: &[DiseaseHeader]) {
     // Imported gene records keep their source links instead of disease get commands.
     for row in rows {
         if let Some(id) = &row.concept.id
@@ -107,7 +68,7 @@ fn disambiguate(out: &mut Outcome, rows: &[DiseaseHeader]) {
     }
 }
 
-fn search_notice(message: String) -> SourceNotice {
+pub(super) fn search_notice(message: String) -> SourceNotice {
     SourceNotice::RequestGuidance {
         message: message.into(),
         data_date: None,

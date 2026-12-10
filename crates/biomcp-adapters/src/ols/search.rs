@@ -33,37 +33,49 @@ impl SearchPage {
     }
 }
 
-/// Fetch exactly one page from exactly one admitted ontology.
-pub fn search(leg: &Leg<'_>, query: &DiseaseSearch) -> Result<SearchPage, RequestError> {
+/// A term matches by its label, a synonym or its ID. OLS's default also matches description
+/// prose, which lists diseases that only mention the typed words as a feature (1439).
+const NAME_FIELDS: &str = "label,synonym,obo_id,short_form";
+
+/// Fetch one window of OLS's listing, `rows` rows from row `start`, from exactly one admitted
+/// ontology. A disease search page reads its own offset and limit unless it must place the
+/// terms named exactly as typed (1439).
+pub fn search(
+    leg: &Leg<'_>,
+    query: &DiseaseSearch,
+    start: u32,
+    rows: u32,
+) -> Result<SearchPage, RequestError> {
     let ontology = crate::disease_sources::components::ontology(
         leg,
         query
             .ontology()
             .ok_or(biomcp_fetch::InputError::Serialization)?,
     )?;
-    // OLS ranks "breast  cancer" differently from "breast cancer", so spacing never changes
-    // which term comes first (1405).
-    let text = query
-        .text()
-        .ok_or(biomcp_fetch::InputError::Serialization)?
-        .split_whitespace()
-        .collect::<Vec<_>>()
-        .join(" ");
+    // OLS ranks "breast  cancer" differently from "breast cancer", and "Alzheimer's disease"
+    // differently from "Alzheimer disease", so neither spacing nor a possessive changes the
+    // listing (1405, 1439).
+    let text = super::named::plain_name(
+        query
+            .text()
+            .ok_or(biomcp_fetch::InputError::Serialization)?,
+    );
     let text = text.as_str();
     let endpoint = SPEC.get("/api/search").fresh(Freshness::Days(1));
     let page = leg.call(
         &endpoint,
         Input::Params(&[
             ("q", Arg::Text(text)),
-            ("rows", Arg::Num(u64::from(query.limit()))),
-            ("start", Arg::Num(u64::from(query.offset()))),
+            ("rows", Arg::Num(u64::from(rows))),
+            ("start", Arg::Num(u64::from(start))),
             ("ontology", Arg::Text(ontology.as_str())),
             ("groupField", Arg::Text("iri")),
+            ("queryFields", Arg::Text(NAME_FIELDS)),
         ]),
         Read::<raw::Search>::json().check(&|page| {
             let response = &page.response;
-            if response.start != query.offset()
-                || response.docs.len() > query.limit() as usize
+            if response.start != start
+                || response.docs.len() > rows as usize
                 || response
                     .docs
                     .iter()
@@ -90,41 +102,7 @@ fn map_page(
     let mut value = Vec::with_capacity(received);
     let mut unidentified = Vec::new();
     for (index, hit) in page.docs.into_iter().enumerate() {
-        problems.record = None;
-        let id = hit
-            .obo_id
-            .and_then(Field::value)
-            .ok_or(Error::CurieInvalid)
-            .or_else(|_| {
-                let iri = hit
-                    .iri
-                    .as_ref()
-                    .and_then(Field::as_ref)
-                    .ok_or(Error::CurieInvalid)?;
-                search_iri_id(iri.as_str())
-            })
-            .or_else(|_| {
-                let short_form = hit
-                    .short_form
-                    .and_then(Field::value)
-                    .ok_or(Error::CurieInvalid)?;
-                search_short_form_id(short_form.as_str(), ontology)
-            });
-        let id = problems.optional("obo_id", Some(id));
-        problems.record = id.as_ref().and_then(crate::mapped::record);
-        let iri = problems.field("iri", hit.iri);
-        let label = problems.source_field("label", hit.label);
-        let disease = biodata::Disease {
-            attribution: map::attribution(id.as_ref(), iri, ontology)
-                .map_err(|_| biomcp_fetch::InputError::Serialization)?,
-            concept: biodata::DiseaseConcept { id, label },
-            obsolete: problems.field("is_obsolete", hit.is_obsolete),
-            definition: None,
-            disorder_type: None,
-            consider: None,
-            replaced_by: None,
-        };
-        let row = DiseaseHeader::from_record(disease, ontology);
+        let row = header(hit, ontology, &mut problems)?;
         if row.concept.id.is_some() {
             value.push(row);
         } else {
@@ -146,6 +124,49 @@ fn map_page(
             problems: problems.list,
         },
     })
+}
+
+/// One search hit as a header in its ontology; a hit without a usable ID keeps its label.
+pub(super) fn header(
+    hit: raw::Hit,
+    ontology: DiseaseOntology,
+    problems: &mut crate::mapped::Problems,
+) -> Result<DiseaseHeader, RequestError> {
+    problems.record = None;
+    let id = hit
+        .obo_id
+        .and_then(Field::value)
+        .ok_or(Error::CurieInvalid)
+        .or_else(|_| {
+            let iri = hit
+                .iri
+                .as_ref()
+                .and_then(Field::as_ref)
+                .ok_or(Error::CurieInvalid)?;
+            search_iri_id(iri.as_str())
+        })
+        .or_else(|_| {
+            let short_form = hit
+                .short_form
+                .and_then(Field::value)
+                .ok_or(Error::CurieInvalid)?;
+            search_short_form_id(short_form.as_str(), ontology)
+        });
+    let id = problems.optional("obo_id", Some(id));
+    problems.record = id.as_ref().and_then(crate::mapped::record);
+    let iri = problems.field("iri", hit.iri);
+    let label = problems.source_field("label", hit.label);
+    let disease = biodata::Disease {
+        attribution: map::attribution(id.as_ref(), iri, ontology)
+            .map_err(|_| biomcp_fetch::InputError::Serialization)?,
+        concept: biodata::DiseaseConcept { id, label },
+        obsolete: problems.field("is_obsolete", hit.is_obsolete),
+        definition: None,
+        disorder_type: None,
+        consider: None,
+        replaced_by: None,
+    };
+    Ok(DiseaseHeader::from_record(disease, ontology))
 }
 
 // OLS may return imported gene terms with only a local number in its ID fields.
