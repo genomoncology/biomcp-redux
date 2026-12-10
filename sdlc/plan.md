@@ -29,7 +29,7 @@ What it found:
 3. Each ticket that changes a reply updates its docs pages and saved replies in the same change; site examples are re-recorded once after the last wave.
 4. Qualification on the final commit: the full suite, the nightly live check, one stress run, and one spot check of six persona cases.
 5. Hosting re-pins to that commit and the final docs commit (hosting 0058) and prepares both images.
-6. On Ian's one go-ahead: join the public history and tag (0294), deploy hosting, publish the site.
+6. Ian's go (2026-12-10, via Jarvis question 862): "happy to publish it once everything's passing and it goes through another adversarial review." So once final qualification passes, a fresh reviewer runs `skills/adversarial-project-review`, blockers are fixed, then: join the public history and tag (0294), deploy hosting, publish the site.
 
 ## How work lands
 
