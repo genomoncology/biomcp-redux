@@ -1,8 +1,13 @@
 //! Turn one saved source reply into its BioData record and print it as JSON.
 //!
 //! Usage: `biodata-convert-example SOURCE FILE`, where SOURCE is one of `ctgov`, `nci`, `faers`,
-//! `maude`, `mydisease`, `ols`, `orphadata` or `pubmed`, and FILE holds the source's reply body.
-use biomcp_adapters::{ConvertError, ctgov, faers, maude, mydisease, nci, ols, orphadata, pubmed};
+//! `maude`, `mydisease`, `ols`, `orphadata`, `pubmed`, `gtr`, `fda-pma`, `fda-510k`,
+//! `fda-device-recall` or `fda-cdx`, and FILE holds the source's reply body (for `gtr`, the
+//! decompressed test-version report).
+use biomcp_adapters::{
+    ConvertError, ctgov, faers, fda_510k, fda_cdx, fda_device_recall, fda_pma, gtr, maude,
+    mydisease, nci, ols, orphadata, pubmed,
+};
 use std::io::Write as _;
 use std::process::ExitCode;
 
@@ -21,6 +26,11 @@ fn convert(source: &str, reply: &[u8]) -> Result<serde_json::Value, String> {
         "ols" => json(ols::to_disease(reply)),
         "orphadata" => json(orphadata::to_diseases(reply)),
         "pubmed" => json(pubmed::to_articles(reply)),
+        "gtr" => json(gtr::to_test_versions(reply)),
+        "fda-pma" => json(fda_pma::to_submissions(reply)),
+        "fda-510k" => json(fda_510k::to_clearances(reply)),
+        "fda-device-recall" => json(fda_device_recall::to_recalls(reply)),
+        "fda-cdx" => json(fda_cdx::to_relations(reply)),
         other => Err(format!("unknown source {other}")),
     }
 }

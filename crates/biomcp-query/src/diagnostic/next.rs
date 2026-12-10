@@ -19,24 +19,25 @@ pub(super) fn candidates(
     for row in rows {
         let (id, source) = match row {
             DiagnosticCandidate::PmaSubmission { header } => (
-                header.pma_number.to_string(),
+                header.submission.pma_number.to_string(),
                 biomcp_types::DiagnosticGetSource::FdaPma,
             ),
             DiagnosticCandidate::Clearance { header } => (
-                header.k_number.to_string(),
+                header.clearance.k_number.to_string(),
                 biomcp_types::DiagnosticGetSource::Fda510k,
             ),
-            DiagnosticCandidate::DeviceRecall { header, .. } => (
-                header.recall_number.to_string(),
+            DiagnosticCandidate::DeviceRecall { recall } => (
+                recall.header.recall_number.to_string(),
                 biomcp_types::DiagnosticGetSource::FdaDeviceRecall,
             ),
             DiagnosticCandidate::Resolved { header, .. } => (
-                header.id.to_string(),
+                header.test.id.to_string(),
                 biomcp_types::DiagnosticGetSource::Gtr,
             ),
-            DiagnosticCandidate::WhoIvd { id, .. } => {
-                (id.to_string(), biomcp_types::DiagnosticGetSource::WhoIvd)
-            }
+            DiagnosticCandidate::WhoIvd { product } => (
+                product.id.to_string(),
+                biomcp_types::DiagnosticGetSource::WhoIvd,
+            ),
             _ => continue,
         };
         let get = id
@@ -45,6 +46,7 @@ pub(super) fn candidates(
             .and_then(|id| {
                 let supplement = match row {
                     DiagnosticCandidate::PmaSubmission { header } => header
+                        .submission
                         .supplement_number
                         .as_ref()
                         .filter(|s| !s.as_str().is_empty())

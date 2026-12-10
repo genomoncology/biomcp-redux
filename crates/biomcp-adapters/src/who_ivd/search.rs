@@ -41,11 +41,13 @@ pub fn search(leg: &Leg<'_>, q: &DiagnosticSearch) -> Result<Search, RequestErro
             && let Some(header @ None) = products.get_mut(position)
         {
             *header = Some(DiagnosticCandidate::WhoIvd {
-                id: row.id,
-                product_name: row.product_name,
-                manufacturer: row.manufacturer,
-                marker: row.marker,
-                prequalification_year: row.prequalification_year,
+                product: biodata::WhoIvdSummary {
+                    id: row.id,
+                    product_name: row.product_name,
+                    manufacturer: row.manufacturer,
+                    marker: row.marker,
+                    prequalification_year: row.prequalification_year,
+                },
             });
         }
     }

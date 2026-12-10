@@ -180,7 +180,10 @@ pub(super) fn get(cx: &Ctx<'_>, q: &DiagnosticGet, id: &biodata::DeviceRecallNum
                     true,
                 );
             }
-            out.body = (DiagnosticCard::DeviceRecall(Box::new(mapped.value))).with_query(q.clone());
+            out.body = (DiagnosticCard::DeviceRecall {
+                recall: Box::new(mapped.value),
+            })
+            .with_query(q.clone());
         }
         Ok(None) => crate::status::item(&mut out, false, false, false),
         Err(failure) => error = Some(failed(&mut out, Some(q.record().clone()), failure)),

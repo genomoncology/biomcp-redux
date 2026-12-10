@@ -1,6 +1,39 @@
 //! Stored GTR test/version and relation reports under one atomic snapshot.
-mod bundle;
 mod laboratory;
+mod row;
+mod version;
+
+/// Turn GTR's test-version report (the tab-separated text of `/data/test_version.gz` once
+/// decompressed) into its BioData test versions, in file order, with no network. Text that is not
+/// the report, such as a file without its `test_accession_ver` column or a row with the wrong
+/// number of cells, is a decode error; a row that lacks a cell of its version is a record error.
+/// The records hold no XML release fields, which come from GTR's separate XML release.
+pub fn to_test_versions(reply: &[u8]) -> Result<Vec<biodata::GtrTestVersion>, crate::ConvertError> {
+    use crate::ConvertError::{Decode, Record};
+    let mut reader = csv::ReaderBuilder::new()
+        .delimiter(b'\t')
+        .from_reader(reply);
+    let names = reader.headers().map_err(|_| Decode)?.clone();
+    if !names.iter().any(|name| name == "test_accession_ver") {
+        return Err(Decode);
+    }
+    reader
+        .records()
+        .map(|record| {
+            let record = record.map_err(|_| Decode)?;
+            let object: serde_json::Map<_, _> = names
+                .iter()
+                .zip(record.iter())
+                .map(|(name, cell)| (name.to_owned(), cell.into()))
+                .collect();
+            let row: row::VersionRow = serde_json::from_value(object.into()).map_err(|_| Record)?;
+            Ok(version::version(&row, None, None, &mut Vec::new()))
+        })
+        .collect()
+}
+
+fetch! {
+mod bundle;
 pub(crate) const SCHEDULED: &[&dyn biomcp_fetch::ScheduledBundle] = bundle::SCHEDULED;
 mod get;
 mod kept;
@@ -63,3 +96,4 @@ pub(crate) const HEALTH_PATH: &str = "/data/";
 
 /// Complete source policy and command declaration.
 pub(crate) mod decl;
+}

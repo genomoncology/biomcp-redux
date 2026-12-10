@@ -1,5 +1,6 @@
-use crate::openfda::{Envelope, Item};
-pub(super) type Response = Envelope<Record>;
+use crate::openfda::Item;
+#[cfg(feature = "fetch")]
+pub(super) type Response = crate::openfda::Envelope<Record>;
 use biodata::DeviceSubmission;
 use serde::Deserialize;
 

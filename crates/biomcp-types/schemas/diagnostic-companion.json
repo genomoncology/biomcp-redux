@@ -55,7 +55,7 @@
               "x-kept": true
             },
             "device": {
-              "description": "FDA's device cell text: the device number and date (a PMA, 510(k) or De Novo number); not the test's name, which is in diagnostic.",
+              "description": "FDA's device cell text: the device number and date (a PMA, 510(k) or De Novo number), not the test's name.",
               "type": [
                 "string",
                 "null"
@@ -107,7 +107,7 @@
               "type": "string"
             },
             "links": {
-              "$ref": "#/$defs/Reply_CompanionLinks",
+              "$ref": "#/$defs/Reply_CompanionRowLinks",
               "description": "Links inside FDA's cells, under the name of the cell that holds them."
             },
             "matched": {
@@ -134,7 +134,7 @@
                   "type": "null"
                 }
               ],
-              "description": "Newest date in this row’s device cell, YYYY-MM-DD; absent when a date there is malformed or missing, and the row is then named in problems."
+              "description": "Newest date in the row's device cell, YYYY-MM-DD; absent when a date there is malformed or missing."
             }
           },
           "required": [
@@ -147,7 +147,7 @@
           "description": "One complete native group table row.",
           "properties": {
             "device": {
-              "description": "FDA's device cell text: the device number and date (a PMA, 510(k) or De Novo number); not the test's name, which is in diagnostic.",
+              "description": "FDA's device cell text: the device number and date (a PMA, 510(k) or De Novo number), not the test's name.",
               "type": [
                 "string",
                 "null"
@@ -199,7 +199,7 @@
               "type": "string"
             },
             "links": {
-              "$ref": "#/$defs/Reply_CompanionLinks",
+              "$ref": "#/$defs/Reply_CompanionRowLinks",
               "description": "Links inside FDA's cells, under the name of the cell that holds them."
             },
             "matched": {
@@ -226,7 +226,7 @@
                   "type": "null"
                 }
               ],
-              "description": "Newest date in this row’s device cell, YYYY-MM-DD; absent when a date there is malformed or missing, and the row is then named in problems."
+              "description": "Newest date in the row's device cell, YYYY-MM-DD; absent when a date there is malformed or missing."
             }
           },
           "required": [
@@ -237,54 +237,6 @@
         }
       ]
     },
-    "Reply_CompanionLinks": {
-      "description": "Each cell's links in FDA's order; a cell without links is absent.",
-      "properties": {
-        "biomarker": {
-          "description": "Links in the individual table's biomarker cell.",
-          "items": {
-            "$ref": "#/$defs/Reply_DiagnosticCellLink"
-          },
-          "type": "array"
-        },
-        "biomarker_details": {
-          "description": "Links in the individual table's biomarker details cell.",
-          "items": {
-            "$ref": "#/$defs/Reply_DiagnosticCellLink"
-          },
-          "type": "array"
-        },
-        "device": {
-          "description": "Links in the device cell.",
-          "items": {
-            "$ref": "#/$defs/Reply_DiagnosticCellLink"
-          },
-          "type": "array"
-        },
-        "diagnostic": {
-          "description": "Links in the diagnostic cell.",
-          "items": {
-            "$ref": "#/$defs/Reply_DiagnosticCellLink"
-          },
-          "type": "array"
-        },
-        "drug": {
-          "description": "Links in the drug cell.",
-          "items": {
-            "$ref": "#/$defs/Reply_DiagnosticCellLink"
-          },
-          "type": "array"
-        },
-        "indication": {
-          "description": "Links in the indication cell.",
-          "items": {
-            "$ref": "#/$defs/Reply_DiagnosticCellLink"
-          },
-          "type": "array"
-        }
-      },
-      "type": "object"
-    },
     "Reply_CompanionMatch": {
       "description": "How an FDA row matched an application or named regimen partner.",
       "enum": [
@@ -292,6 +244,54 @@
         "regimen-partner"
       ],
       "type": "string"
+    },
+    "Reply_CompanionRowLinks": {
+      "description": "The links inside each cell of an FDA companion diagnostic row, under the name of the cell that holds them; a cell without links is empty.",
+      "properties": {
+        "biomarker": {
+          "description": "Links in the individual table's biomarker cell, in FDA's order.",
+          "items": {
+            "$ref": "#/$defs/Reply_DiagnosticCellLink"
+          },
+          "type": "array"
+        },
+        "biomarker_details": {
+          "description": "Links in the individual table's biomarker details cell, in FDA's order.",
+          "items": {
+            "$ref": "#/$defs/Reply_DiagnosticCellLink"
+          },
+          "type": "array"
+        },
+        "device": {
+          "description": "Links in the device cell, in FDA's order.",
+          "items": {
+            "$ref": "#/$defs/Reply_DiagnosticCellLink"
+          },
+          "type": "array"
+        },
+        "diagnostic": {
+          "description": "Links in the diagnostic cell, in FDA's order.",
+          "items": {
+            "$ref": "#/$defs/Reply_DiagnosticCellLink"
+          },
+          "type": "array"
+        },
+        "drug": {
+          "description": "Links in the drug cell, in FDA's order.",
+          "items": {
+            "$ref": "#/$defs/Reply_DiagnosticCellLink"
+          },
+          "type": "array"
+        },
+        "indication": {
+          "description": "Links in the indication cell, in FDA's order.",
+          "items": {
+            "$ref": "#/$defs/Reply_DiagnosticCellLink"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
     },
     "Reply_CopyOrigin": {
       "description": "Where BioMCP obtained the copy used in the answer.",

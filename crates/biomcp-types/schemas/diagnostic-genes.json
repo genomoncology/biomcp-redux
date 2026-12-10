@@ -102,58 +102,6 @@
       ],
       "type": "string"
     },
-    "Reply_DiagnosticGeneRow": {
-      "description": "Native gene relation from the reply's test.",
-      "properties": {
-        "gene": {
-          "$ref": "#/$defs/Reply_GtrGeneReference",
-          "description": "Source-given GeneID and gene symbol."
-        },
-        "mim_number": {
-          "description": "Native MIM cell, including empty.",
-          "type": "string"
-        },
-        "native_gene_or_snomed_ct_id": {
-          "description": "Uninterpreted source ID when it is not a checked GeneID.",
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "native_medgen": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Reply_Curie"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "Independent native MedGen identity."
-        },
-        "object_name": {
-          "description": "Full source object name.",
-          "type": "string"
-        },
-        "test_type": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Reply_GtrTestType"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "Native source test type."
-        }
-      },
-      "required": [
-        "gene",
-        "mim_number",
-        "object_name"
-      ],
-      "type": "object"
-    },
     "Reply_DiagnosticGenes": {
       "description": "Native GTR gene relation rows without variant-coverage inference.",
       "properties": {
@@ -181,7 +129,7 @@
           "default": [],
           "description": "Complete source-owned rows in native order; envelope totals count native rows.",
           "items": {
-            "$ref": "#/$defs/Reply_DiagnosticGeneRow"
+            "$ref": "#/$defs/Reply_GtrGeneRow"
           },
           "type": "array"
         },
@@ -323,6 +271,58 @@
           "description": "Gene identifier from NCBI GTR's `GeneID` in a gene relation."
         }
       },
+      "type": "object"
+    },
+    "Reply_GtrGeneRow": {
+      "description": "One gene listed for a GTR test version, without the version's identifier.",
+      "properties": {
+        "gene": {
+          "$ref": "#/$defs/Reply_GtrGeneReference",
+          "description": "Gene identifier and symbol from GTR's `GeneID` and `gene_symbol`, when supplied."
+        },
+        "mim_number": {
+          "description": "Mendelian Inheritance in Man identifier cell, which can be blank.",
+          "type": "string"
+        },
+        "native_gene_or_snomed_ct_id": {
+          "description": "Unchanged nonempty text from GTR's `gene_or_SNOMED_CT_ID` when it does not parse as an NCBI Gene identifier.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "native_medgen": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_Curie"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Separate MedGen identifier from GTR's `GTR_identifier`."
+        },
+        "object_name": {
+          "description": "Complete object name as text.",
+          "type": "string"
+        },
+        "test_type": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_GtrTestType"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Test category reported on the gene row."
+        }
+      },
+      "required": [
+        "gene",
+        "mim_number",
+        "object_name"
+      ],
       "type": "object"
     },
     "Reply_GtrTestId": {

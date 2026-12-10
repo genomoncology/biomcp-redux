@@ -233,57 +233,48 @@ fn native_memberships_keep_namespace_and_cannot_become_statements() {
 
 #[test]
 fn native_test_rows_keep_empty_cells_and_all_five_status_flags() {
-    let mut row = json!({"test_accession_ver":"GTR000551465.2"});
+    let mut row = json!({
+        "id": "GTR000551465.2",
+        "native_status": {
+            "now_current": "0",
+            "test_currStat": "1",
+            "test_pubStat": "3",
+            "lab_currStat": "72",
+            "lab_pubStat": "4"
+        }
+    });
     for key in [
-        "name_of_laboratory",
-        "name_of_institution",
-        "facility_state",
-        "facility_postcode",
-        "facility_country",
-        "CLIA_number",
-        "state_licenses",
-        "state_license_numbers",
-        "lab_test_id",
-        "last_touch_date",
-        "lab_test_name",
+        "test_deletion_date",
         "manufacturer_test_name",
         "test_development",
-        "lab_id",
+        "lab_test_id",
+        "test_order_code",
+        "clia_number",
+        "state_licenses",
+        "state_license_numbers",
+        "genes",
         "condition_identifiers",
         "indication_types",
         "inheritances",
-        "method_categories",
         "methods",
         "platforms",
-        "genes",
         "drug_responses",
-        "now_current",
-        "test_currStat",
-        "test_pubStat",
-        "lab_currStat",
-        "lab_pubStat",
-        "test_create_date",
-        "test_deletion_date",
-        "test_order_code",
     ] {
         row[key] = json!("");
     }
-    for (key, value) in [
-        ("now_current", "0"),
-        ("test_currStat", "1"),
-        ("test_pubStat", "3"),
-        ("lab_currStat", "72"),
-        ("lab_pubStat", "4"),
-    ] {
-        row[key] = json!(value);
-    }
     let first = roundtrip::<GtrTestVersion>(row.clone());
+    assert_eq!(first, row, "empty cells stay and absent cells stay absent");
     row["last_touch_date"] = json!("2026-06-29");
     let second = roundtrip::<GtrTestVersion>(row.clone());
     assert_ne!(first, second);
-    assert_eq!(second["CLIA_number"], "");
-    assert_eq!(second["lab_currStat"], "72");
-    assert_eq!(second["test_pubStat"], "3");
+    assert_eq!(second["clia_number"], "");
+    assert_eq!(second["native_status"]["lab_currStat"], "72");
+    assert_eq!(second["native_status"]["test_pubStat"], "3");
+    assert!(
+        serde_json::from_value::<GtrTestVersion>(json!({"test_accession_ver": "GTR000551465.2"}))
+            .is_err(),
+        "the report's native names are not BioData's"
+    );
     let records = [
         json!({"kind":"gtr_test_version","record":first}),
         json!({"kind":"gtr_test_version","record":second}),
@@ -508,7 +499,7 @@ fn recall_reply_ignores_new_card_and_header_fields() {
         "future_card": true
     });
     assert_eq!(
-        roundtrip::<DeviceRecallCard>(value),
+        roundtrip::<DeviceRecall>(value),
         json!({"header": {"recall_number": "Z-1234-2025"}})
     );
 }

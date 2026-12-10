@@ -1,10 +1,14 @@
-use crate::openfda::Envelope;
-pub(super) type Response<T> = Envelope<T>;
+#[cfg(feature = "fetch")]
+pub(super) type Response<T> = crate::openfda::Envelope<T>;
 use crate::raw::Field;
 use biodata::{DeviceRecallNumber, PartialDate, Text};
+#[cfg(feature = "fetch")]
 use biomcp_types::{Problem, Source};
-use serde::{Deserialize, de::DeserializeOwned};
+use serde::Deserialize;
+#[cfg(feature = "fetch")]
+use serde::de::DeserializeOwned;
 
+#[cfg(feature = "fetch")]
 /// A search page row: a record with a well-formed recall number, or one declined for an empty,
 /// `N/A` or otherwise malformed number and named by its native key. Exact lookups read the
 /// strict record types, so they never admit a declined row.
@@ -14,15 +18,18 @@ pub(super) enum Row<T, K> {
     Admitted(T),
     Declined(K),
 }
+#[cfg(feature = "fetch")]
 /// The native key of a declined row.
 pub(super) trait Key {
     fn declined(&self) -> Problem;
 }
+#[cfg(feature = "fetch")]
 #[derive(Debug, Deserialize)]
 pub(super) struct RecordKey {
     pub product_res_number: Option<Field<String>>,
     pub cfres_id: Option<Field<String>>,
 }
+#[cfg(feature = "fetch")]
 impl Key for RecordKey {
     fn declined(&self) -> Problem {
         crate::mapped::declined(
@@ -34,11 +41,13 @@ impl Key for RecordKey {
         )
     }
 }
+#[cfg(feature = "fetch")]
 #[derive(Debug, Deserialize)]
 pub(super) struct EnforcementKey {
     pub recall_number: Option<Field<String>>,
     pub event_id: Option<Field<String>>,
 }
+#[cfg(feature = "fetch")]
 impl Key for EnforcementKey {
     fn declined(&self) -> Problem {
         crate::mapped::declined(
@@ -50,6 +59,7 @@ impl Key for EnforcementKey {
         )
     }
 }
+#[cfg(feature = "fetch")]
 impl<T: crate::openfda::Item, K: Key + DeserializeOwned> crate::openfda::Item for Row<T, K> {}
 
 // The recall number must stay the only required field of Record and Enforcement: a search
@@ -69,6 +79,7 @@ pub(super) struct Record {
     pub k_numbers: Option<Field<Vec<Field<Text>>>>,
     pub pma_numbers: Option<Field<Vec<Field<Text>>>>,
 }
+#[cfg(feature = "fetch")]
 #[derive(Debug, Deserialize)]
 pub(super) struct Enforcement {
     pub recall_number: DeviceRecallNumber,
@@ -80,14 +91,17 @@ pub(super) struct Enforcement {
     pub center_classification_date: Option<Field<String>>,
     pub report_date: Option<Field<String>>,
 }
+#[cfg(feature = "fetch")]
 pub(super) trait Identity {
     fn id(&self) -> &DeviceRecallNumber;
 }
+#[cfg(feature = "fetch")]
 impl Identity for Record {
     fn id(&self) -> &DeviceRecallNumber {
         &self.product_res_number
     }
 }
+#[cfg(feature = "fetch")]
 impl Identity for Enforcement {
     fn id(&self) -> &DeviceRecallNumber {
         &self.recall_number
@@ -96,4 +110,5 @@ impl Identity for Enforcement {
 
 impl crate::openfda::Item for Record {}
 
+#[cfg(feature = "fetch")]
 impl crate::openfda::Item for Enforcement {}

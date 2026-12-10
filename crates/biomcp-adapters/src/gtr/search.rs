@@ -195,7 +195,7 @@ fn candidate(
     r: &Relation,
     relation: biodata::GtrTestRelation,
     name_match: Option<biomcp_types::GtrNameMatch>,
-    versions: &[Box<biodata::GtrTestVersion>],
+    versions: &[Box<super::raw::VersionRow>],
     xml: Option<&super::raw::XmlTest>,
     problems: &mut Vec<biomcp_types::Problem>,
 ) -> Result<DiagnosticCandidate, RequestError> {

@@ -1,4 +1,7 @@
-use crate::openfda::{Envelope, Item};
+#[cfg(feature = "fetch")]
+use crate::openfda::Envelope;
+use crate::openfda::Item;
+#[cfg(feature = "fetch")]
 pub(super) type Response = Envelope<Record>;
 use serde::Deserialize;
 
@@ -14,7 +17,18 @@ pub(super) struct Record {
     pub product_code: Option<crate::raw::Field<Box<str>>>,
 }
 impl Record {
+    /// BioMCP's reply row for the clearance, with its field problems.
+    #[cfg(feature = "fetch")]
     pub(super) fn mapped(self) -> crate::Mapped<biomcp_types::DiagnosticClearance> {
+        let mapped = self.clearance();
+        crate::Mapped {
+            refusals: mapped.refusals,
+            problems: mapped.problems,
+            value: reply(mapped.value),
+        }
+    }
+    /// The clearance as openFDA states it, with its field problems.
+    pub(super) fn clearance(self) -> crate::Mapped<biodata::DeviceClearance> {
         let mut p = crate::mapped::Problems {
             source: biomcp_types::Source::Fda510k,
             record: crate::mapped::record(&self.k_number),
@@ -22,22 +36,12 @@ impl Record {
         };
         let device_name = p.field("device_name", self.device_name);
         let applicant = p.field("applicant", self.applicant);
-        let decision_code: Option<Box<str>> = p.field("decision_code", self.decision_code);
-        let decision_reading = (decision_code.as_deref() == Some("DENG"))
-            .then_some(biomcp_types::DecisionReading::DeNovoGranted);
-        let decision_description: Option<Box<str>> =
-            p.field("decision_description", self.decision_description);
-        // openFDA describes every DENG grant as "Unknown"; the reading says what it was, so that
-        // description is left out rather than read as the decision.
-        let decision_description = decision_description
-            .filter(|d| !(decision_reading.is_some() && d.as_ref() == "Unknown"));
-        let value = biomcp_types::DiagnosticClearance {
+        let value = biodata::DeviceClearance {
             k_number: self.k_number,
-            decision_reading,
             device_name,
             applicant,
-            decision_code,
-            decision_description,
+            decision_code: p.field("decision_code", self.decision_code),
+            decision_description: p.field("decision_description", self.decision_description),
             decision_date: p.field("decision_date", self.decision_date),
             date_received: p.field("date_received", self.date_received),
             product_code: p.field("product_code", self.product_code),
@@ -47,6 +51,23 @@ impl Record {
             value,
             problems: p.list,
         }
+    }
+}
+
+/// BioMCP's 510(k) reply row: the clearance with its decision reading.
+#[cfg(feature = "fetch")]
+pub(super) fn reply(clearance: biodata::DeviceClearance) -> biomcp_types::DiagnosticClearance {
+    let decision_reading = (clearance.decision_code.as_deref() == Some("DENG"))
+        .then_some(biomcp_types::DecisionReading::DeNovoGranted);
+    let mut clearance = clearance;
+    // openFDA describes every DENG grant as "Unknown"; the reading says what it was, so that
+    // description is left out rather than read as the decision.
+    if decision_reading.is_some() && clearance.decision_description.as_deref() == Some("Unknown") {
+        clearance.decision_description = None;
+    }
+    biomcp_types::DiagnosticClearance {
+        clearance,
+        decision_reading,
     }
 }
 

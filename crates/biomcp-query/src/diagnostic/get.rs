@@ -1,13 +1,13 @@
 use super::{empty, finish, next, unsupported};
 use crate::{Ctx, Outcome, status};
-use biodata::{GtrGeneReference, GtrTestId, GtrTestRelation, Text};
+use biodata::{GtrConditionRow, GtrGeneRow, GtrTestId, GtrTestRelation, Text};
 use biomcp_adapters::gtr;
 use biomcp_fetch::RequestError;
 use biomcp_types::ReplyBody;
 use biomcp_types::{
-    DiagnosticCard, DiagnosticConditionReference, DiagnosticConditionRow, DiagnosticConditions,
-    DiagnosticCountUnit, DiagnosticGeneRow, DiagnosticGenes, DiagnosticGet, DiagnosticGetSource,
-    DiagnosticId, DiagnosticMethods, DiagnosticSection, PageInfo, Request, Source, StepKind,
+    DiagnosticCard, DiagnosticConditions, DiagnosticCountUnit, DiagnosticGenes, DiagnosticGet,
+    DiagnosticGetSource, DiagnosticId, DiagnosticMethods, DiagnosticSection, PageInfo, Request,
+    Source, StepKind,
 };
 use std::collections::BTreeSet;
 /// Read a diagnostic record or an independently paged native section.
@@ -70,7 +70,7 @@ fn describe_record(
     let non_current = record
         .card
         .as_ref()
-        .is_some_and(|card| &*card.native_status.now_current == "0");
+        .is_some_and(|card| &*card.details.native_status.now_current == "0");
     selected(out, echo, &query, id, record, fresh);
     Ok(non_current.then(|| "GTR marks this exact test version as non-current.".into()))
 }
@@ -92,12 +92,10 @@ fn describe_accession(
                 format!("GTR resolved {accession} to current version {id}.")
             }
         }
-        gtr::Accession::Historical {
-            id,
-            deletion_date,
-            revision,
-        } => {
-            let exact = pinned(q.with_gtr_version(&id), revision.as_deref())?;
+        gtr::Accession::Historical { version, revision } => {
+            let id = &version.header.id;
+            let deletion_date = &version.details.test_deletion_date;
+            let exact = pinned(q.with_gtr_version(id), revision.as_deref())?;
             status::item(out, false, false, false);
             next::push(
                 out,
@@ -150,9 +148,7 @@ fn selected(
     status::append(&mut out.problems, record.problems);
     let found = record.card.is_some() || q.section().is_some() && !record.relations.is_empty();
     status::item(out, found, false, false);
-    let count_unit = record
-        .version_labels
-        .is_empty()
+    let count_unit = (record.label_genes.is_empty() && record.label_conditions.is_empty())
         .then_some(DiagnosticCountUnit::NativeRelationRows);
     match q.section() {
         None => {
@@ -179,11 +175,11 @@ fn selected(
             );
         }
         Some(DiagnosticSection::Genes) => {
-            let rows = gene_rows(record.relations, record.version_labels);
+            let rows = gene_rows(record.relations, record.label_genes);
             genes(out, echo, q, id, rows, count_unit, fresh);
         }
         Some(DiagnosticSection::Conditions) => {
-            let rows = condition_rows(record.relations, record.version_labels);
+            let rows = condition_rows(record.relations, record.label_conditions);
             conditions(out, echo, q, id, rows, count_unit, fresh);
         }
         Some(DiagnosticSection::Methods) => {
@@ -237,46 +233,28 @@ fn relation_page(out: &mut Outcome, q: &DiagnosticGet, returned: usize, total: u
     page(out, q, returned, total, fresh);
 }
 
-fn gene_rows(relations: Vec<GtrTestRelation>, labels: Vec<Text>) -> Vec<DiagnosticGeneRow> {
+fn gene_rows(relations: Vec<GtrTestRelation>, labels: Vec<GtrGeneRow>) -> Vec<GtrGeneRow> {
     relations
         .into_iter()
         .filter_map(|row| match row {
             GtrTestRelation::Gene(gene) => Some(gene.into()),
             _ => None,
         })
-        .chain(labels.into_iter().map(|label| DiagnosticGeneRow {
-            test_type: None,
-            object_name: label.as_str().into(),
-            gene: GtrGeneReference {
-                label: Some(label),
-                ncbi_gene_id: None,
-            },
-            native_gene_or_snomed_ct_id: None,
-            native_medgen: None,
-            mim_number: "".into(),
-        }))
+        .chain(labels)
         .collect()
 }
 
 fn condition_rows(
     relations: Vec<GtrTestRelation>,
-    labels: Vec<Text>,
-) -> Vec<DiagnosticConditionRow> {
+    labels: Vec<GtrConditionRow>,
+) -> Vec<GtrConditionRow> {
     relations
         .into_iter()
         .filter_map(|row| match row {
             GtrTestRelation::Condition(condition) => Some(condition.into()),
             _ => None,
         })
-        .chain(labels.into_iter().map(|label| DiagnosticConditionRow {
-            test_type: None,
-            condition: DiagnosticConditionReference {
-                id: None,
-                label: Some(label),
-            },
-            mim_number: "".into(),
-            snomed_ct_id: "".into(),
-        }))
+        .chain(labels)
         .collect()
 }
 
@@ -285,7 +263,7 @@ fn genes(
     echo: &DiagnosticGet,
     q: &DiagnosticGet,
     test_id: &GtrTestId,
-    rows: Vec<DiagnosticGeneRow>,
+    rows: Vec<GtrGeneRow>,
     count_unit: Option<DiagnosticCountUnit>,
     fresh: bool,
 ) {
@@ -341,7 +319,7 @@ fn conditions(
     echo: &DiagnosticGet,
     q: &DiagnosticGet,
     test_id: &GtrTestId,
-    rows: Vec<DiagnosticConditionRow>,
+    rows: Vec<GtrConditionRow>,
     count_unit: Option<DiagnosticCountUnit>,
     fresh: bool,
 ) {

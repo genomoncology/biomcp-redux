@@ -1,12 +1,26 @@
 //! Native product recall records with exact optional enforcement classification.
+mod map;
+mod raw;
+
+/// Turn a saved openFDA device recall reply (`/device/recall.json`) into its BioData recalls, in
+/// page order, with no network; a no-match reply has none. The page must hold every row its
+/// reported window promises, and every row needs a well-formed recall number. Each recall
+/// carries no enforcement fields: BioMCP adds them from the enforcement record with the same
+/// recall number.
+pub fn to_recalls(reply: &[u8]) -> Result<Vec<biodata::DeviceRecall>, crate::ConvertError> {
+    Ok(crate::openfda::rows::<raw::Record>(reply)?
+        .into_iter()
+        .map(|row| map::mapped(row).value)
+        .collect())
+}
+
+fetch! {
 mod exact;
 use exact::batch;
 pub use exact::{Failure, enforcement, enforcement_only, get};
-mod map;
 mod phrase;
 pub(crate) use phrase::phrase;
 pub use phrase::{expression, spaced_name};
-mod raw;
 use biomcp_fetch::{Arg, BadReply, Endpoint, Freshness, Leg, RequestError, SourceSpec};
 use biomcp_types::{DiagnosticCandidate, DiagnosticSearch, Problem, Source};
 use raw::Identity;
@@ -200,3 +214,4 @@ fn counts<T>(reply: &raw::Response<T>, skip: u32, limit: u32, exact: bool) -> Re
 }
 /// Complete source policy and command declaration.
 pub(crate) mod decl;
+}

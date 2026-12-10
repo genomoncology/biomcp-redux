@@ -85,6 +85,61 @@
       ],
       "type": "object"
     },
+    "Reply_DeviceSubmissionMetadata": {
+      "description": "The dates, review panel, product code and supplement fields of an FDA premarket approval submission.",
+      "properties": {
+        "advisory_committee": {
+          "description": "Code for the FDA review panel for the device category. An empty string differs from an absent value.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "advisory_committee_description": {
+          "description": "Full name of the FDA review panel for the device category. An empty string differs from an absent value.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "date_received": {
+          "description": "Date the FDA received the submission, in YYYY-MM-DD in openFDA. An empty string differs from an absent value.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "fed_reg_notice_date": {
+          "description": "Date of the Federal Register notice, in YYYY-MM-DD in openFDA. An empty string differs from an absent value.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "product_code": {
+          "description": "FDA's three-letter code for the device category. An empty string differs from an absent value.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "supplement_reason": {
+          "description": "Reason for the supplement, such as a change in labeling. An empty string differs from an absent value.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "supplement_type": {
+          "description": "Review track or category for the supplement. An empty string differs from an absent value.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
     "Reply_DiagnosticCountUnit": {
       "description": "Meaning of the envelope's total for a source-owned diagnostic page.",
       "enum": [
@@ -183,21 +238,21 @@
       "description": "Compact exact PMA row identity; its native empty base cell is explicit.",
       "properties": {
         "applicant": {
-          "description": "Native applicant when supplied, including explicit empty.",
+          "description": "Company that submitted the premarket approval application. An empty string differs from an absent value.",
           "type": [
             "string",
             "null"
           ]
         },
         "decision_code": {
-          "description": "Native decision_code when supplied, including explicit empty.",
+          "description": "FDA code for the outcome of the submission, such as approval or withdrawal. An empty string differs from an absent value.",
           "type": [
             "string",
             "null"
           ]
         },
         "decision_date": {
-          "description": "Native decision_date when supplied, including explicit empty.",
+          "description": "Date of the FDA's decision, in YYYY-MM-DD in openFDA. An empty string differs from an absent value.",
           "type": [
             "string",
             "null"
@@ -205,7 +260,7 @@
         },
         "pma_number": {
           "$ref": "#/$defs/Reply_PmaNumber",
-          "description": "Native application."
+          "description": "FDA identifier for the premarket approval application."
         },
         "supplement_number": {
           "anyOf": [
@@ -216,10 +271,10 @@
               "type": "null"
             }
           ],
-          "description": "Absent differs from explicit empty base cell."
+          "description": "Supplement number reported by FDA. A blank value identifies the base application and an absent value means the field was omitted."
         },
         "trade_name": {
-          "description": "Native trade_name when supplied, including explicit empty.",
+          "description": "Proprietary or brand name under which the device is marketed. An empty string differs from an absent value.",
           "type": [
             "string",
             "null"
@@ -235,61 +290,6 @@
         "pma_number",
         "url"
       ],
-      "type": "object"
-    },
-    "Reply_DiagnosticPmaRegulatory": {
-      "description": "Dated metadata belonging only to the selected submission.",
-      "properties": {
-        "advisory_committee": {
-          "description": "Native advisory_committee when supplied, including empty.",
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "advisory_committee_description": {
-          "description": "Native advisory_committee_description when supplied, including empty.",
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "date_received": {
-          "description": "Native date_received when supplied, including empty.",
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "fed_reg_notice_date": {
-          "description": "Native fed_reg_notice_date when supplied, including empty.",
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "product_code": {
-          "description": "Native product_code when supplied, including empty.",
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "supplement_reason": {
-          "description": "Native supplement_reason when supplied, including empty.",
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "supplement_type": {
-          "description": "Native supplement_type when supplied, including empty.",
-          "type": [
-            "string",
-            "null"
-          ]
-        }
-      },
       "type": "object"
     },
     "Reply_DiagnosticRegulatory": {
@@ -341,7 +341,7 @@
           "description": "Native text field being continued."
         },
         "metadata": {
-          "$ref": "#/$defs/Reply_DiagnosticPmaRegulatory",
+          "$ref": "#/$defs/Reply_DeviceSubmissionMetadata",
           "description": "Native metadata for this exact record, without a duplicated whole statement."
         },
         "offset": {

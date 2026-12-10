@@ -188,10 +188,7 @@ pub use disease_hpo::{HpoDiseaseMatch, HpoDiseasePage, HpoGeneLink, HpoTermMatch
 mod diagnostic;
 pub use diagnostic::*;
 mod gtr_relations;
-pub use gtr_relations::{
-    DiagnosticConditionReference, DiagnosticConditionRow, DiagnosticConditions, DiagnosticGeneRow,
-    DiagnosticGenes,
-};
+pub use gtr_relations::{DiagnosticConditions, DiagnosticGenes};
 mod diagnostic_companion;
 pub use diagnostic_companion::*;
 mod diagnostic_counts;
@@ -207,9 +204,6 @@ pub use civic_vocabulary::{CivicKind, CivicSignificance, CivicStatus};
 
 mod nci_phase;
 pub use nci_phase::{NciPhaseFilter, NciTrialPhase};
-
-mod device_recall;
-pub use device_recall::{DeviceRecallCard, DeviceRecallHeader};
 
 mod grant;
 pub use grant::{

@@ -1,8 +1,10 @@
 //! One stored FDA companion row as a reply row that states each cell's text once.
-use biodata::{CompanionDiagnosticRelation, DiagnosticCell, FdaDrugApplication, PartialDate};
+use biodata::{
+    CompanionBiomarkerText, CompanionDiagnosticRelation, CompanionRowLinks, CompanionRowText,
+    DiagnosticCell, FdaDrugApplication, PartialDate,
+};
 use biomcp_types::{
-    CompanionColumn, CompanionDiagnosticRow, CompanionLinks, CompanionMatch, CompanionOwned,
-    CompanionShared, DiagnosticSearch,
+    CompanionColumn, CompanionDiagnosticRow, CompanionMatch, CompanionOwned, DiagnosticSearch,
 };
 
 /// FDA's tables break and pad one test's name differently; read it as one line (0994).
@@ -141,19 +143,21 @@ pub(super) fn reply(
             drug_applications,
             ..
         } => CompanionDiagnosticRow::Individual {
-            shared: CompanionShared {
+            shared: CompanionRowText {
                 row_date: date,
                 diagnostic: Some(line(&cells.diagnostic.text)),
                 indication: Some(line(&cells.indication.text)),
                 device: text(&cells.device),
                 drug: text(&cells.drug),
             },
-            biomarker: text(&cells.biomarker),
-            biomarker_details: text(&cells.details),
+            biomarkers: CompanionBiomarkerText {
+                biomarker: text(&cells.biomarker),
+                biomarker_details: text(&cells.details),
+            },
             biomarker_negated: negated(&cells.biomarker),
             owned: CompanionOwned {
                 index,
-                links: CompanionLinks {
+                links: CompanionRowLinks {
                     diagnostic: cells.diagnostic.links,
                     indication: cells.indication.links,
                     device: cells.device.links,
@@ -174,7 +178,7 @@ pub(super) fn reply(
             drug_applications,
             ..
         } => CompanionDiagnosticRow::Group {
-            shared: CompanionShared {
+            shared: CompanionRowText {
                 row_date: date,
                 diagnostic: Some(line(&cells.diagnostic.text)),
                 indication: Some(line(&cells.indication.text)),
@@ -183,12 +187,12 @@ pub(super) fn reply(
             },
             owned: CompanionOwned {
                 index,
-                links: CompanionLinks {
+                links: CompanionRowLinks {
                     diagnostic: cells.diagnostic.links,
                     indication: cells.indication.links,
                     device: cells.device.links,
                     drug: cells.drug_group.links,
-                    ..CompanionLinks::default()
+                    ..CompanionRowLinks::default()
                 },
                 name_match,
                 matched,

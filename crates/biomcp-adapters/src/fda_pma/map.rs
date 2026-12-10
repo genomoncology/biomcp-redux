@@ -1,5 +1,6 @@
 use biodata::DeviceSubmission;
-use biomcp_types::{DiagnosticPmaHeader, DiagnosticPmaRegulatory};
+use biodata::{DeviceSubmissionHeader, DeviceSubmissionMetadata};
+use biomcp_types::DiagnosticPmaHeader;
 /// Whole supported native header fields; no application-wide claim.
 pub fn header(row: &DeviceSubmission) -> Result<DiagnosticPmaHeader, biomcp_fetch::RequestError> {
     let id = format!(
@@ -8,28 +9,15 @@ pub fn header(row: &DeviceSubmission) -> Result<DiagnosticPmaHeader, biomcp_fetc
         row.supplement_number.as_ref().map_or("", |s| s.as_str())
     );
     Ok(DiagnosticPmaHeader {
-        pma_number: row.pma_number.clone(),
-        supplement_number: row.supplement_number.clone(),
-        trade_name: row.trade_name.clone(),
-        applicant: row.applicant.clone(),
-        decision_date: row.decision_date.clone(),
-        decision_code: row.decision_code.clone(),
+        submission: DeviceSubmissionHeader::from(row),
         url: format!("https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfPMA/pma.cfm?ID={id}")
             .parse()
             .map_err(|_| biomcp_fetch::bad_reply(biomcp_types::Source::FdaPma, Some(200)))?,
     })
 }
 /// Native selected-row dates, committee, product and supplement metadata.
-pub fn regulatory(row: &DeviceSubmission) -> DiagnosticPmaRegulatory {
-    DiagnosticPmaRegulatory {
-        date_received: row.date_received.clone(),
-        fed_reg_notice_date: row.fed_reg_notice_date.clone(),
-        advisory_committee: row.advisory_committee.clone(),
-        advisory_committee_description: row.advisory_committee_description.clone(),
-        product_code: row.product_code.clone(),
-        supplement_type: row.supplement_type.clone(),
-        supplement_reason: row.supplement_reason.clone(),
-    }
+pub fn regulatory(row: &DeviceSubmission) -> DeviceSubmissionMetadata {
+    DeviceSubmissionMetadata::from(row)
 }
 /// Existing label splitter, with its escaped-byte fragment budget.
 pub fn fragments(row: &DeviceSubmission) -> Vec<Option<String>> {

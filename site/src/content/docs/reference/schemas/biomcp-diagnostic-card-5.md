@@ -7,7 +7,7 @@ reader: A developer or agent parsing BioMCP JSON
 sidebar:
   label: biomcp.diagnostic-card/5
 kind: reference
-verified: 2026-12-04
+verified: 2026-12-10
 ---
 
 BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp get diagnostic`](/reference/commands/get-diagnostic/) replies with `schema` set to `biomcp.diagnostic-card/5`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
@@ -41,37 +41,37 @@ One of these forms:
 
 ### Reply_GtrLabAddress
 
-A laboratory's mailing address as published, without validation.
+A laboratory's mailing address as GTR's XML release publishes it, without validation.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `city` | [Reply_Text](/reference/schemas/types/#reply_text) or null | City. Optional. |
-| `country` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Country. Optional. |
+| `city` | [Reply_Text](/reference/schemas/types/#reply_text) or null | City of the address. Optional. |
+| `country` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Country of the address. Optional. |
 | `lines` | list of [Reply_Text](/reference/schemas/types/#reply_text) | Street lines in order. Optional. |
-| `postcode` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Postal code. Optional. |
-| `state` | [Reply_Text](/reference/schemas/types/#reply_text) or null | State or region. Optional. |
+| `postcode` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Postal code of the address. Optional. |
+| `state` | [Reply_Text](/reference/schemas/types/#reply_text) or null | State or region of the address. Optional. |
 
 ### Reply_GtrLabCertification
 
-One laboratory certification as published; an expiration date is shown, never judged.
+One laboratory certification as GTR's XML release publishes it; an expiration date is shown, never judged.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `expiration_date` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Published expiration date. Optional. |
+| `expiration_date` | [Reply_Text](/reference/schemas/types/#reply_text) or null | The date the laboratory says the certification lapses, kept as the XML release writes it. Optional. |
 | `name` | [Reply_Text](/reference/schemas/types/#reply_text) | Certification name, such as CLIA or CAP. |
-| `number` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Certification number. Optional. |
+| `number` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Certification number, when published. Optional. |
 
 ### Reply_GtrNativeStatus
 
-Native flags retain distinct source meanings and exact source codes.
+GTR's five status flags for a test version, each keeping its distinct meaning and exact source code.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `lab_currStat` | string | Native laboratory current status. |
-| `lab_pubStat` | string | Native laboratory public status. |
-| `now_current` | string | Current version flag, not current clinical availability. |
-| `test_currStat` | string | Native test current status. |
-| `test_pubStat` | string | Native test public status. |
+| `lab_currStat` | string | Whether the laboratory is marked current, as text from GTR's `lab_currStat`. |
+| `lab_pubStat` | string | Whether the laboratory is marked public, as text from GTR's `lab_pubStat`. |
+| `now_current` | string | GTR flag for whether this row is the current version of the test; 1 marks the current version. It is not clinical availability. |
+| `test_currStat` | string | Whether the test is marked current, as text from GTR's `test_currStat`. |
+| `test_pubStat` | string | Whether the test is marked public, as text from GTR's `test_pubStat`. |
 
 ### Reply_WhoIvdRow
 

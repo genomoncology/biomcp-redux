@@ -252,20 +252,14 @@ pub use query::{
     DiagnosticSearchSource, DiagnosticSection, DiagnosticSort,
 };
 pub use response::{
-    CompanionColumn, CompanionDiagnosticRow, CompanionLinks, CompanionMatch, CompanionOwned,
-    CompanionShared, DiagnosticCandidate, DiagnosticCard, DiagnosticCompanion,
-    DiagnosticConditionReference, DiagnosticConditionRow, DiagnosticConditions, DiagnosticGeneRow,
-    DiagnosticGenes, DiagnosticLaboratory, DiagnosticMethods, DiagnosticPage,
-    DiagnosticProductCodeCount, DiagnosticProductCodeCounts, DiagnosticRegulatory,
+    CompanionColumn, CompanionDiagnosticRow, CompanionMatch, CompanionOwned, DiagnosticCandidate,
+    DiagnosticCard, DiagnosticCompanion, DiagnosticConditions, DiagnosticGenes, DiagnosticMethods,
+    DiagnosticPage, DiagnosticProductCodeCount, DiagnosticProductCodeCounts, DiagnosticRegulatory,
     DiagnosticRegulatoryField, DiagnosticRegulatoryFragment, DiagnosticSummary,
-    DiagnosticSupplements, GtrCard, GtrHeader, GtrLabAddress, GtrLabCertification, GtrNameMatch,
-    GtrNativeStatus,
+    DiagnosticSupplements, GtrCard, GtrHeader, GtrNameMatch,
 };
 
-pub use response::{
-    DecisionReading, DiagnosticClearance, DiagnosticPmaCard, DiagnosticPmaHeader,
-    DiagnosticPmaRegulatory,
-};
+pub use response::{DecisionReading, DiagnosticClearance, DiagnosticPmaCard, DiagnosticPmaHeader};
 
 /// Source-specific diagnostic page counting vocabulary.
 pub use response::DiagnosticCountUnit;
@@ -313,8 +307,6 @@ pub use response::{AlphaGenomeNonfiniteKind, AlphaGenomeScalar};
 pub use response::{CivicKind, CivicSignificance, CivicStatus};
 
 pub use response::{NciPhaseFilter, NciTrialPhase};
-
-pub use response::{DeviceRecallCard, DeviceRecallHeader};
 
 pub use response::{
     GRANT_HINT, Grant, GrantInstitute, GrantInvestigator, GrantOrganization, GrantPage,

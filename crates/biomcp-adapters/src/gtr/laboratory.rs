@@ -1,20 +1,20 @@
 //! Map a laboratory’s registry contact and certification fields.
 use super::{
-    map::optional,
-    raw::{XmlAddress, XmlLab},
+    row::{VersionRow, XmlAddress, XmlLab},
+    version::optional,
 };
-use biodata::GtrTestVersion;
+use biodata::{GtrLabAddress, GtrLabCertification};
 
 /// The lab's named certifications as published.
 pub(super) fn certifications(
     lab: Option<&XmlLab>,
-    v: &GtrTestVersion,
+    v: &VersionRow,
     problems: &mut Vec<biomcp_types::Problem>,
-) -> Box<[biomcp_types::GtrLabCertification]> {
+) -> Box<[GtrLabCertification]> {
     lab.into_iter()
         .flat_map(|lab| lab.certifications.iter().flatten())
         .filter_map(|c| {
-            Some(biomcp_types::GtrLabCertification {
+            Some(GtrLabCertification {
                 name: optional(&c.name, "LabCertification/Name", v, problems)?,
                 number: c
                     .number
@@ -31,9 +31,9 @@ pub(super) fn certifications(
 /// The lab's published mailing address; absent when none of its parts is readable.
 pub(super) fn address(
     a: &XmlAddress,
-    v: &GtrTestVersion,
+    v: &VersionRow,
     problems: &mut Vec<biomcp_types::Problem>,
-) -> Option<biomcp_types::GtrLabAddress> {
+) -> Option<GtrLabAddress> {
     let mut part = |value: Option<&str>, field: &str| {
         value.and_then(|x| optional(x, &format!("MailingAddress/{field}"), v, problems))
     };
@@ -43,7 +43,7 @@ pub(super) fn address(
         .flatten()
         .filter_map(|l| part(Some(&**l), "Line"))
         .collect();
-    let out = biomcp_types::GtrLabAddress {
+    let out = GtrLabAddress {
         lines,
         city: part(a.city.as_deref(), "City"),
         state: part(a.state.as_deref(), "State"),

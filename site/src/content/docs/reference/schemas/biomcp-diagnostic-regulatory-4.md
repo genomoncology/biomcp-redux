@@ -7,7 +7,7 @@ reader: A developer or agent parsing BioMCP JSON
 sidebar:
   label: biomcp.diagnostic-regulatory/4
 kind: reference
-verified: 2026-12-04
+verified: 2026-12-10
 ---
 
 BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp get diagnostic`](/reference/commands/get-diagnostic/) replies with `schema` set to `biomcp.diagnostic-regulatory/4`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
@@ -32,24 +32,24 @@ Exact selected submission regulatory text fragments.
 
 ### Other types in this reply
 
-3 more types appear only in this reply: [Reply_DiagnosticPmaRegulatory](#reply_diagnosticpmaregulatory), [Reply_DiagnosticRegulatoryField](#reply_diagnosticregulatoryfield), [Reply_DiagnosticRegulatoryFragment](#reply_diagnosticregulatoryfragment). Open the list below to read their fields.
+3 more types appear only in this reply: [Reply_DeviceSubmissionMetadata](#reply_devicesubmissionmetadata), [Reply_DiagnosticRegulatoryField](#reply_diagnosticregulatoryfield), [Reply_DiagnosticRegulatoryFragment](#reply_diagnosticregulatoryfragment). Open the list below to read their fields.
 
 <details>
 <summary>Fields of the 3 other types</summary>
 
-### Reply_DiagnosticPmaRegulatory
+### Reply_DeviceSubmissionMetadata
 
-Dated metadata belonging only to the selected submission.
+The dates, review panel, product code and supplement fields of an FDA premarket approval submission.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `advisory_committee` | string or null | Native advisory_committee when supplied, including empty. Optional. |
-| `advisory_committee_description` | string or null | Native advisory_committee_description when supplied, including empty. Optional. |
-| `date_received` | string or null | Native date_received when supplied, including empty. Optional. |
-| `fed_reg_notice_date` | string or null | Native fed_reg_notice_date when supplied, including empty. Optional. |
-| `product_code` | string or null | Native product_code when supplied, including empty. Optional. |
-| `supplement_reason` | string or null | Native supplement_reason when supplied, including empty. Optional. |
-| `supplement_type` | string or null | Native supplement_type when supplied, including empty. Optional. |
+| `advisory_committee` | string or null | Code for the FDA review panel for the device category. An empty string differs from an absent value. Optional. |
+| `advisory_committee_description` | string or null | Full name of the FDA review panel for the device category. An empty string differs from an absent value. Optional. |
+| `date_received` | string or null | Date the FDA received the submission, in YYYY-MM-DD in openFDA. An empty string differs from an absent value. Optional. |
+| `fed_reg_notice_date` | string or null | Date of the Federal Register notice, in YYYY-MM-DD in openFDA. An empty string differs from an absent value. Optional. |
+| `product_code` | string or null | FDA's three-letter code for the device category. An empty string differs from an absent value. Optional. |
+| `supplement_reason` | string or null | Reason for the supplement, such as a change in labeling. An empty string differs from an absent value. Optional. |
+| `supplement_type` | string or null | Review track or category for the supplement. An empty string differs from an absent value. Optional. |
 
 ### Reply_DiagnosticRegulatoryField
 
@@ -64,7 +64,7 @@ One bounded regulatory fragment from the exact selected native submission.
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `field` | [Reply_DiagnosticRegulatoryField](#reply_diagnosticregulatoryfield) | Native text field being continued. |
-| `metadata` | [Reply_DiagnosticPmaRegulatory](#reply_diagnosticpmaregulatory) | Native metadata for this exact record, without a duplicated whole statement. |
+| `metadata` | [Reply_DeviceSubmissionMetadata](#reply_devicesubmissionmetadata) | Native metadata for this exact record, without a duplicated whole statement. |
 | `offset` | integer (uint32) | Fragment offset, independent of characters and supplement rows. |
 | `submission` | [Reply_DiagnosticPmaHeader](/reference/schemas/types/#reply_diagnosticpmaheader) | Exact selected native record and its dated regulatory metadata. |
 | `text` | string | Complete unmodified text fragment; omitted when the source statement is absent. Optional. |

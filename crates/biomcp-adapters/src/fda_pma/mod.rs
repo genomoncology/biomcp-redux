@@ -1,4 +1,18 @@
 //! Canonical diagnostic publisher declaration; runtime dispatch belongs to later slices.
+mod raw;
+
+/// Turn a saved openFDA premarket approval reply (`/device/pma.json`) into its BioData
+/// submissions, in page order, with no network; a no-match reply has none. The page must hold
+/// every row its reported window promises. BioMCP's PMA rows show each submission's header and
+/// metadata, and its regulatory pages the approval order statement.
+pub fn to_submissions(reply: &[u8]) -> Result<Vec<biodata::DeviceSubmission>, crate::ConvertError> {
+    Ok(crate::openfda::rows::<raw::Record>(reply)?
+        .into_iter()
+        .map(|row| row.mapped().value)
+        .collect())
+}
+
+fetch! {
 use biomcp_fetch::SourceSpec;
 use biomcp_types::Source;
 use std::time::Duration;
@@ -15,7 +29,6 @@ pub static SPEC: SourceSpec = SourceSpec {
     command_budget: None,
 };
 mod map;
-mod raw;
 pub use crate::text_parts::escaped_bytes;
 mod detail;
 pub use detail::{Records, get};
@@ -45,3 +58,4 @@ pub use crate::device_search::Page as SearchPage;
 /// The FDA premarket approval route covers P-number submissions only.
 pub const HUMANITARIAN_DEVICE_SCOPE: &str = "FDA premarket approval covers P-number applications and their supplements. \
      BioMCP has no route for FDA humanitarian device exemptions.";
+}

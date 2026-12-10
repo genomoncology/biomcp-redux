@@ -1,6 +1,9 @@
 //! A program that is not BioMCP turns a saved source reply into its BioData record by calling one
 //! public function, with no network and no BioMCP settings.
-use biomcp_adapters::{ctgov, faers, maude, mydisease, nci, ols, orphadata, pubmed};
+use biomcp_adapters::{
+    ctgov, faers, fda_510k, fda_cdx, fda_device_recall, fda_pma, gtr, maude, mydisease, nci, ols,
+    orphadata, pubmed,
+};
 use serde_json::{Value, json};
 use std::path::Path;
 
@@ -144,6 +147,170 @@ fn pubmed_efetch_becomes_articles() {
         articles[0]["title"], "Synthetic readable record.",
         "{articles:#}"
     );
+}
+
+/// The columns of GTR's test-version report, in file order.
+const GTR_COLUMNS: [&str; 31] = [
+    "test_accession_ver",
+    "name_of_laboratory",
+    "name_of_institution",
+    "facility_state",
+    "facility_postcode",
+    "facility_country",
+    "CLIA_number",
+    "state_licenses",
+    "state_license_numbers",
+    "lab_test_id",
+    "last_touch_date",
+    "lab_test_name",
+    "manufacturer_test_name",
+    "test_development",
+    "lab_id",
+    "condition_identifiers",
+    "indication_types",
+    "inheritances",
+    "method_categories",
+    "methods",
+    "platforms",
+    "genes",
+    "drug_responses",
+    "now_current",
+    "test_currStat",
+    "test_pubStat",
+    "lab_currStat",
+    "lab_pubStat",
+    "test_create_date",
+    "test_deletion_date",
+    "test_order_code",
+];
+
+/// One synthetic test-version row.
+const GTR_ROW: [&str; 31] = [
+    "GTR000900001.2",
+    "Synthetic Lab",
+    "",
+    "Ohio",
+    "",
+    "United States",
+    "00D0000000",
+    "",
+    "",
+    "SYN-1",
+    "2026-06-29",
+    "Synthetic panel",
+    "",
+    "",
+    "90001",
+    "",
+    "",
+    "",
+    "Sequence analysis|Deletion/duplication analysis",
+    "",
+    "",
+    "SYN1|SYN2",
+    "",
+    "1",
+    "1",
+    "1",
+    "1",
+    "1",
+    "2020-01-15",
+    "",
+    "",
+];
+
+#[test]
+fn gtr_test_version_report_becomes_test_versions() {
+    let report = format!("{}\n{}\n", GTR_COLUMNS.join("\t"), GTR_ROW.join("\t"));
+    let versions: Vec<biodata::GtrTestVersion> = gtr::to_test_versions(report.as_bytes()).unwrap();
+    let versions = record(versions).unwrap();
+    assert_eq!(versions.as_array().unwrap().len(), 1, "{versions:#}");
+    assert_eq!(versions[0]["id"], "GTR000900001.2", "{versions:#}");
+    assert_eq!(versions[0]["name"], "Synthetic panel", "{versions:#}");
+    assert_eq!(
+        versions[0]["laboratory"],
+        json!({"id": "90001", "name": "Synthetic Lab", "state": "Ohio", "country": "United States"}),
+        "{versions:#}"
+    );
+    assert_eq!(versions[0]["clia_number"], "00D0000000", "{versions:#}");
+    assert_eq!(
+        versions[0]["native_status"]["test_currStat"], "1",
+        "{versions:#}"
+    );
+    assert_eq!(versions[0]["genes"], "SYN1|SYN2", "{versions:#}");
+    assert!(
+        gtr::to_test_versions(b"{}").is_err(),
+        "JSON is not GTR's report"
+    );
+    let ragged = format!("{}\nGTR000900002.1\tbroken row\n", GTR_COLUMNS.join("\t"));
+    assert!(
+        gtr::to_test_versions(ragged.as_bytes()).is_err(),
+        "a row with missing cells is not a test version"
+    );
+}
+
+#[test]
+fn fda_pma_page_becomes_device_submissions() {
+    let submissions: Vec<biodata::DeviceSubmission> = fda_pma::to_submissions(&reply(
+        "diagnostic/pma-synthetic/fda-pma/22610884e353dc1424045ed5dcf91224345d4c394ec9dcdda24c91af8b734f19.json",
+    ).unwrap())
+    .unwrap();
+    let submissions = record(submissions).unwrap();
+    assert_eq!(submissions[0]["pma_number"], "P150013", "{submissions:#}");
+    assert_eq!(
+        submissions[0]["supplement_number"], "S021",
+        "{submissions:#}"
+    );
+    assert_eq!(
+        submissions[0]["ao_statement"], "Synthetic statement. S021",
+        "{submissions:#}"
+    );
+}
+
+#[test]
+fn fda_510k_page_becomes_device_clearances() {
+    let clearances: Vec<biodata::DeviceClearance> = fda_510k::to_clearances(&reply(
+        "diagnostic/classification-name/fda-510k/7eac872c02e20b4718aefbdcb5727fefe6e1337c7322cdfa879646f5f2bac330.json",
+    ).unwrap())
+    .unwrap();
+    let clearances = record(clearances).unwrap();
+    assert_eq!(clearances.as_array().unwrap().len(), 2, "{clearances:#}");
+    assert_eq!(clearances[0]["k_number"], "K231776", "{clearances:#}");
+    assert_eq!(clearances[0]["decision_code"], "SESE", "{clearances:#}");
+}
+
+#[test]
+fn fda_device_recall_page_becomes_device_recalls() {
+    let recalls: Vec<biodata::DeviceRecall> = fda_device_recall::to_recalls(&reply(
+        "diagnostic/recall-synthetic/fda-device-recall/cac937db61fc60758d0271b7d721ba1eb600a3994dfaf078369f1b6700f11260.json",
+    ).unwrap())
+    .unwrap();
+    let recalls = record(recalls).unwrap();
+    assert_eq!(
+        recalls[0]["header"]["recall_number"], "Z-0001-2024",
+        "{recalls:#}"
+    );
+    assert_eq!(
+        recalls[0]["header"]["initiated"], "2024-01-02",
+        "{recalls:#}"
+    );
+    assert_eq!(recalls[0]["k_numbers"], json!(["K000001"]), "{recalls:#}");
+    assert!(recalls[0].get("classification").is_none(), "{recalls:#}");
+}
+
+#[test]
+fn fda_companion_page_becomes_companion_relations() {
+    let rows: Vec<biodata::CompanionDiagnosticRelation> = fda_cdx::to_relations(&reply(
+        "diagnostic/fda-cdx-synthetic/fda-cdx/167d3ab4bb08b0aeefdca41747ad9bc93e00c58eb628e35ce82898350f42428b.json",
+    ).unwrap())
+    .unwrap();
+    let rows = record(rows).unwrap();
+    assert_eq!(rows[0]["kind"], "individual", "{rows:#}");
+    assert_eq!(
+        rows[0]["cells"]["Diagnostic Name (Manufacturer)"]["text"], "Synthetic assay",
+        "{rows:#}"
+    );
+    assert_eq!(rows[0]["device_ids"], json!(["P200010/S026"]), "{rows:#}");
 }
 
 #[test]

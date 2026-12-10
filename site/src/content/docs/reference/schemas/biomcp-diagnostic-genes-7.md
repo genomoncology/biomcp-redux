@@ -7,7 +7,7 @@ reader: A developer or agent parsing BioMCP JSON
 sidebar:
   label: biomcp.diagnostic-genes/7
 kind: reference
-verified: 2026-12-04
+verified: 2026-12-10
 ---
 
 BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp get diagnostic`](/reference/commands/get-diagnostic/) replies with `schema` set to `biomcp.diagnostic-genes/7`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
@@ -28,28 +28,28 @@ A field marked Optional, or optional in a list of forms, can be missing from a r
 | --- | --- | --- |
 | `count_unit` | [Reply_DiagnosticCountUnit](/reference/schemas/types/#reply_diagnosticcountunit) or null | Exact meaning of the envelope total; supplied by the owning source command. Optional. |
 | `distinct_id_total` | integer or null | Distinct complete native IDs across the selected relation collection. Optional. |
-| `items` | list of [Reply_DiagnosticGeneRow](#reply_diagnosticgenerow) | Complete source-owned rows in native order; envelope totals count native rows. Optional. |
+| `items` | list of [Reply_GtrGeneRow](#reply_gtrgenerow) | Complete source-owned rows in native order; envelope totals count native rows. Optional. |
 | `test_id` | [Reply_GtrTestId](/reference/schemas/types/#reply_gtrtestid) | Exact owning test accession and version for every row. |
 
 ### Other types in this reply
 
-One more type appear only in this reply: [Reply_DiagnosticGeneRow](#reply_diagnosticgenerow). Open the list below to read their fields.
+One more type appear only in this reply: [Reply_GtrGeneRow](#reply_gtrgenerow). Open the list below to read their fields.
 
 <details>
 <summary>Fields of the 1 other type</summary>
 
-### Reply_DiagnosticGeneRow
+### Reply_GtrGeneRow
 
-Native gene relation from the reply's test.
+One gene listed for a GTR test version, without the version's identifier.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `gene` | [Reply_GtrGeneReference](/reference/schemas/types/#reply_gtrgenereference) | Source-given GeneID and gene symbol. |
-| `mim_number` | string | Native MIM cell, including empty. |
-| `native_gene_or_snomed_ct_id` | string or null | Uninterpreted source ID when it is not a checked GeneID. Optional. |
-| `native_medgen` | [Reply_Curie](/reference/schemas/types/#reply_curie) or null | Independent native MedGen identity. Optional. |
-| `object_name` | string | Full source object name. |
-| `test_type` | [Reply_GtrTestType](/reference/schemas/types/#reply_gtrtesttype) or null | Native source test type. Optional. |
+| `gene` | [Reply_GtrGeneReference](/reference/schemas/types/#reply_gtrgenereference) | Gene identifier and symbol from GTR's `GeneID` and `gene_symbol`, when supplied. |
+| `mim_number` | string | Mendelian Inheritance in Man identifier cell, which can be blank. |
+| `native_gene_or_snomed_ct_id` | string or null | Unchanged nonempty text from GTR's `gene_or_SNOMED_CT_ID` when it does not parse as an NCBI Gene identifier. Optional. |
+| `native_medgen` | [Reply_Curie](/reference/schemas/types/#reply_curie) or null | Separate MedGen identifier from GTR's `GTR_identifier`. Optional. |
+| `object_name` | string | Complete object name as text. |
+| `test_type` | [Reply_GtrTestType](/reference/schemas/types/#reply_gtrtesttype) or null | Test category reported on the gene row. Optional. |
 
 </details>
 

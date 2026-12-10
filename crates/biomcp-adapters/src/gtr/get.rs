@@ -1,5 +1,8 @@
 use super::{bundle, map, raw::Native};
-use biodata::{GtrMethod, GtrTestId, GtrTestRelation, GtrTestVersion, Text};
+use biodata::{
+    GtrConditionMention, GtrConditionRow, GtrGeneReference, GtrGeneRow, GtrMethod, GtrTestId,
+    GtrTestRelation, GtrTestVersion, Text,
+};
 use biomcp_fetch::{BundleInfo, Find, KeyKind, Leg, RequestError, SetRow};
 use biomcp_types::{DiagnosticGet, DiagnosticSection, GtrCard, Problem};
 /// Exact source identity and independent relation collections under one local snapshot.
@@ -15,8 +18,12 @@ pub struct Record {
     pub conflict: Option<Problem>,
     /// Native relation rows, including rows without a current card.
     pub relations: Vec<GtrTestRelation>,
-    /// Exact version labels for a requested section with no readable relation rows of that kind.
-    pub version_labels: Vec<Text>,
+    /// Gene rows from the exact version's own genes cell, for a requested genes section whose
+    /// relation report has none; each holds only its label.
+    pub label_genes: Vec<GtrGeneRow>,
+    /// Condition rows from the exact version's own conditions cell, for a requested conditions
+    /// section whose relation report has none; each holds only its label.
+    pub label_conditions: Vec<GtrConditionRow>,
     /// Independent method lists with original indices.
     pub methods: Vec<GtrMethod>,
     /// Stored snapshot identity.
@@ -36,10 +43,9 @@ pub enum Accession {
     Current(GtrTestId, Box<Record>),
     /// The highest recorded version when GTR marks none current.
     Historical {
-        /// Full accession and version.
-        id: GtrTestId,
-        /// Native deletion date, when GTR supplied one.
-        deletion_date: Box<str>,
+        /// The last recorded version, read without the XML release; its deletion date is the
+        /// native cell, empty when GTR supplied none.
+        version: Box<GtrTestVersion>,
         /// Snapshot holding the historical version.
         revision: Option<Box<str>>,
     },
@@ -77,8 +83,9 @@ pub fn get_accession(
     Ok(versions
         .max_by_key(|version| version_order(&version.test_accession_ver))
         .map_or(Accession::Missing, |last| Accession::Historical {
-            id: last.test_accession_ver.clone(),
-            deletion_date: last.test_deletion_date.clone(),
+            // The reply names only the version and its deletion date, so optional text
+            // problems in the rest of the row are not reported here.
+            version: Box::new(super::version::version(last, None, None, &mut Vec::new())),
             revision: info.content_revision,
         }))
 }
@@ -130,9 +137,10 @@ fn exact_record(
     let version = versions.first().filter(|_| conflict.is_none());
     let before = cx.list.len();
     cx.record = crate::mapped::record(id);
-    let version_labels = version.map_or_else(Vec::new, |v| {
+    let labels = version.map_or_else(Vec::new, |v| {
         version_labels(v, query.section(), &relations, &mut cx)
     });
+    let (label_genes, label_conditions) = label_rows(query.section(), labels);
     if cx.list.len() != before {
         refusals = crate::Refusal::Refused;
     }
@@ -150,7 +158,8 @@ fn exact_record(
         card,
         conflict,
         relations,
-        version_labels,
+        label_genes,
+        label_conditions,
         methods,
         info,
     })
@@ -158,7 +167,7 @@ fn exact_record(
 
 /// Historical versions can carry labels even when the separate relation report has no rows.
 fn version_labels(
-    version: &GtrTestVersion,
+    version: &super::raw::VersionRow,
     section: Option<DiagnosticSection>,
     relations: &[GtrTestRelation],
     cx: &mut crate::mapped::Problems,
@@ -184,6 +193,47 @@ fn version_labels(
         .filter(|value| !value.is_empty())
         .filter_map(|value| cx.checked_text(field, Some(value)))
         .collect()
+}
+/// The version's own labels as rows of the requested section, holding only the label.
+fn label_rows(
+    section: Option<DiagnosticSection>,
+    labels: Vec<Text>,
+) -> (Vec<GtrGeneRow>, Vec<GtrConditionRow>) {
+    match section {
+        Some(DiagnosticSection::Genes) => (
+            labels
+                .into_iter()
+                .map(|label| GtrGeneRow {
+                    test_type: None,
+                    object_name: label.as_str().into(),
+                    gene: GtrGeneReference {
+                        label: Some(label),
+                        ncbi_gene_id: None,
+                    },
+                    native_gene_or_snomed_ct_id: None,
+                    native_medgen: None,
+                    mim_number: "".into(),
+                })
+                .collect(),
+            Vec::new(),
+        ),
+        Some(DiagnosticSection::Conditions) => (
+            Vec::new(),
+            labels
+                .into_iter()
+                .map(|label| GtrConditionRow {
+                    test_type: None,
+                    condition: GtrConditionMention {
+                        id: None,
+                        label: Some(label),
+                    },
+                    mim_number: "".into(),
+                    snomed_ct_id: "".into(),
+                })
+                .collect(),
+        ),
+        _ => (Vec::new(), Vec::new()),
+    }
 }
 /// The laboratory's XML row, read under the card's snapshot.
 fn lab(

@@ -1,6 +1,10 @@
 //! Admit typed source fields while retaining their problems.
-use super::{Problems, push_problem};
+#[cfg(feature = "fetch")]
+use super::Problems;
+use super::push_problem;
+#[cfg(feature = "fetch")]
 use crate::raw::Field;
+#[cfg(feature = "fetch")]
 use biodata::Text;
 use biomcp_types::Problem;
 
@@ -50,6 +54,7 @@ fn checked_field_text(
     }
 }
 
+#[cfg(feature = "fetch")]
 pub(crate) fn optional_text(
     raw: Option<Field<String>>,
     field: &str,
@@ -57,6 +62,7 @@ pub(crate) fn optional_text(
 ) -> Option<Text> {
     field_text(&mut cx.list, cx.source, cx.record.clone(), field, raw)
 }
+#[cfg(feature = "fetch")]
 pub(crate) fn optional_texts(
     raw: Option<Field<Vec<Field<String>>>>,
     field: &str,
@@ -68,6 +74,7 @@ pub(crate) fn optional_texts(
         .filter_map(|value| cx.text(field, Some(&value)))
         .collect()
 }
+#[cfg(feature = "fetch")]
 pub(crate) fn optional_pmids(
     raw: Option<Field<Vec<Field<String>>>>,
     field: &str,

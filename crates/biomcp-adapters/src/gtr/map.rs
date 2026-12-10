@@ -1,87 +1,47 @@
-use super::laboratory::{address, certifications};
-use super::raw::{Object, Relation, XmlLab, XmlTest};
+use super::raw::{Object, Relation, VersionRow, XmlLab, XmlTest};
+use super::version::{test_header, version};
 use biodata::{
     GtrConditionReference, GtrConditionRelation, GtrGeneReference, GtrGeneRelation, GtrMethod,
     GtrMethodList, GtrTestRelation, GtrTestVersion, Text,
 };
 use biomcp_fetch::RequestError;
-use biomcp_types::{DiagnosticLaboratory, DiagnosticSection, GtrCard, GtrHeader, GtrNativeStatus};
-pub(super) fn optional(
-    value: &str,
-    field: &str,
-    v: &GtrTestVersion,
-    problems: &mut Vec<biomcp_types::Problem>,
-) -> Option<Text> {
-    // The retained GTR report defines empty native cells as absent (diagnostic slice field review).
-    if value.is_empty() {
-        return None;
-    }
-    crate::mapped::field_text(
-        problems,
-        biomcp_types::Source::Gtr,
-        crate::mapped::record(&v.test_accession_ver),
-        field,
-        Some(crate::raw::Field::Value(value.to_owned())),
-    )
-}
+use biomcp_types::{DiagnosticSection, GtrCard, GtrHeader};
 pub(super) enum Link {
     Listing,
     ExactVersion,
 }
 
-pub(super) fn header(
-    v: &GtrTestVersion,
-    xml: Option<&XmlTest>,
-    problems: &mut Vec<biomcp_types::Problem>,
-    link: Link,
-) -> Result<GtrHeader, RequestError> {
+/// GTR's record page for the version, or for its listing.
+fn url(v: &VersionRow, link: Link) -> Result<Text, RequestError> {
+    let bad = || biomcp_fetch::bad_reply(biomcp_types::Source::Gtr, None);
     let (base, version) = v
         .test_accession_ver
         .as_str()
         .strip_prefix("GTR")
         .and_then(|id| id.split_once('.'))
-        .ok_or_else(|| biomcp_fetch::bad_reply(biomcp_types::Source::Gtr, None))?;
-    let base: u32 = base
-        .parse()
-        .map_err(|_| biomcp_fetch::bad_reply(biomcp_types::Source::Gtr, None))?;
+        .ok_or_else(bad)?;
+    let base: u32 = base.parse().map_err(|_| bad())?;
+    Text::new(&format!(
+        "https://www.ncbi.nlm.nih.gov/gtr/tests/{}",
+        match link {
+            Link::Listing => format!("classic/{base}/"),
+            Link::ExactVersion => format!("{base}.{version}/"),
+        }
+    ))
+    .map_err(|_| bad())
+}
+
+pub(super) fn header(
+    v: &VersionRow,
+    xml: Option<&XmlTest>,
+    problems: &mut Vec<biomcp_types::Problem>,
+    link: Link,
+) -> Result<GtrHeader, RequestError> {
+    let url = url(v, link)?;
     Ok(GtrHeader {
-        id: v.test_accession_ver.clone(),
-        name: optional(&v.lab_test_name, "lab_test_name", v, problems),
-        laboratory: crate::mapped::field_code_text(
-            problems,
-            biomcp_types::Source::Gtr,
-            crate::mapped::record(&v.test_accession_ver),
-            "lab_id",
-            (!v.lab_id.is_empty()).then(|| crate::raw::Field::Value(v.lab_id.to_string())),
-        )
-        .map(|id| DiagnosticLaboratory {
-            id,
-            name: optional(&v.name_of_laboratory, "name_of_laboratory", v, problems),
-            institution: optional(&v.name_of_institution, "name_of_institution", v, problems),
-            state: optional(&v.facility_state, "facility_state", v, problems),
-            postcode: optional(&v.facility_postcode, "facility_postcode", v, problems),
-            country: optional(&v.facility_country, "facility_country", v, problems),
-        }),
+        test: test_header(v, xml, problems),
         gene_count: gene_count(&v.genes),
-        method_categories: v
-            .method_categories
-            .split('|')
-            .filter_map(|value| optional(value, "method_categories", v, problems))
-            .collect(),
-        specimens: xml
-            .filter(|x| x.id == v.test_accession_ver)
-            .into_iter()
-            .flat_map(|x| x.specimens.iter().flatten())
-            .filter_map(|value| optional(value, "SpecimenType", v, problems))
-            .collect(),
-        url: Text::new(&format!(
-            "https://www.ncbi.nlm.nih.gov/gtr/tests/{}",
-            match link {
-                Link::Listing => format!("classic/{base}/"),
-                Link::ExactVersion => format!("{base}.{version}/"),
-            }
-        ))
-        .map_err(|_| biomcp_fetch::bad_reply(biomcp_types::Source::Gtr, None))?,
+        url,
     })
 }
 /// Distinct symbols in the pipe-separated native genes cell; absent when the cell is empty.
@@ -90,35 +50,23 @@ fn gene_count(cell: &str) -> Option<u64> {
     (!genes.is_empty()).then_some(genes.len() as u64)
 }
 pub(super) fn card(
-    v: &GtrTestVersion,
+    v: &VersionRow,
     xml: Option<&XmlTest>,
     lab: Option<&XmlLab>,
     problems: &mut Vec<biomcp_types::Problem>,
 ) -> Result<GtrCard, RequestError> {
-    let header = header(v, xml, problems, Link::ExactVersion)?;
-    let lab = lab.filter(|lab| *lab.id == *v.lab_id);
-    let test = xml.filter(|x| x.id == v.test_accession_ver);
-    let laboratory_certifications = certifications(lab, v, problems);
-    let laboratory_address = lab
-        .and_then(|lab| lab.address.as_ref())
-        .and_then(|a| address(a, v, problems));
-    let laboratory_directors: Box<[_]> = lab
-        .into_iter()
-        .flat_map(|lab| lab.directors.iter().flatten())
-        .filter_map(|d| optional(d, "Personnel/DisplayName", v, problems))
-        .collect();
-    let order_url = test
-        .and_then(|t| t.order_url.as_deref())
-        .and_then(|u| optional(u, "Order/URL", v, problems));
-    let test_url = test
-        .and_then(|t| t.test_url.as_deref())
-        .and_then(|u| optional(u, "TestURL", v, problems));
-    let xml_release_url = if header.specimens.is_empty()
-        && laboratory_certifications.is_empty()
-        && laboratory_address.is_none()
-        && laboratory_directors.is_empty()
-        && order_url.is_none()
-        && test_url.is_none()
+    let url = url(v, Link::ExactVersion)?;
+    let GtrTestVersion {
+        header: test,
+        details,
+        ..
+    } = version(v, xml, lab, problems);
+    let xml_release_url = if test.specimens.is_empty()
+        && details.laboratory_certifications.is_empty()
+        && details.laboratory_address.is_none()
+        && details.laboratory_directors.is_empty()
+        && details.order_url.is_none()
+        && details.test_url.is_none()
     {
         None
     } else {
@@ -128,29 +76,12 @@ pub(super) fn card(
         )
     };
     Ok(GtrCard {
-        header,
-        native_status: GtrNativeStatus {
-            now_current: v.now_current.clone(),
-            test_current: v.test_current.clone(),
-            test_public: v.test_public.clone(),
-            laboratory_current: v.laboratory_current.clone(),
-            laboratory_public: v.laboratory_public.clone(),
+        header: GtrHeader {
+            test,
+            gene_count: gene_count(&v.genes),
+            url,
         },
-        last_touch_date: optional(&v.last_touch_date, "last_touch_date", v, problems),
-        test_create_date: optional(&v.test_create_date, "test_create_date", v, problems),
-        test_deletion_date: v.test_deletion_date.clone(),
-        manufacturer_test_name: v.manufacturer_test_name.clone(),
-        test_development: v.test_development.clone(),
-        lab_test_id: v.lab_test_id.clone(),
-        test_order_code: v.test_order_code.clone(),
-        clia_number: v.clia_number.clone(),
-        state_licenses: v.state_licenses.clone(),
-        state_license_numbers: v.state_license_numbers.clone(),
-        laboratory_certifications,
-        laboratory_address,
-        laboratory_directors,
-        order_url,
-        test_url,
+        details,
         xml_release_url,
         sections: vec![
             DiagnosticSection::Genes,
@@ -219,7 +150,7 @@ pub(super) fn relation(
         }))
     }
 }
-pub(super) fn methods(v: &GtrTestVersion) -> Vec<GtrMethod> {
+pub(super) fn methods(v: &VersionRow) -> Vec<GtrMethod> {
     [
         (GtrMethodList::Categories, &v.method_categories),
         (GtrMethodList::Methods, &v.methods),

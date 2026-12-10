@@ -55,12 +55,14 @@ fn applications(text: &str) -> Vec<FdaDrugApplication> {
     }
     result
 }
+#[cfg(feature = "fetch")]
 pub(super) enum ApplicationMention {
     Match,
     OtherKind,
     Missing,
 }
 
+#[cfg(feature = "fetch")]
 /// Search the application as written in the FDA cell, even without a usable link.
 pub(super) fn application_mention(text: &str, asked: &FdaDrugApplication) -> ApplicationMention {
     let Some((kind, number)) = asked.as_str().split_at_checked(3) else {
@@ -88,6 +90,7 @@ pub(super) fn application_mention(text: &str, asked: &FdaDrugApplication) -> App
     }
     mention
 }
+#[cfg(feature = "fetch")]
 fn is_application_kind(word: &str) -> bool {
     word.eq_ignore_ascii_case("NDA") || word.eq_ignore_ascii_case("BLA")
 }

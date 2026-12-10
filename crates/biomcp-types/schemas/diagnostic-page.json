@@ -98,7 +98,7 @@
       "type": "string"
     },
     "Reply_DeviceRecallHeader": {
-      "description": "Native medical device product recall header, independent of event grouping.",
+      "description": "The identity of one FDA medical device product recall record, independent of event grouping.",
       "properties": {
         "event_number": {
           "anyOf": [
@@ -109,7 +109,7 @@
               "type": "null"
             }
           ],
-          "description": "Native res_event_number."
+          "description": "FDA's recall event number, from `res_event_number`; several product recalls can share one event."
         },
         "firm": {
           "anyOf": [
@@ -120,7 +120,7 @@
               "type": "null"
             }
           ],
-          "description": "Native recalling_firm."
+          "description": "The firm that recalls the product, from `recalling_firm`."
         },
         "initiated": {
           "anyOf": [
@@ -131,7 +131,7 @@
               "type": "null"
             }
           ],
-          "description": "Native event_date_initiated, preserving the source day."
+          "description": "Date the recall began, from `event_date_initiated`, at the day the source gives."
         },
         "product_code": {
           "anyOf": [
@@ -142,11 +142,11 @@
               "type": "null"
             }
           ],
-          "description": "Native device category code."
+          "description": "FDA's three-letter code for the device category."
         },
         "recall_number": {
           "$ref": "#/$defs/Reply_DeviceRecallNumber",
-          "description": "Exact native product_res_number."
+          "description": "FDA's product recall number, from openFDA's `product_res_number`."
         },
         "status": {
           "anyOf": [
@@ -157,7 +157,7 @@
               "type": "null"
             }
           ],
-          "description": "Native recall_status, without interpreting completion."
+          "description": "FDA's status for the recall, from `recall_status`, without reading completion into it."
         }
       },
       "required": [
@@ -208,35 +208,35 @@
               "description": "Native clearance fields.",
               "properties": {
                 "applicant": {
-                  "description": "Native applicant; missing and empty remain distinct.",
+                  "description": "Company that submitted the premarket notification. An empty string differs from an absent value.",
                   "type": [
                     "string",
                     "null"
                   ]
                 },
                 "date_received": {
-                  "description": "Native date_received; missing and empty remain distinct.",
+                  "description": "Date the FDA received the submission, in YYYY-MM-DD in openFDA. An empty string differs from an absent value.",
                   "type": [
                     "string",
                     "null"
                   ]
                 },
                 "decision_code": {
-                  "description": "Native decision_code; missing and empty remain distinct.",
+                  "description": "FDA code for the decision, such as SESE for substantially equivalent or DENG for a De Novo grant. An empty string differs from an absent value.",
                   "type": [
                     "string",
                     "null"
                   ]
                 },
                 "decision_date": {
-                  "description": "Native decision_date; missing and empty remain distinct.",
+                  "description": "Date of the FDA's decision, in YYYY-MM-DD in openFDA. An empty string differs from an absent value.",
                   "type": [
                     "string",
                     "null"
                   ]
                 },
                 "decision_description": {
-                  "description": "Native decision_description; missing and empty remain distinct. Left out when openFDA's value is \"Unknown\" and decision_reading is present.",
+                  "description": "openFDA's description of the decision code, as given. An empty string differs from an absent value.",
                   "type": [
                     "string",
                     "null"
@@ -254,7 +254,7 @@
                   "description": "BioMCP's reading of a decision_code whose openFDA description does not name it, such as de-novo-granted for DENG; absent otherwise."
                 },
                 "device_name": {
-                  "description": "Native device_name; missing and empty remain distinct.",
+                  "description": "Name of the device as openFDA gives it. An empty string differs from an absent value.",
                   "type": [
                     "string",
                     "null"
@@ -262,10 +262,10 @@
                 },
                 "k_number": {
                   "$ref": "#/$defs/Reply_DiagnosticDeviceId",
-                  "description": "Exact native K or De Novo DEN number."
+                  "description": "FDA's K number or De Novo DEN number for the submission."
                 },
                 "product_code": {
-                  "description": "Native product_code; missing and empty remain distinct.",
+                  "description": "FDA's three-letter code for the device category. An empty string differs from an absent value.",
                   "type": [
                     "string",
                     "null"
@@ -300,11 +300,11 @@
                   "type": "null"
                 }
               ],
-              "description": "Classification from an exact enforcement recall_number match, absent without that match."
+              "description": "Recall class, such as Class I, from the enforcement record with the same recall number; absent without that record."
             },
             "header": {
               "$ref": "#/$defs/Reply_DeviceRecallHeader",
-              "description": "Source-owned compact recall fields."
+              "description": "The recall's number, event, firm, product code, status and start date."
             },
             "identity_status": {
               "const": "device-recall",
@@ -319,7 +319,7 @@
                   "type": "null"
                 }
               ],
-              "description": "Native product_description of the recall record; a device name search matches this text."
+              "description": "FDA's description of the recalled product, from `product_description`."
             },
             "reason": {
               "anyOf": [
@@ -330,7 +330,7 @@
                   "type": "null"
                 }
               ],
-              "description": "Native reason_for_recall of the recall record."
+              "description": "FDA's reason for the recall, from `reason_for_recall`."
             }
           },
           "required": [
@@ -344,26 +344,26 @@
           "properties": {
             "id": {
               "$ref": "#/$defs/Reply_WhoProductId",
-              "description": "Exact source product identifier."
+              "description": "Identifier for the WHO product listing."
             },
             "identity_status": {
               "const": "who-ivd",
               "type": "string"
             },
             "manufacturer": {
-              "description": "Unmodified manufacturer cell.",
+              "description": "Manufacturer named in the row, unmodified.",
               "type": "string"
             },
             "marker": {
-              "description": "Unmodified marker cell.",
+              "description": "Marker text as recorded on the row, unmodified.",
               "type": "string"
             },
             "prequalification_year": {
-              "description": "Unmodified prequalification year cell from the same row.",
+              "description": "Year of prequalification written in the same row's cell, unmodified.",
               "type": "string"
             },
             "product_name": {
-              "description": "Unmodified product name cell.",
+              "description": "Full name under which the product is listed by WHO, unmodified.",
               "type": "string"
             }
           },
@@ -493,74 +493,6 @@
       "pattern": "^(P[0-9]{6}(/S(00[1-9]|0[1-9][0-9]|[1-9][0-9]{2}))?|K[0-9]{6}|DEN[0-9]{6}|H[0-9]{6})$",
       "type": "string"
     },
-    "Reply_DiagnosticLaboratory": {
-      "description": "Compact native laboratory context without authorization interpretation.",
-      "properties": {
-        "country": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Reply_Text"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "Native country."
-        },
-        "id": {
-          "$ref": "#/$defs/Reply_Text",
-          "description": "Native laboratory identifier."
-        },
-        "institution": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Reply_Text"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "Native institution name."
-        },
-        "name": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Reply_Text"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "Source laboratory name, absent when the native cell is empty."
-        },
-        "postcode": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Reply_Text"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "Native facility postcode."
-        },
-        "state": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Reply_Text"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "Native facility state or region."
-        }
-      },
-      "required": [
-        "id"
-      ],
-      "type": "object"
-    },
     "Reply_DiagnosticPage": {
       "description": "Source-ordered native diagnostic and medical-device submission candidates.",
       "properties": {
@@ -617,21 +549,21 @@
       "description": "Compact exact PMA row identity; its native empty base cell is explicit.",
       "properties": {
         "applicant": {
-          "description": "Native applicant when supplied, including explicit empty.",
+          "description": "Company that submitted the premarket approval application. An empty string differs from an absent value.",
           "type": [
             "string",
             "null"
           ]
         },
         "decision_code": {
-          "description": "Native decision_code when supplied, including explicit empty.",
+          "description": "FDA code for the outcome of the submission, such as approval or withdrawal. An empty string differs from an absent value.",
           "type": [
             "string",
             "null"
           ]
         },
         "decision_date": {
-          "description": "Native decision_date when supplied, including explicit empty.",
+          "description": "Date of the FDA's decision, in YYYY-MM-DD in openFDA. An empty string differs from an absent value.",
           "type": [
             "string",
             "null"
@@ -639,7 +571,7 @@
         },
         "pma_number": {
           "$ref": "#/$defs/Reply_PmaNumber",
-          "description": "Native application."
+          "description": "FDA identifier for the premarket approval application."
         },
         "supplement_number": {
           "anyOf": [
@@ -650,10 +582,10 @@
               "type": "null"
             }
           ],
-          "description": "Absent differs from explicit empty base cell."
+          "description": "Supplement number reported by FDA. A blank value identifies the base application and an absent value means the field was omitted."
         },
         "trade_name": {
-          "description": "Native trade_name when supplied, including explicit empty.",
+          "description": "Proprietary or brand name under which the device is marketed. An empty string differs from an absent value.",
           "type": [
             "string",
             "null"
@@ -1320,21 +1252,21 @@
         },
         "id": {
           "$ref": "#/$defs/Reply_GtrTestId",
-          "description": "Complete source accession and version."
+          "description": "Complete accession and version, from the report's `test_accession_ver`."
         },
         "laboratory": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Reply_DiagnosticLaboratory"
+              "$ref": "#/$defs/Reply_GtrLaboratory"
             },
             {
               "type": "null"
             }
           ],
-          "description": "Native laboratory context."
+          "description": "The laboratory that offers the test; absent when the row gives no laboratory identifier."
         },
         "method_categories": {
-          "description": "Native method categories in source order, such as deletion/duplication analysis.",
+          "description": "Test method categories in source order, such as deletion/duplication analysis, from the `method_categories` cell; empty entries are left out.",
           "items": {
             "$ref": "#/$defs/Reply_Text"
           },
@@ -1349,10 +1281,10 @@
               "type": "null"
             }
           ],
-          "description": "Native test name, absent when the cell is empty."
+          "description": "The laboratory's name for the test, from `lab_test_name`; absent when the cell is empty."
         },
         "specimens": {
-          "description": "Specimen types in source order from GTR's XML release `gtr_ftp.xml.gz`, for this exact accession and version; absent when it lists none.",
+          "description": "Specimen types in source order from GTR's XML release for this exact accession and version; empty when it lists none.",
           "items": {
             "$ref": "#/$defs/Reply_Text"
           },
@@ -1367,6 +1299,74 @@
       "required": [
         "id",
         "url"
+      ],
+      "type": "object"
+    },
+    "Reply_GtrLaboratory": {
+      "description": "The laboratory a GTR test-version row names: its identifier, name, institution and facility location.",
+      "properties": {
+        "country": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_Text"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Country in which the facility operates, from `facility_country`; absent when the cell is empty."
+        },
+        "id": {
+          "$ref": "#/$defs/Reply_Text",
+          "description": "GTR's laboratory identifier, from `lab_id`."
+        },
+        "institution": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_Text"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Institution associated with the laboratory, from `name_of_institution`; absent when the cell is empty."
+        },
+        "name": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_Text"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Name of the laboratory, from `name_of_laboratory`; absent when the cell is empty."
+        },
+        "postcode": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_Text"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Postal code of the facility, from `facility_postcode`; absent when the cell is empty."
+        },
+        "state": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_Text"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "State or province of the laboratory's facility, from `facility_state`; absent when the cell is empty."
+        }
+      },
+      "required": [
+        "id"
       ],
       "type": "object"
     },

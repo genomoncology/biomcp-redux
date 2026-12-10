@@ -183,21 +183,21 @@
       "description": "Compact exact PMA row identity; its native empty base cell is explicit.",
       "properties": {
         "applicant": {
-          "description": "Native applicant when supplied, including explicit empty.",
+          "description": "Company that submitted the premarket approval application. An empty string differs from an absent value.",
           "type": [
             "string",
             "null"
           ]
         },
         "decision_code": {
-          "description": "Native decision_code when supplied, including explicit empty.",
+          "description": "FDA code for the outcome of the submission, such as approval or withdrawal. An empty string differs from an absent value.",
           "type": [
             "string",
             "null"
           ]
         },
         "decision_date": {
-          "description": "Native decision_date when supplied, including explicit empty.",
+          "description": "Date of the FDA's decision, in YYYY-MM-DD in openFDA. An empty string differs from an absent value.",
           "type": [
             "string",
             "null"
@@ -205,7 +205,7 @@
         },
         "pma_number": {
           "$ref": "#/$defs/Reply_PmaNumber",
-          "description": "Native application."
+          "description": "FDA identifier for the premarket approval application."
         },
         "supplement_number": {
           "anyOf": [
@@ -216,10 +216,10 @@
               "type": "null"
             }
           ],
-          "description": "Absent differs from explicit empty base cell."
+          "description": "Supplement number reported by FDA. A blank value identifies the base application and an absent value means the field was omitted."
         },
         "trade_name": {
-          "description": "Native trade_name when supplied, including explicit empty.",
+          "description": "Proprietary or brand name under which the device is marketed. An empty string differs from an absent value.",
           "type": [
             "string",
             "null"

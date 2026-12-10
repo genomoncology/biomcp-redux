@@ -1,8 +1,8 @@
 //! Check exact recall identities before admitting openFDA replies.
 use super::{ENFORCEMENT, RECALL, counts, endpoint, map, raw};
-use biodata::DeviceRecallNumber;
+use biodata::{DeviceRecall, DeviceRecallNumber};
 use biomcp_fetch::{Arg, Input, Leg, Read, RequestError};
-use biomcp_types::{DeviceRecallCard, Problem, Source};
+use biomcp_types::{Problem, Source};
 use raw::Identity;
 
 /// An exact lookup failure retains its conflicting identity field.
@@ -77,14 +77,14 @@ fn exact<T: Identity + crate::openfda::Item>(
 pub fn get(
     leg: &Leg<'_>,
     id: &DeviceRecallNumber,
-) -> Result<Option<crate::mapped::Mapped<DeviceRecallCard>>, Failure> {
+) -> Result<Option<crate::mapped::Mapped<DeviceRecall>>, Failure> {
     exact::<raw::Record>(leg, RECALL, "product_res_number", id).map(|row| row.map(map::mapped))
 }
 /// One exact enforcement lookup adds its native classification and seriousness fields to the card.
 pub fn enforcement(
     leg: &Leg<'_>,
     id: &DeviceRecallNumber,
-    card: &mut DeviceRecallCard,
+    card: &mut DeviceRecall,
 ) -> Result<Vec<Problem>, Failure> {
     exact::<raw::Enforcement>(leg, ENFORCEMENT, "recall_number", id)
         .map(|row| row.map_or_else(Vec::new, |row| map::enforcement(row, card)))
@@ -94,7 +94,7 @@ pub fn enforcement(
 pub fn enforcement_only(
     leg: &Leg<'_>,
     id: &DeviceRecallNumber,
-) -> Result<Option<crate::mapped::Mapped<DeviceRecallCard>>, Failure> {
+) -> Result<Option<crate::mapped::Mapped<DeviceRecall>>, Failure> {
     exact::<raw::Enforcement>(leg, ENFORCEMENT, "recall_number", id)
         .map(|row| row.map(map::enforcement_card))
 }

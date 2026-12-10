@@ -42,7 +42,7 @@ const LOCAL_PLACES: &str = "/saved/ /response/catalog.rs /response/health.rs /re
 /// list. `z_closing` holds the unjudged exceptions no family owns, for the closing ticket.
 const PENDING: &[(&str, usize)] = &[
     ("a_adverse_events", 31),
-    ("b_diagnostics", 30),
+    ("b_diagnostics", 0),
     ("c_gwas_population", 27),
     ("d_gene_sections", 53),
     ("e_nci_biomarker_organization", 26),

@@ -220,7 +220,8 @@ fn supplements(
         .collect::<Result<Vec<_>, _>>()?;
     for row in &items {
         if let Some(query) = crate::next::checked(
-            row.supplement_number
+            row.submission
+                .supplement_number
                 .as_ref()
                 .map(|supplement| supplement.as_str().parse())
                 .transpose()

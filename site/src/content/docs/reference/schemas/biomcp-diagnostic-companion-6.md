@@ -7,7 +7,7 @@ reader: A developer or agent parsing BioMCP JSON
 sidebar:
   label: biomcp.diagnostic-companion/6
 kind: reference
-verified: 2026-12-04
+verified: 2026-12-10
 ---
 
 BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp search diagnostic`](/reference/commands/search-diagnostic/) replies with `schema` set to `biomcp.diagnostic-companion/6`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
@@ -33,7 +33,7 @@ Whole distinct physical companion-table rows, each cell's text stated once, with
 
 ### Other types in this reply
 
-5 more types appear only in this reply: [Reply_CompanionColumn](#reply_companioncolumn), [Reply_CompanionDiagnosticRow](#reply_companiondiagnosticrow), [Reply_CompanionLinks](#reply_companionlinks), [Reply_CompanionMatch](#reply_companionmatch), [Reply_DiagnosticCellLink](#reply_diagnosticcelllink). Open the list below to read their fields.
+5 more types appear only in this reply: [Reply_CompanionColumn](#reply_companioncolumn), [Reply_CompanionDiagnosticRow](#reply_companiondiagnosticrow), [Reply_CompanionMatch](#reply_companionmatch), [Reply_CompanionRowLinks](#reply_companionrowlinks), [Reply_DiagnosticCellLink](#reply_diagnosticcelllink). Open the list below to read their fields.
 
 <details>
 <summary>Fields of the 5 other types</summary>
@@ -50,27 +50,27 @@ A physical companion-table row; the two table layouts cannot acquire each otherâ
 
 One of these forms:
 
-- `kind` is `"individual"`: One complete native individual table row. Fields: `biomarker` (string or null, optional), `biomarker_details` (string or null, optional), `biomarker_negated` (boolean, optional), `device` (string or null, optional), `device_ids` (list of [Reply_DiagnosticDeviceId](/reference/schemas/types/#reply_diagnosticdeviceid), optional), `diagnostic` (string or null, optional), `drug` (string or null, optional), `drug_applications` (list of [Reply_FdaDrugApplication](/reference/schemas/types/#reply_fdadrugapplication), optional), `index` (integer (uint32)), `indication` (string or null, optional), `links` ([Reply_CompanionLinks](#reply_companionlinks), optional), `matched` (list of [Reply_CompanionMatch](#reply_companionmatch), optional), `name_match` (list of [Reply_CompanionColumn](#reply_companioncolumn), optional), `row_date` ([Reply_PartialDate](/reference/schemas/types/#reply_partialdate) or null, optional).
-- `kind` is `"group"`: One complete native group table row. Fields: `device` (string or null, optional), `device_ids` (list of [Reply_DiagnosticDeviceId](/reference/schemas/types/#reply_diagnosticdeviceid), optional), `diagnostic` (string or null, optional), `drug` (string or null, optional), `drug_applications` (list of [Reply_FdaDrugApplication](/reference/schemas/types/#reply_fdadrugapplication), optional), `index` (integer (uint32)), `indication` (string or null, optional), `links` ([Reply_CompanionLinks](#reply_companionlinks), optional), `matched` (list of [Reply_CompanionMatch](#reply_companionmatch), optional), `name_match` (list of [Reply_CompanionColumn](#reply_companioncolumn), optional), `row_date` ([Reply_PartialDate](/reference/schemas/types/#reply_partialdate) or null, optional).
-
-### Reply_CompanionLinks
-
-Each cell's links in FDA's order; a cell without links is absent.
-
-| Field | Type | Meaning |
-| --- | --- | --- |
-| `biomarker` | list of [Reply_DiagnosticCellLink](#reply_diagnosticcelllink) | Links in the individual table's biomarker cell. Optional. |
-| `biomarker_details` | list of [Reply_DiagnosticCellLink](#reply_diagnosticcelllink) | Links in the individual table's biomarker details cell. Optional. |
-| `device` | list of [Reply_DiagnosticCellLink](#reply_diagnosticcelllink) | Links in the device cell. Optional. |
-| `diagnostic` | list of [Reply_DiagnosticCellLink](#reply_diagnosticcelllink) | Links in the diagnostic cell. Optional. |
-| `drug` | list of [Reply_DiagnosticCellLink](#reply_diagnosticcelllink) | Links in the drug cell. Optional. |
-| `indication` | list of [Reply_DiagnosticCellLink](#reply_diagnosticcelllink) | Links in the indication cell. Optional. |
+- `kind` is `"individual"`: One complete native individual table row. Fields: `biomarker` (string or null, optional), `biomarker_details` (string or null, optional), `biomarker_negated` (boolean, optional), `device` (string or null, optional), `device_ids` (list of [Reply_DiagnosticDeviceId](/reference/schemas/types/#reply_diagnosticdeviceid), optional), `diagnostic` (string or null, optional), `drug` (string or null, optional), `drug_applications` (list of [Reply_FdaDrugApplication](/reference/schemas/types/#reply_fdadrugapplication), optional), `index` (integer (uint32)), `indication` (string or null, optional), `links` ([Reply_CompanionRowLinks](#reply_companionrowlinks), optional), `matched` (list of [Reply_CompanionMatch](#reply_companionmatch), optional), `name_match` (list of [Reply_CompanionColumn](#reply_companioncolumn), optional), `row_date` ([Reply_PartialDate](/reference/schemas/types/#reply_partialdate) or null, optional).
+- `kind` is `"group"`: One complete native group table row. Fields: `device` (string or null, optional), `device_ids` (list of [Reply_DiagnosticDeviceId](/reference/schemas/types/#reply_diagnosticdeviceid), optional), `diagnostic` (string or null, optional), `drug` (string or null, optional), `drug_applications` (list of [Reply_FdaDrugApplication](/reference/schemas/types/#reply_fdadrugapplication), optional), `index` (integer (uint32)), `indication` (string or null, optional), `links` ([Reply_CompanionRowLinks](#reply_companionrowlinks), optional), `matched` (list of [Reply_CompanionMatch](#reply_companionmatch), optional), `name_match` (list of [Reply_CompanionColumn](#reply_companioncolumn), optional), `row_date` ([Reply_PartialDate](/reference/schemas/types/#reply_partialdate) or null, optional).
 
 ### Reply_CompanionMatch
 
 How an FDA row matched an application or named regimen partner.
 
 Values: `drug-application`, `regimen-partner`.
+
+### Reply_CompanionRowLinks
+
+The links inside each cell of an FDA companion diagnostic row, under the name of the cell that holds them; a cell without links is empty.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `biomarker` | list of [Reply_DiagnosticCellLink](#reply_diagnosticcelllink) | Links in the individual table's biomarker cell, in FDA's order. Optional. |
+| `biomarker_details` | list of [Reply_DiagnosticCellLink](#reply_diagnosticcelllink) | Links in the individual table's biomarker details cell, in FDA's order. Optional. |
+| `device` | list of [Reply_DiagnosticCellLink](#reply_diagnosticcelllink) | Links in the device cell, in FDA's order. Optional. |
+| `diagnostic` | list of [Reply_DiagnosticCellLink](#reply_diagnosticcelllink) | Links in the diagnostic cell, in FDA's order. Optional. |
+| `drug` | list of [Reply_DiagnosticCellLink](#reply_diagnosticcelllink) | Links in the drug cell, in FDA's order. Optional. |
+| `indication` | list of [Reply_DiagnosticCellLink](#reply_diagnosticcelllink) | Links in the indication cell, in FDA's order. Optional. |
 
 ### Reply_DiagnosticCellLink
 

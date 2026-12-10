@@ -183,13 +183,10 @@ pub mod clinpgx;
 #[cfg(feature = "fetch")]
 /// CPIC publisher policy.
 pub mod cpic;
-#[cfg(feature = "fetch")]
 /// Exact native FDA clearance retrieval.
 pub mod fda_510k;
-#[cfg(feature = "fetch")]
 /// FDA companion table publisher policy.
 pub mod fda_cdx;
-#[cfg(feature = "fetch")]
 /// Native medical device recall records and exact enforcement classification.
 pub mod fda_device_recall;
 #[cfg(feature = "fetch")]
@@ -200,14 +197,12 @@ pub mod fda_drug_recall;
 pub mod fda_dsc;
 #[cfg(feature = "fetch")]
 mod fda_html;
-#[cfg(feature = "fetch")]
 /// openFDA PMA publisher policy.
 pub mod fda_pma;
 #[cfg(feature = "fetch")]
 pub mod fda_signals;
 #[cfg(feature = "fetch")]
 pub mod fda_withdrawals;
-#[cfg(feature = "fetch")]
 /// Diagnostic publisher declarations; command dispatch is not yet implemented.
 pub mod gtr;
 #[cfg(feature = "fetch")]

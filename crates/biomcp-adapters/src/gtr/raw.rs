@@ -1,54 +1,18 @@
-use biodata::{GtrTestId, GtrTestType, GtrTestVersion};
+pub(super) use super::row::{VersionRow, XmlLab, XmlTest};
+use biodata::{GtrTestId, GtrTestType};
 use biomcp_fetch::{KeyKind, Keys, Row};
 use serde::Deserialize;
 
 #[derive(Debug, Deserialize)]
 #[serde(untagged)]
 pub(super) enum Native {
-    Version(Box<GtrTestVersion>),
+    Version(Box<VersionRow>),
     Relation(Relation),
     /// Specimen types and order and test links of one exact test version from the XML release.
     Test(XmlTest),
     /// One laboratory's certifications, mailing address and directors from the XML release.
     Lab(XmlLab),
     Refused(Refused),
-}
-/// Written by `xml::rows` with an already checked accession/version.
-#[derive(Debug, Deserialize)]
-pub(super) struct XmlTest {
-    #[serde(rename = "xml_test")]
-    pub id: GtrTestId,
-    /// Absent when the test lists none.
-    pub specimens: Option<Vec<Box<str>>>,
-    /// `Order/URL`: how to order the test.
-    pub order_url: Option<Box<str>>,
-    /// `TestURL`: the lab's page for the test.
-    pub test_url: Option<Box<str>>,
-}
-#[derive(Debug, Deserialize)]
-pub(super) struct XmlLab {
-    #[serde(rename = "xml_lab")]
-    pub id: Box<str>,
-    /// Absent when the lab lists none.
-    pub certifications: Option<Vec<XmlCertification>>,
-    pub address: Option<XmlAddress>,
-    /// Display names of the lab's `Personnel` marked `IsDirector`.
-    pub directors: Option<Vec<Box<str>>>,
-}
-/// The lab's public `MailingAddress`.
-#[derive(Debug, Deserialize)]
-pub(super) struct XmlAddress {
-    pub lines: Option<Vec<Box<str>>>,
-    pub city: Option<Box<str>>,
-    pub state: Option<Box<str>>,
-    pub postcode: Option<Box<str>>,
-    pub country: Option<Box<str>>,
-}
-#[derive(Debug, Deserialize)]
-pub(super) struct XmlCertification {
-    pub name: Box<str>,
-    pub number: Option<Box<str>>,
-    pub expiration_date: Option<Box<str>>,
 }
 /// Exact key of a test's XML row alone, without its relation rows.
 pub(super) fn specimens_key(id: &GtrTestId) -> String {

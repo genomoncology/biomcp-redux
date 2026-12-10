@@ -4,7 +4,7 @@ use std::{fs, path::Path};
 
 // Lower these ceilings when existing debt is removed. Never raise them.
 const PARENTS_WITH_LOGIC: usize = 169;
-const MISSING_MODULE_DOCS: usize = 347;
+const MISSING_MODULE_DOCS: usize = 346;
 
 pub(super) fn check(root: &Path) -> Check {
     limits(root, PARENTS_WITH_LOGIC, MISSING_MODULE_DOCS)

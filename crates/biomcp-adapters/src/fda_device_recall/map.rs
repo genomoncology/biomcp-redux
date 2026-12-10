@@ -4,7 +4,10 @@ use crate::{
     raw::Field,
 };
 use biodata::Text;
-use biomcp_types::{DeviceRecallCard, DeviceRecallHeader, DiagnosticCandidate, Problem, Source};
+use biodata::{DeviceRecall, DeviceRecallHeader};
+use biomcp_types::{Problem, Source};
+#[cfg(feature = "fetch")]
+use {biodata::DeviceRecallSummary, biomcp_types::DiagnosticCandidate};
 const SOURCE: Source = Source::FdaDeviceRecall;
 fn list(
     value: Option<Field<Vec<Field<Text>>>>,
@@ -31,7 +34,7 @@ fn list(
         .collect();
     (!values.is_empty()).then_some(values)
 }
-pub(super) fn mapped(row: raw::Record) -> Mapped<DeviceRecallCard> {
+pub(super) fn mapped(row: raw::Record) -> Mapped<DeviceRecall> {
     let mut problems = Vec::new();
     let id = record(&row.product_res_number);
     let initiated = row
@@ -63,7 +66,7 @@ pub(super) fn mapped(row: raw::Record) -> Mapped<DeviceRecallCard> {
     let pma_numbers = list(row.pma_numbers, "pma_numbers", id, &mut problems);
     Mapped {
         refusals: crate::Refusal::None,
-        value: DeviceRecallCard {
+        value: DeviceRecall {
             root_cause,
             distribution_pattern,
             k_numbers,
@@ -78,6 +81,7 @@ pub(super) fn mapped(row: raw::Record) -> Mapped<DeviceRecallCard> {
         problems,
     }
 }
+#[cfg(feature = "fetch")]
 pub(super) fn classification(row: raw::Enforcement) -> Mapped<Option<Text>> {
     let mut problems = Vec::new();
     let value = crate::mapped::field_code_text(
@@ -93,9 +97,10 @@ pub(super) fn classification(row: raw::Enforcement) -> Mapped<Option<Text>> {
         problems,
     }
 }
+#[cfg(feature = "fetch")]
 /// The exact enforcement record adds its classification and seriousness fields to the card.
 /// An empty native string states no value.
-pub(super) fn enforcement(row: raw::Enforcement, card: &mut DeviceRecallCard) -> Vec<Problem> {
+pub(super) fn enforcement(row: raw::Enforcement, card: &mut DeviceRecall) -> Vec<Problem> {
     let mut problems = Vec::new();
     let id = record(&row.recall_number);
     let given = |value: Option<Field<String>>| {
@@ -130,8 +135,8 @@ pub(super) struct Row {
     reason: Option<Text>,
 }
 impl Row {
-    fn card(self) -> DeviceRecallCard {
-        DeviceRecallCard {
+    fn card(self) -> DeviceRecall {
+        DeviceRecall {
             header: self.header,
             reason: self.reason,
             root_cause: None,
@@ -148,6 +153,7 @@ impl Row {
         }
     }
 }
+#[cfg(feature = "fetch")]
 /// The compact search row of one native recall record.
 pub(super) fn row(row: raw::Record, problems: &mut Vec<Problem>) -> Row {
     let row = mapped(row);
@@ -158,6 +164,7 @@ pub(super) fn row(row: raw::Record, problems: &mut Vec<Problem>) -> Row {
         reason: row.value.reason,
     }
 }
+#[cfg(feature = "fetch")]
 /// An enforcement record without its recall record retains the shared identity and its own
 /// reason_for_recall, which both openFDA datasets publish (0901).
 pub(super) fn bare(class: &mut raw::Enforcement, problems: &mut Vec<Problem>) -> Row {
@@ -181,8 +188,9 @@ pub(super) fn bare(class: &mut raw::Enforcement, problems: &mut Vec<Problem>) ->
         reason,
     }
 }
+#[cfg(feature = "fetch")]
 /// A card backed only by an exact enforcement record.
-pub(super) fn enforcement_card(mut row: raw::Enforcement) -> Mapped<DeviceRecallCard> {
+pub(super) fn enforcement_card(mut row: raw::Enforcement) -> Mapped<DeviceRecall> {
     let mut problems = Vec::new();
     let mut value = bare(&mut row, &mut problems).card();
     problems.extend(enforcement(row, &mut value));
@@ -192,6 +200,7 @@ pub(super) fn enforcement_card(mut row: raw::Enforcement) -> Mapped<DeviceRecall
         problems,
     }
 }
+#[cfg(feature = "fetch")]
 /// One search row; a row without an enforcement record states no classification.
 pub(super) fn candidate(
     row: Row,
@@ -204,9 +213,11 @@ pub(super) fn candidate(
         row.value
     });
     DiagnosticCandidate::DeviceRecall {
-        header: row.header,
-        classification,
-        product_description: row.product_description,
-        reason: row.reason,
+        recall: DeviceRecallSummary {
+            header: row.header,
+            classification,
+            product_description: row.product_description,
+            reason: row.reason,
+        },
     }
 }

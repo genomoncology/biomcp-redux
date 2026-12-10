@@ -7,7 +7,7 @@ reader: A developer or agent parsing BioMCP JSON
 sidebar:
   label: Shared types
 kind: reference
-verified: 2026-12-09
+verified: 2026-12-10
 ---
 
 BioMCP 1.0.0 prints one JSON object, the reply, for each command. Every reply has the same outer fields, the **[envelope](/reference/schemas/types/)**: `schema`, `status`, `query`, `result`, `sources` and `next`. This page defines those fields and every type that more than one reply uses. Each [reply schema](/reference/schemas/) page shows a real reply and the types only that reply has.
@@ -1553,16 +1553,16 @@ Values: `de-novo-granted`.
 
 ### Reply_DeviceRecallHeader
 
-Native medical device product recall header, independent of event grouping.
+The identity of one FDA medical device product recall record, independent of event grouping.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `event_number` | [Reply_Text](#reply_text) or null | Native res_event_number. Optional. |
-| `firm` | [Reply_Text](#reply_text) or null | Native recalling_firm. Optional. |
-| `initiated` | [Reply_PartialDate](#reply_partialdate) or null | Native event_date_initiated, preserving the source day. Optional. |
-| `product_code` | [Reply_Text](#reply_text) or null | Native device category code. Optional. |
-| `recall_number` | [Reply_DeviceRecallNumber](#reply_devicerecallnumber) | Exact native product_res_number. |
-| `status` | [Reply_Text](#reply_text) or null | Native recall_status, without interpreting completion. Optional. |
+| `event_number` | [Reply_Text](#reply_text) or null | FDA's recall event number, from `res_event_number`; several product recalls can share one event. Optional. |
+| `firm` | [Reply_Text](#reply_text) or null | The firm that recalls the product, from `recalling_firm`. Optional. |
+| `initiated` | [Reply_PartialDate](#reply_partialdate) or null | Date the recall began, from `event_date_initiated`, at the day the source gives. Optional. |
+| `product_code` | [Reply_Text](#reply_text) or null | FDA's three-letter code for the device category. Optional. |
+| `recall_number` | [Reply_DeviceRecallNumber](#reply_devicerecallnumber) | FDA's product recall number, from openFDA's `product_res_number`. |
+| `status` | [Reply_Text](#reply_text) or null | FDA's status for the recall, from `recall_status`, without reading completion into it. Optional. |
 
 ### Reply_DeviceRecallNumber
 
@@ -1611,31 +1611,18 @@ One explicit exact diagnostic record source.
 
 Values: `gtr`, `who-ivd`, `fda-pma`, `fda-510k`, `fda-device-recall`.
 
-### Reply_DiagnosticLaboratory
-
-Compact native laboratory context without authorization interpretation.
-
-| Field | Type | Meaning |
-| --- | --- | --- |
-| `country` | [Reply_Text](#reply_text) or null | Native country. Optional. |
-| `id` | [Reply_Text](#reply_text) | Native laboratory identifier. |
-| `institution` | [Reply_Text](#reply_text) or null | Native institution name. Optional. |
-| `name` | [Reply_Text](#reply_text) or null | Source laboratory name, absent when the native cell is empty. Optional. |
-| `postcode` | [Reply_Text](#reply_text) or null | Native facility postcode. Optional. |
-| `state` | [Reply_Text](#reply_text) or null | Native facility state or region. Optional. |
-
 ### Reply_DiagnosticPmaHeader
 
 Compact exact PMA row identity; its native empty base cell is explicit.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `applicant` | string or null | Native applicant when supplied, including explicit empty. Optional. |
-| `decision_code` | string or null | Native decision_code when supplied, including explicit empty. Optional. |
-| `decision_date` | string or null | Native decision_date when supplied, including explicit empty. Optional. |
-| `pma_number` | [Reply_PmaNumber](#reply_pmanumber) | Native application. |
-| `supplement_number` | [Reply_PmaSupplementCell](#reply_pmasupplementcell) or null | Absent differs from explicit empty base cell. Optional. |
-| `trade_name` | string or null | Native trade_name when supplied, including explicit empty. Optional. |
+| `applicant` | string or null | Company that submitted the premarket approval application. An empty string differs from an absent value. Optional. |
+| `decision_code` | string or null | FDA code for the outcome of the submission, such as approval or withdrawal. An empty string differs from an absent value. Optional. |
+| `decision_date` | string or null | Date of the FDA's decision, in YYYY-MM-DD in openFDA. An empty string differs from an absent value. Optional. |
+| `pma_number` | [Reply_PmaNumber](#reply_pmanumber) | FDA identifier for the premarket approval application. |
+| `supplement_number` | [Reply_PmaSupplementCell](#reply_pmasupplementcell) or null | Supplement number reported by FDA. A blank value identifies the base application and an absent value means the field was omitted. Optional. |
+| `trade_name` | string or null | Proprietary or brand name under which the device is marketed. An empty string differs from an absent value. Optional. |
 | `url` | [Reply_Text](#reply_text) | Exact source record URL. |
 
 ### Reply_DiagnosticSearch
@@ -2737,12 +2724,25 @@ Small resolved GTR candidate; broad gene and condition arrays stay off the heade
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `gene_count` | integer or null | Distinct symbols in the native genes cell: 1 is a single-gene test, hundreds an exome-scale one. Optional. |
-| `id` | [Reply_GtrTestId](#reply_gtrtestid) | Complete source accession and version. |
-| `laboratory` | [Reply_DiagnosticLaboratory](#reply_diagnosticlaboratory) or null | Native laboratory context. Optional. |
-| `method_categories` | list of [Reply_Text](#reply_text) | Native method categories in source order, such as deletion/duplication analysis. Optional. |
-| `name` | [Reply_Text](#reply_text) or null | Native test name, absent when the cell is empty. Optional. |
-| `specimens` | list of [Reply_Text](#reply_text) | Specimen types in source order from GTR's XML release `gtr_ftp.xml.gz`, for this exact accession and version; absent when it lists none. Optional. |
+| `id` | [Reply_GtrTestId](#reply_gtrtestid) | Complete accession and version, from the report's `test_accession_ver`. |
+| `laboratory` | [Reply_GtrLaboratory](#reply_gtrlaboratory) or null | The laboratory that offers the test; absent when the row gives no laboratory identifier. Optional. |
+| `method_categories` | list of [Reply_Text](#reply_text) | Test method categories in source order, such as deletion/duplication analysis, from the `method_categories` cell; empty entries are left out. Optional. |
+| `name` | [Reply_Text](#reply_text) or null | The laboratory's name for the test, from `lab_test_name`; absent when the cell is empty. Optional. |
+| `specimens` | list of [Reply_Text](#reply_text) | Specimen types in source order from GTR's XML release for this exact accession and version; empty when it lists none. Optional. |
 | `url` | [Reply_Text](#reply_text) | Source record URL. |
+
+### Reply_GtrLaboratory
+
+The laboratory a GTR test-version row names: its identifier, name, institution and facility location.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `country` | [Reply_Text](#reply_text) or null | Country in which the facility operates, from `facility_country`; absent when the cell is empty. Optional. |
+| `id` | [Reply_Text](#reply_text) | GTR's laboratory identifier, from `lab_id`. |
+| `institution` | [Reply_Text](#reply_text) or null | Institution associated with the laboratory, from `name_of_institution`; absent when the cell is empty. Optional. |
+| `name` | [Reply_Text](#reply_text) or null | Name of the laboratory, from `name_of_laboratory`; absent when the cell is empty. Optional. |
+| `postcode` | [Reply_Text](#reply_text) or null | Postal code of the facility, from `facility_postcode`; absent when the cell is empty. Optional. |
+| `state` | [Reply_Text](#reply_text) or null | State or province of the laboratory's facility, from `facility_state`; absent when the cell is empty. Optional. |
 
 ### Reply_GtrMethod
 

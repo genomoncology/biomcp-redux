@@ -1,6 +1,7 @@
 # 1444 — Family B uses BioData: diagnostics
 
-Status: OPEN.
+Status: COMPLETE.
+Landed: bfa017c5ff4e6a401e81fc9bdb3d2b339bb9b934
 
 ## Outcome
 
@@ -29,3 +30,10 @@ Only the "Core half" of the paragraph above is this ticket; the BioData half is 
 - Proof: the content-type ratchet with this family's pending list at `max: 0`; `make schema-generate` leaves no diff after commit; the family's cases; `cargo run -p biodata-convert-example` for each new function; the fast check through `relay ticket check` (the lander runs the landing gate once per wave). While developing, the branch pins BioData at the paired ticket's branch commit; the lander re-pins core main once per wave.
 
 Depends on: biodata-public/0034
+
+## Notes
+
+- BioData records now carry the reply content. `GtrHeader` (adds `gene_count`, `url`), `GtrCard` (adds `xml_release_url` and the sections), `DiagnosticPmaHeader` (adds `url`), `DiagnosticClearance` (adds `decision_reading`), `DiagnosticCandidate` (one BioData summary per source variant) and `CompanionDiagnosticRow` (adds `biomarker_negated` and the BioMCP-owned links) stay as wrappers. Each flattens its BioData record and is listed in the ratchet's wrapper file with a reason. `DeviceRecallCard`, `DiagnosticLaboratory`, `DiagnosticPmaRegulatory`, the GTR status, address and certification types, the GTR relation rows and the companion shared cells are deleted. BioData's records replace them.
+- JSON field names and values are unchanged. In two places the key order shifts, because BioMCP's own fields now follow the flattened record: `gene_count` comes after `specimens` in GTR rows, and `decision_reading` comes last in 510(k) rows. Markdown sorts its keys, so it does not change.
+- The GTR adapter decodes the report into a private `VersionRow` under the native column names. BioData's `GtrTestVersion` uses the reply names (BioData decision 3).
+- Public conversions: `gtr::to_test_versions`, `fda_pma::to_submissions`, `fda_510k::to_clearances`, `fda_device_recall::to_recalls` and `fda_cdx::to_relations`. Each one builds without the fetch feature and has an arm in the convert example.

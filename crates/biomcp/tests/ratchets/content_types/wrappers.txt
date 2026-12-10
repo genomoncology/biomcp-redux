@@ -76,19 +76,29 @@ crates/biomcp-adapters/src/faers/search.rs::Page | adapter-result | seeded: an a
 crates/biomcp-adapters/src/faers/search.rs::SearchResult | adapter-result | seeded: an adapter result or an exposed decode row
 crates/biomcp-adapters/src/faers/suspect.rs::CandidateCap | adapter-result | seeded: an adapter result or an exposed decode row
 crates/biomcp-adapters/src/fda_510k/counts.rs::ProductCodes | adapter-result | seeded: an adapter result or an exposed decode row
+crates/biomcp-adapters/src/fda_510k/counts.rs::ProductCodes.limit_reached | whether openFDA returned its most count terms, so more codes may exist: paging state of BioMCP's count request
+crates/biomcp-adapters/src/fda_510k/counts.rs::ProductCodes.without_product_code | records BioMCP totals from the count terms that hold no product code: an aggregate
 crates/biomcp-adapters/src/fda_510k/mod.rs::Failure | adapter-result | seeded: an adapter result or an exposed decode row
+crates/biomcp-adapters/src/fda_510k/mod.rs::Failure.identity_conflict | whether the reply named another exact identity than the one asked: a reply status
 crates/biomcp-adapters/src/fda_cdx/search.rs::Search | adapter-result | seeded: an adapter result or an exposed decode row
 crates/biomcp-adapters/src/fda_device_recall/exact.rs::Failure | adapter-result | seeded: an adapter result or an exposed decode row
+crates/biomcp-adapters/src/fda_device_recall/exact.rs::Failure.identity_field | the native field whose identity conflicted with the request: a reply status
 crates/biomcp-adapters/src/fda_device_recall/mod.rs::Page | adapter-result | seeded: an adapter result or an exposed decode row
+crates/biomcp-adapters/src/fda_device_recall/mod.rs::Page.consumed | native records the page read, declined ones included, so the next page starts after them: paging
+crates/biomcp-adapters/src/fda_device_recall/mod.rs::Page.unmatched | rows BioMCP found without a record in the joined openFDA dataset: an aggregate
 crates/biomcp-adapters/src/fda_drug_recall/mod.rs::Failure | adapter-result | seeded: an adapter result or an exposed decode row
 crates/biomcp-adapters/src/fda_drug_recall/mod.rs::Page | adapter-result | seeded: an adapter result or an exposed decode row
 crates/biomcp-adapters/src/fda_dsc/read.rs::Communications | adapter-result | seeded: an adapter result or an exposed decode row
 crates/biomcp-adapters/src/fda_dsc/seed.rs::SearchRow | adapter-result | seeded: an adapter result or an exposed decode row
 crates/biomcp-adapters/src/fda_pma/detail.rs::Records | adapter-result | seeded: an adapter result or an exposed decode row
+crates/biomcp-adapters/src/fda_pma/detail.rs::Records.identity_conflict | the native field whose identity conflicted with the request: a reply status
+crates/biomcp-adapters/src/fda_pma/detail.rs::Records.revision_gap | why the publisher dates could not establish one release for BioMCP's detail reads: a reply status
+crates/biomcp-adapters/src/fda_pma/detail.rs::Records.supplement_total | the total of an already paged supplement collection: paging
 crates/biomcp-adapters/src/fda_signals/read.rs::Signals | adapter-result | seeded: an adapter result or an exposed decode row
 crates/biomcp-adapters/src/fda_withdrawals.rs::Withdrawals | adapter-result | seeded: an adapter result or an exposed decode row
 crates/biomcp-adapters/src/gnomad/mod.rs::GeneConstraint | adapter-result | seeded: an adapter result or an exposed decode row
 crates/biomcp-adapters/src/gtr/get.rs::Accession | adapter-result | seeded: an adapter result or an exposed decode row
+crates/biomcp-adapters/src/gtr/get.rs::Accession.Historical.revision | the local snapshot revision holding the historical version: source identity
 crates/biomcp-adapters/src/gtr/get.rs::Record | adapter-result | seeded: an adapter result or an exposed decode row
 crates/biomcp-adapters/src/gtr/search.rs::Search | adapter-result | seeded: an adapter result or an exposed decode row
 crates/biomcp-adapters/src/gwas/get.rs::Rows | adapter-result | seeded: an adapter result or an exposed decode row
@@ -647,19 +657,28 @@ crates/biomcp-types/src/response/biomarker.rs::BiomarkerResult | section-holder 
 crates/biomcp-types/src/response/catalog.rs::SchemaCatalog | local | seeded: local store, keys, health, help, schema catalog, PDF text
 crates/biomcp-types/src/response/catalog.rs::SchemaEntry | local | seeded: local store, keys, health, help, schema catalog, PDF text
 crates/biomcp-types/src/response/diagnostic.rs::DecisionReading | match | a match class or state BioMCP assigns
+crates/biomcp-types/src/response/diagnostic.rs::DiagnosticCandidate | section-holder | one search row: a BioData record or BioMCP header with its match and identity status
 crates/biomcp-types/src/response/diagnostic.rs::DiagnosticCard | section-holder | seeded: reply card, page, section or computed aggregate
+crates/biomcp-types/src/response/diagnostic.rs::DiagnosticClearance | section-holder | the BioData 510(k) clearance with BioMCP's decision reading
 crates/biomcp-types/src/response/diagnostic.rs::DiagnosticCompanion | section-holder | declared by a local macro: a page or section of rows
 crates/biomcp-types/src/response/diagnostic.rs::DiagnosticCountUnit | match | seeded: BioMCP vocabulary (match class, state, unit, order)
 crates/biomcp-types/src/response/diagnostic.rs::DiagnosticMethods | section-holder | declared by a local macro: a page or section of rows
 crates/biomcp-types/src/response/diagnostic.rs::DiagnosticPage | section-holder | declared by a local macro: a page or section of rows
 crates/biomcp-types/src/response/diagnostic.rs::DiagnosticPmaCard | section-holder | seeded: reply card, page, section or computed aggregate
+crates/biomcp-types/src/response/diagnostic.rs::DiagnosticPmaHeader | section-holder | the BioData PMA submission header with BioMCP's record link
 crates/biomcp-types/src/response/diagnostic.rs::DiagnosticRegulatory | section-holder | declared by a local macro: a page or section of rows
 crates/biomcp-types/src/response/diagnostic.rs::DiagnosticRegulatoryField | match | seeded: BioMCP vocabulary (match class, state, unit, order)
 crates/biomcp-types/src/response/diagnostic.rs::DiagnosticRegulatoryFragment | section-holder | seeded: reply card, page, section or computed aggregate
 crates/biomcp-types/src/response/diagnostic.rs::DiagnosticSummary | section-holder | seeded: reply card, page, section or computed aggregate
 crates/biomcp-types/src/response/diagnostic.rs::DiagnosticSupplements | section-holder | declared by a local macro: a page or section of rows
+crates/biomcp-types/src/response/diagnostic.rs::GtrCard | section-holder | the BioData GTR test details with BioMCP's header, the release file it read and its sections
+crates/biomcp-types/src/response/diagnostic.rs::GtrCard.xml_release_url | the GTR release file BioMCP read the XML fields from: source identity
+crates/biomcp-types/src/response/diagnostic.rs::GtrHeader | section-holder | the BioData GTR test header with BioMCP's gene count and record link
+crates/biomcp-types/src/response/diagnostic.rs::GtrHeader.gene_count | distinct symbols BioMCP counts in the version's genes cell: an aggregate
 crates/biomcp-types/src/response/diagnostic.rs::GtrNameMatch | match | seeded: BioMCP vocabulary (match class, state, unit, order)
 crates/biomcp-types/src/response/diagnostic_companion.rs::CompanionColumn | match | seeded: BioMCP vocabulary (match class, state, unit, order)
+crates/biomcp-types/src/response/diagnostic_companion.rs::CompanionDiagnosticRow | section-holder | one companion table row: BioData cell text and links with BioMCP's match fields
+crates/biomcp-types/src/response/diagnostic_companion.rs::CompanionDiagnosticRow.Individual.biomarker_negated | whether the biomarker cell names the asked biomarker only as "Not NAME": a match BioMCP reads for --biomarker
 crates/biomcp-types/src/response/diagnostic_companion.rs::CompanionMatch | match | seeded: BioMCP vocabulary (match class, state, unit, order)
 crates/biomcp-types/src/response/diagnostic_companion.rs::CompanionOwned | section-holder | seeded: reply card, page, section or computed aggregate
 crates/biomcp-types/src/response/diagnostic_counts.rs::DiagnosticProductCodeCount | aggregate | a total BioMCP computes from its own searches

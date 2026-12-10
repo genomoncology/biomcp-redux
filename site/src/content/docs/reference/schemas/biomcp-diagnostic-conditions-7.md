@@ -7,7 +7,7 @@ reader: A developer or agent parsing BioMCP JSON
 sidebar:
   label: biomcp.diagnostic-conditions/7
 kind: reference
-verified: 2026-12-04
+verified: 2026-12-10
 ---
 
 BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp get diagnostic`](/reference/commands/get-diagnostic/) replies with `schema` set to `biomcp.diagnostic-conditions/7`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
@@ -28,35 +28,35 @@ A field marked Optional, or optional in a list of forms, can be missing from a r
 | --- | --- | --- |
 | `count_unit` | [Reply_DiagnosticCountUnit](/reference/schemas/types/#reply_diagnosticcountunit) or null | Exact meaning of the envelope total; supplied by the owning source command. Optional. |
 | `distinct_id_total` | integer or null | Distinct complete native IDs across the selected relation collection. Optional. |
-| `items` | list of [Reply_DiagnosticConditionRow](#reply_diagnosticconditionrow) | Complete source-owned rows in native order; envelope totals count native rows. Optional. |
+| `items` | list of [Reply_GtrConditionRow](#reply_gtrconditionrow) | Complete source-owned rows in native order; envelope totals count native rows. Optional. |
 | `test_id` | [Reply_GtrTestId](/reference/schemas/types/#reply_gtrtestid) | Exact owning test accession and version for every row. |
 
 ### Other types in this reply
 
-2 more types appear only in this reply: [Reply_DiagnosticConditionReference](#reply_diagnosticconditionreference), [Reply_DiagnosticConditionRow](#reply_diagnosticconditionrow). Open the list below to read their fields.
+2 more types appear only in this reply: [Reply_GtrConditionMention](#reply_gtrconditionmention), [Reply_GtrConditionRow](#reply_gtrconditionrow). Open the list below to read their fields.
 
 <details>
 <summary>Fields of the 2 other types</summary>
 
-### Reply_DiagnosticConditionReference
+### Reply_GtrConditionMention
 
-A condition from the relation report or the exact version's list of labels.
-
-| Field | Type | Meaning |
-| --- | --- | --- |
-| `id` | [Reply_Curie](/reference/schemas/types/#reply_curie) | Native MedGen identity, when the relation report supplies it. Optional. |
-| `label` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Native source label. Optional. |
-
-### Reply_DiagnosticConditionRow
-
-Native condition relation from the reply's test.
+A condition named for a GTR test version: its MedGen identifier when the relation report gives one, and its label.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `condition` | [Reply_DiagnosticConditionReference](#reply_diagnosticconditionreference) | Source-given condition identity or label. |
-| `mim_number` | string | Native MIM cell, including empty. |
-| `snomed_ct_id` | string | Native SNOMED CT cell, including empty. |
-| `test_type` | [Reply_GtrTestType](/reference/schemas/types/#reply_gtrtesttype) or null | Native source test type. Optional. |
+| `id` | [Reply_Curie](/reference/schemas/types/#reply_curie) | MedGen identifier from the relation report; absent for a condition named only by the version's list of labels. Optional. |
+| `label` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Label for the condition, when the source gives one. Optional. |
+
+### Reply_GtrConditionRow
+
+One condition listed for a GTR test version, without the version's identifier. A condition named only by the version's own list of labels has no MedGen identifier.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `condition` | [Reply_GtrConditionMention](#reply_gtrconditionmention) | The condition's MedGen identifier, when given, and its label. |
+| `mim_number` | string | Mendelian Inheritance in Man identifier cell, which can be blank. |
+| `snomed_ct_id` | string | SNOMED CT identifier for the condition, including a blank cell. |
+| `test_type` | [Reply_GtrTestType](/reference/schemas/types/#reply_gtrtesttype) or null | Test category reported on the condition row. Optional. |
 
 </details>
 

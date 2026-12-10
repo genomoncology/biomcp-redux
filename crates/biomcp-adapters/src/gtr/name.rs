@@ -1,11 +1,11 @@
 //! GTR test-name and condition-name matching, ignoring letter case and name hyphens, with optional
 //! query spaces and hyphens, over the whole pinned version report, before counts and paging.
 use super::{bundle, map, raw::Native};
-use biodata::{GtrTestId, GtrTestVersion};
+use biodata::GtrTestId;
 use biomcp_fetch::{BundleInfo, Find, KeyKind, Leg, RequestError};
 use biomcp_types::{DiagnosticCandidate, DiagnosticSearch, GtrNameMatch, Problem};
 use std::collections::HashMap;
-type Version = Box<GtrTestVersion>;
+type Version = Box<super::raw::VersionRow>;
 
 /// Hyphens, which a name never needs to match: "Non-small" meets "Nonsmall".
 fn hyphen(c: char) -> bool {

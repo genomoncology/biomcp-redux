@@ -1,7 +1,9 @@
 use biodata::{
     CompanionDiagnosticRelation, CompanionGroupCells, CompanionIndividualCells, DiagnosticCell,
 };
-use biomcp_fetch::{BadReply, KeyKind, Keys, Row, encode_bundle_row};
+use biomcp_decode::BadReply;
+#[cfg(feature = "fetch")]
+use biomcp_fetch::{KeyKind, Keys, Row, encode_bundle_row};
 use serde::{Deserialize, Serialize};
 #[derive(Debug, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
@@ -10,6 +12,7 @@ pub(super) struct Native {
     pub device_conflict: bool,
     pub drug_conflict: bool,
 }
+#[cfg(feature = "fetch")]
 impl Row for Native {
     fn decode_document(body: &[u8]) -> Result<Vec<String>, BadReply> {
         let tables = super::html::decode(body)?;
@@ -52,7 +55,11 @@ impl Row for Native {
         }
     }
 }
-fn native(table: usize, index: usize, cells: Vec<DiagnosticCell>) -> Result<Native, BadReply> {
+pub(super) fn native(
+    table: usize,
+    index: usize,
+    cells: Vec<DiagnosticCell>,
+) -> Result<Native, BadReply> {
     let index = u32::try_from(index).map_err(|_| BadReply)?;
     let (device, drug) = match cells.as_slice() {
         [_, _, drug, _, _, device] if table == 0 => (device, drug),

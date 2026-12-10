@@ -90,61 +90,6 @@
       "pattern": "^[A-Za-z0-9_.-]+:[^:/\\x09-\\x0d\\x20\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\x00-\\x1f\\x7f-\\x9f][^:\\x09-\\x0d\\x20\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\x00-\\x1f\\x7f-\\x9f]*$",
       "type": "string"
     },
-    "Reply_DiagnosticConditionReference": {
-      "description": "A condition from the relation report or the exact version's list of labels.",
-      "properties": {
-        "id": {
-          "$ref": "#/$defs/Reply_Curie",
-          "description": "Native MedGen identity, when the relation report supplies it."
-        },
-        "label": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Reply_Text"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "Native source label."
-        }
-      },
-      "type": "object"
-    },
-    "Reply_DiagnosticConditionRow": {
-      "description": "Native condition relation from the reply's test.",
-      "properties": {
-        "condition": {
-          "$ref": "#/$defs/Reply_DiagnosticConditionReference",
-          "description": "Source-given condition identity or label."
-        },
-        "mim_number": {
-          "description": "Native MIM cell, including empty.",
-          "type": "string"
-        },
-        "snomed_ct_id": {
-          "description": "Native SNOMED CT cell, including empty.",
-          "type": "string"
-        },
-        "test_type": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Reply_GtrTestType"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "Native source test type."
-        }
-      },
-      "required": [
-        "condition",
-        "mim_number",
-        "snomed_ct_id"
-      ],
-      "type": "object"
-    },
     "Reply_DiagnosticConditions": {
       "description": "Native GTR condition rows without ontology or clinical conversion.",
       "properties": {
@@ -172,7 +117,7 @@
           "default": [],
           "description": "Complete source-owned rows in native order; envelope totals count native rows.",
           "items": {
-            "$ref": "#/$defs/Reply_DiagnosticConditionRow"
+            "$ref": "#/$defs/Reply_GtrConditionRow"
           },
           "type": "array"
         },
@@ -299,6 +244,61 @@
         "Selected PMA submission statement; one fragment per page.",
         "PMA base application supplement headers; five per page."
       ]
+    },
+    "Reply_GtrConditionMention": {
+      "description": "A condition named for a GTR test version: its MedGen identifier when the relation report gives one, and its label.",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Reply_Curie",
+          "description": "MedGen identifier from the relation report; absent for a condition named only by the version's list of labels."
+        },
+        "label": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_Text"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Label for the condition, when the source gives one."
+        }
+      },
+      "type": "object"
+    },
+    "Reply_GtrConditionRow": {
+      "description": "One condition listed for a GTR test version, without the version's identifier. A condition named only by the version's own list of labels has no MedGen identifier.",
+      "properties": {
+        "condition": {
+          "$ref": "#/$defs/Reply_GtrConditionMention",
+          "description": "The condition's MedGen identifier, when given, and its label."
+        },
+        "mim_number": {
+          "description": "Mendelian Inheritance in Man identifier cell, which can be blank.",
+          "type": "string"
+        },
+        "snomed_ct_id": {
+          "description": "SNOMED CT identifier for the condition, including a blank cell.",
+          "type": "string"
+        },
+        "test_type": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_GtrTestType"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Test category reported on the condition row."
+        }
+      },
+      "required": [
+        "condition",
+        "mim_number",
+        "snomed_ct_id"
+      ],
+      "type": "object"
     },
     "Reply_GtrTestId": {
       "description": "Complete native GTR accession and positive version.",

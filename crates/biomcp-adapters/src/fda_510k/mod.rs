@@ -1,6 +1,18 @@
 //! Exact native 510(k) identity is checked before ordinary cache admission.
-use biomcp_fetch::{Input, Read};
 mod raw;
+
+/// Turn a saved openFDA 510(k) reply (`/device/510k.json`) into its BioData clearances, in page
+/// order, with no network; a no-match reply has none. The page must hold every row its reported
+/// window promises, and BioMCP's 510(k) rows hold the same clearance with its decision reading.
+pub fn to_clearances(reply: &[u8]) -> Result<Vec<biodata::DeviceClearance>, crate::ConvertError> {
+    Ok(crate::openfda::rows::<raw::Record>(reply)?
+        .into_iter()
+        .map(|row| row.clearance().value)
+        .collect())
+}
+
+fetch! {
+use biomcp_fetch::{Input, Read};
 use biomcp_fetch::{Arg, BadReply, Freshness, Leg, RequestError, SourceSpec};
 use biomcp_types::{DiagnosticClearance, DiagnosticGet, Source};
 use std::time::Duration;
@@ -94,3 +106,4 @@ mod counts;
 pub use counts::{CODE_LIMIT, ProductCodes, product_codes};
 
 pub use crate::device_search::Page as SearchPage;
+}
