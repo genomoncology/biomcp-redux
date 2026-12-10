@@ -4,7 +4,7 @@ Status: OPEN.
 
 ## Outcome
 
-Each gene-section source has a public conversion function that turns the source's raw reply into its BioData record without the fetch layer: ClinGen, GenCC, gnomAD constraint, OncoKB gene, CIViC gene and HGNC withdrawn genes, joining HPA (added in ticket 1446).
+Each gene-section source has a public conversion function that turns the source's raw reply into its BioData record without the fetch layer: ClinGen, GenCC, gnomAD constraint, OncoKB gene, CIViC gene and HGNC withdrawn genes, joining HPA (added in ticket 1446); and the same for family F's HPO, Monarch and WikiPathways (left out of ticket 1448 with reasons in its ticket file; its reviewer judged Monarch's reason the weakest).
 
 ## Why
 
