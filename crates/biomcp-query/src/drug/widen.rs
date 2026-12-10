@@ -206,11 +206,14 @@ pub(super) fn finish<S>(query: &DrugSearch, saved: Saved<S>, searched: &str, out
     out.problems.extend(saved.problems);
 }
 
-/// The label search itself answered; optional name lookup deadlines are notices only.
+/// The label search itself answered; optional name lookup deadlines are notices only. A lookup
+/// that gave names before time ran out searched more than the typed name, so it is not this
+/// case: its search says partial with the reason (1436).
 fn label_lookup_timed_out<S>(query: &DrugSearch, saved: &Saved<S>, out: &Outcome) -> bool {
     use biomcp_types::{DrugSource, Reason, Status};
     query.source() == DrugSource::OpenfdaLabel
         && out.status() == Status::Complete
+        && saved.names.len() <= 1
         && !saved.sources.is_empty()
         && saved
             .sources

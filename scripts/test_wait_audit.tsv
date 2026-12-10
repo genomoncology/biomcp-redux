@@ -264,6 +264,7 @@ scripts/reach_census_common.py	2	sleep(RETRY_WAIT	tool policy: spaces public req
 scripts/reach_census_common.py	1	timeout=30	tool policy: spaces public requests and their retries and bounds source replies
 scripts/fda_signals_archive_capture.py	1	timeout=15	tool policy: bounds the public archive acquisition request
 scripts/fda_signals_archive_capture.py	1	sleep(1	tool policy: spaces public archive acquisition requests at one per second
+scripts/parallel_probe.py	1	wait(300	tool policy: bounds a live probe's wait for its server's replies
 scripts/probe_pmc_oa.py	1	timeout=15	tool policy: bounds each live public probe by the PMC OA source deadline
 scripts/source_capture.py	1	timeout=plan['deadline_seconds'] + 2	tool policy: keeps the user-supplied acquisition deadline and source request spacing
 scripts/source_capture.py	1	'--max-time' str(plan['deadline_seconds'])	tool policy: keeps the user-supplied acquisition deadline and source request spacing

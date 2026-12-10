@@ -149,6 +149,7 @@ pub(crate) fn resolve<'a>(
                 let mut listed = kept.names.clone();
                 listed.sort_by_key(lowered);
                 record_evidence(out, evidence, input, &listed, message);
+                failed.extend(record_read_timed_out(guessed));
                 retain_unfinished(out, failed);
                 out.problems.extend(problems);
                 return Resolved {
@@ -168,6 +169,17 @@ pub(crate) fn resolve<'a>(
         }
     }
     unexpanded(out, input, (failed, ambiguous), guessed.or(disabled))
+}
+
+/// MyChem's row for a record read that ran out of time while the phrase read gave the names: the
+/// reply says partial because of that read, so MyChem's row says so too, not `ok` (1436).
+fn record_read_timed_out(guessed: Option<&str>) -> Option<SourceOutcome> {
+    (guessed == Some(GUESSED)).then(|| {
+        biomcp_adapters::registry::outcome(
+            DrugSource::Mychem.source(),
+            SourceStatus::Failed(Some(Reason::DeadlineExceeded)),
+        )
+    })
 }
 
 /// Why MyChem's record read failed, when MyChem itself failed, as against a reply too long to
@@ -453,18 +465,40 @@ fn retain_unfinished(out: &mut Outcome, mut evidence: Vec<SourceOutcome>) {
     retain_evidence(out, evidence);
 }
 
+/// Keep one row per source. A source that answered one read and left another unfinished, as
+/// MyChem does when its record read runs out of time and its copy of ChEMBL still answers, or
+/// when a second name's lookup starts with no time left, shows the unfinished read, whichever
+/// came first, so a reply never lists one source as both answered and skipped (1436).
 fn retain_evidence(out: &mut Outcome, evidence: Vec<SourceOutcome>) {
     for source in evidence {
-        // MyChem can leave one lookup unfinished and still supply names through ChEMBL.
-        if let Some(existing) = out
-            .sources
-            .iter_mut()
-            .find(|s| s.source == source.source && s.status() == source.status())
-        {
-            status::retain_source_state(existing, &source);
-        } else {
+        let Some(existing) = out.sources.iter_mut().find(|s| s.source == source.source) else {
             out.sources.push(source);
+            continue;
+        };
+        let worse = unsettled(source.state) > unsettled(existing.state);
+        if let Some(version) = &source.registry_version {
+            existing.registry_version = Some(version.clone());
         }
+        for notice in &source.notices {
+            if !existing.notices.contains(notice) {
+                existing.notices.push(notice.clone());
+            }
+        }
+        if worse {
+            existing.set_status(source.status());
+        }
+    }
+}
+
+/// How far a lookup row is from settling its read: an answer, stale data, a source still
+/// syncing, a read skipped, then a read that failed.
+fn unsettled(state: SourceState) -> u8 {
+    match state {
+        SourceState::Stale => 1,
+        SourceState::Syncing => 2,
+        SourceState::Skipped => 3,
+        SourceState::Failed => 4,
+        _ => 0,
     }
 }
 

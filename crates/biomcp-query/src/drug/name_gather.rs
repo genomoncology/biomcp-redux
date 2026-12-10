@@ -41,17 +41,22 @@ pub(crate) fn gather<'a, 'q>(
         for input in inputs {
             let found = resolve(cx, input, &mut out, lookup, openfda);
             failed |= found.failed;
-            unsettled.extend(found.unsettled.map(str::to_owned));
+            let mut note = found.unsettled;
             left_out.extend(found.left_out);
             let mut stated = found.names;
             // A brand states its salt form and a generic its molecule, so each also takes the
             // other form's names; Gleevec and imatinib search the same set (1405).
             if let Some(molecule) = molecule_form(input, &stated) {
-                let more = resolve(cx, &molecule, &mut out, lookup, openfda);
+                let more = molecule_names(cx, &molecule, &mut out, lookup);
+                if more.failed {
+                    failed = true;
+                    note = note.or(more.unsettled);
+                }
                 left_out.extend(more.left_out);
                 stated.extend(super::search_names::stated(vec![molecule]));
                 stated.extend(more.names);
             }
+            unsettled.extend(note.map(str::to_owned));
             for name in stated {
                 if names
                     .iter()
@@ -81,6 +86,35 @@ pub(crate) fn gather<'a, 'q>(
         left_out,
         failed,
     }
+}
+
+/// The salt form's molecule's own names. When the lookup's share is already spent, no read is
+/// started: the molecule name is still searched, and the search says partial because the name
+/// lookup ran out of time, rather than listing every name source a second time as skipped
+/// beside the rows that answered (1436). A molecule lookup that does not finish says so the same
+/// way, since the names searched came from the typed name's own source.
+fn molecule_names<'a>(
+    cx: &Ctx<'a>,
+    molecule: &Text,
+    out: &mut Outcome,
+    lookup: &mut Deadline<'a>,
+) -> Resolved {
+    if lookup.remaining().is_zero() {
+        return Resolved {
+            failed: true,
+            unsettled: Some(super::search_names::GUESSED),
+            ..Resolved::default()
+        };
+    }
+    let mut more = resolve(cx, molecule, out, lookup, openfda);
+    if more.failed {
+        more.unsettled = Some(if lookup.remaining().is_zero() {
+            super::search_names::GUESSED
+        } else {
+            super::resolver::UNREAD
+        });
+    }
+    more
 }
 
 /// The one salt and ester word list (1420), which Drugs@FDA and label generic-name matching
@@ -190,12 +224,13 @@ pub(super) fn unexpanded(
 ) -> Resolved {
     let typed = vec![input.clone()];
     if !failed.is_empty() || (guessed.is_some() && ambiguous.is_none()) {
-        if failed.is_empty() {
-            // The phrase read settled nothing either; the record read's row carries the notice.
-            failed.push(biomcp_adapters::registry::outcome(
-                DrugSource::Mychem.source(),
-                SourceStatus::Failed(guessed.map(super::resolver::guess_reason)),
-            ));
+        // The phrase read settled nothing either, or a later source ran out of time after the
+        // record read did; MyChem's row carries the record read's reason, first (1436).
+        let timed_out = guessed == Some(super::search_names::GUESSED);
+        let mychem = DrugSource::Mychem.source();
+        if failed.is_empty() || (timed_out && !failed.iter().any(|row| row.source == mychem)) {
+            let row = SourceStatus::Failed(guessed.map(super::resolver::guess_reason));
+            failed.insert(0, biomcp_adapters::registry::outcome(mychem, row));
         }
         skip_failed(&mut failed);
         let off = guessed == Some(super::resolver::DISABLED) && ambiguous.is_none();

@@ -1,0 +1,23 @@
+{
+  "method": "GET",
+  "source": "openfda-label",
+  "url": "https://api.fda.gov/drug/label.json?search=openfda.brand_name.exact%3A%22MELPHALAN%20FLUFENAMIDE%20HYDROCHLORIDE%22%20OR%20openfda.generic_name.exact%3A%22MELPHALAN%20FLUFENAMIDE%20HYDROCHLORIDE%22%20OR%20openfda.brand_name.exact%3A%22Melphalan%20Flufenamide%20Hydrochloride%22%20OR%20openfda.generic_name.exact%3A%22Melphalan%20Flufenamide%20Hydrochloride%22%20OR%20openfda.brand_name.exact%3A%22Melphalan%20flufenamide%20hydrochloride%22%20OR%20openfda.generic_name.exact%3A%22Melphalan%20flufenamide%20hydrochloride%22%20OR%20openfda.brand_name.exact%3A%22melphalan%20flufenamide%20hydrochloride%22%20OR%20openfda.generic_name.exact%3A%22melphalan%20flufenamide%20hydrochloride%22%20OR%20openfda.brand_name.exact%3A%22CK%201535%22%20OR%20openfda.generic_name.exact%3A%22CK%201535%22%20OR%20openfda.brand_name.exact%3A%22Ck%201535%22%20OR%20openfda.generic_name.exact%3A%22Ck%201535%22%20OR%20openfda.brand_name.exact%3A%22ck%201535%22%20OR%20openfda.generic_name.exact%3A%22ck%201535%22%20OR%20openfda.brand_name.exact%3A%22CK-1535%22%20OR%20openfda.generic_name.exact%3A%22CK-1535%22%20OR%20openfda.brand_name.exact%3A%22Ck-1535%22%20OR%20openfda.generic_name.exact%3A%22Ck-1535%22%20OR%20openfda.brand_name.exact%3A%22ck-1535%22%20OR%20openfda.generic_name.exact%3A%22ck-1535%22%20OR%20openfda.brand_name.exact%3A%22PEPAXTI%22%20OR%20openfda.generic_name.exact%3A%22PEPAXTI%22%20OR%20openfda.brand_name.exact%3A%22Pepaxti%22%20OR%20openfda.generic_name.exact%3A%22Pepaxti%22%20OR%20openfda.brand_name.exact%3A%22pepaxti%22%20OR%20openfda.generic_name.exact%3A%22pepaxti%22%20OR%20openfda.brand_name.exact%3A%22PEPAXTO%22%20OR%20openfda.generic_name.exact%3A%22PEPAXTO%22%20OR%20openfda.brand_name.exact%3A%22Pepaxto%22%20OR%20openfda.generic_name.exact%3A%22Pepaxto%22%20OR%20openfda.brand_name.exact%3A%22pepaxto%22%20OR%20openfda.generic_name.exact%3A%22pepaxto%22%20OR%20openfda.brand_name.exact%3A%22MELFLUFEN%22%20OR%20openfda.generic_name.exact%3A%22MELFLUFEN%22%20OR%20openfda.brand_name.exact%3A%22Melflufen%22%20OR%20openfda.generic_name.exact%3A%22Melflufen%22%20OR%20openfda.brand_name.exact%3A%22melflufen%22%20OR%20openfda.generic_name.exact%3A%22melflufen%22%20OR%20openfda.brand_name.exact%3A%22J1%20HYDROCHLORIDE%22%20OR%20openfda.generic_name.exact%3A%22J1%20HYDROCHLORIDE%22%20OR%20openfda.brand_name.exact%3A%22J1%20Hydrochloride%22%20OR%20openfda.generic_name.exact%3A%22J1%20Hydrochloride%22%20OR%20openfda.brand_name.exact%3A%22J1%20hydrochloride%22%20OR%20openfda.generic_name.exact%3A%22J1%20hydrochloride%22%20OR%20openfda.brand_name.exact%3A%22j1%20hydrochloride%22%20OR%20openfda.generic_name.exact%3A%22j1%20hydrochloride%22%20OR%20openfda.brand_name.exact%3A%22J-1%20HYDROCHLORIDE%22%20OR%20openfda.generic_name.exact%3A%22J-1%20HYDROCHLORIDE%22%20OR%20openfda.brand_name.exact%3A%22J-1%20Hydrochloride%22%20OR%20openfda.generic_name.exact%3A%22J-1%20Hydrochloride%22%20OR%20openfda.brand_name.exact%3A%22J-1%20hydrochloride%22%20OR%20openfda.generic_name.exact%3A%22J-1%20hydrochloride%22%20OR%20openfda.brand_name.exact%3A%22j-1%20hydrochloride%22%20OR%20openfda.generic_name.exact%3A%22j-1%20hydrochloride%22%20OR%20openfda.brand_name.exact%3A%22MELFLUFEN%20HYDROCHLORIDE%22%20OR%20openfda.generic_name.exact%3A%22MELFLUFEN%20HYDROCHLORIDE%22%20OR%20openfda.brand_name.exact%3A%22Melflufen%20Hydrochloride%22%20OR%20openfda.generic_name.exact%3A%22Melflufen%20Hydrochloride%22%20OR%20openfda.brand_name.exact%3A%22Melflufen%20hydrochloride%22%20OR%20openfda.generic_name.exact%3A%22Melflufen%20hydrochloride%22%20OR%20openfda.brand_name.exact%3A%22melflufen%20hydrochloride%22%20OR%20openfda.generic_name.exact%3A%22melflufen%20hydrochloride%22%20OR%20openfda.brand_name.exact%3A%22PRODRUG%20J1%22%20OR%20openfda.generic_name.exact%3A%22PRODRUG%20J1%22%20OR%20openfda.brand_name.exact%3A%22Prodrug%20J1%22%20OR%20openfda.generic_name.exact%3A%22Prodrug%20J1%22%20OR%20openfda.brand_name.exact%3A%22Prodrug%20j1%22%20OR%20openfda.generic_name.exact%3A%22Prodrug%20j1%22%20OR%20openfda.brand_name.exact%3A%22prodrug%20j1%22%20OR%20openfda.generic_name.exact%3A%22prodrug%20j1%22&limit=10&sort=effective_time%3Adesc",
+  "exchanges": [
+    {
+      "fetched": 1796868416,
+      "status": 404,
+      "content_type": "application/json; charset=utf-8",
+      "delay_ms": 168,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {
+  "error": {
+    "code": "NOT_FOUND",
+    "message": "No matches found!"
+  }
+}
+      }
+    }
+  ]
+}

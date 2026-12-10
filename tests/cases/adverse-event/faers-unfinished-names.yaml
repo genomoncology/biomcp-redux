@@ -27,13 +27,12 @@
         "/status": "partial",
         "/page/total": 268039,
         "/incomplete/0/source": "faers",
+        "/sources/*/source": {"unique": true},
         "/sources/1/source": "mychem",
-        "/sources/1/state": "ok",
+        "/sources/1/state": "skipped",
+        "/sources/1/reason": "unavailable",
         "/sources/2/source": "chembl",
-        "/sources/2/state": "ok",
-        "/sources/3/source": "mychem",
-        "/sources/3/state": "skipped",
-        "/sources/3/reason": "unavailable"
+        "/sources/2/state": "ok"
       }
     }
   ]
