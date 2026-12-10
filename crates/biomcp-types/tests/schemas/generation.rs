@@ -15,6 +15,50 @@ pub(super) fn query<T: JsonSchema>() -> Value {
     schema
 }
 
+/// BioData publishes each `biodata.*` document; core serves those bytes and generates none.
+pub(super) fn published(id: &str) -> Option<&'static str> {
+    biodata::schema::published()
+        .iter()
+        .find_map(|(published, document)| (*published == id).then_some(*document))
+}
+
+/// Read a published BioData document the way a reply embeds its definitions. A document
+/// core generated before it served BioData's, as a release baseline may hold, is that already.
+pub(super) fn reply_view(mut document: Value) -> Value {
+    let generated = document
+        .get("$defs")
+        .and_then(Value::as_object)
+        .is_some_and(|definitions| definitions.keys().any(|name| name.starts_with("Reply_")));
+    if !generated {
+        prepare(&mut document, ContractKind::Reply);
+    }
+    document
+}
+
+/// A `biodata.*` ID must name the document of the type core's replies embed. BioData adds
+/// descriptions when it publishes, so the comparison leaves description text out.
+pub(super) fn same_shape(published: Value, generated: &Value, id: &str) {
+    fn shape(value: &Value) -> Value {
+        match value {
+            Value::Object(fields) => Value::Object(
+                fields
+                    .iter()
+                    // The annotation is a string; a property named `description` is a schema.
+                    .filter(|(name, field)| !(*name == "description" && field.is_string()))
+                    .map(|(name, field)| (name.clone(), shape(field)))
+                    .collect(),
+            ),
+            Value::Array(items) => Value::Array(items.iter().map(shape).collect()),
+            _ => value.clone(),
+        }
+    }
+    assert_eq!(
+        shape(&reply_view(published)),
+        shape(generated),
+        "{id}: BioData's published document and the pinned type differ"
+    );
+}
+
 fn prepare(node: &mut Value, kind: ContractKind) {
     match node {
         Value::Object(object) => {

@@ -1,55 +1,57 @@
 {
   "$defs": {
-    "Reply_Build": {
+    "Build": {
       "description": "The assembly stated by the source; no default is inferred.",
+      "enum": [
+        "GRCh37",
+        "GRCh38"
+      ],
       "type": "string",
       "x-enum-descriptions": [
         " Genome Reference Consortium human build 37.",
         " Genome Reference Consortium human build 38."
       ],
-      "x-extensible-enum": [
-        "GRCh37",
-        "GRCh38"
-      ]
+      "x-enum-open": true
     },
-    "Reply_Chromosome": {
+    "Chromosome": {
       "description": "A primary chromosome in the caller's reference build.",
       "pattern": "^([1-9]|1[0-9]|2[0-2]|X|Y|MT)$",
       "type": "string"
     },
-    "Reply_EnsemblGeneId": {
+    "EnsemblGeneId": {
       "description": " A human Ensembl gene stable identifier with a separately retained version.",
       "pattern": "^ENSG[0-9]{11}(\\.(?:4294967295|[1-9][0-9]{0,8}|[1-3][0-9]{9}|4[0-1][0-9]{8}|42[0-8][0-9]{7}|429[0-3][0-9]{6}|4294[0-8][0-9]{5}|42949[0-5][0-9]{4}|429496[0-6][0-9]{3}|4294967[0-1][0-9]{2}|42949672[0-8][0-9]{1}|429496729[0-4][0-9]{0}))?$",
       "type": "string"
     },
-    "Reply_GeneLocation": {
+    "GeneLocation": {
       "description": "HGNC location text with a parsed interpretation when its syntax is known.",
       "type": "string"
     },
-    "Reply_GeneStatus": {
+    "GeneStatus": {
       "description": "HGNC approval status.",
+      "enum": [
+        "approved",
+        "withdrawn"
+      ],
       "type": "string",
       "x-enum-descriptions": [
         " An HGNC approved record.",
         " An HGNC withdrawn record."
       ],
-      "x-extensible-enum": [
-        "approved",
-        "withdrawn"
-      ]
+      "x-enum-open": true
     },
-    "Reply_GeneSymbol": {
+    "GeneSymbol": {
       "description": "Source spelling of a gene symbol, with ASCII case-insensitive identity.",
       "pattern": "^[A-Za-z][A-Za-z0-9._/@-]{0,254}$",
       "type": "string"
     },
-    "Reply_GenomicInterval": {
+    "GenomicInterval": {
       "description": "An assembly-qualified zero-based half-open source interval.",
       "properties": {
         "build": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Reply_Build"
+              "$ref": "#/$defs/Build"
             },
             {
               "type": "null"
@@ -58,17 +60,17 @@
           "description": "Source-stated assembly, omitted when absent."
         },
         "chromosome": {
-          "$ref": "#/$defs/Reply_Chromosome",
+          "$ref": "#/$defs/Chromosome",
           "description": "Canonical primary chromosome."
         },
         "span": {
-          "$ref": "#/$defs/Reply_Span0",
+          "$ref": "#/$defs/Span0",
           "description": "Checked zero-based half-open bounds; an empty span remains valid."
         },
         "strand": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Reply_Strand"
+              "$ref": "#/$defs/Strand"
             },
             {
               "type": "null"
@@ -83,13 +85,20 @@
       ],
       "type": "object"
     },
-    "Reply_HgncId": {
+    "HgncId": {
       "description": "An HGNC identifier with canonical namespace and positive numeric value.",
       "pattern": "^HGNC:(?:4294967295|[1-9][0-9]{0,8}|[1-3][0-9]{9}|4[0-1][0-9]{8}|42[0-8][0-9]{7}|429[0-3][0-9]{6}|4294[0-8][0-9]{5}|42949[0-5][0-9]{4}|429496[0-6][0-9]{3}|4294967[0-1][0-9]{2}|42949672[0-8][0-9]{1}|429496729[0-4][0-9]{0})$",
       "type": "string"
     },
-    "Reply_LocusGroup": {
+    "LocusGroup": {
       "description": "HGNC locus group, separate from a missing source value.",
+      "enum": [
+        "protein_coding",
+        "non_coding_rna",
+        "pseudogene",
+        "phenotype",
+        "other"
+      ],
       "type": "string",
       "x-enum-descriptions": [
         " Protein coding.",
@@ -98,16 +107,37 @@
         " Phenotype.",
         " HGNC's stated other group."
       ],
-      "x-extensible-enum": [
-        "protein_coding",
-        "non_coding_rna",
-        "pseudogene",
-        "phenotype",
-        "other"
-      ]
+      "x-enum-open": true
     },
-    "Reply_LocusType": {
+    "LocusType": {
       "description": "HGNC locus type; Unknown is a source-stated value, distinct from absence.",
+      "enum": [
+        "gene_with_protein_product",
+        "rna_cluster",
+        "long_non_coding_rna",
+        "micro_rna",
+        "misc_rna",
+        "ribosomal_rna",
+        "small_nuclear_rna",
+        "small_nucleolar_rna",
+        "transfer_rna",
+        "vault_rna",
+        "y_rna",
+        "phenotype_only",
+        "pseudogene",
+        "complex_locus_constituent",
+        "endogenous_retrovirus",
+        "fragile_site",
+        "immunoglobulin_gene",
+        "immunoglobulin_pseudogene",
+        "readthrough",
+        "region",
+        "t_cell_receptor_gene",
+        "t_cell_receptor_pseudogene",
+        "transposable_element",
+        "unknown",
+        "virus_integration_site"
+      ],
       "type": "string",
       "x-enum-descriptions": [
         " HGNC gene with protein product.",
@@ -136,35 +166,9 @@
         " HGNC unknown.",
         " HGNC virus integration site."
       ],
-      "x-extensible-enum": [
-        "gene_with_protein_product",
-        "rna_cluster",
-        "long_non_coding_rna",
-        "micro_rna",
-        "misc_rna",
-        "ribosomal_rna",
-        "small_nuclear_rna",
-        "small_nucleolar_rna",
-        "transfer_rna",
-        "vault_rna",
-        "y_rna",
-        "phenotype_only",
-        "pseudogene",
-        "complex_locus_constituent",
-        "endogenous_retrovirus",
-        "fragile_site",
-        "immunoglobulin_gene",
-        "immunoglobulin_pseudogene",
-        "readthrough",
-        "region",
-        "t_cell_receptor_gene",
-        "t_cell_receptor_pseudogene",
-        "transposable_element",
-        "unknown",
-        "virus_integration_site"
-      ]
+      "x-enum-open": true
     },
-    "Reply_Mane": {
+    "Mane": {
       "description": "A source-stated MANE pair with versioned sequence accessions.",
       "properties": {
         "ensembl": {
@@ -178,7 +182,7 @@
           "type": "string"
         },
         "status": {
-          "$ref": "#/$defs/Reply_ManeStatus",
+          "$ref": "#/$defs/ManeStatus",
           "description": "Source-stated transcript status."
         }
       },
@@ -189,34 +193,35 @@
       ],
       "type": "object"
     },
-    "Reply_ManeStatus": {
+    "ManeStatus": {
       "description": "The source-stated MANE transcript status.",
+      "enum": [
+        "select",
+        "plus_clinical"
+      ],
       "type": "string",
       "x-enum-descriptions": [
         " MANE Select transcript pair.",
         " MANE Plus Clinical transcript pair."
       ],
-      "x-extensible-enum": [
-        "select",
-        "plus_clinical"
-      ]
+      "x-enum-open": true
     },
-    "Reply_NcbiGeneId": {
+    "NcbiGeneId": {
       "description": "A positive NCBI Gene identifier in canonical decimal text.",
       "pattern": "^(?:4294967295|[1-9][0-9]{0,8}|[1-3][0-9]{9}|4[0-1][0-9]{8}|42[0-8][0-9]{7}|429[0-3][0-9]{6}|4294[0-8][0-9]{5}|42949[0-5][0-9]{4}|429496[0-6][0-9]{3}|4294967[0-1][0-9]{2}|42949672[0-8][0-9]{1}|429496729[0-4][0-9]{0})$",
       "type": "string"
     },
-    "Reply_OmimId": {
+    "OmimId": {
       "description": " A six-digit OMIM identifier, preserving all six digits.",
       "pattern": "^[1-6][0-9]{5}$",
       "type": "string"
     },
-    "Reply_PartialDate": {
+    "PartialDate": {
       "description": "A Gregorian date preserving year, month or day precision. The parser additionally validates the calendar day, including leap years.",
       "pattern": "^(?!0000)[0-9]{4}(-(0[1-9]|1[0-2])(-(0[1-9]|[12][0-9]|3[01]))?)?$",
       "type": "string"
     },
-    "Reply_Span0": {
+    "Span0": {
       "description": "A zero-based half-open span with ordered bounds; empty spans are valid.",
       "properties": {
         "end": {
@@ -240,25 +245,26 @@
       ],
       "type": "object"
     },
-    "Reply_Strand": {
+    "Strand": {
       "description": "Source-stated forward or reverse strand.",
+      "enum": [
+        "+",
+        "-"
+      ],
       "type": "string",
       "x-enum-descriptions": [
         " Forward strand.",
         " Reverse strand."
       ],
-      "x-extensible-enum": [
-        "+",
-        "-"
-      ]
+      "x-enum-open": true
     },
-    "Reply_Summary": {
+    "Summary": {
       "description": "A whole source-provided summary with attribution and stated date precision.",
       "properties": {
         "dated": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Reply_PartialDate"
+              "$ref": "#/$defs/PartialDate"
             },
             {
               "type": "null"
@@ -267,11 +273,11 @@
           "description": "Date stated by the source, if any."
         },
         "source": {
-          "$ref": "#/$defs/Reply_SummarySource",
+          "$ref": "#/$defs/SummarySource",
           "description": "The summary's attribution, independent of the fetching provider."
         },
         "text": {
-          "$ref": "#/$defs/Reply_Text",
+          "$ref": "#/$defs/Text",
           "description": "Entire summary text."
         }
       },
@@ -281,24 +287,25 @@
       ],
       "type": "object"
     },
-    "Reply_SummarySource": {
+    "SummarySource": {
       "description": "The attribution on a source-provided summary, independent of fetch providers.",
+      "enum": [
+        "refseq"
+      ],
       "type": "string",
       "x-enum-descriptions": [
         " RefSeq attribution."
       ],
-      "x-extensible-enum": [
-        "refseq"
-      ]
+      "x-enum-open": true
     },
-    "Reply_Text": {
+    "Text": {
       "description": "Bounded nonempty text with surrounding Unicode whitespace removed.",
       "maxLength": 1048576,
       "minLength": 1,
       "pattern": "^(?![\\s\\S]*[\\x00-\\x1f\\x7f-\\x9f\\u061c\\u200e\\u200f\\u202a-\\u202e\\u2066-\\u2069])",
       "type": "string"
     },
-    "Reply_UniProtAcc": {
+    "UniProtAcc": {
       "description": " A whole UniProt base accession, without an isoform suffix.",
       "pattern": "^([OPQ][0-9][A-Z0-9]{3}[0-9]|[A-NR-Z][0-9]([A-Z][A-Z0-9]{2}[0-9]){1,2})$",
       "type": "string"
@@ -311,14 +318,14 @@
     "aliases": {
       "description": "All stated HGNC aliases.",
       "items": {
-        "$ref": "#/$defs/Reply_Text"
+        "$ref": "#/$defs/Text"
       },
       "type": "array"
     },
     "ensembl_id": {
       "anyOf": [
         {
-          "$ref": "#/$defs/Reply_EnsemblGeneId"
+          "$ref": "#/$defs/EnsemblGeneId"
         },
         {
           "type": "null"
@@ -329,7 +336,7 @@
     "entrez_id": {
       "anyOf": [
         {
-          "$ref": "#/$defs/Reply_NcbiGeneId"
+          "$ref": "#/$defs/NcbiGeneId"
         },
         {
           "type": "null"
@@ -338,13 +345,13 @@
       "description": "NCBI Gene identifier, if stated."
     },
     "hgnc_id": {
-      "$ref": "#/$defs/Reply_HgncId",
+      "$ref": "#/$defs/HgncId",
       "description": "Stable identifier assigned by HGNC in HGNC:number form."
     },
     "location": {
       "anyOf": [
         {
-          "$ref": "#/$defs/Reply_GeneLocation"
+          "$ref": "#/$defs/GeneLocation"
         },
         {
           "type": "null"
@@ -355,7 +362,7 @@
     "locus_group": {
       "anyOf": [
         {
-          "$ref": "#/$defs/Reply_LocusGroup"
+          "$ref": "#/$defs/LocusGroup"
         },
         {
           "type": "null"
@@ -366,7 +373,7 @@
     "locus_type": {
       "anyOf": [
         {
-          "$ref": "#/$defs/Reply_LocusType"
+          "$ref": "#/$defs/LocusType"
         },
         {
           "type": "null"
@@ -377,14 +384,14 @@
     "mane": {
       "description": "Versioned MANE Select transcript pair, if stated.",
       "items": {
-        "$ref": "#/$defs/Reply_Mane"
+        "$ref": "#/$defs/Mane"
       },
       "type": "array"
     },
     "name": {
       "anyOf": [
         {
-          "$ref": "#/$defs/Reply_Text"
+          "$ref": "#/$defs/Text"
         },
         {
           "type": "null"
@@ -395,32 +402,32 @@
     "omim": {
       "description": "All stated OMIM identifiers.",
       "items": {
-        "$ref": "#/$defs/Reply_OmimId"
+        "$ref": "#/$defs/OmimId"
       },
       "type": "array"
     },
     "previous_symbols": {
       "description": "All stated previous symbols.",
       "items": {
-        "$ref": "#/$defs/Reply_GeneSymbol"
+        "$ref": "#/$defs/GeneSymbol"
       },
       "type": "array"
     },
     "spans": {
       "description": "Source intervals with explicit assembly and counting rule.",
       "items": {
-        "$ref": "#/$defs/Reply_GenomicInterval"
+        "$ref": "#/$defs/GenomicInterval"
       },
       "type": "array"
     },
     "status": {
-      "$ref": "#/$defs/Reply_GeneStatus",
+      "$ref": "#/$defs/GeneStatus",
       "description": "HGNC record status."
     },
     "summary": {
       "anyOf": [
         {
-          "$ref": "#/$defs/Reply_Summary"
+          "$ref": "#/$defs/Summary"
         },
         {
           "type": "null"
@@ -429,13 +436,13 @@
       "description": "Whole attributed summary, if stated."
     },
     "symbol": {
-      "$ref": "#/$defs/Reply_GeneSymbol",
+      "$ref": "#/$defs/GeneSymbol",
       "description": "Source-preserved symbol."
     },
     "uniprot": {
       "description": "All stated UniProt base accessions.",
       "items": {
-        "$ref": "#/$defs/Reply_UniProtAcc"
+        "$ref": "#/$defs/UniProtAcc"
       },
       "type": "array"
     }

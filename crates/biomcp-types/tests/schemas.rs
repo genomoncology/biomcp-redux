@@ -257,18 +257,33 @@ fn checked_in_schemas_match_types() {
             compatibility::check_reviewed(&new, &new, contract.kind, &reviews)
                 .unwrap_or_else(|error| panic!("{}: {error}", contract.name));
             let path = root.join(format!("{}.json", contract.name));
+            let published = contract.id.starts_with("biodata.").then(|| {
+                let document = generation::published(contract.id)
+                    .unwrap_or_else(|| panic!("the pinned BioData lacks {}", contract.id));
+                let parsed = serde_json::from_str(document).expect("parse published schema");
+                generation::same_shape(parsed, &new, contract.id);
+                document
+            });
             if path.exists() {
-                let old: Value =
+                let mut old: Value =
                     serde_json::from_str(&fs::read_to_string(&path).expect("read contract"))
                         .expect("parse contract");
+                if published.is_some() {
+                    old = generation::reply_view(old);
+                }
                 compatibility::check_reviewed(&old, &new, contract.kind, &reviews)
                     .unwrap_or_else(|error| panic!("{}: {error}", contract.name));
             } else {
                 assert!(update, "missing {}", path.display());
             }
-            let bytes = format!(
-                "{}\n",
-                serde_json::to_string_pretty(&sorted(&new)).expect("serialize schema")
+            let bytes = published.map_or_else(
+                || {
+                    format!(
+                        "{}\n",
+                        serde_json::to_string_pretty(&sorted(&new)).expect("serialize schema")
+                    )
+                },
+                str::to_owned,
             );
             (path, bytes)
         })

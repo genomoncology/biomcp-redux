@@ -1,21 +1,22 @@
 {
   "$defs": {
-    "Reply_PartialDate": {
+    "PartialDate": {
       "description": "A Gregorian date preserving year, month or day precision. The parser additionally validates the calendar day, including leap years.",
       "pattern": "^(?!0000)[0-9]{4}(-(0[1-9]|1[0-2])(-(0[1-9]|[12][0-9]|3[01]))?)?$",
       "type": "string"
     },
-    "Reply_SummarySource": {
+    "SummarySource": {
       "description": "The attribution on a source-provided summary, independent of fetch providers.",
+      "enum": [
+        "refseq"
+      ],
       "type": "string",
       "x-enum-descriptions": [
         " RefSeq attribution."
       ],
-      "x-extensible-enum": [
-        "refseq"
-      ]
+      "x-enum-open": true
     },
-    "Reply_Text": {
+    "Text": {
       "description": "Bounded nonempty text with surrounding Unicode whitespace removed.",
       "maxLength": 1048576,
       "minLength": 1,
@@ -30,7 +31,7 @@
     "dated": {
       "anyOf": [
         {
-          "$ref": "#/$defs/Reply_PartialDate"
+          "$ref": "#/$defs/PartialDate"
         },
         {
           "type": "null"
@@ -39,11 +40,11 @@
       "description": "Date stated by the source, if any."
     },
     "source": {
-      "$ref": "#/$defs/Reply_SummarySource",
+      "$ref": "#/$defs/SummarySource",
       "description": "The summary's attribution, independent of the fetching provider."
     },
     "text": {
-      "$ref": "#/$defs/Reply_Text",
+      "$ref": "#/$defs/Text",
       "description": "Entire summary text."
     }
   },

@@ -1,6 +1,6 @@
 {
   "$defs": {
-    "Reply_Text": {
+    "Text": {
       "description": "Bounded nonempty text with surrounding Unicode whitespace removed.",
       "maxLength": 1048576,
       "minLength": 1,
@@ -15,7 +15,7 @@
     "ref_id": {
       "anyOf": [
         {
-          "$ref": "#/$defs/Reply_Text"
+          "$ref": "#/$defs/Text"
         },
         {
           "type": "null"
@@ -24,13 +24,13 @@
       "description": "Source reference identifier, when supplied."
     },
     "ref_type": {
-      "$ref": "#/$defs/Reply_Text",
+      "$ref": "#/$defs/Text",
       "description": "Category assigned to the linked record by the source."
     },
     "ref_url": {
       "anyOf": [
         {
-          "$ref": "#/$defs/Reply_Text"
+          "$ref": "#/$defs/Text"
         },
         {
           "type": "null"

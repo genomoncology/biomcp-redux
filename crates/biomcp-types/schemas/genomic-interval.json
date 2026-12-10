@@ -1,23 +1,24 @@
 {
   "$defs": {
-    "Reply_Build": {
+    "Build": {
       "description": "The assembly stated by the source; no default is inferred.",
+      "enum": [
+        "GRCh37",
+        "GRCh38"
+      ],
       "type": "string",
       "x-enum-descriptions": [
         " Genome Reference Consortium human build 37.",
         " Genome Reference Consortium human build 38."
       ],
-      "x-extensible-enum": [
-        "GRCh37",
-        "GRCh38"
-      ]
+      "x-enum-open": true
     },
-    "Reply_Chromosome": {
+    "Chromosome": {
       "description": "A primary chromosome in the caller's reference build.",
       "pattern": "^([1-9]|1[0-9]|2[0-2]|X|Y|MT)$",
       "type": "string"
     },
-    "Reply_Span0": {
+    "Span0": {
       "description": "A zero-based half-open span with ordered bounds; empty spans are valid.",
       "properties": {
         "end": {
@@ -41,17 +42,18 @@
       ],
       "type": "object"
     },
-    "Reply_Strand": {
+    "Strand": {
       "description": "Source-stated forward or reverse strand.",
+      "enum": [
+        "+",
+        "-"
+      ],
       "type": "string",
       "x-enum-descriptions": [
         " Forward strand.",
         " Reverse strand."
       ],
-      "x-extensible-enum": [
-        "+",
-        "-"
-      ]
+      "x-enum-open": true
     }
   },
   "$id": "biodata.genomic-interval/2",
@@ -61,7 +63,7 @@
     "build": {
       "anyOf": [
         {
-          "$ref": "#/$defs/Reply_Build"
+          "$ref": "#/$defs/Build"
         },
         {
           "type": "null"
@@ -70,17 +72,17 @@
       "description": "Source-stated assembly, omitted when absent."
     },
     "chromosome": {
-      "$ref": "#/$defs/Reply_Chromosome",
+      "$ref": "#/$defs/Chromosome",
       "description": "Canonical primary chromosome."
     },
     "span": {
-      "$ref": "#/$defs/Reply_Span0",
+      "$ref": "#/$defs/Span0",
       "description": "Checked zero-based half-open bounds; an empty span remains valid."
     },
     "strand": {
       "anyOf": [
         {
-          "$ref": "#/$defs/Reply_Strand"
+          "$ref": "#/$defs/Strand"
         },
         {
           "type": "null"

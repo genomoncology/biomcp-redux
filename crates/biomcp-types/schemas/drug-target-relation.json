@@ -1,12 +1,12 @@
 {
   "$defs": {
-    "Reply_Attribution": {
+    "Attribution": {
       "description": "Provenance for one source record.",
       "properties": {
         "approved": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Reply_PartialDate"
+              "$ref": "#/$defs/PartialDate"
             },
             {
               "type": "null"
@@ -17,7 +17,7 @@
         "evaluated": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Reply_PartialDate"
+              "$ref": "#/$defs/PartialDate"
             },
             {
               "type": "null"
@@ -28,7 +28,7 @@
         "published": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Reply_PartialDate"
+              "$ref": "#/$defs/PartialDate"
             },
             {
               "type": "null"
@@ -39,7 +39,7 @@
         "record": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Reply_Text"
+              "$ref": "#/$defs/Text"
             },
             {
               "type": "null"
@@ -50,7 +50,7 @@
         "release": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Reply_Text"
+              "$ref": "#/$defs/Text"
             },
             {
               "type": "null"
@@ -59,13 +59,13 @@
           "description": "Release of the publisher's dataset that contained this record."
         },
         "source": {
-          "$ref": "#/$defs/Reply_Text",
+          "$ref": "#/$defs/Text",
           "description": "Source responsible for the claim."
         },
         "submitter": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Reply_Text"
+              "$ref": "#/$defs/Text"
             },
             {
               "type": "null"
@@ -76,7 +76,7 @@
         "url": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Reply_Text"
+              "$ref": "#/$defs/Text"
             },
             {
               "type": "null"
@@ -88,7 +88,7 @@
         "version": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Reply_Text"
+              "$ref": "#/$defs/Text"
             },
             {
               "type": "null"
@@ -102,34 +102,34 @@
       ],
       "type": "object"
     },
-    "Reply_DrugId": {
+    "DrugId": {
       "description": "A published native drug record identifier, without a consumer source prefix.",
       "pattern": "^(?:[A-Z][A-Z0-9_.-]*:)?[A-Za-z0-9][A-Za-z0-9_.-]*(/[A-Za-z0-9_.-]+)*$",
       "type": "string"
     },
-    "Reply_DrugIdentity": {
+    "DrugIdentity": {
       "description": "One source record identity, without any equivalence or authorization claim.",
       "properties": {
         "id": {
-          "$ref": "#/$defs/Reply_DrugId",
+          "$ref": "#/$defs/DrugId",
           "description": "Identifier of the published drug record."
         },
         "identity_level": {
-          "$ref": "#/$defs/Reply_DrugIdentityLevel",
+          "$ref": "#/$defs/DrugIdentityLevel",
           "description": "Level established by the endpoint or record type; unknown stays unknown."
         },
         "name": {
-          "$ref": "#/$defs/Reply_Text",
+          "$ref": "#/$defs/Text",
           "description": "Drug or product name as displayed by the publisher."
         },
         "namespace": {
-          "$ref": "#/$defs/Reply_Text",
+          "$ref": "#/$defs/Text",
           "description": "Source responsible for this identity."
         },
         "type": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Reply_Text"
+              "$ref": "#/$defs/Text"
             },
             {
               "type": "null"
@@ -140,7 +140,7 @@
         "url": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Reply_Text"
+              "$ref": "#/$defs/Text"
             },
             {
               "type": "null"
@@ -158,8 +158,23 @@
       "type": "object",
       "x-identifier": true
     },
-    "Reply_DrugIdentityLevel": {
+    "DrugIdentityLevel": {
       "description": "Identity level established by the source endpoint or record type, never inferred from ID shape.",
+      "enum": [
+        "ingredient",
+        "salt",
+        "clinical_formulation",
+        "branded_product",
+        "spl_set",
+        "spl_version",
+        "ndc_package",
+        "fda_application",
+        "fda_product",
+        "ema_authorization",
+        "ema_application",
+        "orphan_designation",
+        "unknown"
+      ],
       "type": "string",
       "x-enum-descriptions": [
         " Source-stated ingredient identity.",
@@ -176,29 +191,15 @@
         " Source-stated orphan designation identity.",
         " Source-stated unknown identity."
       ],
-      "x-extensible-enum": [
-        "ingredient",
-        "salt",
-        "clinical_formulation",
-        "branded_product",
-        "spl_set",
-        "spl_version",
-        "ndc_package",
-        "fda_application",
-        "fda_product",
-        "ema_authorization",
-        "ema_application",
-        "orphan_designation",
-        "unknown"
-      ]
+      "x-enum-open": true
     },
-    "Reply_DrugNativeReference": {
+    "DrugNativeReference": {
       "description": "Typed source reference shared by mechanism and indication records.",
       "properties": {
         "ref_id": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Reply_Text"
+              "$ref": "#/$defs/Text"
             },
             {
               "type": "null"
@@ -207,13 +208,13 @@
           "description": "Source reference identifier, when supplied."
         },
         "ref_type": {
-          "$ref": "#/$defs/Reply_Text",
+          "$ref": "#/$defs/Text",
           "description": "Category assigned to the linked record by the source."
         },
         "ref_url": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Reply_Text"
+              "$ref": "#/$defs/Text"
             },
             {
               "type": "null"
@@ -228,17 +229,17 @@
       ],
       "type": "object"
     },
-    "Reply_DrugNativeTarget": {
+    "DrugNativeTarget": {
       "description": "Target identified by the publisher, with its name and link if supplied.",
       "properties": {
         "id": {
-          "$ref": "#/$defs/Reply_Text",
+          "$ref": "#/$defs/Text",
           "description": "Exact published target identifier."
         },
         "label": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Reply_Text"
+              "$ref": "#/$defs/Text"
             },
             {
               "type": "null"
@@ -247,13 +248,13 @@
           "description": "Display label given for the drug target, when supplied."
         },
         "namespace": {
-          "$ref": "#/$defs/Reply_Text",
+          "$ref": "#/$defs/Text",
           "description": "Namespace of the publisher or database that assigned the identifier."
         },
         "url": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Reply_Text"
+              "$ref": "#/$defs/Text"
             },
             {
               "type": "null"
@@ -270,18 +271,18 @@
       "type": "object",
       "x-identifier": true
     },
-    "Reply_EnsemblGeneId": {
+    "EnsemblGeneId": {
       "description": " A human Ensembl gene stable identifier with a separately retained version.",
       "pattern": "^ENSG[0-9]{11}(\\.(?:4294967295|[1-9][0-9]{0,8}|[1-3][0-9]{9}|4[0-1][0-9]{8}|42[0-8][0-9]{7}|429[0-3][0-9]{6}|4294[0-8][0-9]{5}|42949[0-5][0-9]{4}|429496[0-6][0-9]{3}|4294967[0-1][0-9]{2}|42949672[0-8][0-9]{1}|429496729[0-4][0-9]{0}))?$",
       "type": "string"
     },
-    "Reply_GeneRef": {
+    "GeneRef": {
       "description": "A source-stated gene reference; its label never implies an identifier.",
       "properties": {
         "ensembl_gene_id": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Reply_EnsemblGeneId"
+              "$ref": "#/$defs/EnsemblGeneId"
             },
             {
               "type": "null"
@@ -292,7 +293,7 @@
         "hgnc_id": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Reply_HgncId"
+              "$ref": "#/$defs/HgncId"
             },
             {
               "type": "null"
@@ -301,13 +302,13 @@
           "description": "HGNC gene identifier in `HGNC:<number>` form."
         },
         "label": {
-          "$ref": "#/$defs/Reply_Text",
+          "$ref": "#/$defs/Text",
           "description": "Gene label supplied by the source."
         },
         "ncbi_gene_id": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Reply_NcbiGeneId"
+              "$ref": "#/$defs/NcbiGeneId"
             },
             {
               "type": "null"
@@ -321,22 +322,22 @@
       ],
       "type": "object"
     },
-    "Reply_HgncId": {
+    "HgncId": {
       "description": "An HGNC identifier with canonical namespace and positive numeric value.",
       "pattern": "^HGNC:(?:4294967295|[1-9][0-9]{0,8}|[1-3][0-9]{9}|4[0-1][0-9]{8}|42[0-8][0-9]{7}|429[0-3][0-9]{6}|4294[0-8][0-9]{5}|42949[0-5][0-9]{4}|429496[0-6][0-9]{3}|4294967[0-1][0-9]{2}|42949672[0-8][0-9]{1}|429496729[0-4][0-9]{0})$",
       "type": "string"
     },
-    "Reply_NcbiGeneId": {
+    "NcbiGeneId": {
       "description": "A positive NCBI Gene identifier in canonical decimal text.",
       "pattern": "^(?:4294967295|[1-9][0-9]{0,8}|[1-3][0-9]{9}|4[0-1][0-9]{8}|42[0-8][0-9]{7}|429[0-3][0-9]{6}|4294[0-8][0-9]{5}|42949[0-5][0-9]{4}|429496[0-6][0-9]{3}|4294967[0-1][0-9]{2}|42949672[0-8][0-9]{1}|429496729[0-4][0-9]{0})$",
       "type": "string"
     },
-    "Reply_PartialDate": {
+    "PartialDate": {
       "description": "A Gregorian date preserving year, month or day precision. The parser additionally validates the calendar day, including leap years.",
       "pattern": "^(?!0000)[0-9]{4}(-(0[1-9]|1[0-2])(-(0[1-9]|[12][0-9]|3[01]))?)?$",
       "type": "string"
     },
-    "Reply_Text": {
+    "Text": {
       "description": "Bounded nonempty text with surrounding Unicode whitespace removed.",
       "maxLength": 1048576,
       "minLength": 1,
@@ -361,17 +362,17 @@
   "description": "A published relation between a drug and a target, with any statement about mechanism.",
   "properties": {
     "attribution": {
-      "$ref": "#/$defs/Reply_Attribution",
+      "$ref": "#/$defs/Attribution",
       "description": "Publisher and source record for the relation."
     },
     "drug": {
-      "$ref": "#/$defs/Reply_DrugIdentity",
+      "$ref": "#/$defs/DrugIdentity",
       "description": "Source drug identity."
     },
     "mechanism": {
       "anyOf": [
         {
-          "$ref": "#/$defs/Reply_Text"
+          "$ref": "#/$defs/Text"
         },
         {
           "type": "null"
@@ -380,20 +381,20 @@
       "description": "Publisher's wording about how the drug acts on its target."
     },
     "native_target": {
-      "$ref": "#/$defs/Reply_DrugNativeTarget",
+      "$ref": "#/$defs/DrugNativeTarget",
       "description": "Target identifier supplied by the publisher, which can exist independently of a gene reference."
     },
     "references": {
       "description": "Supporting records or publications explicitly linked to the relation.",
       "items": {
-        "$ref": "#/$defs/Reply_DrugNativeReference"
+        "$ref": "#/$defs/DrugNativeReference"
       },
       "type": "array"
     },
     "relation": {
       "anyOf": [
         {
-          "$ref": "#/$defs/Reply_Text"
+          "$ref": "#/$defs/Text"
         },
         {
           "type": "null"
@@ -402,7 +403,7 @@
       "description": "Label describing how the publisher links the drug and target."
     },
     "target": {
-      "$ref": "#/$defs/Reply_GeneRef",
+      "$ref": "#/$defs/GeneRef",
       "description": "Source-stated target gene, without using mechanism text as a gene label."
     }
   },

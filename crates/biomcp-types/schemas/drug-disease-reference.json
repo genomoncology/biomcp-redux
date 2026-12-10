@@ -1,6 +1,6 @@
 {
   "$defs": {
-    "Reply_Text": {
+    "Text": {
       "description": "Bounded nonempty text with surrounding Unicode whitespace removed.",
       "maxLength": 1048576,
       "minLength": 1,
@@ -13,13 +13,13 @@
   "description": "Disease ID from the source, with the label that accompanies it.",
   "properties": {
     "id": {
-      "$ref": "#/$defs/Reply_Text",
+      "$ref": "#/$defs/Text",
       "description": "Exact identifier spelling, without CURIE conversion."
     },
     "label": {
       "anyOf": [
         {
-          "$ref": "#/$defs/Reply_Text"
+          "$ref": "#/$defs/Text"
         },
         {
           "type": "null"
@@ -28,7 +28,7 @@
       "description": "Label attached to this identifier by the source."
     },
     "namespace": {
-      "$ref": "#/$defs/Reply_Text",
+      "$ref": "#/$defs/Text",
       "description": "Source namespace spelling, such as EFO or MeSH."
     }
   },

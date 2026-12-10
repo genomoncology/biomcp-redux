@@ -1,12 +1,12 @@
 {
   "$defs": {
-    "Reply_Attribution": {
+    "Attribution": {
       "description": "Provenance for one source record.",
       "properties": {
         "approved": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Reply_PartialDate"
+              "$ref": "#/$defs/PartialDate"
             },
             {
               "type": "null"
@@ -17,7 +17,7 @@
         "evaluated": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Reply_PartialDate"
+              "$ref": "#/$defs/PartialDate"
             },
             {
               "type": "null"
@@ -28,7 +28,7 @@
         "published": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Reply_PartialDate"
+              "$ref": "#/$defs/PartialDate"
             },
             {
               "type": "null"
@@ -39,7 +39,7 @@
         "record": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Reply_Text"
+              "$ref": "#/$defs/Text"
             },
             {
               "type": "null"
@@ -50,7 +50,7 @@
         "release": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Reply_Text"
+              "$ref": "#/$defs/Text"
             },
             {
               "type": "null"
@@ -59,13 +59,13 @@
           "description": "Release of the publisher's dataset that contained this record."
         },
         "source": {
-          "$ref": "#/$defs/Reply_Text",
+          "$ref": "#/$defs/Text",
           "description": "Source responsible for the claim."
         },
         "submitter": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Reply_Text"
+              "$ref": "#/$defs/Text"
             },
             {
               "type": "null"
@@ -76,7 +76,7 @@
         "url": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Reply_Text"
+              "$ref": "#/$defs/Text"
             },
             {
               "type": "null"
@@ -88,7 +88,7 @@
         "version": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Reply_Text"
+              "$ref": "#/$defs/Text"
             },
             {
               "type": "null"
@@ -102,15 +102,15 @@
       ],
       "type": "object"
     },
-    "Reply_AuthorizationDate": {
+    "AuthorizationDate": {
       "description": "A date from a regulatory record together with the event or milestone it describes.",
       "properties": {
         "date": {
-          "$ref": "#/$defs/Reply_PartialDate",
+          "$ref": "#/$defs/PartialDate",
           "description": "Source date at its stated precision."
         },
         "role": {
-          "$ref": "#/$defs/Reply_Text",
+          "$ref": "#/$defs/Text",
           "description": "Label identifying the event or milestone that this date describes."
         }
       },
@@ -120,17 +120,17 @@
       ],
       "type": "object"
     },
-    "Reply_DrugId": {
+    "DrugId": {
       "description": "A published native drug record identifier, without a consumer source prefix.",
       "pattern": "^(?:[A-Z][A-Z0-9_.-]*:)?[A-Za-z0-9][A-Za-z0-9_.-]*(/[A-Za-z0-9_.-]+)*$",
       "type": "string"
     },
-    "Reply_PartialDate": {
+    "PartialDate": {
       "description": "A Gregorian date preserving year, month or day precision. The parser additionally validates the calendar day, including leap years.",
       "pattern": "^(?!0000)[0-9]{4}(-(0[1-9]|1[0-2])(-(0[1-9]|[12][0-9]|3[01]))?)?$",
       "type": "string"
     },
-    "Reply_Text": {
+    "Text": {
       "description": "Bounded nonempty text with surrounding Unicode whitespace removed.",
       "maxLength": 1048576,
       "minLength": 1,
@@ -143,20 +143,20 @@
   "description": "A source-scoped regulator event; never an identity-card field.",
   "properties": {
     "attribution": {
-      "$ref": "#/$defs/Reply_Attribution",
+      "$ref": "#/$defs/Attribution",
       "description": "Source and record identifying the regulatory event."
     },
     "dates": {
       "description": "Dates recorded for the event, each with its separately stated role.",
       "items": {
-        "$ref": "#/$defs/Reply_AuthorizationDate"
+        "$ref": "#/$defs/AuthorizationDate"
       },
       "type": "array"
     },
     "indication": {
       "anyOf": [
         {
-          "$ref": "#/$defs/Reply_Text"
+          "$ref": "#/$defs/Text"
         },
         {
           "type": "null"
@@ -167,7 +167,7 @@
     "jurisdiction": {
       "anyOf": [
         {
-          "$ref": "#/$defs/Reply_Text"
+          "$ref": "#/$defs/Text"
         },
         {
           "type": "null"
@@ -178,7 +178,7 @@
     "kind": {
       "anyOf": [
         {
-          "$ref": "#/$defs/Reply_Text"
+          "$ref": "#/$defs/Text"
         },
         {
           "type": "null"
@@ -189,7 +189,7 @@
     "product_number": {
       "anyOf": [
         {
-          "$ref": "#/$defs/Reply_Text"
+          "$ref": "#/$defs/Text"
         },
         {
           "type": "null"
@@ -198,13 +198,13 @@
       "description": "Product number when the regulator explicitly identifies a product."
     },
     "record": {
-      "$ref": "#/$defs/Reply_DrugId",
+      "$ref": "#/$defs/DrugId",
       "description": "Identifier assigned by the regulator to the record explaining the event."
     },
     "status": {
       "anyOf": [
         {
-          "$ref": "#/$defs/Reply_Text"
+          "$ref": "#/$defs/Text"
         },
         {
           "type": "null"

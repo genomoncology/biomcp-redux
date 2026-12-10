@@ -48,7 +48,15 @@ fn read_baseline(root: &Path) -> Check<BTreeMap<String, Value>> {
             .and_then(|name| name.to_str())
             .ok_or("invalid baseline filename")?
             .to_owned();
-        let value = serde_json::from_slice(&fs::read(path)?)?;
+        let mut value: Value = serde_json::from_slice(&fs::read(path)?)?;
+        // A baseline holds BioData's own documents as published; compare them as replies embed them.
+        if value
+            .get("$id")
+            .and_then(Value::as_str)
+            .is_some_and(|id| id.starts_with("biodata."))
+        {
+            value = super::generation::reply_view(value);
+        }
         compatibility::check(&value, &value)?;
         schemas.insert(name, value);
     }
@@ -65,7 +73,11 @@ fn read_baseline(root: &Path) -> Check<BTreeMap<String, Value>> {
 pub(super) fn checked_in_schema_definition_names_have_one_body() -> Check<()> {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("schemas");
     let mut definitions = BTreeMap::new();
-    for contract in registry() {
+    // BioData names the definitions inside its own documents; core generates only the rest.
+    for contract in registry()
+        .into_iter()
+        .filter(|contract| !contract.id.starts_with("biodata."))
+    {
         let path = root.join(format!("{}.json", contract.name));
         let schema: Value = serde_json::from_str(&fs::read_to_string(&path)?)?;
         for (name, body) in schema

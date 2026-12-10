@@ -1,12 +1,27 @@
 {
   "$defs": {
-    "Reply_DrugId": {
+    "DrugId": {
       "description": "A published native drug record identifier, without a consumer source prefix.",
       "pattern": "^(?:[A-Z][A-Z0-9_.-]*:)?[A-Za-z0-9][A-Za-z0-9_.-]*(/[A-Za-z0-9_.-]+)*$",
       "type": "string"
     },
-    "Reply_DrugIdentityLevel": {
+    "DrugIdentityLevel": {
       "description": "Identity level established by the source endpoint or record type, never inferred from ID shape.",
+      "enum": [
+        "ingredient",
+        "salt",
+        "clinical_formulation",
+        "branded_product",
+        "spl_set",
+        "spl_version",
+        "ndc_package",
+        "fda_application",
+        "fda_product",
+        "ema_authorization",
+        "ema_application",
+        "orphan_designation",
+        "unknown"
+      ],
       "type": "string",
       "x-enum-descriptions": [
         " Source-stated ingredient identity.",
@@ -23,23 +38,9 @@
         " Source-stated orphan designation identity.",
         " Source-stated unknown identity."
       ],
-      "x-extensible-enum": [
-        "ingredient",
-        "salt",
-        "clinical_formulation",
-        "branded_product",
-        "spl_set",
-        "spl_version",
-        "ndc_package",
-        "fda_application",
-        "fda_product",
-        "ema_authorization",
-        "ema_application",
-        "orphan_designation",
-        "unknown"
-      ]
+      "x-enum-open": true
     },
-    "Reply_Text": {
+    "Text": {
       "description": "Bounded nonempty text with surrounding Unicode whitespace removed.",
       "maxLength": 1048576,
       "minLength": 1,
@@ -52,25 +53,25 @@
   "description": "One source record identity, without any equivalence or authorization claim.",
   "properties": {
     "id": {
-      "$ref": "#/$defs/Reply_DrugId",
+      "$ref": "#/$defs/DrugId",
       "description": "Identifier of the published drug record."
     },
     "identity_level": {
-      "$ref": "#/$defs/Reply_DrugIdentityLevel",
+      "$ref": "#/$defs/DrugIdentityLevel",
       "description": "Level established by the endpoint or record type; unknown stays unknown."
     },
     "name": {
-      "$ref": "#/$defs/Reply_Text",
+      "$ref": "#/$defs/Text",
       "description": "Drug or product name as displayed by the publisher."
     },
     "namespace": {
-      "$ref": "#/$defs/Reply_Text",
+      "$ref": "#/$defs/Text",
       "description": "Source responsible for this identity."
     },
     "type": {
       "anyOf": [
         {
-          "$ref": "#/$defs/Reply_Text"
+          "$ref": "#/$defs/Text"
         },
         {
           "type": "null"
@@ -81,7 +82,7 @@
     "url": {
       "anyOf": [
         {
-          "$ref": "#/$defs/Reply_Text"
+          "$ref": "#/$defs/Text"
         },
         {
           "type": "null"

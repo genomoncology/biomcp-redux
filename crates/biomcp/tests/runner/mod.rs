@@ -36,6 +36,7 @@ mod features;
 use crate::runner::transcript::trial as transcript_trial;
 mod alphagenome;
 mod alphagenome_tls;
+mod biodata_schemas;
 mod bundle_pinned;
 mod bundle_refresh;
 mod bundle_sync;
@@ -321,6 +322,7 @@ pub(super) fn protocol_trials() -> Vec<Trial> {
     trials.extend(key_registration::trials());
     trials.extend(pdf::trials());
     trials.push(skill::trial());
+    trials.push(biodata_schemas::trial());
     transport_trials(&mut trials);
     trials.extend(alphagenome_tls::trials());
     trials.extend(housekeeping::trials());

@@ -1,12 +1,12 @@
 {
   "$defs": {
-    "Reply_Attribution": {
+    "Attribution": {
       "description": "Provenance for one source record.",
       "properties": {
         "approved": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Reply_PartialDate"
+              "$ref": "#/$defs/PartialDate"
             },
             {
               "type": "null"
@@ -17,7 +17,7 @@
         "evaluated": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Reply_PartialDate"
+              "$ref": "#/$defs/PartialDate"
             },
             {
               "type": "null"
@@ -28,7 +28,7 @@
         "published": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Reply_PartialDate"
+              "$ref": "#/$defs/PartialDate"
             },
             {
               "type": "null"
@@ -39,7 +39,7 @@
         "record": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Reply_Text"
+              "$ref": "#/$defs/Text"
             },
             {
               "type": "null"
@@ -50,7 +50,7 @@
         "release": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Reply_Text"
+              "$ref": "#/$defs/Text"
             },
             {
               "type": "null"
@@ -59,13 +59,13 @@
           "description": "Release of the publisher's dataset that contained this record."
         },
         "source": {
-          "$ref": "#/$defs/Reply_Text",
+          "$ref": "#/$defs/Text",
           "description": "Source responsible for the claim."
         },
         "submitter": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Reply_Text"
+              "$ref": "#/$defs/Text"
             },
             {
               "type": "null"
@@ -76,7 +76,7 @@
         "url": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Reply_Text"
+              "$ref": "#/$defs/Text"
             },
             {
               "type": "null"
@@ -88,7 +88,7 @@
         "version": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Reply_Text"
+              "$ref": "#/$defs/Text"
             },
             {
               "type": "null"
@@ -102,17 +102,17 @@
       ],
       "type": "object"
     },
-    "Reply_DrugDiseaseReference": {
+    "DrugDiseaseReference": {
       "description": "Disease ID from the source, with the label that accompanies it.",
       "properties": {
         "id": {
-          "$ref": "#/$defs/Reply_Text",
+          "$ref": "#/$defs/Text",
           "description": "Exact identifier spelling, without CURIE conversion."
         },
         "label": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Reply_Text"
+              "$ref": "#/$defs/Text"
             },
             {
               "type": "null"
@@ -121,7 +121,7 @@
           "description": "Label attached to this identifier by the source."
         },
         "namespace": {
-          "$ref": "#/$defs/Reply_Text",
+          "$ref": "#/$defs/Text",
           "description": "Source namespace spelling, such as EFO or MeSH."
         }
       },
@@ -132,34 +132,34 @@
       "type": "object",
       "x-identifier": true
     },
-    "Reply_DrugId": {
+    "DrugId": {
       "description": "A published native drug record identifier, without a consumer source prefix.",
       "pattern": "^(?:[A-Z][A-Z0-9_.-]*:)?[A-Za-z0-9][A-Za-z0-9_.-]*(/[A-Za-z0-9_.-]+)*$",
       "type": "string"
     },
-    "Reply_DrugIdentity": {
+    "DrugIdentity": {
       "description": "One source record identity, without any equivalence or authorization claim.",
       "properties": {
         "id": {
-          "$ref": "#/$defs/Reply_DrugId",
+          "$ref": "#/$defs/DrugId",
           "description": "Identifier of the published drug record."
         },
         "identity_level": {
-          "$ref": "#/$defs/Reply_DrugIdentityLevel",
+          "$ref": "#/$defs/DrugIdentityLevel",
           "description": "Level established by the endpoint or record type; unknown stays unknown."
         },
         "name": {
-          "$ref": "#/$defs/Reply_Text",
+          "$ref": "#/$defs/Text",
           "description": "Drug or product name as displayed by the publisher."
         },
         "namespace": {
-          "$ref": "#/$defs/Reply_Text",
+          "$ref": "#/$defs/Text",
           "description": "Source responsible for this identity."
         },
         "type": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Reply_Text"
+              "$ref": "#/$defs/Text"
             },
             {
               "type": "null"
@@ -170,7 +170,7 @@
         "url": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Reply_Text"
+              "$ref": "#/$defs/Text"
             },
             {
               "type": "null"
@@ -188,8 +188,23 @@
       "type": "object",
       "x-identifier": true
     },
-    "Reply_DrugIdentityLevel": {
+    "DrugIdentityLevel": {
       "description": "Identity level established by the source endpoint or record type, never inferred from ID shape.",
+      "enum": [
+        "ingredient",
+        "salt",
+        "clinical_formulation",
+        "branded_product",
+        "spl_set",
+        "spl_version",
+        "ndc_package",
+        "fda_application",
+        "fda_product",
+        "ema_authorization",
+        "ema_application",
+        "orphan_designation",
+        "unknown"
+      ],
       "type": "string",
       "x-enum-descriptions": [
         " Source-stated ingredient identity.",
@@ -206,29 +221,15 @@
         " Source-stated orphan designation identity.",
         " Source-stated unknown identity."
       ],
-      "x-extensible-enum": [
-        "ingredient",
-        "salt",
-        "clinical_formulation",
-        "branded_product",
-        "spl_set",
-        "spl_version",
-        "ndc_package",
-        "fda_application",
-        "fda_product",
-        "ema_authorization",
-        "ema_application",
-        "orphan_designation",
-        "unknown"
-      ]
+      "x-enum-open": true
     },
-    "Reply_DrugNativeReference": {
+    "DrugNativeReference": {
       "description": "Typed source reference shared by mechanism and indication records.",
       "properties": {
         "ref_id": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Reply_Text"
+              "$ref": "#/$defs/Text"
             },
             {
               "type": "null"
@@ -237,13 +238,13 @@
           "description": "Source reference identifier, when supplied."
         },
         "ref_type": {
-          "$ref": "#/$defs/Reply_Text",
+          "$ref": "#/$defs/Text",
           "description": "Category assigned to the linked record by the source."
         },
         "ref_url": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Reply_Text"
+              "$ref": "#/$defs/Text"
             },
             {
               "type": "null"
@@ -258,7 +259,7 @@
       ],
       "type": "object"
     },
-    "Reply_DrugStage": {
+    "DrugStage": {
       "description": "One source development-stage field and its unchanged value.",
       "properties": {
         "field": {
@@ -276,12 +277,12 @@
       ],
       "type": "object"
     },
-    "Reply_PartialDate": {
+    "PartialDate": {
       "description": "A Gregorian date preserving year, month or day precision. The parser additionally validates the calendar day, including leap years.",
       "pattern": "^(?!0000)[0-9]{4}(-(0[1-9]|1[0-2])(-(0[1-9]|[12][0-9]|3[01]))?)?$",
       "type": "string"
     },
-    "Reply_Text": {
+    "Text": {
       "description": "Bounded nonempty text with surrounding Unicode whitespace removed.",
       "maxLength": 1048576,
       "minLength": 1,
@@ -294,31 +295,31 @@
   "description": "A source indication retaining its full population and combination wording.",
   "properties": {
     "attribution": {
-      "$ref": "#/$defs/Reply_Attribution",
+      "$ref": "#/$defs/Attribution",
       "description": "Publisher and source record from which the claim was taken."
     },
     "combination": {
       "description": "Complete source-stated combination members, without local joins.",
       "items": {
-        "$ref": "#/$defs/Reply_DrugIdentity"
+        "$ref": "#/$defs/DrugIdentity"
       },
       "type": "array"
     },
     "disease_references": {
       "description": "Disease identifiers and labels explicitly linked to the claim by the source.",
       "items": {
-        "$ref": "#/$defs/Reply_DrugDiseaseReference"
+        "$ref": "#/$defs/DrugDiseaseReference"
       },
       "type": "array"
     },
     "drug": {
-      "$ref": "#/$defs/Reply_DrugIdentity",
+      "$ref": "#/$defs/DrugIdentity",
       "description": "Source drug identity."
     },
     "indication": {
       "anyOf": [
         {
-          "$ref": "#/$defs/Reply_Text"
+          "$ref": "#/$defs/Text"
         },
         {
           "type": "null"
@@ -329,7 +330,7 @@
     "population": {
       "anyOf": [
         {
-          "$ref": "#/$defs/Reply_Text"
+          "$ref": "#/$defs/Text"
         },
         {
           "type": "null"
@@ -340,14 +341,14 @@
     "references": {
       "description": "References cited by the publisher in support of the claim.",
       "items": {
-        "$ref": "#/$defs/Reply_DrugNativeReference"
+        "$ref": "#/$defs/DrugNativeReference"
       },
       "type": "array"
     },
     "stage": {
       "anyOf": [
         {
-          "$ref": "#/$defs/Reply_DrugStage"
+          "$ref": "#/$defs/DrugStage"
         },
         {
           "type": "null"

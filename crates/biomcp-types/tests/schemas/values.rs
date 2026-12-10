@@ -371,7 +371,7 @@ fn curie_runtime_and_published_schema_accept_the_same_checked_ids()
 -> Result<(), Box<dyn std::error::Error>> {
     let schema: Value = serde_json::from_str(include_str!("../../schemas/statement.json"))?;
     let curie = schema
-        .pointer("/$defs/Reply_Curie")
+        .pointer("/$defs/Curie")
         .ok_or("published Curie definition missing")?;
     let validator = jsonschema::draft202012::new(curie)?;
     for (value, accepted) in [

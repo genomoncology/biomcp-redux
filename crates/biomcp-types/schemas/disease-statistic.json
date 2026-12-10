@@ -1,12 +1,12 @@
 {
   "$defs": {
-    "Reply_Attribution": {
+    "Attribution": {
       "description": "Provenance for one source record.",
       "properties": {
         "approved": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Reply_PartialDate"
+              "$ref": "#/$defs/PartialDate"
             },
             {
               "type": "null"
@@ -17,7 +17,7 @@
         "evaluated": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Reply_PartialDate"
+              "$ref": "#/$defs/PartialDate"
             },
             {
               "type": "null"
@@ -28,7 +28,7 @@
         "published": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Reply_PartialDate"
+              "$ref": "#/$defs/PartialDate"
             },
             {
               "type": "null"
@@ -39,7 +39,7 @@
         "record": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Reply_Text"
+              "$ref": "#/$defs/Text"
             },
             {
               "type": "null"
@@ -50,7 +50,7 @@
         "release": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Reply_Text"
+              "$ref": "#/$defs/Text"
             },
             {
               "type": "null"
@@ -59,13 +59,13 @@
           "description": "Release of the publisher's dataset that contained this record."
         },
         "source": {
-          "$ref": "#/$defs/Reply_Text",
+          "$ref": "#/$defs/Text",
           "description": "Source responsible for the claim."
         },
         "submitter": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Reply_Text"
+              "$ref": "#/$defs/Text"
             },
             {
               "type": "null"
@@ -76,7 +76,7 @@
         "url": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Reply_Text"
+              "$ref": "#/$defs/Text"
             },
             {
               "type": "null"
@@ -88,7 +88,7 @@
         "version": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Reply_Text"
+              "$ref": "#/$defs/Text"
             },
             {
               "type": "null"
@@ -102,17 +102,17 @@
       ],
       "type": "object"
     },
-    "Reply_FiniteNumber": {
+    "FiniteNumber": {
       "description": "A finite decimal that JSON can represent without losing its value to null.",
       "format": "double",
       "type": "number"
     },
-    "Reply_PartialDate": {
+    "PartialDate": {
       "description": "A Gregorian date preserving year, month or day precision. The parser additionally validates the calendar day, including leap years.",
       "pattern": "^(?!0000)[0-9]{4}(-(0[1-9]|1[0-2])(-(0[1-9]|[12][0-9]|3[01]))?)?$",
       "type": "string"
     },
-    "Reply_StatisticEstimate": {
+    "StatisticEstimate": {
       "description": "Source estimate and uncertainty without computed quantities.",
       "properties": {
         "count": {
@@ -127,7 +127,7 @@
         "lower_ci": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Reply_WithUnit_FiniteNumber_Text"
+              "$ref": "#/$defs/WithUnit_FiniteNumber_Text"
             },
             {
               "type": "null"
@@ -138,7 +138,7 @@
         "standard_error": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Reply_WithUnit_FiniteNumber_Text"
+              "$ref": "#/$defs/WithUnit_FiniteNumber_Text"
             },
             {
               "type": "null"
@@ -149,7 +149,7 @@
         "upper_ci": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Reply_WithUnit_FiniteNumber_Text"
+              "$ref": "#/$defs/WithUnit_FiniteNumber_Text"
             },
             {
               "type": "null"
@@ -160,7 +160,7 @@
         "value": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Reply_WithUnit_FiniteNumber_Text"
+              "$ref": "#/$defs/WithUnit_FiniteNumber_Text"
             },
             {
               "type": "null"
@@ -171,17 +171,17 @@
       },
       "type": "object"
     },
-    "Reply_StatisticSelector": {
+    "StatisticSelector": {
       "description": "Source dimensions and filters used to select statistics.",
       "properties": {
         "code": {
-          "$ref": "#/$defs/Reply_Text",
+          "$ref": "#/$defs/Text",
           "description": "Source selector code."
         },
         "label": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Reply_Text"
+              "$ref": "#/$defs/Text"
             },
             {
               "type": "null"
@@ -190,7 +190,7 @@
           "description": "Display wording for the selected dimension value."
         },
         "name": {
-          "$ref": "#/$defs/Reply_Text",
+          "$ref": "#/$defs/Text",
           "description": "Dimension used to filter the statistics request, such as sex or age."
         }
       },
@@ -200,20 +200,20 @@
       ],
       "type": "object"
     },
-    "Reply_Text": {
+    "Text": {
       "description": "Bounded nonempty text with surrounding Unicode whitespace removed.",
       "maxLength": 1048576,
       "minLength": 1,
       "pattern": "^(?![\\s\\S]*[\\x00-\\x1f\\x7f-\\x9f\\u061c\\u200e\\u200f\\u202a-\\u202e\\u2066-\\u2069])",
       "type": "string"
     },
-    "Reply_WithUnit_FiniteNumber_Text": {
+    "WithUnit_FiniteNumber_Text": {
       "description": "A source number with its explicitly stated unit; missing units stay absent.",
       "properties": {
         "unit": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Reply_Text"
+              "$ref": "#/$defs/Text"
             },
             {
               "type": "null"
@@ -222,7 +222,7 @@
           "description": "Publisher unit or code, without conversion or inference."
         },
         "value": {
-          "$ref": "#/$defs/Reply_FiniteNumber",
+          "$ref": "#/$defs/FiniteNumber",
           "description": "Unchanged numeric source value."
         }
       },
@@ -237,17 +237,17 @@
   "description": "A published statistic with requested and returned dimensions kept separately.",
   "properties": {
     "attribution": {
-      "$ref": "#/$defs/Reply_Attribution",
+      "$ref": "#/$defs/Attribution",
       "description": "Publisher record and dataset version when supplied."
     },
     "measure": {
-      "$ref": "#/$defs/Reply_Text",
+      "$ref": "#/$defs/Text",
       "description": "Name of the quantity measured in the statistics row."
     },
     "modeled": {
       "anyOf": [
         {
-          "$ref": "#/$defs/Reply_StatisticEstimate"
+          "$ref": "#/$defs/StatisticEstimate"
         },
         {
           "type": "null"
@@ -258,7 +258,7 @@
     "observed": {
       "anyOf": [
         {
-          "$ref": "#/$defs/Reply_StatisticEstimate"
+          "$ref": "#/$defs/StatisticEstimate"
         },
         {
           "type": "null"
@@ -269,18 +269,18 @@
     "requested_selectors": {
       "description": "Settings sent to the publisher.",
       "items": {
-        "$ref": "#/$defs/Reply_StatisticSelector"
+        "$ref": "#/$defs/StatisticSelector"
       },
       "type": "array"
     },
     "requested_site": {
-      "$ref": "#/$defs/Reply_Text",
+      "$ref": "#/$defs/Text",
       "description": "Identifier of the disease site selected in the request."
     },
     "returned_selectors": {
       "description": "Settings actually returned, never filled from request.",
       "items": {
-        "$ref": "#/$defs/Reply_StatisticSelector"
+        "$ref": "#/$defs/StatisticSelector"
       },
       "type": "array"
     },
