@@ -1,7 +1,8 @@
 //! One drug-name resolver (1420): a typed name means the record `get drug` opens for it, and a
 //! search widens with that record's names, whichever of the drug's names was typed. One
 //! phrase request finds the structure that states the name; only a name that several
-//! structures state, or that too many rows state to read at once, needs get drug's ranking.
+//! structures state, or that too many rows state to read at once, needs get drug's ranking;
+//! a molecule and its own salt forms count as one structure, the molecule (1442).
 //! A salt or ester form resolves to its base molecule, so a brand that names the salt, such as
 //! Plavix for clopidogrel bisulfate, searches the molecule's names. The phrase request is read
 //! once: when the record is not settled, its own names answer, as before 1420.
@@ -24,6 +25,9 @@ pub(super) fn record(
     let read = phrase_read(&left(), input);
     let (asked, one) = match structure(&read) {
         Stated::One(key) => (key, true),
+        // The molecule's record is the one get drug reaches for the name through the salt form,
+        // so its own names answer, as they do on that path (1442).
+        Stated::Molecule(key) => (key, false),
         Stated::Several => (input.clone(), false),
         // A name no row states, or a request that failed, is answered by the phrase read.
         Stated::None => return (phrase_found(cx, read), None),
@@ -243,7 +247,7 @@ fn based<'a>(
         });
     }
     let asked = match structure(&read) {
-        Stated::One(key) => key,
+        Stated::One(key) | Stated::Molecule(key) => key,
         Stated::Several => base,
         Stated::None => return None,
     };
@@ -303,6 +307,9 @@ fn molecule(own: &Text) -> Option<Text> {
 enum Stated {
     /// One structure states it: its MyChem key.
     One(Text),
+    /// One molecule and its salt or ester forms state it, as melphalan flufenamide and its
+    /// hydrochloride state Pepaxto: the molecule's MyChem key.
+    Molecule(Text),
     /// Several structures state it, or more rows than one page, so get drug's ranking decides.
     Several,
     /// No row states it, or the request failed.
@@ -330,8 +337,39 @@ fn structure(read: &PhraseRead) -> Stated {
     match (structures.len(), rows().next()) {
         (0, _) | (_, None) => Stated::None,
         (1, Some(row)) => Text::new(&row.id).map_or(Stated::None, Stated::One),
-        _ => Stated::Several,
+        _ => salt_family(rows()).map_or(Stated::Several, |key| {
+            Text::new(key).map_or(Stated::Several, Stated::Molecule)
+        }),
     }
+}
+
+/// The molecule's key when the rows are one molecule and salt or ester forms of it, each named
+/// so: every other structure's main name is a salt form of the molecule's main name. A salt
+/// record resolves to its molecule anyway (`based`), so reaching the molecule through get drug's
+/// ranking and the salt's record only spends MyChem's paced reads on what this one read already
+/// states: eight reads for Pepaxto, more than its share of the lookup fits (1442). Only main
+/// names count, as for the salt rule: a synonym may be another drug's salt (1420).
+fn salt_family<'a>(
+    rows: impl Iterator<Item = &'a biomcp_adapters::mychem::NameRecord>,
+) -> Option<&'a str> {
+    let (forms, bases): (Vec<_>, Vec<_>) = rows.partition(|row| {
+        row.preferred
+            .iter()
+            .any(|name| super::search_names::salt_base(name).is_some())
+    });
+    let base = *bases.first()?;
+    let one_base = bases.iter().all(|row| row.structure == base.structure);
+    let own = |name: &str| {
+        base.preferred
+            .iter()
+            .any(|main| biomcp_types::DrugNameMatch::same_identity(main, name))
+    };
+    let of_base = forms.iter().all(|row| {
+        row.preferred
+            .iter()
+            .all(|name| super::search_names::salt_base(name).is_some_and(own))
+    });
+    (one_base && of_base).then_some(base.id.as_str())
 }
 
 /// One phrase request for the rows stating a name, and its source row.

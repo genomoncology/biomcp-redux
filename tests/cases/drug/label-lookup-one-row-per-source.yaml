@@ -1,19 +1,18 @@
 feature: drug-name-search
-story: "A label search whose name lookup runs out of time, as Pepaxto's does because its lookup needs more MyChem reads than MyChem's one-read-a-second pace fits in the lookup's share, says partial with the reason and lists each lookup source once, MyChem with the record read that did not finish, never one source as both answered and skipped."
-live_check: "Replays replies recorded live on 2026-12-09. Replay keeps MyChem's published pace of one read a second, so Pepaxto's eight MyChem reads leave its record read past its share of the lookup, as they do live."
-verified: "On main the reply said partial with MyChem's row ok; under five parallel calls in one server it listed MyChem and ChEMBL each once ok and once skipped (ticket 1436)."
+story: "A label search whose name lookup runs out of time, as Janumet's does because its lookup needs more MyChem reads than MyChem's one-read-a-second pace fits in the lookup's share, says partial with the reason and lists each lookup source once, MyChem with the record read that did not finish, never one source as both answered and skipped."
+live_check: "Replays replies recorded live on 2026-12-10. Replay keeps MyChem's published pace of one read a second, so Janumet's eight MyChem reads leave its record read past its share of the lookup, as they do live."
+verified: "On main the reply said partial with MyChem's row ok; under five parallel calls in one server it listed MyChem and ChEMBL each once ok and once skipped (ticket 1436). Recorded first for Pepaxto; re-recorded for Janumet after ticket 1442 cut Pepaxto's lookup to two MyChem reads, which finish in time."
 replay: drug/label-lookup-one-row-per-source
 steps:
-  - run: [search, drug, Pepaxto, --source, openfda-label]
+  - run: [search, drug, Janumet, --source, openfda-label]
     expect:
       /status: partial
-      /page/total: 1
       /sources/*/source: {unique: true}
       /sources/0/source: openfda-label
-      /sources/0/notices/*/message: {includes: "one label query, exact names first; name lookup ran out of time; other names from the typed name's own source; skipped short code: J-1, J1; skipped bracketed: J 1 (PRODRUG), J-1 (PRODRUG), J1 (PRODRUG); 5 past query size"}
+      /sources/0/notices/*/message: {includes: "one label query, exact names first; name lookup ran out of time; other names from the typed name's own source"}
       /incomplete/0/source: openfda-label
       /sources/1/source: mychem
       /sources/1/state: skipped
       /sources/1/reason: deadline-exceeded
-      /sources/2/source: chembl
-      /sources/2/state: ok
+      /sources/3/source: chembl
+      /sources/3/state: skipped
