@@ -1,12 +1,12 @@
 {
   "$defs": {
-    "Reply_Attribution": {
+    "Attribution": {
       "description": "Provenance for one source record.",
       "properties": {
         "approved": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Reply_PartialDate"
+              "$ref": "#/$defs/PartialDate"
             },
             {
               "type": "null"
@@ -17,7 +17,7 @@
         "evaluated": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Reply_PartialDate"
+              "$ref": "#/$defs/PartialDate"
             },
             {
               "type": "null"
@@ -28,7 +28,7 @@
         "published": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Reply_PartialDate"
+              "$ref": "#/$defs/PartialDate"
             },
             {
               "type": "null"
@@ -39,7 +39,7 @@
         "record": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Reply_Text"
+              "$ref": "#/$defs/Text"
             },
             {
               "type": "null"
@@ -50,7 +50,7 @@
         "release": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Reply_Text"
+              "$ref": "#/$defs/Text"
             },
             {
               "type": "null"
@@ -59,13 +59,13 @@
           "description": "Release of the publisher's dataset that contained this record."
         },
         "source": {
-          "$ref": "#/$defs/Reply_Text",
+          "$ref": "#/$defs/Text",
           "description": "Source responsible for the claim."
         },
         "submitter": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Reply_Text"
+              "$ref": "#/$defs/Text"
             },
             {
               "type": "null"
@@ -76,7 +76,7 @@
         "url": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Reply_Text"
+              "$ref": "#/$defs/Text"
             },
             {
               "type": "null"
@@ -88,7 +88,7 @@
         "version": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Reply_Text"
+              "$ref": "#/$defs/Text"
             },
             {
               "type": "null"
@@ -102,22 +102,22 @@
       ],
       "type": "object"
     },
-    "Reply_Curie": {
+    "Curie": {
       "description": "Checked prefix:local ontology identifier.",
       "pattern": "^[A-Za-z0-9_.-]+:[^:/\\x09-\\x0d\\x20\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\x00-\\x1f\\x7f-\\x9f][^:\\x09-\\x0d\\x20\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\x00-\\x1f\\x7f-\\x9f]*$",
       "type": "string"
     },
-    "Reply_DiseaseEndpoint": {
+    "DiseaseEndpoint": {
       "description": "Concept at one end of a relationship, with its identifier and optional label.\nA source can provide the concept identifier without a display label.",
       "properties": {
         "id": {
-          "$ref": "#/$defs/Reply_Curie",
+          "$ref": "#/$defs/Curie",
           "description": "Concept identifier in its publisher's namespace."
         },
         "label": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Reply_Text"
+              "$ref": "#/$defs/Text"
             },
             {
               "type": "null"
@@ -131,12 +131,12 @@
       ],
       "type": "object"
     },
-    "Reply_PartialDate": {
+    "PartialDate": {
       "description": "A Gregorian date preserving year, month or day precision. The parser additionally validates the calendar day, including leap years.",
       "pattern": "^(?!0000)[0-9]{4}(-(0[1-9]|1[0-2])(-(0[1-9]|[12][0-9]|3[01]))?)?$",
       "type": "string"
     },
-    "Reply_Text": {
+    "Text": {
       "description": "Bounded nonempty text with surrounding Unicode whitespace removed.",
       "maxLength": 1048576,
       "minLength": 1,
@@ -149,7 +149,7 @@
   "description": "A publisher relation with distinct endpoints and predicate.",
   "properties": {
     "attribution": {
-      "$ref": "#/$defs/Reply_Attribution",
+      "$ref": "#/$defs/Attribution",
       "description": "Publisher record and version."
     },
     "description": {
@@ -160,15 +160,15 @@
       ]
     },
     "object": {
-      "$ref": "#/$defs/Reply_DiseaseEndpoint",
+      "$ref": "#/$defs/DiseaseEndpoint",
       "description": "Concept at the other end of the relationship."
     },
     "predicate": {
-      "$ref": "#/$defs/Reply_Curie",
+      "$ref": "#/$defs/Curie",
       "description": "Publisher predicate, without equivalence promotion."
     },
     "subject": {
-      "$ref": "#/$defs/Reply_DiseaseEndpoint",
+      "$ref": "#/$defs/DiseaseEndpoint",
       "description": "Concept at the starting end of the relationship."
     }
   },

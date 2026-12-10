@@ -1,12 +1,12 @@
 {
   "$defs": {
-    "Reply_Attribution": {
+    "Attribution": {
       "description": "Provenance for one source record.",
       "properties": {
         "approved": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Reply_PartialDate"
+              "$ref": "#/$defs/PartialDate"
             },
             {
               "type": "null"
@@ -17,7 +17,7 @@
         "evaluated": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Reply_PartialDate"
+              "$ref": "#/$defs/PartialDate"
             },
             {
               "type": "null"
@@ -28,7 +28,7 @@
         "published": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Reply_PartialDate"
+              "$ref": "#/$defs/PartialDate"
             },
             {
               "type": "null"
@@ -39,7 +39,7 @@
         "record": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Reply_Text"
+              "$ref": "#/$defs/Text"
             },
             {
               "type": "null"
@@ -50,7 +50,7 @@
         "release": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Reply_Text"
+              "$ref": "#/$defs/Text"
             },
             {
               "type": "null"
@@ -59,13 +59,13 @@
           "description": "Release of the publisher's dataset that contained this record."
         },
         "source": {
-          "$ref": "#/$defs/Reply_Text",
+          "$ref": "#/$defs/Text",
           "description": "Source responsible for the claim."
         },
         "submitter": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Reply_Text"
+              "$ref": "#/$defs/Text"
             },
             {
               "type": "null"
@@ -76,7 +76,7 @@
         "url": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Reply_Text"
+              "$ref": "#/$defs/Text"
             },
             {
               "type": "null"
@@ -88,7 +88,7 @@
         "version": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Reply_Text"
+              "$ref": "#/$defs/Text"
             },
             {
               "type": "null"
@@ -102,26 +102,26 @@
       ],
       "type": "object"
     },
-    "Reply_Curie": {
+    "Curie": {
       "description": "Checked prefix:local ontology identifier.",
       "pattern": "^[A-Za-z0-9_.-]+:[^:/\\x09-\\x0d\\x20\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\x00-\\x1f\\x7f-\\x9f][^:\\x09-\\x0d\\x20\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\x00-\\x1f\\x7f-\\x9f]*$",
       "type": "string"
     },
-    "Reply_DiseaseAssociationQualifier": {
+    "DiseaseAssociationQualifier": {
       "description": "An additional descriptor attached to the association, with its role as supplied.",
       "properties": {
         "field": {
-          "$ref": "#/$defs/Reply_Text",
+          "$ref": "#/$defs/Text",
           "description": "Name of the association field that supplies this qualifier."
         },
         "id": {
-          "$ref": "#/$defs/Reply_Curie",
+          "$ref": "#/$defs/Curie",
           "description": "Namespaced identifier assigned to the qualifier term."
         },
         "label": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Reply_Text"
+              "$ref": "#/$defs/Text"
             },
             {
               "type": "null"
@@ -136,17 +136,17 @@
       ],
       "type": "object"
     },
-    "Reply_DiseaseAssociationReference": {
+    "DiseaseAssociationReference": {
       "description": "Supporting evidence or publication with separately supplied label and link.",
       "properties": {
         "id": {
-          "$ref": "#/$defs/Reply_Curie",
+          "$ref": "#/$defs/Curie",
           "description": "Namespaced identifier of the supporting evidence or publication."
         },
         "label": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Reply_Text"
+              "$ref": "#/$defs/Text"
             },
             {
               "type": "null"
@@ -157,7 +157,7 @@
         "url": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Reply_Text"
+              "$ref": "#/$defs/Text"
             },
             {
               "type": "null"
@@ -172,17 +172,17 @@
       ],
       "type": "object"
     },
-    "Reply_DiseaseEndpoint": {
+    "DiseaseEndpoint": {
       "description": "Concept at one end of a relationship, with its identifier and optional label.\nA source can provide the concept identifier without a display label.",
       "properties": {
         "id": {
-          "$ref": "#/$defs/Reply_Curie",
+          "$ref": "#/$defs/Curie",
           "description": "Concept identifier in its publisher's namespace."
         },
         "label": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Reply_Text"
+              "$ref": "#/$defs/Text"
             },
             {
               "type": "null"
@@ -196,17 +196,17 @@
       ],
       "type": "object"
     },
-    "Reply_FiniteNumber": {
+    "FiniteNumber": {
       "description": "A finite decimal that JSON can represent without losing its value to null.",
       "format": "double",
       "type": "number"
     },
-    "Reply_PartialDate": {
+    "PartialDate": {
       "description": "A Gregorian date preserving year, month or day precision. The parser additionally validates the calendar day, including leap years.",
       "pattern": "^(?!0000)[0-9]{4}(-(0[1-9]|1[0-2])(-(0[1-9]|[12][0-9]|3[01]))?)?$",
       "type": "string"
     },
-    "Reply_Text": {
+    "Text": {
       "description": "Bounded nonempty text with surrounding Unicode whitespace removed.",
       "maxLength": 1048576,
       "minLength": 1,
@@ -221,7 +221,7 @@
     "agent_type": {
       "anyOf": [
         {
-          "$ref": "#/$defs/Reply_Text"
+          "$ref": "#/$defs/Text"
         },
         {
           "type": "null"
@@ -232,7 +232,7 @@
     "aggregator_knowledge_source": {
       "description": "Identifiers of sources that aggregated the association. Missing, null and lists are kept distinct.",
       "items": {
-        "$ref": "#/$defs/Reply_Curie"
+        "$ref": "#/$defs/Curie"
       },
       "type": [
         "array",
@@ -240,13 +240,13 @@
       ]
     },
     "attribution": {
-      "$ref": "#/$defs/Reply_Attribution",
+      "$ref": "#/$defs/Attribution",
       "description": "Publisher, record and version information for the association."
     },
     "category": {
       "anyOf": [
         {
-          "$ref": "#/$defs/Reply_Curie"
+          "$ref": "#/$defs/Curie"
         },
         {
           "type": "null"
@@ -257,7 +257,7 @@
     "evidence": {
       "description": "Source evidence terms; unavailable evidence stays absent.",
       "items": {
-        "$ref": "#/$defs/Reply_DiseaseAssociationReference"
+        "$ref": "#/$defs/DiseaseAssociationReference"
       },
       "type": [
         "array",
@@ -285,7 +285,7 @@
     "has_percentage": {
       "anyOf": [
         {
-          "$ref": "#/$defs/Reply_FiniteNumber"
+          "$ref": "#/$defs/FiniteNumber"
         },
         {
           "type": "null"
@@ -296,7 +296,7 @@
     "has_quotient": {
       "anyOf": [
         {
-          "$ref": "#/$defs/Reply_FiniteNumber"
+          "$ref": "#/$defs/FiniteNumber"
         },
         {
           "type": "null"
@@ -316,7 +316,7 @@
     "knowledge_level": {
       "anyOf": [
         {
-          "$ref": "#/$defs/Reply_Text"
+          "$ref": "#/$defs/Text"
         },
         {
           "type": "null"
@@ -332,20 +332,20 @@
       ]
     },
     "object": {
-      "$ref": "#/$defs/Reply_DiseaseEndpoint",
+      "$ref": "#/$defs/DiseaseEndpoint",
       "description": "Concept on the object side of the association."
     },
     "object_closure": {
       "description": "Identifiers in the publisher's ontology closure for the object concept.",
       "items": {
-        "$ref": "#/$defs/Reply_Curie"
+        "$ref": "#/$defs/Curie"
       },
       "type": "array"
     },
     "original_object": {
       "anyOf": [
         {
-          "$ref": "#/$defs/Reply_Curie"
+          "$ref": "#/$defs/Curie"
         },
         {
           "type": "null"
@@ -356,7 +356,7 @@
     "original_predicate": {
       "anyOf": [
         {
-          "$ref": "#/$defs/Reply_Text"
+          "$ref": "#/$defs/Text"
         },
         {
           "type": "null"
@@ -367,7 +367,7 @@
     "original_subject": {
       "anyOf": [
         {
-          "$ref": "#/$defs/Reply_Curie"
+          "$ref": "#/$defs/Curie"
         },
         {
           "type": "null"
@@ -376,13 +376,13 @@
       "description": "Original source subject before source normalization."
     },
     "predicate": {
-      "$ref": "#/$defs/Reply_Curie",
+      "$ref": "#/$defs/Curie",
       "description": "Namespaced relationship identifier linking the subject and object."
     },
     "primary_knowledge_source": {
       "anyOf": [
         {
-          "$ref": "#/$defs/Reply_Curie"
+          "$ref": "#/$defs/Curie"
         },
         {
           "type": "null"
@@ -393,7 +393,7 @@
     "provided_by": {
       "anyOf": [
         {
-          "$ref": "#/$defs/Reply_Text"
+          "$ref": "#/$defs/Text"
         },
         {
           "type": "null"
@@ -404,36 +404,36 @@
     "publications": {
       "description": "Publications cited for the association, with any supplied labels and links.",
       "items": {
-        "$ref": "#/$defs/Reply_DiseaseAssociationReference"
+        "$ref": "#/$defs/DiseaseAssociationReference"
       },
       "type": "array"
     },
     "qualifiers": {
       "description": "Additional descriptors such as the association's reported frequency or onset.",
       "items": {
-        "$ref": "#/$defs/Reply_DiseaseAssociationQualifier"
+        "$ref": "#/$defs/DiseaseAssociationQualifier"
       },
       "type": "array"
     },
     "requested_id": {
-      "$ref": "#/$defs/Reply_Curie",
+      "$ref": "#/$defs/Curie",
       "description": "The exact requested concept, including a queried parent."
     },
     "subject": {
-      "$ref": "#/$defs/Reply_DiseaseEndpoint",
+      "$ref": "#/$defs/DiseaseEndpoint",
       "description": "Concept on the subject side of the association."
     },
     "subject_closure": {
       "description": "Identifiers in the publisher's ontology closure for the subject concept.",
       "items": {
-        "$ref": "#/$defs/Reply_Curie"
+        "$ref": "#/$defs/Curie"
       },
       "type": "array"
     },
     "subject_taxon": {
       "anyOf": [
         {
-          "$ref": "#/$defs/Reply_Curie"
+          "$ref": "#/$defs/Curie"
         },
         {
           "type": "null"

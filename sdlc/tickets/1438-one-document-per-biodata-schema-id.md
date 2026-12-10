@@ -1,6 +1,7 @@
 # 1438 — one-document-per-biodata-schema-id
 
-Status: OPEN.
+Status: COMPLETE.
+Landed: 82bd4dc0fecdc45e0cadc32f43b2a8dd18bbf959
 
 ## Outcome
 

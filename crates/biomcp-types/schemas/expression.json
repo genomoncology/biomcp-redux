@@ -1,7 +1,20 @@
 {
   "$defs": {
-    "Reply_ExpressionSyntax": {
+    "ExpressionSyntax": {
       "description": "Published syntax label for a source-preserved expression.",
+      "enum": [
+        "hgvs.g",
+        "hgvs.c",
+        "hgvs.n",
+        "hgvs.r",
+        "hgvs.p",
+        "hgvs.m",
+        "hgvs.o",
+        "spdi",
+        "gnomad",
+        "vcf",
+        "iscn"
+      ],
       "type": "string",
       "x-enum-descriptions": [
         " HGVS genomic description.",
@@ -16,21 +29,9 @@
         " Padded VCF chromosome-position-reference-alternate text.",
         " Source-preserved cytogenetic notation."
       ],
-      "x-extensible-enum": [
-        "hgvs.g",
-        "hgvs.c",
-        "hgvs.n",
-        "hgvs.r",
-        "hgvs.p",
-        "hgvs.m",
-        "hgvs.o",
-        "spdi",
-        "gnomad",
-        "vcf",
-        "iscn"
-      ]
+      "x-enum-open": true
     },
-    "Reply_Text": {
+    "Text": {
       "description": "Bounded nonempty text with surrounding Unicode whitespace removed.",
       "maxLength": 1048576,
       "minLength": 1,
@@ -43,13 +44,13 @@
   "description": "Source expression checked for its reference and syntax only, without a full parser or normalization.",
   "properties": {
     "syntax": {
-      "$ref": "#/$defs/Reply_ExpressionSyntax",
+      "$ref": "#/$defs/ExpressionSyntax",
       "description": "Notation used to write the expression."
     },
     "syntax_version": {
       "anyOf": [
         {
-          "$ref": "#/$defs/Reply_Text"
+          "$ref": "#/$defs/Text"
         },
         {
           "type": "null"
@@ -58,7 +59,7 @@
       "description": "Version of the notation when stated by the source."
     },
     "value": {
-      "$ref": "#/$defs/Reply_Text",
+      "$ref": "#/$defs/Text",
       "description": "Original expression text."
     }
   },

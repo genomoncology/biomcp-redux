@@ -1,11 +1,11 @@
 {
   "$defs": {
-    "Reply_PartialDate": {
+    "PartialDate": {
       "description": "A Gregorian date preserving year, month or day precision. The parser additionally validates the calendar day, including leap years.",
       "pattern": "^(?!0000)[0-9]{4}(-(0[1-9]|1[0-2])(-(0[1-9]|[12][0-9]|3[01]))?)?$",
       "type": "string"
     },
-    "Reply_Text": {
+    "Text": {
       "description": "Bounded nonempty text with surrounding Unicode whitespace removed.",
       "maxLength": 1048576,
       "minLength": 1,
@@ -18,11 +18,11 @@
   "description": "A date from a regulatory record together with the event or milestone it describes.",
   "properties": {
     "date": {
-      "$ref": "#/$defs/Reply_PartialDate",
+      "$ref": "#/$defs/PartialDate",
       "description": "Source date at its stated precision."
     },
     "role": {
-      "$ref": "#/$defs/Reply_Text",
+      "$ref": "#/$defs/Text",
       "description": "Label identifying the event or milestone that this date describes."
     }
   },
