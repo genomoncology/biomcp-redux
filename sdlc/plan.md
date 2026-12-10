@@ -40,10 +40,12 @@ What it found:
 
 ## Waiting on Ian
 
+Hosted stays restricted for 1.0 (Ian, 2026-12-10, question 879: "That's fine. Let's keep it in restricted mode.")
+
 Ian answered the publish decisions on 2026-12-10 (Jarvis question 866): the LICENSE names the company (ticket 1466); the hosted legal pages follow GenomOncology's website terms and privacy policy, which the privacy officer and CFO reviewed (hosting 0165); the sign-in provider's test clients are cleaned up just before the deploy; Ian signs in to AWS when the release is tagged; internal names in public history stay; the old local `biomcp` folder is archived after 1.0.
 
 - Governing law and venue for the hosted terms (the company terms page leaves them blank): asked through Jarvis.
-- Whether the hosted service offers commercial and academic, or stays restricted (question 879; restricted by default).
+
 
 ## Publication
 
