@@ -73,6 +73,8 @@ mod hosted_deadline;
 mod hosted_pacing;
 mod housekeeping;
 mod http;
+#[cfg(unix)]
+mod http_busy;
 mod http_capacity;
 mod http_limits;
 #[cfg(unix)]

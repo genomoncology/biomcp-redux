@@ -32,9 +32,10 @@ pub(super) fn check() -> Check {
     overload().map_err(|error| format!("overload: {error}"))?;
     dropped_peer().map_err(|error| format!("dropped peer: {error}"))?;
     #[cfg(unix)]
-    busy_health().map_err(|error| format!("busy health: {error}"))?;
+    super::http_busy::busy_health().map_err(|error| format!("busy health: {error}"))?;
     #[cfg(unix)]
-    configured_capacity().map_err(|error| format!("configured capacity: {error}"))?;
+    super::http_busy::configured_capacity()
+        .map_err(|error| format!("configured capacity: {error}"))?;
     let mut server = Server::start()?;
     for bytes in [
         format!(
@@ -340,157 +341,6 @@ fn dropped_peer() -> Check {
 }
 
 #[cfg(unix)]
-fn busy_health() -> Check {
-    busy_capacity(false, false)
-}
-
-#[cfg(unix)]
-fn configured_capacity() -> Check {
-    busy_capacity(true, false)?;
-    busy_capacity(true, true)
-}
-
-#[cfg(unix)]
-fn busy_capacity(configured: bool, flags: bool) -> Check {
-    let config = if flags {
-        serde_json::json!({"http_max_calls":6, "http_max_connections":1,
-            "mcp_queue_wait_seconds":1})
-    } else if configured {
-        serde_json::json!({"http_max_calls":2, "http_max_connections":4,
-            "mcp_queue_wait_seconds":1})
-    } else {
-        // The hosted default leaves room for waiting calls; this case fills every connection.
-        serde_json::json!({"http_max_connections":8})
-    };
-    let mut globals = vec!["--hosted".into()];
-    if flags {
-        globals.extend([
-            "--http-max-calls".into(),
-            "2".into(),
-            "--http-max-connections".into(),
-            "4".into(),
-        ]);
-    }
-    let server =
-        Server::configured_globals("127.0.0.1:0", Some(config), None, None, None, &globals)?;
-    let mut held = Vec::new();
-    let mut writers = Vec::new();
-    for index in 1..=if configured { 2 } else { 8 } {
-        let body = super::mcp::request(
-            serde_json::json!(index),
-            "tools/call",
-            serde_json::json!({
-                "name":"biomcp", "arguments":{"args":["get","protein",format!("P0000{index}")]}
-            }),
-        )
-        .to_string();
-        let (socket, writer) = hold_settings_reader(&server, &body)?;
-        held.push(socket);
-        writers.push(writer);
-    }
-    if configured {
-        // Finish the queue wait before opening headers with a two-second lifetime.
-        refuse_queued_call(&server)?;
-        held.push(hold_header(&server)?);
-    }
-    // Every FIFO open witnesses a real admitted tool call before this probe competes.
-    let probe =
-        super::mcp::request(serde_json::json!(9), "tools/list", serde_json::json!({})).to_string();
-    let status = server.request("POST", "/mcp", &probe)?.0;
-    if status != if configured { 200 } else { 503 } {
-        return Err(format!(
-            "admitted long calls did not retain capacity: {status}; held={}",
-            held_outcomes(&mut held)
-        ));
-    }
-    if configured {
-        refuse_over_capacity(&server, &probe, &mut held)?;
-    } else {
-        refused_call_diagnostic(&server)?;
-    }
-    let (status, body) = server.request("GET", "/health", "")?;
-    if status != 200 || body.get("store") != Some(&serde_json::json!(true)) {
-        return Err(format!("busy server failed health: {status} {body}"));
-    }
-    drop(writers);
-    drop(held);
-    Ok(())
-}
-
-#[cfg(unix)]
-fn refused_call_diagnostic(server: &Server) -> Check {
-    let call = super::mcp::request(
-        serde_json::json!(10),
-        "tools/call",
-        serde_json::json!({"name":"fetch", "arguments":{"id":"protein private-query"}}),
-    );
-    let (status, _) = server.request("POST", "/mcp", &call.to_string())?;
-    if status != 503 {
-        return Err(format!("tool call escaped connection cap: {status}"));
-    }
-    let diagnostics = server
-        .diagnostics
-        .lock()
-        .map_err(|_| "diagnostic receiver poisoned")?;
-    let event = diagnostics
-        .recv_timeout(machine_wait(Duration::from_secs(60)))
-        .map_err(|e| e.to_string())?;
-    let event: serde_json::Value = serde_json::from_str(&event).map_err(|e| e.to_string())?;
-    if event.get("event") != Some(&serde_json::json!("mcp_call"))
-        || event.get("tool") != Some(&serde_json::json!("fetch"))
-        || event.get("status") != Some(&serde_json::json!("error"))
-        || event.get("failed_sources") != Some(&serde_json::json!([]))
-        || event.to_string().contains("private-query")
-        || diagnostics.try_recv().is_ok()
-    {
-        return Err(format!(
-            "unsafe, missing or repeated capacity diagnostic: {event}"
-        ));
-    }
-    Ok(())
-}
-
-#[cfg(unix)]
-fn hold_header(server: &Server) -> Result<TcpStream, String> {
-    let mut socket = TcpStream::connect(server.address).map_err(|e| e.to_string())?;
-    socket
-        .write_all(b"POST /mcp HTTP/1.1\r\n")
-        .map_err(|e| e.to_string())?;
-    Ok(socket)
-}
-
-#[cfg(unix)]
-fn refuse_queued_call(server: &Server) -> Check {
-    let call = super::mcp::request(
-        serde_json::json!(10),
-        "tools/call",
-        serde_json::json!({"name":"biomcp","arguments":{"args":["get","protein","P00003"]}}),
-    )
-    .to_string();
-    let (status, body) = server.request("POST", "/mcp", &call)?;
-    if status != 200
-        || body.pointer("/error/code") != Some(&serde_json::json!(-31000))
-        || !super::capacity_refusal(&body, 2)
-    {
-        return Err(format!("third tool got no timed refusal: {status} {body}"));
-    }
-    Ok(())
-}
-
-#[cfg(unix)]
-fn refuse_over_capacity(server: &Server, probe: &str, held: &mut Vec<TcpStream>) -> Check {
-    // Two tool connections plus two unfinished headers fill the normal budget.
-    held.push(hold_header(server)?);
-    let (status, body) = server.request("POST", "/mcp", probe)?;
-    if status != 503 || body != serde_json::json!({"error":"Service unavailable"}) {
-        return Err(format!(
-            "fifth connection escaped connection cap: {status} {body}"
-        ));
-    }
-    Ok(())
-}
-
-#[cfg(unix)]
 pub(super) fn hold_settings_reader(
     server: &Server,
     body: &str,
@@ -537,33 +387,4 @@ pub(super) fn hold_settings_reader(
             Err(error) => return Err(format!("settings reader did not enter its FIFO: {error}")),
         }
     }
-}
-
-#[cfg(unix)]
-fn held_outcomes(held: &mut [TcpStream]) -> String {
-    held.iter_mut()
-        .map(|socket| {
-            if let Err(error) = socket.set_nonblocking(true) {
-                return error.to_string();
-            }
-            let mut response = String::new();
-            let result = socket.take(8192).read_to_string(&mut response);
-            if response.is_empty() {
-                return format!("pending {result:?}");
-            }
-            let Some((head, body)) = response.split_once("\r\n\r\n") else {
-                return format!("incomplete header: {} bytes", response.len());
-            };
-            let value = serde_json::from_str::<serde_json::Value>(body).ok();
-            format!(
-                "{} rpc_error={:?} tool_error={:?}",
-                head.lines().next().unwrap_or_default(),
-                value.as_ref().and_then(|value| value.get("error")),
-                value
-                    .as_ref()
-                    .and_then(|value| value.pointer("/result/structuredContent/error"))
-            )
-        })
-        .collect::<Vec<_>>()
-        .join("; ")
 }
