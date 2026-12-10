@@ -1905,12 +1905,28 @@
       "reason": "This date only feeds the source-age field; mapping keeps lastUpdate unchanged in the reply, so an unreadable date loses no source value."
     },
     {
+      "path": "crates/biomcp-query/src/drug/name_fit.rs",
+      "site": "ranked_terms: ( base ) = > Text : : new ( base ) . ok ( )",
+      "maximum": 1,
+      "class": "legitimate_absence",
+      "owner": "drug",
+      "reason": "A salt form whose molecule part is not valid text is not sent to a ranked provider; the other names are, and the notice counts the terms sent (1450)."
+    },
+    {
       "path": "crates/biomcp-query/src/drug/name_gather.rs",
       "site": "molecule_form: and_then ( | base | Text : : new ( base ) . ok ( )",
       "maximum": 1,
       "class": "legitimate_absence",
       "owner": "drug",
       "reason": "A salt name whose molecule part is not valid text gives no molecule form; the search keeps every name the source stated and searches the typed name as before (1405)."
+    },
+    {
+      "path": "crates/biomcp-query/src/drug/name_gather.rs",
+      "site": "with_molecule_names: . then ( | | Text : : new ( base ) . ok ( )",
+      "maximum": 1,
+      "class": "legitimate_absence",
+      "owner": "drug",
+      "reason": "A fallback name whose molecule part is not valid text adds no molecule name; every name the source stated is still searched (1450)."
     },
     {
       "path": "crates/biomcp-query/src/drug/resolver.rs",

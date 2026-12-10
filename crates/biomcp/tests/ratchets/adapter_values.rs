@@ -107,6 +107,16 @@ fn reviewed_absence(entry: &Site) -> bool {
             .any(|(path, site)| *path == entry.path && *site == entry.site)
 }
 const REVIEWED_ABSENCES: &[(&str, &str)] = &[
+    // 1450: a salt form whose molecule part is not valid text adds no molecule name; every name
+    // the source stated is still searched.
+    (
+        "crates/biomcp-query/src/drug/name_fit.rs",
+        "ranked_terms: ( base ) = > Text : : new ( base ) . ok ( )",
+    ),
+    (
+        "crates/biomcp-query/src/drug/name_gather.rs",
+        "with_molecule_names: . then ( | | Text : : new ( base ) . ok ( )",
+    ),
     // 1428: a synonym-field name or spaced application number that cannot form a request
     // keeps the reply the typed name already gave.
     (

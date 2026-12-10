@@ -1,7 +1,7 @@
 //! Cross-source aliases for an empty drug search and ChEMBL's native synonym fallback.
 use super::{
     alias_lookup::{usable, with_aliases},
-    name_evidence::recovery,
+    name_evidence::{Evidence, recovery},
     named_get::{hint, notice},
 };
 use crate::drug::{
@@ -10,7 +10,7 @@ use crate::drug::{
 };
 use crate::{Ctx, Outcome, status};
 use biodata::Text;
-use biomcp_types::{DrugNameSelector, DrugSearch, DrugSource, Request};
+use biomcp_types::{DrugNameSelector, DrugSearch, DrugSource, Reason, Request};
 
 pub(crate) fn search(cx: &Ctx<'_>, query: &DrugSearch) -> Outcome {
     let deadline = lookup_deadline(cx);
@@ -25,7 +25,8 @@ pub(crate) fn search(cx: &Ctx<'_>, query: &DrugSearch) -> Outcome {
     if cber::search_miss(cx, query, input, &mut out) || query.exact_term() {
         return out;
     }
-    let (found, stated, evidence) = with_aliases(
+    let mut unanswered = Vec::new();
+    let (found, stated, mut evidence) = with_aliases(
         &within(cx, deadline.remaining()),
         input,
         query.source(),
@@ -35,6 +36,12 @@ pub(crate) fn search(cx: &Ctx<'_>, query: &DrugSearch) -> Outcome {
             }
             let retry = query.with_name(name.clone());
             let (mut found, _) = search_spelling(&within(cx, deadline.remaining()), &retry);
+            // A retry the selected source did not answer leaves the typed search's own answer
+            // standing; it is named in a notice, never returned in its place (1450).
+            if !usable(&found, query.source()) {
+                unanswered.push(name.clone());
+                return None;
+            }
             if zero(&found, query.source()) {
                 return None;
             }
@@ -62,6 +69,7 @@ pub(crate) fn search(cx: &Ctx<'_>, query: &DrugSearch) -> Outcome {
         }
         return found;
     }
+    let unfinished = retries_unfinished(&mut evidence, query.source(), &unanswered);
     evidence.append(&mut out, query.source());
     if evidence.lookup_failed() {
         status::search(&mut out);
@@ -69,7 +77,51 @@ pub(crate) fn search(cx: &Ctx<'_>, query: &DrugSearch) -> Outcome {
     } else if let Some(stated) = stated {
         hint(&mut out, &stated, input, query.source(), cx.fresh);
     }
+    if unfinished {
+        retries_notice(&mut out, query.source(), input, &unanswered);
+    }
     out
+}
+
+/// Whether the selected source left a retry under another source's name unanswered, as when
+/// the command's time ran out first. Its rows leave the evidence: the selected source answered
+/// the typed name, so its row keeps that answer rather than the retry's failure. Drugs@FDA
+/// answered Pepaxto with no application, and a retry under Melflufen that started with no time
+/// left made the whole search read as Drugs@FDA failing at 20 seconds (1450).
+fn retries_unfinished(evidence: &mut Evidence, selected: DrugSource, unanswered: &[Text]) -> bool {
+    let before = evidence.sources.len();
+    evidence.sources.retain(|row| {
+        row.source != selected.source() || row.reason != Some(Reason::DeadlineExceeded)
+    });
+    before != evidence.sources.len() || !unanswered.is_empty()
+}
+
+/// Say on the selected source's row that the retries under other names did not finish, and mark
+/// the search partial there.
+fn retries_notice(out: &mut Outcome, selected: DrugSource, input: &Text, unanswered: &[Text]) {
+    let source = selected.source();
+    let Some((index, row)) = out
+        .sources
+        .iter_mut()
+        .enumerate()
+        .find(|(_, row)| row.source == source)
+    else {
+        return;
+    };
+    let tried: Vec<&str> = unanswered.iter().map(Text::as_str).collect();
+    let tried = if tried.is_empty() {
+        String::new()
+    } else {
+        format!(" {source} did not answer for {}.", tried.join(", "))
+    };
+    let notice = row.notices.len();
+    row.guide(format!(
+        "The search for {:?} returned no rows, and searching the names other sources state for \
+         it did not finish.{tried} Records filed under those names may be missing; repeat the \
+         search to try again.",
+        input.as_str()
+    ));
+    crate::drug::search_names::unfinished(out, source, index, notice);
 }
 
 fn zero(out: &Outcome, source: DrugSource) -> bool {

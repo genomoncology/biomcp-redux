@@ -78,6 +78,15 @@ fn fragment(name: &str) -> Option<&'static str> {
     (name.starts_with(JOINS) || name.ends_with(JOINS)).then_some("fragment")
 }
 
+/// Why no provider takes a stated name: a context-only label, a short code, query syntax or a
+/// fragment.
+pub(super) fn unusable(name: &str) -> Option<&'static str> {
+    context_only(name)
+        .or_else(|| short_code(name))
+        .or_else(|| query_syntax(name))
+        .or_else(|| fragment(name))
+}
+
 /// A paper's own number for a molecule, such as "20", "3a" or "(r)-38".
 fn numbered(word: &str) -> bool {
     let number = word
@@ -194,10 +203,7 @@ pub(crate) fn capped(
             let label = if name == input {
                 None
             } else {
-                context_only(name.as_str())
-                    .or_else(|| short_code(name.as_str()))
-                    .or_else(|| query_syntax(name.as_str()))
-                    .or_else(|| fragment(name.as_str()))
+                unusable(name.as_str())
             };
             match label.or_else(|| fit(name.as_str())) {
                 Some(reason) => {
@@ -256,7 +262,8 @@ const NAME_REQUESTS: usize = 4;
 
 /// Providers taking one request per name get the typed name, then the others in `names` order.
 pub(crate) fn one_request_each(input: Option<&Text>, names: &[SearchName]) -> Vec<SearchName> {
-    let mut picked: Vec<_> = names.iter().collect();
+    let terms = ranked_terms(input, names);
+    let mut picked: Vec<_> = terms.iter().collect();
     picked.sort_by_key(|name| Some(name.text()) != input);
     picked.truncate(NAME_REQUESTS);
     // Request order sets result order, so it must not depend on which name was typed.
@@ -264,18 +271,56 @@ pub(crate) fn one_request_each(input: Option<&Text>, names: &[SearchName]) -> Ve
     picked.into_iter().cloned().collect()
 }
 
+/// The distinct terms a ranked provider is sent, one request each. Semantic Scholar takes plain
+/// text and LitSense ranks sentences by meaning; neither holds a phrase, so a salt form's salt
+/// word is a term of its own: LitSense returned 100 sentences for "AP-32788 SUCCINATE", the rest
+/// about succinate, against 38 for "AP-32788" (1450). A stated salt form is sent as its molecule,
+/// once; the typed name stays as typed.
+pub(crate) fn ranked_terms(input: Option<&Text>, names: &[SearchName]) -> Vec<SearchName> {
+    let mut terms: Vec<SearchName> = Vec::new();
+    for name in names {
+        let term = if Some(name.text()) == input {
+            Some(name.clone())
+        } else {
+            match super::name_gather::salt_base(name.as_str()) {
+                None => Some(name.clone()),
+                Some(base) if unusable(base).is_some() => None,
+                Some(base) => Text::new(base)
+                    .ok()
+                    .and_then(|base| super::search_names::stated(vec![base]).pop()),
+            }
+        };
+        if let Some(term) = term
+            && !terms
+                .iter()
+                .any(|seen| biomcp_types::same_spelling(seen.as_str(), term.as_str()))
+        {
+            terms.push(term);
+        }
+    }
+    terms
+}
+
 /// Source names are literal terms inside a native Boolean group.
 pub(crate) fn alternatives(names: &[SearchName], input: &Text) -> SearchName {
     group(names, input, |name| {
-        name.replace('\\', "\\\\").replace('"', "\\\"")
+        format!("\"{}\"", name.replace('\\', "\\\\").replace('"', "\\\""))
     })
 }
 
 /// PubMed has no escape inside a phrase and ends the phrase at any quote, which would leak the
 /// rest of the name into the Boolean term. It reads punctuation inside a phrase as a space, so a
 /// quote becomes one, and a backslash stays as written.
+///
+/// Each phrase carries the `[All Fields]` tag. PubMed's guide says a quoted phrase not in its
+/// phrase index loses its quotes and goes through automatic term mapping: "AP-32788 SUCCINATE",
+/// one of ChEMBL's names for Exkivity, became a search for succinate and matched 68,535
+/// articles. A tagged phrase it cannot find matches nothing, and one it can find matches what
+/// the untagged phrase did (1450).
 pub(crate) fn pubmed_alternatives(names: &[SearchName], input: &Text) -> SearchName {
-    group(names, input, |name| name.replace('"', " "))
+    group(names, input, |name| {
+        format!("\"{}\"[All Fields]", name.replace('"', " "))
+    })
 }
 
 /// One Boolean term of the drug resolver's names, or the typed name when the term is invalid.
@@ -283,14 +328,11 @@ pub(crate) fn pubmed_alternatives(names: &[SearchName], input: &Text) -> SearchN
     clippy::disallowed_methods,
     reason = "Joins names the drug resolver stated into one term (1420)"
 )]
-fn group(names: &[SearchName], input: &Text, literal: impl Fn(&str) -> String) -> SearchName {
+fn group(names: &[SearchName], input: &Text, term: impl Fn(&str) -> String) -> SearchName {
     let mut names = names.to_vec();
     // A provider's reply is cached by its request, so the order must not depend on the typed name.
     names.sort_by_key(|name| name.as_str().to_lowercase());
-    let terms: Vec<_> = names
-        .iter()
-        .map(|name| format!("\"{}\"", literal(name.as_str())))
-        .collect();
+    let terms: Vec<_> = names.iter().map(|name| term(name.as_str())).collect();
     Text::new(&format!("({})", terms.join(" OR ")))
         .map_or_else(|_| super::search_names::as_typed(input), SearchName::stated)
 }
@@ -305,4 +347,20 @@ fn group(names: &[SearchName], input: &Text, literal: impl Fn(&str) -> String) -
 )]
 pub(crate) fn typed_search<Q>(query: Q) -> biomcp_types::ResolvedSearch<Q> {
     biomcp_types::ResolvedSearch::as_typed(query)
+}
+
+/// Whether the provider refused the request itself, as an oversized name group can make it do.
+pub(crate) fn rejected(error: Option<&biomcp_fetch::RequestError>) -> bool {
+    matches!(
+        error,
+        Some(biomcp_fetch::RequestError::Source(error)) if matches!(error.status, Some(400 | 413 | 414))
+    )
+}
+
+/// Whether the searched provider refused the request itself, read from its reply.
+pub(crate) fn refused(out: &crate::Outcome, source: biomcp_types::Source) -> bool {
+    use biomcp_types::{Reason, SourceState};
+    out.sources.iter().any(|s| {
+        s.source == source && s.state == SourceState::Failed && s.reason == Some(Reason::Rejected)
+    })
 }

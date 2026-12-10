@@ -42,7 +42,14 @@ pub(super) fn widen<'a>(
 ) -> Widened {
     let mut lookups = status::empty(ReplyData::PoolError { mismatch: false });
     let resolved = search_names::bounded(cx, &mut deadline, |lookup| {
-        search_names::resolve(cx, drug, &mut lookups, lookup, search_names::any)
+        search_names::resolve(
+            cx,
+            drug,
+            &mut lookups,
+            lookup,
+            search_names::any,
+            search_names::Molecules::ReadByCaller,
+        )
     });
     let mut seen = std::collections::BTreeSet::from([drug.as_str().to_lowercase()]);
     let molecules: Vec<Text> = std::iter::once(drug)

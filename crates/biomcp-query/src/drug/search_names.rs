@@ -1,10 +1,11 @@
 //! Resolve one typed drug name to the names its sources state, for trial and article search.
 use super::name_fit::capped;
 pub(crate) use super::name_fit::{
-    Fit, alternatives, any, one_request_each, pubmed_alternatives, typed_search,
+    Fit, alternatives, any, one_request_each, pubmed_alternatives, ranked_terms, refused, rejected,
+    typed_search,
 };
-use super::name_gather::unexpanded;
-pub(crate) use super::name_gather::{gather, salt_base, unfinished, unfinished_lookup};
+pub(crate) use super::name_gather::{Molecules, gather, salt_base, unfinished, unfinished_lookup};
+use super::name_gather::{fallback_molecules, unexpanded};
 use crate::{Ctx, Outcome, status};
 use biodata::Text;
 use biomcp_fetch::{Deadline, RequestError};
@@ -86,6 +87,7 @@ pub(crate) fn resolve<'a>(
     out: &mut Outcome,
     deadline: &mut Deadline<'a>,
     fit: Fit,
+    molecules: Molecules,
 ) -> Resolved {
     let mut ambiguous = None;
     let mut failed = Vec::new();
@@ -141,9 +143,10 @@ pub(crate) fn resolve<'a>(
                 evidence,
                 problems,
             } => {
+                let guessed = guessed.or(disabled).or(unread);
+                let names = fallback_molecules(names, &preferred, guessed, molecules);
                 let ranked = (preferred.as_slice(), official.as_slice());
                 let kept = capped(names, ranked, input, cx.drug_name_limit, fit);
-                let guessed = guessed.or(disabled).or(unread);
                 let mut message = kept.message(source.source(), &record);
                 message.push_str(&super::resolver::guess_note(guessed));
                 let mut listed = kept.names.clone();
@@ -548,23 +551,10 @@ pub(crate) fn article<'a>(
     query
         .drug_name_input()
         .map_or_else(Resolved::default, |input| {
-            bounded(cx, deadline, |lookup| resolve(cx, input, out, lookup, any))
+            bounded(cx, deadline, |lookup| {
+                resolve(cx, input, out, lookup, any, Molecules::Added)
+            })
         })
-}
-
-/// Whether the provider refused the request itself, as an oversized name group can make it do.
-pub(crate) fn rejected(error: Option<&RequestError>) -> bool {
-    matches!(
-        error,
-        Some(RequestError::Source(error)) if matches!(error.status, Some(400 | 413 | 414))
-    )
-}
-
-/// Whether the searched provider refused the request itself, read from its reply.
-pub(crate) fn refused(out: &Outcome, source: biomcp_types::Source) -> bool {
-    out.sources.iter().any(|s| {
-        s.source == source && s.state == SourceState::Failed && s.reason == Some(Reason::Rejected)
-    })
 }
 
 /// The notice for a provider that searched only the typed term after refusing the names.

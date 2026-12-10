@@ -39,7 +39,14 @@ pub(crate) fn gather<'a, 'q>(
     let mut failed = false;
     bounded(cx, deadline, |lookup| {
         for input in inputs {
-            let found = resolve(cx, input, &mut out, lookup, openfda);
+            let found = resolve(
+                cx,
+                input,
+                &mut out,
+                lookup,
+                openfda,
+                Molecules::ReadByCaller,
+            );
             failed |= found.failed;
             let mut note = found.unsettled;
             left_out.extend(found.left_out);
@@ -106,7 +113,7 @@ fn molecule_names<'a>(
             ..Resolved::default()
         };
     }
-    let mut more = resolve(cx, molecule, out, lookup, openfda);
+    let mut more = resolve(cx, molecule, out, lookup, openfda, Molecules::ReadByCaller);
     if more.failed {
         more.unsettled = Some(if lookup.remaining().is_zero() {
             super::search_names::GUESSED
@@ -123,7 +130,7 @@ const SALT_WORDS: &[&str] = &biomcp_types::DrugNameMatch::SALT_OR_ESTER_WORDS;
 
 /// Ions a mineral salt is named for, as potassium in potassium chloride. Left alone after its
 /// salt word is stripped, such a word names every salt of that ion, not one molecule.
-const MINERAL_WORDS: &[&str] = &[
+pub(super) const MINERAL_WORDS: &[&str] = &[
     "aluminum", "ammonium", "barium", "copper", "cupric", "ferric", "ferrous", "iron", "lithium",
     "silver", "zinc",
 ];
@@ -151,6 +158,77 @@ pub(crate) fn salt_base(name: &str) -> Option<&str> {
     (stripped && !base.is_empty() && !mineral).then_some(base)
 }
 
+/// Whether a lookup's caller reads a salt form's molecule itself. Label, Drugs@FDA, recall,
+/// FAERS, EMA and DSC searches look the molecule up after the lookup (`name_gather::gather`);
+/// trial and article searches take the molecule names from the lookup.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Molecules {
+    /// The lookup adds a fallback salt record's molecule names.
+    Added,
+    /// The caller looks the molecule up itself.
+    ReadByCaller,
+}
+
+/// A fallback's names are its own record's; the drug's record read would have given the
+/// molecule's names for a salt record, so a fallback adds them for a caller that does not read
+/// the molecule itself (1450).
+pub(super) fn fallback_molecules(
+    names: Vec<Text>,
+    preferred: &[String],
+    guessed: Option<&str>,
+    molecules: Molecules,
+) -> Vec<Text> {
+    if guessed.is_some() && molecules == Molecules::Added {
+        with_molecule_names(names, preferred)
+    } else {
+        names
+    }
+}
+
+/// A fallback source's names with the molecule names its salt record implies. When the record
+/// read does not finish, the names come from the first source that answers, and for a brand
+/// sold as a salt that is the salt's record: ChEMBL names Exkivity's as MOBOCERTINIB SUCCINATE,
+/// AP-32788 SUCCINATE and TAK-788 SUCCINATE, never mobocertinib, which the record read reaches
+/// through the salt's base record (1420). Each name in the record's own salt form, read from its
+/// first preferred name, also names the molecule without that salt, so the fallback searches
+/// mobocertinib, AP-32788 and TAK-788 as the record read's names do (1450). Only the record's
+/// own salt is stripped: a record that is not a salt form, or a name in another salt, adds
+/// nothing, as the record read reads only the first-ranked name.
+pub(crate) fn with_molecule_names(mut names: Vec<Text>, preferred: &[String]) -> Vec<Text> {
+    let Some(own) = preferred.first().and_then(|own| salt_words(own)) else {
+        return names;
+    };
+    let bases: Vec<Text> = names
+        .iter()
+        .filter_map(|name| {
+            let base = salt_base(name.as_str())?;
+            (salt_words(name.as_str())? == own).then(|| Text::new(base).ok())?
+        })
+        .collect();
+    for base in bases {
+        if !names
+            .iter()
+            .any(|name| biomcp_types::same_spelling(name.as_str(), base.as_str()))
+        {
+            names.push(base);
+        }
+    }
+    names
+}
+
+/// The salt words after a salt form's molecule, lowercased and single-spaced, as "succinate"
+/// for MOBOCERTINIB SUCCINATE; `None` for a name that is not a salt form.
+fn salt_words(name: &str) -> Option<String> {
+    let base = salt_base(name)?;
+    let rest = name.trim().get(base.len()..)?;
+    Some(
+        rest.split_whitespace()
+            .map(str::to_lowercase)
+            .collect::<Vec<_>>()
+            .join(" "),
+    )
+}
+
 /// The molecule of a salt form the typed name states, such as imatinib for Gleevec's IMATINIB
 /// MESYLATE, when it is not the typed name itself. Searching the molecule name also finds labels
 /// and recalls that name only its salt, so a generic needs no salt lookup of its own.
@@ -159,7 +237,10 @@ fn molecule_form(input: &Text, stated: &[SearchName]) -> Option<Text> {
         .chain(stated.iter().map(SearchName::text))
         .filter_map(|name| salt_base(name.as_str()))
         .find(|base| {
-            !biomcp_types::same_spelling(base, input.as_str())
+            // A code too short to name a drug, as J1 from "J1 hydrochloride", is no molecule to
+            // look up (1450).
+            super::name_fit::unusable(base).is_none()
+                && !biomcp_types::same_spelling(base, input.as_str())
                 && !stated
                     .iter()
                     .any(|name| biomcp_types::same_spelling(name.as_str(), base))

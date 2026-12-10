@@ -130,7 +130,8 @@ fn note_request_limit(query: &ArticleSearch, names: &[SearchName], out: &mut Out
         return;
     };
     let picked = search_names::one_request_each(Some(input), names);
-    if picked.len() == names.len() {
+    let terms = search_names::ranked_terms(Some(input), names).len();
+    if picked.len() == terms {
         return;
     }
     for source in out
@@ -147,7 +148,7 @@ fn note_request_limit(query: &ArticleSearch, names: &[SearchName], out: &mut Out
                     "{} takes one request per name, so it searched {} of {} names.",
                     source.source,
                     picked.len(),
-                    names.len()
+                    terms
                 )
                 .into(),
             });
