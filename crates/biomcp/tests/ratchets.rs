@@ -1,4 +1,6 @@
 //! Repository structure is part of the build contract.
+#[path = "ratchets/content_types.rs"]
+mod content_types;
 #[path = "ratchets/dependencies.rs"]
 mod dependencies;
 #[path = "ratchets/dependency_sources.rs"]
@@ -105,6 +107,36 @@ fn repository_obeys_structural_contract() -> Check {
         module_shape::check(&root),
         check(&root),
     ])
+}
+
+/// Every type in core is a listed wrapper or content still waiting to move to BioData (1437).
+#[test]
+#[expect(
+    clippy::disallowed_methods,
+    reason = "The repository contract test owns its Cargo working directory boundary"
+)]
+fn content_types_in_core_are_listed() -> Check {
+    content_types::check(&std::env::current_dir()?.join("../.."))
+}
+
+#[test]
+fn content_types_reject_a_new_struct_holding_plain_content() -> Check {
+    content_types::proof::plain_content_fails()
+}
+
+#[test]
+fn content_types_accept_a_wrapper_of_biodata_items_and_a_total() -> Check {
+    content_types::proof::biodata_wrapper_passes()
+}
+
+#[test]
+fn content_types_pending_lists_only_shrink() -> Check {
+    content_types::proof::pending_lists_only_shrink()
+}
+
+#[test]
+fn content_types_named_by_a_macro_argument_are_read_or_refused() -> Check {
+    content_types::proof::unseen_types_fail()
 }
 
 #[test]
