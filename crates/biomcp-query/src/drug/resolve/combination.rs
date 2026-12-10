@@ -213,31 +213,43 @@ pub(super) fn as_records_name(
     set
 }
 
+/// The product line of a name opened as a record, sold exactly as typed, and of a name that
+/// opened none, sold under longer names too: `sodium` opens sodium acetate, and products named
+/// Sodium Fluoride are no line of it (1440).
+pub(super) fn lines(names: &MychemNames, typed: &str) -> (super::named::Line, super::named::Line) {
+    (line(names, typed, false), line(names, typed, true))
+}
+
 /// The distinct ingredient sets of the products MyChem lists sold exactly as the typed name,
-/// when there are two or more and the name is no record's own. MyChem's products named
-/// Robitussin list dextromethorphan, guaifenesin and doxylamine or chlorpheniramine, while
-/// ChEMBL names guaifenesin Robitussin; Theraflu is eleven products of different ingredients
-/// (1428 review).
-pub(super) fn line(names: &MychemNames, typed: &str) -> Option<Vec<Vec<String>>> {
+/// or with `longer`, as `sold` reads them, when there are two or more and the name is no
+/// record's own. MyChem's products named Robitussin list dextromethorphan, guaifenesin and
+/// doxylamine or chlorpheniramine, while ChEMBL names guaifenesin Robitussin; Theraflu is
+/// eleven products of different ingredients (1428 review). MyChem sells no product named
+/// exactly Neosporin, only Neosporin Original and others of different ingredients, while
+/// ChEMBL names neomycin sulfate Neosporin (1440).
+fn line(names: &MychemNames, typed: &str, longer: bool) -> Option<Vec<Vec<String>>> {
     if names.named() {
         return None;
     }
     let records = names.record_names();
+    // NDC rows abbreviate salts ("dextromethorphan HBr"), which the salt list does not.
+    let short = |name: String| {
+        name.strip_suffix(" hbr")
+            .or_else(|| name.strip_suffix(" hcl"))
+            .map_or_else(|| name.clone(), str::to_owned)
+    };
+    let products: Vec<(String, Vec<String>)> = names
+        .sold_rows()
+        .filter(|(brand, _)| longer || DrugNameMatch::same_identity(brand, typed))
+        .map(|(brand, ingredients)| {
+            let written = split(ingredients).into_iter().map(short).collect();
+            (brand.clone(), molecules(unjoined(written, &records)))
+        })
+        .collect();
     let mut sets: Vec<Vec<String>> = Vec::new();
-    for (brand, ingredients) in names.sold_rows() {
-        if !DrugNameMatch::same_identity(brand, typed) {
-            continue;
-        }
-        // NDC rows abbreviate salts ("dextromethorphan HBr"), which the salt list does not.
-        let short = |name: String| {
-            name.strip_suffix(" hbr")
-                .or_else(|| name.strip_suffix(" hcl"))
-                .map_or_else(|| name.clone(), str::to_owned)
-        };
-        let written = split(ingredients).into_iter().map(short).collect();
-        let set = molecules(unjoined(written, &records));
-        if !set.is_empty() && !sets.contains(&set) {
-            sets.push(set);
+    for set in sold(&products, typed) {
+        if !set.is_empty() && !sets.contains(set) {
+            sets.push(set.clone());
         }
     }
     (sets.len() > 1).then_some(sets)
@@ -287,6 +299,22 @@ pub(super) fn line_reason(mut out: Outcome, typed: &str, sets: &[Vec<String>]) -
     );
     unsettled_reason(&mut out);
     out
+}
+
+/// Each part another name opened for the typed brand, qualified by the brand's product line,
+/// as `line_reason` qualifies the record the brand itself opens (1440).
+pub(in crate::drug) fn lined(
+    found: Vec<Outcome>,
+    typed: &str,
+    line: Option<&[Vec<String>]>,
+) -> Vec<Outcome> {
+    match line {
+        Some(sets) => found
+            .into_iter()
+            .map(|out| line_reason(out, typed, sets))
+            .collect(),
+        None => found,
+    }
 }
 
 /// The reason a product line gives: the first five sets, then how many more.
@@ -434,26 +462,32 @@ fn brand(cx: &Ctx<'_>, typed: &Text) -> (Option<Vec<String>>, SourceOutcome) {
 /// name another ingredient or a line extension, as Fioricet W/ Codeine and Tylenol PM do, is
 /// another product, not the brand.
 fn sold_as(products: &[(String, Vec<String>)], typed: &str) -> Option<Vec<String>> {
+    let sold = sold(products, typed);
+    let first = *sold.first()?;
+    (!first.is_empty() && sold.iter().all(|set| *set == first)).then(|| first.clone())
+}
+
+/// The ingredient sets of the products sold under a brand, by the one rule `sold_as` and
+/// `line` share: products named exactly as typed, else those whose added words add no
+/// ingredient.
+fn sold<'a>(products: &'a [(String, Vec<String>)], typed: &str) -> Vec<&'a Vec<String>> {
     let exact: Vec<&Vec<String>> = products
         .iter()
         .filter(|(brand, _)| DrugNameMatch::same_identity(brand, typed))
         .map(|(_, set)| set)
         .collect();
+    if !exact.is_empty() {
+        return exact;
+    }
     let prefix = format!("{} ", typed.to_lowercase());
-    let sold: Vec<&Vec<String>> = if exact.is_empty() {
-        products
-            .iter()
-            .filter_map(|(brand, set)| {
-                let brand = brand.to_lowercase();
-                let added = brand.strip_prefix(&prefix)?;
-                (!adds_ingredient(added, set)).then_some(set)
-            })
-            .collect()
-    } else {
-        exact
-    };
-    let first = *sold.first()?;
-    (!first.is_empty() && sold.iter().all(|set| *set == first)).then(|| first.clone())
+    products
+        .iter()
+        .filter_map(|(brand, set)| {
+            let brand = brand.to_lowercase();
+            let added = brand.strip_prefix(&prefix)?;
+            (!adds_ingredient(added, set)).then_some(set)
+        })
+        .collect()
 }
 
 /// Words after a brand that join another ingredient or mark a line extension that adds one.
@@ -499,9 +533,29 @@ fn listed(names: &[String]) -> String {
 }
 
 /// Whether a reply opened no drug record of its own for the typed name: it found none, asked
-/// the caller to choose, failed, or opened a product row.
+/// the caller to choose, failed, opened a product row, or opened a combination's entry. MyChem's
+/// only record stating Prepopik is DrugCentral's entry keyed by its RxNorm number, with no name
+/// of its own, only the synonyms "prepopik" and "sodium picosulfate, magnesium oxide and citric
+/// acid"; it had answered `complete` with no name (1440).
 pub(super) fn unopened(out: &Outcome, products_only: bool) -> bool {
-    products_only || header_mut(&mut out.body.clone()).is_none()
+    products_only || header_mut(&mut out.body.clone()).is_none() || unnamed_combination(out)
+}
+
+/// Whether the record opened names no drug and states a name that joins several, so it is a
+/// combination product's entry, not one drug's record.
+fn unnamed_combination(out: &Outcome) -> bool {
+    match &out.body {
+        biomcp_types::ReplyData::DrugCard {
+            body: Some(card), ..
+        } => {
+            card.header.name.is_none()
+                && card
+                    .alternate_names
+                    .iter()
+                    .any(|name| named_parts(split(name.as_str())).is_some())
+        }
+        _ => false,
+    }
 }
 
 /// Whether a get may resolve a combination: the default identity source only.

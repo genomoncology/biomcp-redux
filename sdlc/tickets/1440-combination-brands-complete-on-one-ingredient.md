@@ -1,6 +1,7 @@
 # 1440 — combination-brands-complete-on-one-ingredient
 
-Status: OPEN.
+Status: COMPLETE.
+Landed: 4c90462ba45a13e2dfe7e730644cc56d2b2c53df
 
 ## Outcome
 
@@ -25,3 +26,10 @@ PM decision, 2026-12-09: when a product's ingredient is not a drug record in any
 - Proof: saved-reply cases for Neosporin and Prepopik failing on main; the 1433 probe list rerun through a job with the table updated in place; if the review's comma-less mineral-salt order case ("famotidine calcium carbonate magnesium hydroxide" naming two of three) can be reproduced from a real source row, a unit case for it, otherwise one line saying no source row shows it; the landing gate.
 
 Depends on: 1433
+
+## Proof record
+
+- Reproduced through a job on main (pm job j60157): Neosporin `complete` on neomycin sulfate (UNII 057Y626693) with a notice that ChEMBL record CHEMBL3989769 supplied the name; Prepopik `complete` on MyChem record 1304095 with no name. The causes differ; see `sdlc/records/1420/resolver-design.md`, "1440".
+- Case `tests/cases/drug/brands-without-a-whole-product-record.yaml`, recorded live on the branch (relay job 60).
+- Probe of 222 names on main and the branch (relay jobs 59 and 60): only Neosporin and Prepopik changed; table updated in place in `sdlc/records/1420/1433-combination-probe.md`.
+- Mineral-salt order case: no source row shows it (every MyChem row of famotidine, calcium carbonate and magnesium hydroxide uses commas), so no unit case.

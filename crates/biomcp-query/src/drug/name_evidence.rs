@@ -13,6 +13,34 @@ pub(super) struct Evidence {
     pub(super) veterinary: bool,
 }
 impl Evidence {
+    /// What another source's name for the typed one opened, with these lookups, qualified by
+    /// the typed brand's product line: ChEMBL names neomycin sulfate Neosporin, a brand MyChem
+    /// sells only as products of different ingredients (1440).
+    pub(super) fn answered(
+        &self,
+        found: Vec<Outcome>,
+        queries: &[biomcp_types::DrugGet],
+        line: Option<&[Vec<String>]>,
+    ) -> Vec<Outcome> {
+        let Some(query) = queries.first() else {
+            return found;
+        };
+        let lookup_failed = self.lookup_failed();
+        let mut found = crate::drug::resolve::lined(found, query.input().as_str(), line);
+        for (part, requested) in found.iter_mut().zip(queries) {
+            self.append(part, query.source());
+            if lookup_failed {
+                match part.status() {
+                    biomcp_types::Status::Complete => status::item(part, true, false, true),
+                    biomcp_types::Status::Absent => status::item(part, false, true, false),
+                    _ => (),
+                }
+                recovery(part, Request::GetDrug(requested.clone()));
+            }
+        }
+        found
+    }
+
     /// Not finding the record is an answer only when every name lookup read a current copy
     /// (1059, 1087).
     pub(super) fn lookup_failed(&self) -> bool {

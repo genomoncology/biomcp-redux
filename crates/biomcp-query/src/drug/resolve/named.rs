@@ -38,19 +38,32 @@ pub(in crate::drug) fn get_parts(cx: &Ctx<'_>, queries: &[DrugGet]) -> Vec<Outco
     resolve_parts(cx, queries, &mut false)
 }
 
-fn resolve_parts(cx: &Ctx<'_>, queries: &[DrugGet], unsettled: &mut bool) -> Vec<Outcome> {
-    resolve_parts_from(cx, queries, unsettled, true)
+/// Also the brand's product line, for the record another source's name for it opens (1440:
+/// ChEMBL names neomycin sulfate Neosporin).
+pub(in crate::drug) fn get_parts_and_line(
+    cx: &Ctx<'_>,
+    queries: &[DrugGet],
+) -> (Vec<Outcome>, Line) {
+    resolve_parts_from(cx, queries, &mut false, true)
 }
+
+fn resolve_parts(cx: &Ctx<'_>, queries: &[DrugGet], unsettled: &mut bool) -> Vec<Outcome> {
+    resolve_parts_from(cx, queries, unsettled, true).0
+}
+
+/// A brand's ingredient sets, when MyChem sells it as products of different ingredients.
+pub(in crate::drug) type Line = Option<Vec<Vec<String>>>;
 
 /// A brand MyChem lists only as products of one ingredient, such as Keytruda, opens that
 /// ingredient's drug record, as the generic name does, and keeps each product as a next read
 /// (1405). `products` is false for the ingredient's own read, so the redirect happens once.
+/// The brand's product line comes back only when no record opened.
 pub(super) fn resolve_parts_from(
     cx: &Ctx<'_>,
     queries: &[DrugGet],
     unsettled: &mut bool,
     products: bool,
-) -> Vec<Outcome> {
+) -> (Vec<Outcome>, Line) {
     let mut read = NameRead::default();
     let outs = resolve_named(cx, queries, unsettled, products, &mut read);
     let NameRead {
@@ -59,7 +72,7 @@ pub(super) fn resolve_parts_from(
         line,
     } = read;
     if !products || !queries.first().is_some_and(super::combination::applies) {
-        return outs;
+        return (outs, None);
     }
     // A name read that failed for any reason but MyChem's refusal of the input has not shown
     // which record the name opens, so no other source's reading of the brand stands in for it:
@@ -67,7 +80,7 @@ pub(super) fn resolve_parts_from(
     // `complete` (1431). The failure stands, and the caller's recovery says why. A read MyChem
     // refuses for its input, as sacubitril/valsartan, still goes on to the combination check.
     if outs.first().is_some_and(cut_short) {
-        return outs;
+        return (outs, None);
     }
     // A brand whose MyChem product rows name two or more ingredients, or a name that opened no
     // drug record of its own, may be a combination product's (1420 review).
@@ -80,15 +93,19 @@ pub(super) fn resolve_parts_from(
     if (stated.is_some() || unopened)
         && let Some(parts) = super::combination::parts(cx, queries, unsettled, (stated, had_record))
     {
-        return parts;
+        return (parts, None);
     }
-    // A brand sold as products of different ingredients names no one drug (1428 review).
+    // A brand sold as products of different ingredients names no one drug (1428 review). With
+    // no record opened, the caller qualifies what another source's name opens (1440).
+    let opened = outs
+        .first()
+        .is_some_and(|out| header_mut(&mut out.body.clone()).is_some());
     match (line, queries.first()) {
-        (Some(sets), Some(query)) => outs
-            .into_iter()
-            .map(|out| super::combination::line_reason(out, query.input().as_str(), &sets))
-            .collect(),
-        _ => outs,
+        ((Some(sets), _), Some(query)) if opened => (
+            super::combination::lined(outs, query.input().as_str(), Some(&sets)),
+            None,
+        ),
+        ((_, longer), _) => (outs, longer.filter(|_| !opened)),
     }
 }
 
@@ -117,8 +134,9 @@ struct NameRead {
     products_only: bool,
     /// The one ingredient set of two or more the product rows sold under the name give.
     stated: Option<Vec<String>>,
-    /// The different ingredient sets of products sold as the name (1428 review).
-    line: Option<Vec<Vec<String>>>,
+    /// The different ingredient sets of products sold as the name (1428 review), and of those
+    /// sold under it with longer names when none is sold exactly as it (1440).
+    line: (Line, Line),
 }
 
 impl NameRead {
@@ -126,7 +144,7 @@ impl NameRead {
         Self {
             products_only: names.products_only(),
             stated: super::combination::stated(names, typed),
-            line: super::combination::line(names, typed),
+            line: super::combination::lines(names, typed),
         }
     }
 }

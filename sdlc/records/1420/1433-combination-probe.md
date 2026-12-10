@@ -2,6 +2,8 @@
 
 Live `get drug NAME` for 71 brands of two to six ingredients, run on 2026-12-09 through `scripts/name_probe.py` on main (pm job j59912, e682a0d63) and on the ticket branch (pm job j59879, 8c22b1c32). No brand replies `complete` on one ingredient on the branch. Exforge HCT is the only reply that differs from main, where it was `complete` on hydrochlorothiazide's record with no reason; every other brand was already `partial` with the same record and ingredients.
 
+1440 rerun, 2026-12-10: the 71 brands below, the 1433 review's 133 names and 18 more single and combination brands (222 names) through the same script on main (relay job 59, c7596472c) and on the 1440 branch (relay job 60, 71400cda0). Every row below kept its status, record and ingredients. Only the two rows added at the end changed, both from `complete` to `partial`: Neosporin had opened neomycin sulfate's record through ChEMBL's trade name, and Prepopik a MyChem record with no name. Among the 222, the replies still `complete` open the whole product's own record (Primaxin, the NDC product Ibuprofen Famotidine), a one-ingredient brand (Inpefa, Qvar, Lexapro, Proventil), or a brand sold as products of different ingredients of which one is the opened drug alone, by the 1428 product-line rule (Sensodyne, a product of potassium nitrate alone; Citracal; Tylenol, Mucinex, Motrin, Advil, Aleve, Claritin, Bayer).
+
 The ingredients are as the reply's reason names them, in name order; the record opened is the first ingredient's. Esters and prodrug forms keep their names (olmesartan medoxomil, tenofovir alafenamide), as the 1431 salt-list review decided.
 
 | Brand | Main | Branch | Record opened | Ingredients named |
@@ -77,7 +79,11 @@ The ingredients are as the reply's reason names them, in name order; the record 
 | Safyral | partial | partial | Drospirenone | drospirenone, ethinyl estradiol and levomefolate |
 | Suprep | partial | partial | Magnesium sulfate | magnesium sulfate, potassium sulfate and sodium sulfate |
 | Plenvu | partial | partial | Ascorbic acid | ascorbic acid, polyethylene glycol 3350, potassium chloride, sodium ascorbate, sodium chloride and sodium sulfate |
+| Neosporin | complete | partial | NEOMYCIN SULFATE | the three sets MyChem sells under the name: bacitracin zinc, neomycin and polymyxin b; the same with pramoxine; petrolatum |
+| Prepopik | complete | partial | Citric acid | citric acid, magnesium oxide and sodium picosulfate |
 
 Names of several words stayed whole in every row that holds one: insulin glargine, insulin degludec and insulin aspart (Soliqua, Xultophy, Ryzodeg), bempedoic acid (Nexlizet), ethinyl estradiol (Beyaz, Safyral), magnesium, potassium and sodium sulfate (Suprep), and ascorbic acid, polyethylene glycol 3350, potassium chloride, sodium ascorbate and sodium chloride (Plenvu).
 
 Seen and left as it is: Prezcobix names "darunavir ethanolate", a solvate word the salt list does not hold, where Symtuza's rows give darunavir. It is the same on main, and is a salt-list question, not the split rule.
+
+The review's comma-less mineral-salt order case ("famotidine calcium carbonate magnesium hydroxide" naming two of three): no source row shows it. Every MyChem product row of famotidine, calcium carbonate and magnesium hydroxide (Pepcid Complete and 40 store brands) separates the three with commas, so no unit case was added.

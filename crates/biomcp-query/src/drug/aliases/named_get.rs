@@ -194,7 +194,7 @@ fn get_key_or_name(cx: &Ctx<'_>, keys: &[DrugGet], names: &[DrugGet]) -> Vec<Out
 
 fn get_named_parts(cx: &Ctx<'_>, queries: &[DrugGet]) -> Vec<Outcome> {
     let deadline = lookup_deadline(cx);
-    let mut outcomes = resolve::get_parts(cx, queries);
+    let (mut outcomes, line) = resolve::get_parts_and_line(cx, queries);
     let Some(query) = queries.first() else {
         return outcomes;
     };
@@ -235,19 +235,8 @@ fn get_named_parts(cx: &Ctx<'_>, queries: &[DrugGet]) -> Vec<Outcome> {
         },
     );
     let lookup_failed = evidence.lookup_failed();
-    if let Some(mut found) = found {
-        for (part, requested) in found.iter_mut().zip(queries) {
-            evidence.append(part, query.source());
-            if lookup_failed {
-                match part.status() {
-                    Status::Complete => status::item(part, true, false, true),
-                    Status::Absent => status::item(part, false, true, false),
-                    _ => (),
-                }
-                recovery(part, Request::GetDrug(requested.clone()));
-            }
-        }
-        return found;
+    if let Some(found) = found {
+        return evidence.answered(found, queries, line.as_deref());
     }
     let Some(mut out) = outcomes.pop() else {
         return outcomes;

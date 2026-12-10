@@ -127,7 +127,7 @@ pub(super) fn renamed_parts(
         .iter()
         .map(|q| q.with_name(name.clone()).ok())
         .collect::<Option<Vec<DrugGet>>>()?;
-    Some(resolve_parts_from(cx, &renamed, unsettled, false))
+    Some(resolve_parts_from(cx, &renamed, unsettled, false).0)
 }
 
 /// Whether a reply opened a record whose own name is `name`.
