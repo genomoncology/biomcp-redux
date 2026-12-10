@@ -14,6 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 NAMES = ('LICENSE', 'THIRD-PARTY-NOTICES.txt')
 MARKER = 'mcp-name: io.github.genomoncology/biomcp'
 PROTO_NOTICE = 'AlphaGenome protocol messages, Copyright 2024 Google LLC (Apache-2.0)'
+WORDS = 'crates/biomcp-query/src/drug/common_words.rs'
 
 
 def payloads(directory):
@@ -32,6 +33,17 @@ def validate(files):
         raise ValueError('artifact requires generated third-party notices')
     if PROTO_NOTICE.encode() not in files[NAMES[1]]:
         raise ValueError('artifact notices must name the AlphaGenome protos')
+
+
+def word_list_notice():
+    """The SCOWL notices kept in the common-word list's own fenced text block (1451)."""
+    lines = [line.removeprefix('//!').removeprefix(' ') for line in (ROOT / WORDS).read_text().splitlines()
+             if line.startswith('//!')]
+    start = lines.index('```text') + 1
+    notice = '\n'.join(lines[start:lines.index('```', start)])
+    if 'Kevin Atkinson' not in notice:
+        raise ValueError('the common-word list must keep its SCOWL notice')
+    return notice
 
 
 def metadata(value):
@@ -80,6 +92,7 @@ def generate(output):
     # These messages are copied source, so cargo-about cannot see their license.
     lines += [PROTO_NOTICE, 'crates/biomcp-fetch/proto/alphagenome, crates/biomcp-adapters/src/alphagenome/generated',
               (ROOT / 'crates/biomcp-fetch/proto/LICENSE').read_text(), '']
+    lines += ['SCOWL word list, size 10 (copied word list)', WORDS, word_list_notice(), '']
     (output / 'LICENSE').write_bytes((ROOT / 'LICENSE').read_bytes())
     (output / NAMES[1]).write_bytes('\n'.join(lines).encode('utf-8'))
     return payloads(output)

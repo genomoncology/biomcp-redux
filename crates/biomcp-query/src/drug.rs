@@ -4,6 +4,7 @@ use biomcp_types::ReplyBody;
 mod aliases;
 mod cber;
 mod civic;
+mod common_words;
 mod ddinter;
 mod drugsfda;
 mod dsc;

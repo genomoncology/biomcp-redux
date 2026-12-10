@@ -87,6 +87,24 @@ pub(super) fn unusable(name: &str) -> Option<&'static str> {
         .or_else(|| fragment(name))
 }
 
+/// A stated name that is one common English word, such as ChEMBL's trade name "Choice" for
+/// warfarin, names no drug in any provider: PubMed matched it in 489,816 articles, and the reply
+/// said complete (1451). Words are read from SCOWL's size 10 ([`super::common_words`]), which
+/// holds no medicine's name but does hold plain substances such as water and air. A record's own
+/// main or official name stays, as the typed name does, so water's own record keeps "water".
+fn common_word(name: &Text, (preferred, official): (&[String], &[String])) -> Option<&'static str> {
+    let word = name.as_str().to_ascii_lowercase();
+    let own = preferred
+        .iter()
+        .chain(official)
+        .any(|main| main.eq_ignore_ascii_case(name.as_str()));
+    let common = word.chars().all(|c| c.is_ascii_lowercase())
+        && super::common_words::COMMON_WORDS
+            .split(' ')
+            .any(|common| common == word);
+    (common && !own).then_some("common word")
+}
+
 /// A paper's own number for a molecule, such as "20", "3a" or "(r)-38".
 fn numbered(word: &str) -> bool {
     let number = word
@@ -195,6 +213,7 @@ pub(crate) fn capped(
 ) -> Capped {
     let mut seen = std::collections::BTreeSet::new();
     let mut unfit = Vec::new();
+    let own = (preferred, official);
     let mut names: Vec<_> = std::iter::once(input.clone())
         .chain(names)
         .filter(|name| seen.insert(lowered(name)))
@@ -203,7 +222,7 @@ pub(crate) fn capped(
             let label = if name == input {
                 None
             } else {
-                unusable(name.as_str())
+                unusable(name.as_str()).or_else(|| common_word(name, own))
             };
             match label.or_else(|| fit(name.as_str())) {
                 Some(reason) => {

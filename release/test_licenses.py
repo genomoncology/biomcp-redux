@@ -92,6 +92,9 @@ class Licensing(unittest.TestCase):
             notices = (root / 'THIRD-PARTY-NOTICES.txt').read_text()
             self.assertIn('shipping-crate 1.0.0', notices)
             self.assertIn('Permission notice', notices)
+            self.assertIn('Copyright 2000-2018 by Kevin Atkinson', notices)
+            self.assertIn('Copyright 1993, Geoff Kuenning', notices)
+            self.assertNotIn('//!', notices)
             self.assertEqual((root / 'LICENSE').read_bytes(), LICENSE)
 
     def test_inspection_requires_license_notices_and_registry_metadata(self):

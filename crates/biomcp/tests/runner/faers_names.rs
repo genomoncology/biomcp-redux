@@ -124,7 +124,7 @@ pub(super) fn chem_record(request: &str, lookup: &Value) -> Option<String> {
 /// Names openFDA cannot take as written or that name another product; the marked brand is
 /// searched decoded, the others are skipped with the reason the reply gives.
 const UNFIT: [&str; 4] = [
-    "Brand&reg;",
+    "Brandix&reg;",
     "Typed drüg",
     "Typed drug component of synthetic combination",
     "Brand (typed drug)",
@@ -412,7 +412,7 @@ fn provider_names() -> Check {
             .any(|name| query(&reply).is_ok_and(|q| q.contains(name)))
         || !text.contains("skipped non-ascii: Typed drüg")
         // A registered-mark entity is decoded, so the brand is searched by its plain name (1420).
-        || !query(&reply)?.contains("\"Brand\"")
+        || !query(&reply)?.contains("\"Brandix\"")
         || !text.contains("skipped component of another product: Typed drug component")
         || !text.contains("skipped bracketed: Brand (typed drug)")
     {
