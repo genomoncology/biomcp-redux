@@ -75,7 +75,7 @@ class GateStages(unittest.TestCase):
 
     def test_gate_runs_its_stages_in_order_and_stops_on_a_failing_stage(self):
         landing = ['rights', 'audit', 'secrets', 'pre-job', 'first-read-check', 'workflow-lint', 'cases',
-                   'changed-tool-proofs', 'changed-library-tests', 'changed-schema-release-check']
+                   'changed-tool-proofs', 'changed-library-tests', 'changed-schema-release-check', 'site-build']
         full = ['audit', 'secrets-full', 'pre-job', 'mcp-interop', 'workflow-lint', 'docs-check',
                 'tensor-proto-check', 'library-tests', 'schema-release-check', 'tool-proofs', 'coverage']
         with tempfile.TemporaryDirectory() as temporary:
@@ -88,6 +88,7 @@ class GateStages(unittest.TestCase):
             for arguments, stages, failing in (([], landing, 'none'), ([], landing, 'cases'),
                                                ([], landing, 'changed-tool-proofs'),
                                                ([], landing, 'secrets'), ([], landing, 'pre-job'),
+                                                ([], landing, 'site-build'),
                                                (['--full'], full, 'none')):
                 with self.subTest(arguments=arguments, failing=failing):
                     result = subprocess.run([sys.executable, 'scripts/landing_gate.py', *arguments],

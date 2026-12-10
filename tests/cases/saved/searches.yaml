@@ -126,7 +126,7 @@
       "expect": {
         "/result/commands/0/command": [
           "search",
-          "<entity>",
+          "ENTITY",
           "--save-as",
           "NAME"
         ],

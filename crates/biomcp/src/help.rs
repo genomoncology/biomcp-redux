@@ -355,6 +355,7 @@ pub(crate) fn commands(root: &crate::grammar::Root) -> io::Result<Vec<HelpComman
 
     public_grammar::augment(root, &mut commands)?;
     argument_details::complete(&mut commands);
+    documentation::published_examples(&mut commands, &examples)?;
     discovery::complete(&mut commands);
     for command in &mut commands {
         if command.reply_schemas.is_empty() {

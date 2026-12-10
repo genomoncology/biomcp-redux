@@ -33,6 +33,10 @@ const BUILT: &[(&str, &str)] = &[
         "scripts/configuration_examples.py",
     ),
     (
+        "help-examples",
+        "crates/biomcp/tests/runner/help_examples.rs",
+    ),
+    (
         "key-check/could-not-check",
         "crates/biomcp/tests/runner/key_check.rs",
     ),

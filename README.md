@@ -4,9 +4,11 @@ BioMCP retrieves source records about genes, variants, drugs, trials, articles a
 
 ## Install
 
+<!--fact:install.uv-->
 ```sh
 uv tool install biomcp-cli
 ```
+<!--/fact-->
 
 Before commercial use, [configure local source exclusions](docs/configuration.md#local-source-exclusions).
 
@@ -33,7 +35,7 @@ The recorded JSON reply identifies KRAS as HGNC:6407. This excerpt shows where t
 }
 ```
 
-See [biomcp.org](https://biomcp.org/) for documentation.
+See [biomcp.org](https://biomcp.org/) for documentation or [llms.txt](https://biomcp.org/llms.txt) for the Markdown index.
 
 ## Upgrade from 0.9
 
@@ -59,18 +61,18 @@ biomcp search trial --condition melanoma
 
 Live replies can change. Check the outcome for each source in `sources` and use the commands in `next` to read another page, open a section or resolve an ambiguous identity. An empty search returns zero in `page.total` and `page.returned` and an empty `result.items` array. Use `--format md` for Markdown at the command line. MCP returns JSON.
 
-See the [command reference](docs/reference/commands.md), [worked commands](docs/recipes.md), [source and entity cautions](docs/cautions.md) and [configuration guide](docs/configuration.md).
+See the [command reference](docs/reference/commands.md), [worked commands](docs/recipes.md), [cautions that apply across sources](docs/cautions.md) and [configuration guide](docs/configuration.md).
 
 ## Connect an MCP client
 
-Run `biomcp mcp-config` and add the generated configuration to your client. The client starts `biomcp serve` and can call the `biomcp` tool with CLI-style arguments. Read-only research clients can use `search` and pass a returned result ID to `fetch`.
+New to MCP? [How to use the MCP](https://biomcp.org/getting-started/use-the-mcp/) goes from connecting an AI app to a first answer.
 
-See [MCP tools](docs/configuration.md#mcp-tools) for entity tools and example calls, and [HTTP setup](docs/configuration.md#http-listener) for network clients. The [release notes](release/notes.md#typed-tool-names-for-0x-and-hosted-users) map older tool names to their replacements.
+Run `biomcp mcp-config` and add the generated configuration to your client. See the [MCP client setup guide](https://biomcp.org/getting-started/mcp-clients/) for client-specific steps. The client starts `biomcp serve` and can call the `biomcp` tool with CLI-style arguments. Read-only research clients can use `search` and pass a returned result ID to `fetch`.
+
+See [MCP tools](docs/reference/mcp-tools.md) for entity tools and example calls, and [HTTP setup](docs/configuration.md#http-listener) for network clients. The [release notes](release/notes.md#typed-tool-names-for-0x-and-hosted-users) map older tool names to their replacements.
 
 ## Develop
 
-The documentation check does not run the exact `uv tool install biomcp-cli` or `uv tool upgrade biomcp-cli` shell instructions.
-
-Run `make docs-generate` after command changes and `make docs-check` to check generated documentation and execute documented examples against recordings. Run `make landing-gate` for the short landing check: formatting, lint, rights, dependency and secret checks, then the CLI and MCP cases. See [ROADMAP.md](ROADMAP.md) for scope and source availability.
+Run `make docs-generate` after command changes and `make docs-check` to check generated documentation and execute documented examples against recordings. Run `make landing-gate` for the short landing check: formatting, lint, rights, dependency and secret checks, then the CLI and MCP cases. See [ROADMAP.md](ROADMAP.md) for scope and source availability and [development](docs/development.md) for the other checks.
 
 `make schema-release-check` compares generated schemas with the portable snapshot named in `release/schema-baseline.json`. It enforces schema major-version compatibility and rejects missing, malformed or incomplete baselines. Release artifact checks install and exercise the produced package in an isolated environment.

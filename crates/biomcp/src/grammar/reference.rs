@@ -19,7 +19,7 @@ fn documents() -> Result<Vec<(&'static str, String)>, Box<dyn std::error::Error>
     writeln!(reference, "{}\n", super::ENUM_CASE_GUIDANCE)?;
     let mut printed = BTreeSet::new();
     command(&mut reference, &parser, &[], &help, &mut printed)?;
-    // Saved work is command-line only, outside the shared tree MCP discovery reads.
+    // Saved work sits outside the shared tree MCP discovery reads; typed MCP has its own saved tool.
     command(
         &mut reference,
         &crate::saved::grammar(),
@@ -32,26 +32,6 @@ fn documents() -> Result<Vec<(&'static str, String)>, Box<dyn std::error::Error>
             writeln!(reference, "## biomcp {}\n", entry.command.join(" "))?;
             details(&mut reference, entry)?;
         }
-    }
-    let mut recipes = String::from(
-        "# Worked commands\n\nGenerated from recorded public cases. Run `make docs-generate` to update. \
-        The documentation check executes these cases through CLI and MCP. Live replies can differ.\n\n",
-    );
-    for name in ["version", "gene", "article", "trial"] {
-        let case: serde_json::Value = serde_saphyr::from_str(&fs::read_to_string(
-            root().join(format!("tests/cases/readme/{name}.yaml")),
-        )?)?;
-        let question = case["story"].as_str().ok_or("recipe question missing")?;
-        writeln!(recipes, "## {question}\n\n```sh")?;
-        for step in case["steps"].as_array().ok_or("recipe steps missing")? {
-            let args: Vec<String> = serde_json::from_value(step["run"].clone())?;
-            writeln!(
-                recipes,
-                "biomcp {}",
-                shlex::try_join(args.iter().map(String::as_str))?
-            )?;
-        }
-        writeln!(recipes, "```\n")?;
     }
     let skill = fs::read_to_string(root().join("skills/SKILL.md"))?;
     let (before, rest) = skill
@@ -67,8 +47,11 @@ fn documents() -> Result<Vec<(&'static str, String)>, Box<dyn std::error::Error>
     Ok(vec![
         ("skills/SKILL.md", skill),
         ("docs/reference/commands.md", reference),
-        ("docs/recipes.md", recipes),
         ("docs/reference/source-pacing.md", pacing_document()?),
+        (
+            "site/src/data/help.json",
+            format!("{}\n", serde_json::to_string_pretty(&help)?),
+        ),
     ])
 }
 
@@ -85,11 +68,14 @@ fn command(
     writeln!(output, "## {}\n\n```text", path.join(" "))?;
     let mut printable = parser.clone().bin_name(path.join(" "));
     let rendered = printable.render_long_help().to_string();
-    let rendered = rendered
+    let mut rendered = rendered
         .lines()
         .map(str::trim_end)
         .collect::<Vec<_>>()
         .join("\n");
+    if parents.is_empty() {
+        rendered = with_saved(&rendered, "\n  help ", "\n  saved       ");
+    }
     writeln!(output, "{rendered}\n\n```\n")?;
     if let Some(entry) = help.commands.iter().find(|entry| {
         entry
@@ -98,12 +84,24 @@ fn command(
             .map(String::as_str)
             .eq(path.iter().skip(1).copied())
     }) {
-        details(output, entry)?;
+        let mut entry = entry.clone();
+        if parents.is_empty() {
+            entry.description = with_saved(&entry.description, "\nhelp: ", "\nsaved: ");
+        }
+        details(output, &entry)?;
     }
     for child in parser.get_subcommands() {
         command(output, child, &path, help, printed)?;
     }
     Ok(())
+}
+
+/// Saved work sits outside the parser MCP discovery reads, so the root command lists name it
+/// before `help`; the command line's root help names it too.
+fn with_saved(text: &str, before: &str, label: &str) -> String {
+    let about = crate::saved::grammar().get_about().map(ToString::to_string);
+    let line = format!("{label}{}{before}", about.unwrap_or_default());
+    text.replacen(before, &line, 1)
 }
 
 fn details(output: &mut String, entry: &biomcp_types::HelpCommand) -> std::fmt::Result {

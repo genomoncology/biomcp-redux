@@ -1,4 +1,4 @@
-"""Execute the MCP calls in the configuration guide against local recordings."""
+"""Execute the MCP calls in the MCP tool reference against local recordings."""
 
 import json
 import os
@@ -12,7 +12,7 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from release.test_wait import machine_wait
 
-DOCUMENT = "docs/configuration.md"
+DOCUMENT = "docs/reference/mcp-tools.md"
 REPLAYS = {
     "gene": "gene/main",
     "variant": "variant/id-forms",

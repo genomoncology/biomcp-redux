@@ -65,6 +65,7 @@ mod faers_get;
 mod gene_names;
 mod held_proxy;
 mod help_contract;
+mod help_examples;
 mod hgnc_sync;
 mod hosted_cancel;
 mod hosted_deadline;
@@ -89,6 +90,7 @@ mod recurrence;
 mod remote_tools;
 mod replay;
 mod request_keys;
+mod saved_terms;
 mod socket_read;
 mod source_pacing;
 mod source_status;
@@ -220,7 +222,16 @@ fn run_case_owned(
     registry: &schema::Registry,
     replay_owner: Option<Arc<tempfile::TempDir>>,
 ) -> Result<Value, String> {
-    let mut case = read_case(path)?;
+    let case = read_case(path)?;
+    run_loaded_case(case, path, registry, replay_owner)
+}
+
+fn run_loaded_case(
+    mut case: case_data::Case,
+    path: &Path,
+    registry: &schema::Registry,
+    replay_owner: Option<Arc<tempfile::TempDir>>,
+) -> Result<Value, String> {
     if case.story.trim().is_empty() || case.steps.is_empty() {
         return Err("case requires a story and at least one step".into());
     }
@@ -285,6 +296,7 @@ fn run_case_owned(
 pub(super) fn protocol_trials() -> Vec<Trial> {
     let mut trials = argument_recovery::trials();
     trials.extend(enum_case::trials());
+    trials.push(help_examples::trial());
     trials.extend(protocol::trials());
     trials.extend(article_lean::trials());
     trials.extend(article_pools::trials());

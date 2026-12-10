@@ -1,6 +1,7 @@
 # 1432 — docs-after-name-rules
 
-Status: OPEN. Release-blocking.
+Status: COMPLETE.
+Landed: 58fa5e3eb2b6d8eeb397c9c19b0fc322baef54ad
 
 Milestone: 10
 

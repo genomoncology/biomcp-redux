@@ -1,0 +1,10 @@
+{
+  "kind": "skill",
+  "action": "install",
+  "status": "installed",
+  "changed": true,
+  "skill_status": {
+    "state": "current"
+  }
+}
+demo-agent/skills/biomcp/SKILL.md

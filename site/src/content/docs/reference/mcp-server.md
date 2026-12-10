@@ -1,0 +1,138 @@
+---
+title: MCP server tools
+description: "The three MCP tools that BioMCP 1.0.0 serves: biomcp, search and
+  fetch, with their input schemas."
+goal: Look up the MCP tools, their arguments and descriptions.
+reader: A developer connecting an MCP client to BioMCP
+kind: reference
+verified: 2026-12-09
+---
+
+[Connect an agent](/getting-started/mcp-clients/) to set up a client, or [run an HTTP server](/getting-started/remote-http/) to configure a network listener.
+
+## Default tools
+
+The default `tools/list` advertises 3 tools.
+
+### biomcp
+
+| Argument | Type | Required |
+| --- | --- | --- |
+| `args` | array of string | yes |
+
+Annotations: `readOnlyHint` false, `destructiveHint` false, `openWorldHint` true.
+
+Description sent to the client, with its lines wrapped at 80 characters:
+
+```text
+Run a supported BioMCP command with CLI-style arguments. Example:
+{"args":["help"]}. Start with help for the command map, help <entity> for source
+reads, help <command> for options, and help skill render for the agent guide.
+Check the JSON reply's status, problems and next commands before using the
+evidence.
+```
+
+### search
+
+| Argument | Type | Required |
+| --- | --- | --- |
+| `query` | string | yes |
+
+Annotations: `readOnlyHint` true, `destructiveHint` false, `openWorldHint` true, `idempotentHint` true.
+
+Description sent to the client, with its lines wrapped at 80 characters:
+
+```text
+Search BioMCP source headers. Prefix a CLI entity and its arguments, or supply
+article query text.
+```
+
+### fetch
+
+| Argument | Type | Required |
+| --- | --- | --- |
+| `id` | string | yes |
+
+Annotations: `readOnlyHint` true, `destructiveHint` false, `openWorldHint` true, `idempotentHint` true.
+
+Description sent to the client, with its lines wrapped at 80 characters:
+
+```text
+Fetch a search result using its exact id. Returns the CLI record as Markdown
+with source metadata.
+```
+
+## Typed entity tools
+
+| Tool | Actions | Example arguments |
+| --- | --- | --- |
+| `gene` | `search`, `get`, `pgx`, `pgx_get`, `gwas` | `{"action":"get","get":{"id":"BRAF"}}` |
+| `variant` | `search`, `get`, `normalize`, `assertions`, `population`, `recurrence`, `gwas`, `gwas_get` | `{"action":"get","get":{"id":"rs113488022"}}` |
+| `disease` | `search`, `get`, `gwas` | `{"action":"get","get":{"id":"NCIT:C3224","source":"ols"}}` |
+| `drug` | `search`, `get`, `pgx_get` | `{"action":"get","get":{"id":"NDA021588","section":"approvals"}}` (Gleevec, imatinib) |
+| `trial` | `search`, `get`, `document`, `organization_search`, `biomarker_search`, `biomarker_get` | `{"action":"search","search":{"condition":["melanoma"]}}` |
+| `article` | `search`, `get`, `text`, `pdf`, `supplement`, `citations`, `references`, `citation_evidence`, `recommendations`, `author_search`, `author_get`, `author_papers`, `grant_search` | `{"action":"search","search":{"query":"AKT1 E17K"}}` |
+| `protein` | `search`, `get`, `features`, `isoforms`, `domains`, `complexes`, `complex_members`, `structures`, `sequence` | `{"action":"get","get":{"id":"P04637"}}` |
+| `pathway` | `search`, `get`, `genes`, `events` | `{"action":"search","search":{"query":"MAPK"}}` |
+| `phenotype` | `search`, `get` | `{"action":"search","search":{"query":"seizure"}}` |
+| `adverse_event` | `search`, `get` | `{"action":"search","search":{"drug":["imatinib"]}}` |
+| `diagnostic` | `search`, `get` | `{"action":"search","search":{"gene":"BRCA1","source":"gtr"}}`. On a fresh store, run `biomcp sync gtr` first. |
+| `cell_line` | `search`, `get`, `assays` | `{"action":"search","search":{"query":"A375"}}` |
+| `study` | `search`, `get`, `gwas`, `gwas_get` | `{"action":"search","search":{"query":"melanoma"}}`. Run `biomcp sync cbioportal-studies` if the first read cannot install the catalog. |
+| `saved` | `show`, `save_search`, `changed`, `list_add`, `list_remove`, `note`, `export`, `delete` | — |
+| `help` | Direct arguments: `command` | — |
+| `biomcp` | Direct arguments: `args` | — |
+| `search` | Direct arguments: `query` | — |
+| `fetch` | Direct arguments: `id` | — |
+
+## Tool modes
+
+BioMCP rejects JSON-RPC batches with `{"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"Invalid Request"}}`, including batches sent under [MCP 2025-03-26, which allows clients to send batches](https://modelcontextprotocol.io/specification/2025-03-26/basic#batching).
+
+`biomcp serve --tool-mode typed` offers 18 tools: 13 [entity](/concepts/progressive-disclosure/) tools, `biomcp`, `help`, `search`, `fetch` and `saved`. A server you run with `--hosted` offers `saved` only when started with `--saved-folder`. An entity tool takes `action` and one object named after the action, such as `gene` with `{"action":"get","get":{"id":"BRAF"}}`. That object is the command's own schema, so every filter, section and paging option is named and typed. Every search takes its text as `query`, every get takes its record ID as `id`, and sections go in `section`; an ID, a section or any list argument may be one string or a list. The advertised entity schemas accept only their named fields. The server still recognizes common aliases (`input`, `text`, `name`, `keyword`, `keywords`, `sections`) when a client sends them directly. Section words are plain text listed in each action's description rather than a fixed list in its schema, so a wrong one reaches the server, which answers with the call that works: article `text` names `fulltext`. A section sent as an action, such as `approvals` on `drug`, is answered with the `get` call that reads it. The same action name means the same command on every tool that carries it. `get` returns the first page of a record, and a facet action such as `features` or `text` returns all of it. Links between things are views on the tools for the things they link: `gwas` on gene, variant, disease and study, and `pgx` on gene and drug. Helpers sit on the tool whose filters use them: authors on `article`, organizations and biomarkers on `trial`.
+
+`help` supplies command contracts and examples. The `biomcp` tool takes CLI-style argument words in `args` for queries, help and supported maintenance commands. Run `version`, `skill`, `mcp-config` and `source list` from the command line. For the skill in MCP use `help skill render`. Use the typed `saved` tool for saved work in MCP, or `biomcp saved` at the command line. Research `search` and `fetch` remain available.
+
+Some MCP error messages show CLI syntax, including bracketed placeholders. Fill in the values and pass the command words in the `biomcp` tool's `args` without the executable name, or map them to the typed tool's action and fields. Use the reply's `next` call when it supplies one. Commands reserved for the CLI must run there.
+
+Typed calls return the JSON reply alone, with no summary line. Set `"mcp_tool_mode": "typed"` in configuration for the same behavior. The flag overrides configuration. `single` remains the default and keeps the CLI-argument tool and research compatibility tools. Hosted restrictions apply in either mode, and hidden sources disappear from each action's schema. Typed mode follows `mcp_reply_form`. The result cap counts the JSON value once in either tool mode. Typed `next` entries carry `kind`, `name` and `arguments`, where `name` is an entity tool and `arguments` holds its `action` and action object. No entity tool syncs a [bundle](/concepts/glossary/#bundle), so a `sync` step names the `biomcp` tool with the sync command's words, such as `{"args":["sync","gnomad-constraint-v4.1"]}`; HTTP and hosted replies, which refuse sync, leave that step out. Sections use the command's `section` field inside the action object. A section step, a section page's own call, and a refusal's corrected call may also carry `options`: the other arguments that call takes, under the action's own names, each with a placeholder such as `<YYYY-MM-DD>` to fill in. The CLI step carries the same `options` keyed by flag, such as `--decision-from`. Replies omit inherited CLI globals and server paths from these calls, and omit suggestions that the effective catalog cannot execute. Earlier typed tool names are retired; the [release notes](/upgrade-from-0-9/#steps) map each to its new tool and action.
+
+Start `biomcp serve --tool-mode typed --catalog compact` to list only `search_tools` and `call_tool` for any MCP client.
+Set `"mcp_catalog": "compact"` in configuration for the same behavior. The flag overrides the setting.
+The catalog defaults to `full`, and it applies only to typed mode.
+
+1. Call `search_tools` with `{"query":"trials near a city"}` for up to five names and short descriptions.
+2. Call `search_tools` with `{"name":"trial"}` for its full definition. Both discovery replies use a `tools` array, empty when nothing matches.
+3. Call `call_tool` with `{"name":"trial","arguments":{"action":"search","search":{"condition":"melanoma"}}}`. It returns the same reply and errors as a direct `trial` call. The definition describes its output. Use the same wrapper for suggested next calls.
+
+A client can also request the compact list from a full typed server by including `"biomcp/compactCatalog": true` in `tools/list` request metadata.
+
+The full typed list gives each tool’s inputs and points to its reply schema. Call `search_tools` with `{"name":"trial"}` (or another tool name) to load a definition with its output schema. Entity tools, `help` and `saved` describe the reply [envelope](/reference/schemas/types/), result fields and one row’s fields when applicable. Each reply names its schema ID in its `schema` field, and each full-list description says to pass that ID to `biomcp schema <id>` for the full contract; `biomcp schema` lists every ID. Set `"mcp_typed_output_schema": false` to omit those on-demand output schemas. The shared `biomcp`, research `search` and `fetch` tools advertise their output schemas in both settings.
+
+`mcp_skills` defaults to `true`. BioMCP serves the `biomcp-research` skill for multi-step evidence questions over stdio and HTTP. Clients can discover it through Skills over MCP or list and read its Markdown resources starting at `skill://biomcp-research/SKILL.md`. Hosted manifests omit worked examples that require excluded sources. Set `"mcp_skills": false` to disable skill discovery and resource reads.
+
+`mcp_typed_enum_limit` sets the largest input choice list advertised inline (default 30). Larger lists use strings, with accepted values checked by the CLI parser. Each action's description names its section choices. Both settings apply only to typed discovery, and each tool's `action` list always names every action. This configuration selects typed mode with the default schemas and choice limit.
+
+```json
+{
+  "mcp_tool_mode": "typed",
+  "mcp_typed_enum_limit": 30
+}
+```
+
+`mcp_typed_tool_limit` and `mcp_typed_definition_bytes` set positive ceilings on the typed catalog. The defaults are 20 tools and 192 KiB of compact UTF-8 definitions. Setting `"mcp_typed_output_schema": false` still changes the default byte ceiling to 128 KiB, even though detailed reply schemas are loaded on demand. An explicit `mcp_typed_definition_bytes` value overrides either default. These ceilings apply to the full typed list. The [settings reference](/reference/settings/) gives each setting's type and default.
+
+The 18-tool default typed `tools/list` catalog stays within its 196,608-byte ceiling. The size measures the `tools` array, including titles, descriptions, annotations and output schemas. The JSON-RPC envelope and server instructions are outside that count. A catalog exceeding either ceiling returns an error naming the required size and configured limits.
+
+## MCP reply form
+
+Set `mcp_reply_form` to choose where MCP tools put the JSON reply over stdio and HTTP. Each setting uses the same layout for successes and errors.
+
+- `once` puts JSON in `structuredContent` and leaves `content` empty.
+- `both` puts JSON in `structuredContent` and in a text block in `content`.
+- `structured-only` puts JSON in `structuredContent` and includes a one-line note in `content`.
+- `text-only` puts JSON in a text block in `content`.
+
+Every server, with or without `--hosted`, defaults to `both`. The text block lets older clients read the reply. Set `"mcp_reply_form": "once"` if your client reads `structuredContent` and you want a single copy. Use `text-only` only with a client that ignores the output schema, since MCP requires structured results from tools that declare one. When included, the output schema describes the JSON value in every form. Next steps in MCP replies never carry the server's `--config` path.
+
+For stdio sessions that negotiate `2024-11-05`, BioMCP always sends JSON in a text block. Tool listings for those sessions omit annotations and output schemas.

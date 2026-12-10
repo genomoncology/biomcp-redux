@@ -6,7 +6,7 @@ To remove a standalone install, delete only the executable you installed. The in
 
 ## Update scripts and MCP clients
 
-JSON is now the default CLI output. For Markdown, add `--format md` to the command or set `"format": "md"` in configuration. MCP returns JSON. Scripts should read the advertised schema, get records from `result`, check `status` and `sources`, and pass a returned `next[].args` array as separate arguments. See the [output migration](../release/notes.md#output-migration) for the old-to-new field map.
+JSON is now the default CLI output. For Markdown, add `--format md` to the command or set `"format": "md"` in configuration. MCP wraps replies in JSON. The research `fetch` tool can carry record text formatted as Markdown. Scripts should read the advertised schema, get records from `result`, check `status` and `sources`, and pass a returned `next[].args` array as separate arguments. See the [output migration](../release/notes.md#output-migration) for the old-to-new field map.
 
 Run `biomcp mcp-config` and update your MCP client with the result. Stdio clients still start `biomcp serve`. By default, call the `biomcp` tool with the CLI argument array. For example, pass `["get", "gene", "KRAS"]` for a KRAS lookup. For one tool per entity, start `biomcp serve --tool-mode typed` and use the [old tool name map](../release/notes.md#typed-tool-names-for-0x-and-hosted-users). For HTTP, migrate to `biomcp serve --http [ADDR]` and use the `/mcp` endpoint. See [hosted server configuration](configuration.md#hosted-servers) for access and source settings.
 
@@ -37,8 +37,11 @@ The [command reference](reference/commands.md) lists the accepted arguments and 
 | `health` with `--api`, `health --apis-only`, `health --fail-on-error` | `health` | Health checks the current source registry under your source settings. Read the reported outcomes instead of relying on the old selectors or failure flag. |
 | `mcp tools` | MCP `tools/list` or CLI `help` | The server lists the tools enabled for the client. CLI help describes the command grammar. |
 | `mcp-config` with `--absolute-path` | `mcp-config` | The executable path is always absolute. Keep `--client CLIENT` if needed. |
-| `version`, `version --verbose` | Same commands | The verbose reply includes build, schema and path details. |
-| `skill install`, `skill list`, `skill render`, `skill status` | Same commands | The installed skill uses 1.0 commands. Use `skill install DIR --force` to refresh a managed copy. |
+| `version`, `version --verbose` | `version` or `version --verbose` | The verbose reply includes the commit, build target, configuration path and cache path. Use `schema` for schema details. |
+| `skill install` | `skill install DIR` | Use `skill install DIR --force` to refresh a managed copy. |
+| `skill list` | `skill list` | List the worked examples embedded in the executable. |
+| `skill render` | `skill render` | Print the skill as Markdown. |
+| `skill status` | `skill status DIR` | Check the installed skill in DIR. |
 | `update`, `uninstall` | Your package manager or installer | For uv, use `uv tool upgrade biomcp-cli` or `uv tool uninstall biomcp-cli`. For a standalone executable, use the removal steps above. |
 
 ### Articles and authors
@@ -82,7 +85,7 @@ The [command reference](reference/commands.md) lists the accepted arguments and 
 
 | 0.9 command | 1.0 command | Why it changed |
 | --- | --- | --- |
-| `search gene` | `search gene TEXT --locus-group GROUP --band BAND` | Use positional text, `--locus-group` for `--type` and `--band` for `--chromosome`. The pathway and GO filters and the gene-row region filter were removed. In 1.0, `--region` returns overlapping ClinGen dosage regions for a GRCh38 interval. |
+| `search gene` | `search gene TEXT --locus-group GROUP --band BAND` | Use positional text, `--locus-group` for `--type` and `--band` for a cytogenetic band such as `7q34`. The bare chromosome filter `--chromosome` was removed. The pathway and GO filters and the gene-row region filter were removed. In 1.0, `--region` returns overlapping ClinGen dosage regions for a GRCh38 interval. |
 | `get gene` | `get gene SYMBOL [SECTION...]` | The card uses HGNC identity. Use `expression` for Human Protein Atlas data, formerly `hpa`. GTEx, the DisGeNET section and locally computed enrichment were removed. See the command reference for available sections. |
 | `gene definition`, `gene get`, `gene SYMBOL` | `get gene SYMBOL` | The source card carries the gene definition. |
 | `gene drugs` | Unavailable | Reverse gene-to-drug lookup was removed. Use `get drug ID SECTION` to inspect a known drug's source records. |
@@ -104,7 +107,7 @@ The [command reference](reference/commands.md) lists the accepted arguments and 
 | `pathway trials` | `search trial --gene SYMBOL` | Select a pathway member to search. Automatic condition matching and first-gene selection were removed. |
 | `enrich` | Unavailable | 1.0 retrieves pathway records. It has no enrichment calculation. |
 | `search protein` | `search protein TEXT` or `search protein --gene SYMBOL` | Uses positional text and reviewed human scope. The all-species option was removed. Follow returned `--pool` and `--offset` arguments in place of `--next-page`. |
-| `get protein` | `get protein ID [--section SECTION]` | Use a UniProt accession or explicit gene lookup and select a named section. |
+| `get protein` | `get protein ID [--section SECTION]` | Use a UniProt accession or a gene symbol, which HGNC resolves to the same record, and select a named section. |
 | `protein structures` | `protein structures ID` | Returns source-listed PDB references with bounded paging and no inferred variant placement. |
 
 ### Drugs, diseases, diagnostics and cell lines

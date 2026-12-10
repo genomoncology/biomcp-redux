@@ -170,6 +170,7 @@ unreached:
 # example calls must pass their tool schemas, configuration examples must run, and the first read must hold.
 .PHONY: first-read-check
 first-read-check:
+	$(PYTHON) scripts/docs_recipes.py "$(BIOMCP_DEBUG)"
 	$(PYTHON) scripts/check_docs.py --executable "$(BIOMCP_DEBUG)"
 	$(PYTHON) scripts/check_front_map.py "$(BIOMCP_DEBUG)"
 
@@ -181,6 +182,8 @@ catalog-size: plain-cli-build
 docs-check:
 ifneq ($(wildcard site/astro.config.mjs),)
 	+$(MAKE) --no-print-directory help-route-check
+	cargo test --locked -p biomcp --bin biomcp grammar::reference_contract:: $(TEST_THREADS)
+	cargo test --locked -p biomcp --test cases schema-discovery/help-examples -- --exact --ignored
 endif
 	cargo test --locked -p biomcp --test cases readme/ $(TEST_THREADS)
 	cargo test --locked -p biomcp --bin biomcp grammar::reference::reference_matches_grammar $(TEST_THREADS)
@@ -252,6 +255,13 @@ live-commands:
 same-question-sweep:
 	$(PYTHON) scripts/same_question_sweep.py $(SWEEP_FLAGS) tests/same-question-sweep.json $(SWEEP_GROUPS)
 
+# Run every published help example live, save its replies in tests/replies/help-examples, and
+# trim the whole-bundle downloads to the rows the examples use.
+.PHONY: help-examples-record
+help-examples-record:
+	BIOMCP_HELP_EXAMPLES=record cargo test --locked -p biomcp --test cases schema-discovery/help-examples -- --exact --ignored; \
+		status=$$?; $(PYTHON) scripts/help_examples_trim.py && exit $$status
+
 .PHONY: weekly-reach-census
 weekly-reach-census:
 	$(PYTHON) scripts/weekly_reach_census.py
@@ -261,8 +271,10 @@ source-capture:
 	$(PYTHON) scripts/source_capture.py --plan "$(PLAN)" --out "$(OUT)"
 
 .PHONY: docs-generate
-docs-generate:
+docs-generate: plain-cli-build
 	cargo test --locked -p biomcp --bin biomcp grammar::reference::write_reference $(if $(strip $(RUST_TEST_THREADS)),-- --test-threads $(RUST_TEST_THREADS) --ignored,-- --ignored)
+	$(PYTHON) scripts/docs_recipes.py "$(BIOMCP_DEBUG)" --write
+
 # Read the site routes from HEAD by default. BIOMCP_DOCS_SITE_REF supports cross-branch checks.
 .PHONY: help-route-check
 help-route-check:
@@ -350,3 +362,31 @@ hosted-surface-check:
 .PHONY: civic-reach-census
 civic-reach-census: plain-cli-build
 	$(PYTHON) scripts/civic_reach.py --biomcp "$(BIOMCP_DEBUG)" $(CIVIC_REACH_ARGS)
+
+.PHONY: site-build site-reference
+site-build: plain-cli-build
+	python3 release/toolchain.py check
+	cargo test --locked -p biomcp --bin biomcp grammar::reference::reference_matches_grammar $(TEST_THREADS)
+	test "$$(node --version)" = "v$$(python3 release/toolchain.py get node)"
+	@(cd site && npm ci && BIOMCP_SITE_BIN_DIR="$(abspath $(dir $(BIOMCP_DEBUG)))" npm run build && npm run test:installer); status=$$?; \
+	if [ -n "$(SITE_REFRESH_ARCHIVE)" ]; then COPYFILE_DISABLE=1 tar -czf "$(SITE_REFRESH_ARCHIVE)" site/src/content/docs/answers site/dist; fi; \
+	exit "$$status"
+
+site-reference: docs-generate
+	python3 release/toolchain.py check
+	test "$$(node --version)" = "v$$(python3 release/toolchain.py get node)"
+	@(cd site && npm ci && BIOMCP_SITE_BIN_DIR="$(abspath $(dir $(BIOMCP_DEBUG)))" npm run reference && npm run answers); status=$$?; \
+	if [ -n "$(SITE_REFRESH_ARCHIVE)" ]; then COPYFILE_DISABLE=1 tar -czf "$(SITE_REFRESH_ARCHIVE)" site/src/content/docs/reference site/src/content/docs/sources site/src/content/docs/answers site/src/data docs/reference/commands.md docs/reference/source-pacing.md docs/recipes.md skills/SKILL.md; fi; \
+	exit "$$status"
+
+.PHONY: site-live-check
+site-live-check: plain-cli-build
+	python3 release/toolchain.py check
+	test "$$(node --version)" = "v$$(python3 release/toolchain.py get node)"
+	cd site && npm ci && BIOMCP_SITE_BIN_DIR="$(abspath $(dir $(BIOMCP_DEBUG)))" npm run examples -- --check
+
+.PHONY: site-examples
+site-examples: plain-cli-build
+	@(cd site && npm ci && BIOMCP_SITE_BIN_DIR="$(abspath $(dir $(BIOMCP_DEBUG)))" npm run examples -- $(SITE_EXAMPLES)); status=$$?; \
+	if [ -n "$(SITE_REFRESH_ARCHIVE)" ]; then COPYFILE_DISABLE=1 tar -czf "$(SITE_REFRESH_ARCHIVE)" site/examples; fi; \
+	exit "$$status"

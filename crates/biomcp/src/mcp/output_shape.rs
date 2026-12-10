@@ -31,10 +31,21 @@ pub(super) fn for_saved() -> io::Result<Value> {
 
 pub(super) fn for_help() -> io::Result<Value> {
     for_replies(
-        [vec!["help".into()], vec!["help".into(), "key".into()]]
-            .iter()
-            .flat_map(|path| crate::schema::local_replies(path))
-            .collect(),
+        [
+            vec!["help".into()],
+            vec![
+                "help".into(),
+                "key".into(),
+                crate::keys::names()
+                    .first()
+                    .copied()
+                    .unwrap_or_default()
+                    .into(),
+            ],
+        ]
+        .iter()
+        .flat_map(|path| crate::schema::local_replies(path))
+        .collect(),
         BTreeSet::new(),
     )
 }

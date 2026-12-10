@@ -16,8 +16,8 @@ Each key is read from the config file's `keys` or its environment variable, sent
 - [x] NCI Clinical Trials Search key (keyed)
 - [x] openFDA key (optional)
 - Dropped: UMLS keyed integration; the [disease source ruling](sdlc/planning/slices/disease.md) found no indispensable keyed dependency.
-- [x] AlphaGenome key (keyed); [ticket 0198](sdlc/tickets/0198-alphagenome-variant-section.md), after [transport design 0271](sdlc/tickets/0271-alphagenome-grpc-transport-design.md)
-- [ ] ORCID credentials (optional); Keyed proof remains deferred until an `ORCID_ACCESS_TOKEN` is available; public access uses the keyless rate
+- [x] AlphaGenome key (keyed)
+- Deferred: ORCID credentials (optional). Public access uses the keyless rate.
 
 ## Parity with 0.9.3
 
@@ -25,9 +25,9 @@ Each key is read from the config file's `keys` or its environment variable, sent
 | Measure | Count |
 | --- | --- |
 | 0.9 commands and options | 110 commands, 377 options |
-| Ported or renamed | 69 commands, 169 options |
+| Ported or renamed | 69 commands, 170 options |
 | Dropped by ruling | 37 commands, 181 options |
-| Deferred by ruling | 4 commands, 27 options |
+| Deferred by ruling | 4 commands, 26 options |
 | Not yet decided | 0 commands, 0 options |
 <!-- /parity-ledger -->
 
@@ -48,15 +48,15 @@ The ledger uses released 0.9.3 as its fixed historical baseline. The agent compa
 - [x] Outside-in runner with size ceilings and coverage floor
 - [x] Enforced test placement with documented library exceptions
 - [x] The one MCP tool over the CLI grammar
-- [x] Release pipeline carried over from 0.9; [ticket 0289](sdlc/tickets/0289-release-pipeline.md)
+- [x] Release pipeline carried over from 0.9
 - [x] MCP over streamable HTTP at `/mcp`, with a `/health` endpoint
 - [x] `biomcp health`: each source's reachability, latency, terms and on or off state
 - [x] `biomcp key set`: register API keys once in the config folder, out of environment variables and shell history
 - [x] Corporate networks: added certificate authorities and standard proxy settings
 - [x] Source terms of use, on by default, with sources switched off by name or by group and component fields switched off by group for commercial use
-- [x] Scheduled live check of real commands, with one readable line per failure; [short live check](sdlc/tickets/0732-live-check-is-short-and-readable.md).
-- [ ] Install test of every release artifact on each platform; the [final-candidate rehearsal ruling](sdlc/tickets/0066-installed-platform-rehearsal.md) requires a repeat before publication
-- [ ] One variant and annotation model shared with another biodata consumer, with common public test variants; the [shared-model settlement](sdlc/planning/biodata-variants-and-annotations.md#5-merge-and-wire-style) defers the merge until both consumers finish and the shared model receives approval
+- [x] Scheduled live check of real commands, with one readable line per failure
+- Before each publication: an install test of every release artifact on each platform, run on the final candidate.
+- Deferred: one variant and annotation model shared with other biodata consumers, with common public test variants; see the [shared-model settlement](sdlc/planning/biodata-variants-and-annotations.md#5-merge-and-wire-style).
 
 ## Every entity's checklist
 
@@ -142,7 +142,7 @@ Live source checks:
 
 - [x] Successful Semantic Scholar search and native open-access filter capture
 - [x] Positive Semantic Scholar TLDR for 17611497
-- [x] Successful LitSense2 AKT1 search; [ticket 0072](sdlc/tickets/0072-litsense-live-proof.md)
+- [x] Successful LitSense2 AKT1 search
 
 
 ## Milestone 2: variants and trials
@@ -173,7 +173,7 @@ Sources:
 - [x] ClinGen evidence repository
 - [x] Mutalyzer and VariantValidator (named normalization services)
 - Deferred: variant-specific UniProt and InterPro
-- [x] AlphaGenome (keyed): numeric predictions section, no plots; [ticket 0198](sdlc/tickets/0198-alphagenome-variant-section.md)
+- [x] AlphaGenome (keyed): numeric predictions section, no plots
 - Dropped: a direct dbSNP adapter, because rsIDs come through MyVariant and the ClinGen Allele Registry
 
 The OncoKB variant source proof uses an approved demo capture. The product requires the caller's configured key.
@@ -194,7 +194,7 @@ The OncoKB variant source proof uses an approved demo capture. The product requi
 Sources:
 - [x] ClinicalTrials.gov
 - [x] NCI Clinical Trials Search (keyed)
-- [x] MyDisease.info for explicit disease resolution; [ticket 0137](sdlc/tickets/0137-trial-condition-id.md) proves `--condition-id`; implicit name resolution remains dropped
+- [x] MyDisease.info for explicit disease resolution with `--condition-id`; implicit name resolution remains dropped
 
 ## Milestone 3: drugs and diseases
 
@@ -222,7 +222,7 @@ Sources:
 
 - Dropped: FDA orphan designations (the bank asks EU designation), DGIdb (duplicates kept target relations), PharmacoDB (cell-line screening is outside this slice), and CVX (no vaccine alias bridge).
 
-The drug output budget uses measured CLI/MCP envelopes, qualified bounded 0.9 figures and explicit unavailable-comparator reasons. Full same-question clinical parity remains a separate release requirement.
+The drug output budget uses measured CLI/MCP envelopes, qualified bounded 0.9 figures and explicit unavailable-comparator reasons. Full same-question parity with 0.9 remains a separate release requirement.
 
 ### Disease
 
@@ -251,7 +251,7 @@ Each entity below carries the same ten-step checklist when its slice starts.
 
 - [x] Slice complete
 - [x] Investigation
-- [x] Questions accepted by clinical review
+- [x] Question set answered from source records
 - [x] Biodata types and schema
 - [x] Search
 - [x] Get and sections
@@ -274,7 +274,7 @@ Dropped: `--all-species` under human-health scope.
 
 - [x] Slice complete
 - [x] Investigation
-- [x] Questions accepted by clinical review
+- [x] Question set answered from source records
 - [x] Biodata types and schema
 - [x] Search
 - [x] Get and sections
@@ -290,13 +290,13 @@ Sources:
 - Deferred: full GPML archives and a bundle-wide gene index. Genes use the exact publisher-linked per-pathway GPML instead.
 - Dropped: KEGG, g:Profiler, `enrich` and `enrichment` under the entity boundary ruling; `pathway drugs`, `pathway articles` and `pathway trials` under the 2026-10-26 fanout and title-matching ruling.
 
-The cases enforce measured CLI and MCP byte ceilings. The complete measured envelopes replace the proposed token allocations, and the contained 0.9 comparison remains unmeasured for milestone 5. Clinical review accepted all 26 source-bound answers. No pathway membership states therapy, response or actionability, and no enrichment is calculated.
+The cases enforce measured CLI and MCP byte ceilings. The complete measured envelopes replace the proposed token allocations, and the contained 0.9 comparison remains unmeasured for milestone 5. All 26 answers are bound to source records. No pathway membership states therapy, response or actionability, and no enrichment is calculated.
 
 ### Pharmacogenomics
 
-- [x] Slice complete; [accepted docs and accounting](sdlc/tickets/0169-pgx-docs-and-accounting.md) and recorded clinical review
-- [x] Investigation; [accepted investigation](sdlc/tickets/0153-pharmacogenomics-slice-investigation.md)
-- [x] Questions accepted by clinical review; [source answers](sdlc/planning/slices/pharmacogenomics.md)
+- [x] Slice complete, with docs and accounting
+- [x] Investigation
+- [x] Question set answered from source records; [source answers](sdlc/planning/slices/pharmacogenomics.md)
 - [x] Biodata types and schema
 - [x] Search
 - [x] Get and sections
@@ -316,9 +316,9 @@ The output budget uses complete measured CLI/MCP envelopes and states why no con
 
 ### Diagnostic
 
-- [x] Slice complete; [accepted docs and accounting](sdlc/tickets/0177-diagnostic-docs-and-accounting.md) and recorded clinical review
-- [x] Investigation; [accepted investigation](sdlc/tickets/0154-diagnostic-slice-investigation.md)
-- [x] Questions accepted by clinical review; [source answers](sdlc/planning/slices/diagnostic.md)
+- [x] Slice complete, with docs and accounting
+- [x] Investigation
+- [x] Question set answered from source records; [source answers](sdlc/planning/slices/diagnostic.md)
 - [x] Biodata types and schema
 - [x] Search
 - [x] Get and sections
@@ -339,9 +339,9 @@ The diagnostic slice preserves exact source identities, complete native rows and
 
 ### Adverse event
 
-- [x] Slice complete; [accepted docs and accounting](sdlc/tickets/0162-adverse-event-docs-and-accounting.md) and recorded clinical review
-- [x] Investigation; [accepted investigation](sdlc/tickets/0152-adverse-event-slice-investigation.md)
-- [x] Questions accepted by clinical review; [source answers](sdlc/planning/slices/adverse-event.md)
+- [x] Slice complete, with docs and accounting
+- [x] Investigation
+- [x] Question set answered from source records; [source answers](sdlc/planning/slices/adverse-event.md)
 - [x] Biodata types and schema
 - [x] Search
 - [x] Get and sections
@@ -361,7 +361,7 @@ The FAERS, MAUDE and VAERS accounting records retained commands and explicit ret
 
 - [x] Slice complete
 - [x] Investigation
-- [x] Questions accepted by clinical review
+- [x] Question set answered from source records
 - [x] Biodata types and schema
 - [x] Search
 - [x] Get and sections
@@ -385,7 +385,7 @@ Assay totals count assays. They imply no activity, sensitivity or treatment resp
 
 - [x] Slice complete (accepted retrieval scope with recorded partial and unanswered questions)
 - [x] Investigation
-- [x] Questions accepted by clinical review
+- [x] Question set answered from source records
 - [x] Biodata types and schema
 - [x] Search
 - [x] Get and sections
@@ -399,7 +399,7 @@ Sources:
 - [x] Semantic Scholar (optional key)
 - [x] ORCID (optional key)
 
-Provider-qualified records remain separate. Native counts describe one provider record, and ORCID groups retain every public assertion. Topic-wide ranking, coauthor aggregation and cross-provider merging remain deferred because source coverage and person identity are unproved. ORCID name search is unsupported, and the new-sources ruling replaces the proposed public data file. A01, A05 and A09 remain partial in current command coverage; A13 and A23 remain unanswered. The contained 0.9 size and timing comparison belongs to milestone 5. Clinical review accepts the implemented retrieval scope and these explicit limits. Acceptance supplies no missing byline, author identity or ranking answer.
+Provider-qualified records remain separate. Native counts describe one provider record, and ORCID groups retain every public assertion. Topic-wide ranking, coauthor aggregation and cross-provider merging remain deferred because source coverage and person identity are unproved. ORCID name search is unsupported, and the new-sources ruling replaces the proposed public data file. A01, A05 and A09 remain partial in current command coverage; A13 and A23 remain unanswered. The contained 0.9 size and timing comparison belongs to milestone 5. The slice covers the implemented retrieval scope with these explicit limits; it supplies no missing byline, author identity or ranking answer.
 
 ### Phenotype
 
@@ -431,7 +431,7 @@ Term lookup answers terminology. Associations retain publisher assertions and es
 - [x] MCP parity
 - [x] Docs
 - [x] 0.9 accounting
-- [x] Slice complete; [ticket 0225](sdlc/tickets/0225-gwas-docs-and-accounting.md) closes the implemented checklist with recorded source limitations
+- [x] Slice complete, with recorded source limitations
 
 Sources:
 - [x] GWAS Catalog
@@ -462,11 +462,9 @@ The measured CLI/MCP envelopes carry per-case ceilings. Every 0.9 timing and out
 
 ## Milestone 5: parity and release
 
-- [x] Every 0.9 command and option ported, renamed, deferred or dropped by ruling; [ticket 0275](sdlc/tickets/0275-cross-cutting-parity-accounting.md), after [inventory 0276](sdlc/tickets/0276-parity-inventory-and-deferred-outcome.md)
-- [x] Docs rewritten; [ticket 0292](sdlc/tickets/0292-docs-rewrite.md)
-- [ ] Release rehearsal on every platform; [ticket 0293](sdlc/tickets/0293-final-release-rehearsal.md) requires final-candidate installed proof
-- [ ] Every persona at A- or better, judged by a top-model review of each persona's run; the [1.0 release decision](sdlc/decisions/2026-11-12-1-0-is-done-when-tools-are-efficient-and-personas-reach-a-minus.md) replaced the slice-by-slice agent comparison
-- [ ] This repository's history appended to the public repository with one merge commit, preserving old tags and releases; [ticket 0294](sdlc/tickets/0294-history-replacement.md) requires release approval before the append, tag and publication
+- [x] Every 0.9 command and option ported, renamed, deferred or dropped by ruling
+- [x] Docs rewritten
+- Before each publication: a release rehearsal on every platform, run on the final candidate.
 
 ## Patient records
 

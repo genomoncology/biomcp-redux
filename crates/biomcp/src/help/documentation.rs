@@ -76,3 +76,20 @@ fn command_reference(slug: &str) -> String {
         format!("{COMMAND_REFERENCE}{}/", slug.replace('.', ""))
     }
 }
+
+/// Give each command that has recorded examples the examples its published page shows.
+pub(super) fn published_examples(
+    commands: &mut [biomcp_types::HelpCommand],
+    recorded: &std::collections::BTreeMap<String, Vec<Vec<String>>>,
+) -> std::io::Result<()> {
+    let published: std::collections::BTreeMap<String, Vec<Vec<String>>> = serde_json::from_str(
+        include_str!(concat!(env!("OUT_DIR"), "/published-examples.json")),
+    )?;
+    for command in commands {
+        let key = command.command.join(" ");
+        if recorded.contains_key(&key) {
+            command.examples = published.get(&key).cloned().unwrap_or_default();
+        }
+    }
+    Ok(())
+}

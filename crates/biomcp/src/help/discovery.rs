@@ -116,10 +116,12 @@ fn complete_examples(commands: &mut [HelpCommand]) {
                 .find(|(path, _)| path.starts_with(&command.command))
             {
                 example.clone()
-            } else if command.command == ["serve"] {
-                vec!["help".into(), "serve".into()]
-            } else {
+            } else if command.command.first().is_some_and(|word| word == "help") {
                 command.command.clone()
+            } else {
+                std::iter::once("help".into())
+                    .chain(command.command.iter().cloned())
+                    .collect()
             };
             command.examples.push(example);
         }

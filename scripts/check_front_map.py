@@ -13,6 +13,8 @@ import urllib.request
 
 import sys
 
+from configuration_examples import DOCUMENT as MCP_REFERENCE
+
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from release.test_wait import machine_wait
 
@@ -97,9 +99,9 @@ def hosted_replies(binary, flags, env, frames):
 
 
 def check_configuration_catalog(root, tools, size, ceiling):
-    guide = (root / "docs/configuration.md").read_text()
-    section = re.search(r"^## MCP tools\n(.*?)(?=^## |\Z)", guide, re.M | re.S)
-    require(section, "configuration guide lacks the MCP tools section")
+    guide = (root / MCP_REFERENCE).read_text()
+    section = re.search(r"^## Tool modes\n(.*?)(?=^## |\Z)", guide, re.M | re.S)
+    require(section, "MCP reference lacks the tool modes section")
     documented = {name: set(re.findall(r"`([a-z_]+)`", actions)) for name, actions in
                   re.findall(r"^\| `([a-z_]+)` \|[^|]*\|([^|]*)\|", section[1], re.M)}
     problems = []
@@ -111,10 +113,10 @@ def check_configuration_catalog(root, tools, size, ceiling):
         served = set(properties) - {"action", "fields"}
         listed = documented.pop(name, set())
         if served != listed:
-            problems.append(f"{name} actions in the configuration guide: missing {sorted(served - listed)}, "
+            problems.append(f"{name} actions in the MCP reference: missing {sorted(served - listed)}, "
                             f"extra {sorted(listed - served)}")
     if documented:
-        problems.append(f"unknown entity tools in the configuration guide: {sorted(documented)}")
+        problems.append(f"unknown entity tools in the MCP reference: {sorted(documented)}")
     if size > ceiling:
         problems.append(f"default typed catalog is {size:,} bytes, over the {ceiling:,}-byte ceiling")
     require(not problems, "\n".join(problems))

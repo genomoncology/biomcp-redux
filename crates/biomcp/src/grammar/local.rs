@@ -8,7 +8,7 @@ pub(super) fn serve_command() -> Command {
         .arg(Arg::new("catalog").long("catalog")
             .help("Choose the typed MCP catalog. Full lists every tool. Compact lists discovery and dispatch. Default full.")
             .value_parser(clap::value_parser!(crate::config::McpCatalog)))
-        .after_help("Example: biomcp serve\nExample: biomcp help serve")
+        .after_help("Example: biomcp help serve")
         .arg(
             super::boolean_argument(Arg::new("hosted")
                 .long("hosted")
@@ -97,30 +97,87 @@ pub(super) fn help_command(root: &Command) -> Command {
             help = help.subcommand(alias);
         }
     }
-    help.subcommand(
-        Command::new("help").arg(
-            Arg::new("command")
-                .num_args(0..)
-                .help("Command help path to describe."),
-        ),
-    )
-    .subcommand(
-        Command::new("network").arg(
-            Arg::new("setting")
-                .help("Network setting to describe.")
-                .value_parser(["ca_bundle", "proxy"]),
-        ),
-    )
-    .subcommand(Command::new("sources"))
-    .subcommand(Command::new("config"))
-    .subcommand(Command::new("exit").about("Explain process exit and error codes."))
-    .subcommand(Command::new("questions").about("List every command by the question it answers."))
-    .subcommand(
-        Command::new("examples").about("Show each use case's first call in CLI and typed form."),
-    )
-    .subcommand(
-        Command::new("relations").about("Map entities through sections and search filters."),
-    )
+    let help = help
+        .subcommand(
+            Command::new("help").arg(
+                Arg::new("command")
+                    .num_args(0..)
+                    .help("Command help path to describe."),
+            ),
+        )
+        .subcommand(
+            Command::new("network").arg(
+                Arg::new("setting")
+                    .help("Network setting to describe.")
+                    .value_parser(["ca_bundle", "proxy"]),
+            ),
+        )
+        .subcommand(Command::new("sources"))
+        .subcommand(Command::new("config"))
+        .subcommand(Command::new("exit").about("Explain process exit and error codes."))
+        .subcommand(
+            Command::new("questions").about("List every command by the question it answers."),
+        )
+        .subcommand(
+            Command::new("examples")
+                .about("Show each use case's first call in CLI and typed form."),
+        )
+        .subcommand(
+            Command::new("relations").about("Map entities through sections and search filters."),
+        );
+    help_pages(help, root, &[])
+}
+
+/// Each help page describes itself: the page it shows, never the group it shares a word with.
+fn help_pages(page: Command, root: &Command, path: &[String]) -> Command {
+    let page = match (page.get_about().is_none() && !path.is_empty())
+        .then(|| help_about(root, path))
+        .flatten()
+    {
+        Some(about) => page.about(about),
+        None => page,
+    };
+    let names: Vec<_> = page
+        .get_subcommands()
+        .map(|child| child.get_name().to_owned())
+        .collect();
+    names.into_iter().fold(page, |page, name| {
+        let mut child_path = path.to_vec();
+        child_path.push(name.clone());
+        page.mut_subcommand(name, |child| help_pages(child, root, &child_path))
+    })
+}
+
+fn help_about(root: &Command, path: &[String]) -> Option<String> {
+    let words: Vec<_> = path.iter().map(String::as_str).collect();
+    Some(match words.as_slice() {
+        ["help"] => "Show the help for a help page, such as biomcp help help get gene.".into(),
+        ["sources"] => "Show every source and carried field, the groups that turn sources off, and each publisher's terms.".into(),
+        ["config"] => "Show how to turn sources and source groups off in config.json or with --disable-sources.".into(),
+        ["network"] => "Show the network settings proxy and ca_bundle.".into(),
+        ["key"] => "Show the help for biomcp key, or name a credential source to show its key settings.".into(),
+        ["get", "clingen"] => "Show the help for reading ClinGen with biomcp get gene ID clingen.".into(),
+        ["sync", bundle] => format!("Show the help for biomcp sync {bundle}."),
+        _ if path
+            .iter()
+            .try_fold(root, |parent, name| parent.find_subcommand(name))
+            .is_some() =>
+        {
+            format!("Show the help for biomcp {}.", words.join(" "))
+        }
+        [entity] => {
+            let commands: Vec<_> = super::command_paths()
+                .iter()
+                .filter(|(_, name, _)| name == entity)
+                .map(|(verb, name, _)| format!("biomcp {verb} {name}"))
+                .collect();
+            if commands.is_empty() {
+                return None;
+            }
+            format!("Show the help for {}.", commands.join(" and "))
+        }
+        _ => return None,
+    })
 }
 
 /// `help questions` lists entities by tool name, so `help adverse_event` answers as

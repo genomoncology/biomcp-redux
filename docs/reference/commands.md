@@ -34,7 +34,8 @@ Commands:
   store       Manage local cached replies and snapshots.
   key         Register and manage source credentials without showing values.
   serve       Serve MCP over standard input or HTTP.
-  schema      List every schema identity and description with biomcp schema, or print one schema artifact with biomcp schema <id>.
+  schema      List every schema identity and description with biomcp schema, or print one schema artifact with biomcp schema ID.
+  saved       Keep searches, lists of records and notes in saved.sqlite in the data folder; a cache clean or upgrade keeps them.
   help        Describe commands and their arguments.
 
 Options:
@@ -89,7 +90,8 @@ health: Report source terms and bounded reachability.
 store: Manage local cached replies and snapshots.
 key: Register and manage source credentials without showing values.
 serve: Serve MCP over standard input or HTTP.
-schema: List every schema identity and description with biomcp schema, or print one schema artifact with biomcp schema <id>.
+schema: List every schema identity and description with biomcp schema, or print one schema artifact with biomcp schema ID.
+saved: Keep searches, lists of records and notes in saved.sqlite in the data folder; a cache clean or upgrade keeps them.
 help: Describe commands and their arguments.
 Listed choices accept any letter case; replies use their listed spelling.
 Options are local to the command and independent of source selection.
@@ -1144,7 +1146,7 @@ Inclusive initiation date, YYYY-MM-DD; FDA device recalls only. Value form: stri
 Phrase in FDA PMA ao_statement, the approval order's intended use; PMA only, as openFDA 510(k) has no intended-use text. Value form: string; example: --intended-use cell-free; only with --source fda-pma.
 - `--limit`: Five results by default; at most fifty source rows or product headers. Value form: integer; example: --limit 50.
 - `--manufacturer`: Manufacturer phrase.
-WHO manufacturer words, source FDA applicant (PMA/510(k)) or recalling_firm phrase. Value form: string; example: --manufacturer 'Synthetic maker'; only with --source who-ivd, fda-pma, fda-510k or fda-device-recall.
+WHO manufacturer words, source FDA applicant (PMA/510(k)) or recalling_firm phrase. Value form: string; example: --manufacturer 'Foundation Medicine'; only with --source who-ivd, fda-pma, fda-510k or fda-device-recall.
 - `--marker`: WHO marker phrase.
 Exact whole-word phrase in WHO's Pathogen/Disease/Marker cell. WHO rows carry prequalification_year. Value form: string; example: --marker HIV; only with --source who-ivd.
 - `--name`: Source test or device name.
@@ -1155,13 +1157,13 @@ First prequalification year included, YYYY; WHO publishes only the year. Value f
 - `--prequalified-to`: WHO IVD year.
 Last prequalification year included, YYYY; WHO publishes only the year. Value form: string; example: --prequalified-to 2023; only with --source who-ivd.
 - `--product-code`: FDA product code.
-Exact source FDA product code; PMA, 510(k) and device recalls only. Value form: string; example: --product-code ABC; only with --source fda-pma, fda-510k or fda-device-recall.
+Exact source FDA product code; PMA, 510(k) and device recalls only. Value form: string; example: --product-code 'FRN?'; only with --source fda-pma, fda-510k or fda-device-recall.
 - `--regimen-partner`: FDA CDx regimen partner.
 Whole trade or generic name after FDA's combination wording. Rows label matches in matched. Value form: string; example: --regimen-partner PALBOCICLIB; only with --source fda-cdx.
 - `--sort`: Row order.
 Newest row date first over all matching rows, not one page; fda-cdx only. Without it rows keep FDA's order. Value form: string; example: --sort date; only with --source fda-cdx.
 - `--source`: Source diagnostic source.
-Explicit source GTR, WHO IVD, FDA PMA, 510(k), companion or medical device recall discovery. Value form: string; example: --source fda-device-recall.
+Explicit source GTR, WHO IVD, FDA PMA, 510(k), companion or medical device recall discovery. Value form: string; example: --source gtr.
 - `--type`: Source test_type.
 Exact source test_type value. Value form: string; example: --type Research; only with --source gtr.
 
@@ -1332,7 +1334,7 @@ Retained VAERS table for source-free continuation. Value form: string; example: 
 - `--sort`: VAERS order.
 reports sorts the whole table by decreasing event count, preserving source order for ties. Default: source order (alphabetical for symptoms). Value form: string; example: --sort reports; only with --source vaers.
 - `--source`: Source; default FAERS.
-VAERS requires an exact supported vaccine name. Value form: string; example: --source maude.
+VAERS requires an exact supported vaccine name. Value form: string; example: --source faers.
 - `text`: Drug, device or vaccine.
 FAERS drug name, searched with the drug's other names unless --exact-term; MAUDE device phrase or exact supported VAERS vaccine, both searched as typed.
 Form: search adverse-event TEXT SECTION; not --text.
@@ -2939,7 +2941,7 @@ Listed choices accept any letter case; replies use their listed spelling.
 Options apply to every listed source unless noted.
 Paging: --limit and --offset; --section-limit and --section-offset are the same options.
 
-- `--gene`: HUGO symbol or Entrez ID. Required for mutations, structural-variants and cna. Value form: string; example: --gene BRAF.
+- `--gene`: HUGO symbol or Entrez ID. Required for mutations, structural-variants and cna. Value form: string; example: --gene ERBB2.
 - `id`: Exact study ID.
 Form: get study ID SECTION; not --id.
 - `--molecular-profile`: Exact profile ID. Defaults to the first of that section's kind. Value form: string; example: --molecular-profile skcm_tcga_pan_can_atlas_2018_mutations.
@@ -3139,7 +3141,7 @@ Form: get diagnostic ID SECTION; not --section.
 - `--section-limit`: Maximum source rows; omitted means five rows, or one regulatory fragment. Value form: integer; example: --section-limit 70.
 - `--section-offset`: Zero-based source row or fragment offset. Value form: integer; example: --section-offset 9.
 - `--source`: Explicit source: GTR accession with optional version, WHO Product ID, PMA P number,
-510(k) K or De Novo DEN number or device recall Z-NNNN-YYYY or Z-NNNN-YY. Value form: string; example: --source who-ivd.
+510(k) K or De Novo DEN number or device recall Z-NNNN-YYYY or Z-NNNN-YY. Value form: string; example: --source gtr.
 - `--supplement`: Exact source PMA supplement; absent selects the base row. Value form: string; example: --supplement S020.
 
 GTR: genes, conditions, methods. PMA: regulatory, supplements, summary.
@@ -3479,7 +3481,7 @@ Listed choices accept any letter case; replies use their listed spelling.
 Options apply to every listed source unless noted.
 Paging: --limit and --offset; --section-limit and --section-offset are the same options.
 
-- `--civic-cursor`: CIViC cursor. Continue this drug, profile and collection. Only with --source civic. Value form: string; example: --civic-cursor 0:A2.
+- `--civic-cursor`: CIViC cursor. Continue this drug, profile and collection. Only with --source civic. Value form: string; example: --civic-cursor <cursor from next>.
 - `--civic-kind`: CIViC collection. Evidence or assertions in this profile. Only with --source civic. Value form: string; example: --civic-kind assertions.
 - `--civic-profile`: CIViC profile. Selects a molecular profile for this drug. Only with --source civic. Value form: integer; example: --civic-profile 5117.
 - `--decision-from`: From YYYY[-MM[-DD]], inclusive. Approvals or label-history. Value form: string; example: --decision-from 2020-08-01; only with --source drugsfda.
@@ -3897,7 +3899,7 @@ Paging: --limit and --offset page the named section, else the candidates; --cand
 - `--build`: Assembly
 MyVariant identity assembly defaults to GRCh38; chromosome genomic HGVS requires an explicit build. Value form: string; example: --build GRCh37.
 - `--civic-cursor`: Cursor
-Source CIViC cursor, retained unchanged. Only with section civic or all. Value form: string; example: --civic-cursor 0:E2.
+Source CIViC cursor, retained unchanged. Only with section civic or all. Value form: string; example: --civic-cursor <cursor from next>.
 - `--civic-kind`: Claims
 Source CIViC claim collection within the selected profile. Only with section civic or all. Value form: string; example: --civic-kind evidence.
 - `--civic-profile`: Selected CIViC molecular profile for source claim paging. Only with section civic or all. Value form: integer; example: --civic-profile 12.
@@ -6548,7 +6550,7 @@ Options:
           [default: false]
           [possible values: true, false]
 
-Example: biomcp key set oncokb
+Example: biomcp help key set
 
 ```
 
@@ -6601,7 +6603,7 @@ Options:
           [default: false]
           [possible values: true, false]
 
-Example: biomcp key check ncbi
+Example: biomcp help key check
 
 ```
 
@@ -6731,7 +6733,6 @@ Options:
           [default: false]
           [possible values: true, false]
 
-Example: biomcp serve
 Example: biomcp help serve
 
 ```
@@ -6753,7 +6754,7 @@ Options are local to the command and independent of source selection.
 ## biomcp schema
 
 ```text
-List every schema identity and description with biomcp schema, or print one schema artifact with biomcp schema <id>.
+List every schema identity and description with biomcp schema, or print one schema artifact with biomcp schema ID.
 
 Usage: biomcp schema [OPTIONS] [artifact-id]
 
@@ -6796,7 +6797,7 @@ Example: biomcp schema biomcp.help/7
 
 ```
 
-List every schema identity and description with biomcp schema, or print one schema artifact with biomcp schema <id>.
+List every schema identity and description with biomcp schema, or print one schema artifact with biomcp schema ID.
 
 - `artifact-id`: Artifact ID to print; omit it to list available schemas.
 Form: schema ARTIFACT-ID; not --artifact-id.
@@ -6809,64 +6810,64 @@ Describe commands and their arguments.
 Usage: biomcp help [OPTIONS] [COMMAND]
 
 Commands:
-  search             Search source records by entity and checked filters.
-  get                Retrieve one entity and its source sections.
-  author             Read papers attributed to a source author record.
-  cell-line          Read source cell line assay counts.
-  protein            Read protein sequences, features and source relationships.
-  pathway            Read pathway genes and source events.
-  article            Read article text, references, citations and files.
-  trial              Read trial groups and public documents.
-  variant            Read source variant assertions, populations and recurrence.
-  sync               Synchronize a local source bundle.
-  skill
-  source
-  version
-  mcp-config
-  health             Report source terms and bounded reachability.
-  store              Manage local cached replies and snapshots.
-  key                Register and manage source credentials without showing values.
-  serve              Serve MCP over standard input or HTTP.
-  schema
-  biomarker
-  papers
-  organization
-  assay-count
-  gwas
-  features
-  isoforms
-  domains
-  complexes
-  complex-members
-  structures
-  sequence
-  phenotype
-  genes
-  events
-  study
-  pgx
-  diagnostic
-  adverse-event
-  disease
-  drug
-  gene
-  supplement
-  pdf
-  text
-  citations
-  references
-  citation-evidence
-  recommendations
-  document
-  assertions
-  population
-  recurrence
-  normalize
-  grant
-  help               Describe commands and their arguments.
-  network
-  sources
-  config
+  search             Show the help for biomcp search.
+  get                Show the help for biomcp get.
+  author             Show the help for biomcp author.
+  cell-line          Show the help for biomcp cell-line.
+  protein            Show the help for biomcp protein.
+  pathway            Show the help for biomcp pathway.
+  article            Show the help for biomcp article.
+  trial              Show the help for biomcp trial.
+  variant            Show the help for biomcp variant.
+  sync               Show the help for biomcp sync.
+  skill              Show the help for biomcp skill.
+  source             Show the help for biomcp source.
+  version            Show the help for biomcp version.
+  mcp-config         Show the help for biomcp mcp-config.
+  health             Show the help for biomcp health.
+  store              Show the help for biomcp store.
+  key                Show the help for biomcp key, or name a credential source to show its key settings.
+  serve              Show the help for biomcp serve.
+  schema             Show the help for biomcp schema.
+  biomarker          Show the help for biomcp search biomarker and biomcp get biomarker.
+  papers             Show the help for biomcp author papers.
+  organization       Show the help for biomcp search organization.
+  assay-count        Show the help for biomcp cell-line assay-count.
+  gwas               Show the help for biomcp get gwas and biomcp search gwas.
+  features           Show the help for biomcp protein features.
+  isoforms           Show the help for biomcp protein isoforms.
+  domains            Show the help for biomcp protein domains.
+  complexes          Show the help for biomcp protein complexes.
+  complex-members    Show the help for biomcp protein complex-members.
+  structures         Show the help for biomcp protein structures.
+  sequence           Show the help for biomcp protein sequence.
+  phenotype          Show the help for biomcp search phenotype and biomcp get phenotype.
+  genes              Show the help for biomcp pathway genes.
+  events             Show the help for biomcp pathway events.
+  study              Show the help for biomcp search study and biomcp get study.
+  pgx                Show the help for biomcp search pgx and biomcp get pgx.
+  diagnostic         Show the help for biomcp search diagnostic and biomcp get diagnostic.
+  adverse-event      Show the help for biomcp search adverse-event and biomcp get adverse-event.
+  disease            Show the help for biomcp search disease and biomcp get disease.
+  drug               Show the help for biomcp search drug and biomcp get drug.
+  gene               Show the help for biomcp get gene and biomcp search gene.
+  supplement         Show the help for biomcp article supplement.
+  pdf                Show the help for biomcp article pdf.
+  text               Show the help for biomcp article text.
+  citations          Show the help for biomcp article citations.
+  references         Show the help for biomcp article references.
+  citation-evidence  Show the help for biomcp article citation-evidence.
+  recommendations    Show the help for biomcp article recommendations.
+  document           Show the help for biomcp trial document.
+  assertions         Show the help for biomcp variant assertions.
+  population         Show the help for biomcp variant population.
+  recurrence         Show the help for biomcp variant recurrence.
+  normalize          Show the help for biomcp variant normalize.
+  grant              Show the help for biomcp search grant.
+  help               Show the help for a help page, such as biomcp help help get gene.
+  network            Show the network settings proxy and ca_bundle.
+  sources            Show every source and carried field, the groups that turn sources off, and each publisher's terms.
+  config             Show how to turn sources and source groups off in config.json or with --disable-sources.
   exit               Explain process exit and error codes.
   questions          List every command by the question it answers.
   examples           Show each use case's first call in CLI and typed form.
@@ -6910,30 +6911,30 @@ Form: help COMMAND; not --command.
 ## biomcp help search
 
 ```text
-Search source records by entity and checked filters.
+Show the help for biomcp search.
 
 Usage: biomcp help search [OPTIONS] [COMMAND]
 
 Commands:
-  biomarker
-  author         Read papers attributed to a source author record.
-  organization
-  cell-line      Read source cell line assay counts.
-  gwas
-  protein        Read protein sequences, features and source relationships.
-  phenotype
-  pathway        Read pathway genes and source events.
-  study
-  pgx
-  diagnostic
-  adverse-event
-  disease
-  drug
-  gene
-  article        Read article text, references, citations and files.
-  trial          Read trial groups and public documents.
-  variant        Read source variant assertions, populations and recurrence.
-  grant
+  biomarker      Show the help for biomcp search biomarker.
+  author         Show the help for biomcp search author.
+  organization   Show the help for biomcp search organization.
+  cell-line      Show the help for biomcp search cell-line.
+  gwas           Show the help for biomcp search gwas.
+  protein        Show the help for biomcp search protein.
+  phenotype      Show the help for biomcp search phenotype.
+  pathway        Show the help for biomcp search pathway.
+  study          Show the help for biomcp search study.
+  pgx            Show the help for biomcp search pgx.
+  diagnostic     Show the help for biomcp search diagnostic.
+  adverse-event  Show the help for biomcp search adverse-event.
+  disease        Show the help for biomcp search disease.
+  drug           Show the help for biomcp search drug.
+  gene           Show the help for biomcp search gene.
+  article        Show the help for biomcp search article.
+  trial          Show the help for biomcp search trial.
+  variant        Show the help for biomcp search variant.
+  grant          Show the help for biomcp search grant.
 
 Options:
       --format <format>
@@ -6965,12 +6966,14 @@ Options:
 
 ```
 
-Search source records by entity and checked filters.
+Show the help for biomcp search.
 
 
 ## biomcp help search biomarker
 
 ```text
+Show the help for biomcp search biomarker.
+
 Usage: biomcp help search biomarker [OPTIONS]
 
 Options:
@@ -7003,11 +7006,13 @@ Options:
 
 ```
 
+Show the help for biomcp search biomarker.
+
 
 ## biomcp help search author
 
 ```text
-Read papers attributed to a source author record.
+Show the help for biomcp search author.
 
 Usage: biomcp help search author [OPTIONS]
 
@@ -7041,12 +7046,14 @@ Options:
 
 ```
 
-Read papers attributed to a source author record.
+Show the help for biomcp search author.
 
 
 ## biomcp help search organization
 
 ```text
+Show the help for biomcp search organization.
+
 Usage: biomcp help search organization [OPTIONS]
 
 Options:
@@ -7079,11 +7086,13 @@ Options:
 
 ```
 
+Show the help for biomcp search organization.
+
 
 ## biomcp help search cell-line
 
 ```text
-Read source cell line assay counts.
+Show the help for biomcp search cell-line.
 
 Usage: biomcp help search cell-line [OPTIONS]
 
@@ -7117,12 +7126,14 @@ Options:
 
 ```
 
-Read source cell line assay counts.
+Show the help for biomcp search cell-line.
 
 
 ## biomcp help search gwas
 
 ```text
+Show the help for biomcp search gwas.
+
 Usage: biomcp help search gwas [OPTIONS]
 
 Options:
@@ -7155,11 +7166,13 @@ Options:
 
 ```
 
+Show the help for biomcp search gwas.
+
 
 ## biomcp help search protein
 
 ```text
-Read protein sequences, features and source relationships.
+Show the help for biomcp search protein.
 
 Usage: biomcp help search protein [OPTIONS]
 
@@ -7193,12 +7206,14 @@ Options:
 
 ```
 
-Read protein sequences, features and source relationships.
+Show the help for biomcp search protein.
 
 
 ## biomcp help search phenotype
 
 ```text
+Show the help for biomcp search phenotype.
+
 Usage: biomcp help search phenotype [OPTIONS]
 
 Options:
@@ -7231,11 +7246,13 @@ Options:
 
 ```
 
+Show the help for biomcp search phenotype.
+
 
 ## biomcp help search pathway
 
 ```text
-Read pathway genes and source events.
+Show the help for biomcp search pathway.
 
 Usage: biomcp help search pathway [OPTIONS]
 
@@ -7269,12 +7286,14 @@ Options:
 
 ```
 
-Read pathway genes and source events.
+Show the help for biomcp search pathway.
 
 
 ## biomcp help search study
 
 ```text
+Show the help for biomcp search study.
+
 Usage: biomcp help search study [OPTIONS]
 
 Options:
@@ -7307,10 +7326,14 @@ Options:
 
 ```
 
+Show the help for biomcp search study.
+
 
 ## biomcp help search pgx
 
 ```text
+Show the help for biomcp search pgx.
+
 Usage: biomcp help search pgx [OPTIONS]
 
 Options:
@@ -7343,10 +7366,14 @@ Options:
 
 ```
 
+Show the help for biomcp search pgx.
+
 
 ## biomcp help search diagnostic
 
 ```text
+Show the help for biomcp search diagnostic.
+
 Usage: biomcp help search diagnostic [OPTIONS]
 
 Options:
@@ -7379,10 +7406,14 @@ Options:
 
 ```
 
+Show the help for biomcp search diagnostic.
+
 
 ## biomcp help search adverse-event
 
 ```text
+Show the help for biomcp search adverse-event.
+
 Usage: biomcp help search adverse-event [OPTIONS]
 
 Options:
@@ -7415,10 +7446,14 @@ Options:
 
 ```
 
+Show the help for biomcp search adverse-event.
+
 
 ## biomcp help search disease
 
 ```text
+Show the help for biomcp search disease.
+
 Usage: biomcp help search disease [OPTIONS]
 
 Options:
@@ -7451,10 +7486,14 @@ Options:
 
 ```
 
+Show the help for biomcp search disease.
+
 
 ## biomcp help search drug
 
 ```text
+Show the help for biomcp search drug.
+
 Usage: biomcp help search drug [OPTIONS]
 
 Options:
@@ -7487,10 +7526,14 @@ Options:
 
 ```
 
+Show the help for biomcp search drug.
+
 
 ## biomcp help search gene
 
 ```text
+Show the help for biomcp search gene.
+
 Usage: biomcp help search gene [OPTIONS]
 
 Options:
@@ -7523,11 +7566,13 @@ Options:
 
 ```
 
+Show the help for biomcp search gene.
+
 
 ## biomcp help search article
 
 ```text
-Read article text, references, citations and files.
+Show the help for biomcp search article.
 
 Usage: biomcp help search article [OPTIONS]
 
@@ -7561,13 +7606,13 @@ Options:
 
 ```
 
-Read article text, references, citations and files.
+Show the help for biomcp search article.
 
 
 ## biomcp help search trial
 
 ```text
-Read trial groups and public documents.
+Show the help for biomcp search trial.
 
 Usage: biomcp help search trial [OPTIONS]
 
@@ -7601,13 +7646,13 @@ Options:
 
 ```
 
-Read trial groups and public documents.
+Show the help for biomcp search trial.
 
 
 ## biomcp help search variant
 
 ```text
-Read source variant assertions, populations and recurrence.
+Show the help for biomcp search variant.
 
 Usage: biomcp help search variant [OPTIONS]
 
@@ -7641,12 +7686,14 @@ Options:
 
 ```
 
-Read source variant assertions, populations and recurrence.
+Show the help for biomcp search variant.
 
 
 ## biomcp help search grant
 
 ```text
+Show the help for biomcp search grant.
+
 Usage: biomcp help search grant [OPTIONS]
 
 Options:
@@ -7679,33 +7726,35 @@ Options:
 
 ```
 
+Show the help for biomcp search grant.
+
 
 ## biomcp help get
 
 ```text
-Retrieve one entity and its source sections.
+Show the help for biomcp get.
 
 Usage: biomcp help get [OPTIONS] [COMMAND]
 
 Commands:
-  biomarker
-  author         Read papers attributed to a source author record.
-  cell-line      Read source cell line assay counts.
-  gwas
-  protein        Read protein sequences, features and source relationships.
-  phenotype
-  pathway        Read pathway genes and source events.
-  study
-  pgx
-  diagnostic
-  adverse-event
-  disease
-  drug
-  gene
-  article        Read article text, references, citations and files.
-  trial          Read trial groups and public documents.
-  variant        Read source variant assertions, populations and recurrence.
-  clingen
+  biomarker      Show the help for biomcp get biomarker.
+  author         Show the help for biomcp get author.
+  cell-line      Show the help for biomcp get cell-line.
+  gwas           Show the help for biomcp get gwas.
+  protein        Show the help for biomcp get protein.
+  phenotype      Show the help for biomcp get phenotype.
+  pathway        Show the help for biomcp get pathway.
+  study          Show the help for biomcp get study.
+  pgx            Show the help for biomcp get pgx.
+  diagnostic     Show the help for biomcp get diagnostic.
+  adverse-event  Show the help for biomcp get adverse-event.
+  disease        Show the help for biomcp get disease.
+  drug           Show the help for biomcp get drug.
+  gene           Show the help for biomcp get gene.
+  article        Show the help for biomcp get article.
+  trial          Show the help for biomcp get trial.
+  variant        Show the help for biomcp get variant.
+  clingen        Show the help for reading ClinGen with biomcp get gene ID clingen.
 
 Options:
       --format <format>
@@ -7737,12 +7786,14 @@ Options:
 
 ```
 
-Retrieve one entity and its source sections.
+Show the help for biomcp get.
 
 
 ## biomcp help get biomarker
 
 ```text
+Show the help for biomcp get biomarker.
+
 Usage: biomcp help get biomarker [OPTIONS]
 
 Options:
@@ -7775,11 +7826,13 @@ Options:
 
 ```
 
+Show the help for biomcp get biomarker.
+
 
 ## biomcp help get author
 
 ```text
-Read papers attributed to a source author record.
+Show the help for biomcp get author.
 
 Usage: biomcp help get author [OPTIONS]
 
@@ -7813,13 +7866,13 @@ Options:
 
 ```
 
-Read papers attributed to a source author record.
+Show the help for biomcp get author.
 
 
 ## biomcp help get cell-line
 
 ```text
-Read source cell line assay counts.
+Show the help for biomcp get cell-line.
 
 Usage: biomcp help get cell-line [OPTIONS] [section]
 
@@ -7857,7 +7910,7 @@ Options:
 
 ```
 
-Read source cell line assay counts.
+Show the help for biomcp get cell-line.
 
 - `section`: One section of the get command to describe.
 Form: help get cell-line SECTION; not --section.
@@ -7865,6 +7918,8 @@ Form: help get cell-line SECTION; not --section.
 ## biomcp help get gwas
 
 ```text
+Show the help for biomcp get gwas.
+
 Usage: biomcp help get gwas [OPTIONS] [section]
 
 Arguments:
@@ -7901,13 +7956,15 @@ Options:
 
 ```
 
+Show the help for biomcp get gwas.
+
 - `section`: One section of the get command to describe.
 Form: help get gwas SECTION; not --section.
 
 ## biomcp help get protein
 
 ```text
-Read protein sequences, features and source relationships.
+Show the help for biomcp get protein.
 
 Usage: biomcp help get protein [OPTIONS] [section]
 
@@ -7945,7 +8002,7 @@ Options:
 
 ```
 
-Read protein sequences, features and source relationships.
+Show the help for biomcp get protein.
 
 - `section`: One section of the get command to describe.
 Form: help get protein SECTION; not --section.
@@ -7953,6 +8010,8 @@ Form: help get protein SECTION; not --section.
 ## biomcp help get phenotype
 
 ```text
+Show the help for biomcp get phenotype.
+
 Usage: biomcp help get phenotype [OPTIONS] [section]
 
 Arguments:
@@ -7989,13 +8048,15 @@ Options:
 
 ```
 
+Show the help for biomcp get phenotype.
+
 - `section`: One section of the get command to describe.
 Form: help get phenotype SECTION; not --section.
 
 ## biomcp help get pathway
 
 ```text
-Read pathway genes and source events.
+Show the help for biomcp get pathway.
 
 Usage: biomcp help get pathway [OPTIONS] [section]
 
@@ -8033,7 +8094,7 @@ Options:
 
 ```
 
-Read pathway genes and source events.
+Show the help for biomcp get pathway.
 
 - `section`: One section of the get command to describe.
 Form: help get pathway SECTION; not --section.
@@ -8041,6 +8102,8 @@ Form: help get pathway SECTION; not --section.
 ## biomcp help get study
 
 ```text
+Show the help for biomcp get study.
+
 Usage: biomcp help get study [OPTIONS] [section]
 
 Arguments:
@@ -8077,12 +8140,16 @@ Options:
 
 ```
 
+Show the help for biomcp get study.
+
 - `section`: One section of the get command to describe.
 Form: help get study SECTION; not --section.
 
 ## biomcp help get pgx
 
 ```text
+Show the help for biomcp get pgx.
+
 Usage: biomcp help get pgx [OPTIONS] [section]
 
 Arguments:
@@ -8119,12 +8186,16 @@ Options:
 
 ```
 
+Show the help for biomcp get pgx.
+
 - `section`: One section of the get command to describe.
 Form: help get pgx SECTION; not --section.
 
 ## biomcp help get diagnostic
 
 ```text
+Show the help for biomcp get diagnostic.
+
 Usage: biomcp help get diagnostic [OPTIONS] [section]
 
 Arguments:
@@ -8161,12 +8232,16 @@ Options:
 
 ```
 
+Show the help for biomcp get diagnostic.
+
 - `section`: One section of the get command to describe.
 Form: help get diagnostic SECTION; not --section.
 
 ## biomcp help get adverse-event
 
 ```text
+Show the help for biomcp get adverse-event.
+
 Usage: biomcp help get adverse-event [OPTIONS] [section]
 
 Arguments:
@@ -8203,12 +8278,16 @@ Options:
 
 ```
 
+Show the help for biomcp get adverse-event.
+
 - `section`: One section of the get command to describe.
 Form: help get adverse-event SECTION; not --section.
 
 ## biomcp help get disease
 
 ```text
+Show the help for biomcp get disease.
+
 Usage: biomcp help get disease [OPTIONS] [section]
 
 Arguments:
@@ -8245,12 +8324,16 @@ Options:
 
 ```
 
+Show the help for biomcp get disease.
+
 - `section`: One section of the get command to describe.
 Form: help get disease SECTION; not --section.
 
 ## biomcp help get drug
 
 ```text
+Show the help for biomcp get drug.
+
 Usage: biomcp help get drug [OPTIONS] [section]
 
 Arguments:
@@ -8287,12 +8370,16 @@ Options:
 
 ```
 
+Show the help for biomcp get drug.
+
 - `section`: One section of the get command to describe.
 Form: help get drug SECTION; not --section.
 
 ## biomcp help get gene
 
 ```text
+Show the help for biomcp get gene.
+
 Usage: biomcp help get gene [OPTIONS] [section]
 
 Arguments:
@@ -8329,13 +8416,15 @@ Options:
 
 ```
 
+Show the help for biomcp get gene.
+
 - `section`: One section of the get command to describe.
 Form: help get gene SECTION; not --section.
 
 ## biomcp help get article
 
 ```text
-Read article text, references, citations and files.
+Show the help for biomcp get article.
 
 Usage: biomcp help get article [OPTIONS] [section]
 
@@ -8373,7 +8462,7 @@ Options:
 
 ```
 
-Read article text, references, citations and files.
+Show the help for biomcp get article.
 
 - `section`: One section of the get command to describe.
 Form: help get article SECTION; not --section.
@@ -8381,7 +8470,7 @@ Form: help get article SECTION; not --section.
 ## biomcp help get trial
 
 ```text
-Read trial groups and public documents.
+Show the help for biomcp get trial.
 
 Usage: biomcp help get trial [OPTIONS] [section]
 
@@ -8419,7 +8508,7 @@ Options:
 
 ```
 
-Read trial groups and public documents.
+Show the help for biomcp get trial.
 
 - `section`: One section of the get command to describe.
 Form: help get trial SECTION; not --section.
@@ -8427,7 +8516,7 @@ Form: help get trial SECTION; not --section.
 ## biomcp help get variant
 
 ```text
-Read source variant assertions, populations and recurrence.
+Show the help for biomcp get variant.
 
 Usage: biomcp help get variant [OPTIONS] [section]
 
@@ -8465,7 +8554,7 @@ Options:
 
 ```
 
-Read source variant assertions, populations and recurrence.
+Show the help for biomcp get variant.
 
 - `section`: One section of the get command to describe.
 Form: help get variant SECTION; not --section.
@@ -8473,6 +8562,8 @@ Form: help get variant SECTION; not --section.
 ## biomcp help get clingen
 
 ```text
+Show the help for reading ClinGen with biomcp get gene ID clingen.
+
 Usage: biomcp help get clingen [OPTIONS]
 
 Options:
@@ -8505,16 +8596,18 @@ Options:
 
 ```
 
+Show the help for reading ClinGen with biomcp get gene ID clingen.
+
 
 ## biomcp help author
 
 ```text
-Read papers attributed to a source author record.
+Show the help for biomcp author.
 
 Usage: biomcp help author [OPTIONS] [COMMAND]
 
 Commands:
-  papers
+  papers  Show the help for biomcp author papers.
 
 Options:
       --format <format>
@@ -8546,12 +8639,14 @@ Options:
 
 ```
 
-Read papers attributed to a source author record.
+Show the help for biomcp author.
 
 
 ## biomcp help author papers
 
 ```text
+Show the help for biomcp author papers.
+
 Usage: biomcp help author papers [OPTIONS]
 
 Options:
@@ -8584,16 +8679,18 @@ Options:
 
 ```
 
+Show the help for biomcp author papers.
+
 
 ## biomcp help cell-line
 
 ```text
-Read source cell line assay counts.
+Show the help for biomcp cell-line.
 
 Usage: biomcp help cell-line [OPTIONS] [COMMAND]
 
 Commands:
-  assay-count
+  assay-count  Show the help for biomcp cell-line assay-count.
 
 Options:
       --format <format>
@@ -8625,12 +8722,14 @@ Options:
 
 ```
 
-Read source cell line assay counts.
+Show the help for biomcp cell-line.
 
 
 ## biomcp help cell-line assay-count
 
 ```text
+Show the help for biomcp cell-line assay-count.
+
 Usage: biomcp help cell-line assay-count [OPTIONS]
 
 Options:
@@ -8663,22 +8762,24 @@ Options:
 
 ```
 
+Show the help for biomcp cell-line assay-count.
+
 
 ## biomcp help protein
 
 ```text
-Read protein sequences, features and source relationships.
+Show the help for biomcp protein.
 
 Usage: biomcp help protein [OPTIONS] [COMMAND]
 
 Commands:
-  features
-  isoforms
-  domains
-  complexes
-  complex-members
-  structures
-  sequence
+  features         Show the help for biomcp protein features.
+  isoforms         Show the help for biomcp protein isoforms.
+  domains          Show the help for biomcp protein domains.
+  complexes        Show the help for biomcp protein complexes.
+  complex-members  Show the help for biomcp protein complex-members.
+  structures       Show the help for biomcp protein structures.
+  sequence         Show the help for biomcp protein sequence.
 
 Options:
       --format <format>
@@ -8710,12 +8811,14 @@ Options:
 
 ```
 
-Read protein sequences, features and source relationships.
+Show the help for biomcp protein.
 
 
 ## biomcp help protein features
 
 ```text
+Show the help for biomcp protein features.
+
 Usage: biomcp help protein features [OPTIONS]
 
 Options:
@@ -8748,10 +8851,14 @@ Options:
 
 ```
 
+Show the help for biomcp protein features.
+
 
 ## biomcp help protein isoforms
 
 ```text
+Show the help for biomcp protein isoforms.
+
 Usage: biomcp help protein isoforms [OPTIONS]
 
 Options:
@@ -8784,10 +8891,14 @@ Options:
 
 ```
 
+Show the help for biomcp protein isoforms.
+
 
 ## biomcp help protein domains
 
 ```text
+Show the help for biomcp protein domains.
+
 Usage: biomcp help protein domains [OPTIONS]
 
 Options:
@@ -8820,10 +8931,14 @@ Options:
 
 ```
 
+Show the help for biomcp protein domains.
+
 
 ## biomcp help protein complexes
 
 ```text
+Show the help for biomcp protein complexes.
+
 Usage: biomcp help protein complexes [OPTIONS]
 
 Options:
@@ -8856,10 +8971,14 @@ Options:
 
 ```
 
+Show the help for biomcp protein complexes.
+
 
 ## biomcp help protein complex-members
 
 ```text
+Show the help for biomcp protein complex-members.
+
 Usage: biomcp help protein complex-members [OPTIONS]
 
 Options:
@@ -8892,10 +9011,14 @@ Options:
 
 ```
 
+Show the help for biomcp protein complex-members.
+
 
 ## biomcp help protein structures
 
 ```text
+Show the help for biomcp protein structures.
+
 Usage: biomcp help protein structures [OPTIONS]
 
 Options:
@@ -8928,10 +9051,14 @@ Options:
 
 ```
 
+Show the help for biomcp protein structures.
+
 
 ## biomcp help protein sequence
 
 ```text
+Show the help for biomcp protein sequence.
+
 Usage: biomcp help protein sequence [OPTIONS]
 
 Options:
@@ -8964,17 +9091,19 @@ Options:
 
 ```
 
+Show the help for biomcp protein sequence.
+
 
 ## biomcp help pathway
 
 ```text
-Read pathway genes and source events.
+Show the help for biomcp pathway.
 
 Usage: biomcp help pathway [OPTIONS] [COMMAND]
 
 Commands:
-  genes
-  events
+  genes   Show the help for biomcp pathway genes.
+  events  Show the help for biomcp pathway events.
 
 Options:
       --format <format>
@@ -9006,12 +9135,14 @@ Options:
 
 ```
 
-Read pathway genes and source events.
+Show the help for biomcp pathway.
 
 
 ## biomcp help pathway genes
 
 ```text
+Show the help for biomcp pathway genes.
+
 Usage: biomcp help pathway genes [OPTIONS]
 
 Options:
@@ -9044,10 +9175,14 @@ Options:
 
 ```
 
+Show the help for biomcp pathway genes.
+
 
 ## biomcp help pathway events
 
 ```text
+Show the help for biomcp pathway events.
+
 Usage: biomcp help pathway events [OPTIONS]
 
 Options:
@@ -9080,22 +9215,24 @@ Options:
 
 ```
 
+Show the help for biomcp pathway events.
+
 
 ## biomcp help article
 
 ```text
-Read article text, references, citations and files.
+Show the help for biomcp article.
 
 Usage: biomcp help article [OPTIONS] [COMMAND]
 
 Commands:
-  supplement
-  pdf
-  text
-  citations
-  references
-  citation-evidence
-  recommendations
+  supplement         Show the help for biomcp article supplement.
+  pdf                Show the help for biomcp article pdf.
+  text               Show the help for biomcp article text.
+  citations          Show the help for biomcp article citations.
+  references         Show the help for biomcp article references.
+  citation-evidence  Show the help for biomcp article citation-evidence.
+  recommendations    Show the help for biomcp article recommendations.
 
 Options:
       --format <format>
@@ -9127,12 +9264,14 @@ Options:
 
 ```
 
-Read article text, references, citations and files.
+Show the help for biomcp article.
 
 
 ## biomcp help article supplement
 
 ```text
+Show the help for biomcp article supplement.
+
 Usage: biomcp help article supplement [OPTIONS]
 
 Options:
@@ -9165,10 +9304,14 @@ Options:
 
 ```
 
+Show the help for biomcp article supplement.
+
 
 ## biomcp help article pdf
 
 ```text
+Show the help for biomcp article pdf.
+
 Usage: biomcp help article pdf [OPTIONS]
 
 Options:
@@ -9201,10 +9344,14 @@ Options:
 
 ```
 
+Show the help for biomcp article pdf.
+
 
 ## biomcp help article text
 
 ```text
+Show the help for biomcp article text.
+
 Usage: biomcp help article text [OPTIONS]
 
 Options:
@@ -9237,10 +9384,14 @@ Options:
 
 ```
 
+Show the help for biomcp article text.
+
 
 ## biomcp help article citations
 
 ```text
+Show the help for biomcp article citations.
+
 Usage: biomcp help article citations [OPTIONS]
 
 Options:
@@ -9273,10 +9424,14 @@ Options:
 
 ```
 
+Show the help for biomcp article citations.
+
 
 ## biomcp help article references
 
 ```text
+Show the help for biomcp article references.
+
 Usage: biomcp help article references [OPTIONS]
 
 Options:
@@ -9309,10 +9464,14 @@ Options:
 
 ```
 
+Show the help for biomcp article references.
+
 
 ## biomcp help article citation-evidence
 
 ```text
+Show the help for biomcp article citation-evidence.
+
 Usage: biomcp help article citation-evidence [OPTIONS]
 
 Options:
@@ -9345,10 +9504,14 @@ Options:
 
 ```
 
+Show the help for biomcp article citation-evidence.
+
 
 ## biomcp help article recommendations
 
 ```text
+Show the help for biomcp article recommendations.
+
 Usage: biomcp help article recommendations [OPTIONS]
 
 Options:
@@ -9381,16 +9544,18 @@ Options:
 
 ```
 
+Show the help for biomcp article recommendations.
+
 
 ## biomcp help trial
 
 ```text
-Read trial groups and public documents.
+Show the help for biomcp trial.
 
 Usage: biomcp help trial [OPTIONS] [COMMAND]
 
 Commands:
-  document
+  document  Show the help for biomcp trial document.
 
 Options:
       --format <format>
@@ -9422,12 +9587,14 @@ Options:
 
 ```
 
-Read trial groups and public documents.
+Show the help for biomcp trial.
 
 
 ## biomcp help trial document
 
 ```text
+Show the help for biomcp trial document.
+
 Usage: biomcp help trial document [OPTIONS]
 
 Options:
@@ -9460,19 +9627,21 @@ Options:
 
 ```
 
+Show the help for biomcp trial document.
+
 
 ## biomcp help variant
 
 ```text
-Read source variant assertions, populations and recurrence.
+Show the help for biomcp variant.
 
 Usage: biomcp help variant [OPTIONS] [COMMAND]
 
 Commands:
-  assertions
-  population
-  recurrence
-  normalize
+  assertions  Show the help for biomcp variant assertions.
+  population  Show the help for biomcp variant population.
+  recurrence  Show the help for biomcp variant recurrence.
+  normalize   Show the help for biomcp variant normalize.
 
 Options:
       --format <format>
@@ -9504,12 +9673,14 @@ Options:
 
 ```
 
-Read source variant assertions, populations and recurrence.
+Show the help for biomcp variant.
 
 
 ## biomcp help variant assertions
 
 ```text
+Show the help for biomcp variant assertions.
+
 Usage: biomcp help variant assertions [OPTIONS]
 
 Options:
@@ -9542,10 +9713,14 @@ Options:
 
 ```
 
+Show the help for biomcp variant assertions.
+
 
 ## biomcp help variant population
 
 ```text
+Show the help for biomcp variant population.
+
 Usage: biomcp help variant population [OPTIONS]
 
 Options:
@@ -9578,10 +9753,14 @@ Options:
 
 ```
 
+Show the help for biomcp variant population.
+
 
 ## biomcp help variant recurrence
 
 ```text
+Show the help for biomcp variant recurrence.
+
 Usage: biomcp help variant recurrence [OPTIONS]
 
 Options:
@@ -9614,10 +9793,14 @@ Options:
 
 ```
 
+Show the help for biomcp variant recurrence.
+
 
 ## biomcp help variant normalize
 
 ```text
+Show the help for biomcp variant normalize.
+
 Usage: biomcp help variant normalize [OPTIONS]
 
 Options:
@@ -9650,31 +9833,33 @@ Options:
 
 ```
 
+Show the help for biomcp variant normalize.
+
 
 ## biomcp help sync
 
 ```text
-Synchronize a local source bundle.
+Show the help for biomcp sync.
 
 Usage: biomcp help sync [OPTIONS] [COMMAND]
 
 Commands:
-  hgnc
-  clingen
-  gencc
-  wikipathways
-  cbioportal-studies
-  ema
-  ddinter
-  who-pq
-  gtr
-  who-ivd
-  fda-cdx
-  orphadata
-  purple-book
-  gnomad-constraint-v4.0
-  gnomad-constraint-v4.1
-  fda-safety-signals
+  hgnc                    Show the help for biomcp sync hgnc.
+  clingen                 Show the help for biomcp sync clingen.
+  gencc                   Show the help for biomcp sync gencc.
+  wikipathways            Show the help for biomcp sync wikipathways.
+  cbioportal-studies      Show the help for biomcp sync cbioportal-studies.
+  ema                     Show the help for biomcp sync ema.
+  ddinter                 Show the help for biomcp sync ddinter.
+  who-pq                  Show the help for biomcp sync who-pq.
+  gtr                     Show the help for biomcp sync gtr.
+  who-ivd                 Show the help for biomcp sync who-ivd.
+  fda-cdx                 Show the help for biomcp sync fda-cdx.
+  orphadata               Show the help for biomcp sync orphadata.
+  purple-book             Show the help for biomcp sync purple-book.
+  gnomad-constraint-v4.0  Show the help for biomcp sync gnomad-constraint-v4.0.
+  gnomad-constraint-v4.1  Show the help for biomcp sync gnomad-constraint-v4.1.
+  fda-safety-signals      Show the help for biomcp sync fda-safety-signals.
 
 Options:
       --format <format>
@@ -9706,12 +9891,14 @@ Options:
 
 ```
 
-Synchronize a local source bundle.
+Show the help for biomcp sync.
 
 
 ## biomcp help sync hgnc
 
 ```text
+Show the help for biomcp sync hgnc.
+
 Usage: biomcp help sync hgnc [OPTIONS]
 
 Options:
@@ -9744,10 +9931,14 @@ Options:
 
 ```
 
+Show the help for biomcp sync hgnc.
+
 
 ## biomcp help sync clingen
 
 ```text
+Show the help for biomcp sync clingen.
+
 Usage: biomcp help sync clingen [OPTIONS]
 
 Options:
@@ -9780,10 +9971,14 @@ Options:
 
 ```
 
+Show the help for biomcp sync clingen.
+
 
 ## biomcp help sync gencc
 
 ```text
+Show the help for biomcp sync gencc.
+
 Usage: biomcp help sync gencc [OPTIONS]
 
 Options:
@@ -9816,10 +10011,14 @@ Options:
 
 ```
 
+Show the help for biomcp sync gencc.
+
 
 ## biomcp help sync wikipathways
 
 ```text
+Show the help for biomcp sync wikipathways.
+
 Usage: biomcp help sync wikipathways [OPTIONS]
 
 Options:
@@ -9852,10 +10051,14 @@ Options:
 
 ```
 
+Show the help for biomcp sync wikipathways.
+
 
 ## biomcp help sync cbioportal-studies
 
 ```text
+Show the help for biomcp sync cbioportal-studies.
+
 Usage: biomcp help sync cbioportal-studies [OPTIONS]
 
 Options:
@@ -9888,10 +10091,14 @@ Options:
 
 ```
 
+Show the help for biomcp sync cbioportal-studies.
+
 
 ## biomcp help sync ema
 
 ```text
+Show the help for biomcp sync ema.
+
 Usage: biomcp help sync ema [OPTIONS]
 
 Options:
@@ -9924,10 +10131,14 @@ Options:
 
 ```
 
+Show the help for biomcp sync ema.
+
 
 ## biomcp help sync ddinter
 
 ```text
+Show the help for biomcp sync ddinter.
+
 Usage: biomcp help sync ddinter [OPTIONS]
 
 Options:
@@ -9960,10 +10171,14 @@ Options:
 
 ```
 
+Show the help for biomcp sync ddinter.
+
 
 ## biomcp help sync who-pq
 
 ```text
+Show the help for biomcp sync who-pq.
+
 Usage: biomcp help sync who-pq [OPTIONS]
 
 Options:
@@ -9996,10 +10211,14 @@ Options:
 
 ```
 
+Show the help for biomcp sync who-pq.
+
 
 ## biomcp help sync gtr
 
 ```text
+Show the help for biomcp sync gtr.
+
 Usage: biomcp help sync gtr [OPTIONS]
 
 Options:
@@ -10032,10 +10251,14 @@ Options:
 
 ```
 
+Show the help for biomcp sync gtr.
+
 
 ## biomcp help sync who-ivd
 
 ```text
+Show the help for biomcp sync who-ivd.
+
 Usage: biomcp help sync who-ivd [OPTIONS]
 
 Options:
@@ -10068,10 +10291,14 @@ Options:
 
 ```
 
+Show the help for biomcp sync who-ivd.
+
 
 ## biomcp help sync fda-cdx
 
 ```text
+Show the help for biomcp sync fda-cdx.
+
 Usage: biomcp help sync fda-cdx [OPTIONS]
 
 Options:
@@ -10104,10 +10331,14 @@ Options:
 
 ```
 
+Show the help for biomcp sync fda-cdx.
+
 
 ## biomcp help sync orphadata
 
 ```text
+Show the help for biomcp sync orphadata.
+
 Usage: biomcp help sync orphadata [OPTIONS]
 
 Options:
@@ -10140,10 +10371,14 @@ Options:
 
 ```
 
+Show the help for biomcp sync orphadata.
+
 
 ## biomcp help sync purple-book
 
 ```text
+Show the help for biomcp sync purple-book.
+
 Usage: biomcp help sync purple-book [OPTIONS]
 
 Options:
@@ -10176,10 +10411,14 @@ Options:
 
 ```
 
+Show the help for biomcp sync purple-book.
+
 
 ## biomcp help sync gnomad-constraint-v4.0
 
 ```text
+Show the help for biomcp sync gnomad-constraint-v4.0.
+
 Usage: biomcp help sync gnomad-constraint-v4.0 [OPTIONS]
 
 Options:
@@ -10212,10 +10451,14 @@ Options:
 
 ```
 
+Show the help for biomcp sync gnomad-constraint-v4.0.
+
 
 ## biomcp help sync gnomad-constraint-v4.1
 
 ```text
+Show the help for biomcp sync gnomad-constraint-v4.1.
+
 Usage: biomcp help sync gnomad-constraint-v4.1 [OPTIONS]
 
 Options:
@@ -10248,10 +10491,14 @@ Options:
 
 ```
 
+Show the help for biomcp sync gnomad-constraint-v4.1.
+
 
 ## biomcp help sync fda-safety-signals
 
 ```text
+Show the help for biomcp sync fda-safety-signals.
+
 Usage: biomcp help sync fda-safety-signals [OPTIONS]
 
 Options:
@@ -10284,17 +10531,21 @@ Options:
 
 ```
 
+Show the help for biomcp sync fda-safety-signals.
+
 
 ## biomcp help skill
 
 ```text
+Show the help for biomcp skill.
+
 Usage: biomcp help skill [OPTIONS] [COMMAND]
 
 Commands:
-  list     List supported discovery topics.
-  render
-  status
-  install
+  list     Show the help for biomcp skill list.
+  render   Show the help for biomcp skill render.
+  status   Show the help for biomcp skill status.
+  install  Show the help for biomcp skill install.
 
 Options:
       --format <format>
@@ -10326,11 +10577,13 @@ Options:
 
 ```
 
+Show the help for biomcp skill.
+
 
 ## biomcp help skill list
 
 ```text
-List supported discovery topics.
+Show the help for biomcp skill list.
 
 Usage: biomcp help skill list [OPTIONS]
 
@@ -10364,12 +10617,14 @@ Options:
 
 ```
 
-List supported discovery topics.
+Show the help for biomcp skill list.
 
 
 ## biomcp help skill render
 
 ```text
+Show the help for biomcp skill render.
+
 Usage: biomcp help skill render [OPTIONS]
 
 Options:
@@ -10402,10 +10657,14 @@ Options:
 
 ```
 
+Show the help for biomcp skill render.
+
 
 ## biomcp help skill status
 
 ```text
+Show the help for biomcp skill status.
+
 Usage: biomcp help skill status [OPTIONS]
 
 Options:
@@ -10438,10 +10697,14 @@ Options:
 
 ```
 
+Show the help for biomcp skill status.
+
 
 ## biomcp help skill install
 
 ```text
+Show the help for biomcp skill install.
+
 Usage: biomcp help skill install [OPTIONS]
 
 Options:
@@ -10474,14 +10737,18 @@ Options:
 
 ```
 
+Show the help for biomcp skill install.
+
 
 ## biomcp help source
 
 ```text
+Show the help for biomcp source.
+
 Usage: biomcp help source [OPTIONS] [COMMAND]
 
 Commands:
-  list  List supported discovery topics.
+  list  Show the help for biomcp source list.
 
 Options:
       --format <format>
@@ -10513,11 +10780,13 @@ Options:
 
 ```
 
+Show the help for biomcp source.
+
 
 ## biomcp help source list
 
 ```text
-List supported discovery topics.
+Show the help for biomcp source list.
 
 Usage: biomcp help source list [OPTIONS]
 
@@ -10551,12 +10820,14 @@ Options:
 
 ```
 
-List supported discovery topics.
+Show the help for biomcp source list.
 
 
 ## biomcp help version
 
 ```text
+Show the help for biomcp version.
+
 Usage: biomcp help version [OPTIONS]
 
 Options:
@@ -10589,10 +10860,14 @@ Options:
 
 ```
 
+Show the help for biomcp version.
+
 
 ## biomcp help mcp-config
 
 ```text
+Show the help for biomcp mcp-config.
+
 Usage: biomcp help mcp-config [OPTIONS]
 
 Options:
@@ -10625,11 +10900,13 @@ Options:
 
 ```
 
+Show the help for biomcp mcp-config.
+
 
 ## biomcp help health
 
 ```text
-Report source terms and bounded reachability.
+Show the help for biomcp health.
 
 Usage: biomcp help health [OPTIONS]
 
@@ -10663,18 +10940,18 @@ Options:
 
 ```
 
-Report source terms and bounded reachability.
+Show the help for biomcp health.
 
 
 ## biomcp help store
 
 ```text
-Manage local cached replies and snapshots.
+Show the help for biomcp store.
 
 Usage: biomcp help store [OPTIONS] [COMMAND]
 
 Commands:
-  clean
+  clean  Show the help for biomcp store clean.
 
 Options:
       --format <format>
@@ -10706,12 +10983,14 @@ Options:
 
 ```
 
-Manage local cached replies and snapshots.
+Show the help for biomcp store.
 
 
 ## biomcp help store clean
 
 ```text
+Show the help for biomcp store clean.
+
 Usage: biomcp help store clean [OPTIONS]
 
 Options:
@@ -10744,19 +11023,21 @@ Options:
 
 ```
 
+Show the help for biomcp store clean.
+
 
 ## biomcp help key
 
 ```text
-Register and manage source credentials without showing values.
+Show the help for biomcp key, or name a credential source to show its key settings.
 
 Usage: biomcp help key [OPTIONS] [source] [COMMAND]
 
 Commands:
-  list    List supported discovery topics.
-  set
-  check
-  remove
+  list    Show the help for biomcp key list.
+  set     Show the help for biomcp key set.
+  check   Show the help for biomcp key check.
+  remove  Show the help for biomcp key remove.
 
 Arguments:
   [source]
@@ -10794,7 +11075,7 @@ Options:
 
 ```
 
-Register and manage source credentials without showing values.
+Show the help for biomcp key, or name a credential source to show its key settings.
 Listed choices accept any letter case; replies use their listed spelling.
 
 - `source`: Credential source to describe.
@@ -10803,7 +11084,7 @@ Form: help key SOURCE; not --source.
 ## biomcp help key list
 
 ```text
-List supported discovery topics.
+Show the help for biomcp key list.
 
 Usage: biomcp help key list [OPTIONS]
 
@@ -10837,12 +11118,14 @@ Options:
 
 ```
 
-List supported discovery topics.
+Show the help for biomcp key list.
 
 
 ## biomcp help key set
 
 ```text
+Show the help for biomcp key set.
+
 Usage: biomcp help key set [OPTIONS]
 
 Options:
@@ -10875,10 +11158,14 @@ Options:
 
 ```
 
+Show the help for biomcp key set.
+
 
 ## biomcp help key check
 
 ```text
+Show the help for biomcp key check.
+
 Usage: biomcp help key check [OPTIONS]
 
 Options:
@@ -10911,10 +11198,14 @@ Options:
 
 ```
 
+Show the help for biomcp key check.
+
 
 ## biomcp help key remove
 
 ```text
+Show the help for biomcp key remove.
+
 Usage: biomcp help key remove [OPTIONS]
 
 Options:
@@ -10947,11 +11238,13 @@ Options:
 
 ```
 
+Show the help for biomcp key remove.
+
 
 ## biomcp help serve
 
 ```text
-Serve MCP over standard input or HTTP.
+Show the help for biomcp serve.
 
 Usage: biomcp help serve [OPTIONS]
 
@@ -10985,12 +11278,14 @@ Options:
 
 ```
 
-Serve MCP over standard input or HTTP.
+Show the help for biomcp serve.
 
 
 ## biomcp help schema
 
 ```text
+Show the help for biomcp schema.
+
 Usage: biomcp help schema [OPTIONS]
 
 Options:
@@ -11023,10 +11318,14 @@ Options:
 
 ```
 
+Show the help for biomcp schema.
+
 
 ## biomcp help biomarker
 
 ```text
+Show the help for biomcp search biomarker and biomcp get biomarker.
+
 Usage: biomcp help biomarker [OPTIONS]
 
 Options:
@@ -11059,10 +11358,14 @@ Options:
 
 ```
 
+Show the help for biomcp search biomarker and biomcp get biomarker.
+
 
 ## biomcp help papers
 
 ```text
+Show the help for biomcp author papers.
+
 Usage: biomcp help papers [OPTIONS]
 
 Options:
@@ -11095,10 +11398,14 @@ Options:
 
 ```
 
+Show the help for biomcp author papers.
+
 
 ## biomcp help organization
 
 ```text
+Show the help for biomcp search organization.
+
 Usage: biomcp help organization [OPTIONS]
 
 Options:
@@ -11131,10 +11438,14 @@ Options:
 
 ```
 
+Show the help for biomcp search organization.
+
 
 ## biomcp help assay-count
 
 ```text
+Show the help for biomcp cell-line assay-count.
+
 Usage: biomcp help assay-count [OPTIONS]
 
 Options:
@@ -11167,10 +11478,14 @@ Options:
 
 ```
 
+Show the help for biomcp cell-line assay-count.
+
 
 ## biomcp help gwas
 
 ```text
+Show the help for biomcp get gwas and biomcp search gwas.
+
 Usage: biomcp help gwas [OPTIONS] [section]
 
 Arguments:
@@ -11207,12 +11522,16 @@ Options:
 
 ```
 
+Show the help for biomcp get gwas and biomcp search gwas.
+
 - `section`: One section of the get command to describe.
 Form: help gwas SECTION; not --section.
 
 ## biomcp help features
 
 ```text
+Show the help for biomcp protein features.
+
 Usage: biomcp help features [OPTIONS]
 
 Options:
@@ -11245,10 +11564,14 @@ Options:
 
 ```
 
+Show the help for biomcp protein features.
+
 
 ## biomcp help isoforms
 
 ```text
+Show the help for biomcp protein isoforms.
+
 Usage: biomcp help isoforms [OPTIONS]
 
 Options:
@@ -11281,10 +11604,14 @@ Options:
 
 ```
 
+Show the help for biomcp protein isoforms.
+
 
 ## biomcp help domains
 
 ```text
+Show the help for biomcp protein domains.
+
 Usage: biomcp help domains [OPTIONS]
 
 Options:
@@ -11317,10 +11644,14 @@ Options:
 
 ```
 
+Show the help for biomcp protein domains.
+
 
 ## biomcp help complexes
 
 ```text
+Show the help for biomcp protein complexes.
+
 Usage: biomcp help complexes [OPTIONS]
 
 Options:
@@ -11353,10 +11684,14 @@ Options:
 
 ```
 
+Show the help for biomcp protein complexes.
+
 
 ## biomcp help complex-members
 
 ```text
+Show the help for biomcp protein complex-members.
+
 Usage: biomcp help complex-members [OPTIONS]
 
 Options:
@@ -11389,10 +11724,14 @@ Options:
 
 ```
 
+Show the help for biomcp protein complex-members.
+
 
 ## biomcp help structures
 
 ```text
+Show the help for biomcp protein structures.
+
 Usage: biomcp help structures [OPTIONS]
 
 Options:
@@ -11425,10 +11764,14 @@ Options:
 
 ```
 
+Show the help for biomcp protein structures.
+
 
 ## biomcp help sequence
 
 ```text
+Show the help for biomcp protein sequence.
+
 Usage: biomcp help sequence [OPTIONS]
 
 Options:
@@ -11461,10 +11804,14 @@ Options:
 
 ```
 
+Show the help for biomcp protein sequence.
+
 
 ## biomcp help phenotype
 
 ```text
+Show the help for biomcp search phenotype and biomcp get phenotype.
+
 Usage: biomcp help phenotype [OPTIONS] [section]
 
 Arguments:
@@ -11501,12 +11848,16 @@ Options:
 
 ```
 
+Show the help for biomcp search phenotype and biomcp get phenotype.
+
 - `section`: One section of the get command to describe.
 Form: help phenotype SECTION; not --section.
 
 ## biomcp help genes
 
 ```text
+Show the help for biomcp pathway genes.
+
 Usage: biomcp help genes [OPTIONS]
 
 Options:
@@ -11539,10 +11890,14 @@ Options:
 
 ```
 
+Show the help for biomcp pathway genes.
+
 
 ## biomcp help events
 
 ```text
+Show the help for biomcp pathway events.
+
 Usage: biomcp help events [OPTIONS]
 
 Options:
@@ -11575,10 +11930,14 @@ Options:
 
 ```
 
+Show the help for biomcp pathway events.
+
 
 ## biomcp help study
 
 ```text
+Show the help for biomcp search study and biomcp get study.
+
 Usage: biomcp help study [OPTIONS] [section]
 
 Arguments:
@@ -11615,12 +11974,16 @@ Options:
 
 ```
 
+Show the help for biomcp search study and biomcp get study.
+
 - `section`: One section of the get command to describe.
 Form: help study SECTION; not --section.
 
 ## biomcp help pgx
 
 ```text
+Show the help for biomcp search pgx and biomcp get pgx.
+
 Usage: biomcp help pgx [OPTIONS] [section]
 
 Arguments:
@@ -11657,12 +12020,16 @@ Options:
 
 ```
 
+Show the help for biomcp search pgx and biomcp get pgx.
+
 - `section`: One section of the get command to describe.
 Form: help pgx SECTION; not --section.
 
 ## biomcp help diagnostic
 
 ```text
+Show the help for biomcp search diagnostic and biomcp get diagnostic.
+
 Usage: biomcp help diagnostic [OPTIONS] [section]
 
 Arguments:
@@ -11699,12 +12066,16 @@ Options:
 
 ```
 
+Show the help for biomcp search diagnostic and biomcp get diagnostic.
+
 - `section`: One section of the get command to describe.
 Form: help diagnostic SECTION; not --section.
 
 ## biomcp help adverse-event
 
 ```text
+Show the help for biomcp search adverse-event and biomcp get adverse-event.
+
 Usage: biomcp help adverse-event [OPTIONS] [section]
 
 Arguments:
@@ -11741,12 +12112,16 @@ Options:
 
 ```
 
+Show the help for biomcp search adverse-event and biomcp get adverse-event.
+
 - `section`: One section of the get command to describe.
 Form: help adverse-event SECTION; not --section.
 
 ## biomcp help disease
 
 ```text
+Show the help for biomcp search disease and biomcp get disease.
+
 Usage: biomcp help disease [OPTIONS] [section]
 
 Arguments:
@@ -11783,12 +12158,16 @@ Options:
 
 ```
 
+Show the help for biomcp search disease and biomcp get disease.
+
 - `section`: One section of the get command to describe.
 Form: help disease SECTION; not --section.
 
 ## biomcp help drug
 
 ```text
+Show the help for biomcp search drug and biomcp get drug.
+
 Usage: biomcp help drug [OPTIONS] [section]
 
 Arguments:
@@ -11825,12 +12204,16 @@ Options:
 
 ```
 
+Show the help for biomcp search drug and biomcp get drug.
+
 - `section`: One section of the get command to describe.
 Form: help drug SECTION; not --section.
 
 ## biomcp help gene
 
 ```text
+Show the help for biomcp get gene and biomcp search gene.
+
 Usage: biomcp help gene [OPTIONS] [section]
 
 Arguments:
@@ -11867,12 +12250,16 @@ Options:
 
 ```
 
+Show the help for biomcp get gene and biomcp search gene.
+
 - `section`: One section of the get command to describe.
 Form: help gene SECTION; not --section.
 
 ## biomcp help supplement
 
 ```text
+Show the help for biomcp article supplement.
+
 Usage: biomcp help supplement [OPTIONS]
 
 Options:
@@ -11905,10 +12292,14 @@ Options:
 
 ```
 
+Show the help for biomcp article supplement.
+
 
 ## biomcp help pdf
 
 ```text
+Show the help for biomcp article pdf.
+
 Usage: biomcp help pdf [OPTIONS]
 
 Options:
@@ -11941,10 +12332,14 @@ Options:
 
 ```
 
+Show the help for biomcp article pdf.
+
 
 ## biomcp help text
 
 ```text
+Show the help for biomcp article text.
+
 Usage: biomcp help text [OPTIONS]
 
 Options:
@@ -11977,10 +12372,14 @@ Options:
 
 ```
 
+Show the help for biomcp article text.
+
 
 ## biomcp help citations
 
 ```text
+Show the help for biomcp article citations.
+
 Usage: biomcp help citations [OPTIONS]
 
 Options:
@@ -12013,10 +12412,14 @@ Options:
 
 ```
 
+Show the help for biomcp article citations.
+
 
 ## biomcp help references
 
 ```text
+Show the help for biomcp article references.
+
 Usage: biomcp help references [OPTIONS]
 
 Options:
@@ -12049,10 +12452,14 @@ Options:
 
 ```
 
+Show the help for biomcp article references.
+
 
 ## biomcp help citation-evidence
 
 ```text
+Show the help for biomcp article citation-evidence.
+
 Usage: biomcp help citation-evidence [OPTIONS]
 
 Options:
@@ -12085,10 +12492,14 @@ Options:
 
 ```
 
+Show the help for biomcp article citation-evidence.
+
 
 ## biomcp help recommendations
 
 ```text
+Show the help for biomcp article recommendations.
+
 Usage: biomcp help recommendations [OPTIONS]
 
 Options:
@@ -12121,10 +12532,14 @@ Options:
 
 ```
 
+Show the help for biomcp article recommendations.
+
 
 ## biomcp help document
 
 ```text
+Show the help for biomcp trial document.
+
 Usage: biomcp help document [OPTIONS]
 
 Options:
@@ -12157,10 +12572,14 @@ Options:
 
 ```
 
+Show the help for biomcp trial document.
+
 
 ## biomcp help assertions
 
 ```text
+Show the help for biomcp variant assertions.
+
 Usage: biomcp help assertions [OPTIONS]
 
 Options:
@@ -12193,10 +12612,14 @@ Options:
 
 ```
 
+Show the help for biomcp variant assertions.
+
 
 ## biomcp help population
 
 ```text
+Show the help for biomcp variant population.
+
 Usage: biomcp help population [OPTIONS]
 
 Options:
@@ -12229,10 +12652,14 @@ Options:
 
 ```
 
+Show the help for biomcp variant population.
+
 
 ## biomcp help recurrence
 
 ```text
+Show the help for biomcp variant recurrence.
+
 Usage: biomcp help recurrence [OPTIONS]
 
 Options:
@@ -12265,10 +12692,14 @@ Options:
 
 ```
 
+Show the help for biomcp variant recurrence.
+
 
 ## biomcp help normalize
 
 ```text
+Show the help for biomcp variant normalize.
+
 Usage: biomcp help normalize [OPTIONS]
 
 Options:
@@ -12301,10 +12732,14 @@ Options:
 
 ```
 
+Show the help for biomcp variant normalize.
+
 
 ## biomcp help grant
 
 ```text
+Show the help for biomcp search grant.
+
 Usage: biomcp help grant [OPTIONS]
 
 Options:
@@ -12337,11 +12772,13 @@ Options:
 
 ```
 
+Show the help for biomcp search grant.
+
 
 ## biomcp help help
 
 ```text
-Describe commands and their arguments.
+Show the help for a help page, such as biomcp help help get gene.
 
 Usage: biomcp help help [OPTIONS] [command]...
 
@@ -12379,7 +12816,7 @@ Options:
 
 ```
 
-Describe commands and their arguments.
+Show the help for a help page, such as biomcp help help get gene.
 
 - `command`: Command help path to describe.
 Form: help help COMMAND; not --command.
@@ -12387,6 +12824,8 @@ Form: help help COMMAND; not --command.
 ## biomcp help network
 
 ```text
+Show the network settings proxy and ca_bundle.
+
 Usage: biomcp help network [OPTIONS] [setting]
 
 Arguments:
@@ -12425,7 +12864,7 @@ Options:
 
 ```
 
-
+Show the network settings proxy and ca_bundle.
 Listed choices accept any letter case; replies use their listed spelling.
 
 - `setting`: Network setting to describe.
@@ -12434,6 +12873,8 @@ Form: help network SETTING; not --setting.
 ## biomcp help sources
 
 ```text
+Show every source and carried field, the groups that turn sources off, and each publisher's terms.
+
 Usage: biomcp help sources [OPTIONS]
 
 Options:
@@ -12466,10 +12907,14 @@ Options:
 
 ```
 
+Show every source and carried field, the groups that turn sources off, and each publisher's terms.
+
 
 ## biomcp help config
 
 ```text
+Show how to turn sources and source groups off in config.json or with --disable-sources.
+
 Usage: biomcp help config [OPTIONS]
 
 Options:
@@ -12501,6 +12946,8 @@ Options:
           [possible values: true, false]
 
 ```
+
+Show how to turn sources and source groups off in config.json or with --disable-sources.
 
 
 ## biomcp help exit
@@ -12713,7 +13160,8 @@ Arguments:
   [NAME]
           Saved search name; without it, every saved search.
 
-Example: biomcp saved changed melanoma-trials
+Example: biomcp search trial --condition "uveal melanoma" --phase 3 --save-as uveal-phase3
+Example: biomcp saved changed uveal-phase3
 
 ```
 
@@ -12755,6 +13203,7 @@ Options:
       --project <PROJECT>
           Project to note when no TARGET is given; the one project is default.
 
+Example: biomcp saved list add braf-genes --entity gene BRAF
 Example: biomcp saved note braf-genes --item BRAF "Check V600E trials"
 
 ```
@@ -12780,6 +13229,7 @@ Options:
           [default: false]
           [possible values: true, false]
 
+Example: biomcp saved list add braf-genes --entity gene BRAF
 Example: biomcp saved delete braf-genes
 
 ```
@@ -12846,6 +13296,7 @@ Options:
       --source <source>
           Source of the saved item. Use default for items saved without a source.
 
+Example: biomcp saved list add braf-genes --entity gene BRAF
 Example: biomcp saved list remove braf-genes BRAF
 
 ```

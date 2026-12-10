@@ -24,6 +24,7 @@ LANDING = (
     ('changed-tool-proofs', True),
     ('changed-library-tests', True),
     ('changed-schema-release-check', False),
+    ('site-build', False),
 )
 # At landing these targets run inside pre-job's check-cheap.
 HANDOFF_PRECHECKS = ('fmt', 'ratchets', 'lint-workspace', 'lint-tools')

@@ -75,7 +75,10 @@ pub(crate) fn grammar() -> Command {
         .subcommand(
             node("changed")
                 .about("Re-read each saved search from its source, at most once an hour, and report the IDs it gained, lost or changed since its last check.")
-                .after_help("Example: biomcp saved changed melanoma-trials")
+                .after_help(concat!(
+                    "Example: biomcp search trial --condition \"uveal melanoma\" --phase 3 --save-as uveal-phase3\n",
+                    "Example: biomcp saved changed uveal-phase3"
+                ))
                 .arg(name("Saved search name; without it, every saved search.")),
         )
         .subcommand(
@@ -111,7 +114,7 @@ pub(crate) fn grammar() -> Command {
                 .subcommand(
                     node("remove")
                         .about("Remove items with these IDs from a list.")
-                        .after_help("Example: biomcp saved list remove braf-genes BRAF")
+                        .after_help("Example: biomcp saved list add braf-genes --entity gene BRAF\nExample: biomcp saved list remove braf-genes BRAF")
                         .arg(name("List name.").required(true))
                         .arg(ids("IDs to remove."))
                         .arg(Arg::new("entity").long("entity").help("Entity of the saved item."))

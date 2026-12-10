@@ -254,7 +254,7 @@ scripts/gene_validity_reach.py	1	sleep(1	tool policy: paces census requests
 scripts/hosted_label_memory.py	1	sleep(0.02	poll: samples process memory at the fixed observation cadence
 scripts/installed_smoke_section.py	1	wait(20	poll: samples process ownership until signalled, or waits for a child to disappear under a separate cleanup guard
 scripts/installed_smoke_section.py	1	sleep(0.1	poll: samples process ownership until signalled, or waits for a child to disappear under a separate cleanup guard
-scripts/nightly_live_check.py	1	timeout=timeout	product python/test_nightly_live_check: sets or applies the monitor command deadline shown in timeout diagnostics
+scripts/nightly_live_check.py	2	timeout=timeout	product python/test_nightly_live_check: sets or applies the monitor command deadline shown in timeout diagnostics
 scripts/nightly_live_check.py	1	'--timeout' default=120.0	product python/test_nightly_live_check: sets or applies the monitor command deadline shown in timeout diagnostics
 scripts/nightly_live_check.py	1	sleep(args.pause	tool policy: paces requests to public sources and repeat observations
 scripts/nightly_live_check.py	1	sleep(args.pause * RETRY_WAIT	tool policy: paces requests to public sources and repeat observations
@@ -281,3 +281,8 @@ tests/cases/search/drug-names/budget.yaml	1	command_timeout_seconds 2	product ca
 tests/cases/search/drug-names/chembl-stalled.yaml	1	command_timeout_seconds 9	product cases/drug-name-search/search/drug-names/chembl-stalled.yaml: exercises the configured deadline in replay
 tests/cases/search/drug-names/unknown.yaml	1	command_timeout_seconds 9	product cases/drug-name-search/search/drug-names/unknown.yaml: exercises the configured deadline in replay
 tests/cases/variant/normalize-transcript-fit-deadline.yaml	1	transcript_fit_seconds 1	product cases/variant-identity/variant/normalize-transcript-fit-deadline.yaml: exercises the configured deadline in replay
+crates/biomcp/tests/runner/help_examples.rs	1	const RETRY_PAUSE : std :: time :: Duration = std :: time :: Duration :: from_secs ( 20 )	tool policy: pause before retrying a live publisher whose keyless rate limit refused a help example
+crates/biomcp/tests/runner/help_examples.rs	1	sleep ( RETRY_PAUSE )	tool policy: pause before retrying a live publisher whose keyless rate limit refused a help example
+crates/biomcp/tests/runner/help_examples/recording.rs	1	sleep ( RETRY_PAUSE )	tool policy: pause before recording a help page again after a live publisher refused or failed it
+crates/biomcp/tests/runner/help_examples.rs	1	"command_timeout_seconds" : RECORD_SECONDS	tool policy: a recording downloads whole bundles, such as GTR's 176 MiB XML release, on a busy machine
+crates/biomcp/tests/runner/help_examples.rs	1	"sync_timeout_seconds" : RECORD_SECONDS	tool policy: a recording downloads whole bundles, such as GTR's 176 MiB XML release, on a busy machine

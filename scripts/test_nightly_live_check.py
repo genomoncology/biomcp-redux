@@ -20,6 +20,18 @@ from nightly_live_check import CHECKS
 
 CARGO = '''#!/usr/bin/env python3
 import json, os, sys
+if sys.argv[1] == 'test':
+    # The help-example runner: live mode only, with its failures as FAIL lines.
+    if os.environ.get('BIOMCP_HELP_EXAMPLES') != 'live' or 'schema-discovery/help-examples' not in sys.argv:
+        sys.exit(2)
+    if os.environ.get('FAKE_HELP') == 'fail':
+        print('FAIL help get gene: biomcp get gene BRAF: exit status: 1: hgnc: http-503')
+        sys.exit(101)
+    if os.environ.get('FAKE_HELP') == 'keyed':
+        print('help examples not checked here, each with its reason:')
+        print('help get variant: biomcp get variant BRAF V600E oncokb (no-key)')
+    print('test result: ok. 1 passed')
+    sys.exit(0)
 if os.environ.get('FAKE_BUILD') == 'fail':
     print(json.dumps({'reason': 'compiler-message',
                       'message': {'level': 'error', 'message': 'mismatched types'}}))
@@ -108,7 +120,7 @@ CIVIC_COMPLETE = {
 
 
 class LiveCheck(unittest.TestCase):
-    def run_check(self, replies=None, build=None, extra=(), hosted=None):
+    def run_check(self, replies=None, build=None, extra=(), hosted=None, help_examples=None):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
             seen = root / 'seen.jsonl'
@@ -126,6 +138,8 @@ class LiveCheck(unittest.TestCase):
                    'NCBI_API_KEY': 'test-only-value', 'ONCOKB_TOKEN': 'test-only-value'}
             if build:
                 env['FAKE_BUILD'] = build
+            if help_examples:
+                env['FAKE_HELP'] = help_examples
             env.pop('BIOMCP_HOSTED_STORE', None)
             if hosted is not None:
                 env['BIOMCP_HOSTED_STORE'] = str(root / 'hosted.sqlite')
@@ -176,6 +190,26 @@ class LiveCheck(unittest.TestCase):
         self.assertIn('live check: 0 of {} commands failed in '.format(len(CHECKS)),
                       result.stdout.splitlines()[-1])
         self.assertIn('ok biomcp ' + CIVIC_COMMAND, result.stdout)
+
+    def test_published_help_examples_run_live(self):
+        result, _ = self.run_check()
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn('help examples: every published example answered live', result.stdout)
+
+    def test_help_examples_not_run_live_are_listed_not_claimed(self):
+        result, _ = self.run_check(help_examples='keyed')
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertNotIn('every published example answered live', result.stdout)
+        self.assertIn('help examples: the others answered live; 1 not checked:\n'
+                      '  help get variant: biomcp get variant BRAF V600E oncokb (no-key)', result.stdout)
+
+    def test_a_failed_help_example_fails_the_run_naming_its_source(self):
+        result, _ = self.run_check(help_examples='fail')
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        lines = result.stdout.splitlines()
+        self.assertEqual(lines[-2],
+                         'FAIL help get gene: biomcp get gene BRAF: exit status: 1: hgnc: http-503')
+        self.assertTrue(lines[-1].startswith('live check: 0 of '), lines[-1])
 
     def test_civic_requires_a_successful_read_and_the_expected_mapped_claim(self):
         failed = {'status': 'failed', 'sources': [

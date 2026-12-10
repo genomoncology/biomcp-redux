@@ -11,7 +11,7 @@ pub static SPEC: SourceSpec = SourceSpec {
     source: Source::WhoPq,
     base: "https://extranet.who.int/prequal",
     terms: Terms {
-        name: "WHO copyright policy; export-specific reuse grant unverified",
+        name: "WHO copyright policy; no export-specific license; noncommercial use",
         url: "https://www.who.int/about/policies/publishing/copyright",
         usage: Use::Noncommercial,
     },
