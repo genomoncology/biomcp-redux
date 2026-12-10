@@ -1,6 +1,7 @@
 # 1433 — combination-names-without-commas
 
-Status: OPEN. Release-blocking.
+Status: COMPLETE.
+Landed: 8c21ae97dec96a234b940e8a9bff9547e8d44b6a
 
 Milestone: 10
 
@@ -19,3 +20,9 @@ The 1431 review found it (predates 1431): MyChem's rows read "amlodipine valsart
 ## Starts from
 
 - Starts from: `crates/biomcp-query/src/drug/resolve/combination.rs` and the 1431 section of `sdlc/records/1420/resolver-design.md`.
+
+## Proof record
+
+- Case `tests/cases/drug/combination-rows-without-commas.yaml`: passes on the branch and fails with main's resolver (pm job j59923).
+- Probe of 71 brands on main and the branch: `sdlc/records/1420/1433-combination-probe.md` (pm jobs j59912 and j59879).
+- What changed and why: `sdlc/records/1420/resolver-design.md`, "1433".

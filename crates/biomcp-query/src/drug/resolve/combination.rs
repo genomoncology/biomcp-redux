@@ -102,9 +102,11 @@ pub(super) fn stated(names: &MychemNames, typed: &str) -> Option<Vec<String>> {
     if names.named() {
         return None;
     }
+    let records = names.record_names();
     // A row of one ingredient joins none, so it never agrees with a combination's rows.
     let row = |(brand, ingredients): &(String, String)| {
-        (brand.clone(), joined(ingredients).unwrap_or_default())
+        let set = named_parts(unjoined(split(ingredients), &records)).unwrap_or_default();
+        (brand.clone(), set)
     };
     let mut rows: Vec<(String, Vec<String>)> = names.product_rows().map(row).collect();
     let combination = |rows: &[(String, Vec<String>)]| {
@@ -115,7 +117,49 @@ pub(super) fn stated(names: &MychemNames, typed: &str) -> Option<Vec<String>> {
             rows.extend(names.listed_rows().iter().map(row));
             combination(&rows)
         })
-        .map(|set| as_records_name(set, &names.record_names(), &abbreviations(names)))
+        .map(|set| as_records_name(set, &records, &abbreviations(names)))
+}
+
+/// The parts with each one that runs several ingredient names together, joined by spaces alone,
+/// split into those names. Exforge HCT's rows read "amlodipine valsartan and
+/// hydrochlorothiazide", and MyChem files them under the records of amlodipine, valsartan and
+/// hydrochlorothiazide. A part splits only when it is no record's own name and every piece is
+/// the own name of a record read, salt forms as their parent, so a drug's name of several
+/// words, as insulin glargine or folic acid, is never broken up (1433, by the 1426 split rule).
+pub(super) fn unjoined(parts: Vec<String>, records: &[String]) -> Vec<String> {
+    let records = molecules(records.iter().cloned());
+    let own = |name: &str| {
+        molecules([name.to_owned()])
+            .first()
+            .is_some_and(|molecule| records.contains(molecule))
+    };
+    parts
+        .into_iter()
+        .flat_map(|part| {
+            if own(&part) {
+                return vec![part];
+            }
+            let words: Vec<&str> = part.split_whitespace().collect();
+            run_of_names(&words, &own).unwrap_or_else(|| vec![part])
+        })
+        .collect()
+}
+
+/// The record names a run of words spells end to end, longest first, when they use every word.
+fn run_of_names(words: &[&str], own: &impl Fn(&str) -> bool) -> Option<Vec<String>> {
+    if words.is_empty() {
+        return Some(Vec::new());
+    }
+    (1..=words.len()).rev().find_map(|count| {
+        let (head, rest) = words.split_at_checked(count)?;
+        let head = head.join(" ");
+        if !own(&head) {
+            return None;
+        }
+        let mut names = run_of_names(rest, own)?;
+        names.insert(0, head);
+        Some(names)
+    })
 }
 
 /// The words the product rows write in capitals inside mixed-case ingredient text, as APAP in
@@ -178,17 +222,20 @@ pub(super) fn line(names: &MychemNames, typed: &str) -> Option<Vec<Vec<String>>>
     if names.named() {
         return None;
     }
+    let records = names.record_names();
     let mut sets: Vec<Vec<String>> = Vec::new();
     for (brand, ingredients) in names.sold_rows() {
         if !DrugNameMatch::same_identity(brand, typed) {
             continue;
         }
         // NDC rows abbreviate salts ("dextromethorphan HBr"), which the salt list does not.
-        let set = molecules(split(ingredients).into_iter().map(|name| {
+        let short = |name: String| {
             name.strip_suffix(" hbr")
                 .or_else(|| name.strip_suffix(" hcl"))
                 .map_or_else(|| name.clone(), str::to_owned)
-        }));
+        };
+        let written = split(ingredients).into_iter().map(short).collect();
+        let set = molecules(unjoined(written, &records));
         if !set.is_empty() && !sets.contains(&set) {
             sets.push(set);
         }
@@ -280,7 +327,11 @@ fn split(text: &str) -> Vec<String> {
 
 /// The ingredients a typed name joins, each as its molecule, in name order.
 fn joined(typed: &str) -> Option<Vec<String>> {
-    let parts = split(typed);
+    named_parts(split(typed))
+}
+
+/// Two or more parts that each read as a name, each as its molecule, in name order.
+fn named_parts(parts: Vec<String>) -> Option<Vec<String>> {
     let names = parts.len() > 1
         && parts
             .iter()

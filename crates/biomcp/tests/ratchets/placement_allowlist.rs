@@ -511,7 +511,7 @@ pub(super) const ALLOWED: &[(&str, &str)] = &[
     ),
     (
         "crates/biomcp-query/src/drug/resolve/rules_tests.rs",
-        "Stop a MyChem read cut off mid-body, which no recording can cut, and name an abbreviated part, at the private drug name rules.",
+        "Stop a MyChem read cut off mid-body, name an abbreviated part and keep a name of several words whole, at the private drug name rules.",
     ),
     (
         "crates/biomcp-query/src/drug/search_names_tests.rs",

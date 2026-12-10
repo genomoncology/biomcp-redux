@@ -1,5 +1,6 @@
-//! The 1431 review's rules for a failed name read and a combination's reason.
-use super::combination::{as_records_name, line_note};
+//! The 1431 review's rules for a failed name read and a combination's reason, and the 1433
+//! rule for ingredient names a product row runs together.
+use super::combination::{as_records_name, line_note, unjoined};
 use super::named::unfinished;
 use biomcp_types::Reason;
 
@@ -81,4 +82,46 @@ fn an_abbreviated_component_takes_the_name_of_the_one_record_left() {
         ),
         owned(&["aspirin", "butalbital", "caffeine"])
     );
+}
+
+/// A drug's name of several words is one name, whatever records were read: the rule that
+/// splits Exforge HCT's "amlodipine valsartan" must never break one up. This table holds the
+/// shapes no small saved reply covers: a name whose words are each a record's own, a run only
+/// partly made of record names, and a mineral salt.
+#[test]
+fn only_a_run_of_record_names_splits_and_a_name_of_several_words_never_does() {
+    fn owned(names: &[&str]) -> Vec<String> {
+        names.iter().map(|name| (*name).to_owned()).collect()
+    }
+    let split = |parts: &[&str], records: &[&str]| unjoined(owned(parts), &owned(records));
+    let arbs = ["Valsartan", "Hydrochlorothiazide", "Amlodipine"];
+    assert_eq!(
+        split(&["amlodipine valsartan", "hydrochlorothiazide"], &arbs),
+        owned(&["amlodipine", "valsartan", "hydrochlorothiazide"])
+    );
+    // A salt form counts as its parent's record, and keeps its words together.
+    assert_eq!(
+        split(&["amlodipine besylate valsartan"], &arbs),
+        owned(&["amlodipine besylate", "valsartan"])
+    );
+    // One word that is no record's name leaves the part whole.
+    assert_eq!(
+        split(&["amlodipine olmesartan medoxomil"], &arbs),
+        owned(&["amlodipine olmesartan medoxomil"])
+    );
+    for (name, records) in [
+        ("insulin glargine", vec!["Insulin glargine", "Lixisenatide"]),
+        ("insulin glargine", vec!["Insulin", "Lixisenatide"]),
+        // The whole name is a record's own, though each word is another record's too.
+        (
+            "insulin glargine",
+            vec!["Insulin", "Glargine", "Insulin glargine"],
+        ),
+        ("sodium chloride", vec!["Sodium chloride", "Potassium"]),
+        ("folic acid", vec!["Folic acid", "Cyanocobalamin"]),
+        ("folic acid", vec!["Cyanocobalamin"]),
+        ("ferrous sulfate", vec!["Ferrous sulfate", "Folic acid"]),
+    ] {
+        assert_eq!(split(&[name], &records), owned(&[name]), "{records:?}");
+    }
 }
