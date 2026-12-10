@@ -50,7 +50,7 @@ pub mod clingen;
 pub mod complex_portal;
 #[cfg(feature = "fetch")]
 mod curation;
-#[cfg(feature = "fetch")]
+/// gnomAD constraint and short-variant population counts.
 pub mod gnomad;
 #[cfg(feature = "fetch")]
 pub mod hgnc;
@@ -117,7 +117,6 @@ pub mod europepmc;
 pub mod gencc;
 #[cfg(feature = "fetch")]
 pub mod guidance;
-#[cfg(feature = "fetch")]
 /// GWAS Catalog v2 exact rsID associations.
 pub mod gwas;
 #[cfg(feature = "fetch")]

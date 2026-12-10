@@ -1,6 +1,6 @@
 //! Exact GRCh38 source joins and bounded population observations.
 use crate::{Ctx, status};
-use biodata::{Build, Chromosome, PopulationDataType, PopulationSex, Text};
+use biodata::{Build, Chromosome};
 
 use biomcp_adapters::gnomad;
 use biomcp_fetch::{Deadline, RequestError};
@@ -49,12 +49,10 @@ pub(super) fn section(
     let leg = cx.fetch.leg(&gnomad::SPEC, deadline).fresh(cx.fresh);
     let mut dropped = false;
     let mut problems = joined.problems;
-    let result = gnomad::variant::population(&leg, &id).and_then(|raw| {
-        dropped |= raw.refusals == biomcp_adapters::Refusal::Refused;
-        problems.extend(raw.problems);
-        raw.value
-            .map(|raw| summary(&raw, candidates, &mut problems))
-            .transpose()
+    let result = gnomad::variant::population(&leg, &id, subject(candidates)).map(|read| {
+        dropped |= read.refusals == biomcp_adapters::Refusal::Refused;
+        problems.extend(read.problems);
+        read.value.map(|read| summary(read, &problems))
     });
     let error = result.as_ref().err().copied();
     let mut source = status::source(Source::Gnomad, leg.finish(), error);
@@ -146,103 +144,29 @@ pub(super) fn join(candidates: &[VariantHeader]) -> Option<String> {
     forms.into_iter().next()
 }
 
-pub(super) fn summary(
-    raw: &gnomad::variant::Variant,
-    candidates: &[VariantHeader],
-    problems: &mut Vec<Problem>,
-) -> Result<VariantPopulation, RequestError> {
-    let subject = candidates
+/// The allele identity another source established, which gnomAD's frequency names.
+pub(super) fn subject(candidates: &[VariantHeader]) -> Option<biodata::VariantId> {
+    candidates
         .first()
         .and_then(|row| row.identity.ids.first())
         .cloned()
-        .map_or_else(
-            || coordinate_subject(raw.variant_id.as_str()),
-            |id| Ok(biodata::VariantRef::allele(id)),
-        );
-    let subject = match subject {
-        Ok(subject) => Some(subject),
-        Err(_) => {
-            problems.push(Problem {
-                source: Source::Gnomad,
-                record: Some(raw.variant_id.clone()),
-                field: "subject".into(),
-                code: ProblemCode::ValueUnknown,
-            });
-            None
-        }
-    };
-    let mut project = |subset: &gnomad::variant::Subset,
-                       data_type,
-                       va: Option<&Vec<gnomad::variant::CohortFrequency>>,
-                       name| {
-        let mut native = counts(subset, data_type, None);
-        native.frequency = super::population_release::frequency(
-            raw,
-            subset,
-            data_type,
-            va,
-            name,
-            subject.as_ref(),
-            problems,
-        );
-        Box::new(native)
-    };
-    let exome = raw.exome.as_ref().map(|s| {
-        project(
-            s,
-            PopulationDataType::Exomes,
-            raw.va.as_ref().and_then(|v| v.exome.as_ref()),
-            "exome",
-        )
-    });
-    let genome = raw.genome.as_ref().map(|s| {
-        project(
-            s,
-            PopulationDataType::Genomes,
-            raw.va.as_ref().and_then(|v| v.genome.as_ref()),
-            "genome",
-        )
-    });
-    let dataset_version = super::population_release::shared_release(
-        raw,
-        exome.as_deref(),
-        genome.as_deref(),
-        problems,
-    );
-    Ok(VariantPopulation {
-        variant: raw.variant_id.clone(),
-        dataset: text(gnomad::variant::DATASET)?,
-        build: Build::GRCh38,
-        dataset_version,
-        exome,
-        genome,
-        joint: joint(raw, problems),
-    })
 }
-fn coordinate_subject(id: &str) -> Result<biodata::VariantRef, RequestError> {
-    let bad_id = || biomcp_fetch::bad_reply(Source::Gnomad, None);
-    let input = id
-        .parse::<biomcp_types::VariantInput>()
-        .map_err(|_| bad_id())?;
-    let hgvs = match input.coordinate_validation(Build::GRCh38) {
-        Some(hgvs) => hgvs,
-        None => {
-            let native = input.native_hgvs();
-            let (chromosome, description) = native.split_once(':').ok_or_else(bad_id)?;
-            let chromosome = biodata::parse_chromosome(chromosome).map_err(|_| bad_id())?;
-            let accession = chromosome.accession(Build::GRCh38);
-            format!("{accession}:{description}")
-        }
-    };
-    hgvs.parse()
-        .map(biodata::VariantRef::allele_hgvs)
-        .map_err(|_| bad_id())
+
+/// Hold the BioData counts with the joint totals' own reply state.
+pub(super) fn summary(
+    read: gnomad::variant::Population,
+    problems: &[Problem],
+) -> VariantPopulation {
+    VariantPopulation {
+        counts: read.counts,
+        joint: joint(read.joint, problems),
+    }
 }
-fn joint(raw: &gnomad::variant::Variant, problems: &[Problem]) -> Section<Box<GnomadCounts>> {
-    match &raw.joint {
-        Some(subset) => Section::Data {
+fn joint(counts: Option<Box<GnomadCounts>>, problems: &[Problem]) -> Section<Box<GnomadCounts>> {
+    match counts {
+        Some(data) => Section::Data {
             source: Source::Gnomad,
-            data: Box::new(counts(subset, PopulationDataType::Joint, None)),
+            data,
         },
         None if problems.iter().any(|p| p.field.as_ref() == "joint") => {
             Section::unavailable(Source::Gnomad, Reason::BadReply)
@@ -251,74 +175,6 @@ fn joint(raw: &gnomad::variant::Variant, problems: &[Problem]) -> Section<Box<Gn
             source: Source::Gnomad,
             record: None,
         },
-    }
-}
-pub(super) fn counts(
-    raw: &gnomad::variant::Subset,
-    data_type: PopulationDataType,
-    group: Option<&gnomad::variant::Group>,
-) -> GnomadCounts {
-    let (ancestry_group, sex) = group.map_or((None, None), |group| stratum(&group.id));
-    GnomadCounts {
-        frequency: None,
-        data_type,
-        group_id: group.map(|g| g.id.clone()),
-        ancestry_group,
-        sex,
-        ac: group.map_or(raw.ac, |g| g.ac),
-        an: group.map_or(raw.an, |g| g.an),
-        homozygote_count: if group.is_none() {
-            raw.homozygote_count
-        } else {
-            None
-        },
-        filters: raw.filters.clone().map(Into::into),
-    }
-}
-fn stratum(id: &Text) -> (Option<Text>, Option<PopulationSex>) {
-    let (ancestry, sex) = match id.as_str() {
-        "XX" => ("", Some(PopulationSex::Xx)),
-        "XY" => ("", Some(PopulationSex::Xy)),
-        id => id
-            .strip_suffix("_XX")
-            .map(|a| (a, Some(PopulationSex::Xx)))
-            .or_else(|| id.strip_suffix("_XY").map(|a| (a, Some(PopulationSex::Xy))))
-            .unwrap_or((id, None)),
-    };
-    if ancestry.is_empty() {
-        return (None, sex);
-    }
-    // Source PopulationId keys and PopulationIdAndChromosome grammar:
-    // https://github.com/broadinstitute/gnomad-browser/blob/db245371f1e572106bda8481ef0f9a6baac6c00d/dataset-metadata/gnomadPopulations.ts
-    if [
-        "afr",
-        "ami",
-        "amr",
-        "asj",
-        "eas",
-        "mid",
-        "eur",
-        "nfe",
-        "fin",
-        "oth",
-        "sas",
-        "rmi",
-        "remaining",
-        "eas_jpn",
-        "eas_kor",
-        "eas_oea",
-        "nfe_bgr",
-        "nfe_est",
-        "nfe_nwe",
-        "nfe_onf",
-        "nfe_seu",
-        "nfe_swe",
-    ]
-    .contains(&ancestry)
-    {
-        (Text::new(ancestry).ok(), sex)
-    } else {
-        (None, None)
     }
 }
 
@@ -350,16 +206,4 @@ fn missing(
         None,
         false,
     )
-}
-fn text(value: &str) -> Result<Text, RequestError> {
-    Text::new(value).map_err(|_| {
-        biomcp_fetch::SourceError {
-            source: Source::Gnomad,
-            reason: Reason::BadReply,
-            status: None,
-            tls_cause: None,
-            retry_after: None,
-        }
-        .into()
-    })
 }

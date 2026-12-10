@@ -111,31 +111,31 @@
       "type": "object"
     },
     "Reply_GwasAncestry": {
-      "description": "One independent source ancestry row; counts are never summed.",
+      "description": "One Catalog ancestry row for a study stage; rows are independent and their counts are never summed.",
       "properties": {
         "ancestry_groups": {
-          "description": "Original ancestry group labels.",
+          "description": "Catalog ancestry categories for the row, such as `European`.",
           "items": {
             "$ref": "#/$defs/Reply_Text"
           },
           "type": "array"
         },
         "country_of_origin": {
-          "description": "Native origin metadata.",
+          "description": "Countries the sampled individuals come from.",
           "items": {
             "$ref": "#/$defs/Reply_GwasCountry"
           },
           "type": "array"
         },
         "country_of_recruitment": {
-          "description": "Native recruitment metadata.",
+          "description": "Countries where the individuals were recruited.",
           "items": {
             "$ref": "#/$defs/Reply_GwasCountry"
           },
           "type": "array"
         },
         "number_of_individuals": {
-          "description": "Source row count; no unique-person denominator is inferred.",
+          "description": "Number of individuals the row counts; no unique-person total is implied.",
           "format": "uint64",
           "minimum": 0,
           "type": [
@@ -145,7 +145,7 @@
         },
         "source_url": {
           "$ref": "#/$defs/Reply_Text",
-          "description": "Native row self link, checked against its owning study by the adapter.",
+          "description": "Catalog web address of this ancestry row.",
           "format": "uri"
         },
         "stage": {
@@ -157,7 +157,7 @@
               "type": "null"
             }
           ],
-          "description": "Native discovery or replication stage."
+          "description": "Study stage the row describes, discovery or replication, in the Catalog's wording."
         }
       },
       "required": [
@@ -181,7 +181,7 @@
       ]
     },
     "Reply_GwasCountry": {
-      "description": "Native country and region metadata.",
+      "description": "Country, area and region wording the Catalog gives for a sample's origin or recruitment.",
       "properties": {
         "country": {
           "anyOf": [
@@ -192,7 +192,7 @@
               "type": "null"
             }
           ],
-          "description": "Original country label including NR."
+          "description": "Country wording, including `NR` for not reported."
         },
         "major_area": {
           "anyOf": [
@@ -203,7 +203,7 @@
               "type": "null"
             }
           ],
-          "description": "Native source major area when supplied."
+          "description": "Major geographic area the Catalog assigns to the country."
         },
         "region": {
           "anyOf": [
@@ -214,7 +214,7 @@
               "type": "null"
             }
           ],
-          "description": "Original region label when supplied."
+          "description": "Geographic region the Catalog assigns to the country."
         }
       },
       "type": "object"

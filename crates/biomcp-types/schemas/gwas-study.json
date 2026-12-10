@@ -202,10 +202,10 @@
       ]
     },
     "Reply_GwasStudy": {
-      "description": "Native study card; independent source descriptions are never reconciled.",
+      "description": "Exact study card: the Catalog's study record under its own reply schema.",
       "properties": {
         "array_manufacturers": {
-          "description": "Native array manufacturer labels.",
+          "description": "Makers of the genotyping arrays the study used.",
           "items": {
             "$ref": "#/$defs/Reply_Text"
           },
@@ -215,28 +215,28 @@
           ]
         },
         "discovery_ancestries": {
-          "description": "Native discovery ancestry summaries.",
+          "description": "Catalog summaries of the discovery sample's ancestry.",
           "items": {
             "$ref": "#/$defs/Reply_Text"
           },
           "type": "array"
         },
         "genotyping_technologies": {
-          "description": "Source technologies.",
+          "description": "Genotyping methods the study used, such as `Genome-wide genotyping array`.",
           "items": {
             "$ref": "#/$defs/Reply_Text"
           },
           "type": "array"
         },
         "gxe": {
-          "description": "Native gene-environment interaction flag.",
+          "description": "Whether the Catalog marks the study as testing gene-environment interaction.",
           "type": [
             "boolean",
             "null"
           ]
         },
         "gxg": {
-          "description": "Native gene-gene interaction flag.",
+          "description": "Whether the Catalog marks the study as testing gene-gene interaction.",
           "type": [
             "boolean",
             "null"
@@ -244,10 +244,10 @@
         },
         "id": {
           "$ref": "#/$defs/Reply_GwasStudyId",
-          "description": "Exact accession."
+          "description": "Catalog study accession, such as `GCST000035`."
         },
         "imputed": {
-          "description": "Native imputation flag.",
+          "description": "Whether the Catalog marks the study's genotypes as imputed.",
           "type": [
             "boolean",
             "null"
@@ -262,7 +262,7 @@
               "type": "null"
             }
           ],
-          "description": "Whole discovery sample prose."
+          "description": "Whole description of the discovery sample."
         },
         "license_url": {
           "anyOf": [
@@ -273,11 +273,11 @@
               "type": "null"
             }
           ],
-          "description": "Native terms link without an inferred reuse grant.",
+          "description": "Web address of the terms that apply to the study's data, with no reuse grant inferred.",
           "format": "uri"
         },
         "ontology_traits": {
-          "description": "Every native mapped ontology label and ID.",
+          "description": "Every ontology term the Catalog mapped the study's traits to.",
           "items": {
             "$ref": "#/$defs/Reply_GwasTrait"
           },
@@ -292,10 +292,10 @@
               "type": "null"
             }
           ],
-          "description": "Native platform description."
+          "description": "Description of the genotyping platforms the study used."
         },
         "pooled": {
-          "description": "Native pooled study flag.",
+          "description": "Whether the Catalog marks the study's samples as pooled.",
           "type": [
             "boolean",
             "null"
@@ -310,10 +310,10 @@
               "type": "null"
             }
           ],
-          "description": "Source publication identity."
+          "description": "PubMed ID of the study's publication."
         },
         "replication_ancestries": {
-          "description": "Native replication ancestry summaries.",
+          "description": "Catalog summaries of the replication sample's ancestry.",
           "items": {
             "$ref": "#/$defs/Reply_Text"
           },
@@ -328,24 +328,24 @@
               "type": "null"
             }
           ],
-          "description": "Whole replication sample prose."
+          "description": "Whole description of the replication sample."
         },
         "reported_traits": {
-          "description": "Native reported disease traits.",
+          "description": "Disease or trait wording the study reported.",
           "items": {
             "$ref": "#/$defs/Reply_Text"
           },
           "type": "array"
         },
         "samples": {
-          "description": "Source sample counts by ancestry for unpublished studies.",
+          "description": "Sample sizes by ancestry that the Catalog lists for an unpublished study.",
           "items": {
             "$ref": "#/$defs/Reply_GwasStudySample"
           },
           "type": "array"
         },
         "snp_count": {
-          "description": "Source SNP count; missing differs from zero.",
+          "description": "Number of SNPs the Catalog lists for the study; absent differs from zero.",
           "format": "uint64",
           "minimum": 0,
           "type": [
@@ -354,7 +354,7 @@
           ]
         },
         "summary_statistics_available": {
-          "description": "Source availability flag; grants no download or reuse permission.",
+          "description": "Whether the Catalog lists summary statistics for the study; grants no download or reuse permission.",
           "type": [
             "boolean",
             "null"
@@ -369,15 +369,15 @@
               "type": "null"
             }
           ],
-          "description": "Native summary statistics link; not a local download.",
+          "description": "Web address of the study's summary statistics; not a local download.",
           "format": "uri"
         },
         "unpublished": {
-          "description": "The Catalog lists this record as unpublished.",
+          "description": "True when the Catalog lists the study as unpublished.",
           "type": "boolean"
         },
         "user_requested": {
-          "description": "Native user-requested study flag.",
+          "description": "Whether the Catalog marks the study as curated at a user's request.",
           "type": [
             "boolean",
             "null"
@@ -395,14 +395,14 @@
       "type": "string"
     },
     "Reply_GwasStudySample": {
-      "description": "An ancestry category and its reported sample count.",
+      "description": "An ancestry category and the sample size the Catalog lists for it.",
       "properties": {
         "ancestry": {
           "$ref": "#/$defs/Reply_Text",
-          "description": "Catalog ancestry label."
+          "description": "Catalog ancestry category, such as `European`."
         },
         "count": {
-          "description": "Catalog sample size for this label.",
+          "description": "Number of individuals in that ancestry category.",
           "format": "uint64",
           "minimum": 0,
           "type": "integer"
@@ -427,11 +427,11 @@
       ]
     },
     "Reply_GwasTrait": {
-      "description": "Source ontology mapping as supplied by GWAS Catalog.",
+      "description": "Ontology term the Catalog mapped a trait to.",
       "properties": {
         "id": {
           "$ref": "#/$defs/Reply_Text",
-          "description": "Exact source ontology identifier spelling."
+          "description": "Ontology term spelled as the Catalog writes it, such as `EFO_0000305`."
         },
         "label": {
           "anyOf": [
@@ -442,11 +442,11 @@
               "type": "null"
             }
           ],
-          "description": "Whole source trait label."
+          "description": "Whole trait wording the ontology gives the term."
         },
         "namespace": {
           "$ref": "#/$defs/Reply_IdentifierNamespace",
-          "description": "Native authority; unknown means the source did not state one."
+          "description": "Ontology that issued the term, such as `EFO`; `unknown` when the term's spelling states none."
         }
       },
       "required": [

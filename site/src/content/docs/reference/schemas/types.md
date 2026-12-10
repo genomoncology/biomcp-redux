@@ -2694,19 +2694,19 @@ Values: `raw`.
 
 ### Reply_GnomadCounts
 
-Native gnomAD counts retained when a dataset release cannot be established.
+gnomAD allele counts for one sequencing dataset, or one native group within it, with the checked frequency when its release is known.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `ac` | integer or null | Native allele count, including reported zero. Optional. |
-| `an` | integer or null | Native allele denominator. Optional. |
-| `ancestry_group` | [Reply_Text](#reply_text) or null | Source ancestry code decoded only by the documented source grammar. Optional. |
-| `data_type` | [Reply_PopulationDataType](#reply_populationdatatype) | Source sequencing sample set. |
-| `filters` | list of [Reply_Text](#reply_text) or null | Native source filters, never converted to a classification. Optional. |
-| `frequency` | [Reply_PopulationFrequency](#reply_populationfrequency) or null | Checked total from a release supplied alongside matching source counts. Optional. |
-| `group_id` | [Reply_Text](#reply_text) or null | Complete native group ID, including its source sex suffix when present. Optional. |
-| `homozygote_count` | integer or null | Source-published total homozygote count, never calculated from other counts. Optional. |
-| `sex` | [Reply_PopulationSex](#reply_populationsex) or null | Source sex stratum decoded only by the documented source grammar. Optional. |
+| `ac` | integer or null | Number of observed copies of the allele, including a reported zero. Optional. |
+| `an` | integer or null | Total number of allele copies examined at this site. Optional. |
+| `ancestry_group` | [Reply_Text](#reply_text) or null | Ancestry code read from the group key by gnomAD's documented grammar, such as `afr`. Optional. |
+| `data_type` | [Reply_PopulationDataType](#reply_populationdatatype) | Sequencing sample set the counts come from: exomes, genomes or joint. |
+| `filters` | list of [Reply_Text](#reply_text) or null | Quality filter labels gnomAD applied, never turned into a classification; an empty list was supplied empty. Optional. |
+| `frequency` | [Reply_PopulationFrequency](#reply_populationfrequency) or null | Frequency checked against a release that the same reply states alongside matching totals. Optional. |
+| `group_id` | [Reply_Text](#reply_text) or null | Whole gnomAD group key, including its sex suffix when present, such as `afr_XX`. Optional. |
+| `homozygote_count` | integer or null | Total homozygotes gnomAD published, never calculated from other counts. Optional. |
+| `sex` | [Reply_PopulationSex](#reply_populationsex) or null | Sex stratum read from the group key's suffix by gnomAD's documented grammar. Optional. |
 
 ### Reply_GtrGeneReference
 
@@ -2775,30 +2775,30 @@ Values: `Clinical`, `Research`, `Clinical microbial`.
 
 ### Reply_GwasAssociation
 
-Source association with unchanged trait and effect labels.
+One Catalog association with its traits, effect alleles, p-value and effect sizes, without clinical inference.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `alleles` | list of [Reply_GwasEffectAllele](#reply_gwaseffectallele) | Every source effect allele paired with its rsID. Optional. |
-| `author` | [Reply_Text](#reply_text) or null | Source author attribution, without local publication inference. Optional. |
-| `beta` | [Reply_Text](#reply_text) or null | Source beta text, including units and direction. Optional. |
-| `catalog_alleles` | list of [Reply_GwasCatalogAllele](#reply_gwascatalogallele) | Effect alleles identified by a Catalog position or HLA name. Optional. |
-| `ci_lower` | [Reply_FiniteNumber](#reply_finitenumber) or null | Source lower effect interval bound. Optional. |
-| `ci_upper` | [Reply_FiniteNumber](#reply_finitenumber) or null | Source upper effect interval bound. Optional. |
-| `exact_p_value` | [Reply_ScientificPValue](#reply_scientificpvalue) or null | Authoritative exact source probability, including double underflow. Optional. |
-| `id` | [Reply_GwasAssociationId](#reply_gwasassociationid) | Native association identity. |
-| `interval` | [Reply_Text](#reply_text) or null | Source effect interval. Optional. |
-| `locations` | list of [Reply_Text](#reply_text) | Native mapping location strings; no assumed assembly or coordinate conversion. Optional. |
-| `mapped_genes` | list of [Reply_Text](#reply_text) | Original native mapped gene context; reported genes remain in loci. Optional. |
-| `multi_snp_haplotype` | boolean | The Catalog reports statistics for the multi-SNP haplotype as a whole. Optional. |
-| `odds_ratio` | [Reply_FiniteNumber](#reply_finitenumber) or null | Source odds ratio. Optional. |
-| `ontology_traits` | list of [Reply_GwasTrait](#reply_gwastrait) | Source mapped trait identifiers and whole labels, without clinical inference. Optional. |
-| `p_value` | [Reply_FiniteNumber](#reply_finitenumber) or null | Reported p value. Optional. |
-| `publication` | [Reply_Text](#reply_text) or null | Source publication identifier. Optional. |
-| `risk_frequency` | [Reply_Text](#reply_text) or null | Source allele frequency text, without interpreting NR. Optional. |
-| `snp_interaction` | boolean | The Catalog reports statistics for the SNP-by-SNP interaction. Optional. |
-| `study` | [Reply_Text](#reply_text) or null | Study accession. Optional. |
-| `traits` | list of [Reply_Text](#reply_text) | Source reported traits. Optional. |
+| `alleles` | list of [Reply_GwasEffectAllele](#reply_gwaseffectallele) | Every effect allele the Catalog lists, each paired with its dbSNP rsID. Optional. |
+| `author` | [Reply_Text](#reply_text) or null | First author of the reporting publication, as the Catalog credits it. Optional. |
+| `beta` | [Reply_Text](#reply_text) or null | Beta coefficient wording, including its units and direction. Optional. |
+| `catalog_alleles` | list of [Reply_GwasCatalogAllele](#reply_gwascatalogallele) | Effect alleles the Catalog identifies by a chromosome position or an HLA allele name instead of an rsID. Optional. |
+| `ci_lower` | [Reply_FiniteNumber](#reply_finitenumber) or null | Lower bound of the reported confidence interval for the effect size. Optional. |
+| `ci_upper` | [Reply_FiniteNumber](#reply_finitenumber) or null | Upper bound of the reported confidence interval for the effect size. Optional. |
+| `exact_p_value` | [Reply_ScientificPValue](#reply_scientificpvalue) or null | Reported p-value as exact mantissa and exponent, including values below the floating-point range. Optional. |
+| `id` | [Reply_GwasAssociationId](#reply_gwasassociationid) | Catalog association number, written `association:N`. |
+| `interval` | [Reply_Text](#reply_text) or null | Confidence interval wording the Catalog gives for the effect size. Optional. |
+| `locations` | list of [Reply_Text](#reply_text) | Catalog mapping locations, with no assumed assembly or coordinate conversion. Optional. |
+| `mapped_genes` | list of [Reply_Text](#reply_text) | Genes the Catalog mapped near the association; author-reported genes are in the loci. Optional. |
+| `multi_snp_haplotype` | boolean | True when the Catalog reports the statistics for a multi-SNP haplotype as a whole. Optional. |
+| `odds_ratio` | [Reply_FiniteNumber](#reply_finitenumber) or null | Odds ratio per copy of the effect allele. Optional. |
+| `ontology_traits` | list of [Reply_GwasTrait](#reply_gwastrait) | Ontology terms the Catalog mapped the reported traits to, with whole labels. Optional. |
+| `p_value` | [Reply_FiniteNumber](#reply_finitenumber) or null | Reported p-value as a floating-point number; absent when it underflows and only the exact value survives. Optional. |
+| `publication` | [Reply_Text](#reply_text) or null | PubMed ID of the reporting publication. Optional. |
+| `risk_frequency` | [Reply_Text](#reply_text) or null | Risk allele frequency wording, unchanged, so `NR` stays not reported. Optional. |
+| `snp_interaction` | boolean | True when the Catalog reports the statistics for an interaction between SNPs. Optional. |
+| `study` | [Reply_Text](#reply_text) or null | Accession of the Catalog study that reported the association. Optional. |
+| `traits` | list of [Reply_Text](#reply_text) | Trait wording the study authors reported, unchanged. Optional. |
 
 ### Reply_GwasAssociationId
 
@@ -2820,13 +2820,13 @@ Effect allele paired with a Catalog identifier outside dbSNP.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `allele` | [Reply_Text](#reply_text) or null | Source allele text. Optional. |
-| `identifier` | [Reply_Text](#reply_text) | Identifier as supplied by the Catalog. |
-| `kind` | [Reply_GwasCatalogAlleleKind](#reply_gwascatalogallelekind) | Kind of Catalog identifier. |
+| `allele` | [Reply_Text](#reply_text) or null | Effect allele bases or wording; absent when the Catalog names none. Optional. |
+| `identifier` | [Reply_Text](#reply_text) | Chromosome position or HLA allele name exactly as the Catalog writes it. |
+| `kind` | [Reply_GwasCatalogAlleleKind](#reply_gwascatalogallelekind) | Whether the identifier is a position or an HLA allele name. |
 
 ### Reply_GwasCatalogAlleleKind
 
-Catalog identifier syntax.
+Syntax of a Catalog allele identifier outside dbSNP.
 
 | Value | Meaning |
 | --- | --- |
@@ -2835,12 +2835,12 @@ Catalog identifier syntax.
 
 ### Reply_GwasEffectAllele
 
-Catalog effect allele paired with its exact rsID.
+Catalog effect allele paired with the dbSNP rsID it belongs to.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `allele` | [Reply_Text](#reply_text) or null | Source allele text. Optional. |
-| `rs_id` | [Reply_Text](#reply_text) | Source rsID. |
+| `allele` | [Reply_Text](#reply_text) or null | Effect allele bases or wording; absent when the Catalog names none. Optional. |
+| `rs_id` | [Reply_Text](#reply_text) | dbSNP reference SNP that carries the allele, such as `rs7329174`. |
 
 ### Reply_GwasGet
 
@@ -2888,12 +2888,12 @@ Type: string.
 
 ### Reply_GwasStudySample
 
-An ancestry category and its reported sample count.
+An ancestry category and the sample size the Catalog lists for it.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `ancestry` | [Reply_Text](#reply_text) | Catalog ancestry label. |
-| `count` | integer (uint64) | Catalog sample size for this label. |
+| `ancestry` | [Reply_Text](#reply_text) | Catalog ancestry category, such as `European`. |
+| `count` | integer (uint64) | Number of individuals in that ancestry category. |
 
 ### Reply_GwasStudySection
 
@@ -2906,13 +2906,13 @@ Study-only sections.
 
 ### Reply_GwasTrait
 
-Source ontology mapping as supplied by GWAS Catalog.
+Ontology term the Catalog mapped a trait to.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `id` | [Reply_Text](#reply_text) | Exact source ontology identifier spelling. |
-| `label` | [Reply_Text](#reply_text) or null | Whole source trait label. Optional. |
-| `namespace` | [Reply_IdentifierNamespace](#reply_identifiernamespace) | Native authority; unknown means the source did not state one. |
+| `id` | [Reply_Text](#reply_text) | Ontology term spelled as the Catalog writes it, such as `EFO_0000305`. |
+| `label` | [Reply_Text](#reply_text) or null | Whole trait wording the ontology gives the term. Optional. |
+| `namespace` | [Reply_IdentifierNamespace](#reply_identifiernamespace) | Ontology that issued the term, such as `EFO`; `unknown` when the term's spelling states none. |
 
 ### Reply_GwasTraitId
 
@@ -5586,17 +5586,17 @@ Keyed OncoKB annotation, preserving the caller's assembly and tumor context.
 
 ### Reply_VariantPopulation
 
-Bounded population summary with independent optional sequencing datasets.
+One allele's gnomAD counts plus the joint totals' own reply state.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `build` | [Reply_Build](#reply_build) | Source dataset assembly. |
-| `dataset` | [Reply_Text](#reply_text) | Source dataset selector. |
-| `dataset_version` | [Reply_Text](#reply_text) or null | Release shared by independently checked exome and genome totals in this response. Optional. |
-| `exome` | [Reply_GnomadCounts](#reply_gnomadcounts) or null | Exome observation; omitted when the source dataset is null. Optional. |
-| `genome` | [Reply_GnomadCounts](#reply_gnomadcounts) or null | Genome observation; omitted when the source dataset is null. Optional. |
+| `build` | [Reply_Build](#reply_build) | Reference genome assembly of the dataset. |
+| `dataset` | [Reply_Text](#reply_text) | gnomAD dataset the counts were read from, such as `gnomad_r4`. |
+| `dataset_version` | [Reply_Text](#reply_text) or null | Release that both the exome and the genome totals in the same reply state. Optional. |
+| `exome` | [Reply_GnomadCounts](#reply_gnomadcounts) or null | Exome counts; absent when gnomAD returns null for exomes. Optional. |
+| `genome` | [Reply_GnomadCounts](#reply_gnomadcounts) or null | Genome counts; absent when gnomAD returns null for genomes. Optional. |
 | `joint` | [Reply_Section_GnomadCounts](#reply_section_gnomadcounts) | Independent source joint totals, or an explicit empty state when none were supplied. Optional. |
-| `variant` | [Reply_Text](#reply_text) | Source allele identifier. |
+| `variant` | [Reply_Text](#reply_text) | gnomAD variant key of the allele, such as `1-55051215-G-GA`. |
 
 ### Reply_VariantPredictors
 

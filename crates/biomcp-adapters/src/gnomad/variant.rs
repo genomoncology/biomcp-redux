@@ -1,12 +1,16 @@
 //! Source-native gnomAD population subsets; no frequency inference.
 //! VA release/count/cohort fields: <https://github.com/broadinstitute/gnomad-browser/blob/main/graphql-api/src/graphql/types/va.graphql>
 //! The resolver supplies an ALL cohort alongside ancestry rows; its constants are not observed releases.
+#[cfg(feature = "fetch")]
 use super::SPEC;
+#[cfg(feature = "fetch")]
 use crate::graphql::Query;
 use biodata::Text;
-use biomcp_fetch::Input;
-use biomcp_fetch::{Endpoint, Freshness, Leg, RequestError};
+#[cfg(feature = "fetch")]
+use biomcp_fetch::{Endpoint, Freshness, Input, Leg, RequestError};
+#[cfg(feature = "fetch")]
 use std::collections::BTreeMap;
+#[cfg(feature = "fetch")]
 const VARIANT: Endpoint = SPEC
     .post_json("/api")
     .idempotent()
@@ -17,6 +21,7 @@ macro_rules! dataset {
         "gnomad_r4"
     };
 }
+#[cfg(feature = "fetch")]
 const QUERY: &str = concat!(
     "query($id:String!){variant(variantId:$id,dataset:",
     dataset!(),
@@ -28,6 +33,11 @@ const QUERY: &str = concat!(
 );
 /// Dataset selector sent unchanged to the source.
 pub const DATASET: &str = dataset!();
+// An invalid dataset name fails const evaluation, so it cannot reach runtime.
+const DATASET_TEXT: biodata::TextLiteral = match biodata::TextLiteral::new(DATASET) {
+    Ok(value) => value,
+    Err(_) => panic!("invalid gnomAD dataset name"),
+};
 /// Release of the short-variant counts, independent of the browser's constraint updates.
 pub const RELEASE: &str = "4.1.0";
 /// Compact label for the short-variant lookup.
@@ -42,79 +52,96 @@ pub fn scope_help() -> String {
     )
 }
 mod map;
+mod project;
 mod raw;
 /// One exact source allele; each dataset is independently nullable.
 #[derive(Debug)]
-pub struct Variant {
+pub(crate) struct Variant {
     /// Exact returned source allele identifier.
-    pub variant_id: Text,
+    pub(crate) variant_id: Text,
     /// Optional source release provenance; old retained replies can lack it.
-    pub va: Option<Va>,
+    pub(crate) va: Option<Va>,
     /// Exome observation, absent when source says null.
-    pub exome: Option<Subset>,
+    pub(crate) exome: Option<Subset>,
     /// Genome observation, absent when source says null.
-    pub genome: Option<Subset>,
+    pub(crate) genome: Option<Subset>,
     /// Joint totals supplied independently by the source, never summed.
-    pub joint: Option<Subset>,
+    pub(crate) joint: Option<Subset>,
 }
 /// Source VA cohorts, kept separate for each sequencing dataset.
 #[derive(Debug)]
-pub struct Va {
+pub(crate) struct Va {
     /// Exome cohort observations.
-    pub exome: Option<Vec<CohortFrequency>>,
+    pub(crate) exome: Option<Vec<CohortFrequency>>,
     /// Genome cohort observations.
-    pub genome: Option<Vec<CohortFrequency>>,
+    pub(crate) genome: Option<Vec<CohortFrequency>>,
 }
 /// Same-response release and count association, not a resolver constant.
 #[derive(Debug)]
-pub struct CohortFrequency {
+pub(crate) struct CohortFrequency {
     /// Source dataset metadata.
-    pub derived_from: Option<Derivation>,
+    pub(crate) derived_from: Option<Derivation>,
     /// Source focus allele count.
-    pub focus_allele_count: Option<u64>,
+    pub(crate) focus_allele_count: Option<u64>,
     /// Source locus allele count.
-    pub locus_allele_count: Option<u64>,
+    pub(crate) locus_allele_count: Option<u64>,
     /// Source cohort identity.
-    pub cohort: Cohort,
+    pub(crate) cohort: Cohort,
 }
 /// Source dataset derivation.
 #[derive(Debug)]
-pub struct Derivation {
+pub(crate) struct Derivation {
     /// Nullable source release, never backfilled.
-    pub version: Option<String>,
+    pub(crate) version: Option<Text>,
 }
 /// Source cohort identity, including the documented ALL total.
 #[derive(Debug)]
-pub struct Cohort {
+pub(crate) struct Cohort {
     /// Native cohort key.
-    pub id: Text,
+    pub(crate) id: Text,
 }
 /// Source counts and overlapping source groups, never summed or interpreted.
 #[derive(Debug)]
-pub struct Subset {
+pub(crate) struct Subset {
     /// Source allele count.
-    pub ac: Option<u64>,
+    pub(crate) ac: Option<u64>,
     /// Source allele number.
-    pub an: Option<u64>,
+    pub(crate) an: Option<u64>,
     /// Source total homozygote count, including a reported zero.
-    pub homozygote_count: Option<u64>,
+    pub(crate) homozygote_count: Option<u64>,
     /// Source filters, including an explicitly empty list.
-    pub filters: Option<Vec<Text>>,
+    pub(crate) filters: Option<Vec<Text>>,
     /// Every group in native source order, including sex-specific groups.
-    pub populations: Vec<Group>,
+    pub(crate) populations: Vec<Group>,
 }
 /// Source group count without a derived allele frequency.
 #[derive(Debug)]
-pub struct Group {
+pub(crate) struct Group {
     /// Native group identifier.
-    pub id: Text,
+    pub(crate) id: Text,
     /// Source allele count.
-    pub ac: Option<u64>,
+    pub(crate) ac: Option<u64>,
     /// Source allele number.
-    pub an: Option<u64>,
+    pub(crate) an: Option<u64>,
 }
-/// Read one source allele while admitting independent measurements separately.
-pub fn population(leg: &Leg<'_>, id: &str) -> Result<crate::Mapped<Option<Variant>>, RequestError> {
+/// One gnomAD allele as BioData counts, read from one reply.
+#[derive(Debug)]
+pub struct Population {
+    /// The allele's dataset, release and exome and genome counts.
+    pub counts: biodata::GnomadPopulation,
+    /// Joint totals gnomAD published beside the datasets, without a release.
+    pub joint: Option<Box<biodata::GnomadCounts>>,
+    /// Every native group of the exome then the genome dataset, in source order.
+    pub groups: Vec<biodata::GnomadCounts>,
+}
+#[cfg(feature = "fetch")]
+/// Read one source allele while admitting independent measurements separately. `subject` is
+/// the allele identity another source established; without it the gnomAD coordinate is used.
+pub fn population(
+    leg: &Leg<'_>,
+    id: &str,
+    subject: Option<biodata::VariantId>,
+) -> Result<crate::Mapped<Option<Population>>, RequestError> {
     let body = Query {
         query: QUERY.into(),
         variables: BTreeMap::from([("id".into(), id.into())]),
@@ -132,5 +159,42 @@ pub fn population(leg: &Leg<'_>, id: &str) -> Result<crate::Mapped<Option<Varian
             }),
         )?
         .value;
-    Ok(map::variant(response.data.variant, id))
+    Ok(project(map::variant(response.data.variant, id), subject))
+}
+
+/// Build the BioData counts from the admitted allele.
+fn project(
+    admitted: crate::Mapped<Option<Variant>>,
+    subject: Option<biodata::VariantId>,
+) -> crate::Mapped<Option<Population>> {
+    let mut problems = admitted.problems;
+    let value = admitted
+        .value
+        .map(|raw| project::population(&raw, subject, &mut problems));
+    crate::Mapped {
+        value,
+        problems,
+        refusals: admitted.refusals,
+    }
+}
+
+/// Turn a saved gnomAD GraphQL variant reply (`POST /api` with this adapter's query) into the
+/// BioData counts its own allele states, with no network; a null variant has none, and a variant
+/// the adapter refuses is an error, as BioMCP reports it as a bad reply rather than a miss. Joint
+/// totals and native groups are separate `GnomadCounts` values that BioMCP reads from the same reply.
+pub fn to_population(
+    reply: &[u8],
+) -> Result<Option<biodata::GnomadPopulation>, crate::ConvertError> {
+    let response: raw::Response = crate::convert::json(reply)?;
+    response.admit()?;
+    let id = match &response.data.variant {
+        Some(crate::raw::Field::Value(variant)) => variant.variant_id.to_string(),
+        _ => String::new(),
+    };
+    let mapped = project(map::variant(response.data.variant, &id), None);
+    match mapped.value {
+        Some(population) => Ok(Some(population.counts)),
+        None if mapped.refusals == crate::Refusal::Refused => Err(crate::ConvertError::Record),
+        None => Ok(None),
+    }
 }

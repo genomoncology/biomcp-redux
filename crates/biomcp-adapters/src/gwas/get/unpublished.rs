@@ -2,8 +2,9 @@
 use super::{SPEC, raw, study_card};
 use crate::native_text::NativeText;
 use biodata::GwasStudyId;
+use biodata::{GwasStudy, GwasStudySample};
 use biomcp_fetch::{Arg, BadReply, Freshness, Input, Leg, Read, Reply, RequestError};
-use biomcp_types::{GwasStudy, GwasStudySample, Problem, ProblemCode, Source};
+use biomcp_types::{Problem, ProblemCode, Source};
 use serde::Deserialize;
 
 /// Read one unpublished study and the Catalog's sample breakdown.

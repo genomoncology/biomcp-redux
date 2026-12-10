@@ -4,9 +4,9 @@ mod raw;
 pub(super) mod study;
 mod unpublished;
 use super::{SPEC, raw::Association};
+use biodata::{GwasAncestry, GwasLocus, GwasStudy};
 use biodata::{GwasAssociationId, GwasStudyId};
 use biomcp_fetch::{BadReply, Freshness, Leg, Reply, RequestError};
-use biomcp_types::{GwasAncestry, GwasLocus, GwasStudy};
 pub use unpublished::unpublished_study;
 /// Checked rows and source rows rejected for an owning-identity mismatch.
 #[derive(Debug)]

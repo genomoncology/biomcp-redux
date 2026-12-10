@@ -125,8 +125,7 @@ fn cohorts(
                     .field(&format!("{name}.derivedFrom"), value.derived_from)
                     .map(|value| Derivation {
                         version: problems
-                            .field(&format!("{name}.derivedFrom.version"), value.version)
-                            .map(|value| value.as_str().to_owned()),
+                            .field(&format!("{name}.derivedFrom.version"), value.version),
                     });
                 Some(CohortFrequency {
                     derived_from,

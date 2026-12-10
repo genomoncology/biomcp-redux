@@ -1,10 +1,10 @@
 //! Study results, preserving native sample descriptions.
 use crate::{Ctx, Outcome, status};
+use biodata::GwasStudy;
 use biomcp_adapters::{Mapped, gwas};
 use biomcp_fetch::{Absent, Leg, LegReport, RequestError};
 use biomcp_types::{
-    GwasSearch, GwasStudy, GwasStudyPage, GwasStudyRow, PageInfo, Paged, ReplyBody, Source,
-    StepKind,
+    GwasSearch, GwasStudyPage, GwasStudyRow, PageInfo, Paged, ReplyBody, Source, StepKind,
 };
 pub(super) fn search(cx: &Ctx<'_>, q: &GwasSearch) -> Outcome {
     let command = cx.fetch.command_deadline(cx.budget);

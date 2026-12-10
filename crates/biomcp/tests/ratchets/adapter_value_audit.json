@@ -1753,22 +1753,6 @@
       "reason": "This existing optional query projection keeps its established None or fallback path. The refactor preserves the owning caller and independently retained source outcome; no new source record is silently admitted."
     },
     {
-      "path": "crates/biomcp-query/src/variant/population.rs",
-      "site": "stratum: & ancestry ) { ( Text : : new ( ancestry ) . ok ( )",
-      "maximum": 1,
-      "class": "legitimate_absence",
-      "owner": "variant",
-      "reason": "The optional disclosure or projection parses an already checked identifier or bounded text. Its absence does not remove the independently retained source record or its existing source problems."
-    },
-    {
-      "path": "crates/biomcp-query/src/variant/population_release.rs",
-      "site": "checked: and_then ( | version | Text : : new ( version ) . ok ( )",
-      "maximum": 1,
-      "class": "legitimate_absence",
-      "owner": "variant",
-      "reason": "The optional disclosure or projection parses an already checked identifier or bounded text. Its absence does not remove the independently retained source record or its existing source problems."
-    },
-    {
       "path": "crates/biomcp-query/src/variant/recurrence/matching.rs",
       "site": "matches: . parse : : < biodata : : Sequence > ( ) . ok ( )",
       "maximum": 2,

@@ -7,7 +7,7 @@ reader: A developer or agent parsing BioMCP JSON
 sidebar:
   label: biomcp.gwas-ancestries/6
 kind: reference
-verified: 2026-12-04
+verified: 2026-12-10
 ---
 
 BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp get gwas`](/reference/commands/get-gwas/) replies with `schema` set to `biomcp.gwas-ancestries/6`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
@@ -39,26 +39,26 @@ Bounded retained ancestry relation for one exact study.
 
 ### Reply_GwasAncestry
 
-One independent source ancestry row; counts are never summed.
+One Catalog ancestry row for a study stage; rows are independent and their counts are never summed.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `ancestry_groups` | list of [Reply_Text](/reference/schemas/types/#reply_text) | Original ancestry group labels. Optional. |
-| `country_of_origin` | list of [Reply_GwasCountry](#reply_gwascountry) | [Native](/concepts/glossary/#native) origin metadata. Optional. |
-| `country_of_recruitment` | list of [Reply_GwasCountry](#reply_gwascountry) | Native recruitment metadata. Optional. |
-| `number_of_individuals` | integer or null | Source row count; no unique-person denominator is inferred. Optional. |
-| `source_url` | [Reply_Text](/reference/schemas/types/#reply_text) | Native row self link, checked against its owning study by the adapter. |
-| `stage` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Native discovery or replication stage. Optional. |
+| `ancestry_groups` | list of [Reply_Text](/reference/schemas/types/#reply_text) | Catalog ancestry categories for the row, such as `European`. Optional. |
+| `country_of_origin` | list of [Reply_GwasCountry](#reply_gwascountry) | Countries the sampled individuals come from. Optional. |
+| `country_of_recruitment` | list of [Reply_GwasCountry](#reply_gwascountry) | Countries where the individuals were recruited. Optional. |
+| `number_of_individuals` | integer or null | Number of individuals the row counts; no unique-person total is implied. Optional. |
+| `source_url` | [Reply_Text](/reference/schemas/types/#reply_text) | Catalog web address of this ancestry row. |
+| `stage` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Study stage the row describes, discovery or replication, in the Catalog's wording. Optional. |
 
 ### Reply_GwasCountry
 
-Native country and region metadata.
+Country, area and region wording the Catalog gives for a sample's origin or recruitment.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `country` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Original country label including NR. Optional. |
-| `major_area` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Native source major area when supplied. Optional. |
-| `region` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Original region label when supplied. Optional. |
+| `country` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Country wording, including `NR` for not reported. Optional. |
+| `major_area` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Major geographic area the Catalog assigns to the country. Optional. |
+| `region` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Geographic region the Catalog assigns to the country. Optional. |
 
 </details>
 

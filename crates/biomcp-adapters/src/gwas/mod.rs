@@ -1,22 +1,37 @@
 //! Native GWAS Catalog v2 association pages, without clinical interpretation.
+#[cfg(feature = "fetch")]
 use biomcp_fetch::Input;
+#[cfg(feature = "fetch")]
 pub mod get;
 mod raw;
 mod receive;
+#[cfg(feature = "fetch")]
 mod scope;
+#[cfg(feature = "fetch")]
 mod studies;
+#[cfg(feature = "fetch")]
 pub use studies::{Studies, studies};
+#[cfg(feature = "fetch")]
 mod search;
+#[cfg(feature = "fetch")]
 use crate::quotas;
+#[cfg(feature = "fetch")]
 use biodata::VariantId;
+#[cfg(feature = "fetch")]
 use biomcp_fetch::{Arg, BadReply, Endpoint, Freshness, KeyUse, Leg, RequestError, SourceSpec};
+#[cfg(feature = "fetch")]
 use biomcp_types::Source;
 mod map;
 pub use map::Association;
+#[cfg(feature = "fetch")]
 pub use search::search;
+#[cfg(feature = "fetch")]
 pub use search::traits::{TraitCandidate, TraitMatch, trait_exists, trait_matches};
+#[cfg(feature = "fetch")]
 use std::collections::BTreeMap;
+#[cfg(feature = "fetch")]
 use std::time::Duration;
+#[cfg(feature = "fetch")]
 /// Current catalog API; retired v1 is never used.
 pub static SPEC: SourceSpec = SourceSpec {
     destinations: biomcp_fetch::Destinations::Primary,
@@ -33,7 +48,15 @@ pub static SPEC: SourceSpec = SourceSpec {
     deadline: Duration::from_secs(15),
     command_budget: None,
 };
+/// Turn a saved GWAS Catalog association reply (`/associations/{id}`) into its BioData
+/// association, with no network. BioMCP's association get maps the same row the same way.
+pub fn to_association(reply: &[u8]) -> Result<biodata::GwasAssociation, crate::ConvertError> {
+    let row: raw::Association = crate::convert::json(reply)?;
+    Ok(Association::from(row).value)
+}
+#[cfg(feature = "fetch")]
 const ASSOCIATIONS: Endpoint = SPEC.get("/associations").fresh(Freshness::Days(1));
+#[cfg(feature = "fetch")]
 /// Source-native page and its exact catalog denominator.
 #[derive(Debug)]
 pub struct Page {
@@ -48,6 +71,7 @@ pub struct Page {
     /// Source-reported total associations.
     pub total: u64,
 }
+#[cfg(feature = "fetch")]
 /// Read one bounded page by exact rsID in ascending p-value order.
 pub fn associations(
     leg: &Leg<'_>,
@@ -69,6 +93,7 @@ pub fn associations(
     )
 }
 
+#[cfg(feature = "fetch")]
 fn association_params(page: u32, size: u32) -> BTreeMap<String, String> {
     BTreeMap::from([
         ("direction".into(), "asc".into()),
@@ -78,6 +103,7 @@ fn association_params(page: u32, size: u32) -> BTreeMap<String, String> {
     ])
 }
 
+#[cfg(feature = "fetch")]
 fn native(
     leg: &Leg<'_>,
     values: &BTreeMap<String, String>,
@@ -100,6 +126,7 @@ fn native(
     Ok(self::page(response, skip))
 }
 
+#[cfg(feature = "fetch")]
 fn admission(
     r: &raw::Response,
     values: &BTreeMap<String, String>,
@@ -134,6 +161,7 @@ fn admission(
     }
     Ok(())
 }
+#[cfg(feature = "fetch")]
 fn page(response: raw::Response, skip: usize) -> Page {
     let received_rows = response
         .embedded
@@ -166,5 +194,6 @@ fn page(response: raw::Response, skip: usize) -> Page {
     }
 }
 
+#[cfg(feature = "fetch")]
 /// Complete source policy and command declaration.
 pub(crate) mod decl;

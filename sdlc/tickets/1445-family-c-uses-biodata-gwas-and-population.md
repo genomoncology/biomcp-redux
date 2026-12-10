@@ -1,6 +1,7 @@
 # 1445 — Family C uses BioData: GWAS and population
 
-Status: OPEN.
+Status: COMPLETE.
+Landed: 9e798ee67e4bf52a3b7cf07af282def0b104ee2e
 
 ## Outcome
 
@@ -29,3 +30,11 @@ Only the "Core half" of the paragraph above is this ticket; the BioData half is 
 - Proof: the content-type ratchet with this family's pending list at `max: 0`; `make schema-generate` leaves no diff after commit; the family's cases; `cargo run -p biodata-convert-example` for each new function; the fast check through `relay ticket check` (the lander runs the landing gate once per wave). While developing, the branch pins BioData at the paired ticket's branch commit; the lander re-pins core main once per wave.
 
 Depends on: biodata-public/0035
+
+## Notes
+
+- The eleven GWAS types are BioData records (BioData ticket 0035); `biomcp-types` re-exports them so paths keep working. `GwasStudy` stays in core as the `biomcp.gwas-study` reply body that holds `biodata::GwasStudy` under `#[serde(flatten)]` (the `Article` pattern), because a reply schema ID must name a core type.
+- `VariantPopulation` stays in core as a wrapper: it flattens `biodata::GnomadPopulation` (allele, dataset, release, exome and genome counts) and keeps `joint` as a `Section` of `biodata::GnomadCounts`, so the joint totals keep their empty and unavailable states. `GnomadCounts` is BioData's.
+- The seven gnomAD adapter carriers are now private wire rows. The adapter builds the BioData values itself: the release check, group strata and frequency projection moved from the query crate into `gnomad/variant/project.rs`, and `gnomad::variant::population` returns `Population`, an adapter result that holds only BioData values.
+- Conversions: `gwas::to_association` and `gnomad::variant::to_population`, with example arms and saved-reply tests. Both build without the fetch feature: `gwas` now compiles without it with its network items gated, and without fetch `gnomad` holds only its `variant` module, so family D's `gnomad/mod.rs` is untouched.
+- The pending list's seven field exceptions are judged and listed in `wrappers.txt` with reasons: five are counts BioMCP computes (decision 8), and the two trait-match fields are a name-resolution trace; `TraitCandidate` and `TraitMatch` change kind from `adapter-result` to `name-resolution`.

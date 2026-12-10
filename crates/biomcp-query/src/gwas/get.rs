@@ -163,7 +163,7 @@ fn resource(q: &GwasGet, leg: &Leg<'_>, out: &mut Outcome) -> Result<(), Request
             if !study.value.unpublished {
                 study_sections(id, out);
             }
-            out.body = (study.value).with_query(q.clone());
+            out.body = (biomcp_types::GwasStudy { study: study.value }).with_query(q.clone());
         }
         GwasGet::Study {
             id,

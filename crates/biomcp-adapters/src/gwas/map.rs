@@ -1,5 +1,5 @@
 //! One mapping shared by association search and the existing variant section.
-use biomcp_types::{GwasAssociation, GwasEffectAllele};
+use biodata::{GwasAssociation, GwasEffectAllele};
 pub(super) fn association(
     row: super::raw::Association,
     problems: &mut Vec<biomcp_types::Problem>,
@@ -14,7 +14,7 @@ pub(super) fn association(
         ontology_traits: row
             .efo_traits
             .into_iter()
-            .map(|t| biomcp_types::GwasTrait::new(t.efo_id, t.efo_trait))
+            .map(|t| biodata::GwasTrait::new(t.efo_id, t.efo_trait))
             .collect(),
         alleles: row
             .snp_allele

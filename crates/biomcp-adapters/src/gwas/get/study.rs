@@ -1,7 +1,7 @@
 use crate::native_text::NativeText;
+use biodata::{GwasStudy, GwasTrait};
 use biodata::{GwasStudyId, Pmid, Text};
 use biomcp_fetch::{BadReply, Reply};
-use biomcp_types::{GwasStudy, GwasTrait};
 use serde::Deserialize;
 #[derive(Debug, Deserialize)]
 #[serde(from = "ReceivedStudy")]

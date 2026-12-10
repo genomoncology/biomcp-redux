@@ -7,7 +7,7 @@ reader: A developer or agent parsing BioMCP JSON
 sidebar:
   label: biomcp.gwas-loci/5
 kind: reference
-verified: 2026-12-04
+verified: 2026-12-10
 ---
 
 BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp get gwas`](/reference/commands/get-gwas/) replies with `schema` set to `biomcp.gwas-loci/5`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
@@ -39,24 +39,24 @@ One bounded locus section for an association.
 
 ### Reply_GwasLocus
 
-One native locus with independent reported genes and risk-allele text.
+One association locus with its risk-allele wording and author-reported genes.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `author_reported_genes` | list of [Reply_GwasReportedGene](#reply_gwasreportedgene) | Reported source genes; never inferred from names. Optional. |
-| `description` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Complete source locus description. Optional. |
-| `source_url` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Native locus self link. Optional. |
-| `strongest_risk_alleles` | list of [Reply_Text](/reference/schemas/types/#reply_text) | Source strongest-risk-allele strings. Optional. |
+| `author_reported_genes` | list of [Reply_GwasReportedGene](#reply_gwasreportedgene) | Genes the study authors reported at this locus. Optional. |
+| `description` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Catalog's whole description of the locus, such as `Single variant`. Optional. |
+| `source_url` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Catalog web address of this locus record. Optional. |
+| `strongest_risk_alleles` | list of [Reply_Text](/reference/schemas/types/#reply_text) | Strongest risk alleles written as rsID and allele, such as `rs7329174-G`. Optional. |
 
 ### Reply_GwasReportedGene
 
-Source reported gene identity, without a causal-gene interpretation.
+Gene the study authors reported at a locus, never inferred from names or position.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `ensembl_ids` | list of [Reply_Text](/reference/schemas/types/#reply_text) | Exact source Ensembl identifiers. Optional. |
-| `entrez_ids` | list of [Reply_Text](/reference/schemas/types/#reply_text) | Exact source Entrez identifiers. Optional. |
-| `name` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Native source gene name. Optional. |
+| `ensembl_ids` | list of [Reply_Text](/reference/schemas/types/#reply_text) | Ensembl gene accessions the Catalog attaches to the reported gene. Optional. |
+| `entrez_ids` | list of [Reply_Text](/reference/schemas/types/#reply_text) | NCBI Entrez gene numbers the Catalog attaches to the reported gene. Optional. |
+| `name` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Gene symbol the authors reported. Optional. |
 
 </details>
 

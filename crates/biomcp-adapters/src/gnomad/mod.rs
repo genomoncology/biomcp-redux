@@ -1,4 +1,10 @@
 //! gnomAD population constraint for checked human Ensembl identities.
+//! Without the fetch layer it holds only the short-variant reader, for its public conversion.
+
+/// Exact source-qualified population observations.
+pub mod variant;
+
+fetch! {
 use biomcp_fetch::{Input, Read};
 mod map;
 mod raw;
@@ -76,8 +82,6 @@ pub fn constraints(
     map::constraints(raw, &ids).map_err(|_| biomcp_fetch::bad_reply(Source::Gnomad, None))
 }
 
-/// Exact source-qualified population observations.
-pub mod variant;
-
 /// Complete source policy and command declaration.
 pub(crate) mod decl;
+}

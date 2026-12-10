@@ -2868,10 +2868,10 @@
       "type": "string"
     },
     "Reply_GnomadCounts": {
-      "description": "Native gnomAD counts retained when a dataset release cannot be established.",
+      "description": "gnomAD allele counts for one sequencing dataset, or one native group within it, with the checked frequency when its release is known.",
       "properties": {
         "ac": {
-          "description": "Native allele count, including reported zero.",
+          "description": "Number of observed copies of the allele, including a reported zero.",
           "format": "uint64",
           "minimum": 0,
           "type": [
@@ -2880,7 +2880,7 @@
           ]
         },
         "an": {
-          "description": "Native allele denominator.",
+          "description": "Total number of allele copies examined at this site.",
           "format": "uint64",
           "minimum": 0,
           "type": [
@@ -2897,14 +2897,14 @@
               "type": "null"
             }
           ],
-          "description": "Source ancestry code decoded only by the documented source grammar."
+          "description": "Ancestry code read from the group key by gnomAD's documented grammar, such as `afr`."
         },
         "data_type": {
           "$ref": "#/$defs/Reply_PopulationDataType",
-          "description": "Source sequencing sample set."
+          "description": "Sequencing sample set the counts come from: exomes, genomes or joint."
         },
         "filters": {
-          "description": "Native source filters, never converted to a classification.",
+          "description": "Quality filter labels gnomAD applied, never turned into a classification; an empty list was supplied empty.",
           "items": {
             "$ref": "#/$defs/Reply_Text"
           },
@@ -2922,7 +2922,7 @@
               "type": "null"
             }
           ],
-          "description": "Checked total from a release supplied alongside matching source counts."
+          "description": "Frequency checked against a release that the same reply states alongside matching totals."
         },
         "group_id": {
           "anyOf": [
@@ -2933,10 +2933,10 @@
               "type": "null"
             }
           ],
-          "description": "Complete native group ID, including its source sex suffix when present."
+          "description": "Whole gnomAD group key, including its sex suffix when present, such as `afr_XX`."
         },
         "homozygote_count": {
-          "description": "Source-published total homozygote count, never calculated from other counts.",
+          "description": "Total homozygotes gnomAD published, never calculated from other counts.",
           "format": "uint64",
           "minimum": 0,
           "type": [
@@ -2953,7 +2953,7 @@
               "type": "null"
             }
           ],
-          "description": "Source sex stratum decoded only by the documented source grammar."
+          "description": "Sex stratum read from the group key's suffix by gnomAD's documented grammar."
         }
       },
       "required": [
@@ -2962,10 +2962,10 @@
       "type": "object"
     },
     "Reply_GwasAssociation": {
-      "description": "Source association with unchanged trait and effect labels.",
+      "description": "One Catalog association with its traits, effect alleles, p-value and effect sizes, without clinical inference.",
       "properties": {
         "alleles": {
-          "description": "Every source effect allele paired with its rsID.",
+          "description": "Every effect allele the Catalog lists, each paired with its dbSNP rsID.",
           "items": {
             "$ref": "#/$defs/Reply_GwasEffectAllele"
           },
@@ -2980,7 +2980,7 @@
               "type": "null"
             }
           ],
-          "description": "Source author attribution, without local publication inference."
+          "description": "First author of the reporting publication, as the Catalog credits it."
         },
         "beta": {
           "anyOf": [
@@ -2991,10 +2991,10 @@
               "type": "null"
             }
           ],
-          "description": "Source beta text, including units and direction."
+          "description": "Beta coefficient wording, including its units and direction."
         },
         "catalog_alleles": {
-          "description": "Effect alleles identified by a Catalog position or HLA name.",
+          "description": "Effect alleles the Catalog identifies by a chromosome position or an HLA allele name instead of an rsID.",
           "items": {
             "$ref": "#/$defs/Reply_GwasCatalogAllele"
           },
@@ -3009,7 +3009,7 @@
               "type": "null"
             }
           ],
-          "description": "Source lower effect interval bound."
+          "description": "Lower bound of the reported confidence interval for the effect size."
         },
         "ci_upper": {
           "anyOf": [
@@ -3020,7 +3020,7 @@
               "type": "null"
             }
           ],
-          "description": "Source upper effect interval bound."
+          "description": "Upper bound of the reported confidence interval for the effect size."
         },
         "exact_p_value": {
           "anyOf": [
@@ -3031,11 +3031,11 @@
               "type": "null"
             }
           ],
-          "description": "Authoritative exact source probability, including double underflow."
+          "description": "Reported p-value as exact mantissa and exponent, including values below the floating-point range."
         },
         "id": {
           "$ref": "#/$defs/Reply_GwasAssociationId",
-          "description": "Native association identity."
+          "description": "Catalog association number, written `association:N`."
         },
         "interval": {
           "anyOf": [
@@ -3046,24 +3046,24 @@
               "type": "null"
             }
           ],
-          "description": "Source effect interval."
+          "description": "Confidence interval wording the Catalog gives for the effect size."
         },
         "locations": {
-          "description": "Native mapping location strings; no assumed assembly or coordinate conversion.",
+          "description": "Catalog mapping locations, with no assumed assembly or coordinate conversion.",
           "items": {
             "$ref": "#/$defs/Reply_Text"
           },
           "type": "array"
         },
         "mapped_genes": {
-          "description": "Original native mapped gene context; reported genes remain in loci.",
+          "description": "Genes the Catalog mapped near the association; author-reported genes are in the loci.",
           "items": {
             "$ref": "#/$defs/Reply_Text"
           },
           "type": "array"
         },
         "multi_snp_haplotype": {
-          "description": "The Catalog reports statistics for the multi-SNP haplotype as a whole.",
+          "description": "True when the Catalog reports the statistics for a multi-SNP haplotype as a whole.",
           "type": "boolean"
         },
         "odds_ratio": {
@@ -3075,10 +3075,10 @@
               "type": "null"
             }
           ],
-          "description": "Source odds ratio."
+          "description": "Odds ratio per copy of the effect allele."
         },
         "ontology_traits": {
-          "description": "Source mapped trait identifiers and whole labels, without clinical inference.",
+          "description": "Ontology terms the Catalog mapped the reported traits to, with whole labels.",
           "items": {
             "$ref": "#/$defs/Reply_GwasTrait"
           },
@@ -3093,7 +3093,7 @@
               "type": "null"
             }
           ],
-          "description": "Reported p value."
+          "description": "Reported p-value as a floating-point number; absent when it underflows and only the exact value survives."
         },
         "publication": {
           "anyOf": [
@@ -3104,7 +3104,7 @@
               "type": "null"
             }
           ],
-          "description": "Source publication identifier."
+          "description": "PubMed ID of the reporting publication."
         },
         "risk_frequency": {
           "anyOf": [
@@ -3115,10 +3115,10 @@
               "type": "null"
             }
           ],
-          "description": "Source allele frequency text, without interpreting NR."
+          "description": "Risk allele frequency wording, unchanged, so `NR` stays not reported."
         },
         "snp_interaction": {
-          "description": "The Catalog reports statistics for the SNP-by-SNP interaction.",
+          "description": "True when the Catalog reports the statistics for an interaction between SNPs.",
           "type": "boolean"
         },
         "study": {
@@ -3130,10 +3130,10 @@
               "type": "null"
             }
           ],
-          "description": "Study accession."
+          "description": "Accession of the Catalog study that reported the association."
         },
         "traits": {
-          "description": "Source reported traits.",
+          "description": "Trait wording the study authors reported, unchanged.",
           "items": {
             "$ref": "#/$defs/Reply_Text"
           },
@@ -3162,15 +3162,15 @@
               "type": "null"
             }
           ],
-          "description": "Source allele text."
+          "description": "Effect allele bases or wording; absent when the Catalog names none."
         },
         "identifier": {
           "$ref": "#/$defs/Reply_Text",
-          "description": "Identifier as supplied by the Catalog."
+          "description": "Chromosome position or HLA allele name exactly as the Catalog writes it."
         },
         "kind": {
           "$ref": "#/$defs/Reply_GwasCatalogAlleleKind",
-          "description": "Kind of Catalog identifier."
+          "description": "Whether the identifier is a position or an HLA allele name."
         }
       },
       "required": [
@@ -3180,7 +3180,7 @@
       "type": "object"
     },
     "Reply_GwasCatalogAlleleKind": {
-      "description": "Catalog identifier syntax.",
+      "description": "Syntax of a Catalog allele identifier outside dbSNP.",
       "enum": [
         "position",
         "hla_allele"
@@ -3192,7 +3192,7 @@
       ]
     },
     "Reply_GwasEffectAllele": {
-      "description": "Catalog effect allele paired with its exact rsID.",
+      "description": "Catalog effect allele paired with the dbSNP rsID it belongs to.",
       "properties": {
         "allele": {
           "anyOf": [
@@ -3203,11 +3203,11 @@
               "type": "null"
             }
           ],
-          "description": "Source allele text."
+          "description": "Effect allele bases or wording; absent when the Catalog names none."
         },
         "rs_id": {
           "$ref": "#/$defs/Reply_Text",
-          "description": "Source rsID."
+          "description": "dbSNP reference SNP that carries the allele, such as `rs7329174`."
         }
       },
       "required": [
@@ -3216,11 +3216,11 @@
       "type": "object"
     },
     "Reply_GwasTrait": {
-      "description": "Source ontology mapping as supplied by GWAS Catalog.",
+      "description": "Ontology term the Catalog mapped a trait to.",
       "properties": {
         "id": {
           "$ref": "#/$defs/Reply_Text",
-          "description": "Exact source ontology identifier spelling."
+          "description": "Ontology term spelled as the Catalog writes it, such as `EFO_0000305`."
         },
         "label": {
           "anyOf": [
@@ -3231,11 +3231,11 @@
               "type": "null"
             }
           ],
-          "description": "Whole source trait label."
+          "description": "Whole trait wording the ontology gives the term."
         },
         "namespace": {
           "$ref": "#/$defs/Reply_IdentifierNamespace",
-          "description": "Native authority; unknown means the source did not state one."
+          "description": "Ontology that issued the term, such as `EFO`; `unknown` when the term's spelling states none."
         }
       },
       "required": [
@@ -8803,15 +8803,15 @@
       "type": "object"
     },
     "Reply_VariantPopulation": {
-      "description": "Bounded population summary with independent optional sequencing datasets.",
+      "description": "One allele's gnomAD counts plus the joint totals' own reply state.",
       "properties": {
         "build": {
           "$ref": "#/$defs/Reply_Build",
-          "description": "Source dataset assembly."
+          "description": "Reference genome assembly of the dataset."
         },
         "dataset": {
           "$ref": "#/$defs/Reply_Text",
-          "description": "Source dataset selector."
+          "description": "gnomAD dataset the counts were read from, such as `gnomad_r4`."
         },
         "dataset_version": {
           "anyOf": [
@@ -8822,7 +8822,7 @@
               "type": "null"
             }
           ],
-          "description": "Release shared by independently checked exome and genome totals in this response."
+          "description": "Release that both the exome and the genome totals in the same reply state."
         },
         "exome": {
           "anyOf": [
@@ -8833,7 +8833,7 @@
               "type": "null"
             }
           ],
-          "description": "Exome observation; omitted when the source dataset is null."
+          "description": "Exome counts; absent when gnomAD returns null for exomes."
         },
         "genome": {
           "anyOf": [
@@ -8844,7 +8844,7 @@
               "type": "null"
             }
           ],
-          "description": "Genome observation; omitted when the source dataset is null."
+          "description": "Genome counts; absent when gnomAD returns null for genomes."
         },
         "joint": {
           "$ref": "#/$defs/Reply_Section_GnomadCounts",
@@ -8856,7 +8856,7 @@
         },
         "variant": {
           "$ref": "#/$defs/Reply_Text",
-          "description": "Source allele identifier."
+          "description": "gnomAD variant key of the allele, such as `1-55051215-G-GA`."
         }
       },
       "required": [

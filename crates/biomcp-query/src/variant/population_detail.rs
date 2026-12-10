@@ -1,6 +1,5 @@
 //! Native ancestry pagination reuses the same identity and gnomAD requests.
 use crate::{Ctx, Outcome, status};
-use biodata::PopulationDataType;
 use biomcp_adapters::gnomad;
 use biomcp_fetch::RequestError;
 use biomcp_types::Paged;
@@ -251,18 +250,16 @@ fn load(
     let leg = cx.fetch.leg(&gnomad::SPEC, deadline).fresh(cx.fresh);
     let mut groups = Vec::new();
     let mut dropped = false;
-    let result = gnomad::variant::population(&leg, id).and_then(|raw| {
-        dropped |= raw.refusals == biomcp_adapters::Refusal::Refused;
-        problems.extend(raw.problems);
-        raw.value
-            .map(|raw| {
-                let summary = super::population::summary(&raw, candidates, problems)?;
-                if query.detail() {
-                    groups = ancestry(&raw);
-                }
-                Ok(summary)
-            })
-            .transpose()
+    let subject = super::population::subject(candidates);
+    let result = gnomad::variant::population(&leg, id, subject).map(|read| {
+        dropped |= read.refusals == biomcp_adapters::Refusal::Refused;
+        problems.extend(read.problems);
+        read.value.map(|mut read| {
+            if query.detail() {
+                groups = std::mem::take(&mut read.groups);
+            }
+            super::population::summary(read, problems)
+        })
     });
     let error = result.as_ref().err().copied();
     let mut source = status::source(Source::Gnomad, leg.finish(), error);
@@ -274,21 +271,6 @@ fn load(
         error.and_then(status::local),
         dropped,
     )
-}
-
-fn ancestry(raw: &gnomad::variant::Variant) -> Vec<GnomadCounts> {
-    let mut groups = Vec::new();
-    for (data_type, data) in [
-        (PopulationDataType::Exomes, &raw.exome),
-        (PopulationDataType::Genomes, &raw.genome),
-    ] {
-        if let Some(data) = data {
-            for group in &data.populations {
-                groups.push(super::population::counts(data, data_type, Some(group)));
-            }
-        }
-    }
-    groups
 }
 
 fn projection_problems(

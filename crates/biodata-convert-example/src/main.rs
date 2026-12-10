@@ -2,11 +2,11 @@
 //!
 //! Usage: `biodata-convert-example SOURCE FILE`, where SOURCE is one of `ctgov`, `nci`, `faers`,
 //! `hpa`, `maude`, `mydisease`, `ols`, `orphadata`, `pubmed`, `gtr`, `fda-pma`, `fda-510k`,
-//! `fda-device-recall` or `fda-cdx`, and FILE holds the source's reply body (for `gtr`, the
-//! decompressed test-version report).
+//! `fda-device-recall`, `fda-cdx`, `gwas` or `gnomad`, and FILE holds the source's reply body
+//! (for `gtr`, the decompressed test-version report).
 use biomcp_adapters::{
-    ConvertError, ctgov, faers, fda_510k, fda_cdx, fda_device_recall, fda_pma, gtr, hpa, maude,
-    mydisease, nci, ols, orphadata, pubmed,
+    ConvertError, ctgov, faers, fda_510k, fda_cdx, fda_device_recall, fda_pma, gnomad, gtr, gwas,
+    hpa, maude, mydisease, nci, ols, orphadata, pubmed,
 };
 use std::io::Write as _;
 use std::process::ExitCode;
@@ -32,6 +32,8 @@ fn convert(source: &str, reply: &[u8]) -> Result<serde_json::Value, String> {
         "fda-510k" => json(fda_510k::to_clearances(reply)),
         "fda-device-recall" => json(fda_device_recall::to_recalls(reply)),
         "fda-cdx" => json(fda_cdx::to_relations(reply)),
+        "gwas" => json(gwas::to_association(reply)),
+        "gnomad" => json(gnomad::variant::to_population(reply)),
         other => Err(format!("unknown source {other}")),
     }
 }

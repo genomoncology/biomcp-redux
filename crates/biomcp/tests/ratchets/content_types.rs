@@ -43,7 +43,7 @@ const LOCAL_PLACES: &str = "/saved/ /response/catalog.rs /response/health.rs /re
 const PENDING: &[(&str, usize)] = &[
     ("a_adverse_events", 31),
     ("b_diagnostics", 0),
-    ("c_gwas_population", 27),
+    ("c_gwas_population", 0),
     ("d_gene_sections", 0),
     ("e_nci_biomarker_organization", 26),
     ("f_disease_phenotype_pathway", 60),

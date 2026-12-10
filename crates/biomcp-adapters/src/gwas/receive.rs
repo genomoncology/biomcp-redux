@@ -2,7 +2,7 @@
 use super::raw::{EffectAllele, Trait};
 use crate::native_text::NativeText;
 use biodata::{FiniteNumber, Text};
-use biomcp_types::{GwasCatalogAllele, GwasCatalogAlleleKind};
+use biodata::{GwasCatalogAllele, GwasCatalogAlleleKind};
 use serde::Deserialize;
 /// A source association retains publisher labels and numbers unchanged.
 #[derive(Debug, Deserialize)]

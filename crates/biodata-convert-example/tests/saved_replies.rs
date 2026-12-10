@@ -1,8 +1,8 @@
 //! A program that is not BioMCP turns a saved source reply into its BioData record by calling one
 //! public function, with no network and no BioMCP settings.
 use biomcp_adapters::{
-    ctgov, faers, fda_510k, fda_cdx, fda_device_recall, fda_pma, gtr, hpa, maude, mydisease, nci,
-    ols, orphadata, pubmed,
+    ctgov, faers, fda_510k, fda_cdx, fda_device_recall, fda_pma, gnomad, gtr, gwas, hpa, maude,
+    mydisease, nci, ols, orphadata, pubmed,
 };
 use serde_json::{Value, json};
 use std::path::Path;
@@ -372,5 +372,42 @@ fn an_openfda_page_short_of_its_reported_window_is_an_error() {
     assert!(
         maude::to_reports(&maude).is_err(),
         "one MAUDE row of two reported"
+    );
+}
+
+#[test]
+fn gwas_catalog_association_becomes_a_gwas_association() {
+    let association: biodata::GwasAssociation = gwas::to_association(&reply(
+        "gwas/association-scope/gwas/6ea2c17a92efc171b8af2a9f28ac17e28c9eed08f477b8be4809ba6f18b454d3.json",
+    ).unwrap())
+    .unwrap();
+    let association = record(association).unwrap();
+    assert_eq!(association["id"], "association:62069681", "{association:#}");
+    assert_eq!(association["study"], "GCST010343", "{association:#}");
+    assert!(association["exact_p_value"].is_object(), "{association:#}");
+}
+
+#[test]
+fn gnomad_variant_becomes_gnomad_population_counts() {
+    let population: biodata::GnomadPopulation = gnomad::variant::to_population(&reply(
+        "variant/round-two-population/gnomad/d961ff24ba969da4ffcae21a7b5d62a705c87e1e551baabdc14af59dbdf04b3c.json",
+    ).unwrap())
+    .unwrap()
+    .unwrap();
+    let population = record(population).unwrap();
+    assert_eq!(population["variant"], "7-50528133-T-A", "{population:#}");
+    assert_eq!(population["dataset_version"], "4.1.0", "{population:#}");
+    assert_eq!(population["exome"]["data_type"], "exomes", "{population:#}");
+    assert_eq!(
+        population["exome"]["frequency"]["allele_count"], 43,
+        "{population:#}"
+    );
+    assert!(
+        gnomad::variant::to_population(br#"{"data":{"variant":null},"errors":[]}"#).is_err(),
+        "a null variant needs gnomAD's one not-found error"
+    );
+    assert!(
+        gnomad::variant::to_population(br#"{"data":{"variant":{"variant_id":5}}}"#).is_err(),
+        "a variant gnomAD returned but the adapter refused is not a miss"
     );
 }

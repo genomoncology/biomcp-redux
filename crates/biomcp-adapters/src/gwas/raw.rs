@@ -1,8 +1,10 @@
 use crate::native_text::NativeText;
 use biodata::{FiniteNumber, Text};
 
+#[cfg(feature = "fetch")]
 use biomcp_fetch::{BadReply, Reply};
 use serde::Deserialize;
+#[cfg(feature = "fetch")]
 #[derive(Debug, Deserialize)]
 pub(super) struct Response {
     #[serde(rename = "_embedded")]
@@ -11,19 +13,23 @@ pub(super) struct Response {
     pub(super) links: Links,
     pub page: Page,
 }
+#[cfg(feature = "fetch")]
 #[derive(Debug, Deserialize)]
 pub(super) struct Embedded {
     pub associations: Vec<super::scope::Row>,
 }
+#[cfg(feature = "fetch")]
 #[derive(Debug, Deserialize)]
 pub(super) struct Links {
     #[serde(rename = "self")]
     pub(super) current: Link,
 }
+#[cfg(feature = "fetch")]
 #[derive(Debug, Deserialize)]
 pub(super) struct Link {
     pub(super) href: Text,
 }
+#[cfg(feature = "fetch")]
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub(super) struct Page {
@@ -51,7 +57,7 @@ pub(super) struct Association {
     /// Source effect alleles, never interpreted as a classification.
     pub snp_allele: Vec<EffectAllele>,
     /// Source effect alleles with a position or an HLA name.
-    pub catalog_alleles: Vec<biomcp_types::GwasCatalogAllele>,
+    pub catalog_alleles: Vec<biodata::GwasCatalogAllele>,
     /// Catalog reports statistics for a multi-SNP haplotype.
     pub multi_snp_haplotype: Option<bool>,
     /// Catalog reports statistics for an SNP-by-SNP interaction.
@@ -155,6 +161,7 @@ impl From<ReceivedEffectAllele> for EffectAllele {
     }
 }
 
+#[cfg(feature = "fetch")]
 impl Reply for Response {
     fn check(&self) -> Result<(), BadReply> {
         let rows = self
@@ -190,6 +197,7 @@ impl Reply for Response {
         Ok(())
     }
 }
+#[cfg(feature = "fetch")]
 impl Response {
     pub(super) fn identities_admitted(&self) -> bool {
         let rows = self.embedded.iter().flat_map(|page| &page.associations);

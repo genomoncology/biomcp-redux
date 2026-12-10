@@ -4,7 +4,9 @@
 //! Null is absence; filters [] is a supplied empty list, never an inferred PASS classification.
 use crate::raw::Field;
 use biodata::Text;
-use biomcp_fetch::{BadReply, Reply};
+use biomcp_decode::BadReply;
+#[cfg(feature = "fetch")]
+use biomcp_fetch::Reply;
 use serde::Deserialize;
 #[derive(Debug, Deserialize)]
 pub(super) struct Response {
@@ -91,8 +93,15 @@ pub(super) struct Group {
     /// Source allele number.
     pub(super) an: Option<Field<u64>>,
 }
+#[cfg(feature = "fetch")]
 impl Reply for Response {
     fn check(&self) -> Result<(), BadReply> {
+        self.admit()
+    }
+}
+impl Response {
+    /// Admit a found variant without errors, or the one exact not-found error.
+    pub(super) fn admit(&self) -> Result<(), BadReply> {
         // The not-found response has one exact native error; successful replies may omit errors.
         if self.data.variant.is_none() {
             if !matches!(self.errors.as_deref(), Some([error]) if error.message == "Variant not found")

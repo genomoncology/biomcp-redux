@@ -102,16 +102,22 @@ crates/biomcp-adapters/src/fda_pma/detail.rs::Records.supplement_total | the tot
 crates/biomcp-adapters/src/fda_signals/read.rs::Signals | adapter-result | seeded: an adapter result or an exposed decode row
 crates/biomcp-adapters/src/fda_withdrawals.rs::Withdrawals | adapter-result | seeded: an adapter result or an exposed decode row
 crates/biomcp-adapters/src/gnomad/mod.rs::GeneConstraint | adapter-result | seeded: an adapter result or an exposed decode row
+crates/biomcp-adapters/src/gnomad/variant.rs::Population | adapter-result | the BioData counts, joint totals and native groups read from one gnomAD reply
 crates/biomcp-adapters/src/gtr/get.rs::Accession | adapter-result | seeded: an adapter result or an exposed decode row
 crates/biomcp-adapters/src/gtr/get.rs::Accession.Historical.revision | the local snapshot revision holding the historical version: source identity
 crates/biomcp-adapters/src/gtr/get.rs::Record | adapter-result | seeded: an adapter result or an exposed decode row
 crates/biomcp-adapters/src/gtr/search.rs::Search | adapter-result | seeded: an adapter result or an exposed decode row
 crates/biomcp-adapters/src/gwas/get.rs::Rows | adapter-result | seeded: an adapter result or an exposed decode row
+crates/biomcp-adapters/src/gwas/get.rs::Rows.rejected | the number of source rows the adapter refused for naming another owner, a count BioMCP computes
 crates/biomcp-adapters/src/gwas/map.rs::Association | adapter-result | seeded: an adapter result or an exposed decode row
 crates/biomcp-adapters/src/gwas/mod.rs::Page | adapter-result | seeded: an adapter result or an exposed decode row
-crates/biomcp-adapters/src/gwas/search/traits.rs::TraitCandidate | adapter-result | seeded: an adapter result or an exposed decode row
-crates/biomcp-adapters/src/gwas/search/traits.rs::TraitMatch | adapter-result | seeded: an adapter result or an exposed decode row
+crates/biomcp-adapters/src/gwas/mod.rs::Page.received | the number of rows in the received page before identity refusals, a count BioMCP computes
+crates/biomcp-adapters/src/gwas/search/traits.rs::TraitCandidate | name-resolution | a Catalog trait name a typed trait label is compared with, read only to word a notice and offer the next search
+crates/biomcp-adapters/src/gwas/search/traits.rs::TraitCandidate.name | the Catalog trait name a typed label is compared with; it is shown only in a notice and never returned as a record
+crates/biomcp-adapters/src/gwas/search/traits.rs::TraitMatch | name-resolution | whether a typed trait label matched a Catalog name exactly, and the nearest names when it did not
+crates/biomcp-adapters/src/gwas/search/traits.rs::TraitMatch.Similar.exhaustive | whether one bounded source page held every candidate name, which BioMCP decides from the page total
 crates/biomcp-adapters/src/gwas/studies.rs::Studies | adapter-result | seeded: an adapter result or an exposed decode row
+crates/biomcp-adapters/src/gwas/studies.rs::Studies.received | the number of study rows in the received page, including refused ones, a count BioMCP computes
 crates/biomcp-adapters/src/hgnc/mod.rs::HgncBundle | adapter-result | seeded: an adapter result or an exposed decode row
 crates/biomcp-adapters/src/hpo/mod.rs::Record | adapter-result | seeded: an adapter result or an exposed decode row
 crates/biomcp-adapters/src/hpo/release.rs::Matches | adapter-result | seeded: an adapter result or an exposed decode row
@@ -389,9 +395,12 @@ crates/biomcp-types/src/gwas/response.rs::GwasAncestries | section-holder | seed
 crates/biomcp-types/src/gwas/response.rs::GwasAssociationCard | section-holder | seeded: reply card, page, section or computed aggregate
 crates/biomcp-types/src/gwas/response.rs::GwasLoci | section-holder | seeded: reply card, page, section or computed aggregate
 crates/biomcp-types/src/gwas/response.rs::GwasPage | section-holder | seeded: reply card, page, section or computed aggregate
+crates/biomcp-types/src/gwas/response.rs::GwasPage.qualifying_total | the count of associations past the p-value threshold, which BioMCP computes by walking the pages
 crates/biomcp-types/src/gwas/response.rs::GwasPageQuery | section-holder | seeded: reply card, page, section or computed aggregate
+crates/biomcp-types/src/gwas/response.rs::GwasStudy | section-holder | the gwas-study reply body: holds BioData GwasStudy under its own reply schema
 crates/biomcp-types/src/gwas/response.rs::GwasStudyPage | section-holder | seeded: reply card, page, section or computed aggregate
 crates/biomcp-types/src/gwas/response.rs::GwasStudyRow | section-holder | holds a BioData value plus a field BioMCP adds
+crates/biomcp-types/src/gwas/response.rs::GwasStudyRow.association_count | the total of a separate association count request BioMCP makes per study, an aggregate
 crates/biomcp-types/src/gwas/search.rs::GwasOrder | request | seeded: request, selector or research tool
 crates/biomcp-types/src/gwas/search.rs::GwasSearch | request | seeded: request, selector or research tool
 crates/biomcp-types/src/gwas/search.rs::SearchFields | request | seeded, not in the classification: request, selector or research tool
@@ -896,6 +905,7 @@ crates/biomcp-types/src/response/variant_normalize.rs::NormalizationResult | nam
 crates/biomcp-types/src/response/variant_normalize.rs::TranscriptFit | name-resolution | a trace of how BioMCP resolved a name
 crates/biomcp-types/src/response/variant_normalize.rs::VariantNormalization | section-holder | seeded: reply card, page, section or computed aggregate
 crates/biomcp-types/src/response/variant_population.rs::VariantGwas | section-holder | seeded: reply card, page, section or computed aggregate
+crates/biomcp-types/src/response/variant_population.rs::VariantPopulation | section-holder | holds BioData GnomadPopulation plus the joint totals in a reply section with their own state
 crates/biomcp-types/src/response/variant_population.rs::VariantPopulationResult | section-holder | seeded: reply card, page, section or computed aggregate
 crates/biomcp-types/src/response/variant_query.rs::VariantGetQuery | section-holder | seeded: reply card, page, section or computed aggregate
 crates/biomcp-types/src/response_page.rs::page! | envelope | the fields a local macro gives each type it declares

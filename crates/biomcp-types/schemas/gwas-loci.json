@@ -227,10 +227,10 @@
       "type": "object"
     },
     "Reply_GwasLocus": {
-      "description": "One native locus with independent reported genes and risk-allele text.",
+      "description": "One association locus with its risk-allele wording and author-reported genes.",
       "properties": {
         "author_reported_genes": {
-          "description": "Reported source genes; never inferred from names.",
+          "description": "Genes the study authors reported at this locus.",
           "items": {
             "$ref": "#/$defs/Reply_GwasReportedGene"
           },
@@ -245,7 +245,7 @@
               "type": "null"
             }
           ],
-          "description": "Complete source locus description."
+          "description": "Catalog's whole description of the locus, such as `Single variant`."
         },
         "source_url": {
           "anyOf": [
@@ -256,11 +256,11 @@
               "type": "null"
             }
           ],
-          "description": "Native locus self link.",
+          "description": "Catalog web address of this locus record.",
           "format": "uri"
         },
         "strongest_risk_alleles": {
-          "description": "Source strongest-risk-allele strings.",
+          "description": "Strongest risk alleles written as rsID and allele, such as `rs7329174-G`.",
           "items": {
             "$ref": "#/$defs/Reply_Text"
           },
@@ -270,17 +270,17 @@
       "type": "object"
     },
     "Reply_GwasReportedGene": {
-      "description": "Source reported gene identity, without a causal-gene interpretation.",
+      "description": "Gene the study authors reported at a locus, never inferred from names or position.",
       "properties": {
         "ensembl_ids": {
-          "description": "Exact source Ensembl identifiers.",
+          "description": "Ensembl gene accessions the Catalog attaches to the reported gene.",
           "items": {
             "$ref": "#/$defs/Reply_Text"
           },
           "type": "array"
         },
         "entrez_ids": {
-          "description": "Exact source Entrez identifiers.",
+          "description": "NCBI Entrez gene numbers the Catalog attaches to the reported gene.",
           "items": {
             "$ref": "#/$defs/Reply_Text"
           },
@@ -295,7 +295,7 @@
               "type": "null"
             }
           ],
-          "description": "Native source gene name."
+          "description": "Gene symbol the authors reported."
         }
       },
       "type": "object"

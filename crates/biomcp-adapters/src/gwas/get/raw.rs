@@ -2,8 +2,8 @@ use crate::mapped::Problems;
 use crate::native_text::NativeText;
 use crate::raw::Field;
 use biodata::Text;
+use biodata::{GwasAncestry, GwasCountry, GwasLocus, GwasReportedGene};
 use biomcp_fetch::{BadReply, Reply};
-use biomcp_types::{GwasAncestry, GwasCountry, GwasLocus, GwasReportedGene};
 use serde::Deserialize;
 #[derive(Debug, Deserialize)]
 pub(super) struct Links {
