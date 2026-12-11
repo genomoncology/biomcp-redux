@@ -1,6 +1,7 @@
 # 1457 — Family H uses BioData: clinvar and clingen variant assertions
 
-Status: OPEN.
+Status: COMPLETE.
+Landed: 5223d837029a393d2b790e053349fb35b4481762
 
 ## Outcome
 
