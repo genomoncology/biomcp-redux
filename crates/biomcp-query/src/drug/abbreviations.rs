@@ -1,5 +1,5 @@
-//! Short names a source states for a drug, measured in PubMed, to keep one that mostly names
-//! something else out of a drug search (1465, 1473).
+//! Short names a source states for a drug, measured in PubMed and openFDA, to keep one that
+//! mostly names something else out of a drug search (1465, 1473, 1476).
 //!
 //! MyChem states "ABC" for abacavir and "MPH" for methylphenidate. PubMed matches such a name as
 //! written, in every field: "ABC" is in 81,956 articles, only 546 of which also name abacavir,
@@ -19,15 +19,37 @@
 //! the sources' records are read into one list of names, so a brand and a code look alike, and
 //! the reasons call either a short name.
 //!
-//! Counts are PubMed E-utilities `esearch` totals for `"NAME"[All Fields]` (`alone`) and
+//! PubMed's counts are E-utilities `esearch` totals for `"NAME"[All Fields]` (`alone`) and
 //! `"NAME"[All Fields] AND "DRUG"[All Fields]` (`both`). The rows of 2026-12-10 are every name of
 //! two to four capital letters a finished lookup stated for the 254 drug names of the 1442 and
 //! 1451 reviews' sweeps. The rows of 2026-12-11 are every other name of two to four letters the
 //! recorded MyChem replies state, and those stated for cyclosporine, gemcitabine, ulipristal
 //! acetate, carisoprodol, tobramycin, nizatidine and clobazam (1473). A new row is measured the
 //! same way.
+//!
+//! A short name is judged where it is sent (1476). PubMed's count of articles that also name the
+//! drug misjudges a chemical formula, which authors write without spelling out the salt:
+//! "NaCl" is in 84,877 PubMed articles, only 23,070 of which also name sodium chloride, though
+//! just 6 hold it in an author's address. "KCl" fails for a second reason: 23,771 of the 54,179
+//! articles holding it hold it in an address (`"KCl"[ad]`), mostly King's College London.
+//! openFDA's drug records hold neither: every one of the 16 recalls holding "KCl" is a potassium
+//! chloride product, 14 of them never spelling out the name. So a name sent to the drug sources and FAERS ([`Corpus::Openfda`]) is judged by its
+//! openFDA rows when it has any, and by its PubMed rows otherwise; a name sent anywhere else is
+//! judged by its PubMed rows alone. Sending "KCl" or "NaCl" to PubMed as title and abstract
+//! terms would not help: `"KCl"[tiab]` is in 30,084 articles, 8,126 naming potassium chloride,
+//! and `"NaCl"[tiab]` in 84,735, 23,041 naming sodium chloride (2026-12-11).
 
-/// One short name's PubMed counts, alone and together with the drug it was measured against.
+/// Where a short name was measured, and so which searches its rows decide.
+#[derive(Clone, Copy, Debug)]
+pub(crate) enum Corpus {
+    /// PubMed ([`PUBMED`]): article, trial and pharmacogenomic searches.
+    Pubmed,
+    /// openFDA's drug records ([`OPENFDA`]): the drug sources' searches and FAERS, whose names
+    /// openFDA did not measure fall back to PubMed's rows.
+    Openfda,
+}
+
+/// One short name's counts, alone and together with the drug it was measured against.
 pub(super) struct Measured {
     pub(super) name: &'static str,
     pub(super) drug: &'static str,
@@ -44,7 +66,8 @@ const fn row(name: &'static str, drug: &'static str, alone: u32, both: u32) -> M
     }
 }
 
-pub(super) const MEASURED: &[Measured] = &[
+/// PubMed's counts, as the module comment says.
+pub(super) const PUBMED: &[Measured] = &[
     row("ABC", "abacavir", 81_956, 546),
     row("APAP", "acetaminophen", 4_515, 3_791),
     row("ASA", "aspirin", 47_392, 4_837),
@@ -145,21 +168,55 @@ pub(super) const MEASURED: &[Measured] = &[
     row("Zide", "hydrochlorothiazide", 271, 3),
 ];
 
-/// Why a source-stated name is left out as a short name, or `None` when it is none or PubMed
-/// measured it mostly naming a drug whose name is among `stated` (lowercase names).
+/// openFDA's counts, measured 2026-12-11 (1476) in the fields each drug search sends a name to:
+/// recalls (`product_description`, `openfda.brand_name`, `openfda.generic_name`), labels
+/// (`openfda.brand_name`, `openfda.generic_name`), Drugs@FDA (`products.brand_name`,
+/// `products.active_ingredients.name`) and FAERS (`patient.drug.openfda.generic_name`,
+/// `patient.drug.openfda.brand_name`, `patient.drug.medicinalproduct`). `alone` counts the
+/// records holding the name; `both` those in which it stands for the drug. Recalls and labels were
+/// read one by one; a FAERS report counts when openFDA's harmonized fields, its medicinal
+/// product or its active substance name the drug, a lower bound.
+///
+/// - "KCl": 16 recalls, all potassium chloride products (2 spell out the name); no label or
+///   Drugs@FDA record; 5,788 FAERS reports, 4,114 naming potassium chloride.
+/// - "NaCl": 85 recalls, all with sodium chloride as an ingredient or diluent (4 spell out the
+///   name); 2 labels, both saline; no Drugs@FDA record; 78,073 FAERS reports, 77,346 naming
+///   sodium chloride.
+///
+/// Neither is in EMA's medicines file or the FDA safety communications. A label search reaches
+/// label text only when no name of its group names a label, and 312 labels name potassium
+/// chloride and 469 sodium chloride.
+pub(super) const OPENFDA: &[Measured] = &[
+    row("KCl", "potassium chloride", 16 + 5_788, 16 + 4_114),
+    row("NaCl", "sodium chloride", 85 + 2 + 78_073, 85 + 2 + 77_346),
+];
+
+/// Why a source-stated name sent to `corpus`'s searches is left out as a short name, or `None`
+/// when it is none or was measured mostly naming a drug whose name is among `stated` (lowercase
+/// names).
 pub(super) fn left_out(
     name: &str,
     stated: &std::collections::BTreeSet<String>,
+    corpus: Corpus,
 ) -> Option<&'static str> {
     let short = (2..=4).contains(&name.len()) && name.bytes().all(|b| b.is_ascii_alphabetic());
     if !short {
         return None;
     }
     // A row measured against another drug says nothing about this one.
-    let measured: Vec<_> = MEASURED
-        .iter()
-        .filter(|row| row.name.eq_ignore_ascii_case(name) && stated.contains(row.drug))
-        .collect();
+    let rows = |table: &'static [Measured]| -> Vec<&'static Measured> {
+        table
+            .iter()
+            .filter(|row| row.name.eq_ignore_ascii_case(name) && stated.contains(row.drug))
+            .collect()
+    };
+    let mut measured = match corpus {
+        Corpus::Openfda => rows(OPENFDA),
+        Corpus::Pubmed => Vec::new(),
+    };
+    if measured.is_empty() {
+        measured = rows(PUBMED);
+    }
     if measured.is_empty() {
         Some("unmeasured short name")
     } else if measured

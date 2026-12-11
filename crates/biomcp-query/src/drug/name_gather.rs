@@ -1,5 +1,5 @@
 //! Gather drug names for searches that widen multiple typed names.
-use super::name_fit::openfda;
+use super::name_fit::{Corpus, openfda};
 use super::search_names::{Resolved, UNFINISHED, bounded, record_evidence, resolve, stated};
 use crate::{Ctx, Outcome, status};
 use biodata::Text;
@@ -44,7 +44,7 @@ pub(crate) fn gather<'a, 'q>(
                 input,
                 &mut out,
                 lookup,
-                openfda,
+                (openfda, Corpus::Openfda),
                 Molecules::ReadByCaller,
             );
             failed |= found.failed;
@@ -113,7 +113,14 @@ fn molecule_names<'a>(
             ..Resolved::default()
         };
     }
-    let mut more = resolve(cx, molecule, out, lookup, openfda, Molecules::ReadByCaller);
+    let mut more = resolve(
+        cx,
+        molecule,
+        out,
+        lookup,
+        (openfda, Corpus::Openfda),
+        Molecules::ReadByCaller,
+    );
     if more.failed {
         more.unsettled = Some(if lookup.remaining().is_zero() {
             super::search_names::GUESSED

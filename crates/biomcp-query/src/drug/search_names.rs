@@ -1,8 +1,8 @@
 //! Resolve one typed drug name to the names its sources state, for trial and article search.
 use super::name_fit::capped;
 pub(crate) use super::name_fit::{
-    Fit, alternatives, any, one_request_each, pubmed_alternatives, ranked_terms, refused, rejected,
-    typed_search,
+    Corpus, Fit, alternatives, any, one_request_each, pubmed_alternatives, ranked_terms, refused,
+    rejected, typed_search,
 };
 pub(crate) use super::name_gather::{Molecules, gather, salt_base, unfinished, unfinished_lookup};
 use super::name_gather::{fallback_molecules, unexpanded};
@@ -74,7 +74,8 @@ pub(crate) fn bounded<'a, T>(
 /// ChEMBL's records are read from MyChem's copy of ChEMBL, in one request of a fraction of a
 /// second, where ChEMBL's own API takes two searches and a molecule read of seconds each, and
 /// stalls for whole lookups when it is unwell. They are not read for a name MyChem has no row for.
-/// `fit` says which names the searching provider can take, and why it cannot take the others.
+/// `provider` says which names the searching provider can take, why it cannot take the others,
+/// and where its short names were measured.
 /// Failed name reads are listed as skipped. The caller decides whether an unfinished lookup
 /// leaves its search incomplete.
 #[expect(
@@ -86,7 +87,7 @@ pub(crate) fn resolve<'a>(
     input: &Text,
     out: &mut Outcome,
     deadline: &mut Deadline<'a>,
-    fit: Fit,
+    provider: (Fit, Corpus),
     molecules: Molecules,
 ) -> Resolved {
     let mut ambiguous = None;
@@ -146,7 +147,7 @@ pub(crate) fn resolve<'a>(
                 let guessed = guessed.or(disabled).or(unread);
                 let names = fallback_molecules(names, &preferred, guessed, molecules);
                 let ranked = (preferred.as_slice(), official.as_slice());
-                let kept = capped(names, ranked, input, cx.drug_name_limit, fit);
+                let kept = capped(names, ranked, input, cx.drug_name_limit, provider);
                 let mut message = kept.message(source.source(), &record);
                 message.push_str(&super::resolver::guess_note(guessed));
                 let mut listed = kept.names.clone();
@@ -553,7 +554,14 @@ pub(crate) fn article<'a>(
         .drug_name_input()
         .map_or_else(Resolved::default, |input| {
             bounded(cx, deadline, |lookup| {
-                resolve(cx, input, out, lookup, any, Molecules::Added)
+                resolve(
+                    cx,
+                    input,
+                    out,
+                    lookup,
+                    (any, Corpus::Pubmed),
+                    Molecules::Added,
+                )
             })
         })
 }

@@ -47,7 +47,7 @@ pub(super) fn widen<'a>(
             drug,
             &mut lookups,
             lookup,
-            search_names::any,
+            (search_names::any, search_names::Corpus::Pubmed),
             search_names::Molecules::ReadByCaller,
         )
     });

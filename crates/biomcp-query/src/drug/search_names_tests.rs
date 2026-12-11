@@ -85,7 +85,10 @@ fn sweep(molecule: &serde_json::Value) -> Result<Vec<String>, Box<dyn std::error
         ranked,
         &input,
         usize::MAX,
-        super::search_names::any,
+        (
+            super::search_names::any,
+            super::search_names::Corpus::Pubmed,
+        ),
     )
     .names;
     let kept = stated(kept);

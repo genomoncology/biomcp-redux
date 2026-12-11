@@ -2,6 +2,8 @@
 use biodata::Text;
 use biomcp_types::SearchName;
 
+pub(crate) use super::abbreviations::Corpus;
+
 /// Most official names one search keeps past the name limit, so one OR group stays bounded.
 const OFFICIAL_NAME_CEILING: usize = 10;
 
@@ -87,14 +89,15 @@ pub(super) fn unusable(name: &str) -> Option<&'static str> {
         .or_else(|| fragment(name))
 }
 
-/// Why a source-stated name means mostly something else in every provider: a common word or an
-/// abbreviation PubMed did not measure mostly naming the drug ([`super::abbreviations`], 1465).
-/// A record's own main or official name stays, as the typed name does, so water's own record
-/// keeps "water".
+/// Why a source-stated name means mostly something else where it is sent: a common word, or a
+/// short name of two to four letters not measured mostly naming the drug in the searched
+/// provider's corpus ([`super::abbreviations`], 1465, 1473, 1476). A record's own main or
+/// official name stays, as the typed name does, so water's own record keeps "water".
 fn other_meaning(
     name: &Text,
     (preferred, official): (&[String], &[String]),
     stated: &std::collections::BTreeSet<String>,
+    corpus: Corpus,
 ) -> Option<&'static str> {
     let own = preferred
         .iter()
@@ -103,7 +106,7 @@ fn other_meaning(
     if own {
         return None;
     }
-    common_word(name).or_else(|| super::abbreviations::left_out(name.as_str(), stated))
+    common_word(name).or_else(|| super::abbreviations::left_out(name.as_str(), stated, corpus))
 }
 
 /// A stated name that is one common English word, such as ChEMBL's trade name "Choice" for
@@ -217,13 +220,14 @@ impl Capped {
 
 /// One spelling per name, the typed one kept when the provider can take it. Official names
 /// pass the limit up to [`OFFICIAL_NAME_CEILING`]; the record's preferred names rank next and then the shortest, so the same
-/// drug keeps the same names whichever of them was typed.
+/// drug keeps the same names whichever of them was typed. `corpus` says where the provider's
+/// short names were measured.
 pub(crate) fn capped(
     names: Vec<Text>,
     (preferred, official): (&[String], &[String]),
     input: &Text,
     limit: usize,
-    fit: Fit,
+    (fit, corpus): (Fit, Corpus),
 ) -> Capped {
     let mut seen = std::collections::BTreeSet::new();
     let mut unfit = Vec::new();
@@ -238,7 +242,7 @@ pub(crate) fn capped(
             let label = if name == input {
                 None
             } else {
-                unusable(name.as_str()).or_else(|| other_meaning(name, own, &stated))
+                unusable(name.as_str()).or_else(|| other_meaning(name, own, &stated, corpus))
             };
             match label.or_else(|| fit(name.as_str())) {
                 Some(reason) => {

@@ -1,8 +1,13 @@
-//! The short name rule's branches (1465, 1473). Inside test: each branch needs a drug record
+//! The short name rule's branches (1465, 1473, 1476). Inside test: each branch needs a drug record
 //! stating such a name, and recording one per branch costs more than the rule; the saved case
 //! `article/search/abbreviation-name` proves the rule from the command.
-use super::abbreviations::{MEASURED, left_out};
+use super::abbreviations::{Corpus, OPENFDA, PUBMED, left_out as judged};
 use std::collections::BTreeSet;
+
+/// The rule as article searches apply it.
+fn left_out(name: &str, stated: &BTreeSet<String>) -> Option<&'static str> {
+    judged(name, stated, Corpus::Pubmed)
+}
 
 fn stated(names: &[&str]) -> BTreeSet<String> {
     names.iter().map(|name| (*name).to_owned()).collect()
@@ -79,17 +84,59 @@ fn longer_names_and_names_with_other_marks_are_not_short_names() {
 }
 
 #[test]
+fn a_formula_is_judged_in_openfda_where_it_is_sent_there() {
+    let potassium = stated(&["potassium chloride", "kcl", "klor-con"]);
+    assert_eq!(
+        judged("KCl", &potassium, Corpus::Openfda),
+        None,
+        "all 16 recalls holding KCl are potassium chloride products"
+    );
+    assert_eq!(
+        judged("KCl", &potassium, Corpus::Pubmed),
+        Some("short name mostly of other things"),
+        "8,145 of 54,179 PubMed articles holding KCl name potassium chloride"
+    );
+    let sodium = stated(&["sodium chloride", "nacl"]);
+    assert_eq!(judged("NACL", &sodium, Corpus::Openfda), None);
+    assert_eq!(
+        judged("NaCl", &sodium, Corpus::Pubmed),
+        Some("short name mostly of other things")
+    );
+}
+
+#[test]
+fn a_name_openfda_did_not_measure_is_judged_by_pubmed() {
+    let abacavir = stated(&["abacavir", "abc"]);
+    assert_eq!(
+        judged("ABC", &abacavir, Corpus::Openfda),
+        Some("short name mostly of other things")
+    );
+    let methotrexate = stated(&["methotrexate", "mtx"]);
+    assert_eq!(judged("MTX", &methotrexate, Corpus::Openfda), None);
+    // The KCl row was measured against potassium chloride, so it does not keep KCl elsewhere.
+    let other = stated(&["potassium citrate", "kcl"]);
+    assert_eq!(
+        judged("KCl", &other, Corpus::Openfda),
+        Some("unmeasured short name")
+    );
+}
+
+#[test]
 fn every_row_is_a_short_name_the_rule_reads() {
     let mut seen = BTreeSet::new();
-    for row in MEASURED {
+    let tables = [("PubMed", PUBMED), ("openFDA", OPENFDA)];
+    for (table, row) in tables
+        .into_iter()
+        .flat_map(|(table, rows)| rows.iter().map(move |row| (table, row)))
+    {
         let name = row.name;
         assert!(
             (2..=4).contains(&name.len()) && name.bytes().all(|b| b.is_ascii_alphabetic()),
             "{name} is a row the rule never reads"
         );
         assert!(
-            seen.insert((name.to_ascii_lowercase(), row.drug)),
-            "{name} twice"
+            seen.insert((table, name.to_ascii_lowercase(), row.drug)),
+            "{name} twice in {table}"
         );
         assert!(
             row.both <= row.alone,
