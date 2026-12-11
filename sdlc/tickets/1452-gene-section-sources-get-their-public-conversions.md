@@ -25,3 +25,7 @@ The BioData move decision (`sdlc/decisions/2026-12-09-finish-the-biodata-move-fo
 ## Widened 2026-12-10
 
 Families L and M (drug identity and drug regulatory records, tickets 1461 and 1462) also deferred their conversion functions (question 867); add one public conversion per drug source the same way.
+
+## Widened 2026-12-10 (second)
+
+Family L's seven publisher-value fields left on the l_drug_identity pending list by 1461's review (DrugLabel.recent_major_changes, DrugLabel.sections, DrugLabelText.heading, LabelVersionMatch.heading, SubsectionPage.Ambiguous.0, DrugLevelCount.level, DrugRecords.version) move to BioData records here, bringing that list to 0.
