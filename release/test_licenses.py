@@ -58,6 +58,13 @@ def wheel_fixture(directory, tag):
 
 
 class Licensing(unittest.TestCase):
+    def test_project_license_names_the_company_and_keeps_the_mit_terms(self):
+        title, blank, holder, terms = LICENSE.split(b'\n', 3)
+        self.assertEqual((title, blank), (b'MIT License', b''))
+        self.assertEqual(holder, b'Copyright (c) 2025-2026 GenomOncology, LLC')
+        self.assertEqual(hashlib.sha256(terms).hexdigest(),
+                         '21a76c19ae398e37fc00bca26e6850feee362e8188f8507ad44a53475ee62c33')
+
     def test_generation_excludes_dependencies_that_do_not_ship(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)

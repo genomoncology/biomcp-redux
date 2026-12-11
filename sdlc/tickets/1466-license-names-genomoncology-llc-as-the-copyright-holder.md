@@ -1,6 +1,7 @@
 # 1466 — LICENSE names GenomOncology, LLC as the copyright holder
 
-Status: OPEN.
+Status: COMPLETE.
+Landed: 014e3e19dc0140b75f7385e1f73518d12b45278c
 
 ## Outcome
 
