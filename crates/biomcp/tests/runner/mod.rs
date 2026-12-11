@@ -172,6 +172,7 @@ use std::{fs, path::Path, sync::Arc};
 
 mod case_data;
 use case_data::{Case, Step, collect, read_case};
+mod case_roots;
 mod sequence;
 use sequence::run_sequence;
 
@@ -269,21 +270,36 @@ fn run_loaded_case(
                 .map_err(|error| format!("{}; step {}: {error}", case.story, index + 1))
         })
         .collect::<Result<Vec<_>, _>>()?;
-    let mut environment = launch::Environment::new().map_err(|error| error.to_string())?;
+    let reusable = case_roots::reusable(&case);
+    let root = case_roots::lease(reusable).map_err(|error| error.to_string())?;
+    let mut environment = launch::Environment::with_root(root);
     if let Some(owner) = replay_owner {
         environment = environment.with_replay_owner(owner);
     }
+    let value = run_steps(&case, &environment, &expectations, registry)?;
+    if reusable {
+        case_roots::release(environment.into_root());
+    }
+    Ok(value)
+}
+
+fn run_steps(
+    case: &Case,
+    environment: &launch::Environment,
+    expectations: &[assertions::Expectations<'_>],
+    registry: &schema::Registry,
+) -> Result<Value, String> {
     environment
-        .case_config(&case)
+        .case_config(case)
         .map_err(|error| error.to_string())?;
-    let replay = response_cases::replay(&environment, case.replay.as_deref(), case.cache_acquired)?;
+    let replay = response_cases::replay(environment, case.replay.as_deref(), case.cache_acquired)?;
     let mut previous = None;
-    for (index, (step, expectations)) in case.steps.iter().zip(&expectations).enumerate() {
+    for (index, (step, expectations)) in case.steps.iter().zip(expectations).enumerate() {
         transcript::case_step(index);
         previous = Some(
             run_sequence(
                 step,
-                &environment,
+                environment,
                 expectations,
                 registry,
                 replay.as_deref(),

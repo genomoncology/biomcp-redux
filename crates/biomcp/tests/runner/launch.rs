@@ -3,6 +3,9 @@ use std::{fs, io, path::Path, sync::Arc};
 use biomcp_test_support::environment as child_environment;
 pub(super) use child_environment::ENV_PATHS;
 
+/// The folder in a case's root that its replay and offline steps pass as `--case-cache`.
+pub(super) const CASE_CACHE: &str = "case-cache";
+
 #[derive(Clone, Debug)]
 pub(super) struct Environment {
     root: Arc<tempfile::TempDir>,
@@ -13,13 +16,22 @@ pub(super) struct Environment {
 
 impl Environment {
     pub(super) fn new() -> io::Result<Self> {
-        let root = child_environment::new()?;
-        Ok(Self {
-            root: Arc::new(root),
+        Ok(Self::with_root(Arc::new(child_environment::new()?)))
+    }
+
+    /// An environment in a root the caller chose, such as a reused replay root.
+    pub(super) fn with_root(root: Arc<tempfile::TempDir>) -> Self {
+        Self {
+            root,
             selected_executable: None,
             replay_owner: None,
             transcript: super::transcript::current(),
-        })
+        }
+    }
+
+    /// Give the root back, still shared if any clone of this environment remains.
+    pub(super) fn into_root(self) -> Arc<tempfile::TempDir> {
+        self.root
     }
 
     tool_only! {
@@ -65,14 +77,14 @@ impl Environment {
             vec![
                 "--offline".into(),
                 "--case-cache".into(),
-                self.root.path().join("case-cache").to_string_lossy().into(),
+                self.root.path().join(CASE_CACHE).to_string_lossy().into(),
             ]
         } else if let Some(replay) = replay {
             vec![
                 "--replay".into(),
                 replay.to_string_lossy().into(),
                 "--case-cache".into(),
-                self.root.path().join("case-cache").to_string_lossy().into(),
+                self.root.path().join(CASE_CACHE).to_string_lossy().into(),
             ]
         } else {
             Vec::new()

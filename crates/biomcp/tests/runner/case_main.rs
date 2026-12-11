@@ -19,7 +19,7 @@ pub(crate) fn main(args: Vec<String>) -> ExitCode {
                 );
                 return ExitCode::FAILURE;
             }
-            libtest_mimic::run(&arguments, trials).exit_code()
+            runner::case_roots::scope(|| libtest_mimic::run(&arguments, trials)).exit_code()
         }
         Err(error) => {
             use std::io::Write;
