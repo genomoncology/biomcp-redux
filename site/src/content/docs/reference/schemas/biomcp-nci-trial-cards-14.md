@@ -1,18 +1,18 @@
 ---
-title: Reply of biomcp get trial (biomcp.nci-trial-cards/13)
+title: Reply of biomcp get trial (biomcp.nci-trial-cards/14)
 description: "The JSON reply BioMCP 1.0.0 prints for biomcp get trial: the
-  fields of schema biomcp.nci-trial-cards/13."
-goal: "Parse the biomcp.nci-trial-cards/13 reply: see what each field means."
+  fields of schema biomcp.nci-trial-cards/14."
+goal: "Parse the biomcp.nci-trial-cards/14 reply: see what each field means."
 reader: A developer or agent parsing BioMCP JSON
 sidebar:
-  label: biomcp.nci-trial-cards/13
+  label: biomcp.nci-trial-cards/14
 kind: reference
-verified: 2026-12-10
+verified: 2026-12-11
 ---
 
-BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp get trial`](/reference/commands/get-trial/) replies with `schema` set to `biomcp.nci-trial-cards/13`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
+BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp get trial`](/reference/commands/get-trial/) replies with `schema` set to `biomcp.nci-trial-cards/14`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
 
-`biomcp schema biomcp.nci-trial-cards/13` prints the full JSON Schema.
+`biomcp schema biomcp.nci-trial-cards/14` prints the full JSON Schema.
 
 ## Fields
 

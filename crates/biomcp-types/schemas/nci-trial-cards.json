@@ -298,17 +298,6 @@
             "null"
           ]
         },
-        "brief_summary": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Reply_Markdown"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "Whole brief summary, preserving whitespace."
-        },
         "completion": {
           "anyOf": [
             {
@@ -318,14 +307,7 @@
               "type": "null"
             }
           ],
-          "description": "Source completion date, when present."
-        },
-        "conditions": {
-          "description": "All registered condition names.",
-          "items": {
-            "type": "string"
-          },
-          "type": "array"
+          "description": "Source completion date, when present. NCI fills it only on get trial; its search rows leave it out."
         },
         "diseases": {
           "$ref": "#/$defs/Reply_TrialRecords_TrialDiseaseRef",
@@ -334,13 +316,6 @@
         "id": {
           "$ref": "#/$defs/Reply_Identifier_Text",
           "description": "Primary identifier in the publisher's registry."
-        },
-        "interventions": {
-          "description": "All registered intervention names.",
-          "items": {
-            "type": "string"
-          },
-          "type": "array"
         },
         "matched_biomarkers": {
           "description": "Entries with the exact searched biomarker code, preserving source order and native fields.",
@@ -383,17 +358,6 @@
           },
           "type": "array"
         },
-        "primary_completion": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Reply_TrialDate"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "Source primary completion date, when present."
-        },
         "primary_purpose": {
           "description": "Primary purpose of the study as the registry spells it, such as TREATMENT. NCI fills it only on get trial; its search rows leave it out.",
           "type": [
@@ -411,13 +375,6 @@
             "null"
           ]
         },
-        "sponsor": {
-          "description": "Lead sponsor as registered.",
-          "type": [
-            "string",
-            "null"
-          ]
-        },
         "start": {
           "anyOf": [
             {
@@ -427,7 +384,7 @@
               "type": "null"
             }
           ],
-          "description": "Source start date, when present."
+          "description": "Source start date, when present. NCI fills it only on get trial; its search rows leave it out."
         },
         "status": {
           "description": "Exact overall status spelling reported by the registry.",
@@ -437,7 +394,7 @@
           ]
         },
         "study_type": {
-          "description": "Exact study type spelling reported by the registry.",
+          "description": "Exact study type spelling reported by the registry. NCI fills it only on get trial; its search rows leave it out.",
           "type": [
             "string",
             "null"
@@ -452,7 +409,7 @@
               "type": "null"
             }
           ],
-          "description": "Native short summary, only on exact retrieval."
+          "description": "Native short summary: the brief summary's first characters. NCI fills it only on get trial; its search rows leave it out."
         },
         "title": {
           "description": "Source brief title, absent when missing or rejected.",
@@ -460,28 +417,6 @@
             "string",
             "null"
           ]
-        },
-        "updated": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Reply_PartialDate"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "Last posted registry update, absent when missing or rejected."
-        },
-        "updated_kind": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Reply_TrialDateKind"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "Qualifier attached to the posted update date when the registry supplies one."
         },
         "url": {
           "description": "Canonical publisher record URL, when available.",
@@ -3053,7 +2988,7 @@
       "type": "object"
     }
   },
-  "$id": "biomcp.nci-trial-cards/13",
+  "$id": "biomcp.nci-trial-cards/14",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "description": "One versioned command response; schema identity comes only from its body type.\nJSON readers ignore unknown fields and unknown growable enum values within a major.",
   "properties": {
@@ -3130,7 +3065,7 @@
       "description": "Answer when available."
     },
     "schema": {
-      "const": "biomcp.nci-trial-cards/13",
+      "const": "biomcp.nci-trial-cards/14",
       "type": "string"
     },
     "sources": {

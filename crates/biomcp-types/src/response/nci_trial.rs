@@ -4,7 +4,7 @@ use serde::{Deserialize, Serialize};
 /// NCI trial card without registry status or phase coercion.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
-#[cfg_attr(feature = "schema", schemars(transform = registry_only))]
+#[cfg_attr(feature = "schema", schemars(transform = nci_fills))]
 pub struct NciTrial {
     /// Registry identity and native protocol values.
     #[serde(flatten)]
@@ -18,39 +18,53 @@ pub struct NciTrial {
     /// Entries with the exact searched biomarker code, preserving source order and native fields.
     #[serde(default, skip_serializing_if = "<[_]>::is_empty")]
     pub matched_biomarkers: Box<[biodata::TrialBiomarker]>,
-    /// Native short summary, only on exact retrieval.
+    /// Native short summary: the brief summary's first characters.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub summary: Option<crate::NciTextPage>,
     /// Publisher-provided disease concepts in source order.
     pub diseases: crate::TrialRecords<biodata::TrialDiseaseRef>,
 }
 impl NciTrial {
-    /// Protocol text NCI fills only on `get trial`: search requests only its row fields, so search
-    /// rows never carry these and search help does not list them.
-    pub const GET_ONLY: [&'static str; 4] = [
+    /// Fields NCI fills only on `get trial`: search requests only its row fields, so search rows
+    /// never carry these and search help does not list them.
+    pub const GET_ONLY: [&'static str; 8] = [
         "acronym",
         "official_title",
         "primary_purpose",
         "why_stopped",
+        "start",
+        "completion",
+        "study_type",
+        "summary",
     ];
 }
-/// Protocol values NCI's trial reply does not carry: it has no results flag, enrollment count,
-/// results-posted date or update-date qualifier, so its rows do not list them.
+/// Protocol fields no NCI row fills, so its schemas do not list them. NCI's trial reply has no
+/// results flag, enrollment count, results-posted date, primary completion date, last-update
+/// date or its qualifiers, and no sponsor (its lead organization is a different role). Its cards
+/// carry the brief summary, conditions and interventions as `summary`, `diseases` and the
+/// arms section instead.
 #[cfg(feature = "schema")]
-const REGISTRY_ONLY: [&str; 4] = [
+const NEVER_FILLED: [&str; 11] = [
     "has_results",
     "enrollment",
     "results_first_posted",
     "updated_unlisted_kind",
+    "sponsor",
+    "primary_completion",
+    "updated",
+    "updated_kind",
+    "brief_summary",
+    "conditions",
+    "interventions",
 ];
 
 #[cfg(feature = "schema")]
-fn registry_only(schema: &mut schemars::Schema) {
+fn nci_fills(schema: &mut schemars::Schema) {
     if let Some(properties) = schema
         .get_mut("properties")
         .and_then(|properties| properties.as_object_mut())
     {
-        properties.retain(|name, _| !REGISTRY_ONLY.contains(&name.as_str()));
+        properties.retain(|name, _| !NEVER_FILLED.contains(&name.as_str()));
         for name in NciTrial::GET_ONLY {
             let Some(description) = properties
                 .get_mut(name)
@@ -88,7 +102,7 @@ pub struct NciTrialPage {
     pub attribution: Box<str>,
 }
 impl super::ResponseBody for NciTrialPage {
-    const SCHEMA: &'static str = "biomcp.nci-trial-page/15";
+    const SCHEMA: &'static str = "biomcp.nci-trial-page/16";
     type Query = TrialSearch;
 }
 /// Independent exact NCI answers in caller order.
@@ -102,7 +116,7 @@ pub struct NciTrialCards {
     pub attribution: Box<str>,
 }
 impl super::ResponseBody for NciTrialCards {
-    const SCHEMA: &'static str = "biomcp.nci-trial-cards/13";
+    const SCHEMA: &'static str = "biomcp.nci-trial-cards/14";
     type Query = TrialGet;
 }
 /// An exact NCI card and its source state.

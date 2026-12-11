@@ -3126,28 +3126,21 @@ NCI trial card without registry status or phase coercion.
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `acronym` | string or null | Short name or acronym the registry lists for the study. NCI fills it only on get trial; its search rows leave it out. Optional. |
-| `brief_summary` | [Reply_Markdown](#reply_markdown) or null | Whole brief summary, preserving whitespace. Optional. |
-| `completion` | [Reply_TrialDate](#reply_trialdate) or null | Source completion date, when present. Optional. |
-| `conditions` | list of string | All registered condition names. Optional. |
+| `completion` | [Reply_TrialDate](#reply_trialdate) or null | Source completion date, when present. NCI fills it only on get trial; its search rows leave it out. Optional. |
 | `diseases` | [Reply_TrialRecords_TrialDiseaseRef](#reply_trialrecords_trialdiseaseref) | Publisher-provided disease concepts in source order. |
 | `id` | [Reply_Identifier_Text](#reply_identifier_text) | Primary identifier in the publisher's registry. |
-| `interventions` | list of string | All registered intervention names. Optional. |
 | `matched_biomarkers` | list of [Reply_TrialBiomarker](#reply_trialbiomarker) | Entries with the exact searched biomarker code, preserving source order and native fields. Optional. |
 | `matched_site` | [Reply_TrialSiteSummary](#reply_trialsitesummary) or null | First site with an exact case-insensitive organization name, in source order. Optional. |
 | `matching_sites` | integer or null | Number of sites with that name, without deduplication; present only for facility searches. Optional. |
 | `official_title` | string or null | Official protocol title the registry lists. NCI fills it only on get trial; its search rows leave it out. Optional. |
 | `phases` | list of string | Exact phase spellings reported by the registry. Optional. |
-| `primary_completion` | [Reply_TrialDate](#reply_trialdate) or null | Source primary completion date, when present. Optional. |
 | `primary_purpose` | string or null | Primary purpose of the study as the registry spells it, such as TREATMENT. NCI fills it only on get trial; its search rows leave it out. Optional. |
 | `secondary_ids` | list of [Reply_TrialIdentifier](#reply_trialidentifier) or null | Additional identifiers in source order. An empty list records that the source<br />gave none. An absent field means the identifiers were omitted or unavailable. Optional. |
-| `sponsor` | string or null | Lead sponsor as registered. Optional. |
-| `start` | [Reply_TrialDate](#reply_trialdate) or null | Source start date, when present. Optional. |
+| `start` | [Reply_TrialDate](#reply_trialdate) or null | Source start date, when present. NCI fills it only on get trial; its search rows leave it out. Optional. |
 | `status` | string or null | Exact overall status spelling reported by the registry. Optional. |
-| `study_type` | string or null | Exact study type spelling reported by the registry. Optional. |
-| `summary` | [Reply_NciTextPage](#reply_ncitextpage) or null | Native short summary, only on exact retrieval. Optional. |
+| `study_type` | string or null | Exact study type spelling reported by the registry. NCI fills it only on get trial; its search rows leave it out. Optional. |
+| `summary` | [Reply_NciTextPage](#reply_ncitextpage) or null | Native short summary: the brief summary's first characters. NCI fills it only on get trial; its search rows leave it out. Optional. |
 | `title` | string or null | Source brief title, absent when missing or rejected. Optional. |
-| `updated` | [Reply_PartialDate](#reply_partialdate) or null | Last posted registry update, absent when missing or rejected. Optional. |
-| `updated_kind` | [Reply_TrialDateKind](#reply_trialdatekind) or null | Qualifier attached to the posted update date when the registry supplies one. Optional. |
 | `url` | string or null | Canonical publisher record URL, when available. Optional. |
 | `why_stopped` | string or null | The registry's own reason the study stopped early, absent when it gives none. NCI fills it only on get trial; its search rows leave it out. Optional. |
 

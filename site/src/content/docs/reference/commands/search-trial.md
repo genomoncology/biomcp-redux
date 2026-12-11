@@ -92,7 +92,7 @@ biomcp search trial --condition melanoma --condition 'lung cancer' \
 
 ## Reply
 
-The reply is one JSON object. Its schema is one of [`biomcp.nci-trial-page/15`](/reference/schemas/biomcp-nci-trial-page-15/), [`biomcp.trial-page/19`](/reference/schemas/biomcp-trial-page-19/), whose page lists its fields.
+The reply is one JSON object. Its schema is one of [`biomcp.nci-trial-page/16`](/reference/schemas/biomcp-nci-trial-page-16/), [`biomcp.trial-page/19`](/reference/schemas/biomcp-trial-page-19/), whose page lists its fields.
 
 ## Next
 

@@ -19,8 +19,6 @@
 /collaborators
 /collaborators/*/functional_role
 /collaborators/*/name
-/completion_date
-/completion_date_type_code
 /ctep_id
 /current_trial_status_date
 /dcp_id
@@ -77,15 +75,12 @@
 /sites/*/org_va
 /sites/*/recruitment_status
 /sites/*/recruitment_status_date
-/start_date
-/start_date_type_code
 /status_history
 /status_history/*/status
 /status_history/*/status_date
 /study_model_code
 /study_model_other_text
 /study_population_description
-/study_protocol_type
 /study_source
 /study_subtype_code
 /why_study_stopped

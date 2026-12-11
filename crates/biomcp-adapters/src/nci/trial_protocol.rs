@@ -1,9 +1,13 @@
 //! Share the protocol fields that NCI supplies.
 use crate::{
     mapped::Problems,
+    raw::Field,
     registry::records::{RecordKind, record_url},
 };
-use biodata::{Identifier, Markdown, TrialIdentifier, TrialProtocol, TrialProtocolSummary};
+use biodata::{
+    Identifier, Markdown, PartialDate, TrialDate, TrialIdentifier, TrialProtocol,
+    TrialProtocolSummary,
+};
 use biomcp_types::{NciArmRecord, Problem, ProblemCode, Source};
 
 pub(super) fn protocol(
@@ -13,6 +17,53 @@ pub(super) fn protocol(
     arms: &[NciArmRecord],
     summary_text: Option<&str>,
 ) -> TrialProtocol {
+    let summary = summary(row, problems);
+    TrialProtocol {
+        id: Identifier::new(biodata::text!("nci"), row.nci_id.clone()),
+        summary,
+        secondary_ids: Some(
+            row.nct_id
+                .into_iter()
+                .map(|id| TrialIdentifier::new(id.into(), None))
+                .collect(),
+        ),
+        study_type: native(
+            problems,
+            "study_protocol_type",
+            row.study_protocol_type.take(),
+        ),
+        enrollment: None,
+        conditions: diseases
+            .iter()
+            .filter_map(|disease| disease.name.as_ref().map(|name| name.as_str().into()))
+            .collect(),
+        interventions: arms
+            .iter()
+            .filter_map(|arm| match arm {
+                NciArmRecord::Intervention { data, .. } => {
+                    data.name.as_ref().map(|name| name.as_str().into())
+                }
+                NciArmRecord::Arm { .. } => None,
+            })
+            .collect(),
+        completion: date(
+            problems,
+            ("completion_date", row.completion_date.take()),
+            (
+                "completion_date_type_code",
+                row.completion_date_type_code.take(),
+            ),
+        ),
+        updated_kind: None,
+        updated_unlisted_kind: None,
+        results_first_posted: None,
+        brief_summary: problems.optional("brief_summary", summary_text.map(Markdown::new)),
+    }
+}
+
+/// The row values NCI states. Its trial record names no sponsor (its lead organization is a
+/// different role), no primary completion date and no last-update date, so those stay empty.
+fn summary(row: &mut super::trial_raw::Trial, problems: &mut Problems) -> TrialProtocolSummary {
     let phase = problems.field("phase", row.phase.take());
     // A phase outside NCI's published list is kept as sent and named as unknown.
     if phase
@@ -26,8 +77,7 @@ pub(super) fn protocol(
             code: ProblemCode::ValueUnknown,
         });
     }
-    let id = Identifier::new(biodata::text!("nci"), row.nci_id.clone());
-    let summary = TrialProtocolSummary {
+    TrialProtocolSummary {
         title: problems
             .source_field("brief_title", row.brief_title.take())
             .map(|text| text.as_str().into()),
@@ -43,41 +93,15 @@ pub(super) fn protocol(
             .collect(),
         primary_purpose: native(problems, "primary_purpose", row.primary_purpose.take()),
         sponsor: None,
-        start: None,
+        start: date(
+            problems,
+            ("start_date", row.start_date.take()),
+            ("start_date_type_code", row.start_date_type_code.take()),
+        ),
         primary_completion: None,
         updated: None,
         has_results: None,
         url: record_url(Source::Nci, RecordKind::Trial, row.nci_id.as_str()).map(Into::into),
-    };
-    TrialProtocol {
-        id,
-        summary,
-        secondary_ids: Some(
-            row.nct_id
-                .into_iter()
-                .map(|id| TrialIdentifier::new(id.into(), None))
-                .collect(),
-        ),
-        study_type: None,
-        enrollment: None,
-        conditions: diseases
-            .iter()
-            .filter_map(|disease| disease.name.as_ref().map(|name| name.as_str().into()))
-            .collect(),
-        interventions: arms
-            .iter()
-            .filter_map(|arm| match arm {
-                NciArmRecord::Intervention { data, .. } => {
-                    data.name.as_ref().map(|name| name.as_str().into())
-                }
-                NciArmRecord::Arm { .. } => None,
-            })
-            .collect(),
-        completion: None,
-        updated_kind: None,
-        updated_unlisted_kind: None,
-        results_first_posted: None,
-        brief_summary: problems.optional("brief_summary", summary_text.map(Markdown::new)),
     }
 }
 
@@ -86,9 +110,26 @@ pub(super) fn protocol(
 fn native(
     problems: &mut Problems,
     field: &str,
-    value: Option<crate::raw::Field<crate::native_text::NativeText>>,
+    value: Option<Field<crate::native_text::NativeText>>,
 ) -> Option<Box<str>> {
     problems
         .source_field(field, value)
         .map(|text| text.as_str().into())
+}
+
+/// An NCI date with its type code: ACTUAL is a listed qualifier, and any other code NCI writes,
+/// such as ANTICIPATED, is kept as published. Like the protocol text, only `get trial` asks for it.
+fn date(
+    problems: &mut Problems,
+    (field, value): (&str, Option<Field<PartialDate>>),
+    (code_field, code): (&str, Option<Field<Box<str>>>),
+) -> Option<TrialDate> {
+    let date = problems.field(field, value);
+    let code = problems.native_text(code_field, code);
+    let (kind, unlisted_kind) = crate::mapped::listed(code);
+    Some(TrialDate {
+        date: date?,
+        kind,
+        unlisted_kind,
+    })
 }

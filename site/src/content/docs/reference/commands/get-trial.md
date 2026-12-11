@@ -74,7 +74,7 @@ biomcp get trial NCT04303780 documents
 
 ## Reply
 
-The reply is one JSON object. Its schema is one of [`biomcp.nci-trial-cards/13`](/reference/schemas/biomcp-nci-trial-cards-13/), [`biomcp.trial-cards/15`](/reference/schemas/biomcp-trial-cards-15/), whose page lists its fields.
+The reply is one JSON object. Its schema is one of [`biomcp.nci-trial-cards/14`](/reference/schemas/biomcp-nci-trial-cards-14/), [`biomcp.trial-cards/15`](/reference/schemas/biomcp-trial-cards-15/), whose page lists its fields.
 
 ## Next
 
