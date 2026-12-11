@@ -85,7 +85,9 @@ class GateStages(unittest.TestCase):
             make.write_text('#!/bin/sh\nfor goal; do :; done\n'
                             '[ "$goal" != "$FAIL_GOAL" ] || exit 7\n')
             make.chmod(0o755)
-            env = {**os.environ, 'PATH': str(tools) + os.pathsep + os.environ['PATH']}
+            # No base narrows the change, so every stage runs (1453).
+            env = {**os.environ, 'PATH': str(tools) + os.pathsep + os.environ['PATH'],
+                   'CHECK_PATHS_BASE': 'refs/heads/no-such-base'}
             for arguments, stages, failing in (([], landing, 'none'), ([], landing, 'cases'),
                                                ([], landing, 'changed-tool-proofs'),
                                                ([], landing, 'secrets'), ([], landing, 'pre-job'),
@@ -116,7 +118,8 @@ class GateStages(unittest.TestCase):
             make = tools / 'make'
             make.write_text('#!/bin/sh\nfor goal; do :; done\n[ "$goal" != "$FAIL_GOAL" ] || exit 7\n')
             make.chmod(0o755)
-            env = {**environment(tools), 'PATH': str(tools) + os.pathsep + os.environ['PATH']}
+            env = {**environment(tools), 'PATH': str(tools) + os.pathsep + os.environ['PATH'],
+                   'CHECK_PATHS_BASE': 'refs/heads/no-such-base'}
             commit = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip()
             for failing in ('lint-workspace', 'cases'):
                 with self.subTest(failing=failing):

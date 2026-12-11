@@ -128,12 +128,21 @@ audit:
 	cargo deny --locked check licenses advisories bans sources
 
 .PHONY: cases reach-check
+# CASE_FILTERS holds the case runner selectors scripts/check_paths.py chooses: one per case folder
+# a change can break, and --skip=.yaml for every protocol trial. Each runs on its own, and every
+# one runs before the target fails (1453).
 cases:
+ifneq ($(strip $(CASE_FILTERS)),)
+	status=0; for filter in $(CASE_FILTERS); do \
+		cargo test --locked -p biomcp --test cases -- "$$filter" $(if $(strip $(RUST_TEST_THREADS)),--test-threads $(RUST_TEST_THREADS)) || status=1; \
+	done; exit $$status
+else
 ifeq ($(BIOMCP_LANDING_GATE),1)
 	cargo test --locked -p biomcp --test cases -- --skip reach/ $(if $(strip $(RUST_TEST_THREADS)),--test-threads $(RUST_TEST_THREADS))
 	+$(PYTHON) scripts/timed_stage.py reach-check $(MAKE) --no-print-directory reach-check
 else
 	cargo test --locked -p biomcp --test cases $(TEST_THREADS)
+endif
 endif
 
 reach-check:
@@ -166,10 +175,10 @@ schema-shape-check: docs-check library-tests
 unreached:
 	sh scripts/coverage.sh unreached
 
-# The landing gate runs this after pre-job builds the debug binary: documented
-# example calls must pass their tool schemas, configuration examples must run, and the first read must hold.
+# Documented example calls must pass their tool schemas, configuration examples must run,
+# and the first read must hold. A docs-only landing runs this without pre-job, so it builds the binary (1453).
 .PHONY: first-read-check
-first-read-check:
+first-read-check: plain-cli-build
 	$(PYTHON) scripts/docs_recipes.py "$(BIOMCP_DEBUG)"
 	$(PYTHON) scripts/check_docs.py --executable "$(BIOMCP_DEBUG)"
 	$(PYTHON) scripts/check_front_map.py "$(BIOMCP_DEBUG)"
@@ -177,6 +186,18 @@ first-read-check:
 .PHONY: catalog-size
 catalog-size: plain-cli-build
 	@$(PYTHON) scripts/check_front_map.py "$(BIOMCP_DEBUG)" --catalog-size
+
+# The docs and public-name check needs no build, so the handoff check and every landing run it,
+# whatever paths the change touched (1453). Docs-tests run the docs check on copies of the real docs,
+# and the path rule's own tests; pre-job runs both at landing, and changes to the docs run them at handoff.
+.PHONY: docs-text-check docs-tests
+docs-text-check:
+	$(PYTHON) scripts/check_docs.py
+
+docs-tests:
+	$(PYTHON) scripts/test_docs.py
+	$(PYTHON) -m unittest release.test_docs
+	$(PYTHON) scripts/test_check_paths.py
 
 .PHONY: docs-check
 docs-check:
@@ -199,6 +220,7 @@ endif
 .PHONY: script-tests
 script-tests:
 	$(PYTHON) scripts/test_docs.py
+	$(PYTHON) scripts/test_check_paths.py
 	$(PYTHON) scripts/test_source_capture.py
 	$(PYTHON) scripts/test_source_capture_plan.py
 	$(PYTHON) scripts/test_coverage.py

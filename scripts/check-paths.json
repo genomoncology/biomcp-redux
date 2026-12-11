@@ -1,0 +1,82 @@
+{
+  "about": [
+    "Which checks the handoff check and the landing gate run for a change, from the paths it changed against its merge base with main (1453).",
+    "A path runs every check of every rule that matches it. A path no rule matches, or a rule naming all, runs everything.",
+    "The docs and public-name check (make docs-text-check) and secrets run for every change, rights and audit at every landing; [] means only those.",
+    "docs-tests runs the docs check on copies of the real docs, and this file's own tests.",
+    "In a pattern, ** matches any characters including /, * and ? match within one folder name, and {name} matches one folder name the rule's checks may use.",
+    "A check is a stage of scripts/landing_gate.py, a group below, cases-in:FOLDER (the cases under tests/cases/FOLDER/), or cases-using:ADAPTER",
+    "(the case folders whose cases or replay folders name the source of the adapter, or of an adapter folder that calls its code, or sourceNames below;",
+    "every case when none do). A run narrowed to case folders also runs every protocol trial.",
+    "The full suite, which the backstop runs on landed main, ignores this file and runs everything."
+  ],
+  "groups": {
+    "rust": ["fmt", "ratchets", "lint-workspace", "lint-tools", "pre-job", "first-read-check", "workflow-lint",
+             "changed-tool-proofs", "changed-library-tests", "changed-schema-release-check"]
+  },
+  "sourceNames": {
+    "allele_registry": ["car"],
+    "fda_signals": ["fda-safety-signals"]
+  },
+  "rules": [
+    {
+      "why": "Plans, tickets, decisions and records run nothing",
+      "paths": ["sdlc/**"],
+      "checks": []
+    },
+    {
+      "why": "The feature list the cases and proofs validate, the gate settings and the data they read",
+      "paths": ["sdlc/features.md", "sdlc/pm.json", "sdlc/relay.json", "sdlc/data/**"],
+      "checks": ["all"]
+    },
+    {
+      "why": "Planning pages: the ratchets read the architecture page and the site builds the upgrade page",
+      "paths": ["sdlc/planning/**"],
+      "checks": ["ratchets", "site-build", "docs-tests"]
+    },
+    {
+      "why": "Public docs: the docs check reads them, and at landing their example calls are checked against the program",
+      "paths": ["README.md", "CHANGELOG.md", "ROADMAP.md", "CONTRIBUTING.md", "CODE_OF_CONDUCT.md", "AGENTS.md", "docs/**"],
+      "checks": ["first-read-check", "docs-tests"]
+    },
+    {
+      "why": "Docs the program embeds or its grammar tests compare",
+      "paths": ["docs/reference/commands.md", "docs/reference/source-pacing.md", "docs/recipes.md"],
+      "checks": ["all"]
+    },
+    {
+      "why": "The site, and the docs it generates pages from (help, reply schemas and source facts come from the program)",
+      "paths": ["site/**", "README.md", "docs/configuration.md", "docs/reference/mcp-tools.md", "docs/upgrade.md"],
+      "checks": ["site-build", "docs-tests"]
+    },
+    {
+      "why": "One source adapter: its cases, the lints, the shared guards, its crate's tests and the site's source pages",
+      "paths": ["crates/biomcp-adapters/src/{adapter}/**"],
+      "checks": ["rust", "cases-using:{adapter}", "site-build"]
+    },
+    {
+      "why": "Adapter modules that other adapters share",
+      "paths": ["crates/biomcp-adapters/src/mapped/**", "crates/biomcp-adapters/src/registry/**",
+                "crates/biomcp-adapters/src/decl/**", "crates/biomcp-adapters/src/adverse_event_sources/**",
+                "crates/biomcp-adapters/src/disease_sources/**", "crates/biomcp-adapters/src/drug_sources/**",
+                "crates/biomcp-adapters/src/article_rights/**", "crates/biomcp-adapters/src/jats/**",
+                "crates/biomcp-adapters/src/pdf/**", "crates/biomcp-adapters/src/sheet/**"],
+      "checks": ["all"]
+    },
+    {
+      "why": "The CIViC adapter also feeds the pinned CIViC reach floor",
+      "paths": ["crates/biomcp-adapters/src/civic/**"],
+      "checks": ["reach-check"]
+    },
+    {
+      "why": "The adapter crate's own tests, which its library tests run",
+      "paths": ["crates/biomcp-adapters/tests/**"],
+      "checks": ["rust"]
+    },
+    {
+      "why": "Cases: the program embeds their calls as help examples, which other folders' cases, the protocol trials and the site's reference pages read, so every case runs",
+      "paths": ["tests/cases/**"],
+      "checks": ["rust", "cases", "site-build"]
+    }
+  ]
+}
