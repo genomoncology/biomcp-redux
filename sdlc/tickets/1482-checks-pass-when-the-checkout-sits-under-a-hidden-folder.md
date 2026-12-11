@@ -1,6 +1,7 @@
 # 1482 — Checks pass when the checkout sits under a hidden folder
 
-Status: OPEN.
+Status: COMPLETE.
+Landed: d0541b3842cb077cb7b0b9450f189deacafb450e
 
 ## Outcome
 
@@ -21,3 +22,15 @@ The product's protections against saving to unsafe places stay as strong for use
 ## Proof
 
 All the listed tests pass in a focused job on a Linux overflow host. Once they do, restore the overflow hosts to the check's and gate's machine lists in sdlc/relay.json, using aliases only.
+
+## Report
+
+Reproduced on main in job 428 on a Linux overflow host, whose job temporary folder and checkout both sit under a hidden folder. The listed tests fall into two causes.
+
+**The test harness's choice of folder (11 tests).** `article-pdf/article/pdf/closed.yaml`, `pmc-landing.yaml`, `mcp-parity/typed-entity-every-action`, `article-pdf/pdf/atomic-explicit-saves`, `article-saves/explicit-original-files` and the six `mcp-hosted/local-stdio` and `mcp-hosted/http` save trials. Every test environment was a folder in the system temporary folder, and the job's temporary folder sits under a hidden folder. The MCP save rule (`hidden_save` in `crates/biomcp/src/command/mcp_policy.rs`) refuses a save whose written path names a hidden folder or whose resolved path passes through one. The hosted trials pass an absolute path under the environment, so the caller names the hidden folder itself; the YAML and parity cases pass a relative name that resolves under the server's working folder, which is the environment.
+
+The product rule stays as it is. A caller writes every part of an absolute path, so there is no "part the user chose" short of the whole path, and the resolved-path check is what refuses a relative save under a hidden working folder and a link into a hidden folder (`article-saves/stdio-refuse-hidden-components` proves both). Looking only at the written part would drop those two protections. Instead the shared test environment (`crates/biomcp-test-support/src/environment.rs`) now makes its folder in the system temporary folder when that resolves with no hidden part, and otherwise in `/var/tmp`, then `/tmp`. On a host whose temporary folder is already visible, including the Mac, nothing changes.
+
+**Cache contention, not saves (4 tests).** `study-files/study/files-404.yaml`, `study-catalog/study/examples.yaml`, `trial-results/trial/flow-baseline.yaml` and `variant/filters/condition.yaml` failed in job 422 with `local_error: busy` from the local cache, not a save refusal. Each passed on main in job 428 when run alone. This is the slow-disk cache contention already recorded for that host (1456) and the shared case cache in 1480, so this ticket does not change them.
+
+Restoring the overflow hosts in `sdlc/relay.json` is left to the PM after this lands.
