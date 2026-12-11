@@ -4,11 +4,15 @@ use super::pathway_budgets as budgets;
 mod census;
 mod concurrent;
 type Check = Result<(), String>;
-pub(super) fn trials() -> [libtest_mimic::Trial; 2] {
+pub(super) fn trials() -> [libtest_mimic::Trial; 3] {
     [
         super::transcript::trial(
             "pathway-wikipathways/concurrent-readers-during-pair-replacement",
             || concurrent::run().map_err(Into::into),
+        ),
+        super::transcript::trial(
+            "pathway-wikipathways/replacement-waits-for-reader-write",
+            || concurrent::held_reader().map_err(Into::into),
         ),
         libtest_mimic::Trial::test("pathway-wikipathways-genes/census-20261110", || {
             census::run().map_err(|error| error.to_string().into())

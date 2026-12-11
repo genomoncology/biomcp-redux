@@ -234,7 +234,7 @@ impl Cache {
         d: Deadline<'_>,
     ) -> Result<Option<Part>, CacheError> {
         self.write_sql(d, |c| {
-            let tx = write_transaction(c)?;
+            let tx = write_transaction(c, d)?;
             let mut old = tx
                 .query_row(
                     "SELECT holder,lease_until,url,part,bytes,etag,total FROM bundle_sync WHERE name=?1",

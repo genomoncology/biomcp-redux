@@ -69,8 +69,7 @@ impl Cache {
             .execute_batch("DETACH DATABASE predecessor")
             .map_err(|error| db_error(error))?;
         self.publish_sql(deadline, || {
-            sql_deadline(&connection, deadline)?;
-            let tx = write_transaction(&connection)?;
+            let tx = write_transaction(&connection, deadline)?;
             check_current_owners(&tx, owners)?;
             // Current publication wins, including a concurrent publisher that finished while staging.
             if exists(&tx, "main", name)? {

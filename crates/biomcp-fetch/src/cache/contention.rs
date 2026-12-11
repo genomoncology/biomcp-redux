@@ -127,7 +127,8 @@ fn required_write_reserves_before_snapshot_and_preserves_existing_reader() {
     };
     assert_eq!(value(&reader), "old");
     let publisher = cache.owned_connection().unwrap();
-    let transaction = super::write_transaction(&publisher).unwrap();
+    let budget = Deadline::start(machine_wait(Duration::from_secs(5)), None);
+    let transaction = super::write_transaction(&publisher, budget).unwrap();
     assert_eq!(value(&transaction), "old");
     // This write occurs after the publisher's first read and before its first
     // mutation. Deferred admission lets it commit and invalidates that snapshot.
@@ -145,6 +146,39 @@ fn required_write_reserves_before_snapshot_and_preserves_existing_reader() {
     assert_eq!(value(&reader), "old");
     reader.execute_batch("COMMIT").unwrap();
     assert_eq!(value(&reader), "new");
+}
+
+#[test]
+fn replay_required_write_waits_for_held_writer_within_budget() {
+    let directory = tempfile::tempdir().unwrap();
+    let path = directory.path().join("cache.sqlite");
+    let cache = Cache::open_with_owners(&path, &[]).unwrap();
+    // Another process's write transaction, such as a reader saving its search snapshot.
+    let owner = Connection::open(&path).unwrap();
+    owner.execute_batch("BEGIN IMMEDIATE").unwrap();
+    let clock = VirtualClock::default();
+    let deadline = Deadline::start(Duration::from_millis(20), Some(&clock));
+    let wall_bound = deadline.local();
+    let publisher = cache.owned_connection().unwrap();
+    // The lock is never released here, so SQLite's busy handler waits out the
+    // remaining budget on the wall clock and then refuses, as it does in live time.
+    assert!(matches!(
+        super::write_transaction(&publisher, deadline),
+        Err(CacheError::Busy)
+    ));
+    assert!(
+        wall_bound.expired(),
+        "replay write admission refused before its budget"
+    );
+    assert!(
+        !deadline.expired(),
+        "waiting for the disk must not advance replay time"
+    );
+    owner.execute_batch("ROLLBACK").unwrap();
+    super::write_transaction(&publisher, deadline)
+        .unwrap()
+        .commit()
+        .unwrap();
 }
 
 #[test]

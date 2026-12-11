@@ -31,6 +31,11 @@ fn locked(cdx: bool) -> Result<(), String> {
 }
 
 fn locked_with_environment(cdx: bool, env: &Environment) -> Result<(), String> {
+    // A sync waits for a held write lock within its budget, and this lock is never released.
+    // Ten seconds leaves the unlocked first sync room on a loaded host (3.5 s seen) and keeps
+    // the held sync's wait inside the 30-second MCP reply watchdog.
+    env.config(&json!({"sync_timeout_seconds": 10}))
+        .map_err(|e| e.to_string())?;
     let schemas = Registry::embedded()?;
     let replay = if cdx {
         diagnostic_cdx::seed(env)?

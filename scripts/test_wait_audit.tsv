@@ -1,4 +1,5 @@
 # File, number of sites, expression, classification and reason (tab separated).
+crates/biomcp-fetch/src/cache/contention.rs	1	start ( Duration :: from_millis ( 20 ) , Some ( & clock ) )	product fetch/cache-contention: a held write lock makes replay write admission wait out this budget on the wall clock without advancing replay time
 crates/biomcp/src/mcp/http/call.rs	3	Duration :: ZERO	fixture: supplies an immediate queue decision or a recorded duration for diagnostic formatting
 crates/biomcp/src/mcp/http/call.rs	2	Duration :: from_millis ( 7 )	fixture: supplies an immediate queue decision or a recorded duration for diagnostic formatting
 crates/biomcp/src/mcp/http/call.rs	1	const DEADLOCK_GUARD : Duration = Duration :: from_secs ( 60 )	machine forwarded: named deadlock guard is scaled wherever the fixture uses it
@@ -12,6 +13,7 @@ crates/biomcp/src/mcp/http/load_benchmark.rs	1	park_timeout ( Duration :: from_m
 crates/biomcp/tests/runner/bundle_pinned.rs	1	const EVENT_LIMIT : Duration = Duration :: from_secs ( 15 )	machine forwarded: named base duration is used as the input to machine_wait
 crates/biomcp/tests/runner/bundle_pinned.rs	1	recv_timeout ( end . saturating_duration_since ( Instant :: now ( ) ) )	machine forwarded: uses the remainder of the scaled refresh-event allowance
 crates/biomcp/tests/runner/bundle_sync.rs	1	Duration :: from_secs ( 1 )	product cases/gene-sections/bundle-rate-limit-deadline: early Retry-After refusal must leave time in the sync budget
+crates/biomcp/tests/runner/cache_contention/store_locks.rs	1	"sync_timeout_seconds" : 10	fixture: bounds each held sync's wait for a lock the case never releases, leaving the unlocked first sync room on a loaded host
 crates/biomcp/tests/runner/call_queue.rs	1	"mcp_queue_wait_seconds" : wait	machine forwarded: the queued burst inherits the shared allowance for hosts to finish its replies
 crates/biomcp/tests/runner/call_queue.rs	1	"command_timeout_seconds" : wait	machine forwarded: the queued burst inherits the shared allowance for hosts to finish its replies
 crates/biomcp/tests/runner/call_queue.rs	1	"mcp_queue_wait_seconds" : 60	product cases/mcp-call-queue/hosted-call-waits-for-held-slot: sets the queue and call limits and verifies silence before release
@@ -225,6 +227,7 @@ crates/biomcp-query/tests/health.rs	1	source_deadlines . insert ( Source :: MyGe
 crates/biomcp-query/tests/health.rs	1	Duration :: from_secs ( command )	product query/health: varies the replay source and command limits to prove which expires first
 crates/biomcp-query/tests/query_refusals.rs	1	fit_deadline : biomcp_query :: FIT_DEADLINE	fixture: supplies the existing product default for transcript fitting, outside this test route
 crates/biomcp-test-support/src/grpc.rs	1	deadline ( budget )	fixture: forwards the budget from the caller, which chooses a fixed product limit or a scaled setup allowance
+crates/biomcp/tests/runner/wikipathways/concurrent.rs	1	sleep ( Duration :: from_millis ( 2 ) )	poll: checks the replacement's exit and catalog observations at this cadence, with a separate machine-scaled guard
 release/check_installer.py	1	timeout=30	tool policy: bounds live installer download
 release/mutations.py	1	timeout=remaining	product python/release.test_mutations: shares the qualification deadline across native mutation subprocesses
 release/mutations.py	1	'--timeout' str(CAP_SECONDS)	product python/release.test_mutations: shares the qualification deadline across native mutation subprocesses

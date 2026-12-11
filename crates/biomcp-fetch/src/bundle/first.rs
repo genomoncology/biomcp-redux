@@ -132,7 +132,7 @@ fn publisher_refusal(error: RequestError) -> Option<(u16, Option<Duration>)> {
 impl Cache {
     fn admit_first(&self, name: &str, budget: Deadline<'_>) -> Result<Admission, CacheError> {
         self.write_sql(budget, |connection| {
-            let tx = write_transaction(connection)?;
+            let tx = write_transaction(connection, budget)?;
             if tx
                 .query_row(
                     "SELECT EXISTS(SELECT 1 FROM bundle WHERE name=?1)",

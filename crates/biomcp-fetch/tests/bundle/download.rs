@@ -440,8 +440,8 @@ fn bundle_publication_finishes_while_another_owner_holds_the_reply_connection() 
 }
 
 #[test]
-fn replay_external_writer_stays_external_while_an_admission_owner_does_no_sql() {
-    use biomcp_fetch::{CacheError, Mode, RequestError};
+fn replay_sync_waits_for_an_external_writer_and_an_admission_owner_doing_no_sql() {
+    use biomcp_fetch::Mode;
     let directory = tempfile::tempdir().unwrap();
     let records = directory.path().join("records");
     let server = support::Server::<()>::new();
@@ -474,19 +474,20 @@ fn replay_external_writer_stays_external_while_an_admission_owner_does_no_sql() 
                     let worker = scope.spawn(|| {
                         done.send(fetch.sync(&bundle)).unwrap();
                     });
-                    // This watchdog is shorter than the frozen replay budget. A held
-                    // no-SQL owner must not turn an external refusal into that wait.
-                    assert!(matches!(
-                        result
-                            .recv_timeout(machine_wait(Duration::from_secs(30)))
-                            .unwrap(),
-                        Err(RequestError::Cache(CacheError::Busy))
-                    ));
+                    // Publication meets the external writer's lock while this owner holds
+                    // admission, and waits for it within its budget as a live sync does.
+                    std::thread::sleep(machine_wait(Duration::from_millis(250)));
+                    external.execute_batch("ROLLBACK").unwrap();
                     Ok(worker)
                 },
             )
             .unwrap();
-        external.execute_batch("ROLLBACK").unwrap();
+        // The sync then reads its data date once the owner releases the connection. This
+        // watchdog is shorter than the replay budget, so neither wait may run it out.
+        let synced = result
+            .recv_timeout(machine_wait(Duration::from_secs(30)))
+            .unwrap();
+        assert!(synced.is_ok(), "{synced:?}");
         worker.join().unwrap();
     });
 }

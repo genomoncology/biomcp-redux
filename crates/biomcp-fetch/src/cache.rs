@@ -458,9 +458,21 @@ fn enable_wal(connection: &Connection, deadline: Deadline<'_>) -> Result<(), Cac
 }
 
 // Required writers reserve admission before reading a snapshot they will mutate.
-pub(crate) fn write_transaction(
-    connection: &Connection,
-) -> Result<rusqlite::Transaction<'_>, CacheError> {
+// BEGIN IMMEDIATE from no transaction is where SQLite asks its busy handler while
+// another connection, such as a reader saving its search snapshot, holds the write
+// lock. Replay waits here too, within the remaining budget and without advancing
+// replay time, as it does for the in-process writer mutex; its other SQL still
+// refuses at once.
+pub(crate) fn write_transaction<'c>(
+    connection: &'c Connection,
+    deadline: Deadline<'_>,
+) -> Result<rusqlite::Transaction<'c>, CacheError> {
+    if deadline.expired() {
+        return Err(CacheError::Busy);
+    }
+    connection
+        .busy_timeout(deadline.remaining())
+        .map_err(|error| db_error(error))?;
     rusqlite::Transaction::new_unchecked(connection, rusqlite::TransactionBehavior::Immediate)
         .map_err(|error| db_error(error))
 }

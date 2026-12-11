@@ -54,8 +54,7 @@ impl Cache {
         // Reserve the writer before reading ownership. A deferred read snapshot
         // cannot upgrade after a concurrent query owner commits a new WAL frame.
         self.publish_sql(deadline, || {
-            sql_deadline(&connection, deadline)?;
-            let tx = write_transaction(&connection)?;
+            let tx = write_transaction(&connection, deadline)?;
             if let Some(holder) = holder {
                 let owned: bool = tx
                     .query_row(
