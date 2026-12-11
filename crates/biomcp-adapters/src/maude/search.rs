@@ -99,6 +99,7 @@ pub fn search(
         components: crate::adverse_event_sources::components::labels(Source::Maude, Source::Gmdn)?,
         items,
         total,
+        unread: Vec::new(),
         updated,
         metadata,
     })

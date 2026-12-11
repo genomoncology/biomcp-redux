@@ -1,8 +1,8 @@
 //! Confirm the name and role on a single drug entry before counting a report.
-use super::raw;
+use super::{pages::Candidates, raw};
 use crate::adverse_event_sources::received;
 use biodata::PartialDate;
-use biomcp_fetch::{BadReply, Leg, RequestError};
+use biomcp_fetch::{BadReply, Leg, Received, RequestError};
 use biomcp_types::{AdverseEventSearch, FAERS_SUSPECT_CODE, openfda_words};
 
 pub(super) const CANDIDATE_LIMIT: u32 = biomcp_types::SEARCH_PAGE_MAX;
@@ -39,32 +39,32 @@ impl CandidateCap {
     }
 }
 
+/// The candidate reports whose searched drug is a suspect, with the positions no reply could
+/// hold, or the refusal when more candidates match than the check can read.
 pub(super) fn filter(
     leg: &Leg<'_>,
     query: &AdverseEventSearch,
     selector: &str,
-    value: raw::Response<raw::Candidate>,
-) -> Result<raw::Response, CandidateCap> {
+    candidates: Candidates,
+) -> Result<(Received<raw::Response>, Vec<u32>), CandidateCap> {
+    let (Received { value, meta: reply }, unread) = match candidates {
+        Candidates::Counted { total, days } => return Err(capped(query, total, || Ok(days))),
+        Candidates::Read { received, unread } => (received, unread),
+    };
     let (mut meta, results) = match value {
         raw::Response::Page { meta, results } => (meta, results),
-        raw::Response::Absent { error } => return Ok(raw::Response::Absent { error }),
+        raw::Response::Absent { error } => {
+            let value = raw::Response::Absent { error };
+            return Ok((Received { value, meta: reply }, unread));
+        }
     };
-    let limit = u64::from(CANDIDATE_LIMIT);
-    if meta.results.total > limit {
-        let window = if query.received_from().is_some() && query.received_from() == query.received_to()
-        {
-            Ok(None)
-        } else {
+    if meta.results.total > u64::from(CANDIDATE_LIMIT) {
+        return Err(capped(query, meta.results.total, || {
             match complete_days(&results) {
-                Ok(days) if !days.is_empty() => Ok(newest_window(days, limit)),
-                _ => received::faers_day_counts(leg, selector)
-                    .map(|days| newest_window(days, limit)),
+                Ok(days) if !days.is_empty() => Ok(days),
+                _ => received::faers_day_counts(leg, selector),
             }
-        };
-        return Err(CandidateCap {
-            total: meta.results.total,
-            window,
-        });
+        }));
     }
     let matches = matching(query, results);
     meta.results.total = matches.len() as u64;
@@ -73,7 +73,24 @@ pub(super) fn filter(
         .skip(query.offset() as usize)
         .take(query.limit() as usize)
         .collect();
-    Ok(raw::Response::Page { meta, results })
+    let value = raw::Response::Page { meta, results };
+    Ok((Received { value, meta: reply }, unread))
+}
+
+/// Refuse a search over the cap, with the newest receipt window that fits unless the search is
+/// already bounded to one receipt day.
+fn capped(
+    query: &AdverseEventSearch,
+    total: u64,
+    days: impl FnOnce() -> Result<Vec<(PartialDate, u64)>, RequestError>,
+) -> CandidateCap {
+    let window = if query.received_from().is_some() && query.received_from() == query.received_to()
+    {
+        Ok(None)
+    } else {
+        days().map(|days| newest_window(days, u64::from(CANDIDATE_LIMIT)))
+    };
+    CandidateCap { total, window }
 }
 
 // The candidates are sorted newest first, and the page holds fewer rows than the total, so the

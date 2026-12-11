@@ -176,6 +176,7 @@ fn search<'a>(
         navigation(navigation_query, &page, &mut out);
         out.include_refusals(page.refusals);
         out.problems.extend(page.problems);
+        oversize::unread(&page.unread, &mut out);
         out.page = Some(status::page_info(query.offset(), returned, page.total));
         crate::status::search(&mut out);
         if let ReplyData::AdverseEventPage {
@@ -218,7 +219,8 @@ fn empty_faers_search(
     query: &AdverseEventSearch,
     page: &faers::Page,
 ) {
-    if page.total != 0 {
+    // An unread candidate may be a match, so a zero here is not the source's zero (1479).
+    if page.total != 0 || !page.unread.is_empty() {
         return;
     }
     // The suspect role applies a local same-entry filter to the provider's matches.

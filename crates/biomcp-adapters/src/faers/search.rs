@@ -17,6 +17,9 @@ pub struct Page {
     pub items: Vec<AdverseEventHeader>,
     /// Matching reports, never a population denominator.
     pub total: u64,
+    /// Suspect-role candidates, by position newest first from 0, whose report alone is over the
+    /// reply size limit, so their role was not checked (1479).
+    pub unread: Vec<u32>,
     /// Publisher dataset date, independent of retrieval.
     pub updated: Option<PartialDate>,
     /// Original received record metadata.
@@ -54,17 +57,20 @@ pub fn search(
     } else {
         Box::default()
     };
-    let Received {
-        value,
-        meta: metadata,
-    } = if query.drug_role() == AdverseEventDrugRole::Suspect {
-        let Received { value, meta } = fetch(leg, &selector, 0, suspect::CANDIDATE_LIMIT)?;
-        match suspect::filter(leg, query, &selector, value) {
-            Ok(value) => Received { value, meta },
+    let (
+        Received {
+            value,
+            meta: metadata,
+        },
+        unread,
+    ) = if query.drug_role() == AdverseEventDrugRole::Suspect {
+        let candidates = super::pages::candidates(leg, &selector)?;
+        match suspect::filter(leg, query, &selector, candidates) {
+            Ok(checked) => checked,
             Err(cap) => return Ok(SearchResult::CandidateCap(cap)),
         }
     } else {
-        fetch(leg, &selector, query.offset(), query.limit())?
+        (fetch(leg, &selector, query.offset(), query.limit())?, Vec::new())
     };
     let mut problems = crate::mapped::Problems {
         source: biomcp_types::Source::Faers,
@@ -82,6 +88,7 @@ pub fn search(
                 components,
                 items,
                 total: meta.results.total,
+                unread,
                 updated: meta.last_updated,
                 problems: problems.list,
                 metadata,
@@ -92,6 +99,7 @@ pub fn search(
             components,
             items: Vec::new(),
             total: 0,
+            unread,
             updated: None,
             problems: Vec::new(),
             metadata,

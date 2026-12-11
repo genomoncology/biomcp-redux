@@ -5,6 +5,7 @@ use libtest_mimic::Trial;
 use serde_json::{Value, json};
 type Check = Result<(), String>;
 mod oversize;
+mod pages;
 tool_only! { mod examples; }
 tool_only! {
 pub(super) fn record_examples(directory: &std::path::Path) -> Check {
@@ -15,7 +16,15 @@ pub(super) fn trials() -> Vec<Trial> {
     vec![
         transcript_trial(
             "adverse-event-search/faers-suspect-oversize-names-cause",
-            || oversize::suspect().map_err(Into::into),
+            || pages::none_fit().map_err(Into::into),
+        ),
+        transcript_trial(
+            "adverse-event-search/faers-suspect-oversize-reads-in-pages",
+            || pages::reads_in_pages().map_err(Into::into),
+        ),
+        transcript_trial(
+            "adverse-event-search/faers-suspect-oversize-counts-past-cap",
+            || pages::counted_past_cap().map_err(Into::into),
         ),
         transcript_trial(
             "adverse-event-search/faers-any-role-oversize-offers-smaller-page",

@@ -1,43 +1,14 @@
-//! Feature adverse-event-search: a suspect-role candidate reply over BioMCP's reply size limit
-//! names that cause and offers the any-role search, never a bare failure (1475). An any-role page
-//! over the limit names it too and offers a smaller page.
+//! Feature adverse-event-search: an any-role page over BioMCP's reply size limit names that
+//! cause and offers a smaller page, never a bare failure (1475). Suspect-role candidates over the
+//! limit are read in pages (`pages.rs`).
 use super::{Check, args, encoded, environment, expression};
 use crate::runner::{configuration::invoke, mcp, network_stub::Stub, reply_comparison};
 use serde_json::{Value, json};
 
 /// Live adalimumab candidates measured 27 MB for 100 reports on 2026-12-11. A body just over the
 /// default 8 MiB limit is enough, because the reader stops there before decoding.
-fn oversize() -> String {
+pub(super) fn oversize() -> String {
     format!("{{\"pad\":\"{}\"}}", "x".repeat(8 * 1024 * 1024))
-}
-
-pub(super) fn suspect() -> Check {
-    let selector = format!("{} AND patient.drug.drugcharacterization:1", expression());
-    let expected = format!(
-        "GET /drug/event.json?search={}&limit=100&skip=0&sort=receivedate%3Adesc HTTP/1.1",
-        encoded(&selector)
-    );
-    let stub = Stub::for_sources(
-        &["api.fda.gov"],
-        |_| "application/json",
-        move |request| match request.lines().next() {
-            Some(line) if line == expected => Ok(oversize()),
-            _ => Err(format!("wrong suspect candidate request: {request}")),
-        },
-    )?;
-    let env = environment(&stub)?;
-    let mut words = args();
-    words.extend(["--drug-role", "suspect"].map(str::to_owned));
-    let cli = invoke(&env, words.clone(), 4)?;
-    let reply = mcp::call_with_globals(&env, &words, true, &[])?;
-    if !reply_comparison::same_reply(&cli, &reply)? {
-        return Err("CLI/MCP oversize reply differs".into());
-    }
-    explained(&cli)?;
-    if stub.finish()?.len() != 2 {
-        return Err("each surface should send the one candidate request".into());
-    }
-    Ok(())
 }
 
 /// An any-role page over the limit offers the same search with half the page; a page of one
@@ -98,7 +69,7 @@ pub(super) fn any_role() -> Check {
     Ok(())
 }
 
-fn said(value: &Value, parts: &[&str]) -> Result<bool, String> {
+pub(super) fn said(value: &Value, parts: &[&str]) -> Result<bool, String> {
     let notices = value
         .pointer("/sources/0/notices")
         .and_then(Value::as_array)
@@ -112,34 +83,4 @@ fn said(value: &Value, parts: &[&str]) -> Result<bool, String> {
                     && parts.iter().all(|part| text.contains(part))
             })
     }))
-}
-
-fn explained(value: &Value) -> Check {
-    let named = said(
-        value,
-        &[
-            "suspect-role check reads up to 100 candidate reports",
-            "also counts reports where the drug was not a suspect",
-        ],
-    )?;
-    let step = value.pointer("/next/0");
-    let any = step
-        .and_then(|step| step.get("args"))
-        .and_then(Value::as_array)
-        .is_some_and(|words| {
-            words
-                .windows(2)
-                .any(|pair| pair == [json!("--drug-role"), json!("any")])
-        });
-    if value.pointer("/status") != Some(&json!("failed"))
-        || value.pointer("/sources/0/reason") != Some(&json!("too-large"))
-        || !named
-        || step.and_then(|step| step.get("kind")) != Some(&json!("configure"))
-        || !any
-    {
-        return Err(format!(
-            "oversize failure lacks its cause or next step: {value}"
-        ));
-    }
-    Ok(())
 }

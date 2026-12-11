@@ -41,6 +41,7 @@ pub static SPEC: SourceSpec = SourceSpec {
     command_budget: None,
 };
 mod counts;
+mod pages;
 mod raw;
 mod search;
 mod suspect;

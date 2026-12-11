@@ -106,6 +106,7 @@ crates/biomcp-adapters/src/faers/counts.rs::CountPage | adapter-result | seeded:
 crates/biomcp-adapters/src/faers/detail.rs::Detail | adapter-result | seeded: an adapter result or an exposed decode row
 crates/biomcp-adapters/src/faers/positions.rs::Positions | adapter-result | seeded: an adapter result or an exposed decode row
 crates/biomcp-adapters/src/faers/search.rs::Page | adapter-result | seeded: an adapter result or an exposed decode row
+crates/biomcp-adapters/src/faers/search.rs::Page.unread | positions among the suspect-role candidates, newest first, of reports BioMCP could not read because each alone was over its reply size limit: a reply status of BioMCP's own reads
 crates/biomcp-adapters/src/faers/search.rs::SearchResult | adapter-result | seeded: an adapter result or an exposed decode row
 crates/biomcp-adapters/src/faers/suspect.rs::CandidateCap | adapter-result | seeded: an adapter result or an exposed decode row
 crates/biomcp-adapters/src/faers/suspect.rs::ReceiptWindow | aggregate | receipt dates and a candidate total BioMCP computes from the candidates it fetched; no publisher states them
