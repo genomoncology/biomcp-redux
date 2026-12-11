@@ -19,19 +19,19 @@
               "molecule_type": "Small molecule",
               "molecule_synonyms": [
                 {
-                  "molecule_synonym": "Ab",
+                  "molecule_synonym": "Abaxo",
                   "syn_type": "TRADE_NAME",
-                  "synonyms": "AB"
+                  "synonyms": "ABAXO"
                 },
                 {
-                  "molecule_synonym": "Bc",
+                  "molecule_synonym": "Becol",
                   "syn_type": "TRADE_NAME",
-                  "synonyms": "BC"
+                  "synonyms": "BECOL"
                 },
                 {
-                  "molecule_synonym": "Cd",
+                  "molecule_synonym": "Cidra",
                   "syn_type": "TRADE_NAME",
-                  "synonyms": "CD"
+                  "synonyms": "CIDRA"
                 },
                 {
                   "molecule_synonym": "Official therapy",

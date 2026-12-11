@@ -2,6 +2,8 @@
 use biomcp_types::Paged;
 use biomcp_types::ReplyBody;
 mod abbreviations;
+#[cfg(test)]
+mod abbreviations_tests;
 mod aliases;
 mod cber;
 mod civic;

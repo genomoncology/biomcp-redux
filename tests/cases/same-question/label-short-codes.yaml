@@ -36,7 +36,7 @@
           "PRODRUG J-1",
           "Melfalan flufenamida"
         ],
-        "/sources/0/notices/2/message": "one label query, exact names first; skipped abbreviation mostly of other things: MFF; skipped short code: J-1, J1; skipped bracketed: J 1 (PRODRUG), J-1 (PRODRUG), J1 (PRODRUG); 1 past query size",
+        "/sources/0/notices/2/message": "one label query, exact names first; skipped short name mostly of other things: MFF; skipped short code: J-1, J1; skipped bracketed: J 1 (PRODRUG), J-1 (PRODRUG), J1 (PRODRUG); 1 past query size",
         "/next/0/args": [
           "get",
           "drug",
@@ -75,7 +75,7 @@
           "PRODRUG J-1",
           "Melfalan flufenamida"
         ],
-        "/sources/0/notices/2/message": "one label query, exact names first; skipped abbreviation mostly of other things: MFF; skipped short code: J-1, J1; skipped bracketed: J 1 (PRODRUG), J-1 (PRODRUG), J1 (PRODRUG); 1 past query size"
+        "/sources/0/notices/2/message": "one label query, exact names first; skipped short name mostly of other things: MFF; skipped short code: J-1, J1; skipped bracketed: J 1 (PRODRUG), J-1 (PRODRUG), J1 (PRODRUG); 1 past query size"
       }
     }
   ]
