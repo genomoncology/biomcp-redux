@@ -1,6 +1,8 @@
 # 1480 — Replay-only cases share one case cache per run
 
-Status: OPEN.
+Status: WITHDRAWN.
+
+Reason: Measured saving too small for the added test-isolation logic: folders created per case run fell 31% (16,728 to 11,537), but files deleted fell only 1% (34,650 to 34,337); private case caches must stay per case, so most churn remains. Branch edeb8da kept for reference. The bigger levers are 1481 (run fewer cases per landing) and spreading checks to Linux hosts once 1482 lands.
 
 ## Outcome
 
