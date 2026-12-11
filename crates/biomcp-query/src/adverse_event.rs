@@ -4,6 +4,7 @@ use biomcp_types::ReplyBody;
 mod counts;
 mod get;
 mod names;
+mod oversize;
 mod suspect;
 mod vaers;
 use crate::{Ctx, Outcome, status};
@@ -190,6 +191,7 @@ fn search<'a>(
                 .and_then(|value| u64::try_from(value).ok());
         }
     }
+    oversize::explain(navigation_query, error, &mut out);
     out
 }
 

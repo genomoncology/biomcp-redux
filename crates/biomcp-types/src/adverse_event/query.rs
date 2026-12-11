@@ -453,6 +453,20 @@ impl AdverseEventSearch {
         fields.received_to = Some(to);
         Self::try_from(fields)
     }
+    /// Restart this search for reports naming its drugs in any role.
+    pub fn in_any_role(&self) -> Result<Self, QueryInvalid> {
+        let mut fields = crate::Paged::restart(self).0;
+        fields.drug_role = Some(AdverseEventDrugRole::Any);
+        Self::try_from(fields)
+    }
+    /// The same search at the same offset with a smaller page, without its paging context.
+    pub fn with_limit(&self, limit: u32) -> Result<Self, QueryInvalid> {
+        let mut page = self.clone();
+        crate::Paged::clear_page_context(&mut page);
+        let mut fields = page.0;
+        fields.limit = limit;
+        Self::try_from(fields)
+    }
 
     /// Report page size.
     pub fn limit(&self) -> u32 {

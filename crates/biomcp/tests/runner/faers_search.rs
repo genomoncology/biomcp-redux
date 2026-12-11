@@ -4,6 +4,7 @@ use crate::runner::transcript::trial as transcript_trial;
 use libtest_mimic::Trial;
 use serde_json::{Value, json};
 type Check = Result<(), String>;
+mod oversize;
 tool_only! { mod examples; }
 tool_only! {
 pub(super) fn record_examples(directory: &std::path::Path) -> Check {
@@ -11,9 +12,16 @@ pub(super) fn record_examples(directory: &std::path::Path) -> Check {
 }
 }
 pub(super) fn trials() -> Vec<Trial> {
-    vec![transcript_trial(
-        crate::runner::required_contract::FAERS_REACTION.0,
-        || {
+    vec![
+        transcript_trial(
+            "adverse-event-search/faers-suspect-oversize-names-cause",
+            || oversize::suspect().map_err(Into::into),
+        ),
+        transcript_trial(
+            "adverse-event-search/faers-any-role-oversize-offers-smaller-page",
+            || oversize::any_role().map_err(Into::into),
+        ),
+        transcript_trial(crate::runner::required_contract::FAERS_REACTION.0, || {
             selectors(
                 &[
                     "--reaction",
@@ -31,8 +39,8 @@ pub(super) fn trials() -> Vec<Trial> {
                 ),
             )
             .map_err(Into::into)
-        },
-    )]
+        }),
+    ]
 }
 
 fn expression() -> &'static str {
