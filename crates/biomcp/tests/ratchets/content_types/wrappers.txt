@@ -108,6 +108,7 @@ crates/biomcp-adapters/src/faers/positions.rs::Positions | adapter-result | seed
 crates/biomcp-adapters/src/faers/search.rs::Page | adapter-result | seeded: an adapter result or an exposed decode row
 crates/biomcp-adapters/src/faers/search.rs::SearchResult | adapter-result | seeded: an adapter result or an exposed decode row
 crates/biomcp-adapters/src/faers/suspect.rs::CandidateCap | adapter-result | seeded: an adapter result or an exposed decode row
+crates/biomcp-adapters/src/faers/suspect.rs::ReceiptWindow | aggregate | receipt dates and a candidate total BioMCP computes from the candidates it fetched; no publisher states them
 crates/biomcp-adapters/src/fda_510k/counts.rs::ProductCodes | adapter-result | seeded: an adapter result or an exposed decode row
 crates/biomcp-adapters/src/fda_510k/counts.rs::ProductCodes.limit_reached | whether openFDA returned its most count terms, so more codes may exist: paging state of BioMCP's count request
 crates/biomcp-adapters/src/fda_510k/counts.rs::ProductCodes.without_product_code | records BioMCP totals from the count terms that hold no product code: an aggregate

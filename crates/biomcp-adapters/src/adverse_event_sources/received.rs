@@ -144,24 +144,21 @@ pub fn counts(
     })
 }
 
-/// Find a single day within the same FAERS selector whose full candidate count fits.
-pub(crate) fn latest_fitting_faers_day(
+/// Candidate counts per receipt day for the same FAERS selector, in the publisher's order.
+pub(crate) fn faers_day_counts(
     leg: &Leg<'_>,
     selector: &str,
-    limit: u64,
-) -> Result<Option<PartialDate>, RequestError> {
+) -> Result<Vec<(PartialDate, u64)>, RequestError> {
     let received = daily_buckets(leg, &crate::faers::SPEC, "receivedate", selector, &|_| {
         Ok(())
     })?;
     match received.value {
         Response::Page { results, .. } => results
             .into_iter()
-            .filter(|day| (1..=limit).contains(&day.count))
-            .max_by(|a, b| a.time.cmp(&b.time))
-            .map(|day| day_of(&day.time))
-            .transpose()
+            .map(|day| day_of(&day.time).map(|date| (date, day.count)))
+            .collect::<Result<_, _>>()
             .map_err(|_| biomcp_fetch::bad_reply(Source::Faers, Some(200))),
-        Response::Absent { .. } => Ok(None),
+        Response::Absent { .. } => Ok(Vec::new()),
     }
 }
 
