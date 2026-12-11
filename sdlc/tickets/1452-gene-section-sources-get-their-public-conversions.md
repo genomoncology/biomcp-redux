@@ -34,3 +34,4 @@ Family L's seven publisher-value fields left on the l_drug_identity pending list
 
 - Family J: `VariantHeader.label` (ClinVar's own variant title) moves from the family J pending list to a BioData record, bringing that list to 0 (1459 review).
 - AlphaGenome gets a public conversion function that takes both the request BioMCP sent and the streamed reply, since the reply can only be decoded against its request (1459 review).
+- Drug names carry their kind (brand, synonym, code) through BioData's DrugCard so the abbreviation rule can tell a brand from an abbreviation (1473 finding: adapters flatten names into alternate_names).
