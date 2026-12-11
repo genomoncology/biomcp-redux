@@ -29,3 +29,8 @@ Families L and M (drug identity and drug regulatory records, tickets 1461 and 14
 ## Widened 2026-12-10 (second)
 
 Family L's seven publisher-value fields left on the l_drug_identity pending list by 1461's review (DrugLabel.recent_major_changes, DrugLabel.sections, DrugLabelText.heading, LabelVersionMatch.heading, SubsectionPage.Ambiguous.0, DrugLevelCount.level, DrugRecords.version) move to BioData records here, bringing that list to 0.
+
+## Widened 2026-12-11
+
+- Family J: `VariantHeader.label` (ClinVar's own variant title) moves from the family J pending list to a BioData record, bringing that list to 0 (1459 review).
+- AlphaGenome gets a public conversion function that takes both the request BioMCP sent and the streamed reply, since the reply can only be decoded against its request (1459 review).
