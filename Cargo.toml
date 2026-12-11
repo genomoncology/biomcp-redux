@@ -38,7 +38,7 @@ lopdf = { version = "=0.47.0", default-features = false }
 biomcp-test-support = { version = "=1.0.0", path = "crates/biomcp-test-support" }
 # Pin BioData main with the schema, trial, FDA report, disease and article updates (0027–0030)
 # and every field described (0031).
-biodata = { version = "=1.0.0", git = "https://github.com/genomoncology/biodata", rev = "35fde9c0770cb46621b1c7032c1203a6f342998c", features = ["schema"] }
+biodata = { version = "=1.0.0", git = "https://github.com/genomoncology/biodata", rev = "7296fa034cae4a3f906e92ec1f50959d530e627b", features = ["schema"] }
 biomcp-adapters = { version = "=1.0.0", path = "crates/biomcp-adapters", default-features = false }
 biomcp-decode = { version = "=1.0.0", path = "crates/biomcp-decode" }
 biomcp-fetch = { version = "=1.0.0", path = "crates/biomcp-fetch" }

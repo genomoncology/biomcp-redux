@@ -2,12 +2,12 @@
 use super::SPEC;
 use crate::native_text::NativeText;
 use crate::raw::{Field, OneOrMany};
-use biodata::{Curie, HpId};
+use biodata::{Curie, HpId, PhenotypeAncestor, PhenotypeTermStatus};
 use biomcp_fetch::{
     Arg, BadReply, Freshness, Input, InputError, Leg, Read, Reply, ReplyMetadata, RequestError,
     SourceError,
 };
-use biomcp_types::{ComponentLabel, ComponentTerms, PhenotypeAncestor, Source};
+use biomcp_types::{ComponentLabel, ComponentTerms, Source};
 use serde::Deserialize;
 use std::collections::BTreeMap;
 /// Every ancestor OLS lists for one term, in OLS order.
@@ -19,10 +19,8 @@ pub struct Ancestors {
     pub total: u64,
     /// Whether an ancestor OLS listed was left out because its identity was missing.
     pub refusals: crate::Refusal,
-    /// Whether OLS marks the term obsolete.
-    pub obsolete: bool,
-    /// Terms OLS names as replacing an obsolete term.
-    pub replaced_by: Vec<PhenotypeAncestor>,
+    /// Whether OLS marks the term obsolete, and the terms it names to replace it.
+    pub status: PhenotypeTermStatus,
     /// Rejected ancestor fields.
     pub problems: Vec<biomcp_types::Problem>,
     /// The HPO component terms carried by OLS.
@@ -129,23 +127,33 @@ pub fn ancestors(leg: &Leg<'_>, id: &HpId) -> Result<Option<Ancestors>, RequestE
             None => refusals = crate::Refusal::Refused,
         }
     }
-    let replaced_by = replacements
-        .into_iter()
-        .filter_map(|curie| {
-            let entity = linked.remove(&curie.to_string());
-            term(&mut problems, entity, Some(curie))
-        })
-        .collect();
+    let replaced_by = replaced(&mut problems, &mut linked, replacements);
     Ok(Some(Ancestors {
         items,
         total,
         refusals,
-        obsolete,
-        replaced_by,
+        status: PhenotypeTermStatus {
+            obsolete: obsolete.then_some(true),
+            replaced_by,
+        },
         problems: problems.list,
         components: vec![label(component)?].into(),
         metadata: received.meta,
     }))
+}
+/// The terms OLS names as replacing an obsolete term, each with its linked label.
+fn replaced(
+    problems: &mut crate::mapped::Problems,
+    linked: &mut BTreeMap<String, Field<Linked>>,
+    replacements: Vec<Curie>,
+) -> Box<[PhenotypeAncestor]> {
+    replacements
+        .into_iter()
+        .filter_map(|curie| {
+            let entity = linked.remove(&curie.to_string());
+            term(problems, entity, Some(curie))
+        })
+        .collect()
 }
 /// One linked term; `known` is a CURIE the class itself already gave.
 fn term(

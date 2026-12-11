@@ -4,23 +4,25 @@ use crate::{
 };
 use biodata::{Pathway, PathwayEventRef, PathwayId, PathwayMember, PathwaySpecies, Text};
 use serde::{Deserialize, Serialize};
-/// Small selectable native pathway identity, without its potentially long description.
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
-pub struct PathwayHeader {
-    /// Checked source-owned identity.
-    pub id: PathwayId,
-    /// Whole native name.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub name: Option<Text>,
-    /// Explicit native human species.
-    pub species: PathwaySpecies,
-    /// Whole native Reactome stIdVersion, separate from stable identity.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub version: Option<Text>,
-    /// WikiPathways revision, separate from identity.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub revision: Option<Text>,
+/// A search or relation header: BioData's pathway as the source names it, without the potentially
+/// long description, summaries or references a card carries.
+pub fn pathway_header(
+    id: PathwayId,
+    name: Option<Text>,
+    version: Option<Text>,
+    revision: Option<Text>,
+) -> Pathway {
+    Pathway {
+        id,
+        name,
+        species: PathwaySpecies::Human,
+        description: None,
+        summations: None,
+        references: None,
+        cited_in: None,
+        version,
+        revision,
+    }
 }
 biodata::wire_enum! {
     /// Meaning of the collection total; only `read` grows with the rows handed out.
@@ -60,11 +62,18 @@ pub struct PathwayPage {
     pub page: PathwayPageInfo,
     /// Whole admitted pathway headers in native order.
     #[serde(default)]
-    pub items: Box<[PathwayHeader]>,
+    pub items: Box<[Pathway]>,
 }
 impl ResponseBody for PathwayPage {
     const SCHEMA: &'static str = "biomcp.pathway-page/9";
     type Query = PathwaySearch;
+}
+impl PathwayPage {
+    /// The row fields a pathway search fills: those [`pathway_header`] takes. A search row never
+    /// carries a card's description, summaries, references or catalog citation, so help does not
+    /// offer them for `--fields`.
+    pub const ROW_FIELDS: &'static [&'static str] =
+        &["id", "name", "revision", "species", "version"];
 }
 /// One checked source pathway with supported disclosures and whole native text.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -98,7 +107,7 @@ impl ResponseBody for PathwayCard {
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 pub struct PathwayGenes {
     /// Exact source pathway owning this relation.
-    pub header: PathwayHeader,
+    pub header: Pathway,
     /// Native Reactome database release for this observation, separate from pathway version.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub release: Option<Text>,

@@ -1,13 +1,12 @@
 //! Monarch's one ranked list of genes or diseases for a set of HP terms.
 use super::matches_raw::{BestMatch, Row, Rows, Settings, Term};
 use crate::raw::Field;
-use biodata::HpId;
+use biodata::{HpId, PhenotypeBestMatch, PhenotypeMatch, PhenotypeMatchMethod, PhenotypeMatchTerm};
 use biomcp_fetch::{
     Arg, BadReply, Freshness, Input, Leg, PathSegment, Read, ReplyMetadata, RequestError,
 };
 use biomcp_types::{
-    PHENOTYPE_MATCH_MAX, PhenotypeBestMatch, PhenotypeGroup, PhenotypeMatch, PhenotypeMatchMethod,
-    PhenotypeMatchTerm, PhenotypeMetric, PhenotypeSearch, PhenotypeSearchMode,
+    PHENOTYPE_MATCH_MAX, PhenotypeGroup, PhenotypeMetric, PhenotypeSearch, PhenotypeSearchMode,
 };
 use std::collections::BTreeMap;
 

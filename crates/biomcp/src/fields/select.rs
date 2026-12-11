@@ -387,7 +387,17 @@ pub(crate) fn help_line(verb: &str, entity: &str, sections: &[String]) -> Option
             .join("; ");
         return Some(format!("Fields by --source: {rows}. {CHOOSE}."));
     }
-    let row = search_row(verb, entity);
+    let mut row = search_row(verb, entity);
+    if (verb, entity) == ("search", "pathway") {
+        // Search rows are BioData pathways without a card's text; offer only what search fills.
+        let filled = |name: &String| {
+            biomcp_types::PathwayPage::ROW_FIELDS
+                .contains(&name.split('.').next().unwrap_or_default())
+        };
+        row.names.retain(filled);
+        row.paths.retain(filled);
+        row.kept.retain(filled);
+    }
     if row.names.is_empty() {
         return None;
     }

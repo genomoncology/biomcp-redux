@@ -6,11 +6,16 @@ use biomcp_fetch::{CacheError, Deadline, RequestError};
 use biomcp_types::Paged;
 use biomcp_types::ReplyBody;
 use biomcp_types::{
-    PathwayGet, PathwayHeader, PathwayPage, PathwayPageInfo, PathwaySearch, PathwaySource,
-    PathwayTotalKind, Problem, ReplyData, Request, Source, SourceOutcome, StepKind,
+    PathwayGet, PathwayPage, PathwayPageInfo, PathwaySearch, PathwaySource, PathwayTotalKind,
+    Problem, ReplyData, Request, Source, SourceOutcome, StepKind,
 };
 // Queued whole rows, next native position, source total and catalog content revision.
-type LegState = (Vec<PathwayHeader>, Option<u32>, u64, Option<biodata::Text>);
+type LegState = (
+    Vec<biodata::Pathway>,
+    Option<u32>,
+    u64,
+    Option<biodata::Text>,
+);
 type Saved = (
     PathwayPage,
     Vec<LegState>,

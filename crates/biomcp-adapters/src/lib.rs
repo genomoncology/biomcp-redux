@@ -68,7 +68,6 @@ pub mod oncokb;
 mod quota_policy;
 #[cfg(feature = "fetch")]
 pub mod quotas;
-#[cfg(feature = "fetch")]
 pub mod reactome;
 mod strict_input;
 #[cfg(feature = "fetch")]
@@ -159,7 +158,6 @@ pub mod pmc_oa;
 pub mod pubtator;
 #[cfg(feature = "fetch")]
 mod received;
-#[cfg(feature = "fetch")]
 pub mod seer;
 #[cfg(feature = "fetch")]
 pub mod semantic_scholar;

@@ -422,7 +422,7 @@
         " ClinGen and GenCC curations. Filters ignore case."
       ]
     },
-    "Reply_DiseaseXrefItem": {
+    "Reply_DiseaseXref": {
       "description": "One publisher cross-reference and its available outbound target.",
       "properties": {
         "attribution": {
@@ -482,7 +482,7 @@
           "default": [],
           "description": "Native source rows; totals in the envelope count rows, not distinct entities.",
           "items": {
-            "$ref": "#/$defs/Reply_DiseaseXrefItem"
+            "$ref": "#/$defs/Reply_DiseaseXref"
           },
           "type": "array"
         }

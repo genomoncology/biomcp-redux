@@ -305,3 +305,26 @@ fn all_card_retains_each_requested_relation_state_without_inventing_rows() {
         card
     );
 }
+
+#[test]
+fn search_row_fields_are_the_fields_a_search_header_fills() {
+    let header = biomcp_types::pathway_header(
+        PathwayId::Wikipathways("WP382".parse().expect("WikiPathways ID")),
+        Some(biodata::Text::new("Synthetic pathway").expect("text")),
+        Some(biodata::Text::new("R-HSA-1.1").expect("text")),
+        Some(biodata::Text::new("r1").expect("text")),
+    );
+    let value = serde_json::to_value(header).expect("header serializes");
+    let mut keys: Vec<&str> = value
+        .as_object()
+        .expect("header object")
+        .keys()
+        .map(String::as_str)
+        .collect();
+    keys.sort_unstable();
+    assert_eq!(
+        keys,
+        biomcp_types::PathwayPage::ROW_FIELDS,
+        "pathway search help offers exactly the fields a search header fills"
+    );
+}

@@ -171,13 +171,13 @@ mod disease;
 mod disease_validity;
 pub use disease::{
     DiseaseAssociationItem, DiseaseCard, DiseaseGenes, DiseaseHeader, DiseaseHierarchy,
-    DiseaseIncidence, DiseasePage, DiseasePhenotypes, DiseasePrevalence, DiseaseSite, DiseaseSites,
-    DiseaseSurvival, DiseaseSynonymItem, DiseaseSynonyms, DiseaseXrefItem, DiseaseXrefs,
-    OrphadataExportAttributions, OrphanetEpidemiology, OrphanetPrevalence,
+    DiseaseIncidence, DiseasePage, DiseasePhenotypes, DiseasePrevalence, DiseaseSites,
+    DiseaseSurvival, DiseaseSynonymItem, DiseaseSynonyms, DiseaseXrefs,
+    OrphadataExportAttributions, OrphanetEpidemiologyItem,
 };
 
 mod disease_hpo;
-pub use disease_hpo::{HpoDiseaseMatch, HpoDiseasePage, HpoGeneLink, HpoTermMatch};
+pub use disease_hpo::HpoDiseasePage;
 
 mod diagnostic;
 pub use diagnostic::*;

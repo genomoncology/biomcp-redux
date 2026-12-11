@@ -5,8 +5,9 @@ use biodata::{Curie, DiseaseRelation};
 use biomcp_adapters::{mydisease, orphadata};
 use biomcp_types::ReplyBody;
 use biomcp_types::{
-    CopyReceipt, DiseaseGet, DiseasePrevalence, DiseaseSection, DiseaseXrefs, OrphanetEpidemiology,
-    Reason, Request, Source, SourceNotice, SourceState, SourceStatus, StepKind,
+    CopyReceipt, DiseaseGet, DiseasePrevalence, DiseaseSection, DiseaseXrefs,
+    OrphanetEpidemiologyItem, Reason, Request, Source, SourceNotice, SourceState, SourceStatus,
+    StepKind,
 };
 
 pub(super) fn card(
@@ -219,7 +220,7 @@ fn linked(
 
 fn body(
     query: &DiseaseGet,
-    items: Vec<OrphanetEpidemiology>,
+    items: Vec<OrphanetEpidemiologyItem>,
     links: Vec<DiseaseRelation>,
 ) -> biomcp_types::ReplyData {
     (DiseasePrevalence {

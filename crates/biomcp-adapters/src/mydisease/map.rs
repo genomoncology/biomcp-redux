@@ -96,13 +96,16 @@ fn xref_id(value: &native::Reference) -> Option<Curie> {
         format!("{prefix}:{native}").parse().ok()
     }
 }
-pub(super) fn annotation(record: native::Record) -> Result<Mapped<Annotation>, RequestError> {
+pub(super) fn annotation(
+    requested_id: Curie,
+    record: native::Record,
+) -> Result<Mapped<Annotation>, RequestError> {
     let disease = disease(&record).map_err(|_| InputError::Serialization)?;
     let mut mapped = Mapped {
         refusals: crate::Refusal::None,
         value: Annotation {
             card: DiseaseCard {
-                requested_id: record.requested_id.clone(),
+                requested_id: requested_id.clone(),
                 returned_id: record.returned_id.clone(),
                 alias: None,
                 disease,
@@ -120,10 +123,10 @@ pub(super) fn annotation(record: native::Record) -> Result<Mapped<Annotation>, R
         rows(component, &mut mapped)?;
     }
     let value = &mut mapped.value;
-    if record.requested_id != record.returned_id {
+    if requested_id != record.returned_id {
         // The alias is the MONDO cross-reference row that resolved the requested identifier.
         let (field, spelling) =
-            super::xref(record.requested_id.as_str()).ok_or(InputError::Serialization)?;
+            super::xref(requested_id.as_str()).ok_or(InputError::Serialization)?;
         let predicate = format!("mydisease:mondo.xrefs.{field}");
         value.card.alias = value
             .xrefs

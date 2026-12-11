@@ -4,6 +4,7 @@ use biodata::Curie;
 #[cfg(feature = "fetch")]
 use biomcp_fetch::{BadReply, Reply};
 use serde::Deserialize;
+#[cfg(feature = "fetch")]
 use std::collections::BTreeMap;
 
 #[derive(Debug, Deserialize)]
@@ -61,10 +62,13 @@ pub(super) struct Component {
     pub label: Option<Field<NativeText>>,
     #[serde(alias = "def")]
     pub definition: Option<Field<NativeText>>,
+    #[cfg(feature = "fetch")]
     #[serde(alias = "synonyms")]
     pub synonym: Option<Field<BTreeMap<String, OneOrMany<Field<NativeText>>>>>,
+    #[cfg(feature = "fetch")]
     pub xrefs: Option<Field<BTreeMap<String, OneOrMany<Field<String>>>>>,
     // MyDisease writes a one-item list as a bare value.
+    #[cfg(feature = "fetch")]
     pub parents: Option<Field<OneOrMany<Field<Curie>>>>,
     pub is_obsolete: Option<crate::raw::Field<bool>>,
     pub consider: Option<Field<OneOrMany<Field<Curie>>>>,

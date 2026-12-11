@@ -1,10 +1,8 @@
 use super::raw;
-use crate::{mapped::Problems, raw::Field};
-use biodata::{
-    Pathway, PathwayId, PathwayLiteratureRef, PathwaySpecies, PathwaySummation, ReactomeId, Text,
-};
+use crate::mapped::Problems;
+use biodata::{Pathway, PathwayId, ReactomeId};
 use biomcp_decode::BadReply;
-use biomcp_types::{PathwayCard, PathwayHeader, PathwaySection, Source};
+use biomcp_types::{Source, pathway_header};
 
 pub(super) fn fields(record: &str) -> Problems {
     Problems {
@@ -13,6 +11,41 @@ pub(super) fn fields(record: &str) -> Problems {
         list: Vec::new(),
     }
 }
+pub(super) fn identity(id: &str, species: &str, class: &str) -> Result<ReactomeId, BadReply> {
+    if !human_pathway(species, class) {
+        return Err(BadReply);
+    }
+    id.parse().map_err(|_| BadReply)
+}
+pub(super) fn human_pathway(species: &str, class: &str) -> bool {
+    species == "Homo sapiens" && matches!(class, "Pathway" | "TopLevelPathway" | "CellLineagePath")
+}
+pub(super) fn hit(row: &raw::Hit, problems: &mut Problems) -> Option<Pathway> {
+    if row.species.len() != 1 {
+        return None;
+    }
+    let id = problems.optional(
+        "identity",
+        Some(identity(&row.st_id, row.species.first()?, &row.exact_type)),
+    )?;
+    // Reactome inserts only these highlight spans into the native display name.
+    let name = problems.optional(
+        "name",
+        row.name.as_ref().map(|field| {
+            let value = field.as_ref().ok_or(BadReply)?;
+            crate::mapped::source_text(
+                &value
+                    .replace("<span class=\"highlighting\" >", "")
+                    .replace("</span>", ""),
+            )
+        }),
+    );
+    Some(pathway_header(PathwayId::Reactome(id), name, None, None))
+}
+fetch! {
+use crate::raw::Field;
+use biodata::{PathwayLiteratureRef, PathwaySummation, Text};
+use biomcp_types::{PathwayCard, PathwaySection};
 pub(super) fn native_text(value: Option<&Field<String>>) -> Option<&str> {
     match value {
         Some(Field::Value(value)) => Some(value),
@@ -39,44 +72,7 @@ pub(super) fn metadata(
     let value = problems.optional(field, native_text(value).map(admit));
     problems.required(field, value)
 }
-pub(super) fn identity(id: &str, species: &str, class: &str) -> Result<ReactomeId, BadReply> {
-    if !human_pathway(species, class) {
-        return Err(BadReply);
-    }
-    id.parse().map_err(|_| BadReply)
-}
-pub(super) fn human_pathway(species: &str, class: &str) -> bool {
-    species == "Homo sapiens" && matches!(class, "Pathway" | "TopLevelPathway" | "CellLineagePath")
-}
-pub(super) fn hit(row: &raw::Hit, problems: &mut Problems) -> Option<PathwayHeader> {
-    if row.species.len() != 1 {
-        return None;
-    }
-    let id = problems.optional(
-        "identity",
-        Some(identity(&row.st_id, row.species.first()?, &row.exact_type)),
-    )?;
-    // Reactome inserts only these highlight spans into the native display name.
-    let name = problems.optional(
-        "name",
-        row.name.as_ref().map(|field| {
-            let value = field.as_ref().ok_or(BadReply)?;
-            crate::mapped::source_text(
-                &value
-                    .replace("<span class=\"highlighting\" >", "")
-                    .replace("</span>", ""),
-            )
-        }),
-    );
-    Some(PathwayHeader {
-        id: PathwayId::Reactome(id),
-        name,
-        species: PathwaySpecies::Human,
-        version: None,
-        revision: None,
-    })
-}
-pub(super) fn header(row: &raw::Card, problems: &mut Problems) -> Option<PathwayHeader> {
+pub(super) fn header(row: &raw::Card, problems: &mut Problems) -> Option<Pathway> {
     let id = problems.optional(
         "identity",
         Some(identity(&row.st_id, &row.species_name, &row.schema_class)),
@@ -88,13 +84,7 @@ pub(super) fn header(row: &raw::Card, problems: &mut Problems) -> Option<Pathway
             .is_some_and(|v| !v.is_empty() && v.bytes().all(|b| b.is_ascii_digit()))
     });
     let version = problems.required("version", version.and_then(|v| crate::mapped::text(v).ok()));
-    Some(PathwayHeader {
-        id: PathwayId::Reactome(id),
-        name,
-        species: PathwaySpecies::Human,
-        version,
-        revision: None,
-    })
+    Some(pathway_header(PathwayId::Reactome(id), name, version, None))
 }
 pub(super) fn card(row: raw::Card, summary: bool, problems: &mut Problems) -> Option<PathwayCard> {
     let head = header(&row, problems)?;
@@ -145,15 +135,9 @@ pub(super) fn card(row: raw::Card, summary: bool, problems: &mut Problems) -> Op
     };
     Some(PathwayCard {
         pathway: Pathway {
-            id: head.id,
-            name: head.name,
-            species: head.species,
-            description: None,
             summations,
             references,
-            cited_in: None,
-            version: head.version,
-            revision: None,
+            ..head
         },
         release: None,
         description_truncated: None,
@@ -181,4 +165,5 @@ fn literature(row: raw::Literature, problems: &mut Problems) -> Option<PathwayLi
         title: metadata(problems, "references.title", row.title.as_ref(), false),
         url: metadata(problems, "references.url", row.url.as_ref(), false),
     })
+}
 }

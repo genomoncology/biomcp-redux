@@ -1,7 +1,7 @@
 use crate::raw::Field;
+#[cfg(feature = "fetch")]
 use biomcp_fetch::{BadReply, Reply};
 use serde::Deserialize;
-use std::num::NonZeroU64;
 
 #[derive(Deserialize)]
 #[serde(untagged)]
@@ -36,9 +36,11 @@ pub(super) struct Empty {
     #[serde(rename = "targets")]
     _targets: (),
 }
-impl Reply for Search {
-    fn check(&self) -> Result<(), BadReply> {
-        let valid = match self {
+impl Search {
+    /// Whether the reply is a search page or Reactome's not-found reply as Reactome sends them;
+    /// a live read and the saved-reply conversion apply the same test.
+    pub(super) fn valid(&self) -> bool {
+        match self {
             Self::Page {
                 results,
                 count,
@@ -55,8 +57,13 @@ impl Reply for Search {
                     && v.url == "http://reactome.org/ContentService/search/query"
                     && v.messages.len() == 1
             }
-        };
-        valid.then_some(()).ok_or(BadReply)
+        }
+    }
+}
+#[cfg(feature = "fetch")]
+impl Reply for Search {
+    fn check(&self) -> Result<(), BadReply> {
+        self.valid().then_some(()).ok_or(BadReply)
     }
     fn check_status(&self, status: u16) -> Result<(), BadReply> {
         match (self, status) {
@@ -66,6 +73,8 @@ impl Reply for Search {
     }
 }
 
+fetch! {
+use std::num::NonZeroU64;
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub(super) struct Card {
@@ -110,4 +119,5 @@ impl Reply for Version {
     fn check(&self) -> Result<(), BadReply> {
         (self.0 > 0).then_some(()).ok_or(BadReply)
     }
+}
 }

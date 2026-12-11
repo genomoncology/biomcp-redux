@@ -140,7 +140,7 @@ fn refuse(
         },
     ));
 }
-fn pivots(out: &mut Outcome, group: PhenotypeGroup, rows: &[biomcp_types::PhenotypeMatch]) {
+fn pivots(out: &mut Outcome, group: PhenotypeGroup, rows: &[biodata::PhenotypeMatch]) {
     for row in rows {
         let id = row.id.to_string();
         let (request, source) = match group {

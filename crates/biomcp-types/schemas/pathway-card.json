@@ -456,7 +456,7 @@
       "description": "Independent source-ordered page of whole native references.",
       "properties": {
         "header": {
-          "$ref": "#/$defs/Reply_PathwayHeader",
+          "$ref": "#/$defs/Reply_Pathway",
           "description": "Exact source pathway owning this relation."
         },
         "items": {
@@ -534,7 +534,7 @@
           "description": "Mapped human genes and unmapped gene-product references across the full relation, before paging."
         },
         "header": {
-          "$ref": "#/$defs/Reply_PathwayHeader",
+          "$ref": "#/$defs/Reply_Pathway",
           "description": "Exact source pathway owning this relation."
         },
         "items": {
@@ -643,57 +643,6 @@
       },
       "required": [
         "id"
-      ],
-      "type": "object"
-    },
-    "Reply_PathwayHeader": {
-      "description": "Small selectable native pathway identity, without its potentially long description.",
-      "properties": {
-        "id": {
-          "$ref": "#/$defs/Reply_PathwayId",
-          "description": "Checked source-owned identity."
-        },
-        "name": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Reply_Text"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "Whole native name."
-        },
-        "revision": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Reply_Text"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "WikiPathways revision, separate from identity."
-        },
-        "species": {
-          "$ref": "#/$defs/Reply_PathwaySpecies",
-          "description": "Explicit native human species."
-        },
-        "version": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Reply_Text"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "Whole native Reactome stIdVersion, separate from stable identity."
-        }
-      },
-      "required": [
-        "id",
-        "species"
       ],
       "type": "object"
     },

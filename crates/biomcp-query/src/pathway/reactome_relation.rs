@@ -1,10 +1,11 @@
 //! Read and retain Reactome pathway relations and their source provenance.
 use super::relation::{Saved, Selection};
 use crate::{Ctx, Outcome};
+use biodata::Pathway;
 use biodata::PathwayId;
 use biomcp_adapters::reactome;
 use biomcp_fetch::{Deadline, RequestError};
-use biomcp_types::{PathwayCard, PathwayHeader, PathwayPageInfo, PathwayTotalKind, Source};
+use biomcp_types::{PathwayCard, PathwayPageInfo, PathwayTotalKind, Source};
 pub(super) fn fetch(
     cx: &Ctx<'_>,
     q: &Selection<'_>,
@@ -89,13 +90,13 @@ pub(super) fn fetch(
     saved.problems.extend(out.problems.clone());
     Ok(Some(saved))
 }
-fn relation_header(card: &PathwayCard) -> PathwayHeader {
-    PathwayHeader {
-        id: card.pathway.id.clone(),
-        name: card.pathway.name.clone(),
-        species: card.pathway.species,
-        version: card.pathway.version.clone(),
-        revision: card.pathway.revision.clone(),
+fn relation_header(card: &PathwayCard) -> Pathway {
+    Pathway {
+        description: None,
+        summations: None,
+        references: None,
+        cited_in: None,
+        ..card.pathway.clone()
     }
 }
 

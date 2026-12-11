@@ -1,7 +1,8 @@
 mod query;
 use crate::{ComponentLabel, DiseaseAssociationItem, ResponseBody};
 use biodata::{
-    PhenotypeCard, PhenotypeHeader, PhenotypeHierarchyLink, PhenotypeSynonym, PhenotypeXref,
+    PhenotypeAncestor, PhenotypeCard, PhenotypeHeader, PhenotypeHierarchyLink, PhenotypeMatch,
+    PhenotypeMatchMethod, PhenotypeMatchTerm, PhenotypeSynonym, PhenotypeTermStatus, PhenotypeXref,
 };
 #[cfg(feature = "schema")]
 pub use query::PhenotypeSearchCommand;
@@ -68,24 +69,11 @@ page!(
     "biomcp.phenotype-ancestors/2",
     "Every ancestor of one HP term up to the ontology root, as OLS lists them, in one reply.",
     [
-    /// True when OLS marks the queried term obsolete; an obsolete term lists no ancestors.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub obsolete: Option<bool>,
-    /// Terms OLS names as replacing an obsolete queried term (IAO:0100001, term replaced by).
-    #[serde(default, skip_serializing_if = "<[_]>::is_empty")]
-    pub replaced_by: Box<[PhenotypeAncestor]>,
+    /// Whether OLS marks the queried term obsolete, and the terms OLS names to replace it.
+    #[serde(flatten)]
+    pub status: PhenotypeTermStatus,
     ]
 );
-/// One HP term with its OLS label; as an ancestor row the queried term is under it, not the path between them.
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
-pub struct PhenotypeAncestor {
-    /// Ancestor term identifier.
-    pub id: biodata::Curie,
-    /// OLS label of the ancestor.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub label: Option<Box<str>>,
-}
 /// Monarch's ranked genes or diseases for a set of HP terms, in Monarch's order.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
@@ -114,83 +102,6 @@ pub struct PhenotypeMatches {
 impl ResponseBody for PhenotypeMatches {
     const SCHEMA: &'static str = "biomcp.phenotype-matches/2";
     type Query = PhenotypeSearch;
-}
-/// One ranked Monarch entity and why it matched.
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
-pub struct PhenotypeMatch {
-    /// One-based position in Monarch's order.
-    pub rank: u32,
-    /// Monarch entity identity, such as an HGNC gene or a MONDO disease.
-    pub id: biodata::Curie,
-    /// Monarch entity name.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub label: Option<Box<str>>,
-    /// Monarch entity category.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub category: Option<biodata::Curie>,
-    /// Monarch's ranking score under the stated metric and directionality.
-    pub score: biodata::FiniteNumber,
-    /// Monarch's average of the entity's phenotypes' best matches to the set.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub subject_to_object_score: Option<biodata::FiniteNumber>,
-    /// Monarch's average of the queried terms' best matches to the entity.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub object_to_subject_score: Option<biodata::FiniteNumber>,
-    /// Each queried term's best-matching entity phenotype, as Monarch reports it.
-    #[serde(default, skip_serializing_if = "<[_]>::is_empty")]
-    pub best_matches: Box<[PhenotypeBestMatch]>,
-}
-/// One queried term's best match within a ranked entity.
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
-pub struct PhenotypeBestMatch {
-    /// Queried HP term.
-    pub term: biodata::Curie,
-    /// The entity's phenotype that matched it best.
-    pub matched: biodata::Curie,
-    /// Monarch label of the matched phenotype.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub matched_label: Option<Box<str>>,
-    /// Most informative common ancestor of the two terms.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub ancestor: Option<biodata::Curie>,
-    /// Monarch label of that ancestor.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub ancestor_label: Option<Box<str>>,
-    /// Monarch's score for this pair under the stated metric.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub score: Option<biodata::FiniteNumber>,
-}
-/// One queried HP term and the label Monarch matched for it.
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
-pub struct PhenotypeMatchTerm {
-    /// Queried HP term.
-    pub id: biodata::HpId,
-    /// Monarch label; absent when Monarch has no such term.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub label: Option<Box<str>>,
-}
-/// Monarch's stated search settings, unchanged.
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
-pub struct PhenotypeMatchMethod {
-    /// Similarity metric Monarch used.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub metric: Option<Box<str>>,
-    /// Which best matches Monarch averaged into the score.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub directionality: Option<Box<str>>,
-    /// Monarch candidate selection; hybrid scores only a Jaccard-prefiltered set, so a richly annotated entity can be left out.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub search_mode: Option<Box<str>>,
-    /// Where Monarch's information content comes from.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub information_content: Option<Box<str>>,
-    /// Monarch engine that served the search.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub engine: Option<Box<str>>,
 }
 macro_rules! associations {
     ($name:ident, $schema:literal, $doc:literal) => {

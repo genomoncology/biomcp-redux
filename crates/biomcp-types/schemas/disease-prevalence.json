@@ -410,7 +410,7 @@
           "default": [],
           "description": "Native source rows; totals in the envelope count rows, not distinct entities.",
           "items": {
-            "$ref": "#/$defs/Reply_OrphanetEpidemiology"
+            "$ref": "#/$defs/Reply_OrphanetEpidemiologyItem"
           },
           "type": "array"
         },
@@ -553,8 +553,8 @@
       },
       "type": "object"
     },
-    "Reply_OrphanetEpidemiology": {
-      "description": "One Orphanet disorder's epidemiology and natural history from the synchronized Orphadata files.",
+    "Reply_OrphanetEpidemiologyItem": {
+      "description": "One Orphanet disorder's epidemiology from the synchronized Orphadata files, with the\nprovenance of each export and the statement Orphanet asks results to carry.",
       "properties": {
         "attribution": {
           "$ref": "#/$defs/Reply_Attribution",

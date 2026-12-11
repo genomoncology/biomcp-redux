@@ -1,5 +1,5 @@
 use crate::{Ctx, Outcome, gene, status};
-use biodata::{PathwayId, PathwaySpecies, Text, UniProtAcc};
+use biodata::{PathwayId, Text, UniProtAcc};
 use biomcp_adapters::{
     Mapped, hgnc,
     reactome::{self, MappingId},
@@ -7,8 +7,8 @@ use biomcp_adapters::{
 };
 use biomcp_fetch::{Deadline, InputError, RequestError};
 use biomcp_types::{
-    GeneInput, GeneResolution, PathwayHeader, PathwaySearch, Problem, ProblemCode, Reason, Source,
-    SourceStatus,
+    GeneInput, GeneResolution, PathwaySearch, Problem, ProblemCode, Reason, Source, SourceStatus,
+    pathway_header,
 };
 
 pub(super) fn headers(
@@ -16,7 +16,7 @@ pub(super) fn headers(
     q: &PathwaySearch,
     deadline: Deadline<'_>,
     out: &mut Outcome,
-) -> Result<Mapped<Vec<PathwayHeader>>, RequestError> {
+) -> Result<Mapped<Vec<biodata::Pathway>>, RequestError> {
     let input = q.gene().ok_or(InputError::Serialization)?;
     let fresh = cx.fresh || q.fresh();
     let mappings = mapping_ids(cx, input, deadline, fresh, out)?;
@@ -39,14 +39,8 @@ pub(super) fn headers(
         mapped.problems.extend(rows.problems);
         for row in rows.value {
             let id = PathwayId::Reactome(row.id);
-            if !mapped.value.iter().any(|r: &PathwayHeader| r.id == id) {
-                mapped.value.push(PathwayHeader {
-                    id,
-                    name: row.name,
-                    species: PathwaySpecies::Human,
-                    version: None,
-                    revision: None,
-                });
+            if !mapped.value.iter().any(|r: &biodata::Pathway| r.id == id) {
+                mapped.value.push(pathway_header(id, row.name, None, None));
             }
         }
     }

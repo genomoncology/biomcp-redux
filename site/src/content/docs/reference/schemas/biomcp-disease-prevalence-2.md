@@ -7,7 +7,7 @@ reader: A developer or agent parsing BioMCP JSON
 sidebar:
   label: biomcp.disease-prevalence/2
 kind: reference
-verified: 2026-12-04
+verified: 2026-12-10
 ---
 
 BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp get disease`](/reference/commands/get-disease/) replies with `schema` set to `biomcp.disease-prevalence/2`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
@@ -27,12 +27,12 @@ Orphanet epidemiology for each linked Orphanet disorder, without pooling or rank
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `components` | list of [Reply_ComponentLabel](/reference/schemas/types/#reply_componentlabel) | Applicable component use terms, independent of row provenance. Optional. |
-| `items` | list of [Reply_OrphanetEpidemiology](#reply_orphanetepidemiology) | Rows as the source gives them. Totals in `page` count rows, not distinct records. Optional. |
+| `items` | list of [Reply_OrphanetEpidemiologyItem](#reply_orphanetepidemiologyitem) | Rows as the source gives them. Totals in `page` count rows, not distinct records. Optional. |
 | `links` | list of [Reply_DiseaseRelation](/reference/schemas/types/#reply_diseaserelation) | Orphanet links of a MONDO or DOID concept; empty when an Orphanet code was requested. Optional. |
 
 ### Other types in this reply
 
-3 more types appear only in this reply: [Reply_OrphadataExportAttributions](#reply_orphadataexportattributions), [Reply_OrphanetEpidemiology](#reply_orphanetepidemiology), [Reply_OrphanetPrevalence](#reply_orphanetprevalence). Open the list below to read their fields.
+3 more types appear only in this reply: [Reply_OrphadataExportAttributions](#reply_orphadataexportattributions), [Reply_OrphanetEpidemiologyItem](#reply_orphanetepidemiologyitem), [Reply_OrphanetPrevalence](#reply_orphanetprevalence). Open the list below to read their fields.
 
 <details>
 <summary>Fields of the 3 other types</summary>
@@ -46,9 +46,9 @@ Publisher attribution for each contributing Orphadata export.
 | `onset_and_inheritance` | [Reply_Attribution](/reference/schemas/types/#reply_attribution) or null | Provenance of ages of onset and types of inheritance. Optional. |
 | `prevalence` | [Reply_Attribution](/reference/schemas/types/#reply_attribution) or null | Provenance of the prevalence and incidence estimates. Optional. |
 
-### Reply_OrphanetEpidemiology
+### Reply_OrphanetEpidemiologyItem
 
-One Orphanet disorder's epidemiology and natural history from the synchronized Orphadata files.
+One Orphanet disorder's epidemiology from the synchronized Orphadata files, with the provenance of each export and the statement Orphanet asks results to carry.
 
 | Field | Type | Meaning |
 | --- | --- | --- |

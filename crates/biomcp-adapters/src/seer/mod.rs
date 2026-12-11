@@ -1,4 +1,8 @@
 //! Canonical seer publisher declaration.
+mod catalog;
+pub use catalog::to_sites;
+
+fetch! {
 use crate::mapped::problem;
 use biomcp_fetch::Input;
 use biomcp_fetch::{KeyUse, SourceSpec, Terms};
@@ -8,9 +12,9 @@ mod map;
 mod raw;
 mod selectors;
 mod statistics;
+use biodata::DiseaseSite;
 use biodata::Text;
 use biomcp_fetch::{Arg, Endpoint, Freshness, Leg, ReplyMetadata, RequestError};
-use biomcp_types::DiseaseSite;
 pub use selectors::{Selector, SelectorError};
 pub use statistics::statistics;
 /// Resolve source selectors once before any network access.
@@ -158,8 +162,6 @@ pub fn catalog_named(
     let selectors =
         map::choices(&raw.formats).map_err(|_| biomcp_fetch::InputError::Serialization)?;
     let labels = problems.field("VariableFormats.site", raw.formats.site);
-    let mut rows = Vec::new();
-    let mut refusals = crate::Refusal::None;
     let window: Vec<_> = raw
         .sites
         .into_iter()
@@ -167,32 +169,13 @@ pub fn catalog_named(
         .take(limit as usize)
         .collect();
     let received = window.len() as u32;
-    for site in window {
-        problems.record = None;
-        if let Some(site) = problems.field("CancerSites.value", Some(site)) {
-            let code = crate::mapped::text(&site.value.to_string())
-                .map_err(|_| biomcp_fetch::InputError::Serialization)?;
-            problems.record = Some(code.clone());
-            let label = problems
-                .required(
-                    "VariableFormats.site",
-                    labels
-                        .as_ref()
-                        .and_then(|v| v.get(&site.value.to_string()))
-                        .and_then(crate::raw::Field::as_ref)
-                        .cloned(),
-                )
-                .map(Into::into);
-            let active = problems.required_field("CancerSites.active", site.active);
-            rows.push(DiseaseSite {
-                code,
-                label,
-                active,
-            });
-        } else {
-            refusals = crate::Refusal::Refused;
-        }
-    }
+    let (rows, refused) = catalog::sites(window, labels.as_ref(), &mut problems)
+        .map_err(|_| biomcp_fetch::InputError::Serialization)?;
+    let refusals = if refused {
+        crate::Refusal::Refused
+    } else {
+        crate::Refusal::None
+    };
     Ok(CatalogPage {
         page: Page {
             window: crate::NativeWindow::new(rows, offset, limit, Some(total), received, refusals),
@@ -239,3 +222,4 @@ impl Selection {
 }
 /// Complete source policy and command declaration.
 pub(crate) mod decl;
+}

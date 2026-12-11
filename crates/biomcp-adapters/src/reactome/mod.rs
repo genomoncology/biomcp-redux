@@ -1,4 +1,26 @@
 //! Lowest-level human pathway mappings from Reactome.
+mod map;
+mod raw;
+
+/// Turn a saved Reactome search reply (`/search/query`) into the BioData pathways it lists, in
+/// Reactome's order, with no network. BioMCP's pathway search checks the reply and maps the same
+/// hits the same way, and reports a hit it cannot admit as a problem.
+pub fn to_pathways(reply: &[u8]) -> Result<Vec<biodata::Pathway>, crate::ConvertError> {
+    let search = crate::convert::json::<raw::Search>(reply)?;
+    if !search.valid() {
+        return Err(crate::ConvertError::Decode);
+    }
+    Ok(match search {
+        raw::Search::Page { results, .. } => results
+            .into_iter()
+            .flat_map(|group| group.entries)
+            .filter_map(|row| map::hit(&row, &mut map::fields(&row.st_id)))
+            .collect(),
+        raw::Search::Empty(_) => Vec::new(),
+    })
+}
+
+fetch! {
 use crate::{Mapped, quotas};
 use biodata::{EnsemblGeneId, Gene, GeneSymbol, LocusType, UniProtAcc};
 use biomcp_fetch::{Input, Read};
@@ -10,8 +32,6 @@ use biomcp_types::{PathwayRef, Source};
 use serde::Deserialize;
 use std::time::Duration;
 mod discovery;
-mod map;
-mod raw;
 mod relation_raw;
 mod relations;
 pub use discovery::{Page, card, release, search, top_level};
@@ -148,3 +168,4 @@ pub fn pathways(leg: &Leg<'_>, id: &MappingId) -> Result<Mapped<Vec<PathwayRef>>
 
 /// Complete source policy and command declaration.
 pub(crate) mod decl;
+}

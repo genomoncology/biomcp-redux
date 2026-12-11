@@ -2,15 +2,16 @@ use super::{SPEC, map, raw};
 use crate::Mapped;
 use crate::mapped::problem;
 use crate::mapped::record as record_text;
+use biodata::Pathway;
 use biodata::{ReactomeId, Text};
 use biomcp_fetch::Input;
 use biomcp_fetch::{Arg, BadReply, Freshness, Leg, RequestError};
-use biomcp_types::{PathwayCard, PathwayHeader, PathwaySearch, Source};
+use biomcp_types::{PathwayCard, PathwaySearch, Source};
 /// One native page; rejected rows do not change its native position or total.
 #[derive(Debug)]
 pub struct Page {
     /// Admitted headers and record-local problems.
-    pub rows: Mapped<Vec<PathwayHeader>>,
+    pub rows: Mapped<Vec<Pathway>>,
     /// Source-reported unfiltered count or complete observed relation size.
     pub total: u64,
     /// Native rows consumed, independent of admitted rows.
@@ -93,7 +94,7 @@ pub fn search(leg: &Leg<'_>, q: &PathwaySearch) -> Result<Page, RequestError> {
     })
 }
 /// Read the complete measured human top-level relation once.
-pub fn top_level(leg: &Leg<'_>) -> Result<Mapped<Vec<PathwayHeader>>, RequestError> {
+pub fn top_level(leg: &Leg<'_>) -> Result<Mapped<Vec<Pathway>>, RequestError> {
     let endpoint = SPEC
         .get("/data/pathways/top/Homo%20sapiens")
         .fresh(Freshness::Days(7));

@@ -224,7 +224,6 @@ pub(crate) fn record(value: impl std::fmt::Display) -> Option<biodata::Text> {
     text(&value.to_string()).ok()
 }
 
-#[cfg(feature = "fetch")]
 /// Admit source prose while keeping the strict identity helper separate.
 pub(crate) fn source_text(value: &str) -> Result<biodata::Text, biomcp_decode::BadReply> {
     crate::native_text::admit(value).map_err(|_| biomcp_decode::BadReply)

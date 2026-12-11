@@ -21,14 +21,13 @@ pub(super) fn get(cx: &Ctx<'_>, q: &PhenotypeGet) -> Outcome {
             if let Some(info) = &mut out.page {
                 info.total = page.total;
             }
-            if page.obsolete {
-                let ids = super::obsolete::ols_ids(&mut out, &page.replaced_by);
+            if page.status.obsolete == Some(true) {
+                let ids = super::obsolete::ols_ids(&mut out, &page.status.replaced_by);
                 super::obsolete::apply(&mut out, q, Source::Ols, "OLS", &ids);
             }
             out.body = (PhenotypeAncestors {
                 items,
-                obsolete: page.obsolete.then_some(true),
-                replaced_by: page.replaced_by.into(),
+                status: page.status,
                 components: page.components,
                 fetched: page
                     .metadata

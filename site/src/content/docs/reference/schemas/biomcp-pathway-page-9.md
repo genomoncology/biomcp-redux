@@ -7,7 +7,7 @@ reader: A developer or agent parsing BioMCP JSON
 sidebar:
   label: biomcp.pathway-page/9
 kind: reference
-verified: 2026-12-04
+verified: 2026-12-10
 ---
 
 BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp search pathway`](/reference/commands/search-pathway/) replies with `schema` set to `biomcp.pathway-page/9`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
@@ -26,7 +26,7 @@ Source-ordered header page; class admission never changes the [native](/concepts
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `items` | list of [Reply_PathwayHeader](/reference/schemas/types/#reply_pathwayheader) | Whole admitted pathway headers in native order. Optional. |
+| `items` | list of [Reply_Pathway](/reference/schemas/types/#reply_pathway) | Whole admitted pathway headers in native order. Optional. |
 | `page` | [Reply_PathwayPageInfo](/reference/schemas/types/#reply_pathwaypageinfo) | Native position and total provenance. |
 
 ### Reply_PathwaySearch

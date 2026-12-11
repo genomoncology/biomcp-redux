@@ -1,12 +1,12 @@
 //! A complete GPML relation is mapped and retained before any page is selected.
 use super::relation::{Saved, Selection};
 use crate::{Ctx, Outcome, status};
-use biodata::{PathwayId, PathwayMember, PathwaySpecies};
+use biodata::{PathwayId, PathwayMember};
 use biomcp_adapters::wikipathways::{self, Members};
 use biomcp_fetch::{Deadline, RequestError};
 use biomcp_types::{
-    PathwayGeneCount, PathwayGeneCountScope, PathwayGenes, PathwayHeader, PathwayPageInfo,
-    PathwayTotalKind, Source, SourceState,
+    PathwayGeneCount, PathwayGeneCountScope, PathwayGenes, PathwayPageInfo, PathwayTotalKind,
+    Source, SourceState,
 };
 
 pub(super) fn fetch(
@@ -57,7 +57,14 @@ pub(super) fn fetch(
         q.fresh,
         &mut sources,
         &mut problems,
-        || match wikipathways::gene_xrefs(&leg, id, rows.version.as_str()) {
+        || match wikipathways::gene_xrefs(
+            &leg,
+            id,
+            rows.pathway
+                .revision
+                .as_ref()
+                .map_or("", |revision| revision.as_str()),
+        ) {
             Ok(xrefs) => Some(xrefs),
             Err(error) => {
                 xref_error = Some(error);
@@ -78,13 +85,7 @@ pub(super) fn fetch(
             || mapped.refusals == biomcp_adapters::Refusal::Refused
             || skipped_join
             || unmapped > 0,
-        genes: Some(gene_body(
-            q.id.clone(),
-            rows,
-            items,
-            unmapped,
-            reference_occurrences,
-        )),
+        genes: Some(gene_body(rows, items, unmapped, reference_occurrences)),
         events: None,
         sources,
         problems,
@@ -92,7 +93,6 @@ pub(super) fn fetch(
 }
 
 fn gene_body(
-    id: PathwayId,
     rows: Members,
     items: Vec<PathwayMember>,
     unmapped: u64,
@@ -100,13 +100,7 @@ fn gene_body(
 ) -> PathwayGenes {
     let total = items.len() as u64;
     PathwayGenes {
-        header: PathwayHeader {
-            id,
-            name: rows.name,
-            species: PathwaySpecies::Human,
-            version: None,
-            revision: Some(rows.version),
-        },
+        header: rows.pathway,
         release: None,
         gene_count: Some(PathwayGeneCount {
             scope: PathwayGeneCountScope::HgncGeneProducts,

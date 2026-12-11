@@ -1,9 +1,9 @@
 //! Read the ontology, disease annotations and gene links from the same release tag.
-use biodata::{Curie, HpId, Text};
+use biodata::{Curie, HpId, HpoDiseaseMatch, HpoGeneLink, HpoTermMatch, Text};
 use biomcp_fetch::{
     BadReply, Bytes, Destinations, Freshness, Input, Leg, Read, RequestError, SourceSpec,
 };
-use biomcp_types::{DiseaseSearch, HpoDiseaseMatch, HpoGeneLink, Reason, Source};
+use biomcp_types::{DiseaseSearch, Reason, Source};
 use std::collections::{HashMap, HashSet};
 use std::time::Duration;
 
@@ -212,7 +212,7 @@ fn annotate(
                 .iter()
                 .cloned()
                 .zip(evidence)
-                .map(|(requested, annotated)| biomcp_types::HpoTermMatch {
+                .map(|(requested, annotated)| HpoTermMatch {
                     requested,
                     annotated: {
                         let mut values: Vec<_> = annotated.into_iter().collect();

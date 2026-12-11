@@ -173,7 +173,7 @@
       "type": "string"
     },
     "Reply_HpoDiseaseMatch": {
-      "description": "One disease with positive support for all requested terms.",
+      "description": "One disease with positive support in an HPO release for all requested terms.",
       "properties": {
         "gene_links": {
           "description": "Gene links supplied for this original ID.",
@@ -231,11 +231,11 @@
       "type": "object"
     },
     "Reply_HpoGeneLink": {
-      "description": "A gene link supplied for the original disease ID.",
+      "description": "A gene link an HPO release supplies for the original disease ID.",
       "properties": {
         "association_type": {
           "$ref": "#/$defs/Reply_Text",
-          "description": "Publisher association type."
+          "description": "Kind of gene-to-disease link the release states, such as `MENDELIAN`."
         },
         "id": {
           "$ref": "#/$defs/Reply_Curie",
@@ -259,7 +259,7 @@
       "type": "object"
     },
     "Reply_HpoTermMatch": {
-      "description": "One requested term and the release's annotations that satisfy it.",
+      "description": "One requested term and an HPO release's annotations that satisfy it.",
       "properties": {
         "annotated": {
           "description": "Positive annotation IDs, including exact terms and descendants.",

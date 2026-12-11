@@ -5,7 +5,7 @@ use biomcp_fetch::{
     BundleInfo, BundlePart, BundleSet, Fetch, Find, Freshness, KeyKind, Leg, RequestError,
     RowFormat,
 };
-use biomcp_types::{PathwayCard, PathwayHeader, PathwaySection, WikiPathwaysSync};
+use biomcp_types::{PathwayCard, PathwaySection, WikiPathwaysSync, pathway_header};
 use std::marker::PhantomData;
 const CATALOGS: BundleSet<CatalogRow> = BundleSet {
     spec: &SPEC,
@@ -65,7 +65,7 @@ pub fn sync(fetch: &Fetch) -> Result<crate::Mapped<WikiPathwaysSync>, RequestErr
 pub fn search(
     leg: &Leg<'_>,
     text: &str,
-) -> Result<(Mapped<Vec<PathwayHeader>>, BundleInfo), RequestError> {
+) -> Result<(Mapped<Vec<Pathway>>, BundleInfo), RequestError> {
     let (rows, info) = leg.stored_set_rows(&CATALOGS, Find::Exact(KeyKind::Band, "catalog"))?;
     let needle = text.to_lowercase();
     let mut mapped = Mapped {
@@ -88,13 +88,12 @@ pub fn search(
                     .as_ref()
                     .is_some_and(|n| n.as_str().to_lowercase().contains(&needle)))
         {
-            mapped.value.push(PathwayHeader {
-                id: PathwayId::Wikipathways(row.id),
-                name: row.name,
-                species: PathwaySpecies::Human,
-                version: None,
-                revision: row.revision,
-            });
+            mapped.value.push(pathway_header(
+                PathwayId::Wikipathways(row.id),
+                row.name,
+                None,
+                row.revision,
+            ));
         }
     }
     Ok((mapped, info))

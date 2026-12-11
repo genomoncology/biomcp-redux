@@ -30,7 +30,7 @@ mod query;
 // Export new public response types inside `response` and again at the crate root.
 // `unreachable_pub` reports a missing crate-root re-export.
 mod response;
-pub use response::{HpoDiseaseMatch, HpoDiseasePage, HpoGeneLink, HpoTermMatch};
+pub use response::HpoDiseasePage;
 pub use response::{KeyCheck, KeyCheckStatus, SchemaCatalog, SchemaEntry};
 pub use response::{
     SourceDateTime, SourceDateTimeValue, SourceLocalTimestampValue, SourceTimestamp,
@@ -183,9 +183,9 @@ pub use query::{
 
 pub use response::{
     DiseaseAssociationItem, DiseaseCard, DiseaseGenes, DiseaseHeader, DiseaseHierarchy,
-    DiseaseIncidence, DiseasePage, DiseasePhenotypes, DiseasePrevalence, DiseaseSite, DiseaseSites,
-    DiseaseSurvival, DiseaseSynonymItem, DiseaseSynonyms, DiseaseXrefItem, DiseaseXrefs,
-    OrphadataExportAttributions, OrphanetEpidemiology, OrphanetPrevalence,
+    DiseaseIncidence, DiseasePage, DiseasePhenotypes, DiseasePrevalence, DiseaseSites,
+    DiseaseSurvival, DiseaseSynonymItem, DiseaseSynonyms, DiseaseXrefs,
+    OrphadataExportAttributions, OrphanetEpidemiologyItem,
 };
 mod drug;
 pub use drug::{
@@ -270,8 +270,8 @@ pub use query::{
 
 pub use response::{
     PathwayCard, PathwayEvents, PathwayGeneCount, PathwayGeneCountScope, PathwayGenes,
-    PathwayHeader, PathwayLeftOut, PathwayNamespaceCount, PathwayPage, PathwayPageInfo,
-    PathwayTotalKind, WikiPathwaysCatalogReceipt, WikiPathwaysSync,
+    PathwayLeftOut, PathwayNamespaceCount, PathwayPage, PathwayPageInfo, PathwayTotalKind,
+    WikiPathwaysCatalogReceipt, WikiPathwaysSync, pathway_header,
 };
 
 mod protein;

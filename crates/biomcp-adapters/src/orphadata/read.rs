@@ -3,8 +3,9 @@ use super::bundle::{AGES, PREVALENCE, SPEC};
 use super::raw::{Native, NativePrevalence};
 use crate::mapped::Problems;
 use biodata::{Attribution, Curie};
+use biodata::{OrphanetEpidemiology, OrphanetPrevalence};
 use biomcp_fetch::{Find, InputError, KeyKind, Leg, RequestError, SetRow};
-use biomcp_types::{OrphadataExportAttributions, OrphanetEpidemiology, OrphanetPrevalence};
+use biomcp_types::{OrphadataExportAttributions, OrphanetEpidemiologyItem};
 
 /// The ORPHAcode of an Orphanet identifier in any of its common spellings.
 pub fn orpha_code(id: &str) -> Option<&str> {
@@ -19,7 +20,7 @@ pub fn orpha_code(id: &str) -> Option<&str> {
 pub fn epidemiology(
     leg: &Leg<'_>,
     ids: &[Curie],
-) -> Result<(crate::Mapped<Vec<OrphanetEpidemiology>>, Option<i64>), RequestError> {
+) -> Result<(crate::Mapped<Vec<OrphanetEpidemiologyItem>>, Option<i64>), RequestError> {
     let mut codes: Vec<&str> = Vec::new();
     for code in ids.iter().filter_map(|id| orpha_code(id.as_str())) {
         if !codes.contains(&code) {
@@ -56,7 +57,7 @@ fn item(
     id: Curie,
     rows: &[&SetRow<Native>],
     problems: &mut Vec<biomcp_types::Problem>,
-) -> OrphanetEpidemiology {
+) -> OrphanetEpidemiologyItem {
     let mut cx = Problems {
         source: SPEC.source,
         record: crate::mapped::record(&id),
@@ -81,7 +82,7 @@ fn item(
         attribution.version = None;
         attribution.release = None;
     }
-    let item = OrphanetEpidemiology {
+    let epidemiology = OrphanetEpidemiology {
         label: cx.text("Name", first.and_then(|r| r.name.as_deref())),
         disorder_type: cx.text(
             "DisorderType",
@@ -103,12 +104,14 @@ fn item(
             .filter_map(|v| cx.text("TypeOfInheritance", Some(v)))
             .collect(),
         attribution,
-        export_attributions: Some(exports),
-        notice: super::bundle::NOTICE.into(),
         id,
     };
     problems.extend(cx.list);
-    item
+    OrphanetEpidemiologyItem {
+        epidemiology,
+        export_attributions: Some(exports),
+        notice: super::bundle::NOTICE.into(),
+    }
 }
 fn file_attribution(row: Option<&Native>, cx: &mut Problems) -> Attribution {
     Attribution {

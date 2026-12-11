@@ -16,7 +16,7 @@ const familyRules = [
   ['drug', 'Drugs', /^(drug|fda-drug)(-|$)/],
   ['variant', 'Variants', /^(variant|allele|alteration|hgvs|iscn|clinvar|accession|coding|copy|population|sequence|transcript|genomic|chromosome|cigar|cytoband|ref-seq|refseq|mane|rs-id|vcv-id|scv-id|rcv-id|vrs-id|ca-id|cosmic-id|acmg-amp2015|amp-asco-cap2017|oncokb-level|oncokb-oncogenicity|civic-evidence-level|gnomad|category|nmd-escape|so-code|edit-kind|genotype-filter|predictor-score|profile|expression|representation|region|uncertain-location)(-|$)/],
   ['gene', 'Genes', /^(gene|hgnc|ensembl|ncbi-gene|clingen|clin-gen|gencc|constraint|withdrawn-gene|civic-gene|oncokb|tissue-ntpm|cancer-ptpm|rna-abundance|rna-unit|locus|match-kind|symbol-gene-ref)(-|$)/],
-  ['disease', 'Diseases', /^(disease|mondo|omim|ncit|cbioportal-cancer)(-|$)/],
+  ['disease', 'Diseases', /^(disease|mondo|omim|ncit|orphanet|cbioportal-cancer)(-|$)/],
   ['article', 'Articles and authors', /^(article|author|orcid|semantic-scholar|pub-med|pubmed|pmid|pmcid|doi|europepmc|mesh|publication|abstract)(-|$)/],
   ['adverse-event', 'Adverse events', /^(adverse-event|faers|maude|vaers|report-id|report-date|with-unit-finite-number-faers)(-|$)/],
   ['diagnostic', 'Diagnostics', /^(diagnostic|companion|device|pma|fda-pma|gtr|who)(-|$)/],

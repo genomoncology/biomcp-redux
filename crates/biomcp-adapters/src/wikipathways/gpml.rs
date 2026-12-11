@@ -5,10 +5,10 @@ use super::{
 };
 use crate::Mapped;
 use crate::mapped::{Problems, problem, record};
-use biodata::{PathwayMember, PathwaySourceRef, Text, WikiPathwaysId};
+use biodata::{Pathway, PathwayId, PathwayMember, PathwaySourceRef, Text, WikiPathwaysId};
 use biomcp_fetch::{Freshness, Leg, RequestError};
 use biomcp_fetch::{Input, Read};
-use biomcp_types::Source;
+use biomcp_types::{Source, pathway_header};
 use std::collections::BTreeSet;
 
 /// Gene-product references and observed source node counts, before mapping.
@@ -18,10 +18,9 @@ pub struct Members {
     pub items: Vec<PathwayMember>,
     /// Gene-product nodes that could not supply a usable reference row.
     pub unmapped: u64,
-    /// GPML's own full WP identifier and r revision, never the catalog's date.
-    pub version: Text,
-    /// GPML's source-stated pathway name.
-    pub name: Option<Text>,
+    /// The pathway as GPML names it: its source-stated name and its own full WP identifier and
+    /// r revision, never the catalog's date.
+    pub pathway: Pathway,
     /// All DataNodes, including excluded Metabolite and Pathway nodes.
     pub data_nodes: u64,
 }
@@ -102,8 +101,12 @@ pub fn members(leg: &Leg<'_>, id: &WikiPathwaysId) -> Result<Mapped<Members>, Re
         value: Members {
             items,
             unmapped,
-            version: document.version.parse().map_err(|_| invalid())?,
-            name,
+            pathway: pathway_header(
+                PathwayId::Wikipathways(id.clone()),
+                name,
+                None,
+                Some(document.version.parse().map_err(|_| invalid())?),
+            ),
             data_nodes,
         },
         problems: p.list,

@@ -3295,6 +3295,22 @@ A Gregorian date preserving year, month or day precision. The parser additionall
 
 Type: string.
 
+### Reply_Pathway
+
+Neutral pathway facts, without display sections or source calls.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `cited_in` | string or null | Catalog citation text from WikiPathways' `citedIn`, which can be empty. Optional. |
+| `description` | string or null | Full description supplied for the pathway. An empty string remains distinct from an absent field. Optional. |
+| `id` | [Reply_PathwayId](#reply_pathwayid) | Checked source-owned identity. |
+| `name` | [Reply_Text](#reply_text) or null | Name assigned to the pathway by its publisher. Optional. |
+| `references` | list of [Reply_PathwayLiteratureRef](#reply_pathwayliteratureref) or null | References cited for the pathway as a whole, separate from summaries. Optional. |
+| `revision` | [Reply_Text](#reply_text) or null | WikiPathways revision identifier, independent of the pathway identifier itself. Optional. |
+| `species` | [Reply_PathwaySpecies](#reply_pathwayspecies) | Explicit source-stated human species. |
+| `summations` | list of [Reply_PathwaySummation](#reply_pathwaysummation) or null | Reactome summary entries for the pathway, in the order listed. Optional. |
+| `version` | [Reply_Text](#reply_text) or null | Complete versioned identifier from Reactome's `stIdVersion`. Optional. |
+
 ### Reply_PathwayEventRef
 
 An event object or unresolved integer reference; never the parent's inferred ID.
@@ -3310,7 +3326,7 @@ Independent source-ordered page of whole native references.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `header` | [Reply_PathwayHeader](#reply_pathwayheader) | Exact source pathway owning this relation. |
+| `header` | [Reply_Pathway](#reply_pathway) | Exact source pathway owning this relation. |
 | `items` | list of [Reply_PathwayEventRef](#reply_pathwayeventref) | Whole native references; unresolved identities remain visible. Optional. |
 | `page` | [Reply_PathwayPageInfo](#reply_pathwaypageinfo) | Relation-specific count provenance and continuation. |
 | `total` | integer (uint64) | Rows in the whole collection, equal to `page.total`; the count to report (1022). Optional. |
@@ -3338,7 +3354,7 @@ Source-ordered pathway membership and its observed counts.
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `gene_count` | [Reply_PathwayGeneCount](#reply_pathwaygenecount) or null | Mapped human genes and unmapped gene-product references across the full relation, before paging. Optional. |
-| `header` | [Reply_PathwayHeader](#reply_pathwayheader) | Exact source pathway owning this relation. |
+| `header` | [Reply_Pathway](#reply_pathway) | Exact source pathway owning this relation. |
 | `items` | list of [Reply_PathwayMember](#reply_pathwaymember) | Distinct Reactome references or WikiPathways genes in first occurrence order. Optional. |
 | `left_out` | [Reply_PathwayLeftOut](#reply_pathwayleftout) or null | Only with `gene_products`: rows left out as non-gene references, which `total` excludes (1045). Optional. |
 | `page` | [Reply_PathwayPageInfo](#reply_pathwaypageinfo) | Membership total and continuation. |
@@ -3346,18 +3362,6 @@ Source-ordered pathway membership and its observed counts.
 | `reference_occurrences` | integer (uint64) | All reference occurrences across physical entities before distinct-reference grouping. |
 | `release` | [Reply_Text](#reply_text) or null | Native Reactome database release for this observation, separate from pathway version. Optional. |
 | `total` | integer (uint64) | Reference rows in the whole collection, equal to `page.total`. Optional. |
-
-### Reply_PathwayHeader
-
-Small selectable native pathway identity, without its potentially long description.
-
-| Field | Type | Meaning |
-| --- | --- | --- |
-| `id` | [Reply_PathwayId](#reply_pathwayid) | Checked source-owned identity. |
-| `name` | [Reply_Text](#reply_text) or null | Whole native name. Optional. |
-| `revision` | [Reply_Text](#reply_text) or null | WikiPathways revision, separate from identity. Optional. |
-| `species` | [Reply_PathwaySpecies](#reply_pathwayspecies) | Explicit native human species. |
-| `version` | [Reply_Text](#reply_text) or null | Whole native Reactome stIdVersion, separate from stable identity. Optional. |
 
 ### Reply_PathwayId
 
@@ -3376,6 +3380,17 @@ Distinct references a gene-products read left out, such as ChEBI small molecules
 | --- | --- | --- |
 | `namespaces` | list of [Reply_PathwayNamespaceCount](#reply_pathwaynamespacecount) | Left-out rows per source namespace, in first occurrence order. Optional. |
 | `rows` | integer (uint64) | Left-out rows in the whole collection. |
+
+### Reply_PathwayLiteratureRef
+
+A paper or other reference explicitly linked to the whole pathway.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `db_id` | [Reply_Identifier_NonZeroU64](#reply_identifier_nonzerou64) | Reactome database identifier for the literature record. |
+| `pubmed` | [Reply_Pmid](#reply_pmid) or null | PubMed identifier in decimal digits, when supplied. Optional. |
+| `title` | [Reply_Text](#reply_text) or null | Title of the publication when supplied. Optional. |
+| `url` | [Reply_Text](#reply_text) or null | Source record URL when supplied. Optional. |
 
 ### Reply_PathwayMember
 
@@ -3438,6 +3453,15 @@ Identifier within a named provider or database, with its original namespace reta
 Source-stated human species; no species inference from a title.
 
 Values: `Homo sapiens`.
+
+### Reply_PathwaySummation
+
+One Reactome summary record with its own identifier and text.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `db_id` | [Reply_Identifier_NonZeroU64](#reply_identifier_nonzerou64) | Reactome database identifier assigned to the summary record. |
+| `text` | string or null | Full summary text as supplied by Reactome. Optional. |
 
 ### Reply_PathwayTotalKind
 

@@ -3,31 +3,9 @@ use serde::{
     Deserialize, Deserializer,
     de::{self, MapAccess, Visitor},
 };
-use std::{collections::BTreeMap, fmt};
+use std::fmt;
 
-#[derive(Debug, Deserialize)]
-pub(super) struct Catalog {
-    #[serde(rename = "VariableFormats")]
-    pub formats: Formats,
-    #[serde(rename = "CancerSites")]
-    pub sites: Vec<crate::raw::Field<Site>>,
-}
-#[derive(Debug, Deserialize)]
-pub(super) struct Formats {
-    pub site: Option<
-        crate::raw::Field<BTreeMap<String, crate::raw::Field<crate::native_text::NativeText>>>,
-    >,
-    #[serde(flatten)]
-    pub labels: BTreeMap<
-        String,
-        crate::raw::Field<BTreeMap<String, crate::raw::Field<crate::native_text::NativeText>>>,
-    >,
-}
-#[derive(Debug, Deserialize)]
-pub(super) struct Site {
-    pub value: u32,
-    pub active: Option<crate::raw::Field<bool>>,
-}
+pub(super) use super::catalog::{Catalog, Formats};
 impl Reply for Catalog {
     fn check(&self) -> Result<(), BadReply> {
         Ok(())

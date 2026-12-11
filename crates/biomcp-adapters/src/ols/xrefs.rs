@@ -2,14 +2,15 @@
 use super::raw;
 use crate::mapped::{Problems, record as record_text};
 use crate::{Mapped, raw::Field};
+use biodata::DiseaseXref;
 use biodata::{Attribution, DiseaseEndpoint, DiseaseRelation};
 use biomcp_fetch::{InputError, RequestError};
-use biomcp_types::{DiseaseXrefItem, Source};
+use biomcp_types::Source;
 
 pub(super) fn map(
     term: &mut raw::Term,
     attribution: &Attribution,
-) -> Result<Mapped<Vec<DiseaseXrefItem>>, RequestError> {
+) -> Result<Mapped<Vec<DiseaseXref>>, RequestError> {
     let predicate: biodata::Curie = "oboInOwl:hasDbXref"
         .parse()
         .map_err(|_| InputError::Serialization)?;
@@ -55,7 +56,7 @@ pub(super) fn map(
         let Some(id) = id else {
             continue;
         };
-        mapped.value.push(DiseaseXrefItem {
+        mapped.value.push(DiseaseXref {
             relation: DiseaseRelation {
                 subject: DiseaseEndpoint {
                     id: term.obo_id.clone(),

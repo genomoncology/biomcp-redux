@@ -7,7 +7,7 @@ reader: A developer or agent parsing BioMCP JSON
 sidebar:
   label: biomcp.disease-xrefs/6
 kind: reference
-verified: 2026-12-04
+verified: 2026-12-10
 ---
 
 BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp get disease`](/reference/commands/get-disease/) replies with `schema` set to `biomcp.disease-xrefs/6`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
@@ -27,16 +27,16 @@ A field marked Optional, or optional in a list of forms, can be missing from a r
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `components` | list of [Reply_ComponentLabel](/reference/schemas/types/#reply_componentlabel) | Applicable component use terms, independent of row provenance. Optional. |
-| `items` | list of [Reply_DiseaseXrefItem](#reply_diseasexrefitem) | Rows as the source gives them. Totals in `page` count rows, not distinct records. Optional. |
+| `items` | list of [Reply_DiseaseXref](#reply_diseasexref) | Rows as the source gives them. Totals in `page` count rows, not distinct records. Optional. |
 
 ### Other types in this reply
 
-One more type appear only in this reply: [Reply_DiseaseXrefItem](#reply_diseasexrefitem). Open the list below to read their fields.
+One more type appear only in this reply: [Reply_DiseaseXref](#reply_diseasexref). Open the list below to read their fields.
 
 <details>
 <summary>Fields of the 1 other type</summary>
 
-### Reply_DiseaseXrefItem
+### Reply_DiseaseXref
 
 One publisher cross-reference and its available outbound target.
 

@@ -43,7 +43,7 @@ macro_rules! page {
         page!(
             @body, $name, $row, $query, $schema, $doc, [], "Whole native references; unresolved identities remain visible.", [
             /// Exact source pathway owning this relation.
-            pub header: PathwayHeader,
+            pub header: Pathway,
             /// Rows in the whole collection, equal to `page.total`; the count to report (1022).
             #[serde(default)]
             pub total: u64,

@@ -41,7 +41,7 @@ pub(crate) fn search(cx: &Ctx<'_>, query: &DiseaseSearch) -> Outcome {
 fn include_catalog(
     out: &mut Outcome,
     query: &DiseaseSearch,
-    page: seer::Page<biomcp_types::DiseaseSite>,
+    page: seer::Page<biodata::DiseaseSite>,
 ) {
     out.include_refusals(page.window.refusals());
     let total = page.window.total().unwrap_or(0);
@@ -284,7 +284,7 @@ fn include_statistics(
 fn candidates(
     query: &DiseaseGet,
     search: DiseaseSearch,
-    mut page: seer::Page<biomcp_types::DiseaseSite>,
+    mut page: seer::Page<biodata::DiseaseSite>,
     mut out: Outcome,
 ) -> Outcome {
     out.include_refusals(page.window.refusals());

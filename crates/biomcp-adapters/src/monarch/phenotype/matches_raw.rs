@@ -1,8 +1,7 @@
 //! Monarch semantic similarity search rows as received, before mapping.
 use crate::raw::Field;
-use biodata::{Curie, FiniteNumber, HpId};
+use biodata::{Curie, FiniteNumber, HpId, PhenotypeBestMatch, PhenotypeMatchMethod};
 use biomcp_fetch::{BadReply, Reply};
-use biomcp_types::{PhenotypeBestMatch, PhenotypeMatchMethod};
 use serde::Deserialize;
 use std::collections::BTreeMap;
 

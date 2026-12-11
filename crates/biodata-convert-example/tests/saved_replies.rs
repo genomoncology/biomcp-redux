@@ -2,7 +2,7 @@
 //! public function, with no network and no BioMCP settings.
 use biomcp_adapters::{
     ctgov, faers, fda_510k, fda_cdx, fda_device_recall, fda_pma, gnomad, gtr, gwas, hpa, maude,
-    mydisease, nci, ols, orphadata, pubmed, vaers,
+    mydisease, nci, ols, orphadata, pubmed, reactome, seer, vaers,
 };
 use serde_json::{Value, json};
 use std::path::Path;
@@ -436,6 +436,39 @@ fn an_openfda_page_short_of_its_reported_window_is_an_error() {
     assert!(
         maude::to_reports(&maude).is_err(),
         "one MAUDE row of two reported"
+    );
+}
+
+#[test]
+fn reactome_search_becomes_pathways_without_highlighting() {
+    let pathways: Vec<biodata::Pathway> = reactome::to_pathways(&reply(
+        "pathway/native/reactome/068ca1e85b5e52d4f97ef000a27cda13fa792ba769f1c3bce31135241840f373.json",
+    ).unwrap())
+    .unwrap();
+    let first = record(&pathways[0]).unwrap();
+    assert_eq!(
+        first["id"],
+        json!({"namespace": "reactome", "id": "R-HSA-109581"}),
+        "{first:#}"
+    );
+    assert_eq!(first["name"], "Apoptosis", "{first:#}");
+    assert_eq!(first["species"], "Homo sapiens", "{first:#}");
+}
+
+#[test]
+fn seer_catalog_becomes_disease_sites() {
+    let sites: Vec<biodata::DiseaseSite> = seer::to_sites(&reply(
+        "disease/seer-synthetic/seer/223a28d053d7e4bbf1a87ce337a5b800d2839356b691fa24ee0df85d7d52be5c.json",
+    ).unwrap())
+    .unwrap();
+    let sites = record(sites).unwrap();
+    assert!(
+        sites
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|site| site["code"] == "55" && site["label"] == "Example site"),
+        "{sites:#}"
     );
 }
 

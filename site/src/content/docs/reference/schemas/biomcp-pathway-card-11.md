@@ -7,7 +7,7 @@ reader: A developer or agent parsing BioMCP JSON
 sidebar:
   label: biomcp.pathway-card/11
 kind: reference
-verified: 2026-12-04
+verified: 2026-12-10
 ---
 
 BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp get pathway`](/reference/commands/get-pathway/) replies with `schema` set to `biomcp.pathway-card/11`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
@@ -29,7 +29,7 @@ One checked source pathway with supported disclosures and whole [native](/concep
 | `description_truncated` | boolean or null | Whether the source itself shortened its description, rather than the client. Optional. |
 | `events` | [Reply_Section_PathwayEvents](#reply_section_pathwayevents) or null | Requested bounded event page, including unresolved integer references. Optional. |
 | `genes` | [Reply_Section_PathwayGenes](#reply_section_pathwaygenes) or null | Requested bounded membership page, including its explicit source state. Optional. |
-| `pathway` | [Reply_Pathway](#reply_pathway) | Source-native identity, species, versions and requested description. |
+| `pathway` | [Reply_Pathway](/reference/schemas/types/#reply_pathway) | Source-native identity, species, versions and requested description. |
 | `release` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Native Reactome database release, separate from pathway version. Optional. |
 | `sections` | list of [Reply_PathwaySection](#reply_pathwaysection) | Source-supported named sections; WikiPathways excludes events. Optional. |
 
@@ -49,37 +49,10 @@ Get a human Reactome R-HSA or WikiPathways WP card, summary, genes, Reactome eve
 
 ### Other types in this reply
 
-6 more types appear only in this reply: [Reply_Pathway](#reply_pathway), [Reply_PathwayLiteratureRef](#reply_pathwayliteratureref), [Reply_PathwaySection](#reply_pathwaysection), [Reply_PathwaySummation](#reply_pathwaysummation), [Reply_Section_PathwayEvents](#reply_section_pathwayevents), [Reply_Section_PathwayGenes](#reply_section_pathwaygenes). Open the list below to read their fields.
+3 more types appear only in this reply: [Reply_PathwaySection](#reply_pathwaysection), [Reply_Section_PathwayEvents](#reply_section_pathwayevents), [Reply_Section_PathwayGenes](#reply_section_pathwaygenes). Open the list below to read their fields.
 
 <details>
-<summary>Fields of the 6 other types</summary>
-
-### Reply_Pathway
-
-Neutral pathway facts, without display sections or source calls.
-
-| Field | Type | Meaning |
-| --- | --- | --- |
-| `cited_in` | string or null | Catalog citation text from WikiPathways' `citedIn`, which can be empty. Optional. |
-| `description` | string or null | Full description supplied for the pathway. An empty string remains distinct from an absent field. Optional. |
-| `id` | [Reply_PathwayId](/reference/schemas/types/#reply_pathwayid) | Checked source-owned identity. |
-| `name` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Name assigned to the pathway by its publisher. Optional. |
-| `references` | list of [Reply_PathwayLiteratureRef](#reply_pathwayliteratureref) or null | References cited for the pathway as a whole, separate from summaries. Optional. |
-| `revision` | [Reply_Text](/reference/schemas/types/#reply_text) or null | WikiPathways revision identifier, independent of the pathway identifier itself. Optional. |
-| `species` | [Reply_PathwaySpecies](/reference/schemas/types/#reply_pathwayspecies) | Explicit source-stated human species. |
-| `summations` | list of [Reply_PathwaySummation](#reply_pathwaysummation) or null | Reactome summary entries for the pathway, in the order listed. Optional. |
-| `version` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Complete versioned identifier from Reactome's `stIdVersion`. Optional. |
-
-### Reply_PathwayLiteratureRef
-
-A paper or other reference explicitly linked to the whole pathway.
-
-| Field | Type | Meaning |
-| --- | --- | --- |
-| `db_id` | [Reply_Identifier_NonZeroU64](/reference/schemas/types/#reply_identifier_nonzerou64) | Reactome database identifier for the literature record. |
-| `pubmed` | [Reply_Pmid](/reference/schemas/types/#reply_pmid) or null | PubMed identifier in decimal digits, when supplied. Optional. |
-| `title` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Title of the publication when supplied. Optional. |
-| `url` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Source record URL when supplied. Optional. |
+<summary>Fields of the 3 other types</summary>
 
 ### Reply_PathwaySection
 
@@ -91,15 +64,6 @@ Supported source-owned pathway disclosures.
 | `genes` | Namespaced native participants with exact resolved gene joins. |
 | `events` | Native Reactome event objects and unresolved database references. |
 | `all` | Each source-supported section's bounded first page. |
-
-### Reply_PathwaySummation
-
-One Reactome summary record with its own identifier and text.
-
-| Field | Type | Meaning |
-| --- | --- | --- |
-| `db_id` | [Reply_Identifier_NonZeroU64](/reference/schemas/types/#reply_identifier_nonzerou64) | Reactome database identifier assigned to the summary record. |
-| `text` | string or null | Full summary text as supplied by Reactome. Optional. |
 
 ### Reply_Section_PathwayEvents
 

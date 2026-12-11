@@ -2,9 +2,8 @@
 mod map;
 mod native;
 mod raw;
-use biodata::Curie;
 use biomcp_types::{NumericDiseaseId, Source};
-pub use native::{Component, Record, Reference, Value};
+use native::Record;
 const FIELDS: &str = "mondo,disease_ontology";
 
 /// Turn a saved MyDisease.info disease reply (`/v1/disease/{id}?fields=mondo,disease_ontology`)
@@ -12,13 +11,12 @@ const FIELDS: &str = "mondo,disease_ontology";
 /// the same disease from the same record.
 pub fn to_disease(reply: &[u8]) -> Result<biodata::Disease, crate::ConvertError> {
     let raw: raw::Document = crate::convert::json(reply)?;
-    let id = raw.id.clone();
-    Ok(map::disease(&record(raw, id, FIELDS))?)
+    Ok(map::disease(&record(raw, FIELDS))?)
 }
 
 /// Admit the requested components of one record; a component naming another vocabulary is a
 /// problem, not a component.
-fn record(raw: raw::Document, requested_id: Curie, fields: &str) -> Record {
+fn record(raw: raw::Document, fields: &str) -> Record {
     // Ignore any unrequested component even when an old replay contains it.
     let mut components = Vec::new();
     let mut problems = crate::mapped::Problems {
@@ -43,8 +41,8 @@ fn record(raw: raw::Document, requested_id: Curie, fields: &str) -> Record {
     }
     let version = problems.field("_version", raw.version);
     Record {
+        #[cfg(feature = "fetch")]
         problems: problems.list,
-        requested_id,
         returned_id: raw.id,
         version,
         components: components.into(),
@@ -67,6 +65,7 @@ pub(super) fn xref(id: &str) -> Option<(&'static str, String)> {
 }
 
 fetch! {
+use biodata::Curie;
 use biomcp_fetch::Input;
 mod labels;
 use biomcp_fetch::{Arg, BadReply, Freshness, InputError, Leg, PathSegment, RequestError};
@@ -86,7 +85,8 @@ pub struct Annotation {
 }
 /// Read and map one exact annotation without additional source requests.
 pub fn annotation(leg: &Leg<'_>, id: &Curie) -> Result<crate::Mapped<Annotation>, RequestError> {
-    map::annotation(get(leg, id)?)
+    let (requested_id, record) = get(leg, id)?;
+    map::annotation(requested_id, record)
 }
 /// Read a MONDO record only when the publisher's MONDO component is available by policy.
 pub fn mondo_annotation(
@@ -153,7 +153,7 @@ const LABEL_FIELDS: &str = "mondo.mondo,mondo.label,disease_ontology.doid,diseas
 pub(crate) const ABSENCE_SCOPE: &str = "MyDisease.info found no matching record. Cross-reference lookups require a matching MONDO record.";
 /// Read one exact MONDO annotation, or the MONDO annotation that cross-references a DOID, OMIM or Orphanet
 /// identifier, with no search, fallback or fanout.
-pub fn get(leg: &Leg<'_>, id: &Curie) -> Result<Record, RequestError> {
+fn get(leg: &Leg<'_>, id: &Curie) -> Result<(Curie, Record), RequestError> {
     if !supported_id(id.as_str()) {
         return Err(InputError::Path.into());
     }
@@ -177,7 +177,7 @@ pub fn get(leg: &Leg<'_>, id: &Curie) -> Result<Record, RequestError> {
             }),
         )
         .map(|received| received.value)?;
-    Ok(record(raw, id.clone(), &fields))
+    Ok((id.clone(), record(raw, &fields)))
 }
 
 /// Complete source policy and command declaration.

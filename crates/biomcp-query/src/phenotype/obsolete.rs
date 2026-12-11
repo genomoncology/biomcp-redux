@@ -1,9 +1,10 @@
 //! Preserve obsolete phenotype identity and offer only named replacements.
 use crate::{Ctx, Outcome, status};
 use biodata::HpId;
+use biodata::PhenotypeAncestor;
 use biomcp_adapters::{hpo, ols};
 use biomcp_fetch::Deadline;
-use biomcp_types::{PhenotypeAncestor, PhenotypeGet, PhenotypeTermCard, Request, Source, StepKind};
+use biomcp_types::{PhenotypeGet, PhenotypeTermCard, Request, Source, StepKind};
 
 pub(super) enum Card<'a> {
     Hpo(&'a HpId),
@@ -39,9 +40,9 @@ pub(super) fn monarch(
         .push(status::source(Source::Ols, leg.finish(), error));
     super::problem(out, Source::Ols, record);
     let ids = match reply {
-        Ok(Some(page)) if page.obsolete => {
+        Ok(Some(page)) if page.status.obsolete == Some(true) => {
             out.problems.extend(page.problems);
-            ols_ids(out, &page.replaced_by)
+            ols_ids(out, &page.status.replaced_by)
         }
         _ => Vec::new(),
     };

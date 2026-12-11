@@ -7,7 +7,7 @@ reader: A developer or agent parsing BioMCP JSON
 sidebar:
   label: biomcp.disease-hpo-page/1
 kind: reference
-verified: 2026-12-04
+verified: 2026-12-10
 ---
 
 BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp search disease`](/reference/commands/search-disease/) and [`biomcp get disease`](/reference/commands/get-disease/) reply with `schema` set to `biomcp.disease-hpo-page/1`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
@@ -38,7 +38,7 @@ One page of disease matches from a named HPO release.
 
 ### Reply_HpoDiseaseMatch
 
-One disease with positive support for all requested terms.
+One disease with positive support in an HPO release for all requested terms.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
@@ -50,18 +50,18 @@ One disease with positive support for all requested terms.
 
 ### Reply_HpoGeneLink
 
-A gene link supplied for the original disease ID.
+A gene link an HPO release supplies for the original disease ID.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `association_type` | [Reply_Text](/reference/schemas/types/#reply_text) | Publisher association type. |
+| `association_type` | [Reply_Text](/reference/schemas/types/#reply_text) | Kind of gene-to-disease link the release states, such as `MENDELIAN`. |
 | `id` | [Reply_Curie](/reference/schemas/types/#reply_curie) | Original NCBI Gene identifier. |
 | `source` | [Reply_Text](/reference/schemas/types/#reply_text) | The source named by the release. |
 | `symbol` | [Reply_Text](/reference/schemas/types/#reply_text) | Gene symbol from the release. |
 
 ### Reply_HpoTermMatch
 
-One requested term and the release's annotations that satisfy it.
+One requested term and an HPO release's annotations that satisfy it.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
