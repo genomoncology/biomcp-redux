@@ -55,7 +55,7 @@ fn execute<'a>(
         .with_query(query.clone());
         return Ok(());
     };
-    if !download_candidate(&query.input, link.url.as_str()) {
+    if !download_candidate(&query.input, link.url()) {
         scope_refusal(query, out);
         return Ok(());
     }
@@ -68,7 +68,7 @@ fn execute<'a>(
         .leg(&semantic_scholar::PUBLISHER, *deadline)
         .fresh(true);
     let started = leg.remaining();
-    let result = pdf::download(&leg, link.url.as_str()).map_err(|error| {
+    let result = pdf::download(&leg, link.url()).map_err(|error| {
         if matches!(error, RequestError::Input(_)) {
             pdf_error(Reason::Rejected)
         } else {
@@ -84,8 +84,8 @@ fn execute<'a>(
     if let Err(error) = &result
         && let Some(refused) = pdf::refused(error)
     {
-        let open = open_text(&link.url, &query.input, &mut out.problems);
-        source.notices.push(refusal(&link.url, refused, open, out));
+        let open = open_text(link.url(), &query.input, &mut out.problems);
+        source.notices.push(refusal(link.url(), refused, open, out));
     }
     if let Some(existing) = out
         .sources
@@ -121,11 +121,11 @@ fn scope_refusal(query: &ArticlePdf, out: &mut Outcome) {
 /// The open full-text identity for a refused PDF: the PMC or preprint the link
 /// names, else the caller's PubMed, PMC or Europe PMC identity.
 fn open_text(
-    url: &biodata::Text,
+    url: &str,
     input: &ArticleInput,
     problems: &mut Vec<biomcp_types::Problem>,
 ) -> Option<ArticleInput> {
-    match pdf::publisher::named_id(url.as_str()) {
+    match pdf::publisher::named_id(url) {
         Some(id) => crate::next::checked(
             id.parse::<ArticleInput>(),
             Source::SemanticScholar,
@@ -138,12 +138,11 @@ fn open_text(
 
 /// Say who refused the PDF and why, and point to the open full text when one is named.
 fn refusal(
-    url: &biodata::Text,
+    url: &str,
     (status, meaning): (u16, &str),
     open: Option<ArticleInput>,
     out: &mut Outcome,
 ) -> SourceNotice {
-    let url = url.as_str();
     let europepmc = pdf::publisher::europepmc(url);
     let host = if europepmc {
         "Europe PMC".to_owned()

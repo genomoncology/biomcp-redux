@@ -4,11 +4,54 @@ mod markdown;
 pub fn markdown(xml: &str) -> Result<biodata::Markdown, biomcp_decode::BadReply> {
     markdown::checked(xml)
 }
-// Full-text bodies are read only through fetch; saved-reply conversions need inline markup alone.
-fetch! {
 mod blocks;
+pub(crate) mod saved;
 mod supplements;
-pub use supplements::Supplement;
+/// The `article` element of a JATS document.
+pub(crate) fn article(
+    xml: &str,
+) -> Result<crate::xml_element::Element<'_>, biomcp_decode::BadReply> {
+    blocks::descendants(xml, "article")?
+        .into_iter()
+        .next()
+        .ok_or(biomcp_decode::BadReply)
+}
+/// Each captioned figure in an article body, in document order; a figure without a label is
+/// labelled "Figure".
+pub(crate) fn figures(
+    body: crate::xml_element::Element<'_>,
+    problems: &mut crate::mapped::Problems,
+) -> Result<Vec<biodata::FigureCaption>, biomcp_decode::BadReply> {
+    let mut figures = Vec::new();
+    for fig in blocks::descendants(body.0, "fig")? {
+        let Some(caption) = fig.child("caption")? else {
+            continue;
+        };
+        if caption.text()?.trim().is_empty() {
+            continue;
+        }
+        figures.push(biodata::FigureCaption {
+            label: problems.optional(
+                "figures.label",
+                Some(crate::native_text::admit(
+                    &fig.value(&["label"])?.unwrap_or_else(|| "Figure".into()),
+                )),
+            ),
+            caption: markdown(caption.0)?,
+        });
+    }
+    Ok(figures)
+}
+/// Each supplementary file an article declares, before any archive confirms it.
+pub(crate) fn supplement_files(
+    article: crate::xml_element::Element<'_>,
+    problems: &mut crate::mapped::Problems,
+) -> Result<Vec<biodata::SupplementFile>, biomcp_decode::BadReply> {
+    supplements::read(article.0, problems)
+}
+// Full-text bodies are read only through fetch; saved-reply conversions need captions and
+// supplement declarations alone.
+fetch! {
 mod body;
 mod parts;
 mod references;
@@ -22,7 +65,6 @@ use biodata::{Pmcid, Text};
 
 use biomcp_decode::BadReply;
 use biomcp_fetch::{Reply, xml::XmlReply};
-use biomcp_types::FigureCaption;
 pub use parts::{Part, Row, TEXT_BYTES, escaped_bytes};
 use serde::{Deserialize, Deserializer};
 /// Body text with source row boundaries and deterministic reading order.
@@ -34,8 +76,8 @@ pub struct Body {
     pub title: Option<Text>,
     /// Optional values rejected independently of the document.
     pub problems: Vec<biomcp_types::Problem>,
-    /// Explicit source article identifiers in metadata order.
-    pub identifiers: Vec<(Text, Text)>,
+    /// Explicit source article identifiers in metadata order, each with its JATS `pub-id-type`.
+    pub identifiers: Vec<biodata::Identifier<Text>>,
     /// Own PMC identity when present in JATS metadata.
     pub pmcid: Option<Pmcid>,
     /// Bounded body parts.
@@ -45,9 +87,9 @@ pub struct Body {
     /// Source bibliography identifiers without inferred citation joins.
     pub references: Vec<Reference>,
     /// Figure captions in source order.
-    pub figures: Vec<FigureCaption>,
+    pub figures: Vec<biodata::FigureCaption>,
     /// Explicit source supplementary-material declarations.
-    pub supplements: Vec<Supplement>,
+    pub supplements: Vec<biodata::SupplementFile>,
 }
 impl<'de> Deserialize<'de> for Body {
     fn deserialize<D: Deserializer<'de>>(_: D) -> Result<Self, D::Error> {
@@ -61,10 +103,7 @@ impl Reply for Body {
 }
 impl XmlReply for Body {
     fn decode_xml(xml: &str) -> Result<Self, BadReply> {
-        let root = blocks::descendants(xml, "article")?
-            .into_iter()
-            .next()
-            .ok_or(BadReply)?;
+        let root = article(xml)?;
         let metadata = root.at(&["front", "article-meta"])?;
         let pmcid = own_id(metadata)?;
         let mut problems = crate::mapped::Problems {
@@ -75,24 +114,7 @@ impl XmlReply for Body {
         let (title, identifiers) = header(metadata, &mut problems)?;
         let body = root.child("body")?.ok_or(BadReply)?;
         let (parts, rows) = render::body(body, &mut problems)?;
-        let mut figures = Vec::new();
-        for fig in blocks::descendants(body.0, "fig")? {
-            let Some(caption) = fig.child("caption")? else {
-                continue;
-            };
-            if caption.text()?.trim().is_empty() {
-                continue;
-            }
-            figures.push(FigureCaption {
-                label: problems.optional(
-                    "figures.label",
-                    Some(crate::native_text::admit(
-                        &fig.value(&["label"])?.unwrap_or_else(|| "Figure".into()),
-                    )),
-                ),
-                caption: markdown(caption.0)?,
-            });
-        }
+        let figures = figures(body, &mut problems)?;
         let mut refusals = crate::Refusal::None;
         let references = references::rows(root.0, &mut problems, &mut refusals)?;
         Ok(Self {
@@ -100,7 +122,7 @@ impl XmlReply for Body {
             title,
             identifiers,
             pmcid,
-            supplements: supplements::read(root.0, &mut problems)?,
+            supplements: supplement_files(root, &mut problems)?,
             parts,
             rows,
             references,
@@ -132,7 +154,7 @@ fn own_id(metadata: Option<Element<'_>>) -> Result<Option<Pmcid>, BadReply> {
     Ok(own)
 }
 
-type Header = (Option<Text>, Vec<(Text, Text)>);
+type Header = (Option<Text>, Vec<biodata::Identifier<Text>>);
 fn header(
     metadata: Option<Element<'_>>,
     problems: &mut crate::mapped::Problems,
@@ -150,7 +172,7 @@ fn header(
             let kind = problems.optional("identifiers.kind", Some(Text::new(&kind)));
             let value = problems.optional("identifiers.value", Some(Text::new(&value)));
             if let (Some(kind), Some(value)) = (kind, value) {
-                ids.push((kind, value));
+                ids.push(biodata::Identifier::new(kind, value));
             }
         }
     }

@@ -40,9 +40,7 @@
 /nci_funded
 /nci_programs
 /number_of_arms
-/official_title
 /other_ids
-/primary_purpose
 /principal_investigator
 /prior_therapy
 /prior_therapy/*/ancestor_ids

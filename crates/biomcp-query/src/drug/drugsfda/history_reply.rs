@@ -72,14 +72,17 @@ fn version(search: &Search<'_, '_>, at: usize, link: bool) -> Option<LabelVersio
     let v = search.versions.get(at)?;
     let state = search.get(at)?.state;
     Some(LabelVersion {
-        approved: v.approved,
-        submission: v.submission.clone(),
-        state,
-        label: if link || !state.read() {
-            v.label.clone()
-        } else {
-            None
+        record: biodata::DrugLabelVersion {
+            approved: v.approved,
+            submission: v.submission.clone(),
+            label: if link || !state.read() {
+                v.label.clone()
+            } else {
+                None
+            },
+            letter: None,
         },
+        state,
     })
 }
 
@@ -91,9 +94,10 @@ fn matched(search: &Search<'_, '_>, at: usize) -> Result<Option<LabelVersionMatc
     ) else {
         return Ok(None);
     };
+    let mut version = version;
+    version.record.letter = found.letter.clone();
     Ok(Some(LabelVersionMatch {
         version,
-        letter: found.letter.clone(),
         heading: opened.heading.as_deref().map(text).transpose()?,
         sentences: opened
             .sentences

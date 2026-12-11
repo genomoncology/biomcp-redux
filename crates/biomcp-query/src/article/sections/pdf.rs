@@ -5,8 +5,8 @@ use biomcp_adapters::semantic_scholar;
 use biomcp_fetch::{Deadline, RequestError, SourceError};
 use biomcp_types::ArticleInput;
 use biomcp_types::{
-    ArticleGet, ArticlePdf, ArticleResolution, ArticleSectionWord, OpenAccessStatus, PdfLink,
-    Reason, ReplyData, Request, Section, Source, StepKind,
+    ArticleGet, ArticlePdf, ArticleResolution, ArticleSectionWord, PdfLink, Reason, ReplyData,
+    Request, Section, Source, StepKind,
 };
 
 pub(super) fn run<'a>(cx: &Ctx<'a>, deadline: &mut Deadline<'a>, out: &mut Outcome) {
@@ -77,7 +77,7 @@ fn save_step(input: &ArticleInput, section: &Section<PdfLink>, out: &mut Outcome
     let Section::Data { data, .. } = section else {
         return;
     };
-    if !download_candidate(input, data.url.as_str()) {
+    if !download_candidate(input, data.url()) {
         if let Some(source) = out
             .sources
             .iter_mut()
@@ -198,16 +198,19 @@ pub(in crate::article) fn load<'a>(
     let started = leg.remaining();
     let result = semantic_scholar::pdf(&leg, input).and_then(|record| {
         if let Some(link) = &record.open_access_pdf {
-            biomcp_adapters::pmc_oa::permitted(&leg, Source::SemanticScholar, link.license())?;
+            let label = link.license.as_ref().map(Text::as_str);
+            let license = semantic_scholar::recognized_license(label);
+            biomcp_adapters::pmc_oa::permitted(
+                &leg,
+                Source::SemanticScholar,
+                license.unwrap_or(biodata::License::Other),
+            )?;
         }
         Ok(record)
     });
     *deadline = super::super::consume(*deadline, started, leg.remaining());
     let missing_link = result.as_ref().is_ok_and(|record| {
-        record.problems.is_empty()
-            && record.open_access_pdf.as_ref().is_none_or(|link| {
-                link.url.trim().is_empty() || link.status == OpenAccessStatus::Closed
-            })
+        record.problems.is_empty() && record.open_access_pdf.as_ref().is_none_or(closed)
     });
     let mut source = status::source(
         Source::SemanticScholar,
@@ -238,10 +241,7 @@ pub(in crate::article) fn load<'a>(
     };
     let malformed = !result.problems.is_empty();
     out.problems.extend(result.problems);
-    let Some(link) = result
-        .open_access_pdf
-        .filter(|link| !link.url.trim().is_empty() && link.status != OpenAccessStatus::Closed)
-    else {
+    let Some(link) = result.open_access_pdf.filter(|link| !closed(link)) else {
         if malformed {
             return Err(pdf_error(Reason::BadReply));
         }
@@ -250,16 +250,26 @@ pub(in crate::article) fn load<'a>(
             Reason::NotOpen,
         ));
     };
+    let label = link.license.as_ref().map(Text::as_str);
+    let recognized_license = semantic_scholar::recognized_license(label);
     let data = PdfLink {
-        url: Text::new(&link.url).map_err(|_| pdf_error(Reason::BadReply))?,
-        status: link.status,
-        license: link.license(),
-        license_terms: biomcp_types::license_terms(link.license()),
+        // An unrecognized or missing label still says that free to read is not free to reuse.
+        license_terms: biomcp_types::license_terms(
+            recognized_license.unwrap_or(biodata::License::Other),
+        ),
+        recognized_license,
+        access: link,
     };
     Ok(Section::Data {
         source: Source::SemanticScholar,
         data,
     })
+}
+/// Semantic Scholar marks a paper with no open copy as closed, in any letter case.
+fn closed(link: &biodata::AuthorPaperAccess) -> bool {
+    link.status
+        .as_ref()
+        .is_some_and(|status| status.as_str().eq_ignore_ascii_case("closed"))
 }
 pub(in crate::article) fn pdf_error(reason: Reason) -> RequestError {
     SourceError {

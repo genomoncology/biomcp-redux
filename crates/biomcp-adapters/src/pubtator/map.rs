@@ -1,13 +1,17 @@
 use super::raw::{Annotation, Document};
 use crate::mapped::push_problem;
 use crate::mapped::record as record_text;
-use crate::{Mapped, raw::Field};
+use crate::raw::Field;
 use biodata::{Pmid, Text};
 
-use biomcp_types::{
-    AnnotatedEntity, AnnotationKind, Annotations, Capped, Problem, Section, Source,
-};
+#[cfg(feature = "fetch")]
+use crate::Mapped;
+use biomcp_types::{AnnotatedEntity, AnnotationKind, Problem, Source};
+#[cfg(feature = "fetch")]
+use biomcp_types::{Annotations, Capped, Section};
+#[cfg(feature = "fetch")]
 const LIMIT: usize = 20;
+#[cfg(feature = "fetch")]
 pub(super) fn document(id: Pmid, document: Option<&Document>) -> Mapped<Section<Annotations>> {
     let Some(document) = document else {
         return Mapped {
@@ -17,10 +21,40 @@ pub(super) fn document(id: Pmid, document: Option<&Document>) -> Mapped<Section<
         };
     };
     let mut problems = Vec::new();
-    let mut entities: Vec<(String, AnnotatedEntity)> = Vec::new();
     let mut refusals = crate::Refusal::None;
-    for annotation in annotation_rows(id, document, &mut problems, &mut refusals) {
-        let Some((key, entity)) = entity(id, annotation, &mut problems, &mut refusals) else {
+    let entities = entities(id, document, &mut problems, &mut refusals);
+    let total = u64::try_from(entities.len()).unwrap_or(u64::MAX);
+    let value = if entities.is_empty() {
+        Section::Empty {
+            source: Source::PubTator,
+            record: None,
+        }
+    } else {
+        Section::Data {
+            source: Source::PubTator,
+            data: Capped {
+                items: entities.into_iter().take(LIMIT).collect(),
+                total,
+            },
+        }
+    };
+    Mapped {
+        refusals,
+        value,
+        problems,
+    }
+}
+/// Every distinct concept in one document, most mentioned first, then in kind order, by name and
+/// by identity.
+pub(super) fn entities(
+    id: Pmid,
+    document: &Document,
+    problems: &mut Vec<Problem>,
+    refusals: &mut crate::Refusal,
+) -> Vec<AnnotatedEntity> {
+    let mut entities: Vec<(String, AnnotatedEntity)> = Vec::new();
+    for annotation in annotation_rows(id, document, problems, refusals) {
+        let Some((key, entity)) = entity(id, annotation, problems, refusals) else {
             continue;
         };
         if let Some((_, existing)) = entities
@@ -44,26 +78,7 @@ pub(super) fn document(id: Pmid, document: Option<&Document>) -> Mapped<Section<
             })
             .then_with(|| ka.cmp(kb))
     });
-    let total = u64::try_from(entities.len()).unwrap_or(u64::MAX);
-    let value = if entities.is_empty() {
-        Section::Empty {
-            source: Source::PubTator,
-            record: None,
-        }
-    } else {
-        Section::Data {
-            source: Source::PubTator,
-            data: Capped {
-                items: entities.into_iter().take(LIMIT).map(|(_, e)| e).collect(),
-                total,
-            },
-        }
-    };
-    Mapped {
-        refusals,
-        value,
-        problems,
-    }
+    entities.into_iter().map(|(_, entity)| entity).collect()
 }
 fn order(kind: AnnotationKind) -> u8 {
     match kind {

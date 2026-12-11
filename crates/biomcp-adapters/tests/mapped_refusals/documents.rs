@@ -161,7 +161,7 @@ fn documents() -> Check {
             if mapped.refusals != Refusal::None
                 || !mapped
                     .value
-                    .is_some_and(|doc| doc.manuscript.is_none() && !doc.problems.is_empty())
+                    .is_some_and(|doc| doc.version.manuscript.is_none() && !doc.problems.is_empty())
             {
                 return Err("PMC OA did not retain the optional manuscript field problem".into());
             }

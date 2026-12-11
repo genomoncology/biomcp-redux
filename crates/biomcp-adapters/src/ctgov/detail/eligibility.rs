@@ -5,10 +5,14 @@ use biodata::{TrialAgeBound, TrialEligibility};
 
 impl Eligibility {
     pub(super) fn mapped(self, problems: &mut Problems) -> TrialEligibility {
+        let minimum_age = age("minimumAge", self.minimum_age, problems);
+        let maximum_age = age("maximumAge", self.maximum_age, problems);
+        let (sex, unlisted_sex) = super::listed("sex", self.sex, problems);
         TrialEligibility {
-            minimum_age: age("minimumAge", self.minimum_age, problems),
-            maximum_age: age("maximumAge", self.maximum_age, problems),
-            sex: problems.field("sex", self.sex),
+            minimum_age,
+            maximum_age,
+            sex,
+            unlisted_sex,
             healthy_volunteers: problems.field("healthyVolunteers", self.healthy_volunteers),
             criteria: problems.field("eligibilityCriteria", self.eligibility_criteria),
         }

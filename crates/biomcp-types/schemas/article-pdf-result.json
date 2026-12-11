@@ -201,24 +201,6 @@
         "other"
       ]
     },
-    "Reply_OpenAccessStatus": {
-      "description": "Open-access status supplied by the paper-link provider.",
-      "type": "string",
-      "x-enum-descriptions": [
-        " Publisher open access.",
-        " Open article in a subscription journal.",
-        " Free publisher copy without an open license claim.",
-        " Repository copy.",
-        " No open copy."
-      ],
-      "x-extensible-enum": [
-        "gold",
-        "hybrid",
-        "bronze",
-        "green",
-        "closed"
-      ]
-    },
     "Reply_PageInfo": {
       "description": "Search counts after filtering and deduplication.",
       "properties": {
@@ -280,9 +262,27 @@
           "minimum": 0,
           "type": "integer"
         },
+        "disclaimer": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_Text"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Text describing caveats on the PDF or its availability."
+        },
         "license": {
-          "$ref": "#/$defs/Reply_License",
-          "description": "Normalized license; other grants no reuse rights."
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_Text"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "License label supplied for the PDF."
         },
         "license_terms": {
           "anyOf": [
@@ -293,33 +293,55 @@
               "type": "null"
             }
           ],
-          "description": "What `license` allows, in plain words from the Creative Commons deed or PMC's Copyright Notice."
+          "description": "What `recognized_license` allows, in plain words from its Creative Commons deed; when none is recognized, that free to read is not free to reuse."
         },
         "path": {
           "$ref": "#/$defs/Reply_Text",
           "description": "Absolute destination path."
+        },
+        "recognized_license": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_License"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The license BioMCP recognizes in `license`; absent when the label is missing or one it\ndoes not recognize, which grants no reuse rights."
         },
         "sha256": {
           "$ref": "#/$defs/Reply_Text",
           "description": "SHA-256 of the saved file."
         },
         "status": {
-          "$ref": "#/$defs/Reply_OpenAccessStatus",
-          "description": "Source access status."
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_Text"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Access category for the PDF as recorded by Semantic Scholar."
         },
         "url": {
-          "$ref": "#/$defs/Reply_Text",
-          "description": "Source publisher URL.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_Text"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Web address for the paper's PDF.",
           "format": "uri"
         }
       },
       "required": [
         "path",
         "bytes",
-        "sha256",
-        "url",
-        "status",
-        "license"
+        "sha256"
       ],
       "type": "object"
     },
@@ -1199,7 +1221,7 @@
       "type": "string"
     }
   },
-  "$id": "biomcp.article-pdf/7",
+  "$id": "biomcp.article-pdf/8",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "description": "One versioned command response; schema identity comes only from its body type.\nJSON readers ignore unknown fields and unknown growable enum values within a major.",
   "properties": {
@@ -1276,7 +1298,7 @@
       "description": "Answer when available."
     },
     "schema": {
-      "const": "biomcp.article-pdf/7",
+      "const": "biomcp.article-pdf/8",
       "type": "string"
     },
     "sources": {

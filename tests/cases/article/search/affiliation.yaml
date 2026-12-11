@@ -25,7 +25,7 @@
         "/sources/0/term": "KRAS G12C AND \"Dana-Farber Cancer Institute\"[ad] AND 2023:2025[dp]",
         "/sources/0/count": 28,
         "/page/total": 28,
-        "/result/items/*/key/id": {
+        "/result/items/*/key/pmid": {
           "equals": [
             "38589574",
             "36546659",
@@ -60,7 +60,7 @@
         "/sources/0/source": "europepmc",
         "/sources/0/term": "KRAS G12C AND AFF:\"Dana-Farber Cancer Institute\" AND FIRST_PDATE:[2023 TO 2025]",
         "/sources/0/count": 91,
-        "/result/items/*/key/id": {
+        "/result/items/*/key/pmid": {
           "equals": [
             "41325754",
             "40293709",

@@ -1,20 +1,23 @@
 //! Preserve ClinVar classification domains and submission provenance.
 pub(super) use super::aggregate::{aggregate, has_classification};
+use super::aggregate::{types, unlisted};
 use crate::mapped::text;
 use crate::xml_element::Element;
-use biodata::{Attribution, VariantRef};
+use biodata::{
+    AssertionCondition, AssertionDetail, AssertionKind, Attribution, ClassificationType,
+    VariantAssertion, VariantRef,
+};
 
 use biomcp_decode::BadReply;
-use biomcp_types::{
-    AssertionCondition, AssertionDetail, AssertionDomain, AssertionKind, Source, VariantAssertion,
-};
-pub(super) const DOMAINS: [(&str, AssertionDomain); 3] = [
-    ("GermlineClassification", AssertionDomain::Germline),
+use biomcp_types::Source;
+/// ClinVar's element for each classification type BioData lists.
+pub(super) const DOMAINS: [(&str, ClassificationType); 3] = [
+    ("GermlineClassification", ClassificationType::Germline),
+    ("SomaticClinicalImpact", ClassificationType::Somatic),
     (
-        "SomaticClinicalImpact",
-        AssertionDomain::SomaticClinicalImpact,
+        "OncogenicityClassification",
+        ClassificationType::Oncogenicity,
     ),
-    ("OncogenicityClassification", AssertionDomain::Oncogenicity),
 ];
 pub(super) fn submission(
     record: Element<'_>,
@@ -84,10 +87,8 @@ fn classified_submission(
     refusals: &mut crate::Refusal,
 ) -> Result<Vec<VariantAssertion>, BadReply> {
     let mut rows = Vec::new();
-    for (name, domain) in DOMAINS {
-        let Some(value) = class.child(name)? else {
-            continue;
-        };
+    for (domain, value) in types(class)? {
+        unlisted(&domain, problems);
         let label = value.value(&["Description"])?.unwrap_or(value.text()?);
         let Some(label) = problems.text("description", Some(&label)) else {
             *refusals = crate::Refusal::Refused;
@@ -168,7 +169,7 @@ fn unclassified(
         .flatten();
     Ok(crate::assertion::row(
         kind,
-        AssertionDomain::Unclassified,
+        ClassificationType::NoClassification,
         text("no classification provided")?,
         attribution,
         subject,

@@ -1,9 +1,8 @@
 //! Several named drug sections read in one call: the drug once, then one part per section.
 use super::{
-    DateRoleLabel, DrugApprovals, DrugCivic, DrugCivicStreams, DrugFdaProduct, DrugFdaSubmission,
-    DrugGet, DrugHeader, DrugIndications, DrugIndicationsPart, DrugInteractions, DrugLabel,
-    DrugLabelText, DrugLevelCount, DrugRecords, DrugRegulatory, DrugRegulatoryContext, DrugTargets,
-    DrugXrefs,
+    DrugApprovals, DrugCivic, DrugCivicStreams, DrugFdaProduct, DrugFdaSubmission, DrugGet,
+    DrugHeader, DrugIndications, DrugIndicationsPart, DrugInteractions, DrugLabel, DrugLabelText,
+    DrugLevelCount, DrugRecords, DrugRegulatory, DrugRegulatoryContext, DrugTargets, DrugXrefs,
 };
 use crate::{CacheProblem, PageInfo, Problem, ResponseBody, Section, SourceOutcome, Status, Step};
 use biodata::{
@@ -146,7 +145,7 @@ pub struct DrugRegulatoryPart {
     pub regulatory: Option<Section<DrugRecords<AuthorizationEvent>>>,
     /// The publisher's description of each date role.
     #[serde(default, skip_serializing_if = "<[_]>::is_empty")]
-    pub date_roles: Box<[DateRoleLabel]>,
+    pub date_roles: Box<[biodata::AuthorizationDateRole]>,
     /// FDA lookup state and application facts for an Open Targets drug name.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub regulatory_context: Option<Section<DrugRegulatoryContext>>,
@@ -277,6 +276,6 @@ impl DrugSectionBody for DrugInteractions {
 }
 
 impl ResponseBody for DrugSections {
-    const SCHEMA: &'static str = "biomcp.drug-sections/3";
+    const SCHEMA: &'static str = "biomcp.drug-sections/4";
     type Query = DrugGet;
 }

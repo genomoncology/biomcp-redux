@@ -1,4 +1,6 @@
 //! PMC OA bucket listing, checked metadata and confined JATS reads.
+pub use crate::jats::saved::{to_figure_captions, to_supplement_files};
+fetch! {
 use biomcp_fetch::{Input, Read};
 mod location;
 mod raw;
@@ -39,10 +41,8 @@ pub struct Document {
     /// Whether the record's code names `license` exactly, or names no known open
     /// license; a code read from its words alone does not, so it gets no plain terms.
     pub license_stated: bool,
-    /// Highest numeric processing version, not publication chronology.
-    pub version: Option<u32>,
-    /// Author manuscript flag from metadata.
-    pub manuscript: Option<bool>,
+    /// The record's highest processing version and its author-manuscript flag.
+    pub version: biodata::PmcRecordVersion,
     /// Parsed source body.
     pub body: jats::Body,
     /// JATS supplements confirmed against the record media list.
@@ -96,8 +96,10 @@ pub fn read(
             supplements,
             license,
             license_stated,
-            version: Some(version),
-            manuscript,
+            version: biodata::PmcRecordVersion {
+                processing_version: Some(version),
+                manuscript,
+            },
             problems: problems.list.clone(),
             body,
         }),
@@ -272,3 +274,4 @@ pub(crate) mod decl;
 
 mod rights;
 pub use rights::{commercial, permitted};
+}

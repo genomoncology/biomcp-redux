@@ -1,6 +1,6 @@
 use crate::{
-    NctId, Section, Status, TrialAgeBound, TrialArm, TrialIntervention, TrialOutcome,
-    TrialPostedCard, TrialSection, TrialSex,
+    NctId, Section, Status, TrialArm, TrialIntervention, TrialOutcome, TrialPostedCard,
+    TrialSection,
 };
 use serde::{Deserialize, Serialize};
 /// Trial answers in original input order, retaining independent states.
@@ -17,7 +17,7 @@ pub struct TrialCards {
     pub attribution: Box<str>,
 }
 impl super::ResponseBody for TrialCards {
-    const SCHEMA: &'static str = "biomcp.trial-cards/14";
+    const SCHEMA: &'static str = "biomcp.trial-cards/15";
     type Query = crate::TrialGet;
 }
 /// Result for one exact requested NCT identity.
@@ -101,18 +101,10 @@ pub struct TrialEligibilityPage {
     /// Scope of the registry age fields.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub age_scope: Option<TrialEligibilityAgeScope>,
-    /// Study-wide source minimum age.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub minimum_age: Option<TrialAgeBound>,
-    /// Study-wide source maximum age.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub maximum_age: Option<TrialAgeBound>,
-    /// Source sex field.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub sex: Option<TrialSex>,
-    /// Source healthy-volunteer field.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub healthy_volunteers: Option<bool>,
+    /// The registry's age, sex and healthy-volunteer fields; `criteria` holds this page's
+    /// fragment of the original text, absent when the split lists below replace it.
+    #[serde(flatten)]
+    pub eligibility: biodata::TrialEligibility,
     /// Split text only: this page's registry text before its first "Inclusion Criteria" or "Exclusion Criteria" heading.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub preamble: Option<Box<str>>,
@@ -132,10 +124,6 @@ pub struct TrialEligibilityPage {
     /// Why the text is not split: it lacks one of the two headings or has another line ending in "criteria:", so `criteria` holds it whole.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub not_split: Option<Box<str>>,
-    /// Exact original text fragment, including whitespace; absent when structured criteria replace it.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "schema", schemars(with = "Box<str>"))]
-    pub criteria: Option<Box<str>>,
     /// The page ends within a criterion whose lines exceed the page budget.
     #[serde(default)]
     pub criterion_continues: bool,

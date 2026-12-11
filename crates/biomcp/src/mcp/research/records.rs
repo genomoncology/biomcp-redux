@@ -58,12 +58,25 @@ pub(crate) fn search(entity: &str, row: &Value, envelope: &Value) -> Option<Rese
         _ => native::search(entity, row, envelope),
     }
 }
+/// A row key holds one identifier; name its kind as the earlier `namespace` did.
+fn article_key(identity: &Value) -> Option<(&'static str, &str)> {
+    let key = identity.get("key")?;
+    [
+        ("pmid", "pubmed"),
+        ("pmcid", "pmc"),
+        ("doi", "doi"),
+        ("europepmc_id", "europepmc"),
+        ("semantic_scholar_id", "semantic-scholar"),
+    ]
+    .into_iter()
+    .find_map(|(field, namespace)| Some((namespace, key.get(field)?.as_str()?)))
+}
 fn article(identity: &Value, card: &Value) -> Option<ResearchHit> {
-    let key = identity.get("key");
+    let key = article_key(identity);
     let selector = text(identity, &["/pmid"])
-        .or_else(|| key.and_then(|k| text(k, &["/id"])))
+        .or_else(|| key.map(|(_, id)| id))
         .or_else(|| text(card, &["/pmid", "/pmcid", "/doi"]))?;
-    let namespace = key.and_then(|k| text(k, &["/namespace"]));
+    let namespace = key.map(|(namespace, _)| namespace);
     let url = if text(identity, &["/pmid"]).is_some()
         || text(card, &["/pmid"]).is_some()
         || namespace == Some("pubmed")

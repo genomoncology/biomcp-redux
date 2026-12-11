@@ -1,6 +1,6 @@
 //! Native registry discovery; no local clinical interpretation or reordering.
 pub mod detail;
-pub use detail::to_trial;
+pub use detail::{to_trial, to_trial_results};
 mod refusals;
 /// Reviewed document download origin.
 pub(crate) const DOCUMENT_ORIGIN: &str = "https://cdn.clinicaltrials.gov";

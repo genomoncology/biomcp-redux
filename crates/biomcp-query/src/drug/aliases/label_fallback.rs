@@ -134,7 +134,7 @@ fn research_names(cx: &Ctx<'_>, input: &Text, evidence: &mut Evidence) -> Vec<Te
     crate::status::append(&mut evidence.problems, copy.problems);
     evidence.local = evidence.local.or(copy.error.and_then(crate::status::local));
     match copy.molecules.as_deref() {
-        Some([record]) if current && record.research_code => record.names.clone(),
+        Some([record]) if current && record.research_code() => record.names().to_vec(),
         _ => Vec::new(),
     }
 }

@@ -7,7 +7,7 @@ reader: A BioMCP user or agent checking one command
 sidebar:
   label: article recommendations
 kind: reference
-verified: 2026-12-04
+verified: 2026-12-10
 ---
 
 Get related research article recommendations. Sources: semantic-scholar.
@@ -42,7 +42,7 @@ biomcp article recommendations 34096690 32955176 --negative 33433946 --limit 5
 
 ## Reply
 
-The reply is one JSON object. Its schema is [`biomcp.article-recommendations/11`](/reference/schemas/biomcp-article-recommendations-11/), whose page lists its fields.
+The reply is one JSON object. Its schema is [`biomcp.article-recommendations/12`](/reference/schemas/biomcp-article-recommendations-12/), whose page lists its fields.
 
 ## Next
 

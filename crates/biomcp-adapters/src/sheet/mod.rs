@@ -3,7 +3,7 @@ mod preflight;
 mod xlsx;
 
 use biomcp_fetch::LocalDeadline;
-use biomcp_types::{FileKind, Reason};
+use biomcp_types::{Reason, SupplementFileKind};
 /// An original sparse sheet row.
 #[derive(Debug)]
 pub struct Row {
@@ -39,12 +39,16 @@ const LIMITS: Limits = Limits {
     cells: 1000000,
 };
 /// Parse checked bytes under the command's remaining local deadline.
-pub fn read(bytes: &[u8], kind: FileKind, end: LocalDeadline) -> Result<Vec<Sheet>, Reason> {
+pub fn read(
+    bytes: &[u8],
+    kind: SupplementFileKind,
+    end: LocalDeadline,
+) -> Result<Vec<Sheet>, Reason> {
     check(&end)?;
     match kind {
-        FileKind::Xlsx => xlsx::read(bytes, &end),
-        FileKind::Csv | FileKind::Tsv => delimited(bytes, kind, end),
-        FileKind::Txt => {
+        SupplementFileKind::Xlsx => xlsx::read(bytes, &end),
+        SupplementFileKind::Csv | SupplementFileKind::Tsv => delimited(bytes, kind, end),
+        SupplementFileKind::Txt => {
             let text = std::str::from_utf8(bytes).map_err(|_| Reason::BadReply)?;
             let mut rows = Vec::new();
             for (index, line) in text.lines().enumerate() {
@@ -69,12 +73,20 @@ fn check(end: &LocalDeadline) -> Result<(), Reason> {
         Ok(())
     }
 }
-fn delimited(bytes: &[u8], kind: FileKind, end: LocalDeadline) -> Result<Vec<Sheet>, Reason> {
+fn delimited(
+    bytes: &[u8],
+    kind: SupplementFileKind,
+    end: LocalDeadline,
+) -> Result<Vec<Sheet>, Reason> {
     // The transport's checked byte ceiling bounds CSV allocation; buffer capacity is no cap.
     let mut reader = csv::ReaderBuilder::new()
         .has_headers(false)
         .flexible(true)
-        .delimiter(if kind == FileKind::Tsv { b'\t' } else { b',' })
+        .delimiter(if kind == SupplementFileKind::Tsv {
+            b'\t'
+        } else {
+            b','
+        })
         .from_reader(bytes);
     let mut rows = Vec::new();
     for (index, result) in reader.records().enumerate() {

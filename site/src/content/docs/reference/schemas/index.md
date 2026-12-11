@@ -4,7 +4,7 @@ description: Every reply schema in BioMCP 1.0.0, with the commands that return i
 goal: Find the JSON schema of a BioMCP reply and the commands that return it.
 reader: A developer or agent parsing BioMCP JSON
 kind: reference
-verified: 2026-12-10
+verified: 2026-12-11
 ---
 
 BioMCP 1.0.0 prints one JSON object, the reply, for each command. Its `schema` field names the reply schema, such as `biomcp.gene-cards/14`, so code that parses replies can pick the right fields. Each schema below has a page with its fields. The fields every reply shares are on [reply envelope and shared types](/reference/schemas/types/). `biomcp schema ID` prints one schema as JSON Schema.
@@ -19,14 +19,14 @@ BioMCP 1.0.0 prints one JSON object, the reply, for each command. Its `schema` f
 | [`biomcp.adverse-event-narrative/7`](/reference/schemas/biomcp-adverse-event-narrative-7/) | [`get adverse-event`](/reference/commands/get-adverse-event/) |
 | [`biomcp.adverse-event-page/8`](/reference/schemas/biomcp-adverse-event-page-8/) | [`search adverse-event`](/reference/commands/search-adverse-event/) |
 | [`biomcp.adverse-event-reactions/8`](/reference/schemas/biomcp-adverse-event-reactions-8/) | [`get adverse-event`](/reference/commands/get-adverse-event/) |
-| [`biomcp.article-cards/10`](/reference/schemas/biomcp-article-cards-10/) | [`get article`](/reference/commands/get-article/), [`article text`](/reference/commands/article-text/) |
-| [`biomcp.article-edges/12`](/reference/schemas/biomcp-article-edges-12/) | [`article citations`](/reference/commands/article-citations/), [`article references`](/reference/commands/article-references/) |
+| [`biomcp.article-cards/11`](/reference/schemas/biomcp-article-cards-11/) | [`get article`](/reference/commands/get-article/), [`article text`](/reference/commands/article-text/) |
+| [`biomcp.article-edges/13`](/reference/schemas/biomcp-article-edges-13/) | [`article citations`](/reference/commands/article-citations/), [`article references`](/reference/commands/article-references/) |
 | [`biomcp.article-evidence/7`](/reference/schemas/biomcp-article-evidence-7/) | [`article citation-evidence`](/reference/commands/article-citation-evidence/) |
-| [`biomcp.article-page/11`](/reference/schemas/biomcp-article-page-11/) | [`search article`](/reference/commands/search-article/) |
-| [`biomcp.article-pdf/7`](/reference/schemas/biomcp-article-pdf-7/) | [`article pdf`](/reference/commands/article-pdf/) |
-| [`biomcp.article-recommendations/11`](/reference/schemas/biomcp-article-recommendations-11/) | [`article recommendations`](/reference/commands/article-recommendations/) |
+| [`biomcp.article-page/12`](/reference/schemas/biomcp-article-page-12/) | [`search article`](/reference/commands/search-article/) |
+| [`biomcp.article-pdf/8`](/reference/schemas/biomcp-article-pdf-8/) | [`article pdf`](/reference/commands/article-pdf/) |
+| [`biomcp.article-recommendations/12`](/reference/schemas/biomcp-article-recommendations-12/) | [`article recommendations`](/reference/commands/article-recommendations/) |
 | [`biomcp.article-supplement/8`](/reference/schemas/biomcp-article-supplement-8/) | [`article supplement`](/reference/commands/article-supplement/) |
-| [`biomcp.article-text/8`](/reference/schemas/biomcp-article-text-8/) | [`article text`](/reference/commands/article-text/) |
+| [`biomcp.article-text/9`](/reference/schemas/biomcp-article-text-9/) | [`article text`](/reference/commands/article-text/) |
 | [`biomcp.author-card/7`](/reference/schemas/biomcp-author-card-7/) | [`get author`](/reference/commands/get-author/) |
 | [`biomcp.author-page/6`](/reference/schemas/biomcp-author-page-6/) | [`search author`](/reference/commands/search-author/) |
 | [`biomcp.author-paper-details/7`](/reference/schemas/biomcp-author-paper-details-7/) | [`author papers`](/reference/commands/author-papers/) |
@@ -66,7 +66,7 @@ BioMCP 1.0.0 prints one JSON object, the reply, for each command. Its `schema` f
 | [`biomcp.disease-xrefs/6`](/reference/schemas/biomcp-disease-xrefs-6/) | [`get disease`](/reference/commands/get-disease/) |
 | [`biomcp.drug-approvals/9`](/reference/schemas/biomcp-drug-approvals-9/) | [`get drug`](/reference/commands/get-drug/) |
 | [`biomcp.drug-card/7`](/reference/schemas/biomcp-drug-card-7/) | [`get drug`](/reference/commands/get-drug/) |
-| [`biomcp.drug-civic/12`](/reference/schemas/biomcp-drug-civic-12/) | [`get drug`](/reference/commands/get-drug/) |
+| [`biomcp.drug-civic/13`](/reference/schemas/biomcp-drug-civic-13/) | [`get drug`](/reference/commands/get-drug/) |
 | [`biomcp.drug-essential-medicines/1`](/reference/schemas/biomcp-drug-essential-medicines-1/) | [`get drug`](/reference/commands/get-drug/) |
 | [`biomcp.drug-fda-page/8`](/reference/schemas/biomcp-drug-fda-page-8/) | [`search drug`](/reference/commands/search-drug/) |
 | [`biomcp.drug-indications/10`](/reference/schemas/biomcp-drug-indications-10/) | [`get drug`](/reference/commands/get-drug/) |
@@ -83,7 +83,7 @@ BioMCP 1.0.0 prints one JSON object, the reply, for each command. Its `schema` f
 | [`biomcp.drug-safety-communication/1`](/reference/schemas/biomcp-drug-safety-communication-1/) | [`get drug`](/reference/commands/get-drug/) |
 | [`biomcp.drug-safety-communications/1`](/reference/schemas/biomcp-drug-safety-communications-1/) | [`search drug`](/reference/commands/search-drug/) |
 | [`biomcp.drug-safety-signal-page/1`](/reference/schemas/biomcp-drug-safety-signal-page-1/) | [`search drug`](/reference/commands/search-drug/) |
-| [`biomcp.drug-sections/3`](/reference/schemas/biomcp-drug-sections-3/) | [`get drug`](/reference/commands/get-drug/) |
+| [`biomcp.drug-sections/4`](/reference/schemas/biomcp-drug-sections-4/) | [`get drug`](/reference/commands/get-drug/) |
 | [`biomcp.drug-targets/9`](/reference/schemas/biomcp-drug-targets-9/) | [`get drug`](/reference/commands/get-drug/) |
 | [`biomcp.drug-who-card/4`](/reference/schemas/biomcp-drug-who-card-4/) | [`get drug`](/reference/commands/get-drug/) |
 | [`biomcp.drug-who-page/6`](/reference/schemas/biomcp-drug-who-page-6/) | [`search drug`](/reference/commands/search-drug/) |
@@ -153,16 +153,16 @@ BioMCP 1.0.0 prints one JSON object, the reply, for each command. Its `schema` f
 | [`biomcp.study-structural-variants/1`](/reference/schemas/biomcp-study-structural-variants-1/) | [`get study`](/reference/commands/get-study/) |
 | [`biomcp.switchable-sources/2`](/reference/schemas/biomcp-switchable-sources-2/) | [`source`](/reference/commands/source/), [`source list`](/reference/commands/source-list/) |
 | [`biomcp.sync/8`](/reference/schemas/biomcp-sync-8/) | [`sync`](/reference/commands/sync/) |
-| [`biomcp.trial-cards/14`](/reference/schemas/biomcp-trial-cards-14/) | [`get trial`](/reference/commands/get-trial/) |
+| [`biomcp.trial-cards/15`](/reference/schemas/biomcp-trial-cards-15/) | [`get trial`](/reference/commands/get-trial/) |
 | [`biomcp.trial-document-text/1`](/reference/schemas/biomcp-trial-document-text-1/) | [`trial document`](/reference/commands/trial-document/) |
 | [`biomcp.trial-document/8`](/reference/schemas/biomcp-trial-document-8/) | [`trial document`](/reference/commands/trial-document/) |
-| [`biomcp.trial-page/18`](/reference/schemas/biomcp-trial-page-18/) | [`search trial`](/reference/commands/search-trial/) |
+| [`biomcp.trial-page/19`](/reference/schemas/biomcp-trial-page-19/) | [`search trial`](/reference/commands/search-trial/) |
 | [`biomcp.vaers-summary/6`](/reference/schemas/biomcp-vaers-summary-6/) | [`search adverse-event`](/reference/commands/search-adverse-event/) |
-| [`biomcp.variant-assertions/9`](/reference/schemas/biomcp-variant-assertions-9/) | [`variant assertions`](/reference/commands/variant-assertions/) |
-| [`biomcp.variant-card/16`](/reference/schemas/biomcp-variant-card-16/) | [`get variant`](/reference/commands/get-variant/) |
+| [`biomcp.variant-assertions/10`](/reference/schemas/biomcp-variant-assertions-10/) | [`variant assertions`](/reference/commands/variant-assertions/) |
+| [`biomcp.variant-card/17`](/reference/schemas/biomcp-variant-card-17/) | [`get variant`](/reference/commands/get-variant/) |
 | [`biomcp.variant-normalization/9`](/reference/schemas/biomcp-variant-normalization-9/) | [`variant normalize`](/reference/commands/variant-normalize/) |
-| [`biomcp.variant-page/17`](/reference/schemas/biomcp-variant-page-17/) | [`search variant`](/reference/commands/search-variant/) |
-| [`biomcp.variant-population/14`](/reference/schemas/biomcp-variant-population-14/) | [`variant population`](/reference/commands/variant-population/) |
+| [`biomcp.variant-page/18`](/reference/schemas/biomcp-variant-page-18/) | [`search variant`](/reference/commands/search-variant/) |
+| [`biomcp.variant-population/15`](/reference/schemas/biomcp-variant-population-15/) | [`variant population`](/reference/commands/variant-population/) |
 | [`biomcp.variant-recurrence/13`](/reference/schemas/biomcp-variant-recurrence-13/) | [`variant recurrence`](/reference/commands/variant-recurrence/) |
 | [`biomcp.wikipathways-sync/5`](/reference/schemas/biomcp-wikipathways-sync-5/) | [`sync`](/reference/commands/sync/) |
 

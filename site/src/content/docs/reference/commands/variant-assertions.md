@@ -7,7 +7,7 @@ reader: A BioMCP user or agent checking one command
 sidebar:
   label: variant assertions
 kind: reference
-verified: 2026-12-04
+verified: 2026-12-11
 ---
 
 Get genetic variant assertions from ClinVar or ClinGen. Sources: clinvar, erepo.
@@ -50,7 +50,7 @@ biomcp variant assertions CA000434 --source erepo
 
 ## Reply
 
-The reply is one JSON object. Its schema is [`biomcp.variant-assertions/9`](/reference/schemas/biomcp-variant-assertions-9/), whose page lists its fields.
+The reply is one JSON object. Its schema is [`biomcp.variant-assertions/10`](/reference/schemas/biomcp-variant-assertions-10/), whose page lists its fields.
 
 ## Next
 

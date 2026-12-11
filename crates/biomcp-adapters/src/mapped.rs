@@ -9,7 +9,6 @@ mod fields;
 #[cfg(feature = "fetch")]
 pub(crate) use declined::{declined, page_problems};
 pub(crate) use fields::{field_code_text, field_text};
-#[cfg(feature = "fetch")]
 pub(crate) use fields::{optional_pmids, optional_text, optional_texts};
 pub(crate) mod refusal_serde;
 mod refusals;

@@ -9,7 +9,7 @@ use biodata::{Direction, Term, Text, VariantRef};
 mod statement;
 use biomcp_types::{
     CivicKind, CivicNativeClaim, CivicSignificance, CivicStatement, CivicStatus, CivicTherapy,
-    DrugHeader, SourceRecord,
+    DrugHeader,
 };
 
 pub(super) struct MappedClaim {
@@ -211,7 +211,7 @@ fn build(mut row: Claim, subject: Option<&VariantRef>, cx: &mut Problems) -> Opt
             statement_unmapped: statement.is_none(),
             native: statement.is_none().then_some(row.native),
             statement,
-            record: SourceRecord {
+            record: biodata::PublisherRecord {
                 namespace: biodata::IdentifierNamespace::Unknown,
                 id,
                 url: Some(url),

@@ -48,13 +48,13 @@ const PENDING: &[(&str, usize)] = &[
     ("e_nci_biomarker_organization", 0),
     ("f_disease_phenotype_pathway", 0),
     ("g_protein_cell_line_study_grant", 0),
-    ("h_variant_assertions", 12),
-    ("i_civic_oncokb", 48),
-    ("j_variant_other", 41),
-    ("k_trial_ctgov", 44),
-    ("l_drug_identity", 53),
+    ("h_variant_assertions", 0),
+    ("i_civic_oncokb", 0),
+    ("j_variant_other", 1),
+    ("k_trial_ctgov", 0),
+    ("l_drug_identity", 7),
     ("m_drug_regulatory", 45),
-    ("n_article", 85),
+    ("n_article", 34),
     ("z_closing", 154),
 ];
 
@@ -459,7 +459,11 @@ fn fields(scanned: &Scanned, lists: &Lists) -> Vec<String> {
             for (field, held) in &declared.fields {
                 let name = field.rsplit('.').next().unwrap_or_default();
                 let found = scan::leaves(held).into_iter().find_map(|(first, last)| {
-                    let own_type = declared.generics.contains(&last) || among(CONTAINERS, &last);
+                    // `T::Query` is whatever a type `T` declares, and that type is listed where
+                    // it is declared, so a generic's associated type is the wrapper's own.
+                    let own_type = declared.generics.contains(&first)
+                        || declared.generics.contains(&last)
+                        || among(CONTAINERS, &last);
                     let known = OUTSIDE.contains(&first.as_str())
                         || listed.contains(last.as_str())
                         || scanned.outside.contains(&last)

@@ -7,7 +7,7 @@ reader: A developer or agent parsing BioMCP JSON
 sidebar:
   label: biomcp.drug-markets/2
 kind: reference
-verified: 2026-12-04
+verified: 2026-12-11
 ---
 
 BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp get drug`](/reference/commands/get-drug/) replies with `schema` set to `biomcp.drug-markets/2`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
@@ -52,16 +52,16 @@ One market's record for the name, as its own source states it.
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `choice` | string or null | How this record was chosen among the matches. Optional. |
-| `first_approval` | [Reply_AuthorizationDate](/reference/schemas/types/#reply_authorizationdate) or null | The record's first approval with the source's own date role: Drugs@FDA status date of the<br />earliest approved original submission, EMA marketing_authorisation_date, or WHO Date of<br />Prequalification. Dates are never compared or merged across markets. Optional. |
-| `holder` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Drugs@FDA sponsor, EMA marketing authorisation holder, or WHO applicant. Optional. |
+| `first_approval` | [Reply_AuthorizationDate](/reference/schemas/types/#reply_authorizationdate) or null | The record's first approval, with the date role the regulator gives it. Optional. |
+| `holder` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Sponsor, marketing authorisation holder or applicant the record names. Optional. |
 | `matches` | integer or null | How many records in this source matched the name; a found row is one of them. Optional. |
-| `name` | [Reply_Text](/reference/schemas/types/#reply_text) or null | The record's own name: Drugs@FDA brand shared by every product, EMA medicine name, or<br />WHO's INN, dosage form and strength cell. Optional. |
+| `name` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Name the record gives the product, such as a brand, a medicine name or an INN with dosage form and strength. Optional. |
 | `reason` | [Reply_Reason](/reference/schemas/types/#reply_reason) or null | Why a failed source gave no answer. Optional. |
-| `record` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Drugs@FDA application number, EMA product number or WHO reference number. Optional. |
+| `record` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Regulator's number for the record, such as an FDA application number, an EMA product number or a WHO reference number. Optional. |
 | `source` | [Reply_DrugSource](/reference/schemas/types/#reply_drugsource) | The market's source: drugsfda (US FDA), ema (EU centralised procedure) or who-pq<br />(WHO prequalification). |
 | `state` | [Reply_DrugMarketState](#reply_drugmarketstate) | Whether this source has a record for the name. |
-| `status` | list of [Reply_Text](/reference/schemas/types/#reply_text) | The source's own status words: each distinct Drugs@FDA product marketing status, or the EMA<br />medicine status. WHO's list has no status column; every row on it is a prequalified product. Optional. |
-| `url` | [Reply_Text](/reference/schemas/types/#reply_text) or null | The record's public page at the source. Optional. |
+| `status` | list of [Reply_Text](/reference/schemas/types/#reply_text) | Each distinct status the regulator states for the record, in its own words. Optional. |
+| `url` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Public page for the record at the regulator. Optional. |
 
 ### Reply_DrugMarketState
 

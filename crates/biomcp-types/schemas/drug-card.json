@@ -249,7 +249,7 @@
       "description": "Exact source identity and explicit native links; deeper facts require named sections.",
       "properties": {
         "alternate_names": {
-          "description": "Source-native alternate names, without local alias expansion.",
+          "description": "Other names the record gives the drug, as published, without expansion from other sources.",
           "items": {
             "$ref": "#/$defs/Reply_Text"
           },
@@ -288,7 +288,7 @@
           "type": "array"
         },
         "official_names": {
-          "description": "The alternate names the source types as official: INN, USAN, BAN, JAN or FDA.",
+          "description": "Those other names the record types as official, such as INN, USAN, BAN, JAN or FDA names.",
           "items": {
             "$ref": "#/$defs/Reply_Text"
           },
@@ -328,7 +328,7 @@
               "type": "null"
             }
           ],
-          "description": "Source-stated update date."
+          "description": "Date the publisher states the record was last updated."
         },
         "version": {
           "anyOf": [
@@ -339,7 +339,7 @@
               "type": "null"
             }
           ],
-          "description": "Source record version."
+          "description": "Revision of the whole record as the publisher numbers it."
         }
       },
       "required": [
@@ -540,7 +540,7 @@
       "description": "One source candidate, without authorization, targets, label text or interactions.",
       "properties": {
         "application_numbers": {
-          "description": "The label's FDA application numbers, such as NDA216340, as openFDA states them; openFDA labels only.",
+          "description": "Regulator application numbers the record names, such as NDA216340, as the publisher spells them.",
           "items": {
             "$ref": "#/$defs/Reply_Text"
           },
@@ -562,15 +562,15 @@
               "type": "null"
             }
           ],
-          "description": "The label's effective date, as openFDA's `effective_time` states it; openFDA labels only."
+          "description": "Date the publisher states the record took effect, such as a label's effective time."
         },
         "id": {
           "$ref": "#/$defs/Reply_DrugId",
-          "description": "Published native identifier."
+          "description": "Identifier of the published drug record."
         },
         "identity_level": {
           "$ref": "#/$defs/Reply_DrugIdentityLevel",
-          "description": "Level established only by the endpoint or record type."
+          "description": "Level established by the endpoint or record type; unknown stays unknown."
         },
         "matched_name": {
           "anyOf": [
@@ -589,7 +589,7 @@
         },
         "name": {
           "$ref": "#/$defs/Reply_Text",
-          "description": "Original source display name."
+          "description": "Drug or product name as displayed by the publisher."
         },
         "name_resolution": {
           "anyOf": [
@@ -603,7 +603,7 @@
           "description": "Exact name choice, ranking rule and bounded alternative commands; omitted for native ID calls."
         },
         "route": {
-          "description": "The routes of administration openFDA states for the label, such as ORAL or TOPICAL;\nopenFDA label reads only.",
+          "description": "Routes of administration the record states, such as ORAL or TOPICAL, as published.",
           "items": {
             "$ref": "#/$defs/Reply_Text"
           },
@@ -612,72 +612,6 @@
         "source": {
           "$ref": "#/$defs/Reply_DrugSource",
           "description": "The single source responsible for this header."
-        },
-        "type": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Reply_Text"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "Native record type."
-        },
-        "url": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Reply_Text"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "Source record URL.",
-          "format": "uri"
-        },
-        "version": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Reply_Text"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "Native source revision, omitted when the source supplies none."
-        }
-      },
-      "required": [
-        "id",
-        "source",
-        "identity_level"
-      ],
-      "type": "object"
-    },
-    "Reply_DrugId": {
-      "description": "A published native drug record identifier, without a consumer source prefix.",
-      "pattern": "^(?:[A-Z][A-Z0-9_.-]*:)?[A-Za-z0-9][A-Za-z0-9_.-]*(/[A-Za-z0-9_.-]+)*$",
-      "type": "string"
-    },
-    "Reply_DrugIdentity": {
-      "description": "One source record identity, without any equivalence or authorization claim.",
-      "properties": {
-        "id": {
-          "$ref": "#/$defs/Reply_DrugId",
-          "description": "Identifier of the published drug record."
-        },
-        "identity_level": {
-          "$ref": "#/$defs/Reply_DrugIdentityLevel",
-          "description": "Level established by the endpoint or record type; unknown stays unknown."
-        },
-        "name": {
-          "$ref": "#/$defs/Reply_Text",
-          "description": "Drug or product name as displayed by the publisher."
-        },
-        "namespace": {
-          "$ref": "#/$defs/Reply_Text",
-          "description": "Source responsible for this identity."
         },
         "type": {
           "anyOf": [
@@ -701,6 +635,108 @@
           ],
           "description": "Web address of the original drug record.",
           "format": "uri"
+        },
+        "version": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_Text"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Revision of the record as the publisher numbers it, such as a label's SPL version."
+        }
+      },
+      "required": [
+        "id",
+        "source",
+        "identity_level"
+      ],
+      "type": "object"
+    },
+    "Reply_DrugId": {
+      "description": "A published native drug record identifier, without a consumer source prefix.",
+      "pattern": "^(?:[A-Z][A-Z0-9_.-]*:)?[A-Za-z0-9][A-Za-z0-9_.-]*(/[A-Za-z0-9_.-]+)*$",
+      "type": "string"
+    },
+    "Reply_DrugIdentity": {
+      "description": "One source record identity, without any equivalence or authorization claim.",
+      "properties": {
+        "application_numbers": {
+          "description": "Regulator application numbers the record names, such as NDA216340, as the publisher spells them.",
+          "items": {
+            "$ref": "#/$defs/Reply_Text"
+          },
+          "type": "array"
+        },
+        "effective_date": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_PartialDate"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Date the publisher states the record took effect, such as a label's effective time."
+        },
+        "id": {
+          "$ref": "#/$defs/Reply_DrugId",
+          "description": "Identifier of the published drug record."
+        },
+        "identity_level": {
+          "$ref": "#/$defs/Reply_DrugIdentityLevel",
+          "description": "Level established by the endpoint or record type; unknown stays unknown."
+        },
+        "name": {
+          "$ref": "#/$defs/Reply_Text",
+          "description": "Drug or product name as displayed by the publisher."
+        },
+        "namespace": {
+          "$ref": "#/$defs/Reply_Text",
+          "description": "Source responsible for this identity."
+        },
+        "route": {
+          "description": "Routes of administration the record states, such as ORAL or TOPICAL, as published.",
+          "items": {
+            "$ref": "#/$defs/Reply_Text"
+          },
+          "type": "array"
+        },
+        "type": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_Text"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Publisher's category for this kind of drug record."
+        },
+        "url": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_Text"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Web address of the original drug record.",
+          "format": "uri"
+        },
+        "version": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_Text"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Revision of the record as the publisher numbers it, such as a label's SPL version."
         }
       },
       "required": [

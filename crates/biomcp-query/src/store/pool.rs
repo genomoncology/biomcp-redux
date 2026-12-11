@@ -455,7 +455,7 @@ impl Store<'_> {
                     .transpose()
                     .map_err(|_| CacheError::Encoding)?;
                 let name = id.to_string();
-                let identity = serde_json::to_string(&biomcp_types::ArticleKey::Pubmed(*id)).map_err(|_| CacheError::Encoding)?;
+                let identity = serde_json::to_string(&biomcp_types::pubmed_key(*id)).map_err(|_| CacheError::Encoding)?;
                 let problems: Vec<_> = problems
                     .iter()
                     .filter(|p| {

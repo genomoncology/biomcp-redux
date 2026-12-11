@@ -149,7 +149,7 @@ fn registry_join(
 
 fn disclose(
     query: &VariantGet,
-    rows: Vec<biomcp_types::HotspotRecord>,
+    rows: Vec<biomcp_types::HotspotCandidate>,
     error: Option<RequestError>,
     problems: &mut Vec<Problem>,
 ) -> Section<VariantHotspots> {

@@ -16,10 +16,11 @@ impl RawDate {
     fn mapped(self, field: &str, problems: &mut Problems) -> Option<TrialDate> {
         let path = format!("{field}.date");
         let date = problems.field(&path, self.date);
-        let kind = problems.field(&format!("{field}.type"), self.kind);
+        let (kind, unlisted_kind) = super::listed(&format!("{field}.type"), self.kind, problems);
         Some(TrialDate {
             date: problems.required(&path, date)?,
             kind,
+            unlisted_kind,
         })
     }
 }

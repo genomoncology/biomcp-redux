@@ -16,7 +16,7 @@ use biodata::ArticleCitation as ArticleHeader;
 use biomcp_fetch::{
     Arg, BadReply, Endpoint, Freshness, KeyUse, Leg, Reply, RequestError, SourceSpec,
 };
-use biomcp_types::{ArticleItem, ArticleKey, ArticleSort, Source};
+use biomcp_types::{ArticleItem, ArticleSort, Source};
 pub use core::{core, read};
 mod doi;
 pub use doi::{by_doi, by_pmcid};
@@ -157,15 +157,7 @@ impl Row {
         });
         let pmcid = p.field("pmcid", self.pmcid);
         let doi = p.field("doi", self.doi);
-        let key = if let Some(id) = pmid {
-            ArticleKey::Pubmed(id)
-        } else if let Some(id) = pmcid {
-            ArticleKey::Pmc(id)
-        } else if let Some(id) = doi.clone() {
-            ArticleKey::Doi(id)
-        } else {
-            ArticleKey::Europepmc(local.clone())
-        };
+        let key = biomcp_types::row_key(pmid, pmcid, doi.clone(), Some(local.clone()), None);
         let title = p.source_field("title", self.title);
         let journal = p.source_field("journal", self.journal_title);
         let date = p.field("date", self.first_publication_date);
@@ -203,7 +195,7 @@ impl Row {
         Some(ArticleItem {
             text_withheld: None,
             context_license: None,
-            key: Some(key),
+            key,
             pmid,
             header,
             cited_by: None,

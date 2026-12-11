@@ -1,18 +1,18 @@
 ---
-title: Reply of biomcp search article (biomcp.article-page/11)
+title: Reply of biomcp search article (biomcp.article-page/12)
 description: "The JSON reply BioMCP 1.0.0 prints for biomcp search article: the
-  fields of schema biomcp.article-page/11."
-goal: "Parse the biomcp.article-page/11 reply: see what each field means."
+  fields of schema biomcp.article-page/12."
+goal: "Parse the biomcp.article-page/12 reply: see what each field means."
 reader: A developer or agent parsing BioMCP JSON
 sidebar:
-  label: biomcp.article-page/11
+  label: biomcp.article-page/12
 kind: reference
-verified: 2026-12-04
+verified: 2026-12-10
 ---
 
-BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp search article`](/reference/commands/search-article/) replies with `schema` set to `biomcp.article-page/11`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
+BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp search article`](/reference/commands/search-article/) replies with `schema` set to `biomcp.article-page/12`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
 
-`biomcp schema biomcp.article-page/11` prints the full JSON Schema.
+`biomcp schema biomcp.article-page/12` prints the full JSON Schema.
 
 ## Fields
 
@@ -85,14 +85,14 @@ Values: `trial`, `randomized`, `review`, `systematic-review`, `meta-analysis`, `
 
 ### Reply_LitVarCandidate
 
-Public LitVar2 autocomplete candidate, without a clinical ranking claim.
+A variant a literature service offers for a search term, without a clinical ranking.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `count` | integer or null | Number of associated publications reported by LitVar2, without inferred totals. Optional. |
-| `gene` | list of [Reply_Text](/reference/schemas/types/#reply_text) | Source gene symbols. Optional. |
-| `name` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Source variant name, when independently admitted. Optional. |
-| `rsid` | [Reply_Text](/reference/schemas/types/#reply_text) | Source rsID, when the source associates one with this variant. Optional. |
+| `count` | integer or null | Number of publications the service links to the variant. Optional. |
+| `gene` | list of [Reply_Text](/reference/schemas/types/#reply_text) | Gene symbols the service links to the variant. Optional. |
+| `name` | [Reply_Text](/reference/schemas/types/#reply_text) or null | The service's name for the variant. Optional. |
+| `rsid` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Reference SNP identifier the service links to the variant. Optional. |
 
 ### Reply_RetractionFilter
 

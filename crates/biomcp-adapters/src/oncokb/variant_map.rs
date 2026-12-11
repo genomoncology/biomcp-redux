@@ -3,11 +3,11 @@
 mod labels;
 use super::{variant::Annotation, variant_groups as groups};
 use crate::{Mapped, mapped::Problems};
-use biodata::{Text, VariantRef};
+use biodata::{CuratedVariant, Text, VariantRef};
 use biomcp_types::{PageInfo, Source, VariantOncokb};
 
 /// Map native values without attaching grouped implications to the queried allele.
-pub fn records(mut row: Annotation, tumor_type: Text) -> Mapped<VariantOncokb> {
+pub(super) fn records(mut row: Annotation, tumor_type: Text) -> Mapped<VariantOncokb> {
     let mut cx = Problems {
         source: Source::Oncokb,
         record: Some(row.query.hgvs.clone()),
@@ -48,15 +48,17 @@ pub fn records(mut row: Annotation, tumor_type: Text) -> Mapped<VariantOncokb> {
             hgvsg: row.query.hgvs,
             build: row.query.reference_genome,
             tumor_type,
-            hugo_symbol,
-            alteration,
-            data_version: release,
-            last_update: crate::mapped::optional_text(row.last_update, "lastUpdate", &mut cx),
-            variant_exist: cx.field("variantExist", row.variant_exist),
-            gene_exist: cx.field("geneExist", row.gene_exist),
-            vus: cx.field("vus", row.vus),
-            hotspot: cx.field("hotspot", row.hotspot),
-            allele_exist: cx.field("alleleExist", row.allele_exist),
+            variant: CuratedVariant {
+                hugo_symbol,
+                alteration,
+                data_version: release,
+                last_update: crate::mapped::optional_text(row.last_update, "lastUpdate", &mut cx),
+                variant_exist: cx.field("variantExist", row.variant_exist),
+                gene_exist: cx.field("geneExist", row.gene_exist),
+                vus: cx.field("vus", row.vus),
+                hotspot: cx.field("hotspot", row.hotspot),
+                allele_exist: cx.field("alleleExist", row.allele_exist),
+            },
             total,
             records: records.into(),
             page: PageInfo {
@@ -70,4 +72,18 @@ pub fn records(mut row: Annotation, tumor_type: Text) -> Mapped<VariantOncokb> {
         },
         problems: cx.list,
     }
+}
+
+/// Turn a saved OncoKB `annotate/mutations/byHGVSg` reply into the variant entry it states (the
+/// resolved gene and alteration, the data release and the curation flags), with no network.
+/// BioMCP's variant section builds the same entry from the same reply. A reply that reports
+/// validation errors states no entry.
+pub fn to_variant(reply: &[u8]) -> Result<CuratedVariant, crate::ConvertError> {
+    let row: Annotation = crate::convert::json(reply)?;
+    if row.errors.as_ref().is_some_and(|errors| !errors.is_empty()) {
+        return Err(crate::ConvertError::Record);
+    }
+    let tumor_type =
+        crate::mapped::text(&row.query.tumor_type).map_err(|_| crate::ConvertError::Record)?;
+    Ok(records(row, tumor_type).value.variant)
 }

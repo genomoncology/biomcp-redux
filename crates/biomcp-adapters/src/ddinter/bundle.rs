@@ -94,20 +94,22 @@ pub fn card(leg: &Leg<'_>, id: &DrugId) -> Result<crate::Mapped<Option<DrugCard>
     let (selected, refusals) = selected(&rows, &id.to_string());
     let value = selected.map(|header| DrugCard {
         header,
-        alternate_names: Box::default(),
-        official_names: Box::default(),
         cross_references: Box::default(),
         parents: Box::default(),
         products: Box::default(),
         formulations: Box::default(),
-        version: info
-            .content_revision
-            .as_deref()
-            .and_then(|v| Text::new(v).ok()),
-        updated: None,
         retrieved: crate::received_date(info.retrieved_at),
         available_sections: vec![DrugSection::Interactions].into(),
         next: Box::default(),
+        details: biodata::DrugRecordDetails {
+            alternate_names: Box::default(),
+            official_names: Box::default(),
+            version: info
+                .content_revision
+                .as_deref()
+                .and_then(|v| Text::new(v).ok()),
+            updated: None,
+        },
     });
     Ok(crate::Mapped {
         refusals,

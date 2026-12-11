@@ -7,7 +7,7 @@ reader: A BioMCP user or agent checking one command
 sidebar:
   label: article citations
 kind: reference
-verified: 2026-12-09
+verified: 2026-12-10
 ---
 
 List research papers citing an article. Sources: europepmc, icite, pubmed, semantic-scholar.
@@ -47,7 +47,7 @@ biomcp article citations 23000897 --source semantic-scholar
 
 ## Reply
 
-The reply is one JSON object. Its schema is [`biomcp.article-edges/12`](/reference/schemas/biomcp-article-edges-12/), whose page lists its fields.
+The reply is one JSON object. Its schema is [`biomcp.article-edges/13`](/reference/schemas/biomcp-article-edges-13/), whose page lists its fields.
 
 ## Next
 

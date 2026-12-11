@@ -179,8 +179,9 @@ fn transcript_gene_mismatch(query: &VariantGet, candidates: &[VariantHeader]) ->
         return false;
     };
     candidates.iter().flat_map(|c| &c.transcripts).any(|t| {
-        t.transcript.as_str() == reference
-            && t.gene
+        t.annotation.transcript.as_str() == reference
+            && t.annotation
+                .gene
                 .as_ref()
                 .is_some_and(|source_gene| source_gene.as_str() != gene)
     })
@@ -194,8 +195,9 @@ fn match_transcripts(query: &VariantGet, candidates: &mut [VariantHeader]) {
                     .as_str()
                     .split_once(':')
                     .is_some_and(|(id, notation)| {
-                        transcript.transcript.as_str() == transcript_reference(id)
+                        transcript.annotation.transcript.as_str() == transcript_reference(id)
                             && transcript
+                                .annotation
                                 .hgvs_c
                                 .as_ref()
                                 .is_some_and(|c| c.as_str() == notation)

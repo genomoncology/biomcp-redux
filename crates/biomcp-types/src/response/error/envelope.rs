@@ -115,7 +115,7 @@ impl From<crate::UsageError> for ErrorEnvelope {
             UsageError::VariantQueryPolicyError => {
                 out.error.message = ErrorMessage::VariantQueryPolicy.into();
             }
-            UsageError::PdfSaveRefused(link) => out.error.url = Some(link.url),
+            UsageError::PdfSaveRefused(link) => out.error.url = link.access.url,
             UsageError::ArticleSaveRefused(url) => out.error.url = Some(url),
             UsageError::TooManyPmids { count } => {
                 out.error.code = ErrorCode::TooManyPmids;

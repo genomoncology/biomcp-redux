@@ -11,23 +11,25 @@ pub(super) fn header(row: &Molecule) -> Result<crate::Mapped<DrugHeader>, Error>
         list: row.problems.clone(),
     };
     let value = DrugHeader {
-        id: row.molecule_chembl_id.parse()?,
-        source: DrugSource::Chembl,
         name_resolution: None,
         matched_name: None,
         matched_sentence: None,
         currency_notice: None,
-        name: problems.text("pref_name", row.pref_name.as_deref()),
-        r#type: problems.checked_text("molecule_type", row.molecule_type.as_deref()),
-        version: None,
-        effective_date: None,
-        application_numbers: Box::default(),
-        route: Box::default(),
-        identity_level: DrugIdentityLevel::Unknown,
-        url: Some(Text::new(&format!(
-            "https://www.ebi.ac.uk/chembl/explore/compound/{}",
-            row.molecule_chembl_id
-        ))?),
+        identity: biodata::DrugIdentity {
+            id: row.molecule_chembl_id.parse()?,
+            namespace: DrugSource::Chembl.source().text(),
+            name: problems.text("pref_name", row.pref_name.as_deref()),
+            r#type: problems.checked_text("molecule_type", row.molecule_type.as_deref()),
+            version: None,
+            effective_date: None,
+            application_numbers: Box::default(),
+            route: Box::default(),
+            identity_level: DrugIdentityLevel::Unknown,
+            url: Some(Text::new(&format!(
+                "https://www.ebi.ac.uk/chembl/explore/compound/{}",
+                row.molecule_chembl_id
+            ))?),
+        },
     };
     Ok(crate::Mapped {
         refusals: row.refusals,
@@ -76,6 +78,10 @@ pub(super) fn card(row: Molecule, fetched: Option<i64>) -> Result<crate::Mapped<
                     identity_level: DrugIdentityLevel::Unknown,
                     r#type: None,
                     url: None,
+                    version: None,
+                    effective_date: None,
+                    application_numbers: Box::default(),
+                    route: Box::default(),
                 },
                 relation: Text::new("molecule_hierarchy.parent_chembl_id")?,
                 attribution,
@@ -90,17 +96,19 @@ pub(super) fn card(row: Molecule, fetched: Option<i64>) -> Result<crate::Mapped<
     }
     let value = DrugCard {
         header: header.value,
-        alternate_names: names.into(),
-        official_names: official.into(),
         cross_references: references.into(),
         parents: parents.into(),
         products: Box::default(),
         formulations: Box::default(),
-        version: None,
-        updated: None,
         retrieved: crate::drug_sources::received_date(fetched),
         available_sections: sections.into(),
         next: Box::default(),
+        details: biodata::DrugRecordDetails {
+            alternate_names: names.into(),
+            official_names: official.into(),
+            version: None,
+            updated: None,
+        },
     };
     Ok(crate::Mapped {
         refusals,
@@ -137,6 +145,10 @@ fn cross_references(
                     identity_level: DrugIdentityLevel::Unknown,
                     r#type: None,
                     url: None,
+                    version: None,
+                    effective_date: None,
+                    application_numbers: Box::default(),
+                    route: Box::default(),
                 },
                 relation: Text::new("cross_references")?,
                 attribution: attribution.clone(),

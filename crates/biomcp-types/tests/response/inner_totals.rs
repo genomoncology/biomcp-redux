@@ -3,13 +3,15 @@ use super::Outcome;
 use serde_json::json;
 
 mod key_order {
-    use serde::ser::{Impossible, Serialize, SerializeStruct, Serializer};
+    use serde::ser::{Impossible, Serialize, SerializeMap, SerializeStruct, Serializer};
     type Error = serde_json::Error;
     fn none<T>() -> Result<T, Error> {
         Err(serde::ser::Error::custom("not a struct"))
     }
+    /// Keys in serialized order. A struct with a flattened field serializes as a map, which
+    /// names only the keys it writes, so a row list it skips is missing rather than placed.
     #[derive(Debug)]
-    pub struct Keys(pub Vec<&'static str>);
+    pub struct Keys(pub Vec<String>);
     impl SerializeStruct for &mut Keys {
         type Ok = ();
         type Error = Error;
@@ -18,11 +20,28 @@ mod key_order {
             key: &'static str,
             _: &T,
         ) -> Result<(), Error> {
-            self.0.push(key);
+            self.0.push(key.to_owned());
             Ok(())
         }
         fn skip_field(&mut self, key: &'static str) -> Result<(), Error> {
+            self.0.push(key.to_owned());
+            Ok(())
+        }
+        fn end(self) -> Result<(), Error> {
+            Ok(())
+        }
+    }
+    impl SerializeMap for &mut Keys {
+        type Ok = ();
+        type Error = Error;
+        fn serialize_key<T: ?Sized + Serialize>(&mut self, key: &T) -> Result<(), Error> {
+            let serde_json::Value::String(key) = serde_json::to_value(key)? else {
+                return none();
+            };
             self.0.push(key);
+            Ok(())
+        }
+        fn serialize_value<T: ?Sized + Serialize>(&mut self, _: &T) -> Result<(), Error> {
             Ok(())
         }
         fn end(self) -> Result<(), Error> {
@@ -39,7 +58,7 @@ mod key_order {
         type SerializeTuple = Impossible<(), Error>;
         type SerializeTupleStruct = Impossible<(), Error>;
         type SerializeTupleVariant = Impossible<(), Error>;
-        type SerializeMap = Impossible<(), Error>;
+        type SerializeMap = &'a mut Keys;
         type SerializeStruct = &'a mut Keys;
         type SerializeStructVariant = Impossible<(), Error>;
         refuse!(
@@ -104,7 +123,7 @@ mod key_order {
             none()
         }
         fn serialize_map(self, _: Option<usize>) -> Result<Self::SerializeMap, Error> {
-            none()
+            Ok(self)
         }
         fn serialize_struct(
             self,

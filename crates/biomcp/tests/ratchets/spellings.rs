@@ -26,7 +26,6 @@ const OWNED: &[&str] = &[
     "BundleSize",
     "ConfigurationNoticeCode",
     "RecurrenceGranularity",
-    "AlphaGenomeNonfiniteKind",
     "EvidenceNotice",
     "EdgeOrder",
     "PathwayTotalKind",

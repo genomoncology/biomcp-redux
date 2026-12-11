@@ -140,7 +140,7 @@ fn create<'a>(
     let dois: Vec<_> = reply
         .recommended_papers
         .iter()
-        .map(|p| p.external_ids.as_ref().and_then(|ids| ids.doi.clone()))
+        .map(|p| p.external_ids.as_ref().and_then(|ids| ids.doi().cloned()))
         .collect();
     let mut items: Vec<_> = reply
         .recommended_papers

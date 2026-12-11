@@ -295,8 +295,7 @@ fn select(
         url: None,
         forms: selection.forms.clone(),
         license: document.license,
-        processing_version: document.version,
-        manuscript: document.manuscript,
+        version: document.version,
         scope: Text::new(if matches!(query.input(), ArticleInput::EuropePmc(_)) {
             "Europe PMC body sections and tables"
         } else {

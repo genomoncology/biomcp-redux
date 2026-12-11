@@ -13,11 +13,11 @@ const cli = (command, args, cwd) => execFileSync(command, args, { cwd, encoding:
 
 const familyRules = [
   ['trial', 'Trials', /^(trial|nct-id|ctgov|nci-trial|biomarker)(-|$)/],
-  ['drug', 'Drugs', /^(drug|fda-drug)(-|$)/],
-  ['variant', 'Variants', /^(variant|allele|alteration|hgvs|iscn|clinvar|accession|coding|copy|population|sequence|transcript|genomic|chromosome|cigar|cytoband|ref-seq|refseq|mane|rs-id|vcv-id|scv-id|rcv-id|vrs-id|ca-id|cosmic-id|acmg-amp2015|amp-asco-cap2017|oncokb-level|oncokb-oncogenicity|civic-evidence-level|gnomad|category|nmd-escape|so-code|edit-kind|genotype-filter|predictor-score|profile|expression|representation|region|uncertain-location)(-|$)/],
+  ['drug', 'Drugs', /^(drug|fda-drug|authorization-date-role)(-|$)/],
+  ['variant', 'Variants', /^(variant|allele|alteration|hgvs|iscn|clinvar|accession|coding|copy|population|sequence|transcript|genomic|chromosome|cigar|cytoband|ref-seq|refseq|mane|rs-id|vcv-id|scv-id|rcv-id|vrs-id|ca-id|cosmic-id|acmg-amp2015|amp-asco-cap2017|oncokb-level|oncokb-oncogenicity|civic-evidence-level|gnomad|category|nmd-escape|so-code|edit-kind|genotype-filter|predictor-score|profile|expression|representation|region|uncertain-location|assertion|unmapped-assertion|cosmic-record|alpha-genome|hotspot|vcf|predictor-context|civic-common-statement|civic-feature-type|civic-kind|civic-member|civic-native-claim|civic-profile|civic-significance|civic-statement|civic-status|civic-therapy|curated)(-|$)/],
   ['gene', 'Genes', /^(gene|hgnc|ensembl|ncbi-gene|clingen|clin-gen|gencc|constraint|withdrawn-gene|civic-gene|oncokb|tissue-ntpm|cancer-ptpm|rna-abundance|rna-unit|locus|match-kind|symbol-gene-ref)(-|$)/],
-  ['disease', 'Diseases', /^(disease|mondo|omim|ncit|orphanet|cbioportal-cancer)(-|$)/],
-  ['article', 'Articles and authors', /^(article|author|orcid|semantic-scholar|pub-med|pubmed|pmid|pmcid|doi|europepmc|mesh|publication|abstract)(-|$)/],
+  ['disease', 'Diseases', /^(disease|mondo|omim|ncit|cbioportal-cancer|orphanet)(-|$)/],
+  ['article', 'Articles and authors', /^(article|author|orcid|semantic-scholar|pub-med|pubmed|pmid|pmcid|doi|europepmc|mesh|publication|abstract|annotated-entity|annotation-kind|citation-intent|figure-caption|litvar|pmc-record|supplement-file|text-citation)(-|$)/],
   ['adverse-event', 'Adverse events', /^(adverse-event|faers|maude|vaers|report-id|report-date|with-unit-finite-number-faers)(-|$)/],
   ['diagnostic', 'Diagnostics', /^(diagnostic|companion|device|pma|fda-pma|gtr|who)(-|$)/],
   ['protein', 'Proteins', /^(protein|interaction|uni-prot|uniprot|inter-pro|interpro|amino-acids|residue)(-|$)/],
@@ -36,7 +36,7 @@ const sharedKeys = new Set([
   'cohort-observation', 'cohort-unit', 'concept', 'condition-count', 'contig', 'curie',
   'direction', 'finite-number', 'fraction', 'identifier-int64', 'identifier-namespace',
   'identifier-nonzero-uint64', 'identifier-text', 'license', 'markdown', 'method',
-  'partial-date', 'position1', 'predicate', 'proposition', 'scientific-p-value',
+  'partial-date', 'position1', 'predicate', 'proposition', 'publisher-record', 'scientific-p-value',
   'source-release', 'source-text', 'span0', 'statement', 'statistic-estimate', 'statistic-selector', 'strand',
   'subject', 'summary-source', 'term', 'text', 'uncertain-span0', 'with-unit-finite-number-text',
 ]);
@@ -186,7 +186,8 @@ function renderEntry(entry, resolve, tree, names, index) {
     `<h2 id="${anchor}">${escape(label)}</h2>`,
     description(schema),
     owner ? `[Definition in ${escape(owner.name)}’s schema](${tree}/schemas/${owner.file})`
-      : `[JSON Schema](${tree}/schemas/${entry.file}) · ${code(schema.$id)}`,
+      // A Markdown code span, so the site's prose checks read the ID as code (IDs are checked above).
+      : `[JSON Schema](${tree}/schemas/${entry.file}) · \`${schema.$id}\``,
   ];
   const variants = schema.oneOf ?? schema.anyOf ?? schema.allOf ?? [];
   const rows = fieldRows(schema, entry, resolve, fields);

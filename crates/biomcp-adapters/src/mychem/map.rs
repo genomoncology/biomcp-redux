@@ -40,30 +40,32 @@ fn header(id: &str, rows: &[(&str, Component)]) -> Result<DrugHeader, BadReply> 
         matched_name: None,
         matched_sentence: None,
         currency_notice: None,
-        id: id.parse().map_err(|_| BadReply)?,
-        source: DrugSource::Mychem,
-        version: None,
-        effective_date: None,
-        application_numbers: Box::default(),
-        route: Box::default(),
-        name: rows
-            .iter()
-            .find_map(|(_, c)| name(c))
-            .map(crate::mapped::source_text)
-            .transpose()?,
-        identity_level: DrugIdentityLevel::Unknown,
-        r#type: rows
-            .iter()
-            .find_map(|(_, c)| {
-                c.molecule_type
-                    .as_deref()
-                    .or(c.r#type.as_deref())
-                    .or(c.ingredient_type.as_deref())
-                    .or(c.producttypename.as_deref())
-            })
-            .map(text)
-            .transpose()?,
-        url: Some(text(&super::by_key::url(id))?),
+        identity: biodata::DrugIdentity {
+            id: id.parse().map_err(|_| BadReply)?,
+            namespace: DrugSource::Mychem.source().text(),
+            version: None,
+            effective_date: None,
+            application_numbers: Box::default(),
+            route: Box::default(),
+            name: rows
+                .iter()
+                .find_map(|(_, c)| name(c))
+                .map(crate::mapped::source_text)
+                .transpose()?,
+            identity_level: DrugIdentityLevel::Unknown,
+            r#type: rows
+                .iter()
+                .find_map(|(_, c)| {
+                    c.molecule_type
+                        .as_deref()
+                        .or(c.r#type.as_deref())
+                        .or(c.ingredient_type.as_deref())
+                        .or(c.producttypename.as_deref())
+                })
+                .map(text)
+                .transpose()?,
+            url: Some(text(&super::by_key::url(id))?),
+        },
     })
 }
 /// One page, with the native evidence for each mapped item: its speaking rows, and every product
@@ -129,17 +131,19 @@ pub(super) fn card(
     let (id, version, rows) = components(hit, leg, &mut mapped);
     let mut card = DrugCard {
         header: header(&id, &rows)?,
-        alternate_names: Box::default(),
-        official_names: Box::default(),
         cross_references: Box::default(),
         parents: Box::default(),
         products: Box::default(),
         formulations: Box::default(),
-        version: version.map(|n| text(&n.to_string())).transpose()?,
-        updated: None,
         retrieved: None,
         available_sections: Box::default(),
         next: Box::default(),
+        details: biodata::DrugRecordDetails {
+            alternate_names: Box::default(),
+            official_names: Box::default(),
+            version: version.map(|n| text(&n.to_string())).transpose()?,
+            updated: None,
+        },
     };
     let mut problems = mapped.list;
     let mut aliases = Vec::new();

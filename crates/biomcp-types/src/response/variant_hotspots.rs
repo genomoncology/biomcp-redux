@@ -1,5 +1,5 @@
 //! Native hotspot candidates retain join disclosure without a whole-section failure reason.
-use crate::{GeneSymbol, PageInfo, Text, VariantGet};
+use crate::{PageInfo, VariantGet};
 use serde::{Deserialize, Serialize};
 
 /// Source residue recurrence counts without allele-frequency or clinical interpretation.
@@ -21,7 +21,7 @@ pub struct VariantHotspots {
     pub page: PageInfo,
     /// Native residue records in source order.
     #[serde(default, skip_serializing_if = "<[_]>::is_empty")]
-    pub records: Box<[HotspotRecord]>,
+    pub records: Box<[HotspotCandidate]>,
     /// Continue this section without changing identity selectors.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub next: Option<VariantGet>,
@@ -29,7 +29,7 @@ pub struct VariantHotspots {
 
 impl VariantHotspots {
     /// Retain fetched candidate rows; membership states whether each join is established.
-    pub fn new(records: Box<[HotspotRecord]>, page: PageInfo, next: Option<VariantGet>) -> Self {
+    pub fn new(records: Box<[HotspotCandidate]>, page: PageInfo, next: Option<VariantGet>) -> Self {
         Self {
             reason: None,
             total: page.total,
@@ -52,36 +52,15 @@ fn data_reason<'de, D: serde::Deserializer<'de>>(
     Ok(None)
 }
 
-/// Counts for one source transcript and residue label.
+/// One Cancer Hotspots row, with whether BioMCP established its transcript and consequence join.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
-pub struct HotspotRecord {
+pub struct HotspotCandidate {
     /// Whether transcript and consequence were linked by the identity source.
     pub membership: HotspotMembership,
-    /// Gene as stated by the source.
-    pub gene: GeneSymbol,
-    /// Native transcript spelling, without an inferred accession version.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub transcript: Option<Text>,
-    /// Native residue label; no genomic allele is inferred.
-    pub residue: Text,
-    /// Tumors reported for this residue by the source.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub tumor_count: Option<u64>,
-    /// Source alternate amino acids and their counts.
-    #[serde(default, skip_serializing_if = "<[_]>::is_empty")]
-    pub alternates: Box<[HotspotAlternate]>,
-}
-
-/// One source amino-acid alternate count.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
-pub struct HotspotAlternate {
-    /// Source alternate amino-acid spelling.
-    pub amino_acid: Text,
-    /// Source count, without deriving a frequency.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub count: Option<u64>,
+    /// Counts for one source transcript and residue label.
+    #[serde(flatten)]
+    pub record: biodata::HotspotRecord,
 }
 
 biodata::wire_enum! {

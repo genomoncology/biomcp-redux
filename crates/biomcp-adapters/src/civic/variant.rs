@@ -88,7 +88,7 @@ pub fn allele(candidate: &VariantHeader) -> Option<String> {
         .map(ToString::to_string)
 }
 /// The CIViC profile a profile-ID or name input names, or the near names when none matches.
-pub fn profile_id(leg: &Leg<'_>, query: &VariantGet) -> Result<Named, RequestError> {
+fn profile_id(leg: &Leg<'_>, query: &VariantGet) -> Result<Named, RequestError> {
     match query.input().civic_profile_id() {
         Some(id) => Ok(Named::Profile(id)),
         None => super::variant_profile::named(leg, query.input().text()),

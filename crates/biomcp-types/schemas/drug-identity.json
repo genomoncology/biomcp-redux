@@ -40,6 +40,11 @@
       ],
       "x-enum-open": true
     },
+    "PartialDate": {
+      "description": "A Gregorian date preserving year, month or day precision. The parser additionally validates the calendar day, including leap years.",
+      "pattern": "^(?!0000)[0-9]{4}(-(0[1-9]|1[0-2])(-(0[1-9]|[12][0-9]|3[01]))?)?$",
+      "type": "string"
+    },
     "Text": {
       "description": "Bounded nonempty text with surrounding Unicode whitespace removed.",
       "maxLength": 1048576,
@@ -48,10 +53,28 @@
       "type": "string"
     }
   },
-  "$id": "biodata.drug-identity/4",
+  "$id": "biodata.drug-identity/5",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "description": "One source record identity, without any equivalence or authorization claim.",
   "properties": {
+    "application_numbers": {
+      "description": "Regulator application numbers the record names, such as NDA216340, as the publisher spells them.",
+      "items": {
+        "$ref": "#/$defs/Text"
+      },
+      "type": "array"
+    },
+    "effective_date": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/PartialDate"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Date the publisher states the record took effect, such as a label's effective time."
+    },
     "id": {
       "$ref": "#/$defs/DrugId",
       "description": "Identifier of the published drug record."
@@ -67,6 +90,13 @@
     "namespace": {
       "$ref": "#/$defs/Text",
       "description": "Source responsible for this identity."
+    },
+    "route": {
+      "description": "Routes of administration the record states, such as ORAL or TOPICAL, as published.",
+      "items": {
+        "$ref": "#/$defs/Text"
+      },
+      "type": "array"
     },
     "type": {
       "anyOf": [
@@ -90,6 +120,17 @@
       ],
       "description": "Web address of the original drug record.",
       "format": "uri"
+    },
+    "version": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Text"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Revision of the record as the publisher numbers it, such as a label's SPL version."
     }
   },
   "required": [

@@ -111,7 +111,7 @@ pub(super) fn matched_therapies(
              assertions; this reply reads therapy {} only and does not read therapy {}; get each \
              alternative to read the others",
             resolution.total,
-            body.identity.id,
+            body.identity.identity.id,
             unread.join(", ")
         )
         .into(),
@@ -183,7 +183,7 @@ pub(super) fn get(cx: &Ctx<'_>, query: &DrugGet) -> Outcome {
                 incomplete |= stream
                     .records
                     .iter()
-                    .any(|row| row.claim.mapping_incomplete(&out.problems));
+                    .any(|row| biomcp_types::civic_mapping_incomplete(&row.claim, &out.problems));
                 if let Some(next) = &stream.page.next {
                     out.next.push(crate::next::Step::run(
                         StepKind::Page,

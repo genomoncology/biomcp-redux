@@ -214,12 +214,12 @@
       "type": "object"
     },
     "Reply_CitationIntent": {
-      "description": "Source-reported reason for citing a paper.",
+      "description": "Reason a provider reports for one paper citing another.",
       "type": "string",
       "x-enum-descriptions": [
-        " The source cites background information.",
-        " The source cites a reported result.",
-        " The source cites a method."
+        " Cites background information.",
+        " Cites a reported result.",
+        " Cites a method."
       ],
       "x-extensible-enum": [
         "background",

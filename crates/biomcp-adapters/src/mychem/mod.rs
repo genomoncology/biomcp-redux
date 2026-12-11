@@ -24,6 +24,7 @@ mod chembl_names;
 mod links;
 mod map;
 mod name_hits;
+mod name_record;
 mod names;
 mod normalize;
 mod raw;
@@ -31,6 +32,8 @@ use biomcp_fetch::{Arg, Endpoint, Freshness, Leg, PathSegment, RequestError};
 use biomcp_types::{DrugCard, DrugPage};
 pub use chembl_names::{ChemblNames, ChemblRecord, chembl_names};
 pub use name_hits::{NameHit, NameHits, search_names};
+pub use name_record::NameRecord;
+use name_record::NameRow;
 /// Reviewed identity fields, excluding every unapproved source component.
 pub const SEARCH_FIELDS: &str = "drugbank.id,drugbank.name,chembl.molecule_chembl_id,chembl.pref_name,chembl.molecule_type,\
                     gtopdb.ligand_id,gtopdb.name,gtopdb.type,unii.unii,unii.display_name,unii.ingredient_type,ndc.product_id,\
@@ -100,20 +103,6 @@ pub fn search_ranked(
         .collect();
     let short = crate::native_page_short(0, RANKED_ROWS, mapped.value.total, received);
     Ok((mapped, consumed, short))
-}
-/// One source row stating a name, with the structure that row describes.
-#[derive(Debug)]
-pub struct NameRecord {
-    /// Native row identifier.
-    pub id: String,
-    /// Structure identity; product rows have none and never count as another drug.
-    pub structure: Option<String>,
-    /// The drug's names, one per value; product names only for a row with no others.
-    pub names: Vec<biodata::Text>,
-    /// The main name each of the row's sources gives it, not its synonyms or products.
-    pub preferred: Vec<String>,
-    /// The synonyms the source types as official, which a name cap always keeps.
-    pub official: Vec<String>,
 }
 /// A bounded native candidate window, before and after identity admission.
 #[derive(Debug)]

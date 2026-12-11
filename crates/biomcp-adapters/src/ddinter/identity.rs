@@ -1,6 +1,6 @@
 use super::{NativeRow, PartRow};
 use biodata::{DrugIdentity, DrugIdentityLevel, Text};
-use biomcp_types::{DrugHeader, DrugSource};
+use biomcp_types::DrugHeader;
 use std::collections::BTreeSet;
 /// Literal source-name candidates in native partition and row order.
 pub(super) fn candidates(mut rows: Vec<PartRow>, query: &str) -> crate::Mapped<Vec<DrugHeader>> {
@@ -39,23 +39,13 @@ pub(super) fn identity(id: &str, name: Option<&str>) -> Result<DrugIdentity, bio
         identity_level: DrugIdentityLevel::Unknown,
         r#type: None,
         url: None,
-    })
-}
-pub(super) fn header(identity: DrugIdentity) -> DrugHeader {
-    DrugHeader {
-        name_resolution: None,
-        matched_name: None,
-        matched_sentence: None,
-        currency_notice: None,
-        id: identity.id,
-        source: DrugSource::Ddinter,
-        name: identity.name,
-        identity_level: identity.identity_level,
-        r#type: identity.r#type,
-        url: identity.url,
         version: None,
         effective_date: None,
         application_numbers: Box::default(),
         route: Box::default(),
-    }
+    })
+}
+pub(super) fn header(identity: DrugIdentity) -> DrugHeader {
+    // DDInter identities carry the namespace `ddinter`, the drug source's own spelling.
+    DrugHeader::of(identity)
 }

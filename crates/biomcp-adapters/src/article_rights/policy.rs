@@ -109,7 +109,7 @@ pub fn item_unchecked(row: &ArticleItem) -> bool {
 /// keeps an abstract in the reply, but nothing unsettled reaches the store.
 pub fn take_unchecked(
     rows: &mut [ArticleItem],
-) -> Vec<(biomcp_types::ArticleKey, biomcp_types::ArticleSentence)> {
+) -> Vec<(biodata::ArticleIdentity, biomcp_types::ArticleSentence)> {
     rows.iter_mut()
         .filter(|row| item_unchecked(row))
         .filter_map(|row| Some((row.key.clone()?, row.sentence.take()?)))
@@ -118,7 +118,7 @@ pub fn take_unchecked(
 /// Give this reply's rows the sentences kept out of the store.
 pub fn return_unchecked(
     rows: &mut [ArticleItem],
-    held: &[(biomcp_types::ArticleKey, biomcp_types::ArticleSentence)],
+    held: &[(biodata::ArticleIdentity, biomcp_types::ArticleSentence)],
 ) {
     for row in rows {
         if let Some((_, sentence)) = held.iter().find(|(key, _)| row.key.as_ref() == Some(key)) {
@@ -160,20 +160,29 @@ fn filter_item(row: &mut ArticleItem, unchecked: bool) {
 
 #[cfg(feature = "fetch")]
 pub(crate) fn withheld_item(row: &ArticleItem) -> biomcp_types::WithheldArticleText {
-    use biomcp_types::ArticleKey;
     if let Some(id) = row.pmid {
         return withheld(id);
     }
-    let url = row.key.as_ref().map(|key| match key {
-        ArticleKey::Pubmed(id) => format!("https://pubmed.ncbi.nlm.nih.gov/{id}/"),
-        ArticleKey::Pmc(id) => format!("https://pmc.ncbi.nlm.nih.gov/articles/{id}/"),
-        ArticleKey::Doi(id) => format!("https://doi.org/{id}"),
-        ArticleKey::Europepmc(id) => format!("https://europepmc.org/article/PPR/{id}"),
-        ArticleKey::SemanticScholar(id) => format!("https://www.semanticscholar.org/paper/{id}"),
-    });
+    let url = row.key.as_ref().and_then(record_url);
     biomcp_types::WithheldArticleText {
         reason: biomcp_types::Reason::Disabled,
         url: url.and_then(|url| read_url(&url)),
+    }
+}
+/// The public record page for a row's key, by the one identifier it holds.
+#[cfg(feature = "fetch")]
+fn record_url(key: &biodata::ArticleIdentity) -> Option<String> {
+    if let Some(id) = key.pmid() {
+        Some(format!("https://pubmed.ncbi.nlm.nih.gov/{id}/"))
+    } else if let Some(id) = key.pmcid() {
+        Some(format!("https://pmc.ncbi.nlm.nih.gov/articles/{id}/"))
+    } else if let Some(id) = key.doi() {
+        Some(format!("https://doi.org/{id}"))
+    } else if let Some(id) = key.europepmc_id() {
+        Some(format!("https://europepmc.org/article/PPR/{id}"))
+    } else {
+        key.semantic_scholar_id()
+            .map(|id| format!("https://www.semanticscholar.org/paper/{id}"))
     }
 }
 pub(crate) fn withheld(id: Pmid) -> biomcp_types::WithheldArticleText {

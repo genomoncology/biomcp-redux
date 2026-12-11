@@ -12,8 +12,7 @@ pub use recall::{
 mod civic;
 mod fda;
 pub use civic::{
-    DrugCivicClaim, DrugCivicMember, DrugCivicPage, DrugCivicProfile, DrugCivicStreams,
-    DrugOncokbLookup, DrugOncokbMissing,
+    DrugCivicClaim, DrugCivicPage, DrugCivicStreams, DrugOncokbLookup, DrugOncokbMissing,
 };
 pub use fda::{
     DrugFdaCandidate, DrugFdaDocument, DrugFdaIngredient, DrugFdaLatestSubmission,
@@ -30,10 +29,13 @@ mod section_name;
 pub use section_name::DrugSection;
 mod label_find;
 pub use label_find::{DrugLabelExcerpt, DrugLabelMatches};
+mod header;
+mod header_source;
+pub use header::DrugHeader;
 pub use response::{
-    DateRoleLabel, DrugApprovals, DrugCard, DrugCivic, DrugHeader, DrugInteractions, DrugLabel,
-    DrugLabelFragment, DrugLabelText, DrugLevelCount, DrugNameResolution, DrugPage, DrugRecords,
-    DrugRegulatory, DrugRegulatoryContext, DrugTargets, DrugXrefs,
+    DrugApprovals, DrugCard, DrugCivic, DrugInteractions, DrugLabel, DrugLabelFragment,
+    DrugLabelText, DrugLevelCount, DrugNameResolution, DrugPage, DrugRecords, DrugRegulatory,
+    DrugRegulatoryContext, DrugTargets, DrugXrefs,
 };
 pub use search::{DrugFdaSort, DrugSearch, LabelApplicationType};
 mod sections;

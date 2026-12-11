@@ -1,0 +1,310 @@
+//! Saved variant replies (CIViC, OncoKB, hotspots, MyVariant, ClinVar, ClinGen evidence) become
+//! BioData records through one public function each, with no network and no BioMCP settings.
+mod support;
+
+use biomcp_adapters::{civic, clinvar, erepo, hotspots, myvariant, oncokb};
+use serde_json::json;
+use support::{record, reply};
+
+#[test]
+fn civic_molecular_profile_reply_becomes_civic_profiles() {
+    let profiles: Vec<biodata::CivicProfile> = civic::to_profiles(&reply(
+        "variant/civic-profiles/civic/21a92162f90c6aadc589ff039f586ddae3d900a8134d4dfa8580dd2899b6691b.json",
+    ).unwrap())
+    .unwrap();
+    let profiles = record(profiles).unwrap();
+    let profile = &profiles[0];
+    assert_eq!(profile["record"]["id"], "779", "{profiles:#}");
+    assert_eq!(
+        profile["record"]["url"], "https://civicdb.org/molecular-profiles/779",
+        "{profiles:#}"
+    );
+    assert_eq!(profile["label"], "ETV6::NTRK3 Fusion", "{profiles:#}");
+    assert_eq!(
+        profile["members"][0]["feature_type"], "fusion",
+        "{profiles:#}"
+    );
+    assert!(
+        civic::to_profiles(br#"{"data":{"molecularProfiles":{"nodes":[]}},"errors":[{}]}"#)
+            .is_err(),
+        "a reply with GraphQL errors states no profile"
+    );
+}
+
+#[test]
+fn civic_feature_type_added_later_is_kept_as_published() {
+    // Synthetic reply: CIViC names a feature type BioMCP has not seen.
+    let reply = br##"{"data":{"molecularProfiles":{"nodes":[{"id":1,"name":"SYNTH1 Thing",
+        "rawName":"#VID2","link":"/molecular-profiles/1","isComplex":false,"variants":[{"id":2,
+        "name":"Thing","link":"/variants/2","feature":{"id":3,"name":"SYNTH1",
+        "featureType":"SYNTHETIC_FEATURE","featureInstance":{}}}]}]}}}"##;
+    let profiles = record(civic::to_profiles(reply).unwrap()).unwrap();
+    assert_eq!(
+        profiles[0]["members"][0]["feature_type"], "SYNTHETIC_FEATURE",
+        "the member and its feature type stay: {profiles:#}"
+    );
+}
+
+#[test]
+fn oncokb_annotation_reply_becomes_a_curated_variant() {
+    // Synthetic reply in OncoKB's shape; no OncoKB data enters this repository.
+    let reply =
+        br#"{"query":{"hgvs":"1:g.1A>T","referenceGenome":"GRCh38","tumorType":"Synthetic tumor",
+        "hugoSymbol":"SYNTH1","alteration":"A1T"},"variantExist":true,"geneExist":true,"vus":false,
+        "hotspot":false,"alleleExist":true,"oncogenic":"Synthetic label","dataVersion":"v0.0",
+        "lastUpdate":"01/01/2026","treatments":[]}"#;
+    let variant: biodata::CuratedVariant = oncokb::to_variant(reply).unwrap();
+    let variant = record(variant).unwrap();
+    assert_eq!(
+        variant,
+        json!({"hugo_symbol":"SYNTH1","alteration":"A1T","data_version":"v0.0",
+            "last_update":"01/01/2026","variant_exist":true,"gene_exist":true,"vus":false,
+            "hotspot":false,"allele_exist":true}),
+        "{variant:#}"
+    );
+    assert!(
+        oncokb::to_variant(br#"{"query":{"hgvs":"1:g.1A>T","referenceGenome":"GRCh38","tumorType":"x"},"errors":[{"type":"x","message":"x"}]}"#).is_err(),
+        "a reply that reports validation errors states no entry"
+    );
+}
+
+#[test]
+fn cancer_hotspots_gene_reply_becomes_hotspot_records() {
+    let records = hotspots::to_hotspots(&reply(
+        "variant/hotspots-caid/hotspots/ce16a52f7273398e212b7a2936a6632ef8fd69f2a4c5e4dc750bf38ffdbe4fe8.json",
+    ).unwrap())
+    .unwrap();
+    let first = record(records.first().unwrap()).unwrap();
+    assert_eq!(first["gene"], "BRAF", "{first:#}");
+    assert_eq!(first["residue"], "V600", "{first:#}");
+    assert_eq!(first["tumor_count"], 12, "{first:#}");
+    assert!(first.get("membership").is_none(), "{first:#}");
+}
+
+#[test]
+fn myvariant_snpeff_reply_becomes_transcript_rows() {
+    let rows = myvariant::to_transcripts(&reply(
+        "variant-population/no-joint/myvariant/c9c146ed0c1ddb47cdf667b1cd4036fb29c8b084ee315231d0a0514c2703ac8b.json",
+    ).unwrap())
+    .unwrap();
+    let rows = record(rows).unwrap();
+    assert_eq!(
+        rows,
+        json!([{"component": "snpeff.ann", "transcript": "NM_005957.4", "gene": "MTHFR",
+                "hgvs_c": "c.665C>T", "hgvs_p": "p.Ala222Val"}])
+    );
+}
+
+// COSMIC data may not be republished, so this reply is synthetic in MyVariant's shape.
+#[test]
+fn myvariant_cosmic_reply_becomes_cosmic_records_with_an_interval() {
+    let reply = json!({"_id": "chr1:g.101A>T", "cosmic": [
+        {"cosmic_id": "COSM999999", "chrom": "1", "ref": "A", "alt": "T",
+         "hg19": {"start": 101, "end": 101}, "tumor_site": "synthetic site"},
+        {"chrom": "1", "ref": "A", "alt": "T"}
+    ]});
+    let records = myvariant::to_cosmic(&serde_json::to_vec(&reply).unwrap()).unwrap();
+    assert_eq!(
+        record(records).unwrap(),
+        json!([{"cosmic_id": "COSM999999", "reference": "A", "alternate": "T", "chromosome": "1",
+                "hg19": {"build": "GRCh37", "chromosome": "1", "span": {"start": 100, "end": 101}},
+                "tumor_site": ["synthetic site"]}])
+    );
+}
+
+#[test]
+fn clinvar_archive_becomes_assertions_one_per_domain() {
+    let rows: Vec<biodata::VariantAssertion> = clinvar::to_assertions(&reply(
+        "variant/assertions/domains/clinvar/6a9b3417762c8df2c211a1274e35df0d0b977ecdeb574ebf4d16d85fd90a2def.json",
+    ).unwrap())
+    .unwrap();
+    let rows = record(rows).unwrap();
+    let domains: Vec<&str> = rows
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|row| row["domain"].as_str().unwrap())
+        .collect();
+    assert_eq!(
+        domains,
+        ["germline", "somatic_clinical_impact", "oncogenicity"],
+        "{rows:#}"
+    );
+    assert_eq!(rows[0]["kind"], "vcv", "{rows:#}");
+    assert_eq!(rows[0]["record"], "VCV000013961", "{rows:#}");
+    assert_eq!(
+        rows[0]["statement"]["classification"]["label"],
+        "Conflicting classifications of pathogenicity",
+        "{rows:#}"
+    );
+    assert_eq!(
+        rows[2]["statement"]["proposition"], "oncogenicity",
+        "{rows:#}"
+    );
+    assert!(
+        rows[0].get("matched").is_none(),
+        "the match to a requested accession is BioMCP's, not the record's: {rows:#}"
+    );
+}
+
+#[test]
+fn clinvar_keeps_a_classification_wording_it_does_not_know() {
+    let archive = concat!(
+        r#"<ClinVarResult-Set><VariationArchive VariationID="1" Accession="VCV000000001" Version="1">"#,
+        r#"<ClassifiedRecord><Classifications><GermlineClassification DateLastEvaluated="2026-01-01">"#,
+        "<ReviewStatus>synthetic new review status</ReviewStatus>",
+        "<Description>Synthetic new category</Description></GermlineClassification>",
+        "</Classifications></ClassifiedRecord></VariationArchive></ClinVarResult-Set>",
+    );
+    let rows = record(clinvar::to_assertions(archive.as_bytes()).unwrap()).unwrap();
+    assert_eq!(rows.as_array().unwrap().len(), 1, "{rows:#}");
+    assert_eq!(rows[0]["statement_unmapped"], true, "{rows:#}");
+    assert_eq!(
+        rows[0]["unmapped"]["classification"], "Synthetic new category",
+        "{rows:#}"
+    );
+    assert_eq!(
+        rows[0]["unmapped"]["review_status"], "synthetic new review status",
+        "{rows:#}"
+    );
+    assert!(
+        clinvar::to_assertions(b"{}").is_err(),
+        "JSON is not a ClinVar archive"
+    );
+}
+
+// Synthetic archives: ClinVar has no SomaticPredispositionClassification element today.
+const ARCHIVE_START: &str =
+    r#"<ClinVarResult-Set><VariationArchive VariationID="1" Accession="VCV000000001" Version="1">"#;
+const SINGLE: &str = "<ReviewStatus>criteria provided, single submitter</ReviewStatus>";
+const NEW_TYPE: &str = concat!(
+    r#"<SomaticPredispositionClassification DateLastEvaluated="2026-01-01">"#,
+    "<ReviewStatus>criteria provided, single submitter</ReviewStatus>",
+    "<Description>Predisposing</Description></SomaticPredispositionClassification>",
+);
+
+#[test]
+fn clinvar_keeps_a_classification_type_it_does_not_know_on_every_row() {
+    let scv = concat!(
+        "<ClinicalAssertionList><ClinicalAssertion>",
+        r#"<ClinVarAccession Accession="SCV000000001" Version="1" SubmitterName="Synthetic lab"/>"#,
+        r#"<Classification DateLastEvaluated="2026-01-01">"#,
+        "<ReviewStatus>criteria provided, single submitter</ReviewStatus>",
+        "<SomaticPredispositionClassification>Predisposing</SomaticPredispositionClassification>",
+        "</Classification></ClinicalAssertion></ClinicalAssertionList>",
+    );
+    let archive = format!(
+        "{ARCHIVE_START}<ClassifiedRecord><Classifications>{NEW_TYPE}</Classifications>{scv}</ClassifiedRecord></VariationArchive></ClinVarResult-Set>"
+    );
+    let rows = record(clinvar::to_assertions(archive.as_bytes()).unwrap()).unwrap();
+    assert_eq!(rows.as_array().unwrap().len(), 2, "{rows:#}");
+    for (row, kind, record) in [
+        (&rows[0], "vcv", "VCV000000001"),
+        (&rows[1], "scv", "SCV000000001"),
+    ] {
+        assert_eq!(row["kind"], kind, "{rows:#}");
+        assert_eq!(row["record"], record, "{rows:#}");
+        assert_eq!(
+            row["domain"], "SomaticPredispositionClassification",
+            "an unlisted type keeps ClinVar's element name, never unclassified: {rows:#}"
+        );
+        assert_eq!(row["statement_unmapped"], true, "{rows:#}");
+        assert_eq!(
+            row["unmapped"]["classification"], "Predisposing",
+            "{rows:#}"
+        );
+    }
+}
+
+#[test]
+fn clinvar_keeps_a_listed_type_and_an_unlisted_one_side_by_side() {
+    let germline = format!(
+        r#"<GermlineClassification DateLastEvaluated="2026-01-01">{SINGLE}<Description>Benign</Description></GermlineClassification>"#
+    );
+    let archive = format!(
+        "{ARCHIVE_START}<ClassifiedRecord><Classifications>{germline}{NEW_TYPE}</Classifications></ClassifiedRecord></VariationArchive></ClinVarResult-Set>"
+    );
+    let rows = record(clinvar::to_assertions(archive.as_bytes()).unwrap()).unwrap();
+    assert_eq!(rows.as_array().unwrap().len(), 2, "{rows:#}");
+    assert_eq!(rows[0]["domain"], "germline", "{rows:#}");
+    assert_eq!(
+        rows[0]["statement"]["classification"]["label"], "Benign",
+        "{rows:#}"
+    );
+    assert_eq!(
+        rows[1]["domain"], "SomaticPredispositionClassification",
+        "the unlisted type is a row of its own, not dropped: {rows:#}"
+    );
+    assert_eq!(
+        rows[1]["unmapped"]["classification"], "Predisposing",
+        "{rows:#}"
+    );
+}
+
+#[test]
+fn clinvar_reads_a_submission_cross_reference_as_no_classification_type() {
+    // ClinVar's VCV schema allows XRef beside the classification in a submission.
+    let scv = concat!(
+        "<ClinicalAssertionList><ClinicalAssertion>",
+        r#"<ClinVarAccession Accession="SCV000000001" Version="1" SubmitterName="Synthetic lab"/>"#,
+        r#"<Classification DateLastEvaluated="2026-01-01">"#,
+        "<ReviewStatus>criteria provided, single submitter</ReviewStatus>",
+        "<GermlineClassification>Benign</GermlineClassification>",
+        r#"<XRef DB="Synthetic" ID="1"/>"#,
+        "</Classification></ClinicalAssertion></ClinicalAssertionList>",
+    );
+    let germline = format!(
+        r#"<GermlineClassification DateLastEvaluated="2026-01-01">{SINGLE}<Description>Benign</Description></GermlineClassification>"#
+    );
+    let archive = format!(
+        "{ARCHIVE_START}<ClassifiedRecord><Classifications>{germline}</Classifications>{scv}</ClassifiedRecord></VariationArchive></ClinVarResult-Set>"
+    );
+    let rows = record(clinvar::to_assertions(archive.as_bytes()).unwrap()).unwrap();
+    assert_eq!(rows.as_array().unwrap().len(), 2, "{rows:#}");
+    for row in rows.as_array().unwrap() {
+        assert_eq!(row["domain"], "germline", "no XRef row: {rows:#}");
+    }
+}
+
+#[test]
+fn erepo_summary_becomes_expert_panel_assertions() {
+    let rows: Vec<biodata::VariantAssertion> = erepo::to_assertions(&reply(
+        "variant/assertions/erepo-current/erepo/1337f10f476a2da88b508b4b042c1bf8981e4b4d9dc129f582c2b11e651d9960.json",
+    ).unwrap())
+    .unwrap();
+    let rows = record(rows).unwrap();
+    assert_eq!(rows.as_array().unwrap().len(), 1, "{rows:#}");
+    assert_eq!(rows[0]["kind"], "erepo", "{rows:#}");
+    assert_eq!(rows[0]["domain"], "germline", "{rows:#}");
+    assert_eq!(rows[0]["record"], "PCER000001171", "{rows:#}");
+    assert_eq!(rows[0]["submitter"], "TP53 VCEP", "{rows:#}");
+    assert_eq!(
+        rows[0]["statement"]["classification"]["label"], "Pathogenic",
+        "{rows:#}"
+    );
+    assert_eq!(
+        rows[0]["statement"]["condition"]["id"], "MONDO:0018875",
+        "{rows:#}"
+    );
+    let none = concat!(
+        r#"{"status":{"code":404,"name":"Not Found","#,
+        r#""msg":"No records were found for given query"},"data":[]}"#,
+    );
+    assert!(
+        erepo::to_assertions(none.as_bytes()).unwrap().is_empty(),
+        "the repository's no-records answer has no rows"
+    );
+    let unknown = concat!(
+        r#"{"status":{"code":200,"name":"OK"},"data":[{"caId":"CA000001","PCERDocID":"PCER000000001","#,
+        r#""docVersion":"1.0.0","classification":"Synthetic new category"}]}"#,
+    );
+    let rows = record(erepo::to_assertions(unknown.as_bytes()).unwrap()).unwrap();
+    assert_eq!(
+        rows[0]["unmapped"]["classification"], "Synthetic new category",
+        "an unknown wording is kept as written: {rows:#}"
+    );
+    assert!(
+        erepo::to_assertions(br#"{"status":{"code":500,"name":"Error"}}"#).is_err(),
+        "a failed reply is not a record"
+    );
+}

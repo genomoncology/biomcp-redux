@@ -22,6 +22,15 @@ pub fn to_articles(reply: &[u8]) -> Result<Vec<biodata::Article>, crate::Convert
         .map(|fetched| fetched.article.record)
         .collect())
 }
+/// Turn a saved PubMed EFetch reply into each citation's BioData indexing record (MeSH headings,
+/// keywords, every affiliation and ORCID), in reply order, with no network.
+pub fn to_indexing(reply: &[u8]) -> Result<Vec<biodata::ArticleIndexing>, crate::ConvertError> {
+    let (articles, _unbound_book) = efetch::records(crate::convert::xml(reply)?)?;
+    Ok(articles
+        .into_iter()
+        .map(|fetched| fetched.indexing)
+        .collect())
+}
 fetch! {
 use biomcp_fetch::{Input, Read};
 pub use efetch::{FetchedArticles, fetch_articles};

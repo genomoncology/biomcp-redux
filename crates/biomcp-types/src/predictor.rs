@@ -1,4 +1,4 @@
-use crate::{FiniteNumber, PredictorScore, Text};
+use crate::{PredictorScore, Text};
 use serde::{Deserialize, Serialize};
 /// Metadata for a component carried by an aggregator.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -39,7 +39,7 @@ pub struct VariantPredictors {
     pub subject_qualification: SubjectQualification,
     /// Original context arrays, without inferred cross-field alignment.
     #[serde(default, skip_serializing_if = "<[ _ ]>::is_empty")]
-    pub context: Box<[PredictorContext]>,
+    pub context: Box<[biodata::PredictorContext]>,
     /// Every retained source score in declared field order.
     #[serde(default, skip_serializing_if = "<[_]>::is_empty")]
     pub scores: Box<[PredictorScore]>,
@@ -55,7 +55,7 @@ pub struct VariantConservation {
     pub subject_qualification: SubjectQualification,
     /// Original context arrays, without inferred cross-field alignment.
     #[serde(default, skip_serializing_if = "<[ _ ]>::is_empty")]
-    pub context: Box<[PredictorContext]>,
+    pub context: Box<[biodata::PredictorContext]>,
     /// Every retained source measurement in declared field order.
     #[serde(default, skip_serializing_if = "<[_]>::is_empty")]
     pub scores: Box<[PredictorScore]>,
@@ -74,42 +74,22 @@ pub struct VariantCosmic {
     pub next: Option<crate::VariantGet>,
     /// Native historical records in source order.
     #[serde(default, skip_serializing_if = "<[_]>::is_empty")]
-    pub records: Box<[CosmicRecord]>,
+    pub records: Box<[CosmicFragment]>,
     /// Snapshot version, dates, warning and terms.
     #[serde(default, skip_serializing_if = "<[_]>::is_empty")]
     pub components: Box<[VariantComponent]>,
 }
-/// One source record from MyVariant's historical COSMIC copy.
+/// One COSMIC record from MyVariant's historical copy, with BioMCP's association to its carrier.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
-pub struct CosmicRecord {
+pub struct CosmicFragment {
     /// MyVariant parent record association; this does not establish allele equivalence.
     pub myvariant_record: Text,
     /// Fragment identity has not been independently verified.
     pub identity: CosmicIdentity,
-    /// Native COSMIC record identifier.
-    pub cosmic_id: biodata::CosmicId,
-    /// Unmodified source reference spelling.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub reference: Option<Text>,
-    /// Unmodified source alternate spelling.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub alternate: Option<Text>,
-    /// Source chromosome label.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub chromosome: Option<Text>,
-    /// Source hg19 coordinates, without allele construction.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub hg19: Option<CosmicCoordinates>,
-    /// Source nucleotide text, without repair or normalization.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub mut_nt: Option<Text>,
-    /// Source frequency; units and denominator are not inferred.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub mut_freq: Option<FiniteNumber>,
-    /// Every source tumor-site label in native order.
-    #[serde(default, skip_serializing_if = "<[ _ ]>::is_empty")]
-    pub tumor_site: Box<[Text]>,
+    /// The record as MyVariant carries it.
+    #[serde(flatten)]
+    pub record: biodata::CosmicRecord,
 }
 biodata::wire_enum! {
     /// Relationship between a carried historical fragment and its aggregator record.
@@ -118,16 +98,6 @@ biodata::wire_enum! {
         Unverified => "unverified",
     }
 }
-/// Historical coordinates exactly as carried by the component.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
-pub struct CosmicCoordinates {
-    /// Source start value, without coordinate conversion.
-    pub start: u64,
-    /// Source end value, without coordinate conversion.
-    pub end: u64,
-}
-
 /// Terms attached to one independently licensed source component.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
@@ -141,16 +111,6 @@ pub struct ComponentTerms {
     pub url: Text,
 }
 
-/// Unchanged native context values associated with a source field path.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
-pub struct PredictorContext {
-    /// Native source field path.
-    pub field: Text,
-    /// Every native value in source array order.
-    #[serde(default, skip_serializing_if = "<[_]>::is_empty")]
-    pub values: Box<[Text]>,
-}
 /// One source-named component upload timestamp.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]

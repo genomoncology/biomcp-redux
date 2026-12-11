@@ -69,9 +69,8 @@ fn check_spelling(
     }
     let registered = candidates
         .first()
-        .and_then(|row| row.sponsor.as_ref())
-        .ok_or(bad_reply)?
-        .as_str();
+        .and_then(|row| row.summary.sponsor.as_deref())
+        .ok_or(bad_reply)?;
     if registered.eq_ignore_ascii_case(name) {
         return Ok(None);
     }

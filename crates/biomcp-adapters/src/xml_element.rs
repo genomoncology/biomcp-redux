@@ -70,7 +70,6 @@ impl<'a> Element<'a> {
     }
 }
 
-#[cfg(feature = "fetch")]
 /// Find all non-nested matching elements in source order.
 pub(crate) fn descendants<'a>(xml: &'a str, name: &str) -> Result<Vec<Element<'a>>, BadReply> {
     let mut reader = Reader::from_str(xml);

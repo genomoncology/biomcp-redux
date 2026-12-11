@@ -1,42 +1,15 @@
 use crate::{License, Pmcid, Section, Text};
+pub use biodata::{SupplementFile, SupplementFileKind};
 use serde::{Deserialize, Serialize};
-biodata::canonical_enum! {
-    /// Supplement format from an explicit JATS MIME declaration, with suffix fallback.
-    FileKind, SourceUnknown {
-        /// Excel workbook.
-        Xlsx => "xlsx",
-        /// Comma-separated text.
-        Csv => "csv",
-        /// Tab-separated text.
-        Tsv => "tsv",
-        /// Plain text lines.
-        Txt => "txt",
-        /// PDF download offered without parsing.
-        Pdf => "pdf",
-        /// Other source format.
-        Other => "other",
-    }
-}
-impl FileKind {
-    /// Whether the local reader supports this format.
-    pub fn readable(self) -> bool {
-        matches!(self, Self::Xlsx | Self::Csv | Self::Tsv | Self::Txt)
-    }
-}
-/// A JATS supplement confirmed by the same processing record.
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
-pub struct SupplementFile {
-    /// Exact source filename.
-    pub name: Text,
-    /// Checked format.
-    pub kind: FileKind,
-    /// JATS label when present.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub label: Option<Text>,
-    /// JATS caption when present.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub caption: Option<crate::Markdown>,
+/// Whether BioMCP's local reader parses files of this format.
+pub fn supplement_readable(kind: SupplementFileKind) -> bool {
+    matches!(
+        kind,
+        SupplementFileKind::Xlsx
+            | SupplementFileKind::Csv
+            | SupplementFileKind::Tsv
+            | SupplementFileKind::Txt
+    )
 }
 /// Available supplements with their owning article license.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]

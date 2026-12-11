@@ -2,7 +2,7 @@
 use crate::mapped::Problems;
 use crate::raw::{Field, OneOrMany};
 use biodata::Text;
-use biomcp_types::{Problem, Source, VariantTranscript};
+use biomcp_types::{Source, VariantTranscriptRow};
 use serde::Deserialize;
 
 pub(super) const FIELD: &str = "snpeff.ann";
@@ -19,11 +19,36 @@ struct Annotation {
     hgvs_c: Option<Field<Text>>,
     hgvs_p: Option<Field<Text>>,
 }
+/// Turn a saved MyVariant variant reply that holds `_id` and `snpeff` into the BioData transcript
+/// rows its snpEff annotation pairs, with no network. BioMCP's variant cards map the same field
+/// the same way, keeping only transcript features and leaving out malformed notation.
+pub fn to_transcripts(
+    reply: &[u8],
+) -> Result<Vec<biodata::VariantTranscript>, crate::ConvertError> {
+    #[derive(Deserialize)]
+    struct Reply {
+        #[serde(rename = "_id")]
+        id: Text,
+        snpeff: Option<Field<Snpeff>>,
+    }
+    let raw: Reply = crate::convert::json(reply)?;
+    let mut problems = Problems {
+        source: Source::MyVariant,
+        record: Some(raw.id),
+        list: Vec::new(),
+    };
+    Ok(map_rows(raw.snpeff, &mut problems)
+        .into_vec()
+        .into_iter()
+        .map(|row| row.annotation)
+        .collect())
+}
+fetch! {
 pub(super) fn map(
     raw: Option<Field<Snpeff>>,
     record: &Text,
-    problems: &mut Vec<Problem>,
-) -> Box<[VariantTranscript]> {
+    problems: &mut Vec<biomcp_types::Problem>,
+) -> Box<[VariantTranscriptRow]> {
     let mut fields = Problems {
         source: Source::MyVariant,
         record: Some(record.clone()),
@@ -35,7 +60,8 @@ pub(super) fn map(
     }
     rows
 }
-fn map_rows(raw: Option<Field<Snpeff>>, problems: &mut Problems) -> Box<[VariantTranscript]> {
+}
+fn map_rows(raw: Option<Field<Snpeff>>, problems: &mut Problems) -> Box<[VariantTranscriptRow]> {
     let Some(raw) = problems.field(FIELD, raw) else {
         return Box::default();
     };
@@ -56,13 +82,15 @@ fn map_rows(raw: Option<Field<Snpeff>>, problems: &mut Problems) -> Box<[Variant
         let gene = problems.field("snpeff.ann.genename", a.genename);
         let hgvs_c = notation(problems, "snpeff.ann.hgvs_c", a.hgvs_c, &["c.", "n.", "r."]);
         let hgvs_p = notation(problems, "snpeff.ann.hgvs_p", a.hgvs_p, &["p."]);
-        rows.push(VariantTranscript {
+        rows.push(VariantTranscriptRow {
             source: Source::MyVariant,
-            component: component.clone(),
-            transcript: a.feature_id,
-            gene,
-            hgvs_c,
-            hgvs_p,
+            annotation: biodata::VariantTranscript {
+                component: component.clone(),
+                transcript: a.feature_id,
+                gene,
+                hgvs_c,
+                hgvs_p,
+            },
             matched: false,
         });
     }
@@ -84,10 +112,12 @@ fn notation(
     )
 }
 
+fetch! {
 pub(super) fn label() -> Option<biomcp_types::ComponentLabel> {
     let declaration = super::components::SNPEFF;
     Text::new(declaration.name)
         .ok()
         .zip(super::components::label(declaration.terms).ok())
         .map(|(component, terms)| biomcp_types::ComponentLabel { component, terms })
+}
 }

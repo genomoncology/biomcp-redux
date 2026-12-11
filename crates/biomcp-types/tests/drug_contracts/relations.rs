@@ -114,7 +114,7 @@ fn native_indication_ids_keep_their_own_labels_stage_and_references() {
     let parsed: DrugIndicationClaim =
         serde_json::from_value(value.clone()).expect("native indication");
     assert_eq!(
-        parsed.disease_references.first(),
+        parsed.statement.disease_references.first(),
         Some(&DrugDiseaseReference {
             namespace: "EFO".parse().expect("namespace"),
             id: "EFO:synthetic".parse().expect("id"),
@@ -122,7 +122,7 @@ fn native_indication_ids_keep_their_own_labels_stage_and_references() {
         })
     );
     assert_eq!(
-        parsed.stage,
+        parsed.statement.stage,
         Some(DrugStage {
             field: "max_phase_for_ind".into(),
             value: "3.0".into()

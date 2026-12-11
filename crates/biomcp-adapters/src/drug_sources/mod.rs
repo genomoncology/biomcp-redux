@@ -59,14 +59,7 @@ pub use crate::received_date;
 pub fn identity(
     header: &biomcp_types::DrugHeader,
 ) -> Result<biodata::DrugIdentity, biodata::Error> {
-    Ok(biodata::DrugIdentity {
-        id: header.id.clone(),
-        namespace: header.source.to_string().parse()?,
-        name: header.name.clone(),
-        identity_level: header.identity_level,
-        r#type: header.r#type.clone(),
-        url: header.url.clone(),
-    })
+    Ok(header.identity.clone())
 }
 /// Whether a ChEMBL synonym type names an official drug name.
 pub(crate) fn official_name(syn_type: Option<&str>) -> bool {

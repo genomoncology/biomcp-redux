@@ -103,6 +103,6 @@ pub struct ArticleRecommendations {
     pub notice: Option<EvidenceNotice>,
 }
 impl super::super::ResponseBody for ArticleRecommendations {
-    const SCHEMA: &'static str = "biomcp.article-recommendations/11";
+    const SCHEMA: &'static str = "biomcp.article-recommendations/12";
     type Query = crate::ArticleRecommend;
 }

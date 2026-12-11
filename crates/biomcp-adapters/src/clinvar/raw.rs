@@ -1,7 +1,6 @@
 use crate::xml_element::Element;
-use biodata::VcvId;
-use biomcp_fetch::{BadReply, Reply, xml::XmlReply};
-use biomcp_types::{AssertionKind, ClinvarIncluded, VariantAssertion};
+use biodata::{AssertionKind, ClinvarIncluded, VariantAssertion};
+use biomcp_decode::BadReply;
 use serde::Deserialize;
 #[derive(Deserialize)]
 pub(super) struct Records {
@@ -13,13 +12,21 @@ pub(super) struct Records {
     pub accession: Option<String>,
     pub version: Option<String>,
 }
-impl Reply for Records {
+#[cfg(feature = "fetch")]
+impl biomcp_fetch::Reply for Records {
     fn check(&self) -> Result<(), BadReply> {
         Ok(())
     }
 }
-impl XmlReply for Records {
+#[cfg(feature = "fetch")]
+impl biomcp_fetch::xml::XmlReply for Records {
     fn decode_xml(xml: &str) -> Result<Self, BadReply> {
+        Self::decode(xml)
+    }
+}
+impl Records {
+    /// Map one VCV archive's rows, or its included-only record, keeping each field problem.
+    pub(super) fn decode(xml: &str) -> Result<Self, BadReply> {
         let root = Element::root(xml, "ClinVarResult-Set")?;
         if root.child("ERROR")?.is_some() {
             return Err(BadReply);
@@ -91,12 +98,13 @@ impl XmlReply for Records {
     }
 }
 
+#[cfg(feature = "fetch")]
 impl Records {
-    pub(super) fn archive(&self) -> Result<Option<VcvId>, BadReply> {
+    pub(super) fn archive(&self) -> Result<Option<biodata::VcvId>, BadReply> {
         let Some(id) = self.id.as_deref() else {
             return Ok(None);
         };
-        let accession: VcvId = self
+        let accession: biodata::VcvId = self
             .accession
             .as_deref()
             .ok_or(BadReply)?
@@ -111,7 +119,7 @@ impl Records {
         if id.parse::<u32>().map_err(|_| BadReply)? != accession.get() {
             return Err(BadReply);
         }
-        VcvId::new(accession.get(), Some(version))
+        biodata::VcvId::new(accession.get(), Some(version))
             .map(Some)
             .map_err(|_| BadReply)
     }

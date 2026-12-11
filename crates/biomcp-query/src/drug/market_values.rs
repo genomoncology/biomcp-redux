@@ -4,19 +4,7 @@ use biodata::{AuthorizationDate, PartialDate, Text};
 use biomcp_types::{DrugMarket, DrugMarketState, DrugSource, Source};
 
 pub(in crate::drug) fn row(source: DrugSource) -> DrugMarket {
-    DrugMarket {
-        source,
-        state: DrugMarketState::NoRecord,
-        record: None,
-        name: None,
-        holder: None,
-        status: Box::default(),
-        first_approval: None,
-        url: None,
-        matches: None,
-        choice: None,
-        reason: None,
-    }
+    DrugMarket::new(source, DrugMarketState::NoRecord)
 }
 
 pub(super) fn distinct(values: impl Iterator<Item = Text>) -> Box<[Text]> {

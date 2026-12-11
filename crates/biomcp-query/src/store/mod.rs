@@ -22,7 +22,10 @@ use rusqlite::{Connection, OptionalExtension, params};
 )]
 use std::time::{Instant, SystemTime, UNIX_EPOCH};
 /// Query schema version, independent of the cache filename.
-pub(crate) const VERSION: u32 = 6;
+pub(crate) const VERSION: u32 = 7;
+/// Version 7 keys pool rows by BioData's `ArticleIdentity`; pools stored by an older version
+/// hold rows under the earlier key, so opening the store drops them.
+const POOL_KEY_VERSION: u32 = 7;
 /// Stable shared-file generation, independent of the query schema version.
 pub const CACHE_NAMESPACE_VERSION: u32 = 5;
 /// Supported file generations retained until a separate transfer verifies their contents.
@@ -90,6 +93,12 @@ impl<'a> Store<'a> {
             biomcp_fetch::check_owners(&tx, &[OWNER])?;
             tx.execute_batch(include_str!("schema.sql"))
                 .map_err(|error| db(error))?;
+            if version.is_some_and(|stored| stored < POOL_KEY_VERSION) {
+                tx.execute_batch(
+                    "DELETE FROM pool_current; DELETE FROM pool_item; DELETE FROM pool;",
+                )
+                .map_err(|error| db(error))?;
+            }
             tx.execute(
                 "INSERT INTO meta(owner,version) VALUES (?1,?2) ON CONFLICT(owner) DO UPDATE SET version=excluded.version",
                 params![OWNER.name, VERSION],

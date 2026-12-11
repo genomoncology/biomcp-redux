@@ -243,11 +243,11 @@ biodata::wire_enum! {
 }
 impl ClinvarRecordKind {
     /// The reply row kind this selector keeps.
-    pub fn assertion_kind(self) -> crate::AssertionKind {
+    pub fn assertion_kind(self) -> biodata::AssertionKind {
         match self {
-            Self::Vcv => crate::AssertionKind::Vcv,
-            Self::Rcv => crate::AssertionKind::Rcv,
-            Self::Scv => crate::AssertionKind::Scv,
+            Self::Vcv => biodata::AssertionKind::Vcv,
+            Self::Rcv => biodata::AssertionKind::Rcv,
+            Self::Scv => biodata::AssertionKind::Scv,
         }
     }
 }

@@ -384,7 +384,7 @@ pub(in crate::drug) fn applications(
         candidates
             .into_iter()
             .filter(|(rank, header)| Some(rank.0) == best && seen.insert(header.id.to_string()))
-            .map(|(_, header)| header.id)
+            .map(|(_, header)| header.identity.id)
             .collect()
     });
     (out, ids)

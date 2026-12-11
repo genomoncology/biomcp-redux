@@ -43,6 +43,63 @@ impl CivicEvidenceFilter {
         .collect()
     }
 }
+// The caller's filter choices map onto BioData's CIViC vocabularies here and nowhere else.
+impl CivicEvidenceLevel {
+    /// BioData's code for this CIViC evidence level.
+    pub const fn code(self) -> biodata::CivicEvidenceLevelCode {
+        use biodata::CivicEvidenceLevelCode as Code;
+        match self {
+            Self::A => Code::A,
+            Self::B => Code::B,
+            Self::C => Code::C,
+            Self::D => Code::D,
+            Self::E => Code::E,
+        }
+    }
+}
+impl CivicEvidenceStatus {
+    /// CIViC's curation status this choice selects, as BioData holds it.
+    pub fn status(self) -> biodata::CivicStatus {
+        use biodata::CivicStatus as Status;
+        match self {
+            Self::Accepted => Status::Accepted,
+            Self::Submitted => Status::Submitted,
+            Self::Rejected => Status::Rejected,
+        }
+    }
+}
+impl CivicEvidenceSignificance {
+    /// CIViC's evidence significance this choice selects, as BioData holds it.
+    pub fn significance(self) -> biodata::CivicSignificance {
+        use biodata::CivicSignificance as Significance;
+        match self {
+            Self::SensitivityResponse => Significance::SensitivityResponse,
+            Self::Resistance => Significance::Resistance,
+            Self::BetterOutcome => Significance::BetterOutcome,
+            Self::PoorOutcome => Significance::PoorOutcome,
+            Self::Positive => Significance::Positive,
+            Self::Negative => Significance::Negative,
+            Self::NotApplicable => Significance::NotApplicable,
+            Self::AdverseResponse => Significance::AdverseResponse,
+            Self::Pathogenic => Significance::Pathogenic,
+            Self::LikelyPathogenic => Significance::LikelyPathogenic,
+            Self::Benign => Significance::Benign,
+            Self::LikelyBenign => Significance::LikelyBenign,
+            Self::UncertainSignificance => Significance::UncertainSignificance,
+            Self::ReducedSensitivity => Significance::ReducedSensitivity,
+            Self::GainOfFunction => Significance::GainOfFunction,
+            Self::LossOfFunction => Significance::LossOfFunction,
+            Self::UnalteredFunction => Significance::UnalteredFunction,
+            Self::Neomorphic => Significance::Neomorphic,
+            Self::UnknownFunction => Significance::UnknownFunction,
+            Self::DominantNegative => Significance::DominantNegative,
+            Self::Predisposition => Significance::Predisposition,
+            Self::Protectiveness => Significance::Protectiveness,
+            Self::Oncogenicity => Significance::Oncogenicity,
+            Self::LikelyOncogenic => Significance::LikelyOncogenic,
+        }
+    }
+}
 biodata::wire_enum! {
     /// Native CIViC evidence level.
     CivicEvidenceLevel {

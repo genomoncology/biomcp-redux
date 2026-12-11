@@ -1,7 +1,6 @@
 use crate::xml_element::Element;
-use biodata::Text;
+use biodata::{AssertionCondition, AssertionConditionRelationship, AssertionDetail, Text};
 use biomcp_decode::BadReply;
-use biomcp_types::{AssertionCondition, AssertionConditionRelationship, AssertionDetail};
 pub(super) fn rcv_conditions(
     record: Element<'_>,
     problems: &mut crate::mapped::Problems,

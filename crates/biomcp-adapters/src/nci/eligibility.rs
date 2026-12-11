@@ -45,7 +45,8 @@ impl Eligibility {
     }
 }
 impl Structured {
-    /// A listed sex fills sex; any other value NCI publishes is kept as unlisted_sex.
+    /// A listed sex fills sex; any other value NCI publishes is kept as the structured record's
+    /// unlisted_sex, so the shared eligibility's copy of that field stays empty.
     fn map(self, p: &mut Problems) -> TrialStructuredEligibility {
         let (sex, unlisted_sex) =
             crate::mapped::listed::<TrialSex>(p.field("eligibility.structured.sex", self.sex));
@@ -54,6 +55,7 @@ impl Structured {
                 minimum_age: bound(p.field("eligibility.structured.min_age", self.min_age)),
                 maximum_age: bound(p.field("eligibility.structured.max_age", self.max_age)),
                 sex,
+                unlisted_sex: None,
                 healthy_volunteers: p.field(
                     "eligibility.structured.accepts_healthy_volunteers",
                     self.accepts_healthy_volunteers,

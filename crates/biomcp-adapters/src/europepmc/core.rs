@@ -160,6 +160,7 @@ pub(super) fn article(
         p.field("pmid", raw.pmid),
         doi,
         p.field("pmcid", raw.pmcid),
+        None,
     )
     .map_err(|_| biomcp_fetch::bad_reply(biomcp_types::Source::EuropePmc, None))?;
     let record = biodata::Article {
@@ -254,8 +255,10 @@ pub fn read(
             .map_err(|_| biomcp_fetch::bad_reply(biomcp_types::Source::EuropePmc, None))?,
         license: pmc_oa::license(license.as_deref().unwrap_or("")),
         license_stated: pmc_oa::stated(license.as_deref().unwrap_or("")),
-        version: None,
-        manuscript: None,
+        version: biodata::PmcRecordVersion {
+            processing_version: None,
+            manuscript: None,
+        },
         supplements: Default::default(),
         problems: body
             .problems

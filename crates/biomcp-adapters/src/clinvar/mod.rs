@@ -1,28 +1,44 @@
 //! ClinVar archives by checked Variation ID or accession.
-use biodata::VcvId;
-use biomcp_fetch::{Input, Read};
 mod aggregate;
 mod detail;
+mod map;
+mod raw;
+mod subject;
+
+/// Turn a saved ClinVar VCV archive reply (`efetch.fcgi?db=clinvar&rettype=vcv`) into its BioData
+/// assertion rows, in archive order (aggregate, then condition records, then submissions), with
+/// no network. An archive that only appears inside other variations has no rows. A row whose
+/// record lacks a required accession or classification wording is a record error, never a row
+/// silently left out; an unknown classification wording is kept as the publisher wrote it.
+pub fn to_assertions(reply: &[u8]) -> Result<Vec<biodata::VariantAssertion>, crate::ConvertError> {
+    let records = raw::Records::decode(crate::convert::xml(reply)?)?;
+    if records.refusals == crate::Refusal::Refused {
+        return Err(crate::ConvertError::Record);
+    }
+    Ok(records.rows)
+}
+
+fetch! {
+use biodata::VcvId;
+use biomcp_fetch::{Input, Read};
 mod gene;
 mod gene_reply;
 mod gene_review;
 pub use gene::gene_counts;
-mod map;
 mod names;
 pub use names::{NameMatch, Names, names};
-mod raw;
 mod reference;
 pub(crate) use reference::reference_agrees;
 mod search;
 mod search_errors;
-mod subject;
 mod synonymous;
 use crate::quotas;
 use biomcp_fetch::{
     Arg, Credential, Endpoint, Freshness, KeyPlace, KeyUse, Leg, RequestError, SecretName,
     SourceSpec,
 };
-use biomcp_types::{ClinvarIncluded, Source, VariantAssertion};
+use biodata::ClinvarIncluded;
+use biomcp_types::{Source, VariantAssertion};
 pub use search::{SearchPage, search};
 use std::time::Duration;
 /// ClinVar shares the existing NCBI quota and optional user key.
@@ -139,7 +155,7 @@ pub fn assertions(
         refusals: reply.refusals,
         value: Assertions {
             archive,
-            rows: reply.rows,
+            rows: reply.rows.into_iter().map(VariantAssertion::from).collect(),
             included_only: reply.included_only,
         },
         problems: reply.problems,
@@ -160,9 +176,10 @@ pub fn by_assertion(
     };
     let mut mapped = assertions(leg, &id.get().to_string(), None, None)?;
     mapped.value.rows.retain_mut(|row| {
-        row.matched = row.record.as_ref().is_some_and(|id| id.as_str() == record)
+        row.matched = row.assertion.record.as_ref().is_some_and(|id| id.as_str() == record)
             && version.is_none_or(|expected| {
-                row.attribution()
+                row.assertion
+                    .attribution()
                     .and_then(|a| a.version.as_ref())
                     .is_some_and(|v| v.as_str() == expected)
             });
@@ -177,3 +194,4 @@ pub fn by_assertion(
 
 /// Complete source policy and command declaration.
 pub(crate) mod decl;
+}

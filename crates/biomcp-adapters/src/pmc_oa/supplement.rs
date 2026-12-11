@@ -1,7 +1,7 @@
 use biodata::Text;
 use biomcp_fetch::{Arg, Leg, RequestError};
 use biomcp_fetch::{Input, Read};
-use biomcp_types::{FileKind, SupplementFile};
+use biodata::SupplementFile;
 /// Source-confirmed supplement with a confined bucket location.
 #[derive(Debug)]
 pub struct Supplement {
@@ -12,7 +12,7 @@ pub struct Supplement {
     location: super::location::Location,
 }
 pub(super) fn select(
-    jats: &[crate::jats::Supplement],
+    jats: &[SupplementFile],
     urls: &[String],
     prefix: &str,
     problems: &mut crate::mapped::Problems,
@@ -30,28 +30,13 @@ pub(super) fn select(
             let Some(name) = location.path.strip_prefix(&format!("/{prefix}")) else {
                 return Err(biomcp_fetch::bad_reply(biomcp_types::Source::PmcOa, None));
             };
-            if name != item.href
+            if name != item.name.as_str()
                 || out
                     .iter()
                     .any(|s: &Supplement| s.file.name.as_str() == name)
             {
                 continue;
             }
-            let kind = match name
-                .rsplit('.')
-                .next()
-                .unwrap_or("")
-                .to_ascii_lowercase()
-                .as_str()
-            {
-                "xlsx" => FileKind::Xlsx,
-                "csv" => FileKind::Csv,
-                "tsv" => FileKind::Tsv,
-                "txt" => FileKind::Txt,
-                "pdf" => FileKind::Pdf,
-                _ => FileKind::Other,
-            };
-            let kind = item.kind.unwrap_or(kind);
             let public = format!(
                 "{}{}{}",
                 super::SPEC.base,
@@ -63,13 +48,7 @@ pub(super) fn select(
                     .unwrap_or_default()
             );
             out.push(Supplement {
-                file: SupplementFile {
-                    name: crate::native_text::admit(name)
-                        .map_err(|_| biomcp_fetch::bad_reply(biomcp_types::Source::PmcOa, None))?,
-                    kind,
-                    label: item.label.clone(),
-                    caption: item.caption.clone(),
-                },
+                file: item.clone(),
                 url: Text::new(&public)
                     .map_err(|_| biomcp_fetch::bad_reply(biomcp_types::Source::PmcOa, None))?,
                 location,
@@ -94,7 +73,7 @@ pub struct Download {
     reason = "Retain one parsed binary reply across its checked cache admission callback"
 )]
 pub fn download(leg: &Leg<'_>, file: &Supplement) -> Result<Download, RequestError> {
-    if !file.file.kind.readable() {
+    if !biomcp_types::supplement_readable(file.file.kind) {
         return Err(biomcp_fetch::bad_reply(biomcp_types::Source::PmcOa, None));
     }
     let (ep, params) = request(file)?;

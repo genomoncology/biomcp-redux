@@ -12,8 +12,8 @@ mod results;
 mod sites;
 use crate::{mapped::Problems, raw::Field};
 use biodata::{
-    CtgovStudyType, CtgovTrialPhase, CtgovTrialStatus, Markdown, NctId, TrialArm, TrialEligibility,
-    TrialIntervention, TrialOutcome, TrialProtocol, TrialSex,
+    Markdown, NctId, TrialArm, TrialEligibility, TrialIntervention, TrialOutcome, TrialProtocol,
+    TrialResultRecord,
 };
 use biomcp_types::Source;
 use posted::Enrollment;
@@ -39,7 +39,7 @@ pub struct Detail {
     pub documents: Box<[biodata::TrialDocument]>,
     /// Canonical ClinicalTrials.gov identity for requests and continuations.
     pub nct_id: NctId,
-    /// Whole card.
+    /// Whole card, with its enrollment, stop reason and results date.
     pub card: TrialProtocol,
     /// Complete source eligibility module.
     pub eligibility: Option<TrialEligibility>,
@@ -50,13 +50,7 @@ pub struct Detail {
     /// Whole source intervention rows.
     pub interventions: Box<[TrialIntervention]>,
     /// Posted native results in source order.
-    pub results: Box<[biomcp_types::TrialResultRecord]>,
-    /// Results first publicly posted date from the protocol status.
-    pub results_first_posted: Option<biodata::PartialDate>,
-    /// Registered enrollment count and qualifier from the design module.
-    pub enrollment: Option<biomcp_types::TrialEnrollment>,
-    /// Registry's reason the study stopped early, from the protocol status.
-    pub why_stopped: Option<Box<str>>,
+    pub results: Box<[TrialResultRecord]>,
     /// Actual refused native records, including refused document manifest records.
     #[serde(default = "super::refusals::none", with = "super::refusals")]
     pub refusals: crate::Refusal,
@@ -68,6 +62,12 @@ pub struct Detail {
 /// protocol, with no network; BioMCP's trial get projects the same study the same way.
 pub fn to_trial(reply: &[u8]) -> Result<TrialProtocol, crate::ConvertError> {
     Ok(detail(crate::convert::json(reply)?).card)
+}
+/// Turn a saved ClinicalTrials.gov study reply into its posted results as BioData records, in
+/// the order BioMCP's results section shows them: outcomes, participant flow, baseline, then
+/// adverse events. A study without posted results gives no records.
+pub fn to_trial_results(reply: &[u8]) -> Result<Box<[TrialResultRecord]>, crate::ConvertError> {
+    Ok(detail(crate::convert::json(reply)?).results)
 }
 /// Read a native protocol, resolving an obsolete ID when the registry redirects it.
 #[cfg(feature = "fetch")]
@@ -104,6 +104,20 @@ pub fn get(leg: &Leg<'_>, id: NctId) -> Result<(Detail, ReplyMetadata), RequestE
         .map(|received| (received.value, received.meta))?;
     Ok((detail(raw), metadata))
 }
+/// A value on the registry's published list is typed; any other value is kept as written, with
+/// the typed field left empty, so a new registry value is never dropped.
+pub(in crate::ctgov) fn listed<T: std::str::FromStr>(
+    field: &str,
+    value: Option<Field<Box<str>>>,
+    problems: &mut Problems,
+) -> (Option<T>, Option<Box<str>>) {
+    let written = problems.native_text(field, value);
+    match written.as_deref().map(str::parse::<T>) {
+        Some(Ok(kind)) => (Some(kind), None),
+        Some(Err(_)) => (None, written),
+        None => (None, None),
+    }
+}
 /// Project one whole study; the public conversion and the trial get share it.
 fn detail(raw: Study) -> Detail {
     let id = raw.protocol_section.identification_module.nct_id;
@@ -113,6 +127,7 @@ fn detail(raw: Study) -> Detail {
         record: crate::mapped::record(id),
         list: detail.problems,
     };
+    detail.card.summary.has_results = problems.field("hasResults", raw.has_results);
     detail.documents = problems
         .field("documentSection", raw.document_section)
         .map_or_else(Box::default, |d| {
@@ -131,6 +146,7 @@ fn detail(raw: Study) -> Detail {
 #[serde(rename_all = "camelCase")]
 struct Study {
     protocol_section: Protocol,
+    has_results: Option<Field<bool>>,
     document_section: Option<Field<publications::Documents>>,
     results_section: Option<Field<results::Results>>,
 }
@@ -160,13 +176,15 @@ struct Protocol {
 struct Identification {
     nct_id: NctId,
     brief_title: Option<Field<Box<str>>>,
+    acronym: Option<Field<Box<str>>>,
+    official_title: Option<Field<Box<str>>>,
     org_study_id_info: Option<Field<identity::SecondaryId>>,
     secondary_id_infos: Option<Field<Vec<Field<identity::SecondaryId>>>>,
 }
 #[derive(Default, Deserialize)]
 #[serde(rename_all = "camelCase")]
 struct Status {
-    overall_status: Option<Field<CtgovTrialStatus>>,
+    overall_status: Option<Field<Box<str>>>,
     why_stopped: Option<Field<Box<str>>>,
     results_first_post_date_struct: Option<Field<RawDate>>,
     last_update_post_date_struct: Option<Field<RawDate>>,
@@ -178,15 +196,21 @@ struct Status {
 pub(in crate::ctgov) struct RawDate {
     date: Option<Field<biodata::PartialDate>>,
     #[serde(rename = "type")]
-    kind: Option<Field<biodata::TrialDateKind>>,
+    kind: Option<Field<Box<str>>>,
 }
 
 #[derive(Default, Deserialize)]
 #[serde(rename_all = "camelCase")]
 struct Design {
-    study_type: Option<Field<CtgovStudyType>>,
-    phases: Option<Field<Vec<Field<CtgovTrialPhase>>>>,
+    study_type: Option<Field<Box<str>>>,
+    design_info: Option<Field<DesignInfo>>,
+    phases: Option<Field<Vec<Field<Box<str>>>>>,
     enrollment_info: Option<Field<Enrollment>>,
+}
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct DesignInfo {
+    primary_purpose: Option<Field<Box<str>>>,
 }
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -211,7 +235,7 @@ struct Name {
 struct Eligibility {
     minimum_age: Option<Field<Box<str>>>,
     maximum_age: Option<Field<Box<str>>>,
-    sex: Option<Field<TrialSex>>,
+    sex: Option<Field<Box<str>>>,
     healthy_volunteers: Option<Field<bool>>,
     eligibility_criteria: Option<Field<Markdown>>,
 }
@@ -240,7 +264,7 @@ struct Arms {
 struct Intervention {
     name: Option<Field<Box<str>>>,
     #[serde(rename = "type")]
-    kind: Option<Field<biodata::TrialInterventionKind>>,
+    kind: Option<Field<Box<str>>>,
     description: Option<Field<Markdown>>,
     arm_group_labels: Option<Field<Vec<Field<Box<str>>>>>,
     other_names: Option<Field<Vec<Field<Box<str>>>>>,

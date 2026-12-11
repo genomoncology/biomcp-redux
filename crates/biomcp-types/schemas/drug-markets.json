@@ -122,7 +122,7 @@
               "type": "null"
             }
           ],
-          "description": "The record's first approval with the source's own date role: Drugs@FDA status date of the\nearliest approved original submission, EMA marketing_authorisation_date, or WHO Date of\nPrequalification. Dates are never compared or merged across markets."
+          "description": "The record's first approval, with the date role the regulator gives it."
         },
         "holder": {
           "anyOf": [
@@ -133,7 +133,7 @@
               "type": "null"
             }
           ],
-          "description": "Drugs@FDA sponsor, EMA marketing authorisation holder, or WHO applicant."
+          "description": "Sponsor, marketing authorisation holder or applicant the record names."
         },
         "matches": {
           "description": "How many records in this source matched the name; a found row is one of them.",
@@ -153,7 +153,7 @@
               "type": "null"
             }
           ],
-          "description": "The record's own name: Drugs@FDA brand shared by every product, EMA medicine name, or\nWHO's INN, dosage form and strength cell."
+          "description": "Name the record gives the product, such as a brand, a medicine name or an INN with dosage form and strength."
         },
         "reason": {
           "anyOf": [
@@ -175,7 +175,7 @@
               "type": "null"
             }
           ],
-          "description": "Drugs@FDA application number, EMA product number or WHO reference number."
+          "description": "Regulator's number for the record, such as an FDA application number, an EMA product number or a WHO reference number."
         },
         "source": {
           "$ref": "#/$defs/Reply_DrugSource",
@@ -186,7 +186,7 @@
           "description": "Whether this source has a record for the name."
         },
         "status": {
-          "description": "The source's own status words: each distinct Drugs@FDA product marketing status, or the EMA\nmedicine status. WHO's list has no status column; every row on it is a prequalified product.",
+          "description": "Each distinct status the regulator states for the record, in its own words.",
           "items": {
             "$ref": "#/$defs/Reply_Text"
           },
@@ -201,7 +201,7 @@
               "type": "null"
             }
           ],
-          "description": "The record's public page at the source.",
+          "description": "Public page for the record at the regulator.",
           "format": "uri"
         }
       },

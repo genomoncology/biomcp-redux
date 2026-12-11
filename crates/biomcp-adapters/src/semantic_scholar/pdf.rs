@@ -1,35 +1,17 @@
 //! The paper record supplies a link, never credentials for the publisher.
 
-use crate::{mapped::Problems, raw::Field};
-use biodata::License;
-use biomcp_fetch::Input;
-use biomcp_fetch::{Arg, BadReply, Leg, Reply, RequestError};
-use biomcp_types::ArticleInput;
-use biomcp_types::OpenAccessStatus;
+use crate::{mapped::Problems, native_text::NativeText, raw::Field};
+use biodata::{AuthorPaperAccess, License, Text};
 use serde::Deserialize;
 /// Source PDF-link fields with absence preserved.
 #[derive(Debug, Deserialize)]
 #[serde(from = "RawRecord")]
 pub struct PdfRecord {
-    /// The source explicitly reports a missing link with null.
-    pub open_access_pdf: Option<PdfLink>,
+    /// The paper's access record when it holds a usable link; BioData keeps one record for
+    /// Semantic Scholar's `openAccessPdf`, shared with author paper details.
+    pub open_access_pdf: Option<AuthorPaperAccess>,
     /// Rejected source access metadata.
     pub problems: Vec<biomcp_types::Problem>,
-}
-/// Publisher URL and source-provided access metadata.
-#[derive(Debug)]
-pub struct PdfLink {
-    /// Publisher URL; the transport validates it before use.
-    pub url: String,
-    /// Open access status, normalized from the provider's uppercase spelling.
-    pub status: OpenAccessStatus,
-    /// Provider license label, which may be absent.
-    pub license: Option<String>,
-}
-impl Reply for PdfRecord {
-    fn check(&self) -> Result<(), BadReply> {
-        Ok(())
-    }
 }
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -39,17 +21,9 @@ struct RawRecord {
 #[derive(Deserialize)]
 struct RawLink {
     url: String,
-    status: Option<Field<Access>>,
-    license: Option<Field<String>>,
-}
-#[derive(Deserialize)]
-#[serde(try_from = "String")]
-struct Access(OpenAccessStatus);
-impl TryFrom<String> for Access {
-    type Error = biodata::Error;
-    fn try_from(value: String) -> Result<Self, Self::Error> {
-        value.to_lowercase().parse().map(Self)
-    }
+    status: Option<Field<Text>>,
+    license: Option<Field<Text>>,
+    disclaimer: Option<Field<NativeText>>,
 }
 impl From<RawRecord> for PdfRecord {
     fn from(raw: RawRecord) -> Self {
@@ -61,18 +35,20 @@ impl From<RawRecord> for PdfRecord {
         let open_access_pdf = p
             .field("open_access_pdf", raw.open_access_pdf)
             .and_then(|link| {
-                let status = p
-                    .required_field("open_access_pdf.status", link.status)
-                    .map(|v| v.0);
+                // The access category and license stay as written, so a new one keeps the link.
+                let status = p.required_field("open_access_pdf.status", link.status);
                 let malformed_license = matches!(link.license, Some(Field::Invalid(_)));
                 let license = p.field("open_access_pdf.license", link.license);
-                if malformed_license {
+                let disclaimer = p.source_field("open_access_pdf.disclaimer", link.disclaimer);
+                if malformed_license || link.url.trim().is_empty() {
                     return None;
                 }
-                Some(PdfLink {
-                    url: link.url,
-                    status: status?,
+                let url = p.optional("open_access_pdf.url", Some(Text::new(&link.url)))?;
+                Some(AuthorPaperAccess {
+                    url: Some(url),
+                    status,
                     license,
+                    disclaimer,
                 })
             });
         Self {
@@ -81,25 +57,33 @@ impl From<RawRecord> for PdfRecord {
         }
     }
 }
-impl PdfLink {
-    /// Preserve absent and unknown license labels without asserting reuse rights.
-    pub fn license(&self) -> License {
-        match self
-            .license
-            .as_deref()
-            .unwrap_or("")
-            .to_ascii_uppercase()
-            .as_str()
-        {
-            "CCBY" | "CC-BY" => License::CcBy,
-            "CCBYNC" | "CC-BY-NC" => License::CcByNc,
-            "CCBYSA" | "CC-BY-SA" => License::CcBySa,
-            "CCBYNCSA" | "CC-BY-NC-SA" => License::CcByNcSa,
-            "CCBYND" | "CC-BY-ND" => License::CcByNd,
-            "CCBYNCND" | "CC-BY-NC-ND" => License::CcByNcNd,
-            "CC0" => License::Cc0,
-            _ => License::Other,
-        }
+/// BioMCP's reading of a license label; `None` when the label is absent or not one it
+/// recognizes, which asserts no reuse rights. The label itself stays as written.
+pub fn recognized_license(label: Option<&str>) -> Option<License> {
+    match label?.to_ascii_uppercase().as_str() {
+        "CCBY" | "CC-BY" => Some(License::CcBy),
+        "CCBYNC" | "CC-BY-NC" => Some(License::CcByNc),
+        "CCBYSA" | "CC-BY-SA" => Some(License::CcBySa),
+        "CCBYNCSA" | "CC-BY-NC-SA" => Some(License::CcByNcSa),
+        "CCBYND" | "CC-BY-ND" => Some(License::CcByNd),
+        "CCBYNCND" | "CC-BY-NC-ND" => Some(License::CcByNcNd),
+        "CC0" => Some(License::Cc0),
+        _ => None,
+    }
+}
+/// Turn a saved Semantic Scholar paper reply (field `openAccessPdf`) into its BioData paper
+/// access record, with no network; `None` when the paper has no usable link.
+pub fn to_pdf_link(reply: &[u8]) -> Result<Option<AuthorPaperAccess>, crate::ConvertError> {
+    let record: PdfRecord = crate::convert::json(reply)?;
+    Ok(record.open_access_pdf)
+}
+fetch! {
+use biomcp_fetch::Input;
+use biomcp_fetch::{Arg, BadReply, Leg, Reply, RequestError};
+use biomcp_types::ArticleInput;
+impl Reply for PdfRecord {
+    fn check(&self) -> Result<(), BadReply> {
+        Ok(())
     }
 }
 /// Read only the open-access PDF fields using the shared paper path and API quota.
@@ -128,3 +112,4 @@ pub static PUBLISHER: biomcp_fetch::SourceSpec = biomcp_fetch::SourceSpec {
     deadline: std::time::Duration::from_secs(15),
     command_budget: None,
 };
+}

@@ -7,7 +7,7 @@ reader: A BioMCP user or agent checking one command
 sidebar:
   label: article pdf
 kind: reference
-verified: 2026-12-04
+verified: 2026-12-10
 ---
 
 Save a research article PDF. Sources: semantic-scholar.
@@ -39,7 +39,7 @@ biomcp article pdf 41351423 --save second.pdf --replace
 
 ## Reply
 
-The reply is one JSON object. Its schema is [`biomcp.article-pdf/7`](/reference/schemas/biomcp-article-pdf-7/), whose page lists its fields.
+The reply is one JSON object. Its schema is [`biomcp.article-pdf/8`](/reference/schemas/biomcp-article-pdf-8/), whose page lists its fields.
 
 ## Next
 

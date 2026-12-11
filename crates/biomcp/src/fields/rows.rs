@@ -141,12 +141,15 @@ pub(super) fn objects(node: &Value, root: &Value) -> bool {
 
 /// Whether a node is an identifier object, directly or as a nullable variant.
 /// Identifier keys, and flags marked `x-kept` that change what the row means (1065).
+/// A mark beside a `$ref` counts too, since resolving the reference would pass over it.
 fn identifier(node: &Value, root: &Value) -> bool {
-    variants(node, root).iter().any(|branch| {
-        ["x-identifier", "x-kept"]
-            .iter()
-            .any(|key| branch.get(*key) == Some(&Value::Bool(true)))
-    })
+    std::iter::once(node)
+        .chain(variants(node, root))
+        .any(|branch| {
+            ["x-identifier", "x-kept"]
+                .iter()
+                .any(|key| branch.get(*key) == Some(&Value::Bool(true)))
+        })
 }
 
 fn join(prefix: &str, name: &str) -> String {

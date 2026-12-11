@@ -37,6 +37,10 @@ pub(super) fn reference(
             identity_level: DrugIdentityLevel::Unknown,
             r#type: None,
             url: None,
+            version: None,
+            effective_date: None,
+            application_numbers: Box::default(),
+            route: Box::default(),
         },
         relation: text(relation)?,
         attribution: Attribution {

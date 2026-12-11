@@ -2,13 +2,11 @@
 // The fixed migration-message schema expands one enum of wire literals.
 #![recursion_limit = "512"]
 use biodata::{
-    Attribution, Build, Concept, CtgovStudyType, CtgovTrialPhase, CtgovTrialStatus, Curie,
-    Cytoband, Doi, EnsemblGeneId, Error, EuropePmcId, Expression, ExpressionSyntax, FiniteNumber,
-    GeneSymbol, HgncId, HgvsText, License, LocusGroup, Markdown, NcbiGeneId, NctId, PartialDate,
-    Pmcid, Pmid, PredictorScore, RcvId, RsId, ScvId, SemanticScholarId, Statement, Term, Text,
-    TrialAgeBound, TrialArm, TrialContact, TrialDocument, TrialIntervention, TrialLocation,
-    TrialOfficial, TrialOutcome, TrialReference, TrialSex, Variant, VariantId, VariantRef, VcvId,
-    canonical_enum, text_value,
+    Build, CtgovStudyType, CtgovTrialPhase, CtgovTrialStatus, Cytoband, Doi, EnsemblGeneId, Error,
+    EuropePmcId, Expression, ExpressionSyntax, GeneSymbol, HgncId, HgvsText, License, LocusGroup,
+    Markdown, NcbiGeneId, NctId, PartialDate, Pmcid, Pmid, PredictorScore, RcvId, RsId, ScvId,
+    Text, TrialArm, TrialContact, TrialDocument, TrialIntervention, TrialLocation, TrialOfficial,
+    TrialOutcome, TrialReference, TrialSex, Variant, VariantId, VcvId, canonical_enum, text_value,
 };
 
 #[macro_use]
@@ -38,10 +36,10 @@ pub use response::{
 };
 mod source;
 
+pub use biodata::ArticleIndexing;
 pub use predictor::{
-    ComponentLabel, ComponentTerms, ComponentUpload, CosmicCoordinates, CosmicIdentity,
-    CosmicRecord, PredictorContext, SubjectQualification, VariantComponent, VariantConservation,
-    VariantCosmic, VariantPredictors,
+    ComponentLabel, ComponentTerms, ComponentUpload, CosmicFragment, CosmicIdentity,
+    SubjectQualification, VariantComponent, VariantConservation, VariantCosmic, VariantPredictors,
 };
 pub use query::PhaseFilter;
 pub use query::TrialDocumentGet;
@@ -75,25 +73,29 @@ pub use query::{TrialGet, TrialSection};
 pub use query::{VariantInput, VariantNamespace};
 pub use query::{VariantPopulationQuery, VariantPopulationQueryEcho};
 pub use response::TrialParameter;
-pub use response::{AnnotatedEntity, AnnotationKind, Annotations, ArticleSections, Tldr};
+pub use response::{
+    AnnotatedEntity, AnnotationKind, Annotations, ArticleCitationCounts, ArticleSections,
+    ArticleTldr,
+};
 pub use response::{ArticleCardItem, ArticleCards, ArticleMatch, ArticleResolution};
-pub use response::{ArticleEdgeItem, ArticleEdgePage, CitationIntent, Citations, EdgeOrder};
+pub use response::{ArticleEdgeItem, ArticleEdgePage, CitationIntent, EdgeOrder};
 pub use response::{
     ArticleEvidenceResult, ArticleRecommendations, CitationContexts, CitationParagraphs,
     EvidenceContext, EvidenceNotice, EvidenceParagraph,
 };
 pub use response::{
-    ArticleItem, ArticleKey, ArticlePage, ArticleSentence, CacheProblem, CopyOrigin, CopyReceipt,
-    LitVarCandidate, PoolInfo, RegistryVersion, SourceNotice, WithheldArticleText,
+    ArticleItem, ArticlePage, ArticleSentence, CacheProblem, CopyOrigin, CopyReceipt,
+    LitVarCandidate, PoolInfo, RegistryVersion, SourceNotice, WithheldArticleText, pubmed_key,
+    row_key,
 };
-pub use response::{ArticlePdfResult, OpenAccessStatus, PdfLink, PdfSaved, license_terms};
+pub use response::{ArticlePdfResult, PdfLink, PdfSaved, license_terms};
 pub use response::{
-    ArticleSaved, ArticleTextResult, FigureCaption, FullText, TextContent, TextHit, TextPart,
-    TextPartKind,
+    ArticleSaved, ArticleTextResult, FigureCaption, FullText, PmcRecordVersion, TextContent,
+    TextHit, TextPart, TextPartKind,
 };
 pub use response::{
-    ArticleSupplementResult, CellFragment, FileKind, FirstSheetRow, SheetInfo, SheetRow,
-    SupplementContent, SupplementFile, Supplements,
+    ArticleSupplementResult, CellFragment, FirstSheetRow, SheetInfo, SheetRow, SupplementContent,
+    SupplementFile, SupplementFileKind, Supplements, supplement_readable,
 };
 pub use response::{BundleSize, ComponentHealth, StoreSize};
 pub use response::{
@@ -104,11 +106,10 @@ pub use response::{
     RnaAbundance, RnaUnit, TissueNtpm,
 };
 pub use response::{
-    CivicClaimPage, CivicCommonStatement, CivicCondition, CivicFeatureType, CivicMember,
-    CivicMembership, CivicNativeClaim, CivicProfile, CivicProfileName, CivicStatement,
-    CivicTherapy, HotspotAlternate, HotspotMembership, HotspotRecord, OncokbCitation,
-    OncokbConcept, OncokbVariantRecord, VariantCivic, VariantHotspots, VariantOncokb,
-    VariantSections,
+    CivicClaimPage, CivicCommonStatement, CivicFeatureType, CivicMember, CivicMembership,
+    CivicNativeClaim, CivicProfile, CivicProfileName, CivicStatement, CivicTherapy,
+    HotspotCandidate, HotspotMembership, OncokbVariantRecord, VariantCivic, VariantHotspots,
+    VariantOncokb, VariantSections, civic_mapping_incomplete,
 };
 pub use response::{
     ConfigurationHealth, ConfigurationNotice, ConfigurationNoticeCode, ConfigurationVariable,
@@ -148,7 +149,7 @@ pub use response::{
     TrialDocumentSaved, TrialDocumentText,
 };
 pub use response::{
-    VariantCard, VariantGetQuery, VariantHeader, VariantResolution, VariantTranscript,
+    VariantCard, VariantGetQuery, VariantHeader, VariantResolution, VariantTranscriptRow,
 };
 pub use response::{VariantPage, VariantSearchExclusionReason, VariantSearchExclusions};
 pub use source::{Reason, Source, Use};
@@ -158,7 +159,7 @@ pub use query::{OrganizationSearch, OrganizationSource};
 
 mod article;
 
-pub use article::{Article, ArticleHeader, ArticleInput, ArticleMatchKind, Indexing};
+pub use article::{Article, ArticleHeader, ArticleInput, ArticleMatchKind};
 pub use biodata::{
     AbstractPart, DiseaseConcept, MeshHeading, MeshQualifier, PublicationRelation as Correction,
     PublicationRelationDirection as CorrectionRelation, PublicationRelationKind as CorrectionKind,
@@ -171,11 +172,7 @@ pub use response::{GeneHeader, GeneIdentity, GeneResolution, Match, WithdrawnGen
 pub use response::TrialHeader;
 
 pub use query::{AssertionId, AssertionSource, ClinvarRecordKind, VariantAssertionsGet};
-pub use response::{
-    AssertionAssessment, AssertionCondition, AssertionConditionRelationship, AssertionDetail,
-    AssertionDocument, AssertionDomain, AssertionKind, ClinvarIncluded, UnmappedAssertion,
-    VariantAssertion, VariantAssertions,
-};
+pub use response::{VariantAssertion, VariantAssertions};
 
 pub use query::{
     DiseaseGet, DiseaseId, DiseaseOntology, DiseaseSearch, DiseaseSection, DiseaseSource,
@@ -189,13 +186,12 @@ pub use response::{
 };
 mod drug;
 pub use drug::{
-    DEFAULT_DRUG_APPROVALS_LIMIT, DateRoleLabel, DrugApprovals, DrugApprovalsPart, DrugCard,
-    DrugCivic, DrugCivicClaim, DrugCivicMember, DrugCivicPage, DrugCivicPart, DrugCivicProfile,
-    DrugCivicStreams, DrugEssentialMedicineDecision, DrugEssentialMedicineListing,
-    DrugEssentialMedicines, DrugFdaCandidate, DrugFdaDocument, DrugFdaIngredient,
-    DrugFdaLatestSubmission, DrugFdaOriginalApproval, DrugFdaPage, DrugFdaProduct, DrugFdaProperty,
-    DrugFdaSort, DrugFdaSubmission, DrugFdaSupplementPurpose, DrugGet, DrugHeader,
-    DrugIndicationRow, DrugIndications, DrugIndicationsPart, DrugInteractions,
+    DEFAULT_DRUG_APPROVALS_LIMIT, DrugApprovals, DrugApprovalsPart, DrugCard, DrugCivic,
+    DrugCivicClaim, DrugCivicPage, DrugCivicPart, DrugCivicStreams, DrugEssentialMedicineDecision,
+    DrugEssentialMedicineListing, DrugEssentialMedicines, DrugFdaCandidate, DrugFdaDocument,
+    DrugFdaIngredient, DrugFdaLatestSubmission, DrugFdaOriginalApproval, DrugFdaPage,
+    DrugFdaProduct, DrugFdaProperty, DrugFdaSort, DrugFdaSubmission, DrugFdaSupplementPurpose,
+    DrugGet, DrugHeader, DrugIndicationRow, DrugIndications, DrugIndicationsPart, DrugInteractions,
     DrugInteractionsPart, DrugLabel, DrugLabelExcerpt, DrugLabelFragment, DrugLabelHistory,
     DrugLabelMatches, DrugLabelPart, DrugLabelText, DrugLevelCount, DrugMarket, DrugMarketState,
     DrugMarkets, DrugMarketsGet, DrugNameMatch, DrugNameResolution, DrugNameSelector,
@@ -285,15 +281,7 @@ pub use cell_line::*;
 mod author;
 pub use author::*;
 
-pub use response::{
-    AlphaGenomeBiosample, AlphaGenomeDataType, AlphaGenomeGene, AlphaGenomeInterval,
-    AlphaGenomeOntology, AlphaGenomeScorer, AlphaGenomeScorerPage, AlphaGenomeTrack,
-    AlphaGenomeValue, AlphaGenomeVariant, VariantAlphaGenome,
-};
-pub use response::{
-    AlphaGenomeBiosampleType, AlphaGenomeEndedness, AlphaGenomeOntologyType, AlphaGenomeStrand,
-};
-pub use response::{AlphaGenomeNonfiniteKind, AlphaGenomeScalar};
+pub use response::{AlphaGenomeScorer, AlphaGenomeScorerPage, VariantAlphaGenome};
 
 pub use response::{CivicKind, CivicSignificance, CivicStatus};
 

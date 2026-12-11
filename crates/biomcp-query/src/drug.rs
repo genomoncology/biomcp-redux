@@ -446,7 +446,7 @@ fn link_page(
                 offset,
                 total: Some(total),
                 truncated: None,
-                version: card.version,
+                version: card.details.version,
                 retrieved: card.retrieved,
             },
         },

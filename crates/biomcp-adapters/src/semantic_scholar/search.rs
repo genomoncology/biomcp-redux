@@ -3,7 +3,7 @@ use crate::{
     mapped::{Problems, record},
     raw::Field,
 };
-use biodata::{Doi, PartialDate, Pmcid, Pmid, SemanticScholarId};
+use biodata::{ArticleIdentity, AuthorByline, Doi, PartialDate, Pmcid, Pmid, SemanticScholarId};
 use biomcp_fetch::{Input, Read};
 
 use biomcp_fetch::{Arg, BadReply, Endpoint, Freshness, Leg, Reply, RequestError};
@@ -38,8 +38,8 @@ pub struct Paper {
     pub refusals: crate::Refusal,
     /// Stable source identity, never a title-derived fallback.
     pub paper_id: Option<SemanticScholarId>,
-    /// Identifiers explicitly reported by the source.
-    pub external_ids: Option<ExternalIds>,
+    /// The PMID, PMCID and DOI the source reports, when it reports any.
+    pub external_ids: Option<ArticleIdentity>,
     /// Whole title when supplied.
     pub title: Option<NativeText>,
     /// Source venue.
@@ -49,18 +49,8 @@ pub struct Paper {
     /// Publication date at source precision.
     pub publication_date: Option<PartialDate>,
     /// Authors in source order.
-    pub authors: Option<Vec<Author>>,
+    pub authors: Option<Vec<AuthorByline>>,
     problems: Vec<biomcp_types::Problem>,
-}
-/// External identities, preserving absence independently of paper identity.
-#[derive(Debug)]
-pub struct ExternalIds {
-    /// PubMed identity.
-    pub pubmed: Option<Pmid>,
-    /// PMC identity.
-    pub pmc: Option<Pmcid>,
-    /// DOI spelling reported by the source.
-    pub doi: Option<Doi>,
 }
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -104,21 +94,26 @@ impl From<RawPaper> for Paper {
             list: Vec::new(),
         };
         let mut refusals = crate::Refusal::None;
-        let external_ids = p.field("external_ids", raw.external_ids).map(|ids| {
+        let external_ids = p.field("external_ids", raw.external_ids).and_then(|ids| {
             let pmc = p
                 .field("pmcid", ids.pmc)
                 .and_then(|id| p.optional("pmcid", Some(parse_pmcid(&id))));
-            ExternalIds {
-                pubmed: p.field("pmid", ids.pubmed),
-                pmc,
-                doi: p.field("doi", ids.doi),
+            let pmid: Option<Pmid> = p.field("pmid", ids.pubmed);
+            let doi: Option<Doi> = p.field("doi", ids.doi);
+            // A paper with none of these identifiers has no identity beyond its paper ID.
+            if pmid.is_none() && doi.is_none() && pmc.is_none() {
+                return None;
             }
+            p.optional(
+                "external_ids",
+                Some(ArticleIdentity::new(None, pmid, doi, pmc, None)),
+            )
         });
         let authors = p.field("authors", raw.authors).map(|rows| {
             rows.into_iter()
                 .filter_map(|r| {
                     let r = p.record("authors", r, &mut refusals)?;
-                    Some(Author {
+                    Some(AuthorByline {
                         id: p.field("authors.id", r.id),
                         name: p.source_field("authors.name", r.name),
                     })
@@ -137,14 +132,6 @@ impl From<RawPaper> for Paper {
             problems: p.list,
         }
     }
-}
-/// One source author.
-#[derive(Debug)]
-pub struct Author {
-    /// Exact native author identity when this reply supplies one.
-    pub id: Option<biodata::SemanticScholarAuthorId>,
-    /// Source display name.
-    pub name: Option<biodata::Text>,
 }
 impl Reply for Search {
     fn discoveries(&self) -> Option<Vec<biomcp_fetch::Identities>> {
@@ -198,9 +185,9 @@ pub(super) fn paper_discoveries<'a>(
             return None;
         }
         if let Some(ids) = &paper.external_ids {
-            if let Some(pmid) = &ids.pubmed {
+            if let Some(pmid) = ids.pmid() {
                 pmids.push(pmid.to_string());
-            } else if let Some(doi) = &ids.doi {
+            } else if let Some(doi) = ids.doi() {
                 dois.push(doi.to_string());
             }
         }

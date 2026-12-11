@@ -81,3 +81,51 @@ fn term_drops_preserve_every_other_selector_and_restart_the_pool() {
         assert!(query.term_drops().is_empty());
     }
 }
+
+/// Every CIViC filter choice maps onto a listed member of BioData's CIViC vocabulary, and no
+/// two choices map onto the same member. The choices are read from the published schema, so a
+/// choice added later is checked too.
+#[cfg(feature = "schema")]
+#[test]
+fn every_civic_filter_choice_maps_onto_biodata_vocabulary() {
+    use biodata::CivicSignificance;
+    use biomcp_types::{CivicEvidenceLevel, CivicEvidenceSignificance, CivicEvidenceStatus};
+    use std::collections::BTreeSet;
+    fn choices<T: schemars::JsonSchema + std::str::FromStr>() -> Vec<T> {
+        let schema = serde_json::to_value(schemars::schema_for!(T)).unwrap();
+        let listed = schema["enum"].as_array().expect("an enum of choices");
+        let parsed: Vec<T> = listed
+            .iter()
+            .filter_map(|choice| choice.as_str()?.parse().ok())
+            .collect();
+        assert_eq!(parsed.len(), listed.len(), "every listed choice parses");
+        parsed
+    }
+    let levels: BTreeSet<&str> = choices::<CivicEvidenceLevel>()
+        .into_iter()
+        .map(|level| level.code().code())
+        .collect();
+    assert_eq!(levels.len(), 5, "{levels:?}");
+    let statuses = choices::<CivicEvidenceStatus>();
+    let mapped: BTreeSet<String> = statuses
+        .iter()
+        .map(|choice| choice.status())
+        .inspect(|status| assert!(!status.is_unknown(), "{status:?}"))
+        .map(|status| status.as_str().to_owned())
+        .collect();
+    assert_eq!(mapped.len(), statuses.len(), "{mapped:?}");
+    let significances = choices::<CivicEvidenceSignificance>();
+    let mapped: BTreeSet<String> = significances
+        .iter()
+        .map(|choice| choice.significance())
+        .inspect(|significance| {
+            let evidence = CivicSignificance::from_evidence(significance.as_str().to_owned());
+            assert!(
+                !evidence.is_unknown(),
+                "{significance:?} is an evidence significance"
+            );
+        })
+        .map(|significance| significance.as_str().to_owned())
+        .collect();
+    assert_eq!(mapped.len(), significances.len(), "{mapped:?}");
+}

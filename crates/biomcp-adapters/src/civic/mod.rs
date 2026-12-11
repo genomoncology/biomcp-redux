@@ -2,12 +2,14 @@
 use biomcp_fetch::{Input, Read};
 mod claim_content;
 mod claim_vocab;
+mod convert;
 mod drug;
 mod drug_get;
 mod drug_map;
 mod drug_raw;
 mod drug_request;
 mod evidence_filter;
+mod member_raw;
 mod raw;
 mod variant;
 mod variant_claim_page;
@@ -25,11 +27,12 @@ use biodata::{GeneSymbol, NcbiGeneId, Text};
 
 use biomcp_fetch::{Endpoint, Freshness, KeyUse, Leg, RequestError, SourceSpec};
 use biomcp_types::{CivicGene, Section, Source, SourceRecord};
+pub use convert::to_profiles;
 pub use drug::drug_search;
 pub use drug_get::drug_civic;
 use std::time::Duration;
-pub use variant::{ProfileMatch, allele, other_profile, profile_id, variant};
-pub use variant_profile::Named;
+pub use variant::{ProfileMatch, allele, other_profile, variant};
+use variant_profile::Named;
 /// Public CIViC GraphQL source policy.
 pub static SPEC: SourceSpec = SourceSpec {
     destinations: biomcp_fetch::Destinations::Primary,

@@ -76,17 +76,19 @@ pub(in crate::drug) fn get(cx: &Ctx<'_>, query: &DrugGet) -> Outcome {
                 }
                 out.body = (DrugCard {
                     header: row.header(),
-                    alternate_names: Box::default(),
-                    official_names: Box::default(),
                     cross_references: Box::default(),
                     parents: Box::default(),
                     products: Box::default(),
                     formulations: Box::default(),
-                    version: None,
-                    updated: None,
                     retrieved: received_date(page.metadata.fetched),
                     available_sections: vec![DrugSection::Approvals].into(),
                     next: Box::default(),
+                    details: biodata::DrugRecordDetails {
+                        alternate_names: Box::default(),
+                        official_names: Box::default(),
+                        version: None,
+                        updated: None,
+                    },
                 })
                 .with_query(query.clone());
             }

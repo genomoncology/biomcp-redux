@@ -8,7 +8,7 @@ use biomcp_fetch::{Arg, BadReply, Endpoint, Freshness, Leg, PathSegment, Reply, 
 use biomcp_types::ArticleInput;
 use serde::Deserialize;
 const PAPER: Endpoint = super::SPEC.get("/paper").fresh(Freshness::Days(1));
-pub use super::summary::PaperSummary;
+use super::summary::PaperSummary;
 /// Bind a checked article identity to the shared graph source without accepting a free URL.
 pub fn paper_endpoint(input: &ArticleInput) -> Result<Endpoint, RequestError> {
     let value = super::paper_id(input)?;

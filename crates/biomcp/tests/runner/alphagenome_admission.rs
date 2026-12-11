@@ -3,25 +3,47 @@ use super::{SECTION, changed_messages, configured_environment, fixture, invoke, 
 use crate::runner::{launch::Environment, mcp};
 use serde_json::{Value, json};
 
+// A vocabulary number outside AlphaGenome's list keeps its row: the typed field is omitted,
+// the number is kept in its `unlisted_*` field, and one field problem says so.
+const MODES: &[(&str, &str, &str, &str)] = &[
+    ("", "", "", ""),
+    ("variant", "variant", "", ""),
+    ("track", "tracks.0.name", "", ""),
+    ("gene", "genes.0.gene_id", "", ""),
+    (
+        "endedness",
+        "tracks.0.endedness",
+        "track/endedness",
+        "track/unlisted_endedness",
+    ),
+    (
+        "track-strand",
+        "tracks.0.strand",
+        "track/strand",
+        "track/unlisted_strand",
+    ),
+    (
+        "ontology",
+        "tracks.0.ontology_term.ontology_type",
+        "track/ontology_term",
+        "track/unlisted_ontology_namespace",
+    ),
+    (
+        "biosample",
+        "tracks.0.biosample.type",
+        "track/biosample/type",
+        "track/biosample/unlisted_type",
+    ),
+    (
+        "gene-strand",
+        "genes.0.strand",
+        "gene/strand",
+        "gene/unlisted_strand",
+    ),
+];
+
 pub(super) fn check() -> Result<(), String> {
-    for (mode, field, omitted) in [
-        ("", "", ""),
-        ("variant", "variant", ""),
-        ("track", "tracks.0.name", ""),
-        ("gene", "genes.0.gene_id", ""),
-        ("endedness", "tracks.0.endedness", "track/endedness"),
-        (
-            "ontology",
-            "tracks.0.ontology_term.ontology_type",
-            "track/ontology_term",
-        ),
-        (
-            "biosample",
-            "tracks.0.biosample.type",
-            "track/biosample/type",
-        ),
-        ("gene-strand", "genes.0.strand", "gene/strand"),
-    ] {
+    for &(mode, field, omitted, unlisted) in MODES {
         let fixture = fixture(changed_messages(mode), 200)?;
         let env = configured_environment(&fixture, true)?;
         let args = [
@@ -46,6 +68,11 @@ pub(super) fn check() -> Result<(), String> {
         }
         let scorer = format!("{SECTION}/data/scorers/0");
         check_row(&reply, &scorer, mode, field, omitted)?;
+        if !unlisted.is_empty()
+            && reply.pointer(&format!("{scorer}/rows/0/{unlisted}")) != Some(&json!(999))
+        {
+            return Err(format!("{mode} dropped the publisher's unlisted number"));
+        }
         let next = invoke(&env, &page_args(&reply)?, 0)?;
         let expected_returned = usize::from(!matches!(mode, "gene" | "variant"));
         if next.pointer(&format!("{scorer}/page/offset")) != Some(&json!(1))

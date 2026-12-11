@@ -2,8 +2,8 @@
 use crate::Outcome;
 use biodata::{Build, Chromosome, GeneSymbol, Text};
 use biomcp_types::{
-    DrugCivic, DrugCivicClaim, DrugCivicMember, DrugOncokbLookup, DrugOncokbMissing, Request,
-    Section, StepKind, VariantGet, VariantInput, VariantResolver, VariantSection,
+    CivicMember, DrugCivic, DrugCivicClaim, DrugOncokbLookup, DrugOncokbMissing, Request, Section,
+    StepKind, VariantGet, VariantInput, VariantResolver, VariantSection,
 };
 
 pub(super) fn civic(
@@ -28,14 +28,7 @@ pub(super) fn civic(
                     [member] if profile.compound == Some(false) => Some(member),
                     _ => None,
                 });
-            let gene = member.and_then(|m| {
-                m.member
-                    .feature
-                    .as_ref()?
-                    .as_str()
-                    .parse::<GeneSymbol>()
-                    .ok()
-            });
+            let gene = member.and_then(|m| m.feature.as_ref()?.as_str().parse::<GeneSymbol>().ok());
             let build = member.and_then(build);
             let variant = member.zip(build).and_then(|(m, b)| genomic(m, b));
             let tumor = tumor(row).cloned();
@@ -74,16 +67,15 @@ pub(super) fn civic(
         }
     }
 }
-fn build(member: &DrugCivicMember) -> Option<Build> {
+fn build(member: &CivicMember) -> Option<Build> {
     match member.reference_build.as_ref()?.as_str() {
         "GRCH37" => Some(Build::GRCh37),
         "GRCH38" => Some(Build::GRCh38),
         _ => None,
     }
 }
-fn genomic(member: &DrugCivicMember, build: Build) -> Option<VariantInput> {
+fn genomic(member: &CivicMember, build: Build) -> Option<VariantInput> {
     let mut eligible = member
-        .member
         .hgvs_descriptions
         .iter()
         .filter_map(|expression| {
@@ -118,7 +110,7 @@ fn tumor(row: &DrugCivicClaim) -> Option<&Text> {
 }
 
 fn lookup(
-    member: &DrugCivicMember,
+    member: &CivicMember,
     variant: VariantInput,
     build: Build,
     tumor: Text,
@@ -136,7 +128,7 @@ fn lookup(
     )?
     .with_sections(vec![VariantSection::Oncokb].into());
     Some(DrugOncokbLookup {
-        member: member.member.record.id.clone(),
+        member: member.record.id.clone(),
         label: crate::next::checked(
             Text::new("Look up this source-listed genomic variant in the stated tumor context"),
             biomcp_types::Source::Civic,

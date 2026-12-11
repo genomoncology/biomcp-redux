@@ -4,26 +4,27 @@ use crate::{
     mapped::{Problems, optional_text as text},
     raw::Field,
 };
-use biodata::{Coding, OncokbLevelCode as L, Term, Text};
-use biomcp_types::{OncokbCitation, OncokbConcept};
+use biodata::{
+    Coding, DiseaseConcept, DrugConcept, OncokbLevelCode as L, Term, Text, TextCitation,
+};
 
 pub(super) fn tumor(
     raw: Option<Field<raw::TumorType>>,
     field: &str,
     cx: &mut Problems,
-) -> Option<OncokbConcept> {
+) -> Option<DiseaseConcept> {
     let raw = cx.field(field, raw)?;
     let id_field = format!("{field}.code");
     let id = text(raw.code, &id_field, cx)
         .and_then(|id| cx.optional(&id_field, Some(format!("ONCOTREE:{id}").parse())));
     let label = text(raw.name, &format!("{field}.name"), cx);
-    Some(OncokbConcept { id, label })
+    Some(DiseaseConcept { id, label })
 }
 pub(super) fn drugs(
     raw: Option<Field<Vec<Field<raw::Drug>>>>,
     field: &str,
     cx: &mut Problems,
-) -> Box<[OncokbConcept]> {
+) -> Box<[DrugConcept]> {
     cx.fields(field, raw)
         .into_vec()
         .into_iter()
@@ -32,7 +33,7 @@ pub(super) fn drugs(
             let id = text(raw.ncit_code, &id_field, cx)
                 .and_then(|id| cx.optional(&id_field, Some(format!("NCIT:{id}").parse())));
             let label = text(raw.drug_name, &format!("{field}.drugName"), cx);
-            OncokbConcept { id, label }
+            DrugConcept { id, label }
         })
         .collect()
 }
@@ -40,11 +41,11 @@ pub(super) fn abstracts(
     raw: Option<Field<Vec<Field<raw::Abstract>>>>,
     field: &str,
     cx: &mut Problems,
-) -> Box<[OncokbCitation]> {
+) -> Box<[TextCitation]> {
     cx.fields(field, raw)
         .into_vec()
         .into_iter()
-        .map(|raw| OncokbCitation {
+        .map(|raw| TextCitation {
             text: cx
                 .field(&format!("{field}.abstractContent"), raw.abstract_content)
                 .map(String::into_boxed_str),

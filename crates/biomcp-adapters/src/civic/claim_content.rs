@@ -1,9 +1,7 @@
 use super::variant_raw as raw;
 use crate::mapped::Problems;
-use biodata::{Attribution, Term, Text};
-use biomcp_types::{
-    CivicCondition, CivicNativeClaim, CivicTherapy, DrugHeader, DrugSource, Source,
-};
+use biodata::{Attribution, DiseaseConcept, Term, Text};
+use biomcp_types::{CivicNativeClaim, CivicTherapy, DrugHeader, DrugSource, Source};
 pub(super) fn term(value: &str, cx: &mut Problems) -> Option<Term> {
     cx.text("significance", Some(value)).map(|label| Term {
         label,
@@ -13,13 +11,13 @@ pub(super) fn term(value: &str, cx: &mut Problems) -> Option<Term> {
 pub(super) fn condition(
     raw: Option<crate::raw::Field<raw::Disease>>,
     cx: &mut Problems,
-) -> Option<CivicCondition> {
+) -> Option<DiseaseConcept> {
     let raw = cx.field("disease", raw)?;
     let label = cx.source_field("disease.name", raw.name);
     let id = cx
         .field("disease.doid", raw.doid)
         .and_then(|id| cx.optional("disease.doid", Some(format!("DOID:{id}").parse())));
-    Some(CivicCondition { id, label })
+    Some(DiseaseConcept { id, label })
 }
 pub(super) fn therapies(
     raw: Option<crate::raw::Field<Vec<crate::raw::Field<raw::Therapy>>>>,
@@ -39,20 +37,22 @@ pub(super) fn therapies(
             && let Some(id) = cx.optional("therapies.id", Some(id.to_string().parse()))
         {
             headers.push(DrugHeader {
-                id,
-                source: DrugSource::Civic,
-                name: label.clone(),
-                identity_level: biodata::DrugIdentityLevel::Unknown,
                 name_resolution: None,
                 matched_name: None,
                 matched_sentence: None,
                 currency_notice: None,
-                r#type: None,
-                version: None,
-                effective_date: None,
-                application_numbers: Box::default(),
-                route: Box::default(),
-                url: None,
+                identity: biodata::DrugIdentity {
+                    id,
+                    namespace: DrugSource::Civic.source().text(),
+                    name: label.clone(),
+                    identity_level: biodata::DrugIdentityLevel::Unknown,
+                    r#type: None,
+                    version: None,
+                    effective_date: None,
+                    application_numbers: Box::default(),
+                    route: Box::default(),
+                    url: None,
+                },
             });
         }
         native.push(CivicTherapy {
@@ -106,7 +106,7 @@ pub(super) fn evidence_level(label: Text, cx: &mut Problems) -> Term {
 pub(super) fn native(
     classification: Option<Term>,
     strength: Option<Term>,
-    condition: Option<CivicCondition>,
+    condition: Option<DiseaseConcept>,
     therapies: &[CivicTherapy],
     allele_origin: Option<Term>,
     citations: Box<[biodata::Pmid]>,

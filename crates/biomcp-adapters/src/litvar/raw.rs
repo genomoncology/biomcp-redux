@@ -1,7 +1,7 @@
 //! Admit native candidate and publication identities without discarding optional labels.
 use crate::{Mapped, mapped::Problems, raw::Field};
 use biodata::Text;
-use biomcp_fetch::{BadReply, Reply};
+use biomcp_decode::BadReply;
 use biomcp_types::{LitVarCandidate, Source};
 use serde::Deserialize;
 
@@ -17,11 +17,19 @@ struct Candidate {
     pmids_count: Option<Field<u64>>,
 }
 impl Candidates {
+    #[cfg(feature = "fetch")]
     pub(super) fn eligible(&self) -> bool {
         self.0.iter().all(|row| {
             row.as_ref()
                 .is_some_and(|row| super::checked_id(&row.id).is_ok())
         })
+    }
+    /// The provider's whole autocomplete reply is bounded.
+    pub(super) fn checked(&self) -> Result<(), BadReply> {
+        if self.0.len() > 10_000 {
+            return Err(BadReply);
+        }
+        Ok(())
     }
     pub(super) fn mapped(self) -> Mapped<Vec<super::Candidate>> {
         let mut problems = Problems {
@@ -38,7 +46,7 @@ impl Candidates {
                 continue;
             };
             problems.record = crate::mapped::record(&row.id);
-            let Some(id) = problems.optional("identity", Some(super::checked_id(&row.id))) else {
+            let Some(id) = problems.optional("identity", Some(super::candidate_id(&row.id))) else {
                 refusals = crate::Refusal::Refused;
                 continue;
             };
@@ -55,7 +63,7 @@ impl Candidates {
                             }),
                         )
                     }),
-                    gene: problems.fields("gene", row.gene).into_vec(),
+                    gene: problems.fields("gene", row.gene),
                     name: problems.source_field("name", row.name),
                     count: problems.field("pmids_count", row.pmids_count),
                 },
@@ -68,12 +76,11 @@ impl Candidates {
         }
     }
 }
+fetch! {
+use biomcp_fetch::Reply;
 impl Reply for Candidates {
     fn check(&self) -> Result<(), BadReply> {
-        if self.0.len() > 10_000 {
-            return Err(BadReply);
-        }
-        Ok(())
+        self.checked()
     }
 }
 #[derive(Deserialize)]
@@ -102,4 +109,5 @@ impl Reply for Publications {
     fn check(&self) -> Result<(), BadReply> {
         Ok(())
     }
+}
 }

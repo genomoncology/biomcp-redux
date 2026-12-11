@@ -257,7 +257,7 @@
       "type": "object"
     },
     "Reply_CivicCommonStatement": {
-      "description": "A common statement with CIViC's relationship between the listed therapies.",
+      "description": "A CIViC claim as a common statement, with CIViC's relationship between its therapies.",
       "properties": {
         "allele_origin": {
           "anyOf": [
@@ -411,7 +411,7 @@
               "type": "null"
             }
           ],
-          "description": "Original CIViC therapy relationship. COMBINATION means given together, SUBSTITUTES means each taken alone, and SEQUENTIAL means given in order."
+          "description": "CIViC's therapy relationship: COMBINATION means given together, SUBSTITUTES means each taken alone, and SEQUENTIAL means given in order."
         }
       },
       "required": [
@@ -420,34 +420,6 @@
         "classification",
         "attribution"
       ],
-      "type": "object"
-    },
-    "Reply_CivicCondition": {
-      "description": "Native disease fields remain independent when one value is malformed.",
-      "properties": {
-        "id": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Reply_Curie"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "Source DOID, without a disease-name conversion."
-        },
-        "label": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Reply_Text"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "Complete source disease name."
-        }
-      },
       "type": "object"
     },
     "Reply_CivicEvidenceLevel": {
@@ -519,21 +491,123 @@
       "type": "string"
     },
     "Reply_CivicFeatureType": {
-      "description": "Native CIViC feature type.",
-      "enum": [
-        "gene",
-        "fusion",
-        "factor",
-        "region"
-      ],
+      "description": "Native publisher vocabulary; new values are retained unchanged. Known values: gene; fusion; factor; region; ",
       "type": "string"
     },
     "Reply_CivicKind": {
       "description": "Native publisher vocabulary; new values are retained unchanged. Known values: DIAGNOSTIC; PROGNOSTIC; PREDICTIVE; PREDISPOSING; FUNCTIONAL; ONCOGENIC; ",
       "type": "string"
     },
+    "Reply_CivicMember": {
+      "description": "One CIViC variant in a profile, including variants on fusions, factors and regions.",
+      "properties": {
+        "feature": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_Text"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Name of the feature the variant is on, such as a gene or a fusion."
+        },
+        "feature_record": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_Curie"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "CIViC's identifier of that feature, distinct from the variant identifier."
+        },
+        "feature_type": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_CivicFeatureType"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Kind of feature CIViC states."
+        },
+        "hgvs_descriptions": {
+          "description": "Every HGVS description CIViC lists, unchanged and without choosing a transcript.",
+          "items": {
+            "$ref": "#/$defs/Reply_Text"
+          },
+          "type": "array"
+        },
+        "iscn_name": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_Text"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "ISCN name CIViC gives a region variant."
+        },
+        "label": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_Text"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Whole variant name as CIViC displays it."
+        },
+        "ncit_id": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_Text"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "NCI Thesaurus code CIViC gives a factor feature."
+        },
+        "record": {
+          "$ref": "#/$defs/Reply_PublisherRecord",
+          "description": "CIViC's variant identifier and link."
+        },
+        "reference_build": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_Text"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Genome build CIViC states for the variant's coordinates, as spelled, including builds no reader supports."
+        },
+        "subject": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_VariantRef"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The variant as a common reference, when its description supports one."
+        }
+      },
+      "required": [
+        "record"
+      ],
+      "type": "object"
+    },
     "Reply_CivicNativeClaim": {
-      "description": "Facts as supplied by CIViC.",
+      "description": "A CIViC claim's facts as CIViC gives them.",
       "properties": {
         "allele_origin": {
           "anyOf": [
@@ -544,14 +618,14 @@
               "type": "null"
             }
           ],
-          "description": "Native origin, when stated."
+          "description": "Variant origin CIViC states, such as somatic or germline."
         },
         "attribution": {
           "$ref": "#/$defs/Reply_Attribution",
-          "description": "Original source provenance."
+          "description": "The claim's provenance."
         },
         "citations": {
-          "description": "Native publication identities.",
+          "description": "PubMed identifiers the claim cites.",
           "items": {
             "$ref": "#/$defs/Reply_Pmid"
           },
@@ -566,18 +640,18 @@
               "type": "null"
             }
           ],
-          "description": "Native classification when its source text is nonempty; significance remains on the claim."
+          "description": "CIViC's significance as a label, when it is not empty."
         },
         "condition": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Reply_CivicCondition"
+              "$ref": "#/$defs/Reply_DiseaseConcept"
             },
             {
               "type": "null"
             }
           ],
-          "description": "Source disease context."
+          "description": "The claim's disease, with its Disease Ontology identifier and name read independently."
         },
         "strength": {
           "anyOf": [
@@ -588,10 +662,10 @@
               "type": "null"
             }
           ],
-          "description": "Native level, when present."
+          "description": "CIViC's evidence level, when stated."
         },
         "therapies": {
-          "description": "Native therapies in source order.",
+          "description": "The claim's therapies, in CIViC's order.",
           "items": {
             "$ref": "#/$defs/Reply_CivicTherapy"
           },
@@ -603,12 +677,72 @@
       ],
       "type": "object"
     },
+    "Reply_CivicProfile": {
+      "description": "One CIViC molecular profile with every member variant, without its claims.",
+      "properties": {
+        "compound": {
+          "description": "CIViC's complex-profile flag; false marks a profile of one variant.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "label": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_Text"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Whole profile name as CIViC displays it, including any logical expression."
+        },
+        "members": {
+          "description": "Every member variant, in CIViC's order; a compound profile keeps all of them.",
+          "items": {
+            "$ref": "#/$defs/Reply_CivicMember"
+          },
+          "type": "array"
+        },
+        "raw_name": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_Text"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "CIViC's raw expression, whose operands are variant identifiers."
+        },
+        "record": {
+          "$ref": "#/$defs/Reply_PublisherRecord",
+          "description": "CIViC's profile identifier and link."
+        },
+        "subject": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_VariantRef"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The variant or expression the profile names, when its members could be read as one."
+        }
+      },
+      "required": [
+        "record"
+      ],
+      "type": "object"
+    },
     "Reply_CivicSignificance": {
       "description": "Native publisher vocabulary; new values are retained unchanged. Known values: SENSITIVITYRESPONSE; RESISTANCE; BETTER_OUTCOME; POOR_OUTCOME; POSITIVE; NEGATIVE; NA; ADVERSE_RESPONSE; PATHOGENIC; LIKELY_PATHOGENIC; BENIGN; LIKELY_BENIGN; UNCERTAIN_SIGNIFICANCE; REDUCED_SENSITIVITY; GAIN_OF_FUNCTION; LOSS_OF_FUNCTION; UNALTERED_FUNCTION; NEOMORPHIC; UNKNOWN; DOMINANT_NEGATIVE; PREDISPOSITION; PROTECTIVENESS; ONCOGENICITY; LIKELY_ONCOGENIC; ONCOGENIC; ",
       "type": "string"
     },
     "Reply_CivicStatement": {
-      "description": "One CIViC claim with its native facts and common statement when available.",
+      "description": "One CIViC evidence item or assertion, with its common statement when one fits.",
       "properties": {
         "amp_level": {
           "anyOf": [
@@ -619,7 +753,7 @@
               "type": "null"
             }
           ],
-          "description": "Exact nullable native AMP value, including Not Applicable."
+          "description": "CIViC's AMP/ASCO/CAP level as spelled, including NA."
         },
         "direction": {
           "anyOf": [
@@ -630,7 +764,7 @@
               "type": "null"
             }
           ],
-          "description": "Original provider direction; disputes never implies the opposite effect."
+          "description": "CIViC's direction as spelled; DOES_NOT_SUPPORT never implies the opposite effect."
         },
         "kind": {
           "anyOf": [
@@ -641,7 +775,7 @@
               "type": "null"
             }
           ],
-          "description": "Source claim category, without a fallback proposition."
+          "description": "Evidence or assertion type CIViC states."
         },
         "native": {
           "anyOf": [
@@ -652,11 +786,11 @@
               "type": "null"
             }
           ],
-          "description": "Native claim facts when the common statement cannot represent the claim."
+          "description": "The claim's facts as CIViC gives them, when no common statement holds them."
         },
         "record": {
-          "$ref": "#/$defs/Reply_SourceRecord",
-          "description": "Native claim identity, retained even when no common proposition applies."
+          "$ref": "#/$defs/Reply_PublisherRecord",
+          "description": "CIViC's evidence or assertion identifier and link."
         },
         "significance": {
           "anyOf": [
@@ -667,7 +801,7 @@
               "type": "null"
             }
           ],
-          "description": "Original significance, including when the classification holds an AMP tier."
+          "description": "CIViC's significance."
         },
         "statement": {
           "anyOf": [
@@ -678,10 +812,10 @@
               "type": "null"
             }
           ],
-          "description": "Common source-attributed claim."
+          "description": "The claim as a common statement, when it fits one."
         },
         "statement_unmapped": {
-          "description": "Native claim cannot be represented by the common subject or proposition model.",
+          "description": "True when the claim fits no common subject or proposition, so only its CIViC facts are given.",
           "type": "boolean"
         },
         "status": {
@@ -693,7 +827,7 @@
               "type": "null"
             }
           ],
-          "description": "Native curation state, without implying that every row is accepted."
+          "description": "CIViC's curation status; a claim is not accepted unless it says so."
         },
         "therapy_interaction_type": {
           "anyOf": [
@@ -704,7 +838,7 @@
               "type": "null"
             }
           ],
-          "description": "Original CIViC relationship between therapies."
+          "description": "CIViC's relationship between the claim's therapies, such as COMBINATION, SUBSTITUTES or SEQUENTIAL."
         }
       },
       "required": [
@@ -717,7 +851,7 @@
       "type": "string"
     },
     "Reply_CivicTherapy": {
-      "description": "One native therapy member; a label does not imply a source identifier.",
+      "description": "One therapy a CIViC claim names; a name does not imply an identifier.",
       "properties": {
         "id": {
           "anyOf": [
@@ -728,7 +862,7 @@
               "type": "null"
             }
           ],
-          "description": "Native therapy identity when requested by this source route."
+          "description": "CIViC's therapy identifier, when given."
         },
         "label": {
           "anyOf": [
@@ -739,7 +873,7 @@
               "type": "null"
             }
           ],
-          "description": "Complete source therapy name."
+          "description": "Whole therapy name as CIViC gives it."
         }
       },
       "type": "object"
@@ -1266,6 +1400,27 @@
         "neutral"
       ]
     },
+    "Reply_DiseaseConcept": {
+      "description": "A disease identity whose label and identifier are supplied independently.",
+      "properties": {
+        "id": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_Curie"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Source-stated exact identifier."
+        },
+        "label": {
+          "$ref": "#/$defs/Reply_Text",
+          "description": "Display label of the concept referenced by the record, when supplied."
+        }
+      },
+      "type": "object"
+    },
     "Reply_DrugCivic": {
       "description": "Complete CIViC therapy/profile context with independent native claim continuations.",
       "properties": {
@@ -1312,7 +1467,7 @@
         "profile": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Reply_DrugCivicProfile"
+              "$ref": "#/$defs/Reply_CivicProfile"
             },
             {
               "type": "null"
@@ -1326,129 +1481,10 @@
             "$ref": "#/$defs/Reply_DrugHeader"
           },
           "type": "array"
-        },
-        "therapy_interaction_type": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Reply_Text"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "Native combination interaction label when supplied."
         }
       },
       "required": [
         "claim"
-      ],
-      "type": "object"
-    },
-    "Reply_DrugCivicMember": {
-      "description": "A drug claim member with its source-owned build, without altering variant responses.",
-      "properties": {
-        "feature": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Reply_Text"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "Native feature label, including fusion features."
-        },
-        "feature_record": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Reply_Curie"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "Native feature identifier, distinct from the variant identifier."
-        },
-        "feature_type": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Reply_CivicFeatureType"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "Native CIViC feature type."
-        },
-        "hgvs_descriptions": {
-          "description": "Every native notation, without selecting a transcript or repairing a spelling.",
-          "items": {
-            "$ref": "#/$defs/Reply_Text"
-          },
-          "type": "array"
-        },
-        "iscn_name": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Reply_Text"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "Native ISCN name for a Region variant, when stated."
-        },
-        "label": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Reply_Text"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "Whole source variant label."
-        },
-        "ncit_id": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Reply_Text"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "NCI Thesaurus identifier for a Factor, when stated."
-        },
-        "record": {
-          "$ref": "#/$defs/Reply_SourceRecord",
-          "description": "Native variant identity and link."
-        },
-        "reference_build": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Reply_Text"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "Native coordinates.referenceBuild spelling, including unsupported builds."
-        },
-        "subject": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Reply_VariantRef"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "Source-qualified subject when supported by the common model."
-        }
-      },
-      "required": [
-        "record"
       ],
       "type": "object"
     },
@@ -1469,66 +1505,6 @@
       },
       "required": [
         "page"
-      ],
-      "type": "object"
-    },
-    "Reply_DrugCivicProfile": {
-      "description": "Profile context embedded in a therapy claim, with no invented profile totals.",
-      "properties": {
-        "compound": {
-          "description": "Source complex-profile flag.",
-          "type": [
-            "boolean",
-            "null"
-          ]
-        },
-        "label": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Reply_Text"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "Complete source expression."
-        },
-        "members": {
-          "description": "Every source member, including members without a common-model subject.",
-          "items": {
-            "$ref": "#/$defs/Reply_DrugCivicMember"
-          },
-          "type": "array"
-        },
-        "raw_name": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Reply_Text"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "Exact source expression with native variant references."
-        },
-        "record": {
-          "$ref": "#/$defs/Reply_SourceRecord",
-          "description": "Native profile identity and link."
-        },
-        "subject": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Reply_VariantRef"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "Checked source profile subject, independent of an allele join or a clinical claim."
-        }
-      },
-      "required": [
-        "record"
       ],
       "type": "object"
     },
@@ -1753,7 +1729,7 @@
       "description": "One source candidate, without authorization, targets, label text or interactions.",
       "properties": {
         "application_numbers": {
-          "description": "The label's FDA application numbers, such as NDA216340, as openFDA states them; openFDA labels only.",
+          "description": "Regulator application numbers the record names, such as NDA216340, as the publisher spells them.",
           "items": {
             "$ref": "#/$defs/Reply_Text"
           },
@@ -1775,15 +1751,15 @@
               "type": "null"
             }
           ],
-          "description": "The label's effective date, as openFDA's `effective_time` states it; openFDA labels only."
+          "description": "Date the publisher states the record took effect, such as a label's effective time."
         },
         "id": {
           "$ref": "#/$defs/Reply_DrugId",
-          "description": "Published native identifier."
+          "description": "Identifier of the published drug record."
         },
         "identity_level": {
           "$ref": "#/$defs/Reply_DrugIdentityLevel",
-          "description": "Level established only by the endpoint or record type."
+          "description": "Level established by the endpoint or record type; unknown stays unknown."
         },
         "matched_name": {
           "anyOf": [
@@ -1802,7 +1778,7 @@
         },
         "name": {
           "$ref": "#/$defs/Reply_Text",
-          "description": "Original source display name."
+          "description": "Drug or product name as displayed by the publisher."
         },
         "name_resolution": {
           "anyOf": [
@@ -1816,7 +1792,7 @@
           "description": "Exact name choice, ranking rule and bounded alternative commands; omitted for native ID calls."
         },
         "route": {
-          "description": "The routes of administration openFDA states for the label, such as ORAL or TOPICAL;\nopenFDA label reads only.",
+          "description": "Routes of administration the record states, such as ORAL or TOPICAL, as published.",
           "items": {
             "$ref": "#/$defs/Reply_Text"
           },
@@ -1835,7 +1811,7 @@
               "type": "null"
             }
           ],
-          "description": "Native record type."
+          "description": "Publisher's category for this kind of drug record."
         },
         "url": {
           "anyOf": [
@@ -1846,7 +1822,7 @@
               "type": "null"
             }
           ],
-          "description": "Source record URL.",
+          "description": "Web address of the original drug record.",
           "format": "uri"
         },
         "version": {
@@ -1858,7 +1834,7 @@
               "type": "null"
             }
           ],
-          "description": "Native source revision, omitted when the source supplies none."
+          "description": "Revision of the record as the publisher numbers it, such as a label's SPL version."
         }
       },
       "required": [
@@ -2730,6 +2706,37 @@
         "position"
       ],
       "type": "object"
+    },
+    "Reply_PublisherRecord": {
+      "description": "A publisher's own entry for a thing: the identifier it assigns, the authority that issues it, and a link.",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Reply_Text",
+          "description": "Identifier the publisher assigns to the entry."
+        },
+        "namespace": {
+          "$ref": "#/$defs/Reply_IdentifierNamespace",
+          "description": "Issuing authority as written; the literal unknown means the publisher stated none."
+        },
+        "url": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_Text"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Link to the entry on the publisher's site.",
+          "format": "uri"
+        }
+      },
+      "required": [
+        "namespace",
+        "id"
+      ],
+      "type": "object",
+      "x-identifier": true
     },
     "Reply_Reason": {
       "description": "Why a source could not supply data.",
@@ -5126,7 +5133,7 @@
       "type": "string"
     }
   },
-  "$id": "biomcp.drug-civic/12",
+  "$id": "biomcp.drug-civic/13",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "description": "One versioned command response; schema identity comes only from its body type.\nJSON readers ignore unknown fields and unknown growable enum values within a major.",
   "properties": {
@@ -5203,7 +5210,7 @@
       "description": "Answer when available."
     },
     "schema": {
-      "const": "biomcp.drug-civic/12",
+      "const": "biomcp.drug-civic/13",
       "type": "string"
     },
     "sources": {

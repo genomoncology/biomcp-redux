@@ -17,7 +17,7 @@
         "/sources/0/state": "ok",
         "/result/file/state": "data",
         "/result/file/data/url": "https://www.biorxiv.org/content/biorxiv/early/2026/01/24/2026.01.22.701073.full.pdf",
-        "/result/file/data/status": "green"
+        "/result/file/data/status": "GREEN"
       },
       "max_bytes": 3000
     }

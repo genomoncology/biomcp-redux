@@ -46,15 +46,34 @@ struct Metadata {
     total_elements: usize,
     current_page: usize,
 }
-/// A set in DailyMed's current label listing.
+/// A set in DailyMed's current label listing, read only through these methods to compare it
+/// with an openFDA label.
 #[derive(Debug, Deserialize)]
-pub struct CurrentLabel {
+#[serde(transparent)]
+pub struct CurrentLabel(LabelRow);
+/// The listing row's fields, private to this adapter.
+#[derive(Debug, Deserialize)]
+struct LabelRow {
     /// The SPL set shared with openFDA.
-    pub setid: DrugId,
+    setid: DrugId,
     /// The version DailyMed currently lists.
-    pub spl_version: u32,
+    spl_version: u32,
     /// The publisher's full title, which typically starts with the brand and ingredient.
-    pub title: Text,
+    title: Text,
+}
+impl CurrentLabel {
+    /// The SPL set shared with openFDA.
+    pub fn setid(&self) -> &DrugId {
+        &self.0.setid
+    }
+    /// The version DailyMed currently lists.
+    pub fn spl_version(&self) -> u32 {
+        self.0.spl_version
+    }
+    /// The publisher's full title, which typically starts with the brand and ingredient.
+    pub fn title(&self) -> &Text {
+        &self.0.title
+    }
 }
 impl Reply for Listing {
     fn check(&self) -> Result<(), BadReply> {
@@ -87,7 +106,8 @@ pub fn current(
     let response = leg.call(&CURRENT, Input::Params(&args), Read::<Listing>::json())?;
     let listing = response.value;
     if let Filter::Set(id) = filter
-        && (listing.metadata.total_elements > 1 || listing.data.iter().any(|row| row.setid != *id))
+        && (listing.metadata.total_elements > 1
+            || listing.data.iter().any(|row| row.0.setid != *id))
     {
         return Err(biomcp_fetch::bad_reply(SPEC.source, Some(200)));
     }

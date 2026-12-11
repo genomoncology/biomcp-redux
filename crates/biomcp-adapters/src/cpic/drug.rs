@@ -19,13 +19,7 @@ impl Reply for Drugs {
 }
 
 /// One CPIC drug row: the name CPIC lists its pairs under, and its ClinPGx accession.
-#[derive(Debug, Clone, Deserialize)]
-pub struct CpicDrug {
-    /// CPIC's name for the drug, as its pair view lists it.
-    pub name: Box<str>,
-    /// The drug's ClinPGx accession, when CPIC records one.
-    pub clinpgxid: Option<ClinPgxAccession>,
-}
+pub use biodata::PgxDrugIdentity as CpicDrug;
 #[derive(Deserialize)]
 #[serde(transparent)]
 struct CpicDrugs(Vec<CpicDrug>);

@@ -28,16 +28,18 @@ fn native_header(
         matched_name: None,
         matched_sentence: None,
         currency_notice: None,
-        id: id.parse()?,
-        source: DrugSource::Opentargets,
-        name: field_text(&mut p.list, p.source, p.record.clone(), "name", name),
-        version: None,
-        effective_date: None,
-        application_numbers: Box::default(),
-        route: Box::default(),
-        identity_level: biodata::DrugIdentityLevel::Unknown,
-        r#type: Some("drug".parse()?),
-        url: Some(format!("https://platform.opentargets.org/drug/{id}").parse()?),
+        identity: biodata::DrugIdentity {
+            id: id.parse()?,
+            namespace: DrugSource::Opentargets.source().text(),
+            name: field_text(&mut p.list, p.source, p.record.clone(), "name", name),
+            version: None,
+            effective_date: None,
+            application_numbers: Box::default(),
+            route: Box::default(),
+            identity_level: biodata::DrugIdentityLevel::Unknown,
+            r#type: Some("drug".parse()?),
+            url: Some(format!("https://platform.opentargets.org/drug/{id}").parse()?),
+        },
     })
 }
 /// Preserve the source drug identity independently of its optional name.
@@ -212,16 +214,18 @@ pub fn indications(
         };
         values.push(DrugIndicationClaim {
             drug: drug.clone(),
-            indication: label,
-            disease_references: Box::new([disease]),
-            stage: stage.map(|value| DrugStage {
-                field: "maxClinicalStage".into(),
-                value: value.into(),
-            }),
-            references: Box::default(),
-            population: None,
-            combination: Box::default(),
             attribution: attribution(drug)?,
+            statement: biodata::DrugIndication {
+                indication: label,
+                disease_references: Box::new([disease]),
+                stage: stage.map(|value| DrugStage {
+                    field: "maxClinicalStage".into(),
+                    value: value.into(),
+                }),
+                references: Box::default(),
+                population: None,
+                combination: Box::default(),
+            },
         });
     }
     Ok(Mapped {
@@ -279,14 +283,16 @@ impl Drug {
 pub fn card(header: DrugHeader, fetched: Option<i64>) -> biomcp_types::DrugCard {
     biomcp_types::DrugCard {
         header,
-        alternate_names: Box::default(),
-        official_names: Box::default(),
+        details: biodata::DrugRecordDetails {
+            alternate_names: Box::default(),
+            official_names: Box::default(),
+            version: None,
+            updated: None,
+        },
         cross_references: Box::default(),
         parents: Box::default(),
         products: Box::default(),
         formulations: Box::default(),
-        version: None,
-        updated: None,
         retrieved: crate::drug_sources::received_date(fetched),
         available_sections: biomcp_types::DrugSource::Opentargets.sections().into(),
         next: Box::default(),

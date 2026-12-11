@@ -21,7 +21,7 @@ fn fields() -> Check {
         (
             None,
             None,
-            json!({"/result/items/0/key/namespace":"semantic-scholar"}),
+            json!({"/result/items/0/key/semantic_scholar_id":"0123456789abcdef0123456789abcdef01234567"}),
         ),
         (
             Some(json!([])),

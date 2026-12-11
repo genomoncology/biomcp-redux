@@ -1,14 +1,18 @@
 //! Exact LitVar2 candidate selection and source-ordered publication identifiers.
+use biodata::Text;
+use biomcp_decode::BadReply;
+use biomcp_types::LitVarCandidate;
+mod raw;
+use raw::Candidates;
+fetch! {
 use crate::quotas;
-use biodata::{Pmid, Text};
+use biodata::Pmid;
 use biomcp_fetch::{Input, Read};
-
 use biomcp_fetch::{
     Arg, Endpoint, Freshness, InputError, KeyUse, Leg, PathSegment, RequestError, SourceSpec,
 };
-use biomcp_types::{LitVarCandidate, Source};
-mod raw;
-use raw::{Candidates, Publications};
+use biomcp_types::Source;
+use raw::Publications;
 use std::time::Duration;
 /// Public NCBI LitVar2 policy, independent of E-utilities credentials.
 pub static SPEC: SourceSpec = SourceSpec {
@@ -30,8 +34,6 @@ pub(crate) const AUTOCOMPLETE: Endpoint =
     SPEC.get("/variant/autocomplete/").fresh(Freshness::Days(1));
 /// Maximum number of publication IDs kept in the source's order.
 pub const PUBLICATION_LIMIT: usize = 9_999;
-/// Maximum number of disambiguation candidates shown.
-pub const CANDIDATE_LIMIT: usize = 5;
 const PUBLICATIONS: Endpoint = SPEC.get("/variant/get").fresh(Freshness::Days(1));
 /// Exact source identity retained between autocomplete and publications.
 #[derive(Debug)]
@@ -196,6 +198,16 @@ pub fn publications(leg: &Leg<'_>, selected: Variant) -> Result<Search, RequestE
         problems: problems.list,
     })
 }
+fn checked_id(value: &str) -> Result<Text, InputError> {
+    if !is_native_id(value) {
+        return Err(InputError::Path);
+    }
+    PathSegment::new(value)?;
+    Text::new(value).map_err(|_| InputError::Path)
+}
+}
+/// Maximum number of disambiguation candidates shown.
+pub const CANDIDATE_LIMIT: usize = 5;
 /// One autocomplete row with the source identity needed to select it.
 #[derive(Debug)]
 pub struct Candidate {
@@ -205,6 +217,18 @@ pub struct Candidate {
     pub details: LitVarCandidate,
 }
 
+/// Turn a saved LitVar2 autocomplete reply into its BioData variant candidates, in provider
+/// order, with no network; a row without a readable LitVar ID is left out, as BioMCP's search does.
+pub fn to_candidates(reply: &[u8]) -> Result<Vec<LitVarCandidate>, crate::ConvertError> {
+    let candidates: Candidates = crate::convert::json(reply)?;
+    candidates.checked()?;
+    Ok(candidates
+        .mapped()
+        .value
+        .into_iter()
+        .map(|candidate| candidate.details)
+        .collect())
+}
 /// Recognize an explicit LitVar record selector.
 pub fn is_native_id(value: &str) -> bool {
     value
@@ -212,12 +236,16 @@ pub fn is_native_id(value: &str) -> bool {
         .is_some_and(|suffix| !suffix.is_empty() && suffix.trim_end() == suffix)
 }
 
-fn checked_id(value: &str) -> Result<Text, InputError> {
-    if !is_native_id(value) {
-        return Err(InputError::Path);
+/// A LitVar record ID, `litvar@` and a non-empty suffix; a fetch also requires one path segment.
+fn candidate_id(value: &str) -> Result<Text, BadReply> {
+    #[cfg(feature = "fetch")]
+    return checked_id(value).map_err(|_| BadReply);
+    #[cfg(not(feature = "fetch"))]
+    if is_native_id(value) {
+        Text::new(value).map_err(|_| BadReply)
+    } else {
+        Err(BadReply)
     }
-    PathSegment::new(value)?;
-    Text::new(value).map_err(|_| InputError::Path)
 }
 
 /// Recognize the exact rsID spelling accepted by variant lookup.
@@ -230,5 +258,7 @@ pub fn is_rsid(value: &str) -> bool {
         })
 }
 
+fetch! {
 /// Complete source policy and command declaration.
 pub(crate) mod decl;
+}

@@ -4,7 +4,7 @@ use biodata::{NcbiGeneId, Text};
 
 use biomcp_adapters::{litsense, pubtator};
 use biomcp_fetch::Deadline;
-use biomcp_types::{ArticleItem, ArticleKey, ArticleSearch, ArticleSource, ResolvedSearch, Source};
+use biomcp_types::{ArticleItem, ArticleSearch, ArticleSource, ResolvedSearch, Source};
 /// Literal gene input and words remain separate from HGNC's resolved entity join.
 pub(super) fn litsense<'a>(
     cx: &Ctx<'a>,
@@ -90,7 +90,7 @@ pub(super) fn pubtator<'a>(
                 .map(|id| ArticleItem {
                     text_withheld: None,
                     context_license: None,
-                    key: Some(ArticleKey::Pubmed(id)),
+                    key: biomcp_types::pubmed_key(id),
                     pmid: Some(id),
                     found_by: Default::default(),
                     cited_by: None,

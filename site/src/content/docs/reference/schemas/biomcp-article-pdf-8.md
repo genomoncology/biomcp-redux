@@ -1,18 +1,18 @@
 ---
-title: Reply of biomcp article pdf (biomcp.article-pdf/7)
+title: Reply of biomcp article pdf (biomcp.article-pdf/8)
 description: "The JSON reply BioMCP 1.0.0 prints for biomcp article pdf: the
-  fields of schema biomcp.article-pdf/7."
-goal: "Parse the biomcp.article-pdf/7 reply: see what each field means."
+  fields of schema biomcp.article-pdf/8."
+goal: "Parse the biomcp.article-pdf/8 reply: see what each field means."
 reader: A developer or agent parsing BioMCP JSON
 sidebar:
-  label: biomcp.article-pdf/7
+  label: biomcp.article-pdf/8
 kind: reference
-verified: 2026-12-04
+verified: 2026-12-11
 ---
 
-BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp article pdf`](/reference/commands/article-pdf/) replies with `schema` set to `biomcp.article-pdf/7`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
+BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp article pdf`](/reference/commands/article-pdf/) replies with `schema` set to `biomcp.article-pdf/8`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
 
-`biomcp schema biomcp.article-pdf/7` prints the full JSON Schema.
+`biomcp schema biomcp.article-pdf/8` prints the full JSON Schema.
 
 ## Fields
 
@@ -52,12 +52,14 @@ Receipt for one file explicitly saved by the caller.
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `bytes` | integer (uint64) | Number of saved bytes. |
-| `license` | [Reply_License](/reference/schemas/types/#reply_license) | Normalized license; other grants no reuse rights. |
-| `license_terms` | [Reply_Text](/reference/schemas/types/#reply_text) or null | What `license` allows, in plain words from the Creative Commons deed or PMC's Copyright Notice. Optional. |
+| `disclaimer` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Text describing caveats on the PDF or its availability. Optional. |
+| `license` | [Reply_Text](/reference/schemas/types/#reply_text) or null | License label supplied for the PDF. Optional. |
+| `license_terms` | [Reply_Text](/reference/schemas/types/#reply_text) or null | What `recognized_license` allows, in plain words from its Creative Commons deed; when none is recognized, that free to read is not free to reuse. Optional. |
 | `path` | [Reply_Text](/reference/schemas/types/#reply_text) | Absolute destination path. |
+| `recognized_license` | [Reply_License](/reference/schemas/types/#reply_license) or null | The license BioMCP recognizes in `license`; absent when the label is missing or one it<br />does not recognize, which grants no reuse rights. Optional. |
 | `sha256` | [Reply_Text](/reference/schemas/types/#reply_text) | SHA-256 of the saved file. |
-| `status` | [Reply_OpenAccessStatus](/reference/schemas/types/#reply_openaccessstatus) | Source access status. |
-| `url` | [Reply_Text](/reference/schemas/types/#reply_text) | Source publisher URL. |
+| `status` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Access category for the PDF as recorded by Semantic Scholar. Optional. |
+| `url` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Web address for the paper's PDF. Optional. |
 
 ### Reply_Section_PdfSaved
 

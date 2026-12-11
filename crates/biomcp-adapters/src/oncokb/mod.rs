@@ -4,9 +4,9 @@ mod narrative;
 use crate::mapped::push_problem;
 use crate::mapped::record as record_text;
 mod raw;
-pub mod variant;
+mod variant;
 mod variant_groups;
-pub mod variant_map;
+mod variant_map;
 mod variant_map_support;
 use crate::{Mapped, quotas};
 use biodata::{GeneSymbol, NcbiGeneId, Text};
@@ -124,3 +124,17 @@ pub fn version(leg: &Leg<'_>) -> Result<Mapped<Option<Text>>, RequestError> {
 
 /// Complete source policy and command declaration.
 pub(crate) mod decl;
+
+pub use variant_map::to_variant;
+
+/// Read OncoKB's annotation of one genomic variant on `build` in `tumor_type`, and map it.
+/// A reply whose echoed query differs from the request never enters the reply cache.
+pub fn variant_annotation(
+    leg: &Leg<'_>,
+    hgvsg: &str,
+    build: biodata::Build,
+    tumor_type: &Text,
+) -> Result<Mapped<biomcp_types::VariantOncokb>, RequestError> {
+    variant::annotation(leg, hgvsg, build, tumor_type.as_str())
+        .map(|row| variant_map::records(row, tumor_type.clone()))
+}

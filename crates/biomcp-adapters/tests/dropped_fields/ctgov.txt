@@ -9,15 +9,11 @@
 /derivedSection/interventionBrowseModule/meshes/*/term
 /derivedSection/miscInfoModule
 /derivedSection/miscInfoModule/versionHolder
-/hasResults
-/protocolSection/designModule/designInfo
 /protocolSection/designModule/designInfo/allocation
 /protocolSection/designModule/designInfo/interventionModel
 /protocolSection/designModule/designInfo/maskingInfo
 /protocolSection/designModule/designInfo/maskingInfo/masking
-/protocolSection/designModule/designInfo/primaryPurpose
 /protocolSection/eligibilityModule/stdAges
-/protocolSection/identificationModule/officialTitle
 /protocolSection/identificationModule/organization
 /protocolSection/identificationModule/organization/class
 /protocolSection/identificationModule/organization/fullName

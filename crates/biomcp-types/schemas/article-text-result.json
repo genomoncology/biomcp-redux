@@ -1255,8 +1255,11 @@
           "description": "Bucket license."
         },
         "manuscript": {
-          "description": "Author manuscript flag.",
-          "type": "boolean"
+          "description": "Whether the record holds the author's accepted manuscript.",
+          "type": [
+            "boolean",
+            "null"
+          ]
         },
         "markdown": {
           "anyOf": [
@@ -1279,10 +1282,13 @@
           ]
         },
         "processing_version": {
-          "description": "Selected processing version.",
+          "description": "The record's processing version, which orders PMC's reprocessing and is not a\npublication date.",
           "format": "uint32",
           "minimum": 0,
-          "type": "integer"
+          "type": [
+            "integer",
+            "null"
+          ]
         },
         "saved": {
           "anyOf": [
@@ -1381,7 +1387,7 @@
       "type": "object"
     }
   },
-  "$id": "biomcp.article-text/8",
+  "$id": "biomcp.article-text/9",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "description": "One versioned command response; schema identity comes only from its body type.\nJSON readers ignore unknown fields and unknown growable enum values within a major.",
   "properties": {
@@ -1458,7 +1464,7 @@
       "description": "Answer when available."
     },
     "schema": {
-      "const": "biomcp.article-text/8",
+      "const": "biomcp.article-text/9",
       "type": "string"
     },
     "sources": {

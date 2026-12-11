@@ -1976,24 +1976,24 @@
       "type": "string"
     },
     "Reply_TrialAdverseEvents": {
-      "description": "Native event reporting scope, repeated nowhere else.",
+      "description": "How the trial collected adverse events, stated once for all event records.",
       "properties": {
         "description": {
-          "description": "Native `description` field.",
+          "description": "Registry description of how adverse events were defined or collected.",
           "type": [
             "string",
             "null"
           ]
         },
         "frequencyThreshold": {
-          "description": "Native `frequency_threshold` field.",
+          "description": "Frequency in percent above which other adverse events were reported, as written.",
           "type": [
             "string",
             "null"
           ]
         },
         "timeFrame": {
-          "description": "Native `time_frame` field.",
+          "description": "Period over which adverse events were collected, in the registry's words.",
           "type": [
             "string",
             "null"
@@ -2076,6 +2076,13 @@
             "string",
             "null"
           ]
+        },
+        "unlisted_kind": {
+          "description": "Registry arm category outside the published list, kept as published while kind stays\nempty.",
+          "type": [
+            "string",
+            "null"
+          ]
         }
       },
       "type": "object"
@@ -2132,24 +2139,24 @@
       ]
     },
     "Reply_TrialBaseline": {
-      "description": "Native baseline population; groups and measures follow as their own records.",
+      "description": "Baseline analysis population; its groups and measures are records of their own.",
       "properties": {
         "denoms": {
-          "description": "Native `denoms` field.",
+          "description": "Number analyzed at baseline in each group, by unit.",
           "items": {
             "$ref": "#/$defs/Reply_TrialResultDenominator"
           },
           "type": "array"
         },
         "populationDescription": {
-          "description": "Native `population_description` field.",
+          "description": "Who was analyzed at baseline, in the registry's words.",
           "type": [
             "string",
             "null"
           ]
         },
         "typeUnitsAnalyzed": {
-          "description": "Native `type_units_analyzed` field.",
+          "description": "Units analyzed when they are not participants, such as eyes or lesions.",
           "type": [
             "string",
             "null"
@@ -2159,73 +2166,73 @@
       "type": "object"
     },
     "Reply_TrialBaselineMeasure": {
-      "description": "One native baseline characteristic; values are never recomputed.",
+      "description": "One baseline characteristic, such as age or sex, with its values by group; values are\nnever recomputed.",
       "properties": {
         "calculatePct": {
-          "description": "Native `calculate_pct` field.",
+          "description": "Whether the registry asks for percentages to be shown beside counts.",
           "type": [
             "boolean",
             "null"
           ]
         },
         "classes": {
-          "description": "Native `classes` field.",
+          "description": "Rows of reported values, each with its own categories.",
           "items": {
             "$ref": "#/$defs/Reply_TrialResultClass"
           },
           "type": "array"
         },
         "denomUnitsSelected": {
-          "description": "Native `denom_units_selected` field.",
+          "description": "Unit the registry selected for this characteristic's denominators.",
           "type": [
             "string",
             "null"
           ]
         },
         "denoms": {
-          "description": "Native `denoms` field.",
+          "description": "Number analyzed in each group for this characteristic, by unit.",
           "items": {
             "$ref": "#/$defs/Reply_TrialResultDenominator"
           },
           "type": "array"
         },
         "description": {
-          "description": "Native `description` field.",
+          "description": "Registry description of the characteristic.",
           "type": [
             "string",
             "null"
           ]
         },
         "dispersionType": {
-          "description": "Native `dispersion_type` field.",
+          "description": "Kind of spread reported with the values, such as a standard deviation.",
           "type": [
             "string",
             "null"
           ]
         },
         "paramType": {
-          "description": "Native `param_type` field.",
+          "description": "Kind of value reported, such as a count, a mean or a median.",
           "type": [
             "string",
             "null"
           ]
         },
         "populationDescription": {
-          "description": "Native `population_description` field.",
+          "description": "Who was analyzed for this characteristic, when it differs from the baseline\npopulation.",
           "type": [
             "string",
             "null"
           ]
         },
         "title": {
-          "description": "Native `title` field.",
+          "description": "Title of the characteristic.",
           "type": [
             "string",
             "null"
           ]
         },
         "unitOfMeasure": {
-          "description": "Native `unit_of_measure` field.",
+          "description": "Unit of the reported values.",
           "type": [
             "string",
             "null"
@@ -2461,7 +2468,14 @@
               "type": "null"
             }
           ],
-          "description": "Source qualifier, absent only if the registry omitted it."
+          "description": "Source qualifier, absent if the registry omitted it or gave another one."
+        },
+        "unlisted_kind": {
+          "description": "Registry qualifier that is neither actual nor estimated, kept as published while kind\nstays empty.",
+          "type": [
+            "string",
+            "null"
+          ]
         }
       },
       "required": [
@@ -2647,8 +2661,15 @@
           "description": "Checked request for the next intact fragment, absent when complete."
         },
         "criteria": {
-          "description": "Exact original text fragment, including whitespace; absent when structured criteria replace it.",
-          "type": "string"
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_Markdown"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Original criteria text without heading interpretation."
         },
         "criterion_continues": {
           "default": false,
@@ -2666,7 +2687,7 @@
           ]
         },
         "healthy_volunteers": {
-          "description": "Source healthy-volunteer field.",
+          "description": "Registry healthy volunteer flag.",
           "type": [
             "boolean",
             "null"
@@ -2691,7 +2712,7 @@
               "type": "null"
             }
           ],
-          "description": "Study-wide source maximum age."
+          "description": "Registry maximum age."
         },
         "minimum_age": {
           "anyOf": [
@@ -2702,7 +2723,7 @@
               "type": "null"
             }
           ],
-          "description": "Study-wide source minimum age."
+          "description": "Registry minimum age."
         },
         "not_split": {
           "description": "Why the text is not split: it lacks one of the two headings or has another line ending in \"criteria:\", so `criteria` holds it whole.",
@@ -2733,13 +2754,20 @@
               "type": "null"
             }
           ],
-          "description": "Source sex field."
+          "description": "Registry sex restriction."
         },
         "total_characters": {
           "description": "Complete original text length in Unicode scalar values.",
           "format": "uint32",
           "minimum": 0,
           "type": "integer"
+        },
+        "unlisted_sex": {
+          "description": "Registry sex restriction outside ALL, FEMALE and MALE, kept as published while sex\nstays empty.",
+          "type": [
+            "string",
+            "null"
+          ]
         }
       },
       "required": [
@@ -2749,10 +2777,10 @@
       "type": "object"
     },
     "Reply_TrialEnrollment": {
-      "description": "Registry enrollment count with the registry's own qualifier; never a derived number.",
+      "description": "Registered enrollment with the registry's own actual or estimated qualifier; never a\nderived number.",
       "properties": {
         "count": {
-          "description": "Participants enrolled or planned, as registered.",
+          "description": "Participants enrolled, or expected to enroll when estimated, as registered.",
           "format": "uint64",
           "minimum": 0,
           "type": "integer"
@@ -2767,6 +2795,13 @@
             }
           ],
           "description": "The registry's actual or estimated qualifier, the same pair it uses for dates."
+        },
+        "unlisted_kind": {
+          "description": "Registry qualifier that is neither actual nor estimated, kept as published while kind\nstays empty.",
+          "type": [
+            "string",
+            "null"
+          ]
         }
       },
       "required": [
@@ -2775,45 +2810,45 @@
       "type": "object"
     },
     "Reply_TrialEvent": {
-      "description": "Native event term and its group statistics.",
+      "description": "One adverse-event term with its statistics by group.",
       "properties": {
         "assessmentType": {
-          "description": "Native `assessment_type` field.",
+          "description": "Whether the events were collected systematically or not.",
           "type": [
             "string",
             "null"
           ]
         },
         "notes": {
-          "description": "Native `notes` field.",
+          "description": "Registry note on the term.",
           "type": [
             "string",
             "null"
           ]
         },
         "organSystem": {
-          "description": "Native `organ_system` field.",
+          "description": "Organ system the registry files the term under.",
           "type": [
             "string",
             "null"
           ]
         },
         "sourceVocabulary": {
-          "description": "Native `source_vocabulary` field.",
+          "description": "Vocabulary the term comes from, such as a MedDRA version.",
           "type": [
             "string",
             "null"
           ]
         },
         "stats": {
-          "description": "Native `stats` field.",
+          "description": "Statistics for each group.",
           "items": {
             "$ref": "#/$defs/Reply_TrialEventStats"
           },
           "type": "array"
         },
         "term": {
-          "description": "Native `term` field.",
+          "description": "Adverse-event term, as written.",
           "type": [
             "string",
             "null"
@@ -2823,10 +2858,10 @@
       "type": "object"
     },
     "Reply_TrialEventGroup": {
-      "description": "Native event group and source counts; no rates are derived.",
+      "description": "One adverse-event group with the counts the registry reports for it; no rates are\nderived.",
       "properties": {
         "deathsNumAffected": {
-          "description": "Native `deaths_num_affected` field.",
+          "description": "Participants in the group who died, as reported.",
           "format": "uint64",
           "minimum": 0,
           "type": [
@@ -2835,7 +2870,7 @@
           ]
         },
         "deathsNumAtRisk": {
-          "description": "Native `deaths_num_at_risk` field.",
+          "description": "Participants in the group at risk of death, as reported.",
           "format": "uint64",
           "minimum": 0,
           "type": [
@@ -2844,21 +2879,21 @@
           ]
         },
         "description": {
-          "description": "Native `description` field.",
+          "description": "Registry description of the group.",
           "type": [
             "string",
             "null"
           ]
         },
         "id": {
-          "description": "Native `id` field.",
+          "description": "Registry group ID, such as EG000, that event statistics refer to.",
           "type": [
             "string",
             "null"
           ]
         },
         "otherNumAffected": {
-          "description": "Native `other_num_affected` field.",
+          "description": "Participants in the group with another adverse event, as reported.",
           "format": "uint64",
           "minimum": 0,
           "type": [
@@ -2867,7 +2902,7 @@
           ]
         },
         "otherNumAtRisk": {
-          "description": "Native `other_num_at_risk` field.",
+          "description": "Participants in the group at risk of another adverse event, as reported.",
           "format": "uint64",
           "minimum": 0,
           "type": [
@@ -2876,7 +2911,7 @@
           ]
         },
         "seriousNumAffected": {
-          "description": "Native `serious_num_affected` field.",
+          "description": "Participants in the group with a serious adverse event, as reported.",
           "format": "uint64",
           "minimum": 0,
           "type": [
@@ -2885,7 +2920,7 @@
           ]
         },
         "seriousNumAtRisk": {
-          "description": "Native `serious_num_at_risk` field.",
+          "description": "Participants in the group at risk of a serious adverse event, as reported.",
           "format": "uint64",
           "minimum": 0,
           "type": [
@@ -2894,7 +2929,7 @@
           ]
         },
         "title": {
-          "description": "Native `title` field.",
+          "description": "Title of the group.",
           "type": [
             "string",
             "null"
@@ -2904,17 +2939,17 @@
       "type": "object"
     },
     "Reply_TrialEventStats": {
-      "description": "Native adverse-event group statistics.",
+      "description": "One group's counts for an adverse-event term, as reported.",
       "properties": {
         "groupId": {
-          "description": "Native `group_id` field.",
+          "description": "Registry group ID the counts belong to.",
           "type": [
             "string",
             "null"
           ]
         },
         "numAffected": {
-          "description": "Native `num_affected` field.",
+          "description": "Participants in the group with the event.",
           "format": "uint64",
           "minimum": 0,
           "type": [
@@ -2923,7 +2958,7 @@
           ]
         },
         "numAtRisk": {
-          "description": "Native `num_at_risk` field.",
+          "description": "Participants in the group at risk of the event.",
           "format": "uint64",
           "minimum": 0,
           "type": [
@@ -2932,7 +2967,7 @@
           ]
         },
         "numEvents": {
-          "description": "Native `num_events` field.",
+          "description": "Number of events in the group.",
           "format": "uint64",
           "minimum": 0,
           "type": [
@@ -2944,31 +2979,31 @@
       "type": "object"
     },
     "Reply_TrialFlowAchievement": {
-      "description": "Reported participants reaching a milestone in one flow group.",
+      "description": "Participants reaching a milestone in one flow group, as reported.",
       "properties": {
         "comment": {
-          "description": "Native `comment` field.",
+          "description": "Registry note on the count.",
           "type": [
             "string",
             "null"
           ]
         },
         "groupId": {
-          "description": "Native `group_id` field.",
+          "description": "Registry group ID the count belongs to.",
           "type": [
             "string",
             "null"
           ]
         },
         "numSubjects": {
-          "description": "Native `num_subjects` field.",
+          "description": "Participants reaching the milestone, as written.",
           "type": [
             "string",
             "null"
           ]
         },
         "numUnits": {
-          "description": "Native `num_units` field.",
+          "description": "Units reaching the milestone when units are not participants, as written.",
           "type": [
             "string",
             "null"
@@ -2978,24 +3013,24 @@
       "type": "object"
     },
     "Reply_TrialFlowDrop": {
-      "description": "Native reason participants did not complete a period.",
+      "description": "One reason participants did not complete a flow period.",
       "properties": {
         "comment": {
-          "description": "Native `comment` field.",
+          "description": "Registry note on the reason.",
           "type": [
             "string",
             "null"
           ]
         },
         "reasons": {
-          "description": "Native `reasons` field.",
+          "description": "Participants leaving for this reason in each group.",
           "items": {
             "$ref": "#/$defs/Reply_TrialFlowReason"
           },
           "type": "array"
         },
         "type": {
-          "description": "Native `type` field.",
+          "description": "Reason, such as Withdrawal by Subject, as written.",
           "type": [
             "string",
             "null"
@@ -3005,24 +3040,24 @@
       "type": "object"
     },
     "Reply_TrialFlowMilestone": {
-      "description": "Native milestone such as STARTED, COMPLETED or NOT COMPLETED.",
+      "description": "One milestone of a flow period, such as STARTED, COMPLETED or NOT COMPLETED.",
       "properties": {
         "achievements": {
-          "description": "Native `achievements` field.",
+          "description": "Participants reaching the milestone in each group.",
           "items": {
             "$ref": "#/$defs/Reply_TrialFlowAchievement"
           },
           "type": "array"
         },
         "comment": {
-          "description": "Native `comment` field.",
+          "description": "Registry note on the milestone.",
           "type": [
             "string",
             "null"
           ]
         },
         "type": {
-          "description": "Native `type` field.",
+          "description": "Milestone name, as written.",
           "type": [
             "string",
             "null"
@@ -3032,24 +3067,24 @@
       "type": "object"
     },
     "Reply_TrialFlowPeriod": {
-      "description": "One native flow period; counts are never summed or subtracted.",
+      "description": "One participant-flow period; counts are never summed or subtracted.",
       "properties": {
         "dropWithdraws": {
-          "description": "Native `drop_withdraws` field.",
+          "description": "Reasons participants did not complete the period.",
           "items": {
             "$ref": "#/$defs/Reply_TrialFlowDrop"
           },
           "type": "array"
         },
         "milestones": {
-          "description": "Native `milestones` field.",
+          "description": "Milestones of the period, such as started and completed.",
           "items": {
             "$ref": "#/$defs/Reply_TrialFlowMilestone"
           },
           "type": "array"
         },
         "title": {
-          "description": "Native `title` field.",
+          "description": "Title of the period, such as Overall Study.",
           "type": [
             "string",
             "null"
@@ -3059,24 +3094,24 @@
       "type": "object"
     },
     "Reply_TrialFlowReason": {
-      "description": "Reported participants leaving for one reason in one flow group.",
+      "description": "Participants leaving for one reason in one flow group, as reported.",
       "properties": {
         "comment": {
-          "description": "Native `comment` field.",
+          "description": "Registry note on the count.",
           "type": [
             "string",
             "null"
           ]
         },
         "groupId": {
-          "description": "Native `group_id` field.",
+          "description": "Registry group ID the count belongs to.",
           "type": [
             "string",
             "null"
           ]
         },
         "numSubjects": {
-          "description": "Native `num_subjects` field.",
+          "description": "Participants leaving for the reason, as written.",
           "type": [
             "string",
             "null"
@@ -3230,6 +3265,13 @@
             "type": "string"
           },
           "type": "array"
+        },
+        "unlisted_kind": {
+          "description": "Registry intervention category outside the published list, kept as published while kind\nstays empty.",
+          "type": [
+            "string",
+            "null"
+          ]
         }
       },
       "type": "object"
@@ -3447,24 +3489,24 @@
       "type": "string"
     },
     "Reply_TrialParticipantFlow": {
-      "description": "Native participant-flow notes; arms and periods follow as their own records.",
+      "description": "Participant-flow notes; the flow's groups and periods are records of their own.",
       "properties": {
         "preAssignmentDetails": {
-          "description": "Native `pre_assignment_details` field.",
+          "description": "What happened between enrollment and assignment to a group, in the registry's words.",
           "type": [
             "string",
             "null"
           ]
         },
         "recruitmentDetails": {
-          "description": "Native `recruitment_details` field.",
+          "description": "Where and when participants were recruited, in the registry's words.",
           "type": [
             "string",
             "null"
           ]
         },
         "typeUnitsAnalyzed": {
-          "description": "Native `type_units_analyzed` field.",
+          "description": "Units counted when they are not participants, such as eyes or lesions.",
           "type": [
             "string",
             "null"
@@ -3474,8 +3516,15 @@
       "type": "object"
     },
     "Reply_TrialPostedCard": {
-      "description": "Original trial card plus the posted results date from the same record.",
+      "description": "The registry protocol card, with its enrollment, stop reason and results date.",
       "properties": {
+        "acronym": {
+          "description": "Short name or acronym the registry lists for the study.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
         "brief_summary": {
           "anyOf": [
             {
@@ -3514,7 +3563,14 @@
               "type": "null"
             }
           ],
-          "description": "Registry enrollment, absent when the record carries no usable count."
+          "description": "Registered enrollment, absent when the record carries no usable count."
+        },
+        "has_results": {
+          "description": "Whether the registry says results have been posted, absent when the record carries\nno flag.",
+          "type": [
+            "boolean",
+            "null"
+          ]
         },
         "id": {
           "$ref": "#/$defs/Reply_Identifier_Text",
@@ -3531,6 +3587,13 @@
           "description": "Secondary IDs are on the full card. Run `biomcp get trial <NCT ID>` with no section\narguments, using the canonical NCT ID from this card's `id.id`.",
           "type": [
             "boolean",
+            "null"
+          ]
+        },
+        "official_title": {
+          "description": "Official protocol title the registry lists.",
+          "type": [
+            "string",
             "null"
           ]
         },
@@ -3552,6 +3615,13 @@
           ],
           "description": "Source primary completion date, when present."
         },
+        "primary_purpose": {
+          "description": "Primary purpose of the study as the registry spells it, such as TREATMENT.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
         "results_first_posted": {
           "anyOf": [
             {
@@ -3561,7 +3631,7 @@
               "type": "null"
             }
           ],
-          "description": "First public posting date, distinct from submission and update dates."
+          "description": "Date results were first posted publicly, distinct from submission and update dates."
         },
         "secondary_ids": {
           "description": "Additional identifiers in source order. An empty list records that the source\ngave none. An absent field means the identifiers were omitted or unavailable.",
@@ -3634,6 +3704,13 @@
           ],
           "description": "Qualifier attached to the posted update date when the registry supplies one."
         },
+        "updated_unlisted_kind": {
+          "description": "Update-date qualifier that is neither actual nor estimated, kept as published while\nupdated_kind stays empty.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
         "url": {
           "description": "Canonical publisher record URL, when available.",
           "format": "uri",
@@ -3643,7 +3720,7 @@
           ]
         },
         "why_stopped": {
-          "description": "Registry's own reason the study stopped early, absent when it gives none.",
+          "description": "The registry's own reason the study stopped early, absent when it gives none.",
           "type": [
             "string",
             "null"
@@ -3656,115 +3733,115 @@
       "type": "object"
     },
     "Reply_TrialPostedOutcome": {
-      "description": "Posted outcome measure.",
+      "description": "One posted outcome measure with its groups, denominators, values and analyses.",
       "properties": {
         "analyses": {
-          "description": "Native `analyses` field.",
+          "description": "Statistical analyses posted for this measure.",
           "items": {
             "$ref": "#/$defs/Reply_TrialResultAnalysis"
           },
           "type": "array"
         },
         "calculatePct": {
-          "description": "Native `calculate_pct` field.",
+          "description": "Whether the registry asks for percentages to be shown beside counts.",
           "type": [
             "boolean",
             "null"
           ]
         },
         "classes": {
-          "description": "Native `classes` field.",
+          "description": "Rows of reported values, each with its own categories.",
           "items": {
             "$ref": "#/$defs/Reply_TrialResultClass"
           },
           "type": "array"
         },
         "denomUnits": {
-          "description": "Native `denom_units` field.",
+          "description": "Unit of the denominators, such as participants.",
           "type": [
             "string",
             "null"
           ]
         },
         "denoms": {
-          "description": "Native `denoms` field.",
+          "description": "Number analyzed in each group, by unit.",
           "items": {
             "$ref": "#/$defs/Reply_TrialResultDenominator"
           },
           "type": "array"
         },
         "description": {
-          "description": "Native `description` field.",
+          "description": "Registry description of what the measure is and how it was assessed.",
           "type": [
             "string",
             "null"
           ]
         },
         "dispersionType": {
-          "description": "Native `dispersion_type` field.",
+          "description": "Kind of spread reported with the values, such as a standard deviation or a confidence\ninterval.",
           "type": [
             "string",
             "null"
           ]
         },
         "groups": {
-          "description": "Native `groups` field.",
+          "description": "Groups compared in this measure.",
           "items": {
             "$ref": "#/$defs/Reply_TrialResultGroup"
           },
           "type": "array"
         },
         "paramType": {
-          "description": "Native `param_type` field.",
+          "description": "Kind of value reported, such as a count, a mean or a median.",
           "type": [
             "string",
             "null"
           ]
         },
         "populationDescription": {
-          "description": "Native `population_description` field.",
+          "description": "Who was analyzed for this measure, in the registry's words.",
           "type": [
             "string",
             "null"
           ]
         },
         "reportingStatus": {
-          "description": "Native `reporting_status` field.",
+          "description": "Whether data for the measure were posted or not posted.",
           "type": [
             "string",
             "null"
           ]
         },
         "timeFrame": {
-          "description": "Native `time_frame` field.",
+          "description": "When the measure was assessed, in the registry's words.",
           "type": [
             "string",
             "null"
           ]
         },
         "title": {
-          "description": "Native `title` field.",
+          "description": "Title of the outcome measure.",
           "type": [
             "string",
             "null"
           ]
         },
         "type": {
-          "description": "Native `type` field.",
+          "description": "Registry collection of the measure, such as PRIMARY or SECONDARY.",
           "type": [
             "string",
             "null"
           ]
         },
         "typeUnits": {
-          "description": "Native `type_units` field.",
+          "description": "Units analyzed when they are not participants, such as eyes or lesions.",
           "type": [
             "string",
             "null"
           ]
         },
         "unitOfMeasure": {
-          "description": "Native `unit_of_measure` field.",
+          "description": "Unit of the reported values.",
           "type": [
             "string",
             "null"
@@ -4140,143 +4217,143 @@
       "type": "string"
     },
     "Reply_TrialResultAnalysis": {
-      "description": "Source statistical analysis and comparison identities.",
+      "description": "One posted statistical analysis and the groups it compares, as reported.",
       "properties": {
         "ciLowerLimit": {
-          "description": "Native `ci_lower_limit` field.",
+          "description": "Reported lower limit of the confidence interval, as written.",
           "type": [
             "string",
             "null"
           ]
         },
         "ciLowerLimitComment": {
-          "description": "Native `ci_lower_limit_comment` field.",
+          "description": "Registry note on the lower limit, such as why it was not estimable.",
           "type": [
             "string",
             "null"
           ]
         },
         "ciNumSides": {
-          "description": "Native `ci_num_sides` field.",
+          "description": "Whether the interval is one-sided or two-sided.",
           "type": [
             "string",
             "null"
           ]
         },
         "ciPctValue": {
-          "description": "Native `ci_pct_value` field.",
+          "description": "Confidence level of the interval, in percent, as written.",
           "type": [
             "string",
             "null"
           ]
         },
         "ciUpperLimit": {
-          "description": "Native `ci_upper_limit` field.",
+          "description": "Reported upper limit of the confidence interval, as written.",
           "type": [
             "string",
             "null"
           ]
         },
         "ciUpperLimitComment": {
-          "description": "Native `ci_upper_limit_comment` field.",
+          "description": "Registry note on the upper limit, such as why it was not estimable.",
           "type": [
             "string",
             "null"
           ]
         },
         "dispersionType": {
-          "description": "Native `dispersion_type` field.",
+          "description": "Kind of spread reported with the estimate.",
           "type": [
             "string",
             "null"
           ]
         },
         "dispersionValue": {
-          "description": "Native `dispersion_value` field.",
+          "description": "Reported spread of the estimate, as written.",
           "type": [
             "string",
             "null"
           ]
         },
         "estimateComment": {
-          "description": "Native `estimate_comment` field.",
+          "description": "Registry note on the estimate.",
           "type": [
             "string",
             "null"
           ]
         },
         "groupDescription": {
-          "description": "Native `group_description` field.",
+          "description": "Registry description of the comparison groups.",
           "type": [
             "string",
             "null"
           ]
         },
         "groupIds": {
-          "description": "Native `group_ids` field.",
+          "description": "Registry group IDs the analysis compares.",
           "items": {
             "type": "string"
           },
           "type": "array"
         },
         "nonInferiorityComment": {
-          "description": "Native `non_inferiority_comment` field.",
+          "description": "Registry note on the non-inferiority or equivalence margin.",
           "type": [
             "string",
             "null"
           ]
         },
         "nonInferiorityType": {
-          "description": "Native `non_inferiority_type` field.",
+          "description": "Kind of hypothesis, such as superiority or non-inferiority.",
           "type": [
             "string",
             "null"
           ]
         },
         "otherAnalysisDescription": {
-          "description": "Native `other_analysis_description` field.",
+          "description": "Registry description of an analysis that fits none of the structured fields.",
           "type": [
             "string",
             "null"
           ]
         },
         "pValue": {
-          "description": "Native `p_value` field.",
+          "description": "Reported p-value, as written.",
           "type": [
             "string",
             "null"
           ]
         },
         "pValueComment": {
-          "description": "Native `p_value_comment` field.",
+          "description": "Registry note on the p-value, such as an adjustment.",
           "type": [
             "string",
             "null"
           ]
         },
         "paramType": {
-          "description": "Native `param_type` field.",
+          "description": "Kind of estimate, such as a hazard ratio or an odds ratio.",
           "type": [
             "string",
             "null"
           ]
         },
         "paramValue": {
-          "description": "Native `param_value` field.",
+          "description": "Reported estimate, as written.",
           "type": [
             "string",
             "null"
           ]
         },
         "statisticalComment": {
-          "description": "Native `statistical_comment` field.",
+          "description": "Registry note on the statistical method.",
           "type": [
             "string",
             "null"
           ]
         },
         "statisticalMethod": {
-          "description": "Native `statistical_method` field.",
+          "description": "Statistical test or method, as written.",
           "type": [
             "string",
             "null"
@@ -4286,17 +4363,17 @@
       "type": "object"
     },
     "Reply_TrialResultCategory": {
-      "description": "Native category containing reported measurements.",
+      "description": "One category of a row, such as a response level, with its values by group.",
       "properties": {
         "measurements": {
-          "description": "Native `measurements` field.",
+          "description": "Values reported for each group.",
           "items": {
             "$ref": "#/$defs/Reply_TrialResultMeasurement"
           },
           "type": "array"
         },
         "title": {
-          "description": "Native `title` field.",
+          "description": "Title of the category, absent when the row has a single category.",
           "type": [
             "string",
             "null"
@@ -4306,24 +4383,24 @@
       "type": "object"
     },
     "Reply_TrialResultClass": {
-      "description": "Native outcome class; no regrouping.",
+      "description": "One row of reported values, such as a subgroup or a time point; never regrouped.",
       "properties": {
         "categories": {
-          "description": "Native `categories` field.",
+          "description": "Categories of the row, each holding its values by group.",
           "items": {
             "$ref": "#/$defs/Reply_TrialResultCategory"
           },
           "type": "array"
         },
         "denoms": {
-          "description": "Native `denoms` field.",
+          "description": "Number analyzed in each group for this row, when it differs from the measure's.",
           "items": {
             "$ref": "#/$defs/Reply_TrialResultDenominator"
           },
           "type": "array"
         },
         "title": {
-          "description": "Native `title` field.",
+          "description": "Title of the row, absent when the measure has a single row.",
           "type": [
             "string",
             "null"
@@ -4333,17 +4410,17 @@
       "type": "object"
     },
     "Reply_TrialResultCount": {
-      "description": "Reported count, with source group identity.",
+      "description": "One group's reported count, kept as the registry's string.",
       "properties": {
         "groupId": {
-          "description": "Native `group_id` field.",
+          "description": "Registry group ID the count belongs to.",
           "type": [
             "string",
             "null"
           ]
         },
         "value": {
-          "description": "Native `value` field.",
+          "description": "Reported count, as written.",
           "type": [
             "string",
             "null"
@@ -4353,17 +4430,17 @@
       "type": "object"
     },
     "Reply_TrialResultDenominator": {
-      "description": "Reported denominator with its original units.",
+      "description": "Number analyzed in each group for one unit, as reported.",
       "properties": {
         "counts": {
-          "description": "Native `counts` field.",
+          "description": "Count for each group.",
           "items": {
             "$ref": "#/$defs/Reply_TrialResultCount"
           },
           "type": "array"
         },
         "units": {
-          "description": "Native `units` field.",
+          "description": "Unit that was counted, such as participants.",
           "type": [
             "string",
             "null"
@@ -4373,24 +4450,24 @@
       "type": "object"
     },
     "Reply_TrialResultGroup": {
-      "description": "Native outcome group.",
+      "description": "One arm or comparison group of the posted results, named by its group ID.",
       "properties": {
         "description": {
-          "description": "Native `description` field.",
+          "description": "Registry description of the group.",
           "type": [
             "string",
             "null"
           ]
         },
         "id": {
-          "description": "Native `id` field.",
+          "description": "Registry group ID, such as OG000, that values and counts refer to.",
           "type": [
             "string",
             "null"
           ]
         },
         "title": {
-          "description": "Native `title` field.",
+          "description": "Title of the group.",
           "type": [
             "string",
             "null"
@@ -4400,45 +4477,45 @@
       "type": "object"
     },
     "Reply_TrialResultMeasurement": {
-      "description": "Reported value and dispersion; strings are never recomputed.",
+      "description": "One group's reported value with its spread or limits; the strings are never recomputed.",
       "properties": {
         "comment": {
-          "description": "Native `comment` field.",
+          "description": "Registry note on the value, such as why it was not estimable.",
           "type": [
             "string",
             "null"
           ]
         },
         "groupId": {
-          "description": "Native `group_id` field.",
+          "description": "Registry group ID the value belongs to.",
           "type": [
             "string",
             "null"
           ]
         },
         "lowerLimit": {
-          "description": "Native `lower_limit` field.",
+          "description": "Reported lower limit of a range or interval, as written.",
           "type": [
             "string",
             "null"
           ]
         },
         "spread": {
-          "description": "Native `spread` field.",
+          "description": "Reported spread, such as a standard deviation, as written.",
           "type": [
             "string",
             "null"
           ]
         },
         "upperLimit": {
-          "description": "Native `upper_limit` field.",
+          "description": "Reported upper limit of a range or interval, as written.",
           "type": [
             "string",
             "null"
           ]
         },
         "value": {
-          "description": "Native `value` field.",
+          "description": "Reported value, as written.",
           "type": [
             "string",
             "null"
@@ -4448,10 +4525,10 @@
       "type": "object"
     },
     "Reply_TrialResultRecord": {
-      "description": "Whole native records: outcomes first, then participant flow, baseline, and\nadverse-event metadata, groups, serious and other terms.",
+      "description": "One whole record of a trial's posted results: outcomes first, then participant flow,\nbaseline, and adverse-event scope, groups, serious and other terms.",
       "oneOf": [
         {
-          "description": "Posted measure, including group denominators, values and analyses.",
+          "description": "Posted outcome measure, including group denominators, values and analyses.",
           "properties": {
             "data": {
               "$ref": "#/$defs/Reply_TrialPostedOutcome"
@@ -4468,7 +4545,7 @@
           "type": "object"
         },
         {
-          "description": "Recruitment and pre-assignment notes for the participant flow, when the registry posted any.",
+          "description": "Recruitment and pre-assignment notes for the participant flow.",
           "properties": {
             "data": {
               "$ref": "#/$defs/Reply_TrialParticipantFlow"
@@ -4570,7 +4647,7 @@
           "type": "object"
         },
         {
-          "description": "Native adverse-event collection scope.",
+          "description": "Adverse-event collection scope.",
           "properties": {
             "data": {
               "$ref": "#/$defs/Reply_TrialAdverseEvents"
@@ -4587,7 +4664,7 @@
           "type": "object"
         },
         {
-          "description": "Native adverse-event group and reported counts.",
+          "description": "One adverse-event group with its reported counts.",
           "properties": {
             "data": {
               "$ref": "#/$defs/Reply_TrialEventGroup"
@@ -4604,7 +4681,7 @@
           "type": "object"
         },
         {
-          "description": "One serious adverse-event term with group statistics.",
+          "description": "One serious adverse-event term with its group statistics.",
           "properties": {
             "data": {
               "$ref": "#/$defs/Reply_TrialEvent"
@@ -4621,7 +4698,7 @@
           "type": "object"
         },
         {
-          "description": "One other adverse-event term with group statistics.",
+          "description": "One other (not serious) adverse-event term with its group statistics.",
           "properties": {
             "data": {
               "$ref": "#/$defs/Reply_TrialEvent"
@@ -4838,7 +4915,7 @@
       "type": "string"
     }
   },
-  "$id": "biomcp.trial-cards/14",
+  "$id": "biomcp.trial-cards/15",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "description": "One versioned command response; schema identity comes only from its body type.\nJSON readers ignore unknown fields and unknown growable enum values within a major.",
   "properties": {
@@ -4915,7 +4992,7 @@
       "description": "Answer when available."
     },
     "schema": {
-      "const": "biomcp.trial-cards/14",
+      "const": "biomcp.trial-cards/15",
       "type": "string"
     },
     "sources": {

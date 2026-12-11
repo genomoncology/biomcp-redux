@@ -1,32 +1,43 @@
 mod pdf;
 mod terms;
-pub use pdf::{ArticlePdfResult, OpenAccessStatus, PdfLink, PdfSaved};
+pub use pdf::{ArticlePdfResult, PdfLink, PdfSaved};
 pub use terms::license_terms;
 mod supplement;
-use crate::{ArticleSearch, ArticleSource, Doi, EuropePmcId, Pmcid, Pmid};
+use crate::{ArticleSearch, ArticleSource, Pmid};
 use biodata::ArticleCitation;
+use biodata::{ArticleIdentity, Doi, EuropePmcId, Pmcid, SemanticScholarId};
+pub use biodata::{ArticleSentence, CitationIntent, LitVarCandidate};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 pub use supplement::{
-    ArticleSupplementResult, CellFragment, FileKind, FirstSheetRow, SheetInfo, SheetRow,
-    SupplementContent, SupplementFile, Supplements,
+    ArticleSupplementResult, CellFragment, FirstSheetRow, SheetInfo, SheetRow, SupplementContent,
+    SupplementFile, SupplementFileKind, Supplements, supplement_readable,
 };
-/// Stable identity independent of whether citation metadata was accepted.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(tag = "namespace", content = "id", rename_all = "kebab-case")]
-#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
-#[cfg_attr(feature = "schema", schemars(extend("x-identifier" = true)))]
-pub enum ArticleKey {
-    /// PubMed identity.
-    Pubmed(Pmid),
-    /// PMC identity when PubMed is absent.
-    Pmc(Pmcid),
-    /// DOI when both indexed numeric identities are absent.
-    Doi(Doi),
-    /// Europe PMC local source identity.
-    Europepmc(EuropePmcId),
-    /// Semantic Scholar local identity when no indexed identifier exists.
-    SemanticScholar(crate::SemanticScholarId),
+/// The key of a pool row: one checked identifier, the first present of its PMID, PMCID, DOI,
+/// Europe PMC ID and Semantic Scholar paper ID, so one paper keeps one key across sources.
+pub fn row_key(
+    pmid: Option<Pmid>,
+    pmcid: Option<Pmcid>,
+    doi: Option<Doi>,
+    europepmc_id: Option<EuropePmcId>,
+    semantic_scholar_id: Option<SemanticScholarId>,
+) -> Option<ArticleIdentity> {
+    let identity = if pmid.is_some() {
+        ArticleIdentity::new(None, pmid, None, None, None)
+    } else if pmcid.is_some() {
+        ArticleIdentity::new(None, None, None, pmcid, None)
+    } else if doi.is_some() {
+        ArticleIdentity::new(None, None, doi, None, None)
+    } else if europepmc_id.is_some() {
+        ArticleIdentity::new(europepmc_id, None, None, None, None)
+    } else {
+        ArticleIdentity::new(None, None, None, None, semantic_scholar_id)
+    };
+    identity.ok()
+}
+/// The key of a pool row found by its PMID.
+pub fn pubmed_key(pmid: Pmid) -> Option<ArticleIdentity> {
+    row_key(Some(pmid), None, None, None, None)
 }
 /// Why article text was withheld, with a public reading destination.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -43,10 +54,15 @@ pub struct WithheldArticleText {
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 pub struct ArticleItem {
-    /// Stable checked paper identity when the provider supplies one.
+    /// The paper's preferred checked identifier when the provider supplies one: its PMID, else its
+    /// PMCID, DOI, Europe PMC ID or Semantic Scholar paper ID, in that order.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "schema", schemars(with = "ArticleKey"))]
-    pub key: Option<ArticleKey>,
+    // Kept whatever `--fields` names, as the earlier identifier key was.
+    #[cfg_attr(
+        feature = "schema",
+        schemars(with = "biodata::ArticleIdentity", extend("x-kept" = true))
+    )]
+    pub key: Option<biodata::ArticleIdentity>,
     /// The selected PMID, retained when summary mapping fails.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(with = "Pmid"))]
@@ -106,7 +122,7 @@ pub struct ArticlePage {
     pub candidates: Vec<LitVarCandidate>,
 }
 impl super::ResponseBody for ArticlePage {
-    const SCHEMA: &'static str = "biomcp.article-page/11";
+    const SCHEMA: &'static str = "biomcp.article-page/12";
     type Query = ArticleSearch;
 }
 
@@ -131,60 +147,15 @@ pub struct ArticleEdgePage {
     pub items: Box<[ArticleEdgeItem]>,
 }
 impl super::ResponseBody for ArticleEdgePage {
-    const SCHEMA: &'static str = "biomcp.article-edges/12";
+    const SCHEMA: &'static str = "biomcp.article-edges/13";
     type Query = crate::ArticleEdges;
 }
 
 /// Stored edge item shares checked identity and hydration with search items.
 pub type ArticleEdgeItem = ArticleItem;
 
-biodata::canonical_enum! {
-    /// Source-reported reason for citing a paper.
-    CitationIntent, SourceUnknown {
-        /// The source cites background information.
-        Background => "background",
-        /// The source cites a reported result.
-        Result => "result",
-        /// The source cites a method.
-        Methodology => "methodology",
-    }
-}
-
-/// Public LitVar2 autocomplete candidate, without a clinical ranking claim.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
-pub struct LitVarCandidate {
-    /// Source rsID, when the source associates one with this variant.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "schema", schemars(with = "crate::Text"))]
-    pub rsid: Option<crate::Text>,
-    /// Source gene symbols.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub gene: Vec<crate::Text>,
-    /// Source variant name, when independently admitted.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub name: Option<crate::Text>,
-    /// Number of associated publications reported by LitVar2, without inferred totals.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub count: Option<u64>,
-}
-
 mod evidence;
 pub use evidence::{
     ArticleEvidenceResult, ArticleRecommendations, CitationContexts, CitationParagraphs,
     EvidenceContext, EvidenceNotice, EvidenceParagraph,
 };
-/// Source-provided sentence resemblance, without a claim of clinical relevance.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
-pub struct ArticleSentence {
-    /// Explicit record-owned license, when independently resolved.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub license: Option<biodata::License>,
-    /// Source section, when present.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub section: Option<crate::Text>,
-    /// Source sentence text.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub text: Option<crate::Text>,
-}

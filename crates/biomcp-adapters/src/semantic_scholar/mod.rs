@@ -1,4 +1,9 @@
 //! Semantic Scholar graph metadata under one shared optional-key quota.
+pub(crate) mod pdf;
+pub use pdf::{PdfRecord, recognized_license, to_pdf_link};
+mod summary;
+pub use summary::{PaperSummary, to_tldr};
+fetch! {
 use biomcp_fetch::{Credential, KeyPlace, KeyUse, SecretName, SourceSpec};
 use biomcp_types::Source;
 use std::time::Duration;
@@ -24,17 +29,14 @@ pub static SPEC: SourceSpec = SourceSpec {
 };
 
 mod search;
-
-pub(crate) mod pdf;
-pub use pdf::{PUBLISHER, PdfLink, PdfRecord, pdf};
+pub use pdf::{PUBLISHER, pdf};
 mod edge_item;
 mod elision;
 mod graph;
-mod summary;
-pub use graph::{Edge, Edges, PaperSummary, edges, paper_endpoint, summary};
+pub use graph::{Edge, Edges, edges, paper_endpoint, summary};
 mod query;
 pub use query::search_query;
-pub use search::{Author, ExternalIds, Paper, Search, search};
+pub use search::{Paper, Search, search};
 
 pub(crate) mod recommend;
 pub use recommend::{RECOMMEND_SPEC, Recommendations, paper_id, recommendations};
@@ -43,3 +45,4 @@ pub mod author;
 
 /// Complete source policy and command declaration.
 pub(crate) mod decl;
+}

@@ -1,11 +1,13 @@
 //! Keyed source requests bind every accepted response to its complete explicit context.
+#[cfg(feature = "fetch")]
 use super::SPEC;
 use crate::raw::Field;
 use biodata::Build;
-use biomcp_fetch::Input;
-use biomcp_fetch::{Arg, BadReply, Endpoint, Freshness, Leg, Reply, RequestError};
+#[cfg(feature = "fetch")]
+use biomcp_fetch::{Arg, BadReply, Endpoint, Freshness, Input, Leg, Reply, RequestError};
 use serde::Deserialize;
 
+#[cfg(feature = "fetch")]
 const ANNOTATION: Endpoint = SPEC
     .get("/api/v1/annotate/mutations/byHGVSg")
     .fresh(Freshness::Days(1));
@@ -13,7 +15,7 @@ const ANNOTATION: Endpoint = SPEC
 /// Native source response; clinical labels have not been mapped or interpreted.
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
-pub struct Annotation {
+pub(super) struct Annotation {
     /// Source echo, required before admission to the shared reply cache.
     pub(super) query: Query,
     /// Provider exact variant curation flag.
@@ -26,7 +28,7 @@ pub struct Annotation {
     /// Native statistical hotspot flag.
     pub(super) hotspot: Option<Field<bool>>,
     /// Provider reports invalid inputs as a 200 with validation errors.
-    pub(super) errors: Option<Vec<ValidationError>>,
+    pub(super) errors: Option<Vec<serde::de::IgnoredAny>>,
     /// Provider alternate allele curation flag.
     pub(super) allele_exist: Option<Field<bool>>,
     /// Native oncogenicity label.
@@ -57,7 +59,7 @@ pub struct Annotation {
 /// Complete source-echoed request identity.
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
-pub struct Query {
+pub(super) struct Query {
     /// Source genomic query.
     pub(super) hgvs: biodata::Text,
     /// Source assembly.
@@ -72,7 +74,7 @@ pub struct Query {
 /// Native mutation effect and text, without local interpretation.
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
-pub struct MutationEffect {
+pub(super) struct MutationEffect {
     /// Native label.
     pub(super) known_effect: Option<Field<String>>,
     /// Native text.
@@ -82,7 +84,7 @@ pub struct MutationEffect {
 }
 /// Native publication citations.
 #[derive(Debug, Deserialize)]
-pub struct Citations {
+pub(super) struct Citations {
     /// Source PMID identities.
     pub(super) pmids: Option<Field<Vec<Field<String>>>>,
     /// Native non-PubMed citations.
@@ -91,7 +93,7 @@ pub struct Citations {
 /// Native drug identity.
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
-pub struct Drug {
+pub(super) struct Drug {
     /// Source label.
     pub(super) drug_name: Option<Field<String>>,
     /// Native NCIt code, when supplied.
@@ -99,7 +101,7 @@ pub struct Drug {
 }
 /// Native tumor concept.
 #[derive(Debug, Deserialize)]
-pub struct TumorType {
+pub(super) struct TumorType {
     /// OncoTree code.
     pub(super) code: Option<Field<String>>,
     /// Native display label.
@@ -108,7 +110,7 @@ pub struct TumorType {
 /// Native treatment row, including the provider's alteration grouping.
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
-pub struct Treatment {
+pub(super) struct Treatment {
     /// Native source level.
     pub(super) level: Option<Field<biodata::Text>>,
     /// Source tumor context.
@@ -133,7 +135,7 @@ pub struct Treatment {
 /// Native diagnostic or prognostic implication.
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
-pub struct Implication {
+pub(super) struct Implication {
     /// Native source level.
     pub(super) level_of_evidence: Option<Field<biodata::Text>>,
     /// Native source tumor concept.
@@ -147,6 +149,7 @@ pub struct Implication {
     /// Native non-PubMed citations.
     pub(super) abstracts: Option<Field<Vec<Field<Abstract>>>>,
 }
+#[cfg(feature = "fetch")]
 impl Reply for Annotation {
     fn data_date(&self) -> Option<String> {
         let native = self.last_update.as_ref()?.as_ref()?;
@@ -160,6 +163,7 @@ impl Reply for Annotation {
         }
     }
 }
+#[cfg(feature = "fetch")]
 // Normalize only the documented source spelling for age assessment. Mapping keeps
 // lastUpdate itself unchanged, including missing or unrecognized source text.
 fn release_date(native: &str) -> Option<String> {
@@ -170,7 +174,8 @@ fn release_date(native: &str) -> Option<String> {
 }
 /// Read only the licensed endpoint under the existing required-key source policy.
 /// A different source query, assembly or tumor context can never enter the reply cache.
-pub fn annotation(
+#[cfg(feature = "fetch")]
+pub(super) fn annotation(
     leg: &Leg<'_>,
     hgvsg: &str,
     build: Build,
@@ -202,18 +207,9 @@ pub fn annotation(
 /// Native citation text and link, kept without claiming reuse rights.
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
-pub struct Abstract {
+pub(super) struct Abstract {
     /// Native citation content.
     pub(super) abstract_content: Option<Field<String>>,
     /// Source citation link.
     pub(super) link: Option<Field<biodata::Text>>,
-}
-/// Provider validation failures must not enter the annotation cache.
-#[derive(Debug, Deserialize)]
-pub struct ValidationError {
-    /// Source failure code.
-    #[serde(rename = "type")]
-    pub kind: String,
-    /// Source message, never interpreted as a clinical classification.
-    pub message: String,
 }

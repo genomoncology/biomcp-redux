@@ -294,7 +294,18 @@ fn source_rows(verb: &str, entity: &str) -> Vec<(&'static str, Row)> {
     biomcp_query::trial::SOURCES
         .iter()
         .filter_map(|source| {
-            reply_row(biomcp_query::trial::reply_schema(*source)).map(|row| (source.as_str(), row))
+            let mut row = reply_row(biomcp_query::trial::reply_schema(*source))?;
+            if *source == biomcp_types::TrialSource::Nci {
+                // NCI search rows never carry the protocol text only `get trial` requests.
+                let keep = |name: &String| {
+                    let top = name.split('.').next().unwrap_or_default();
+                    !biomcp_types::NciTrial::GET_ONLY.contains(&top)
+                };
+                row.names.retain(keep);
+                row.paths.retain(keep);
+                row.kept.retain(keep);
+            }
+            Some((source.as_str(), row))
         })
         .collect()
 }

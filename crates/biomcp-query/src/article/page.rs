@@ -412,18 +412,12 @@ fn actions(query: Cursor<'_>, pool: &Pool, returned: u32, held: u64, out: &mut O
             .iter()
             .find(|item| item.contexts.as_ref().is_some_and(|c| c.total > 1))
     {
-        let input =
-            item.pmid
-                .map(biomcp_types::ArticleInput::Pmid)
-                .or_else(|| match item.key.as_ref() {
-                    Some(biomcp_types::ArticleKey::Doi(id)) => {
-                        Some(biomcp_types::ArticleInput::Doi(id.clone()))
-                    }
-                    Some(biomcp_types::ArticleKey::Pmc(id)) => {
-                        Some(biomcp_types::ArticleInput::Pmcid(*id))
-                    }
-                    _ => None,
-                });
+        let input = item.pmid.map(biomcp_types::ArticleInput::Pmid).or_else(|| {
+            let key = item.key.as_ref()?;
+            key.doi()
+                .map(|id| biomcp_types::ArticleInput::Doi(id.clone()))
+                .or_else(|| key.pmcid().map(biomcp_types::ArticleInput::Pmcid))
+        });
         if let Some(input) = input {
             let (citing, cited) = if references {
                 (parent.input().clone(), input)

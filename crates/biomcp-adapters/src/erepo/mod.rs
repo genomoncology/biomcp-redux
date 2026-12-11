@@ -1,10 +1,47 @@
 //! ClinGen evidence documents by exact CAid, without gene-wide fallback.
+mod raw;
+use crate::mapped::Problems;
+use biomcp_types::Source;
+
+/// Turn a saved ClinGen Evidence Repository summary reply
+/// (`/evrepo/api/summary/classifications?columns=caId&values=CAID&matchTypes=exact`) into its
+/// BioData assertion rows, in reply order, with no network. The repository's own no-records
+/// answer has none. A record without its allele, document version or readable identity is a
+/// record error, never a row silently left out; an unknown classification wording is kept as
+/// the repository wrote it.
+pub fn to_assertions(reply: &[u8]) -> Result<Vec<biodata::VariantAssertion>, crate::ConvertError> {
+    let body: raw::ReplyBody = crate::convert::json(reply)?;
+    body.answered().map_err(|_| crate::ConvertError::Decode)?;
+    let mut cx = Problems {
+        source: Source::Erepo,
+        record: None,
+        list: Vec::new(),
+    };
+    body.data
+        .unwrap_or_default()
+        .into_iter()
+        .map(|record| {
+            let record = cx
+                .field("record", Some(record))
+                .ok_or(crate::ConvertError::Record)?;
+            // The live read refuses a document identifier that is present but unreadable.
+            if record.id.is_some() && cx.text("PCERDocID", record.id.as_deref()).is_none() {
+                return Err(crate::ConvertError::Record);
+            }
+            let caid = record.ca_id.clone();
+            record
+                .map(&caid, &mut cx)
+                .ok_or(crate::ConvertError::Record)
+        })
+        .collect()
+}
+
+fetch! {
 use biomcp_fetch::Input;
 mod history;
-mod raw;
-use crate::{Mapped, mapped::Problems, quotas};
+use crate::{Mapped, quotas};
 use biomcp_fetch::{Arg, Endpoint, Freshness, KeyUse, Leg, RequestError, SourceSpec};
-use biomcp_types::{Source, VariantAssertion};
+use biomcp_types::VariantAssertion;
 use std::time::Duration;
 /// Exact public evidence repository policy; record rights remain source-specific.
 pub static SPEC: SourceSpec = SourceSpec {
@@ -72,7 +109,17 @@ pub fn assertions(
             cx.list.extend(mapped.problems);
             return Ok(Mapped {
                 refusals,
-                value: mapped.value.into_iter().collect(),
+                value: mapped
+                    .value
+                    .into_iter()
+                    .map(|row| {
+                        let outcome_conflicts = history::outcome_conflicts(&row);
+                        VariantAssertion {
+                            outcome_conflicts,
+                            ..VariantAssertion::from(row)
+                        }
+                    })
+                    .collect(),
                 problems: cx.list,
             });
         }
@@ -80,7 +127,7 @@ pub fn assertions(
     let value = records
         .into_iter()
         .filter_map(|row| match row.map(caid, &mut cx) {
-            Some(row) => Some(row),
+            Some(row) => Some(VariantAssertion::from(row)),
             None => {
                 refusals = crate::Refusal::Refused;
                 None
@@ -161,3 +208,4 @@ fn records(leg: &Leg<'_>, caid: &str) -> Result<Mapped<Vec<raw::Record>>, Reques
 
 /// Complete source policy and command declaration.
 pub(crate) mod decl;
+}

@@ -1,5 +1,5 @@
 {
-  "schema": "biomcp.trial-page/18",
+  "schema": "biomcp.trial-page/19",
   "status": "complete",
   "query": {
     "condition": [

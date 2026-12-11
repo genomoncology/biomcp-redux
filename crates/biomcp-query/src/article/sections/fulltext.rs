@@ -180,7 +180,10 @@ fn supplement_next(
     out: &mut Vec<crate::next::Step>,
     problems: &mut Vec<biomcp_types::Problem>,
 ) {
-    if let Some(file) = files.files.iter().find(|v| v.kind.readable())
+    if let Some(file) = files
+        .files
+        .iter()
+        .find(|v| biomcp_types::supplement_readable(v.kind))
         && out.len() < 5
         && let Some(query) = crate::next::checked(
             ArticleSupplement::new(ArticleInput::Pmcid(id), file.name.clone()),
@@ -207,8 +210,7 @@ pub(crate) fn outline(document: &pmc_oa::Document) -> FullText {
     FullText {
         license: document.license,
         license_terms: terms(document),
-        processing_version: document.version,
-        manuscript: document.manuscript,
+        version: document.version,
         parts: document.body.parts.iter().map(|p| p.meta.clone()).collect(),
         figures: document.body.figures.clone().into(),
     }

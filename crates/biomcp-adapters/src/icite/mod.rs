@@ -1,15 +1,16 @@
 //! Public iCite metadata; no abstracts or provider-specific scoring blend.
-use crate::{quotas, raw::Field};
-use biodata::{FiniteNumber, Pmid, Text};
+use crate::raw::Field;
+use biodata::{ArticleCitationCounts, FiniteNumber, Pmid, Text};
+use biomcp_decode::BadReply;
+use biomcp_types::{Problem, ProblemCode, Source};
+use serde::Deserialize;
+use std::collections::BTreeSet;
+fetch! {
 mod read;
 pub use read::{publications, references};
-
-use biomcp_fetch::{BadReply, Endpoint, Freshness, KeyUse, Reply, SourceSpec};
-use biomcp_types::{Citations, Problem, ProblemCode, Source};
-use serde::Deserialize;
-use std::{collections::BTreeSet, time::Duration};
-/// Maximum documented PMID request size.
-pub const BATCH_LIMIT: usize = 200;
+use crate::quotas;
+use biomcp_fetch::{Endpoint, Freshness, KeyUse, Reply, SourceSpec};
+use std::time::Duration;
 /// Conservative application quota; no provider rate is claimed.
 pub static SPEC: SourceSpec = SourceSpec {
     destinations: biomcp_fetch::Destinations::Primary,
@@ -28,6 +29,21 @@ pub static SPEC: SourceSpec = SourceSpec {
 };
 const PUBS: Endpoint = SPEC.get("/pubs").fresh(Freshness::Days(1));
 const FIELDS: &str = "pmid,pubYear,citedByPmidCount,citedByPmids,citedPmids,citedByClinicalArticle,citingClinicalPmids,rcr,rcrIsProvisional";
+}
+/// Turn a saved iCite `pubs` reply into each paper's BioData citation counts, in reply order,
+/// with no network; a row without a readable PMID is left out, as BioMCP's citations section does.
+pub fn to_citation_counts(reply: &[u8]) -> Result<Vec<ArticleCitationCounts>, crate::ConvertError> {
+    let raw: Raw = crate::convert::json(reply)?;
+    raw.checked()?;
+    Ok(raw
+        .data
+        .into_iter()
+        .filter_map(Field::value)
+        .map(|row| row.map().counts)
+        .collect())
+}
+/// Maximum documented PMID request size.
+pub const BATCH_LIMIT: usize = 200;
 /// One checked, independently identified iCite record.
 #[derive(Debug)]
 pub struct Publication {
@@ -36,7 +52,7 @@ pub struct Publication {
     /// Optional fields rejected independently of the retained paper.
     pub problems: Vec<Problem>,
     /// Counts with absent lists distinguished from confirmed empty lists.
-    pub counts: Citations,
+    pub counts: ArticleCitationCounts,
     /// Distinct citing paper IDs when the source supplied the list.
     pub citing: Option<Vec<Pmid>>,
     /// Distinct referenced paper IDs when the source supplied the list.
@@ -57,6 +73,24 @@ impl TryFrom<u32> for Id {
 struct Raw {
     data: Vec<Field<Row>>,
 }
+impl Raw {
+    /// One row per PMID, and no more rows than a request may ask for.
+    fn checked(&self) -> Result<(), BadReply> {
+        let ids: BTreeSet<_> = self
+            .data
+            .iter()
+            .filter_map(Field::as_ref)
+            .map(|r| r.pmid.0)
+            .collect();
+        if self.data.len() > BATCH_LIMIT
+            || ids.len() != self.data.iter().filter_map(Field::as_ref).count()
+        {
+            return Err(BadReply);
+        }
+        Ok(())
+    }
+}
+fetch! {
 impl Raw {
     fn selection(&self, references: bool) -> Option<biomcp_fetch::Identities> {
         let [row] = self.data.as_slice() else {
@@ -109,19 +143,9 @@ impl Reply for Raw {
         Some(("pmid", "pmids"))
     }
     fn check(&self) -> Result<(), BadReply> {
-        let ids: BTreeSet<_> = self
-            .data
-            .iter()
-            .filter_map(Field::as_ref)
-            .map(|r| r.pmid.0)
-            .collect();
-        if self.data.len() > BATCH_LIMIT
-            || ids.len() != self.data.iter().filter_map(Field::as_ref).count()
-        {
-            return Err(BadReply);
-        }
-        Ok(())
+        self.checked()
     }
+}
 }
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -175,7 +199,7 @@ impl Row {
         Publication {
             pmid: id,
             problems,
-            counts: Citations {
+            counts: ArticleCitationCounts {
                 cited_by: citing.as_ref().map(|ids| ids.len() as u64).or(count),
                 cited_by_clinical: clinical.map(|ids| ids.len() as u64),
                 references: references.as_ref().map(|ids| ids.len() as u64),
@@ -211,5 +235,7 @@ fn field<T>(
     }
 }
 
+fetch! {
 /// Complete source policy and command declaration.
 pub(crate) mod decl;
+}

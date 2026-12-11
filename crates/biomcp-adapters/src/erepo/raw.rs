@@ -1,11 +1,12 @@
 //! Native summary documents preserve independently valid source fields.
 use crate::native_text::NativeText;
 use crate::{mapped::Problems, raw::Field};
-use biodata::{Attribution, Text, VariantRef};
-use biomcp_fetch::{BadReply, Reply};
-use biomcp_types::{
-    AssertionCondition, AssertionDetail, AssertionDomain, AssertionKind, Source, VariantAssertion,
+use biodata::{
+    AssertionCondition, AssertionDetail, AssertionKind, Attribution, ClassificationType, Text,
+    VariantAssertion, VariantRef,
 };
+use biomcp_decode::BadReply;
+use biomcp_types::Source;
 use serde::Deserialize;
 #[derive(Deserialize)]
 pub(super) struct ReplyBody {
@@ -18,8 +19,9 @@ struct Status {
     name: String,
     msg: Option<String>,
 }
-impl Reply for ReplyBody {
-    fn check(&self) -> Result<(), BadReply> {
+impl ReplyBody {
+    /// A page of records, or the repository's own no-records answer; anything else is no reply.
+    pub(super) fn answered(&self) -> Result<(), BadReply> {
         match self.status.code {
             200 if self.data.is_some() => Ok(()),
             404 if self.status.name == "Not Found"
@@ -30,6 +32,12 @@ impl Reply for ReplyBody {
             }
             _ => Err(BadReply),
         }
+    }
+}
+#[cfg(feature = "fetch")]
+impl biomcp_fetch::Reply for ReplyBody {
+    fn check(&self) -> Result<(), BadReply> {
+        self.answered()
     }
     fn check_status(&self, status: u16) -> Result<(), BadReply> {
         if status == self.status.code {
@@ -68,6 +76,7 @@ pub(super) struct Record {
     pub versions: Option<Field<Vec<Field<Text>>>>,
 }
 impl Record {
+    #[cfg(feature = "fetch")]
     pub(super) fn matches(&self, caid: &str) -> bool {
         self.ca_id == caid
             && self.ca_id.parse::<biodata::VariantId>().is_ok()
@@ -123,7 +132,7 @@ impl Record {
         let mut row = match classification {
             Some(label) => crate::assertion::row(
                 AssertionKind::Erepo,
-                AssertionDomain::Germline,
+                ClassificationType::Germline,
                 label,
                 attribution,
                 VariantRef::allele(allele),
@@ -132,7 +141,7 @@ impl Record {
             ),
             None => crate::assertion::missing(
                 AssertionKind::Erepo,
-                AssertionDomain::Germline,
+                ClassificationType::Germline,
                 attribution,
                 detail,
             ),

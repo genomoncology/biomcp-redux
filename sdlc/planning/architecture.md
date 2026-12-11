@@ -303,6 +303,8 @@ The runner tool proof `schema-discovery/capture-retains-replay-owner` drops the 
 | `crates/biomcp-query/tests/article_rights/lookups.rs` | Inspect stored replies and pools after failed or capped license lookups, and repeat reads, through public queries. |
 | `crates/biomcp-query/tests/article_rights/routes.rs` | Inspect synthetic transport replies for source-owned abstract and passage rights and bounded dependency admission. |
 | `crates/biodata-convert-example/tests/saved_replies.rs` | Call each public source conversion on a saved reply from a program that depends on neither the BioMCP binary nor the fetch crate. |
+| `crates/biodata-convert-example/tests/variant_replies.rs` | Call each public variant source conversion on a saved reply from a program that depends on neither the BioMCP binary nor the fetch crate. |
+| `crates/biodata-convert-example/tests/article_replies.rs` | Call each public article source conversion on a saved reply from a program that depends on neither the BioMCP binary nor the fetch crate. |
 
 The label section finder has item-specific test placement exceptions in the ratchet. Everything else goes through the runner.
 

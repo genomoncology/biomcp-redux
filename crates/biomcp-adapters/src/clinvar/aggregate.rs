@@ -1,20 +1,63 @@
 //! Map the aggregate classifications on ClinVar records.
 use super::map::{DOMAINS, attribution};
-use crate::xml_element::Element;
-use biodata::VariantRef;
+use crate::xml_element::{Element, body_nodes};
+use biodata::{
+    AssertionCondition, AssertionDetail, AssertionKind, ClassificationType, VariantAssertion,
+    VariantRef,
+};
 use biomcp_decode::BadReply;
-use biomcp_types::{AssertionCondition, AssertionDetail, AssertionKind, VariantAssertion};
+
+/// Children of a ClinVar classification element that hold no classification type: every other
+/// child ClinVar's VCV schema (2.0 to 2.6) allows in an aggregate or submitted classification.
+const NOT_TYPES: [&str; 7] = [
+    "NoClassification",
+    "ReviewStatus",
+    "Citation",
+    "Comment",
+    "ExplanationOfClassification",
+    "ClassificationScore",
+    "XRef",
+];
+
+/// Each classification type element, the listed types first in BioData's order. A type ClinVar
+/// adds later keeps its element name and is reported as a problem, never dropped or read as no
+/// classification.
+pub(super) fn types(
+    class: Element<'_>,
+) -> Result<Vec<(ClassificationType, Element<'_>)>, BadReply> {
+    let mut found: Vec<_> = body_nodes(class.0)?
+        .into_iter()
+        .filter(|(name, _)| !NOT_TYPES.contains(&name.as_str()))
+        .map(|(name, node)| {
+            let listed = DOMAINS.iter().position(|(element, _)| *element == name);
+            let domain = listed.and_then(|i| DOMAINS.get(i)).map_or_else(
+                || ClassificationType::Unknown(name.as_str().into()),
+                |(_, domain)| domain.clone(),
+            );
+            (listed.unwrap_or(DOMAINS.len()), domain, node)
+        })
+        .collect();
+    found.sort_by_key(|(order, _, _)| *order);
+    Ok(found
+        .into_iter()
+        .map(|(_, domain, node)| (domain, node))
+        .collect())
+}
+
+/// Record a classification type ClinVar added after this mapping was written.
+pub(super) fn unlisted(domain: &ClassificationType, problems: &mut crate::mapped::Problems) {
+    if domain.is_unknown() {
+        crate::mapped::push_problem(
+            &mut problems.list,
+            problems.source,
+            problems.record.clone(),
+            "classification_type",
+        );
+    }
+}
 
 pub(super) fn has_classification(class: Option<Element<'_>>) -> Result<bool, BadReply> {
-    let Some(class) = class else {
-        return Ok(false);
-    };
-    for (name, _) in DOMAINS {
-        if class.child(name)?.is_some() {
-            return Ok(true);
-        }
-    }
-    Ok(false)
+    class.map_or(Ok(false), |class| Ok(!types(class)?.is_empty()))
 }
 pub(super) fn aggregate(
     record: Element<'_>,
@@ -27,10 +70,8 @@ pub(super) fn aggregate(
 ) -> Result<Vec<VariantAssertion>, BadReply> {
     problems.record = record.attr("Accession")?.and_then(crate::mapped::record);
     let mut rows = Vec::new();
-    for (name, domain) in DOMAINS {
-        let Some(group) = class.child(name)? else {
-            continue;
-        };
+    for (domain, group) in types(class)? {
+        unlisted(&domain, problems);
         let descriptions = group.children("Description")?;
         for description in descriptions {
             let Some(label) = problems.text("description", Some(&description.text()?)) else {
@@ -74,7 +115,7 @@ pub(super) fn aggregate(
             };
             rows.push(crate::assertion::row(
                 kind,
-                domain,
+                domain.clone(),
                 label,
                 attribution,
                 subject.clone(),

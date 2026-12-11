@@ -53,16 +53,18 @@ impl Therapy {
             matched_name: None,
             matched_sentence: None,
             currency_notice: None,
-            id: cx.optional("id", Some(id.to_string().parse()))?,
-            source: DrugSource::Civic,
-            version: None,
-            effective_date: None,
-            application_numbers: Box::default(),
-            route: Box::default(),
-            name,
-            identity_level: DrugIdentityLevel::Unknown,
-            r#type: cx.optional("type", Some(Text::new("Therapy"))),
-            url: record.url,
+            identity: biodata::DrugIdentity {
+                id: cx.optional("id", Some(id.to_string().parse()))?,
+                namespace: DrugSource::Civic.source().text(),
+                version: None,
+                effective_date: None,
+                application_numbers: Box::default(),
+                route: Box::default(),
+                name,
+                identity_level: DrugIdentityLevel::Unknown,
+                r#type: cx.optional("type", Some(Text::new("Therapy"))),
+                url: record.url,
+            },
         })
     }
 }

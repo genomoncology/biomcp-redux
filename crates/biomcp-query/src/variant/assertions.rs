@@ -1,13 +1,12 @@
 //! Source assertions with independent row paging and exact record selection.
 use crate::{Ctx, Outcome, status};
-use biodata::{ClinVarVariationId, VariantId};
+use biodata::{AssertionDetail, AssertionKind, ClinVarVariationId, ClinvarIncluded, VariantId};
 use biomcp_fetch::Deadline;
 use biomcp_types::Paged;
 use biomcp_types::ReplyBody;
 use biomcp_types::{
-    AssertionDetail, AssertionKind, AssertionSource, ClinvarIncluded, PageInfo, Reason, Request,
-    Section, StepKind, VariantAssertion, VariantAssertions, VariantAssertionsGet, VariantGet,
-    VariantHeader,
+    AssertionSource, PageInfo, Reason, Request, Section, StepKind, VariantAssertion,
+    VariantAssertions, VariantAssertionsGet, VariantGet, VariantHeader,
 };
 use std::collections::BTreeSet;
 pub(crate) fn get(cx: &Ctx<'_>, query: &VariantAssertionsGet) -> Outcome {
@@ -440,7 +439,7 @@ pub(super) fn page(
     if let Some(id) = query.assertion() {
         let id = id.to_string();
         rows.retain(|r| {
-            r.attribution().is_some_and(|a| {
+            r.assertion.attribution().is_some_and(|a| {
                 a.record.as_ref().map(|record| record.as_str()) == Some(id.as_str())
                     && query
                         .version()
@@ -449,7 +448,7 @@ pub(super) fn page(
         });
     }
     if let Some(kind) = query.kind() {
-        rows.retain(|r| r.kind == kind.assertion_kind());
+        rows.retain(|r| r.assertion.kind == kind.assertion_kind());
     }
     let total = rows.len() as u64;
     let mut rows = rows
@@ -459,6 +458,7 @@ pub(super) fn page(
         .collect::<Vec<_>>();
     if query.assertion().is_none() {
         for row in &mut rows {
+            let row = &mut row.assertion;
             if let Some(statement) = &mut row.statement {
                 row.detail = row
                     .detail

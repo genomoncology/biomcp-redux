@@ -1,18 +1,18 @@
 ---
-title: Reply of biomcp article recommendations (biomcp.article-recommendations/11)
+title: Reply of biomcp article recommendations (biomcp.article-recommendations/12)
 description: "The JSON reply BioMCP 1.0.0 prints for biomcp article
-  recommendations: the fields of schema biomcp.article-recommendations/11."
-goal: "Parse the biomcp.article-recommendations/11 reply: see what each field means."
+  recommendations: the fields of schema biomcp.article-recommendations/12."
+goal: "Parse the biomcp.article-recommendations/12 reply: see what each field means."
 reader: A developer or agent parsing BioMCP JSON
 sidebar:
-  label: biomcp.article-recommendations/11
+  label: biomcp.article-recommendations/12
 kind: reference
-verified: 2026-12-04
+verified: 2026-12-10
 ---
 
-BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp article recommendations`](/reference/commands/article-recommendations/) replies with `schema` set to `biomcp.article-recommendations/11`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
+BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp article recommendations`](/reference/commands/article-recommendations/) replies with `schema` set to `biomcp.article-recommendations/12`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
 
-`biomcp schema biomcp.article-recommendations/11` prints the full JSON Schema.
+`biomcp schema biomcp.article-recommendations/12` prints the full JSON Schema.
 
 ## Fields
 

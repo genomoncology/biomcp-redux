@@ -1,17 +1,19 @@
 //! LitSense2 sentence resemblance in the provider's original order.
+use crate::raw::Field;
+use biodata::Text;
+use biomcp_types::ArticleSentence;
+use serde::Deserialize;
+fetch! {
 use crate::{
     Mapped,
     mapped::{Problems, record},
     quotas,
-    raw::Field,
 };
-use biodata::Text;
 use biomcp_fetch::Input;
 use biomcp_fetch::{
     Arg, BadReply, Endpoint, Freshness, KeyUse, Leg, Reply, RequestError, SourceSpec,
 };
-use biomcp_types::{ArticleItem, ArticleKey, ArticleSentence, ArticleSource, Source};
-use serde::Deserialize;
+use biomcp_types::{ArticleItem, ArticleSource, Source};
 use std::time::Duration;
 /// Public access does not grant rights in the sentences returned from publishers.
 pub static SPEC: SourceSpec = SourceSpec {
@@ -30,7 +32,6 @@ pub static SPEC: SourceSpec = SourceSpec {
     command_budget: None,
 };
 pub(crate) const SENTENCES: Endpoint = SPEC.get("/api/sentences/").fresh(Freshness::Days(1));
-const MAX_SENTENCES: usize = 100;
 /// Read one bounded provider reply and keep each paper's first sentence, without score sorting.
 pub fn search(leg: &Leg<'_>, term: &str) -> Result<Mapped<Vec<ArticleItem>>, RequestError> {
     Ok(read(leg, term)?.articles)
@@ -84,7 +85,7 @@ fn read(leg: &Leg<'_>, term: &str) -> Result<Search, RequestError> {
             } else {
                 unchecked.then(|| crate::article_rights::unchecked(sentence.pmid.0))
             },
-            key: Some(ArticleKey::Pubmed(sentence.pmid.0)),
+            key: biomcp_types::pubmed_key(sentence.pmid.0),
             pmid: Some(sentence.pmid.0),
             found_by: [(ArticleSource::Litsense, (index + 1) as u32)].into(),
             cited_by: None,
@@ -113,27 +114,61 @@ fn read(leg: &Leg<'_>, term: &str) -> Result<Search, RequestError> {
         capped,
     })
 }
+}
+const MAX_SENTENCES: usize = 100;
 #[derive(Deserialize)]
 struct Sentences(Vec<Field<Sentence>>);
+// The rights flags are BioMCP's own, added by its rights filter, and the PMID joins a sentence to
+// a search row; a conversion of a saved provider reply reads neither.
 #[derive(Deserialize)]
 struct Sentence {
+    #[cfg(feature = "fetch")]
     #[serde(rename = "biomcp_text_withheld")]
     text_withheld: Option<bool>,
+    #[cfg(feature = "fetch")]
     #[serde(rename = "biomcp_text_unchecked")]
     text_unchecked: Option<bool>,
     #[serde(rename = "biomcp_license")]
     license: Option<biodata::License>,
+    #[cfg(feature = "fetch")]
     pmid: crate::raw::NumericPmid,
     section: Option<Field<Text>>,
     text: Option<Field<crate::native_text::NativeText>>,
 }
+impl Sentences {
+    /// The provider's reply holds at most its stated number of sentences.
+    fn bounded(&self) -> bool {
+        self.0.len() <= MAX_SENTENCES
+    }
+}
+fetch! {
 impl Reply for Sentences {
     fn check(&self) -> Result<(), BadReply> {
-        if self.0.len() > MAX_SENTENCES {
-            return Err(BadReply);
+        if self.bounded() {
+            Ok(())
+        } else {
+            Err(BadReply)
         }
-        Ok(())
     }
+}
+}
+/// Turn a saved LitSense2 sentences reply into its BioData sentences, in provider order, with no
+/// network. Every readable sentence is kept; BioMCP's search keeps the first per paper.
+pub fn to_sentences(reply: &[u8]) -> Result<Vec<ArticleSentence>, crate::ConvertError> {
+    let sentences: Sentences = crate::convert::json(reply)?;
+    if !sentences.bounded() {
+        return Err(crate::ConvertError::Record);
+    }
+    Ok(sentences
+        .0
+        .into_iter()
+        .filter_map(Field::value)
+        .map(|sentence| ArticleSentence {
+            license: sentence.license,
+            section: sentence.section.and_then(Field::value),
+            text: sentence.text.and_then(Field::value).map(Into::into),
+        })
+        .collect())
 }
 
 /// Describe the provider window and say when a full batch may leave articles out.
@@ -149,6 +184,7 @@ pub fn window_notice(capped: bool) -> String {
     }
 }
 
+fetch! {
 /// Search typed article selectors with the original provider word composition.
 pub fn search_query(
     leg: &Leg<'_>,
@@ -167,3 +203,4 @@ pub fn search_query(
 
 /// Complete source policy and command declaration.
 pub(crate) mod decl;
+}

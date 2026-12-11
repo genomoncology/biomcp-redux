@@ -21,13 +21,18 @@ impl Arms {
             )
             .into_vec()
             .into_iter()
-            .map(|v| TrialIntervention {
-                name: problems.required_native_text("interventions.name", v.name),
-                kind: problems.field("interventions.type", v.kind),
-                description: problems.field("armsInterventions.description", v.description),
-                arm_group_labels: problems
-                    .native_texts("interventions.armGroupLabels", v.arm_group_labels),
-                other_names: problems.native_texts("interventions.otherNames", v.other_names),
+            .map(|v| {
+                let name = problems.required_native_text("interventions.name", v.name);
+                let (kind, unlisted_kind) = super::listed("interventions.type", v.kind, problems);
+                TrialIntervention {
+                    name,
+                    kind,
+                    unlisted_kind,
+                    description: problems.field("armsInterventions.description", v.description),
+                    arm_group_labels: problems
+                        .native_texts("interventions.armGroupLabels", v.arm_group_labels),
+                    other_names: problems.native_texts("interventions.otherNames", v.other_names),
+                }
             })
             .collect(),
         )
@@ -39,16 +44,19 @@ impl Arms {
 pub(in crate::ctgov) struct Arm {
     label: Option<Field<Box<str>>>,
     #[serde(rename = "type")]
-    kind: Option<Field<biodata::TrialArmKind>>,
+    kind: Option<Field<Box<str>>>,
     description: Option<Field<biodata::Markdown>>,
     intervention_names: Option<Field<Vec<Field<Box<str>>>>>,
 }
 
 impl Arm {
     pub(in crate::ctgov) fn row(self, problems: &mut Problems) -> TrialArm {
+        let label = problems.required_native_text("armGroups.label", self.label);
+        let (kind, unlisted_kind) = super::listed("armGroups.type", self.kind, problems);
         TrialArm {
-            label: problems.required_native_text("armGroups.label", self.label),
-            kind: problems.field("armGroups.type", self.kind),
+            label,
+            kind,
+            unlisted_kind,
             description: problems.field("armsInterventions.description", self.description),
             intervention_names: problems
                 .native_texts("armGroups.interventionNames", self.intervention_names),

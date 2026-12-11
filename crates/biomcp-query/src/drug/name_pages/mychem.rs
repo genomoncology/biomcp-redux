@@ -67,8 +67,9 @@ pub(in crate::drug::resolve) fn mychem(
     let (mut out, mut hits) = native_names(cx, query, &mychem::SPEC, |leg, offset| {
         let mapped = mychem::search_names(leg, get.input().as_str(), rows, offset)?;
         let mut page = mapped.value;
-        listed.append(&mut page.listed);
-        listers.append(&mut page.listers);
+        let (mut sold, mut owners) = page.take_listed();
+        listed.append(&mut sold);
+        listers.append(&mut owners);
         read.page(offset, &page);
         let short =
             biomcp_adapters::native_page_short(offset, rows, Some(page.total), page.received);

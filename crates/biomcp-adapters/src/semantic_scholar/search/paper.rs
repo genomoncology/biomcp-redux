@@ -2,7 +2,7 @@
 use super::Paper;
 use crate::mapped::Problems;
 use biodata::ArticleCitation as ArticleHeader;
-use biomcp_types::{ArticleItem, ArticleKey};
+use biomcp_types::ArticleItem;
 
 impl Paper {
     /// Whether a supplied identifier used for citation matching was malformed.
@@ -32,18 +32,10 @@ impl Paper {
         });
         problems.extend(p.list);
         let ids = self.external_ids;
-        let pmid = ids.as_ref().and_then(|v| v.pubmed);
-        let pmcid = ids.as_ref().and_then(|v| v.pmc);
-        let doi = ids.and_then(|v| v.doi);
-        let key = if let Some(id) = pmid {
-            Some(ArticleKey::Pubmed(id))
-        } else if let Some(id) = pmcid {
-            Some(ArticleKey::Pmc(id))
-        } else if let Some(id) = doi.clone() {
-            Some(ArticleKey::Doi(id))
-        } else {
-            self.paper_id.map(ArticleKey::SemanticScholar)
-        };
+        let pmid = ids.as_ref().and_then(|v| v.pmid());
+        let pmcid = ids.as_ref().and_then(|v| v.pmcid());
+        let doi = ids.as_ref().and_then(|v| v.doi().cloned());
+        let key = biomcp_types::row_key(pmid, pmcid, doi.clone(), None, self.paper_id);
         let header = self.title.map(|title| ArticleHeader {
             pmid,
             pmcid,

@@ -59,6 +59,7 @@ pub(super) fn alleles(
     let mut changes: Vec<Change<'_>> = candidate
         .transcripts
         .iter()
+        .map(|row| &row.annotation)
         .filter_map(|row| {
             let forms = biomcp_types::protein_query_forms(row.hgvs_p.as_ref()?.as_str()).ok()?;
             let [name, _, _, protein] = forms;

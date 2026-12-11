@@ -2,19 +2,46 @@
 //! ChEMBL's own API.
 use biomcp_fetch::{Arg, Leg, Read, RequestError};
 use biomcp_types::DrugNameMatch;
-/// One ChEMBL molecule stating a name, from MyChem's copy of ChEMBL.
+/// One ChEMBL molecule stating a name, from MyChem's copy of ChEMBL. The drug-name lookup reads
+/// it only through these methods, to decide which record a typed name means.
 #[derive(Debug)]
-pub struct ChemblRecord {
+pub struct ChemblRecord(ChemblRow);
+/// The molecule's fields, private to this adapter.
+#[derive(Debug)]
+struct ChemblRow {
     /// ChEMBL molecule identifier.
-    pub id: String,
+    id: String,
     /// The preferred name, then the synonyms, each name once.
-    pub names: Vec<biodata::Text>,
+    names: Vec<biodata::Text>,
     /// ChEMBL's preferred name.
-    pub preferred: Vec<String>,
+    preferred: Vec<String>,
     /// The synonyms ChEMBL types as official.
-    pub official: Vec<String>,
+    official: Vec<String>,
     /// Whether ChEMBL explicitly types the requested name as a research code.
-    pub research_code: bool,
+    research_code: bool,
+}
+impl ChemblRecord {
+    /// ChEMBL molecule identifier.
+    pub fn id(&self) -> &str {
+        &self.0.id
+    }
+    /// The preferred name, then the synonyms, each name once.
+    pub fn names(&self) -> &[biodata::Text] {
+        &self.0.names
+    }
+    /// ChEMBL's preferred name.
+    pub fn preferred(&self) -> &[String] {
+        &self.0.preferred
+    }
+    /// Whether ChEMBL explicitly types the requested name as a research code.
+    pub fn research_code(&self) -> bool {
+        self.0.research_code
+    }
+    /// The identifier, names, preferred name and official synonyms, taken apart.
+    pub fn into_parts(self) -> (String, Vec<biodata::Text>, Vec<String>, Vec<String>) {
+        let row = self.0;
+        (row.id, row.names, row.preferred, row.official)
+    }
 }
 /// The ChEMBL molecules stating one name, with the native window they came from.
 #[derive(Debug)]
@@ -125,7 +152,7 @@ fn chembl_records(
                 refusals = crate::Refusal::Refused;
                 continue;
             };
-            if records.iter().any(|record| record.id == id) {
+            if records.iter().any(|record| record.0.id == id) {
                 continue;
             }
             let mut names: Vec<biodata::Text> = Vec::new();
@@ -138,7 +165,7 @@ fn chembl_records(
                     names.push(name);
                 }
             }
-            records.push(ChemblRecord {
+            records.push(ChemblRecord(ChemblRow {
                 id,
                 names,
                 preferred: c.pref_name.clone().into_iter().collect(),
@@ -147,7 +174,7 @@ fn chembl_records(
                     synonym.syn_type.as_deref() == Some("RESEARCH_CODE")
                         && synonym.molecule_synonym.as_deref().is_some_and(exact)
                 }),
-            });
+            }));
         }
     }
     crate::Mapped {

@@ -135,7 +135,7 @@ fn collect(
                 paper
                     .as_ref()
                     .and_then(|paper| paper.external_ids.as_ref())
-                    .and_then(|ids| ids.doi.clone()),
+                    .and_then(|ids| ids.doi().cloned()),
             );
             let item = edge
                 .item(references, problems)

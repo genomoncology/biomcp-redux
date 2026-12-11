@@ -1,18 +1,18 @@
 ---
-title: Reply of biomcp get article (biomcp.article-cards/10)
+title: Reply of biomcp get article (biomcp.article-cards/11)
 description: "The JSON reply BioMCP 1.0.0 prints for biomcp get article: the
-  fields of schema biomcp.article-cards/10."
-goal: "Parse the biomcp.article-cards/10 reply: see what each field means."
+  fields of schema biomcp.article-cards/11."
+goal: "Parse the biomcp.article-cards/11 reply: see what each field means."
 reader: A developer or agent parsing BioMCP JSON
 sidebar:
-  label: biomcp.article-cards/10
+  label: biomcp.article-cards/11
 kind: reference
-verified: 2026-12-04
+verified: 2026-12-11
 ---
 
-BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp get article`](/reference/commands/get-article/) and [`biomcp article text`](/reference/commands/article-text/) reply with `schema` set to `biomcp.article-cards/10`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
+BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp get article`](/reference/commands/get-article/) and [`biomcp article text`](/reference/commands/article-text/) reply with `schema` set to `biomcp.article-cards/11`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
 
-`biomcp schema biomcp.article-cards/10` prints the full JSON Schema.
+`biomcp schema biomcp.article-cards/11` prints the full JSON Schema.
 
 ## Fields
 
@@ -39,7 +39,7 @@ Get one to twenty article inputs in caller order.
 
 ### Other types in this reply
 
-35 more types appear only in this reply: [Reply_AbstractPart](#reply_abstractpart), [Reply_AnnotatedEntity](#reply_annotatedentity), [Reply_AnnotationKind](#reply_annotationkind), [Reply_Article](#reply_article), [Reply_ArticleCardItem](#reply_articlecarditem), [Reply_ArticleMatch](#reply_articlematch), [Reply_ArticleMatchKind](#reply_articlematchkind), [Reply_ArticleResolution](#reply_articleresolution), [Reply_ArticleSection](#reply_articlesection), [Reply_ArticleSectionWord](#reply_articlesectionword), [Reply_ArticleSections](#reply_articlesections), [Reply_Capped_AnnotatedEntity](#reply_capped_annotatedentity), [Reply_Citations](#reply_citations), [Reply_FigureCaption](#reply_figurecaption), [Reply_FileKind](#reply_filekind), [Reply_FullText](#reply_fulltext), [Reply_Indexing](#reply_indexing), [Reply_MeshHeading](#reply_meshheading), [Reply_MeshQualifier](#reply_meshqualifier), [Reply_PdfLink](#reply_pdflink), [Reply_PublicationRelation](#reply_publicationrelation), [Reply_PublicationRelationDirection](#reply_publicationrelationdirection), [Reply_PublicationRelationKind](#reply_publicationrelationkind), [Reply_Section_Capped_AnnotatedEntity](#reply_section_capped_annotatedentity), [Reply_Section_Citations](#reply_section_citations), [Reply_Section_FullText](#reply_section_fulltext), [Reply_Section_Indexing](#reply_section_indexing), [Reply_Section_PdfLink](#reply_section_pdflink), [Reply_Section_Supplements](#reply_section_supplements), [Reply_Section_Tldr](#reply_section_tldr), [Reply_SupplementFile](#reply_supplementfile), [Reply_Supplements](#reply_supplements), [Reply_TextPart](#reply_textpart), [Reply_TextPartKind](#reply_textpartkind), [Reply_Tldr](#reply_tldr). Open the list below to read their fields.
+35 more types appear only in this reply: [Reply_AbstractPart](#reply_abstractpart), [Reply_AnnotatedEntity](#reply_annotatedentity), [Reply_AnnotationKind](#reply_annotationkind), [Reply_Article](#reply_article), [Reply_ArticleCardItem](#reply_articlecarditem), [Reply_ArticleCitationCounts](#reply_articlecitationcounts), [Reply_ArticleIndexing](#reply_articleindexing), [Reply_ArticleMatch](#reply_articlematch), [Reply_ArticleMatchKind](#reply_articlematchkind), [Reply_ArticleResolution](#reply_articleresolution), [Reply_ArticleSection](#reply_articlesection), [Reply_ArticleSectionWord](#reply_articlesectionword), [Reply_ArticleSections](#reply_articlesections), [Reply_ArticleTldr](#reply_articletldr), [Reply_Capped_AnnotatedEntity](#reply_capped_annotatedentity), [Reply_FigureCaption](#reply_figurecaption), [Reply_FullText](#reply_fulltext), [Reply_MeshHeading](#reply_meshheading), [Reply_MeshQualifier](#reply_meshqualifier), [Reply_PdfLink](#reply_pdflink), [Reply_PublicationRelation](#reply_publicationrelation), [Reply_PublicationRelationDirection](#reply_publicationrelationdirection), [Reply_PublicationRelationKind](#reply_publicationrelationkind), [Reply_Section_ArticleCitationCounts](#reply_section_articlecitationcounts), [Reply_Section_ArticleIndexing](#reply_section_articleindexing), [Reply_Section_ArticleTldr](#reply_section_articletldr), [Reply_Section_Capped_AnnotatedEntity](#reply_section_capped_annotatedentity), [Reply_Section_FullText](#reply_section_fulltext), [Reply_Section_PdfLink](#reply_section_pdflink), [Reply_Section_Supplements](#reply_section_supplements), [Reply_SupplementFile](#reply_supplementfile), [Reply_SupplementFileKind](#reply_supplementfilekind), [Reply_Supplements](#reply_supplements), [Reply_TextPart](#reply_textpart), [Reply_TextPartKind](#reply_textpartkind). Open the list below to read their fields.
 
 <details>
 <summary>Fields of the 35 other types</summary>
@@ -55,22 +55,22 @@ One source-labelled abstract paragraph.
 
 ### Reply_AnnotatedEntity
 
-One normalized [entity](/concepts/progressive-disclosure/) with its mention count.
+One normalized concept a text-mining service found in an article, with its mention count.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `count` | integer (uint64) | Number of annotation mentions. |
-| `entrez_id` | [Reply_NcbiGeneId](/reference/schemas/types/#reply_ncbigeneid) or null | Gene identity, including a variant's associated gene. Optional. |
-| `hgvs` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Source HGVS expression for a variant. Optional. |
-| `identifier` | [Reply_Text](/reference/schemas/types/#reply_text) or null | PubTator identifier for a species or cell line. Optional. |
-| `kind` | [Reply_AnnotationKind](#reply_annotationkind) | Source concept type. |
-| `mesh` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Source MeSH identity for a disease or chemical. Optional. |
-| `name` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Source normalized name. Optional. |
-| `rsid` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Source reference SNP identity for a variant. Optional. |
+| `count` | integer (uint64) | Number of mentions of the concept in the article. |
+| `entrez_id` | [Reply_NcbiGeneId](/reference/schemas/types/#reply_ncbigeneid) or null | NCBI Gene identity of a gene, or of the gene a variant lies in. Optional. |
+| `hgvs` | [Reply_Text](/reference/schemas/types/#reply_text) or null | HGVS expression of a variant, as the service writes it. Optional. |
+| `identifier` | [Reply_Text](/reference/schemas/types/#reply_text) or null | The service's identifier for a species or cell line. Optional. |
+| `kind` | [Reply_AnnotationKind](#reply_annotationkind) | Category of the concept. |
+| `mesh` | [Reply_Text](/reference/schemas/types/#reply_text) or null | MeSH identifier of a disease or chemical, as the service spells it. Optional. |
+| `name` | [Reply_Text](/reference/schemas/types/#reply_text) or null | The service's normalized name for the concept. Optional. |
+| `rsid` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Reference SNP identifier of a variant, as the service writes it. Optional. |
 
 ### Reply_AnnotationKind
 
-Normalized annotation category in deterministic tie order.
+Category of a concept a text-mining service found in an article, in a fixed tie order.
 
 Type: string.
 
@@ -92,6 +92,7 @@ Publication content and the result of applying text access terms.
 | `journal` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Name of the journal in which the article was published. Optional. |
 | `pmcid` | [Reply_Pmcid](/reference/schemas/types/#reply_pmcid) | Checked PMC identifier when supplied. Optional. |
 | `pmid` | [Reply_Pmid](/reference/schemas/types/#reply_pmid) | Checked PubMed identifier when supplied. Optional. |
+| `semantic_scholar_id` | [Reply_SemanticScholarId](/reference/schemas/types/#reply_semanticscholarid) | Checked Semantic Scholar paper identifier when supplied. Optional. |
 | `text_withheld` | [Reply_WithheldArticleText](/reference/schemas/types/#reply_withheldarticletext) or null | Text access notice for this reply. Optional. |
 | `title` | [Reply_Text](/reference/schemas/types/#reply_text) | Whole title with inline text preserved. Optional. |
 | `types` | list of [Reply_PublicationType](/reference/schemas/types/#reply_publicationtype) | Publication categories supplied by the source. Optional. |
@@ -107,6 +108,28 @@ Answer to one input; shared DOIs may expand to several consecutive items.
 | `more` | list of [Reply_ArticleSection](#reply_articlesection) | Applicable sections omitted by this request. Optional. |
 | `sections` | [Reply_ArticleSections](#reply_articlesections) or null | Requested section states for a resolved card. Optional. |
 | `status` | [Reply_Status](/reference/schemas/types/#reply_status) | This card's outcome. |
+
+### Reply_ArticleCitationCounts
+
+Citation counts a citation database reports for one PubMed paper; an absent count is never a confirmed zero.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `cited_by` | integer or null | Number of citing PubMed papers. Optional. |
+| `cited_by_clinical` | integer or null | Number of distinct clinical papers in the citing list, when the list was supplied. Optional. |
+| `rcr` | [Reply_FiniteNumber](/reference/schemas/types/#reply_finitenumber) or null | Relative citation ratio, only when the database marks it final rather than provisional. Optional. |
+| `references` | integer or null | Number of distinct papers in the reference list, when the list was supplied. Optional. |
+
+### Reply_ArticleIndexing
+
+Index terms and author identities a citation record supplies for one article.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `affiliations` | [Reply_Capped_Text](/reference/schemas/types/#reply_capped_text) | Author affiliations in source order. |
+| `keywords` | list of [Reply_Text](/reference/schemas/types/#reply_text) | Author keywords in source order. Optional. |
+| `mesh` | list of [Reply_MeshHeading](#reply_meshheading) | MeSH headings in source order. Optional. |
+| `orcids` | list of [Reply_Text](/reference/schemas/types/#reply_text) | Author ORCID identifiers, as the source spells them. Optional. |
 
 ### Reply_ArticleMatch
 
@@ -150,12 +173,24 @@ Landed article sections with independent source states.
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `annotations` | [Reply_Section_Capped_AnnotatedEntity](#reply_section_capped_annotatedentity) or null | Normalized PubTator3 entities. Optional. |
-| `citations` | [Reply_Section_Citations](#reply_section_citations) or null | Citation counts from NIH iCite. Optional. |
+| `citations` | [Reply_Section_ArticleCitationCounts](#reply_section_articlecitationcounts) or null | Citation counts from NIH iCite. Optional. |
 | `fulltext` | [Reply_Section_FullText](#reply_section_fulltext) or null | Licensed PMC body outline; license_terms says what the license allows. Optional. |
-| `indexing` | [Reply_Section_Indexing](#reply_section_indexing) or null | Index terms from the card's own EFetch citation. Optional. |
+| `indexing` | [Reply_Section_ArticleIndexing](#reply_section_articleindexing) or null | Index terms from the card's own EFetch citation. Optional. |
 | `pdf` | [Reply_Section_PdfLink](#reply_section_pdflink) or null | Publisher PDF link; no file is downloaded. Optional. |
 | `supplements` | [Reply_Section_Supplements](#reply_section_supplements) or null | JATS supplementary files confirmed by the bucket record. Optional. |
-| `tldr` | [Reply_Section_Tldr](#reply_section_tldr) or null | Machine-written Semantic Scholar summary. Optional. |
+| `tldr` | [Reply_Section_ArticleTldr](#reply_section_articletldr) or null | Machine-written Semantic Scholar summary. Optional. |
+
+### Reply_ArticleTldr
+
+A machine-written one-sentence summary of a paper, with the provider's citation counts.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `cited_by` | integer or null | Papers the provider counts as citing this one. Optional. |
+| `influential_cited_by` | integer or null | Citing papers the provider marks as influential. Optional. |
+| `machine_written` | boolean | True: the summary is generated prose, not the authors' words. |
+| `model` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Version of the model that wrote the summary, as the provider names it. Optional. |
+| `text` | [Reply_Text](/reference/schemas/types/#reply_text) or null | The provider's complete one-sentence summary. Optional. |
 
 ### Reply_Capped_AnnotatedEntity
 
@@ -166,31 +201,14 @@ A list cut to a maximum length. `total` counts the items before the cut.
 | `items` | list of [Reply_AnnotatedEntity](#reply_annotatedentity) | The items, in the source's order. Optional. |
 | `total` | integer (uint64) | How many distinct items there were before the cut. |
 
-### Reply_Citations
-
-Independently reported iCite counts; absent lists are never confirmed zeros.
-
-| Field | Type | Meaning |
-| --- | --- | --- |
-| `cited_by` | integer or null | Number of citing PubMed papers. Optional. |
-| `cited_by_clinical` | integer or null | Number of distinct clinical citing papers, when the list was present. Optional. |
-| `rcr` | [Reply_FiniteNumber](/reference/schemas/types/#reply_finitenumber) or null | Relative citation ratio, only when confirmed non-provisional. Optional. |
-| `references` | integer or null | Number of distinct references, when the list was present. Optional. |
-
 ### Reply_FigureCaption
 
-Figure text in document order.
+A figure's label and caption, in document order.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `caption` | [Reply_Markdown](/reference/schemas/types/#reply_markdown) | Source caption. |
-| `label` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Source label. Optional. |
-
-### Reply_FileKind
-
-Supplement format from an explicit JATS MIME declaration, with suffix fallback.
-
-Type: string.
+| `caption` | [Reply_Markdown](/reference/schemas/types/#reply_markdown) | The figure's caption. |
+| `label` | [Reply_Text](/reference/schemas/types/#reply_text) or null | The figure's label, such as "Figure 1". Optional. |
 
 ### Reply_FullText
 
@@ -201,20 +219,9 @@ Bucket license and body outline; processing version is not publication chronolog
 | `figures` | list of [Reply_FigureCaption](#reply_figurecaption) | Source figure captions in document order. Optional. |
 | `license` | [Reply_License](/reference/schemas/types/#reply_license) | Selected bucket license. |
 | `license_terms` | [Reply_Text](/reference/schemas/types/#reply_text) or null | What `license` allows, in plain words from the Creative Commons deed or PMC's Copyright Notice. Optional. |
-| `manuscript` | boolean | Whether this selected version is an author manuscript. Optional. |
+| `manuscript` | boolean or null | Whether the record holds the author's accepted manuscript. Optional. |
 | `parts` | list of [Reply_TextPart](#reply_textpart) | Bounded body parts in reading order. Optional. |
-| `processing_version` | integer (uint32) | Highest numeric processing version. Optional. |
-
-### Reply_Indexing
-
-Index terms and author identities supplied by this article's EFetch citation.
-
-| Field | Type | Meaning |
-| --- | --- | --- |
-| `affiliations` | [Reply_Capped_Text](/reference/schemas/types/#reply_capped_text) | First ten author affiliations and the complete count. |
-| `keywords` | list of [Reply_Text](/reference/schemas/types/#reply_text) | Author keywords in source order. Optional. |
-| `mesh` | list of [Reply_MeshHeading](#reply_meshheading) | MeSH headings in source order. Optional. |
-| `orcids` | list of [Reply_Text](/reference/schemas/types/#reply_text) | Author ORCID identifiers, as supplied by the source. Optional. |
+| `processing_version` | integer or null | The record's processing version, which orders PMC's reprocessing and is not a<br />publication date. Optional. |
 
 ### Reply_MeshHeading
 
@@ -237,14 +244,16 @@ A qualifier attached to a MeSH descriptor.
 
 ### Reply_PdfLink
 
-Source-reported PDF link. Reading this section never downloads the file.
+Semantic Scholar's paper access record with what its license allows. Reading this section never downloads the file.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `license` | [Reply_License](/reference/schemas/types/#reply_license) | Normalized license; other grants no reuse rights. |
-| `license_terms` | [Reply_Text](/reference/schemas/types/#reply_text) or null | What `license` allows, in plain words from the Creative Commons deed or PMC's Copyright Notice. Optional. |
-| `status` | [Reply_OpenAccessStatus](/reference/schemas/types/#reply_openaccessstatus) | Source access status. |
-| `url` | [Reply_Text](/reference/schemas/types/#reply_text) | Source publisher URL. |
+| `disclaimer` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Text describing caveats on the PDF or its availability. Optional. |
+| `license` | [Reply_Text](/reference/schemas/types/#reply_text) or null | License label supplied for the PDF. Optional. |
+| `license_terms` | [Reply_Text](/reference/schemas/types/#reply_text) or null | What `recognized_license` allows, in plain words from its Creative Commons deed; when none is recognized, that free to read is not free to reuse. Optional. |
+| `recognized_license` | [Reply_License](/reference/schemas/types/#reply_license) or null | The license BioMCP recognizes in `license`; absent when the label is missing or one it<br />does not recognize, which grants no reuse rights. Optional. |
+| `status` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Access category for the PDF as recorded by Semantic Scholar. Optional. |
+| `url` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Web address for the paper's PDF. Optional. |
 
 ### Reply_PublicationRelation
 
@@ -269,6 +278,42 @@ Source correction relationship kind.
 
 Type: string.
 
+### Reply_Section_ArticleCitationCounts
+
+One section of a record. `state` says whether the source returned data (`data`), answered with nothing (`empty`), failed (`unavailable`), was turned off (`skipped`), or the section does not apply to this record.
+
+One of these forms:
+
+- `state` is `"data"`: The source returned data for the section. Fields: `data` ([Reply_ArticleCitationCounts](#reply_articlecitationcounts)), `source` ([Reply_Source](/reference/schemas/types/#reply_source)).
+- `state` is `"empty"`: The source answered, with no data for this section. Fields: `record` ([Reply_SourceRecord](/reference/schemas/types/#reply_sourcerecord) or null, optional), `source` ([Reply_Source](/reference/schemas/types/#reply_source)).
+- `state` is `"unavailable"`: The source failed to answer. Fields: `reason` ([Reply_Reason](/reference/schemas/types/#reply_reason)), `source` ([Reply_Source](/reference/schemas/types/#reply_source)).
+- `state` is `"skipped"`: Your settings turned the source off, or a key it needs is missing, so BioMCP did not ask it. Fields: `reason` ([Reply_Reason](/reference/schemas/types/#reply_reason)), `source` ([Reply_Source](/reference/schemas/types/#reply_source)).
+- `state` is `"not-applicable"`: The section does not apply to this record.
+
+### Reply_Section_ArticleIndexing
+
+One section of a record. `state` says whether the source returned data (`data`), answered with nothing (`empty`), failed (`unavailable`), was turned off (`skipped`), or the section does not apply to this record.
+
+One of these forms:
+
+- `state` is `"data"`: The source returned data for the section. Fields: `data` ([Reply_ArticleIndexing](#reply_articleindexing)), `source` ([Reply_Source](/reference/schemas/types/#reply_source)).
+- `state` is `"empty"`: The source answered, with no data for this section. Fields: `record` ([Reply_SourceRecord](/reference/schemas/types/#reply_sourcerecord) or null, optional), `source` ([Reply_Source](/reference/schemas/types/#reply_source)).
+- `state` is `"unavailable"`: The source failed to answer. Fields: `reason` ([Reply_Reason](/reference/schemas/types/#reply_reason)), `source` ([Reply_Source](/reference/schemas/types/#reply_source)).
+- `state` is `"skipped"`: Your settings turned the source off, or a key it needs is missing, so BioMCP did not ask it. Fields: `reason` ([Reply_Reason](/reference/schemas/types/#reply_reason)), `source` ([Reply_Source](/reference/schemas/types/#reply_source)).
+- `state` is `"not-applicable"`: The section does not apply to this record.
+
+### Reply_Section_ArticleTldr
+
+One section of a record. `state` says whether the source returned data (`data`), answered with nothing (`empty`), failed (`unavailable`), was turned off (`skipped`), or the section does not apply to this record.
+
+One of these forms:
+
+- `state` is `"data"`: The source returned data for the section. Fields: `data` ([Reply_ArticleTldr](#reply_articletldr)), `source` ([Reply_Source](/reference/schemas/types/#reply_source)).
+- `state` is `"empty"`: The source answered, with no data for this section. Fields: `record` ([Reply_SourceRecord](/reference/schemas/types/#reply_sourcerecord) or null, optional), `source` ([Reply_Source](/reference/schemas/types/#reply_source)).
+- `state` is `"unavailable"`: The source failed to answer. Fields: `reason` ([Reply_Reason](/reference/schemas/types/#reply_reason)), `source` ([Reply_Source](/reference/schemas/types/#reply_source)).
+- `state` is `"skipped"`: Your settings turned the source off, or a key it needs is missing, so BioMCP did not ask it. Fields: `reason` ([Reply_Reason](/reference/schemas/types/#reply_reason)), `source` ([Reply_Source](/reference/schemas/types/#reply_source)).
+- `state` is `"not-applicable"`: The section does not apply to this record.
+
 ### Reply_Section_Capped_AnnotatedEntity
 
 One section of a record. `state` says whether the source returned data (`data`), answered with nothing (`empty`), failed (`unavailable`), was turned off (`skipped`), or the section does not apply to this record.
@@ -281,18 +326,6 @@ One of these forms:
 - `state` is `"skipped"`: Your settings turned the source off, or a key it needs is missing, so BioMCP did not ask it. Fields: `reason` ([Reply_Reason](/reference/schemas/types/#reply_reason)), `source` ([Reply_Source](/reference/schemas/types/#reply_source)).
 - `state` is `"not-applicable"`: The section does not apply to this record.
 
-### Reply_Section_Citations
-
-One section of a record. `state` says whether the source returned data (`data`), answered with nothing (`empty`), failed (`unavailable`), was turned off (`skipped`), or the section does not apply to this record.
-
-One of these forms:
-
-- `state` is `"data"`: The source returned data for the section. Fields: `data` ([Reply_Citations](#reply_citations)), `source` ([Reply_Source](/reference/schemas/types/#reply_source)).
-- `state` is `"empty"`: The source answered, with no data for this section. Fields: `record` ([Reply_SourceRecord](/reference/schemas/types/#reply_sourcerecord) or null, optional), `source` ([Reply_Source](/reference/schemas/types/#reply_source)).
-- `state` is `"unavailable"`: The source failed to answer. Fields: `reason` ([Reply_Reason](/reference/schemas/types/#reply_reason)), `source` ([Reply_Source](/reference/schemas/types/#reply_source)).
-- `state` is `"skipped"`: Your settings turned the source off, or a key it needs is missing, so BioMCP did not ask it. Fields: `reason` ([Reply_Reason](/reference/schemas/types/#reply_reason)), `source` ([Reply_Source](/reference/schemas/types/#reply_source)).
-- `state` is `"not-applicable"`: The section does not apply to this record.
-
 ### Reply_Section_FullText
 
 One section of a record. `state` says whether the source returned data (`data`), answered with nothing (`empty`), failed (`unavailable`), was turned off (`skipped`), or the section does not apply to this record.
@@ -300,18 +333,6 @@ One section of a record. `state` says whether the source returned data (`data`),
 One of these forms:
 
 - `state` is `"data"`: The source returned data for the section. Fields: `data` ([Reply_FullText](#reply_fulltext)), `source` ([Reply_Source](/reference/schemas/types/#reply_source)).
-- `state` is `"empty"`: The source answered, with no data for this section. Fields: `record` ([Reply_SourceRecord](/reference/schemas/types/#reply_sourcerecord) or null, optional), `source` ([Reply_Source](/reference/schemas/types/#reply_source)).
-- `state` is `"unavailable"`: The source failed to answer. Fields: `reason` ([Reply_Reason](/reference/schemas/types/#reply_reason)), `source` ([Reply_Source](/reference/schemas/types/#reply_source)).
-- `state` is `"skipped"`: Your settings turned the source off, or a key it needs is missing, so BioMCP did not ask it. Fields: `reason` ([Reply_Reason](/reference/schemas/types/#reply_reason)), `source` ([Reply_Source](/reference/schemas/types/#reply_source)).
-- `state` is `"not-applicable"`: The section does not apply to this record.
-
-### Reply_Section_Indexing
-
-One section of a record. `state` says whether the source returned data (`data`), answered with nothing (`empty`), failed (`unavailable`), was turned off (`skipped`), or the section does not apply to this record.
-
-One of these forms:
-
-- `state` is `"data"`: The source returned data for the section. Fields: `data` ([Reply_Indexing](#reply_indexing)), `source` ([Reply_Source](/reference/schemas/types/#reply_source)).
 - `state` is `"empty"`: The source answered, with no data for this section. Fields: `record` ([Reply_SourceRecord](/reference/schemas/types/#reply_sourcerecord) or null, optional), `source` ([Reply_Source](/reference/schemas/types/#reply_source)).
 - `state` is `"unavailable"`: The source failed to answer. Fields: `reason` ([Reply_Reason](/reference/schemas/types/#reply_reason)), `source` ([Reply_Source](/reference/schemas/types/#reply_source)).
 - `state` is `"skipped"`: Your settings turned the source off, or a key it needs is missing, so BioMCP did not ask it. Fields: `reason` ([Reply_Reason](/reference/schemas/types/#reply_reason)), `source` ([Reply_Source](/reference/schemas/types/#reply_source)).
@@ -341,28 +362,22 @@ One of these forms:
 - `state` is `"skipped"`: Your settings turned the source off, or a key it needs is missing, so BioMCP did not ask it. Fields: `reason` ([Reply_Reason](/reference/schemas/types/#reply_reason)), `source` ([Reply_Source](/reference/schemas/types/#reply_source)).
 - `state` is `"not-applicable"`: The section does not apply to this record.
 
-### Reply_Section_Tldr
-
-One section of a record. `state` says whether the source returned data (`data`), answered with nothing (`empty`), failed (`unavailable`), was turned off (`skipped`), or the section does not apply to this record.
-
-One of these forms:
-
-- `state` is `"data"`: The source returned data for the section. Fields: `data` ([Reply_Tldr](#reply_tldr)), `source` ([Reply_Source](/reference/schemas/types/#reply_source)).
-- `state` is `"empty"`: The source answered, with no data for this section. Fields: `record` ([Reply_SourceRecord](/reference/schemas/types/#reply_sourcerecord) or null, optional), `source` ([Reply_Source](/reference/schemas/types/#reply_source)).
-- `state` is `"unavailable"`: The source failed to answer. Fields: `reason` ([Reply_Reason](/reference/schemas/types/#reply_reason)), `source` ([Reply_Source](/reference/schemas/types/#reply_source)).
-- `state` is `"skipped"`: Your settings turned the source off, or a key it needs is missing, so BioMCP did not ask it. Fields: `reason` ([Reply_Reason](/reference/schemas/types/#reply_reason)), `source` ([Reply_Source](/reference/schemas/types/#reply_source)).
-- `state` is `"not-applicable"`: The section does not apply to this record.
-
 ### Reply_SupplementFile
 
-A JATS supplement confirmed by the same processing record.
+A supplementary file an article declares and its archive holds.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `caption` | [Reply_Markdown](/reference/schemas/types/#reply_markdown) or null | JATS caption when present. Optional. |
-| `kind` | [Reply_FileKind](#reply_filekind) | Checked format. |
-| `label` | [Reply_Text](/reference/schemas/types/#reply_text) or null | JATS label when present. Optional. |
-| `name` | [Reply_Text](/reference/schemas/types/#reply_text) | Exact source filename. |
+| `caption` | [Reply_Markdown](/reference/schemas/types/#reply_markdown) or null | The file's caption, when the article gives one. Optional. |
+| `kind` | [Reply_SupplementFileKind](#reply_supplementfilekind) | The file's format. |
+| `label` | [Reply_Text](/reference/schemas/types/#reply_text) or null | The file's label, when the article gives one. Optional. |
+| `name` | [Reply_Text](/reference/schemas/types/#reply_text) | Exact file name in the archive. |
+
+### Reply_SupplementFileKind
+
+Format of a supplementary file, from its declared media type or else its file suffix.
+
+Type: string.
 
 ### Reply_Supplements
 
@@ -390,18 +405,6 @@ One independently readable bounded part.
 Body part kind.
 
 Type: string.
-
-### Reply_Tldr
-
-Machine-written source summary with independently reported counts.
-
-| Field | Type | Meaning |
-| --- | --- | --- |
-| `cited_by` | integer or null | Total source citation count, when supplied. Optional. |
-| `influential_cited_by` | integer or null | Source influential citation count, when supplied. Optional. |
-| `machine_written` | boolean | Explicitly identifies generated prose. |
-| `model` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Source model version. Optional. |
-| `text` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Complete one-sentence source summary. Optional. |
 
 </details>
 

@@ -2,9 +2,7 @@ use crate::{Ctx, Outcome, drug::search_names, fan_out, status};
 use biodata::Text;
 use biomcp_adapters::{europepmc, litvar, pubmed};
 use biomcp_fetch::{Deadline, RequestError};
-use biomcp_types::{
-    ArticleItem, ArticleKey, ArticleSearch, ArticleSource, Source, SourceOutcome, SourceState,
-};
+use biomcp_types::{ArticleItem, ArticleSearch, ArticleSource, Source, SourceOutcome, SourceState};
 use biomcp_types::{ReplyBody, ResolvedSearch, SearchName};
 use std::time::Duration;
 pub(super) struct ResultLeg {
@@ -376,7 +374,7 @@ fn pubmed_search<'a>(
                 .map(|id| ArticleItem {
                     text_withheld: None,
                     context_license: None,
-                    key: Some(ArticleKey::Pubmed(id)),
+                    key: biomcp_types::pubmed_key(id),
                     pmid: Some(id),
                     header: None,
                     cited_by: None,
@@ -549,7 +547,7 @@ fn litvar_search((leg, selected): PreparedLitvar<'_>) -> ResultLeg {
                 .map(|id| ArticleItem {
                     text_withheld: None,
                     context_license: None,
-                    key: Some(ArticleKey::Pubmed(id)),
+                    key: biomcp_types::pubmed_key(id),
                     pmid: Some(id),
                     header: None,
                     cited_by: None,

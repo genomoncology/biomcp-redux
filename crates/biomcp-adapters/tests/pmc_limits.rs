@@ -2,7 +2,7 @@
 use biomcp_adapters::{pmc_oa, sheet};
 use biomcp_fetch::{Fetch, FetchConfig, Mode, RequestError};
 use biomcp_test_support::wait::machine_wait;
-use biomcp_types::{FileKind, Reason};
+use biomcp_types::{Reason, SupplementFileKind};
 use serde_json::Value;
 use std::{fs, io::Write, path::Path, time::Duration};
 use zip::{ZipWriter, write::SimpleFileOptions};
@@ -106,7 +106,7 @@ fn xlsx_reader_refuses_ods_bytes() -> Result<(), Error> {
     let deadline = fetch
         .deadline(machine_wait(Duration::from_secs(20)))
         .local();
-    let reply = sheet::read(&bytes, FileKind::Xlsx, deadline);
+    let reply = sheet::read(&bytes, SupplementFileKind::Xlsx, deadline);
     assert!(matches!(reply, Err(Reason::BadReply)), "{reply:?}");
     Ok(())
 }

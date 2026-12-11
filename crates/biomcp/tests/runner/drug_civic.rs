@@ -237,7 +237,7 @@ fn drug_expected(n: usize) -> Result<Vec<(&'static str, Value)>, String> {
                 json!("84"),
             ),
             (
-                "/result/civic/data/evidence/records/0/therapy_interaction_type",
+                "/result/civic/data/evidence/records/0/claim/therapy_interaction_type",
                 json!("SEQUENTIAL"),
             ),
         ],

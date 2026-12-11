@@ -1,13 +1,1 @@
-max: 12
-crates/biomcp-adapters/src/clinvar/search.rs::SearchPage.consumed
-crates/biomcp-adapters/src/clinvar/search.rs::SearchPage.excluded
-crates/biomcp-types/src/response/variant_assertions.rs::AssertionAssessment
-crates/biomcp-types/src/response/variant_assertions.rs::AssertionCondition
-crates/biomcp-types/src/response/variant_assertions.rs::AssertionConditionRelationship
-crates/biomcp-types/src/response/variant_assertions.rs::AssertionDetail
-crates/biomcp-types/src/response/variant_assertions.rs::AssertionDocument
-crates/biomcp-types/src/response/variant_assertions.rs::AssertionDomain
-crates/biomcp-types/src/response/variant_assertions.rs::AssertionKind
-crates/biomcp-types/src/response/variant_assertions.rs::ClinvarIncluded
-crates/biomcp-types/src/response/variant_assertions.rs::UnmappedAssertion
-crates/biomcp-types/src/response/variant_assertions.rs::VariantAssertion
+max: 0

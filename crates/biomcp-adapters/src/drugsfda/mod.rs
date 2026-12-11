@@ -264,22 +264,11 @@ fn read(
 impl RawApplication {
     /// An application endpoint establishes application identity, without choosing a brand.
     pub(super) fn header(&self) -> DrugHeader {
-        DrugHeader {
-            name_resolution: None,
-            matched_name: None,
-            matched_sentence: None,
-            currency_notice: None,
-            id: self.application_number.clone(),
-            source: DrugSource::Drugsfda,
-            name: None,
-            identity_level: DrugIdentityLevel::FdaApplication,
-            r#type: None,
-            version: None,
-            effective_date: None,
-            application_numbers: Box::default(),
-            route: Box::default(),
-            url: None,
-        }
+        DrugHeader::new(
+            DrugSource::Drugsfda,
+            self.application_number.clone(),
+            DrugIdentityLevel::FdaApplication,
+        )
     }
 }
 

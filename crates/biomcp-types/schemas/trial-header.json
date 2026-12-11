@@ -22,38 +22,6 @@
       ],
       "type": "object"
     },
-    "Reply_CtgovTrialPhase": {
-      "description": "ClinicalTrials.gov wire vocabulary.",
-      "enum": [
-        "EARLY_PHASE1",
-        "PHASE1",
-        "PHASE2",
-        "PHASE3",
-        "PHASE4",
-        "NA"
-      ],
-      "type": "string"
-    },
-    "Reply_CtgovTrialStatus": {
-      "description": "Overall status from ClinicalTrials.gov's `overallStatus`.\nSee <https://clinicaltrials.gov/api/v2/studies/enums>.",
-      "enum": [
-        "ACTIVE_NOT_RECRUITING",
-        "COMPLETED",
-        "ENROLLING_BY_INVITATION",
-        "NOT_YET_RECRUITING",
-        "RECRUITING",
-        "SUSPENDED",
-        "TERMINATED",
-        "WITHDRAWN",
-        "AVAILABLE",
-        "NO_LONGER_AVAILABLE",
-        "TEMPORARILY_NOT_AVAILABLE",
-        "APPROVED_FOR_MARKETING",
-        "WITHHELD",
-        "UNKNOWN"
-      ],
-      "type": "string"
-    },
     "Reply_Markdown": {
       "description": "Nonempty source Markdown retains LF, CR and tab formatting; unsafe controls use visible escapes. The parser additionally rejects whitespace-only values.",
       "format": "markdown",
@@ -117,6 +85,13 @@
             "string",
             "null"
           ]
+        },
+        "unlisted_kind": {
+          "description": "Registry arm category outside the published list, kept as published while kind stays\nempty.",
+          "type": [
+            "string",
+            "null"
+          ]
         }
       },
       "type": "object"
@@ -149,7 +124,14 @@
               "type": "null"
             }
           ],
-          "description": "Source qualifier, absent only if the registry omitted it."
+          "description": "Source qualifier, absent if the registry omitted it or gave another one."
+        },
+        "unlisted_kind": {
+          "description": "Registry qualifier that is neither actual nor estimated, kept as published while kind\nstays empty.",
+          "type": [
+            "string",
+            "null"
+          ]
         }
       },
       "required": [
@@ -166,27 +148,23 @@
       "type": "string"
     }
   },
-  "$id": "biomcp.trial-header/6",
+  "$id": "biomcp.trial-header/7",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "description": "Small source-attributed trial discovery record.",
   "properties": {
     "acronym": {
-      "anyOf": [
-        {
-          "$ref": "#/$defs/Reply_Text"
-        },
-        {
-          "type": "null"
-        }
-      ],
-      "description": "Source acronym, when registered."
+      "description": "Short name or acronym the registry lists for the study.",
+      "type": [
+        "string",
+        "null"
+      ]
     },
     "conditions": {
       "$ref": "#/$defs/Reply_Capped_Text",
-      "description": "Source condition names."
+      "description": "The first registered condition names, with the registry's total."
     },
     "has_results": {
-      "description": "Whether the registry has posted results, absent when the row carries no flag.",
+      "description": "Whether the registry says results have been posted, absent when the record carries\nno flag.",
       "type": [
         "boolean",
         "null"
@@ -194,7 +172,7 @@
     },
     "interventions": {
       "$ref": "#/$defs/Reply_Capped_Text",
-      "description": "Source intervention names."
+      "description": "The first registered intervention names, with the registry's total."
     },
     "matched_arms": {
       "description": "Registry arms linked to the intervention selected with --arms-for.",
@@ -208,20 +186,16 @@
       "description": "Exact registry identity."
     },
     "official_title": {
-      "anyOf": [
-        {
-          "$ref": "#/$defs/Reply_Text"
-        },
-        {
-          "type": "null"
-        }
-      ],
-      "description": "Source official protocol title, when registered."
+      "description": "Official protocol title the registry lists.",
+      "type": [
+        "string",
+        "null"
+      ]
     },
     "phases": {
-      "description": "Source phases; absent phases remain absent.",
+      "description": "Exact phase spellings reported by the registry.",
       "items": {
-        "$ref": "#/$defs/Reply_CtgovTrialPhase"
+        "type": "string"
       },
       "type": "array"
     },
@@ -234,7 +208,7 @@
           "type": "null"
         }
       ],
-      "description": "Source primary completion date with its qualifier, when present."
+      "description": "Source primary completion date, when present."
     },
     "primary_purpose": {
       "description": "Registry study purpose, when --arms-for is requested and the source provides it.",
@@ -244,15 +218,11 @@
       ]
     },
     "sponsor": {
-      "anyOf": [
-        {
-          "$ref": "#/$defs/Reply_Text"
-        },
-        {
-          "type": "null"
-        }
-      ],
-      "description": "Lead sponsor as registered, absent when the row carries none."
+      "description": "Lead sponsor as registered.",
+      "type": [
+        "string",
+        "null"
+      ]
     },
     "start": {
       "anyOf": [
@@ -263,29 +233,21 @@
           "type": "null"
         }
       ],
-      "description": "Source start date with its actual or estimated qualifier, when present."
+      "description": "Source start date, when present."
     },
     "status": {
-      "anyOf": [
-        {
-          "$ref": "#/$defs/Reply_CtgovTrialStatus"
-        },
-        {
-          "type": "null"
-        }
-      ],
-      "description": "Registry overall status, absent when missing or rejected; independent of site status."
+      "description": "Exact overall status spelling reported by the registry.",
+      "type": [
+        "string",
+        "null"
+      ]
     },
     "title": {
-      "anyOf": [
-        {
-          "$ref": "#/$defs/Reply_Text"
-        },
-        {
-          "type": "null"
-        }
-      ],
-      "description": "Source brief title, absent when missing or rejected."
+      "description": "Source brief title, absent when missing or rejected.",
+      "type": [
+        "string",
+        "null"
+      ]
     },
     "updated": {
       "anyOf": [
@@ -299,12 +261,15 @@
       "description": "Last posted registry update, absent when missing or rejected."
     },
     "url": {
-      "$ref": "#/$defs/Reply_Text",
-      "description": "Publisher's canonical record URL.",
-      "format": "uri"
+      "description": "Canonical publisher record URL, when available.",
+      "format": "uri",
+      "type": [
+        "string",
+        "null"
+      ]
     },
     "why_stopped": {
-      "description": "Registry reason the trial stopped early, absent when the registry gives none.",
+      "description": "The registry's own reason the study stopped early, absent when it gives none.",
       "type": [
         "string",
         "null"

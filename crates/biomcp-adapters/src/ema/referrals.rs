@@ -4,9 +4,9 @@
 //! data file", beside the medicines file and under the same legal notice. That page names its
 //! `european_commission_decision_date` key "European Commission decision date".
 use super::raw;
+use biodata::AuthorizationDateRole;
 use biodata::{AuthorizationDate, Text};
 use biomcp_fetch::{Bundle, Find, Freshness, KeyKind, Leg, RequestError, RowFormat};
-use biomcp_types::DateRoleLabel;
 use std::marker::PhantomData;
 
 pub(super) const REFERRALS: Bundle<raw::Referral> = Bundle {
@@ -25,7 +25,7 @@ pub(super) const DECISION_ROLE: &str = "european_commission_decision_date";
 /// A referral's Commission decision date and the referral reference it came from.
 pub(super) struct Decision {
     pub date: AuthorizationDate,
-    pub label: DateRoleLabel,
+    pub label: AuthorizationDateRole,
 }
 /// The Commission decision on the referral that is a product's latest procedure.
 ///
@@ -64,7 +64,7 @@ pub(super) fn decision(
             role: biodata::text!("european_commission_decision_date"),
             date,
         },
-        label: DateRoleLabel {
+        label: AuthorizationDateRole {
             role: biodata::text!("european_commission_decision_date"),
             label: Some(biodata::text!("European Commission decision date")),
             procedure: found.record,

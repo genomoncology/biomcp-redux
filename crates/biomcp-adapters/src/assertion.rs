@@ -1,24 +1,22 @@
-use biodata::{Attribution, Coding, Proposition, Statement, Term, Text, VariantRef};
-
-use biomcp_types::{
-    AssertionDetail, AssertionDomain, AssertionKind, UnmappedAssertion, VariantAssertion,
+use biodata::{
+    AssertionDetail, AssertionKind, Attribution, ClassificationType, Coding, Proposition,
+    Statement, Term, Text, UnmappedAssertion, VariantAssertion, VariantRef,
 };
 /// Map only the reviewed source categories, retaining every other source label natively.
 pub(crate) fn row(
     kind: AssertionKind,
-    domain: AssertionDomain,
+    domain: ClassificationType,
     label: Text,
     attribution: Attribution,
     subject: VariantRef,
     detail: AssertionDetail,
     review: Option<Text>,
 ) -> VariantAssertion {
-    let proposition = proposition(domain, &label);
+    let proposition = proposition(&domain, &label);
     let mut row = VariantAssertion {
         kind,
         domain,
         record: attribution.record.clone(),
-        matched: false,
         submitter: attribution.submitter.clone(),
         statement_unmapped: proposition.is_none(),
         statement: None,
@@ -83,7 +81,7 @@ pub(crate) fn row(
 /// Retain native document provenance without fabricating a missing conclusion.
 pub(crate) fn missing(
     kind: AssertionKind,
-    domain: AssertionDomain,
+    domain: ClassificationType,
     attribution: Attribution,
     detail: AssertionDetail,
 ) -> VariantAssertion {
@@ -91,7 +89,6 @@ pub(crate) fn missing(
         kind,
         domain,
         record: attribution.record.clone(),
-        matched: false,
         submitter: attribution.submitter.clone(),
         statement_unmapped: true,
         statement: None,
@@ -108,12 +105,13 @@ pub(crate) fn missing(
 // https://www.ncbi.nlm.nih.gov/clinvar/docs/clinsig/
 // https://dataexchange.clinicalgenome.org/clinvar-gkm/profiles/classifications/
 // Whole-label ASCII casing tolerance applies only to proposition selection.
-fn proposition(domain: AssertionDomain, label: &Text) -> Option<Proposition> {
+fn proposition(domain: &ClassificationType, label: &Text) -> Option<Proposition> {
     match domain {
-        AssertionDomain::SomaticClinicalImpact => Some(Proposition::ClinicalSignificance),
-        AssertionDomain::Oncogenicity => Some(Proposition::Oncogenicity),
-        AssertionDomain::Unclassified => None,
-        AssertionDomain::Germline => match label.as_str().to_ascii_lowercase().as_str() {
+        ClassificationType::Somatic => Some(Proposition::ClinicalSignificance),
+        ClassificationType::Oncogenicity => Some(Proposition::Oncogenicity),
+        // A type ClinVar adds later has no reviewed proposition, so its wording stays unmapped.
+        ClassificationType::NoClassification | ClassificationType::Unknown(_) => None,
+        ClassificationType::Germline => match label.as_str().to_ascii_lowercase().as_str() {
             "pathogenic"
             | "likely pathogenic"
             | "uncertain significance"

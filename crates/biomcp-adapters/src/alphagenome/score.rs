@@ -71,14 +71,19 @@ impl ScoreRequest {
         &self.bytes
     }
     /// Exact request interval provenance; the native score reply has no interval field.
-    pub fn requested_interval(&self) -> Result<biomcp_types::AlphaGenomeInterval, BadReply> {
+    /// The interval is unstranded, so it states no strand.
+    pub fn requested_interval(&self) -> Result<biodata::GenomicInterval, BadReply> {
         let interval = self.request.interval.as_ref().ok_or(BadReply)?;
-        Ok(biomcp_types::AlphaGenomeInterval {
-            chromosome: interval.chromosome.parse().map_err(|_| BadReply)?,
-            start: interval.start,
-            end: interval.end,
-            strand: biomcp_types::AlphaGenomeStrand::Unstranded,
-        })
+        let chromosome = interval
+            .chromosome
+            .strip_prefix("chr")
+            .ok_or(BadReply)?
+            .parse()
+            .map_err(|_| BadReply)?;
+        let bound = |value: i64| u32::try_from(value).map_err(|_| BadReply);
+        let span = biodata::Span0::new(bound(interval.start)?, bound(interval.end)?)
+            .map_err(|_| BadReply)?;
+        Ok(biodata::GenomicInterval::new(self.build, chromosome, span))
     }
     /// Start independent bounded admission for exactly the requested scorer groups.
     pub fn decoder(&self, limits: Limits) -> Result<ScoreEnvelope, BadReply> {

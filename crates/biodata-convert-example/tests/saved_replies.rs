@@ -1,31 +1,14 @@
 //! A program that is not BioMCP turns a saved source reply into its BioData record by calling one
 //! public function, with no network and no BioMCP settings.
+mod support;
+
 use biomcp_adapters::{
     cbioportal, cellosaurus, chembl, ctgov, faers, fda_510k, fda_cdx, fda_device_recall, fda_pma,
     gnomad, gtr, gwas, hpa, maude, mydisease, nci, nih_reporter, ols, orphadata, pubmed, reactome,
     seer, string_db, vaers,
 };
 use serde_json::{Value, json};
-use std::path::Path;
-
-type Failure = Box<dyn std::error::Error>;
-
-/// The source's own reply body, unwrapped from BioMCP's recorded exchange.
-fn reply(path: &str) -> Result<Vec<u8>, Failure> {
-    let file = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../tests/replies")
-        .join(path);
-    let record: Value = serde_json::from_slice(&std::fs::read(&file)?)?;
-    Ok(match record.pointer("/exchanges/0/body/value") {
-        Some(Value::String(text)) => text.clone().into_bytes(),
-        Some(value) => serde_json::to_vec(value)?,
-        None => return Err(format!("{path}: no recorded body").into()),
-    })
-}
-
-fn record(value: impl serde::Serialize) -> Result<Value, Failure> {
-    Ok(serde_json::to_value(value)?)
-}
+use support::{record, reply};
 
 #[test]
 fn clinicaltrials_gov_study_becomes_a_trial_protocol() {
@@ -46,6 +29,27 @@ fn clinicaltrials_gov_study_becomes_a_trial_protocol() {
             .unwrap()
             .starts_with("A Study to Compare Sacituzumab"),
         "{trial:#}"
+    );
+}
+
+#[test]
+fn clinicaltrials_gov_study_results_become_trial_result_records() {
+    let records = ctgov::to_trial_results(&reply(
+        "trial/get/NCT02987543/ctgov/845845c0e685d116ab6315211eb651ee1cc54d220706a209f4d979d28976b139.json",
+    ).unwrap())
+    .unwrap();
+    let records = record(records).unwrap();
+    assert_eq!(records[0]["record"], "outcome", "{records:#}");
+    assert_eq!(
+        records[0]["data"]["title"],
+        "Confirmed Objective Response Rate (ORR) by Blinded Independent Central Review (BICR) - Cohort A Only",
+        "{records:#}"
+    );
+    assert_eq!(records[10]["record"], "flow-period", "{records:#}");
+    assert_eq!(
+        records[10]["data"]["milestones"][0]["achievements"][0],
+        json!({"groupId": "FG000", "numSubjects": "162"}),
+        "{records:#}"
     );
 }
 

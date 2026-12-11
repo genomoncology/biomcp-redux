@@ -121,16 +121,18 @@ pub fn indications(
         );
         records.push(DrugIndicationClaim {
             drug: source_drug,
-            indication,
-            disease_references: diseases.into(),
-            stage: r.max_phase_for_ind.map(|value| DrugStage {
-                field: "max_phase_for_ind".into(),
-                value: value.into(),
-            }),
-            references,
-            population: None,
-            combination: Box::default(),
             attribution: attribution(r.drugind_id.to_string())?,
+            statement: biodata::DrugIndication {
+                indication,
+                disease_references: diseases.into(),
+                stage: r.max_phase_for_ind.map(|value| DrugStage {
+                    field: "max_phase_for_ind".into(),
+                    value: value.into(),
+                }),
+                references,
+                population: None,
+                combination: Box::default(),
+            },
         });
         rejected.extend(problems.list);
     }
@@ -152,6 +154,10 @@ fn source_drug(drug: &DrugIdentity, molecule: &str) -> Result<DrugIdentity, Erro
         identity_level: biodata::DrugIdentityLevel::Unknown,
         r#type: None,
         url: None,
+        version: None,
+        effective_date: None,
+        application_numbers: Box::default(),
+        route: Box::default(),
     })
 }
 

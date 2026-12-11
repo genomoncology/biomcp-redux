@@ -18,7 +18,7 @@
         "Carcinoma of colon (CRC)"
       ],
       "expect": {
-        "/schema": "biomcp.variant-page/17",
+        "/schema": "biomcp.variant-page/18",
         "/status": "complete",
         "/query": {
           "equals": {

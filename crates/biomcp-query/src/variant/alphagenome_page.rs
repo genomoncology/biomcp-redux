@@ -1,9 +1,10 @@
 //! Page every native tensor independently in publisher row-major order.
+use biodata::{AlphaGenomeDataType, AlphaGenomeScalar, AlphaGenomeValue};
 use biomcp_adapters::alphagenome::{ScoreGroup, ScoreReply, ScoreRequest};
 use biomcp_fetch::{BadReply, RequestError};
 use biomcp_types::{
-    AlphaGenomeDataType, AlphaGenomeScorer, AlphaGenomeScorerPage, AlphaGenomeValue, PageInfo,
-    Reason, Source, VariantAlphaGenome, VariantGet, VariantSection,
+    AlphaGenomeScorer, AlphaGenomeScorerPage, PageInfo, Reason, Source, VariantAlphaGenome,
+    VariantGet, VariantSection,
 };
 
 pub(super) fn page(
@@ -132,7 +133,7 @@ fn value(
     };
     Ok(Some(AlphaGenomeValue {
         tensor_index: [plane as u32, row as u32, track as u32],
-        value: biomcp_types::AlphaGenomeScalar::from_float32(f32::from_le_bytes(
+        value: AlphaGenomeScalar::from_float32(f32::from_le_bytes(
             bytes.try_into().map_err(|_| BadReply)?,
         ))
         .map_err(|_| BadReply)?,

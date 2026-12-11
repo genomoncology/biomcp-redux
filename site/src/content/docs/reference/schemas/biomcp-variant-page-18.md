@@ -1,18 +1,18 @@
 ---
-title: Reply of biomcp search variant (biomcp.variant-page/17)
+title: Reply of biomcp search variant (biomcp.variant-page/18)
 description: "The JSON reply BioMCP 1.0.0 prints for biomcp search variant: the
-  fields of schema biomcp.variant-page/17."
-goal: "Parse the biomcp.variant-page/17 reply: see what each field means."
+  fields of schema biomcp.variant-page/18."
+goal: "Parse the biomcp.variant-page/18 reply: see what each field means."
 reader: A developer or agent parsing BioMCP JSON
 sidebar:
-  label: biomcp.variant-page/17
+  label: biomcp.variant-page/18
 kind: reference
-verified: 2026-12-04
+verified: 2026-12-10
 ---
 
-BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp search variant`](/reference/commands/search-variant/) replies with `schema` set to `biomcp.variant-page/17`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
+BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp search variant`](/reference/commands/search-variant/) replies with `schema` set to `biomcp.variant-page/18`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
 
-`biomcp schema biomcp.variant-page/17` prints the full JSON Schema.
+`biomcp schema biomcp.variant-page/18` prints the full JSON Schema.
 
 ## Fields
 

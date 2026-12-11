@@ -9,8 +9,9 @@ use biomcp_fetch::{CacheError, RequestError};
 use biomcp_types::{
     ReplyData, Request, Source, SourceState, Status, StepKind, TrialCardItem, TrialCards, TrialGet,
 };
-// Older protocol-only projections cannot supply posted results; restart before decoding them.
-const SNAPSHOT_NAMESPACE: &str = "trial-results/2";
+// Older projections hold enrollment, the stop reason and the results date beside the protocol
+// card, or no posted results at all; restart before decoding them.
+const SNAPSHOT_NAMESPACE: &str = "trial-results/3";
 
 /// Retrieve independent input states under one shared command deadline.
 pub(crate) fn get(

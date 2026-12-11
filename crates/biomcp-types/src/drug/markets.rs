@@ -2,7 +2,7 @@
 //! record, with no record or date joined across markets.
 use super::{DrugSection, DrugSource};
 use crate::{QueryInvalid, Reason, ResponseBody};
-use biodata::{AuthorizationDate, Text};
+use biodata::{DrugMarketAuthorization, Text};
 use serde::{Deserialize, Serialize};
 
 /// A drug name's registration row in each market BioMCP reads: US FDA (Drugs@FDA), the EU
@@ -86,29 +86,10 @@ pub struct DrugMarket {
     pub source: DrugSource,
     /// Whether this source has a record for the name.
     pub state: DrugMarketState,
-    /// Drugs@FDA application number, EMA product number or WHO reference number.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub record: Option<Text>,
-    /// The record's own name: Drugs@FDA brand shared by every product, EMA medicine name, or
-    /// WHO's INN, dosage form and strength cell.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub name: Option<Text>,
-    /// Drugs@FDA sponsor, EMA marketing authorisation holder, or WHO applicant.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub holder: Option<Text>,
-    /// The source's own status words: each distinct Drugs@FDA product marketing status, or the EMA
-    /// medicine status. WHO's list has no status column; every row on it is a prequalified product.
-    #[serde(default, skip_serializing_if = "<[_]>::is_empty")]
-    pub status: Box<[Text]>,
-    /// The record's first approval with the source's own date role: Drugs@FDA status date of the
-    /// earliest approved original submission, EMA marketing_authorisation_date, or WHO Date of
-    /// Prequalification. Dates are never compared or merged across markets.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub first_approval: Option<AuthorizationDate>,
-    /// The record's public page at the source.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "schema", schemars(extend("format" = "uri")))]
-    pub url: Option<Text>,
+    /// The market's own record for the name: its number, name, holder, statuses, first approval
+    /// with that market's date role, and public page. Dates are never compared across markets.
+    #[serde(flatten)]
+    pub authorization: DrugMarketAuthorization,
     /// How many records in this source matched the name; a found row is one of them.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub matches: Option<u64>,
@@ -118,6 +99,40 @@ pub struct DrugMarket {
     /// Why a failed source gave no answer.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub reason: Option<Reason>,
+}
+
+impl DrugMarket {
+    /// A row for `source` in `state` that states no record yet.
+    pub fn new(source: DrugSource, state: DrugMarketState) -> Self {
+        Self {
+            source,
+            state,
+            authorization: DrugMarketAuthorization {
+                record: None,
+                name: None,
+                holder: None,
+                status: Box::default(),
+                first_approval: None,
+                url: None,
+            },
+            matches: None,
+            choice: None,
+            reason: None,
+        }
+    }
+}
+
+impl std::ops::Deref for DrugMarket {
+    type Target = DrugMarketAuthorization;
+    fn deref(&self) -> &DrugMarketAuthorization {
+        &self.authorization
+    }
+}
+
+impl std::ops::DerefMut for DrugMarket {
+    fn deref_mut(&mut self) -> &mut DrugMarketAuthorization {
+        &mut self.authorization
+    }
 }
 
 biodata::wire_enum! {

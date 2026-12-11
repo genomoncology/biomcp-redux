@@ -15,19 +15,21 @@ fn label(
     let text = |value: &str| Text::new(value).expect("text");
     let header = DrugHeader {
         name_resolution: None,
-        id: set.parse::<DrugId>().expect("set ID"),
-        source: DrugSource::OpenfdaLabel,
-        name: Some(text(name)),
-        identity_level: DrugIdentityLevel::SplSet,
         matched_name: None,
         matched_sentence: None,
-        r#type: None,
-        version: None,
         currency_notice: None,
-        effective_date: None,
-        application_numbers: applications.iter().map(|number| text(number)).collect(),
-        route: Box::default(),
-        url: None,
+        identity: biodata::DrugIdentity {
+            id: set.parse::<DrugId>().expect("set ID"),
+            namespace: DrugSource::OpenfdaLabel.source().text(),
+            name: Some(text(name)),
+            identity_level: DrugIdentityLevel::SplSet,
+            r#type: None,
+            version: None,
+            effective_date: None,
+            application_numbers: applications.iter().map(|number| text(number)).collect(),
+            route: Box::default(),
+            url: None,
+        },
     };
     let tier = if branded {
         NOT_REFERENCE

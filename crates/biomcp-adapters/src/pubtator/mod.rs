@@ -1,16 +1,34 @@
 //! PubTator3 abstract annotation export, joined by each document's own PMID.
-use biomcp_fetch::{Input, Read};
 mod map;
+mod raw;
+/// Turn a saved PubTator3 BioC JSON export into each document's BioData concepts, one list per
+/// document in reply order, most mentioned first, with no network. The article section shows the
+/// first twenty of a list.
+pub fn to_annotations(
+    reply: &[u8],
+) -> Result<Vec<Vec<biodata::AnnotatedEntity>>, crate::ConvertError> {
+    let export: raw::Export = crate::convert::json(reply)?;
+    export.saved()?;
+    let mut problems = Vec::new();
+    let mut refusals = crate::Refusal::None;
+    Ok(export
+        .documents()
+        .into_iter()
+        .filter_map(crate::raw::Field::value)
+        .map(|document| map::entities(document.id, &document, &mut problems, &mut refusals))
+        .collect())
+}
+/// Conservative application batch bound; DOI expansions are batched by the caller.
+pub const BATCH_LIMIT: usize = 20;
+fetch! {
+use biomcp_fetch::{Input, Read};
 mod search;
 pub use search::{Search, Term, gene_scope, query_term, search, short_prefix};
-mod raw;
 use crate::{Mapped, quotas};
 use biodata::Pmid;
 use biomcp_fetch::{Arg, Endpoint, Freshness, KeyUse, Leg, RequestError, SourceSpec};
 use biomcp_types::{Annotations, Section, Source};
 use std::time::Duration;
-/// Conservative application batch bound; DOI expansions are batched by the caller.
-pub const BATCH_LIMIT: usize = 20;
 /// Public export policy; its quota is local policy, not a claimed provider limit.
 pub static SPEC: SourceSpec = SourceSpec {
     destinations: biomcp_fetch::Destinations::Primary,
@@ -99,3 +117,4 @@ pub fn annotations(leg: &Leg<'_>, ids: &[Pmid]) -> Result<Vec<ArticleAnnotations
 
 /// Complete source policy and command declaration.
 pub(crate) mod decl;
+}

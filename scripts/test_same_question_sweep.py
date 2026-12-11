@@ -23,12 +23,12 @@ def gene(*symbols, resolution='resolved'):
 
 def page(total):
     """A search page reply in the shape `search trial --count-only` prints."""
-    return {'schema': 'biomcp.trial-page/18', 'status': 'complete', 'page': {'total': total},
+    return {'schema': 'biomcp.trial-page/19', 'status': 'complete', 'page': {'total': total},
             'result': {'items': []}}
 
 
 def variant(*records, resolution='resolved', ids=(), status='complete'):
-    return {'schema': 'biomcp.variant-card/16', 'status': status, 'page': {'total': len(records)},
+    return {'schema': 'biomcp.variant-card/17', 'status': status, 'page': {'total': len(records)},
             'result': {'resolution': resolution, 'source': 'myvariant',
                        'candidates': [{'identity': {'ids': list(ids)},
                                        'record': {'namespace': 'unknown', 'id': record}}
@@ -51,7 +51,7 @@ def drug(record, name_input, status='complete', offered=()):
                                   'id': record, 'source': 'mychem'}}}
 
 
-ABSENT = {'schema': 'biomcp.variant-card/16', 'status': 'absent', 'result': {}}
+ABSENT = {'schema': 'biomcp.variant-card/17', 'status': 'absent', 'result': {}}
 PARTIAL = {'schema': 'biomcp.drug-label-history/1', 'status': 'partial',
            'incomplete': [{'at': '/result/not_opened', 'source': 'drugsfda'}], 'result': {}}
 RATE_LIMITED = {'schema': 'biomcp.article-page/9', 'status': 'partial',

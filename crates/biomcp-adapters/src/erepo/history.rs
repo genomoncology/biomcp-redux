@@ -1,13 +1,13 @@
 //! Selected SEPIO documents supply their own facts; summaries supply routing only.
 use crate::native_text::NativeText;
 use crate::{Mapped, mapped::Problems, raw::Field};
-use biodata::{Attribution, Text, VariantRef};
+use biodata::{
+    AssertionAssessment, AssertionCondition, AssertionDetail, AssertionDocument, AssertionKind,
+    Attribution, ClassificationType, Text, VariantAssertion, VariantRef,
+};
 use biomcp_fetch::Read;
 use biomcp_fetch::{BadReply, Freshness, Leg, PathSegment, Reply, RequestError};
-use biomcp_types::{
-    AssertionAssessment, AssertionCondition, AssertionDetail, AssertionDocument, AssertionDomain,
-    AssertionKind, Source, VariantAssertion,
-};
+use biomcp_types::Source;
 use serde::Deserialize;
 const DOCUMENT: biomcp_fetch::Endpoint = super::SPEC
     .get("/evrepo/api/summary/classification")
@@ -200,7 +200,7 @@ impl Document {
         Some(match label {
             Some(label) => crate::assertion::row(
                 AssertionKind::Erepo,
-                AssertionDomain::Germline,
+                ClassificationType::Germline,
                 label,
                 attribution,
                 VariantRef::allele(cx.optional("caId", Some(caid.parse()))?),
@@ -209,7 +209,7 @@ impl Document {
             ),
             None => crate::assertion::missing(
                 AssertionKind::Erepo,
-                AssertionDomain::Germline,
+                ClassificationType::Germline,
                 attribution,
                 detail,
             ),
@@ -245,17 +245,6 @@ impl Assessment {
             ),
             None => (None, None, None),
         };
-        // Preserve contrary SEPIO label/identifier pairs without repairing them.
-        // https://dataexchange.clinicalgenome.org/interpretation/entities/CriterionAssessment.html
-        let outcome_conflict = [outcome_id.as_ref(), outcome_iri.as_ref()]
-            .into_iter()
-            .flatten()
-            .any(|id| {
-                matches!(
-                    (id.as_str(), outcome.as_ref().map(Text::as_str)),
-                    ("SEPIO:0000224", Some("Met")) | ("SEPIO:0000223", Some("Not Met"))
-                )
-            });
         AssertionAssessment {
             criterion,
             criterion_id,
@@ -266,7 +255,40 @@ impl Assessment {
             outcome,
             outcome_id,
             outcome_iri,
-            outcome_conflict,
         }
     }
+}
+
+/// Positions in the document's assessments whose outcome wording contradicts its own SEPIO
+/// identifier. BioMCP reports the pair as written rather than repairing it.
+// https://dataexchange.clinicalgenome.org/interpretation/entities/CriterionAssessment.html
+pub(super) fn outcome_conflicts(row: &VariantAssertion) -> Box<[u32]> {
+    let Some(document) = row
+        .detail
+        .as_ref()
+        .and_then(|detail| detail.document.as_ref())
+    else {
+        return Box::default();
+    };
+    (0_u32..)
+        .zip(document.assessments.iter())
+        .filter(|(_, assessment)| conflict(assessment))
+        .map(|(position, _)| position)
+        .collect()
+}
+
+fn conflict(assessment: &AssertionAssessment) -> bool {
+    let outcome = assessment.outcome.as_ref().map(Text::as_str);
+    [
+        assessment.outcome_id.as_ref(),
+        assessment.outcome_iri.as_ref(),
+    ]
+    .into_iter()
+    .flatten()
+    .any(|id| {
+        matches!(
+            (id.as_str(), outcome),
+            ("SEPIO:0000224", Some("Met")) | ("SEPIO:0000223", Some("Not Met"))
+        )
+    })
 }

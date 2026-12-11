@@ -4,6 +4,7 @@ use serde::{Deserialize, Serialize};
 /// NCI trial card without registry status or phase coercion.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+#[cfg_attr(feature = "schema", schemars(transform = registry_only))]
 pub struct NciTrial {
     /// Registry identity and native protocol values.
     #[serde(flatten)]
@@ -23,6 +24,52 @@ pub struct NciTrial {
     /// Publisher-provided disease concepts in source order.
     pub diseases: crate::TrialRecords<biodata::TrialDiseaseRef>,
 }
+impl NciTrial {
+    /// Protocol text NCI fills only on `get trial`: search requests only its row fields, so search
+    /// rows never carry these and search help does not list them.
+    pub const GET_ONLY: [&'static str; 4] = [
+        "acronym",
+        "official_title",
+        "primary_purpose",
+        "why_stopped",
+    ];
+}
+/// Protocol values NCI's trial reply does not carry: it has no results flag, enrollment count,
+/// results-posted date or update-date qualifier, so its rows do not list them.
+#[cfg(feature = "schema")]
+const REGISTRY_ONLY: [&str; 4] = [
+    "has_results",
+    "enrollment",
+    "results_first_posted",
+    "updated_unlisted_kind",
+];
+
+#[cfg(feature = "schema")]
+fn registry_only(schema: &mut schemars::Schema) {
+    if let Some(properties) = schema
+        .get_mut("properties")
+        .and_then(|properties| properties.as_object_mut())
+    {
+        properties.retain(|name, _| !REGISTRY_ONLY.contains(&name.as_str()));
+        for name in NciTrial::GET_ONLY {
+            let Some(description) = properties
+                .get_mut(name)
+                .and_then(|property| property.get_mut("description"))
+            else {
+                continue;
+            };
+            let noted = description
+                .as_str()
+                .map(|text| format!("{text} {GET_ONLY_NOTE}"));
+            if let Some(noted) = noted {
+                *description = noted.into();
+            }
+        }
+    }
+}
+/// What the schema adds to each of `NciTrial::GET_ONLY`.
+#[cfg(feature = "schema")]
+const GET_ONLY_NOTE: &str = "NCI fills it only on get trial; its search rows leave it out.";
 /// NCI search page in native order with native count.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]

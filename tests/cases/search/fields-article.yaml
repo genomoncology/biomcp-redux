@@ -35,8 +35,7 @@
       ],
       "expect": {
         "/status": "complete",
-        "/result/items/0/key/namespace": "pubmed",
-        "/result/items/0/key/id": "33123537",
+        "/result/items/0/key/pmid": "33123537",
         "/result/items/0": {
           "omits": [
             "pmid"

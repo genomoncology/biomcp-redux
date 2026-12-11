@@ -1,4 +1,4 @@
-//! Card facts the shared card type does not hold: enrollment and the reason a study stopped.
+//! Reading the registry's enrollment and the reason a study stopped.
 use super::Problems;
 use crate::raw::Field;
 use serde::Deserialize;
@@ -7,22 +7,18 @@ use serde::Deserialize;
 pub(super) struct Enrollment {
     count: Option<Field<u64>>,
     #[serde(rename = "type")]
-    kind: Option<Field<biodata::TrialDateKind>>,
-}
-/// Protocol facts shown beside the card that its shared type does not hold.
-#[derive(Default)]
-pub(super) struct Posted {
-    pub(super) results_first_posted: Option<biodata::PartialDate>,
-    pub(super) enrollment: Option<biomcp_types::TrialEnrollment>,
-    pub(super) why_stopped: Option<Box<str>>,
+    kind: Option<Field<Box<str>>>,
 }
 impl Enrollment {
-    /// A qualifier without a count says nothing, so the count is required.
-    pub(super) fn mapped(self, problems: &mut Problems) -> Option<biomcp_types::TrialEnrollment> {
+    /// A qualifier without a count says nothing, so the count is required. A qualifier other
+    /// than actual or estimated is kept as published.
+    pub(super) fn mapped(self, problems: &mut Problems) -> Option<biodata::TrialEnrollment> {
         let count = problems.required_field("enrollmentInfo.count", self.count)?;
-        Some(biomcp_types::TrialEnrollment {
+        let (kind, unlisted_kind) = super::listed("enrollmentInfo.type", self.kind, problems);
+        Some(biodata::TrialEnrollment {
             count,
-            kind: problems.field("enrollmentInfo.type", self.kind),
+            kind,
+            unlisted_kind,
         })
     }
 }

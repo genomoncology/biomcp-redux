@@ -1,8 +1,7 @@
 //! Machine-written summaries retain their independent counts and source model.
 use crate::mapped::Problems;
 use crate::{native_text::NativeText, raw::Field};
-use biomcp_fetch::{BadReply, Reply};
-use biomcp_types::{ArticleInput, Tldr};
+use biodata::ArticleTldr;
 use serde::Deserialize;
 
 /// Independent machine-written summary and source counts.
@@ -11,7 +10,9 @@ use serde::Deserialize;
 pub struct PaperSummary {
     // A successful HTTP status can still carry the provider's protocol error.
     error: Option<serde::de::IgnoredAny>,
+    #[cfg(feature = "fetch")]
     paper_id: Option<biodata::SemanticScholarId>,
+    #[cfg(feature = "fetch")]
     external_ids: Option<Field<super::search::RawIds>>,
     /// Null means the source has no summary.
     tldr: Option<Field<Summary>>,
@@ -28,6 +29,9 @@ struct Summary {
     /// Source model version.
     model: Option<Field<NativeText>>,
 }
+fetch! {
+use biomcp_fetch::{BadReply, Reply};
+use biomcp_types::ArticleInput;
 impl Reply for PaperSummary {
     fn check(&self) -> Result<(), BadReply> {
         if self.error.is_some() {
@@ -67,9 +71,14 @@ impl PaperSummary {
             Err(BadReply)
         }
     }
-
+}
+}
+impl PaperSummary {
     /// Preserve missing counts independently from an available summary.
-    pub fn section(self, problems: &mut Vec<biomcp_types::Problem>) -> biomcp_types::Section<Tldr> {
+    pub fn section(
+        self,
+        problems: &mut Vec<biomcp_types::Problem>,
+    ) -> biomcp_types::Section<ArticleTldr> {
         let mut p = Problems {
             source: biomcp_types::Source::SemanticScholar,
             record: None,
@@ -84,7 +93,7 @@ impl PaperSummary {
             },
             |summary| biomcp_types::Section::Data {
                 source: biomcp_types::Source::SemanticScholar,
-                data: Tldr {
+                data: ArticleTldr {
                     text: p.source_field("tldr.text", summary.text),
                     model: p.source_field("tldr.model", summary.model),
                     machine_written: true,
@@ -96,4 +105,18 @@ impl PaperSummary {
         problems.extend(p.list);
         value
     }
+}
+
+/// Turn a saved Semantic Scholar paper reply (fields `paperId,externalIds,tldr,citationCount,
+/// influentialCitationCount`) into its BioData summary, with no network; `None` when the paper has
+/// no summary.
+pub fn to_tldr(reply: &[u8]) -> Result<Option<ArticleTldr>, crate::ConvertError> {
+    let summary: PaperSummary = crate::convert::json(reply)?;
+    if summary.error.is_some() {
+        return Err(crate::ConvertError::Record);
+    }
+    Ok(match summary.section(&mut Vec::new()) {
+        biomcp_types::Section::Data { data, .. } => Some(data),
+        _ => None,
+    })
 }

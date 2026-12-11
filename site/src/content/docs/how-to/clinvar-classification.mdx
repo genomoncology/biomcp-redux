@@ -40,6 +40,8 @@ ClinVar classifies in separate domains, and BioMCP keeps them apart:
 
 The third column is ClinVar's review status, and the fourth is the date ClinVar evaluated the row. For V600E the germline row reads "Conflicting classifications of pathogenicity", because submitters disagree for inherited disease, while the somatic rows are Tier I and Oncogenic. Quote a row with its domain, review status and date.
 
+A domain ClinVar adds later keeps ClinVar's own element name, such as `SomaticPredispositionClassification`; its wording stays unmapped and the reply lists a `classification_type` problem for the record.
+
 ## 3. Page the submitted records
 
 `variant assertions` pages every record ClinVar holds for the allele: variation (`vcv`), condition (`rcv`) and submitted (`scv`) records:

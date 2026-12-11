@@ -336,7 +336,7 @@
       "description": "One source candidate, without authorization, targets, label text or interactions.",
       "properties": {
         "application_numbers": {
-          "description": "The label's FDA application numbers, such as NDA216340, as openFDA states them; openFDA labels only.",
+          "description": "Regulator application numbers the record names, such as NDA216340, as the publisher spells them.",
           "items": {
             "$ref": "#/$defs/Reply_Text"
           },
@@ -358,15 +358,15 @@
               "type": "null"
             }
           ],
-          "description": "The label's effective date, as openFDA's `effective_time` states it; openFDA labels only."
+          "description": "Date the publisher states the record took effect, such as a label's effective time."
         },
         "id": {
           "$ref": "#/$defs/Reply_DrugId",
-          "description": "Published native identifier."
+          "description": "Identifier of the published drug record."
         },
         "identity_level": {
           "$ref": "#/$defs/Reply_DrugIdentityLevel",
-          "description": "Level established only by the endpoint or record type."
+          "description": "Level established by the endpoint or record type; unknown stays unknown."
         },
         "matched_name": {
           "anyOf": [
@@ -385,7 +385,7 @@
         },
         "name": {
           "$ref": "#/$defs/Reply_Text",
-          "description": "Original source display name."
+          "description": "Drug or product name as displayed by the publisher."
         },
         "name_resolution": {
           "anyOf": [
@@ -399,7 +399,7 @@
           "description": "Exact name choice, ranking rule and bounded alternative commands; omitted for native ID calls."
         },
         "route": {
-          "description": "The routes of administration openFDA states for the label, such as ORAL or TOPICAL;\nopenFDA label reads only.",
+          "description": "Routes of administration the record states, such as ORAL or TOPICAL, as published.",
           "items": {
             "$ref": "#/$defs/Reply_Text"
           },
@@ -418,7 +418,7 @@
               "type": "null"
             }
           ],
-          "description": "Native record type."
+          "description": "Publisher's category for this kind of drug record."
         },
         "url": {
           "anyOf": [
@@ -429,7 +429,7 @@
               "type": "null"
             }
           ],
-          "description": "Source record URL.",
+          "description": "Web address of the original drug record.",
           "format": "uri"
         },
         "version": {
@@ -441,7 +441,7 @@
               "type": "null"
             }
           ],
-          "description": "Native source revision, omitted when the source supplies none."
+          "description": "Revision of the record as the publisher numbers it, such as a label's SPL version."
         }
       },
       "required": [
@@ -745,7 +745,7 @@
       ]
     },
     "Reply_LabelVersion": {
-      "description": "One label version: the supplement whose approval it came with.",
+      "description": "One label version: the supplement whose approval it came with, and what reading it found.",
       "properties": {
         "approved": {
           "anyOf": [
@@ -756,7 +756,7 @@
               "type": "null"
             }
           ],
-          "description": "The supplement's Drugs@FDA submission status date."
+          "description": "Status date the regulator gives the supplement's approval."
         },
         "label": {
           "anyOf": [
@@ -767,7 +767,19 @@
               "type": "null"
             }
           ],
-          "description": "The label PDF: given on `first`, on `before` and on unread versions in `read`.",
+          "description": "Web address of the label document archived for the supplement.",
+          "format": "uri"
+        },
+        "letter": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_Text"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Web address of the approval letter archived for the supplement.",
           "format": "uri"
         },
         "state": {
@@ -797,7 +809,7 @@
               "type": "null"
             }
           ],
-          "description": "The supplement's Drugs@FDA submission status date."
+          "description": "Status date the regulator gives the supplement's approval."
         },
         "heading": {
           "anyOf": [
@@ -819,7 +831,7 @@
               "type": "null"
             }
           ],
-          "description": "The label PDF: given on `first`, on `before` and on unread versions in `read`.",
+          "description": "Web address of the label document archived for the supplement.",
           "format": "uri"
         },
         "letter": {
@@ -831,7 +843,7 @@
               "type": "null"
             }
           ],
-          "description": "The supplement's FDA letter, when Drugs@FDA lists one.",
+          "description": "Web address of the approval letter archived for the supplement.",
           "format": "uri"
         },
         "private_use": {

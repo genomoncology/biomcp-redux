@@ -64,7 +64,7 @@ fn synonym_of(cx: &Ctx<'_>, queries: &[DrugGet], found: &[Outcome]) -> Option<Ve
     }
     let mut own: Option<String> = None;
     for record in &page.value.records {
-        let name = record.preferred.first()?;
+        let name = record.preferred().first()?;
         match &own {
             Some(known) if !biomcp_types::DrugNameMatch::same_identity(known, name) => {
                 return None;

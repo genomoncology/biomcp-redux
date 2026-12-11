@@ -37,8 +37,9 @@ impl State {
             "# {}\n\nID: {input}\n",
             doc.body.title.as_ref().map_or("Article", Text::as_str)
         );
-        for (kind, id) in &doc.body.identifiers {
-            text.push_str(&format!("{kind}: {id}\n"));
+        for id in &doc.body.identifiers {
+            let kind = id.namespace.as_deref().unwrap_or("unknown");
+            text.push_str(&format!("{kind}: {}\n", id.id));
         }
         text.push_str(&format!(
             "License: {}\nSource: {}\n\n",

@@ -7,7 +7,7 @@ reader: A developer or agent parsing BioMCP JSON
 sidebar:
   label: Shared types
 kind: reference
-verified: 2026-12-10
+verified: 2026-12-11
 ---
 
 BioMCP 1.0.0 prints one JSON object, the reply, for each command. Every reply has the same outer fields, the **[envelope](/reference/schemas/types/)**: `schema`, `status`, `query`, `result`, `sources` and `next`. This page defines those fields and every type that more than one reply uses. Each [reply schema](/reference/schemas/) page shows a real reply and the types only that reply has.
@@ -199,85 +199,76 @@ Source-stated interbase replacement; equality never claims normalized equivalenc
 
 ### Reply_AlphaGenomeBiosample
 
-Native biosample metadata.
+The biosample AlphaGenome names for a track.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `name` | string | Publisher sample name. |
-| `stage` | string or null | Publisher stage text, when supplied. Optional. |
-| `type` | [Reply_AlphaGenomeBiosampleType](#reply_alphagenomebiosampletype) or null | Publisher sample category. Optional. |
+| `name` | string | AlphaGenome's biosample name. |
+| `stage` | string or null | AlphaGenome's developmental stage text, when it gives one. Optional. |
+| `type` | [Reply_AlphaGenomeBiosampleType](#reply_alphagenomebiosampletype) or null | AlphaGenome's biosample category; empty when AlphaGenome sends a number outside its list. Optional. |
+| `unlisted_type` | integer or null | AlphaGenome's biosample category number when it is outside the published list. Optional. |
 
 ### Reply_AlphaGenomeBiosampleType
 
-Publisher BiosampleType vocabulary.
+AlphaGenome's biosample category vocabulary.
 
 Values: `BIOSAMPLE_TYPE_UNSPECIFIED`, `BIOSAMPLE_TYPE_PRIMARY_CELL`, `BIOSAMPLE_TYPE_IN_VITRO_DIFFERENTIATED_CELLS`, `BIOSAMPLE_TYPE_CELL_LINE`, `BIOSAMPLE_TYPE_TISSUE`, `BIOSAMPLE_TYPE_TECHNICAL_SAMPLE`, `BIOSAMPLE_TYPE_ORGANOID`.
 
 ### Reply_AlphaGenomeDataType
 
-Original tensor scalar representation.
+How AlphaGenome stores the scalars of a score tensor.
 
 Values: `DATA_TYPE_FLOAT32`.
 
 ### Reply_AlphaGenomeEndedness
 
-Publisher Endedness vocabulary.
+AlphaGenome's sequencing endedness vocabulary.
 
 Values: `ENDEDNESS_UNSPECIFIED`, `ENDEDNESS_SINGLE`, `ENDEDNESS_PAIRED`.
 
 ### Reply_AlphaGenomeGene
 
-Native gene metadata for a tensor row.
+AlphaGenome's description of the gene for one row of a score tensor.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `gene_id` | [Reply_Text](#reply_text) | Publisher gene identifier. |
-| `junction_end` | integer or null | Publisher junction end, when supplied. Optional. |
-| `junction_start` | integer or null | Publisher junction start, when supplied. Optional. |
-| `name` | string or null | Publisher gene name. Optional. |
-| `strand` | [Reply_AlphaGenomeStrand](#reply_alphagenomestrand) or null | Publisher gene strand. Optional. |
-| `type` | string or null | Publisher gene type. Optional. |
-
-### Reply_AlphaGenomeInterval
-
-A requested interval; the scoring response does not echo an interval field.
-
-| Field | Type | Meaning |
-| --- | --- | --- |
-| `chromosome` | [Reply_Contig](#reply_contig) | Exact chromosome sent. |
-| `end` | integer (int64) | Zero-based exclusive end. |
-| `start` | integer (int64) | Zero-based inclusive start. |
-| `strand` | [Reply_AlphaGenomeStrand](#reply_alphagenomestrand) | Requested strand. |
+| `gene_id` | [Reply_Text](#reply_text) | AlphaGenome's gene identifier as sent. |
+| `junction_end` | integer or null | AlphaGenome's splice junction end, when it gives one. Optional. |
+| `junction_start` | integer or null | AlphaGenome's splice junction start, when it gives one. Optional. |
+| `name` | string or null | AlphaGenome's gene name. Optional. |
+| `strand` | [Reply_AlphaGenomeStrand](#reply_alphagenomestrand) or null | AlphaGenome's gene strand; empty when absent or outside the published list. Optional. |
+| `type` | string or null | AlphaGenome's gene type text. Optional. |
+| `unlisted_strand` | integer or null | AlphaGenome's gene strand number when it is outside the published list. Optional. |
 
 ### Reply_AlphaGenomeNonfiniteKind
 
-Native nonfinite scalar category, without assigning a missing-value meaning.
+The kind of a nonfinite scalar, with no missing-value meaning given to it.
 
 Values: `nan`, `positive-infinity`, `negative-infinity`.
 
 ### Reply_AlphaGenomeOntology
 
-Native ontology identity.
+An ontology term as AlphaGenome identifies it: its vocabulary and numeric identifier. A term whose vocabulary number is outside AlphaGenome's published list is kept on the track as `unlisted_ontology_namespace` and `unlisted_ontology_id`, so this identifier always names its vocabulary.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `id` | integer (int64) | Publisher numeric identifier. |
-| `namespace` | [Reply_AlphaGenomeOntologyType](#reply_alphagenomeontologytype) | Publisher ontology vocabulary. |
+| `id` | integer (int64) | AlphaGenome's numeric identifier within the vocabulary. |
+| `namespace` | [Reply_AlphaGenomeOntologyType](#reply_alphagenomeontologytype) | AlphaGenome's ontology vocabulary. |
 
 ### Reply_AlphaGenomeOntologyType
 
-Publisher OntologyType vocabulary.
+AlphaGenome's ontology vocabulary.
 
 Values: `ONTOLOGY_TYPE_UNSPECIFIED`, `ONTOLOGY_TYPE_CLO`, `ONTOLOGY_TYPE_UBERON`, `ONTOLOGY_TYPE_CL`, `ONTOLOGY_TYPE_EFO`, `ONTOLOGY_TYPE_NTR`.
 
 ### Reply_AlphaGenomeScalar
 
-One native scalar; finite values remain JSON numbers and nonfinite values stay explicit.
+One AlphaGenome scalar: a finite JSON number, or the named kind of a nonfinite value.
 
 One of these forms:
 
-- [Reply_FiniteNumber](#reply_finitenumber): A finite JSON number.
-- An object: A native nonfinite value without invented units, payload meaning or missingness. Fields: `kind` ([Reply_AlphaGenomeNonfiniteKind](#reply_alphagenomenonfinitekind)).
+- [Reply_FiniteNumber](#reply_finitenumber): A finite number.
+- An object: A nonfinite value, with no unit, payload or missing-value meaning given to it. Fields: `kind` ([Reply_AlphaGenomeNonfiniteKind](#reply_alphagenomenonfinitekind)).
 
 ### Reply_AlphaGenomeScorer
 
@@ -301,50 +292,43 @@ Independent page of one requested scorer's native values.
 
 ### Reply_AlphaGenomeStrand
 
-Publisher Strand vocabulary.
+AlphaGenome's strand vocabulary.
 
 Values: `STRAND_UNSPECIFIED`, `STRAND_POSITIVE`, `STRAND_NEGATIVE`, `STRAND_UNSTRANDED`.
 
 ### Reply_AlphaGenomeTrack
 
-Native metadata for one tensor track.
+AlphaGenome's description of one output track.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `assay` | string or null | Publisher assay text. Optional. |
-| `biosample` | [Reply_AlphaGenomeBiosample](#reply_alphagenomebiosample) or null | Native biosample, when supplied. Optional. |
-| `data_source` | string or null | Publisher data source. Optional. |
-| `endedness` | [Reply_AlphaGenomeEndedness](#reply_alphagenomeendedness) or null | Publisher sequence endedness. Optional. |
-| `genetically_modified` | boolean or null | Publisher modification flag. Optional. |
-| `gtex_tissue` | string or null | Publisher GTEx tissue. Optional. |
-| `histone_mark_code` | string or null | Publisher histone mark. Optional. |
-| `name` | string | Publisher track name. |
-| `nonzero_mean` | number or null | Publisher nonzero mean, without assigning score units. Optional. |
-| `ontology_term` | [Reply_AlphaGenomeOntology](#reply_alphagenomeontology) or null | Native ontology identity, when supplied. Optional. |
-| `strand` | [Reply_AlphaGenomeStrand](#reply_alphagenomestrand) | Publisher strand value. |
-| `transcription_factor_code` | string or null | Publisher transcription factor code. Optional. |
+| `assay` | string or null | AlphaGenome's assay text. Optional. |
+| `biosample` | [Reply_AlphaGenomeBiosample](#reply_alphagenomebiosample) or null | The biosample AlphaGenome gives for the track, when it gives one. Optional. |
+| `data_source` | string or null | The data source AlphaGenome names for the track. Optional. |
+| `endedness` | [Reply_AlphaGenomeEndedness](#reply_alphagenomeendedness) or null | AlphaGenome's sequencing endedness; empty when absent or outside the published list. Optional. |
+| `genetically_modified` | boolean or null | Whether AlphaGenome marks the sample as genetically modified. Optional. |
+| `gtex_tissue` | string or null | AlphaGenome's GTEx tissue name. Optional. |
+| `histone_mark_code` | string or null | AlphaGenome's histone mark code. Optional. |
+| `name` | string | AlphaGenome's track name. |
+| `nonzero_mean` | [Reply_FiniteNumber](#reply_finitenumber) or null | AlphaGenome's nonzero mean for the track, with no unit assigned. Optional. |
+| `ontology_term` | [Reply_AlphaGenomeOntology](#reply_alphagenomeontology) or null | The ontology term AlphaGenome gives for the track, when it gives one. Optional. |
+| `strand` | [Reply_AlphaGenomeStrand](#reply_alphagenomestrand) or null | AlphaGenome's track strand; empty when AlphaGenome sends a number outside its list. Optional. |
+| `transcription_factor_code` | string or null | AlphaGenome's transcription factor code. Optional. |
+| `unlisted_endedness` | integer or null | AlphaGenome's endedness number when it is outside the published list. Optional. |
+| `unlisted_ontology_id` | integer or null | AlphaGenome's numeric term identifier when its vocabulary number is outside the list. Optional. |
+| `unlisted_ontology_namespace` | integer or null | AlphaGenome's ontology vocabulary number when it is outside the published list;<br />`ontology_term` is then empty and `unlisted_ontology_id` holds the term's identifier. Optional. |
+| `unlisted_strand` | integer or null | AlphaGenome's track strand number when it is outside the published list. Optional. |
 
 ### Reply_AlphaGenomeValue
 
-One native tensor value with its unchanged coordinate and metadata.
+One AlphaGenome score with its place in the tensor and the track and gene it belongs to.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `gene` | [Reply_AlphaGenomeGene](#reply_alphagenomegene) or null | Native gene metadata, omitted for a nongene aggregate row. Optional. |
-| `tensor_index` | list of integer (uint32) | Native row-major tensor coordinate; plane, row and track indices. |
-| `track` | [Reply_AlphaGenomeTrack](#reply_alphagenometrack) | Native metadata for the corresponding track. |
-| `value` | [Reply_AlphaGenomeScalar](#reply_alphagenomescalar) | Exact numeric value represented by the source scalar. |
-
-### Reply_AlphaGenomeVariant
-
-Exact genomic coordinates supplied in the request and echoed by the source.
-
-| Field | Type | Meaning |
-| --- | --- | --- |
-| `alternate_bases` | [Reply_Sequence](#reply_sequence) | Exact alternate sequence sent. |
-| `chromosome` | [Reply_Contig](#reply_contig) | Exact chromosome sent. |
-| `position` | integer (int64) | One-based source position. |
-| `reference_bases` | [Reply_Sequence](#reply_sequence) | Exact reference sequence sent. |
+| `gene` | [Reply_AlphaGenomeGene](#reply_alphagenomegene) or null | AlphaGenome's description of the gene; absent on a row that is not about one gene. Optional. |
+| `tensor_index` | list of integer (uint32) | Place in AlphaGenome's row-major tensor: plane, row and track. |
+| `track` | [Reply_AlphaGenomeTrack](#reply_alphagenometrack) | AlphaGenome's description of the track. |
+| `value` | [Reply_AlphaGenomeScalar](#reply_alphagenomescalar) | The score exactly as AlphaGenome's scalar states it. |
 
 ### Reply_AminoAcids
 
@@ -394,6 +378,18 @@ Bibliographic metadata for a publication.
 | `types` | list of [Reply_PublicationType](#reply_publicationtype) | Clinical publication types. Optional. |
 | `types_unknown` | boolean | The provider does not supply checked publication types. Optional. |
 
+### Reply_ArticleIdentity
+
+The checked identifiers of a publication, at least one of which is present.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `doi` | [Reply_Doi](#reply_doi) | Digital Object Identifier assigned to the publication, when available. Optional. |
+| `europepmc_id` | [Reply_EuropePmcId](#reply_europepmcid) | Checked Europe PMC identifier when supplied. Optional. |
+| `pmcid` | [Reply_Pmcid](#reply_pmcid) | Checked PMC identifier when supplied. Optional. |
+| `pmid` | [Reply_Pmid](#reply_pmid) | Checked PubMed identifier when supplied. Optional. |
+| `semantic_scholar_id` | [Reply_SemanticScholarId](#reply_semanticscholarid) | Checked Semantic Scholar paper identifier when supplied. Optional. |
+
 ### Reply_ArticleInput
 
 A validated canonical ArticleInput string.
@@ -413,7 +409,7 @@ One original [pool](/concepts/glossary/#pool) position, including a summary hole
 | `header` | [Reply_ArticleCitation](#reply_articlecitation) or null | Citation metadata when accepted. Optional. |
 | `influential` | boolean or null | Provider's influential flag; absent is distinct from false. Optional. |
 | `intents` | list of [Reply_CitationIntent](#reply_citationintent) or null | Citation intents in provider order; absent means not reported. Optional. |
-| `key` | [Reply_ArticleKey](#reply_articlekey) | Stable checked paper identity when the provider supplies one. Optional. |
+| `key` | [Reply_ArticleIdentity](#reply_articleidentity) | The paper's preferred checked identifier when the provider supplies one: its PMID, else its<br />PMCID, DOI, Europe PMC ID or Semantic Scholar paper ID, in that order. Optional. |
 | `license` | [Reply_License](#reply_license) or null | License Europe PMC states for the paper, even when it is not open access. Optional. |
 | `license_not_checked` | boolean | True on a search row whose licence was not checked; only the Europe PMC lookup reads licences. Optional. |
 | `open_access` | boolean or null | Open-access flag from `open_access_source`; the two sources define open access differently. Not a licence. Optional. |
@@ -422,18 +418,6 @@ One original [pool](/concepts/glossary/#pool) position, including a summary hole
 | `pmid` | [Reply_Pmid](#reply_pmid) | The selected PMID, retained when summary mapping fails. Optional. |
 | `sentence` | [Reply_ArticleSentence](#reply_articlesentence) or null | First matching sentence in LitSense2 provider order. Optional. |
 | `text_withheld` | [Reply_WithheldArticleText](#reply_withheldarticletext) or null | Record-owned text was not admitted under the current use policy. Optional. |
-
-### Reply_ArticleKey
-
-Stable identity independent of whether citation metadata was accepted.
-
-One of these forms:
-
-- `namespace` is `"pubmed"`: PubMed identity. Fields: `id` ([Reply_Pmid](#reply_pmid)).
-- `namespace` is `"pmc"`: PMC identity when PubMed is absent. Fields: `id` ([Reply_Pmcid](#reply_pmcid)).
-- `namespace` is `"doi"`: DOI when both indexed numeric identities are absent. Fields: `id` ([Reply_Doi](#reply_doi)).
-- `namespace` is `"europepmc"`: Europe PMC local source identity. Fields: `id` ([Reply_EuropePmcId](#reply_europepmcid)).
-- `namespace` is `"semantic-scholar"`: Semantic Scholar local identity when no indexed identifier exists. Fields: `id` ([Reply_SemanticScholarId](#reply_semanticscholarid)).
 
 ### Reply_ArticleSaved
 
@@ -449,99 +433,92 @@ Explicit saved article file, owned by the caller.
 
 ### Reply_ArticleSentence
 
-Source-provided sentence resemblance, without a claim of clinical relevance.
+A sentence a search service found resembling a query, without a claim of relevance.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `license` | [Reply_License](#reply_license) or null | Explicit record-owned license, when independently resolved. Optional. |
-| `section` | [Reply_Text](#reply_text) or null | Source section, when present. Optional. |
-| `text` | [Reply_Text](#reply_text) or null | Source sentence text. Optional. |
+| `license` | [Reply_License](#reply_license) or null | License the paper's own record states for its text. Optional. |
+| `section` | [Reply_Text](#reply_text) or null | The paper section the sentence comes from. Optional. |
+| `text` | [Reply_Text](#reply_text) or null | The sentence text. Optional. |
 
 ### Reply_AssertionAssessment
 
-Source assessment labels and identifiers remain independent.
+One criterion assessment in an evidence-repository document; its labels and identifiers stay independent.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `criterion` | [Reply_Text](#reply_text) or null | Native criterion code. Optional. |
-| `criterion_id` | [Reply_Text](#reply_text) or null | Native criterion identifier. Optional. |
-| `criterion_iri` | [Reply_Text](#reply_text) or null | Native criterion IRI. Optional. |
-| `default_strength` | [Reply_Text](#reply_text) or null | Native default strength, distinct from an applied evidence strength. Optional. |
-| `default_strength_id` | [Reply_Text](#reply_text) or null | Native default-strength identifier; not an applied evidence strength. Optional. |
-| `default_strength_iri` | [Reply_Text](#reply_text) or null | Native default-strength IRI. Optional. |
-| `outcome` | [Reply_Text](#reply_text) or null | Source outcome label. Optional. |
-| `outcome_conflict` | boolean | The supplied outcome identifier contradicts its supplied Met/Not Met label. Optional. |
-| `outcome_id` | [Reply_Text](#reply_text) or null | Source outcome identifier, including known conflicting ID/label pairs. Optional. |
-| `outcome_iri` | [Reply_Text](#reply_text) or null | Source outcome IRI. Optional. |
+| `criterion` | [Reply_Text](#reply_text) or null | Criterion code, such as an ACMG/AMP criterion, as the document writes it. Optional. |
+| `criterion_id` | [Reply_Text](#reply_text) or null | Identifier the document gives for the criterion. Optional. |
+| `criterion_iri` | [Reply_Text](#reply_text) or null | IRI the document gives for the criterion. Optional. |
+| `default_strength` | [Reply_Text](#reply_text) or null | The criterion's default strength, distinct from any applied evidence strength. Optional. |
+| `default_strength_id` | [Reply_Text](#reply_text) or null | Identifier of the criterion's default strength; not an applied evidence strength. Optional. |
+| `default_strength_iri` | [Reply_Text](#reply_text) or null | IRI of the criterion's default strength. Optional. |
+| `outcome` | [Reply_Text](#reply_text) or null | Assessment outcome wording, such as met or not met. Optional. |
+| `outcome_id` | [Reply_Text](#reply_text) or null | Outcome identifier the document gives, kept even when it conflicts with the wording. Optional. |
+| `outcome_iri` | [Reply_Text](#reply_text) or null | Outcome IRI the document gives. Optional. |
 
 ### Reply_AssertionCondition
 
-A native condition with independently optional identifier and label.
+A condition the publisher names, whose database, accession, identifier and label are each optional.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `accession` | [Reply_Text](#reply_text) or null | Native accession text, preserved even when no CURIE namespace is recognized. Optional. |
-| `database` | [Reply_Text](#reply_text) or null | Native database name without inventing a CURIE prefix. Optional. |
-| `id` | [Reply_Curie](#reply_curie) or null | Identifier exactly supplied by the source. Optional. |
-| `label` | [Reply_Text](#reply_text) or null | Label only when supplied. Optional. |
+| `accession` | [Reply_Text](#reply_text) or null | Accession in that database, kept even when no CURIE namespace is recognized. Optional. |
+| `database` | [Reply_Text](#reply_text) or null | Database name exactly as the publisher wrote it, without inventing a CURIE prefix. Optional. |
+| `id` | [Reply_Curie](#reply_curie) or null | Compact identifier, present only when the publisher's database and accession form one. Optional. |
+| `label` | [Reply_Text](#reply_text) or null | Condition name, present only when the publisher gives one. Optional. |
 
 ### Reply_AssertionConditionRelationship
 
-A source trait relationship without assigning a clinical interpretation.
+A trait relationship the publisher states, without assigning a clinical interpretation.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `related_conditions` | list of [Reply_AssertionCondition](#reply_assertioncondition) | Conditions named by the related source trait. Optional. |
-| `relationship_type` | [Reply_Text](#reply_text) or null | Relationship type exactly supplied by the source. Optional. |
-| `source_conditions` | list of [Reply_AssertionCondition](#reply_assertioncondition) | Conditions on the source trait that owns this relationship. Optional. |
+| `related_conditions` | list of [Reply_AssertionCondition](#reply_assertioncondition) | Conditions named by the related trait. Optional. |
+| `relationship_type` | [Reply_Text](#reply_text) or null | Relationship type exactly as the publisher wrote it. Optional. |
+| `source_conditions` | list of [Reply_AssertionCondition](#reply_assertioncondition) | Conditions on the trait that owns this relationship. Optional. |
 
 ### Reply_AssertionDetail
 
-Source details that do not fit the compact shared statement.
+Publisher detail of one assertion that does not fit the compact shared statement.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `approved` | [Reply_PartialDate](#reply_partialdate) or null | Source approval date, distinct from evaluation and publication. Optional. |
-| `citations` | list of [Reply_Pmid](#reply_pmid) | Source citations, including assertion-method citations. Optional. |
-| `comments` | list of [Reply_Text](#reply_text) | Native classification comments, without extracting clinical claims. Optional. |
-| `condition_relationships` | list of [Reply_AssertionConditionRelationship](#reply_assertionconditionrelationship) | Native trait relationships, kept separate from assertion conditions. Optional. |
-| `conditions` | list of [Reply_AssertionCondition](#reply_assertioncondition) | All source conditions; ID-only conditions stay ID-only. Optional. |
-| `conditions_missing` | boolean | ClinVar supplied no conditions for this RCV. Optional. |
-| `document` | [Reply_AssertionDocument](#reply_assertiondocument) or null | Source document facts for an explicitly selected historical version. Optional. |
-| `gene_context` | [Reply_GeneRef](#reply_generef) or null | Native gene context retained when the conclusion cannot map to a statement. Optional. |
-| `impact_assertion_type` | [Reply_Text](#reply_text) or null | Native somatic impact assertion type, without deriving a predicate. Optional. |
-| `impact_clinical_significance` | [Reply_Text](#reply_text) or null | Native somatic significance, independent of the tier label. Optional. |
-| `impact_therapies` | [Reply_Text](#reply_text) or null | Native therapy text, without splitting or assigning it to a predicate. Optional. |
-| `met_criteria` | list of [Reply_Text](#reply_text) | Native met criteria retained when no common statement can carry them. Optional. |
-| `methods` | list of [Reply_Text](#reply_text) | Assertion method labels, not inferred from clinical testing. Optional. |
-| `origins` | list of [Reply_Text](#reply_text) | Source origin labels without reducing multiple observations. Optional. |
-| `published` | [Reply_PartialDate](#reply_partialdate) or null | Source publication date; never an inferred evaluation date. Optional. |
-| `summary` | [Reply_Text](#reply_text) or null | Source prose, kept separately from structured criteria. Optional. |
-| `unmet_criteria` | list of [Reply_Text](#reply_text) | Criteria explicitly marked unmet. Optional. |
-| `versions` | list of [Reply_Text](#reply_text) | Native document versions offered by the source. Optional. |
+| `approved` | [Reply_PartialDate](#reply_partialdate) or null | Date the publisher approved the record, distinct from evaluation and publication. Optional. |
+| `citations` | list of [Reply_Pmid](#reply_pmid) | PubMed citations the publisher gives, including those for the assertion method. Optional. |
+| `comments` | list of [Reply_Text](#reply_text) | Classification comments in publisher order, without extracting clinical claims. Optional. |
+| `condition_relationships` | list of [Reply_AssertionConditionRelationship](#reply_assertionconditionrelationship) | Relationships between traits that the publisher states, kept apart from the assertion's conditions. Optional. |
+| `conditions` | list of [Reply_AssertionCondition](#reply_assertioncondition) | Every condition the publisher names; a condition given only by identifier stays without a label. Optional. |
+| `conditions_missing` | boolean | True when ClinVar supplied no condition for this variation and condition (RCV) record. Optional. |
+| `document` | [Reply_AssertionDocument](#reply_assertiondocument) or null | Evidence-repository document facts for an explicitly selected historical version. Optional. |
+| `gene_context` | [Reply_GeneRef](#reply_generef) or null | Gene the publisher limits the assessment to, kept here when the conclusion has no shared statement. Optional. |
+| `impact_assertion_type` | [Reply_Text](#reply_text) or null | Somatic impact assertion type as the publisher wrote it, without deriving a predicate. Optional. |
+| `impact_clinical_significance` | [Reply_Text](#reply_text) or null | Somatic clinical significance as the publisher wrote it, independent of the tier label. Optional. |
+| `impact_therapies` | [Reply_Text](#reply_text) or null | Therapy wording for a somatic impact, without splitting it or assigning it to a predicate. Optional. |
+| `met_criteria` | list of [Reply_Text](#reply_text) | Criteria the publisher marks as met, kept here when no shared statement can carry them. Optional. |
+| `methods` | list of [Reply_Text](#reply_text) | Assertion method labels the publisher states, not inferred from clinical testing. Optional. |
+| `origins` | list of [Reply_Text](#reply_text) | Allele origin labels, one per observation, without reducing several to one. Optional. |
+| `published` | [Reply_PartialDate](#reply_partialdate) or null | Date the publisher made the record public; never an inferred evaluation date. Optional. |
+| `summary` | [Reply_Text](#reply_text) or null | Publisher prose for the assertion, kept apart from structured criteria. Optional. |
+| `unmet_criteria` | list of [Reply_Text](#reply_text) | Criteria the publisher explicitly marks as not met. Optional. |
+| `versions` | list of [Reply_Text](#reply_text) | Document versions the publisher offers for this record. Optional. |
 
 ### Reply_AssertionDocument
 
-Native SEPIO facts kept separate from common interpretation fields.
+Facts of a ClinGen Evidence Repository (SEPIO) interpretation document, kept apart from the shared statement.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `assessments` | list of [Reply_AssertionAssessment](#reply_assertionassessment) | Assessments directly supporting the interpretation. Optional. |
-| `document_type` | [Reply_Text](#reply_text) | Native interpretation type. |
-| `native_id` | [Reply_Text](#reply_text) | Native interpretation identifier, separate from the summary PCER identifier. |
-| `outcome_id` | [Reply_Text](#reply_text) or null | Native outcome identifier without assigning a common coding system. Optional. |
-| `outcome_iri` | [Reply_Text](#reply_text) or null | Native outcome IRI. Optional. |
-| `uuid` | [Reply_Text](#reply_text) | Source UUID checked against the selected summary link. |
-
-### Reply_AssertionDomain
-
-Source classification domains remain separate.
-
-Values: `germline`, `somatic_clinical_impact`, `oncogenicity`, `unclassified`.
+| `assessments` | list of [Reply_AssertionAssessment](#reply_assertionassessment) | Criterion assessments that directly support the interpretation, in document order. Optional. |
+| `document_type` | [Reply_Text](#reply_text) | Interpretation type the document states. |
+| `native_id` | [Reply_Text](#reply_text) | The document's own interpretation identifier, separate from the summary's PCER identifier. |
+| `outcome_id` | [Reply_Text](#reply_text) or null | Outcome identifier, without assigning a shared coding system. Optional. |
+| `outcome_iri` | [Reply_Text](#reply_text) or null | Outcome IRI the document gives. Optional. |
+| `uuid` | [Reply_Text](#reply_text) | Document UUID, checked against the selected summary link. |
 
 ### Reply_AssertionKind
 
-Native record scope.
+Scope of the publisher record an assertion row comes from. The row's place in the record decides it, not a publisher spelling.
 
 Values: `vcv`, `rcv`, `scv`, `erepo`.
 
@@ -609,6 +586,16 @@ A date from a regulatory record together with the event or milestone it describe
 | --- | --- | --- |
 | `date` | [Reply_PartialDate](#reply_partialdate) | Source date at its stated precision. |
 | `role` | [Reply_Text](#reply_text) | Label identifying the event or milestone that this date describes. |
+
+### Reply_AuthorizationDateRole
+
+One date role a regulator uses on its records, with the regulator's own words for it.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `label` | [Reply_Text](#reply_text) or null | The regulator's published caption for dates in this role; absent when it publishes none. Optional. |
+| `procedure` | [Reply_Text](#reply_text) or null | Procedure reference the regulator shows beside dates in this role; absent when it shows none. Optional. |
+| `role` | [Reply_Text](#reply_text) | Date role as it appears in the records' dates. |
 
 ### Reply_AuthorizationEvent
 
@@ -1039,7 +1026,7 @@ Type: string.
 
 ### Reply_CitationIntent
 
-Source-reported reason for citing a paper.
+Reason a provider reports for one paper citing another.
 
 Type: string.
 
@@ -1071,7 +1058,7 @@ Native stream bounds; evidence and assertions have separate cursors.
 
 ### Reply_CivicCommonStatement
 
-A common statement with CIViC's relationship between the listed therapies.
+A CIViC claim as a common statement, with CIViC's relationship between its therapies.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
@@ -1092,16 +1079,7 @@ A common statement with CIViC's relationship between the listed therapies.
 | `strength` | [Reply_Term](#reply_term) or null | Source evidence level or review status. Optional. |
 | `subject` | [Reply_Subject](#reply_subject) | Source-owned subject reference. |
 | `therapies` | list of [Reply_Concept](#reply_concept) | Therapies named in the statement, in the publisher's order. Optional. |
-| `therapy_interaction_type` | [Reply_Text](#reply_text) or null | Original CIViC therapy relationship. COMBINATION means given together, SUBSTITUTES means each taken alone, and SEQUENTIAL means given in order. Optional. |
-
-### Reply_CivicCondition
-
-Native disease fields remain independent when one value is malformed.
-
-| Field | Type | Meaning |
-| --- | --- | --- |
-| `id` | [Reply_Curie](#reply_curie) or null | Source DOID, without a disease-name conversion. Optional. |
-| `label` | [Reply_Text](#reply_text) or null | Complete source disease name. Optional. |
+| `therapy_interaction_type` | [Reply_Text](#reply_text) or null | CIViC's therapy relationship: COMBINATION means given together, SUBSTITUTES means each taken alone, and SEQUENTIAL means given in order. Optional. |
 
 ### Reply_CivicEvidenceLevel
 
@@ -1135,9 +1113,9 @@ Values: `accepted`, `submitted`, `rejected`.
 
 ### Reply_CivicFeatureType
 
-Native CIViC feature type.
+Native publisher vocabulary; new values are retained unchanged. Known values: gene; fusion; factor; region;
 
-Values: `gene`, `fusion`, `factor`, `region`.
+Type: string.
 
 ### Reply_CivicKind
 
@@ -1147,19 +1125,20 @@ Type: string.
 
 ### Reply_CivicMember
 
-A native CIViC member, including members without a common-model subject.
+One CIViC variant in a profile, including variants on fusions, factors and regions.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `feature` | [Reply_Text](#reply_text) or null | Native feature label, including fusion features. Optional. |
-| `feature_record` | [Reply_Curie](#reply_curie) or null | Native feature identifier, distinct from the variant identifier. Optional. |
-| `feature_type` | [Reply_CivicFeatureType](#reply_civicfeaturetype) or null | Native CIViC feature type. Optional. |
-| `hgvs_descriptions` | list of [Reply_Text](#reply_text) | Every native notation, without selecting a transcript or repairing a spelling. Optional. |
-| `iscn_name` | [Reply_Text](#reply_text) or null | Native ISCN name for a Region variant, when stated. Optional. |
-| `label` | [Reply_Text](#reply_text) or null | Whole source variant label. Optional. |
-| `ncit_id` | [Reply_Text](#reply_text) or null | NCI Thesaurus identifier for a Factor, when stated. Optional. |
-| `record` | [Reply_SourceRecord](#reply_sourcerecord) | Native variant identity and link. |
-| `subject` | [Reply_VariantRef](#reply_variantref) or null | Source-qualified subject when supported by the common model. Optional. |
+| `feature` | [Reply_Text](#reply_text) or null | Name of the feature the variant is on, such as a gene or a fusion. Optional. |
+| `feature_record` | [Reply_Curie](#reply_curie) or null | CIViC's identifier of that feature, distinct from the variant identifier. Optional. |
+| `feature_type` | [Reply_CivicFeatureType](#reply_civicfeaturetype) or null | Kind of feature CIViC states. Optional. |
+| `hgvs_descriptions` | list of [Reply_Text](#reply_text) | Every HGVS description CIViC lists, unchanged and without choosing a transcript. Optional. |
+| `iscn_name` | [Reply_Text](#reply_text) or null | ISCN name CIViC gives a region variant. Optional. |
+| `label` | [Reply_Text](#reply_text) or null | Whole variant name as CIViC displays it. Optional. |
+| `ncit_id` | [Reply_Text](#reply_text) or null | NCI Thesaurus code CIViC gives a factor feature. Optional. |
+| `record` | [Reply_PublisherRecord](#reply_publisherrecord) | CIViC's variant identifier and link. |
+| `reference_build` | [Reply_Text](#reply_text) or null | Genome build CIViC states for the variant's coordinates, as spelled, including builds no reader supports. Optional. |
+| `subject` | [Reply_VariantRef](#reply_variantref) or null | The variant as a common reference, when its description supports one. Optional. |
 
 ### Reply_CivicMembership
 
@@ -1169,46 +1148,59 @@ Values: `exact`, `protein`, `candidate`, `profile`.
 
 ### Reply_CivicNativeClaim
 
-Facts as supplied by CIViC.
+A CIViC claim's facts as CIViC gives them.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `allele_origin` | [Reply_Term](#reply_term) or null | Native origin, when stated. Optional. |
-| `attribution` | [Reply_Attribution](#reply_attribution) | Original source provenance. |
-| `citations` | list of [Reply_Pmid](#reply_pmid) | Native publication identities. Optional. |
-| `classification` | [Reply_Term](#reply_term) or null | Native classification when its source text is nonempty; significance remains on the claim. Optional. |
-| `condition` | [Reply_CivicCondition](#reply_civiccondition) or null | Source disease context. Optional. |
-| `strength` | [Reply_Term](#reply_term) or null | Native level, when present. Optional. |
-| `therapies` | list of [Reply_CivicTherapy](#reply_civictherapy) | Native therapies in source order. Optional. |
+| `allele_origin` | [Reply_Term](#reply_term) or null | Variant origin CIViC states, such as somatic or germline. Optional. |
+| `attribution` | [Reply_Attribution](#reply_attribution) | The claim's provenance. |
+| `citations` | list of [Reply_Pmid](#reply_pmid) | PubMed identifiers the claim cites. Optional. |
+| `classification` | [Reply_Term](#reply_term) or null | CIViC's significance as a label, when it is not empty. Optional. |
+| `condition` | [Reply_DiseaseConcept](#reply_diseaseconcept) or null | The claim's disease, with its Disease Ontology identifier and name read independently. Optional. |
+| `strength` | [Reply_Term](#reply_term) or null | CIViC's evidence level, when stated. Optional. |
+| `therapies` | list of [Reply_CivicTherapy](#reply_civictherapy) | The claim's therapies, in CIViC's order. Optional. |
+
+### Reply_CivicProfile
+
+One CIViC molecular profile with every member variant, without its claims.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `compound` | boolean or null | CIViC's complex-profile flag; false marks a profile of one variant. Optional. |
+| `label` | [Reply_Text](#reply_text) or null | Whole profile name as CIViC displays it, including any logical expression. Optional. |
+| `members` | list of [Reply_CivicMember](#reply_civicmember) | Every member variant, in CIViC's order; a compound profile keeps all of them. Optional. |
+| `raw_name` | [Reply_Text](#reply_text) or null | CIViC's raw expression, whose operands are variant identifiers. Optional. |
+| `record` | [Reply_PublisherRecord](#reply_publisherrecord) | CIViC's profile identifier and link. |
+| `subject` | [Reply_VariantRef](#reply_variantref) or null | The variant or expression the profile names, when its members could be read as one. Optional. |
 
 ### Reply_CivicProfile_VariantGet
 
-One source molecular profile, preserving compound expressions.
+One CIViC profile on a page, with BioMCP's join, the claims on this page and their streams.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `assertion_count` | integer (uint64) | Native assertion count, independent of the displayed page. |
+| `assertion_count` | integer (uint64) | CIViC's total of non-rejected assertions for the profile, independent of the displayed page. |
 | `assertion_page` | [Reply_CivicClaimPage_VariantGet](#reply_civicclaimpage_variantget) | Native assertion stream and its independent continuation. |
-| `compound` | boolean or null | Native complex-profile flag; a member match does not satisfy the whole profile. Optional. |
-| `evidence_count` | integer (uint64) | Native evidence count, independent of the displayed page. |
+| `compound` | boolean or null | CIViC's complex-profile flag; false marks a profile of one variant. Optional. |
+| `evidence_count` | integer (uint64) | CIViC's total of non-rejected evidence for the profile, independent of the displayed page. |
 | `evidence_page` | [Reply_CivicClaimPage_VariantGet](#reply_civicclaimpage_variantget) | Native evidence stream and its independent continuation. |
-| `label` | [Reply_Text](#reply_text) or null | Whole source profile label, including its logical expression. Optional. |
-| `members` | list of [Reply_CivicMember](#reply_civicmember) | Every source member reference, without collapsing compound profiles. Optional. |
+| `label` | [Reply_Text](#reply_text) or null | Whole profile name as CIViC displays it, including any logical expression. Optional. |
+| `members` | list of [Reply_CivicMember](#reply_civicmember) | Every member variant, in CIViC's order; a compound profile keeps all of them. Optional. |
 | `membership` | [Reply_CivicMembership](#reply_civicmembership) | Whether a source member was joined to the requested exact identity. |
-| `raw_name` | [Reply_Text](#reply_text) or null | Exact source expression with native variant references. Optional. |
-| `record` | [Reply_SourceRecord](#reply_sourcerecord) | Native profile identity and link. |
-| `statements` | list of [Reply_CivicStatement](#reply_civicstatement) | Source claims; a compound claim retains a profile subject. Optional. |
-| `subject` | [Reply_VariantRef](#reply_variantref) or null | Checked source profile subject, independent of an allele join or a clinical claim. Optional. |
+| `raw_name` | [Reply_Text](#reply_text) or null | CIViC's raw expression, whose operands are variant identifiers. Optional. |
+| `record` | [Reply_PublisherRecord](#reply_publisherrecord) | CIViC's profile identifier and link. |
+| `statements` | list of [Reply_CivicStatement](#reply_civicstatement) | Source claims on this page; a compound claim retains a profile subject. Optional. |
+| `subject` | [Reply_VariantRef](#reply_variantref) or null | The variant or expression the profile names, when its members could be read as one. Optional. |
 
 ### Reply_CivicProfileName
 
-One CIViC profile named without its claims.
+A CIViC molecular profile named without its members or claims.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `compound` | boolean or null | Native complex-profile flag; `false` marks a single-variant profile. Optional. |
-| `id` | [Reply_Text](#reply_text) | Native profile ID, usable as `civic_profile`. |
-| `label` | [Reply_Text](#reply_text) or null | Whole source profile label, including its logical expression. Optional. |
+| `compound` | boolean or null | CIViC's complex-profile flag; false marks a profile of one variant. Optional. |
+| `id` | [Reply_Text](#reply_text) | CIViC's profile identifier. |
+| `label` | [Reply_Text](#reply_text) or null | Whole profile name as CIViC displays it, including any logical expression. Optional. |
 
 ### Reply_CivicSignificance
 
@@ -1218,20 +1210,20 @@ Type: string.
 
 ### Reply_CivicStatement
 
-One CIViC claim with its native facts and common statement when available.
+One CIViC evidence item or assertion, with its common statement when one fits.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `amp_level` | [Reply_Text](#reply_text) or null | Exact nullable native AMP value, including Not Applicable. Optional. |
-| `direction` | [Reply_Text](#reply_text) or null | Original provider direction; disputes never implies the opposite effect. Optional. |
-| `kind` | [Reply_CivicKind](#reply_civickind) or null | Source claim category, without a fallback proposition. Optional. |
-| `native` | [Reply_CivicNativeClaim](#reply_civicnativeclaim) or null | Native claim facts when the common statement cannot represent the claim. Optional. |
-| `record` | [Reply_SourceRecord](#reply_sourcerecord) | Native claim identity, retained even when no common proposition applies. |
-| `significance` | [Reply_CivicSignificance](#reply_civicsignificance) or null | Original significance, including when the classification holds an AMP tier. Optional. |
-| `statement` | [Reply_CivicCommonStatement](#reply_civiccommonstatement) or null | Common source-attributed claim. Optional. |
-| `statement_unmapped` | boolean | Native claim cannot be represented by the common subject or proposition model. Optional. |
-| `status` | [Reply_CivicStatus](#reply_civicstatus) or null | Native curation state, without implying that every row is accepted. Optional. |
-| `therapy_interaction_type` | [Reply_Text](#reply_text) or null | Original CIViC relationship between therapies. Optional. |
+| `amp_level` | [Reply_Text](#reply_text) or null | CIViC's AMP/ASCO/CAP level as spelled, including NA. Optional. |
+| `direction` | [Reply_Text](#reply_text) or null | CIViC's direction as spelled; DOES_NOT_SUPPORT never implies the opposite effect. Optional. |
+| `kind` | [Reply_CivicKind](#reply_civickind) or null | Evidence or assertion type CIViC states. Optional. |
+| `native` | [Reply_CivicNativeClaim](#reply_civicnativeclaim) or null | The claim's facts as CIViC gives them, when no common statement holds them. Optional. |
+| `record` | [Reply_PublisherRecord](#reply_publisherrecord) | CIViC's evidence or assertion identifier and link. |
+| `significance` | [Reply_CivicSignificance](#reply_civicsignificance) or null | CIViC's significance. Optional. |
+| `statement` | [Reply_CivicCommonStatement](#reply_civiccommonstatement) or null | The claim as a common statement, when it fits one. Optional. |
+| `statement_unmapped` | boolean | True when the claim fits no common subject or proposition, so only its CIViC facts are given. Optional. |
+| `status` | [Reply_CivicStatus](#reply_civicstatus) or null | CIViC's curation status; a claim is not accepted unless it says so. Optional. |
+| `therapy_interaction_type` | [Reply_Text](#reply_text) or null | CIViC's relationship between the claim's therapies, such as COMBINATION, SUBSTITUTES or SEQUENTIAL. Optional. |
 
 ### Reply_CivicStatus
 
@@ -1241,12 +1233,18 @@ Type: string.
 
 ### Reply_CivicTherapy
 
-One native therapy member; a label does not imply a source identifier.
+One therapy a CIViC claim names; a name does not imply an identifier.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `id` | [Reply_Identifier_uint64](#reply_identifier_uint64) or null | Native therapy identity when requested by this source route. Optional. |
-| `label` | [Reply_Text](#reply_text) or null | Complete source therapy name. Optional. |
+| `id` | [Reply_Identifier_uint64](#reply_identifier_uint64) or null | CIViC's therapy identifier, when given. Optional. |
+| `label` | [Reply_Text](#reply_text) or null | Whole therapy name as CIViC gives it. Optional. |
+
+### Reply_ClassificationType
+
+Native publisher vocabulary; new values are retained unchanged. Known values: germline; somatic_clinical_impact; oncogenicity; unclassified;
+
+Type: string.
 
 ### Reply_ClingenCgcVicc2022Code
 
@@ -1350,13 +1348,13 @@ One variant or allele listed by ClinVar as a member of a haplotype.
 
 ### Reply_ClinvarIncluded
 
-ClinVar record with no direct submissions and the VCV records that include it.
+A ClinVar variation record with no direct submissions, and the VCV records that include it.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `included_in` | list of [Reply_VcvId](#reply_vcvid) | Including ClinVar accessions, with versions when supplied. |
-| `record` | [Reply_VcvId](#reply_vcvid) | Accession of the included-only record. |
-| `version` | [Reply_Text](#reply_text) or null | Version of the included-only record. Optional. |
+| `included_in` | list of [Reply_VcvId](#reply_vcvid) | VCV accessions of the variations that include the record, in ClinVar's order. |
+| `record` | [Reply_VcvId](#reply_vcvid) | VCV accession of the record that appears only inside other variations. |
+| `version` | [Reply_Text](#reply_text) or null | Version ClinVar gives for that accession. Optional. |
 
 ### Reply_ClinvarRecordKind
 
@@ -1465,14 +1463,22 @@ Acquisition provenance of one copy used by the source.
 | `origin` | [Reply_CopyOrigin](#reply_copyorigin) | Where the selected copy came from. |
 | `revision` | [Reply_Text](#reply_text) or null | Immutable content revision when the retained copy has one. Optional. |
 
-### Reply_CosmicCoordinates
+### Reply_CosmicFragment
 
-Historical coordinates exactly as carried by the component.
+One COSMIC record from MyVariant's historical copy, with BioMCP's association to its carrier.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `end` | integer (uint64) | Source end value, without coordinate conversion. |
-| `start` | integer (uint64) | Source start value, without coordinate conversion. |
+| `alternate` | [Reply_Text](#reply_text) or null | Alternate spelling as carried, unchanged. Optional. |
+| `chromosome` | [Reply_Text](#reply_text) or null | Chromosome label as carried, unchanged. Optional. |
+| `cosmic_id` | [Reply_CosmicId](#reply_cosmicid) | COSMIC's identifier for the record. |
+| `hg19` | [Reply_GenomicInterval](#reply_genomicinterval) or null | GRCh37 interval the carried one-based start and end describe, as zero-based half-open bounds. Optional. |
+| `identity` | [Reply_CosmicIdentity](#reply_cosmicidentity) | Fragment identity has not been independently verified. |
+| `mut_freq` | [Reply_FiniteNumber](#reply_finitenumber) or null | Frequency as carried; its unit and denominator are not inferred. Optional. |
+| `mut_nt` | [Reply_Text](#reply_text) or null | Nucleotide change text as carried, with no repair or normalization. Optional. |
+| `myvariant_record` | [Reply_Text](#reply_text) | MyVariant parent record association; this does not establish allele equivalence. |
+| `reference` | [Reply_Text](#reply_text) or null | Reference spelling as carried, unchanged. Optional. |
+| `tumor_site` | list of [Reply_Text](#reply_text) | Every tumor site label as carried, in the carried order. Optional. |
 
 ### Reply_CosmicId
 
@@ -1486,23 +1492,6 @@ Relationship between a carried historical fragment and its aggregator record.
 
 Values: `unverified`.
 
-### Reply_CosmicRecord
-
-One source record from MyVariant's historical COSMIC copy.
-
-| Field | Type | Meaning |
-| --- | --- | --- |
-| `alternate` | [Reply_Text](#reply_text) or null | Unmodified source alternate spelling. Optional. |
-| `chromosome` | [Reply_Text](#reply_text) or null | Source chromosome label. Optional. |
-| `cosmic_id` | [Reply_CosmicId](#reply_cosmicid) | Native COSMIC record identifier. |
-| `hg19` | [Reply_CosmicCoordinates](#reply_cosmiccoordinates) or null | Source hg19 coordinates, without allele construction. Optional. |
-| `identity` | [Reply_CosmicIdentity](#reply_cosmicidentity) | Fragment identity has not been independently verified. |
-| `mut_freq` | [Reply_FiniteNumber](#reply_finitenumber) or null | Source frequency; units and denominator are not inferred. Optional. |
-| `mut_nt` | [Reply_Text](#reply_text) or null | Source nucleotide text, without repair or normalization. Optional. |
-| `myvariant_record` | [Reply_Text](#reply_text) | MyVariant parent record association; this does not establish allele equivalence. |
-| `reference` | [Reply_Text](#reply_text) or null | Unmodified source reference spelling. Optional. |
-| `tumor_site` | list of [Reply_Text](#reply_text) | Every source tumor-site label in native order. Optional. |
-
 ### Reply_CtgovStudyType
 
 ClinicalTrials.gov wire vocabulary.
@@ -1514,16 +1503,6 @@ Values: `INTERVENTIONAL`, `OBSERVATIONAL`, `EXPANDED_ACCESS`.
 Checked prefix:local ontology identifier.
 
 Type: string.
-
-### Reply_DateRoleLabel
-
-One native date role with the source's own published description of it.
-
-| Field | Type | Meaning |
-| --- | --- | --- |
-| `label` | [Reply_Text](#reply_text) or null | The source's published words for this date; omitted when the source publishes none. Optional. |
-| `procedure` | [Reply_Text](#reply_text) or null | Native procedure reference the source shows beside this date; omitted when none. Optional. |
-| `role` | [Reply_Text](#reply_text) | Native date role, as it appears in the records' dates. |
 
 ### Reply_DecisionReading
 
@@ -1872,26 +1851,8 @@ One native claim with its complete source therapy set and molecular profile.
 | `claim` | [Reply_CivicStatement](#reply_civicstatement) | Existing source claim mapping, including unmapped native facts. |
 | `oncokb_lookup` | [Reply_DrugOncokbLookup](#reply_drugoncokblookup) or null | Scoped lookup of a source-listed genomic description, with no evidence transfer. Optional. |
 | `oncokb_missing` | list of [Reply_DrugOncokbMissing](#reply_drugoncokbmissing) | Missing source context prevents a keyed variant annotation next command. Optional. |
-| `profile` | [Reply_DrugCivicProfile](#reply_drugcivicprofile) or null | Source molecular profile context; its member expression is never collapsed. Optional. |
+| `profile` | [Reply_CivicProfile](#reply_civicprofile) or null | Source molecular profile context; its member expression is never collapsed. Optional. |
 | `therapies` | list of [Reply_DrugHeader](#reply_drugheader) | Complete native therapy identities, without cross-source equivalence. Optional. |
-| `therapy_interaction_type` | [Reply_Text](#reply_text) or null | Native combination interaction label when supplied. Optional. |
-
-### Reply_DrugCivicMember
-
-A drug claim member with its source-owned build, without altering variant responses.
-
-| Field | Type | Meaning |
-| --- | --- | --- |
-| `feature` | [Reply_Text](#reply_text) or null | Native feature label, including fusion features. Optional. |
-| `feature_record` | [Reply_Curie](#reply_curie) or null | Native feature identifier, distinct from the variant identifier. Optional. |
-| `feature_type` | [Reply_CivicFeatureType](#reply_civicfeaturetype) or null | Native CIViC feature type. Optional. |
-| `hgvs_descriptions` | list of [Reply_Text](#reply_text) | Every native notation, without selecting a transcript or repairing a spelling. Optional. |
-| `iscn_name` | [Reply_Text](#reply_text) or null | Native ISCN name for a Region variant, when stated. Optional. |
-| `label` | [Reply_Text](#reply_text) or null | Whole source variant label. Optional. |
-| `ncit_id` | [Reply_Text](#reply_text) or null | NCI Thesaurus identifier for a Factor, when stated. Optional. |
-| `record` | [Reply_SourceRecord](#reply_sourcerecord) | Native variant identity and link. |
-| `reference_build` | [Reply_Text](#reply_text) or null | Native coordinates.referenceBuild spelling, including unsupported builds. Optional. |
-| `subject` | [Reply_VariantRef](#reply_variantref) or null | Source-qualified subject when supported by the common model. Optional. |
 
 ### Reply_DrugCivicPage
 
@@ -1902,19 +1863,6 @@ One native claim stream and its own continuation.
 | `page` | [Reply_CivicClaimPage_DrugGet](#reply_civicclaimpage_drugget) | Stream totals and continuation, independent of every other stream. |
 | `records` | list of [Reply_DrugCivicClaim](#reply_drugcivicclaim) | Native claim order; each row carries the profile to which that claim belongs. Optional. |
 
-### Reply_DrugCivicProfile
-
-Profile context embedded in a therapy claim, with no invented profile totals.
-
-| Field | Type | Meaning |
-| --- | --- | --- |
-| `compound` | boolean or null | Source complex-profile flag. Optional. |
-| `label` | [Reply_Text](#reply_text) or null | Complete source expression. Optional. |
-| `members` | list of [Reply_DrugCivicMember](#reply_drugcivicmember) | Every source member, including members without a common-model subject. Optional. |
-| `raw_name` | [Reply_Text](#reply_text) or null | Exact source expression with native variant references. Optional. |
-| `record` | [Reply_SourceRecord](#reply_sourcerecord) | Native profile identity and link. |
-| `subject` | [Reply_VariantRef](#reply_variantref) or null | Checked source profile subject, independent of an allele join or a clinical claim. Optional. |
-
 ### Reply_DrugCivicStreams
 
 Independent native therapy claim collections, without profile count inference.
@@ -1923,6 +1871,15 @@ Independent native therapy claim collections, without profile count inference.
 | --- | --- | --- |
 | `assertions` | [Reply_DrugCivicPage](#reply_drugcivicpage) or null | Assertions filtered independently by the selected native therapy and optional profile. Optional. |
 | `evidence` | [Reply_DrugCivicPage](#reply_drugcivicpage) or null | Evidence items filtered by the selected native therapy and optional profile. Optional. |
+
+### Reply_DrugConcept
+
+A drug whose label and identifier are supplied independently.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `id` | [Reply_Curie](#reply_curie) or null | Drug identifier the source states, such as an NCI Thesaurus code. Optional. |
+| `label` | [Reply_Text](#reply_text) or null | Drug name as the source gives it. Optional. |
 
 ### Reply_DrugDiseaseReference
 
@@ -2041,20 +1998,20 @@ One source candidate, without authorization, targets, label text or interactions
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `application_numbers` | list of [Reply_Text](#reply_text) | The label's FDA application numbers, such as NDA216340, as openFDA states them; openFDA labels only. Optional. |
+| `application_numbers` | list of [Reply_Text](#reply_text) | Regulator application numbers the record names, such as NDA216340, as the publisher spells them. Optional. |
 | `currency_notice` | string or null | DailyMed currency warning for this openFDA search row. Optional. |
-| `effective_date` | [Reply_PartialDate](#reply_partialdate) or null | The label's effective date, as openFDA's `effective_time` states it; openFDA labels only. Optional. |
-| `id` | [Reply_DrugId](#reply_drugid) | Published native identifier. |
-| `identity_level` | [Reply_DrugIdentityLevel](#reply_drugidentitylevel) | Level established only by the endpoint or record type. |
+| `effective_date` | [Reply_PartialDate](#reply_partialdate) or null | Date the publisher states the record took effect, such as a label's effective time. Optional. |
+| `id` | [Reply_DrugId](#reply_drugid) | Identifier of the published drug record. |
+| `identity_level` | [Reply_DrugIdentityLevel](#reply_drugidentitylevel) | Level established by the endpoint or record type; unknown stays unknown. |
 | `matched_name` | [Reply_DrugNameMatch](#reply_drugnamematch) or null | Complete native name fields matching the search input; omitted outside label searches. Optional. |
 | `matched_sentence` | [Reply_Text](#reply_text) | The label sentence holding the searched mechanism wording; openFDA label mechanism searches only. Optional. |
-| `name` | [Reply_Text](#reply_text) | Original source display name. Optional. |
+| `name` | [Reply_Text](#reply_text) | Drug or product name as displayed by the publisher. Optional. |
 | `name_resolution` | [Reply_DrugNameResolution](#reply_drugnameresolution) or null | Exact name choice, ranking rule and bounded alternative commands; omitted for native ID calls. Optional. |
-| `route` | list of [Reply_Text](#reply_text) | The routes of administration openFDA states for the label, such as ORAL or TOPICAL;<br />openFDA label reads only. Optional. |
+| `route` | list of [Reply_Text](#reply_text) | Routes of administration the record states, such as ORAL or TOPICAL, as published. Optional. |
 | `source` | [Reply_DrugSource](#reply_drugsource) | The single source responsible for this header. |
-| `type` | [Reply_Text](#reply_text) or null | Native record type. Optional. |
-| `url` | [Reply_Text](#reply_text) or null | Source record URL. Optional. |
-| `version` | [Reply_Text](#reply_text) or null | Native source revision, omitted when the source supplies none. Optional. |
+| `type` | [Reply_Text](#reply_text) or null | Publisher's category for this kind of drug record. Optional. |
+| `url` | [Reply_Text](#reply_text) or null | Web address of the original drug record. Optional. |
+| `version` | [Reply_Text](#reply_text) or null | Revision of the record as the publisher numbers it, such as a label's SPL version. Optional. |
 
 ### Reply_DrugId
 
@@ -2068,12 +2025,16 @@ One source record identity, without any equivalence or authorization claim.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
+| `application_numbers` | list of [Reply_Text](#reply_text) | Regulator application numbers the record names, such as NDA216340, as the publisher spells them. Optional. |
+| `effective_date` | [Reply_PartialDate](#reply_partialdate) or null | Date the publisher states the record took effect, such as a label's effective time. Optional. |
 | `id` | [Reply_DrugId](#reply_drugid) | Identifier of the published drug record. |
 | `identity_level` | [Reply_DrugIdentityLevel](#reply_drugidentitylevel) | Level established by the endpoint or record type; unknown stays unknown. |
 | `name` | [Reply_Text](#reply_text) | Drug or product name as displayed by the publisher. Optional. |
 | `namespace` | [Reply_Text](#reply_text) | Source responsible for this identity. |
+| `route` | list of [Reply_Text](#reply_text) | Routes of administration the record states, such as ORAL or TOPICAL, as published. Optional. |
 | `type` | [Reply_Text](#reply_text) or null | Publisher's category for this kind of drug record. Optional. |
 | `url` | [Reply_Text](#reply_text) or null | Web address of the original drug record. Optional. |
+| `version` | [Reply_Text](#reply_text) or null | Revision of the record as the publisher numbers it, such as a label's SPL version. Optional. |
 
 ### Reply_DrugIdentityLevel
 
@@ -2098,13 +2059,13 @@ One claim about the drug identified by the reply.
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `attribution` | [Reply_Attribution](#reply_attribution) or null | Provenance of an individual claim when the source identifies it separately. Optional. |
-| `combination` | list of [Reply_DrugIdentity](#reply_drugidentity) | Native combination members. Optional. |
-| `disease_references` | list of [Reply_DrugDiseaseReference](#reply_drugdiseasereference) | Source-native disease references. Optional. |
-| `indication` | [Reply_Text](#reply_text) or null | Complete native indication wording. Optional. |
-| `population` | [Reply_Text](#reply_text) or null | Native population wording. Optional. |
-| `references` | list of [Reply_DrugNativeReference](#reply_drugnativereference) | Native supporting references. Optional. |
+| `combination` | list of [Reply_DrugIdentity](#reply_drugidentity) | Complete source-stated combination members, without local joins. Optional. |
+| `disease_references` | list of [Reply_DrugDiseaseReference](#reply_drugdiseasereference) | Disease identifiers and labels explicitly linked to the claim by the source. Optional. |
+| `indication` | [Reply_Text](#reply_text) or null | Full wording of the indication as published on the label. Optional. |
+| `population` | [Reply_Text](#reply_text) or null | Population wording explicitly supplied separately. Optional. |
+| `references` | list of [Reply_DrugNativeReference](#reply_drugnativereference) | References cited by the publisher in support of the claim. Optional. |
 | `source_molecule` | [Reply_DrugId](#reply_drugid) or null | ChEMBL molecule ID on which the indication was recorded. Optional. |
-| `stage` | [Reply_DrugStage](#reply_drugstage) or null | Source-native development stage. Optional. |
+| `stage` | [Reply_DrugStage](#reply_drugstage) or null | Source-stated development stage, separate from authorization events. Optional. |
 
 ### Reply_DrugInteractionClaim
 
@@ -2939,31 +2900,31 @@ Type: string.
 
 ### Reply_HotspotAlternate
 
-One source amino-acid alternate count.
+One alternate amino acid and the count Cancer Hotspots reports for it.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `amino_acid` | [Reply_Text](#reply_text) | Source alternate amino-acid spelling. |
-| `count` | integer or null | Source count, without deriving a frequency. Optional. |
+| `amino_acid` | [Reply_Text](#reply_text) | Alternate amino acid as Cancer Hotspots spells it. |
+| `count` | integer or null | Count Cancer Hotspots reports, with no frequency derived from it. Optional. |
+
+### Reply_HotspotCandidate
+
+One Cancer Hotspots row, with whether BioMCP established its transcript and consequence join.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `alternates` | list of [Reply_HotspotAlternate](#reply_hotspotalternate) | Alternate amino acids Cancer Hotspots reports at this residue, with their counts. Optional. |
+| `gene` | [Reply_GeneSymbol](#reply_genesymbol) | Gene as Cancer Hotspots states it. |
+| `membership` | [Reply_HotspotMembership](#reply_hotspotmembership) | Whether transcript and consequence were linked by the identity source. |
+| `residue` | [Reply_Text](#reply_text) | Residue label as Cancer Hotspots spells it; no genomic allele is inferred from it. |
+| `transcript` | [Reply_Text](#reply_text) or null | Transcript as Cancer Hotspots spells it, with no accession version inferred. Optional. |
+| `tumor_count` | integer or null | Number of tumors Cancer Hotspots reports with a change at this residue. Optional. |
 
 ### Reply_HotspotMembership
 
 Source transcript and consequence join state.
 
 Values: `exact`, `candidate`.
-
-### Reply_HotspotRecord
-
-Counts for one source transcript and residue label.
-
-| Field | Type | Meaning |
-| --- | --- | --- |
-| `alternates` | list of [Reply_HotspotAlternate](#reply_hotspotalternate) | Source alternate amino acids and their counts. Optional. |
-| `gene` | [Reply_GeneSymbol](#reply_genesymbol) | Gene as stated by the source. |
-| `membership` | [Reply_HotspotMembership](#reply_hotspotmembership) | Whether transcript and consequence were linked by the identity source. |
-| `residue` | [Reply_Text](#reply_text) | Native residue label; no genomic allele is inferred. |
-| `transcript` | [Reply_Text](#reply_text) or null | Native transcript spelling, without an inferred accession version. Optional. |
-| `tumor_count` | integer or null | Tumors reported for this residue by the source. Optional. |
 
 ### Reply_HpId
 
@@ -3164,6 +3125,7 @@ NCI trial card without registry status or phase coercion.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
+| `acronym` | string or null | Short name or acronym the registry lists for the study. NCI fills it only on get trial; its search rows leave it out. Optional. |
 | `brief_summary` | [Reply_Markdown](#reply_markdown) or null | Whole brief summary, preserving whitespace. Optional. |
 | `completion` | [Reply_TrialDate](#reply_trialdate) or null | Source completion date, when present. Optional. |
 | `conditions` | list of string | All registered condition names. Optional. |
@@ -3173,8 +3135,10 @@ NCI trial card without registry status or phase coercion.
 | `matched_biomarkers` | list of [Reply_TrialBiomarker](#reply_trialbiomarker) | Entries with the exact searched biomarker code, preserving source order and native fields. Optional. |
 | `matched_site` | [Reply_TrialSiteSummary](#reply_trialsitesummary) or null | First site with an exact case-insensitive organization name, in source order. Optional. |
 | `matching_sites` | integer or null | Number of sites with that name, without deduplication; present only for facility searches. Optional. |
+| `official_title` | string or null | Official protocol title the registry lists. NCI fills it only on get trial; its search rows leave it out. Optional. |
 | `phases` | list of string | Exact phase spellings reported by the registry. Optional. |
 | `primary_completion` | [Reply_TrialDate](#reply_trialdate) or null | Source primary completion date, when present. Optional. |
+| `primary_purpose` | string or null | Primary purpose of the study as the registry spells it, such as TREATMENT. NCI fills it only on get trial; its search rows leave it out. Optional. |
 | `secondary_ids` | list of [Reply_TrialIdentifier](#reply_trialidentifier) or null | Additional identifiers in source order. An empty list records that the source<br />gave none. An absent field means the identifiers were omitted or unavailable. Optional. |
 | `sponsor` | string or null | Lead sponsor as registered. Optional. |
 | `start` | [Reply_TrialDate](#reply_trialdate) or null | Source start date, when present. Optional. |
@@ -3185,6 +3149,7 @@ NCI trial card without registry status or phase coercion.
 | `updated` | [Reply_PartialDate](#reply_partialdate) or null | Last posted registry update, absent when missing or rejected. Optional. |
 | `updated_kind` | [Reply_TrialDateKind](#reply_trialdatekind) or null | Qualifier attached to the posted update date when the registry supplies one. Optional. |
 | `url` | string or null | Canonical publisher record URL, when available. Optional. |
+| `why_stopped` | string or null | The registry's own reason the study stopped early, absent when it gives none. NCI fills it only on get trial; its search rows leave it out. Optional. |
 
 ### Reply_NctId
 
@@ -3197,24 +3162,6 @@ Type: string.
 A six-digit OMIM identifier, preserving all six digits.
 
 Type: string.
-
-### Reply_OncokbCitation
-
-One native non-PubMed source citation.
-
-| Field | Type | Meaning |
-| --- | --- | --- |
-| `link` | [Reply_Text](#reply_text) or null | Native citation link. Optional. |
-| `text` | string or null | Complete native citation content. Optional. |
-
-### Reply_OncokbConcept
-
-Independent native concept values, retained when a display label is malformed.
-
-| Field | Type | Meaning |
-| --- | --- | --- |
-| `id` | [Reply_Curie](#reply_curie) or null | Checked native external identifier, without a label conversion. Optional. |
-| `label` | [Reply_Text](#reply_text) or null | Complete native display label. Optional. |
 
 ### Reply_OncokbLevelCode
 
@@ -3251,7 +3198,7 @@ Oncogenicity code used by OncoKB.
 
 ### Reply_OncokbVariantRecord
 
-A native annotation row; no level or classification is inferred from other fields.
+One row of the annotation: a BioData statement, citation or implication, or a window of narrative text.
 
 One of these forms:
 
@@ -3259,13 +3206,7 @@ One of these forms:
 - `kind` is `"citation"`: Native non-PubMed citation, preserving source text and link. Fields: `field` (string), `link` ([Reply_Text](#reply_text) or null, optional), `text` (string or null, optional).
 - `kind` is `"text"`: Native narrative, split only at checked character boundaries. Fields: `field` (string), `offset` (integer (uint32)), `text` (string), `total` (integer (uint32)).
 - `kind` is `"unmapped-label"`: A source label without a representable source protein subject. Fields: `citations` (list of [Reply_Pmid](#reply_pmid), optional), `classification` ([Reply_Term](#reply_term)), `field` (string), `statement_unmapped` (boolean, optional).
-- `kind` is `"implication"`: Native therapeutic, diagnostic or prognostic implication. Fields: `abstracts` (list of [Reply_OncokbCitation](#reply_oncokbcitation), optional), `alterations` (list of [Reply_Text](#reply_text), optional), `approved_indications` (list of [Reply_Text](#reply_text), optional), `citations` (list of [Reply_Pmid](#reply_pmid), optional), `description` (string or null, optional), `drugs` (list of [Reply_OncokbConcept](#reply_oncokbconcept), optional), `excluded_tumor_types` (list of [Reply_OncokbConcept](#reply_oncokbconcept), optional), `fda_level` ([Reply_Term](#reply_term) or null, optional), `field` (string), `level` ([Reply_Term](#reply_term) or null, optional), `ordinal` (integer (uint32)), `statement` ([Reply_Statement](#reply_statement) or null, optional), `statement_unmapped` (boolean, optional), `tumor_type` ([Reply_OncokbConcept](#reply_oncokbconcept) or null, optional).
-
-### Reply_OpenAccessStatus
-
-Open-access status supplied by the paper-link provider.
-
-Type: string.
+- `kind` is `"implication"`: Native therapeutic, diagnostic or prognostic implication. Fields: `abstracts` (list of [Reply_TextCitation](#reply_textcitation), optional), `alterations` (list of [Reply_Text](#reply_text), optional), `approved_indications` (list of [Reply_Text](#reply_text), optional), `citations` (list of [Reply_Pmid](#reply_pmid), optional), `description` (string or null, optional), `drugs` (list of [Reply_DrugConcept](#reply_drugconcept), optional), `excluded_tumor_types` (list of [Reply_DiseaseConcept](#reply_diseaseconcept), optional), `fda_level` ([Reply_Term](#reply_term) or null, optional), `field` (string), `level` ([Reply_Term](#reply_term) or null, optional), `ordinal` (integer (uint32)), `statement` ([Reply_Statement](#reply_statement) or null, optional), `statement_unmapped` (boolean, optional), `tumor_type` ([Reply_DiseaseConcept](#reply_diseaseconcept) or null, optional).
 
 ### Reply_PageInfo
 
@@ -3843,12 +3784,12 @@ Type: string.
 
 ### Reply_PredictorContext
 
-Unchanged native context values associated with a source field path.
+The values a source gives under one context field path, kept unchanged and unaligned.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `field` | [Reply_Text](#reply_text) | Native source field path. |
-| `values` | list of [Reply_Text](#reply_text) | Every native value in source array order. Optional. |
+| `field` | [Reply_Text](#reply_text) | The source's field path. |
+| `values` | list of [Reply_Text](#reply_text) | Every value under the field, in the source's array order. Optional. |
 
 ### Reply_PredictorScore
 
@@ -4201,6 +4142,16 @@ A source structure cross-reference link; no residue coverage claim.
 Publication categories.
 
 Type: string.
+
+### Reply_PublisherRecord
+
+A publisher's own entry for a thing: the identifier it assigns, the authority that issues it, and a link.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `id` | [Reply_Text](#reply_text) | Identifier the publisher assigns to the entry. |
+| `namespace` | [Reply_IdentifierNamespace](#reply_identifiernamespace) | Issuing authority as written; the literal unknown means the publisher stated none. |
+| `url` | [Reply_Text](#reply_text) or null | Link to the entry on the publisher's site. Optional. |
 
 ### Reply_PurpleBookLicense
 
@@ -5126,6 +5077,15 @@ Bounded nonempty text with surrounding Unicode whitespace removed.
 
 Type: string.
 
+### Reply_TextCitation
+
+A citation given as text and a link rather than a PubMed identifier, such as a meeting abstract.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `link` | [Reply_Text](#reply_text) or null | Link to the cited work. Optional. |
+| `text` | string or null | Whole citation text, untrimmed. Optional. |
+
 ### Reply_TranscriptId
 
 A transcript reference in versioned Accession or unversioned AccessionBase form.
@@ -5157,6 +5117,7 @@ Registry arm with source intervention relationships.
 | `intervention_names` | list of string | Intervention names assigned to this arm, with any published prefixes. Optional. |
 | `kind` | [Reply_TrialArmKind](#reply_trialarmkind) or null | Registry category of the study arm, such as experimental or active comparator. Optional. |
 | `label` | string or null | Exact arm label. Optional. |
+| `unlisted_kind` | string or null | Registry arm category outside the published list, kept as published while kind stays<br />empty. Optional. |
 
 ### Reply_TrialArmKind
 
@@ -5205,7 +5166,8 @@ A registry date retains its actual or estimated qualifier.
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `date` | [Reply_PartialDate](#reply_partialdate) | Checked source date at its original precision. |
-| `kind` | [Reply_TrialDateKind](#reply_trialdatekind) or null | Source qualifier, absent only if the registry omitted it. Optional. |
+| `kind` | [Reply_TrialDateKind](#reply_trialdatekind) or null | Source qualifier, absent if the registry omitted it or gave another one. Optional. |
+| `unlisted_kind` | string or null | Registry qualifier that is neither actual nor estimated, kept as published while kind<br />stays empty. Optional. |
 
 ### Reply_TrialDateKind
 
@@ -5239,6 +5201,16 @@ A posted source document; a URL never comes from caller-supplied filename text.
 | `size` | integer or null | Source byte count, when supplied. Optional. |
 | `uploaded` | [Reply_TrialUploadTime](#reply_trialuploadtime) or null | Original upload timestamp, without guessing a timezone. Optional. |
 | `url` | [Reply_Text](#reply_text) | Fixed registry CDN URL for this manifest entry. |
+
+### Reply_TrialEnrollment
+
+Registered enrollment with the registry's own actual or estimated qualifier; never a derived number.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `count` | integer (uint64) | Participants enrolled, or expected to enroll when estimated, as registered. |
+| `kind` | [Reply_TrialDateKind](#reply_trialdatekind) or null | The registry's actual or estimated qualifier, the same pair it uses for dates. Optional. |
+| `unlisted_kind` | string or null | Registry qualifier that is neither actual nor estimated, kept as published while kind<br />stays empty. Optional. |
 
 ### Reply_TrialGet
 
@@ -5433,14 +5405,14 @@ Type: string.
 
 ### Reply_UnmappedAssertion
 
-Source conclusion and provenance retained without a shared statement.
+A publisher conclusion and its provenance kept without a shared statement.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `attribution` | [Reply_Attribution](#reply_attribution) | Original record provenance. |
-| `classification` | [Reply_Text](#reply_text) or null | Unchanged source label, when valid and supplied. Optional. |
-| `conditions` | list of [Reply_AssertionCondition](#reply_assertioncondition) | Native conditions, including identifiers without supplied labels. Optional. |
-| `review_status` | [Reply_Text](#reply_text) or null | Native review status. Optional. |
+| `attribution` | [Reply_Attribution](#reply_attribution) | Provenance of the publisher record that holds the conclusion. |
+| `classification` | [Reply_Text](#reply_text) or null | Classification wording exactly as the publisher wrote it, when present and valid. Optional. |
+| `conditions` | list of [Reply_AssertionCondition](#reply_assertioncondition) | Conditions the publisher names, including those given by identifier without a label. Optional. |
+| `review_status` | [Reply_Text](#reply_text) or null | Review status wording exactly as the publisher wrote it. Optional. |
 
 ### Reply_Use
 
@@ -5483,26 +5455,27 @@ Paged native scorer results with explicit request provenance.
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `build` | [Reply_Build](#reply_build) | Source-resolved assembly used for the request. |
-| `requested_interval` | [Reply_AlphaGenomeInterval](#reply_alphagenomeinterval) | Exact requested interval, never claimed as a returned interval. |
+| `requested_interval` | [Reply_GenomicInterval](#reply_genomicinterval) | Exact requested interval, zero-based half-open, never claimed as a returned interval. |
 | `requested_model_version` | string | Checkpoint field sent; empty means the publisher default was requested. |
 | `scorers` | list of [Reply_AlphaGenomeScorerPage](#reply_alphagenomescorerpage) | Native scorer groups associated only by requested position. Optional. |
-| `variant` | [Reply_AlphaGenomeVariant](#reply_alphagenomevariant) | Exact request identity, checked against native metadata. |
+| `variant` | [Reply_VcfSite](#reply_vcfsite) | Exact request identity as a VCF site, checked against native metadata. |
 
 ### Reply_VariantAssertion
 
-A native record/domain pair, never a vote or merged classification.
+One assertion row: BioData's assertion with BioMCP's match to the accession the caller asked for and its check of evidence-repository outcomes.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `detail` | [Reply_AssertionDetail](#reply_assertiondetail) or null | Original source detail. Compact RCV rows retain conditions the statement cannot express. Optional. |
-| `domain` | [Reply_AssertionDomain](#reply_assertiondomain) | Source classification domain. |
-| `kind` | [Reply_AssertionKind](#reply_assertionkind) | Aggregate/submission/document context. |
+| `detail` | [Reply_AssertionDetail](#reply_assertiondetail) or null | Publisher detail the statement cannot hold. Compact aggregate rows keep their conditions here. Optional. |
+| `domain` | [Reply_ClassificationType](#reply_classificationtype) | ClinVar classification type the assertion sits under; an expert-panel document is germline. A type ClinVar adds later keeps its element name. |
+| `kind` | [Reply_AssertionKind](#reply_assertionkind) | Scope of the publisher record that holds the assertion: aggregate, submission or expert-panel document. |
 | `matched` | boolean | This row matches the RCV or SCV accession requested by variant get. Optional. |
-| `record` | [Reply_Text](#reply_text) or null | Source record ID, at this path on mapped and unmapped rows alike. Optional. |
-| `statement` | [Reply_Statement](#reply_statement) or null | Supported mapping into the common model. Optional. |
-| `statement_unmapped` | boolean | The native conclusion has no common-model statement. Optional. |
-| `submitter` | [Reply_Text](#reply_text) or null | Source submitter or panel, at this path on mapped and unmapped rows alike. Optional. |
-| `unmapped` | [Reply_UnmappedAssertion](#reply_unmappedassertion) or null | Native assertion whose category the common model cannot represent. Optional. |
+| `outcome_conflicts` | list of integer (uint32) | Zero-based positions in `detail.document.assessments` whose outcome wording contradicts<br />its own SEPIO identifier, as BioMCP checks it; the pair is kept as written. Optional. |
+| `record` | [Reply_Text](#reply_text) or null | Accession of the publisher record, in the same place on mapped and unmapped rows. Optional. |
+| `statement` | [Reply_Statement](#reply_statement) or null | The conclusion in the shared statement form, when that form can carry it. Optional. |
+| `statement_unmapped` | boolean | True when the publisher's conclusion has no shared statement form. Optional. |
+| `submitter` | [Reply_Text](#reply_text) or null | Submitter or expert panel named by the publisher, in the same place on mapped and unmapped rows. Optional. |
+| `unmapped` | [Reply_UnmappedAssertion](#reply_unmappedassertion) or null | The conclusion and provenance kept without a statement, when the statement form cannot carry its category. Optional. |
 
 ### Reply_VariantAssertions
 
@@ -5580,7 +5553,7 @@ Historical COSMIC fields carried by MyVariant, without direct COSMIC access.
 | --- | --- | --- |
 | `components` | list of [Reply_VariantComponent](#reply_variantcomponent) | Snapshot version, dates, warning and terms. Optional. |
 | `next` | [Reply_VariantGet](#reply_variantget) or null | Typed next page for the same identity and section selection. Optional. |
-| `records` | list of [Reply_CosmicRecord](#reply_cosmicrecord) | Native historical records in source order. Optional. |
+| `records` | list of [Reply_CosmicFragment](#reply_cosmicfragment) | Native historical records in source order. Optional. |
 | `total` | integer (uint64) | Number of native historical fragments before paging. |
 
 ### Reply_VariantGet
@@ -5638,7 +5611,7 @@ Consumer identity header with an exact source selection and compact annotation e
 | `requested` | [Reply_VariantId](#reply_variantid) or null | Checked caller ID used by a source-only section, without asserting resolved identity. Optional. |
 | `sections` | [Reply_VariantSections](#reply_variantsections) or null | Explicitly requested source sections for this exact candidate. Optional. |
 | `source` | [Reply_Source](#reply_source) | Source responsible for this identity. |
-| `transcripts` | list of [Reply_VariantTranscript](#reply_varianttranscript) | Source-paired transcript identifiers and unchanged coding and protein notation. Optional. |
+| `transcripts` | list of [Reply_VariantTranscriptRow](#reply_varianttranscriptrow) | Source-paired transcript identifiers and unchanged coding and protein notation. Optional. |
 
 ### Reply_VariantHotspots
 
@@ -5649,7 +5622,7 @@ Source residue recurrence counts without allele-frequency or clinical interpreta
 | `next` | [Reply_VariantGet](#reply_variantget) or null | Continue this section without changing identity selectors. Optional. |
 | `page` | [Reply_PageInfo](#reply_pageinfo) | Disclosure bounds for this section. |
 | `reason` | [Reply_Reason](#reply_reason) or null | Source rows remain candidates when no transcript/consequence join exists. Optional. |
-| `records` | list of [Reply_HotspotRecord](#reply_hotspotrecord) | Native residue records in source order. Optional. |
+| `records` | list of [Reply_HotspotCandidate](#reply_hotspotcandidate) | Native residue records in source order. Optional. |
 | `total` | integer (uint64) | Rows in the whole section, equal to `page.total`; the count to report (1026). Optional. |
 
 ### Reply_VariantId
@@ -5670,22 +5643,22 @@ Keyed OncoKB annotation, preserving the caller's assembly and tumor context.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `allele_exist` | boolean or null | Native alternate allele curation flag. Optional. |
-| `alteration` | [Reply_Text](#reply_text) or null | Source-resolved protein alteration, independent of the requested genomic identity. Optional. |
+| `allele_exist` | boolean or null | Whether the knowledge base curates the alternate allele. Optional. |
+| `alteration` | [Reply_Text](#reply_text) or null | Protein alteration the knowledge base resolved, as it spells it. Optional. |
 | `build` | [Reply_Build](#reply_build) | Explicit caller assembly, checked against the response query. |
-| `data_version` | [Reply_Text](#reply_text) or null | Native dataset version. Optional. |
-| `gene_exist` | boolean or null | Source gene curation flag. Optional. |
+| `data_version` | [Reply_Text](#reply_text) or null | Data release the annotation comes from. Optional. |
+| `gene_exist` | boolean or null | Whether the knowledge base curates the gene. Optional. |
 | `hgvsg` | [Reply_Text](#reply_text) | Exact genomic query sent to OncoKB. |
-| `hotspot` | boolean or null | Source hotspot flag, without an actionability conclusion. Optional. |
-| `hugo_symbol` | [Reply_GeneSymbol](#reply_genesymbol) or null | Source-resolved gene, without a genomic or protein conversion. Optional. |
-| `last_update` | [Reply_Text](#reply_text) or null | Native release date, kept in its published spelling. Optional. |
+| `hotspot` | boolean or null | Whether the knowledge base marks the variant as a hotspot; no actionability follows from it. Optional. |
+| `hugo_symbol` | [Reply_GeneSymbol](#reply_genesymbol) or null | Gene the knowledge base resolved, without a genomic or protein conversion. Optional. |
+| `last_update` | [Reply_Text](#reply_text) or null | Release date as the knowledge base spells it. Optional. |
 | `next` | [Reply_VariantGet](#reply_variantget) or null | Continue without changing identity, build, tumor context or source. Optional. |
 | `page` | [Reply_PageInfo](#reply_pageinfo) | Disclosure bounds over the records, independent of identity paging. |
 | `records` | list of [Reply_OncokbVariantRecord](#reply_oncokbvariantrecord) | Source claims and text in native field order. Optional. |
 | `total` | integer (uint64) | Rows in the whole section, equal to `page.total`; the count to report (1026). Optional. |
 | `tumor_type` | [Reply_Text](#reply_text) | Explicit caller tumor type, checked against the response query. |
-| `variant_exist` | boolean or null | Native exact variant curation flag; never a clinical conclusion. Optional. |
-| `vus` | boolean or null | Source investigated-but-unknown flag, never used to create a classification. Optional. |
+| `variant_exist` | boolean or null | Whether the knowledge base curates this exact variant; never a clinical conclusion. Optional. |
+| `vus` | boolean or null | Whether the knowledge base lists the variant as investigated with unknown significance. Optional. |
 
 ### Reply_VariantPopulation
 
@@ -5767,19 +5740,37 @@ Source-specific sections, absent unless explicitly selected.
 | `population` | [Reply_Section_VariantPopulation](#reply_section_variantpopulation) or null | Explicit population source result. Optional. |
 | `predict` | [Reply_Section_VariantPredictors](#reply_section_variantpredictors) or null | Native prediction scores. Optional. |
 
-### Reply_VariantTranscript
+### Reply_VariantTranscriptRow
 
 A source-paired transcript annotation, without inferred transcript equivalence.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `component` | [Reply_Text](#reply_text) | Native component and field carrying the paired annotation. |
-| `gene` | [Reply_Text](#reply_text) or null | Source-stated gene symbol. Optional. |
-| `hgvs_c` | [Reply_Text](#reply_text) or null | Source transcript notation from the coding field, including native n. or r. forms. Optional. |
-| `hgvs_p` | [Reply_Text](#reply_text) or null | Source protein notation, never translated from coding notation. Optional. |
+| `component` | [Reply_Text](#reply_text) | The component and field that carry the row, such as snpeff.ann. |
+| `gene` | [Reply_Text](#reply_text) or null | Gene symbol the component states. Optional. |
+| `hgvs_c` | [Reply_Text](#reply_text) or null | Transcript notation from the component's coding field, including n. or r. forms. Optional. |
+| `hgvs_p` | [Reply_Text](#reply_text) or null | Protein notation from the component, never translated from the coding notation. Optional. |
 | `matched` | boolean | Whether this row's source notation matched the declared caller notation. |
 | `source` | [Reply_Source](#reply_source) | Provider carrying this annotation. |
-| `transcript` | [Reply_Text](#reply_text) | Transcript identifier exactly as published, including its source version. |
+| `transcript` | [Reply_Text](#reply_text) | Transcript identifier exactly as published, including its version. |
+
+### Reply_VcfAlternate
+
+One VCF ALT value as VCF spells it: bases, *, ., an angle-bracket symbolic allele or a breakend.
+
+Type: string.
+
+### Reply_VcfSite
+
+A VCF site's chromosome, one-based position, optional ID, padded reference and ordered alternates.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `alternates` | list of [Reply_VcfAlternate](#reply_vcfalternate) | ALT values in VCF order. |
+| `chromosome` | [Reply_Contig](#reply_contig) | CHROM exactly as spelled. |
+| `id` | string or null | VCF ID, omitted for the dot marker. Optional. |
+| `position` | [Reply_Position1](#reply_position1) | One-based POS. |
+| `reference` | [Reply_Sequence](#reply_sequence) | Padded REF bases, never empty. |
 
 ### Reply_VcvId
 

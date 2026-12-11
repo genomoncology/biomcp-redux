@@ -31,14 +31,13 @@ pub(super) fn section(
         return unavailable(Reason::NoJoinId);
     };
     let leg = cx.fetch.leg(&oncokb::SPEC, deadline).fresh(cx.fresh);
-    let reply = oncokb::variant::annotation(&leg, &hgvsg, build, tumor.as_str());
+    let reply = oncokb::variant_annotation(&leg, &hgvsg, build, tumor);
     let error = reply.as_ref().err().copied();
     let source = status::source(Source::Oncokb, leg.finish(), error);
     let mut dropped = false;
     let mut problems = Vec::new();
     let section = match reply {
-        Ok(row) => {
-            let mapped = oncokb::variant_map::records(row, tumor.clone());
+        Ok(mapped) => {
             dropped |= mapped.refusals == biomcp_adapters::Refusal::Refused;
             problems = mapped.problems;
             let mut data = mapped.value;

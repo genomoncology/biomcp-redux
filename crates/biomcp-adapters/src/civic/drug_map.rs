@@ -1,12 +1,12 @@
 use super::{drug_raw as raw, evidence_filter::admits_status, variant_claims, variant_map};
 use crate::{mapped::Problems, raw::Field};
-use biodata::VariantRef;
-use biomcp_types::{DrugCivicClaim, DrugCivicMember, DrugCivicProfile, DrugGet};
+use biodata::{CivicProfile, VariantRef};
+use biomcp_types::{DrugCivicClaim, DrugGet};
 
 pub(super) fn context(
     raw: Option<Field<raw::Profile>>,
     cx: &mut Problems,
-) -> Option<(DrugCivicProfile, Option<VariantRef>)> {
+) -> Option<(CivicProfile, Option<VariantRef>)> {
     let raw = cx.field("molecularProfile", raw)?;
     let id = variant_map::identity(raw.id, "molecularProfile.id", cx)?;
     let link = cx.field("molecularProfile.link", raw.link);
@@ -24,11 +24,9 @@ pub(super) fn context(
         let reference_build = cx
             .field("coordinates", row.coordinates)
             .and_then(|c| cx.field("referenceBuild", c.reference_build));
-        if let Some((member, _)) = variant_map::member(row.variant, cx) {
-            members.push(DrugCivicMember {
-                member,
-                reference_build,
-            });
+        if let Some((mut member, _)) = variant_map::member(row.variant, cx) {
+            member.reference_build = reference_build;
+            members.push(member);
         }
     }
     cx.record = parent;
@@ -38,12 +36,12 @@ pub(super) fn context(
         label.as_ref(),
         raw_name.as_ref(),
         compound,
-        members.iter().map(|m| &m.member).collect(),
+        members.iter().collect(),
         complete,
         cx,
     );
     Some((
-        DrugCivicProfile {
+        CivicProfile {
             record,
             label,
             raw_name,
@@ -55,9 +53,8 @@ pub(super) fn context(
     ))
 }
 fn build(
-    context: Option<(DrugCivicProfile, Option<VariantRef>)>,
+    context: Option<(CivicProfile, Option<VariantRef>)>,
     mapped: variant_claims::MappedClaim,
-    interaction: Option<biodata::Text>,
     query: &DrugGet,
     cx: &mut Problems,
 ) -> Option<DrugCivicClaim> {
@@ -86,7 +83,6 @@ fn build(
         profile: context.map(|v| v.0),
         claim: mapped.claim,
         therapies: mapped.therapies,
-        therapy_interaction_type: interaction,
         oncokb_missing: Box::default(),
         oncokb_lookup: None,
     })
@@ -105,8 +101,7 @@ pub(super) fn evidence(
         context_bad,
         cx,
     )?;
-    let interaction = mapped.claim.therapy_interaction_type.clone();
-    build(context, mapped, interaction, query, cx)
+    build(context, mapped, query, cx)
 }
 pub(super) fn assertion(
     raw: raw::Assertion,
@@ -122,6 +117,5 @@ pub(super) fn assertion(
         context_bad,
         cx,
     )?;
-    let interaction = mapped.claim.therapy_interaction_type.clone();
-    build(context, mapped, interaction, query, cx)
+    build(context, mapped, query, cx)
 }

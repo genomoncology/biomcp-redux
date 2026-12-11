@@ -185,6 +185,59 @@
       ],
       "type": "object"
     },
+    "Reply_ArticleIdentity": {
+      "anyOf": [
+        {
+          "required": [
+            "europepmc_id"
+          ]
+        },
+        {
+          "required": [
+            "pmid"
+          ]
+        },
+        {
+          "required": [
+            "doi"
+          ]
+        },
+        {
+          "required": [
+            "pmcid"
+          ]
+        },
+        {
+          "required": [
+            "semantic_scholar_id"
+          ]
+        }
+      ],
+      "description": "The checked identifiers of a publication, at least one of which is present.",
+      "properties": {
+        "doi": {
+          "$ref": "#/$defs/Reply_Doi",
+          "description": "Digital Object Identifier assigned to the publication, when available."
+        },
+        "europepmc_id": {
+          "$ref": "#/$defs/Reply_EuropePmcId",
+          "description": "Checked Europe PMC identifier when supplied."
+        },
+        "pmcid": {
+          "$ref": "#/$defs/Reply_Pmcid",
+          "description": "Checked PMC identifier when supplied."
+        },
+        "pmid": {
+          "$ref": "#/$defs/Reply_Pmid",
+          "description": "Checked PubMed identifier when supplied."
+        },
+        "semantic_scholar_id": {
+          "$ref": "#/$defs/Reply_SemanticScholarId",
+          "description": "Checked Semantic Scholar paper identifier when supplied."
+        }
+      },
+      "type": "object"
+    },
     "Reply_ArticleInput": {
       "description": "A validated canonical ArticleInput string.",
       "pattern": "(^(?:4294967295|[1-9][0-9]{0,8}|[1-3][0-9]{9}|4[0-1][0-9]{8}|42[0-8][0-9]{7}|429[0-3][0-9]{6}|4294[0-8][0-9]{5}|42949[0-5][0-9]{4}|429496[0-6][0-9]{3}|4294967[0-1][0-9]{2}|42949672[0-8][0-9]{1}|429496729[0-4][0-9]{0})$|^PMC(?:4294967295|[1-9][0-9]{0,8}|[1-3][0-9]{9}|4[0-1][0-9]{8}|42[0-8][0-9]{7}|429[0-3][0-9]{6}|4294[0-8][0-9]{5}|42949[0-5][0-9]{4}|429496[0-6][0-9]{3}|4294967[0-1][0-9]{2}|42949672[0-8][0-9]{1}|429496729[0-4][0-9]{0})$|(?=PPR)^(?=.{1,64}$)[A-Z]{1,8}[0-9]*[1-9][0-9]*$|^(?:https?://doi\\.org/)?10\\.[0-9]+/[^\\x09-\\x0d\\x20\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\x00-\\x1f\\x7f-\\x9f]+$)",
@@ -289,8 +342,9 @@
           ]
         },
         "key": {
-          "$ref": "#/$defs/Reply_ArticleKey",
-          "description": "Stable checked paper identity when the provider supplies one."
+          "$ref": "#/$defs/Reply_ArticleIdentity",
+          "description": "The paper's preferred checked identifier when the provider supplies one: its PMID, else its\nPMCID, DOI, Europe PMC ID or Semantic Scholar paper ID, in that order.",
+          "x-kept": true
         },
         "license": {
           "anyOf": [
@@ -358,99 +412,8 @@
       },
       "type": "object"
     },
-    "Reply_ArticleKey": {
-      "description": "Stable identity independent of whether citation metadata was accepted.",
-      "oneOf": [
-        {
-          "description": "PubMed identity.",
-          "properties": {
-            "id": {
-              "$ref": "#/$defs/Reply_Pmid"
-            },
-            "namespace": {
-              "const": "pubmed",
-              "type": "string"
-            }
-          },
-          "required": [
-            "namespace",
-            "id"
-          ],
-          "type": "object"
-        },
-        {
-          "description": "PMC identity when PubMed is absent.",
-          "properties": {
-            "id": {
-              "$ref": "#/$defs/Reply_Pmcid"
-            },
-            "namespace": {
-              "const": "pmc",
-              "type": "string"
-            }
-          },
-          "required": [
-            "namespace",
-            "id"
-          ],
-          "type": "object"
-        },
-        {
-          "description": "DOI when both indexed numeric identities are absent.",
-          "properties": {
-            "id": {
-              "$ref": "#/$defs/Reply_Doi"
-            },
-            "namespace": {
-              "const": "doi",
-              "type": "string"
-            }
-          },
-          "required": [
-            "namespace",
-            "id"
-          ],
-          "type": "object"
-        },
-        {
-          "description": "Europe PMC local source identity.",
-          "properties": {
-            "id": {
-              "$ref": "#/$defs/Reply_EuropePmcId"
-            },
-            "namespace": {
-              "const": "europepmc",
-              "type": "string"
-            }
-          },
-          "required": [
-            "namespace",
-            "id"
-          ],
-          "type": "object"
-        },
-        {
-          "description": "Semantic Scholar local identity when no indexed identifier exists.",
-          "properties": {
-            "id": {
-              "$ref": "#/$defs/Reply_SemanticScholarId"
-            },
-            "namespace": {
-              "const": "semantic-scholar",
-              "type": "string"
-            }
-          },
-          "required": [
-            "namespace",
-            "id"
-          ],
-          "type": "object"
-        }
-      ],
-      "x-identifier": true
-    },
     "Reply_ArticleSentence": {
-      "description": "Source-provided sentence resemblance, without a claim of clinical relevance.",
+      "description": "A sentence a search service found resembling a query, without a claim of relevance.",
       "properties": {
         "license": {
           "anyOf": [
@@ -461,7 +424,7 @@
               "type": "null"
             }
           ],
-          "description": "Explicit record-owned license, when independently resolved."
+          "description": "License the paper's own record states for its text."
         },
         "section": {
           "anyOf": [
@@ -472,7 +435,7 @@
               "type": "null"
             }
           ],
-          "description": "Source section, when present."
+          "description": "The paper section the sentence comes from."
         },
         "text": {
           "anyOf": [
@@ -483,7 +446,7 @@
               "type": "null"
             }
           ],
-          "description": "Source sentence text."
+          "description": "The sentence text."
         }
       },
       "type": "object"
@@ -532,12 +495,12 @@
       "type": "object"
     },
     "Reply_CitationIntent": {
-      "description": "Source-reported reason for citing a paper.",
+      "description": "Reason a provider reports for one paper citing another.",
       "type": "string",
       "x-enum-descriptions": [
-        " The source cites background information.",
-        " The source cites a reported result.",
-        " The source cites a method."
+        " Cites background information.",
+        " Cites a reported result.",
+        " Cites a method."
       ],
       "x-extensible-enum": [
         "background",
@@ -1578,7 +1541,7 @@
       "type": "object"
     }
   },
-  "$id": "biomcp.article-edges/12",
+  "$id": "biomcp.article-edges/13",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "description": "One versioned command response; schema identity comes only from its body type.\nJSON readers ignore unknown fields and unknown growable enum values within a major.",
   "properties": {
@@ -1655,7 +1618,7 @@
       "description": "Answer when available."
     },
     "schema": {
-      "const": "biomcp.article-edges/12",
+      "const": "biomcp.article-edges/13",
       "type": "string"
     },
     "sources": {

@@ -56,7 +56,7 @@
       ]
     },
     "Reply_AssertionAssessment": {
-      "description": "Source assessment labels and identifiers remain independent.",
+      "description": "One criterion assessment in an evidence-repository document; its labels and identifiers stay independent.",
       "properties": {
         "criterion": {
           "anyOf": [
@@ -67,7 +67,7 @@
               "type": "null"
             }
           ],
-          "description": "Native criterion code."
+          "description": "Criterion code, such as an ACMG/AMP criterion, as the document writes it."
         },
         "criterion_id": {
           "anyOf": [
@@ -78,7 +78,7 @@
               "type": "null"
             }
           ],
-          "description": "Native criterion identifier."
+          "description": "Identifier the document gives for the criterion."
         },
         "criterion_iri": {
           "anyOf": [
@@ -89,7 +89,7 @@
               "type": "null"
             }
           ],
-          "description": "Native criterion IRI."
+          "description": "IRI the document gives for the criterion."
         },
         "default_strength": {
           "anyOf": [
@@ -100,7 +100,7 @@
               "type": "null"
             }
           ],
-          "description": "Native default strength, distinct from an applied evidence strength."
+          "description": "The criterion's default strength, distinct from any applied evidence strength."
         },
         "default_strength_id": {
           "anyOf": [
@@ -111,7 +111,7 @@
               "type": "null"
             }
           ],
-          "description": "Native default-strength identifier; not an applied evidence strength."
+          "description": "Identifier of the criterion's default strength; not an applied evidence strength."
         },
         "default_strength_iri": {
           "anyOf": [
@@ -122,7 +122,7 @@
               "type": "null"
             }
           ],
-          "description": "Native default-strength IRI."
+          "description": "IRI of the criterion's default strength."
         },
         "outcome": {
           "anyOf": [
@@ -133,11 +133,7 @@
               "type": "null"
             }
           ],
-          "description": "Source outcome label."
-        },
-        "outcome_conflict": {
-          "description": "The supplied outcome identifier contradicts its supplied Met/Not Met label.",
-          "type": "boolean"
+          "description": "Assessment outcome wording, such as met or not met."
         },
         "outcome_id": {
           "anyOf": [
@@ -148,7 +144,7 @@
               "type": "null"
             }
           ],
-          "description": "Source outcome identifier, including known conflicting ID/label pairs."
+          "description": "Outcome identifier the document gives, kept even when it conflicts with the wording."
         },
         "outcome_iri": {
           "anyOf": [
@@ -159,13 +155,13 @@
               "type": "null"
             }
           ],
-          "description": "Source outcome IRI."
+          "description": "Outcome IRI the document gives."
         }
       },
       "type": "object"
     },
     "Reply_AssertionCondition": {
-      "description": "A native condition with independently optional identifier and label.",
+      "description": "A condition the publisher names, whose database, accession, identifier and label are each optional.",
       "properties": {
         "accession": {
           "anyOf": [
@@ -176,7 +172,7 @@
               "type": "null"
             }
           ],
-          "description": "Native accession text, preserved even when no CURIE namespace is recognized."
+          "description": "Accession in that database, kept even when no CURIE namespace is recognized."
         },
         "database": {
           "anyOf": [
@@ -187,7 +183,7 @@
               "type": "null"
             }
           ],
-          "description": "Native database name without inventing a CURIE prefix."
+          "description": "Database name exactly as the publisher wrote it, without inventing a CURIE prefix."
         },
         "id": {
           "anyOf": [
@@ -198,7 +194,7 @@
               "type": "null"
             }
           ],
-          "description": "Identifier exactly supplied by the source."
+          "description": "Compact identifier, present only when the publisher's database and accession form one."
         },
         "label": {
           "anyOf": [
@@ -209,16 +205,16 @@
               "type": "null"
             }
           ],
-          "description": "Label only when supplied."
+          "description": "Condition name, present only when the publisher gives one."
         }
       },
       "type": "object"
     },
     "Reply_AssertionConditionRelationship": {
-      "description": "A source trait relationship without assigning a clinical interpretation.",
+      "description": "A trait relationship the publisher states, without assigning a clinical interpretation.",
       "properties": {
         "related_conditions": {
-          "description": "Conditions named by the related source trait.",
+          "description": "Conditions named by the related trait.",
           "items": {
             "$ref": "#/$defs/Reply_AssertionCondition"
           },
@@ -233,10 +229,10 @@
               "type": "null"
             }
           ],
-          "description": "Relationship type exactly supplied by the source."
+          "description": "Relationship type exactly as the publisher wrote it."
         },
         "source_conditions": {
-          "description": "Conditions on the source trait that owns this relationship.",
+          "description": "Conditions on the trait that owns this relationship.",
           "items": {
             "$ref": "#/$defs/Reply_AssertionCondition"
           },
@@ -246,7 +242,7 @@
       "type": "object"
     },
     "Reply_AssertionDetail": {
-      "description": "Source details that do not fit the compact shared statement.",
+      "description": "Publisher detail of one assertion that does not fit the compact shared statement.",
       "properties": {
         "approved": {
           "anyOf": [
@@ -257,38 +253,38 @@
               "type": "null"
             }
           ],
-          "description": "Source approval date, distinct from evaluation and publication."
+          "description": "Date the publisher approved the record, distinct from evaluation and publication."
         },
         "citations": {
-          "description": "Source citations, including assertion-method citations.",
+          "description": "PubMed citations the publisher gives, including those for the assertion method.",
           "items": {
             "$ref": "#/$defs/Reply_Pmid"
           },
           "type": "array"
         },
         "comments": {
-          "description": "Native classification comments, without extracting clinical claims.",
+          "description": "Classification comments in publisher order, without extracting clinical claims.",
           "items": {
             "$ref": "#/$defs/Reply_Text"
           },
           "type": "array"
         },
         "condition_relationships": {
-          "description": "Native trait relationships, kept separate from assertion conditions.",
+          "description": "Relationships between traits that the publisher states, kept apart from the assertion's conditions.",
           "items": {
             "$ref": "#/$defs/Reply_AssertionConditionRelationship"
           },
           "type": "array"
         },
         "conditions": {
-          "description": "All source conditions; ID-only conditions stay ID-only.",
+          "description": "Every condition the publisher names; a condition given only by identifier stays without a label.",
           "items": {
             "$ref": "#/$defs/Reply_AssertionCondition"
           },
           "type": "array"
         },
         "conditions_missing": {
-          "description": "ClinVar supplied no conditions for this RCV.",
+          "description": "True when ClinVar supplied no condition for this variation and condition (RCV) record.",
           "type": "boolean"
         },
         "document": {
@@ -300,7 +296,7 @@
               "type": "null"
             }
           ],
-          "description": "Source document facts for an explicitly selected historical version."
+          "description": "Evidence-repository document facts for an explicitly selected historical version."
         },
         "gene_context": {
           "anyOf": [
@@ -311,7 +307,7 @@
               "type": "null"
             }
           ],
-          "description": "Native gene context retained when the conclusion cannot map to a statement."
+          "description": "Gene the publisher limits the assessment to, kept here when the conclusion has no shared statement."
         },
         "impact_assertion_type": {
           "anyOf": [
@@ -322,7 +318,7 @@
               "type": "null"
             }
           ],
-          "description": "Native somatic impact assertion type, without deriving a predicate."
+          "description": "Somatic impact assertion type as the publisher wrote it, without deriving a predicate."
         },
         "impact_clinical_significance": {
           "anyOf": [
@@ -333,7 +329,7 @@
               "type": "null"
             }
           ],
-          "description": "Native somatic significance, independent of the tier label."
+          "description": "Somatic clinical significance as the publisher wrote it, independent of the tier label."
         },
         "impact_therapies": {
           "anyOf": [
@@ -344,24 +340,24 @@
               "type": "null"
             }
           ],
-          "description": "Native therapy text, without splitting or assigning it to a predicate."
+          "description": "Therapy wording for a somatic impact, without splitting it or assigning it to a predicate."
         },
         "met_criteria": {
-          "description": "Native met criteria retained when no common statement can carry them.",
+          "description": "Criteria the publisher marks as met, kept here when no shared statement can carry them.",
           "items": {
             "$ref": "#/$defs/Reply_Text"
           },
           "type": "array"
         },
         "methods": {
-          "description": "Assertion method labels, not inferred from clinical testing.",
+          "description": "Assertion method labels the publisher states, not inferred from clinical testing.",
           "items": {
             "$ref": "#/$defs/Reply_Text"
           },
           "type": "array"
         },
         "origins": {
-          "description": "Source origin labels without reducing multiple observations.",
+          "description": "Allele origin labels, one per observation, without reducing several to one.",
           "items": {
             "$ref": "#/$defs/Reply_Text"
           },
@@ -376,7 +372,7 @@
               "type": "null"
             }
           ],
-          "description": "Source publication date; never an inferred evaluation date."
+          "description": "Date the publisher made the record public; never an inferred evaluation date."
         },
         "summary": {
           "anyOf": [
@@ -387,17 +383,17 @@
               "type": "null"
             }
           ],
-          "description": "Source prose, kept separately from structured criteria."
+          "description": "Publisher prose for the assertion, kept apart from structured criteria."
         },
         "unmet_criteria": {
-          "description": "Criteria explicitly marked unmet.",
+          "description": "Criteria the publisher explicitly marks as not met.",
           "items": {
             "$ref": "#/$defs/Reply_Text"
           },
           "type": "array"
         },
         "versions": {
-          "description": "Native document versions offered by the source.",
+          "description": "Document versions the publisher offers for this record.",
           "items": {
             "$ref": "#/$defs/Reply_Text"
           },
@@ -407,10 +403,10 @@
       "type": "object"
     },
     "Reply_AssertionDocument": {
-      "description": "Native SEPIO facts kept separate from common interpretation fields.",
+      "description": "Facts of a ClinGen Evidence Repository (SEPIO) interpretation document, kept apart from the shared statement.",
       "properties": {
         "assessments": {
-          "description": "Assessments directly supporting the interpretation.",
+          "description": "Criterion assessments that directly support the interpretation, in document order.",
           "items": {
             "$ref": "#/$defs/Reply_AssertionAssessment"
           },
@@ -418,11 +414,11 @@
         },
         "document_type": {
           "$ref": "#/$defs/Reply_Text",
-          "description": "Native interpretation type."
+          "description": "Interpretation type the document states."
         },
         "native_id": {
           "$ref": "#/$defs/Reply_Text",
-          "description": "Native interpretation identifier, separate from the summary PCER identifier."
+          "description": "The document's own interpretation identifier, separate from the summary's PCER identifier."
         },
         "outcome_id": {
           "anyOf": [
@@ -433,7 +429,7 @@
               "type": "null"
             }
           ],
-          "description": "Native outcome identifier without assigning a common coding system."
+          "description": "Outcome identifier, without assigning a shared coding system."
         },
         "outcome_iri": {
           "anyOf": [
@@ -444,11 +440,11 @@
               "type": "null"
             }
           ],
-          "description": "Native outcome IRI."
+          "description": "Outcome IRI the document gives."
         },
         "uuid": {
           "$ref": "#/$defs/Reply_Text",
-          "description": "Source UUID checked against the selected summary link."
+          "description": "Document UUID, checked against the selected summary link."
         }
       },
       "required": [
@@ -458,18 +454,8 @@
       ],
       "type": "object"
     },
-    "Reply_AssertionDomain": {
-      "description": "Source classification domains remain separate.",
-      "enum": [
-        "germline",
-        "somatic_clinical_impact",
-        "oncogenicity",
-        "unclassified"
-      ],
-      "type": "string"
-    },
     "Reply_AssertionKind": {
-      "description": "Native record scope.",
+      "description": "Scope of the publisher record an assertion row comes from. The row's place in the record decides it, not a publisher spelling.",
       "enum": [
         "vcv",
         "rcv",
@@ -664,6 +650,10 @@
         "An association inferred indirectly from results that did not directly test the claim."
       ]
     },
+    "Reply_ClassificationType": {
+      "description": "Native publisher vocabulary; new values are retained unchanged. Known values: germline; somatic_clinical_impact; oncogenicity; unclassified; ",
+      "type": "string"
+    },
     "Reply_ClinVarAlleleId": {
       "description": " An allele identifier inside a ClinVar record, not a variant identifier.",
       "pattern": "^(?:4294967295|[1-9][0-9]{0,8}|[1-3][0-9]{9}|4[0-1][0-9]{8}|42[0-8][0-9]{7}|429[0-3][0-9]{6}|4294[0-8][0-9]{5}|42949[0-5][0-9]{4}|429496[0-6][0-9]{3}|4294967[0-1][0-9]{2}|42949672[0-8][0-9]{1}|429496729[0-4][0-9]{0})$",
@@ -801,10 +791,10 @@
       "type": "object"
     },
     "Reply_ClinvarIncluded": {
-      "description": "ClinVar record with no direct submissions and the VCV records that include it.",
+      "description": "A ClinVar variation record with no direct submissions, and the VCV records that include it.",
       "properties": {
         "included_in": {
-          "description": "Including ClinVar accessions, with versions when supplied.",
+          "description": "VCV accessions of the variations that include the record, in ClinVar's order.",
           "items": {
             "$ref": "#/$defs/Reply_VcvId"
           },
@@ -812,7 +802,7 @@
         },
         "record": {
           "$ref": "#/$defs/Reply_VcvId",
-          "description": "Accession of the included-only record."
+          "description": "VCV accession of the record that appears only inside other variations."
         },
         "version": {
           "anyOf": [
@@ -823,7 +813,7 @@
               "type": "null"
             }
           ],
-          "description": "Version of the included-only record."
+          "description": "Version ClinVar gives for that accession."
         }
       },
       "required": [
@@ -3487,11 +3477,11 @@
       "type": "string"
     },
     "Reply_UnmappedAssertion": {
-      "description": "Source conclusion and provenance retained without a shared statement.",
+      "description": "A publisher conclusion and its provenance kept without a shared statement.",
       "properties": {
         "attribution": {
           "$ref": "#/$defs/Reply_Attribution",
-          "description": "Original record provenance."
+          "description": "Provenance of the publisher record that holds the conclusion."
         },
         "classification": {
           "anyOf": [
@@ -3502,10 +3492,10 @@
               "type": "null"
             }
           ],
-          "description": "Unchanged source label, when valid and supplied."
+          "description": "Classification wording exactly as the publisher wrote it, when present and valid."
         },
         "conditions": {
-          "description": "Native conditions, including identifiers without supplied labels.",
+          "description": "Conditions the publisher names, including those given by identifier without a label.",
           "items": {
             "$ref": "#/$defs/Reply_AssertionCondition"
           },
@@ -3520,7 +3510,7 @@
               "type": "null"
             }
           ],
-          "description": "Native review status."
+          "description": "Review status wording exactly as the publisher wrote it."
         }
       },
       "required": [
@@ -3540,7 +3530,7 @@
       "type": "string"
     },
     "Reply_VariantAssertion": {
-      "description": "A native record/domain pair, never a vote or merged classification.",
+      "description": "One assertion row: BioData's assertion with BioMCP's match to the accession the caller asked\nfor and its check of evidence-repository outcomes.",
       "properties": {
         "detail": {
           "anyOf": [
@@ -3551,19 +3541,28 @@
               "type": "null"
             }
           ],
-          "description": "Original source detail. Compact RCV rows retain conditions the statement cannot express."
+          "description": "Publisher detail the statement cannot hold. Compact aggregate rows keep their conditions here."
         },
         "domain": {
-          "$ref": "#/$defs/Reply_AssertionDomain",
-          "description": "Source classification domain."
+          "$ref": "#/$defs/Reply_ClassificationType",
+          "description": "ClinVar classification type the assertion sits under; an expert-panel document is germline. A type ClinVar adds later keeps its element name."
         },
         "kind": {
           "$ref": "#/$defs/Reply_AssertionKind",
-          "description": "Aggregate/submission/document context."
+          "description": "Scope of the publisher record that holds the assertion: aggregate, submission or expert-panel document."
         },
         "matched": {
           "description": "This row matches the RCV or SCV accession requested by variant get.",
           "type": "boolean"
+        },
+        "outcome_conflicts": {
+          "description": "Zero-based positions in `detail.document.assessments` whose outcome wording contradicts\nits own SEPIO identifier, as BioMCP checks it; the pair is kept as written.",
+          "items": {
+            "format": "uint32",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "type": "array"
         },
         "record": {
           "anyOf": [
@@ -3574,7 +3573,7 @@
               "type": "null"
             }
           ],
-          "description": "Source record ID, at this path on mapped and unmapped rows alike."
+          "description": "Accession of the publisher record, in the same place on mapped and unmapped rows."
         },
         "statement": {
           "anyOf": [
@@ -3585,10 +3584,10 @@
               "type": "null"
             }
           ],
-          "description": "Supported mapping into the common model."
+          "description": "The conclusion in the shared statement form, when that form can carry it."
         },
         "statement_unmapped": {
-          "description": "The native conclusion has no common-model statement.",
+          "description": "True when the publisher's conclusion has no shared statement form.",
           "type": "boolean"
         },
         "submitter": {
@@ -3600,7 +3599,7 @@
               "type": "null"
             }
           ],
-          "description": "Source submitter or panel, at this path on mapped and unmapped rows alike."
+          "description": "Submitter or expert panel named by the publisher, in the same place on mapped and unmapped rows."
         },
         "unmapped": {
           "anyOf": [
@@ -3611,7 +3610,7 @@
               "type": "null"
             }
           ],
-          "description": "Native assertion whose category the common model cannot represent."
+          "description": "The conclusion and provenance kept without a statement, when the statement form cannot carry its category."
         }
       },
       "required": [
@@ -4304,7 +4303,7 @@
       "type": "string"
     }
   },
-  "$id": "biomcp.variant-assertions/9",
+  "$id": "biomcp.variant-assertions/10",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "description": "One versioned command response; schema identity comes only from its body type.\nJSON readers ignore unknown fields and unknown growable enum values within a major.",
   "properties": {
@@ -4381,7 +4380,7 @@
       "description": "Answer when available."
     },
     "schema": {
-      "const": "biomcp.variant-assertions/9",
+      "const": "biomcp.variant-assertions/10",
       "type": "string"
     },
     "sources": {

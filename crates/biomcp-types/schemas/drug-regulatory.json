@@ -120,6 +120,41 @@
       ],
       "type": "object"
     },
+    "Reply_AuthorizationDateRole": {
+      "description": "One date role a regulator uses on its records, with the regulator's own words for it.",
+      "properties": {
+        "label": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_Text"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The regulator's published caption for dates in this role; absent when it publishes none."
+        },
+        "procedure": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_Text"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Procedure reference the regulator shows beside dates in this role; absent when it shows none."
+        },
+        "role": {
+          "$ref": "#/$defs/Reply_Text",
+          "description": "Date role as it appears in the records' dates."
+        }
+      },
+      "required": [
+        "role"
+      ],
+      "type": "object"
+    },
     "Reply_AuthorizationEvent": {
       "description": "A source-scoped regulator event; never an identity-card field.",
       "properties": {
@@ -340,41 +375,6 @@
       },
       "required": [
         "origin"
-      ],
-      "type": "object"
-    },
-    "Reply_DateRoleLabel": {
-      "description": "One native date role with the source's own published description of it.",
-      "properties": {
-        "label": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Reply_Text"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "The source's published words for this date; omitted when the source publishes none."
-        },
-        "procedure": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Reply_Text"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "Native procedure reference the source shows beside this date; omitted when none."
-        },
-        "role": {
-          "$ref": "#/$defs/Reply_Text",
-          "description": "Native date role, as it appears in the records' dates."
-        }
-      },
-      "required": [
-        "role"
       ],
       "type": "object"
     },
@@ -972,7 +972,7 @@
       "description": "One source candidate, without authorization, targets, label text or interactions.",
       "properties": {
         "application_numbers": {
-          "description": "The label's FDA application numbers, such as NDA216340, as openFDA states them; openFDA labels only.",
+          "description": "Regulator application numbers the record names, such as NDA216340, as the publisher spells them.",
           "items": {
             "$ref": "#/$defs/Reply_Text"
           },
@@ -994,15 +994,15 @@
               "type": "null"
             }
           ],
-          "description": "The label's effective date, as openFDA's `effective_time` states it; openFDA labels only."
+          "description": "Date the publisher states the record took effect, such as a label's effective time."
         },
         "id": {
           "$ref": "#/$defs/Reply_DrugId",
-          "description": "Published native identifier."
+          "description": "Identifier of the published drug record."
         },
         "identity_level": {
           "$ref": "#/$defs/Reply_DrugIdentityLevel",
-          "description": "Level established only by the endpoint or record type."
+          "description": "Level established by the endpoint or record type; unknown stays unknown."
         },
         "matched_name": {
           "anyOf": [
@@ -1021,7 +1021,7 @@
         },
         "name": {
           "$ref": "#/$defs/Reply_Text",
-          "description": "Original source display name."
+          "description": "Drug or product name as displayed by the publisher."
         },
         "name_resolution": {
           "anyOf": [
@@ -1035,7 +1035,7 @@
           "description": "Exact name choice, ranking rule and bounded alternative commands; omitted for native ID calls."
         },
         "route": {
-          "description": "The routes of administration openFDA states for the label, such as ORAL or TOPICAL;\nopenFDA label reads only.",
+          "description": "Routes of administration the record states, such as ORAL or TOPICAL, as published.",
           "items": {
             "$ref": "#/$defs/Reply_Text"
           },
@@ -1054,7 +1054,7 @@
               "type": "null"
             }
           ],
-          "description": "Native record type."
+          "description": "Publisher's category for this kind of drug record."
         },
         "url": {
           "anyOf": [
@@ -1065,7 +1065,7 @@
               "type": "null"
             }
           ],
-          "description": "Source record URL.",
+          "description": "Web address of the original drug record.",
           "format": "uri"
         },
         "version": {
@@ -1077,7 +1077,7 @@
               "type": "null"
             }
           ],
-          "description": "Native source revision, omitted when the source supplies none."
+          "description": "Revision of the record as the publisher numbers it, such as a label's SPL version."
         }
       },
       "required": [
@@ -1314,7 +1314,7 @@
         "date_roles": {
           "description": "The publisher's description of each date role.",
           "items": {
-            "$ref": "#/$defs/Reply_DateRoleLabel"
+            "$ref": "#/$defs/Reply_AuthorizationDateRole"
           },
           "type": "array"
         },

@@ -1,34 +1,27 @@
-use crate::{License, Text};
+use crate::Text;
+use biodata::License;
 use serde::{Deserialize, Serialize};
-biodata::canonical_enum! {
-    /// Open-access status supplied by the paper-link provider.
-    OpenAccessStatus, SourceUnknown {
-        /// Publisher open access.
-        Gold => "gold",
-        /// Open article in a subscription journal.
-        Hybrid => "hybrid",
-        /// Free publisher copy without an open license claim.
-        Bronze => "bronze",
-        /// Repository copy.
-        Green => "green",
-        /// No open copy.
-        Closed => "closed",
-    }
-}
-/// Source-reported PDF link. Reading this section never downloads the file.
+/// Semantic Scholar's paper access record with what its license allows. Reading this section
+/// never downloads the file.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 pub struct PdfLink {
-    /// Source publisher URL.
-    #[cfg_attr(feature = "schema", schemars(extend("format" = "uri")))]
-    pub url: Text,
-    /// Source access status.
-    pub status: OpenAccessStatus,
-    /// Normalized license; other grants no reuse rights.
-    pub license: License,
-    /// What `license` allows, in plain words from the Creative Commons deed or PMC's Copyright Notice.
+    /// The provider's link, access category, license label and disclaimer, as written.
+    #[serde(flatten)]
+    pub access: biodata::AuthorPaperAccess,
+    /// The license BioMCP recognizes in `license`; absent when the label is missing or one it
+    /// does not recognize, which grants no reuse rights.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub recognized_license: Option<License>,
+    /// What `recognized_license` allows, in plain words from its Creative Commons deed; when none is recognized, that free to read is not free to reuse.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub license_terms: Option<Text>,
+}
+impl PdfLink {
+    /// The publisher's PDF address; the adapter keeps a link only when it has one.
+    pub fn url(&self) -> &str {
+        self.access.url.as_ref().map_or("", |url| url.as_str())
+    }
 }
 /// Receipt for one file explicitly saved by the caller.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -52,6 +45,6 @@ pub struct ArticlePdfResult {
     pub file: crate::Section<PdfSaved>,
 }
 impl super::super::ResponseBody for ArticlePdfResult {
-    const SCHEMA: &'static str = "biomcp.article-pdf/7";
+    const SCHEMA: &'static str = "biomcp.article-pdf/8";
     type Query = crate::ArticlePdf;
 }

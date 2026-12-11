@@ -3,7 +3,7 @@ use crate::{
     mapped::Problems,
     registry::records::{RecordKind, record_url},
 };
-use biodata::{Identifier, Markdown, TrialIdentifier, TrialProtocol};
+use biodata::{Identifier, Markdown, TrialIdentifier, TrialProtocol, TrialProtocolSummary};
 use biomcp_types::{NciArmRecord, Problem, ProblemCode, Source};
 
 pub(super) fn protocol(
@@ -11,7 +11,7 @@ pub(super) fn protocol(
     problems: &mut Problems,
     diseases: &[biodata::TrialDisease],
     arms: &[NciArmRecord],
-    summary: Option<&str>,
+    summary_text: Option<&str>,
 ) -> TrialProtocol {
     let phase = problems.field("phase", row.phase.take());
     // A phase outside NCI's published list is kept as sent and named as unknown.
@@ -26,25 +26,40 @@ pub(super) fn protocol(
             code: ProblemCode::ValueUnknown,
         });
     }
+    let id = Identifier::new(biodata::text!("nci"), row.nci_id.clone());
+    let summary = TrialProtocolSummary {
+        title: problems
+            .source_field("brief_title", row.brief_title.take())
+            .map(|text| text.as_str().into()),
+        acronym: native(problems, "acronym", row.acronym.take()),
+        official_title: native(problems, "official_title", row.official_title.take()),
+        status: problems
+            .field("current_trial_status", row.current_trial_status.take())
+            .map(|text| text.as_str().into()),
+        why_stopped: native(problems, "why_study_stopped", row.why_study_stopped.take()),
+        phases: phase
+            .into_iter()
+            .map(|phase| phase.as_str().into())
+            .collect(),
+        primary_purpose: native(problems, "primary_purpose", row.primary_purpose.take()),
+        sponsor: None,
+        start: None,
+        primary_completion: None,
+        updated: None,
+        has_results: None,
+        url: record_url(Source::Nci, RecordKind::Trial, row.nci_id.as_str()).map(Into::into),
+    };
     TrialProtocol {
-        id: Identifier::new(biodata::text!("nci"), row.nci_id.clone()),
+        id,
+        summary,
         secondary_ids: Some(
             row.nct_id
                 .into_iter()
                 .map(|id| TrialIdentifier::new(id.into(), None))
                 .collect(),
         ),
-        title: problems
-            .source_field("brief_title", row.brief_title.take())
-            .map(|text| text.as_str().into()),
-        status: problems
-            .field("current_trial_status", row.current_trial_status.take())
-            .map(|text| text.as_str().into()),
-        phases: phase
-            .into_iter()
-            .map(|phase| phase.as_str().into())
-            .collect(),
         study_type: None,
+        enrollment: None,
         conditions: diseases
             .iter()
             .filter_map(|disease| disease.name.as_ref().map(|name| name.as_str().into()))
@@ -58,13 +73,22 @@ pub(super) fn protocol(
                 NciArmRecord::Arm { .. } => None,
             })
             .collect(),
-        sponsor: None,
-        start: None,
-        primary_completion: None,
         completion: None,
-        updated: None,
         updated_kind: None,
-        brief_summary: problems.optional("brief_summary", summary.map(Markdown::new)),
-        url: record_url(Source::Nci, RecordKind::Trial, row.nci_id.as_str()).map(Into::into),
+        updated_unlisted_kind: None,
+        results_first_posted: None,
+        brief_summary: problems.optional("brief_summary", summary_text.map(Markdown::new)),
     }
+}
+
+/// A native NCI text field as published. Search rows request only their own fields, so these are
+/// filled on `get trial` and left out of search rows.
+fn native(
+    problems: &mut Problems,
+    field: &str,
+    value: Option<crate::raw::Field<crate::native_text::NativeText>>,
+) -> Option<Box<str>> {
+    problems
+        .source_field(field, value)
+        .map(|text| text.as_str().into())
 }

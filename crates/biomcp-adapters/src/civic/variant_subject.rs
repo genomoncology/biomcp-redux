@@ -1,7 +1,7 @@
-use super::{variant_map::identity, variant_raw as raw};
+use super::member_raw::{self as raw, ProfileFields};
 use crate::{mapped::Problems, raw::Field};
-use biodata::{GeneSymbol, HgvsText, Text, VariantRef};
-use biomcp_types::{CivicFeatureType, CivicMember, SourceRecord};
+use biodata::{GeneSymbol, HgvsText, PublisherRecord, Text, VariantRef};
+use biomcp_types::{CivicFeatureType, CivicMember};
 pub(super) fn member(raw: raw::Member, cx: &mut Problems) -> Option<(CivicMember, Option<Text>)> {
     let id = identity(raw.id, "variants.id", cx)?;
     cx.record = crate::mapped::record(id);
@@ -20,14 +20,10 @@ pub(super) fn member(raw: raw::Member, cx: &mut Problems) -> Option<(CivicMember
                 }),
             )
         });
+        // A feature type CIViC adds later is kept as published, never dropped.
         let kind = cx
             .field("feature.featureType", feature.feature_type)
-            .map(|kind| match kind {
-                raw::FeatureType::Gene => CivicFeatureType::Gene,
-                raw::FeatureType::Fusion => CivicFeatureType::Fusion,
-                raw::FeatureType::Factor => CivicFeatureType::Factor,
-                raw::FeatureType::Region => CivicFeatureType::Region,
-            });
+            .map(|kind| CivicFeatureType::from_graphql(kind.as_str()));
         let ncit_id = cx
             .field("feature.featureInstance", feature.feature_instance)
             .and_then(|factor| cx.field("feature.featureInstance.ncitId", factor.ncit_id));
@@ -56,6 +52,7 @@ pub(super) fn member(raw: raw::Member, cx: &mut Problems) -> Option<(CivicMember
             iscn_name,
             hgvs_descriptions,
             subject,
+            reference_build: None,
         },
         caid,
     ))
@@ -102,7 +99,7 @@ fn member_subject(
     }
 }
 pub(super) fn subject(
-    record: &SourceRecord,
+    record: &PublisherRecord,
     label: Option<&Text>,
     raw_name: Option<&Text>,
     compound: Option<bool>,
@@ -155,7 +152,7 @@ fn source_member(member: &CivicMember, cx: &mut Problems) -> Option<VariantRef> 
         )),
     )
 }
-pub(super) fn record(id: u64, link: Option<&Text>, cx: &mut Problems) -> Option<SourceRecord> {
+pub(super) fn record(id: u64, link: Option<&Text>, cx: &mut Problems) -> Option<PublisherRecord> {
     let id = cx.optional("id", Some(Text::new(&id.to_string())))?;
     let url = cx.optional(
         "link",
@@ -166,9 +163,79 @@ pub(super) fn record(id: u64, link: Option<&Text>, cx: &mut Problems) -> Option<
             Text::new(&format!("https://civicdb.org{link}")).map_err(|_| ())
         }),
     );
-    Some(SourceRecord {
+    Some(PublisherRecord {
         namespace: biodata::IdentifierNamespace::Unknown,
         id,
         url,
     })
+}
+
+pub(super) fn identity(value: Option<Field<u64>>, field: &str, cx: &mut Problems) -> Option<u64> {
+    let value = cx.required_field(field, value)?;
+    cx.optional(
+        field,
+        Some(if raw::id(value) { Ok(value) } else { Err(()) }),
+    )
+}
+/// Read a profile's own record and every member, apart from its claims: the profile, whether a
+/// member holds `allele`, and whether any of its context was malformed.
+pub(super) fn profile(
+    id: u64,
+    raw: ProfileFields,
+    allele: Option<&str>,
+    cx: &mut Problems,
+    refusals: &mut crate::Refusal,
+) -> Option<(biodata::CivicProfile, bool, bool)> {
+    let start = cx.list.len();
+    let label = cx.source_field("name", raw.name);
+    let compound = cx.field("isComplex", raw.is_complex);
+    let raw_name = cx.field("rawName", raw.raw_name);
+    let native_count = raw.variants.as_ref().and_then(Field::as_ref).map(Vec::len);
+    let native_members = cx.fields("variants", raw.variants);
+    let (members, exact) = checked_members(native_members, allele, cx, refusals);
+    let mut context_bad = cx.list.len() != start;
+    let complete = native_count == Some(members.len()) && !context_bad;
+    let link = cx.field("link", raw.link);
+    let record = record(id, link.as_ref(), cx)?;
+    let before_subject = cx.list.len();
+    let subject = subject(
+        &record,
+        label.as_ref(),
+        raw_name.as_ref(),
+        compound,
+        members.iter().collect(),
+        complete,
+        cx,
+    );
+    context_bad |= cx.list.len() != before_subject;
+    let profile = biodata::CivicProfile {
+        record,
+        label,
+        raw_name,
+        subject,
+        compound,
+        members: members.into(),
+    };
+    Some((profile, exact, context_bad))
+}
+fn checked_members(
+    raw: Box<[raw::Member]>,
+    allele: Option<&str>,
+    cx: &mut Problems,
+    refusals: &mut crate::Refusal,
+) -> (Vec<CivicMember>, bool) {
+    let parent = cx.record.clone();
+    let mut members = Vec::new();
+    let mut exact = false;
+    for value in raw.into_vec() {
+        cx.record = parent.clone();
+        if let Some((member, caid)) = member(value, cx) {
+            exact |= caid.as_ref().is_some_and(|id| Some(id.as_str()) == allele);
+            members.push(member);
+        } else {
+            *refusals = crate::Refusal::Refused;
+        }
+    }
+    cx.record = parent;
+    (members, exact)
 }

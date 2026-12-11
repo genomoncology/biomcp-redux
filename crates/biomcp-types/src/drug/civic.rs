@@ -1,5 +1,5 @@
 use super::{DrugGet, DrugHeader};
-use crate::{CivicClaimPage, CivicMember, CivicStatement, SourceRecord};
+use crate::CivicClaimPage;
 use biodata::Text;
 use serde::{Deserialize, Serialize};
 
@@ -32,15 +32,12 @@ pub struct DrugCivicPage {
 pub struct DrugCivicClaim {
     /// Source molecular profile context; its member expression is never collapsed.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub profile: Option<DrugCivicProfile>,
+    pub profile: Option<biodata::CivicProfile>,
     /// Existing source claim mapping, including unmapped native facts.
-    pub claim: CivicStatement,
+    pub claim: biodata::CivicStatement,
     /// Complete native therapy identities, without cross-source equivalence.
     #[serde(default, skip_serializing_if = "<[_]>::is_empty")]
     pub therapies: Box<[DrugHeader]>,
-    /// Native combination interaction label when supplied.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub therapy_interaction_type: Option<Text>,
     /// Missing source context prevents a keyed variant annotation next command.
     #[serde(default, skip_serializing_if = "<[ _ ]>::is_empty")]
     pub oncokb_missing: Box<[DrugOncokbMissing]>,
@@ -48,41 +45,6 @@ pub struct DrugCivicClaim {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub oncokb_lookup: Option<DrugOncokbLookup>,
 }
-/// Profile context embedded in a therapy claim, with no invented profile totals.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
-pub struct DrugCivicProfile {
-    /// Native profile identity and link.
-    pub record: SourceRecord,
-    /// Complete source expression.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub label: Option<Text>,
-    /// Exact source expression with native variant references.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub raw_name: Option<Text>,
-    /// Checked source profile subject, independent of an allele join or a clinical claim.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub subject: Option<crate::VariantRef>,
-    /// Source complex-profile flag.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub compound: Option<bool>,
-    /// Every source member, including members without a common-model subject.
-    #[serde(default, skip_serializing_if = "<[_]>::is_empty")]
-    pub members: Box<[DrugCivicMember]>,
-}
-
-/// A drug claim member with its source-owned build, without altering variant responses.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
-pub struct DrugCivicMember {
-    /// Existing native member facts and unchanged HGVS descriptions.
-    #[serde(flatten)]
-    pub member: CivicMember,
-    /// Native coordinates.referenceBuild spelling, including unsupported builds.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub reference_build: Option<Text>,
-}
-
 biodata::wire_enum! {
     /// Context absent or insufficient for an exact source-owned annotation command.
     DrugOncokbMissing {

@@ -3,7 +3,7 @@ use crate::{
     mapped::{Mapped, Problems},
     raw::Field,
 };
-use biodata::{CtgovTrialPhase, CtgovTrialStatus, NctId, PartialDate, Text};
+use biodata::{NctId, PartialDate, Text, TrialProtocolSummary};
 use biomcp_types::Source;
 
 use super::detail::RawDate;
@@ -112,7 +112,7 @@ struct Identification {
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
 struct Status {
-    overall_status: Option<Field<CtgovTrialStatus>>,
+    overall_status: Option<Field<Box<str>>>,
     why_stopped: Option<Field<Box<str>>>,
     start_date_struct: Option<Field<RawDate>>,
     primary_completion_date_struct: Option<Field<RawDate>>,
@@ -134,7 +134,7 @@ struct Updated {
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
 struct Design {
-    phases: Option<Field<Vec<Field<CtgovTrialPhase>>>>,
+    phases: Option<Field<Vec<Field<Box<str>>>>>,
     design_info: Option<Field<DesignInfo>>,
 }
 #[derive(Deserialize)]
@@ -213,7 +213,7 @@ impl Protocol {
         let (phases, primary_purpose) = problems
             .field("designModule", self.design_module)
             .map_or_else(Default::default, |d| {
-                let phases = problems.fields("phases", d.phases);
+                let phases = problems.native_texts("phases", d.phases);
                 let purpose =
                     arms_for.and_then(|_| arms::primary_purpose(d.design_info, &mut problems));
                 (phases, purpose)
@@ -232,28 +232,27 @@ impl Protocol {
             .map_or_else(Default::default, |module| {
                 module.rows(arms_for, &mut problems, &mut refusals)
             });
+        let id = self.identification_module.nct_id;
         let value = TrialHeader {
-            nct_id: self.identification_module.nct_id,
-            url: Text::new(&format!(
-                "https://clinicaltrials.gov/study/{}",
-                self.identification_module.nct_id
-            ))
-            .map_err(|_| BadReply)?,
-            title,
-            acronym,
-            official_title,
-            status: dates.status,
-            why_stopped: dates.why_stopped,
-            phases,
+            nct_id: id,
+            summary: TrialProtocolSummary {
+                url: Some(format!("https://clinicaltrials.gov/study/{id}").into()),
+                title: plain(title),
+                acronym: plain(acronym),
+                official_title: plain(official_title),
+                status: dates.status,
+                why_stopped: dates.why_stopped,
+                phases,
+                primary_purpose,
+                sponsor: plain(sponsor),
+                start: dates.start,
+                primary_completion: dates.primary_completion,
+                has_results: problems.field("hasResults", has_results),
+                updated: dates.updated,
+            },
             conditions: names(conditions),
             interventions: names(interventions),
             matched_arms,
-            primary_purpose,
-            sponsor,
-            start: dates.start,
-            primary_completion: dates.primary_completion,
-            has_results: problems.field("hasResults", has_results),
-            updated: dates.updated,
         };
         Ok(Mapped {
             refusals,
@@ -261,6 +260,10 @@ impl Protocol {
             problems: problems.list,
         })
     }
+}
+
+fn plain(text: Option<Text>) -> Option<Box<str>> {
+    text.map(|text| text.as_str().into())
 }
 
 // Header lists stop here; get and its sections retain the full source record.

@@ -110,6 +110,24 @@
     "DrugIdentity": {
       "description": "One source record identity, without any equivalence or authorization claim.",
       "properties": {
+        "application_numbers": {
+          "description": "Regulator application numbers the record names, such as NDA216340, as the publisher spells them.",
+          "items": {
+            "$ref": "#/$defs/Text"
+          },
+          "type": "array"
+        },
+        "effective_date": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PartialDate"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Date the publisher states the record took effect, such as a label's effective time."
+        },
         "id": {
           "$ref": "#/$defs/DrugId",
           "description": "Identifier of the published drug record."
@@ -125,6 +143,13 @@
         "namespace": {
           "$ref": "#/$defs/Text",
           "description": "Source responsible for this identity."
+        },
+        "route": {
+          "description": "Routes of administration the record states, such as ORAL or TOPICAL, as published.",
+          "items": {
+            "$ref": "#/$defs/Text"
+          },
+          "type": "array"
         },
         "type": {
           "anyOf": [
@@ -148,6 +173,17 @@
           ],
           "description": "Web address of the original drug record.",
           "format": "uri"
+        },
+        "version": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Text"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Revision of the record as the publisher numbers it, such as a label's SPL version."
         }
       },
       "required": [
@@ -206,7 +242,7 @@
       "type": "string"
     }
   },
-  "$id": "biodata.drug-interaction-claim/7",
+  "$id": "biodata.drug-interaction-claim/8",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "description": "A published drug interaction pair with the source's description of its level.",
   "properties": {

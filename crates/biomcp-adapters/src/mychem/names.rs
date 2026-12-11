@@ -123,7 +123,7 @@ pub(super) fn name_records(
                 .any(|name| DrugNameMatch::same_identity(name, query))
         {
             let names = drug_names(&rows);
-            records.push(super::NameRecord {
+            records.push(super::NameRecord(super::NameRow {
                 structure: structure(&id, &rows),
                 names: names
                     .iter()
@@ -133,7 +133,7 @@ pub(super) fn name_records(
                 preferred: preferred(&rows),
                 official: rows.iter().flat_map(|(_, c)| official(c)).collect(),
                 id,
-            });
+            }));
         }
     }
     Ok(crate::Mapped {

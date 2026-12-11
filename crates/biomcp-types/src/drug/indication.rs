@@ -1,10 +1,7 @@
 //! Indication rows share the identity of the requested drug.
 use super::{DrugGet, DrugHeader, DrugRecords};
 use crate::{ResponseBody, Section};
-use biodata::{
-    Attribution, DrugDiseaseReference, DrugId, DrugIdentity, DrugIndicationClaim,
-    DrugNativeReference, DrugStage, Text,
-};
+use biodata::{Attribution, DrugId, DrugIndication, DrugIndicationClaim};
 use serde::{Deserialize, Serialize};
 
 /// Source-native indication wording, populations and combinations.
@@ -40,24 +37,9 @@ pub struct DrugIndicationRow {
     #[serde(skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(extend("x-kept" = true)))]
     pub source_molecule: Option<DrugId>,
-    /// Complete native indication wording.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub indication: Option<Text>,
-    /// Source-native disease references.
-    #[serde(default, skip_serializing_if = "<[_]>::is_empty")]
-    pub disease_references: Box<[DrugDiseaseReference]>,
-    /// Source-native development stage.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub stage: Option<DrugStage>,
-    /// Native supporting references.
-    #[serde(default, skip_serializing_if = "<[_]>::is_empty")]
-    pub references: Box<[DrugNativeReference]>,
-    /// Native population wording.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub population: Option<Text>,
-    /// Native combination members.
-    #[serde(default, skip_serializing_if = "<[_]>::is_empty")]
-    pub combination: Box<[DrugIdentity]>,
+    /// The indication's wording, disease references, stage, references, population and combination.
+    #[serde(flatten)]
+    pub statement: DrugIndication,
     /// Provenance of an individual claim when the source identifies it separately.
     #[serde(skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(extend("x-kept" = true)))]
@@ -70,12 +52,7 @@ impl DrugIndicationRow {
         Self {
             source_molecule: (claim.attribution.source.as_str() == "chembl")
                 .then_some(claim.drug.id),
-            indication: claim.indication,
-            disease_references: claim.disease_references,
-            stage: claim.stage,
-            references: claim.references,
-            population: claim.population,
-            combination: claim.combination,
+            statement: claim.statement,
             attribution: include_attribution.then_some(claim.attribution),
         }
     }

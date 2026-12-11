@@ -31,7 +31,7 @@ pub(in crate::drug) fn recover(
     let [current] = rows.as_slice() else {
         return None;
     };
-    let mut parts = match selected_as(&within(cx, remaining), queries, &current.setid, false) {
+    let mut parts = match selected_as(&within(cx, remaining), queries, current.setid(), false) {
         Ok(parts) => parts,
         Err(error) => {
             currency::guide(
@@ -47,7 +47,7 @@ pub(in crate::drug) fn recover(
                 discovery,
                 format!(
                     "DailyMed lists current set {}, but openFDA did not supply its label.",
-                    current.setid
+                    current.setid()
                 ),
             );
             return None;
@@ -58,12 +58,12 @@ pub(in crate::drug) fn recover(
             header.application_numbers = vec![application].into();
         }
         if header.name.is_none()
-            && let Some((name, _)) = current.title.as_str().split_once(" (")
+            && let Some((name, _)) = current.title().as_str().split_once(" (")
         {
             header.name = crate::next::checked(Text::new(name), SOURCE, &mut part.problems);
         }
         currency::guide(part, "DailyMed identifies this as the current label set.");
-        currency::disclose(part, currency::Listing::Active(current.spl_version));
+        currency::disclose(part, currency::Listing::Active(current.spl_version()));
     }
     Some(parts)
 }

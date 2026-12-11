@@ -4,7 +4,7 @@ use biodata::{Doi, Text};
 
 use biomcp_adapters::{pubmed, semantic_scholar};
 use biomcp_fetch::{Deadline, RequestError};
-use biomcp_types::{ArticleItem, ArticleKey, ArticleSearch, ArticleSource, ResolvedSearch, Source};
+use biomcp_types::{ArticleItem, ArticleSearch, ArticleSource, ResolvedSearch, Source};
 pub(super) fn search<'a>(
     cx: &Ctx<'a>,
     query: &ResolvedSearch<ArticleSearch>,
@@ -33,7 +33,12 @@ pub(super) fn search<'a>(
             dois = reply
                 .data
                 .iter()
-                .map(|paper| paper.external_ids.as_ref().and_then(|ids| ids.doi.clone()))
+                .map(|paper| {
+                    paper
+                        .external_ids
+                        .as_ref()
+                        .and_then(|ids| ids.doi().cloned())
+                })
                 .collect();
             reply
                 .data
@@ -109,7 +114,7 @@ pub(super) fn resolve_dois_with<'a>(
                         && let Some(id) = header.pmid
                     {
                         item.pmid = Some(id);
-                        item.key = Some(ArticleKey::Pubmed(id));
+                        item.key = biomcp_types::pubmed_key(id);
                         item.header = Some(header.clone());
                     }
                 }
@@ -129,11 +134,8 @@ pub(super) fn resolve_dois_with<'a>(
 
 // Identity remains available even when the provider omitted its title/header.
 pub(super) fn doi(item: &ArticleItem) -> Option<&Doi> {
-    item.header.as_ref().and_then(|h| h.doi.as_ref()).or({
-        if let Some(ArticleKey::Doi(doi)) = &item.key {
-            Some(doi)
-        } else {
-            None
-        }
-    })
+    item.header
+        .as_ref()
+        .and_then(|h| h.doi.as_ref())
+        .or_else(|| item.key.as_ref().and_then(biodata::ArticleIdentity::doi))
 }

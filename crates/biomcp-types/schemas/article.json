@@ -213,6 +213,11 @@
         "not-stated"
       ]
     },
+    "Reply_SemanticScholarId": {
+      "description": "Semantic Scholar's stable 40-character hexadecimal paper identifier.",
+      "pattern": "^[A-Fa-f0-9]{40}$",
+      "type": "string"
+    },
     "Reply_Text": {
       "description": "Bounded nonempty text with surrounding Unicode whitespace removed.",
       "maxLength": 1048576,
@@ -266,6 +271,11 @@
     {
       "required": [
         "pmcid"
+      ]
+    },
+    {
+      "required": [
+        "semantic_scholar_id"
       ]
     }
   ],
@@ -349,6 +359,10 @@
     "pmid": {
       "$ref": "#/$defs/Reply_Pmid",
       "description": "Checked PubMed identifier when supplied."
+    },
+    "semantic_scholar_id": {
+      "$ref": "#/$defs/Reply_SemanticScholarId",
+      "description": "Checked Semantic Scholar paper identifier when supplied."
     },
     "text_withheld": {
       "anyOf": [

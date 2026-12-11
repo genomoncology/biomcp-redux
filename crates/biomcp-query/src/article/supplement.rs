@@ -178,7 +178,7 @@ fn content(
                 parts: None,
             });
         }
-    } else if !file.file.kind.readable() {
+    } else if !biomcp_types::supplement_readable(file.file.kind) {
         content.url = Some(file.url.clone());
         content.reason = Some(Reason::Unsupported);
     } else {

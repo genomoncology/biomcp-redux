@@ -184,7 +184,7 @@ fn as_ingredient(
         resolution.basis = DrugNameMatch::Brand;
         let reason = match named {
             Named::Ingredient(ingredient) => {
-                let own = header.name.as_ref().map(|name| name.to_string());
+                let own = header.identity.name.as_ref().map(|name| name.to_string());
                 other_product = own.filter(|own| {
                     ![ingredient, typed]
                         .iter()

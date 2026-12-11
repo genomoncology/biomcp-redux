@@ -18,7 +18,7 @@ struct Cursor {
 pub(super) fn status_argument(status: Option<CivicEvidenceStatus>) -> String {
     status.map_or_else(
         || NON_REJECTED.to_owned(),
-        |status| format!("status:{}", status.as_str().to_ascii_uppercase()),
+        |status| format!("status:{}", status.status().as_str()),
     )
 }
 
@@ -27,7 +27,7 @@ pub(super) fn arguments(filter: &CivicEvidenceFilter, level: Option<CivicEvidenc
     let status = match filter.evidence_significance {
         Some(significance) => format!(
             "{status},significance:{}",
-            significance.as_str().to_ascii_uppercase()
+            significance.significance().as_str()
         ),
         None => status,
     };
@@ -44,7 +44,7 @@ pub(super) fn admits_status(filter: &CivicEvidenceFilter, status: Option<&CivicS
             || filter
                 .evidence_status
                 .map_or(!matches!(status, CivicStatus::Rejected), |selected| {
-                    status.as_str().eq_ignore_ascii_case(selected.as_str())
+                    *status == selected.status()
                 })
     })
 }

@@ -381,7 +381,7 @@ fn ingredients(cx: &Ctx<'_>, parts: &[String]) -> bool {
         biomcp_adapters::mychem::chembl_names(&leg, part, rows).is_ok_and(|read| {
             read.value.molecules.iter().any(|molecule| {
                 molecule
-                    .preferred
+                    .preferred()
                     .iter()
                     .any(|own| DrugNameMatch::same_identity(own, part))
             })

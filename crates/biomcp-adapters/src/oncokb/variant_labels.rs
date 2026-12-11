@@ -85,10 +85,9 @@ fn mutation(
         abstracts
             .into_vec()
             .into_iter()
-            .map(|row| Record::Citation {
+            .map(|citation| Record::Citation {
                 field: "mutationEffect.citations".into(),
-                text: row.text,
-                link: row.link,
+                citation,
             }),
     );
     let description = cx.field("mutationEffect.description", effect.description);

@@ -240,10 +240,9 @@ fn matches_target(edge: &semantic_scholar::Edge, target: &Target) -> bool {
         .as_ref()
         .and_then(|p| p.external_ids.as_ref())
         .is_some_and(|ids| {
-            target.pmid.is_some() && ids.pubmed == target.pmid
+            target.pmid.is_some() && ids.pmid() == target.pmid
                 || ids
-                    .doi
-                    .as_ref()
+                    .doi()
                     .zip(target.doi.as_ref())
                     .is_some_and(|(a, b)| a == b)
         })

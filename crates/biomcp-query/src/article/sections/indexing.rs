@@ -28,7 +28,7 @@ pub(in crate::article) fn join(
             .iter()
             .find(|(r, _)| r.article.identity.pmid() == card.identity.pmid())
         {
-            let data = record.indexing.clone();
+            let data = capped(&record.indexing);
             section.indexing = Some(
                 if data.mesh.is_empty()
                     && data.keywords.is_empty()
@@ -50,5 +50,20 @@ pub(in crate::article) fn join(
                 },
             );
         }
+    }
+}
+
+/// The indexing section shows the first ten affiliations and their complete count.
+fn capped(
+    indexing: &biodata::ArticleIndexing,
+) -> biodata::ArticleIndexing<biomcp_types::Capped<biodata::Text>> {
+    biodata::ArticleIndexing {
+        mesh: indexing.mesh.clone(),
+        keywords: indexing.keywords.clone(),
+        affiliations: biomcp_types::Capped {
+            total: indexing.affiliations.len() as u64,
+            items: indexing.affiliations.iter().take(10).cloned().collect(),
+        },
+        orcids: indexing.orcids.clone(),
     }
 }

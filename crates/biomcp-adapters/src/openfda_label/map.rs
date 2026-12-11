@@ -33,23 +33,25 @@ impl RawRecord {
             matched_name: None,
             matched_sentence: None,
             currency_notice: None,
-            id: self.set_id.clone(),
-            source: DrugSource::OpenfdaLabel,
-            version: self.version.clone(),
-            effective_date: self.effective_time,
-            application_numbers: self
-                .openfda
-                .application_number
-                .iter()
-                .flatten()
-                .cloned()
-                .map(Into::into)
-                .collect(),
-            route: Box::default(),
-            name,
-            identity_level: DrugIdentityLevel::SplSet,
-            r#type: None,
-            url: Some(self.url()?),
+            identity: biodata::DrugIdentity {
+                id: self.set_id.clone(),
+                namespace: DrugSource::OpenfdaLabel.source().text(),
+                version: self.version.clone(),
+                effective_date: self.effective_time,
+                application_numbers: self
+                    .openfda
+                    .application_number
+                    .iter()
+                    .flatten()
+                    .cloned()
+                    .map(Into::into)
+                    .collect(),
+                route: Box::default(),
+                name,
+                identity_level: DrugIdentityLevel::SplSet,
+                r#type: None,
+                url: Some(self.url()?),
+            },
         })
     }
     /// Version and revision ID remain source-scoped and separate from the set ID.
@@ -92,14 +94,10 @@ impl RawRecord {
             .collect();
         Ok(DrugCard {
             header: self.header()?,
-            alternate_names,
-            official_names: Box::default(),
             cross_references: Box::default(),
             parents: Box::default(),
             products: Box::default(),
             formulations: Box::default(),
-            version: self.version.clone(),
-            updated: self.effective_time,
             retrieved,
             available_sections: if super::HEADINGS
                 .iter()
@@ -110,6 +108,12 @@ impl RawRecord {
                 Box::default()
             },
             next: Box::default(),
+            details: biodata::DrugRecordDetails {
+                alternate_names,
+                official_names: Box::default(),
+                version: self.version.clone(),
+                updated: self.effective_time,
+            },
         })
     }
 }

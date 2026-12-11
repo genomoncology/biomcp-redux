@@ -1,18 +1,18 @@
 ---
-title: Reply of biomcp variant assertions (biomcp.variant-assertions/9)
+title: Reply of biomcp variant assertions (biomcp.variant-assertions/10)
 description: "The JSON reply BioMCP 1.0.0 prints for biomcp variant assertions:
-  the fields of schema biomcp.variant-assertions/9."
-goal: "Parse the biomcp.variant-assertions/9 reply: see what each field means."
+  the fields of schema biomcp.variant-assertions/10."
+goal: "Parse the biomcp.variant-assertions/10 reply: see what each field means."
 reader: A developer or agent parsing BioMCP JSON
 sidebar:
-  label: biomcp.variant-assertions/9
+  label: biomcp.variant-assertions/10
 kind: reference
-verified: 2026-12-04
+verified: 2026-12-11
 ---
 
-BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp variant assertions`](/reference/commands/variant-assertions/) replies with `schema` set to `biomcp.variant-assertions/9`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
+BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp variant assertions`](/reference/commands/variant-assertions/) replies with `schema` set to `biomcp.variant-assertions/10`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
 
-`biomcp schema biomcp.variant-assertions/9` prints the full JSON Schema.
+`biomcp schema biomcp.variant-assertions/10` prints the full JSON Schema.
 
 ## Fields
 

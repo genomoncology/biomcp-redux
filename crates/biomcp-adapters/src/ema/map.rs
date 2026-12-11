@@ -1,6 +1,7 @@
 use super::raw;
+use biodata::AuthorizationDateRole;
 use biodata::{Attribution, AuthorizationDate, AuthorizationEvent, DrugIdentityLevel, Text};
-use biomcp_types::{DateRoleLabel, DrugCard, DrugHeader, DrugSection, DrugSource};
+use biomcp_types::{DrugCard, DrugHeader, DrugSection, DrugSource};
 /// EMA's own words for its medicine date keys, from two EMA pages:
 /// - "Download website data in JSON data format", section "Medicines through centralised procedure -
 ///   data included":
@@ -50,11 +51,11 @@ pub(super) fn date_roles(
     row: &raw::Medicine,
     problems: &mut crate::mapped::Problems,
     event: &AuthorizationEvent,
-) -> Box<[DateRoleLabel]> {
+) -> Box<[AuthorizationDateRole]> {
     event
         .dates
         .iter()
-        .map(|date| DateRoleLabel {
+        .map(|date| AuthorizationDateRole {
             role: date.role.clone(),
             label: date_label(date.role.as_str()),
             procedure: (date.role.as_str() == LATEST_PROCEDURE_ROLE)
@@ -82,43 +83,47 @@ pub(super) fn header(row: &raw::Medicine, problems: &mut crate::mapped::Problems
         matched_name: None,
         matched_sentence: None,
         currency_notice: None,
-        id: row.id.clone(),
-        source: DrugSource::Ema,
-        name: {
-            let name = item(row, problems, "name_of_medicine");
-            problems.required("name_of_medicine", name)
+        identity: biodata::DrugIdentity {
+            id: row.id.clone(),
+            namespace: DrugSource::Ema.source().text(),
+            name: {
+                let name = item(row, problems, "name_of_medicine");
+                problems.required("name_of_medicine", name)
+            },
+            version: None,
+            effective_date: None,
+            application_numbers: Box::default(),
+            route: Box::default(),
+            // The feed's category describes Human/Veterinary, not identity granularity.
+            identity_level: DrugIdentityLevel::Unknown,
+            r#type: {
+                let category = item(row, problems, "category");
+                problems.required("category", category)
+            },
+            url: item(row, problems, "medicine_url"),
         },
-        version: None,
-        effective_date: None,
-        application_numbers: Box::default(),
-        route: Box::default(),
-        // The feed's category describes Human/Veterinary, not identity granularity.
-        identity_level: DrugIdentityLevel::Unknown,
-        r#type: {
-            let category = item(row, problems, "category");
-            problems.required("category", category)
-        },
-        url: item(row, problems, "medicine_url"),
     }
 }
 pub(super) fn card(row: &raw::Medicine, problems: &mut crate::mapped::Problems) -> DrugCard {
     DrugCard {
         header: header(row, problems),
-        alternate_names: Box::default(),
-        official_names: Box::default(),
         cross_references: Box::default(),
         parents: Box::default(),
         products: Box::default(),
         formulations: Box::default(),
-        version: item(row, problems, "revision_number"),
-        updated: problems.optional(
-            "last_updated_date",
-            row.field("last_updated_date")
-                .map(|value| value.and_then(raw::date)),
-        ),
         retrieved: None,
         available_sections: vec![DrugSection::Regulatory].into(),
         next: Box::default(),
+        details: biodata::DrugRecordDetails {
+            alternate_names: Box::default(),
+            official_names: Box::default(),
+            version: item(row, problems, "revision_number"),
+            updated: problems.optional(
+                "last_updated_date",
+                row.field("last_updated_date")
+                    .map(|value| value.and_then(raw::date)),
+            ),
+        },
     }
 }
 pub(super) fn event(

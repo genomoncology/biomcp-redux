@@ -21,7 +21,7 @@ impl Stated {
 
     fn card(card: &DrugCard) -> Self {
         Self {
-            source: card.header.source,
+            source: card.header.source(),
             id: card.header.id.clone(),
             names: names(card).into_iter().cloned().collect(),
             ambiguous: card
@@ -155,14 +155,14 @@ fn chembl(cx: &Ctx<'_>, input: &Text, evidence: &mut Evidence) -> Option<Stated>
     let molecule = molecules.first()?;
     // The record's ID becomes the follow-up command's input.
     let id = crate::next::checked(
-        molecule.id.parse::<DrugId>(),
+        molecule.id().parse::<DrugId>(),
         DrugSource::Chembl.source(),
         &mut evidence.problems,
     )?;
     Some(Stated {
         source: DrugSource::Chembl,
         id,
-        names: molecule.names.clone(),
+        names: molecule.names().to_vec(),
         ambiguous: molecules.len() > 1,
     })
 }

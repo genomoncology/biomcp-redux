@@ -1,18 +1,18 @@
 ---
-title: Reply of biomcp get drug (biomcp.drug-civic/12)
+title: Reply of biomcp get drug (biomcp.drug-civic/13)
 description: "The JSON reply BioMCP 1.0.0 prints for biomcp get drug: the fields
-  of schema biomcp.drug-civic/12."
-goal: "Parse the biomcp.drug-civic/12 reply: see what each field means."
+  of schema biomcp.drug-civic/13."
+goal: "Parse the biomcp.drug-civic/13 reply: see what each field means."
 reader: A developer or agent parsing BioMCP JSON
 sidebar:
-  label: biomcp.drug-civic/12
+  label: biomcp.drug-civic/13
 kind: reference
-verified: 2026-12-04
+verified: 2026-12-10
 ---
 
-BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp get drug`](/reference/commands/get-drug/) replies with `schema` set to `biomcp.drug-civic/12`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
+BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp get drug`](/reference/commands/get-drug/) replies with `schema` set to `biomcp.drug-civic/13`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
 
-`biomcp schema biomcp.drug-civic/12` prints the full JSON Schema.
+`biomcp schema biomcp.drug-civic/13` prints the full JSON Schema.
 
 ## Fields
 

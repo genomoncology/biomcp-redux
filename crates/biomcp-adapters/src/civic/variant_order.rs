@@ -76,7 +76,7 @@ pub(super) fn page(
                     .value
                     .profiles
                     .first()
-                    .is_some_and(|profile| profile.record.id == chosen.id) =>
+                    .is_some_and(|profile| profile.profile.record.id == chosen.id) =>
             {
                 first
             }

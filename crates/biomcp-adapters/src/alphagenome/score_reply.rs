@@ -1,7 +1,7 @@
 //! Retain complete scoring tensors for bounded native-value paging.
 use super::{Tensor, proto};
+use biodata::{AlphaGenomeGene, AlphaGenomeTrack};
 use biomcp_decode::BadReply;
-use biomcp_types::{AlphaGenomeGene, AlphaGenomeTrack, AlphaGenomeVariant};
 /// One native group; its ordinal alone associates it with the requested scorer.
 #[derive(Debug)]
 pub struct ScoreGroup {
@@ -45,7 +45,7 @@ pub struct ScoreReply {
     /// Actual refused native scorer metadata records.
     pub refusals: crate::Refusal,
     /// Requested variant identity matched by every admitted scalar group.
-    pub variant: AlphaGenomeVariant,
+    pub variant: biodata::vcf::Site,
     /// Complete native groups in their received order.
     pub groups: Vec<ScoreGroup>,
     /// Rejected independent metadata and affected scalar identities.

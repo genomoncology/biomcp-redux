@@ -330,13 +330,13 @@ fn structure(read: &PhraseRead) -> Stated {
         page.value
             .records
             .iter()
-            .filter(|row| row.structure.is_some())
+            .filter(|row| row.structure().is_some())
     };
     let structures: std::collections::BTreeSet<_> =
-        rows().filter_map(|row| row.structure.as_deref()).collect();
+        rows().filter_map(|row| row.structure()).collect();
     match (structures.len(), rows().next()) {
         (0, _) | (_, None) => Stated::None,
-        (1, Some(row)) => Text::new(&row.id).map_or(Stated::None, Stated::One),
+        (1, Some(row)) => Text::new(row.id()).map_or(Stated::None, Stated::One),
         _ => salt_family(rows()).map_or(Stated::Several, |key| {
             Text::new(key).map_or(Stated::Several, Stated::Molecule)
         }),
@@ -353,23 +353,23 @@ fn salt_family<'a>(
     rows: impl Iterator<Item = &'a biomcp_adapters::mychem::NameRecord>,
 ) -> Option<&'a str> {
     let (forms, bases): (Vec<_>, Vec<_>) = rows.partition(|row| {
-        row.preferred
+        row.preferred()
             .iter()
             .any(|name| super::search_names::salt_base(name).is_some())
     });
     let base = *bases.first()?;
-    let one_base = bases.iter().all(|row| row.structure == base.structure);
+    let one_base = bases.iter().all(|row| row.structure() == base.structure());
     let own = |name: &str| {
-        base.preferred
+        base.preferred()
             .iter()
             .any(|main| biomcp_types::DrugNameMatch::same_identity(main, name))
     };
     let of_base = forms.iter().all(|row| {
-        row.preferred
+        row.preferred()
             .iter()
             .all(|name| super::search_names::salt_base(name).is_some_and(own))
     });
-    (one_base && of_base).then_some(base.id.as_str())
+    (one_base && of_base).then_some(base.id())
 }
 
 /// One phrase request for the rows stating a name, and its source row.
@@ -388,7 +388,7 @@ impl PhraseRead {
         if let Ok(page) = &mut self.result {
             page.value
                 .records
-                .retain(|row| row.id == key || row.structure.is_none());
+                .retain(|row| row.id() == key || row.structure().is_none());
         }
         self
     }

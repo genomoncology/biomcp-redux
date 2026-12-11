@@ -23,16 +23,7 @@ pub struct TextPart {
     /// Compact serialized text bytes divided by four, rounded up.
     pub tokens: u32,
 }
-/// Figure text in document order.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
-pub struct FigureCaption {
-    /// Source label.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub label: Option<Text>,
-    /// Source caption.
-    pub caption: crate::Markdown,
-}
+pub use biodata::{FigureCaption, PmcRecordVersion};
 /// Bucket license and body outline; processing version is not publication chronology.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
@@ -42,14 +33,9 @@ pub struct FullText {
     /// What `license` allows, in plain words from the Creative Commons deed or PMC's Copyright Notice.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub license_terms: Option<Text>,
-    /// Highest numeric processing version.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "schema", schemars(with = "u32"))]
-    pub processing_version: Option<u32>,
-    /// Whether this selected version is an author manuscript.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "schema", schemars(with = "bool"))]
-    pub manuscript: Option<bool>,
+    /// The highest processing version of the record read, and whether it is an author manuscript.
+    #[serde(flatten)]
+    pub version: PmcRecordVersion,
     /// Bounded body parts in reading order.
     #[serde(default, skip_serializing_if = "<[_]>::is_empty")]
     pub parts: Box<[TextPart]>,
@@ -98,14 +84,9 @@ pub struct TextContent {
     pub forms: Option<[String; 4]>,
     /// Bucket license.
     pub license: License,
-    /// Selected processing version.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "schema", schemars(with = "u32"))]
-    pub processing_version: Option<u32>,
-    /// Author manuscript flag.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "schema", schemars(with = "bool"))]
-    pub manuscript: Option<bool>,
+    /// The processing version of the record read, and whether it is an author manuscript.
+    #[serde(flatten)]
+    pub version: PmcRecordVersion,
     /// Scope of returned source text.
     pub scope: Text,
     /// Part number for a direct part selection.
@@ -122,7 +103,7 @@ pub struct TextContent {
     pub hits: Option<Box<[TextHit]>>,
 }
 impl super::ResponseBody for ArticleTextResult {
-    const SCHEMA: &'static str = "biomcp.article-text/8";
+    const SCHEMA: &'static str = "biomcp.article-text/9";
     type Query = ArticleText;
 }
 

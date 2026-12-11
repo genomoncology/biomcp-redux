@@ -30,6 +30,10 @@ pub(super) fn trials() -> Vec<Trial> {
             "variant-assertions/refused-erepo-records-carry-facts",
             || assertions().map_err(|e| e.to_string().into()),
         ),
+        trial(
+            "variant-assertions/unlisted-clinvar-type-keeps-its-name-and-a-problem",
+            || unlisted_type().map_err(|e| e.to_string().into()),
+        ),
     ]
 }
 
@@ -254,6 +258,58 @@ fn assertions() -> Check {
                 format!("eRepo {case}: actual assertion refusal or absence changed").into(),
             );
         }
+    }
+    Ok(())
+}
+
+// Synthetic: ClinVar has no SomaticPredispositionClassification element today, so the saved
+// archive's oncogenicity element is renamed to stand for a type ClinVar adds later.
+fn unlisted_type() -> Check {
+    let mut changed = false;
+    let (_root, fetch) = replay("variant/assertions/domains", |source, recording| {
+        if source == "clinvar"
+            && let Some(body) = recording.pointer_mut("/exchanges/0/body/value")
+            && let Some(native) = body.as_str()
+        {
+            let replacement = native.replace(
+                "OncogenicityClassification",
+                "SomaticPredispositionClassification",
+            );
+            changed = replacement != native;
+            *body = json!(replacement);
+        }
+    })?;
+    if !changed {
+        return Err("ClinVar oncogenicity element missing from the saved archive".into());
+    }
+    let leg = fetch.leg(
+        &clinvar::SPEC,
+        fetch.deadline(machine_wait(Duration::from_secs(20))),
+    );
+    let mapped = clinvar::assertions(&leg, "13961", None, None)?;
+    let domains: Vec<_> = mapped
+        .value
+        .rows
+        .iter()
+        .map(|row| row.assertion.domain.as_str())
+        .collect();
+    if mapped.refusals != Refusal::None
+        || !domains.contains(&"SomaticPredispositionClassification")
+        || domains.contains(&"oncogenicity")
+        || !domains.contains(&"germline")
+    {
+        return Err(format!("ClinVar unlisted type was dropped or relabeled: {domains:?}").into());
+    }
+    let problem = mapped.problems.iter().any(|problem| {
+        &*problem.field == "classification_type"
+            && problem.record.as_ref().map(|record| record.as_str()) == Some("VCV000013961")
+    });
+    if !problem {
+        return Err(format!(
+            "ClinVar unlisted type has no problem: {:?}",
+            mapped.problems
+        )
+        .into());
     }
     Ok(())
 }

@@ -112,6 +112,18 @@ pub(crate) fn biodata_wrapper_passes() -> Check {
         stale.contains("Planted.total: this field exception"),
         "{stale}"
     );
+    let generic = "pub struct Planted<T: Body> { pub echo: T::Echo, pub body: T }";
+    assert_eq!(
+        failures(&[(FILE, generic), (WRAPPERS, holder.as_str())])?,
+        "",
+        "a generic's associated type is checked where it is declared"
+    );
+    let foreign = "pub struct Planted<T> { pub echo: other::Echo, pub body: T }";
+    let hidden = failures(&[(FILE, foreign), (WRAPPERS, holder.as_str())])?;
+    assert!(
+        hidden.contains("Planted.echo: a `section-holder` wrapper holds `Echo`"),
+        "{hidden}"
+    );
     let gone = failures(&[(FILE, ""), (WRAPPERS, holder.as_str())])?;
     assert!(
         gone.contains("no longer declared: delete its line"),

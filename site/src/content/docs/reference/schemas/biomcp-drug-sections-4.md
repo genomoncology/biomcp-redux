@@ -1,18 +1,18 @@
 ---
-title: Reply of biomcp get drug (biomcp.drug-sections/3)
+title: Reply of biomcp get drug (biomcp.drug-sections/4)
 description: "The JSON reply BioMCP 1.0.0 prints for biomcp get drug: the fields
-  of schema biomcp.drug-sections/3."
-goal: "Parse the biomcp.drug-sections/3 reply: see what each field means."
+  of schema biomcp.drug-sections/4."
+goal: "Parse the biomcp.drug-sections/4 reply: see what each field means."
 reader: A developer or agent parsing BioMCP JSON
 sidebar:
-  label: biomcp.drug-sections/3
+  label: biomcp.drug-sections/4
 kind: reference
-verified: 2026-12-04
+verified: 2026-12-11
 ---
 
-BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp get drug`](/reference/commands/get-drug/) replies with `schema` set to `biomcp.drug-sections/3`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
+BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp get drug`](/reference/commands/get-drug/) replies with `schema` set to `biomcp.drug-sections/4`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
 
-`biomcp schema biomcp.drug-sections/3` prints the full JSON Schema.
+`biomcp schema biomcp.drug-sections/4` prints the full JSON Schema.
 
 ## Fields
 
@@ -94,7 +94,7 @@ Regulator events without the identity.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `date_roles` | list of [Reply_DateRoleLabel](/reference/schemas/types/#reply_daterolelabel) | The publisher's description of each date role. Optional. |
+| `date_roles` | list of [Reply_AuthorizationDateRole](/reference/schemas/types/#reply_authorizationdaterole) | The publisher's description of each date role. Optional. |
 | `regulatory` | [Reply_Section_DrugRecords_AuthorizationEvent](/reference/schemas/types/#reply_section_drugrecords_authorizationevent) or null | EMA medicine events. Each indication is the publisher's web summary. Optional. |
 | `regulatory_context` | [Reply_Section_DrugRegulatoryContext](/reference/schemas/types/#reply_section_drugregulatorycontext) or null | FDA lookup state and application facts for an Open Targets drug name. Optional. |
 

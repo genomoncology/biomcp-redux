@@ -1,7 +1,7 @@
 //! Public response values retain native source fields and distinguish data from failure.
 use biodata::Text;
 use biodata::TrialDiseaseRef;
-use biomcp_types::{ClinGenValidity, CosmicRecord, Reason, Section, Source, SourceRecord};
+use biomcp_types::{ClinGenValidity, CosmicFragment, Reason, Section, Source, SourceRecord};
 use serde_json::json;
 #[test]
 fn source_updates_keep_dates_and_timestamp_precision_distinct() {
@@ -213,14 +213,14 @@ fn response_identifiers_use_their_publisher_grammar() {
         "expert_panel":"source panel", "report_url":"https://example.org/report"
     });
     let ncit = json!({"name":"source name", "ncit_id":"C3224"});
-    assert!(serde_json::from_value::<CosmicRecord>(cosmic.clone()).is_ok());
+    assert!(serde_json::from_value::<CosmicFragment>(cosmic.clone()).is_ok());
     assert!(serde_json::from_value::<ClinGenValidity>(mondo.clone()).is_ok());
     assert!(serde_json::from_value::<TrialDiseaseRef>(ncit.clone()).is_ok());
     for bad in ["unrecognized", "COSM0", "COSM0476"] {
         let mut value = cosmic.clone();
         value["cosmic_id"] = json!(bad);
         assert!(
-            serde_json::from_value::<CosmicRecord>(value).is_err(),
+            serde_json::from_value::<CosmicFragment>(value).is_err(),
             "accepted {bad}"
         );
     }
@@ -448,7 +448,9 @@ fn variant_pages_state_their_page_before_their_records() -> Outcome {
     use biomcp_types::{VariantHotspots, VariantOncokb};
     declared_first::<VariantHotspots>(json!({"page":page()}), &["total", "page"], "records")?;
     declared_first::<VariantOncokb>(
-        json!({"hgvsg":"7:g.140453136A>T","build":"GRCh37","tumor_type":"Melanoma","page":page()}),
+        // Its flattened knowledge-base fields make it a map, which omits an empty row list.
+        json!({"hgvsg":"7:g.140453136A>T","build":"GRCh37","tumor_type":"Melanoma","page":page(),
+            "records":[{"kind":"text","field":"synthetic","offset":0,"total":9,"text":"synthetic"}]}),
         &["total", "page"],
         "records",
     )?;

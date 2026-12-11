@@ -266,6 +266,17 @@ fn refusals() -> Result<(), String> {
     Ok(())
 }
 fn groups(reply: &Value) -> Result<(), String> {
+    // The request echo uses BioData's VCF site and zero-based half-open interval shapes.
+    if reply.pointer(&format!("{SECTION}/data/variant"))
+        != Some(
+            &json!({"chromosome":"chr7","position":140753336,"reference":"A","alternates":["T"]}),
+        )
+        || reply.pointer(&format!("{SECTION}/data/requested_interval"))
+            != Some(&json!({"build":"GRCh38","chromosome":"7",
+                "span":{"start":140491191,"end":141015479}}))
+    {
+        return Err("requested variant or interval left the BioData shapes".into());
+    }
     let rows = reply
         .pointer(&format!("{SECTION}/data/scorers"))
         .and_then(Value::as_array)
@@ -402,7 +413,7 @@ fn track_metadata(track: u8, mode: &str) -> Vec<u8> {
             }
             .as_bytes(),
         ),
-        number(2, 3),
+        number(2, if mode == "track-strand" { 999 } else { 3 }),
         field(
             3,
             &[

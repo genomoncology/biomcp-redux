@@ -183,18 +183,18 @@ fn drug_contracts() -> Vec<Contract> {
     contracts! {
         DrugId => ("drug-id", "biodata.drug-id/2"),
         DrugIdentityLevel => ("drug-identity-level", "biodata.drug-identity-level/1"),
-        DrugIdentity => ("drug-identity", "biodata.drug-identity/4"),
-        DrugIdentityRelation => ("drug-identity-relation", "biodata.drug-identity-relation/5"),
-        DrugProduct => ("drug-product", "biodata.drug-product/5"),
+        DrugIdentity => ("drug-identity", "biodata.drug-identity/5"),
+        DrugIdentityRelation => ("drug-identity-relation", "biodata.drug-identity-relation/6"),
+        DrugProduct => ("drug-product", "biodata.drug-product/6"),
         DrugLabelReference => ("drug-label-reference", "biodata.drug-label-reference/4"),
         DrugLabelSection => ("drug-label-section", "biodata.drug-label-section/4"),
         DrugNativeTarget => ("drug-native-target", "biodata.drug-native-target/3"),
         DrugDiseaseReference => ("drug-disease-reference", "biodata.drug-disease-reference/3"),
         DrugStage => ("drug-stage", "biodata.drug-stage/1"),
         DrugNativeReference => ("drug-native-reference", "biodata.drug-native-reference/2"),
-        DrugTargetRelation => ("drug-target-relation", "biodata.drug-target-relation/7"),
-        DrugIndicationClaim => ("drug-indication-claim", "biodata.drug-indication-claim/7"),
-        DrugInteractionClaim => ("drug-interaction-claim", "biodata.drug-interaction-claim/7"),
+        DrugTargetRelation => ("drug-target-relation", "biodata.drug-target-relation/8"),
+        DrugIndicationClaim => ("drug-indication-claim", "biodata.drug-indication-claim/8"),
+        DrugInteractionClaim => ("drug-interaction-claim", "biodata.drug-interaction-claim/8"),
         AuthorizationDate => ("authorization-date", "biodata.authorization-date/3"),
         AuthorizationEvent => ("authorization-event", "biodata.authorization-event/4"),
         DrugNameSelector => ("drug-name-selector", "biomcp.drug-name-selector/1", query),
@@ -210,7 +210,7 @@ fn trial_contracts() -> Vec<Contract> {
     contracts! {
         TrialConditionResolution => ("trial-condition-resolution", "biomcp.trial-condition-resolution/4"),
         NctId => ("nct-id", "biodata.nct-id/1"),
-        TrialHeader => ("trial-header", "biomcp.trial-header/6"),
+        TrialHeader => ("trial-header", "biomcp.trial-header/7"),
     }
 }
 

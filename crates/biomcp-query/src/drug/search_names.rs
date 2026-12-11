@@ -236,7 +236,7 @@ pub(super) fn phrase_found(cx: &Ctx<'_>, read: super::resolver::PhraseRead) -> F
         .value
         .records
         .iter()
-        .filter_map(|row| row.structure.as_deref())
+        .filter_map(|row| row.structure())
         .collect();
     if structures.len() > 1 {
         return Found::Ambiguous(evidence);
@@ -248,27 +248,27 @@ pub(super) fn phrase_found(cx: &Ctx<'_>, read: super::resolver::PhraseRead) -> F
         .value
         .records
         .iter()
-        .find(|row| row.structure.is_some())
+        .find(|row| row.structure().is_some())
     else {
         return Found::Nothing;
     };
-    let record = record.id.clone();
+    let record = record.id().to_owned();
     // A product row with no structure of its own never describes this drug.
     let drug_rows = || {
         mapped
             .value
             .records
             .iter()
-            .filter(|row| row.structure.is_some())
+            .filter(|row| row.structure().is_some())
     };
     let names = drug_rows()
-        .flat_map(|row| row.names.iter().cloned())
+        .flat_map(|row| row.names().iter().cloned())
         .collect();
     let preferred = drug_rows()
-        .flat_map(|row| row.preferred.iter().cloned())
+        .flat_map(|row| row.preferred().iter().cloned())
         .collect();
     let official = drug_rows()
-        .flat_map(|row| row.official.iter().cloned())
+        .flat_map(|row| row.official().iter().cloned())
         .collect();
     with_other_names(
         (names, preferred, official),
@@ -338,10 +338,11 @@ fn chembl(cx: &Ctx<'_>, input: &Text) -> Found {
     let Some(molecule) = molecules.pop() else {
         return Found::Nothing;
     };
+    let (id, names, preferred, official) = molecule.into_parts();
     with_other_names(
-        (molecule.names, molecule.preferred, molecule.official),
+        (names, preferred, official),
         input,
-        molecule.id,
+        id,
         copy.evidence,
         copy.problems,
     )

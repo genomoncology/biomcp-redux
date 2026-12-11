@@ -52,8 +52,7 @@ pub fn search_names(
     Ok(crate::Mapped {
         value: NameHits {
             matches,
-            listed,
-            listers,
+            sold: Sold { listed, listers },
             received,
             total,
             score_bounds,
@@ -63,19 +62,25 @@ pub fn search_names(
     })
 }
 
+/// Product rows of hits that state no name match, private to this adapter.
+#[derive(Debug, Default)]
+struct Sold {
+    /// Product rows whose brand is the asked name or the asked name with words after it. MyChem
+    /// files a combination product's rows under each ingredient's record, where they never match
+    /// that one ingredient's names, so a brand such as Excedrin Migraine is stated only there
+    /// (1428).
+    listed: Vec<(String, String)>,
+    /// The own names of the records `listed` rows were read from, as hydrocodone's and
+    /// acetaminophen's for Norco, whose rows abbreviate one of them (1431 review).
+    listers: Vec<String>,
+}
 /// A native name search page with its score order checked before row filtering.
 #[derive(Debug)]
 pub struct NameHits {
     /// Exact or source-stated name matches.
     pub matches: Vec<NameHit>,
-    /// Product rows of hits that state no name match, whose brand is the asked name or the
-    /// asked name with words after it. MyChem files a combination product's rows under each
-    /// ingredient's record, where they never match that one ingredient's names, so a brand such
-    /// as Excedrin Migraine is stated only there (1428).
-    pub listed: Vec<(String, String)>,
-    /// The own names of the records `listed` rows were read from, as hydrocodone's and
-    /// acetaminophen's for Norco, whose rows abbreviate one of them (1431 review).
-    pub listers: Vec<String>,
+    /// Product rows listed on hits that state no name match, read through `take_listed`.
+    sold: Sold,
     /// Number of hits before row filtering.
     pub received: u32,
     /// Total reported by MyChem.
@@ -246,4 +251,13 @@ pub(super) fn product_labels(rows: &[(&str, Component)]) -> Vec<(String, String)
         .filter(|(component, _)| super::names::product(component))
         .filter_map(|(_, c)| c.proprietaryname.clone().zip(c.nonproprietaryname.clone()))
         .collect()
+}
+
+impl NameHits {
+    /// Take the product rows listed on hits that state no name match (brand, ingredient pairs)
+    /// and the own names of the records they were read from, leaving both empty.
+    pub fn take_listed(&mut self) -> (Vec<(String, String)>, Vec<String>) {
+        let sold = std::mem::take(&mut self.sold);
+        (sold.listed, sold.listers)
+    }
 }

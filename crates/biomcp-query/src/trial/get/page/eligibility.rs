@@ -43,7 +43,24 @@ pub(super) fn render(
             NOT_SPLIT.into()
         }
     });
-    let criteria = split.is_none().then(|| fragment.into());
+    // A page past the end of the criteria has no text. Any other page is part of the source's
+    // checked Markdown, so a refusal here is reported rather than hidden.
+    let criteria = if split.is_some() || fragment.trim().is_empty() {
+        None
+    } else {
+        match biodata::Markdown::new(fragment) {
+            Ok(criteria) => Some(criteria),
+            Err(_) => {
+                out.problems.push(biomcp_types::Problem {
+                    source: Source::ClinicalTrialsGov,
+                    record: Some(biodata::Identifier::<Text>::from(id).id),
+                    field: "eligibilityModule.eligibilityCriteria".into(),
+                    code: biomcp_types::ProblemCode::ValueUnknown,
+                });
+                None
+            }
+        }
+    };
     let criteria::Page { unscoped, arms } = split.unwrap_or_default();
     let criteria::Split {
         preamble,
@@ -67,16 +84,15 @@ pub(super) fn render(
             continuation: continuation(query, id, TrialSection::Eligibility, pool, end, total),
             age_scope: (e.minimum_age.is_some() || e.maximum_age.is_some())
                 .then_some(TrialEligibilityAgeScope::StudyWide),
-            minimum_age: e.minimum_age.clone(),
-            maximum_age: e.maximum_age.clone(),
-            sex: e.sex,
-            healthy_volunteers: e.healthy_volunteers,
+            eligibility: biodata::TrialEligibility {
+                criteria,
+                ..e.clone()
+            },
             not_split,
             preamble,
             inclusion,
             exclusion,
             arms,
-            criteria,
             criterion_continues,
             offset: query.offset(),
             total_characters: total,

@@ -3,9 +3,7 @@ use crate::{Ctx, Outcome, store::Store};
 use biodata::Text;
 use biomcp_fetch::{CacheError, Deadline, RequestError};
 use biomcp_types::ReplyBody;
-use biomcp_types::{
-    ArticleEdges, ArticleItem, ArticleKey, ReplyData, Request, Source, Status, StepKind,
-};
+use biomcp_types::{ArticleEdges, ArticleItem, ReplyData, Request, Source, Status, StepKind};
 pub(super) fn run(cx: &Ctx<'_>, query: &ArticleEdges, references: bool) -> Outcome {
     let mut out = empty(
         (biomcp_types::ArticleEdgePage {
@@ -187,7 +185,7 @@ fn create<'a>(
         .map(|id| ArticleItem {
             text_withheld: None,
             context_license: None,
-            key: Some(ArticleKey::Pubmed(id)),
+            key: biomcp_types::pubmed_key(id),
             pmid: Some(id),
             header: None,
             cited_by: None,

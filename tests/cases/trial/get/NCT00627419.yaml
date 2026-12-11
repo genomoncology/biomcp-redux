@@ -27,7 +27,7 @@
         },
         "/result/items/0/card/why_stopped": "Study closed & recruitment will not recommence"
       },
-      "max_bytes": 2264
+      "max_bytes": 2386
     }
   ],
   "harvest": "biomed-agent-bench trial-ops persona, questions 6 and 7"

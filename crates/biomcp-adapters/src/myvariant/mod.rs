@@ -1,10 +1,15 @@
 //! MyVariant exact source identities and compact component-attributed facts.
+/// MyVariant-carried historical COSMIC fragments.
+pub mod cosmic;
+mod transcripts;
+pub use cosmic::to_cosmic;
+pub use transcripts::to_transcripts;
+
+fetch! {
 use biomcp_fetch::{Input, Read};
 /// Independent terms for carried components.
 pub mod components;
 mod corroboration;
-/// MyVariant-carried historical COSMIC fragments.
-pub mod cosmic;
 mod map;
 /// Capture-proven component measurements.
 pub mod measurements;
@@ -13,7 +18,6 @@ mod population;
 mod raw;
 mod search;
 mod search_build;
-mod transcripts;
 use crate::{Mapped, quotas};
 use biodata::Text;
 use biomcp_fetch::{Arg, Endpoint, Freshness, KeyUse, Leg, PathSegment, RequestError, SourceSpec};
@@ -220,3 +224,4 @@ fn mapped(
 
 /// Complete source policy and command declaration.
 pub(crate) mod decl;
+}

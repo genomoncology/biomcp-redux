@@ -1,7 +1,7 @@
 //! Native collection positions identify response groups without inventing publisher IDs.
 use super::{variant as raw, variant_map_support as map};
 use crate::{mapped::Problems, raw::Field};
-use biodata::Term;
+use biodata::{CuratedImplication, Term};
 use biomcp_types::OncokbVariantRecord as Record;
 
 pub(super) fn treatments(
@@ -34,31 +34,37 @@ pub(super) fn treatments(
             Some(Record::Implication {
                 field: "treatments".into(),
                 ordinal: index as u32,
-                level: map::level(raw.level, &format!("{field}.level"), cx),
-                tumor_type,
-                drugs,
-                alterations,
-                statement_unmapped: true,
-                statement: None,
-                citations: crate::mapped::optional_pmids(raw.pmids, &format!("{field}.pmids"), cx),
-                abstracts: map::abstracts(raw.abstracts, &format!("{field}.abstracts"), cx),
-                description: cx
-                    .field(&format!("{field}.description"), raw.description)
-                    .map(String::into_boxed_str),
-                excluded_tumor_types,
-                approved_indications: crate::mapped::optional_texts(
-                    raw.approved_indications,
-                    &format!("{field}.approvedIndications"),
-                    cx,
-                ),
-                fda_level: crate::mapped::optional_text(
-                    raw.fda_level,
-                    &format!("{field}.fdaLevel"),
-                    cx,
-                )
-                .map(|label| Term {
-                    label,
-                    codings: Box::default(),
+                implication: Box::new(CuratedImplication {
+                    level: map::level(raw.level, &format!("{field}.level"), cx),
+                    tumor_type,
+                    drugs,
+                    alterations,
+                    statement_unmapped: true,
+                    statement: None,
+                    citations: crate::mapped::optional_pmids(
+                        raw.pmids,
+                        &format!("{field}.pmids"),
+                        cx,
+                    ),
+                    abstracts: map::abstracts(raw.abstracts, &format!("{field}.abstracts"), cx),
+                    description: cx
+                        .field(&format!("{field}.description"), raw.description)
+                        .map(String::into_boxed_str),
+                    excluded_tumor_types,
+                    approved_indications: crate::mapped::optional_texts(
+                        raw.approved_indications,
+                        &format!("{field}.approvedIndications"),
+                        cx,
+                    ),
+                    fda_level: crate::mapped::optional_text(
+                        raw.fda_level,
+                        &format!("{field}.fdaLevel"),
+                        cx,
+                    )
+                    .map(|label| Term {
+                        label,
+                        codings: Box::default(),
+                    }),
                 }),
             })
         })
@@ -80,28 +86,34 @@ pub(super) fn implications(
             Some(Record::Implication {
                 field: collection.into(),
                 ordinal: index as u32,
-                level: map::level(
-                    raw.level_of_evidence,
-                    &format!("{field}.levelOfEvidence"),
-                    cx,
-                ),
-                tumor_type: map::tumor(raw.tumor_type, &format!("{field}.tumorType"), cx),
-                drugs: Box::default(),
-                alterations: crate::mapped::optional_texts(
-                    raw.alterations,
-                    &format!("{field}.alterations"),
-                    cx,
-                ),
-                statement_unmapped: true,
-                statement: None,
-                citations: crate::mapped::optional_pmids(raw.pmids, &format!("{field}.pmids"), cx),
-                abstracts: map::abstracts(raw.abstracts, &format!("{field}.abstracts"), cx),
-                description: cx
-                    .field(&format!("{field}.description"), raw.description)
-                    .map(String::into_boxed_str),
-                excluded_tumor_types: Box::default(),
-                approved_indications: Box::default(),
-                fda_level: None,
+                implication: Box::new(CuratedImplication {
+                    level: map::level(
+                        raw.level_of_evidence,
+                        &format!("{field}.levelOfEvidence"),
+                        cx,
+                    ),
+                    tumor_type: map::tumor(raw.tumor_type, &format!("{field}.tumorType"), cx),
+                    drugs: Box::default(),
+                    alterations: crate::mapped::optional_texts(
+                        raw.alterations,
+                        &format!("{field}.alterations"),
+                        cx,
+                    ),
+                    statement_unmapped: true,
+                    statement: None,
+                    citations: crate::mapped::optional_pmids(
+                        raw.pmids,
+                        &format!("{field}.pmids"),
+                        cx,
+                    ),
+                    abstracts: map::abstracts(raw.abstracts, &format!("{field}.abstracts"), cx),
+                    description: cx
+                        .field(&format!("{field}.description"), raw.description)
+                        .map(String::into_boxed_str),
+                    excluded_tumor_types: Box::default(),
+                    approved_indications: Box::default(),
+                    fda_level: None,
+                }),
             })
         })
         .collect()

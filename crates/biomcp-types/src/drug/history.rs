@@ -2,7 +2,7 @@
 //! Drugs@FDA archives for each approved supplement (1066).
 use super::{DrugGet, DrugHeader};
 use crate::ResponseBody;
-use biodata::{PartialDate, Text};
+use biodata::{DrugLabelVersion, Text};
 use serde::{Deserialize, Serialize};
 
 biodata::canonical_enum! {
@@ -193,21 +193,24 @@ fn is_zero(value: &u32) -> bool {
     *value == 0
 }
 
-/// One label version: the supplement whose approval it came with.
+/// One label version: the supplement whose approval it came with, and what reading it found.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 pub struct LabelVersion {
-    /// The supplement's Drugs@FDA submission status date.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub approved: Option<PartialDate>,
-    /// Submission type and number, such as `SUPPL 4`.
-    pub submission: Text,
+    /// The supplement's Drugs@FDA submission status date, type and number, and its label PDF
+    /// (given on `first`, on `before` and on unread versions in `read`) and FDA letter (given on
+    /// `first`, when Drugs@FDA lists one).
+    #[serde(flatten)]
+    pub record: DrugLabelVersion,
     /// What reading this version found.
     pub state: LabelVersionState,
-    /// The label PDF: given on `first`, on `before` and on unread versions in `read`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "schema", schemars(extend("format" = "uri")))]
-    pub label: Option<Text>,
+}
+
+impl std::ops::Deref for LabelVersion {
+    type Target = DrugLabelVersion;
+    fn deref(&self) -> &DrugLabelVersion {
+        &self.record
+    }
 }
 
 /// The first matching version and the sentences that hold the searched text.
@@ -217,10 +220,6 @@ pub struct LabelVersionMatch {
     /// The version.
     #[serde(flatten)]
     pub version: LabelVersion,
-    /// The supplement's FDA letter, when Drugs@FDA lists one.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "schema", schemars(extend("format" = "uri")))]
-    pub letter: Option<Text>,
     /// The subsection heading above the first match, as the label's contents name it, such as
     /// `6.2 Postmarketing Experience`.
     #[serde(default, skip_serializing_if = "Option::is_none")]

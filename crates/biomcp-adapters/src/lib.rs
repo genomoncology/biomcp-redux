@@ -44,6 +44,10 @@ pub mod alphagenome;
 mod bundle_mapping;
 #[cfg(feature = "fetch")]
 pub mod civic;
+/// Without the fetch layer, CIViC holds only the molecular-profile conversion.
+#[cfg(not(feature = "fetch"))]
+#[path = "civic/conversions.rs"]
+pub mod civic;
 #[cfg(feature = "fetch")]
 pub mod clingen;
 #[cfg(feature = "fetch")]
@@ -64,6 +68,10 @@ pub mod mygene;
 #[cfg(feature = "fetch")]
 /// Keyed OncoKB gene annotations.
 pub mod oncokb;
+/// Without the fetch layer, OncoKB holds only the variant annotation conversion.
+#[cfg(not(feature = "fetch"))]
+#[path = "oncokb/conversions.rs"]
+pub mod oncokb;
 #[cfg(feature = "fetch")]
 mod quota_policy;
 #[cfg(feature = "fetch")]
@@ -79,12 +87,10 @@ pub mod wikipathways;
 pub use curation::{CurationLookup, CurationMatches};
 #[cfg(feature = "fetch")]
 pub mod allele_registry;
-#[cfg(feature = "fetch")]
 mod assertion;
 /// Explicit cohort sample observations.
 pub mod cbioportal;
 pub mod chembl;
-#[cfg(feature = "fetch")]
 pub mod clinvar;
 #[cfg(feature = "fetch")]
 pub mod dailymed;
@@ -104,7 +110,6 @@ pub mod drugsfda;
 #[cfg(feature = "fetch")]
 /// EMA medicines bundle, fetched on first read and refreshed by explicit synchronization.
 pub mod ema;
-#[cfg(feature = "fetch")]
 pub mod erepo;
 #[cfg(feature = "fetch")]
 pub mod europepmc;
@@ -114,17 +119,14 @@ pub mod gencc;
 pub mod guidance;
 /// GWAS Catalog v2 exact rsID associations.
 pub mod gwas;
-#[cfg(feature = "fetch")]
+/// Cancer Hotspots residue counts.
 pub mod hotspots;
-#[cfg(feature = "fetch")]
 pub mod icite;
 #[cfg(feature = "fetch")]
 /// Authenticated checks of the registered source credentials.
 pub mod key_check;
-#[cfg(feature = "fetch")]
 /// Sentence resemblance in native provider order.
 pub mod litsense;
-#[cfg(feature = "fetch")]
 /// Exact variant publication lookup.
 pub mod litvar;
 #[cfg(feature = "fetch")]
@@ -134,7 +136,7 @@ pub mod mutalyzer;
 #[cfg(feature = "fetch")]
 /// MyChem literal native candidate and document identity adapter.
 pub mod mychem;
-#[cfg(feature = "fetch")]
+/// MyVariant exact source identities and carried component facts.
 pub mod myvariant;
 /// NIH RePORTER research project grants.
 pub mod nih_reporter;
@@ -148,14 +150,11 @@ pub mod orcid;
 #[cfg(feature = "fetch")]
 /// Semantic Scholar graph metadata under one shared optional-key quota.
 pub mod pdf;
-#[cfg(feature = "fetch")]
 pub mod pmc_oa;
-#[cfg(feature = "fetch")]
 pub mod pubtator;
 #[cfg(feature = "fetch")]
 mod received;
 pub mod seer;
-#[cfg(feature = "fetch")]
 pub mod semantic_scholar;
 #[cfg(feature = "fetch")]
 pub mod sheet;

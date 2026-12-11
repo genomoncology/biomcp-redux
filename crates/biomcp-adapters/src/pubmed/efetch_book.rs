@@ -38,7 +38,7 @@ pub(super) fn chapter(root: Element<'_>) -> Result<Option<FetchedArticle>, BadRe
     let mut refusals = crate::Refusal::None;
     let indexing = super::indexing::parse(document, document, &mut problems, &mut refusals)?;
     let identity =
-        biodata::ArticleIdentity::new(None, Some(pmid), None, None).map_err(|_| BadReply)?;
+        biodata::ArticleIdentity::new(None, Some(pmid), None, None, None).map_err(|_| BadReply)?;
     Ok(Some(FetchedArticle {
         refusals,
         indexing,

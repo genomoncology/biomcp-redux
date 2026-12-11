@@ -27,7 +27,7 @@ pub struct FetchedArticle {
     /// Full article for the default card.
     pub article: Article,
     /// Facts from that same citation.
-    pub indexing: biomcp_types::Indexing,
+    pub indexing: biodata::ArticleIndexing,
     /// Rejected optional fields from this exact citation.
     pub problems: Vec<Problem>,
 }
@@ -173,7 +173,7 @@ fn article(root: Element<'_>) -> Result<FetchedArticle, BadReply> {
     let mut refusals = crate::Refusal::None;
     let indexing = super::indexing::parse(citation, row, &mut problems, &mut refusals)?;
     let identity =
-        biodata::ArticleIdentity::new(None, Some(pmid), doi, pmcid).map_err(|_| BadReply)?;
+        biodata::ArticleIdentity::new(None, Some(pmid), doi, pmcid, None).map_err(|_| BadReply)?;
     Ok(FetchedArticle {
         refusals,
         indexing,

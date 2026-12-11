@@ -1,16 +1,14 @@
 use crate::mapped::Problems;
 use crate::xml_element::Element;
 
-use biodata::{MeshHeading, MeshQualifier};
+use biodata::{ArticleIndexing, MeshHeading, MeshQualifier};
 use biomcp_decode::BadReply;
-use biomcp_types::Capped;
-use biomcp_types::Indexing;
 pub(super) fn parse(
     citation: Element<'_>,
     row: Element<'_>,
     problems: &mut Problems,
     refusals: &mut crate::Refusal,
-) -> Result<Indexing, BadReply> {
+) -> Result<ArticleIndexing, BadReply> {
     let mut mesh = Vec::new();
     if let Some(list) = citation.child("MeshHeadingList")? {
         for heading in list.children("MeshHeading")? {
@@ -74,13 +72,10 @@ pub(super) fn parse(
             }
         }
     }
-    Ok(Indexing {
+    Ok(ArticleIndexing {
         mesh: mesh.into(),
         keywords: keywords.into(),
-        affiliations: Capped {
-            total: affiliations.len() as u64,
-            items: affiliations.into_iter().take(10).collect(),
-        },
+        affiliations: affiliations.into(),
         orcids: orcids.into(),
     })
 }

@@ -35,7 +35,7 @@ impl Reply for Response {
 
 /// What a profile name input names in CIViC.
 #[derive(Debug)]
-pub enum Named {
+pub(crate) enum Named {
     /// The profile whose name matches the input.
     Profile(u64),
     /// No single profile name matches; at most ten names to choose among, and how many there were.

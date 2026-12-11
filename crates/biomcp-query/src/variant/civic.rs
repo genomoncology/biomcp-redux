@@ -45,7 +45,7 @@ pub(super) fn section(
                 profile
                     .statements
                     .iter()
-                    .any(|claim| claim.mapping_incomplete(&mapped.problems))
+                    .any(|claim| biomcp_types::civic_mapping_incomplete(claim, &mapped.problems))
             })
     });
     let mut source = status::source(Source::Civic, leg.finish(), error);

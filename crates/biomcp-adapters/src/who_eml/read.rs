@@ -181,21 +181,23 @@ pub(super) fn header(
 ) -> Result<DrugHeader, RequestError> {
     Ok(DrugHeader {
         name_resolution: None,
-        id: number
-            .parse()
-            .map_err(|_| biomcp_fetch::bad_reply(Source::WhoEml, None))?,
-        source: DrugSource::WhoEml,
-        name,
-        identity_level: biodata::DrugIdentityLevel::Unknown,
         matched_name: None,
         matched_sentence: None,
         currency_notice: None,
-        r#type: None,
-        version: None,
-        effective_date: None,
-        application_numbers: Box::default(),
-        route: Box::default(),
-        url: crate::mapped::record(format!("{}/medicines/{number}", SPEC.base)),
+        identity: biodata::DrugIdentity {
+            id: number
+                .parse()
+                .map_err(|_| biomcp_fetch::bad_reply(Source::WhoEml, None))?,
+            namespace: DrugSource::WhoEml.source().text(),
+            name,
+            identity_level: biodata::DrugIdentityLevel::Unknown,
+            r#type: None,
+            version: None,
+            effective_date: None,
+            application_numbers: Box::default(),
+            route: Box::default(),
+            url: crate::mapped::record(format!("{}/medicines/{number}", SPEC.base)),
+        },
     })
 }
 

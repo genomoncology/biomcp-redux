@@ -7,7 +7,7 @@ reader: A developer or agent parsing BioMCP JSON
 sidebar:
   label: biomcp.drug-card/7
 kind: reference
-verified: 2026-12-04
+verified: 2026-12-11
 ---
 
 BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp get drug`](/reference/commands/get-drug/) replies with `schema` set to `biomcp.drug-card/7`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
@@ -26,18 +26,18 @@ Exact source identity and explicit [native](/concepts/glossary/#native) links; d
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `alternate_names` | list of [Reply_Text](/reference/schemas/types/#reply_text) | Source-native alternate names, without local alias expansion. Optional. |
+| `alternate_names` | list of [Reply_Text](/reference/schemas/types/#reply_text) | Other names the record gives the drug, as published, without expansion from other sources. Optional. |
 | `available_sections` | list of [Reply_DrugSection](/reference/schemas/types/#reply_drugsection) | Only disclosures available for this selected source identity. Optional. |
 | `cross_references` | list of [Reply_DrugIdentityRelation](/reference/schemas/types/#reply_drugidentityrelation) | Explicit source cross-references with their native relation and provenance. Optional. |
 | `formulations` | list of [Reply_DrugIdentityRelation](/reference/schemas/types/#reply_drugidentityrelation) | Explicit native formulation links. Optional. |
 | `header` | [Reply_DrugHeader](/reference/schemas/types/#reply_drugheader) | Selected source-native identity. |
 | `next` | list of [Reply_Step](/reference/schemas/types/#reply_step) | Typed actions preserving exact source and identity. Optional. |
-| `official_names` | list of [Reply_Text](/reference/schemas/types/#reply_text) | The alternate names the source types as official: INN, USAN, BAN, JAN or FDA. Optional. |
+| `official_names` | list of [Reply_Text](/reference/schemas/types/#reply_text) | Those other names the record types as official, such as INN, USAN, BAN, JAN or FDA names. Optional. |
 | `parents` | list of [Reply_DrugIdentityRelation](/reference/schemas/types/#reply_drugidentityrelation) | Explicit native parent links. Optional. |
 | `products` | list of [Reply_DrugIdentityRelation](/reference/schemas/types/#reply_drugidentityrelation) | Explicit native product links. Optional. |
 | `retrieved` | [Reply_PartialDate](/reference/schemas/types/#reply_partialdate) or null | Actual retrieval date, separate from source publication or update. Optional. |
-| `updated` | [Reply_PartialDate](/reference/schemas/types/#reply_partialdate) or null | Source-stated update date. Optional. |
-| `version` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Source record version. Optional. |
+| `updated` | [Reply_PartialDate](/reference/schemas/types/#reply_partialdate) or null | Date the publisher states the record was last updated. Optional. |
+| `version` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Revision of the whole record as the publisher numbers it. Optional. |
 
 ## Next
 

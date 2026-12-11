@@ -17,11 +17,11 @@
       ],
       "expect": {
         "/status": "complete",
-        "/result/items/*/key/id": {
+        "/result/items/*/key": {
           "equals": [
-            "10.20944/preprints202610.0762.v1",
-            "42852808",
-            "42640561"
+            {"doi": "10.20944/preprints202610.0762.v1"},
+            {"pmid": "42852808"},
+            {"pmid": "42640561"}
           ]
         },
         "/result/items/*/open_access": {

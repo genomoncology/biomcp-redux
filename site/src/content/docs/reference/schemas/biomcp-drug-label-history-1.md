@@ -7,7 +7,7 @@ reader: A developer or agent parsing BioMCP JSON
 sidebar:
   label: biomcp.drug-label-history/1
 kind: reference
-verified: 2026-12-04
+verified: 2026-12-11
 ---
 
 BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp get drug`](/reference/commands/get-drug/) replies with `schema` set to `biomcp.drug-label-history/1`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
@@ -53,12 +53,13 @@ Type: string.
 
 ### Reply_LabelVersion
 
-One label version: the supplement whose approval it came with.
+One label version: the supplement whose approval it came with, and what reading it found.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `approved` | [Reply_PartialDate](/reference/schemas/types/#reply_partialdate) or null | The supplement's Drugs@FDA submission status date. Optional. |
-| `label` | [Reply_Text](/reference/schemas/types/#reply_text) or null | The label PDF: given on `first`, on `before` and on unread versions in `read`. Optional. |
+| `approved` | [Reply_PartialDate](/reference/schemas/types/#reply_partialdate) or null | Status date the regulator gives the supplement's approval. Optional. |
+| `label` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Web address of the label document archived for the supplement. Optional. |
+| `letter` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Web address of the approval letter archived for the supplement. Optional. |
 | `state` | [Reply_LabelVersionState](#reply_labelversionstate) | What reading this version found. |
 | `submission` | [Reply_Text](/reference/schemas/types/#reply_text) | Submission type and number, such as `SUPPL 4`. |
 
@@ -68,10 +69,10 @@ The first matching version and the sentences that hold the searched text.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `approved` | [Reply_PartialDate](/reference/schemas/types/#reply_partialdate) or null | The supplement's Drugs@FDA submission status date. Optional. |
+| `approved` | [Reply_PartialDate](/reference/schemas/types/#reply_partialdate) or null | Status date the regulator gives the supplement's approval. Optional. |
 | `heading` | [Reply_Text](/reference/schemas/types/#reply_text) or null | The subsection heading above the first match, as the label's contents name it, such as<br />`6.2 Postmarketing Experience`. Optional. |
-| `label` | [Reply_Text](/reference/schemas/types/#reply_text) or null | The label PDF: given on `first`, on `before` and on unread versions in `read`. Optional. |
-| `letter` | [Reply_Text](/reference/schemas/types/#reply_text) or null | The supplement's FDA letter, when Drugs@FDA lists one. Optional. |
+| `label` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Web address of the label document archived for the supplement. Optional. |
+| `letter` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Web address of the approval letter archived for the supplement. Optional. |
 | `private_use` | boolean | True when the section's text holds private-use characters, which stand for symbols,<br />digits or letters the PDF's fonts do not name; a searched text with them may be missed. Optional. |
 | `sentences` | list of [Reply_Text](/reference/schemas/types/#reply_text) | At most two distinct sentences holding a searched text, each at most 300 characters,<br />as the PDF's text gives them. |
 | `state` | [Reply_LabelVersionState](#reply_labelversionstate) | What reading this version found. |

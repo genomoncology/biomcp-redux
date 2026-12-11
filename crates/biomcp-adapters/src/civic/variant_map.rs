@@ -1,23 +1,15 @@
-pub(super) use super::variant_subject::{member, record, subject};
+pub(super) use super::variant_subject::{identity, member, profile, record, subject};
 use super::{
+    member_raw::ProfileFields,
     variant::{bounds, failure},
     variant_claim_page::{claim_pages, claims},
     variant_raw as raw,
 };
-use crate::{Mapped, mapped::Problems, raw::Field};
+use crate::{Mapped, mapped::Problems};
+use biodata::PublisherRecord;
 use biomcp_fetch::RequestError;
-use biomcp_types::{
-    CivicMember, CivicMembership, CivicProfile, Reason, Source, SourceRecord, VariantCivic,
-    VariantGet,
-};
+use biomcp_types::{CivicMembership, CivicProfile, Reason, Source, VariantCivic, VariantGet};
 
-pub(super) fn identity(value: Option<Field<u64>>, field: &str, cx: &mut Problems) -> Option<u64> {
-    let value = cx.required_field(field, value)?;
-    cx.optional(
-        field,
-        Some(if raw::id(value) { Ok(value) } else { Err(()) }),
-    )
-}
 pub(super) fn empty() -> Mapped<VariantCivic> {
     Mapped {
         refusals: crate::Refusal::None,
@@ -127,31 +119,17 @@ fn map(
         cx.required::<()>("id", None);
         return Ok(None);
     }
-    let start = cx.list.len();
-    let label = cx.source_field("name", raw.name);
-    let compound = cx.field("isComplex", raw.is_complex);
-    let raw_name = cx.field("rawName", raw.raw_name);
-    let native_count = raw.variants.as_ref().and_then(Field::as_ref).map(Vec::len);
-    let native_members = cx.fields("variants", raw.variants);
-    let (members, exact) = checked_members(native_members, allele, cx, refusals);
-    let mut context_bad = cx.list.len() != start;
-    let complete = native_count == Some(members.len()) && !context_bad;
-    let link = cx.field("link", raw.link);
-    let Some(record) = record(id, link.as_ref(), cx) else {
+    let own = ProfileFields {
+        name: raw.name,
+        raw_name: raw.raw_name,
+        link: raw.link,
+        is_complex: raw.is_complex,
+        variants: raw.variants,
+    };
+    let Some((profile, exact, context_bad)) = profile(id, own, allele, cx, refusals) else {
         return Ok(None);
     };
-    let before_subject = cx.list.len();
-    let subject = subject(
-        &record,
-        label.as_ref(),
-        raw_name.as_ref(),
-        compound,
-        members.iter().collect(),
-        complete,
-        cx,
-    );
-    context_bad |= cx.list.len() != before_subject;
-    let membership = membership(allele, exact, context_bad, &record, cx);
+    let membership = membership(allele, exact, context_bad, &profile.record, cx);
     let attached = membership != CivicMembership::Candidate;
     let (mut evidence_page, mut assertion_page) =
         claim_pages(&raw.evidence_items, &raw.assertions, query, id, attached)?;
@@ -160,9 +138,9 @@ fn map(
         let (claims, evidence_returned) = claims(
             query.evidence_filter(),
             (raw.evidence_items.nodes, raw.assertions.nodes),
-            subject.as_ref(),
+            profile.subject.as_ref(),
             context_bad,
-            &record.id,
+            &profile.record.id,
             cx,
             refusals,
         );
@@ -171,13 +149,8 @@ fn map(
         assertion_page.returned = statements.len() as u32 - evidence_returned;
     }
     Ok(Some(CivicProfile {
-        record,
-        label,
-        raw_name,
-        subject,
-        compound,
+        profile,
         membership,
-        members: members.into(),
         evidence_count: raw.evidence_items.total_count,
         assertion_count: raw.assertions.total_count,
         statements: statements.into(),
@@ -189,7 +162,7 @@ fn membership(
     allele: Option<&str>,
     exact: bool,
     context_bad: bool,
-    record: &SourceRecord,
+    record: &PublisherRecord,
     cx: &mut Problems,
 ) -> CivicMembership {
     if allele.is_none() {
@@ -203,25 +176,4 @@ fn membership(
         cx.required::<()>("molecular_profile.membership", None);
     }
     CivicMembership::Candidate
-}
-fn checked_members(
-    raw: Box<[raw::Member]>,
-    allele: Option<&str>,
-    cx: &mut Problems,
-    refusals: &mut crate::Refusal,
-) -> (Vec<CivicMember>, bool) {
-    let parent = cx.record.clone();
-    let mut members = Vec::new();
-    let mut exact = false;
-    for value in raw.into_vec() {
-        cx.record = parent.clone();
-        if let Some((member, caid)) = member(value, cx) {
-            exact |= caid.as_ref().is_some_and(|id| Some(id.as_str()) == allele);
-            members.push(member);
-        } else {
-            *refusals = crate::Refusal::Refused;
-        }
-    }
-    cx.record = parent;
-    (members, exact)
 }

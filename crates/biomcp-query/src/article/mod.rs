@@ -66,7 +66,7 @@ pub(crate) fn search(cx: &Ctx<'_>, query: &ArticleSearch) -> Outcome {
     out
 }
 /// Sentences kept out of the store and given back to this reply.
-type Held = Vec<(biomcp_types::ArticleKey, biomcp_types::ArticleSentence)>;
+type Held = Vec<(biodata::ArticleIdentity, biomcp_types::ArticleSentence)>;
 fn execute<'a>(
     cx: &Ctx<'a>,
     query: &ArticleSearch,

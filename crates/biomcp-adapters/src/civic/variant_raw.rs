@@ -1,3 +1,4 @@
+pub(super) use super::member_raw::{Member, id};
 use crate::{native_text::NativeText, raw::Field};
 use biodata::Text;
 use biomcp_fetch::{BadReply, Reply};
@@ -37,38 +38,6 @@ pub(super) struct Profile {
     pub variants: Option<Field<Vec<Field<Member>>>>,
     pub evidence_items: Connection<Evidence>,
     pub assertions: Connection<Assertion>,
-}
-#[derive(Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub(super) struct Member {
-    pub id: Option<Field<u64>>,
-    pub name: Option<Field<NativeText>>,
-    pub link: Option<Field<Text>>,
-    pub allele_registry_id: Option<Field<Text>>,
-    pub hgvs_descriptions: Option<Field<Vec<Field<Text>>>>,
-    pub feature: Option<Field<Feature>>,
-    pub iscn_name: Option<Field<Text>>,
-}
-#[derive(Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub(super) struct Feature {
-    pub id: Option<Field<u64>>,
-    pub name: Option<Field<NativeText>>,
-    pub feature_type: Option<Field<FeatureType>>,
-    pub feature_instance: Option<Field<FeatureInstance>>,
-}
-#[derive(Deserialize)]
-#[serde(rename_all = "SCREAMING_SNAKE_CASE")]
-pub(super) enum FeatureType {
-    Gene,
-    Fusion,
-    Factor,
-    Region,
-}
-#[derive(Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub(super) struct FeatureInstance {
-    pub ncit_id: Option<Field<Text>>,
 }
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -188,7 +157,4 @@ impl Reply for Profiles {
         }
         Ok(())
     }
-}
-pub(super) fn id(value: u64) -> bool {
-    value > 0 && value <= i32::MAX as u64
 }

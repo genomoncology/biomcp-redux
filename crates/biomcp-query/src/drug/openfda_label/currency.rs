@@ -72,7 +72,7 @@ fn set_version(leg: &Leg<'_>, id: &DrugId) -> Listing {
     match current(leg, Filter::Set(id)) {
         Ok(Some(rows)) => rows
             .first()
-            .map_or(Listing::Archived, |row| Listing::Active(row.spl_version)),
+            .map_or(Listing::Archived, |row| Listing::Active(row.spl_version())),
         Ok(None) | Err(_) => Listing::Unchecked,
     }
 }
@@ -204,8 +204,8 @@ impl PageChecks {
                 _ => None,
             })
             .flatten()
-            .find(|row| row.setid == *id)
-            .map(|row| row.spl_version)
+            .find(|row| row.setid() == id)
+            .map(|row| row.spl_version())
     }
 }
 
