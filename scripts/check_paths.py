@@ -1,7 +1,8 @@
 """Choose the checks a change needs from the paths it changed, by scripts/check-paths.json (1453).
 
 The handoff check and the landing gate (scripts/landing_gate.py) run only the stages these
-checks name, and only the case folders they name. The change is HEAD against its merge base
+checks name, and only the case folders they name: an adapter's (cases-using) or a family's
+(cases-for, 1481), each with the cases of the code that uses it. The change is HEAD against its merge base
 with origin/main (CHECK_PATHS_BASE overrides the ref), as changed-library-tests reads it. With
 no base, when HEAD is the base itself, as main is at release, or when no path differs from the
 base, everything runs; so does a change to a path no rule matches. The full suite ignores this file.
@@ -21,14 +22,23 @@ EVERYTHING = 'all'
 CASES = Path('tests/cases')
 REPLIES = Path('tests/replies')
 ADAPTERS = Path('crates/biomcp-adapters/src')
+QUERY = Path('crates/biomcp-query/src')
+TYPES = Path('crates/biomcp-types/src')
+# A public item at the top of a module file, and a crate root's re-export of a module's items.
+TOP_ITEM = re.compile(r'^pub(?:\([^)]*\))?\s+(?:(?:async|const|unsafe)\s+)*(?:struct|enum|fn|const|static|type|trait)\s+(\w+)',
+                      re.M)
+ROOT_USE = re.compile(r'^pub use (\w+)::(\{[^}]*\}|\*|\w+)', re.M)
 # Every Rust protocol trial in the case runner: no trial name but a YAML case's holds .yaml.
 PROTOCOL = '--skip=.yaml'
 REPLAY = re.compile(r'(?:^|[{,\s])"?replay"?\s*:\s*"?([^"\s,}]+)', re.M)
 
 
 @functools.lru_cache(maxsize=None)
-def pattern(glob):
-    """A rule path as a regular expression: ** any characters, * and ? within a folder, {name} one folder."""
+def pattern(glob, families=()):
+    """A rule path as a regular expression: ** any characters, * and ? within a folder, {name} one folder.
+
+    {family} matches only a module the map names in families, so a module no family owns matches no rule.
+    """
     parts = []
     for token in re.split(r'(\*\*|\*|\?|\{\w+\})', glob):
         if token == '**':
@@ -37,6 +47,8 @@ def pattern(glob):
             parts.append('[^/]*')
         elif token == '?':
             parts.append('[^/]')
+        elif token == '{family}':
+            parts.append('(?P<family>' + '|'.join(map(re.escape, families)) + ')')
         elif re.fullmatch(r'\{\w+\}', token):
             parts.append(f'(?P<{token[1:-1]}>[^/]+)')
         else:
@@ -47,11 +59,12 @@ def pattern(glob):
 def checks(paths, rules):
     """The checks the paths select, or None when one path matches no rule or a rule names all."""
     chosen = set()
+    families = tuple(sorted(rules.get('families', {})))
     for path in paths:
         matched = False
         for rule in rules['rules']:
             for glob in rule['paths']:
-                found = pattern(glob).fullmatch(path)
+                found = pattern(glob, families).fullmatch(path)
                 if found:
                     matched = True
                     for check in rule['checks']:
@@ -68,23 +81,46 @@ def replay_folders(replay):
     return '\n'.join(name for _, folders, _ in os.walk(REPLIES / replay) for name in folders)
 
 
-def folders_using(names):
-    """Top case folders holding a case that names one of the source names, in its text or its replay folders."""
-    word = re.compile('(?<![A-Za-z0-9_])(?:' + '|'.join(map(re.escape, names)) + ')(?![A-Za-z0-9_])')
+def case_folders(matches):
+    """Top case folders holding a file whose text matches."""
     found = set()
     for case in sorted(CASES.rglob('*')):
         parts = case.relative_to(CASES).parts
         if len(parts) < 2 or not case.is_file() or parts[0] in found:
             continue
-        text = case.read_text(errors='replace')
-        if word.search(text + '\n' + '\n'.join(replay_folders(name) for name in REPLAY.findall(text))):
+        if matches(case.read_text(errors='replace')):
             found.add(parts[0])
     return found
+
+
+def folders_using(names):
+    """Top case folders holding a case that names one of the source names, in its text or its replay folders."""
+    word = re.compile('(?<![A-Za-z0-9_])(?:' + '|'.join(map(re.escape, names)) + ')(?![A-Za-z0-9_])')
+    return case_folders(lambda text: word.search(
+        text + '\n' + '\n'.join(replay_folders(name) for name in REPLAY.findall(text))))
+
+
+def folders_naming(commands):
+    """Top case folders holding a case that names one of the commands as a list item or a value.
+
+    As in run: [search, adverse-event, x], "name": "adverse_event" or a block list item, but not
+    a word in prose ("therapeutic, diagnostic and prognostic"), a path (replay: diagnostic/x) or
+    part of a longer word (fda-adverse-event-monitoring).
+    """
+    word = re.compile(r'(?:^|[\[,"\'\s])(?:' + '|'.join(map(re.escape, commands)) + r')(?=["\']?[ \t]*(?:[,\]}]|$))',
+                      re.M)
+    return case_folders(word.search)
 
 
 @functools.lru_cache(maxsize=None)
 def adapter_text(folder):
     return '\n'.join(path.read_text(errors='replace') for path in sorted((ADAPTERS / folder).rglob('*.rs')))
+
+
+def adapter_folders(rules):
+    """The adapter folders of one source each; shared modules, whose change runs everything, are left out."""
+    folders = sorted(path.name for path in ADAPTERS.iterdir() if path.is_dir()) if ADAPTERS.is_dir() else []
+    return [name for name in folders if checks([f'{ADAPTERS.as_posix()}/{name}/mod.rs'], rules) is not None]
 
 
 def users(adapter, rules):
@@ -94,8 +130,7 @@ def users(adapter, rules):
     calls clinvar's. Shared modules, whose change runs everything, are left out: the cases they
     serve fetch from, and so name, the sources they call.
     """
-    folders = sorted(path.name for path in ADAPTERS.iterdir() if path.is_dir()) if ADAPTERS.is_dir() else []
-    folders = [name for name in folders if checks([f'{ADAPTERS.as_posix()}/{name}/mod.rs'], rules) is not None]
+    folders = adapter_folders(rules)
     found, pending = {adapter}, [adapter]
     while pending:
         calls = re.compile(rf'\b(?:crate|super)::{re.escape(pending.pop())}\b')
@@ -104,6 +139,92 @@ def users(adapter, rules):
                 found.add(name)
                 pending.append(name)
     return found
+
+
+def adapter_cases(adapter, rules):
+    """The case folders that name the adapter's source or the source of an adapter that calls its code."""
+    names = [name for user in sorted(users(adapter, rules))
+             for name in rules.get('sourceNames', {}).get(user, []) + [user, user.replace('_', '-')]]
+    return folders_using(names)
+
+
+def module_files(module, roots=(QUERY, TYPES)):
+    for root in roots:
+        if (root / f'{module}.rs').is_file():
+            yield root / f'{module}.rs'
+        yield from sorted((root / module).rglob('*.rs'))
+
+
+@functools.lru_cache(maxsize=None)
+def family_text(family):
+    return '\n'.join(path.read_text(errors='replace') for path in module_files(family))
+
+
+@functools.lru_cache(maxsize=None)
+def family_reference(family):
+    """Code that names the family's module, or an item a crate root re-exports from it.
+
+    The types crate keeps family modules private and re-exports their items at its root, so other
+    code names biomcp_types::AdverseEventSearch, not the module. An exported name with a capital
+    letter matches alone; a lower-case one, such as a function, only after a crate path, so a
+    function of the same name elsewhere is not a use.
+    """
+    exported = set()
+    for root in (QUERY, TYPES):
+        lib = root / 'lib.rs'
+        for module, items in ROOT_USE.findall(lib.read_text(errors='replace') if lib.is_file() else ''):
+            if module != family:
+                continue
+            if items == '*':
+                exported.update(TOP_ITEM.findall('\n'.join(path.read_text(errors='replace')
+                                                           for path in module_files(family, (root,)))))
+            else:
+                exported.update(item.split(' as ')[-1].split('::')[-1].strip()
+                                for item in items.strip('{}').split(',') if item.strip())
+    exported.discard('self')
+    names = '|'.join(map(re.escape, [family, *sorted(exported)]))
+    reference = rf'\b(?:crate|super|biomcp_query|biomcp_types)::(?:\{{(?:[^;]*?[{{,\s])?)?(?:{names})\b'
+    bare = [name for name in sorted(exported) if name != name.lower()]
+    if bare:
+        reference += r'|\b(?:' + '|'.join(map(re.escape, bare)) + r')\b'
+    return re.compile(reference)
+
+
+def family_users(family, rules):
+    """(families, adapters): the family and every family or adapter whose code uses its code, directly or not.
+
+    A family's query module and its types are one family, as adverse_event is in both crates.
+    Diagnostic builds an adverse-event search, so a change to adverse-event types can break
+    diagnostic's cases. Shared modules, whose change runs everything, are not followed.
+    """
+    found, adapters, pending = {family}, set(), [family]
+    sources = adapter_folders(rules)
+    while pending:
+        reference = family_reference(pending.pop())
+        for name in rules['families']:
+            if name not in found and reference.search(family_text(name)):
+                found.add(name)
+                pending.append(name)
+        adapters.update(name for name in sources if reference.search(adapter_text(name)))
+    return found, adapters
+
+
+def family_cases(family, rules):
+    """The case folders of the family's commands, and of the families and adapters that use its code.
+
+    A command's cases are its own folder and every folder with a case that names it, as the CLI
+    word adverse-event or the MCP tool adverse_event. Empty when one adapter's source no case names.
+    """
+    families, adapters = family_users(family, rules)
+    commands = sorted({rules['families'][name] for name in families})
+    folders = {command for command in commands if (CASES / command).is_dir()}
+    folders |= folders_naming([form for command in commands for form in (command, command.replace('-', '_'))])
+    for adapter in sorted(adapters):
+        found = adapter_cases(adapter, rules)
+        if not found:
+            return set()
+        folders |= found
+    return folders
 
 
 def split(chosen, rules):
@@ -117,10 +238,8 @@ def split(chosen, rules):
         kind, _, value = check.partition(':')
         if kind == 'cases-in':
             filters.add(value)
-        elif kind == 'cases-using':
-            names = [name for adapter in sorted(users(value, rules))
-                     for name in rules.get('sourceNames', {}).get(adapter, []) + [adapter, adapter.replace('_', '-')]]
-            folders = folders_using(names)
+        elif kind in ('cases-using', 'cases-for'):
+            folders = (adapter_cases if kind == 'cases-using' else family_cases)(value, rules)
             filters |= folders
             every = every or not folders
         elif check == 'cases':

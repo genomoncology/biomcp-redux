@@ -74,8 +74,9 @@ class GateStages(unittest.TestCase):
             self.assertIn('gate stage=pre-job', result.stdout)
 
     def test_gate_runs_its_stages_in_order_and_stops_on_a_failing_stage(self):
-        landing = ['rights', 'audit', 'secrets', 'pre-job', 'first-read-check', 'workflow-lint', 'cases',
-                   'changed-tool-proofs', 'changed-library-tests', 'changed-schema-release-check', 'site-build']
+        landing = ['rights', 'audit', 'secrets', 'script-tests', 'pre-job', 'release-tests', 'first-read-check',
+                   'workflow-lint', 'cases', 'changed-tool-proofs', 'changed-library-tests',
+                   'changed-schema-release-check', 'site-build']
         full = ['audit', 'secrets-full', 'pre-job', 'mcp-interop', 'workflow-lint', 'docs-check',
                 'tensor-proto-check', 'library-tests', 'schema-release-check', 'tool-proofs', 'reach-check',
                 'site-build', 'coverage']
@@ -83,6 +84,7 @@ class GateStages(unittest.TestCase):
             tools = Path(temporary)
             make = tools / 'make'
             make.write_text('#!/bin/sh\nfor goal; do :; done\n'
+                            '[ "$goal" != script-tests ] || printf "script-tests make %s\\n" "$*"\n'
                             '[ "$goal" != "$FAIL_GOAL" ] || exit 7\n')
             make.chmod(0o755)
             # No base narrows the change, so every stage runs (1453).
@@ -100,6 +102,18 @@ class GateStages(unittest.TestCase):
                     expected = stages[:stages.index(failing) + 1] if failing in stages else stages
                     self.assertEqual(re.findall(r'gate stage=(\S+)', result.stdout), expected)
                     self.assertEqual(result.returncode, 7 if failing in stages else 0)
+                    if 'script-tests' in expected:
+                        # The script tests run gate commands of their own, outside landing mode (1481).
+                        self.assertIn('script-tests make --no-print-directory BIOMCP_LANDING_GATE= script-tests',
+                                      result.stdout)
+
+    def test_pre_job_leaves_the_script_and_release_tests_to_their_own_stages(self):
+        # Otherwise a landing would run them twice, or whatever its paths (1481).
+        recipe = re.search(r'^pre-job:\n((?:\t.*\n|ifeq.*\n|endif\n)+)', (ROOT / 'Makefile').read_text(), re.M)
+        self.assertIsNotNone(recipe)
+        self.assertIn('check-cheap', recipe.group(1))
+        self.assertNotIn('script-tests', recipe.group(1))
+        self.assertNotIn('release-tests', recipe.group(1))
 
     def test_release_qualification_names_the_full_suite_stages_and_live_runs(self):
         """The release checklist lists the suite's stages and the runs the suite leaves out (1415)."""

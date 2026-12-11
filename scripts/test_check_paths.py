@@ -4,6 +4,7 @@ import io
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 import sys
 import tempfile
@@ -19,6 +20,13 @@ HANDOFF = (*landing_gate.HANDOFF_PRECHECKS, *(stage for stage, at in landing_gat
 LANDING = tuple(stage for stage, _ in landing_gate.LANDING)
 
 
+def fresh():
+    """Forget what earlier tests read, since each test reads its own tree."""
+    for cached in (check_paths.replay_folders, check_paths.adapter_text, check_paths.family_text,
+                   check_paths.family_reference):
+        cached.cache_clear()
+
+
 def quiet(function, *args):
     with contextlib.redirect_stdout(io.StringIO()):
         return function(*args)
@@ -32,7 +40,7 @@ class Rules(unittest.TestCase):
         for rule in RULES['rules']:
             for check in rule['checks']:
                 kind = check.partition(':')[0]
-                self.assertTrue(check in known or check in RULES['groups'] or kind in ('cases-in', 'cases-using'),
+                self.assertTrue(check in known or check in RULES['groups'] or kind in ('cases-in', 'cases-using', 'cases-for'),
                                 f"{rule['why']}: unknown check {check}")
 
     def test_a_path_no_rule_matches_runs_everything(self):
@@ -53,6 +61,75 @@ class Rules(unittest.TestCase):
                      'sdlc/planning/upgrade.md', 'crates/biomcp-adapters/src/hpa/decl.rs'):
             self.assertIn('site-build', check_paths.checks([path], RULES), path)
 
+    def test_a_family_module_runs_its_cases_and_modules_no_family_owns_run_everything(self):
+        def checks(path):
+            return check_paths.checks([path], RULES)
+        for path in ('crates/biomcp-query/src/adverse_event.rs', 'crates/biomcp-query/src/adverse_event/oversize.rs',
+                     'crates/biomcp-types/src/adverse_event/query.rs',
+                     'crates/biomcp/tests/runner/faers_search.rs', 'crates/biomcp/tests/runner/faers_search/oversize.rs',
+                     'crates/biomcp/tests/runner/maude_budget.rs', 'crates/biomcp/tests/runner/faers_names/drugs.rs'):
+            chosen = checks(path)
+            self.assertLessEqual({*RULES['groups']['rust'], 'cases-for:adverse_event'}, chosen, path)
+            self.assertNotIn('cases', chosen, path)
+        # MAUDE reports are their own module, read by the adverse-event command.
+        self.assertIn('cases-for:adverse_event_maude', checks('crates/biomcp-query/src/adverse_event_maude/rows.rs'))
+        self.assertEqual(RULES['families']['adverse_event_maude'], 'adverse-event')
+        self.assertIn('cases-for:cell_line', checks('crates/biomcp-types/src/cell_line/mod.rs'))
+        self.assertIn('cases-for:drug', checks('crates/biomcp/tests/runner/drug_label/names.rs'))
+        self.assertIn('cases-for:variant', checks('crates/biomcp/tests/runner/variant_population_ids.rs'))
+        self.assertIn('cases-for:trial', checks('crates/biomcp/tests/runner/nci/get.rs'))
+        # Modules every family shares, family files in shared folders and modules no family is named for.
+        for path in ('crates/biomcp-query/src/run.rs', 'crates/biomcp-query/src/context.rs',
+                     'crates/biomcp-query/src/store/pool.rs', 'crates/biomcp-query/src/nci_search.rs',
+                     'crates/biomcp-query/src/new_module.rs', 'crates/biomcp-types/src/query/trial.rs',
+                     'crates/biomcp-types/src/response/gene.rs', 'crates/biomcp/tests/runner/mod.rs',
+                     'crates/biomcp/tests/runner/case_main.rs', 'crates/biomcp/tests/runner/typed_dispatch.rs',
+                     'crates/biomcp/tests/runner/oncokb.rs', 'crates/biomcp/tests/runner/vaers.rs',
+                     'crates/biomcp/tests/runner/pathway_budgets.rs', 'crates/biomcp/src/save/trial.rs'):
+            self.assertIsNone(checks(path), path)
+
+    def test_the_family_map_names_each_command_and_a_module_that_exists(self):
+        table = (ROOT / 'crates/biomcp-types/src/query/commands.rs').read_text()
+        commands = set(re.findall(r'^\s+"(?:get|search)", "([a-z-]+)", [A-Z]', table, re.M))
+        self.assertEqual(set(RULES['families'].values()), commands)
+        for module, command in RULES['families'].items():
+            self.assertTrue(module.startswith(command.replace('-', '_')), module)
+            self.assertTrue(any((ROOT / root / module).is_dir() or (ROOT / root / f'{module}.rs').is_file()
+                                for root in (check_paths.QUERY, check_paths.TYPES)), module)
+
+    def test_the_code_running_a_yaml_case_uses_no_runner_module_a_family_owns(self):
+        # So a family's runner module can break only trials, which every narrowed run runs; a module
+        # this code reaches runs everything. The trace follows whole modules, from what the runner's
+        # mod.rs uses outside the functions that list trials.
+        runner = ROOT / 'crates/biomcp/tests/runner'
+        modules = {path.stem for path in runner.glob('*.rs')} | {path.name for path in runner.iterdir() if path.is_dir()}
+        owned = {path.stem for path in runner.glob('*.rs')
+                 if check_paths.checks([path.relative_to(ROOT).as_posix()], RULES) is not None}
+        self.assertGreater(len(owned), 50)
+
+        def text(module):
+            files = [runner / f'{module}.rs'] if (runner / f'{module}.rs').is_file() else []
+            return '\n'.join(path.read_text() for path in [*files, *sorted((runner / module).rglob('*.rs'))])
+
+        def named(code):
+            found = set(re.findall(r'\b(?:super|runner)::(\w+)', code))
+            for group in re.findall(r'\b(?:super|runner)::\{([^;]*)\}', code):
+                found |= set(re.findall(r'(?:^|[{,])\s*(\w+)', group))
+            return found & modules
+
+        main = re.sub(r'^.*\bmod \w+;.*$', '', (runner / 'mod.rs').read_text(), flags=re.M)
+        main = re.sub(r'^( *)(?:pub(?:\([^)]*\))? )?fn \w*trials\b.*?^\1\}$', '', main, flags=re.M | re.S)
+        pending = [*(set(re.findall(r'\b(\w+)::', main)) & modules), 'case_main']
+        self.assertLessEqual({'case_data', 'sequence'}, set(pending))
+        reached = set()
+        while pending:
+            module = pending.pop()
+            if module not in reached:
+                reached.add(module)
+                pending.extend(named(text(module)) - reached)
+        self.assertIn('execution', reached)
+        self.assertEqual(reached & owned, set())
+
     def test_one_adapter_runs_its_cases_the_lints_and_the_guards(self):
         chosen = check_paths.checks(['crates/biomcp-adapters/src/hpa/map.rs'], RULES)
         self.assertLessEqual({*RULES['groups']['rust'], 'cases-using:hpa', 'site-build'}, chosen)
@@ -70,7 +147,8 @@ class Cases(unittest.TestCase):
         self.addCleanup(temporary.cleanup)
         self.addCleanup(os.chdir, os.getcwd())
         os.chdir(temporary.name)
-        check_paths.replay_folders.cache_clear()
+        fresh()
+        self.addCleanup(fresh)
         files = {
             'tests/cases/gene/hpa.yaml': '{"steps": [{"run": ["get", "gene", "BRAF", "--source", "hpa"]}]}',
             'tests/cases/gene/replayed.yaml': 'replay: gene/main\nsteps: []\n',
@@ -116,10 +194,69 @@ class Cases(unittest.TestCase):
         self.assertEqual(check_paths.users('myvariant', RULES), {'myvariant'})
 
 
+class Families(unittest.TestCase):
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.addCleanup(os.chdir, os.getcwd())
+        os.chdir(temporary.name)
+        fresh()
+        self.addCleanup(fresh)
+        files = {
+            'crates/biomcp-types/src/lib.rs': 'mod adverse_event;\npub use adverse_event::{\n    AdverseEventSearch,\n    ReportUnit,\n};\n'
+                                              'mod pgx;\npub use pgx::*;\n',
+            'crates/biomcp-types/src/adverse_event/query.rs': 'pub struct AdverseEventSearch;\npub enum ReportUnit {}\n',
+            'crates/biomcp-types/src/pgx/mod.rs': 'pub struct PgxCard;\npub fn pgx_words() {}\n',
+            'crates/biomcp-query/src/lib.rs': 'pub mod adverse_event;\nmod drug;\nmod gene;\n',
+            'crates/biomcp-query/src/adverse_event.rs': 'pub fn search() {}\n',
+            # Diagnostic builds an adverse-event search, through the name the types crate exports.
+            'crates/biomcp-query/src/diagnostic/recall.rs': 'biomcp_types::AdverseEventSearch::maude_product();\n',
+            # Drug calls gene's code through a grouped path; trial uses an item pgx exports by glob.
+            'crates/biomcp-query/src/drug.rs': 'use crate::{\n    gene::named,\n    status,\n};\n',
+            'crates/biomcp-query/src/gene.rs': 'pub fn named() {}\n',
+            # Protein names gene first in a one-line group, as rustfmt writes a short one.
+            'crates/biomcp-query/src/protein.rs': 'use crate::{gene::named, status};\n',
+            'crates/biomcp-query/src/trial.rs': 'let card = PgxCard;\n',
+            # A function of the same lower-case name is not a use of pgx's.
+            'crates/biomcp-query/src/variant.rs': 'pub fn pgx_words() {}\n',
+            'crates/biomcp-adapters/src/faers/mod.rs': 'fn unit() -> biomcp_types::ReportUnit {}\n',
+            # A shared adapter module runs everything when it changes, so it adds no cases of its own here.
+            'crates/biomcp-adapters/src/adverse_event_sources/mod.rs': 'use biomcp_types::AdverseEventSearch;\n',
+            'tests/cases/adverse-event/a.yaml': 'steps: [{run: [search, adverse-event, x]}]\n',
+            'tests/cases/diagnostic/d.yaml': '{"steps": [{"run": ["get", "diagnostic", "P1"]}]}',
+            'tests/cases/mcp/typed.yaml': '{"steps": [{"mcp": {"name": "adverse_event"}}]}',
+            'tests/cases/reach/faers.yaml': '{"steps": [{"run": ["search", "x", "--source", "faers"]}]}',
+            # The command's name inside a longer hyphenated word is not the command.
+            'tests/cases/drug/url.yaml': '{"expect": {"/url": "https://example.org/fda-adverse-event-monitoring"}}',
+            'tests/cases/gene/g.yaml': '{"steps": [{"run": ["get", "gene", "BRAF"]}]}',
+            'tests/cases/trial/t.yaml': '{"steps": [{"run": ["search", "trial", "-c", "x"]}]}',
+            'tests/cases/pgx/p.yaml': '{"steps": [{"run": ["get", "pgx", "x"]}]}',
+        }
+        for name, text in files.items():
+            Path(name).parent.mkdir(parents=True, exist_ok=True)
+            Path(name).write_text(text)
+
+    def test_a_family_selects_the_families_and_adapters_whose_code_uses_it(self):
+        self.assertEqual(check_paths.family_users('adverse_event', RULES), ({'adverse_event', 'diagnostic'}, {'faers'}))
+        self.assertEqual(check_paths.family_users('gene', RULES), ({'gene', 'drug', 'protein'}, set()))
+        self.assertEqual(check_paths.family_users('pgx', RULES), ({'pgx', 'trial'}, set()))
+        self.assertEqual(check_paths.family_users('variant', RULES), ({'variant'}, set()))
+
+    def test_a_family_runs_its_folder_and_the_folders_whose_cases_name_its_commands(self):
+        protocol = check_paths.PROTOCOL
+        self.assertEqual(check_paths.split({'cases-for:adverse_event'}, RULES),
+                         ({'cases'}, ['/adverse-event/', '/diagnostic/', '/mcp/', '/reach/', protocol]))
+        self.assertEqual(check_paths.split({'cases-for:gene', 'fmt'}, RULES),
+                         ({'cases', 'fmt'}, ['/drug/', '/gene/', protocol]))
+        # A command no case names, of a family no other family uses, cannot be narrowed.
+        self.assertEqual(check_paths.split({'cases-for:grant'}, RULES), ({'cases'}, None))
+
+
 class Stages(unittest.TestCase):
     def setUp(self):
         self.addCleanup(os.chdir, os.getcwd())
         os.chdir(ROOT)
+        fresh()
 
     def test_everything_runs_when_no_path_narrows(self):
         self.assertEqual([stage for stage, _ in landing_gate.chosen(LANDING, True, None, None)], list(LANDING))
@@ -138,9 +275,10 @@ class Stages(unittest.TestCase):
                          ['docs-text-check', 'docs-tests', 'rights', 'audit', 'secrets', 'first-read-check'])
         self.assertEqual([stage for stage, _ in run(['site/src/data/source-cautions.md'], HANDOFF, False)],
                          ['docs-text-check', 'docs-tests', 'secrets', 'site-build'])
-        # A ratchet input at landing runs pre-job, which holds the ratchets and the docs check.
+        # A ratchet input at landing runs pre-job, which holds the ratchets and the docs check;
+        # the docs tests run on their own, since the script tests no longer run in pre-job (1481).
         self.assertEqual([stage for stage, _ in run(['sdlc/planning/architecture.md'], LANDING, True)],
-                         ['rights', 'audit', 'secrets', 'pre-job', 'site-build'])
+                         ['docs-tests', 'rights', 'audit', 'secrets', 'pre-job', 'site-build'])
         adapter = dict(run(['crates/biomcp-adapters/src/civic/mod.rs'], HANDOFF, False))
         self.assertEqual(list(adapter), ['docs-text-check', 'fmt', 'ratchets', 'lint-workspace', 'lint-tools', 'secrets',
                                          'cases', 'changed-tool-proofs', 'changed-library-tests', 'site-build'])
@@ -148,8 +286,44 @@ class Stages(unittest.TestCase):
         self.assertRegex(adapter['cases'][0], r'^CASE_FILTERS=(/[\w-]+/ )+--skip=\.yaml$')
         self.assertIn('/variant/', adapter['cases'][0])
         landing = [stage for stage, _ in run(['crates/biomcp-adapters/src/civic/mod.rs'], LANDING, True)]
-        self.assertEqual(landing, [*LANDING[:LANDING.index('cases') + 1], 'reach-check',
-                                   *LANDING[LANDING.index('cases') + 1:]])
+        narrowed = [stage for stage in LANDING if stage not in ('script-tests', 'release-tests')]
+        self.assertEqual(landing, [*narrowed[:narrowed.index('cases') + 1], 'reach-check',
+                                   *narrowed[narrowed.index('cases') + 1:]])
+
+    def test_one_family_landing_runs_that_familys_cases_and_no_script_or_release_tests(self):
+        # The eight paths 1475 changed; its landing gate ran every case, script test and release test (1481).
+        paths = ['crates/biomcp-query/src/adverse_event.rs', 'crates/biomcp-query/src/adverse_event/oversize.rs',
+                 'crates/biomcp-types/src/adverse_event/query.rs', 'crates/biomcp/tests/runner/faers_search.rs',
+                 'crates/biomcp/tests/runner/faers_search/oversize.rs',
+                 'sdlc/tickets/1475-faers-adalimumab-suspect-search-never-fails-without-a-cause.md',
+                 'site/src/content/docs/sources/faers.mdx', 'site/src/data/source-cautions.md']
+        stages, filters = quiet(check_paths.select, paths)
+        self.assertEqual(stages, {*RULES['groups']['rust'], 'cases', 'site-build', 'docs-tests'})
+        self.assertIn('/adverse-event/', filters)
+        self.assertEqual(filters[-1], check_paths.PROTOCOL)
+        for other in ('/article/', '/gene/', '/pathway/', '/protein/', '/study/', '/trial/'):
+            self.assertNotIn(other, filters)
+        self.assertEqual([stage for stage, _ in landing_gate.chosen(LANDING, True, stages, filters)],
+                         ['docs-tests', 'rights', 'audit', 'secrets', 'pre-job', 'first-read-check', 'workflow-lint',
+                          'cases', 'changed-tool-proofs', 'changed-library-tests', 'changed-schema-release-check',
+                          'site-build'])
+
+    def test_script_and_release_tests_run_only_for_the_inputs_they_check(self):
+        def landing(*paths):
+            stages, filters = quiet(check_paths.select, list(paths))
+            return [stage for stage, _ in landing_gate.chosen(LANDING, True, stages, filters)]
+        for path in ('scripts/check_paths.py', 'scripts/test_trials.py', 'Makefile', 'sdlc/relay.json',
+                     'release/gate.py', 'Cargo.toml'):
+            self.assertLessEqual({'script-tests', 'release-tests'}, set(landing(path)), path)
+        for path in ('crates/biomcp-adapters/src/civic/mod.rs', 'crates/biomcp-query/src/drug/who.rs',
+                     'docs/cautions.md', 'site/src/data/source-cautions.md', 'tests/cases/gene/braf.yaml'):
+            self.assertEqual({'script-tests', 'release-tests'} & set(landing(path)), set(), path)
+        # The release gate copies the planning page and the Purple Book seed into its fixtures, and the
+        # release notices quote the common-word list's license, so the release tests read all three.
+        for path in ('sdlc/planning/slices/gene.md', 'crates/biomcp-adapters/src/purple_book/seed.csv',
+                     'crates/biomcp-query/src/drug/common_words.rs'):
+            self.assertIn('release-tests', landing(path), path)
+            self.assertNotIn('script-tests', landing(path), path)
 
 
 class Branch(unittest.TestCase):

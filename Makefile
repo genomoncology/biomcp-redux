@@ -43,14 +43,12 @@ full-suite:
 	+$(PYTHON) scripts/landing_gate.py --full
 
 # Keep these sequential even when the caller uses make -j.
+# The landing gate runs script-tests and release-tests as stages of their own, chosen by the
+# change's paths (1481); the full suite's docs-check runs both.
 .PHONY: pre-job check-cheap proof tool-proofs changed-tool-proofs gate-stage-check
 pre-job:
-ifeq ($(BIOMCP_LANDING_GATE),1)
-	+$(PYTHON) scripts/timed_stage.py script-tests $(MAKE) --no-print-directory BIOMCP_LANDING_GATE= script-tests
-endif
 	+$(MAKE) --no-print-directory check-cheap
 ifeq ($(BIOMCP_LANDING_GATE),1)
-	+$(PYTHON) scripts/timed_stage.py release-tests $(MAKE) --no-print-directory release-tests
 	+$(PYTHON) scripts/timed_stage.py mcp-interop $(MAKE) --no-print-directory mcp-interop
 endif
 
@@ -189,7 +187,8 @@ catalog-size: plain-cli-build
 
 # The docs and public-name check needs no build, so the handoff check and every landing run it,
 # whatever paths the change touched (1453). Docs-tests run the docs check on copies of the real docs,
-# and the path rule's own tests; pre-job runs both at landing, and changes to the docs run them at handoff.
+# and the path rule's own tests; script-tests and release-tests hold them at landing, and changes to
+# the docs run them on their own when those stages do not run (1481).
 .PHONY: docs-text-check docs-tests
 docs-text-check:
 	$(PYTHON) scripts/check_docs.py
@@ -216,7 +215,8 @@ endif
 	+$(MAKE) --no-print-directory script-tests
 	$(PYTHON) -m unittest release.test_checks.ReviewedPublicHistory release.test_checks.ReviewedSiblingHistory release.test_security
 
-# Run the same script checks in the landing gate and standalone docs check.
+# Run the same script checks in the landing gate and standalone docs check. The landing gate runs
+# them when the change's paths can break them (scripts/check-paths.json, 1481).
 .PHONY: script-tests
 script-tests:
 	$(PYTHON) scripts/test_docs.py

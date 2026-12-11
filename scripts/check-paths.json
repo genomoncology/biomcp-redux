@@ -5,14 +5,25 @@
     "The docs and public-name check (make docs-text-check) and secrets run for every change, rights and audit at every landing; [] means only those.",
     "docs-tests runs the docs check on copies of the real docs, and this file's own tests.",
     "In a pattern, ** matches any characters including /, * and ? match within one folder name, and {name} matches one folder name the rule's checks may use.",
-    "A check is a stage of scripts/landing_gate.py, a group below, cases-in:FOLDER (the cases under tests/cases/FOLDER/), or cases-using:ADAPTER",
+    "A check is a stage of scripts/landing_gate.py, a group below, cases-in:FOLDER (the cases under tests/cases/FOLDER/), cases-using:ADAPTER",
     "(the case folders whose cases or replay folders name the source of the adapter, or of an adapter folder that calls its code, or sourceNames below;",
-    "every case when none do). A run narrowed to case folders also runs every protocol trial.",
+    "every case when none do), or cases-for:FAMILY (1481): the case folders of the family's command and of every family or adapter whose code",
+    "uses the family's code, by module path or by an item a crate root re-exports from it; a command's folders are tests/cases/COMMAND and",
+    "every folder with a case that names the command. A run narrowed to case folders also runs every protocol trial.",
+    "families maps each query and types module a family owns to its command; {family} in a pattern matches only those modules,",
+    "so a module no family owns, such as run.rs or context.rs, matches no rule and runs everything.",
+    "The script tests and the release tests run only when every check runs or a rule names them (1481).",
     "The full suite, which the backstop runs on landed main, ignores this file and runs everything."
   ],
   "groups": {
     "rust": ["fmt", "ratchets", "lint-workspace", "lint-tools", "pre-job", "first-read-check", "workflow-lint",
              "changed-tool-proofs", "changed-library-tests", "changed-schema-release-check"]
+  },
+  "families": {
+    "adverse_event": "adverse-event", "adverse_event_maude": "adverse-event", "article": "article", "author": "author",
+    "biomarker": "biomarker", "cell_line": "cell-line", "diagnostic": "diagnostic", "disease": "disease", "drug": "drug",
+    "gene": "gene", "grant": "grant", "gwas": "gwas", "organization": "organization", "pathway": "pathway", "pgx": "pgx",
+    "phenotype": "phenotype", "protein": "protein", "study": "study", "trial": "trial", "variant": "variant"
   },
   "sourceNames": {
     "allele_registry": ["car"],
@@ -33,6 +44,12 @@
       "why": "Planning pages: the ratchets read the architecture page and the site builds the upgrade page",
       "paths": ["sdlc/planning/**"],
       "checks": ["ratchets", "site-build", "docs-tests"]
+    },
+    {
+      "why": "Release inputs in narrowed folders: the release gate copies the page and the seed into its fixtures, and the notices quote the word list's license",
+      "paths": ["sdlc/planning/slices/gene.md", "crates/biomcp-adapters/src/purple_book/seed.csv",
+                "crates/biomcp-query/src/drug/common_words.rs"],
+      "checks": ["release-tests"]
     },
     {
       "why": "Public docs: the docs check reads them, and at landing their example calls are checked against the program",
@@ -67,6 +84,61 @@
       "why": "The CIViC adapter also feeds the pinned CIViC reach floor",
       "paths": ["crates/biomcp-adapters/src/civic/**"],
       "checks": ["reach-check"]
+    },
+    {
+      "why": "One family's query and types modules: its and its users' cases, the lints, the crates' tests and the site (help, reply schemas)",
+      "paths": ["crates/biomcp-query/src/{family}.rs", "crates/biomcp-query/src/{family}/**",
+                "crates/biomcp-types/src/{family}.rs", "crates/biomcp-types/src/{family}/**"],
+      "checks": ["rust", "cases-for:{family}", "site-build"]
+    },
+    {
+      "why": "Runner modules named for a family hold trials, which every narrowed run runs; the docs tests check no YAML case code uses them",
+      "paths": ["crates/biomcp/tests/runner/{family}.rs", "crates/biomcp/tests/runner/{family}/**",
+                "crates/biomcp/tests/runner/{family}_*.rs", "crates/biomcp/tests/runner/{family}_*/**"],
+      "checks": ["rust", "cases-for:{family}", "docs-tests"]
+    },
+    {
+      "why": "Family-named runner modules YAML case code reaches: execution, research and configuration use them",
+      "paths": ["crates/biomcp/tests/runner/pathway_budgets.rs", "crates/biomcp/tests/runner/trial_get.rs",
+                "crates/biomcp/tests/runner/trial_get/**", "crates/biomcp/tests/runner/vaers.rs",
+                "crates/biomcp/tests/runner/vaers/**", "crates/biomcp/tests/runner/diagnostic_retirements.rs"],
+      "checks": ["all"]
+    },
+    {
+      "why": "Case runner modules named for FAERS and MAUDE, adverse-event sources",
+      "paths": ["crates/biomcp/tests/runner/faers_*.rs", "crates/biomcp/tests/runner/faers_*/**",
+                "crates/biomcp/tests/runner/maude.rs", "crates/biomcp/tests/runner/maude_*.rs"],
+      "checks": ["rust", "cases-for:adverse_event", "docs-tests"]
+    },
+    {
+      "why": "Case runner modules named for a source only the drug command reads: Purple Book products and label choice",
+      "paths": ["crates/biomcp/tests/runner/purple_book.rs", "crates/biomcp/tests/runner/label_priority.rs"],
+      "checks": ["rust", "cases-for:drug", "docs-tests"]
+    },
+    {
+      "why": "Case runner modules named for the HGNC bundle, which the gene command reads",
+      "paths": ["crates/biomcp/tests/runner/hgnc_sync.rs"],
+      "checks": ["rust", "cases-for:gene", "docs-tests"]
+    },
+    {
+      "why": "Case runner modules named for Orphadata's bundle, which the disease command reads",
+      "paths": ["crates/biomcp/tests/runner/orphadata_sync.rs"],
+      "checks": ["rust", "cases-for:disease", "docs-tests"]
+    },
+    {
+      "why": "Case runner modules named for WikiPathways, a pathway source",
+      "paths": ["crates/biomcp/tests/runner/wikipathways.rs", "crates/biomcp/tests/runner/wikipathways/**"],
+      "checks": ["rust", "cases-for:pathway", "docs-tests"]
+    },
+    {
+      "why": "Case runner modules named for NCI trials, a trial source",
+      "paths": ["crates/biomcp/tests/runner/nci.rs", "crates/biomcp/tests/runner/nci/**"],
+      "checks": ["rust", "cases-for:trial", "docs-tests"]
+    },
+    {
+      "why": "Case runner modules named for variant recurrence",
+      "paths": ["crates/biomcp/tests/runner/recurrence.rs", "crates/biomcp/tests/runner/recurrence/**"],
+      "checks": ["rust", "cases-for:variant", "docs-tests"]
     },
     {
       "why": "The adapter crate's own tests, which its library tests run",

@@ -6,7 +6,10 @@ import time
 import check_paths
 
 # Rights, audit and secrets take seconds and need no build, so they stop a bad
-# change before pre-job runs the script tests and compiles. The first-read check proves
+# change before the script tests run and pre-job compiles. The script tests and the release
+# tests are stages of their own, which run when every check runs or a path rule names them, so a
+# landing that changes neither the scripts nor the release inputs skips them; the full suite's
+# docs-check runs both (1481). The first-read check proves
 # the documented examples and first read against the debug binary. Changed-library-tests
 # runs the library tests of the crates the branch changed, so a ticket's own tests run (0914).
 # Changed-tool-proofs runs the tooling proofs the branch changed, so a broken proof fails the
@@ -22,7 +25,9 @@ LANDING = (
     ('rights', False),
     ('audit', False),
     ('secrets', True),
+    ('script-tests', False),
     ('pre-job', False),
+    ('release-tests', False),
     ('first-read-check', False),
     ('workflow-lint', False),
     ('cases', True),
@@ -37,11 +42,13 @@ FULL = ('audit', 'secrets-full', 'pre-job', 'mcp-interop', 'workflow-lint', 'doc
         'tensor-proto-check', 'library-tests', 'schema-release-check', 'tool-proofs', 'reach-check',
         'site-build', 'coverage')
 # Every change runs these, whatever its paths (1453). The docs and public-name check
-# runs inside pre-job at landing, so it runs on its own when pre-job does not; so do the
-# docs tests when the change's paths select them.
+# runs inside pre-job at landing, so it runs on its own when pre-job does not. The docs tests
+# run on their own when the change's paths select them, unless the script tests and the release
+# tests, which hold them, both run.
 ALWAYS = ('rights', 'audit', 'secrets')
 DOCS = 'docs-text-check'
 DOCS_TESTS = 'docs-tests'
+HOLD_DOCS_TESTS = {'script-tests', 'release-tests'}
 
 
 def chosen(listed, landing, stages, filters):
@@ -52,8 +59,8 @@ def chosen(listed, landing, stages, filters):
     prechecks = bool(stages & set(HANDOFF_PRECHECKS))
     run = [stage for stage in listed if stage in ALWAYS or stage in stages
            or (landing and stage == 'pre-job' and prechecks)]
-    if 'pre-job' not in run:
-        run[0:0] = [DOCS, *([DOCS_TESTS] if DOCS_TESTS in stages else [])]
+    docs_tests = [DOCS_TESTS] if DOCS_TESTS in stages and not HOLD_DOCS_TESTS <= set(run) else []
+    run[0:0] = [*([DOCS] if 'pre-job' not in run else []), *docs_tests]
     # The landing gate's cases target runs the reach check after every case; a narrowed run adds it on its own.
     if landing and filters is not None and 'reach-check' in stages and 'cases' in run:
         run.insert(run.index('cases') + 1, 'reach-check')
@@ -76,8 +83,10 @@ def main():
     status = 0
     try:
         for stage, arguments in stages:
-            # Coverage's prerequisites were timed above in this same run.
+            # Coverage's prerequisites were timed above in this same run. The script tests run gate
+            # commands of their own, which must not run in landing mode, as when pre-job ran them.
             options = ['-o', 'docs-check', '-o', 'library-tests'] if stage == 'coverage' else []
+            options += ['BIOMCP_LANDING_GATE='] if stage == 'script-tests' else []
             status = subprocess.run([sys.executable, 'scripts/timed_stage.py', stage,
                                      'make', '--no-print-directory', *options, *arguments, stage]).returncode
             if status:
