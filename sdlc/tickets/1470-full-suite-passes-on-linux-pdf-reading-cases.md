@@ -12,8 +12,8 @@ Backstop #2 on GitHub (run 48673542657, Linux, main at 00b2a8d) failed 56 cases 
 
 ## Starts from
 
-- Starts from: the failed log (`gh run view 48673542657 --repo genomoncology/biomcp-redux --log-failed`, around the `coverage` stage); `scripts/test_coverage.py`; how BioMCP reads a PDF (a child process? a sandbox? a bundled reader?) and how the coverage build finds or runs it; the case `fda-document-text/recorded-pdfs-read-the-same-in-child`.
-- First question, answered with one job on Blue (Linux), not under coverage: run the `fda-document-text` cases with the ordinary debug build. If they fail there, it is a Linux product bug; if they pass, it is the coverage harness.
+- Starts from: the failed log (`gh run view 48673542657 --log-failed`, around the `coverage` stage); `scripts/test_coverage.py`; how BioMCP reads a PDF (a child process? a sandbox? a bundled reader?) and how the coverage build finds or runs it; the case `fda-document-text/recorded-pdfs-read-the-same-in-child`.
+- First question, answered with one job on a Linux build host, not under coverage: run the `fda-document-text` cases with the ordinary debug build. If they fail there, it is a Linux product bug; if they pass, it is the coverage harness.
 
 ## Keeps
 
