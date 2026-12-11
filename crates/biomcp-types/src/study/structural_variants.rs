@@ -1,23 +1,7 @@
 use super::StudyGet;
-use crate::{PageInfo, ResponseBody, Text};
-use biodata::{NcbiGeneId, StudyId, StudyProfileId};
+use crate::{PageInfo, ResponseBody};
+use biodata::{NcbiGeneId, StudyId, StudyProfileId, StudyStructuralVariant};
 use serde::{Deserialize, Serialize};
-
-/// One source fusion or rearrangement observation.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
-pub struct StudyStructuralVariant {
-    /// Native sample ID within this study.
-    pub sample_id: Text,
-    /// Source symbol at the first site.
-    pub site1_hugo_symbol: Option<Text>,
-    /// Source symbol at the second site.
-    pub site2_hugo_symbol: Option<Text>,
-    /// Native variant class.
-    pub variant_class: Option<Text>,
-    /// Native event label.
-    pub event_info: Option<Text>,
-}
 
 /// Gene-filtered structural variant observations from one cBioPortal profile.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]

@@ -3,7 +3,9 @@ use super::{Records, SPEC};
 use crate::{mapped::Problems, raw::Field};
 use biodata::{NcbiGeneId, StudyId, StudyProfileId, StudySampleListId, Text};
 use biomcp_fetch::{Arg, BadReply, Freshness, Input, Leg, PathSegment, Read, Reply, RequestError};
-use biomcp_types::{Source, StudyGet, StudyMutation, StudySample};
+use super::super::mutation_rows::{Mutation, mutation};
+use biodata::{StudyMutation, StudySample};
+use biomcp_types::{Source, StudyGet};
 use serde::{Deserialize, Serialize};
 
 const MAX_ROWS: u64 = 10_000_000; // cBioPortal's documented maximum page size.
@@ -18,13 +20,6 @@ struct Sample {
 #[derive(Deserialize)]
 #[serde(transparent)]
 struct Samples(Vec<super::super::scope::Row<Sample, super::super::scope::Study>>);
-#[derive(Deserialize)]
-#[serde(rename_all = "camelCase")]
-struct Mutation {
-    sample_id: Text,
-    protein_change: Option<Field<Text>>,
-    mutation_type: Option<Field<Text>>,
-}
 #[derive(Deserialize)]
 #[serde(transparent)]
 struct Mutations(Vec<super::super::scope::Row<Mutation, super::super::scope::Mutation>>);
@@ -182,15 +177,7 @@ pub fn mutations(
         .value
         .0
         .into_iter()
-        .map(|r| {
-            let row = problems.field("sampleId", Some(r.value))?;
-            problems.record = Some(row.sample_id.clone());
-            Some(StudyMutation {
-                sample_id: row.sample_id,
-                protein_change: problems.field("proteinChange", row.protein_change),
-                mutation_type: problems.field("mutationType", row.mutation_type),
-            })
-        })
+        .map(|r| mutation(&mut problems, r.value))
         .collect();
     Ok((
         Records {

@@ -1,5 +1,5 @@
 use super::raw;
-use biodata::{CellLineEntryDates, CellLineWarning, Text};
+use biodata::{CellLineEntryDates, CellLineIdentity, CellLineWarning, Text};
 use biomcp_fetch::{BadReply, InputError, RequestError};
 use biomcp_types::{
     Capped, CellLineCard, CellLineHeader, CellLineInput, CellLineSection, CellLineSections, Status,
@@ -13,25 +13,40 @@ pub(super) fn capped<T>(rows: Vec<T>, limit: usize) -> Capped<T> {
 }
 // Every header/card request explicitly asks for species and diseases. A missing native
 // collection therefore means source omission, unlike unrequested xrefs or variations.
-pub(super) fn header(row: raw::Record) -> Result<CellLineHeader, RequestError> {
-    Ok(CellLineHeader {
-        accession: row
-            .accession()
-            .map_err(|_| biomcp_fetch::bad_reply(biomcp_types::Source::Cellosaurus, None))?
-            .clone(),
-        name: row.name().cloned(),
-        category: row.category,
-        species: capped(row.species_list.unwrap_or_default().0.into_vec(), 3),
-        diseases: capped(row.disease_list.unwrap_or_default().0.into_vec(), 3),
-        variations: None,
-    })
+/// The record's complete identity, or `None` when it lacks exactly one identifier name or a
+/// category, which `CellLineIdentity` requires; callers name the missing field and refuse the row.
+pub(super) fn identity(row: &mut raw::Record) -> Result<Option<CellLineIdentity>, BadReply> {
+    let accession = row.accession()?.clone();
+    let (Some(name), Some(category)) = (row.name().cloned(), row.category.clone()) else {
+        return Ok(None);
+    };
+    Ok(Some(CellLineIdentity {
+        accession,
+        name,
+        category,
+        species: row.species_list.take().unwrap_or_default().0,
+        diseases: row.disease_list.take().unwrap_or_default().0,
+        age: row.age.take(),
+        sex: row.sex.take(),
+    }))
 }
-pub(super) fn card(row: raw::Record) -> Result<CellLineCard, RequestError> {
+/// A search row's header, or `None` when its identity is incomplete.
+pub(super) fn header(mut row: raw::Record) -> Result<Option<CellLineHeader>, RequestError> {
+    Ok(identity(&mut row)
+        .map_err(|_| biomcp_fetch::bad_reply(biomcp_types::Source::Cellosaurus, None))?
+        .map(|identity| CellLineHeader {
+            identity,
+            variations: None,
+        }))
+}
+/// The selected card; an incomplete identity leaves it partial with no header.
+pub(super) fn card(mut row: raw::Record) -> Result<CellLineCard, RequestError> {
     let accession = row
         .accession()
         .map_err(|_| biomcp_fetch::bad_reply(biomcp_types::Source::Cellosaurus, None))?
         .clone();
-    let name = row.name().cloned();
+    let identity = identity(&mut row)
+        .map_err(|_| biomcp_fetch::bad_reply(biomcp_types::Source::Cellosaurus, None))?;
     let warnings = warnings(row.comment_list.as_deref().unwrap_or_default());
     let version = row
         .entry_version
@@ -40,13 +55,13 @@ pub(super) fn card(row: raw::Record) -> Result<CellLineCard, RequestError> {
         .map_err(|_| biomcp_fetch::bad_reply(biomcp_types::Source::Cellosaurus, None))?;
     Ok(CellLineCard {
         input: CellLineInput::Accession(accession.clone()),
-        status: Status::Complete,
-        header: Some(CellLineHeader {
-            accession: accession.clone(),
-            name,
-            category: row.category,
-            species: capped(row.species_list.unwrap_or_default().0.into_vec(), 3),
-            diseases: capped(row.disease_list.unwrap_or_default().0.into_vec(), 3),
+        status: if identity.is_some() {
+            Status::Complete
+        } else {
+            Status::Partial
+        },
+        header: identity.map(|identity| CellLineHeader {
+            identity,
             variations: None,
         }),
         candidates: Box::default(),
@@ -55,8 +70,6 @@ pub(super) fn card(row: raw::Record) -> Result<CellLineCard, RequestError> {
             updated: row.last_updated,
             version,
         }),
-        age: row.age,
-        sex: row.sex,
         warnings: Some(capped(warnings, 3)),
         url: Some(
             Text::new(&format!("https://www.cellosaurus.org/{accession}"))

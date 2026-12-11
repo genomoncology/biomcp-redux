@@ -34,12 +34,12 @@ BioMCP 1.0.0 prints one JSON object, the reply, for each command. Its `schema` f
 | [`biomcp.biomarker-page/5`](/reference/schemas/biomcp-biomarker-page-5/) | [`search biomarker`](/reference/commands/search-biomarker/) |
 | [`biomcp.biomarker-result/5`](/reference/schemas/biomcp-biomarker-result-5/) | [`get biomarker`](/reference/commands/get-biomarker/) |
 | [`biomcp.cell-line-assay-count/7`](/reference/schemas/biomcp-cell-line-assay-count-7/) | [`cell-line assay-count`](/reference/commands/cell-line-assay-count/) |
-| [`biomcp.cell-line-card/9`](/reference/schemas/biomcp-cell-line-card-9/) | [`get cell-line`](/reference/commands/get-cell-line/) |
+| [`biomcp.cell-line-card/10`](/reference/schemas/biomcp-cell-line-card-10/) | [`get cell-line`](/reference/commands/get-cell-line/) |
 | [`biomcp.cell-line-chembl/8`](/reference/schemas/biomcp-cell-line-chembl-8/) | [`get cell-line`](/reference/commands/get-cell-line/) |
-| [`biomcp.cell-line-filtered-page/2`](/reference/schemas/biomcp-cell-line-filtered-page-2/) | [`search cell-line`](/reference/commands/search-cell-line/) |
+| [`biomcp.cell-line-filtered-page/3`](/reference/schemas/biomcp-cell-line-filtered-page-3/) | [`search cell-line`](/reference/commands/search-cell-line/) |
 | [`biomcp.cell-line-identity/7`](/reference/schemas/biomcp-cell-line-identity-7/) | [`get cell-line`](/reference/commands/get-cell-line/) |
 | [`biomcp.cell-line-names/6`](/reference/schemas/biomcp-cell-line-names-6/) | [`get cell-line`](/reference/commands/get-cell-line/) |
-| [`biomcp.cell-line-page/8`](/reference/schemas/biomcp-cell-line-page-8/) | [`search cell-line`](/reference/commands/search-cell-line/) |
+| [`biomcp.cell-line-page/9`](/reference/schemas/biomcp-cell-line-page-9/) | [`search cell-line`](/reference/commands/search-cell-line/) |
 | [`biomcp.cell-line-variants/8`](/reference/schemas/biomcp-cell-line-variants-8/) | [`get cell-line`](/reference/commands/get-cell-line/) |
 | [`biomcp.cell-line-xrefs/7`](/reference/schemas/biomcp-cell-line-xrefs-7/) | [`get cell-line`](/reference/commands/get-cell-line/) |
 | [`biomcp.diagnostic-card/5`](/reference/schemas/biomcp-diagnostic-card-5/) | [`get diagnostic`](/reference/commands/get-diagnostic/) |
@@ -163,7 +163,7 @@ BioMCP 1.0.0 prints one JSON object, the reply, for each command. Its `schema` f
 | [`biomcp.variant-normalization/9`](/reference/schemas/biomcp-variant-normalization-9/) | [`variant normalize`](/reference/commands/variant-normalize/) |
 | [`biomcp.variant-page/17`](/reference/schemas/biomcp-variant-page-17/) | [`search variant`](/reference/commands/search-variant/) |
 | [`biomcp.variant-population/14`](/reference/schemas/biomcp-variant-population-14/) | [`variant population`](/reference/commands/variant-population/) |
-| [`biomcp.variant-recurrence/12`](/reference/schemas/biomcp-variant-recurrence-12/) | [`variant recurrence`](/reference/commands/variant-recurrence/) |
+| [`biomcp.variant-recurrence/13`](/reference/schemas/biomcp-variant-recurrence-13/) | [`variant recurrence`](/reference/commands/variant-recurrence/) |
 | [`biomcp.wikipathways-sync/5`](/reference/schemas/biomcp-wikipathways-sync-5/) | [`sync`](/reference/commands/sync/) |
 
 ## Next

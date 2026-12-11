@@ -1,18 +1,18 @@
 ---
-title: Reply of biomcp get cell-line (biomcp.cell-line-card/9)
+title: Reply of biomcp get cell-line (biomcp.cell-line-card/10)
 description: "The JSON reply BioMCP 1.0.0 prints for biomcp get cell-line: the
-  fields of schema biomcp.cell-line-card/9."
-goal: "Parse the biomcp.cell-line-card/9 reply: see what each field means."
+  fields of schema biomcp.cell-line-card/10."
+goal: "Parse the biomcp.cell-line-card/10 reply: see what each field means."
 reader: A developer or agent parsing BioMCP JSON
 sidebar:
-  label: biomcp.cell-line-card/9
+  label: biomcp.cell-line-card/10
 kind: reference
-verified: 2026-12-04
+verified: 2026-12-10
 ---
 
-BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp get cell-line`](/reference/commands/get-cell-line/) replies with `schema` set to `biomcp.cell-line-card/9`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
+BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp get cell-line`](/reference/commands/get-cell-line/) replies with `schema` set to `biomcp.cell-line-card/10`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
 
-`biomcp schema biomcp.cell-line-card/9` prints the full JSON Schema.
+`biomcp schema biomcp.cell-line-card/10` prints the full JSON Schema.
 
 ## Fields
 
@@ -26,26 +26,24 @@ One requested cell identity with explicit ambiguity and requested section states
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `age` | [Reply_Text](/reference/schemas/types/#reply_text) or null | [Native](/concepts/glossary/#native) age expression when supplied. Optional. |
 | `candidates` | list of [Reply_CellLineHeader](/reference/schemas/types/#reply_celllineheader) | Candidate identities without first-hit selection. Optional. |
 | `dates` | [Reply_CellLineEntryDates](#reply_celllineentrydates) or null | Selected entry dates and version, separate from release metadata. Optional. |
 | `fetched` | integer or null | Original retrieval seconds, distinct from entry and release dates. Optional. |
 | `header` | [Reply_CellLineHeader](/reference/schemas/types/#reply_celllineheader) or null | Selected verified identity only. Optional. |
 | `input` | [Reply_CellLineInput](/reference/schemas/types/#reply_celllineinput) | Exact original caller identity. |
 | `more` | list of [Reply_CellLineSection](/reference/schemas/types/#reply_celllinesection) | Supported disclosures not requested. Optional. |
-| `release` | [Reply_CellLineRelease](/reference/schemas/types/#reply_celllinerelease) or null | Independently fetched publisher release. Optional. |
+| `release` | [Reply_SourceRelease](/reference/schemas/types/#reply_sourcerelease) or null | Independently fetched publisher release. Optional. |
 | `sections` | [Reply_CellLineSections](#reply_celllinesections) | Only explicitly requested sections carry a state. |
-| `sex` | [Reply_CellLineSex](#reply_celllinesex) or null | Native sex label when supplied. Optional. |
 | `status` | [Reply_Status](/reference/schemas/types/#reply_status) | Resolved, absent, ambiguous or failed input outcome. |
 | `url` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Publisher URL for the selected identity. Optional. |
 | `warnings` | [Reply_Capped_CellLineWarning](#reply_capped_celllinewarning) or null | Selected card warnings, up to three whole rows; not a fetch state. Optional. |
 
 ### Other types in this reply
 
-9 more types appear only in this reply: [Reply_Capped_CellLineWarning](#reply_capped_celllinewarning), [Reply_CellLineEntryDates](#reply_celllineentrydates), [Reply_CellLineSections](#reply_celllinesections), [Reply_CellLineSex](#reply_celllinesex), [Reply_Section_CellLineChembl](#reply_section_celllinechembl), [Reply_Section_CellLineIdentityPage](#reply_section_celllineidentitypage), [Reply_Section_CellLineNames](#reply_section_celllinenames), [Reply_Section_CellLineVariants](#reply_section_celllinevariants), [Reply_Section_CellLineXrefs](#reply_section_celllinexrefs). Open the list below to read their fields.
+8 more types appear only in this reply: [Reply_Capped_CellLineWarning](#reply_capped_celllinewarning), [Reply_CellLineEntryDates](#reply_celllineentrydates), [Reply_CellLineSections](#reply_celllinesections), [Reply_Section_CellLineChembl](#reply_section_celllinechembl), [Reply_Section_CellLineIdentityPage](#reply_section_celllineidentitypage), [Reply_Section_CellLineNames](#reply_section_celllinenames), [Reply_Section_CellLineVariants](#reply_section_celllinevariants), [Reply_Section_CellLineXrefs](#reply_section_celllinexrefs). Open the list below to read their fields.
 
 <details>
-<summary>Fields of the 9 other types</summary>
+<summary>Fields of the 8 other types</summary>
 
 ### Reply_Capped_CellLineWarning
 
@@ -77,12 +75,6 @@ Requested sections carry explicit states; absent members were not requested.
 | `names` | [Reply_Section_CellLineNames](#reply_section_celllinenames) or null | Requested names section state. Optional. |
 | `variants` | [Reply_Section_CellLineVariants](#reply_section_celllinevariants) or null | Requested variants section state. Optional. |
 | `xrefs` | [Reply_Section_CellLineXrefs](#reply_section_celllinexrefs) or null | Requested xrefs section state. Optional. |
-
-### Reply_CellLineSex
-
-Native publisher vocabulary; new values are retained unchanged. Known values: Female; Male; Mixed sex; Sex ambiguous; Sex unspecified;
-
-Type: string.
 
 ### Reply_Section_CellLineChembl
 

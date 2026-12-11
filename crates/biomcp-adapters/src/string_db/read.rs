@@ -1,8 +1,11 @@
 //! Read every STRING partner of one protein at medium confidence or above.
+use super::convert::interaction;
 use super::raw::{HUMAN, Partners};
 use biodata::{Text, UniProtIsoform};
-use biomcp_fetch::{Arg, Freshness, Input, KeyUse, Leg, Read, RequestError, SourceSpec, Terms};
-use biomcp_types::{InteractionEvidence, ProteinInteraction, ProteinInteractions, Source, Use};
+use biomcp_fetch::{
+    Arg, BadReply, Freshness, Input, KeyUse, Leg, Read, RequestError, SourceSpec, Terms,
+};
+use biomcp_types::{ProteinInteractions, Source, Use};
 use std::time::Duration;
 /// STRING's versioned address, so replies stay stable until BioMCP moves to a new release.
 pub static SPEC: SourceSpec = SourceSpec {
@@ -22,15 +25,10 @@ pub static SPEC: SourceSpec = SourceSpec {
 };
 /// The STRING release served at `SPEC.base`.
 pub const VERSION: &str = "12.5";
-/// STRING's medium-confidence threshold, its own default.
-pub const REQUIRED_SCORE: u32 = 400;
 pub(crate) const PARTNERS: &str = "/api/json/interaction_partners";
 /// STRING asks API callers to name their tool.
 pub(crate) const CALLER: &str = "biomcp";
 
-fn channel(v: f64) -> Option<f64> {
-    (v > 0.0).then_some(v)
-}
 fn checked(s: &str) -> Result<Text, RequestError> {
     crate::mapped::text(s).map_err(|_| biomcp_fetch::bad_reply(Source::StringDb, Some(200)))
 }
@@ -49,7 +47,7 @@ pub fn partners(
     let args = [
         ("identifiers", Arg::Text(canonical)),
         ("species", Arg::Num(u64::from(HUMAN))),
-        ("required_score", Arg::Num(u64::from(REQUIRED_SCORE))),
+        ("required_score", Arg::Num(u64::from(super::REQUIRED_SCORE))),
         // limit=0 returned every partner when checked live on 2026-11-17 (WRN 313, TP53 2,396);
         // STRING's API documentation does not state it.
         ("limit", Arg::Num(0)),
@@ -67,26 +65,12 @@ pub fn partners(
     let string_id = checked(&first.string_id_a)?;
     let items = rows
         .iter()
-        .map(|r| {
-            Ok(ProteinInteraction {
-                name: checked(&r.preferred_name_b)?,
-                string_id: checked(&r.string_id_b)?,
-                score: r.score,
-                evidence: InteractionEvidence {
-                    experiments: channel(r.escore),
-                    databases: channel(r.dscore),
-                    textmining: channel(r.tscore),
-                    coexpression: channel(r.ascore),
-                    neighborhood: channel(r.nscore),
-                    fusion: channel(r.fscore),
-                    cooccurrence: channel(r.pscore),
-                },
-            })
-        })
-        .collect::<Result<Box<[_]>, RequestError>>()?;
+        .map(interaction)
+        .collect::<Result<Box<[_]>, BadReply>>()
+        .map_err(|_| biomcp_fetch::bad_reply(Source::StringDb, Some(200)))?;
     Ok(Some(ProteinInteractions {
         total: items.len() as u64,
-        min_score: f64::from(REQUIRED_SCORE) / 1000.0,
+        min_score: f64::from(super::REQUIRED_SCORE) / 1000.0,
         version: checked(VERSION)?,
         string_id,
         items,

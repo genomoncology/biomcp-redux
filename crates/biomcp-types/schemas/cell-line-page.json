@@ -43,28 +43,6 @@
       ],
       "type": "object"
     },
-    "Reply_Capped_CellLineXref": {
-      "description": "A bounded list with the total before its cap was applied.",
-      "properties": {
-        "items": {
-          "description": "References in stable source order.",
-          "items": {
-            "$ref": "#/$defs/Reply_CellLineXref"
-          },
-          "type": "array"
-        },
-        "total": {
-          "description": "Distinct references before capping.",
-          "format": "uint64",
-          "minimum": 0,
-          "type": "integer"
-        }
-      },
-      "required": [
-        "total"
-      ],
-      "type": "object"
-    },
     "Reply_CellLineGene": {
       "description": "Gene named in a variation entry, with a Cellosaurus-supplied HGNC identifier when available.",
       "properties": {
@@ -90,41 +68,55 @@
       "type": "object"
     },
     "Reply_CellLineHeader": {
-      "description": "Compact source identity with independently capped species and diseases.",
+      "description": "One source cell identity with its complete species and disease lists.",
       "properties": {
         "accession": {
           "$ref": "#/$defs/Reply_CellosaurusAccession",
-          "description": "Exact primary accession."
+          "description": "Primary source accession."
+        },
+        "age": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_Text"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Age at sampling as written, including any unit specified by Cellosaurus."
         },
         "category": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Reply_Text"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "Native category."
+          "$ref": "#/$defs/Reply_Text",
+          "description": "Category of cell line assigned by Cellosaurus."
         },
         "diseases": {
-          "$ref": "#/$defs/Reply_Capped_CellLineXref",
-          "description": "Up to three complete disease references and their independent total."
+          "description": "References to diseases associated with the cell line. Each database's accession is retained separately.",
+          "items": {
+            "$ref": "#/$defs/Reply_CellLineXref"
+          },
+          "type": "array"
         },
         "name": {
+          "$ref": "#/$defs/Reply_Text",
+          "description": "Recommended display name, never a join key."
+        },
+        "sex": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Reply_Text"
+              "$ref": "#/$defs/Reply_CellLineSex"
             },
             {
               "type": "null"
             }
           ],
-          "description": "Recommended display name."
+          "description": "Sex label recorded for the cell line's donor or source."
         },
         "species": {
-          "$ref": "#/$defs/Reply_Capped_CellLineXref",
-          "description": "Up to three complete species references and their native total."
+          "description": "Taxonomy references for the organisms from which the cell line was derived.",
+          "items": {
+            "$ref": "#/$defs/Reply_CellLineXref"
+          },
+          "type": "array"
         },
         "variations": {
           "anyOf": [
@@ -140,8 +132,8 @@
       },
       "required": [
         "accession",
-        "species",
-        "diseases"
+        "name",
+        "category"
       ],
       "type": "object"
     },
@@ -168,7 +160,7 @@
         "release": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Reply_CellLineRelease"
+              "$ref": "#/$defs/Reply_SourceRelease"
             },
             {
               "type": "null"
@@ -253,34 +245,6 @@
       ],
       "type": "object"
     },
-    "Reply_CellLineRelease": {
-      "description": "Publisher release identity, fetched independently from record data.",
-      "properties": {
-        "updated": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Reply_PartialDate"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "Native release update date."
-        },
-        "version": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Reply_Text"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "Native release version."
-        }
-      },
-      "type": "object"
-    },
     "Reply_CellLineSearch": {
       "description": "One literal cell line search, with native order and no total claim.",
       "properties": {
@@ -309,6 +273,10 @@
         "query"
       ],
       "type": "object"
+    },
+    "Reply_CellLineSex": {
+      "description": "Native publisher vocabulary; new values are retained unchanged. Known values: Female; Male; Mixed sex; Sex ambiguous; Sex unspecified; ",
+      "type": "string"
     },
     "Reply_CellLineVariation": {
       "description": "One Cellosaurus variation description with its qualifiers and supporting references.",
@@ -1300,6 +1268,34 @@
       ],
       "type": "object"
     },
+    "Reply_SourceRelease": {
+      "description": "A publisher's database release number and date, apart from record data and retrieval time.",
+      "properties": {
+        "updated": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_PartialDate"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Date the publisher released that database version."
+        },
+        "version": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_Text"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Publisher's database release number, such as 50.0."
+        }
+      },
+      "type": "object"
+    },
     "Reply_SourceState": {
       "description": "State of a source actually asked by the command.",
       "enum": [
@@ -1383,7 +1379,7 @@
       "type": "string"
     }
   },
-  "$id": "biomcp.cell-line-page/8",
+  "$id": "biomcp.cell-line-page/9",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "description": "One versioned command response; schema identity comes only from its body type.\nJSON readers ignore unknown fields and unknown growable enum values within a major.",
   "properties": {
@@ -1460,7 +1456,7 @@
       "description": "Answer when available."
     },
     "schema": {
-      "const": "biomcp.cell-line-page/8",
+      "const": "biomcp.cell-line-page/9",
       "type": "string"
     },
     "sources": {

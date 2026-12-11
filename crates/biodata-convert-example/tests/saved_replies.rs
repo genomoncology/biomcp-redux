@@ -1,8 +1,9 @@
 //! A program that is not BioMCP turns a saved source reply into its BioData record by calling one
 //! public function, with no network and no BioMCP settings.
 use biomcp_adapters::{
-    ctgov, faers, fda_510k, fda_cdx, fda_device_recall, fda_pma, gnomad, gtr, gwas, hpa, maude,
-    mydisease, nci, ols, orphadata, pubmed, reactome, seer, vaers,
+    cbioportal, cellosaurus, chembl, ctgov, faers, fda_510k, fda_cdx, fda_device_recall, fda_pma,
+    gnomad, gtr, gwas, hpa, maude, mydisease, nci, nih_reporter, ols, orphadata, pubmed, reactome,
+    seer, string_db, vaers,
 };
 use serde_json::{Value, json};
 use std::path::Path;
@@ -507,4 +508,62 @@ fn gnomad_variant_becomes_gnomad_population_counts() {
         gnomad::variant::to_population(br#"{"data":{"variant":{"variant_id":5}}}"#).is_err(),
         "a variant gnomAD returned but the adapter refused is not a miss"
     );
+}
+
+#[test]
+fn string_partners_become_protein_interactions() {
+    let rows: Vec<biodata::ProteinInteraction> = string_db::to_interactions(&reply(
+        "protein/string-interactions/string-db/2b6093537f10ad8055f6fa9a67cb15f543e5ac75a4244acad118f5794097b667.json",
+    ).unwrap())
+    .unwrap();
+    assert_eq!(rows.len(), 313);
+    let first = record(&rows[0]).unwrap();
+    assert_eq!(first["name"], "RPA3", "{first:#}");
+    assert_eq!(first["score"], 0.999, "{first:#}");
+}
+
+#[test]
+fn chembl_cell_page_becomes_cell_records() {
+    let rows: Vec<biodata::CellLineChemblRecord> = chembl::to_cells(&reply(
+        "cell-line/native-sections/chembl/55acd40c0784031de0551174b5bf8ec7d0e55f36e78d126c61dbcd6abc1f9645.json",
+    ).unwrap())
+    .unwrap();
+    let rows = record(rows).unwrap();
+    assert_eq!(rows[0]["id"], "CHEMBL3308378", "{rows:#}");
+    assert_eq!(rows[0]["cellosaurus_id"], "CVCL_0004", "{rows:#}");
+}
+
+#[test]
+fn cellosaurus_release_info_becomes_a_source_release() {
+    let release: biodata::SourceRelease = cellosaurus::to_release(&reply(
+        "cell-line/native-sections/cellosaurus/9c46f13c0155f9636052af448b2fa456c7e7f6d4b424097da821daa59c794a9c.json",
+    ).unwrap())
+    .unwrap();
+    assert_eq!(
+        record(release).unwrap(),
+        json!({"version": "57.0", "updated": "2026-10-22"})
+    );
+}
+
+#[test]
+fn cbioportal_mutation_page_becomes_study_mutations() {
+    let rows: Vec<biodata::StudyMutation> = cbioportal::to_mutations(&reply(
+        "study/card-section-totals/cbioportal/92fc59338b6a73942205fe29ca7c9bad8577943e67835c0195ae2cbd387e7044.json",
+    ).unwrap())
+    .unwrap();
+    assert_eq!(rows.len(), 245);
+    let first = record(&rows[0]).unwrap();
+    assert_eq!(first["protein_change"], "C251R", "{first:#}");
+    assert_eq!(first["mutation_type"], "Missense_Mutation", "{first:#}");
+}
+
+#[test]
+fn reporter_page_becomes_grants() {
+    let rows: Vec<biodata::Grant> = nih_reporter::to_grants(&reply(
+        "grant/search/nih-reporter/8fa6e41cff603369161fa64dcd863789a66424d2d1f2cc6ef8363c21af3ccd56.json",
+    ).unwrap())
+    .unwrap();
+    let rows = record(rows).unwrap();
+    assert_eq!(rows[0]["project"], "5P50CA265826-05", "{rows:#}");
+    assert_eq!(rows[0]["fiscal_year"], 2026, "{rows:#}");
 }

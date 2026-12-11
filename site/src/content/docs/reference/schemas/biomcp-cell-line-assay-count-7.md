@@ -7,7 +7,7 @@ reader: A developer or agent parsing BioMCP JSON
 sidebar:
   label: biomcp.cell-line-assay-count/7
 kind: reference
-verified: 2026-12-04
+verified: 2026-12-10
 ---
 
 BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp cell-line assay-count`](/reference/commands/cell-line-assay-count/) replies with `schema` set to `biomcp.cell-line-assay-count/7`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
@@ -29,7 +29,7 @@ A field marked Optional, or optional in a list of forms, can be missing from a r
 | `assay_count` | integer (uint64) | Native assay page total_count, including a reported zero. |
 | `fetched` | integer or null | Original retrieval seconds; never a source release date. Optional. |
 | `id` | [Reply_ChemblCellId](/reference/schemas/types/#reply_chemblcellid) | Exact requested ChEMBL cell ID. |
-| `release` | [Reply_CellLineRelease](/reference/schemas/types/#reply_celllinerelease) or null | Independent ChEMBL release, distinct from retrieval time. Optional. |
+| `release` | [Reply_SourceRelease](/reference/schemas/types/#reply_sourcerelease) or null | Independent ChEMBL release, distinct from retrieval time. Optional. |
 
 ### Reply_CellLineAssayCountQuery
 

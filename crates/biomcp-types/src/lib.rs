@@ -136,7 +136,7 @@ pub use response::{
     NormalizationField, NormalizationMessage, NormalizationResult, TranscriptFit,
     VariantNormalization,
 };
-pub use response::{RecurrenceGranularity, RecurrenceStudy, RecurrenceTerms, VariantRecurrence};
+pub use response::{RecurrenceGranularity, RecurrenceTerms, VariantRecurrence};
 pub use response::{
     TrialArmRecord, TrialCardItem, TrialCards, TrialContactRecord, TrialEligibilityAgeScope,
     TrialEligibilityArm, TrialEligibilityPage, TrialItemFailure, TrialLocationsPage, TrialRecords,
@@ -297,9 +297,7 @@ pub use response::{AlphaGenomeNonfiniteKind, AlphaGenomeScalar};
 
 pub use response::{CivicKind, CivicSignificance, CivicStatus};
 
-pub use response::{
-    GRANT_HINT, Grant, GrantInstitute, GrantInvestigator, GrantOrganization, GrantPage,
-};
+pub use response::{GRANT_HINT, GrantPage};
 pub use response::{Organization, OrganizationPage};
 
 pub use query::{BiomarkerGet, BiomarkerSearch, BiomarkerSource};

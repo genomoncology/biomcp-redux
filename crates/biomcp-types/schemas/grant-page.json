@@ -128,7 +128,7 @@
               "type": "null"
             }
           ],
-          "description": "Project end date."
+          "description": "Project end date, such as 2026-08-31."
         },
         "fiscal_year": {
           "description": "NIH fiscal year of this award.",
@@ -178,7 +178,7 @@
               "type": "null"
             }
           ],
-          "description": "Project start date."
+          "description": "Project start date, such as 2021-09-01."
         },
         "subproject": {
           "anyOf": [
@@ -200,7 +200,7 @@
               "type": "null"
             }
           ],
-          "description": "Project title."
+          "description": "Title of the funded project."
         },
         "url": {
           "anyOf": [
@@ -236,7 +236,7 @@
               "type": "null"
             }
           ],
-          "description": "Full name."
+          "description": "Full name of the institute or center."
         }
       },
       "required": [
@@ -248,7 +248,7 @@
       "description": "A principal investigator on an award row.",
       "properties": {
         "contact": {
-          "description": "The contact principal investigator.",
+          "description": "Whether this is the contact principal investigator.",
           "type": "boolean"
         },
         "name": {
@@ -282,7 +282,7 @@
               "type": "null"
             }
           ],
-          "description": "City."
+          "description": "City where the organization is located."
         },
         "country": {
           "anyOf": [
@@ -293,7 +293,7 @@
               "type": "null"
             }
           ],
-          "description": "Country."
+          "description": "Country where the organization is located."
         },
         "name": {
           "anyOf": [
@@ -315,7 +315,7 @@
               "type": "null"
             }
           ],
-          "description": "State."
+          "description": "State or province where the organization is located."
         }
       },
       "type": "object"

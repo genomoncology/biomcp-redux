@@ -1,18 +1,18 @@
 ---
-title: Reply of biomcp search cell-line (biomcp.cell-line-filtered-page/2)
+title: Reply of biomcp search cell-line (biomcp.cell-line-filtered-page/3)
 description: "The JSON reply BioMCP 1.0.0 prints for biomcp search cell-line:
-  the fields of schema biomcp.cell-line-filtered-page/2."
-goal: "Parse the biomcp.cell-line-filtered-page/2 reply: see what each field means."
+  the fields of schema biomcp.cell-line-filtered-page/3."
+goal: "Parse the biomcp.cell-line-filtered-page/3 reply: see what each field means."
 reader: A developer or agent parsing BioMCP JSON
 sidebar:
-  label: biomcp.cell-line-filtered-page/2
+  label: biomcp.cell-line-filtered-page/3
 kind: reference
-verified: 2026-12-09
+verified: 2026-12-10
 ---
 
-BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp search cell-line`](/reference/commands/search-cell-line/) replies with `schema` set to `biomcp.cell-line-filtered-page/2`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
+BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp search cell-line`](/reference/commands/search-cell-line/) replies with `schema` set to `biomcp.cell-line-filtered-page/3`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
 
-`biomcp schema biomcp.cell-line-filtered-page/2` prints the full JSON Schema.
+`biomcp schema biomcp.cell-line-filtered-page/3` prints the full JSON Schema.
 
 ## Fields
 

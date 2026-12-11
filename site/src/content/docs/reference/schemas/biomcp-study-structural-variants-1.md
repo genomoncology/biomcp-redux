@@ -8,7 +8,7 @@ reader: A developer or agent parsing BioMCP JSON
 sidebar:
   label: biomcp.study-structural-variants/1
 kind: reference
-verified: 2026-12-04
+verified: 2026-12-10
 ---
 
 BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp get study`](/reference/commands/get-study/) replies with `schema` set to `biomcp.study-structural-variants/1`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
@@ -44,15 +44,15 @@ One more type appear only in this reply: [Reply_StudyStructuralVariant](#reply_s
 
 ### Reply_StudyStructuralVariant
 
-One source fusion or rearrangement observation.
+A fusion or rearrangement observed in one sample.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `event_info` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Native event label. Optional. |
-| `sample_id` | [Reply_Text](/reference/schemas/types/#reply_text) | Native sample ID within this study. |
-| `site1_hugo_symbol` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Source symbol at the first site. Optional. |
-| `site2_hugo_symbol` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Source symbol at the second site. Optional. |
-| `variant_class` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Native variant class. Optional. |
+| `event_info` | [Reply_Text](/reference/schemas/types/#reply_text) or null | cBioPortal's free-text summary of the rearrangement, such as EML4-ALK fusion. Optional. |
+| `sample_id` | [Reply_Text](/reference/schemas/types/#reply_text) | cBioPortal sample ID within its study. |
+| `site1_hugo_symbol` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Gene symbol cBioPortal gives at the first breakend. Optional. |
+| `site2_hugo_symbol` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Gene symbol cBioPortal gives at the second breakend. Optional. |
+| `variant_class` | [Reply_Text](/reference/schemas/types/#reply_text) or null | cBioPortal's kind of rearrangement, such as FUSION or DELETION. Optional. |
 
 </details>
 

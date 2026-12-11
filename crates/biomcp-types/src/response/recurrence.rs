@@ -1,4 +1,5 @@
-use crate::{NcbiGeneId, Text, Variant, VariantRecurrenceQuery};
+use crate::{NcbiGeneId, Variant, VariantRecurrenceQuery};
+use biodata::Study;
 use serde::{Deserialize, Serialize};
 /// Exact-allele observations confined to one explicitly bounded source page.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -13,9 +14,9 @@ pub struct VariantRecurrence {
     /// HGNC-resolved gene query bound.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub entrez_gene_id: Option<NcbiGeneId>,
-    /// Study title, citation and description kept as the source states them.
+    /// The selected study's cBioPortal metadata, as the study card states it.
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub study: Option<RecurrenceStudy>,
+    pub study: Option<Study>,
     /// Sample-list size as stated by that source; never an assayed denominator.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub selected_sample_count: Option<u64>,
@@ -32,22 +33,8 @@ pub struct VariantRecurrence {
     pub terms: RecurrenceTerms,
 }
 impl super::ResponseBody for VariantRecurrence {
-    const SCHEMA: &'static str = "biomcp.variant-recurrence/12";
+    const SCHEMA: &'static str = "biomcp.variant-recurrence/13";
     type Query = VariantRecurrenceQuery;
-}
-/// Source-native descriptive metadata, without treating access groups as licenses.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
-pub struct RecurrenceStudy {
-    /// Source study title.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub name: Option<Text>,
-    /// Complete source description, including any literal reuse notice.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub description: Option<Text>,
-    /// Source publication citation.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub citation: Option<Text>,
 }
 /// Public access grants no study-specific commercial reuse permission.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]

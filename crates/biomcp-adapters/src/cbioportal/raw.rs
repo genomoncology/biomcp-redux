@@ -1,15 +1,6 @@
-use crate::native_text::NativeText;
 use biodata::Text;
 use biomcp_fetch::{BadReply, Reply};
 use serde::Deserialize;
-#[derive(Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub(super) struct Study {
-    pub study_id: Text,
-    pub name: Option<crate::raw::Field<NativeText>>,
-    pub description: Option<crate::raw::Field<NativeText>>,
-    pub citation: Option<crate::raw::Field<NativeText>>,
-}
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub(super) struct Profile {
@@ -88,7 +79,7 @@ macro_rules! reply {
 #[derive(Deserialize)]
 #[serde(transparent)]
 pub(super) struct Mutations(pub Vec<super::scope::Row<Mutation, super::scope::Mutation>>);
-reply!(Study, Profile, SampleList, Mutations);
+reply!(Profile, SampleList, Mutations);
 
 impl Mutations {
     pub(super) fn identities_admitted(&self) -> bool {

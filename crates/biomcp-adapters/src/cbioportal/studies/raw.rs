@@ -57,6 +57,37 @@ pub(super) struct ReceivedCatalogRow {
     read_permission: bool,
     public_study: bool,
 }
+/// A live single-study reply, read through the catalog row's own mapper so the recurrence
+/// reply states the same `Study` the study card does.
+#[derive(Deserialize)]
+#[serde(transparent)]
+pub(in crate::cbioportal) struct LiveStudy(ReceivedCatalogRow);
+impl biomcp_fetch::Reply for LiveStudy {
+    /// Every resource belongs to the study the reply names.
+    fn check(&self) -> Result<(), BadReply> {
+        if self
+            .0
+            .resource_counts
+            .iter()
+            .all(|resource| resource.study() == &self.0.study_id)
+        {
+            Ok(())
+        } else {
+            Err(BadReply)
+        }
+    }
+}
+impl LiveStudy {
+    pub(in crate::cbioportal) fn study_id(&self) -> &StudyId {
+        &self.0.study_id
+    }
+    /// Source admission clears stored diagnostics, as the catalog read does.
+    pub(in crate::cbioportal) fn card(mut self) -> Result<crate::Mapped<Study>, BadReply> {
+        self.0.problems = None;
+        self.0.refusals = crate::Refusal::None;
+        CatalogRow::from(self.0).card()
+    }
+}
 impl From<ReceivedCatalogRow> for CatalogRow {
     fn from(row: ReceivedCatalogRow) -> Self {
         let mut problems = crate::mapped::Problems {

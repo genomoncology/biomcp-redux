@@ -66,7 +66,7 @@
     },
     {
       "path": "crates/biomcp-adapters/src/cellosaurus/map.rs",
-      "site": "card: ) , 3 ) , diseases : capped ( row . disease_list . unwrap_or_default ( )",
+      "site": "identity: , category , species : row . species_list . take ( ) . unwrap_or_default ( )",
       "maximum": 1,
       "class": "legitimate_absence",
       "owner": "cellosaurus",
@@ -74,7 +74,7 @@
     },
     {
       "path": "crates/biomcp-adapters/src/cellosaurus/map.rs",
-      "site": "card: : row . category , species : capped ( row . species_list . unwrap_or_default ( )",
+      "site": "identity: . 0 , diseases : row . disease_list . take ( ) . unwrap_or_default ( )",
       "maximum": 1,
       "class": "legitimate_absence",
       "owner": "cellosaurus",
@@ -83,22 +83,6 @@
     {
       "path": "crates/biomcp-adapters/src/cellosaurus/map.rs",
       "site": "card: let warnings = warnings ( row . comment_list . as_deref ( ) . unwrap_or_default ( )",
-      "maximum": 1,
-      "class": "legitimate_absence",
-      "owner": "cellosaurus",
-      "reason": "Absent optional native collections produce empty projections after present fields and members have been admitted with problems."
-    },
-    {
-      "path": "crates/biomcp-adapters/src/cellosaurus/map.rs",
-      "site": "header: ) , 3 ) , diseases : capped ( row . disease_list . unwrap_or_default ( )",
-      "maximum": 1,
-      "class": "legitimate_absence",
-      "owner": "cellosaurus",
-      "reason": "Absent optional native collections produce empty projections after present fields and members have been admitted with problems."
-    },
-    {
-      "path": "crates/biomcp-adapters/src/cellosaurus/map.rs",
-      "site": "header: : row . category , species : capped ( row . species_list . unwrap_or_default ( )",
       "maximum": 1,
       "class": "legitimate_absence",
       "owner": "cellosaurus",
@@ -1042,7 +1026,7 @@
     },
     {
       "path": "crates/biomcp-query/src/cell_line/get.rs",
-      "site": "get: : : new ( h . accession . as_str ( ) ) . ok ( )",
+      "site": "get: new ( h . identity . accession . as_str ( ) ) . ok ( )",
       "maximum": 1,
       "class": "legitimate_absence",
       "owner": "cell_line",

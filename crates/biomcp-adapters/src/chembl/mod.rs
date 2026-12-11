@@ -1,4 +1,7 @@
 //! Canonical CHEMBL source declaration.
+mod cell;
+pub use cell::to_cells;
+fetch! {
 use biomcp_fetch::Input;
 use biomcp_fetch::{KeyUse, SourceSpec, Terms};
 use biomcp_types::Source;
@@ -155,10 +158,10 @@ mod scope;
 pub use map::{indications as map_indications, targets as map_targets};
 pub use map::{molecule_card, molecule_header};
 
-mod cell;
 pub use cell::{CellPage, assay_count, cells, release};
 mod target;
 pub use target::{TARGET_COUNTS, canonical, protein_targets};
 
 /// Complete source policy and command declaration.
 pub(crate) mod decl;
+}

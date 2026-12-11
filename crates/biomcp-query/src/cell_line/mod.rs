@@ -75,7 +75,7 @@ fn search(cx: &Ctx<'_>, query: &CellLineSearchCommand) -> Outcome {
                 StepKind::Disambiguate,
                 &[biomcp_types::Source::Cellosaurus],
                 run(Request::GetCellLine(CellLineGet::accession(
-                    row.accession.clone(),
+                    row.identity.accession.clone(),
                 ))),
             ));
         }

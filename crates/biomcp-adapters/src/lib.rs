@@ -70,7 +70,6 @@ mod quota_policy;
 pub mod quotas;
 pub mod reactome;
 mod strict_input;
-#[cfg(feature = "fetch")]
 pub mod string_db;
 #[cfg(feature = "fetch")]
 pub mod uniprot;
@@ -82,10 +81,8 @@ pub use curation::{CurationLookup, CurationMatches};
 pub mod allele_registry;
 #[cfg(feature = "fetch")]
 mod assertion;
-#[cfg(feature = "fetch")]
 /// Explicit cohort sample observations.
 pub mod cbioportal;
-#[cfg(feature = "fetch")]
 pub mod chembl;
 #[cfg(feature = "fetch")]
 pub mod clinvar;
@@ -139,7 +136,6 @@ pub mod mutalyzer;
 pub mod mychem;
 #[cfg(feature = "fetch")]
 pub mod myvariant;
-#[cfg(feature = "fetch")]
 /// NIH RePORTER research project grants.
 pub mod nih_reporter;
 #[cfg(feature = "fetch")]
@@ -170,7 +166,6 @@ pub use received::received_date;
 #[cfg(feature = "fetch")]
 /// Adverse event publisher declarations and component admission.
 pub mod adverse_event_sources;
-#[cfg(feature = "fetch")]
 /// Literal Cellosaurus discovery and exact cell identity.
 pub mod cellosaurus;
 #[cfg(feature = "fetch")]

@@ -961,7 +961,7 @@
       "type": "string"
     },
     "Reply_StudyMutation": {
-      "description": "A source mutation observation, without clinical interpretation.",
+      "description": "A mutation observed in one sample, without clinical interpretation.",
       "properties": {
         "mutation_type": {
           "anyOf": [
@@ -972,7 +972,7 @@
               "type": "null"
             }
           ],
-          "description": "Native mutation class."
+          "description": "cBioPortal's mutation class, such as Missense_Mutation."
         },
         "protein_change": {
           "anyOf": [
@@ -983,11 +983,11 @@
               "type": "null"
             }
           ],
-          "description": "Source protein change, without normalization."
+          "description": "Amino-acid change as cBioPortal writes it, such as V600E, without normalization."
         },
         "sample_id": {
           "$ref": "#/$defs/Reply_Text",
-          "description": "Native sample ID within this study."
+          "description": "cBioPortal sample ID within its study."
         }
       },
       "required": [

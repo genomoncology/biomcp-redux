@@ -717,15 +717,6 @@ A list cut to a maximum length. `total` counts the items before the cut.
 | `items` | list of [Reply_CellLineVariation](#reply_celllinevariation) | The items, in the source's order. Optional. |
 | `total` | integer (uint64) | How many distinct items there were before the cut. |
 
-### Reply_Capped_CellLineXref
-
-A list cut to a maximum length. `total` counts the items before the cut.
-
-| Field | Type | Meaning |
-| --- | --- | --- |
-| `items` | list of [Reply_CellLineXref](#reply_celllinexref) | The items, in the source's order. Optional. |
-| `total` | integer (uint64) | How many distinct items there were before the cut. |
-
 ### Reply_Capped_Text
 
 A list cut to a maximum length. `total` counts the items before the cut.
@@ -809,25 +800,25 @@ Exact accession-linked metadata with its own native collection total.
 | `fetched` | integer or null | Original retrieval seconds; never a source release date. Optional. |
 | `items` | [Reply_CappedPage_CellLineChemblRecord](#reply_cappedpage_celllinechemblrecord) | Every selected whole metadata row and the native total. |
 | `offset` | integer (uint32) | Native metadata page offset. |
-| `release` | [Reply_CellLineRelease](#reply_celllinerelease) or null | Independent ChEMBL release, distinct from retrieval time. Optional. |
+| `release` | [Reply_SourceRelease](#reply_sourcerelease) or null | Independent ChEMBL release, distinct from retrieval time. Optional. |
 | `total` | integer (uint64) | Rows in the whole collection, equal to `items.total`; the count to report (1022). Optional. |
 
 ### Reply_CellLineChemblRecord
 
-One exact accession-linked ChEMBL cell identity; no assay request is implied.
+One ChEMBL cell record joined to a Cellosaurus accession; it implies no assay.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `cell_id` | [Reply_Identifier_uint64](#reply_identifier_uint64) | Independent native integer cell record identity. |
-| `cellosaurus_id` | [Reply_CellosaurusAccession](#reply_cellosaurusaccession) | Native exact accession; adapter verifies the join. |
-| `clo` | [Reply_Text](#reply_text) or null | Native CLO identifier; omission is source absence. Optional. |
-| `description` | [Reply_Text](#reply_text) or null | Native description. Optional. |
-| `efo` | [Reply_Text](#reply_text) or null | Native EFO identifier; omission is source absence. Optional. |
-| `id` | [Reply_ChemblCellId](#reply_chemblcellid) | Native cell ChEMBL ID, never a compound or target. |
-| `name` | [Reply_Text](#reply_text) or null | Native display name without name-based joining. Optional. |
-| `organism` | [Reply_Text](#reply_text) or null | Native organism label. Optional. |
-| `taxon` | integer or null | Native organism taxon. Optional. |
-| `tissue` | [Reply_Text](#reply_text) or null | Native tissue label. Optional. |
+| `cell_id` | [Reply_Identifier_uint64](#reply_identifier_uint64) | ChEMBL's separate integer cell record number. |
+| `cellosaurus_id` | [Reply_CellosaurusAccession](#reply_cellosaurusaccession) | Cellosaurus accession that ChEMBL states for this cell. |
+| `clo` | [Reply_Text](#reply_text) or null | Cell Line Ontology term that ChEMBL links; absence means ChEMBL states none. Optional. |
+| `description` | [Reply_Text](#reply_text) or null | ChEMBL's free-text summary of the cell. Optional. |
+| `efo` | [Reply_Text](#reply_text) or null | Experimental Factor Ontology term that ChEMBL links; absence means ChEMBL states none. Optional. |
+| `id` | [Reply_ChemblCellId](#reply_chemblcellid) | ChEMBL cell ID, never a compound or target. |
+| `name` | [Reply_Text](#reply_text) or null | ChEMBL display name, never used to join records. Optional. |
+| `organism` | [Reply_Text](#reply_text) or null | Species the cell came from, as ChEMBL names it. Optional. |
+| `taxon` | integer or null | NCBI Taxonomy number of the source organism. Optional. |
+| `tissue` | [Reply_Text](#reply_text) or null | Tissue the cell came from, as ChEMBL names it. Optional. |
 
 ### Reply_CellLineGene
 
@@ -851,15 +842,17 @@ One exact identity and an optional bounded named section.
 
 ### Reply_CellLineHeader
 
-Compact source identity with independently capped species and diseases.
+One source cell identity with its complete species and disease lists.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `accession` | [Reply_CellosaurusAccession](#reply_cellosaurusaccession) | Exact primary accession. |
-| `category` | [Reply_Text](#reply_text) or null | Native category. Optional. |
-| `diseases` | [Reply_Capped_CellLineXref](#reply_capped_celllinexref) | Up to three complete disease references and their independent total. |
-| `name` | [Reply_Text](#reply_text) or null | Recommended display name. Optional. |
-| `species` | [Reply_Capped_CellLineXref](#reply_capped_celllinexref) | Up to three complete species references and their native total. |
+| `accession` | [Reply_CellosaurusAccession](#reply_cellosaurusaccession) | Primary source accession. |
+| `age` | [Reply_Text](#reply_text) or null | Age at sampling as written, including any unit specified by Cellosaurus. Optional. |
+| `category` | [Reply_Text](#reply_text) | Category of cell line assigned by Cellosaurus. |
+| `diseases` | list of [Reply_CellLineXref](#reply_celllinexref) | References to diseases associated with the cell line. Each database's accession is retained separately. Optional. |
+| `name` | [Reply_Text](#reply_text) | Recommended display name, never a join key. |
+| `sex` | [Reply_CellLineSex](#reply_celllinesex) or null | Sex label recorded for the cell line's donor or source. Optional. |
+| `species` | list of [Reply_CellLineXref](#reply_celllinexref) | Taxonomy references for the organisms from which the cell line was derived. Optional. |
 | `variations` | [Reply_Capped_CellLineVariation](#reply_capped_celllinevariation) or null | Up to three of this line's variations that show every filter term, and their total. Only variation-filtered searches carry it. Optional. |
 
 ### Reply_CellLineIdentityPage
@@ -872,7 +865,7 @@ Species, diseases and warnings page independently; each total belongs to its own
 | `diseases` | [Reply_CappedPage_CellLineXref](#reply_cappedpage_celllinexref) | Whole disease rows and their independent source total. |
 | `fetched` | integer or null | Original complete-card retrieval seconds, distinct from source release. Optional. |
 | `offset` | integer (uint32) | Requested offset applied independently to each collection. |
-| `release` | [Reply_CellLineRelease](#reply_celllinerelease) or null | Independently fetched publisher release. Optional. |
+| `release` | [Reply_SourceRelease](#reply_sourcerelease) or null | Independently fetched publisher release. Optional. |
 | `species` | [Reply_CappedPage_CellLineXref](#reply_cappedpage_celllinexref) | Whole species rows and their source total. |
 | `warnings` | [Reply_CappedPage_CellLineWarning](#reply_cappedpage_celllinewarning) | Whole scoped warning rows and their independent source total. |
 
@@ -901,7 +894,7 @@ Native display names with collection-local totals and offset.
 | `fetched` | integer or null | Original complete-card retrieval seconds, distinct from source release. Optional. |
 | `items` | [Reply_CappedPage_CellLineName](#reply_cappedpage_celllinename) | Whole source rows and the total in this collection only. |
 | `offset` | integer (uint32) | Offset within this collection, never within another section. |
-| `release` | [Reply_CellLineRelease](#reply_celllinerelease) or null | Independently fetched publisher release. Optional. |
+| `release` | [Reply_SourceRelease](#reply_sourcerelease) or null | Independently fetched publisher release. Optional. |
 | `total` | integer (uint64) | Rows in the whole collection, equal to `items.total`; the count to report (1022). Optional. |
 
 ### Reply_CellLinePage
@@ -912,7 +905,7 @@ Source-ordered cell line search headers; totals remain unknown.
 | --- | --- | --- |
 | `fetched` | integer or null | Original retrieval seconds; not a source release date. Optional. |
 | `items` | list of [Reply_CellLineHeader](#reply_celllineheader) | Native result order, without reranking or selected identity. Optional. |
-| `release` | [Reply_CellLineRelease](#reply_celllinerelease) or null | Independently fetched publisher release, never a result total. Optional. |
+| `release` | [Reply_SourceRelease](#reply_sourcerelease) or null | Independently fetched publisher release, never a result total. Optional. |
 | `variation_match` | [Reply_CellLineVariationMatch](#reply_celllinevariationmatch) or null | What a variation filter matched; only variation-filtered searches carry it. Optional. |
 
 ### Reply_CellLineProvenance
@@ -934,15 +927,6 @@ Publication reference as written in the Cellosaurus record.
 | --- | --- | --- |
 | `resource_internal_ref` | [Reply_Text](#reply_text) | Database and identifier in the Cellosaurus resource notation, such as PubMed=9305600. |
 
-### Reply_CellLineRelease
-
-Publisher release identity, fetched independently from record data.
-
-| Field | Type | Meaning |
-| --- | --- | --- |
-| `updated` | [Reply_PartialDate](#reply_partialdate) or null | Native release update date. Optional. |
-| `version` | [Reply_Text](#reply_text) or null | Native release version. Optional. |
-
 ### Reply_CellLineSection
 
 Named disclosure sections; all requests each bounded first page without an assay count.
@@ -956,6 +940,12 @@ Named disclosure sections; all requests each bounded first page without an assay
 | `chembl` | Exact accession-linked ChEMBL cell metadata. |
 | `all` | Bounded first page of every named section. |
 
+### Reply_CellLineSex
+
+Native publisher vocabulary; new values are retained unchanged. Known values: Female; Male; Mixed sex; Sex ambiguous; Sex unspecified;
+
+Type: string.
+
 ### Reply_CellLineVariants
 
 Whole native variation rows with collection-local totals and offset.
@@ -966,7 +956,7 @@ Whole native variation rows with collection-local totals and offset.
 | `fetched` | integer or null | Original complete-card retrieval seconds, distinct from source release. Optional. |
 | `items` | [Reply_CappedPage_CellLineVariation](#reply_cappedpage_celllinevariation) | Whole source rows and the total in this collection only. |
 | `offset` | integer (uint32) | Offset within this collection, never within another section. |
-| `release` | [Reply_CellLineRelease](#reply_celllinerelease) or null | Independently fetched publisher release. Optional. |
+| `release` | [Reply_SourceRelease](#reply_sourcerelease) or null | Independently fetched publisher release. Optional. |
 | `total` | integer (uint64) | Rows in the whole collection, equal to `items.total`; the count to report (1022). Optional. |
 
 ### Reply_CellLineVariation
@@ -1026,7 +1016,7 @@ Native source cross-references with collection-local totals and offset.
 | `fetched` | integer or null | Original complete-card retrieval seconds, distinct from source release. Optional. |
 | `items` | [Reply_CappedPage_CellLineXref](#reply_cappedpage_celllinexref) | Whole source rows and the total in this collection only. |
 | `offset` | integer (uint32) | Offset within this collection, never within another section. |
-| `release` | [Reply_CellLineRelease](#reply_celllinerelease) or null | Independently fetched publisher release. Optional. |
+| `release` | [Reply_SourceRelease](#reply_sourcerelease) or null | Independently fetched publisher release. Optional. |
 | `total` | integer (uint64) | Rows in the whole collection, equal to `items.total`; the count to report (1022). Optional. |
 
 ### Reply_CellosaurusAccession
@@ -4667,6 +4657,15 @@ The source's own entry for an entity.
 | `namespace` | [Reply_IdentifierNamespace](#reply_identifiernamespace) | Native authority; unknown means the source did not state one. |
 | `url` | [Reply_Text](#reply_text) or null | Link to that entry. Optional. |
 
+### Reply_SourceRelease
+
+A publisher's database release number and date, apart from record data and retrieval time.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `updated` | [Reply_PartialDate](#reply_partialdate) or null | Date the publisher released that database version. Optional. |
+| `version` | [Reply_Text](#reply_text) or null | Publisher's database release number, such as 50.0. Optional. |
+
 ### Reply_SourceState
 
 State of a source actually asked by the command.
@@ -4804,6 +4803,25 @@ Source-stated forward or reverse strand.
 
 Type: string.
 
+### Reply_Study
+
+Source-specific study card metadata; no inferred denominator or gene aggregate.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `cnaSampleCount` | integer or null | Number of samples reported for copy-number analysis from cBioPortal's `cnaSampleCount`. Optional. |
+| `description` | string or null | Text describing the purpose and contents of the study. Optional. |
+| `groups` | string | Access group names or codes recorded on the study card. These do not grant data reuse rights. |
+| `header` | [Reply_StudyHeader](#reply_studyheader) | Compact study identity and publication references. |
+| `importDate` | [Reply_StudyImportTime](#reply_studyimporttime) or null | Date and time when the study was imported. cBioPortal's value does not specify a timezone. Optional. |
+| `patientCount` | integer or null | Number of patients when reported by cBioPortal's `patientCount`. Optional. |
+| `publicStudy` | boolean | Whether the study card marks the study as publicly accessible in cBioPortal. |
+| `readPermission` | boolean | Whether the study card grants read access in cBioPortal. Read access does not establish reuse rights. |
+| `resourceCounts` | list of [Reply_StudyResourceCount](#reply_studyresourcecount) | Independent resource-scoped counts, never summed into study totals. Optional. |
+| `sequencedSampleCount` | integer or null | Number of sequenced samples from cBioPortal's `sequencedSampleCount`. Optional. |
+| `structuralVariantCount` | integer or null | Count from cBioPortal's `structuralVariantCount`. The field does not establish whether the count is of variants or samples. Optional. |
+| `treatmentCount` | integer or null | Count from cBioPortal's `treatmentCount` in the publisher's units. The count is not converted to a number of patients or samples. Optional. |
+
 ### Reply_StudyBlobSha
 
 GitHub repository blob revision, not a data-content checksum.
@@ -4876,15 +4894,21 @@ Opaque case-sensitive cBioPortal study identity, without repair.
 
 Type: string.
 
+### Reply_StudyImportTime
+
+Native study import timestamp with unstated timezone; never an acquisition time. The parser additionally validates the calendar day, including leap years.
+
+Type: string.
+
 ### Reply_StudyMutation
 
-A source mutation observation, without clinical interpretation.
+A mutation observed in one sample, without clinical interpretation.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `mutation_type` | [Reply_Text](#reply_text) or null | Native mutation class. Optional. |
-| `protein_change` | [Reply_Text](#reply_text) or null | Source protein change, without normalization. Optional. |
-| `sample_id` | [Reply_Text](#reply_text) | Native sample ID within this study. |
+| `mutation_type` | [Reply_Text](#reply_text) or null | cBioPortal's mutation class, such as Missense_Mutation. Optional. |
+| `protein_change` | [Reply_Text](#reply_text) or null | Amino-acid change as cBioPortal writes it, such as V600E, without normalization. Optional. |
+| `sample_id` | [Reply_Text](#reply_text) | cBioPortal sample ID within its study. |
 
 ### Reply_StudyMutations
 
@@ -4935,14 +4959,36 @@ One independently acquired, bounded native metadata collection.
 | `study_id` | [Reply_StudyId](#reply_studyid) | Exact study scope of this collection. |
 | `total` | integer (uint64) | Rows in the whole collection, equal to `page.total`; the count to report (1022). Optional. |
 
-### Reply_StudySample
+### Reply_StudyResourceCount
 
-A source sample identity and type, without patient or clinical attributes.
+Counts and display metadata attached to one resource within a study.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `sample_id` | [Reply_Text](#reply_text) | Native sample ID within this study. |
-| `sample_type` | [Reply_Text](#reply_text) or null | Native sample type, when supplied. Optional. |
+| `cancerStudyIdentifier` | [Reply_StudyId](#reply_studyid) | Exact resource study scope. |
+| `description` | string or null | Text explaining what the study resource contains. Optional. |
+| `displayName` | string or null | Label used to display the resource in cBioPortal. Optional. |
+| `openByDefault` | boolean | Whether cBioPortal opens this resource by default. |
+| `patientCount` | integer or null | Number of patients counted within this resource alone. Optional. |
+| `priority` | [Reply_Text](#reply_text) or null | Source priority setting as text, with its original spelling. Optional. |
+| `resourceId` | [Reply_StudyResourceId](#reply_studyresourceid) | cBioPortal identifier for the resource within the study. |
+| `resourceType` | [Reply_Text](#reply_text) or null | Category assigned to the resource by cBioPortal, independent of the units of its counts. Optional. |
+| `sampleCount` | integer or null | Number of samples counted within this resource alone. Optional. |
+
+### Reply_StudyResourceId
+
+Exact cBioPortal resource identity scoped to one study.
+
+Type: string.
+
+### Reply_StudySample
+
+A sample identity and type, without patient or clinical attributes.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `sample_id` | [Reply_Text](#reply_text) | cBioPortal sample ID within its study. |
+| `sample_type` | [Reply_Text](#reply_text) or null | Kind of sample cBioPortal records, such as Primary Solid Tumor; null when not supplied. Optional. |
 
 ### Reply_StudySampleList
 

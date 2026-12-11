@@ -1,6 +1,9 @@
 use super::{StudyGet, StudySearch};
 use crate::{PageInfo, ResponseBody, Section, Text};
-use biodata::{Study, StudyFile, StudyHeader, StudyId, StudyProfile, StudySampleList};
+use biodata::{
+    Study, StudyCopyNumberCounts, StudyFile, StudyHeader, StudyId, StudyMutation, StudyProfile,
+    StudySample, StudySampleList,
+};
 use serde::{Deserialize, Serialize};
 /// Metadata catalog revision and acquisition time; never a biological release date.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -104,26 +107,6 @@ impl ResponseBody for StudyFiles {
     type Query = StudyGet;
 }
 
-/// A source sample identity and type, without patient or clinical attributes.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
-pub struct StudySample {
-    /// Native sample ID within this study.
-    pub sample_id: Text,
-    /// Native sample type, when supplied.
-    pub sample_type: Option<Text>,
-}
-/// A source mutation observation, without clinical interpretation.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
-pub struct StudyMutation {
-    /// Native sample ID within this study.
-    pub sample_id: Text,
-    /// Source protein change, without normalization.
-    pub protein_change: Option<Text>,
-    /// Native mutation class.
-    pub mutation_type: Option<Text>,
-}
 /// Source sample identities and types from one complete received collection.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
@@ -175,24 +158,13 @@ impl ResponseBody for StudyMutations {
     type Query = StudyGet;
 }
 /// cBioPortal's own sample counts for one gene's amplification and deep-deletion calls in one
-/// discrete copy-number (GISTIC) profile; BioMCP counts nothing itself.
+/// discrete copy-number (GISTIC) profile, with the time BioMCP read them.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 pub struct StudyCopyNumber {
-    /// Exact source study ID.
-    pub study_id: StudyId,
-    /// Selected discrete copy-number profile, including an automatically chosen default.
-    pub molecular_profile_id: biodata::StudyProfileId,
-    /// Exact cBioPortal gene identifier.
-    pub entrez_gene_id: biodata::NcbiGeneId,
-    /// cBioPortal's `numberOfSamples`: samples in the profile.
-    pub number_of_samples: u32,
-    /// cBioPortal's `numberOfSamplesWithAlterationInGene` for call 2, high-level amplification;
-    /// 0 when cBioPortal omits it, as it does when no sample has the call.
-    pub amplified: u32,
-    /// cBioPortal's `numberOfSamplesWithAlterationInGene` for call -2, deep (homozygous) deletion;
-    /// 0 when cBioPortal omits it, as it does when no sample has the call.
-    pub deep_deleted: u32,
+    /// The study, profile, gene and cBioPortal's counts.
+    #[serde(flatten)]
+    pub counts: StudyCopyNumberCounts,
     /// Source acquisition time.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub acquired: Option<u64>,

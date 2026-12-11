@@ -233,7 +233,7 @@ where
 fn standalone_envelopes_validate_all_eight_consumer_schemas() {
     let get = json!({"id":"CVCL_2119"});
     let empty = json!({"items":[],"total":0});
-    let header = json!({"accession":"CVCL_2119","name":"Native display","category":"Native category","species":empty,"diseases":empty});
+    let header = json!({"accession":"CVCL_2119","name":"Native display","category":"Native category","species":[],"diseases":[]});
     check_envelope::<CellLinePage>(
         json!({"query":"native spelling"}),
         json!({"items":[header.clone()]}),
@@ -286,4 +286,29 @@ fn qualified_id_schema_matches_control_character_refusals() {
             );
         }
     }
+}
+
+#[test]
+fn search_row_fields_are_the_fields_a_search_header_fills() {
+    // A search row holds what search asks Cellosaurus for: identity, species, diseases and,
+    // when filtered, the matched variations; never age or sex.
+    let header: CellLineHeader = serde_json::from_value(json!({
+        "accession":"CVCL_2119","name":"Native display","category":"Native category",
+        "species":[xref("NCBI_TaxID","9606")],"diseases":[xref("NCIt","C8263")],
+        "variations":{"items":[],"total":0}
+    }))
+    .expect("search header");
+    let value = serde_json::to_value(header).expect("header serializes");
+    let mut keys: Vec<&str> = value
+        .as_object()
+        .expect("header object")
+        .keys()
+        .map(String::as_str)
+        .collect();
+    keys.sort_unstable();
+    assert_eq!(
+        keys,
+        CellLinePage::ROW_FIELDS,
+        "cell line search help offers exactly the fields a search header fills"
+    );
 }

@@ -20,12 +20,13 @@ const familyRules = [
   ['article', 'Articles and authors', /^(article|author|orcid|semantic-scholar|pub-med|pubmed|pmid|pmcid|doi|europepmc|mesh|publication|abstract)(-|$)/],
   ['adverse-event', 'Adverse events', /^(adverse-event|faers|maude|vaers|report-id|report-date|with-unit-finite-number-faers)(-|$)/],
   ['diagnostic', 'Diagnostics', /^(diagnostic|companion|device|pma|fda-pma|gtr|who)(-|$)/],
-  ['protein', 'Proteins', /^(protein|uni-prot|uniprot|inter-pro|interpro|amino-acids|residue)(-|$)/],
+  ['protein', 'Proteins', /^(protein|interaction|uni-prot|uniprot|inter-pro|interpro|amino-acids|residue)(-|$)/],
   ['pathway', 'Pathways', /^(pathway|reactome|wiki-pathways|wikipathways|complex-portal)(-|$)/],
   ['phenotype', 'Phenotypes', /^(phenotype|hp-id|hpo)(-|$)/],
   ['pharmacogenomics', 'Pharmacogenomics', /^(pgx|pharmacogenomic|clin-pgx|clinpgx|pa-id)(-|$)/],
   ['study', 'Studies', /^(study|gwas|github-contents)(-|$)/],
   ['cell-line', 'Cell lines', /^(cell-line|cellosaurus|chembl-cell)(-|$)/],
+  ['grant', 'Grants', /^(grant)(-|$)/],
 ];
 const shared = ['shared', 'Shared types'];
 // Types that belong to no one family. Any other key that matches no family rule fails
@@ -36,7 +37,7 @@ const sharedKeys = new Set([
   'direction', 'finite-number', 'fraction', 'identifier-int64', 'identifier-namespace',
   'identifier-nonzero-uint64', 'identifier-text', 'license', 'markdown', 'method',
   'partial-date', 'position1', 'predicate', 'proposition', 'scientific-p-value',
-  'source-text', 'span0', 'statement', 'statistic-estimate', 'statistic-selector', 'strand',
+  'source-release', 'source-text', 'span0', 'statement', 'statistic-estimate', 'statistic-selector', 'strand',
   'subject', 'summary-source', 'term', 'text', 'uncertain-span0', 'with-unit-finite-number-text',
 ]);
 const familyOf = (key) => (familyRules.find(([, , pattern]) => pattern.test(key)) ?? shared)[0];

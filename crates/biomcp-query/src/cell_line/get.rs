@@ -28,8 +28,9 @@ pub(super) fn get(cx: &Ctx<'_>, query: &CellLineGet) -> Outcome {
         let state = card.status;
         crate::status::restored(&mut out, state);
         if card
-            .sex
+            .header
             .as_ref()
+            .and_then(|h| h.identity.sex.as_ref())
             .is_some_and(biodata::CellLineSex::is_unknown)
         {
             out.problems.push(biomcp_types::Problem {
@@ -37,7 +38,7 @@ pub(super) fn get(cx: &Ctx<'_>, query: &CellLineGet) -> Outcome {
                 record: card
                     .header
                     .as_ref()
-                    .and_then(|h| biodata::Text::new(h.accession.as_str()).ok()),
+                    .and_then(|h| biodata::Text::new(h.identity.accession.as_str()).ok()),
                 field: "sex".into(),
                 code: biomcp_types::ProblemCode::ValueUnknown,
             });
@@ -45,7 +46,8 @@ pub(super) fn get(cx: &Ctx<'_>, query: &CellLineGet) -> Outcome {
         if query.section() == Some(CellLineSection::Chembl)
             && let Some(header) = &card.header
         {
-            let mut metadata = super::chembl::get_at(cx, query, &header.accession, deadline);
+            let mut metadata =
+                super::chembl::get_at(cx, query, &header.identity.accession, deadline);
             metadata.sources.splice(0..0, out.sources);
             if metadata.status() != Status::Failed
                 && metadata
@@ -156,7 +158,7 @@ fn resolve(
                 .rows
                 .first()
                 .ok_or(biomcp_fetch::InputError::Serialization)?;
-            (selected.accession.clone(), Some(id))
+            (selected.identity.accession.clone(), Some(id))
         }
     };
     let reply = if query.section().is_some() {
@@ -168,7 +170,7 @@ fn resolve(
     problems.extend(reply.problems);
     if let Some(mut selected) = reply.card {
         selected.input = query.id().clone();
-        selected.status = status::item_status(true, false, dropped);
+        selected.status = status::item_status(true, false, dropped || selected.header.is_none());
         selected.fetched = reply
             .metadata
             .fetched
@@ -176,7 +178,7 @@ fn resolve(
         let overflow = selected
             .header
             .as_ref()
-            .is_some_and(|h| h.species.total > 3 || h.diseases.total > 3)
+            .is_some_and(|h| h.identity.species.len() > 3 || h.identity.diseases.len() > 3)
             || selected.warnings.as_ref().is_some_and(|w| w.total > 3);
         if !overflow {
             selected.more = selected
@@ -203,7 +205,7 @@ fn actions(out: &mut Outcome, card: &CellLineCard) {
             StepKind::Disambiguate,
             &[biomcp_types::Source::Cellosaurus],
             run(Request::GetCellLine(CellLineGet::accession(
-                candidate.accession.clone(),
+                candidate.identity.accession.clone(),
             ))),
         ));
     }
@@ -213,7 +215,8 @@ fn actions(out: &mut Outcome, card: &CellLineCard) {
                 StepKind::Section,
                 &[super::sections::section_source(Some(*section))],
                 run(Request::GetCellLine(
-                    CellLineGet::accession(header.accession.clone()).with_section(*section),
+                    CellLineGet::accession(header.identity.accession.clone())
+                        .with_section(*section),
                 )),
             ));
         }
@@ -226,8 +229,6 @@ fn vacant(query: &CellLineGet) -> CellLineCard {
         header: None,
         candidates: Box::default(),
         dates: None,
-        age: None,
-        sex: None,
         warnings: None,
         url: None,
         sections: CellLineSections {

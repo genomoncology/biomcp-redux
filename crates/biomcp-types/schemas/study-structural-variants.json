@@ -990,7 +990,7 @@
       ]
     },
     "Reply_StudyStructuralVariant": {
-      "description": "One source fusion or rearrangement observation.",
+      "description": "A fusion or rearrangement observed in one sample.",
       "properties": {
         "event_info": {
           "anyOf": [
@@ -1001,11 +1001,11 @@
               "type": "null"
             }
           ],
-          "description": "Native event label."
+          "description": "cBioPortal's free-text summary of the rearrangement, such as EML4-ALK fusion."
         },
         "sample_id": {
           "$ref": "#/$defs/Reply_Text",
-          "description": "Native sample ID within this study."
+          "description": "cBioPortal sample ID within its study."
         },
         "site1_hugo_symbol": {
           "anyOf": [
@@ -1016,7 +1016,7 @@
               "type": "null"
             }
           ],
-          "description": "Source symbol at the first site."
+          "description": "Gene symbol cBioPortal gives at the first breakend."
         },
         "site2_hugo_symbol": {
           "anyOf": [
@@ -1027,7 +1027,7 @@
               "type": "null"
             }
           ],
-          "description": "Source symbol at the second site."
+          "description": "Gene symbol cBioPortal gives at the second breakend."
         },
         "variant_class": {
           "anyOf": [
@@ -1038,7 +1038,7 @@
               "type": "null"
             }
           ],
-          "description": "Native variant class."
+          "description": "cBioPortal's kind of rearrangement, such as FUSION or DELETION."
         }
       },
       "required": [

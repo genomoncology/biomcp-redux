@@ -515,8 +515,8 @@
       ],
       "description": "Search cell lines by name or identifier. Sources: cellosaurus.\nOptions apply to every listed source unless noted.\nPaging: --limit and --offset.",
       "reply_schemas": [
-        "biomcp.cell-line-filtered-page/2",
-        "biomcp.cell-line-page/8"
+        "biomcp.cell-line-filtered-page/3",
+        "biomcp.cell-line-page/9"
       ],
       "arguments": [
         {
@@ -604,7 +604,7 @@
       ],
       "description": "Get cell line details and cross-references. Sources: cellosaurus.\nListed choices accept any letter case; replies use their listed spelling.\nOptions apply to every listed source unless noted.\nPaging: --limit and --offset; --section-limit and --section-offset are the same options.",
       "reply_schemas": [
-        "biomcp.cell-line-card/9",
+        "biomcp.cell-line-card/10",
         "biomcp.cell-line-chembl/8",
         "biomcp.cell-line-identity/7",
         "biomcp.cell-line-names/6",
@@ -6506,7 +6506,7 @@
       ],
       "description": "Get genetic variant observations in a cohort. Sources: cbioportal.\nListed choices accept any letter case; replies use their listed spelling.\nOptions apply to every listed source unless noted.\nPaging: --limit and --page.",
       "reply_schemas": [
-        "biomcp.variant-recurrence/12"
+        "biomcp.variant-recurrence/13"
       ],
       "arguments": [
         {
@@ -7281,8 +7281,8 @@
         "biomcp.article-page/11",
         "biomcp.author-page/6",
         "biomcp.biomarker-page/5",
-        "biomcp.cell-line-filtered-page/2",
-        "biomcp.cell-line-page/8",
+        "biomcp.cell-line-filtered-page/3",
+        "biomcp.cell-line-page/9",
         "biomcp.diagnostic-companion/6",
         "biomcp.diagnostic-page/7",
         "biomcp.disease-hpo-page/1",
@@ -7341,7 +7341,7 @@
         "biomcp.article-cards/10",
         "biomcp.author-card/7",
         "biomcp.biomarker-result/5",
-        "biomcp.cell-line-card/9",
+        "biomcp.cell-line-card/10",
         "biomcp.cell-line-chembl/8",
         "biomcp.cell-line-identity/7",
         "biomcp.cell-line-names/6",
@@ -7550,7 +7550,7 @@
         "biomcp.variant-assertions/9",
         "biomcp.variant-normalization/9",
         "biomcp.variant-population/14",
-        "biomcp.variant-recurrence/12"
+        "biomcp.variant-recurrence/13"
       ],
       "examples": [
         [

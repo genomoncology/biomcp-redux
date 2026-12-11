@@ -20,7 +20,14 @@
                     "value": "invalid"
                   }
                 ],
-                "name-list": "invalid"
+                "name-list": [
+                  {
+                    "type": "identifier",
+                    "value": "MOLM-13"
+                  }
+                ],
+                "category": "Cancer cell line",
+                "species-list": "invalid"
               }
             ]
           }

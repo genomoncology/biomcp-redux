@@ -39,7 +39,7 @@ pub(crate) fn search(cx: &Ctx<'_>, query: &GrantSearch) -> Outcome {
 fn publish(
     out: &mut Outcome,
     query: &GrantSearch,
-    page: biomcp_adapters::NativeWindow<biomcp_types::Grant>,
+    page: biomcp_adapters::NativeWindow<biodata::Grant>,
 ) {
     out.include_refusals(page.refusals());
     if page.is_short() {

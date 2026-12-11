@@ -3,7 +3,8 @@ use super::SPEC as CHEMBL;
 use super::cell::PageMeta;
 use biodata::{Text, UniProtIsoform};
 use biomcp_fetch::{Arg, BadReply, Freshness, Input, Leg, Reply, RequestError};
-use biomcp_types::{ProteinChembl, ProteinChemblTarget, Source};
+use biodata::ProteinChemblTarget;
+use biomcp_types::{ProteinChembl, Source};
 use serde::Deserialize;
 /// One protein's section takes three paced ChEMBL reads: on 2026-11-17 a fresh target lookup took
 /// 2.7 s from one build machine and each count about 1 s, and fresh cards for EGFR alone and for POLQ with

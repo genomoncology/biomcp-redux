@@ -46,7 +46,7 @@
         "release": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Reply_CellLineRelease"
+              "$ref": "#/$defs/Reply_SourceRelease"
             },
             {
               "type": "null"
@@ -73,34 +73,6 @@
       "required": [
         "id"
       ],
-      "type": "object"
-    },
-    "Reply_CellLineRelease": {
-      "description": "Publisher release identity, fetched independently from record data.",
-      "properties": {
-        "updated": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Reply_PartialDate"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "Native release update date."
-        },
-        "version": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Reply_Text"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "Native release version."
-        }
-      },
       "type": "object"
     },
     "Reply_ChemblCellId": {
@@ -908,6 +880,34 @@
         "use",
         "state"
       ],
+      "type": "object"
+    },
+    "Reply_SourceRelease": {
+      "description": "A publisher's database release number and date, apart from record data and retrieval time.",
+      "properties": {
+        "updated": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_PartialDate"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Date the publisher released that database version."
+        },
+        "version": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_Text"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Publisher's database release number, such as 50.0."
+        }
+      },
       "type": "object"
     },
     "Reply_SourceState": {

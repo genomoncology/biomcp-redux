@@ -961,11 +961,11 @@
       "type": "string"
     },
     "Reply_StudySample": {
-      "description": "A source sample identity and type, without patient or clinical attributes.",
+      "description": "A sample identity and type, without patient or clinical attributes.",
       "properties": {
         "sample_id": {
           "$ref": "#/$defs/Reply_Text",
-          "description": "Native sample ID within this study."
+          "description": "cBioPortal sample ID within its study."
         },
         "sample_type": {
           "anyOf": [
@@ -976,7 +976,7 @@
               "type": "null"
             }
           ],
-          "description": "Native sample type, when supplied."
+          "description": "Kind of sample cBioPortal records, such as Primary Solid Tumor; null when not supplied."
         }
       },
       "required": [

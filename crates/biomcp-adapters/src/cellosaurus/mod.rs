@@ -1,4 +1,7 @@
 //! Literal native Cellosaurus queries and request-bound identity checks.
+mod release_reply;
+pub use release_reply::to_release;
+fetch! {
 use biomcp_fetch::{Input, Read, Received};
 mod count;
 pub use count::count;
@@ -294,3 +297,4 @@ fn fetch_card(
 }
 /// Complete source policy and command declaration.
 pub(crate) mod decl;
+}

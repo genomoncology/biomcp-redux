@@ -146,6 +146,7 @@ fn outside_scope(out: &mut Outcome) {
 
 fn metadata(query: &VariantRecurrenceQuery, cohort: &cbioportal::Cohort, out: &mut Outcome) {
     out.problems.extend(cohort.problems.iter().cloned());
+    out.include_refusals(cohort.refusals);
     if cohort.selected_sample_count.is_none() {
         out.problems.push(matching::problem(
             Source::Cbioportal,

@@ -7,7 +7,7 @@ reader: A developer or agent parsing BioMCP JSON
 sidebar:
   label: biomcp.grant-page/1
 kind: reference
-verified: 2026-12-04
+verified: 2026-12-10
 ---
 
 BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp search grant`](/reference/commands/search-grant/) replies with `schema` set to `biomcp.grant-page/1`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
@@ -59,15 +59,15 @@ One NIH award, or one component of a multi-part award, for one fiscal year.
 | `activity` | [Reply_Text](/reference/schemas/types/#reply_text) or null | NIH activity code, such as R01, R35 or P50. Optional. |
 | `award_amount` | integer or null | This fiscal year's total cost in US dollars, direct plus indirect, as RePORTER states it.<br />A parent row's amount already includes its components' amounts. Optional. |
 | `core_project` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Core project number shared by every year of the project, such as P50CA265826. Optional. |
-| `end` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Project end date. Optional. |
+| `end` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Project end date, such as 2026-08-31. Optional. |
 | `fiscal_year` | integer (uint32) | NIH fiscal year of this award. |
 | `institute` | [Reply_GrantInstitute](#reply_grantinstitute) or null | Administering NIH institute or center. Optional. |
 | `investigators` | list of [Reply_GrantInvestigator](#reply_grantinvestigator) | Principal investigators as RePORTER names them. Optional. |
 | `organization` | [Reply_GrantOrganization](#reply_grantorganization) or null | Funded organization. Optional. |
 | `project` | [Reply_Text](/reference/schemas/types/#reply_text) | Full NIH project number for this year, such as 5P50CA265826-04; a parent and its<br />components share it. |
-| `start` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Project start date. Optional. |
+| `start` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Project start date, such as 2021-09-01. Optional. |
 | `subproject` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Component ID within a multi-part award; absent on the parent and on single awards. Optional. |
-| `title` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Project title. Optional. |
+| `title` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Title of the funded project. Optional. |
 | `url` | [Reply_Text](/reference/schemas/types/#reply_text) or null | RePORTER project details page. Optional. |
 
 ### Reply_GrantInstitute
@@ -77,7 +77,7 @@ An NIH institute or center.
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `abbreviation` | [Reply_Text](/reference/schemas/types/#reply_text) | Abbreviation, such as NCI. |
-| `name` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Full name. Optional. |
+| `name` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Full name of the institute or center. Optional. |
 
 ### Reply_GrantInvestigator
 
@@ -85,7 +85,7 @@ A principal investigator on an award row.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `contact` | boolean | The contact principal investigator. Optional. |
+| `contact` | boolean | Whether this is the contact principal investigator. Optional. |
 | `name` | [Reply_Text](/reference/schemas/types/#reply_text) | Name as RePORTER gives it. |
 | `profile_id` | integer or null | RePORTER person profile ID. Optional. |
 
@@ -95,10 +95,10 @@ A funded organization as RePORTER spells it.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `city` | [Reply_Text](/reference/schemas/types/#reply_text) or null | City. Optional. |
-| `country` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Country. Optional. |
+| `city` | [Reply_Text](/reference/schemas/types/#reply_text) or null | City where the organization is located. Optional. |
+| `country` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Country where the organization is located. Optional. |
 | `name` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Organization name. Optional. |
-| `state` | [Reply_Text](/reference/schemas/types/#reply_text) or null | State. Optional. |
+| `state` | [Reply_Text](/reference/schemas/types/#reply_text) or null | State or province where the organization is located. Optional. |
 
 </details>
 

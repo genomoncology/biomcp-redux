@@ -7,7 +7,7 @@ reader: A developer or agent parsing BioMCP JSON
 sidebar:
   label: biomcp.protein-card/13
 kind: reference
-verified: 2026-12-04
+verified: 2026-12-10
 ---
 
 BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp get protein`](/reference/commands/get-protein/) replies with `schema` set to `biomcp.protein-card/13`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
@@ -42,13 +42,13 @@ STRING evidence channel scores (0 to 1); zero channels are omitted.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `coexpression` | number or null | Co-expression. Optional. |
-| `cooccurrence` | number or null | Phylogenetic co-occurrence. Optional. |
-| `databases` | number or null | Curated pathway and complex databases. Optional. |
-| `experiments` | number or null | Experimental and biochemical data. Optional. |
-| `fusion` | number or null | Gene fusion events. Optional. |
-| `neighborhood` | number or null | Conserved gene neighborhood. Optional. |
-| `textmining` | number or null | Co-mention in the literature. Optional. |
+| `coexpression` | [Reply_FiniteNumber](/reference/schemas/types/#reply_finitenumber) or null | Score from co-expression across samples. Optional. |
+| `cooccurrence` | [Reply_FiniteNumber](/reference/schemas/types/#reply_finitenumber) or null | Score from phylogenetic co-occurrence across genomes. Optional. |
+| `databases` | [Reply_FiniteNumber](/reference/schemas/types/#reply_finitenumber) or null | Score from curated pathway and complex databases. Optional. |
+| `experiments` | [Reply_FiniteNumber](/reference/schemas/types/#reply_finitenumber) or null | Score from experimental and biochemical data. Optional. |
+| `fusion` | [Reply_FiniteNumber](/reference/schemas/types/#reply_finitenumber) or null | Score from gene fusion events. Optional. |
+| `neighborhood` | [Reply_FiniteNumber](/reference/schemas/types/#reply_finitenumber) or null | Score from conserved gene neighborhood on the genome. Optional. |
+| `textmining` | [Reply_FiniteNumber](/reference/schemas/types/#reply_finitenumber) or null | Score from co-mention in the literature. Optional. |
 
 ### Reply_ProteinCardItem
 
@@ -76,7 +76,7 @@ ChEMBL's single-protein targets for one UniProt accession, each with ChEMBL's ow
 
 ### Reply_ProteinChemblTarget
 
-One ChEMBL target; its totals are ChEMBL's own counts, not rows BioMCP read.
+One ChEMBL single-protein target; its totals are ChEMBL's own counts, not rows a consumer read.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
@@ -84,7 +84,7 @@ One ChEMBL target; its totals are ChEMBL's own counts, not rows BioMCP read.
 | `assay_count` | integer (uint64) | Assays ChEMBL lists for this target. |
 | `id` | [Reply_Text](/reference/schemas/types/#reply_text) | ChEMBL target ID, such as CHEMBL3105. |
 | `name` | [Reply_Text](/reference/schemas/types/#reply_text) or null | ChEMBL preferred target name. Optional. |
-| `organism` | [Reply_Text](/reference/schemas/types/#reply_text) or null | ChEMBL target organism. Optional. |
+| `organism` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Species of the target as ChEMBL names it, such as Homo sapiens. Optional. |
 
 ### Reply_ProteinFeaturePage
 
@@ -104,8 +104,8 @@ One STRING functional association; a score is STRING's confidence (0 to 1), not 
 | --- | --- | --- |
 | `evidence` | [Reply_InteractionEvidence](#reply_interactionevidence) | Channel scores that are above zero; an absent channel scored zero. |
 | `name` | [Reply_Text](/reference/schemas/types/#reply_text) | STRING preferred name of the partner, usually its gene symbol. |
-| `score` | number (double) | STRING combined score from all evidence channels. |
-| `string_id` | [Reply_Text](/reference/schemas/types/#reply_text) | Partner STRING protein identity. |
+| `score` | [Reply_FiniteNumber](/reference/schemas/types/#reply_finitenumber) | STRING combined confidence from all evidence channels, from 0 to 1. |
+| `string_id` | [Reply_Text](/reference/schemas/types/#reply_text) | Partner STRING protein identity, such as 9606.ENSP00000269305. |
 
 ### Reply_ProteinInteractions
 

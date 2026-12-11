@@ -179,7 +179,11 @@ pub(super) fn cbio(request: &str) -> Result<String, String> {
         json!({"studyId":"msk_impact_2017",
 "name":"Synthetic cohort",
 "description":"Synthetic notice: commercial reuse requires permission",
-"citation":"Synthetic citation"})
+"citation":"Synthetic citation",
+"cancerTypeId":"mixed","allSampleCount":100,"sequencedSampleCount":100,"cnaSampleCount":0,
+"structuralVariantCount":0,"treatmentCount":0,"referenceGenome":"hg19",
+"importDate":"2026-01-01 00:00:00",
+"groups":"PUBLIC","readPermission":true,"publicStudy":true,"resourceCounts":[]})
     } else if request.contains("/mutations?") {
         if request.contains("pageNumber=1") {
             json!([row("s2", "T")])

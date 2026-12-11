@@ -38,7 +38,11 @@ pub(super) fn headers(
             .as_ref()
             .map(|terms| sections::matching(&mut row, terms))
             .transpose()?;
-        let mut header = map::header(row)?;
+        let Some(mut header) = map::header(row)? else {
+            // The identity needs a name and a category; the missing one is already named.
+            refusals = crate::Refusal::Refused;
+            continue;
+        };
         if let Some(mapped) = variations {
             refusals.include(mapped.refusals);
             problems.extend(mapped.problems);

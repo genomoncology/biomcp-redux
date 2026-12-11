@@ -893,7 +893,7 @@
       "type": "string"
     },
     "Reply_StudyCopyNumber": {
-      "description": "cBioPortal's own sample counts for one gene's amplification and deep-deletion calls in one\ndiscrete copy-number (GISTIC) profile; BioMCP counts nothing itself.",
+      "description": "cBioPortal's own sample counts for one gene's amplification and deep-deletion calls in one\ndiscrete copy-number (GISTIC) profile, with the time BioMCP read them.",
       "properties": {
         "acquired": {
           "description": "Source acquisition time.",
@@ -918,11 +918,11 @@
         },
         "entrez_gene_id": {
           "$ref": "#/$defs/Reply_NcbiGeneId",
-          "description": "Exact cBioPortal gene identifier."
+          "description": "NCBI Gene identifier cBioPortal counted."
         },
         "molecular_profile_id": {
           "$ref": "#/$defs/Reply_StudyProfileId",
-          "description": "Selected discrete copy-number profile, including an automatically chosen default."
+          "description": "Discrete copy-number profile the counts come from."
         },
         "number_of_samples": {
           "description": "cBioPortal's `numberOfSamples`: samples in the profile.",
@@ -932,7 +932,7 @@
         },
         "study_id": {
           "$ref": "#/$defs/Reply_StudyId",
-          "description": "Exact source study ID."
+          "description": "cBioPortal study that owns the profile."
         }
       },
       "required": [

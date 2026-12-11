@@ -1,6 +1,7 @@
 //! Complete checked catalog replacement; reads never refresh a stored catalog.
 mod context;
 mod raw;
+pub(super) use raw::LiveStudy;
 mod resource;
 use super::SPEC;
 use biomcp_fetch::{

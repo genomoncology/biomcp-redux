@@ -1,6 +1,6 @@
 use biodata::{Build, Chromosome, Representation, Text, Variant};
 
-use biomcp_adapters::cbioportal::Mutation;
+use biodata::StudyMutationAllele as Mutation;
 use biomcp_types::{Problem, ProblemCode, Source, VariantInput};
 use std::collections::BTreeSet;
 pub(super) fn count(identity: &Variant, rows: &[Mutation]) -> (u64, usize) {

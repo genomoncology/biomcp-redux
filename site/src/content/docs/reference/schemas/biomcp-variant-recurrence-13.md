@@ -1,18 +1,18 @@
 ---
-title: Reply of biomcp variant recurrence (biomcp.variant-recurrence/12)
+title: Reply of biomcp variant recurrence (biomcp.variant-recurrence/13)
 description: "The JSON reply BioMCP 1.0.0 prints for biomcp variant recurrence:
-  the fields of schema biomcp.variant-recurrence/12."
-goal: "Parse the biomcp.variant-recurrence/12 reply: see what each field means."
+  the fields of schema biomcp.variant-recurrence/13."
+goal: "Parse the biomcp.variant-recurrence/13 reply: see what each field means."
 reader: A developer or agent parsing BioMCP JSON
 sidebar:
-  label: biomcp.variant-recurrence/12
+  label: biomcp.variant-recurrence/13
 kind: reference
-verified: 2026-12-04
+verified: 2026-12-10
 ---
 
-BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp variant recurrence`](/reference/commands/variant-recurrence/) replies with `schema` set to `biomcp.variant-recurrence/12`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
+BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp variant recurrence`](/reference/commands/variant-recurrence/) replies with `schema` set to `biomcp.variant-recurrence/13`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
 
-`biomcp schema biomcp.variant-recurrence/12` prints the full JSON Schema.
+`biomcp schema biomcp.variant-recurrence/13` prints the full JSON Schema.
 
 ## Fields
 
@@ -34,7 +34,7 @@ Exact-allele observations confined to one explicitly bounded source page.
 | `more` | boolean | Source has further rows or cannot yet establish its end. |
 | `observed_sample_count` | integer or null | Distinct exact-matched samples on this source page only; absent on failure. Optional. |
 | `selected_sample_count` | integer or null | Sample-list size as stated by that source; never an assayed denominator. Optional. |
-| `study` | [Reply_RecurrenceStudy](#reply_recurrencestudy) or null | Study title, citation and description kept as the source states them. Optional. |
+| `study` | [Reply_Study](/reference/schemas/types/#reply_study) or null | The selected study's cBioPortal metadata, as the study card states it. Optional. |
 | `terms` | [Reply_RecurrenceTerms](#reply_recurrenceterms) | Study-specific reuse restrictions require verification even for public data. |
 
 ### Reply_VariantRecurrenceQuery
@@ -55,10 +55,10 @@ Observe exact-allele samples within one caller-selected source page.
 
 ### Other types in this reply
 
-5 more types appear only in this reply: [Reply_RecurrenceGranularity](#reply_recurrencegranularity), [Reply_RecurrenceInput](#reply_recurrenceinput), [Reply_RecurrenceSource](#reply_recurrencesource), [Reply_RecurrenceStudy](#reply_recurrencestudy), [Reply_RecurrenceTerms](#reply_recurrenceterms). Open the list below to read their fields.
+4 more types appear only in this reply: [Reply_RecurrenceGranularity](#reply_recurrencegranularity), [Reply_RecurrenceInput](#reply_recurrenceinput), [Reply_RecurrenceSource](#reply_recurrencesource), [Reply_RecurrenceTerms](#reply_recurrenceterms). Open the list below to read their fields.
 
 <details>
-<summary>Fields of the 5 other types</summary>
+<summary>Fields of the 4 other types</summary>
 
 ### Reply_RecurrenceGranularity
 
@@ -77,16 +77,6 @@ Type: string.
 Source requiring explicit study, profile and sample set.
 
 Values: `cbioportal`.
-
-### Reply_RecurrenceStudy
-
-Source-native descriptive metadata, without treating access groups as licenses.
-
-| Field | Type | Meaning |
-| --- | --- | --- |
-| `citation` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Source publication citation. Optional. |
-| `description` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Complete source description, including any literal reuse notice. Optional. |
-| `name` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Source study title. Optional. |
 
 ### Reply_RecurrenceTerms
 

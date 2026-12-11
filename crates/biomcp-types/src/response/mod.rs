@@ -101,7 +101,7 @@ pub use article::{
 };
 
 mod recurrence;
-pub use recurrence::{RecurrenceGranularity, RecurrenceStudy, RecurrenceTerms, VariantRecurrence};
+pub use recurrence::{RecurrenceGranularity, RecurrenceTerms, VariantRecurrence};
 mod variant;
 mod variant_query;
 pub use variant_query::VariantGetQuery;
@@ -197,9 +197,7 @@ mod civic_vocabulary;
 pub use civic_vocabulary::{CivicKind, CivicSignificance, CivicStatus};
 
 mod grant;
-pub use grant::{
-    GRANT_HINT, Grant, GrantInstitute, GrantInvestigator, GrantOrganization, GrantPage,
-};
+pub use grant::{GRANT_HINT, GrantPage};
 
 mod organization;
 pub use organization::{Organization, OrganizationPage};

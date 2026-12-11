@@ -77,7 +77,7 @@ pub(super) const OWNERS: &[Owner] = &[
         total: "",
         total_field: "",
         string: false,
-        optional: "name-list",
+        optional: "species-list",
     },
     Owner {
         name: "cbioportal-molecular-profiles",

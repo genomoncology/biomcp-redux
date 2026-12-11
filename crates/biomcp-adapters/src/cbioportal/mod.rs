@@ -1,4 +1,7 @@
 //! Bounded explicit-cohort mutation observations and stored public study metadata.
+mod mutation_rows;
+pub use mutation_rows::to_mutations;
+fetch! {
 use biomcp_fetch::{Input, Read};
 mod commercial;
 mod raw;
@@ -6,9 +9,8 @@ pub use commercial::commercial_restriction;
 mod scope;
 use biodata::NcbiGeneId;
 use biomcp_fetch::{Arg, BadReply, Freshness, KeyUse, Leg, PathSegment, RequestError, SourceSpec};
-use biomcp_types::{RecurrenceStudy, Source, VariantRecurrenceQuery};
+use biomcp_types::{Source, VariantRecurrenceQuery};
 mod map;
-pub use map::Mutation;
 use std::time::Duration;
 /// Reviewed DataHub directory API origin.
 pub(crate) const GITHUB_ORIGIN: &str = "https://api.github.com";
@@ -33,8 +35,10 @@ pub static SPEC: SourceSpec = SourceSpec {
 pub struct Cohort {
     /// Rejected native descriptive fields.
     pub problems: Vec<biomcp_types::Problem>,
-    /// Source title, description and citation without access-group license inference.
-    pub study: RecurrenceStudy,
+    /// The study's cBioPortal metadata, without access-group license inference.
+    pub study: biodata::Study,
+    /// Resource rows the study mapper refused.
+    pub refusals: crate::Refusal,
     /// Selected list size, without assuming gene assay eligibility.
     pub selected_sample_count: Option<u64>,
 }
@@ -48,8 +52,8 @@ pub fn cohort(leg: &Leg<'_>, query: &VariantRecurrenceQuery) -> Result<Cohort, R
         .call(
             &endpoint,
             Input::Params(&[]),
-            Read::<raw::Study>::json().check(&|v| {
-                if v.study_id == *query.study() {
+            Read::<studies::LiveStudy>::json().check(&|v| {
+                if v.study_id().as_str() == query.study().as_str() {
                     Ok(())
                 } else {
                     Err(BadReply)
@@ -76,25 +80,16 @@ pub fn cohort(leg: &Leg<'_>, query: &VariantRecurrenceQuery) -> Result<Cohort, R
         }),
     )
     .map(|received| (received.value, received.meta))?;
-    let mut problems = crate::mapped::Problems {
-        source: Source::Cbioportal,
-        record: Some(study.study_id.clone()),
-        list: Vec::new(),
-    };
-    let name = problems.required_field("name", study.name).map(Into::into);
-    let description = problems
-        .field("description", study.description)
-        .map(Into::into);
-    let citation = problems.field("citation", study.citation).map(Into::into);
+    let study = study
+        .card()
+        .map_err(|_| biomcp_fetch::bad_reply(Source::Cbioportal, None))?;
+    let mut problems = study.problems;
     let count = sample_count(leg, query)?;
-    problems.list.extend(count.problems);
+    problems.extend(count.problems);
     Ok(Cohort {
-        problems: problems.list,
-        study: RecurrenceStudy {
-            name,
-            description,
-            citation,
-        },
+        problems,
+        refusals: study.refusals,
+        study: study.value,
         selected_sample_count: count.value,
     })
 }
@@ -102,7 +97,7 @@ pub fn cohort(leg: &Leg<'_>, query: &VariantRecurrenceQuery) -> Result<Cohort, R
 #[derive(Debug)]
 pub struct MutationPage {
     /// Accepted mutations and actual refusal events.
-    pub window: crate::NativeWindow<Mutation>,
+    pub window: crate::NativeWindow<biodata::StudyMutationAllele>,
     /// Independent field diagnostics.
     pub problems: Vec<biomcp_types::Problem>,
 }
@@ -232,3 +227,4 @@ pub(crate) use studies::bundle_state;
 
 /// Complete source policy and command declaration.
 pub(crate) mod decl;
+}

@@ -1,5 +1,6 @@
 //! One structural view of serialized JSON and its schema presentation hints.
 mod article;
+mod cell_line;
 mod escape;
 mod help;
 mod hints;
@@ -15,6 +16,8 @@ pub(crate) fn markdown(value: &Value) -> io::Result<Vec<u8>> {
         .get("schema")
         .and_then(Value::as_str)
         .unwrap_or_default();
+    let capped = cell_line::capped(identity, value);
+    let value = capped.as_ref().unwrap_or(value);
     let schema: Value = crate::schema::find(identity)
         .map(serde_json::from_str)
         .transpose()?

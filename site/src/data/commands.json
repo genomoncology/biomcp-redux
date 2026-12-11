@@ -70,8 +70,8 @@
     "route": "/reference/commands/search-cell-line/",
     "description": "Finds cell lines by name in Cellosaurus.",
     "schemas": [
-      "biomcp.cell-line-filtered-page/2",
-      "biomcp.cell-line-page/8"
+      "biomcp.cell-line-filtered-page/3",
+      "biomcp.cell-line-page/9"
     ]
   },
   {
@@ -80,7 +80,7 @@
     "route": "/reference/commands/get-cell-line/",
     "description": "Reads one cell line by its ID, and optionally one named section such as its variants.",
     "schemas": [
-      "biomcp.cell-line-card/9",
+      "biomcp.cell-line-card/10",
       "biomcp.cell-line-chembl/8",
       "biomcp.cell-line-identity/7",
       "biomcp.cell-line-names/6",
@@ -598,7 +598,7 @@
     "route": "/reference/commands/variant-recurrence/",
     "description": "Counts the samples that carry one variant in one cBioPortal study.",
     "schemas": [
-      "biomcp.variant-recurrence/12"
+      "biomcp.variant-recurrence/13"
     ]
   },
   {
@@ -785,8 +785,8 @@
       "biomcp.article-page/11",
       "biomcp.author-page/6",
       "biomcp.biomarker-page/5",
-      "biomcp.cell-line-filtered-page/2",
-      "biomcp.cell-line-page/8",
+      "biomcp.cell-line-filtered-page/3",
+      "biomcp.cell-line-page/9",
       "biomcp.diagnostic-companion/6",
       "biomcp.diagnostic-page/7",
       "biomcp.disease-hpo-page/1",
@@ -835,7 +835,7 @@
       "biomcp.article-cards/10",
       "biomcp.author-card/7",
       "biomcp.biomarker-result/5",
-      "biomcp.cell-line-card/9",
+      "biomcp.cell-line-card/10",
       "biomcp.cell-line-chembl/8",
       "biomcp.cell-line-identity/7",
       "biomcp.cell-line-names/6",
@@ -991,7 +991,7 @@
       "biomcp.variant-assertions/9",
       "biomcp.variant-normalization/9",
       "biomcp.variant-population/14",
-      "biomcp.variant-recurrence/12"
+      "biomcp.variant-recurrence/13"
     ]
   },
   {

@@ -388,12 +388,15 @@ pub(crate) fn help_line(verb: &str, entity: &str, sections: &[String]) -> Option
         return Some(format!("Fields by --source: {rows}. {CHOOSE}."));
     }
     let mut row = search_row(verb, entity);
-    if (verb, entity) == ("search", "pathway") {
+    let filled_by_search = match (verb, entity) {
+        // Search rows carry a BioData identity without the age and sex only a card reads.
+        ("search", "cell-line") => Some(biomcp_types::CellLinePage::ROW_FIELDS),
         // Search rows are BioData pathways without a card's text; offer only what search fills.
-        let filled = |name: &String| {
-            biomcp_types::PathwayPage::ROW_FIELDS
-                .contains(&name.split('.').next().unwrap_or_default())
-        };
+        ("search", "pathway") => Some(biomcp_types::PathwayPage::ROW_FIELDS),
+        _ => None,
+    };
+    if let Some(fields) = filled_by_search {
+        let filled = |name: &String| fields.contains(&name.split('.').next().unwrap_or_default());
         row.names.retain(filled);
         row.paths.retain(filled);
         row.kept.retain(filled);

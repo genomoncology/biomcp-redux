@@ -180,42 +180,9 @@
       ],
       "type": "object"
     },
-    "Reply_Capped_CellLineXref": {
-      "description": "A bounded list with the total before its cap was applied.",
-      "properties": {
-        "items": {
-          "description": "References in stable source order.",
-          "items": {
-            "$ref": "#/$defs/Reply_CellLineXref"
-          },
-          "type": "array"
-        },
-        "total": {
-          "description": "Distinct references before capping.",
-          "format": "uint64",
-          "minimum": 0,
-          "type": "integer"
-        }
-      },
-      "required": [
-        "total"
-      ],
-      "type": "object"
-    },
     "Reply_CellLineCard": {
       "description": "One requested cell identity with explicit ambiguity and requested section states.",
       "properties": {
-        "age": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Reply_Text"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "Native age expression when supplied."
-        },
         "candidates": {
           "description": "Candidate identities without first-hit selection.",
           "items": {
@@ -268,7 +235,7 @@
         "release": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Reply_CellLineRelease"
+              "$ref": "#/$defs/Reply_SourceRelease"
             },
             {
               "type": "null"
@@ -279,17 +246,6 @@
         "sections": {
           "$ref": "#/$defs/Reply_CellLineSections",
           "description": "Only explicitly requested sections carry a state."
-        },
-        "sex": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Reply_CellLineSex"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "Native sex label when supplied."
         },
         "status": {
           "$ref": "#/$defs/Reply_Status",
@@ -355,7 +311,7 @@
         "release": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Reply_CellLineRelease"
+              "$ref": "#/$defs/Reply_SourceRelease"
             },
             {
               "type": "null"
@@ -379,15 +335,15 @@
       "type": "object"
     },
     "Reply_CellLineChemblRecord": {
-      "description": "One exact accession-linked ChEMBL cell identity; no assay request is implied.",
+      "description": "One ChEMBL cell record joined to a Cellosaurus accession; it implies no assay.",
       "properties": {
         "cell_id": {
           "$ref": "#/$defs/Reply_Identifier_uint64",
-          "description": "Independent native integer cell record identity."
+          "description": "ChEMBL's separate integer cell record number."
         },
         "cellosaurus_id": {
           "$ref": "#/$defs/Reply_CellosaurusAccession",
-          "description": "Native exact accession; adapter verifies the join."
+          "description": "Cellosaurus accession that ChEMBL states for this cell."
         },
         "clo": {
           "anyOf": [
@@ -398,7 +354,7 @@
               "type": "null"
             }
           ],
-          "description": "Native CLO identifier; omission is source absence."
+          "description": "Cell Line Ontology term that ChEMBL links; absence means ChEMBL states none."
         },
         "description": {
           "anyOf": [
@@ -409,7 +365,7 @@
               "type": "null"
             }
           ],
-          "description": "Native description."
+          "description": "ChEMBL's free-text summary of the cell."
         },
         "efo": {
           "anyOf": [
@@ -420,11 +376,11 @@
               "type": "null"
             }
           ],
-          "description": "Native EFO identifier; omission is source absence."
+          "description": "Experimental Factor Ontology term that ChEMBL links; absence means ChEMBL states none."
         },
         "id": {
           "$ref": "#/$defs/Reply_ChemblCellId",
-          "description": "Native cell ChEMBL ID, never a compound or target."
+          "description": "ChEMBL cell ID, never a compound or target."
         },
         "name": {
           "anyOf": [
@@ -435,7 +391,7 @@
               "type": "null"
             }
           ],
-          "description": "Native display name without name-based joining."
+          "description": "ChEMBL display name, never used to join records."
         },
         "organism": {
           "anyOf": [
@@ -446,10 +402,10 @@
               "type": "null"
             }
           ],
-          "description": "Native organism label."
+          "description": "Species the cell came from, as ChEMBL names it."
         },
         "taxon": {
-          "description": "Native organism taxon.",
+          "description": "NCBI Taxonomy number of the source organism.",
           "format": "uint32",
           "minimum": 0,
           "type": [
@@ -466,7 +422,7 @@
               "type": "null"
             }
           ],
-          "description": "Native tissue label."
+          "description": "Tissue the cell came from, as ChEMBL names it."
         }
       },
       "required": [
@@ -571,41 +527,55 @@
       "type": "object"
     },
     "Reply_CellLineHeader": {
-      "description": "Compact source identity with independently capped species and diseases.",
+      "description": "One source cell identity with its complete species and disease lists.",
       "properties": {
         "accession": {
           "$ref": "#/$defs/Reply_CellosaurusAccession",
-          "description": "Exact primary accession."
+          "description": "Primary source accession."
+        },
+        "age": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_Text"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Age at sampling as written, including any unit specified by Cellosaurus."
         },
         "category": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Reply_Text"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "Native category."
+          "$ref": "#/$defs/Reply_Text",
+          "description": "Category of cell line assigned by Cellosaurus."
         },
         "diseases": {
-          "$ref": "#/$defs/Reply_Capped_CellLineXref",
-          "description": "Up to three complete disease references and their independent total."
+          "description": "References to diseases associated with the cell line. Each database's accession is retained separately.",
+          "items": {
+            "$ref": "#/$defs/Reply_CellLineXref"
+          },
+          "type": "array"
         },
         "name": {
+          "$ref": "#/$defs/Reply_Text",
+          "description": "Recommended display name, never a join key."
+        },
+        "sex": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Reply_Text"
+              "$ref": "#/$defs/Reply_CellLineSex"
             },
             {
               "type": "null"
             }
           ],
-          "description": "Recommended display name."
+          "description": "Sex label recorded for the cell line's donor or source."
         },
         "species": {
-          "$ref": "#/$defs/Reply_Capped_CellLineXref",
-          "description": "Up to three complete species references and their native total."
+          "description": "Taxonomy references for the organisms from which the cell line was derived.",
+          "items": {
+            "$ref": "#/$defs/Reply_CellLineXref"
+          },
+          "type": "array"
         },
         "variations": {
           "anyOf": [
@@ -621,8 +591,8 @@
       },
       "required": [
         "accession",
-        "species",
-        "diseases"
+        "name",
+        "category"
       ],
       "type": "object"
     },
@@ -655,7 +625,7 @@
         "release": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Reply_CellLineRelease"
+              "$ref": "#/$defs/Reply_SourceRelease"
             },
             {
               "type": "null"
@@ -733,7 +703,7 @@
         "release": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Reply_CellLineRelease"
+              "$ref": "#/$defs/Reply_SourceRelease"
             },
             {
               "type": "null"
@@ -817,34 +787,6 @@
       "required": [
         "resource_internal_ref"
       ],
-      "type": "object"
-    },
-    "Reply_CellLineRelease": {
-      "description": "Publisher release identity, fetched independently from record data.",
-      "properties": {
-        "updated": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Reply_PartialDate"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "Native release update date."
-        },
-        "version": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Reply_Text"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "Native release version."
-        }
-      },
       "type": "object"
     },
     "Reply_CellLineSection": {
@@ -961,7 +903,7 @@
         "release": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Reply_CellLineRelease"
+              "$ref": "#/$defs/Reply_SourceRelease"
             },
             {
               "type": "null"
@@ -1188,7 +1130,7 @@
         "release": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Reply_CellLineRelease"
+              "$ref": "#/$defs/Reply_SourceRelease"
             },
             {
               "type": "null"
@@ -2667,6 +2609,34 @@
       "type": "object",
       "x-identifier": true
     },
+    "Reply_SourceRelease": {
+      "description": "A publisher's database release number and date, apart from record data and retrieval time.",
+      "properties": {
+        "updated": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_PartialDate"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Date the publisher released that database version."
+        },
+        "version": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_Text"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Publisher's database release number, such as 50.0."
+        }
+      },
+      "type": "object"
+    },
     "Reply_SourceState": {
       "description": "State of a source actually asked by the command.",
       "enum": [
@@ -2750,7 +2720,7 @@
       "type": "string"
     }
   },
-  "$id": "biomcp.cell-line-card/9",
+  "$id": "biomcp.cell-line-card/10",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "description": "One versioned command response; schema identity comes only from its body type.\nJSON readers ignore unknown fields and unknown growable enum values within a major.",
   "properties": {
@@ -2827,7 +2797,7 @@
       "description": "Answer when available."
     },
     "schema": {
-      "const": "biomcp.cell-line-card/9",
+      "const": "biomcp.cell-line-card/10",
       "type": "string"
     },
     "sources": {

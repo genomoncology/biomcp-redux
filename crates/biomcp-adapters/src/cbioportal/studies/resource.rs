@@ -14,6 +14,9 @@ pub(super) struct Resource {
     patient_count: Option<crate::raw::Field<u64>>,
 }
 impl Resource {
+    pub(super) fn study(&self) -> &biodata::StudyId {
+        &self.cancer_study_identifier
+    }
     pub(super) fn mapped(
         self,
         problems: &mut crate::mapped::Problems,

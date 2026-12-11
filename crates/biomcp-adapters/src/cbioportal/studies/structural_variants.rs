@@ -5,7 +5,8 @@ use super::{Records, SPEC};
 use crate::raw::Field;
 use biodata::{NcbiGeneId, StudyId, StudyProfileId, Text};
 use biomcp_fetch::{BadReply, Freshness, Input, Leg, Read, Reply, RequestError};
-use biomcp_types::{StudyGet, StudyStructuralVariant};
+use biodata::StudyStructuralVariant;
+use biomcp_types::StudyGet;
 use serde::{Deserialize, Serialize};
 
 #[derive(Deserialize)]

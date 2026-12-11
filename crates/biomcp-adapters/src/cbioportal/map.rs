@@ -1,25 +1,8 @@
 //! Accepted mutation facts for exact query-layer matching.
-use biodata::{Chromosome, Text};
-/// Checked source mutation fields after admission and optional-value mapping.
-#[derive(Debug)]
-pub struct Mutation {
-    /// Source sample identity, used only for page-local distinct counting.
-    pub sample_id: Text,
-    /// Primary chromosome resolved from the source spelling.
-    pub chromosome: Option<Chromosome>,
-    /// Source one-based inclusive start.
-    pub start_position: Option<u64>,
-    /// Source one-based inclusive end.
-    pub end_position: Option<u64>,
-    /// Source plus-strand reference.
-    pub reference_allele: Option<Text>,
-    /// Source plus-strand alternate.
-    pub variant_allele: Option<Text>,
-    /// Source assembly; missing never means a default.
-    pub ncbi_build: Option<Text>,
-}
-pub(super) fn mutation(row: super::raw::Mutation) -> Mutation {
-    Mutation {
+use biodata::StudyMutationAllele;
+/// A source mutation's genomic allele, after admission and optional-value mapping.
+pub(super) fn mutation(row: super::raw::Mutation) -> StudyMutationAllele {
+    StudyMutationAllele {
         sample_id: row.sample_id,
         chromosome: row
             .chr

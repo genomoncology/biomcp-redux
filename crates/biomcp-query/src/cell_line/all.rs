@@ -11,9 +11,9 @@ pub(super) fn attach(cx: &Ctx<'_>, deadline: biomcp_fetch::Deadline<'_>, out: &m
         return;
     };
     let Some(header) = &card.header else { return };
-    let selected =
-        CellLineGet::accession(header.accession.clone()).with_section(CellLineSection::Chembl);
-    let metadata = super::chembl::get_at(cx, &selected, &header.accession, deadline);
+    let selected = CellLineGet::accession(header.identity.accession.clone())
+        .with_section(CellLineSection::Chembl);
+    let metadata = super::chembl::get_at(cx, &selected, &header.identity.accession, deadline);
     let section = match &metadata.body {
         ReplyData::CellLineChembl {
             body: Some(data), ..
@@ -23,7 +23,7 @@ pub(super) fn attach(cx: &Ctx<'_>, deadline: biomcp_fetch::Deadline<'_>, out: &m
                     source: Source::Chembl,
                     record: biomcp_types::SourceRecord::asked(
                         Some("Cellosaurus"),
-                        &header.accession,
+                        &header.identity.accession,
                     ),
                 }
             } else {
@@ -80,7 +80,7 @@ fn actions(card: &CellLineCard, out: &mut Outcome) {
         CellLineSection::Xrefs,
         CellLineSection::Variants,
     ] {
-        let query = CellLineGet::accession(header.accession.clone()).with_section(section);
+        let query = CellLineGet::accession(header.identity.accession.clone()).with_section(section);
         let mut page = empty((card.clone()).with_query(query.clone()));
         super::sections::actions(&query, card, &mut page);
         out.next.extend(

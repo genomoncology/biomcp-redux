@@ -154,27 +154,9 @@ impl Reply for Response {
         }
     }
 }
-#[derive(Debug, Deserialize)]
-pub(super) struct ReleaseReply {
-    #[serde(rename = "Cellosaurus")]
-    pub data: ReleaseData,
-}
-#[derive(Debug, Deserialize)]
-pub(super) struct ReleaseData {
-    pub header: ReleaseHeader,
-}
-#[derive(Debug, Deserialize)]
-pub(super) struct ReleaseHeader {
-    pub release: Release,
-}
-impl Reply for ReleaseReply {
+impl Reply for super::release_reply::ReleaseReply {
     fn check(&self) -> Result<(), BadReply> {
         Ok(())
     }
 }
 
-#[derive(Debug, Deserialize)]
-pub(super) struct Release {
-    pub version: Option<crate::raw::Field<biodata::Text>>,
-    pub updated: Option<crate::raw::Field<biodata::PartialDate>>,
-}

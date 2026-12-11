@@ -1,11 +1,86 @@
 //! Exact source-local cell metadata and assay counts.
-use super::SPEC;
 use crate::native_text::NativeText;
-use biodata::{CellosaurusAccession, ChemblCellId};
+use biodata::{CellLineChemblRecord, CellosaurusAccession, ChemblCellId};
+use serde::Deserialize;
+/// A saved cell page read without its request binding.
+#[derive(Debug, Deserialize)]
+struct SavedCells {
+    cell_lines: Vec<crate::raw::Field<Cell>>,
+}
+#[derive(Debug, Deserialize)]
+struct Cell {
+    cell_chembl_id: ChemblCellId,
+    cell_id: u64,
+    cellosaurus_id: CellosaurusAccession,
+    cell_name: Option<crate::raw::Field<NativeText>>,
+    cell_description: Option<crate::raw::Field<NativeText>>,
+    cell_source_organism: Option<crate::raw::Field<NativeText>>,
+    cell_source_tax_id: Option<crate::raw::Field<u32>>,
+    cell_source_tissue: Option<crate::raw::Field<NativeText>>,
+    clo_id: Option<crate::raw::Field<biodata::Text>>,
+    efo_id: Option<crate::raw::Field<biodata::Text>>,
+}
+impl Cell {
+    fn identity_admitted(&self) -> bool {
+        self.cell_id > 0
+    }
+
+    fn mapped(self, problems: &mut crate::mapped::Problems) -> CellLineChemblRecord {
+        let r = self;
+        problems.record = crate::mapped::record(&r.cell_chembl_id);
+        let taxon = problems.field("cell_source_tax_id", r.cell_source_tax_id);
+        let taxon = problems.optional(
+            "cell_source_tax_id",
+            taxon.map(|n| std::num::NonZeroU32::new(n).map(|n| n.get()).ok_or(())),
+        );
+        CellLineChemblRecord {
+            id: r.cell_chembl_id,
+            cell_id: biodata::Identifier {
+                namespace: problems.text("cell_id.namespace", Some("ChEMBL")).into(),
+                id: r.cell_id,
+            },
+            cellosaurus_id: r.cellosaurus_id,
+            name: problems.field("cell_name", r.cell_name).map(Into::into),
+            description: problems
+                .field("cell_description", r.cell_description)
+                .map(Into::into),
+            organism: problems
+                .field("cell_source_organism", r.cell_source_organism)
+                .map(Into::into),
+            taxon,
+            tissue: problems
+                .field("cell_source_tissue", r.cell_source_tissue)
+                .map(Into::into),
+            clo: problems.field("clo_id", r.clo_id),
+            efo: problems.field("efo_id", r.efo_id),
+        }
+    }
+}
+/// Turn a saved ChEMBL `cell_line.json` page into its BioData cell records, with no network.
+/// Rows without an admitted cell identity are left out, as in BioMCP's replies, and BioMCP maps
+/// each row the same way. The page is not checked against a requested accession.
+pub fn to_cells(reply: &[u8]) -> Result<Vec<CellLineChemblRecord>, crate::ConvertError> {
+    let page: SavedCells = crate::convert::json(reply)?;
+    let mut problems = crate::mapped::Problems {
+        source: biomcp_types::Source::Chembl,
+        record: None,
+        list: Vec::new(),
+    };
+    let mut records = Vec::new();
+    for row in page.cell_lines {
+        if let Some(cell) = problems.field("cell_chembl_id", Some(row))
+            && cell.identity_admitted()
+        {
+            records.push(cell.mapped(&mut problems));
+        }
+    }
+    Ok(records)
+}
+fetch! {
+use super::SPEC;
 use biomcp_fetch::Input;
 use biomcp_fetch::{Arg, BadReply, Freshness, Leg, Reply, ReplyMetadata, RequestError};
-use biomcp_types::{CellLineChemblRecord, CellLineRelease};
-use serde::Deserialize;
+use biodata::SourceRelease;
 const CELLS: biomcp_fetch::Endpoint = SPEC.get("/cell_line.json").fresh(Freshness::Days(1));
 const ASSAYS: biomcp_fetch::Endpoint = SPEC.get("/assay.json").fresh(Freshness::Days(1));
 const STATUS: biomcp_fetch::Endpoint = SPEC.get("/status.json").fresh(Freshness::Days(1));
@@ -47,58 +122,9 @@ struct Cells {
 struct CellScope {
     cellosaurus_id: CellosaurusAccession,
 }
-#[derive(Debug, Deserialize)]
-struct Cell {
-    cell_chembl_id: ChemblCellId,
-    cell_id: u64,
-    cellosaurus_id: CellosaurusAccession,
-    cell_name: Option<crate::raw::Field<NativeText>>,
-    cell_description: Option<crate::raw::Field<NativeText>>,
-    cell_source_organism: Option<crate::raw::Field<NativeText>>,
-    cell_source_tax_id: Option<crate::raw::Field<u32>>,
-    cell_source_tissue: Option<crate::raw::Field<NativeText>>,
-    clo_id: Option<crate::raw::Field<biodata::Text>>,
-    efo_id: Option<crate::raw::Field<biodata::Text>>,
-}
 impl Reply for Cells {
     fn check(&self) -> Result<(), BadReply> {
         Ok(())
-    }
-}
-impl Cell {
-    fn identity_admitted(&self) -> bool {
-        self.cell_id > 0
-    }
-
-    fn mapped(self, problems: &mut crate::mapped::Problems) -> CellLineChemblRecord {
-        let r = self;
-        problems.record = crate::mapped::record(&r.cell_chembl_id);
-        let taxon = problems.field("cell_source_tax_id", r.cell_source_tax_id);
-        let taxon = problems.optional(
-            "cell_source_tax_id",
-            taxon.map(|n| std::num::NonZeroU32::new(n).map(|n| n.get()).ok_or(())),
-        );
-        CellLineChemblRecord {
-            id: r.cell_chembl_id,
-            cell_id: biodata::Identifier {
-                namespace: problems.text("cell_id.namespace", Some("ChEMBL")).into(),
-                id: r.cell_id,
-            },
-            cellosaurus_id: r.cellosaurus_id,
-            name: problems.field("cell_name", r.cell_name).map(Into::into),
-            description: problems
-                .field("cell_description", r.cell_description)
-                .map(Into::into),
-            organism: problems
-                .field("cell_source_organism", r.cell_source_organism)
-                .map(Into::into),
-            taxon,
-            tissue: problems
-                .field("cell_source_tissue", r.cell_source_tissue)
-                .map(Into::into),
-            clo: problems.field("clo_id", r.clo_id),
-            efo: problems.field("efo_id", r.efo_id),
-        }
     }
 }
 /// Checked cell records, native total, retrieval metadata and native window size.
@@ -227,7 +253,7 @@ impl Reply for Release {
     }
 }
 /// Read publisher release independently from data retrieval time.
-pub fn release(leg: &Leg<'_>) -> Result<crate::Mapped<CellLineRelease>, RequestError> {
+pub fn release(leg: &Leg<'_>) -> Result<crate::Mapped<SourceRelease>, RequestError> {
     let r: Release = leg
         .call(&STATUS, Input::Params(&[]), biomcp_fetch::Read::json())?
         .value;
@@ -236,7 +262,7 @@ pub fn release(leg: &Leg<'_>) -> Result<crate::Mapped<CellLineRelease>, RequestE
         record: None,
         list: Vec::new(),
     };
-    let value = CellLineRelease {
+    let value = SourceRelease {
         version: problems.required_field("chembl_db_version", r.chembl_db_version),
         updated: problems.required_field("chembl_release_date", r.chembl_release_date),
     };
@@ -247,4 +273,5 @@ pub fn release(leg: &Leg<'_>) -> Result<crate::Mapped<CellLineRelease>, RequestE
         value,
         problems: problems.list,
     })
+}
 }

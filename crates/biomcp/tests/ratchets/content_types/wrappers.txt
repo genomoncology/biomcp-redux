@@ -12,18 +12,25 @@ crates/biomcp-adapters/src/alphagenome/tensor.rs::Tensor | adapter-result | seed
 crates/biomcp-adapters/src/alphagenome/tensor.rs::TensorStream | adapter-result | seeded: an adapter result or an exposed decode row
 crates/biomcp-adapters/src/article_rights/lookup.rs::Licenses | adapter-result | seeded: an adapter result or an exposed decode row
 crates/biomcp-adapters/src/cbioportal/mod.rs::Cohort | adapter-result | seeded: an adapter result or an exposed decode row
+crates/biomcp-adapters/src/cbioportal/mod.rs::Cohort.selected_sample_count | the size cBioPortal states for the sample list BioMCP queried, reported as the bound of BioMCP's own page-local count
 crates/biomcp-adapters/src/cbioportal/mod.rs::MutationPage | adapter-result | seeded: an adapter result or an exposed decode row
 crates/biomcp-adapters/src/cbioportal/studies/files.rs::Directory | adapter-result | seeded: an adapter result or an exposed decode row
+crates/biomcp-adapters/src/cbioportal/studies/files.rs::Directory.license_notice | the LICENSE file link BioMCP picks out of the whole directory listing, apart from the file page
 crates/biomcp-adapters/src/cbioportal/studies/sections.rs::Records | adapter-result | seeded: an adapter result or an exposed decode row
+crates/biomcp-adapters/src/cbioportal/studies/sections.rs::Records.incomplete | a reply status: some kept rows lack a value the source holds, each named by a problem
+crates/biomcp-adapters/src/cbioportal/studies/sections.rs::Records.rejected | a count BioMCP computes of rows it dropped for naming another study
 crates/biomcp-adapters/src/cellosaurus/mod.rs::Card | adapter-result | seeded: an adapter result or an exposed decode row
 crates/biomcp-adapters/src/cellosaurus/mod.rs::Page | adapter-result | seeded: an adapter result or an exposed decode row
+crates/biomcp-adapters/src/cellosaurus/mod.rs::Page.received | the number of rows on the page read, before identity refusals: paging
 crates/biomcp-adapters/src/cellosaurus/mod.rs::Reverse | adapter-result | seeded: an adapter result or an exposed decode row
 crates/biomcp-adapters/src/chembl/cell.rs::CellPage | adapter-result | seeded: an adapter result or an exposed decode row
 crates/biomcp-adapters/src/chembl/pages.rs::Indications | adapter-result | seeded: an adapter result or an exposed decode row
 crates/biomcp-adapters/src/chembl/pages.rs::Mechanisms | adapter-result | seeded: an adapter result or an exposed decode row
 crates/biomcp-adapters/src/chembl/pages.rs::Molecules | adapter-result | seeded: an adapter result or an exposed decode row
 crates/biomcp-adapters/src/chembl/records.rs::Indication | adapter-result | seeded: an adapter result or an exposed decode row
+crates/biomcp-adapters/src/chembl/records.rs::Indication.1 | the ChEMBL molecule ID the row was requested under, which maps the row back to the asked drug
 crates/biomcp-adapters/src/chembl/records.rs::Mechanism | adapter-result | seeded: an adapter result or an exposed decode row
+crates/biomcp-adapters/src/chembl/records.rs::Mechanism.1 | the ChEMBL molecule ID the row was requested under, which maps the row back to the asked drug
 crates/biomcp-adapters/src/chembl/records.rs::Molecule | adapter-result | seeded: an adapter result or an exposed decode row
 crates/biomcp-adapters/src/civic/mod.rs::GeneCivic | adapter-result | seeded: an adapter result or an exposed decode row
 crates/biomcp-adapters/src/civic/variant.rs::ProfileMatch | adapter-result | seeded: an adapter result or an exposed decode row
@@ -41,6 +48,7 @@ crates/biomcp-adapters/src/clinvar/names.rs::NameMatch | adapter-result | seeded
 crates/biomcp-adapters/src/clinvar/names.rs::Names | adapter-result | seeded: an adapter result or an exposed decode row
 crates/biomcp-adapters/src/clinvar/search.rs::SearchPage | adapter-result | seeded: an adapter result or an exposed decode row
 crates/biomcp-adapters/src/complex_portal/mod.rs::Collection | adapter-result | seeded: an adapter result or an exposed decode row
+crates/biomcp-adapters/src/complex_portal/mod.rs::Collection.native_total | the source's own search total before BioMCP selects and admits rows: paging
 crates/biomcp-adapters/src/complex_portal/mod.rs::Complex | adapter-result | seeded: an adapter result or an exposed decode row
 crates/biomcp-adapters/src/convert.rs::ConvertError | adapter-result | seeded: an adapter result or an exposed decode row
 crates/biomcp-adapters/src/cpic/phenotypes.rs::PhenotypeList | adapter-result | seeded: an adapter result or an exposed decode row
@@ -344,14 +352,18 @@ crates/biomcp-types/src/cell_line/query.rs::CellLineSection | request | seeded: 
 crates/biomcp-types/src/cell_line/query.rs::GetFields | request | seeded: request, selector or research tool
 crates/biomcp-types/src/cell_line/query.rs::SearchFields | request | seeded, not in the classification: request, selector or research tool
 crates/biomcp-types/src/cell_line/response.rs::CellLineAssayCount | aggregate | seeded: reply card, page, section or computed aggregate
+crates/biomcp-types/src/cell_line/response.rs::CellLineAssayCount.assay_count | the total_count of ChEMBL's assay page for one cell, read as a page total and not from rows
+crates/biomcp-types/src/cell_line/response.rs::CellLineCard | section-holder | holds a BioData identity in its header plus the request echo, status, sections and release BioMCP adds
 crates/biomcp-types/src/cell_line/response.rs::CellLineChembl | section-holder | seeded: reply card, page, section or computed aggregate
 crates/biomcp-types/src/cell_line/response.rs::CellLineFilteredPage | section-holder | seeded: reply card, page, section or computed aggregate
+crates/biomcp-types/src/cell_line/response.rs::CellLineHeader | section-holder | holds a BioData identity plus the variation matches a filtered search pages
 crates/biomcp-types/src/cell_line/response.rs::CellLineIdentityPage | section-holder | seeded: reply card, page, section or computed aggregate
 crates/biomcp-types/src/cell_line/response.rs::CellLineNames | section-holder | seeded: reply card, page, section or computed aggregate
 crates/biomcp-types/src/cell_line/response.rs::CellLinePage | section-holder | seeded: reply card, page, section or computed aggregate
 crates/biomcp-types/src/cell_line/response.rs::CellLineSections | section-holder | seeded: reply card, page, section or computed aggregate
 crates/biomcp-types/src/cell_line/response.rs::CellLineVariants | section-holder | seeded: reply card, page, section or computed aggregate
 crates/biomcp-types/src/cell_line/response.rs::CellLineVariationMatch | section-holder | seeded: reply card, page, section or computed aggregate
+crates/biomcp-types/src/cell_line/response.rs::CellLineVariationMatch.terms | an echo of the filter terms BioMCP sent to the source
 crates/biomcp-types/src/cell_line/response.rs::CellLineXrefs | section-holder | seeded: reply card, page, section or computed aggregate
 crates/biomcp-types/src/cell_line/search.rs::CellLineSearchCommand | request | seeded: request, selector or research tool
 crates/biomcp-types/src/cell_line/search.rs::CommandFields | request | seeded, not in the classification: request, selector or research tool
@@ -514,6 +526,7 @@ crates/biomcp-types/src/predictor.rs::VariantPredictors | section-holder | seede
 crates/biomcp-types/src/protein/features.rs::ProteinFeaturePage | section-holder | seeded: reply card, page, section or computed aggregate
 crates/biomcp-types/src/protein/features.rs::ProteinFeatureRow | section-holder | holds a BioData value plus a field BioMCP adds
 crates/biomcp-types/src/protein/features.rs::ProteinFeatures | section-holder | seeded: reply card, page, section or computed aggregate
+crates/biomcp-types/src/protein/features.rs::ProteinFeatures.coordinate_note | a note BioMCP writes on how to read the spans in this reply
 crates/biomcp-types/src/protein/query.rs::GetFields | request | seeded: request, selector or research tool
 crates/biomcp-types/src/protein/query.rs::ProteinEntryName | request | seeded: request, selector or research tool
 crates/biomcp-types/src/protein/query.rs::ProteinGet | request | seeded: request, selector or research tool
@@ -532,13 +545,21 @@ crates/biomcp-types/src/protein/query/relation.rs::ProteinSequenceQuery | reques
 crates/biomcp-types/src/protein/query/relation.rs::RelationFields | request | declared by a local macro: what the caller asked
 crates/biomcp-types/src/protein/query/relation.rs::relation! | request | the fields a local macro gives each type it declares
 crates/biomcp-types/src/protein/response.rs::ProteinCard | section-holder | seeded: reply card, page, section or computed aggregate
+crates/biomcp-types/src/protein/response.rs::ProteinCard.coordinate_note | a note BioMCP writes on how to read the spans in this reply
 crates/biomcp-types/src/protein/response.rs::ProteinCardItem | section-holder | seeded: reply card, page, section or computed aggregate
 crates/biomcp-types/src/protein/response.rs::ProteinChembl | section-holder | seeded: reply card, page, section or computed aggregate
+crates/biomcp-types/src/protein/response.rs::ProteinChembl.accession | an echo of the canonical accession BioMCP asked ChEMBL about
 crates/biomcp-types/src/protein/response.rs::ProteinComplexMembers | section-holder | declared by a local macro: a page or section of rows
 crates/biomcp-types/src/protein/response.rs::ProteinComplexes | section-holder | seeded: reply card, page, section or computed aggregate
+crates/biomcp-types/src/protein/response.rs::ProteinComplexes.native_total | the source's own search total before BioMCP selects and admits rows: paging
 crates/biomcp-types/src/protein/response.rs::ProteinDomains | section-holder | seeded: reply card, page, section or computed aggregate
+crates/biomcp-types/src/protein/response.rs::ProteinDomains.coordinate_note | a note BioMCP writes on how to read the spans in this reply
+crates/biomcp-types/src/protein/response.rs::ProteinDomains.native_total | the source's own search total before BioMCP selects and admits rows: paging
 crates/biomcp-types/src/protein/response.rs::ProteinFunctionResult | section-holder | seeded: reply card, page, section or computed aggregate
 crates/biomcp-types/src/protein/response.rs::ProteinInteractions | section-holder | seeded: reply card, page, section or computed aggregate
+crates/biomcp-types/src/protein/response.rs::ProteinInteractions.min_score | the confidence threshold BioMCP sends to STRING: a request echo
+crates/biomcp-types/src/protein/response.rs::ProteinInteractions.string_id | the STRING entry the asked accession resolves to: a name-resolution trace
+crates/biomcp-types/src/protein/response.rs::ProteinInteractions.version | the STRING release BioMCP's source address is pinned to: source identity
 crates/biomcp-types/src/protein/response.rs::ProteinIsoforms | section-holder | declared by a local macro: a page or section of rows
 crates/biomcp-types/src/protein/response.rs::ProteinPage | section-holder | declared by a local macro: a page or section of rows
 crates/biomcp-types/src/protein/response.rs::ProteinSectionPage | section-holder | seeded: reply card, page, section or computed aggregate
@@ -908,7 +929,13 @@ crates/biomcp-types/src/response/problem.rs::Problem | envelope | seeded: envelo
 crates/biomcp-types/src/response/problem.rs::ProblemCode | status | seeded: envelope, status, problem, next step, source identity, timestamps, paging
 crates/biomcp-types/src/response/recurrence.rs::RecurrenceGranularity | match | seeded: BioMCP vocabulary (match class, state, unit, order)
 crates/biomcp-types/src/response/recurrence.rs::RecurrenceTerms | section-holder | seeded: reply card, page, section or computed aggregate
+crates/biomcp-types/src/response/recurrence.rs::RecurrenceTerms.unverified | whether BioMCP has reviewed the study's reuse terms: a state BioMCP assigns
 crates/biomcp-types/src/response/recurrence.rs::VariantRecurrence | aggregate | an answer BioMCP computes by reading
+crates/biomcp-types/src/response/recurrence.rs::VariantRecurrence.all_pages_read | a reply status: whether this call read the whole gene query
+crates/biomcp-types/src/response/recurrence.rs::VariantRecurrence.examined_rows | a count BioMCP computes of the source rows it read
+crates/biomcp-types/src/response/recurrence.rs::VariantRecurrence.more | paging: the source has further rows
+crates/biomcp-types/src/response/recurrence.rs::VariantRecurrence.observed_sample_count | a count BioMCP computes of exact-matched samples on the page it read
+crates/biomcp-types/src/response/recurrence.rs::VariantRecurrence.selected_sample_count | the size cBioPortal states for the sample list BioMCP queried, reported as the bound of BioMCP's own page-local count
 crates/biomcp-types/src/response/section.rs::Section | envelope | seeded: envelope, status, problem, next step, source identity, timestamps, paging
 crates/biomcp-types/src/response/section.rs::SourceRecord | envelope | seeded: envelope, status, problem, next step, source identity, timestamps, paging
 crates/biomcp-types/src/response/source.rs::CacheProblem | match | seeded: request, selector or research tool
@@ -1006,11 +1033,15 @@ crates/biomcp-types/src/study/query.rs::StudyGet | request | seeded: request, se
 crates/biomcp-types/src/study/query.rs::StudySearch | request | seeded: request, selector or research tool
 crates/biomcp-types/src/study/query.rs::StudySection | request | seeded: request, selector or research tool
 crates/biomcp-types/src/study/response.rs::StudyCard | section-holder | seeded: reply card, page, section or computed aggregate
+crates/biomcp-types/src/study/response.rs::StudyCard.source_url | the publisher page link BioMCP builds from the study ID: source identity
+crates/biomcp-types/src/study/response.rs::StudyCopyNumber | section-holder | holds a BioData value plus the acquisition time BioMCP adds
 crates/biomcp-types/src/study/response.rs::StudyFiles | section-holder | seeded: reply card, page, section or computed aggregate
+crates/biomcp-types/src/study/response.rs::StudyFiles.license_notice | the LICENSE file link BioMCP picks out of the whole directory listing, apart from the file page
 crates/biomcp-types/src/study/response.rs::StudyMutations | section-holder | seeded: reply card, page, section or computed aggregate
 crates/biomcp-types/src/study/response.rs::StudyPage | section-holder | seeded: reply card, page, section or computed aggregate
 crates/biomcp-types/src/study/response.rs::StudyProfiles | section-holder | declared by a local macro: a page or section of rows
 crates/biomcp-types/src/study/response.rs::StudySampleLists | section-holder | declared by a local macro: a page or section of rows
 crates/biomcp-types/src/study/response.rs::StudySamples | section-holder | seeded: reply card, page, section or computed aggregate
 crates/biomcp-types/src/study/response.rs::StudySnapshot | source-identity | source identity, licence terms or a snapshot
+crates/biomcp-types/src/study/response.rs::StudySnapshot.revision | the catalog bundle revision BioMCP stores: a snapshot
 crates/biomcp-types/src/study/structural_variants.rs::StudyStructuralVariants | section-holder | seeded: reply card, page, section or computed aggregate

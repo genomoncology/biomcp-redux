@@ -1,5 +1,4 @@
 //! Checked native ChEMBL records and their projections.
-use super::raw::{Indication as RawIndication, Mechanism as RawMechanism};
 use biodata::Error;
 
 /// Accepted molecule storage with private provider fields.
@@ -8,10 +7,10 @@ use biodata::Error;
 pub struct Molecule(pub(super) super::raw::Molecule);
 /// Accepted mechanism storage with private provider fields.
 #[derive(Debug)]
-pub struct Mechanism(pub(super) RawMechanism, pub(super) String);
+pub struct Mechanism(pub(super) super::raw::Mechanism, pub(super) String);
 /// Accepted indication storage with private provider fields.
 #[derive(Debug)]
-pub struct Indication(pub(super) RawIndication, pub(super) String);
+pub struct Indication(pub(super) super::raw::Indication, pub(super) String);
 impl Molecule {
     pub(super) fn relation_parent(&self) -> Result<&str, biomcp_fetch::RequestError> {
         match &self.0.molecule_hierarchy {

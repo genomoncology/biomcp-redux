@@ -48,7 +48,7 @@ fn cells() -> Check {
                     recording.pointer_mut("/exchanges/0/body/value/Cellosaurus/cell-line-list/0")
             {
                 changed = true;
-                replace(row, "/name-list", &(json!("invalid optional container")));
+                replace(row, "/species-list", &(json!("invalid optional container")));
                 if invalid {
                     replace(row, "/accession-list/0/value", &(json!("invalid")));
                 }
@@ -76,6 +76,15 @@ fn cells() -> Check {
             return Err(
                 "Cellosaurus lost actual identity refusal or retained field problem".into(),
             );
+        }
+        for item in &page.items {
+            if let Value::Object(fields) = serde_json::to_value(item)?
+                && fields
+                    .keys()
+                    .any(|key| !biomcp_types::CellLinePage::ROW_FIELDS.contains(&key.as_str()))
+            {
+                return Err("Cellosaurus search filled a field its help does not offer".into());
+            }
         }
     }
     Ok(())

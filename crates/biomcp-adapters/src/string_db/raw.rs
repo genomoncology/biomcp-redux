@@ -1,8 +1,10 @@
 //! STRING's interaction_partners reply and its checked "not found" form.
-use biomcp_fetch::{BadReply, Reply};
+use biomcp_decode::BadReply;
 use serde::Deserialize;
 
 pub(super) const HUMAN: u32 = 9606;
+/// STRING's medium-confidence threshold, its own default.
+pub const REQUIRED_SCORE: u32 = 400;
 
 #[derive(Deserialize)]
 #[serde(untagged)]
@@ -58,11 +60,12 @@ impl Row {
             ]
             .into_iter()
             .all(unit)
-            && self.score * 1000.0 >= f64::from(super::REQUIRED_SCORE) - 0.5
+            && self.score * 1000.0 >= f64::from(REQUIRED_SCORE) - 0.5
     }
 }
-impl Reply for Partners {
-    fn check(&self) -> Result<(), BadReply> {
+impl Partners {
+    /// The checks a live read applies: one human protein, valid unique partners, strongest first.
+    pub(super) fn checked(&self) -> Result<(), BadReply> {
         match self {
             Self::Rows(rows) => {
                 let first = rows.first().map(|r| r.string_id_a.as_str());
@@ -83,10 +86,17 @@ impl Reply for Partners {
             Self::Missing(_) => Err(BadReply),
         }
     }
+}
+fetch! {
+impl biomcp_fetch::Reply for Partners {
+    fn check(&self) -> Result<(), BadReply> {
+        self.checked()
+    }
     fn check_status(&self, status: u16) -> Result<(), BadReply> {
         match (self, status) {
-            (Self::Rows(_), 200) | (Self::Missing(_), 404) => self.check(),
+            (Self::Rows(_), 200) | (Self::Missing(_), 404) => self.checked(),
             _ => Err(BadReply),
         }
     }
+}
 }

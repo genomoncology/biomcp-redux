@@ -3,26 +3,17 @@ use super::page::CappedPage;
 use super::{CellLineAssayCountQuery, CellLineGet, CellLineInput, CellLineSearch, CellLineSection};
 use crate::{Capped, ItemStatus, ResponseBody, Section};
 use biodata::{
-    CellLineEntryDates, CellLineName, CellLineSex, CellLineVariation, CellLineWarning,
-    CellLineXref, CellosaurusAccession, ChemblCellId, PartialDate, Text,
+    CellLineChemblRecord, CellLineEntryDates, CellLineIdentity, CellLineName, CellLineVariation,
+    CellLineWarning, CellLineXref, CellosaurusAccession, ChemblCellId, SourceRelease, Text,
 };
 use serde::{Deserialize, Serialize};
-/// Compact source identity with independently capped species and diseases.
+/// One source cell identity with its complete species and disease lists.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 pub struct CellLineHeader {
-    /// Exact primary accession.
-    pub accession: CellosaurusAccession,
-    /// Recommended display name.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub name: Option<Text>,
-    /// Native category.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub category: Option<Text>,
-    /// Up to three complete species references and their native total.
-    pub species: Capped<CellLineXref>,
-    /// Up to three complete disease references and their independent total.
-    pub diseases: Capped<CellLineXref>,
+    /// Accession, name, category, complete species and disease lists, age and sex.
+    #[serde(flatten)]
+    pub identity: CellLineIdentity,
     /// Up to three of this line's variations that show every filter term, and their total. Only variation-filtered searches carry it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub variations: Option<Capped<CellLineVariation>>,
@@ -39,7 +30,7 @@ pub struct CellLinePage {
     pub variation_match: Option<CellLineVariationMatch>,
     /// Independently fetched publisher release, never a result total.
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub release: Option<CellLineRelease>,
+    pub release: Option<SourceRelease>,
     /// Original retrieval seconds; not a source release date.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub fetched: Option<u64>,
@@ -83,12 +74,6 @@ pub struct CellLineCard {
     /// Selected entry dates and version, separate from release metadata.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub dates: Option<CellLineEntryDates>,
-    /// Native age expression when supplied.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub age: Option<Text>,
-    /// Native sex label when supplied.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub sex: Option<CellLineSex>,
     /// Selected card warnings, up to three whole rows; not a fetch state.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub warnings: Option<Capped<CellLineWarning>>,
@@ -103,7 +88,7 @@ pub struct CellLineCard {
     pub more: Box<[CellLineSection]>,
     /// Independently fetched publisher release.
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub release: Option<CellLineRelease>,
+    pub release: Option<SourceRelease>,
     /// Original retrieval seconds, distinct from entry and release dates.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub fetched: Option<u64>,
@@ -148,7 +133,7 @@ pub struct CellLineNames {
     pub items: Capped<CellLineName>,
     /// Independently fetched publisher release.
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub release: Option<CellLineRelease>,
+    pub release: Option<SourceRelease>,
     /// Original complete-card retrieval seconds, distinct from source release.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub fetched: Option<u64>,
@@ -173,7 +158,7 @@ pub struct CellLineXrefs {
     pub items: Capped<CellLineXref>,
     /// Independently fetched publisher release.
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub release: Option<CellLineRelease>,
+    pub release: Option<SourceRelease>,
     /// Original complete-card retrieval seconds, distinct from source release.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub fetched: Option<u64>,
@@ -198,7 +183,7 @@ pub struct CellLineVariants {
     pub items: Capped<CellLineVariation>,
     /// Independently fetched publisher release.
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub release: Option<CellLineRelease>,
+    pub release: Option<SourceRelease>,
     /// Original complete-card retrieval seconds, distinct from source release.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub fetched: Option<u64>,
@@ -234,42 +219,10 @@ pub struct CellLineIdentityPage {
     pub warnings: Capped<CellLineWarning>,
     /// Independently fetched publisher release.
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub release: Option<CellLineRelease>,
+    pub release: Option<SourceRelease>,
     /// Original complete-card retrieval seconds, distinct from source release.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub fetched: Option<u64>,
-}
-/// One exact accession-linked ChEMBL cell identity; no assay request is implied.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
-pub struct CellLineChemblRecord {
-    /// Native cell ChEMBL ID, never a compound or target.
-    pub id: ChemblCellId,
-    /// Independent native integer cell record identity.
-    pub cell_id: biodata::Identifier<u64>,
-    /// Native exact accession; adapter verifies the join.
-    pub cellosaurus_id: CellosaurusAccession,
-    /// Native display name without name-based joining.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub name: Option<Text>,
-    /// Native description.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub description: Option<Text>,
-    /// Native organism label.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub organism: Option<Text>,
-    /// Native organism taxon.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub taxon: Option<u32>,
-    /// Native tissue label.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub tissue: Option<Text>,
-    /// Native CLO identifier; omission is source absence.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub clo: Option<Text>,
-    /// Native EFO identifier; omission is source absence.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub efo: Option<Text>,
 }
 /// Exact accession-linked metadata with its own native collection total.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -277,7 +230,7 @@ pub struct CellLineChemblRecord {
 pub struct CellLineChembl {
     /// Independent ChEMBL release, distinct from retrieval time.
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub release: Option<CellLineRelease>,
+    pub release: Option<SourceRelease>,
     /// Original retrieval seconds; never a source release date.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub fetched: Option<u64>,
@@ -303,7 +256,7 @@ pub struct CellLineChembl {
 pub struct CellLineAssayCount {
     /// Independent ChEMBL release, distinct from retrieval time.
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub release: Option<CellLineRelease>,
+    pub release: Option<SourceRelease>,
     /// Original retrieval seconds; never a source release date.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub fetched: Option<u64>,
@@ -314,11 +267,24 @@ pub struct CellLineAssayCount {
     pub assay_count: u64,
 }
 impl ResponseBody for CellLinePage {
-    const SCHEMA: &'static str = "biomcp.cell-line-page/8";
+    const SCHEMA: &'static str = "biomcp.cell-line-page/9";
     type Query = CellLineSearch;
 }
+impl CellLinePage {
+    /// The row fields a cell line search fills. Search asks Cellosaurus for accession, name,
+    /// category, species, diseases and, when filtered, variations; never age or sex, which
+    /// only `get cell-line` reads, so search help does not offer them for `--fields`.
+    pub const ROW_FIELDS: &'static [&'static str] = &[
+        "accession",
+        "category",
+        "diseases",
+        "name",
+        "species",
+        "variations",
+    ];
+}
 impl ResponseBody for CellLineCard {
-    const SCHEMA: &'static str = "biomcp.cell-line-card/9";
+    const SCHEMA: &'static str = "biomcp.cell-line-card/10";
     type Query = CellLineGet;
 }
 impl ResponseBody for CellLineNames {
@@ -346,24 +312,12 @@ impl ResponseBody for CellLineAssayCount {
     type Query = CellLineAssayCountQuery;
 }
 
-/// Publisher release identity, fetched independently from record data.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
-pub struct CellLineRelease {
-    /// Native release version.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub version: Option<Text>,
-    /// Native release update date.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub updated: Option<PartialDate>,
-}
-
 /// Native filtered cell-line headers; the literal-search reply contract remains unchanged.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(transparent)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 pub struct CellLineFilteredPage(pub CellLinePage);
 impl ResponseBody for CellLineFilteredPage {
-    const SCHEMA: &'static str = "biomcp.cell-line-filtered-page/2";
+    const SCHEMA: &'static str = "biomcp.cell-line-filtered-page/3";
     type Query = super::CellLineSearchCommand;
 }

@@ -300,6 +300,23 @@ const REVIEWED_ABSENCES: &[(&str, &str)] = &[
         "crates/biomcp-query/src/trial/condition.rs",
         "letter_cases: : : new ( & recased ( text , case ) ) . ok ( )",
     ),
+    // 1449: the same absent Cellosaurus species and disease lists as before, now read once
+    // into BioData's CellLineIdentity for both the search header and the card. The four
+    // frozen identities they replace are retired from the ceilings.
+    (
+        "crates/biomcp-adapters/src/cellosaurus/map.rs",
+        "identity: , category , species : row . species_list . take ( ) . unwrap_or_default ( )",
+    ),
+    (
+        "crates/biomcp-adapters/src/cellosaurus/map.rs",
+        "identity: . 0 , diseases : row . disease_list . take ( ) . unwrap_or_default ( )",
+    ),
+    // 1449: the same refused accession text as before, renamed when the header's accession
+    // moved into its BioData identity.
+    (
+        "crates/biomcp-query/src/cell_line/get.rs",
+        "get: new ( h . identity . accession . as_str ( ) ) . ok ( )",
+    ),
 ];
 fn initial_entry(entry: &Site) -> bool {
     let hash = debt_identity(entry);
