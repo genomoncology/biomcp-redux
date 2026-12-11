@@ -1,13 +1,13 @@
 {
   "method": "GET",
   "source": "openfda-label",
-  "url": "https://api.fda.gov/drug/label.json?search=indications_and_usage%3A%22Melphalan%20flufenamide%22%20OR%20indications_and_usage%3A%22MFF%22%20OR%20indications_and_usage%3A%22CK%201535%22%20OR%20indications_and_usage%3A%22Pepaxti%22%20OR%20indications_and_usage%3A%22Pepaxto%22%20OR%20indications_and_usage%3A%22Melflufen%22%20OR%20indications_and_usage%3A%22PRODRUG%20J1%22%20OR%20indications_and_usage%3A%22PRODRUG%20J%201%22%20OR%20indications_and_usage%3A%22PRODRUG%20J-1%22%20OR%20indications_and_usage%3A%22Melfalan%20flufenamida%22&limit=10&sort=effective_time%3Adesc",
+  "url": "https://api.fda.gov/drug/label.json?search=indications_and_usage%3A%22melphalan%20flufenamide%22%20OR%20indications_and_usage%3A%22CK%201535%22%20OR%20indications_and_usage%3A%22Pepaxti%22%20OR%20indications_and_usage%3A%22pepaxto%22%20OR%20indications_and_usage%3A%22Melflufen%22%20OR%20indications_and_usage%3A%22PRODRUG%20J1%22%20OR%20indications_and_usage%3A%22PRODRUG%20J%201%22%20OR%20indications_and_usage%3A%22PRODRUG%20J-1%22%20OR%20indications_and_usage%3A%22Melfalan%20flufenamida%22&limit=3&sort=effective_time%3Adesc",
   "exchanges": [
     {
-      "fetched": 1796913594,
+      "fetched": 1796949900,
       "status": 200,
       "content_type": "application/json; charset=utf-8",
-      "delay_ms": 288,
+      "delay_ms": 210,
       "retry_after_ms": null,
       "body": {
         "kind": "json",
@@ -19,7 +19,7 @@
     "last_updated": "2026-12-09",
     "results": {
       "skip": 0,
-      "limit": 10,
+      "limit": 3,
       "total": 1
     }
   },

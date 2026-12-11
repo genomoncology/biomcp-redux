@@ -1,0 +1,19 @@
+feature: drug-name-search
+story: "An article search for abacavir leaves out MyChem's abbreviation \"ABC\", which PubMed measured mostly naming other things, names it with its reason, and searches abacavir's other names, so the reply counts abacavir's articles; a search for methotrexate keeps \"MTX\", which PubMed measured mostly naming methotrexate."
+live_check: "Replays replies recorded live on 2026-12-10 with scripts/fill_replays.py --replace."
+verified: "On main the abacavir search sent \"ABC\"[All Fields] to PubMed among abacavir's names and replied complete with 84,363 articles (ticket 1465); the branch finds 2,953. Main sends that name, for which this replay holds no reply, so the case fails on main (replay-miss)."
+replay: article/abbreviation-name
+steps:
+  - run: [search, article, abacavir, --limit, "3"]
+    expect:
+      /status: complete
+      /page/total: 2953
+      /sources/0/source: mychem
+      /sources/0/notices/0/names: {excludes: "ABC", includes: "Ziagen"}
+      /sources/0/notices/0/message: "Searched the names stated by mychem record MCGSCOLBFJQGHM-SCZZXKLOSA-N. Left out 1 of 10 names: \"ABC\" (abbreviation mostly of other things)."
+  - run: [search, article, methotrexate, --limit, "3"]
+    expect:
+      /status: complete
+      /page/total: 70153
+      /sources/0/source: mychem
+      /sources/0/notices/0/names: {includes: "MTX"}

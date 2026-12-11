@@ -12,4 +12,4 @@ steps:
       /sources/1/source: mychem
       /sources/1/state: ok
       /page/total: 1
-      /sources/0/notices/*/names: {includes: ["Melphalan flufenamide", "MFF", "CK 1535", "Pepaxti", "Pepaxto", "Melflufen", "PRODRUG J1", "PRODRUG J 1", "PRODRUG J-1", "Melfalan flufenamida"]}
+      /sources/0/notices/*/names: {includes: ["Melphalan flufenamide", "CK 1535", "Pepaxti", "Pepaxto", "Melflufen", "PRODRUG J1", "PRODRUG J 1", "PRODRUG J-1", "Melfalan flufenamida"]}
