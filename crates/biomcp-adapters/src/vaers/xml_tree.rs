@@ -1,6 +1,6 @@
 //! Read the bounded VAERS XML tree without losing native attributes or text.
+use biodata::VaersCell;
 use biomcp_decode::BadReply;
-use biomcp_types::VaersCell;
 use quick_xml::{
     Reader,
     events::{BytesStart, Event},

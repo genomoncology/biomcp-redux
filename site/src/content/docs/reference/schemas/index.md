@@ -4,21 +4,21 @@ description: Every reply schema in BioMCP 1.0.0, with the commands that return i
 goal: Find the JSON schema of a BioMCP reply and the commands that return it.
 reader: A developer or agent parsing BioMCP JSON
 kind: reference
-verified: 2026-12-04
+verified: 2026-12-10
 ---
 
 BioMCP 1.0.0 prints one JSON object, the reply, for each command. Its `schema` field names the reply schema, such as `biomcp.gene-cards/14`, so code that parses replies can pick the right fields. Each schema below has a page with its fields. The fields every reply shares are on [reply envelope and shared types](/reference/schemas/types/). `biomcp schema ID` prints one schema as JSON Schema.
 
 | Schema | Returned by |
 | --- | --- |
-| [`biomcp.adverse-event-devices/6`](/reference/schemas/biomcp-adverse-event-devices-6/) | [`get adverse-event`](/reference/commands/get-adverse-event/) |
-| [`biomcp.adverse-event-drugs/6`](/reference/schemas/biomcp-adverse-event-drugs-6/) | [`get adverse-event`](/reference/commands/get-adverse-event/) |
-| [`biomcp.adverse-event-faers-card/7`](/reference/schemas/biomcp-adverse-event-faers-card-7/) | [`get adverse-event`](/reference/commands/get-adverse-event/) |
-| [`biomcp.adverse-event-identifiers/5`](/reference/schemas/biomcp-adverse-event-identifiers-5/) | [`get adverse-event`](/reference/commands/get-adverse-event/) |
-| [`biomcp.adverse-event-maude-card/6`](/reference/schemas/biomcp-adverse-event-maude-card-6/) | [`get adverse-event`](/reference/commands/get-adverse-event/) |
-| [`biomcp.adverse-event-narrative/6`](/reference/schemas/biomcp-adverse-event-narrative-6/) | [`get adverse-event`](/reference/commands/get-adverse-event/) |
-| [`biomcp.adverse-event-page/7`](/reference/schemas/biomcp-adverse-event-page-7/) | [`search adverse-event`](/reference/commands/search-adverse-event/) |
-| [`biomcp.adverse-event-reactions/7`](/reference/schemas/biomcp-adverse-event-reactions-7/) | [`get adverse-event`](/reference/commands/get-adverse-event/) |
+| [`biomcp.adverse-event-devices/7`](/reference/schemas/biomcp-adverse-event-devices-7/) | [`get adverse-event`](/reference/commands/get-adverse-event/) |
+| [`biomcp.adverse-event-drugs/7`](/reference/schemas/biomcp-adverse-event-drugs-7/) | [`get adverse-event`](/reference/commands/get-adverse-event/) |
+| [`biomcp.adverse-event-faers-card/8`](/reference/schemas/biomcp-adverse-event-faers-card-8/) | [`get adverse-event`](/reference/commands/get-adverse-event/) |
+| [`biomcp.adverse-event-identifiers/6`](/reference/schemas/biomcp-adverse-event-identifiers-6/) | [`get adverse-event`](/reference/commands/get-adverse-event/) |
+| [`biomcp.adverse-event-maude-card/7`](/reference/schemas/biomcp-adverse-event-maude-card-7/) | [`get adverse-event`](/reference/commands/get-adverse-event/) |
+| [`biomcp.adverse-event-narrative/7`](/reference/schemas/biomcp-adverse-event-narrative-7/) | [`get adverse-event`](/reference/commands/get-adverse-event/) |
+| [`biomcp.adverse-event-page/8`](/reference/schemas/biomcp-adverse-event-page-8/) | [`search adverse-event`](/reference/commands/search-adverse-event/) |
+| [`biomcp.adverse-event-reactions/8`](/reference/schemas/biomcp-adverse-event-reactions-8/) | [`get adverse-event`](/reference/commands/get-adverse-event/) |
 | [`biomcp.article-cards/10`](/reference/schemas/biomcp-article-cards-10/) | [`get article`](/reference/commands/get-article/), [`article text`](/reference/commands/article-text/) |
 | [`biomcp.article-edges/12`](/reference/schemas/biomcp-article-edges-12/) | [`article citations`](/reference/commands/article-citations/), [`article references`](/reference/commands/article-references/) |
 | [`biomcp.article-evidence/7`](/reference/schemas/biomcp-article-evidence-7/) | [`article citation-evidence`](/reference/commands/article-citation-evidence/) |

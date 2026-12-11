@@ -37,7 +37,7 @@ def variant(*records, resolution='resolved', ids=(), status='complete'):
 
 def counts(*values):
     """An aggregate reply in the shape `search adverse-event --aggregate reactions` prints."""
-    return {'schema': 'biomcp.adverse-event-page/7', 'status': 'complete',
+    return {'schema': 'biomcp.adverse-event-page/8', 'status': 'complete',
             'result': {'reaction_counts': {'items': [{'term': f'R{n}', 'count': value}
                                                      for n, value in enumerate(values)]}}}
 

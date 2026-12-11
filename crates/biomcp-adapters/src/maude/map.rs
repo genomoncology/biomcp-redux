@@ -1,5 +1,5 @@
 use super::raw;
-use biodata::{MaudeDevice, MaudeNarrative, MaudeReport, ReportDate};
+use biodata::{MaudeDevice, MaudeNarrative, MaudeReport, MaudeReportHead, ReportDate};
 pub(super) fn device(row: raw::Device, p: &mut crate::mapped::Problems) -> MaudeDevice {
     MaudeDevice {
         sequence: p.field("device_sequence_number", row.device_sequence_number),
@@ -58,7 +58,7 @@ pub(super) fn report(row: raw::Report) -> crate::Mapped<super::Report> {
     let (devices, device_positions) = p.indexed_fields("device", row.devices, &mut refusals);
     let (narrative_rows, narrative_positions) =
         p.indexed_fields("mdr_text", row.narrative, &mut refusals);
-    let value = MaudeReport {
+    let head = MaudeReportHead {
         report_id: row.mdr_report_key,
         report_number: p.field("report_number", row.report_number),
         event_type: p.field("event_type", row.event_type),
@@ -79,6 +79,9 @@ pub(super) fn report(row: raw::Report) -> crate::Mapped<super::Report> {
             .map(|text| ReportDate::from_compact(text, 8)),
         reported_device_count: p.field("number_devices_in_event", row.number_devices_in_event),
         reported_patient_count: p.field("number_patients_in_event", row.number_patients_in_event),
+    };
+    let value = MaudeReport {
+        head,
         devices: devices
             .into_vec()
             .into_iter()

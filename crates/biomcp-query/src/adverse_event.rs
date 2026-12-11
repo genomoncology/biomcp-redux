@@ -260,7 +260,7 @@ fn navigation(query: &AdverseEventSearch, page: &faers::Page, out: &mut Outcome)
     let returned = page.items.len() as u32;
     for row in &page.items {
         if let Some(get) = crate::next::checked(
-            biomcp_types::AdverseEventGet::new(row.id.clone(), query.source()),
+            biomcp_types::AdverseEventGet::new(row.summary.id.clone(), query.source()),
             query.source().source(),
             &mut out.problems,
         ) {

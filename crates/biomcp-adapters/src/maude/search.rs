@@ -106,12 +106,13 @@ pub fn search(
 /// Shared search and detail header with the source receipt-date spelling.
 pub fn header(row: &biodata::MaudeReport) -> AdverseEventHeader {
     AdverseEventHeader {
-        id: row.report_id.clone(),
+        summary: biodata::AdverseEventReportSummary {
+            id: row.head.report_id.clone(),
+            version: None,
+            serious: None,
+            event_type: row.head.event_type.clone(),
+            first_received: row.head.received.as_ref().map(ReportDate::to_source_text),
+        },
         source: AdverseEventSource::Maude,
-        version: None,
-        serious: None,
-        serious_label: None,
-        event_type: row.event_type.clone(),
-        first_received: row.received.as_ref().map(ReportDate::to_source_text),
     }
 }

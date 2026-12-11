@@ -297,7 +297,7 @@ fn scientific_vocabularies_preserve_identity() -> Check {
         &["gene_with_protein_product"],
         &["gene_with_protein_product!"],
     )?;
-    value_contract::<biodata::FaersAgeUnit>(&["800"], &["800!"])?;
+    value_contract::<biodata::FaersAgeUnitMeaning>(&["year"], &["year!"])?;
     value_contract::<biodata::ExpressionSyntax>(&["hgvs.g"], &["hgvs.g!"])?;
     {
         let value = "NC_".parse::<biodata::RefSeqPrefix>()?;

@@ -1,19 +1,19 @@
 ---
-title: Reply of biomcp get adverse-event (biomcp.adverse-event-identifiers/5)
+title: Reply of biomcp get adverse-event (biomcp.adverse-event-identifiers/6)
 description: "The JSON reply BioMCP 1.0.0 prints for biomcp get adverse-event:
-  the fields of schema biomcp.adverse-event-identifiers/5."
-goal: "Parse the biomcp.adverse-event-identifiers/5 reply: see what each field
+  the fields of schema biomcp.adverse-event-identifiers/6."
+goal: "Parse the biomcp.adverse-event-identifiers/6 reply: see what each field
   means."
 reader: A developer or agent parsing BioMCP JSON
 sidebar:
-  label: biomcp.adverse-event-identifiers/5
+  label: biomcp.adverse-event-identifiers/6
 kind: reference
-verified: 2026-12-04
+verified: 2026-12-10
 ---
 
-BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp get adverse-event`](/reference/commands/get-adverse-event/) replies with `schema` set to `biomcp.adverse-event-identifiers/5`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
+BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp get adverse-event`](/reference/commands/get-adverse-event/) replies with `schema` set to `biomcp.adverse-event-identifiers/6`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
 
-`biomcp schema biomcp.adverse-event-identifiers/5` prints the full JSON Schema.
+`biomcp schema biomcp.adverse-event-identifiers/6` prints the full JSON Schema.
 
 ## Fields
 

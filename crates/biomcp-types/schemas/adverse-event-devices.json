@@ -4,49 +4,49 @@
       "description": "Native device fields; administrative addresses are excluded.",
       "properties": {
         "availability": {
-          "description": "Native availability string; present empty values remain present.",
+          "description": "Reported device availability as text from FDA MAUDE's `device_availability`.",
           "type": [
             "string",
             "null"
           ]
         },
         "brand_name": {
-          "description": "Native brand_name string; present empty values remain present.",
+          "description": "Trade or proprietary name of the device.",
           "type": [
             "string",
             "null"
           ]
         },
-        "catalog": {
-          "description": "Native catalog string; present empty values remain present.",
+        "catalog_number": {
+          "description": "Catalog number for ordering or identifying the device.",
           "type": [
             "string",
             "null"
           ]
         },
         "combination_product_flag": {
-          "description": "Native combination_product_flag string; present empty values remain present.",
+          "description": "Indicates whether the reporter identified it as a combination product.",
           "type": [
             "string",
             "null"
           ]
         },
         "device_age_text": {
-          "description": "Native device_age_text string; present empty values remain present.",
+          "description": "Device age as supplied, including any unit written in the text.",
           "type": [
             "string",
             "null"
           ]
         },
         "device_event_id": {
-          "description": "Native device_event_id string; present empty values remain present.",
+          "description": "Opaque identifier for the device event from FDA MAUDE's `device_event_key`.",
           "type": [
             "string",
             "null"
           ]
         },
         "device_operator": {
-          "description": "Native device_operator string; present empty values remain present.",
+          "description": "Reporter's code for who operated the device.",
           "type": [
             "string",
             "null"
@@ -61,17 +61,17 @@
               "type": "null"
             }
           ],
-          "description": "Source expiration date with original text when it cannot be checked."
+          "description": "Reported device expiration date from FDA MAUDE's `expiration_date_of_device`. If parsing fails, this holds the supplied text."
         },
         "generic_name": {
-          "description": "Native generic_name string; present empty values remain present.",
+          "description": "Common name of the device as recorded by the reporter.",
           "type": [
             "string",
             "null"
           ]
         },
         "implant_flag": {
-          "description": "Native implant_flag string; present empty values remain present.",
+          "description": "Reported flag for whether the device was implanted.",
           "type": [
             "string",
             "null"
@@ -86,7 +86,7 @@
               "type": "null"
             }
           ],
-          "description": "Source implanted date with original text when it cannot be checked."
+          "description": "Reported implant date or year from FDA MAUDE's `implant_date_year`. If parsing fails, this holds the supplied text."
         },
         "index": {
           "description": "Absolute native device index.",
@@ -95,42 +95,42 @@
           "type": "integer"
         },
         "lot_number": {
-          "description": "Native lot_number string; present empty values remain present.",
+          "description": "Lot or batch number of the device.",
           "type": [
             "string",
             "null"
           ]
         },
         "manufacturer": {
-          "description": "Native manufacturer string; present empty values remain present.",
+          "description": "Reported name of the device manufacturer from FDA MAUDE's `manufacturer_d_name`.",
           "type": [
             "string",
             "null"
           ]
         },
         "manufacturer_evaluation": {
-          "description": "Native manufacturer_evaluation string; present empty values remain present.",
+          "description": "Reported indication of whether the manufacturer evaluated the device from FDA MAUDE's `device_evaluated_by_manufacturer`.",
           "type": [
             "string",
             "null"
           ]
         },
-        "model": {
-          "description": "Native model string; present empty values remain present.",
+        "model_number": {
+          "description": "Manufacturer's model designation for the device.",
           "type": [
             "string",
             "null"
           ]
         },
         "other_id": {
-          "description": "Native other_id string; present empty values remain present.",
+          "description": "Other reported device identifier as text from FDA MAUDE's `other_id_number`.",
           "type": [
             "string",
             "null"
           ]
         },
         "product_code": {
-          "description": "Native product_code string; present empty values remain present.",
+          "description": "Reported device product code from FDA MAUDE's `device_report_product_code`.",
           "type": [
             "string",
             "null"
@@ -145,10 +145,10 @@
               "type": "null"
             }
           ],
-          "description": "Source received date with original text when it cannot be checked."
+          "description": "Date the device record was received from FDA MAUDE's `date_received`. If parsing fails, this holds the supplied text."
         },
         "removal_flag": {
-          "description": "Native removal_flag string; present empty values remain present.",
+          "description": "Flag associated with the reported removal date from FDA MAUDE's `date_removed_flag`.",
           "type": [
             "string",
             "null"
@@ -163,31 +163,31 @@
               "type": "null"
             }
           ],
-          "description": "Source removed date with original text when it cannot be checked."
+          "description": "Reported removal date or year from FDA MAUDE's `date_removed_year`. If parsing fails, this holds the supplied text."
         },
         "sequence": {
-          "description": "Native sequence string; present empty values remain present.",
+          "description": "Device row sequence number as text from FDA MAUDE's `device_sequence_number`.",
           "type": [
             "string",
             "null"
           ]
         },
         "third_party_service_flag": {
-          "description": "Native third_party_service_flag string; present empty values remain present.",
+          "description": "Flag indicating reported service by a third party from FDA MAUDE's `serviced_by_3rd_party_flag`.",
           "type": [
             "string",
             "null"
           ]
         },
         "udi_di": {
-          "description": "Native udi_di string; present empty values remain present.",
+          "description": "Device identifier portion of the Unique Device Identifier, from FDA MAUDE's `udi_di`.",
           "type": [
             "string",
             "null"
           ]
         },
         "udi_public": {
-          "description": "Native udi_public string; present empty values remain present.",
+          "description": "Public Unique Device Identifier text from FDA MAUDE's `udi_public`.",
           "type": [
             "string",
             "null"
@@ -309,14 +309,14 @@
       "description": "Small source report header without a drug title, flattened lists or count buckets.",
       "properties": {
         "event_type": {
-          "description": "Native event_type string; present empty values remain present.",
+          "description": "FDA MAUDE only: event type as text from `event_type`; a present empty value stays present.",
           "type": [
             "string",
             "null"
           ]
         },
         "first_received": {
-          "description": "Native first_received string; present empty values remain present.",
+          "description": "First receipt date as the unchanged text from FDA FAERS's `receivedate` or FDA MAUDE's `date_received`; a present empty value stays present.",
           "type": [
             "string",
             "null"
@@ -324,28 +324,25 @@
         },
         "id": {
           "$ref": "#/$defs/Reply_ReportId",
-          "description": "Exact published source identity."
+          "description": "Opaque report identifier from FDA FAERS's `safetyreportid` or FDA MAUDE's `mdr_report_key`."
         },
         "serious": {
-          "description": "Native serious string; present empty values remain present.",
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "serious_label": {
-          "description": "FAERS only: `serious` for `1` and `not serious` for `2`; absent for any other code. openFDA defines `1` as \"The adverse event resulted in death, a life threatening condition, hospitalization, disability, congenital anomaly, or other serious condition\" and `2` as \"The adverse event did not result in any of the above\".",
-          "type": [
-            "string",
-            "null"
-          ]
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_FaersSerious"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "FDA FAERS only: the report-level `serious` code and its published meaning."
         },
         "source": {
           "$ref": "#/$defs/Reply_AdverseEventSource",
           "description": "Explicit report family."
         },
         "version": {
-          "description": "Native version string; present empty values remain present.",
+          "description": "FDA FAERS only: report version as text from `safetyreportversion`; a present empty value stays present.",
           "type": [
             "string",
             "null"
@@ -557,6 +554,38 @@
         "origin"
       ],
       "type": "object"
+    },
+    "Reply_FaersSerious": {
+      "description": "The report-level seriousness code with its published meaning.",
+      "properties": {
+        "code": {
+          "description": "Original code from FDA FAERS's `serious`, including an empty or unrecognized string.",
+          "type": "string"
+        },
+        "meaning": {
+          "$ref": "#/$defs/Reply_FaersSeriousMeaning",
+          "description": "Meaning openFDA publishes for the code, or `unrecognized` for a code outside its list."
+        }
+      },
+      "required": [
+        "meaning",
+        "code"
+      ],
+      "type": "object"
+    },
+    "Reply_FaersSeriousMeaning": {
+      "description": "Meaning of FDA FAERS's report-level `serious` code.",
+      "enum": [
+        "serious",
+        "not_serious",
+        "unrecognized"
+      ],
+      "type": "string",
+      "x-enum-descriptions": [
+        " Code 1: the adverse event resulted in death, a life threatening condition, hospitalization, disability, congenital anomaly, or other serious condition.",
+        " Code 2: the adverse event did not result in any of the above.",
+        " Any other code, including an empty string."
+      ]
     },
     "Reply_Incomplete": {
       "description": "One thing a `partial` reply is missing, pointing at the detail already in the reply.",
@@ -1423,7 +1452,7 @@
       "type": "string"
     }
   },
-  "$id": "biomcp.adverse-event-devices/6",
+  "$id": "biomcp.adverse-event-devices/7",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "description": "One versioned command response; schema identity comes only from its body type.\nJSON readers ignore unknown fields and unknown growable enum values within a major.",
   "properties": {
@@ -1500,7 +1529,7 @@
       "description": "Answer when available."
     },
     "schema": {
-      "const": "biomcp.adverse-event-devices/6",
+      "const": "biomcp.adverse-event-devices/7",
       "type": "string"
     },
     "sources": {

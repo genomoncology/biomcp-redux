@@ -1,18 +1,18 @@
 ---
-title: Reply of biomcp search adverse-event (biomcp.adverse-event-page/7)
+title: Reply of biomcp search adverse-event (biomcp.adverse-event-page/8)
 description: "The JSON reply BioMCP 1.0.0 prints for biomcp search
-  adverse-event: the fields of schema biomcp.adverse-event-page/7."
-goal: "Parse the biomcp.adverse-event-page/7 reply: see what each field means."
+  adverse-event: the fields of schema biomcp.adverse-event-page/8."
+goal: "Parse the biomcp.adverse-event-page/8 reply: see what each field means."
 reader: A developer or agent parsing BioMCP JSON
 sidebar:
-  label: biomcp.adverse-event-page/7
+  label: biomcp.adverse-event-page/8
 kind: reference
-verified: 2026-12-04
+verified: 2026-12-10
 ---
 
-BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp search adverse-event`](/reference/commands/search-adverse-event/) replies with `schema` set to `biomcp.adverse-event-page/7`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
+BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp search adverse-event`](/reference/commands/search-adverse-event/) replies with `schema` set to `biomcp.adverse-event-page/8`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
 
-`biomcp schema biomcp.adverse-event-page/7` prints the full JSON Schema.
+`biomcp schema biomcp.adverse-event-page/8` prints the full JSON Schema.
 
 ## Fields
 
@@ -39,19 +39,10 @@ Ordered report headers; totals count reports with no population denominator.
 
 ### Other types in this reply
 
-6 more types appear only in this reply: [Reply_AdverseEventReactionCount](#reply_adverseeventreactioncount), [Reply_AdverseEventReactionCounts](#reply_adverseeventreactioncounts), [Reply_AdverseEventReactionMatch](#reply_adverseeventreactionmatch), [Reply_AdverseEventReceivedCount](#reply_adverseeventreceivedcount), [Reply_AdverseEventReportSort](#reply_adverseeventreportsort), [Reply_ReportUnit](#reply_reportunit). Open the list below to read their fields.
+6 more types appear only in this reply: [Reply_AdverseEventReactionCounts](#reply_adverseeventreactioncounts), [Reply_AdverseEventReactionMatch](#reply_adverseeventreactionmatch), [Reply_AdverseEventReceivedCount](#reply_adverseeventreceivedcount), [Reply_AdverseEventReportSort](#reply_adverseeventreportsort), [Reply_FaersReactionCount](#reply_faersreactioncount), [Reply_ReportUnit](#reply_reportunit). Open the list below to read their fields.
 
 <details>
 <summary>Fields of the 6 other types</summary>
-
-### Reply_AdverseEventReactionCount
-
-One exact reaction term and its openFDA report count.
-
-| Field | Type | Meaning |
-| --- | --- | --- |
-| `count` | integer (uint64) | Native count of matching reports containing this term, not exposed people. |
-| `term` | [Reply_Text](/reference/schemas/types/#reply_text) | Exact native MedDRA term, without normalization or inferred drug association. |
 
 ### Reply_AdverseEventReactionCounts
 
@@ -59,7 +50,7 @@ Bounded native count response; buckets may overlap and are never summed.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `items` | list of [Reply_AdverseEventReactionCount](#reply_adverseeventreactioncount) | Native reaction buckets in provider order; a report may contribute to several. |
+| `items` | list of [Reply_FaersReactionCount](#reply_faersreactioncount) | Native reaction buckets in provider order; a report may contribute to several. |
 | `limit_reached` | boolean | The provider returned as many terms as requested; more terms may exist.<br />This does not establish a total or prove that terms were omitted. |
 
 ### Reply_AdverseEventReactionMatch
@@ -83,6 +74,15 @@ Matching reports FDA received in one calendar year or month.
 Fixed order of reported adverse-event rows.
 
 Values: `receipt-desc`.
+
+### Reply_FaersReactionCount
+
+One reaction term and its report count from an FDA FAERS count reply; reports, not people.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `count` | integer (uint64) | Number of matching reports that contain this term, from the count reply's `count`; not exposed people. |
+| `term` | [Reply_Text](/reference/schemas/types/#reply_text) | Exact MedDRA reaction term from the count reply's `term`, without normalization or inferred drug association. |
 
 ### Reply_ReportUnit
 

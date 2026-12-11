@@ -1,19 +1,21 @@
 //! Lossless native cells and applied notices; malformed tables never enter cache.
 use super::xml_tree::{Node, document};
-use biomcp_fetch::{BadReply, Reply, xml::XmlReply};
-use biomcp_types::{VaersNotice, VaersRow, VaersScope, VaersSummary};
-use serde::Deserialize;
+use biodata::{VaersNotice, VaersRow, VaersScope, VaersTable};
+use biomcp_decode::BadReply;
 
 const MAX_XML: usize = 2 * 1024 * 1024;
 
-#[derive(Deserialize)]
-pub(super) struct Native(pub VaersSummary);
-impl Reply for Native {
+#[cfg(feature = "fetch")]
+#[derive(serde::Deserialize)]
+pub(super) struct Native(pub VaersTable);
+#[cfg(feature = "fetch")]
+impl biomcp_fetch::Reply for Native {
     fn check(&self) -> Result<(), BadReply> {
         Ok(())
     }
 }
-impl XmlReply for Native {
+#[cfg(feature = "fetch")]
+impl biomcp_fetch::xml::XmlReply for Native {
     fn accepts_media(media: &str) -> bool {
         super::encoding::accepts(media)
     }
@@ -22,13 +24,17 @@ impl XmlReply for Native {
     }
 
     fn decode_xml(xml: &str) -> Result<Self, BadReply> {
-        if xml.len() > MAX_XML {
-            return Err(BadReply);
-        }
-        map(document(xml)?).map(Self)
+        table(xml).map(Self)
     }
 }
-fn map(page: Node) -> Result<VaersSummary, BadReply> {
+/// Read one whole CDC WONDER table from its XML text, refusing a malformed or oversized one.
+pub(super) fn table(xml: &str) -> Result<VaersTable, BadReply> {
+    if xml.len() > MAX_XML {
+        return Err(BadReply);
+    }
+    map(document(xml)?)
+}
+fn map(page: Node) -> Result<VaersTable, BadReply> {
     let dataset = page.child("dataset")?;
     let response = page.child("response")?;
     let request = response.child("request")?;
@@ -84,21 +90,22 @@ fn map(page: Node) -> Result<VaersSummary, BadReply> {
             notice(node, kind, &mut notices);
         }
     }
-    Ok(VaersSummary {
+    Ok(VaersTable {
         vaccine,
         scope,
         grouping,
         dataset: dataset.attrs.clone(),
         measures: measures.into(),
-        measure_metadata: response.child("measure-selections")?.children.iter().map(|n| n.attrs.clone()).collect(),
+        measure_metadata: response
+            .child("measure-selections")?
+            .children
+            .iter()
+            .map(|n| n.attrs.clone())
+            .collect(),
         report_total,
         footer,
         rows: rows.into(),
         notices: notices.into(),
-        interpretation: "Counts are VAERS reports, not people. Reports do not show that a vaccine caused an event and \
-            cannot measure risk or compare vaccine safety. A report may mention several symptoms and several \
-            vaccines. Each table retains its own source total and percentages."
-            .into(),
     })
 }
 fn row(node: &Node) -> Result<VaersRow, BadReply> {

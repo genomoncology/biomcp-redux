@@ -334,7 +334,7 @@
     "route": "/reference/commands/search-adverse-event/",
     "description": "Finds adverse event reports in FAERS, VAERS or MAUDE, five at a time.",
     "schemas": [
-      "biomcp.adverse-event-page/7",
+      "biomcp.adverse-event-page/8",
       "biomcp.vaers-summary/6"
     ]
   },
@@ -344,13 +344,13 @@
     "route": "/reference/commands/get-adverse-event/",
     "description": "Reads one adverse event report by its ID, and optionally one section such as its drugs or reactions.",
     "schemas": [
-      "biomcp.adverse-event-devices/6",
-      "biomcp.adverse-event-drugs/6",
-      "biomcp.adverse-event-faers-card/7",
-      "biomcp.adverse-event-identifiers/5",
-      "biomcp.adverse-event-maude-card/6",
-      "biomcp.adverse-event-narrative/6",
-      "biomcp.adverse-event-reactions/7"
+      "biomcp.adverse-event-devices/7",
+      "biomcp.adverse-event-drugs/7",
+      "biomcp.adverse-event-faers-card/8",
+      "biomcp.adverse-event-identifiers/6",
+      "biomcp.adverse-event-maude-card/7",
+      "biomcp.adverse-event-narrative/7",
+      "biomcp.adverse-event-reactions/8"
     ]
   },
   {
@@ -781,7 +781,7 @@
     "route": "/reference/commands/search/",
     "description": "Search source records by entity and checked filters.",
     "schemas": [
-      "biomcp.adverse-event-page/7",
+      "biomcp.adverse-event-page/8",
       "biomcp.article-page/11",
       "biomcp.author-page/6",
       "biomcp.biomarker-page/5",
@@ -825,13 +825,13 @@
     "route": "/reference/commands/get/",
     "description": "Retrieve one entity and its source sections.",
     "schemas": [
-      "biomcp.adverse-event-devices/6",
-      "biomcp.adverse-event-drugs/6",
-      "biomcp.adverse-event-faers-card/7",
-      "biomcp.adverse-event-identifiers/5",
-      "biomcp.adverse-event-maude-card/6",
-      "biomcp.adverse-event-narrative/6",
-      "biomcp.adverse-event-reactions/7",
+      "biomcp.adverse-event-devices/7",
+      "biomcp.adverse-event-drugs/7",
+      "biomcp.adverse-event-faers-card/8",
+      "biomcp.adverse-event-identifiers/6",
+      "biomcp.adverse-event-maude-card/7",
+      "biomcp.adverse-event-narrative/7",
+      "biomcp.adverse-event-reactions/8",
       "biomcp.article-cards/10",
       "biomcp.author-card/7",
       "biomcp.biomarker-result/5",

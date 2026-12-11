@@ -74,14 +74,14 @@
       "description": "Small source report header without a drug title, flattened lists or count buckets.",
       "properties": {
         "event_type": {
-          "description": "Native event_type string; present empty values remain present.",
+          "description": "FDA MAUDE only: event type as text from `event_type`; a present empty value stays present.",
           "type": [
             "string",
             "null"
           ]
         },
         "first_received": {
-          "description": "Native first_received string; present empty values remain present.",
+          "description": "First receipt date as the unchanged text from FDA FAERS's `receivedate` or FDA MAUDE's `date_received`; a present empty value stays present.",
           "type": [
             "string",
             "null"
@@ -89,28 +89,25 @@
         },
         "id": {
           "$ref": "#/$defs/Reply_ReportId",
-          "description": "Exact published source identity."
+          "description": "Opaque report identifier from FDA FAERS's `safetyreportid` or FDA MAUDE's `mdr_report_key`."
         },
         "serious": {
-          "description": "Native serious string; present empty values remain present.",
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "serious_label": {
-          "description": "FAERS only: `serious` for `1` and `not serious` for `2`; absent for any other code. openFDA defines `1` as \"The adverse event resulted in death, a life threatening condition, hospitalization, disability, congenital anomaly, or other serious condition\" and `2` as \"The adverse event did not result in any of the above\".",
-          "type": [
-            "string",
-            "null"
-          ]
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_FaersSerious"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "FDA FAERS only: the report-level `serious` code and its published meaning."
         },
         "source": {
           "$ref": "#/$defs/Reply_AdverseEventSource",
           "description": "Explicit report family."
         },
         "version": {
-          "description": "Native version string; present empty values remain present.",
+          "description": "FDA FAERS only: report version as text from `safetyreportversion`; a present empty value stays present.",
           "type": [
             "string",
             "null"
@@ -155,7 +152,14 @@
               "type": "null"
             }
           ],
-          "description": "Source event date with original text when it cannot be checked."
+          "description": "Date the event occurred from FDA MAUDE's `date_of_event`. If parsing fails, this holds the supplied text."
+        },
+        "event_type": {
+          "description": "Not present on the card; `header.event_type` carries this value.",
+          "type": [
+            "string",
+            "null"
+          ]
         },
         "header": {
           "$ref": "#/$defs/Reply_AdverseEventHeader",
@@ -176,7 +180,7 @@
               "type": "null"
             }
           ],
-          "description": "Source received date with original text when it cannot be checked."
+          "description": "Date the report was received from FDA MAUDE's `date_received`. If parsing fails, this holds the supplied text."
         },
         "report_date": {
           "anyOf": [
@@ -187,10 +191,14 @@
               "type": "null"
             }
           ],
-          "description": "Source report date with original text when it cannot be checked."
+          "description": "Source report date, with the original text when the date cannot be checked."
+        },
+        "report_id": {
+          "$ref": "#/$defs/Reply_ReportId",
+          "description": "Opaque medical device report key from FDA MAUDE's `mdr_report_key`."
         },
         "report_number": {
-          "description": "Native report_number string; present empty values remain present.",
+          "description": "Number assigned to the medical device report by its submitter.",
           "type": [
             "string",
             "null"
@@ -210,17 +218,17 @@
               "type": "null"
             }
           ],
-          "description": "Source reported date with original text when it cannot be checked."
+          "description": "Reported date from FDA MAUDE's `date_report`. If parsing fails, this holds the supplied text."
         },
         "reported_device_count": {
-          "description": "Native reported_device_count string; present empty values remain present.",
+          "description": "Reported number of devices in the event as text from FDA MAUDE's `number_devices_in_event`.",
           "type": [
             "string",
             "null"
           ]
         },
         "reported_patient_count": {
-          "description": "Native reported_patient_count string; present empty values remain present.",
+          "description": "Reported number of patients in the event as text from FDA MAUDE's `number_patients_in_event`.",
           "type": [
             "string",
             "null"
@@ -235,7 +243,7 @@
               "type": "null"
             }
           ],
-          "description": "Source reported to fda date with original text when it cannot be checked."
+          "description": "Date reported to the FDA from FDA MAUDE's `date_report_to_fda`. If parsing fails, this holds the supplied text."
         },
         "snapshot": {
           "anyOf": [
@@ -256,6 +264,7 @@
       },
       "required": [
         "header",
+        "report_id",
         "device_count",
         "narrative_count",
         "source_url",
@@ -433,6 +442,38 @@
         "origin"
       ],
       "type": "object"
+    },
+    "Reply_FaersSerious": {
+      "description": "The report-level seriousness code with its published meaning.",
+      "properties": {
+        "code": {
+          "description": "Original code from FDA FAERS's `serious`, including an empty or unrecognized string.",
+          "type": "string"
+        },
+        "meaning": {
+          "$ref": "#/$defs/Reply_FaersSeriousMeaning",
+          "description": "Meaning openFDA publishes for the code, or `unrecognized` for a code outside its list."
+        }
+      },
+      "required": [
+        "meaning",
+        "code"
+      ],
+      "type": "object"
+    },
+    "Reply_FaersSeriousMeaning": {
+      "description": "Meaning of FDA FAERS's report-level `serious` code.",
+      "enum": [
+        "serious",
+        "not_serious",
+        "unrecognized"
+      ],
+      "type": "string",
+      "x-enum-descriptions": [
+        " Code 1: the adverse event resulted in death, a life threatening condition, hospitalization, disability, congenital anomaly, or other serious condition.",
+        " Code 2: the adverse event did not result in any of the above.",
+        " Any other code, including an empty string."
+      ]
     },
     "Reply_Incomplete": {
       "description": "One thing a `partial` reply is missing, pointing at the detail already in the reply.",
@@ -1299,7 +1340,7 @@
       "type": "string"
     }
   },
-  "$id": "biomcp.adverse-event-maude-card/6",
+  "$id": "biomcp.adverse-event-maude-card/7",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "description": "One versioned command response; schema identity comes only from its body type.\nJSON readers ignore unknown fields and unknown growable enum values within a major.",
   "properties": {
@@ -1376,7 +1417,7 @@
       "description": "Answer when available."
     },
     "schema": {
-      "const": "biomcp.adverse-event-maude-card/6",
+      "const": "biomcp.adverse-event-maude-card/7",
       "type": "string"
     },
     "sources": {

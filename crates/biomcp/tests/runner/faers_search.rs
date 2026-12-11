@@ -205,7 +205,7 @@ fn selectors(flags: &[&str], suffix: &str) -> Check {
     let value = both(&env, words, 0)?;
     if value.pointer("/result/source_query") != Some(&json!(expected))
         || value.pointer("/page/total") != Some(&json!(20))
-        || value.pointer("/result/items/0/serious") != Some(&json!("1"))
+        || value.pointer("/result/items/0/serious/code") != Some(&json!("1"))
     {
         return Err(format!("synthetic selector changed: {value}"));
     }

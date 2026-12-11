@@ -74,14 +74,14 @@
       "description": "Small source report header without a drug title, flattened lists or count buckets.",
       "properties": {
         "event_type": {
-          "description": "Native event_type string; present empty values remain present.",
+          "description": "FDA MAUDE only: event type as text from `event_type`; a present empty value stays present.",
           "type": [
             "string",
             "null"
           ]
         },
         "first_received": {
-          "description": "Native first_received string; present empty values remain present.",
+          "description": "First receipt date as the unchanged text from FDA FAERS's `receivedate` or FDA MAUDE's `date_received`; a present empty value stays present.",
           "type": [
             "string",
             "null"
@@ -89,28 +89,25 @@
         },
         "id": {
           "$ref": "#/$defs/Reply_ReportId",
-          "description": "Exact published source identity."
+          "description": "Opaque report identifier from FDA FAERS's `safetyreportid` or FDA MAUDE's `mdr_report_key`."
         },
         "serious": {
-          "description": "Native serious string; present empty values remain present.",
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "serious_label": {
-          "description": "FAERS only: `serious` for `1` and `not serious` for `2`; absent for any other code. openFDA defines `1` as \"The adverse event resulted in death, a life threatening condition, hospitalization, disability, congenital anomaly, or other serious condition\" and `2` as \"The adverse event did not result in any of the above\".",
-          "type": [
-            "string",
-            "null"
-          ]
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_FaersSerious"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "FDA FAERS only: the report-level `serious` code and its published meaning."
         },
         "source": {
           "$ref": "#/$defs/Reply_AdverseEventSource",
           "description": "Explicit report family."
         },
         "version": {
-          "description": "Native version string; present empty values remain present.",
+          "description": "FDA FAERS only: report version as text from `safetyreportversion`; a present empty value stays present.",
           "type": [
             "string",
             "null"
@@ -621,6 +618,38 @@
         "origin"
       ],
       "type": "object"
+    },
+    "Reply_FaersSerious": {
+      "description": "The report-level seriousness code with its published meaning.",
+      "properties": {
+        "code": {
+          "description": "Original code from FDA FAERS's `serious`, including an empty or unrecognized string.",
+          "type": "string"
+        },
+        "meaning": {
+          "$ref": "#/$defs/Reply_FaersSeriousMeaning",
+          "description": "Meaning openFDA publishes for the code, or `unrecognized` for a code outside its list."
+        }
+      },
+      "required": [
+        "meaning",
+        "code"
+      ],
+      "type": "object"
+    },
+    "Reply_FaersSeriousMeaning": {
+      "description": "Meaning of FDA FAERS's report-level `serious` code.",
+      "enum": [
+        "serious",
+        "not_serious",
+        "unrecognized"
+      ],
+      "type": "string",
+      "x-enum-descriptions": [
+        " Code 1: the adverse event resulted in death, a life threatening condition, hospitalization, disability, congenital anomaly, or other serious condition.",
+        " Code 2: the adverse event did not result in any of the above.",
+        " Any other code, including an empty string."
+      ]
     },
     "Reply_Incomplete": {
       "description": "One thing a `partial` reply is missing, pointing at the detail already in the reply.",
@@ -1448,7 +1477,7 @@
       "type": "string"
     }
   },
-  "$id": "biomcp.adverse-event-identifiers/5",
+  "$id": "biomcp.adverse-event-identifiers/6",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "description": "One versioned command response; schema identity comes only from its body type.\nJSON readers ignore unknown fields and unknown growable enum values within a major.",
   "properties": {
@@ -1525,7 +1554,7 @@
       "description": "Answer when available."
     },
     "schema": {
-      "const": "biomcp.adverse-event-identifiers/5",
+      "const": "biomcp.adverse-event-identifiers/6",
       "type": "string"
     },
     "sources": {

@@ -1,8 +1,26 @@
 //! Explicit CDC WONDER summaries; no report retrieval or vaccine-name bridge.
-use biomcp_fetch::Input;
-mod encoding;
 mod raw;
 mod xml_tree;
+
+/// Turn a saved CDC WONDER VAERS reply (`/controller/datarequest/D8`) into its BioData table,
+/// with no network. CDC labels the XML as Latin-1, so a body that is not UTF-8 is read as
+/// Latin-1, as BioMCP's live read does. BioMCP reads the table the same way before it pages it.
+pub fn to_table(reply: &[u8]) -> Result<biodata::VaersTable, crate::ConvertError> {
+    let text: std::borrow::Cow<'_, [u8]> = match std::str::from_utf8(reply) {
+        Ok(_) => reply.into(),
+        Err(_) => reply
+            .iter()
+            .map(|&byte| char::from(byte))
+            .collect::<String>()
+            .into_bytes()
+            .into(),
+    };
+    Ok(raw::table(crate::convert::xml(&text)?)?)
+}
+
+fetch! {
+use biomcp_fetch::Input;
+mod encoding;
 use biomcp_fetch::{Arg, BadReply, Freshness, KeyUse, Leg, SourceSpec, Terms};
 use biomcp_types::{Source, Use, VaersSection, VaersSummary};
 use std::time::Duration;
@@ -73,11 +91,20 @@ pub fn read(
             }),
         )
         .map(|received| (received.value, received.meta))?;
-    Ok(reply.0)
+    Ok(VaersSummary {
+        table: reply.0,
+        interpretation: INTERPRETATION.into(),
+    })
 }
+
+/// BioMCP's reviewed reading boundary for every VAERS table.
+const INTERPRETATION: &str = "Counts are VAERS reports, not people. Reports do not show that a vaccine caused an event and \
+    cannot measure risk or compare vaccine safety. A report may mention several symptoms and several \
+    vaccines. Each table retains its own source total and percentages.";
 
 /// Small read-only publisher probe; never an export or synchronization.
 pub(crate) const HEALTH_PATH: &str = "/datause.html";
 
 /// Complete source policy and command declaration.
 pub(crate) mod decl;
+}

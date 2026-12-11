@@ -50,11 +50,17 @@
 }
 {
   "id": "27329244",
-  "serious": "1",
+  "serious": {
+    "meaning": "serious",
+    "code": "1"
+  },
   "first_received": "20260930"
 }
 {
   "id": "27312045",
-  "serious": "1",
+  "serious": {
+    "meaning": "serious",
+    "code": "1"
+  },
   "first_received": "20260926"
 }

@@ -10,10 +10,9 @@ pub use response::{
     AdverseEventDevice, AdverseEventDevices, AdverseEventDrug, AdverseEventDrugs,
     AdverseEventFaersCard, AdverseEventHeader, AdverseEventIdentifierRecords,
     AdverseEventIdentifiers, AdverseEventIdentityCounts, AdverseEventMaudeCard,
-    AdverseEventNarrative, AdverseEventNarrativeItem, AdverseEventPage, AdverseEventPatient,
-    AdverseEventReaction, AdverseEventReactionCount, AdverseEventReactionCounts,
-    AdverseEventReactionMatch, AdverseEventReactions, AdverseEventReceivedCount,
-    AdverseEventRecords, AdverseEventReportSort, AdverseEventReporter, AdverseEventUnmappedCode,
+    AdverseEventNarrative, AdverseEventNarrativeItem, AdverseEventPage, AdverseEventReaction,
+    AdverseEventReactionCount, AdverseEventReactionCounts, AdverseEventReactionMatch,
+    AdverseEventReactions, AdverseEventReceivedCount, AdverseEventRecords, AdverseEventReportSort,
 };
 pub use selectors::{
     AdverseEventAggregate, AdverseEventDrugRole, AdverseEventIdentifierSection,
@@ -21,10 +20,7 @@ pub use selectors::{
 };
 
 mod vaers;
-pub use vaers::{
-    VAERS_INFLUENZA, VaersCell, VaersNotice, VaersRow, VaersScope, VaersSection, VaersSort,
-    VaersSummary, vaers_vaccine_code,
-};
+pub use vaers::{VAERS_INFLUENZA, VaersSection, VaersSort, VaersSummary, vaers_vaccine_code};
 
 #[cfg(feature = "schema")]
 mod command;

@@ -50,7 +50,7 @@ pub(super) fn load(
             ));
             return Ok(None);
         };
-        if saved.0.report_id != *query.id() || !saved.3.check(&saved.0) {
+        if saved.0.head.report_id != *query.id() || !saved.3.check(&saved.0) {
             return Err(CacheError::Internal.into());
         }
         (saved, Some(snapshot.clone()))

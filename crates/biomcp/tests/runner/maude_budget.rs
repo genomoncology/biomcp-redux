@@ -53,19 +53,19 @@ fn ceiling(value: &Value, schema: &str) -> Option<(usize, usize)> {
     }
     if value.get("status") == Some(&json!("failed")) {
         return match schema {
-            "biomcp.adverse-event-page/7" => Some((
+            "biomcp.adverse-event-page/8" => Some((
                 crate::runner::output_limit("maude-envelope-364").ok()?,
                 crate::runner::output_limit("maude-envelope-232").ok()?,
             )),
-            "biomcp.adverse-event-maude-card/6" => Some((
+            "biomcp.adverse-event-maude-card/7" => Some((
                 crate::runner::output_limit("maude-envelope-472").ok()?,
                 crate::runner::output_limit("maude-envelope-340").ok()?,
             )),
-            "biomcp.adverse-event-devices/6" => Some((
+            "biomcp.adverse-event-devices/7" => Some((
                 crate::runner::output_limit("maude-envelope-481").ok()?,
                 crate::runner::output_limit("maude-envelope-349").ok()?,
             )),
-            "biomcp.adverse-event-narrative/6" => Some((
+            "biomcp.adverse-event-narrative/7" => Some((
                 crate::runner::output_limit("maude-envelope-500").ok()?,
                 crate::runner::output_limit("maude-envelope-367").ok()?,
             )),
@@ -79,19 +79,19 @@ fn ceiling(value: &Value, schema: &str) -> Option<(usize, usize)> {
         ));
     }
     match schema {
-        "biomcp.adverse-event-page/7" => Some((
+        "biomcp.adverse-event-page/8" => Some((
             crate::runner::output_limit("maude-envelope-948").ok()?,
             crate::runner::output_limit("maude-envelope-816").ok()?,
         )),
-        "biomcp.adverse-event-maude-card/6" => Some((
+        "biomcp.adverse-event-maude-card/7" => Some((
             crate::runner::output_limit("maude-envelope-1497").ok()?,
             crate::runner::output_limit("maude-envelope-1364").ok()?,
         )),
-        "biomcp.adverse-event-devices/6" => Some((
+        "biomcp.adverse-event-devices/7" => Some((
             crate::runner::output_limit("maude-envelope-1495").ok()?,
             crate::runner::output_limit("maude-envelope-1355").ok()?,
         )),
-        "biomcp.adverse-event-narrative/6" => Some((
+        "biomcp.adverse-event-narrative/7" => Some((
             crate::runner::output_limit("maude-envelope-1147").ok()?,
             crate::runner::output_limit("maude-envelope-1007").ok()?,
         )),

@@ -132,14 +132,14 @@ pub(super) fn fetch<T: crate::openfda::Item>(
 /// One report row, with openFDA's words beside its `serious` code.
 fn header(v: raw::Header, problems: &mut crate::mapped::Problems) -> AdverseEventHeader {
     problems.record = crate::mapped::record(&v.safetyreportid);
-    let serious = problems.field("serious", v.serious);
     AdverseEventHeader {
-        id: v.safetyreportid,
+        summary: biodata::AdverseEventReportSummary {
+            id: v.safetyreportid,
+            version: problems.field("safetyreportversion", v.safetyreportversion),
+            serious: problems.field("serious", v.serious).map(Into::into),
+            event_type: None,
+            first_received: problems.field("receivedate", v.receivedate),
+        },
         source: AdverseEventSource::Faers,
-        version: problems.field("safetyreportversion", v.safetyreportversion),
-        serious_label: super::words::label(super::words::SERIOUS_SHORT, serious.as_deref()),
-        serious,
-        event_type: None,
-        first_received: problems.field("receivedate", v.receivedate),
     }
 }

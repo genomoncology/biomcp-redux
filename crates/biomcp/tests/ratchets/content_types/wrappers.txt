@@ -75,7 +75,6 @@ crates/biomcp-adapters/src/europepmc/access.rs::Access | adapter-result | seeded
 crates/biomcp-adapters/src/europepmc/mod.rs::Search | adapter-result | seeded: an adapter result or an exposed decode row
 crates/biomcp-adapters/src/faers/counts.rs::CountPage | adapter-result | seeded: an adapter result or an exposed decode row
 crates/biomcp-adapters/src/faers/detail.rs::Detail | adapter-result | seeded: an adapter result or an exposed decode row
-crates/biomcp-adapters/src/faers/positions.rs::Extras | adapter-result | seeded: an adapter result or an exposed decode row
 crates/biomcp-adapters/src/faers/positions.rs::Positions | adapter-result | seeded: an adapter result or an exposed decode row
 crates/biomcp-adapters/src/faers/search.rs::Page | adapter-result | seeded: an adapter result or an exposed decode row
 crates/biomcp-adapters/src/faers/search.rs::SearchResult | adapter-result | seeded: an adapter result or an exposed decode row
@@ -241,8 +240,21 @@ crates/biomcp-types/src/adverse_event/query/get.rs::AdverseEventGet | request | 
 crates/biomcp-types/src/adverse_event/query/get.rs::GetFields | request | seeded: request, selector or research tool
 crates/biomcp-types/src/adverse_event/response.rs::AdverseEventDevices | section-holder | declared by a local macro: a page or section of rows
 crates/biomcp-types/src/adverse_event/response.rs::AdverseEventDrugs | section-holder | declared by a local macro: a page or section of rows
+crates/biomcp-types/src/adverse_event/response.rs::AdverseEventFaersCard | section-holder | the FAERS report card: BioData's FaersReportHead plus the row counts, links and sections BioMCP adds
+crates/biomcp-types/src/adverse_event/response.rs::AdverseEventFaersCard.drug_count | the length of the report's drug list, which BioMCP counts
+crates/biomcp-types/src/adverse_event/response.rs::AdverseEventFaersCard.reaction_count | the length of the report's reaction list, which BioMCP counts
+crates/biomcp-types/src/adverse_event/response.rs::AdverseEventFaersCard.report_url | the record page link BioMCP builds for this report
+crates/biomcp-types/src/adverse_event/response.rs::AdverseEventFaersCard.source_url | BioMCP's fixed link to the publisher's overview page
+crates/biomcp-types/src/adverse_event/response.rs::AdverseEventHeader | section-holder | BioData's AdverseEventReportSummary plus the report family, the identity line BioMCP repeats on every FAERS and MAUDE card, section page and search row
 crates/biomcp-types/src/adverse_event/response.rs::AdverseEventIdentifierRecords | section-holder | seeded: reply card, page, section or computed aggregate
+crates/biomcp-types/src/adverse_event/response.rs::AdverseEventIdentifierRecords.drug_index | the absolute position of the drug row whose list BioMCP pages
+crates/biomcp-types/src/adverse_event/response.rs::AdverseEventIdentifierRecords.records | one page BioMCP cuts from a list of BioData's FaersIdentifiers, which holds the identifiers as plain text
 crates/biomcp-types/src/adverse_event/response.rs::AdverseEventIdentifiers | section-holder | seeded: reply card, page, section or computed aggregate
+crates/biomcp-types/src/adverse_event/response.rs::AdverseEventMaudeCard | section-holder | the MAUDE report card: BioData's MaudeReportHead plus the row counts, links and sections BioMCP adds
+crates/biomcp-types/src/adverse_event/response.rs::AdverseEventMaudeCard.device_count | the length of the report's device list, which BioMCP counts
+crates/biomcp-types/src/adverse_event/response.rs::AdverseEventMaudeCard.narrative_count | the length of the report's narrative list, which BioMCP counts
+crates/biomcp-types/src/adverse_event/response.rs::AdverseEventMaudeCard.report_url | the record page link BioMCP builds for this report
+crates/biomcp-types/src/adverse_event/response.rs::AdverseEventMaudeCard.source_url | BioMCP's fixed link to the publisher's overview page
 crates/biomcp-types/src/adverse_event/response.rs::AdverseEventNarrative | section-holder | declared by a local macro: a page or section of rows
 crates/biomcp-types/src/adverse_event/response.rs::AdverseEventPage | section-holder | seeded: reply card, page, section or computed aggregate
 crates/biomcp-types/src/adverse_event/response.rs::AdverseEventReactionMatch | match | seeded: BioMCP vocabulary (match class, state, unit, order)
@@ -250,10 +262,23 @@ crates/biomcp-types/src/adverse_event/response.rs::AdverseEventReactions | secti
 crates/biomcp-types/src/adverse_event/response.rs::AdverseEventRecords | section-holder | seeded: reply card, page, section or computed aggregate
 crates/biomcp-types/src/adverse_event/response.rs::AdverseEventReportSort | match | seeded: BioMCP vocabulary (match class, state, unit, order)
 crates/biomcp-types/src/adverse_event/response.rs::section! | section-holder | the fields a local macro gives each type it declares
-crates/biomcp-types/src/adverse_event/response/counts.rs::AdverseEventReactionCount | aggregate | a total BioMCP computes from its own searches
 crates/biomcp-types/src/adverse_event/response/counts.rs::AdverseEventReactionCounts | aggregate | a total BioMCP computes from its own searches
+crates/biomcp-types/src/adverse_event/response/counts.rs::AdverseEventReactionCounts.limit_reached | whether BioMCP got as many buckets as it asked for
 crates/biomcp-types/src/adverse_event/response/counts.rs::AdverseEventReceivedCount | aggregate | a total BioMCP computes from its own searches
+crates/biomcp-types/src/adverse_event/response/counts.rs::AdverseEventReceivedCount.partial | whether the period BioMCP summed is cut short by the request or the source's last update
+crates/biomcp-types/src/adverse_event/response/counts.rs::AdverseEventReceivedCount.received | the year or month BioMCP sums daily receipt counts into
+crates/biomcp-types/src/adverse_event/response/rows.rs::AdverseEventDevice | paging | one BioData MaudeDevice with its absolute position in the report's device list
+crates/biomcp-types/src/adverse_event/response/rows.rs::AdverseEventDrug | paging | one BioData FaersDrug with its absolute position and the sizes of the identifier lists BioMCP pages separately
 crates/biomcp-types/src/adverse_event/response/rows.rs::AdverseEventIdentityCounts | aggregate | a total BioMCP computes from its own searches
+crates/biomcp-types/src/adverse_event/response/rows.rs::AdverseEventIdentityCounts.application_number | the length of a FaersIdentifiers list, which BioMCP counts
+crates/biomcp-types/src/adverse_event/response/rows.rs::AdverseEventIdentityCounts.package_ndc | the length of a FaersIdentifiers list, which BioMCP counts
+crates/biomcp-types/src/adverse_event/response/rows.rs::AdverseEventIdentityCounts.product_ndc | the length of a FaersIdentifiers list, which BioMCP counts
+crates/biomcp-types/src/adverse_event/response/rows.rs::AdverseEventIdentityCounts.rxcui | the length of a FaersIdentifiers list, which BioMCP counts
+crates/biomcp-types/src/adverse_event/response/rows.rs::AdverseEventIdentityCounts.spl_id | the length of a FaersIdentifiers list, which BioMCP counts
+crates/biomcp-types/src/adverse_event/response/rows.rs::AdverseEventIdentityCounts.spl_set_id | the length of a FaersIdentifiers list, which BioMCP counts
+crates/biomcp-types/src/adverse_event/response/rows.rs::AdverseEventIdentityCounts.unii | the length of a FaersIdentifiers list, which BioMCP counts
+crates/biomcp-types/src/adverse_event/response/rows.rs::AdverseEventNarrativeItem | paging | one BioData MaudeNarrative with its absolute position in the report's narrative list
+crates/biomcp-types/src/adverse_event/response/rows.rs::AdverseEventReaction | paging | one BioData FaersReaction with its absolute position in the report's reaction list
 crates/biomcp-types/src/adverse_event/selectors.rs::AdverseEventAggregate | request | seeded: request, selector or research tool
 crates/biomcp-types/src/adverse_event/selectors.rs::AdverseEventDrugRole | request | seeded: request, selector or research tool
 crates/biomcp-types/src/adverse_event/selectors.rs::AdverseEventIdentifierSection | request | seeded: request, selector or research tool
@@ -264,6 +289,8 @@ crates/biomcp-types/src/adverse_event/selectors.rs::MaudeEventType | request | s
 crates/biomcp-types/src/adverse_event/selectors.rs::ReportUnit | request | seeded: request, selector or research tool
 crates/biomcp-types/src/adverse_event/vaers.rs::VaersSection | match | seeded: BioMCP vocabulary (match class, state, unit, order)
 crates/biomcp-types/src/adverse_event/vaers.rs::VaersSort | match | seeded: BioMCP vocabulary (match class, state, unit, order)
+crates/biomcp-types/src/adverse_event/vaers.rs::VaersSummary | section-holder | one page of BioData's VaersTable with BioMCP's reviewed reading boundary
+crates/biomcp-types/src/adverse_event/vaers.rs::VaersSummary.interpretation | BioMCP's reviewed statement of what VAERS counts can and cannot show
 crates/biomcp-types/src/article/card.rs::Article | section-holder | seeded: reply card, page, section or computed aggregate
 crates/biomcp-types/src/article/card.rs::ArticleHeader | section-holder | seeded: reply card, page, section or computed aggregate
 crates/biomcp-types/src/article/input.rs::ArticleInput | request | seeded: request, selector or research tool

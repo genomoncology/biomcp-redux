@@ -5,11 +5,13 @@
   "status": "complete",
   "header": {
     "id": "26907716",
-    "source": "faers",
     "version": "1",
-    "serious": "1",
-    "serious_label": "serious",
-    "first_received": "20260622"
+    "serious": {
+      "meaning": "serious",
+      "code": "1"
+    },
+    "first_received": "20260622",
+    "source": "faers"
   },
   "next": [
     "get adverse-event 26907716 drugs --snapshot 2fa8759725c2e75b…",

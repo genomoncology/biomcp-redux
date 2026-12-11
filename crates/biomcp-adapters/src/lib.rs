@@ -217,7 +217,6 @@ pub mod pgx_sources;
 #[cfg(feature = "fetch")]
 /// Dated local FDA Purple Book snapshot.
 pub mod purple_book;
-#[cfg(feature = "fetch")]
 /// Explicit CDC WONDER vaccine report summaries.
 pub mod vaers;
 #[cfg(feature = "fetch")]

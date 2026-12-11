@@ -127,7 +127,8 @@ Devices and diagnostics:
 
 Adverse events:
 
-- FAERS cards label the age unit and every seriousness flag beside its code, and `unmapped_codes` names a code missing from openFDA's published list. Search rows and the `drugs`, `reactions` and identifier sections carry `serious_label`. `case_event_date` holds the case event date; openFDA's public FAERS data has no case narrative.
+- FAERS coded values (sex, age unit, reporter qualification, drug role, action taken, reaction outcome and the report-level `serious` on every search row and section header) are objects holding the source `code` and the `meaning` openFDA publishes, or `unrecognized` for a code off its list; every seriousness flag carries its status beside its code. Cards hold the report's own fields under BioData's names, such as `received` and `received_format`. `case_event_date` holds the case event date; openFDA's public FAERS data has no case narrative.
+- MAUDE device rows name `model_number` and `catalog_number`, and narrative rows give their text type as `kind_code`.
 - `--aggregate received-year` or `received-month`, with `--received-from` and `--received-to`, counts FAERS or MAUDE reports by FDA receipt period.
 - FAERS replies say that all names, typed or found, go in one query, so a report naming several counts once, and a `--serious death` count with `--reaction` says it counts reports flagged death that list the reaction, not deaths caused by it.
 - MAUDE takes `--event-type` (malfunction, injury, death or other). Reports with no event type fall outside every event-type count.

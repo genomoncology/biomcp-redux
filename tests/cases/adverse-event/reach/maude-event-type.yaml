@@ -30,8 +30,7 @@
         "/result/items/0/event_type": "Malfunction",
         "/result/items/0": {
           "omits": [
-            "serious",
-            "serious_label"
+            "serious"
           ]
         }
       }

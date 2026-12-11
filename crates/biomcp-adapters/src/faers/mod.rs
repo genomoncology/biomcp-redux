@@ -2,7 +2,7 @@
 mod detail_map;
 mod detail_raw;
 mod positions;
-pub use positions::{Extras, Positions};
+pub use positions::Positions;
 
 /// Turn a saved openFDA drug event reply to a single-report get
 /// (`/drug/event.json?search=safetyreportid:"{id}"&limit=5`) into its BioData report, with no
@@ -13,13 +13,9 @@ pub fn to_report(reply: &[u8]) -> Result<Option<biodata::FaersReport>, crate::Co
         .into_iter()
         .next()
         .map(|row| {
-            // Row positions and extras are BioMCP reply facts beside the record.
-            let positions::Report {
-                data,
-                positions,
-                extras,
-            } = detail_map::report(row).value;
-            let _ = (positions, extras);
+            // Row positions are BioMCP reply facts beside the record.
+            let positions::Report { data, positions } = detail_map::report(row).value;
+            let _ = positions;
             data
         }))
 }
@@ -53,8 +49,6 @@ pub use search::{Page, SearchResult, expression, search};
 pub use suspect::CandidateCap;
 
 pub mod detail;
-
-pub mod words;
 
 /// Complete source policy and command declaration.
 pub(crate) mod decl;

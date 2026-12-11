@@ -1193,14 +1193,14 @@
       "type": "string"
     },
     "Reply_VaersNotice": {
-      "description": "Applied source text, retaining its original content and source role.",
+      "description": "One message, footnote or caveat the publisher attached to the table.",
       "properties": {
         "kind": {
-          "description": "Message, footnote or evaluated caveat.",
+          "description": "Where the publisher placed the text, such as `message`, `footnotes` or `caveats`.",
           "type": "string"
         },
         "text": {
-          "description": "Original source text, including embedded publisher markup.",
+          "description": "Original publisher text, including embedded markup.",
           "type": "string"
         }
       },
@@ -1211,27 +1211,27 @@
       "type": "object"
     },
     "Reply_VaersRow": {
-      "description": "One whole native row, never reconstructed from another grouping.",
+      "description": "One whole table row: its label cell, its Events Reported cell and its Percent cell.",
       "properties": {
         "label": {
           "additionalProperties": {
             "type": "string"
           },
-          "description": "Native label cell; no code is invented when absent.",
+          "description": "Label cell naming the row's group, such as a symptom or an age band; no code is invented when absent.",
           "type": "object"
         },
         "percent": {
           "additionalProperties": {
             "type": "string"
           },
-          "description": "Native Percent cell: percent of the `report_total` reports, kept as given; a footer may exceed one hundred.",
+          "description": "Percent cell: percent of the table's report total as the publisher gives it; a footer may exceed one hundred.",
           "type": "object"
         },
         "reports": {
           "additionalProperties": {
             "type": "string"
           },
-          "description": "Native Events Reported count for this row. A footer counts occurrences, separate from the message report total; suppressed and displayed-total text stay unchanged.",
+          "description": "Events Reported cell; in the footer it counts occurrences, separate from the report total, and suppressed or displayed-total text stays unchanged.",
           "type": "object"
         }
       },
@@ -1243,20 +1243,20 @@
       "type": "object"
     },
     "Reply_VaersScope": {
-      "description": "Fixed native geographic selection, without a caller-selectable geography filter.",
+      "description": "The fixed geographic selection a table covers.",
       "properties": {
         "value": {
           "additionalProperties": {
             "type": "string"
           },
-          "description": "Exact selected native value and its own catalog label.",
+          "description": "Attributes of the selected geographic value, including its own catalog label.",
           "type": "object"
         },
         "variable": {
           "additionalProperties": {
             "type": "string"
           },
-          "description": "Native variable attributes, including source name and code.",
+          "description": "Attributes of the geographic variable, including its publisher name and code.",
           "type": "object"
         }
       },
@@ -1291,24 +1291,24 @@
       ]
     },
     "Reply_VaersSummary": {
-      "description": "Bounded page of one independent native vaccine summary table.",
+      "description": "One CDC WONDER summary table as BioData's record, with BioMCP's reading boundary.",
       "properties": {
         "dataset": {
           "additionalProperties": {
             "type": "string"
           },
-          "description": "Native dataset attributes including processed-through vintage.",
+          "description": "Attributes of the dataset, including the date its data are processed through.",
           "type": "object"
         },
         "footer": {
           "$ref": "#/$defs/Reply_VaersRow",
-          "description": "Whole native footer cells, never a sum calculated by this program."
+          "description": "Whole footer row as the publisher gives it, never a sum computed by a consumer."
         },
         "grouping": {
           "additionalProperties": {
             "type": "string"
           },
-          "description": "Native grouping attributes.",
+          "description": "Attributes of the variable the rows are grouped by.",
           "type": "object"
         },
         "interpretation": {
@@ -1316,7 +1316,7 @@
           "type": "string"
         },
         "measure_metadata": {
-          "description": "Response-specific measure metadata without denominator inference.",
+          "description": "Attributes of the measures selected for this table, without any denominator.",
           "items": {
             "additionalProperties": {
               "type": "string"
@@ -1326,7 +1326,7 @@
           "type": "array"
         },
         "measures": {
-          "description": "Source measure definitions, including original names and codes.",
+          "description": "Definitions of the table's measures, including their publisher names and codes.",
           "items": {
             "additionalProperties": {
               "type": "string"
@@ -1336,19 +1336,19 @@
           "type": "array"
         },
         "notices": {
-          "description": "Applied native messages, evaluated caveats and footnotes.",
+          "description": "Messages, footnotes and caveats the publisher attached, in order.",
           "items": {
             "$ref": "#/$defs/Reply_VaersNotice"
           },
           "type": "array"
         },
         "report_total": {
-          "description": "Native report-total message, separate from the footer aggregation.",
+          "description": "Number of reports the table covers, as the publisher's message states it.",
           "type": "string"
         },
         "rows": {
           "default": [],
-          "description": "Native row order, or the whole table ordered by native count with --sort reports, with\nlocal paging.",
+          "description": "Native row order, or the whole table ordered by native count with --sort reports, with local paging.",
           "items": {
             "$ref": "#/$defs/Reply_VaersRow"
           },
@@ -1356,13 +1356,13 @@
         },
         "scope": {
           "$ref": "#/$defs/Reply_VaersScope",
-          "description": "Native fixed State / Territory selection."
+          "description": "The fixed State / Territory selection the table covers."
         },
         "vaccine": {
           "additionalProperties": {
             "type": "string"
           },
-          "description": "Native selected vaccine attributes.",
+          "description": "Attributes of the selected vaccine, including its publisher code and label.",
           "type": "object"
         }
       },

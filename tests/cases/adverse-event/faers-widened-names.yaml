@@ -18,8 +18,12 @@
       "expect": {
         "/status": "complete",
         "/page/total": 282309,
-        "/result/items/0/serious": "2",
-        "/result/items/0/serious_label": "not serious",
+        "/result/items/0/serious": {
+          "equals": {
+            "meaning": "not_serious",
+            "code": "2"
+          }
+        },
         "/sources/0/notices/1/names": [
           "apixaban",
           "Eliquis",

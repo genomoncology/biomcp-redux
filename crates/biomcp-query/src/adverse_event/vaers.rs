@@ -84,18 +84,19 @@ fn render(
     snapshot: Option<Text>,
     out: &mut Outcome,
 ) {
-    let total = table.rows.len() as u64;
+    let total = table.table.rows.len() as u64;
     if q.vaers_sort() == Some(VaersSort::Reports) {
         by_reports(&mut table, out);
     }
-    table.rows = table
+    table.table.rows = table
+        .table
         .rows
         .iter()
         .skip(q.offset() as usize)
         .take(q.limit() as usize)
         .cloned()
         .collect();
-    let returned = table.rows.len() as u32;
+    let returned = table.table.rows.len() as u32;
     out.page = Some(PageInfo {
         offset: q.offset(),
         returned,
@@ -149,7 +150,7 @@ fn offer_sort(q: &AdverseEventSearch, snapshot: &Text, out: &mut Outcome) {
 /// Stable largest-first order by the native Events Reported value; rows without a count last.
 /// One notice says the whole table was ordered locally from the source's own counts.
 fn by_reports(table: &mut VaersSummary, out: &mut Outcome) {
-    let mut rows = table.rows.to_vec();
+    let mut rows = table.table.rows.to_vec();
     // A count is digits with thousands commas; compare by digit length, then digits, so any
     // size orders without parsing. Other text, such as Suppressed, has no count.
     rows.sort_by_key(|row| {
@@ -161,7 +162,7 @@ fn by_reports(table: &mut VaersSummary, out: &mut Outcome) {
         }))
     });
     let total = rows.len();
-    table.rows = rows.into();
+    table.table.rows = rows.into();
     if let Some(report) = out.sources.first_mut() {
         report
             .notices
@@ -173,7 +174,7 @@ fn by_reports(table: &mut VaersSummary, out: &mut Outcome) {
                      equal counts and rows without a count keep the source's order. Counts \
                      and the report total are the source's, and each percent is the source's \
                      percent of the {} reports.",
-                    table.report_total
+                    table.table.report_total
                 )
                 .into(),
                 retry_after_seconds: None,

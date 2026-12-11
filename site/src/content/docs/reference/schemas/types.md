@@ -110,13 +110,12 @@ Small source report header without a drug title, flattened lists or count bucket
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `event_type` | string or null | Native event_type string; present empty values remain present. Optional. |
-| `first_received` | string or null | Native first_received string; present empty values remain present. Optional. |
-| `id` | [Reply_ReportId](#reply_reportid) | Exact published source identity. |
-| `serious` | string or null | Native serious string; present empty values remain present. Optional. |
-| `serious_label` | string or null | FAERS only: `serious` for `1` and `not serious` for `2`; absent for any other code. openFDA defines `1` as "The adverse event resulted in death, a life threatening condition, hospitalization, disability, congenital anomaly, or other serious condition" and `2` as "The adverse event did not result in any of the above". Optional. |
+| `event_type` | string or null | FDA MAUDE only: event type as text from `event_type`; a present empty value stays present. Optional. |
+| `first_received` | string or null | First receipt date as the unchanged text from FDA FAERS's `receivedate` or FDA MAUDE's `date_received`; a present empty value stays present. Optional. |
+| `id` | [Reply_ReportId](#reply_reportid) | Opaque report identifier from FDA FAERS's `safetyreportid` or FDA MAUDE's `mdr_report_key`. |
+| `serious` | [Reply_FaersSerious](#reply_faersserious) or null | FDA FAERS only: the report-level `serious` code and its published meaning. Optional. |
 | `source` | [Reply_AdverseEventSource](#reply_adverseeventsource) | Explicit report family. |
-| `version` | string or null | Native version string; present empty values remain present. Optional. |
+| `version` | string or null | FDA FAERS only: report version as text from `safetyreportversion`; a present empty value stays present. Optional. |
 
 ### Reply_AdverseEventSearch
 
@@ -187,15 +186,6 @@ An explicit source; never probe the other family.
 | `faers` | Drug event reports. |
 | `maude` | Device event reports. |
 | `vaers` | Explicit CDC WONDER vaccine aggregate tables. |
-
-### Reply_AdverseEventUnmappedCode
-
-One present coded value that is not on openFDA's published list for its field.
-
-| Field | Type | Meaning |
-| --- | --- | --- |
-| `code` | string | Unchanged source code. |
-| `field` | string | openFDA field name, such as `patient.patientsex`. |
 
 ### Reply_Allele
 
@@ -2531,6 +2521,25 @@ Source expression checked for its reference and syntax only, without a full pars
 Published syntax label for a source-preserved expression.
 
 Type: string.
+
+### Reply_FaersSerious
+
+The report-level seriousness code with its published meaning.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `code` | string | Original code from FDA FAERS's `serious`, including an empty or unrecognized string. |
+| `meaning` | [Reply_FaersSeriousMeaning](#reply_faersseriousmeaning) | Meaning openFDA publishes for the code, or `unrecognized` for a code outside its list. |
+
+### Reply_FaersSeriousMeaning
+
+Meaning of FDA FAERS's report-level `serious` code.
+
+| Value | Meaning |
+| --- | --- |
+| `serious` | Code 1: the adverse event resulted in death, a life threatening condition, hospitalization, disability, congenital anomaly, or other serious condition. |
+| `not_serious` | Code 2: the adverse event did not result in any of the above. |
+| `unrecognized` | Any other code, including an empty string. |
 
 ### Reply_FdaDrugApplication
 

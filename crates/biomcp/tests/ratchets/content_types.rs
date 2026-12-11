@@ -41,7 +41,7 @@ const LOCAL_PLACES: &str = "/saved/ /response/catalog.rs /response/health.rs /re
 /// number or add a family, and lower a family's number to 0 in the change that empties its
 /// list. `z_closing` holds the unjudged exceptions no family owns, for the closing ticket.
 const PENDING: &[(&str, usize)] = &[
-    ("a_adverse_events", 31),
+    ("a_adverse_events", 0),
     ("b_diagnostics", 0),
     ("c_gwas_population", 0),
     ("d_gene_sections", 0),

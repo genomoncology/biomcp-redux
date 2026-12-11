@@ -116,8 +116,8 @@ fn sections() -> Check {
     let mut drugs = args(Some("drugs"));
     drugs.extend(["--snapshot".into(), snapshot.into()]);
     let rows = both(&env, drugs, 0)?;
-    if rows.pointer("/result/drugs/records/0/role") != Some(&json!("1"))
-        || rows.pointer("/result/drugs/records/1/role") != Some(&json!("2"))
+    if rows.pointer("/result/drugs/records/0/role/code") != Some(&json!("1"))
+        || rows.pointer("/result/drugs/records/1/role/meaning") != Some(&json!("concomitant"))
         || rows.pointer("/result/drugs/records/2/role").is_some()
         || rows.pointer("/result/drugs/records/1/identity_counts/unii") != Some(&json!(0))
         || rows
@@ -159,7 +159,8 @@ fn sections() -> Check {
         || result
             .pointer("/result/reactions/records/0/term/id")
             .is_some()
-        || result.pointer("/result/reactions/records/0/outcome") != Some(&json!("1"))
+        || result.pointer("/result/reactions/records/0/outcome")
+            != Some(&json!({"meaning":"recovered","code":"1"}))
     {
         return Err(format!("reaction facts: {result}"));
     }
@@ -184,7 +185,8 @@ fn sections() -> Check {
 fn card_facts(card: &Value) -> Check {
     if card.pointer("/result/drug_count") != Some(&json!(3))
         || card.pointer("/result/reaction_count") != Some(&json!(1))
-        || card.pointer("/result/patient/age") != Some(&json!({"value":42.5,"unit":"801"}))
+        || card.pointer("/result/patient/age")
+            != Some(&json!({"value":42.5,"unit":{"meaning":"year","code":"801"}}))
         || card.pointer("/result/patient/weight").is_some()
         || card.pointer("/result/latest_received")
             != Some(&json!({"kind":"source_text","value":"20240202"}))

@@ -34,17 +34,17 @@ fn source_requests_refuse_cross_family_filters_sections_and_invented_ids() {
 #[test]
 fn headers_and_cards_ignore_unrecognized_fields_and_keep_their_disclosures() {
     use biomcp_types::{AdverseEventFaersCard, AdverseEventHeader, AdverseEventMaudeCard};
-    let header = json!({"id":"26940567","source":"faers","version":"1","first_received":"20240101","serious":"1"});
+    let header = json!({"id":"26940567","source":"faers","version":"1","first_received":"20240101","serious":{"meaning":"serious","code":"1"}});
     assert_eq!(
         roundtrip::<AdverseEventHeader>(header.clone()).unwrap(),
         header
     );
     let faers = json!(
-        {"header":header,"snapshot":"synthetic-snapshot","drug_count":19,"reaction_count":22,"source_url":"https://example.invalid/source",
-        "report_url":"https://example.invalid/exact-report","available_sections":["drugs","reactions"]}
+        {"header":header,"snapshot":"synthetic-snapshot","report_id":"26940567","drug_count":19,"reaction_count":22,
+        "source_url":"https://example.invalid/source","report_url":"https://example.invalid/exact-report","available_sections":["drugs","reactions"]}
     );
     let maude = json!(
-        {"header":{"id":"50952244","source":"maude","event_type":"Death"},"snapshot":"synthetic-snapshot","device_count":1,
+        {"header":{"id":"50952244","source":"maude","event_type":"Death"},"snapshot":"synthetic-snapshot","report_id":"50952244","device_count":1,
         "narrative_count":0,"source_url":"https://example.invalid/source","report_url":"https://example.invalid/exact-report",
         "available_sections":["devices","narrative"]}
     );
@@ -194,6 +194,7 @@ fn eight_consumer_envelopes_validate_and_identifier_pages_keep_closed_native_sco
     )
     .unwrap();
     let mut faers = base.clone();
+    faers["report_id"] = json!("26940567");
     faers["drug_count"] = json!(19);
     faers["reaction_count"] = json!(22);
     faers["source_url"] = json!("https://example.invalid/source");
@@ -202,18 +203,22 @@ fn eight_consumer_envelopes_validate_and_identifier_pages_keep_closed_native_sco
     envelope::<AdverseEventFaersCard>(query.clone(), faers).unwrap();
     let mut maude = base.clone();
     maude["header"] = json!({"id":"50952244","source":"maude"});
+    maude["report_id"] = json!("50952244");
     maude["device_count"] = json!(1);
     maude["narrative_count"] = json!(0);
     maude["source_url"] = json!("https://example.invalid/source");
     maude["report_url"] = json!("https://example.invalid/report");
     maude["available_sections"] = json!(["devices", "narrative"]);
     envelope::<AdverseEventMaudeCard>(json!({"id":"50952244","source":"maude"}), maude).unwrap();
-    base["drugs"] = json!({"records":[{"index":18,"product_name":"","role":"1","identity_counts":{"unii":2}}],"offset":18,"total":19});
+    base["drugs"] = json!(
+        {"records":[{"index":18,"product_name":"","role":{"meaning":"suspect","code":"1"},"identity_counts":{"unii":2}}],"offset":18,"total":19}
+    );
     envelope::<AdverseEventDrugs>(json!({"id":"26940567","section":"drugs"}), base.clone())
         .unwrap();
     base.as_object_mut().unwrap().remove("drugs");
     base["reactions"] = json!(
-        {"records":[{"index":21,"term":{"label":"Synthetic reaction"},"vocabulary_version":"27.1","outcome":"5"}],"offset":21,"total":22}
+        {"records":[{"index":21,"term":{"label":"Synthetic reaction"},"vocabulary_version":"27.1","outcome":{"meaning":"fatal","code":"5"}}],
+        "offset":21,"total":22}
     );
     let reaction = roundtrip::<AdverseEventReactions>(base.clone()).unwrap();
     assert!(reaction.pointer("/reactions/records/0/term/id").is_none());
@@ -229,7 +234,7 @@ fn eight_consumer_envelopes_validate_and_identifier_pages_keep_closed_native_sco
     )
     .unwrap();
     base.as_object_mut().unwrap().remove("devices");
-    base["narrative"] = json!({"records":[{"index":0,"type":"N","text":"  Complete synthetic text.\n"}],"offset":0,"total":1});
+    base["narrative"] = json!({"records":[{"index":0,"kind_code":"N","text":"  Complete synthetic text.\n"}],"offset":0,"total":1});
     assert_eq!(
         roundtrip::<AdverseEventNarrative>(base.clone()).unwrap(),
         base
@@ -329,8 +334,7 @@ fn row_fields_cover_the_header() {
         "id": "1",
         "source": "faers",
         "version": "1",
-        "serious": "1",
-        "serious_label": "x",
+        "serious": {"meaning": "serious", "code": "1"},
         "event_type": "x",
         "first_received": "x"
     }))

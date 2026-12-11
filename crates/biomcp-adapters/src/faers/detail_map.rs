@@ -1,14 +1,14 @@
 use super::detail_raw as raw;
 use biodata::{
-    FaersDrug, FaersIdentifiers, FaersPatient, FaersReaction, FaersReport, FaersReporter,
-    FaersSeriousness, ReportDate,
+    FaersDrug, FaersIdentifiers, FaersPatient, FaersReaction, FaersReport, FaersReportHead,
+    FaersReporter, FaersSeriousness, ReportDate,
 };
 type Patient = (
     Option<FaersPatient>,
     Box<[FaersDrug]>,
     Box<[FaersReaction]>,
     super::Positions,
-    super::Extras,
+    Option<Box<str>>,
 );
 pub(super) fn report(mut r: raw::Report) -> crate::Mapped<super::positions::Report> {
     let mut problems = crate::mapped::Problems {
@@ -19,20 +19,20 @@ pub(super) fn report(mut r: raw::Report) -> crate::Mapped<super::positions::Repo
     let mut refusals = crate::Refusal::None;
     let seriousness = seriousness(&mut r, &mut problems);
     let raw_patient = problems.field("patient", r.patient);
-    let (patient, drugs, reactions, positions, extras) = match raw_patient {
+    let (patient, drugs, reactions, positions, case_event_date) = match raw_patient {
         Some(p) => patient(p, &mut problems, &mut refusals),
         None => (
             None,
             Box::default(),
             Box::default(),
             super::Positions::default(),
-            super::Extras::default(),
+            None,
         ),
     };
     let received_format = problems.field("receivedateformat", r.receivedateformat);
     let latest_received_format = problems.field("receiptdateformat", r.receiptdateformat);
     let transmitted_format = problems.field("transmissiondateformat", r.transmissiondateformat);
-    let value = FaersReport {
+    let head = FaersReportHead {
         report_id: r.safetyreportid,
         report_version: problems.field("safetyreportversion", r.safetyreportversion),
         received: problems
@@ -47,15 +47,21 @@ pub(super) fn report(mut r: raw::Report) -> crate::Mapped<super::positions::Repo
             .field("transmissiondate", r.transmissiondate)
             .map(|text| ReportDate::from_e2b(text, transmitted_format.as_deref())),
         transmitted_format,
-        serious: problems.field("serious", r.serious),
+        serious: problems.field("serious", r.serious).map(Into::into),
         seriousness,
         patient,
         reporter: problems
             .field("primarysource", r.primarysource)
             .map(|s| FaersReporter {
-                qualification: problems.field("qualification", s.qualification),
+                qualification: problems
+                    .field("qualification", s.qualification)
+                    .map(Into::into),
                 country: problems.field("reportercountry", s.reportercountry),
             }),
+        case_event_date,
+    };
+    let value = FaersReport {
+        head,
         drugs,
         reactions,
     };
@@ -64,7 +70,6 @@ pub(super) fn report(mut r: raw::Report) -> crate::Mapped<super::positions::Repo
         value: super::positions::Report {
             data: value,
             positions,
-            extras,
         },
         problems: problems.list,
     }
@@ -116,11 +121,6 @@ fn patient(
     problems: &mut crate::mapped::Problems,
     refusals: &mut crate::Refusal,
 ) -> Patient {
-    let age_unit = p
-        .patientonsetageunit
-        .as_ref()
-        .and_then(crate::raw::Field::as_ref)
-        .cloned();
     let case_event_date = problems.field("patient.summary", p.summary).and_then(|s| {
         problems.field(
             "patient.summary.narrativeincludeclinical",
@@ -129,7 +129,9 @@ fn patient(
     });
     let patient = Some(FaersPatient {
         age: age(problems, p.patientonsetage, p.patientonsetageunit),
-        sex: problems.field("patient.patientsex", p.patientsex),
+        sex: problems
+            .field("patient.patientsex", p.patientsex)
+            .map(Into::into),
         weight: problems.field("patient.patientweight", p.patientweight),
     });
     let (drugs, drug_positions) = problems.indexed_fields("patient.drug", p.drug, refusals);
@@ -151,7 +153,9 @@ fn patient(
                 "patient.reaction.reactionmeddraversionpt",
                 v.reactionmeddraversionpt,
             ),
-            outcome: problems.field("patient.reaction.reactionoutcome", v.reactionoutcome),
+            outcome: problems
+                .field("patient.reaction.reactionoutcome", v.reactionoutcome)
+                .map(Into::into),
         })
         .collect();
     (
@@ -162,10 +166,7 @@ fn patient(
             drugs: drug_positions,
             reactions: reaction_positions,
         },
-        super::Extras {
-            case_event_date,
-            age_unit,
-        },
+        case_event_date,
     )
 }
 fn identifiers(r: raw::Identifiers, p: &mut crate::mapped::Problems) -> FaersIdentifiers {
@@ -196,7 +197,9 @@ fn drug(r: raw::Drug, p: &mut crate::mapped::Problems) -> FaersDrug {
     let end_date_format = p.field("drugenddateformat", r.drugenddateformat);
     FaersDrug {
         product_name: p.field("medicinalproduct", r.medicinalproduct),
-        role: p.field("drugcharacterization", r.drugcharacterization),
+        role: p
+            .field("drugcharacterization", r.drugcharacterization)
+            .map(Into::into),
         indication: p.field("drugindication", r.drugindication),
         administration_route: p.field("drugadministrationroute", r.drugadministrationroute),
         authorization_number: p.field("drugauthorizationnumb", r.drugauthorizationnumb),
@@ -225,7 +228,7 @@ fn drug(r: raw::Drug, p: &mut crate::mapped::Problems) -> FaersDrug {
         structured_dose_unit: p.field("drugstructuredosageunit", r.drugstructuredosageunit),
         treatment_duration: p.field("drugtreatmentduration", r.drugtreatmentduration),
         treatment_duration_unit: p.field("drugtreatmentdurationunit", r.drugtreatmentdurationunit),
-        action_taken: p.field("actiondrug", r.actiondrug),
+        action_taken: p.field("actiondrug", r.actiondrug).map(Into::into),
         additional_information: p.field("drugadditional", r.drugadditional),
         identifiers: p
             .field("patient.drug.openfda", r.openfda)
@@ -238,15 +241,9 @@ fn age(
     value: Option<crate::raw::Field<String>>,
     unit: Option<crate::raw::Field<Box<str>>>,
 ) -> Option<biodata::WithUnit<biodata::FiniteNumber, biodata::FaersAgeUnit>> {
-    let supplied = unit.is_some();
     let unit = p
         .field("patient.patientonsetageunit", unit)
-        .and_then(|code| {
-            p.optional(
-                "patient.patientonsetageunit",
-                Some(code.parse::<biodata::FaersAgeUnit>()),
-            )
-        });
+        .map(biodata::FaersAgeUnit::from);
     let raw = p.field("patient.patientonsetage", value)?;
     let value = p.optional(
         "patient.patientonsetage",
@@ -256,8 +253,5 @@ fn age(
                 .and_then(|n| biodata::FiniteNumber::try_from(n).map_err(|_| ())),
         ),
     )?;
-    if supplied && unit.is_none() {
-        return None;
-    }
     Some(biodata::WithUnit { value, unit })
 }

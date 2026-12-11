@@ -15,7 +15,6 @@ struct Saved(
     Vec<biomcp_types::Problem>,
     #[serde(default)] faers::Positions,
     #[serde(default)] bool,
-    #[serde(default)] faers::Extras,
 );
 pub(super) fn get(cx: &Ctx<'_>, q: &AdverseEventGet) -> Outcome {
     let mut out = super::unsupported();
@@ -29,7 +28,8 @@ pub(super) fn get(cx: &Ctx<'_>, q: &AdverseEventGet) -> Outcome {
     out
 }
 fn key(q: &AdverseEventGet) -> Result<Vec<u8>, RequestError> {
-    source_snapshot::key("faers/2", q.id())
+    // Version 3: the report holds typed codes and its case event date (ticket 1443).
+    source_snapshot::key("faers/3", q.id())
 }
 fn read(
     cx: &Ctx<'_>,
@@ -62,7 +62,7 @@ fn read(
             ));
             return Ok(());
         };
-        if saved.0.report_id != *q.id() || !saved.4.check(&saved.0) {
+        if saved.0.head.report_id != *q.id() || !saved.4.check(&saved.0) {
             return Err(CacheError::Internal.into());
         }
         (saved, Some(snapshot.clone()))
@@ -87,12 +87,11 @@ fn read(
         };
         let saved = Saved(
             report,
-            detail.report_url,
+            detail.url,
             out.sources.clone(),
             detail.problems,
             detail.positions,
             detail.refusals == biomcp_adapters::Refusal::Refused,
-            detail.extras,
         );
         let snapshot = crate::publish::keep(
             source_snapshot::write(cx, &key(q)?, &saved, &out.sources, deadline),
@@ -118,5 +117,5 @@ fn render_saved(
             .any(|s| s.state == biomcp_types::SourceState::Stale);
         crate::status::item(out, true, false, unavailable);
     };
-    render::render(q, saved.0, saved.1, snapshot, saved.4, saved.6, out)
+    render::render(q, saved.0, saved.1, snapshot, saved.4, out)
 }

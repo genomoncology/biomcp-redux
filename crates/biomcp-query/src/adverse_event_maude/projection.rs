@@ -109,14 +109,6 @@ fn card(
     let card = AdverseEventMaudeCard {
         header,
         snapshot,
-        report_number: row.report_number,
-        event_date: row.event_date,
-        received: row.received,
-        report_date: row.report_date,
-        reported: row.reported,
-        reported_to_fda: row.reported_to_fda,
-        reported_device_count: row.reported_device_count,
-        reported_patient_count: row.reported_patient_count,
         device_count: positions
             .devices
             .as_ref()
@@ -125,6 +117,11 @@ fn card(
             .narrative
             .as_ref()
             .map_or(row.narrative.len() as u32, |p| p.total),
+        // The header already names the event type; the card does not repeat it.
+        report: biodata::MaudeReportHead {
+            event_type: None,
+            ..row.head
+        },
         source_url: text("https://open.fda.gov/apis/device/event/")?,
         report_url: text(
             &biomcp_adapters::registry::records::record_url(

@@ -86,7 +86,7 @@ fn sections() -> Check {
     let args: Vec<String> = serde_json::from_value(next.clone()).map_err(|e| e.to_string())?;
     let second = invoke(&env, args, 0)?;
     if second.pointer("/result/devices/records/0/index") != Some(&json!(1))
-        || second.pointer("/result/devices/records/0/model") != Some(&json!("MODEL2"))
+        || second.pointer("/result/devices/records/0/model_number") != Some(&json!("MODEL2"))
     {
         return Err("device page lost index/model".into());
     }

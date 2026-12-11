@@ -4,84 +4,81 @@
       "description": "One absolute native drug row without its unbounded identifier arrays.",
       "properties": {
         "action_taken": {
-          "description": "Native action_taken string; present empty values remain present.",
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "action_taken_label": {
-          "description": "Published word for the action code, when the code is on openFDA's list.",
-          "type": [
-            "string",
-            "null"
-          ]
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_FaersActionTaken"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Reported action taken with the drug, as a code and its meaning from FDA FAERS's `actiondrug`."
         },
         "additional_information": {
-          "description": "Native additional_information string; present empty values remain present.",
+          "description": "Additional drug information code as text from FDA FAERS's `drugadditional`.",
           "type": [
             "string",
             "null"
           ]
         },
         "administration_route": {
-          "description": "Native administration_route string; present empty values remain present.",
+          "description": "Route of administration code as text from FDA FAERS's `drugadministrationroute`.",
           "type": [
             "string",
             "null"
           ]
         },
         "authorization_number": {
-          "description": "Native authorization_number string; present empty values remain present.",
+          "description": "Reported drug authorization number as text from FDA FAERS's `drugauthorizationnumb`.",
           "type": [
             "string",
             "null"
           ]
         },
         "batch_number": {
-          "description": "Native batch_number string; present empty values remain present.",
+          "description": "Reported batch number as text from FDA FAERS's `drugbatchnumb`.",
           "type": [
             "string",
             "null"
           ]
         },
         "cumulative_dose": {
-          "description": "Native cumulative_dose string; present empty values remain present.",
+          "description": "Reported cumulative dose as text from FDA FAERS's `drugcumulativedosagenumb`.",
           "type": [
             "string",
             "null"
           ]
         },
         "cumulative_dose_unit": {
-          "description": "Native cumulative_dose_unit string; present empty values remain present.",
+          "description": "Unit code for the cumulative dose as text from FDA FAERS's `drugcumulativedosageunit`.",
           "type": [
             "string",
             "null"
           ]
         },
         "dosage_text": {
-          "description": "Native dosage_text string; present empty values remain present.",
+          "description": "Free text describing the dose from FDA FAERS's `drugdosagetext`.",
           "type": [
             "string",
             "null"
           ]
         },
         "dose_form": {
-          "description": "Native dose_form string; present empty values remain present.",
+          "description": "Reported dosage form as text from FDA FAERS's `drugdosageform`.",
           "type": [
             "string",
             "null"
           ]
         },
         "dose_interval_definition": {
-          "description": "Native dose_interval_definition string; present empty values remain present.",
+          "description": "Reported definition of the dose interval as text from FDA FAERS's `drugintervaldosagedefinition`.",
           "type": [
             "string",
             "null"
           ]
         },
         "dose_interval_unit_number": {
-          "description": "Native dose_interval_unit_number string; present empty values remain present.",
+          "description": "Reported number of units in the dose interval as text from FDA FAERS's `drugintervaldosageunitnumb`.",
           "type": [
             "string",
             "null"
@@ -96,14 +93,25 @@
               "type": "null"
             }
           ],
-          "description": "Source end date with original text when it cannot be checked."
+          "description": "Date drug use ended from FDA FAERS's `drugenddate`. If parsing fails, this holds the supplied text."
         },
         "end_date_format": {
-          "description": "Native end_date_format string; present empty values remain present.",
+          "description": "E2B format code for the end date as text from FDA FAERS's `drugenddateformat`.",
           "type": [
             "string",
             "null"
           ]
+        },
+        "identifiers": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_FaersIdentifiers"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Harmonized identifier lists attached to this drug row from FDA FAERS's `openfda`."
         },
         "identity_counts": {
           "$ref": "#/$defs/Reply_AdverseEventIdentityCounts",
@@ -116,42 +124,39 @@
           "type": "integer"
         },
         "indication": {
-          "description": "Native indication string; present empty values remain present.",
+          "description": "Reported reason for using the drug as text from FDA FAERS's `drugindication`.",
           "type": [
             "string",
             "null"
           ]
         },
         "product_name": {
-          "description": "Native product_name string; present empty values remain present.",
+          "description": "Reported medicinal product name as text from FDA FAERS's `medicinalproduct`.",
           "type": [
             "string",
             "null"
           ]
         },
         "readministration_result": {
-          "description": "Native readministration_result string; present empty values remain present.",
+          "description": "Reported recurrence code after giving the drug again from FDA FAERS's `drugrecurreadministration`.",
           "type": [
             "string",
             "null"
           ]
         },
         "role": {
-          "description": "Native role string; present empty values remain present.",
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "role_label": {
-          "description": "Published word for the role code, when the code is on openFDA's list.",
-          "type": [
-            "string",
-            "null"
-          ]
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_FaersDrugRole"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Code for the drug's reported role and its meaning from FDA FAERS's `drugcharacterization`."
         },
         "separate_dose_count": {
-          "description": "Native separate_dose_count string; present empty values remain present.",
+          "description": "Reported number of separate doses as text from FDA FAERS's `drugseparatedosagenumb`.",
           "type": [
             "string",
             "null"
@@ -166,49 +171,42 @@
               "type": "null"
             }
           ],
-          "description": "Source start date with original text when it cannot be checked."
+          "description": "Date drug use started from FDA FAERS's `drugstartdate`. If parsing fails, this holds the supplied text."
         },
         "start_date_format": {
-          "description": "Native start_date_format string; present empty values remain present.",
+          "description": "E2B format code for the start date as text from FDA FAERS's `drugstartdateformat`.",
           "type": [
             "string",
             "null"
           ]
         },
         "structured_dose": {
-          "description": "Native structured_dose string; present empty values remain present.",
+          "description": "Reported structured dose amount as text from FDA FAERS's `drugstructuredosagenumb`.",
           "type": [
             "string",
             "null"
           ]
         },
         "structured_dose_unit": {
-          "description": "Native structured_dose_unit string; present empty values remain present.",
+          "description": "Unit code for the structured dose as text from FDA FAERS's `drugstructuredosageunit`.",
           "type": [
             "string",
             "null"
           ]
         },
         "treatment_duration": {
-          "description": "Native treatment_duration string; present empty values remain present.",
+          "description": "Reported length of treatment as text from FDA FAERS's `drugtreatmentduration`.",
           "type": [
             "string",
             "null"
           ]
         },
         "treatment_duration_unit": {
-          "description": "Native treatment_duration_unit string; present empty values remain present.",
+          "description": "Unit code for the length of treatment as text from FDA FAERS's `drugtreatmentdurationunit`.",
           "type": [
             "string",
             "null"
           ]
-        },
-        "unmapped_codes": {
-          "description": "Coded fields whose present value is not on openFDA's published list; a field the source omitted is never listed.",
-          "items": {
-            "$ref": "#/$defs/Reply_AdverseEventUnmappedCode"
-          },
-          "type": "array"
         }
       },
       "required": [
@@ -327,14 +325,14 @@
       "description": "Small source report header without a drug title, flattened lists or count buckets.",
       "properties": {
         "event_type": {
-          "description": "Native event_type string; present empty values remain present.",
+          "description": "FDA MAUDE only: event type as text from `event_type`; a present empty value stays present.",
           "type": [
             "string",
             "null"
           ]
         },
         "first_received": {
-          "description": "Native first_received string; present empty values remain present.",
+          "description": "First receipt date as the unchanged text from FDA FAERS's `receivedate` or FDA MAUDE's `date_received`; a present empty value stays present.",
           "type": [
             "string",
             "null"
@@ -342,28 +340,25 @@
         },
         "id": {
           "$ref": "#/$defs/Reply_ReportId",
-          "description": "Exact published source identity."
+          "description": "Opaque report identifier from FDA FAERS's `safetyreportid` or FDA MAUDE's `mdr_report_key`."
         },
         "serious": {
-          "description": "Native serious string; present empty values remain present.",
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "serious_label": {
-          "description": "FAERS only: `serious` for `1` and `not serious` for `2`; absent for any other code. openFDA defines `1` as \"The adverse event resulted in death, a life threatening condition, hospitalization, disability, congenital anomaly, or other serious condition\" and `2` as \"The adverse event did not result in any of the above\".",
-          "type": [
-            "string",
-            "null"
-          ]
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_FaersSerious"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "FDA FAERS only: the report-level `serious` code and its published meaning."
         },
         "source": {
           "$ref": "#/$defs/Reply_AdverseEventSource",
           "description": "Explicit report family."
         },
         "version": {
-          "description": "Native version string; present empty values remain present.",
+          "description": "FDA FAERS only: report version as text from `safetyreportversion`; a present empty value stays present.",
           "type": [
             "string",
             "null"
@@ -518,24 +513,6 @@
         " Explicit CDC WONDER vaccine aggregate tables."
       ]
     },
-    "Reply_AdverseEventUnmappedCode": {
-      "description": "One present coded value that is not on openFDA's published list for its field.",
-      "properties": {
-        "code": {
-          "description": "Unchanged source code.",
-          "type": "string"
-        },
-        "field": {
-          "description": "openFDA field name, such as `patient.patientsex`.",
-          "type": "string"
-        }
-      },
-      "required": [
-        "field",
-        "code"
-      ],
-      "type": "object"
-    },
     "Reply_CacheProblem": {
       "description": "A local cache or recording failure, independent of what the provider returned.",
       "enum": [
@@ -662,6 +639,188 @@
         "origin"
       ],
       "type": "object"
+    },
+    "Reply_FaersActionTaken": {
+      "description": "The code for the action taken with a drug, with its published meaning.",
+      "properties": {
+        "code": {
+          "description": "Original code from FDA FAERS's `actiondrug`, including an empty or unrecognized string.",
+          "type": "string"
+        },
+        "meaning": {
+          "$ref": "#/$defs/Reply_FaersActionTakenMeaning",
+          "description": "Meaning openFDA publishes for the code, or `unrecognized` for a code outside its list."
+        }
+      },
+      "required": [
+        "meaning",
+        "code"
+      ],
+      "type": "object"
+    },
+    "Reply_FaersActionTakenMeaning": {
+      "description": "Meaning of FDA FAERS's `actiondrug` code.",
+      "enum": [
+        "drug_withdrawn",
+        "dose_reduced",
+        "dose_increased",
+        "dose_not_changed",
+        "unknown",
+        "not_applicable",
+        "unrecognized"
+      ],
+      "type": "string",
+      "x-enum-descriptions": [
+        " Code 1: Drug withdrawn.",
+        " Code 2: Dose reduced.",
+        " Code 3: Dose increased.",
+        " Code 4: Dose not changed.",
+        " Code 5: Unknown.",
+        " Code 6: Not applicable.",
+        " Any other code, including an empty string."
+      ]
+    },
+    "Reply_FaersDrugRole": {
+      "description": "The reporter's role code for a drug with its published meaning.",
+      "properties": {
+        "code": {
+          "description": "Original code from FDA FAERS's `drugcharacterization`, including an empty or unrecognized string.",
+          "type": "string"
+        },
+        "meaning": {
+          "$ref": "#/$defs/Reply_FaersDrugRoleMeaning",
+          "description": "Meaning openFDA publishes for the code, or `unrecognized` for a code outside its list."
+        }
+      },
+      "required": [
+        "meaning",
+        "code"
+      ],
+      "type": "object"
+    },
+    "Reply_FaersDrugRoleMeaning": {
+      "description": "Meaning of FDA FAERS's `drugcharacterization` code.",
+      "enum": [
+        "suspect",
+        "concomitant",
+        "interacting",
+        "unrecognized"
+      ],
+      "type": "string",
+      "x-enum-descriptions": [
+        " Code 1: Suspect (the drug was considered by the reporter to be the cause).",
+        " Code 2: Concomitant (the drug was reported as being taken along with the suspect drug).",
+        " Code 3: Interacting (the drug was considered by the reporter to have interacted with the suspect drug).",
+        " Any other code, including an empty string."
+      ]
+    },
+    "Reply_FaersIdentifiers": {
+      "description": "Only the seven reviewed harmonized identifier collections; no administered-product inference.",
+      "properties": {
+        "application_number": {
+          "description": "FDA application numbers in source order. An absent list differs from an empty one.",
+          "items": {
+            "type": "string"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "package_ndc": {
+          "description": "Package National Drug Codes in source order. An absent list differs from an empty one.",
+          "items": {
+            "type": "string"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "product_ndc": {
+          "description": "Product National Drug Codes in source order. An absent list differs from an empty one.",
+          "items": {
+            "type": "string"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "rxcui": {
+          "description": "RxNorm concept identifiers in source order. An absent list differs from an empty one.",
+          "items": {
+            "type": "string"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "spl_id": {
+          "description": "Structured Product Labeling document identifiers in source order. An absent list differs from an empty one.",
+          "items": {
+            "type": "string"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "spl_set_id": {
+          "description": "Structured Product Labeling set identifiers in source order. An absent list differs from an empty one.",
+          "items": {
+            "type": "string"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "unii": {
+          "description": "Unique Ingredient Identifiers in source order. An absent list differs from an empty one.",
+          "items": {
+            "type": "string"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "Reply_FaersSerious": {
+      "description": "The report-level seriousness code with its published meaning.",
+      "properties": {
+        "code": {
+          "description": "Original code from FDA FAERS's `serious`, including an empty or unrecognized string.",
+          "type": "string"
+        },
+        "meaning": {
+          "$ref": "#/$defs/Reply_FaersSeriousMeaning",
+          "description": "Meaning openFDA publishes for the code, or `unrecognized` for a code outside its list."
+        }
+      },
+      "required": [
+        "meaning",
+        "code"
+      ],
+      "type": "object"
+    },
+    "Reply_FaersSeriousMeaning": {
+      "description": "Meaning of FDA FAERS's report-level `serious` code.",
+      "enum": [
+        "serious",
+        "not_serious",
+        "unrecognized"
+      ],
+      "type": "string",
+      "x-enum-descriptions": [
+        " Code 1: the adverse event resulted in death, a life threatening condition, hospitalization, disability, congenital anomaly, or other serious condition.",
+        " Code 2: the adverse event did not result in any of the above.",
+        " Any other code, including an empty string."
+      ]
     },
     "Reply_Incomplete": {
       "description": "One thing a `partial` reply is missing, pointing at the detail already in the reply.",
@@ -1528,7 +1687,7 @@
       "type": "string"
     }
   },
-  "$id": "biomcp.adverse-event-drugs/6",
+  "$id": "biomcp.adverse-event-drugs/7",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "description": "One versioned command response; schema identity comes only from its body type.\nJSON readers ignore unknown fields and unknown growable enum values within a major.",
   "properties": {
@@ -1605,7 +1764,7 @@
       "description": "Answer when available."
     },
     "schema": {
-      "const": "biomcp.adverse-event-drugs/6",
+      "const": "biomcp.adverse-event-drugs/7",
       "type": "string"
     },
     "sources": {

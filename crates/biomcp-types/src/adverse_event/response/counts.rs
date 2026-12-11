@@ -1,16 +1,8 @@
 //! Source-native reaction buckets without rates, denominators or causal inference.
-use biodata::Text;
 use serde::{Deserialize, Serialize};
 
-/// One exact reaction term and its openFDA report count.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
-pub struct AdverseEventReactionCount {
-    /// Exact native MedDRA term, without normalization or inferred drug association.
-    pub term: Text,
-    /// Native count of matching reports containing this term, not exposed people.
-    pub count: u64,
-}
+/// One reaction term and its report count, as openFDA's count reply publishes them.
+pub use biodata::FaersReactionCount as AdverseEventReactionCount;
 
 /// Matching reports FDA received in one calendar year or month.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]

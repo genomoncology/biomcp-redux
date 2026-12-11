@@ -11,7 +11,7 @@
           "type": "array"
         },
         "case_event_date": {
-          "description": "Unchanged `patient.summary.narrativeincludeclinical`. openFDA fills it with the case event date only; its public FAERS data carries no case narrative.",
+          "description": "Unchanged text of FDA FAERS's `patient.summary.narrativeincludeclinical`; openFDA fills it with the case event date only, and its public data carries no case narrative.",
           "type": [
             "string",
             "null"
@@ -30,24 +30,6 @@
           "minimum": 0,
           "type": "integer"
         },
-        "first_received": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Reply_ReportDate"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "Checked first receipt date, or unchanged source text."
-        },
-        "first_received_format": {
-          "description": "Native first_received_format string; present empty values remain present.",
-          "type": [
-            "string",
-            "null"
-          ]
-        },
         "header": {
           "$ref": "#/$defs/Reply_AdverseEventHeader",
           "description": "Exact selected report identity."
@@ -61,10 +43,10 @@
               "type": "null"
             }
           ],
-          "description": "Source latest received date with original text when it cannot be checked."
+          "description": "Date the latest information was received from FDA FAERS's `receiptdate`. If parsing fails, this holds the supplied text."
         },
         "latest_received_format": {
-          "description": "Native latest_received_format string; present empty values remain present.",
+          "description": "E2B format code for the latest receipt date as text from FDA FAERS's `receiptdateformat`.",
           "type": [
             "string",
             "null"
@@ -73,13 +55,13 @@
         "patient": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Reply_AdverseEventPatient"
+              "$ref": "#/$defs/Reply_FaersPatient"
             },
             {
               "type": "null"
             }
           ],
-          "description": "Fixed native patient strings."
+          "description": "Patient's age at onset, sex and weight, when supplied."
         },
         "reaction_count": {
           "description": "Actual reaction-array length, never causal pairs.",
@@ -87,21 +69,61 @@
           "minimum": 0,
           "type": "integer"
         },
-        "report_url": {
-          "$ref": "#/$defs/Reply_Text",
-          "description": "Exact successful source request URL, never guessed.",
-          "format": "uri"
-        },
-        "reporter": {
+        "received": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Reply_AdverseEventReporter"
+              "$ref": "#/$defs/Reply_ReportDate"
             },
             {
               "type": "null"
             }
           ],
-          "description": "Optional reporter facts."
+          "description": "Date first received, preserving its reported precision from FDA FAERS's `receivedate`."
+        },
+        "received_format": {
+          "description": "E2B format code for the first receipt date as text from FDA FAERS's `receivedateformat`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "report_id": {
+          "$ref": "#/$defs/Reply_ReportId",
+          "description": "Opaque report identifier from FDA FAERS's `safetyreportid`."
+        },
+        "report_url": {
+          "$ref": "#/$defs/Reply_Text",
+          "description": "Exact successful source request URL, never guessed.",
+          "format": "uri"
+        },
+        "report_version": {
+          "description": "Not present on the card; `header.version` carries this value.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "reporter": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_FaersReporter"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Details about the primary reporter from FDA FAERS's `primarysource`."
+        },
+        "serious": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_FaersSerious"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Not present on the card; `header.serious` carries this value."
         },
         "seriousness": {
           "anyOf": [
@@ -112,7 +134,7 @@
               "type": "null"
             }
           ],
-          "description": "Independent report flags with their native codes."
+          "description": "Separate flags for the outcomes used to report seriousness."
         },
         "snapshot": {
           "anyOf": [
@@ -139,25 +161,19 @@
               "type": "null"
             }
           ],
-          "description": "Source transmitted date with original text when it cannot be checked."
+          "description": "Date the report was transmitted from FDA FAERS's `transmissiondate`. If parsing fails, this holds the supplied text."
         },
         "transmitted_format": {
-          "description": "Native transmitted_format string; present empty values remain present.",
+          "description": "E2B format code for the transmission date as text from FDA FAERS's `transmissiondateformat`.",
           "type": [
             "string",
             "null"
           ]
-        },
-        "unmapped_codes": {
-          "description": "Coded fields whose present value is not on openFDA's published list; a field the source omitted is never listed.",
-          "items": {
-            "$ref": "#/$defs/Reply_AdverseEventUnmappedCode"
-          },
-          "type": "array"
         }
       },
       "required": [
         "header",
+        "report_id",
         "drug_count",
         "reaction_count",
         "source_url",
@@ -239,14 +255,14 @@
       "description": "Small source report header without a drug title, flattened lists or count buckets.",
       "properties": {
         "event_type": {
-          "description": "Native event_type string; present empty values remain present.",
+          "description": "FDA MAUDE only: event type as text from `event_type`; a present empty value stays present.",
           "type": [
             "string",
             "null"
           ]
         },
         "first_received": {
-          "description": "Native first_received string; present empty values remain present.",
+          "description": "First receipt date as the unchanged text from FDA FAERS's `receivedate` or FDA MAUDE's `date_received`; a present empty value stays present.",
           "type": [
             "string",
             "null"
@@ -254,28 +270,25 @@
         },
         "id": {
           "$ref": "#/$defs/Reply_ReportId",
-          "description": "Exact published source identity."
+          "description": "Opaque report identifier from FDA FAERS's `safetyreportid` or FDA MAUDE's `mdr_report_key`."
         },
         "serious": {
-          "description": "Native serious string; present empty values remain present.",
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "serious_label": {
-          "description": "FAERS only: `serious` for `1` and `not serious` for `2`; absent for any other code. openFDA defines `1` as \"The adverse event resulted in death, a life threatening condition, hospitalization, disability, congenital anomaly, or other serious condition\" and `2` as \"The adverse event did not result in any of the above\".",
-          "type": [
-            "string",
-            "null"
-          ]
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_FaersSerious"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "FDA FAERS only: the report-level `serious` code and its published meaning."
         },
         "source": {
           "$ref": "#/$defs/Reply_AdverseEventSource",
           "description": "Explicit report family."
         },
         "version": {
-          "description": "Native version string; present empty values remain present.",
+          "description": "FDA FAERS only: report version as text from `safetyreportversion`; a present empty value stays present.",
           "type": [
             "string",
             "null"
@@ -286,78 +299,6 @@
         "id",
         "source"
       ],
-      "type": "object"
-    },
-    "Reply_AdverseEventPatient": {
-      "description": "Native patient facts with the published word beside the sex code.",
-      "properties": {
-        "age": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Reply_WithUnit_FiniteNumber_FaersAgeUnit"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "Numeric age at onset with the reported unit code from FDA FAERS's `patientonsetage` and `patientonsetageunit`."
-        },
-        "age_unit_label": {
-          "description": "Published word for the age unit code (800-805), when the code is on openFDA's list.",
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "sex": {
-          "description": "Reported sex code as text, retaining empty strings from FDA FAERS's `patientsex`.",
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "sex_label": {
-          "description": "Published word for the sex code, when the code is on openFDA's list.",
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "weight": {
-          "description": "Patient weight in kilograms as text from FDA FAERS's `patientweight`.",
-          "type": [
-            "string",
-            "null"
-          ]
-        }
-      },
-      "type": "object"
-    },
-    "Reply_AdverseEventReporter": {
-      "description": "Native reporter facts with the published word beside the qualification code.",
-      "properties": {
-        "country": {
-          "description": "Reporter's country code as text, retaining empty strings from FDA FAERS's `reportercountry`.",
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "qualification": {
-          "description": "Reporter qualification code as supplied, including an empty string.",
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "qualification_label": {
-          "description": "Published word for the qualification code, when the code is on openFDA's list.",
-          "type": [
-            "string",
-            "null"
-          ]
-        }
-      },
       "type": "object"
     },
     "Reply_AdverseEventSection": {
@@ -403,24 +344,6 @@
         " Device event reports.",
         " Explicit CDC WONDER vaccine aggregate tables."
       ]
-    },
-    "Reply_AdverseEventUnmappedCode": {
-      "description": "One present coded value that is not on openFDA's published list for its field.",
-      "properties": {
-        "code": {
-          "description": "Unchanged source code.",
-          "type": "string"
-        },
-        "field": {
-          "description": "openFDA field name, such as `patient.patientsex`.",
-          "type": "string"
-        }
-      },
-      "required": [
-        "field",
-        "code"
-      ],
-      "type": "object"
     },
     "Reply_CacheProblem": {
       "description": "A local cache or recording failure, independent of what the provider returned.",
@@ -550,16 +473,173 @@
       "type": "object"
     },
     "Reply_FaersAgeUnit": {
-      "description": "Units of age at onset from openFDA's `patientonsetageunit` code.",
-      "enum": [
-        "800",
-        "801",
-        "802",
-        "803",
-        "804",
-        "805"
+      "description": "The unit code of the patient's age at onset with its published meaning.",
+      "properties": {
+        "code": {
+          "description": "Original code from FDA FAERS's `patientonsetageunit`, including an empty or unrecognized string.",
+          "type": "string"
+        },
+        "meaning": {
+          "$ref": "#/$defs/Reply_FaersAgeUnitMeaning",
+          "description": "Meaning openFDA publishes for the code, or `unrecognized` for a code outside its list."
+        }
+      },
+      "required": [
+        "meaning",
+        "code"
       ],
-      "type": "string"
+      "type": "object"
+    },
+    "Reply_FaersAgeUnitMeaning": {
+      "description": "Meaning of FDA FAERS's `patientonsetageunit` code.",
+      "enum": [
+        "decade",
+        "year",
+        "month",
+        "week",
+        "day",
+        "hour",
+        "unrecognized"
+      ],
+      "type": "string",
+      "x-enum-descriptions": [
+        " Code 800: Decade.",
+        " Code 801: Year.",
+        " Code 802: Month.",
+        " Code 803: Week.",
+        " Code 804: Day.",
+        " Code 805: Hour.",
+        " Any other code, including an empty string."
+      ]
+    },
+    "Reply_FaersPatient": {
+      "description": "Patient age at onset, sex and weight as recorded independently in the report.",
+      "properties": {
+        "age": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_WithUnit_FiniteNumber_FaersAgeUnit"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Numeric age at onset with the reported unit code and its meaning from FDA FAERS's `patientonsetage` and `patientonsetageunit`."
+        },
+        "sex": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_FaersSex"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Reported sex code and its meaning from FDA FAERS's `patientsex`, retaining an empty code."
+        },
+        "weight": {
+          "description": "Patient weight in kilograms as text from FDA FAERS's `patientweight`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "Reply_FaersQualification": {
+      "description": "The primary reporter's qualification code with its published meaning.",
+      "properties": {
+        "code": {
+          "description": "Original code from FDA FAERS's `primarysource.qualification`, including an empty or unrecognized string.",
+          "type": "string"
+        },
+        "meaning": {
+          "$ref": "#/$defs/Reply_FaersQualificationMeaning",
+          "description": "Meaning openFDA publishes for the code, or `unrecognized` for a code outside its list."
+        }
+      },
+      "required": [
+        "meaning",
+        "code"
+      ],
+      "type": "object"
+    },
+    "Reply_FaersQualificationMeaning": {
+      "description": "Meaning of FDA FAERS's `primarysource.qualification` code.",
+      "enum": [
+        "physician",
+        "pharmacist",
+        "other_health_professional",
+        "lawyer",
+        "consumer",
+        "unrecognized"
+      ],
+      "type": "string",
+      "x-enum-descriptions": [
+        " Code 1: Physician.",
+        " Code 2: Pharmacist.",
+        " Code 3: Other health professional.",
+        " Code 4: Lawyer.",
+        " Code 5: Consumer or non-health professional.",
+        " Any other code, including an empty string."
+      ]
+    },
+    "Reply_FaersReporter": {
+      "description": "Source reporter fields; qualification may be absent.",
+      "properties": {
+        "country": {
+          "description": "Reporter's country code as text, retaining empty strings from FDA FAERS's `reportercountry`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "qualification": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_FaersQualification"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Reporter qualification code and its meaning from FDA FAERS's `qualification`, including an empty code."
+        }
+      },
+      "type": "object"
+    },
+    "Reply_FaersSerious": {
+      "description": "The report-level seriousness code with its published meaning.",
+      "properties": {
+        "code": {
+          "description": "Original code from FDA FAERS's `serious`, including an empty or unrecognized string.",
+          "type": "string"
+        },
+        "meaning": {
+          "$ref": "#/$defs/Reply_FaersSeriousMeaning",
+          "description": "Meaning openFDA publishes for the code, or `unrecognized` for a code outside its list."
+        }
+      },
+      "required": [
+        "meaning",
+        "code"
+      ],
+      "type": "object"
+    },
+    "Reply_FaersSeriousMeaning": {
+      "description": "Meaning of FDA FAERS's report-level `serious` code.",
+      "enum": [
+        "serious",
+        "not_serious",
+        "unrecognized"
+      ],
+      "type": "string",
+      "x-enum-descriptions": [
+        " Code 1: the adverse event resulted in death, a life threatening condition, hospitalization, disability, congenital anomaly, or other serious condition.",
+        " Code 2: the adverse event did not result in any of the above.",
+        " Any other code, including an empty string."
+      ]
     },
     "Reply_FaersSeriousness": {
       "description": "Independent overlapping report-level flags; no CTCAE or reaction-outcome conversion.",
@@ -662,6 +742,40 @@
       "x-enum-descriptions": [
         " Code 1 records the outcome.",
         " Code 2 leaves the outcome unrecorded.",
+        " Any other code, including an empty string."
+      ]
+    },
+    "Reply_FaersSex": {
+      "description": "The patient's sex code with its published meaning.",
+      "properties": {
+        "code": {
+          "description": "Original code from FDA FAERS's `patientsex`, including an empty or unrecognized string.",
+          "type": "string"
+        },
+        "meaning": {
+          "$ref": "#/$defs/Reply_FaersSexMeaning",
+          "description": "Meaning openFDA publishes for the code, or `unrecognized` for a code outside its list."
+        }
+      },
+      "required": [
+        "meaning",
+        "code"
+      ],
+      "type": "object"
+    },
+    "Reply_FaersSexMeaning": {
+      "description": "Meaning of FDA FAERS's `patientsex` code.",
+      "enum": [
+        "unknown",
+        "male",
+        "female",
+        "unrecognized"
+      ],
+      "type": "string",
+      "x-enum-descriptions": [
+        " Code 0: Unknown.",
+        " Code 1: Male.",
+        " Code 2: Female.",
         " Any other code, including an empty string."
       ]
     },
@@ -1559,7 +1673,7 @@
       "type": "object"
     }
   },
-  "$id": "biomcp.adverse-event-faers-card/7",
+  "$id": "biomcp.adverse-event-faers-card/8",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "description": "One versioned command response; schema identity comes only from its body type.\nJSON readers ignore unknown fields and unknown growable enum values within a major.",
   "properties": {
@@ -1636,7 +1750,7 @@
       "description": "Answer when available."
     },
     "schema": {
-      "const": "biomcp.adverse-event-faers-card/7",
+      "const": "biomcp.adverse-event-faers-card/8",
       "type": "string"
     },
     "sources": {

@@ -2834,7 +2834,7 @@
       ],
       "description": "Search drug, device and vaccine adverse events. Sources: faers, maude, vaers.\nListed choices accept any letter case; replies use their listed spelling.\nOptions apply to every listed source unless noted.\nPaging: --limit and --offset; --section-limit and --section-offset are the same options.",
       "reply_schemas": [
-        "biomcp.adverse-event-page/7",
+        "biomcp.adverse-event-page/8",
         "biomcp.vaers-summary/6"
       ],
       "arguments": [
@@ -3051,13 +3051,13 @@
       ],
       "description": "Get a drug, device or vaccine adverse event report. Sources: faers, maude.\nListed choices accept any letter case; replies use their listed spelling.\nOptions apply to every listed source unless noted.\nPaging: --limit and --offset; --section-limit and --section-offset are the same options.",
       "reply_schemas": [
-        "biomcp.adverse-event-devices/6",
-        "biomcp.adverse-event-drugs/6",
-        "biomcp.adverse-event-faers-card/7",
-        "biomcp.adverse-event-identifiers/5",
-        "biomcp.adverse-event-maude-card/6",
-        "biomcp.adverse-event-narrative/6",
-        "biomcp.adverse-event-reactions/7"
+        "biomcp.adverse-event-devices/7",
+        "biomcp.adverse-event-drugs/7",
+        "biomcp.adverse-event-faers-card/8",
+        "biomcp.adverse-event-identifiers/6",
+        "biomcp.adverse-event-maude-card/7",
+        "biomcp.adverse-event-narrative/7",
+        "biomcp.adverse-event-reactions/8"
       ],
       "arguments": [
         {
@@ -7277,7 +7277,7 @@
       ],
       "description": "Search source records by entity and checked filters.",
       "reply_schemas": [
-        "biomcp.adverse-event-page/7",
+        "biomcp.adverse-event-page/8",
         "biomcp.article-page/11",
         "biomcp.author-page/6",
         "biomcp.biomarker-page/5",
@@ -7331,13 +7331,13 @@
       ],
       "description": "Retrieve one entity and its source sections.",
       "reply_schemas": [
-        "biomcp.adverse-event-devices/6",
-        "biomcp.adverse-event-drugs/6",
-        "biomcp.adverse-event-faers-card/7",
-        "biomcp.adverse-event-identifiers/5",
-        "biomcp.adverse-event-maude-card/6",
-        "biomcp.adverse-event-narrative/6",
-        "biomcp.adverse-event-reactions/7",
+        "biomcp.adverse-event-devices/7",
+        "biomcp.adverse-event-drugs/7",
+        "biomcp.adverse-event-faers-card/8",
+        "biomcp.adverse-event-identifiers/6",
+        "biomcp.adverse-event-maude-card/7",
+        "biomcp.adverse-event-narrative/7",
+        "biomcp.adverse-event-reactions/8",
         "biomcp.article-cards/10",
         "biomcp.author-card/7",
         "biomcp.biomarker-result/5",

@@ -121,7 +121,7 @@ fn rows(schema: &Value, at: &[Step], node: &Value, paths: &[(&[&str], bool)]) ->
                 );
             }
             row.kept.extend(
-                ["reason", "record", "state", "unmapped_codes"]
+                ["reason", "record", "state"]
                     .into_iter()
                     .filter(|key| row.names.contains(*key))
                     .map(str::to_owned),

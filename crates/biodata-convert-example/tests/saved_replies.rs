@@ -2,7 +2,7 @@
 //! public function, with no network and no BioMCP settings.
 use biomcp_adapters::{
     ctgov, faers, fda_510k, fda_cdx, fda_device_recall, fda_pma, gnomad, gtr, gwas, hpa, maude,
-    mydisease, nci, ols, orphadata, pubmed,
+    mydisease, nci, ols, orphadata, pubmed, vaers,
 };
 use serde_json::{Value, json};
 use std::path::Path;
@@ -73,6 +73,11 @@ fn faers_single_report_get_becomes_a_faers_report() {
     .unwrap();
     let report = record(report).unwrap();
     assert_eq!(report["report_id"], "101", "{report:#}");
+    assert_eq!(
+        report["patient"]["sex"],
+        json!({"meaning": "female", "code": "2"}),
+        "{report:#}"
+    );
 }
 
 #[test]
@@ -102,6 +107,21 @@ fn maude_page_becomes_maude_reports() {
     let reports = record(reports).unwrap();
     assert_eq!(reports.as_array().unwrap().len(), 1, "{reports:#}");
     assert_eq!(reports[0]["report_id"], "160", "{reports:#}");
+}
+
+#[test]
+fn cdc_wonder_table_becomes_a_vaers_table() {
+    let table: biodata::VaersTable = vaers::to_table(&reply(
+        "adverse-event/vaers-symptoms-by-reports/vaers/a6aa0bfce374ffeb0157a8a1a1ac193d48e9ee7dfdb2b9a9669fd99525c3b161.json",
+    ).unwrap())
+    .unwrap();
+    let table = record(table).unwrap();
+    assert_eq!(table["vaccine"]["code"], "COVID19", "{table:#}");
+    assert!(
+        !table["rows"].as_array().unwrap().is_empty(),
+        "every row of the table is kept: {table:#}"
+    );
+    assert!(table.get("interpretation").is_none(), "{table:#}");
 }
 
 #[test]

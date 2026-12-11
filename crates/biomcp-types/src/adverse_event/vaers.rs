@@ -1,7 +1,6 @@
 //! CDC WONDER retains native aggregate cells and independent table metadata.
 use crate::ResponseBody;
 use serde::{Deserialize, Serialize};
-use std::collections::BTreeMap;
 
 biodata::wire_enum! { described
     /// One independent CDC WONDER grouping.
@@ -99,69 +98,26 @@ pub fn vaers_vaccine_code(text: &str) -> Option<&'static str> {
             .find_map(|(code, _)| text.eq_ignore_ascii_case(code).then_some(*code))
     }
 }
-/// Original native XML attributes, including label, value, displayed footer and suppression.
-pub type VaersCell = BTreeMap<Box<str>, Box<str>>;
-/// One whole native row, never reconstructed from another grouping.
+/// One CDC WONDER summary table as BioData's record, with BioMCP's reading boundary.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
-pub struct VaersRow {
-    /// Native label cell; no code is invented when absent.
-    pub label: VaersCell,
-    #[doc = " Native Events Reported count for this row. A footer counts occurrences, separate from \
-        the message report total; suppressed and displayed-total text stay unchanged."]
-    pub reports: VaersCell,
-    /// Native Percent cell: percent of the `report_total` reports, kept as given; a footer may exceed one hundred.
-    pub percent: VaersCell,
-}
-/// Applied source text, retaining its original content and source role.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
-pub struct VaersNotice {
-    /// Message, footnote or evaluated caveat.
-    pub kind: Box<str>,
-    /// Original source text, including embedded publisher markup.
-    pub text: Box<str>,
-}
-/// Fixed native geographic selection, without a caller-selectable geography filter.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
-pub struct VaersScope {
-    /// Native variable attributes, including source name and code.
-    pub variable: VaersCell,
-    /// Exact selected native value and its own catalog label.
-    pub value: VaersCell,
-}
-/// Bounded page of one independent native vaccine summary table.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+#[cfg_attr(feature = "schema", schemars(transform = summary_schema))]
 pub struct VaersSummary {
-    /// Native selected vaccine attributes.
-    pub vaccine: VaersCell,
-    /// Native fixed State / Territory selection.
-    pub scope: VaersScope,
-    /// Native grouping attributes.
-    pub grouping: VaersCell,
-    /// Native dataset attributes including processed-through vintage.
-    pub dataset: VaersCell,
-    /// Source measure definitions, including original names and codes.
-    #[serde(default, skip_serializing_if = "<[_]>::is_empty")]
-    pub measures: Box<[VaersCell]>,
-    /// Response-specific measure metadata without denominator inference.
-    #[serde(default, skip_serializing_if = "<[_]>::is_empty")]
-    pub measure_metadata: Box<[VaersCell]>,
-    /// Native report-total message, separate from the footer aggregation.
-    pub report_total: Box<str>,
-    /// Whole native footer cells, never a sum calculated by this program.
-    pub footer: VaersRow,
-    /// Native row order, or the whole table ordered by native count with --sort reports, with
-    /// local paging.
-    #[serde(default)]
-    pub rows: Box<[VaersRow]>,
-    /// Applied native messages, evaluated caveats and footnotes.
-    #[serde(default, skip_serializing_if = "<[_]>::is_empty")]
-    pub notices: Box<[VaersNotice]>,
+    /// The source table; its rows are this page of the publisher's order, or of the whole table
+    /// ordered by native count with --sort reports.
+    #[serde(flatten)]
+    pub table: biodata::VaersTable,
     /// Reviewed interpretation boundary.
     pub interpretation: Box<str>,
+}
+/// BioMCP orders and pages the table's rows, so their description says how.
+#[cfg(feature = "schema")]
+fn summary_schema(schema: &mut schemars::Schema) {
+    super::response::describe_property(
+        schema,
+        "rows",
+        "Native row order, or the whole table ordered by native count with --sort reports, with local paging.",
+    );
 }
 impl ResponseBody for VaersSummary {
     const SCHEMA: &'static str = "biomcp.vaers-summary/6";
