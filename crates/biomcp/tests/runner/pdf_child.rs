@@ -212,7 +212,10 @@ fn same() -> Check {
                 std::process::id().to_string(),
             ],
         );
+        // As the product spawns it: a coverage build's child cannot write its profile under
+        // the output cap, and a partial profile would spoil the collection (1470).
         command
+            .env("LLVM_PROFILE_FILE", "/dev/null")
             .stdin(fs::File::open(&input)?)
             .stdout(Stdio::piped())
             .stderr(Stdio::piped());

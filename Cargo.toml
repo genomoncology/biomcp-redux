@@ -95,6 +95,8 @@ unsafe_code = "deny"
 unreachable_pub = "deny"
 missing_debug_implementations = "deny"
 missing_docs = "deny"
+# The coverage build sets cfg(coverage); the PDF child uses it (1470).
+unexpected_cfgs = { level = "warn", check-cfg = ["cfg(coverage)"] }
 
 [workspace.lints.clippy]
 allow_attributes = "deny"

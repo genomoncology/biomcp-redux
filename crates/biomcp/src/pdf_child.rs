@@ -192,12 +192,21 @@ impl Child {
         }
         let time = deadline.remaining();
         let cpu_seconds = time.as_secs() + u64::from(time.subsec_nanos() != 0) + 1;
-        let child = Command::new(executable)
+        let mut command = Command::new(executable);
+        command
             .arg(CHILD)
             .arg(self.cap.to_string())
             .arg(cpu_seconds.to_string())
             .arg(std::process::id().to_string())
-            .env_clear()
+            .env_clear();
+        // A coverage build's child writes its profile at exit, after it answers. With the
+        // environment cleared that profile went to a regular file in the working directory,
+        // far larger than the output cap, so the kernel killed every child for exceeding the
+        // file-size limit and each read was refused (1470). The profile goes nowhere instead;
+        // every cap stays as it is.
+        #[cfg(all(coverage, unix))]
+        command.env("LLVM_PROFILE_FILE", "/dev/null");
+        let child = command
             .stdin(stdin)
             .stdout(stdout.try_clone()?)
             .stderr(Stdio::null())
