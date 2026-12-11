@@ -1,4 +1,5 @@
 //! Feature source-controls: commercial exclusions preserve free sources and filter licensed fields.
+use super::{KEY, Server, call};
 use crate::runner::launch::Environment;
 use serde_json::{Value, json};
 
@@ -61,4 +62,36 @@ pub(super) fn check() -> Result<(), String> {
         return Err("retired restricted group accepted".into());
     }
     Ok(())
+}
+
+/// A commercial caller's own AlphaGenome key never admits it, because its terms bar every
+/// commercial entity; an OncoKB key, itself a commercial licence, still admits OncoKB.
+pub(super) fn entity_bar() -> Result<(), String> {
+    let mut server =
+        Server::configured_globals("127.0.0.1:0", None, None, None, None, &["--hosted".into()])?;
+    let barred =
+        "This source or a required component is disabled by the requested hosted use policy";
+    let line = |source: &str| -> Result<String, String> {
+        let header =
+            format!("x-biomcp-use: commercial\r\nx-biomcp-key-{source}-api-key: {KEY}\r\n");
+        let help = call(&server, &["help", "sources"], &header, false)?.to_string();
+        Ok(help
+            .split("\\n")
+            .find(|line| line.contains(&format!("{source}: ")))
+            .unwrap_or_default()
+            .to_owned())
+    };
+    let alphagenome = line("alphagenome")?;
+    if !alphagenome.contains(barred) {
+        return Err(format!(
+            "commercial key admitted AlphaGenome: {alphagenome:?}"
+        ));
+    }
+    let oncokb = line("oncokb")?;
+    if oncokb.contains(barred) {
+        return Err(format!(
+            "commercial key no longer admits OncoKB: {oncokb:?}"
+        ));
+    }
+    server.stop()
 }

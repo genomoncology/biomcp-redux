@@ -37,6 +37,9 @@ pub(super) fn trials() -> Vec<Trial> {
         trial("mcp-hosted/use/commercial-config", || {
             commercial::check().map_err(Into::into)
         }),
+        trial("mcp-hosted/use/commercial-entity-bar", || {
+            commercial::entity_bar().map_err(Into::into)
+        }),
         trial("mcp-hosted/use/continuation-rights", || {
             continuation::check().map_err(Into::into)
         }),

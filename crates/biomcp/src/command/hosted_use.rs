@@ -61,6 +61,10 @@ pub(crate) fn restrict(fetch: Fetch, context: Option<Context<'_>>) -> Fetch {
         )
 }
 
+/// Sources whose terms bar every commercial entity, so no caller key admits them at `commercial`.
+/// AlphaGenome: "aren't available for any commercial entity, even if conducting non-commercial work".
+const NO_COMMERCIAL_ENTITIES: [biomcp_types::Source; 1] = [biomcp_types::Source::AlphaGenome];
+
 pub(crate) fn disabled(
     declared_use: Option<DeclaredUse>,
     secrets: Option<&biomcp_fetch::Secrets>,
@@ -76,6 +80,7 @@ pub(crate) fn disabled(
         .flat_map(biomcp_query::sources::sources_for_use)
         .filter(|source| {
             declared_use == Some(DeclaredUse::Restricted)
+                || NO_COMMERCIAL_ENTITIES.contains(source)
                 || !biomcp_query::sources::requests().any(|spec| {
                     spec.source == *source
                         && matches!(spec.key, KeyUse::Required(key)

@@ -1,6 +1,7 @@
 # 1467 — The commercial level never unlocks a source that bars commercial entities
 
-Status: OPEN.
+Status: COMPLETE.
+Landed: 6ca4e580fbe188927d3aa15a9983607c31251c7a
 
 ## Outcome
 
