@@ -45,8 +45,8 @@ mod variant_name;
 pub use variant_input::{VariantInput, VariantNamespace};
 mod trial;
 pub use trial::{
-    NciBiomarkerUse, NciStatusFilter, PhaseFilter, SponsorRole, SponsorType, TrialFilter,
-    TrialPhaseFilter, TrialSearch, TrialSource, TrialStatusFilter, country_near,
+    NciBiomarkerUse, PhaseFilter, SponsorRole, SponsorType, TrialFilter, TrialPhaseFilter,
+    TrialSearch, TrialSource, TrialStatusFilter, country_near,
 };
 mod variant_terms;
 pub use variant_terms::{

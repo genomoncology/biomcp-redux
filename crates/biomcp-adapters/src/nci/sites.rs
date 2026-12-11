@@ -2,7 +2,7 @@
 use crate::native_text::NativeText;
 use crate::{Mapped, mapped::Problems, raw::Field};
 use biodata::Text;
-use biomcp_types::{NciMatchedSite, NciTrial, Source};
+use biomcp_types::{NciTrial, Source};
 use serde::Deserialize;
 #[derive(Debug, Deserialize)]
 pub(super) struct Site {
@@ -33,10 +33,10 @@ impl super::Trial {
             }
             count += 1;
             if card.matched_site.is_none() {
-                card.matched_site = Some(NciMatchedSite {
-                    org_name,
-                    org_city: p.source_field("sites.org_city", row.org_city),
-                    org_state_or_province: p
+                card.matched_site = Some(biodata::TrialSiteSummary {
+                    name: org_name,
+                    city: p.source_field("sites.org_city", row.org_city),
+                    state_or_province: p
                         .source_field("sites.org_state_or_province", row.org_state_or_province),
                     recruitment_status: p.field("sites.recruitment_status", row.recruitment_status),
                 });

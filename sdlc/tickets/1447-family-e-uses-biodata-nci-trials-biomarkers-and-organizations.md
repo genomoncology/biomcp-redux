@@ -1,6 +1,7 @@
 # 1447 — Family E uses BioData: NCI trials, biomarkers and organizations
 
-Status: OPEN.
+Status: COMPLETE.
+Landed: cde51d7acd0d46ca41d41e2045d5485a09fe1506
 
 ## Outcome
 
@@ -29,3 +30,15 @@ Only the "Core half" of the paragraph above is this ticket; the BioData half is 
 - Proof: the content-type ratchet with this family's pending list at `max: 0`; `make schema-generate` leaves no diff after commit; the family's cases; `cargo run -p biodata-convert-example` for each new function; the fast check through `relay ticket check` (the lander runs the landing gate once per wave). While developing, the branch pins BioData at the paired ticket's branch commit; the lander re-pins core main once per wave.
 
 Depends on: biodata-public/0037
+
+## Notes
+
+- The NCI adapter builds BioData records (BioData ticket 0037): diseases are `TrialDisease`, card diseases `TrialDiseaseRef`, matched biomarkers `TrialBiomarker`, the matched site `TrialSiteSummary`, arms `TrialCodedArm`, interventions `TrialInterventionConcept`, outcomes `TrialCodedOutcome` (optional `kind` plus NCI's own code in `kind_code`), eligibility `TrialStructuredEligibility` (BioData's `TrialEligibility` plus NCI's numeric ages and `unlisted_sex`) and `TrialCriterion`, organizations `TrialOrganization` with `TrialCoordinates`, and biomarker concepts `BiomarkerConcept` and `BiomarkerConceptDetail`. The phase and status filters use BioData's `NciTrialPhase` and `NciTrialStatus`.
+- Deleted from core: `NciDisease`, `NciDiseaseRef`, `NciMatchedSite`, `NciTrialBiomarker`, `NciArm`, `NciIntervention`, `NciOutcome`, `NciCriterion`, `NciEligibility`, `NciEligibilityStructured`, `NciTrialPhase`, `NciPhaseFilter`, `NciStatusFilter`, `BiomarkerHeader`, `BiomarkerCard`, `OrganizationCoordinates`. `Organization` stays as a wrapper that flattens `TrialOrganization` and adds BioMCP's `next` step; it is on the wrapper list.
+- Field exceptions moved from the pending list to the wrapper list with their reasons: `Page.received`, `NciArmRecord` `arm_index` (both variants), `NciTextPage.total_characters`, `NciTrial.matching_sites`, and the two `attribution` notices are values BioMCP computes or writes. `Detail.summary` and `Trial.brief_summary` are gone: the summary section reads the protocol's `brief_summary`, so control characters in a summary now appear as BioData's visible escapes.
+- Reply changes (decision 1): `nci_thesaurus_concept_id` is `ncit_id`, `inclusion_indicator` is `inclusion`, `is_lead_disease` is `lead`, `org_*` loses its prefix in organization rows and matched sites, organization coordinates are `latitude` and `longitude`, arms carry `label`, `kind`, `unlisted_kind` and `description`, outcomes carry `kind`, `measure`, `description`, `time_frame` and `kind_code`, and structured eligibility carries `minimum_age`, `maximum_age` (BioData's age bounds holding NCI's text), `sex`, `unlisted_sex`, `healthy_volunteers` and `minimum_age_number`, `maximum_age_number`, `minimum_age_in_years`, `maximum_age_in_years`. Biomarker replies are unchanged.
+- A new or missing NCI value never drops a record or loses NCI's text (review of c7334b3). An outcome whose `type_code` is missing or not PRIMARY, SECONDARY or OTHER_PRE_SPECIFIED is kept without `kind`, with any code in `kind_code`; an arm type outside BioData's arm kinds is kept in `unlisted_kind`, and a sex outside ALL, FEMALE and MALE in `unlisted_sex`. The case `trial/nci-unlisted-codes` proves this on a synthetic reply and fails on c7334b3.
+- Arm and outcome descriptions are NCI's plain text, as before this ticket, so `--format md` keeps the arm and outcome sections as tables; a Markdown description had turned each row into its own block.
+- New public conversions: `nci::to_organizations` and `nci::to_biomarkers`, with `nci-organizations` and `nci-biomarkers` arms in the conversion example and saved-reply tests. The decoding they share moved out of the `fetch` feature.
+- Snapshot namespaces rose to `nci-trial/3` and `biomcp.organization-snapshot/3` because the saved shapes changed.
+- The NCI source page (`site/src/data/source-cautions.md` and the generated `nci.mdx`) names the new fields. Site examples are re-recorded after the last wave, as the plan says.

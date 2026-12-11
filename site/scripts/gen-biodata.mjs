@@ -12,7 +12,7 @@ const readJSON = (file) => JSON.parse(fs.readFileSync(file, 'utf8'));
 const cli = (command, args, cwd) => execFileSync(command, args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] }).trim();
 
 const familyRules = [
-  ['trial', 'Trials', /^(trial|nct-id|ctgov)(-|$)/],
+  ['trial', 'Trials', /^(trial|nct-id|ctgov|nci-trial|biomarker)(-|$)/],
   ['drug', 'Drugs', /^(drug|fda-drug)(-|$)/],
   ['variant', 'Variants', /^(variant|allele|alteration|hgvs|iscn|clinvar|accession|coding|copy|population|sequence|transcript|genomic|chromosome|cigar|cytoband|ref-seq|refseq|mane|rs-id|vcv-id|scv-id|rcv-id|vrs-id|ca-id|cosmic-id|acmg-amp2015|amp-asco-cap2017|oncokb-level|oncokb-oncogenicity|civic-evidence-level|gnomad|category|nmd-escape|so-code|edit-kind|genotype-filter|predictor-score|profile|expression|representation|region|uncertain-location)(-|$)/],
   ['gene', 'Genes', /^(gene|hgnc|ensembl|ncbi-gene|clingen|clin-gen|gencc|constraint|withdrawn-gene|civic-gene|oncokb|tissue-ntpm|cancer-ptpm|rna-abundance|rna-unit|locus|match-kind|symbol-gene-ref)(-|$)/],

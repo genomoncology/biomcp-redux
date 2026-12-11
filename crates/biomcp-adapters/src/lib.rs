@@ -70,7 +70,6 @@ mod quota_policy;
 pub mod quotas;
 #[cfg(feature = "fetch")]
 pub mod reactome;
-#[cfg(feature = "fetch")]
 mod strict_input;
 #[cfg(feature = "fetch")]
 pub mod string_db;

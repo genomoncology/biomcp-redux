@@ -1,13 +1,17 @@
 //! Explicit keyed NCI Clinical Trials Search access, without vocabulary translation.
+mod biomarker_map;
+mod biomarker_raw;
 #[cfg(feature = "fetch")]
 mod eligibility;
+mod organization_map;
+mod organization_raw;
 mod sites;
 mod trial_biomarker;
 mod trial_map;
 mod trial_protocol;
 mod trial_raw;
 use biodata::{NctId, TrialProtocol};
-use biomcp_types::{NciDisease, NciTrial};
+use biomcp_types::NciTrial;
 use serde::{Deserialize, Serialize};
 /// Compact card sample; the diseases section returns every original concept.
 pub const CARD_DISEASES: usize = 3;
@@ -23,16 +27,15 @@ pub struct Trial {
     pub protocol: TrialProtocol,
     #[cfg(feature = "fetch")]
     nct_id: Option<NctId>,
-    brief_summary: Option<Box<str>>,
-    diseases: Vec<NciDisease>,
+    diseases: Vec<biodata::TrialDisease>,
     biomarkers: Option<crate::raw::Field<Vec<crate::raw::Field<trial_biomarker::Biomarker>>>>,
     sites: Option<crate::raw::Field<Vec<crate::raw::Field<sites::Site>>>>,
     #[cfg(feature = "fetch")]
-    eligibility: Option<biomcp_types::NciEligibility>,
+    eligibility: Option<eligibility::Sections>,
     #[cfg(feature = "fetch")]
     arms: Box<[biomcp_types::NciArmRecord]>,
     #[cfg(feature = "fetch")]
-    outcome_measures: Box<[biomcp_types::NciOutcome]>,
+    outcome_measures: Box<[biodata::TrialCodedOutcome]>,
     problems: Vec<biomcp_types::Problem>,
 }
 /// Native sections and compact card from one validated source record.
@@ -50,14 +53,16 @@ pub struct Detail {
     pub card: NciTrial,
     /// Cross-reference used by the exact retrieval route and continuations.
     pub nct_id: NctId,
-    /// Complete source summary, without trimming or rewriting.
-    pub summary: Option<Box<str>>,
+    /// Complete protocol, with the whole brief summary that the card leaves out.
+    pub protocol: TrialProtocol,
     /// Original disease concepts, without deduplication or inferred ranking.
-    pub diseases: Box<[NciDisease]>,
-    /// Original criteria and native structured fields.
-    pub eligibility: Option<biomcp_types::NciEligibility>,
+    pub diseases: Box<[biodata::TrialDisease]>,
+    /// Structured eligibility fields, when the record supplied them.
+    pub eligibility: Option<biodata::TrialStructuredEligibility>,
+    /// Whole criteria in source order; absent when the record had no eligibility at all.
+    pub criteria: Option<Box<[biodata::TrialCriterion]>>,
     /// Original outcomes in source order.
-    pub outcomes: Box<[biomcp_types::NciOutcome]>,
+    pub outcomes: Box<[biodata::TrialCodedOutcome]>,
     /// Original arm and intervention records with preserved relationships.
     pub arms: Box<[biomcp_types::NciArmRecord]>,
 }
@@ -86,8 +91,10 @@ impl Trial {
             matched_site: None,
             matching_sites: None,
             summary: if summary {
-                self.brief_summary
+                self.protocol
+                    .brief_summary
                     .as_ref()
+                    .map(biodata::Markdown::as_str)
                     .map(|s| biomcp_types::NciTextPage {
                         continuation: None,
                         text: s.chars().take(CARD_SUMMARY_CHARACTERS).collect(),
@@ -103,9 +110,9 @@ impl Trial {
                 self.diseases
                     .iter()
                     .take(CARD_DISEASES)
-                    .map(|d| biomcp_types::NciDiseaseRef {
+                    .map(|d| biodata::TrialDiseaseRef {
                         name: d.name.clone(),
-                        nci_thesaurus_concept_id: d.nci_thesaurus_concept_id.clone(),
+                        ncit_id: d.ncit_id.clone(),
                     })
                     .collect(),
             ),
@@ -114,14 +121,19 @@ impl Trial {
     #[cfg(feature = "fetch")]
     fn detail(self, nct_id: NctId) -> Detail {
         let card = self.card(true);
+        let (eligibility, criteria) = match self.eligibility {
+            Some(mapped) => (mapped.structured, Some(mapped.criteria)),
+            None => (None, None),
+        };
         Detail {
             refusals: self.refusals,
             problems: self.problems,
             card,
             nct_id,
-            summary: self.brief_summary,
+            protocol: self.protocol,
             diseases: self.diseases.into(),
-            eligibility: self.eligibility,
+            eligibility,
+            criteria,
             outcomes: self.outcome_measures,
             arms: self.arms,
         }
@@ -134,14 +146,33 @@ pub fn to_trial(reply: &[u8]) -> Result<TrialProtocol, crate::ConvertError> {
     trial.identity()?;
     Ok(trial.protocol)
 }
+/// Turn a saved NCI Clinical Trials Search organization reply (`/api/v2/organizations`) into
+/// BioData organization records, with no network; BioMCP's organization search maps it the same
+/// way and refuses a page that lacks counted rows.
+pub fn to_organizations(
+    reply: &[u8],
+) -> Result<Vec<biodata::TrialOrganization>, crate::ConvertError> {
+    let page: organization_raw::Page = crate::convert::json(reply)?;
+    if !page.complete() {
+        return Err(crate::ConvertError::Record);
+    }
+    Ok(organization_map::page(page).value)
+}
+/// Turn a saved NCI Clinical Trials Search biomarker reply (`/api/v2/biomarkers`) into BioData
+/// biomarker concepts, with no network; BioMCP's biomarker commands map it the same way.
+pub fn to_biomarkers(
+    reply: &[u8],
+) -> Result<Vec<biodata::BiomarkerConceptDetail>, crate::ConvertError> {
+    let page: biomarker_raw::Page = crate::convert::json(reply)?;
+    if !page.complete() {
+        return Err(crate::ConvertError::Record);
+    }
+    Ok(biomarker_map::page(page).value)
+}
 fetch! {
 use biomcp_fetch::{Input, Read};
 pub mod biomarker;
-mod biomarker_map;
-mod biomarker_raw;
 pub mod organization;
-mod organization_map;
-mod organization_raw;
 mod parameters;
 pub use parameters::parameters;
 use biomcp_fetch::{

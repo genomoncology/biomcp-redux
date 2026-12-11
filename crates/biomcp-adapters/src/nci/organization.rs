@@ -2,7 +2,7 @@
 use biodata::Text;
 use biomcp_fetch::{Arg, Endpoint, Freshness, Leg, RequestError};
 use biomcp_fetch::{Input, Read};
-use biomcp_types::{Organization, OrganizationSearch};
+use biomcp_types::OrganizationSearch;
 /// Maximum complete organization observation before a typed narrowing refusal.
 pub const MAX_BYTES: u64 = 1024 * 1024;
 const SEARCH: Endpoint = super::SPEC
@@ -30,7 +30,7 @@ fn parameters(q: &OrganizationSearch) -> Vec<(&'static str, &Text)> {
 pub fn search(
     leg: &Leg<'_>,
     q: &OrganizationSearch,
-) -> Result<crate::Mapped<Vec<Organization>>, RequestError> {
+) -> Result<crate::Mapped<Vec<biodata::TrialOrganization>>, RequestError> {
     let args: Vec<_> = parameters(q)
         .into_iter()
         .map(|(k, v)| (k, Arg::Text(v.as_str())))

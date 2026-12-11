@@ -11,7 +11,7 @@ pub(crate) fn search(cx: &Ctx<'_>, q: &OrganizationSearch) -> Outcome {
         cx,
         q,
         nci::organization::search,
-        "biomcp.organization-snapshot/2",
+        "biomcp.organization-snapshot/3",
         biomcp_types::UsageError::OrganizationTooBroad,
         empty(q),
         page,
@@ -30,7 +30,7 @@ impl crate::nci_search::Query for OrganizationSearch {
 }
 fn page(
     q: &OrganizationSearch,
-    saved: snapshot::Saved<biomcp_types::Organization>,
+    saved: snapshot::Saved<biodata::TrialOrganization>,
     pool: Option<biodata::Text>,
     out: &mut Outcome,
 ) {
@@ -40,6 +40,10 @@ fn page(
         .into_iter()
         .skip(q.offset() as usize)
         .take(q.limit() as usize)
+        .map(|organization| biomcp_types::Organization {
+            organization,
+            next: None,
+        })
         .collect();
     let returned = items.len() as u32;
     let next = q.offset().saturating_add(returned);

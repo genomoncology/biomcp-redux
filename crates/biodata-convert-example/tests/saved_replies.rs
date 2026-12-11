@@ -66,6 +66,50 @@ fn nci_trial_becomes_a_trial_protocol() {
 }
 
 #[test]
+fn nci_organization_page_becomes_trial_organizations() {
+    let organizations: Vec<biodata::TrialOrganization> = nci::to_organizations(&reply(
+        "organization/native/nci/93f8158870949c953685daa3264f9e2a0f92fcc67c030481a55c43017bda1dec.json",
+    ).unwrap())
+    .unwrap();
+    let organizations = record(organizations).unwrap();
+    assert_eq!(
+        organizations.as_array().unwrap().len(),
+        11,
+        "{organizations:#}"
+    );
+    assert_eq!(
+        organizations[0]["name"], "Dana Farber Community Cancer Care-Quincy",
+        "{organizations:#}"
+    );
+    assert_eq!(organizations[0]["city"], "Quincy", "{organizations:#}");
+    assert_eq!(organizations[0]["count"], 7, "{organizations:#}");
+    assert!(
+        organizations[0]["coordinates"]["latitude"].is_number(),
+        "{organizations:#}"
+    );
+}
+
+#[test]
+fn nci_biomarker_page_becomes_biomarker_concepts() {
+    let concepts: Vec<biodata::BiomarkerConceptDetail> = nci::to_biomarkers(&reply(
+        "biomarker/native/nci/f463b2a5a64a75a8f72dad1c34785b8f50f90cbaa7929064e6b2a7449cb67d3a.json",
+    ).unwrap())
+    .unwrap();
+    let concepts = record(concepts).unwrap();
+    assert_eq!(
+        concepts[0]["header"]["codes"],
+        json!(["C96022"]),
+        "{concepts:#}"
+    );
+    assert_eq!(concepts[0]["header"]["name"], "CD274 Gene", "{concepts:#}");
+    assert_eq!(
+        concepts[0]["eligibility_criterion"],
+        json!(["inclusion", "exclusion"]),
+        "{concepts:#}"
+    );
+}
+
+#[test]
 fn faers_single_report_get_becomes_a_faers_report() {
     let report: Option<biodata::FaersReport> = faers::to_report(&reply(
         "adverse-event/faers-code-words/faers/30b19aed3f51c9829206f1f59fbaf4b2911ee722bb76b728a6f8e82107577339.json",

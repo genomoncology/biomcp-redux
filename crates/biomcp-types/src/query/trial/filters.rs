@@ -1,36 +1,7 @@
 use super::TrialSource;
-use crate::{CtgovTrialPhase, CtgovTrialStatus, NciPhaseFilter};
+use crate::{CtgovTrialPhase, CtgovTrialStatus};
+use biodata::{NciTrialPhase, NciTrialStatus};
 use serde::{Deserialize, Serialize};
-
-// Publisher OpenAPI components.parameters.current_trial_status, checked 2026-10-29.
-// https://clinicaltrialsapi.cancer.gov/api/v2/docs
-biodata::wire_enum! {
-    /// Exact NCI current_trial_status values, without registry translation.
-    NciStatusFilter {
-        /// Publisher Active label.
-        Active => "Active",
-        /// Publisher Administratively Complete label.
-        AdministrativelyComplete => "Administratively Complete",
-        /// Publisher Approved label.
-        Approved => "Approved",
-        /// Publisher Closed to Accrual label.
-        ClosedToAccrual => "Closed to Accrual",
-        /// Publisher Closed to Accrual and Intervention label.
-        ClosedToAccrualAndIntervention => "Closed to Accrual and Intervention",
-        /// Publisher Complete label.
-        Complete => "Complete",
-        /// Publisher INACTIVE label.
-        Inactive => "INACTIVE",
-        /// Publisher Enrolling by Invitation label.
-        EnrollingByInvitation => "Enrolling by Invitation",
-        /// Publisher Temporarily Closed to Accrual label.
-        TemporarilyClosedToAccrual => "Temporarily Closed to Accrual",
-        /// Publisher Temporarily Closed to Accrual and Intervention label.
-        TemporarilyClosedToAccrualAndIntervention => "Temporarily Closed to Accrual and Intervention",
-        /// Publisher Withdrawn label.
-        Withdrawn => "Withdrawn",
-    }
-}
 
 /// Source-qualified status input with the source checked by TrialSearch.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -39,7 +10,7 @@ pub enum TrialStatusFilter {
     /// ClinicalTrials.gov vocabulary.
     Registry(CtgovTrialStatus),
     /// NCI vocabulary.
-    Nci(NciStatusFilter),
+    Nci(NciTrialStatus),
 }
 impl TrialStatusFilter {
     pub(super) fn valid_for(&self, source: TrialSource) -> bool {
@@ -59,7 +30,7 @@ pub enum TrialPhaseFilter {
     /// ClinicalTrials.gov vocabulary.
     Registry(PhaseFilter),
     /// NCI vocabulary.
-    Nci(NciPhaseFilter),
+    Nci(NciTrialPhase),
 }
 impl<'de> Deserialize<'de> for TrialPhaseFilter {
     fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
@@ -78,7 +49,7 @@ impl TrialPhaseFilter {
     /// The registry prints NA for not applicable, which NCI also spells NA.
     pub(super) fn for_source(self, source: TrialSource) -> Self {
         match (self, source) {
-            (Self::Nci(NciPhaseFilter::NotApplicable), TrialSource::Ctgov) => {
+            (Self::Nci(NciTrialPhase::NotApplicable), TrialSource::Ctgov) => {
                 Self::Registry(PhaseFilter::NotApplicable)
             }
             (phase, _) => phase,
@@ -118,7 +89,7 @@ impl schemars::JsonSchema for TrialStatusFilter {
         "TrialStatusFilter".into()
     }
     fn json_schema(_: &mut schemars::SchemaGenerator) -> schemars::Schema {
-        filter_schema::<CtgovTrialStatus, NciStatusFilter>()
+        filter_schema::<CtgovTrialStatus, NciTrialStatus>()
     }
 }
 #[cfg(feature = "schema")]
@@ -127,7 +98,7 @@ impl schemars::JsonSchema for TrialPhaseFilter {
         "TrialPhaseFilter".into()
     }
     fn json_schema(_: &mut schemars::SchemaGenerator) -> schemars::Schema {
-        filter_schema::<PhaseFilter, NciPhaseFilter>()
+        filter_schema::<PhaseFilter, NciTrialPhase>()
     }
 }
 biodata::wire_enum! {

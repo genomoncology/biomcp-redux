@@ -7,7 +7,7 @@ reader: A developer or agent parsing BioMCP JSON
 sidebar:
   label: biomcp.trial-cards/14
 kind: reference
-verified: 2026-12-04
+verified: 2026-12-10
 ---
 
 BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp get trial`](/reference/commands/get-trial/) replies with `schema` set to `biomcp.trial-cards/14`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
@@ -32,10 +32,10 @@ Trial answers in original input order, retaining independent states.
 
 ### Other types in this reply
 
-59 more types appear only in this reply: [Reply_Section_TrialEligibilityPage](#reply_section_trialeligibilitypage), [Reply_Section_TrialRecords_TrialArmRecord](#reply_section_trialrecords_trialarmrecord), [Reply_Section_TrialRecords_TrialContactRecord](#reply_section_trialrecords_trialcontactrecord), [Reply_Section_TrialRecords_TrialDocument](#reply_section_trialrecords_trialdocument), [Reply_Section_TrialRecords_TrialLocation](#reply_section_trialrecords_triallocation), [Reply_Section_TrialRecords_TrialOutcome](#reply_section_trialrecords_trialoutcome), [Reply_Section_TrialRecords_TrialReference](#reply_section_trialrecords_trialreference), [Reply_Section_TrialRecords_TrialResultRecord](#reply_section_trialrecords_trialresultrecord), [Reply_TrialAdverseEvents](#reply_trialadverseevents), [Reply_TrialAgeBound](#reply_trialagebound), [Reply_TrialArmRecord](#reply_trialarmrecord), [Reply_TrialBaseline](#reply_trialbaseline), [Reply_TrialBaselineMeasure](#reply_trialbaselinemeasure), [Reply_TrialCardItem](#reply_trialcarditem), [Reply_TrialContact](#reply_trialcontact), [Reply_TrialContactRecord](#reply_trialcontactrecord), [Reply_TrialContactRole](#reply_trialcontactrole), [Reply_TrialCoordinates](#reply_trialcoordinates), [Reply_TrialEligibilityAgeScope](#reply_trialeligibilityagescope), [Reply_TrialEligibilityArm](#reply_trialeligibilityarm), [Reply_TrialEligibilityPage](#reply_trialeligibilitypage), [Reply_TrialEnrollment](#reply_trialenrollment), [Reply_TrialEvent](#reply_trialevent), [Reply_TrialEventGroup](#reply_trialeventgroup), [Reply_TrialEventStats](#reply_trialeventstats), [Reply_TrialFlowAchievement](#reply_trialflowachievement), [Reply_TrialFlowDrop](#reply_trialflowdrop), [Reply_TrialFlowMilestone](#reply_trialflowmilestone), [Reply_TrialFlowPeriod](#reply_trialflowperiod), [Reply_TrialFlowReason](#reply_trialflowreason), [Reply_TrialIntervention](#reply_trialintervention), [Reply_TrialInterventionKind](#reply_trialinterventionkind), [Reply_TrialItemFailure](#reply_trialitemfailure), [Reply_TrialLocation](#reply_triallocation), [Reply_TrialOfficial](#reply_trialofficial), [Reply_TrialOfficialRole](#reply_trialofficialrole), [Reply_TrialOutcome](#reply_trialoutcome), [Reply_TrialOutcomeKind](#reply_trialoutcomekind), [Reply_TrialParticipantFlow](#reply_trialparticipantflow), [Reply_TrialPostedCard](#reply_trialpostedcard), [Reply_TrialPostedOutcome](#reply_trialpostedoutcome), [Reply_TrialRecords_TrialArmRecord](#reply_trialrecords_trialarmrecord), [Reply_TrialRecords_TrialContactRecord](#reply_trialrecords_trialcontactrecord), [Reply_TrialRecords_TrialDocument](#reply_trialrecords_trialdocument), [Reply_TrialRecords_TrialLocation](#reply_trialrecords_triallocation), [Reply_TrialRecords_TrialOutcome](#reply_trialrecords_trialoutcome), [Reply_TrialRecords_TrialReference](#reply_trialrecords_trialreference), [Reply_TrialRecords_TrialResultRecord](#reply_trialrecords_trialresultrecord), [Reply_TrialReference](#reply_trialreference), [Reply_TrialReferenceKind](#reply_trialreferencekind), [Reply_TrialResultAnalysis](#reply_trialresultanalysis), [Reply_TrialResultCategory](#reply_trialresultcategory), [Reply_TrialResultClass](#reply_trialresultclass), [Reply_TrialResultCount](#reply_trialresultcount), [Reply_TrialResultDenominator](#reply_trialresultdenominator), [Reply_TrialResultGroup](#reply_trialresultgroup), [Reply_TrialResultMeasurement](#reply_trialresultmeasurement), [Reply_TrialResultRecord](#reply_trialresultrecord), [Reply_TrialSections](#reply_trialsections). Open the list below to read their fields.
+56 more types appear only in this reply: [Reply_Section_TrialEligibilityPage](#reply_section_trialeligibilitypage), [Reply_Section_TrialRecords_TrialArmRecord](#reply_section_trialrecords_trialarmrecord), [Reply_Section_TrialRecords_TrialContactRecord](#reply_section_trialrecords_trialcontactrecord), [Reply_Section_TrialRecords_TrialDocument](#reply_section_trialrecords_trialdocument), [Reply_Section_TrialRecords_TrialLocation](#reply_section_trialrecords_triallocation), [Reply_Section_TrialRecords_TrialOutcome](#reply_section_trialrecords_trialoutcome), [Reply_Section_TrialRecords_TrialReference](#reply_section_trialrecords_trialreference), [Reply_Section_TrialRecords_TrialResultRecord](#reply_section_trialrecords_trialresultrecord), [Reply_TrialAdverseEvents](#reply_trialadverseevents), [Reply_TrialArmRecord](#reply_trialarmrecord), [Reply_TrialBaseline](#reply_trialbaseline), [Reply_TrialBaselineMeasure](#reply_trialbaselinemeasure), [Reply_TrialCardItem](#reply_trialcarditem), [Reply_TrialContact](#reply_trialcontact), [Reply_TrialContactRecord](#reply_trialcontactrecord), [Reply_TrialContactRole](#reply_trialcontactrole), [Reply_TrialEligibilityAgeScope](#reply_trialeligibilityagescope), [Reply_TrialEligibilityArm](#reply_trialeligibilityarm), [Reply_TrialEligibilityPage](#reply_trialeligibilitypage), [Reply_TrialEnrollment](#reply_trialenrollment), [Reply_TrialEvent](#reply_trialevent), [Reply_TrialEventGroup](#reply_trialeventgroup), [Reply_TrialEventStats](#reply_trialeventstats), [Reply_TrialFlowAchievement](#reply_trialflowachievement), [Reply_TrialFlowDrop](#reply_trialflowdrop), [Reply_TrialFlowMilestone](#reply_trialflowmilestone), [Reply_TrialFlowPeriod](#reply_trialflowperiod), [Reply_TrialFlowReason](#reply_trialflowreason), [Reply_TrialIntervention](#reply_trialintervention), [Reply_TrialInterventionKind](#reply_trialinterventionkind), [Reply_TrialItemFailure](#reply_trialitemfailure), [Reply_TrialLocation](#reply_triallocation), [Reply_TrialOfficial](#reply_trialofficial), [Reply_TrialOfficialRole](#reply_trialofficialrole), [Reply_TrialOutcome](#reply_trialoutcome), [Reply_TrialParticipantFlow](#reply_trialparticipantflow), [Reply_TrialPostedCard](#reply_trialpostedcard), [Reply_TrialPostedOutcome](#reply_trialpostedoutcome), [Reply_TrialRecords_TrialArmRecord](#reply_trialrecords_trialarmrecord), [Reply_TrialRecords_TrialContactRecord](#reply_trialrecords_trialcontactrecord), [Reply_TrialRecords_TrialDocument](#reply_trialrecords_trialdocument), [Reply_TrialRecords_TrialLocation](#reply_trialrecords_triallocation), [Reply_TrialRecords_TrialOutcome](#reply_trialrecords_trialoutcome), [Reply_TrialRecords_TrialReference](#reply_trialrecords_trialreference), [Reply_TrialRecords_TrialResultRecord](#reply_trialrecords_trialresultrecord), [Reply_TrialReference](#reply_trialreference), [Reply_TrialReferenceKind](#reply_trialreferencekind), [Reply_TrialResultAnalysis](#reply_trialresultanalysis), [Reply_TrialResultCategory](#reply_trialresultcategory), [Reply_TrialResultClass](#reply_trialresultclass), [Reply_TrialResultCount](#reply_trialresultcount), [Reply_TrialResultDenominator](#reply_trialresultdenominator), [Reply_TrialResultGroup](#reply_trialresultgroup), [Reply_TrialResultMeasurement](#reply_trialresultmeasurement), [Reply_TrialResultRecord](#reply_trialresultrecord), [Reply_TrialSections](#reply_trialsections). Open the list below to read their fields.
 
 <details>
-<summary>Fields of the 59 other types</summary>
+<summary>Fields of the 56 other types</summary>
 
 ### Reply_Section_TrialEligibilityPage
 
@@ -143,15 +143,6 @@ One of these forms:
 | `frequencyThreshold` | string or null | Native `frequency_threshold` field. Optional. |
 | `timeFrame` | string or null | Native `time_frame` field. Optional. |
 
-### Reply_TrialAgeBound
-
-Source age limit; absence is explicit and never a fabricated number.
-
-One of these forms:
-
-- `state` is `"no_limit"`: Registry supplied no limit.
-- `state` is `"source"`: Unchanged source value; no local age conversion. Fields: `raw` (string).
-
 ### Reply_TrialArmRecord
 
 Source arm rows followed by source intervention rows, each in its native order.
@@ -229,15 +220,6 @@ Role assigned to the named contact, such as study chair or investigator.
 
 Values: `CONTACT`, `STUDY_CHAIR`, `STUDY_DIRECTOR`, `PRINCIPAL_INVESTIGATOR`, `SUB_INVESTIGATOR`.
 
-### Reply_TrialCoordinates
-
-Checked geographic coordinates in degrees; no genomic coordinate type is involved.
-
-| Field | Type | Meaning |
-| --- | --- | --- |
-| `latitude` | [Reply_FiniteNumber](/reference/schemas/types/#reply_finitenumber) | Latitude in degrees. |
-| `longitude` | [Reply_FiniteNumber](/reference/schemas/types/#reply_finitenumber) | Longitude in degrees. |
-
 ### Reply_TrialEligibilityAgeScope
 
 The registry age bounds apply to the study as a whole.
@@ -269,8 +251,8 @@ Character paging preserves source whitespace and counts Unicode scalar values.
 | `exclusion` | list of string or null | Split text only: this page's registry lines below "Exclusion Criteria" headings, each with its<br />nested lines, word for word in source order. Absent when this page holds no exclusion heading<br />or item; other pages may hold them. Optional. |
 | `healthy_volunteers` | boolean or null | Source healthy-volunteer field. Optional. |
 | `inclusion` | list of string or null | Split text only: this page's registry lines below "Inclusion Criteria" headings, each with its<br />nested lines, word for word in source order. Absent when this page holds no inclusion heading<br />or item; other pages may hold them. Optional. |
-| `maximum_age` | [Reply_TrialAgeBound](#reply_trialagebound) or null | Study-wide source maximum age. Optional. |
-| `minimum_age` | [Reply_TrialAgeBound](#reply_trialagebound) or null | Study-wide source minimum age. Optional. |
+| `maximum_age` | [Reply_TrialAgeBound](/reference/schemas/types/#reply_trialagebound) or null | Study-wide source maximum age. Optional. |
+| `minimum_age` | [Reply_TrialAgeBound](/reference/schemas/types/#reply_trialagebound) or null | Study-wide source minimum age. Optional. |
 | `not_split` | string or null | Why the text is not split: it lacks one of the two headings or has another line ending in "criteria:", so `criteria` holds it whole. Optional. |
 | `offset` | integer (uint32) | Original character offset. |
 | `preamble` | string or null | Split text only: this page's registry text before its first "Inclusion Criteria" or "Exclusion Criteria" heading. Optional. |
@@ -413,7 +395,7 @@ One source site, kept whole during pagination.
 | --- | --- | --- |
 | `city` | string or null | City in which the study site is located. Optional. |
 | `contacts` | list of [Reply_TrialContact](#reply_trialcontact) | Contacts belong only to this site, in source order. Optional. |
-| `coordinates` | [Reply_TrialCoordinates](#reply_trialcoordinates) or null | Registry coordinates without a derived distance. Optional. |
+| `coordinates` | [Reply_TrialCoordinates](/reference/schemas/types/#reply_trialcoordinates) or null | Registry coordinates without a derived distance. Optional. |
 | `country` | string or null | Country in which the study site is located. Optional. |
 | `distance_mi` | number or null | Straight-line miles from the requested --lat/--lon point, not travel distance; absent without a point or site coordinates. Optional. |
 | `facility` | string or null | Source facility name, absent only when not supplied. Optional. |
@@ -444,15 +426,9 @@ One whole registered outcome with its attached time frame.
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `description` | [Reply_Markdown](/reference/schemas/types/#reply_markdown) or null | Registry explanation of how the outcome is defined or measured. Optional. |
-| `kind` | [Reply_TrialOutcomeKind](#reply_trialoutcomekind) | Source collection. |
+| `kind` | [Reply_TrialOutcomeKind](/reference/schemas/types/#reply_trialoutcomekind) | Source collection. |
 | `measure` | string or null | Name of the outcome or endpoint measured in the trial. Optional. |
 | `time_frame` | string or null | When the outcome is assessed, in the registry's original wording. Optional. |
-
-### Reply_TrialOutcomeKind
-
-Registry outcome collection.
-
-Values: `primary`, `secondary`, `other`.
 
 ### Reply_TrialParticipantFlow
 

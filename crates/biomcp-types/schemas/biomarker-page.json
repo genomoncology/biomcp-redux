@@ -1,17 +1,17 @@
 {
   "$defs": {
-    "Reply_BiomarkerHeader": {
-      "description": "One native biomarker header. Codes identify concepts, not unique result rows.",
+    "Reply_BiomarkerConcept": {
+      "description": "A biomarker concept's codes, name, categories and trial count. Codes identify concepts,\nnot unique rows.",
       "properties": {
         "codes": {
-          "description": "Published NCIt codes, in source order.",
+          "description": "NCI Thesaurus codes of the concept, in the publisher's order.",
           "items": {
             "$ref": "#/$defs/Reply_NcitId"
           },
           "type": "array"
         },
         "count": {
-          "description": "Native NCI trial count across trial statuses.",
+          "description": "Number of trials that list the concept, across every trial status.",
           "format": "uint64",
           "minimum": 0,
           "type": [
@@ -28,10 +28,10 @@
               "type": "null"
             }
           ],
-          "description": "Native biomarker concept name."
+          "description": "Concept name as the publisher lists it."
         },
         "type": {
-          "description": "Native type values; an empty source list is omitted.",
+          "description": "Publisher categories of the concept; an empty list is omitted.",
           "items": {
             "$ref": "#/$defs/Reply_Text"
           },
@@ -50,7 +50,7 @@
           "default": [],
           "description": "Native biomarker headers in source order.",
           "items": {
-            "$ref": "#/$defs/Reply_BiomarkerHeader"
+            "$ref": "#/$defs/Reply_BiomarkerConcept"
           },
           "type": "array"
         }

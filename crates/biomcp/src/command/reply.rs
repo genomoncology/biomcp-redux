@@ -35,7 +35,7 @@ impl Reply for ResponseMeta {
     ) -> Self::Output {
         if let Some(body) = &mut body {
             for row in &mut body.items {
-                let Some(name) = row.name.clone() else {
+                let Some(name) = row.organization.name.clone() else {
                     continue;
                 };
                 row.next = Some(crate::spell::step(

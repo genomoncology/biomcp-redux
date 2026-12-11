@@ -8,7 +8,7 @@ pub(super) struct Trial {
     pub nct_id: Option<NctId>,
     pub brief_title: Option<Field<NativeText>>,
     pub current_trial_status: Option<Field<Text>>,
-    pub phase: Option<Field<biomcp_types::NciTrialPhase>>,
+    pub phase: Option<Field<Text>>,
     pub brief_summary: Option<Field<Box<str>>>,
     pub diseases: Option<Field<Vec<Field<Disease>>>>,
     pub biomarkers: Option<Field<Vec<Field<super::trial_biomarker::Biomarker>>>>,
@@ -34,7 +34,7 @@ pub(super) struct Disease {
 pub(super) struct Arm {
     pub name: Option<Field<Box<str>>>,
     pub description: Option<Field<Box<str>>>,
-    pub r#type: Option<Field<Text>>,
+    pub r#type: Option<Field<Box<str>>>,
     pub interventions: Option<Field<Vec<Field<Intervention>>>>,
 }
 #[derive(Debug, Deserialize)]

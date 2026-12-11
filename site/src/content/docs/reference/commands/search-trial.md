@@ -7,7 +7,7 @@ reader: A BioMCP user or agent checking one command
 sidebar:
   label: search trial
 kind: reference
-verified: 2026-12-09
+verified: 2026-12-10
 ---
 
 Search clinical trials. Sources: ctgov, nci.
@@ -92,7 +92,7 @@ biomcp search trial --condition melanoma --condition 'lung cancer' \
 
 ## Reply
 
-The reply is one JSON object. Its schema is one of [`biomcp.nci-trial-page/14`](/reference/schemas/biomcp-nci-trial-page-14/), [`biomcp.trial-page/18`](/reference/schemas/biomcp-trial-page-18/), whose page lists its fields.
+The reply is one JSON object. Its schema is one of [`biomcp.nci-trial-page/15`](/reference/schemas/biomcp-nci-trial-page-15/), [`biomcp.trial-page/18`](/reference/schemas/biomcp-trial-page-18/), whose page lists its fields.
 
 ## Next
 

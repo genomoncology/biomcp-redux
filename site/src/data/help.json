@@ -333,7 +333,7 @@
       ],
       "description": "Search clinical research organizations. Sources: nci.\nListed choices accept any letter case; replies use their listed spelling.\nOptions apply to every listed source unless noted.\nPaging: --limit and --offset.",
       "reply_schemas": [
-        "biomcp.organization-page/5"
+        "biomcp.organization-page/6"
       ],
       "arguments": [
         {
@@ -5044,7 +5044,7 @@
       ],
       "description": "Search clinical trials. Sources: ctgov, nci.\nListed choices accept any letter case; replies use their listed spelling.\nOptions apply to every listed source unless noted.\nPaging: --limit and --offset.",
       "reply_schemas": [
-        "biomcp.nci-trial-page/14",
+        "biomcp.nci-trial-page/15",
         "biomcp.trial-page/18"
       ],
       "arguments": [
@@ -5652,7 +5652,7 @@
       ],
       "description": "Get clinical trial details. Sources: ctgov, nci.\nListed choices accept any letter case; replies use their listed spelling.\nOptions apply to every listed source unless noted.\nPaging: --limit and --offset; --section-limit and --section-offset are the same options.",
       "reply_schemas": [
-        "biomcp.nci-trial-cards/12",
+        "biomcp.nci-trial-cards/13",
         "biomcp.trial-cards/14"
       ],
       "arguments": [
@@ -7301,8 +7301,8 @@
         "biomcp.grant-page/1",
         "biomcp.gwas-page/9",
         "biomcp.gwas-study-page/2",
-        "biomcp.nci-trial-page/14",
-        "biomcp.organization-page/5",
+        "biomcp.nci-trial-page/15",
+        "biomcp.organization-page/6",
         "biomcp.pathway-page/9",
         "biomcp.pgx-discovery/1",
         "biomcp.pgx-page/7",
@@ -7389,7 +7389,7 @@
         "biomcp.gwas-loci/5",
         "biomcp.gwas-page/9",
         "biomcp.gwas-study/7",
-        "biomcp.nci-trial-cards/12",
+        "biomcp.nci-trial-cards/13",
         "biomcp.pathway-card/11",
         "biomcp.pgx-annotation/6",
         "biomcp.pgx-annotations/6",

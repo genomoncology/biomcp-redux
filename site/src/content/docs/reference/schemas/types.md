@@ -670,16 +670,16 @@ One exact provider record's publication window. ORCID sends its whole public wor
 | `pool` | [Reply_Text](#reply_text) | The ID of a stored list, from an earlier reply, so later pages read the same data. Optional. |
 | `section` | [Reply_AuthorPaperSection](#reply_authorpapersection) | Detailed disclosure when requested. Optional. |
 
-### Reply_BiomarkerHeader
+### Reply_BiomarkerConcept
 
-One native biomarker header. Codes identify concepts, not unique result rows.
+A biomarker concept's codes, name, categories and trial count. Codes identify concepts, not unique rows.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `codes` | list of [Reply_NcitId](#reply_ncitid) | Published NCIt codes, in source order. |
-| `count` | integer or null | Native NCI trial count across trial statuses. Optional. |
-| `name` | [Reply_Text](#reply_text) or null | Native biomarker concept name. Optional. |
-| `type` | list of [Reply_Text](#reply_text) | Native type values; an empty source list is omitted. Optional. |
+| `codes` | list of [Reply_NcitId](#reply_ncitid) | NCI Thesaurus codes of the concept, in the publisher's order. |
+| `count` | integer or null | Number of trials that list the concept, across every trial status. Optional. |
+| `name` | [Reply_Text](#reply_text) or null | Concept name as the publisher lists it. Optional. |
+| `type` | list of [Reply_Text](#reply_text) | Publisher categories of the concept; an empty list is omitted. Optional. |
 
 ### Reply_BiomarkerSource
 
@@ -3151,26 +3151,6 @@ NCI's native biomarker eligibility criterion, without clinical interpretation.
 
 Values: `inclusion`, `exclusion`.
 
-### Reply_NciDiseaseRef
-
-Compact source disease reference; the diseases section retains every coding field.
-
-| Field | Type | Meaning |
-| --- | --- | --- |
-| `name` | [Reply_Text](#reply_text) or null | Native source name. Optional. |
-| `nci_thesaurus_concept_id` | [Reply_NcitId](#reply_ncitid) | Source NCIt identity. |
-
-### Reply_NciMatchedSite
-
-Compact source site observation; its presence does not establish enrollment.
-
-| Field | Type | Meaning |
-| --- | --- | --- |
-| `org_city` | [Reply_Text](#reply_text) or null | Native city, when provided. Optional. |
-| `org_name` | [Reply_Text](#reply_text) | Published organization name. |
-| `org_state_or_province` | [Reply_Text](#reply_text) or null | Native state or province, when provided. Optional. |
-| `recruitment_status` | [Reply_Text](#reply_text) or null | Native recruitment status, without translation or enrollment inference. Optional. |
-
 ### Reply_NciTextPage
 
 Exact source text fragment with an honest original character count.
@@ -3197,11 +3177,11 @@ NCI trial card without registry status or phase coercion.
 | `brief_summary` | [Reply_Markdown](#reply_markdown) or null | Whole brief summary, preserving whitespace. Optional. |
 | `completion` | [Reply_TrialDate](#reply_trialdate) or null | Source completion date, when present. Optional. |
 | `conditions` | list of string | All registered condition names. Optional. |
-| `diseases` | [Reply_TrialRecords_NciDiseaseRef](#reply_trialrecords_ncidiseaseref) | Publisher-provided disease concepts in source order. |
+| `diseases` | [Reply_TrialRecords_TrialDiseaseRef](#reply_trialrecords_trialdiseaseref) | Publisher-provided disease concepts in source order. |
 | `id` | [Reply_Identifier_Text](#reply_identifier_text) | Primary identifier in the publisher's registry. |
 | `interventions` | list of string | All registered intervention names. Optional. |
-| `matched_biomarkers` | list of [Reply_NciTrialBiomarker](#reply_ncitrialbiomarker) | Entries with the exact searched biomarker code, preserving source order and native fields. Optional. |
-| `matched_site` | [Reply_NciMatchedSite](#reply_ncimatchedsite) or null | First site with an exact case-insensitive organization name, in source order. Optional. |
+| `matched_biomarkers` | list of [Reply_TrialBiomarker](#reply_trialbiomarker) | Entries with the exact searched biomarker code, preserving source order and native fields. Optional. |
+| `matched_site` | [Reply_TrialSiteSummary](#reply_trialsitesummary) or null | First site with an exact case-insensitive organization name, in source order. Optional. |
 | `matching_sites` | integer or null | Number of sites with that name, without deduplication; present only for facility searches. Optional. |
 | `phases` | list of string | Exact phase spellings reported by the registry. Optional. |
 | `primary_completion` | [Reply_TrialDate](#reply_trialdate) or null | Source primary completion date, when present. Optional. |
@@ -3215,16 +3195,6 @@ NCI trial card without registry status or phase coercion.
 | `updated` | [Reply_PartialDate](#reply_partialdate) or null | Last posted registry update, absent when missing or rejected. Optional. |
 | `updated_kind` | [Reply_TrialDateKind](#reply_trialdatekind) or null | Qualifier attached to the posted update date when the registry supplies one. Optional. |
 | `url` | string or null | Canonical publisher record URL, when available. Optional. |
-
-### Reply_NciTrialBiomarker
-
-One listed NCI biomarker entry; native values do not establish patient eligibility.
-
-| Field | Type | Meaning |
-| --- | --- | --- |
-| `eligibility_criterion` | string or null | Native criterion, without rewriting or a positivity inference. Optional. |
-| `inclusion_indicator` | string or null | Native inclusion indicator, without interpretation. Optional. |
-| `nci_thesaurus_concept_id` | [Reply_NcitId](#reply_ncitid) | Exact source NCIt concept identity. |
 
 ### Reply_NctId
 
@@ -5098,6 +5068,15 @@ A transcript reference in versioned Accession or unversioned AccessionBase form.
 
 Type: string.
 
+### Reply_TrialAgeBound
+
+Source age limit; absence is explicit and never a fabricated number.
+
+One of these forms:
+
+- `state` is `"no_limit"`: Registry supplied no limit.
+- `state` is `"source"`: Unchanged source value; no local age conversion. Fields: `raw` (string).
+
 ### Reply_TrialArm
 
 Registry arm with source intervention relationships.
@@ -5115,6 +5094,16 @@ Category assigned to a group of participants by the trial registry.
 
 Type: string.
 
+### Reply_TrialBiomarker
+
+A biomarker the registry lists in a trial's eligibility; it does not establish that any patient is eligible.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `eligibility_criterion` | string or null | Whether the registry lists the biomarker among inclusion or exclusion criteria,<br />without a positivity inference. Optional. |
+| `inclusion` | string or null | Registry coding marker for this concept, such as TRIAL or TREE, kept without<br />interpretation. Optional. |
+| `ncit_id` | [Reply_NcitId](#reply_ncitid) | NCI Thesaurus concept that identifies the biomarker. |
+
 ### Reply_TrialConditionResolution
 
 Exact condition identity used for one trial request, without eligibility inference.
@@ -5130,6 +5119,15 @@ Exact condition identity used for one trial request, without eligibility inferen
 | `resolver` | [Reply_Source](#reply_source) or null | Named exact resolver; absent for explicit NCIt input. Optional. |
 | `selected_ncit` | [Reply_Curie](#reply_curie) or null | Explicit or unique source-provided NCIt identifier actually sent to NCI. Optional. |
 
+### Reply_TrialCoordinates
+
+Checked geographic coordinates in degrees; no genomic coordinate type is involved.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `latitude` | [Reply_FiniteNumber](#reply_finitenumber) | Latitude in degrees. |
+| `longitude` | [Reply_FiniteNumber](#reply_finitenumber) | Longitude in degrees. |
+
 ### Reply_TrialDate
 
 A registry date retains its actual or estimated qualifier.
@@ -5144,6 +5142,15 @@ A registry date retains its actual or estimated qualifier.
 Registry date qualifier, without local interpretation.
 
 Values: `ACTUAL`, `ESTIMATED`.
+
+### Reply_TrialDiseaseRef
+
+A disease concept named by its code and name only; the full concept carries the markers.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `name` | [Reply_Text](#reply_text) or null | Disease or condition name as the registry lists it. Optional. |
+| `ncit_id` | [Reply_NcitId](#reply_ncitid) | NCI Thesaurus concept that identifies the disease. |
 
 ### Reply_TrialDocument
 
@@ -5191,18 +5198,24 @@ A trial cross-reference with its publisher-assigned identifier and issuing autho
 | `id_type` | [Reply_Text](#reply_text) or null | Type reported by the publisher, when provided. Optional. |
 | `namespace` | [Reply_IdentifierNamespace](#reply_identifiernamespace) | Name of the issuing authority as supplied, or unknown if the authority was unstated. |
 
+### Reply_TrialOutcomeKind
+
+Registry outcome collection.
+
+Values: `primary`, `secondary`, `other`.
+
 ### Reply_TrialPhaseFilter
 
 Values: `early-1`, `1`, `2`, `3`, `4`, `not-applicable`, `1/2`, `2/3`, `NA`, `0`, `I`, `I_II`, `II`, `II_III`, `III`, `IV`.
 
-### Reply_TrialRecords_NciDiseaseRef
+### Reply_TrialRecords_TrialDiseaseRef
 
 One page of whole records, in the source's order.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `continuation` | [Reply_TrialGet](#reply_trialget) or null | The request that reads the next records. Missing when there are no more. Optional. |
-| `items` | list of [Reply_NciDiseaseRef](#reply_ncidiseaseref) | Whole records, in the source's order. Optional. |
+| `items` | list of [Reply_TrialDiseaseRef](#reply_trialdiseaseref) | Whole records, in the source's order. Optional. |
 | `offset` | integer (uint32) | How many of the source's records come before this page. |
 | `page` | [Reply_PageInfo](#reply_pageinfo) | The page every list states: offset, rows returned and total (1061). |
 | `total` | integer (uint32) | How many records the source's list holds. |
@@ -5284,6 +5297,17 @@ Values: `ALL`, `FEMALE`, `MALE`.
 Recruitment status of an individual site in the trial.
 
 Values: `NOT_YET_RECRUITING`, `RECRUITING`, `ENROLLING_BY_INVITATION`, `ACTIVE_NOT_RECRUITING`, `SUSPENDED`, `TERMINATED`, `COMPLETED`, `WITHDRAWN`, `AVAILABLE`.
+
+### Reply_TrialSiteSummary
+
+One trial site summarized by its published name, place and recruitment status; a listed site is not necessarily enrolling.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `city` | [Reply_Text](#reply_text) or null | City in which the site is located. Optional. |
+| `name` | [Reply_Text](#reply_text) | Organization name of the site as the registry lists it. |
+| `recruitment_status` | [Reply_Text](#reply_text) or null | Recruitment status the registry reports for this site, without translation. Optional. |
+| `state_or_province` | [Reply_Text](#reply_text) or null | State or province in which the site is located. Optional. |
 
 ### Reply_TrialSource
 

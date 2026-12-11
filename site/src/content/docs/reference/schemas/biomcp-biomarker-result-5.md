@@ -7,7 +7,7 @@ reader: A developer or agent parsing BioMCP JSON
 sidebar:
   label: biomcp.biomarker-result/5
 kind: reference
-verified: 2026-12-04
+verified: 2026-12-10
 ---
 
 BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp get biomarker`](/reference/commands/get-biomarker/) replies with `schema` set to `biomcp.biomarker-result/5`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
@@ -26,8 +26,8 @@ Exact code result; multiple rows are candidates, never a selected card.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `candidates` | list of [Reply_BiomarkerCard](#reply_biomarkercard) | Every [native](/concepts/glossary/#native) candidate when several rows matched the code. Optional. |
-| `card` | [Reply_BiomarkerCard](#reply_biomarkercard) or null | The sole native row when exactly one row matched. Optional. |
+| `candidates` | list of [Reply_BiomarkerConceptDetail](#reply_biomarkerconceptdetail) | Every [native](/concepts/glossary/#native) candidate when several rows matched the code. Optional. |
+| `card` | [Reply_BiomarkerConceptDetail](#reply_biomarkerconceptdetail) or null | The sole native row when exactly one row matched. Optional. |
 
 ### Reply_BiomarkerGet
 
@@ -40,22 +40,22 @@ Search NCI by exact NCIt code. Several native rows return candidates without cho
 
 ### Other types in this reply
 
-One more type appear only in this reply: [Reply_BiomarkerCard](#reply_biomarkercard). Open the list below to read their fields.
+One more type appear only in this reply: [Reply_BiomarkerConceptDetail](#reply_biomarkerconceptdetail). Open the list below to read their fields.
 
 <details>
 <summary>Fields of the 1 other type</summary>
 
-### Reply_BiomarkerCard
+### Reply_BiomarkerConceptDetail
 
-Native terminology card; source criteria remain uninterpreted.
+A biomarker concept with its synonyms, hierarchy and eligibility uses.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `ancestor_ids` | list of [Reply_NcitId](/reference/schemas/types/#reply_ncitid) or null | Native ancestor codes. Optional. |
-| `eligibility_criterion` | list of [Reply_Text](/reference/schemas/types/#reply_text) or null | Native eligibility criterion values, exactly as published. Optional. |
-| `header` | [Reply_BiomarkerHeader](/reference/schemas/types/#reply_biomarkerheader) | Native concept identity and count. |
-| `parent_ids` | list of [Reply_NcitId](/reference/schemas/types/#reply_ncitid) or null | Native direct parent codes. Optional. |
-| `synonyms` | list of [Reply_Text](/reference/schemas/types/#reply_text) or null | Native synonym values. Optional. |
+| `ancestor_ids` | list of [Reply_NcitId](/reference/schemas/types/#reply_ncitid) or null | NCI Thesaurus codes of every ancestor of the concept. Optional. |
+| `eligibility_criterion` | list of [Reply_Text](/reference/schemas/types/#reply_text) or null | Inclusion or exclusion uses the publisher records for the concept in trial<br />eligibility, exactly as published. Optional. |
+| `header` | [Reply_BiomarkerConcept](/reference/schemas/types/#reply_biomarkerconcept) | The concept's codes, name, categories and trial count. |
+| `parent_ids` | list of [Reply_NcitId](/reference/schemas/types/#reply_ncitid) or null | NCI Thesaurus codes of the concept's direct parents. Optional. |
+| `synonyms` | list of [Reply_Text](/reference/schemas/types/#reply_text) or null | Alternative names the publisher lists for the concept. Optional. |
 
 </details>
 

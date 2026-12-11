@@ -27,9 +27,9 @@
         "/sources/0/count": 3376,
         "/result/items/0/secondary_ids/0/id": "NCT05879926",
         "/result/items/0/matching_sites": 1,
-        "/result/items/0/matched_site/org_name": "Dana-Farber Cancer Institute",
-        "/result/items/0/matched_site/org_city": "Boston",
-        "/result/items/0/matched_site/org_state_or_province": "MA",
+        "/result/items/0/matched_site/name": "Dana-Farber Cancer Institute",
+        "/result/items/0/matched_site/city": "Boston",
+        "/result/items/0/matched_site/state_or_province": "MA",
         "/result/items/0/matched_site/recruitment_status": "ACTIVE",
         "/result/items/0": {
           "max_bytes": 1800

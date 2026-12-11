@@ -164,37 +164,6 @@
       "pattern": "^(?![\\s\\S]*[\\x00-\\x08\\x0b\\x0c\\x0e-\\x1f\\x7f-\\x9f\\u061c\\u200e\\u200f\\u202a-\\u202e\\u2066-\\u2069])",
       "type": "string"
     },
-    "Reply_NciArm": {
-      "description": "Source arm header; interventions follow as indexed records.",
-      "properties": {
-        "description": {
-          "description": "Whole original description.",
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "name": {
-          "description": "Original arm name.",
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "type": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Reply_Text"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "Native arm type."
-        }
-      },
-      "type": "object"
-    },
     "Reply_NciArmRecord": {
       "description": "A record position preserves every arm/intervention relationship without invented identity.",
       "oneOf": [
@@ -208,7 +177,7 @@
               "type": "integer"
             },
             "data": {
-              "$ref": "#/$defs/Reply_NciArm",
+              "$ref": "#/$defs/Reply_TrialCodedArm",
               "description": "Source arm header."
             },
             "record": {
@@ -233,7 +202,7 @@
               "type": "integer"
             },
             "data": {
-              "$ref": "#/$defs/Reply_NciIntervention",
+              "$ref": "#/$defs/Reply_TrialInterventionConcept",
               "description": "Source intervention fields."
             },
             "index": {
@@ -257,129 +226,13 @@
         }
       ]
     },
-    "Reply_NciCriterion": {
-      "description": "One intact source criterion; the publisher supplies its classification.",
-      "properties": {
-        "description": {
-          "description": "Original source text, preserving every character.",
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "display_order": {
-          "description": "Original publisher display order.",
-          "format": "uint32",
-          "minimum": 0,
-          "type": [
-            "integer",
-            "null"
-          ]
-        },
-        "inclusion_indicator": {
-          "description": "Native source inclusion marker.",
-          "type": [
-            "boolean",
-            "null"
-          ]
-        }
-      },
-      "type": "object"
-    },
-    "Reply_NciDisease": {
-      "description": "One NCI disease concept; names never substitute for an NCIt identity.",
-      "properties": {
-        "inclusion_indicator": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Reply_Text"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "Publisher coding provenance, without local interpretation."
-        },
-        "is_lead_disease": {
-          "description": "Native lead-disease marker.",
-          "type": [
-            "boolean",
-            "null"
-          ]
-        },
-        "name": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Reply_Text"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "Source concept name."
-        },
-        "nci_thesaurus_concept_id": {
-          "$ref": "#/$defs/Reply_NcitId",
-          "description": "Publisher NCIt identity."
-        },
-        "parents": {
-          "description": "Original immediate ancestors.",
-          "items": {
-            "$ref": "#/$defs/Reply_Text"
-          },
-          "type": "array"
-        },
-        "synonyms": {
-          "description": "Original alternative labels.",
-          "items": {
-            "$ref": "#/$defs/Reply_Text"
-          },
-          "type": "array"
-        },
-        "type": {
-          "description": "Original concept categories.",
-          "items": {
-            "$ref": "#/$defs/Reply_Text"
-          },
-          "type": "array"
-        }
-      },
-      "required": [
-        "nci_thesaurus_concept_id"
-      ],
-      "type": "object"
-    },
-    "Reply_NciDiseaseRef": {
-      "description": "Compact source disease reference; the diseases section retains every coding field.",
-      "properties": {
-        "name": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Reply_Text"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "Native source name."
-        },
-        "nci_thesaurus_concept_id": {
-          "$ref": "#/$defs/Reply_NcitId",
-          "description": "Source NCIt identity."
-        }
-      },
-      "required": [
-        "nci_thesaurus_concept_id"
-      ],
-      "type": "object"
-    },
     "Reply_NciEligibilityPage": {
       "description": "Native eligibility fields and whole unclassified criteria.",
       "properties": {
         "structured": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Reply_NciEligibilityStructured"
+              "$ref": "#/$defs/Reply_TrialStructuredEligibility"
             },
             {
               "type": "null"
@@ -388,261 +241,13 @@
           "description": "Source structured bounds and sex, without interpretation."
         },
         "unstructured": {
-          "$ref": "#/$defs/Reply_TrialRecords_NciCriterion",
+          "$ref": "#/$defs/Reply_TrialRecords_TrialCriterion",
           "description": "Whole source criteria in original order."
         }
       },
       "required": [
         "unstructured"
       ],
-      "type": "object"
-    },
-    "Reply_NciEligibilityStructured": {
-      "description": "Native NCI structured fields; sentinel ages remain native values.",
-      "properties": {
-        "accepts_healthy_volunteers": {
-          "description": "Native accepts healthy volunteers field.",
-          "type": [
-            "boolean",
-            "null"
-          ]
-        },
-        "max_age": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Reply_Text"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "Native max age field."
-        },
-        "max_age_in_years": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Reply_WithUnit_FiniteNumber_Text"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "Native max age in years field."
-        },
-        "max_age_number": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Reply_WithUnit_FiniteNumber_Text"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "Native max age number field."
-        },
-        "min_age": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Reply_Text"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "Native min age field."
-        },
-        "min_age_in_years": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Reply_WithUnit_FiniteNumber_Text"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "Native min age in years field."
-        },
-        "min_age_number": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Reply_WithUnit_FiniteNumber_Text"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "Native min age number field."
-        },
-        "sex": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Reply_Text"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "Native sex field."
-        }
-      },
-      "type": "object"
-    },
-    "Reply_NciIntervention": {
-      "description": "One original NCI intervention attached to its source arm.",
-      "properties": {
-        "category": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Reply_Text"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "Native category field."
-        },
-        "description": {
-          "description": "Native description field.",
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "inclusion_indicator": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Reply_Text"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "Native inclusion indicator field."
-        },
-        "name": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Reply_Text"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "Native name field."
-        },
-        "nci_thesaurus_concept_id": {
-          "$ref": "#/$defs/Reply_NcitId",
-          "description": "Native nci thesaurus concept id field."
-        },
-        "parents": {
-          "description": "Native parents field.",
-          "items": {
-            "$ref": "#/$defs/Reply_Text"
-          },
-          "type": "array"
-        },
-        "synonyms": {
-          "description": "Native synonyms field.",
-          "items": {
-            "$ref": "#/$defs/Reply_Text"
-          },
-          "type": "array"
-        },
-        "type": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Reply_Text"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "Native r#type field."
-        }
-      },
-      "required": [
-        "nci_thesaurus_concept_id"
-      ],
-      "type": "object"
-    },
-    "Reply_NciMatchedSite": {
-      "description": "Compact source site observation; its presence does not establish enrollment.",
-      "properties": {
-        "org_city": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Reply_Text"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "Native city, when provided."
-        },
-        "org_name": {
-          "$ref": "#/$defs/Reply_Text",
-          "description": "Published organization name."
-        },
-        "org_state_or_province": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Reply_Text"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "Native state or province, when provided."
-        },
-        "recruitment_status": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Reply_Text"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "Native recruitment status, without translation or enrollment inference."
-        }
-      },
-      "required": [
-        "org_name"
-      ],
-      "type": "object"
-    },
-    "Reply_NciOutcome": {
-      "description": "One complete NCI outcome with its original vocabulary.",
-      "properties": {
-        "description": {
-          "description": "Original publisher description field.",
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "name": {
-          "description": "Original publisher name field.",
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "timeframe": {
-          "description": "Original publisher timeframe field.",
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "type_code": {
-          "description": "Original publisher type_code field.",
-          "type": [
-            "string",
-            "null"
-          ]
-        }
-      },
       "type": "object"
     },
     "Reply_NciTextPage": {
@@ -716,7 +321,7 @@
           "type": "array"
         },
         "diseases": {
-          "$ref": "#/$defs/Reply_TrialRecords_NciDiseaseRef",
+          "$ref": "#/$defs/Reply_TrialRecords_TrialDiseaseRef",
           "description": "Publisher-provided disease concepts in source order."
         },
         "id": {
@@ -733,14 +338,14 @@
         "matched_biomarkers": {
           "description": "Entries with the exact searched biomarker code, preserving source order and native fields.",
           "items": {
-            "$ref": "#/$defs/Reply_NciTrialBiomarker"
+            "$ref": "#/$defs/Reply_TrialBiomarker"
           },
           "type": "array"
         },
         "matched_site": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Reply_NciMatchedSite"
+              "$ref": "#/$defs/Reply_TrialSiteSummary"
             },
             {
               "type": "null"
@@ -872,33 +477,6 @@
       ],
       "type": "object"
     },
-    "Reply_NciTrialBiomarker": {
-      "description": "One listed NCI biomarker entry; native values do not establish patient eligibility.",
-      "properties": {
-        "eligibility_criterion": {
-          "description": "Native criterion, without rewriting or a positivity inference.",
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "inclusion_indicator": {
-          "description": "Native inclusion indicator, without interpretation.",
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "nci_thesaurus_concept_id": {
-          "$ref": "#/$defs/Reply_NcitId",
-          "description": "Exact source NCIt concept identity."
-        }
-      },
-      "required": [
-        "nci_thesaurus_concept_id"
-      ],
-      "type": "object"
-    },
     "Reply_NciTrialCards": {
       "description": "Independent exact NCI answers in caller order.",
       "properties": {
@@ -999,7 +577,7 @@
         "diseases": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Reply_Section_TrialRecords_NciDisease"
+              "$ref": "#/$defs/Reply_Section_TrialRecords_TrialDisease"
             },
             {
               "type": "null"
@@ -1021,13 +599,13 @@
         "outcomes": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Reply_Section_TrialRecords_NciOutcome"
+              "$ref": "#/$defs/Reply_Section_TrialRecords_TrialCodedOutcome"
             },
             {
               "type": "null"
             }
           ],
-          "description": "Source outcomes without registry type coercion."
+          "description": "Outcomes in BioData's shared fields, each keeping the registry's own collection code."
         },
         "summary": {
           "anyOf": [
@@ -1589,14 +1167,14 @@
         }
       ]
     },
-    "Reply_Section_TrialRecords_NciDisease": {
+    "Reply_Section_TrialRecords_TrialCodedOutcome": {
       "description": "A requested section has exactly one state.",
       "oneOf": [
         {
           "description": "The source returned data.",
           "properties": {
             "data": {
-              "$ref": "#/$defs/Reply_TrialRecords_NciDisease",
+              "$ref": "#/$defs/Reply_TrialRecords_TrialCodedOutcome",
               "description": "Whole section data."
             },
             "source": {
@@ -1705,14 +1283,14 @@
         }
       ]
     },
-    "Reply_Section_TrialRecords_NciOutcome": {
+    "Reply_Section_TrialRecords_TrialDisease": {
       "description": "A requested section has exactly one state.",
       "oneOf": [
         {
           "description": "The source returned data.",
           "properties": {
             "data": {
-              "$ref": "#/$defs/Reply_TrialRecords_NciOutcome",
+              "$ref": "#/$defs/Reply_TrialRecords_TrialDisease",
               "description": "Whole section data."
             },
             "source": {
@@ -2433,6 +2011,193 @@
       "pattern": "^(?![\\s\\S]*[\\x00-\\x1f\\x7f-\\x9f\\u061c\\u200e\\u200f\\u202a-\\u202e\\u2066-\\u2069])",
       "type": "string"
     },
+    "Reply_TrialAgeBound": {
+      "description": "Source age limit; absence is explicit and never a fabricated number.",
+      "oneOf": [
+        {
+          "description": "Registry supplied no limit.",
+          "properties": {
+            "state": {
+              "const": "no_limit",
+              "type": "string"
+            }
+          },
+          "required": [
+            "state"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Unchanged source value; no local age conversion.",
+          "properties": {
+            "raw": {
+              "description": "Registry age expression.",
+              "type": "string"
+            },
+            "state": {
+              "const": "source",
+              "type": "string"
+            }
+          },
+          "required": [
+            "state",
+            "raw"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "Reply_TrialArmKind": {
+      "description": "Category assigned to a group of participants by the trial registry.",
+      "type": "string",
+      "x-extensible-enum": [
+        "EXPERIMENTAL",
+        "ACTIVE_COMPARATOR",
+        "PLACEBO_COMPARATOR",
+        "SHAM_COMPARATOR",
+        "NO_INTERVENTION",
+        "OTHER"
+      ]
+    },
+    "Reply_TrialBiomarker": {
+      "description": "A biomarker the registry lists in a trial's eligibility; it does not establish that any\npatient is eligible.",
+      "properties": {
+        "eligibility_criterion": {
+          "description": "Whether the registry lists the biomarker among inclusion or exclusion criteria,\nwithout a positivity inference.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "inclusion": {
+          "description": "Registry coding marker for this concept, such as TRIAL or TREE, kept without\ninterpretation.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "ncit_id": {
+          "$ref": "#/$defs/Reply_NcitId",
+          "description": "NCI Thesaurus concept that identifies the biomarker."
+        }
+      },
+      "required": [
+        "ncit_id"
+      ],
+      "type": "object"
+    },
+    "Reply_TrialCodedArm": {
+      "description": "A registry arm with its published plain-text description; an arm type outside the listed\nkinds is kept as published.",
+      "properties": {
+        "description": {
+          "description": "Registry description of the arm in its published plain text.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "kind": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_TrialArmKind"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Registry category of the arm, such as experimental or active comparator."
+        },
+        "label": {
+          "description": "Exact arm label.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "unlisted_kind": {
+          "description": "Registry arm type that is not one of the listed kinds, kept as published while kind\nstays empty.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "Reply_TrialCodedOutcome": {
+      "description": "A registered outcome with the registry's own code for its collection, such as\nOTHER_PRE_SPECIFIED for an other outcome; a missing or new code never drops the outcome.",
+      "properties": {
+        "description": {
+          "description": "Registry explanation of how the outcome is measured, in its published plain text.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "kind": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_TrialOutcomeKind"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Primary, secondary or other collection; empty when the registry code is missing or\nnot one of those."
+        },
+        "kind_code": {
+          "description": "Registry spelling of the collection code, kept whether or not it was read as a kind.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "measure": {
+          "description": "Name of the outcome or endpoint measured in the trial.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "time_frame": {
+          "description": "When the outcome is assessed, in the registry's original wording.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "Reply_TrialCriterion": {
+      "description": "One whole eligibility criterion; the registry supplies its inclusion marker.",
+      "properties": {
+        "description": {
+          "description": "Whole criterion wording, preserving every character.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "display_order": {
+          "description": "Position the registry gives the criterion when it is displayed.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "inclusion": {
+          "description": "True for an inclusion criterion and false for an exclusion criterion.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
     "Reply_TrialDate": {
       "description": "A registry date retains its actual or estimated qualifier.",
       "properties": {
@@ -2464,6 +2229,93 @@
         "ESTIMATED"
       ],
       "type": "string"
+    },
+    "Reply_TrialDisease": {
+      "description": "A disease concept the registry attaches to a trial, with its coding markers.",
+      "properties": {
+        "inclusion": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_Text"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Registry coding marker for this concept, such as TRIAL or TREE, kept without\ninterpretation."
+        },
+        "lead": {
+          "description": "Whether the registry marks this disease as the trial's lead disease.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "name": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_Text"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Disease or condition name as the registry lists it."
+        },
+        "ncit_id": {
+          "$ref": "#/$defs/Reply_NcitId",
+          "description": "NCI Thesaurus concept that identifies the disease."
+        },
+        "parents": {
+          "description": "Immediate parent concepts in the registry's disease hierarchy.",
+          "items": {
+            "$ref": "#/$defs/Reply_Text"
+          },
+          "type": "array"
+        },
+        "synonyms": {
+          "description": "Alternative disease names the registry lists.",
+          "items": {
+            "$ref": "#/$defs/Reply_Text"
+          },
+          "type": "array"
+        },
+        "type": {
+          "description": "Registry categories of the concept, such as maintype, subtype or stage.",
+          "items": {
+            "$ref": "#/$defs/Reply_Text"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "ncit_id"
+      ],
+      "type": "object"
+    },
+    "Reply_TrialDiseaseRef": {
+      "description": "A disease concept named by its code and name only; the full concept carries the markers.",
+      "properties": {
+        "name": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_Text"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Disease or condition name as the registry lists it."
+        },
+        "ncit_id": {
+          "$ref": "#/$defs/Reply_NcitId",
+          "description": "NCI Thesaurus concept that identifies the disease."
+        }
+      },
+      "required": [
+        "ncit_id"
+      ],
+      "type": "object"
     },
     "Reply_TrialGet": {
       "description": "Retrieve exact trial cards in input order; request bounded intact source sections with independent continuations.",
@@ -2565,6 +2417,93 @@
       "type": "object",
       "x-identifier": true
     },
+    "Reply_TrialInterventionConcept": {
+      "description": "An intervention concept attached to one trial arm, with its NCI Thesaurus identity.",
+      "properties": {
+        "category": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_Text"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Registry grouping of the concept, such as agent or agent category."
+        },
+        "description": {
+          "description": "Registry explanation of what the intervention involves.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "inclusion": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_Text"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Registry coding marker for this concept, such as TRIAL or TREE, kept without\ninterpretation."
+        },
+        "name": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_Text"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Intervention name as the registry lists it."
+        },
+        "ncit_id": {
+          "$ref": "#/$defs/Reply_NcitId",
+          "description": "NCI Thesaurus concept that identifies the intervention."
+        },
+        "parents": {
+          "description": "Immediate parent concepts in the registry's intervention hierarchy.",
+          "items": {
+            "$ref": "#/$defs/Reply_Text"
+          },
+          "type": "array"
+        },
+        "synonyms": {
+          "description": "Alternative intervention names the registry lists.",
+          "items": {
+            "$ref": "#/$defs/Reply_Text"
+          },
+          "type": "array"
+        },
+        "type": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_Text"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Registry category of the intervention, such as Drug or Procedure/Surgery."
+        }
+      },
+      "required": [
+        "ncit_id"
+      ],
+      "type": "object"
+    },
+    "Reply_TrialOutcomeKind": {
+      "description": "Registry outcome collection.",
+      "enum": [
+        "primary",
+        "secondary",
+        "other"
+      ],
+      "type": "string"
+    },
     "Reply_TrialRecords_NciArmRecord": {
       "description": "Whole-record page retaining collection order.",
       "properties": {
@@ -2610,7 +2549,7 @@
       ],
       "type": "object"
     },
-    "Reply_TrialRecords_NciCriterion": {
+    "Reply_TrialRecords_TrialCodedOutcome": {
       "description": "Whole-record page retaining collection order.",
       "properties": {
         "continuation": {
@@ -2627,7 +2566,7 @@
         "items": {
           "description": "Complete records in source order.",
           "items": {
-            "$ref": "#/$defs/Reply_NciCriterion"
+            "$ref": "#/$defs/Reply_TrialCodedOutcome"
           },
           "type": "array"
         },
@@ -2655,7 +2594,7 @@
       ],
       "type": "object"
     },
-    "Reply_TrialRecords_NciDisease": {
+    "Reply_TrialRecords_TrialCriterion": {
       "description": "Whole-record page retaining collection order.",
       "properties": {
         "continuation": {
@@ -2672,7 +2611,7 @@
         "items": {
           "description": "Complete records in source order.",
           "items": {
-            "$ref": "#/$defs/Reply_NciDisease"
+            "$ref": "#/$defs/Reply_TrialCriterion"
           },
           "type": "array"
         },
@@ -2700,7 +2639,7 @@
       ],
       "type": "object"
     },
-    "Reply_TrialRecords_NciDiseaseRef": {
+    "Reply_TrialRecords_TrialDisease": {
       "description": "Whole-record page retaining collection order.",
       "properties": {
         "continuation": {
@@ -2717,7 +2656,7 @@
         "items": {
           "description": "Complete records in source order.",
           "items": {
-            "$ref": "#/$defs/Reply_NciDiseaseRef"
+            "$ref": "#/$defs/Reply_TrialDisease"
           },
           "type": "array"
         },
@@ -2745,7 +2684,7 @@
       ],
       "type": "object"
     },
-    "Reply_TrialRecords_NciOutcome": {
+    "Reply_TrialRecords_TrialDiseaseRef": {
       "description": "Whole-record page retaining collection order.",
       "properties": {
         "continuation": {
@@ -2762,7 +2701,7 @@
         "items": {
           "description": "Complete records in source order.",
           "items": {
-            "$ref": "#/$defs/Reply_NciOutcome"
+            "$ref": "#/$defs/Reply_TrialDiseaseRef"
           },
           "type": "array"
         },
@@ -2824,6 +2763,15 @@
         " NCI summary, paged by character."
       ]
     },
+    "Reply_TrialSex": {
+      "description": "Sex eligibility category supplied by the trial registry.",
+      "enum": [
+        "ALL",
+        "FEMALE",
+        "MALE"
+      ],
+      "type": "string"
+    },
     "Reply_TrialSiteStatus": {
       "description": "Recruitment status of an individual site in the trial.",
       "enum": [
@@ -2839,6 +2787,52 @@
       ],
       "type": "string"
     },
+    "Reply_TrialSiteSummary": {
+      "description": "One trial site summarized by its published name, place and recruitment status; a listed\nsite is not necessarily enrolling.",
+      "properties": {
+        "city": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_Text"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "City in which the site is located."
+        },
+        "name": {
+          "$ref": "#/$defs/Reply_Text",
+          "description": "Organization name of the site as the registry lists it."
+        },
+        "recruitment_status": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_Text"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Recruitment status the registry reports for this site, without translation."
+        },
+        "state_or_province": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_Text"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "State or province in which the site is located."
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "type": "object"
+    },
     "Reply_TrialSource": {
       "description": "Independent trial providers; results are never folded or used as fallbacks.",
       "enum": [
@@ -2846,6 +2840,114 @@
         "nci"
       ],
       "type": "string"
+    },
+    "Reply_TrialStructuredEligibility": {
+      "description": "Structured eligibility with the registry's numeric age limits; sentinel ages such as\n999 Years stay as published.",
+      "properties": {
+        "criteria": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_Markdown"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Original criteria text without heading interpretation."
+        },
+        "healthy_volunteers": {
+          "description": "Registry healthy volunteer flag.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "maximum_age": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_TrialAgeBound"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Registry maximum age."
+        },
+        "maximum_age_in_years": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_WithUnit_FiniteNumber_Text"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Maximum age the registry converted to years."
+        },
+        "maximum_age_number": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_WithUnit_FiniteNumber_Text"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Maximum age as a number with the registry's unit."
+        },
+        "minimum_age": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_TrialAgeBound"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Registry minimum age."
+        },
+        "minimum_age_in_years": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_WithUnit_FiniteNumber_Text"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Minimum age the registry converted to years."
+        },
+        "minimum_age_number": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_WithUnit_FiniteNumber_Text"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Minimum age as a number with the registry's unit."
+        },
+        "sex": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_TrialSex"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Registry sex restriction."
+        },
+        "unlisted_sex": {
+          "description": "Registry sex value that is not ALL, FEMALE or MALE, kept as published while sex stays\nempty.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
     },
     "Reply_Use": {
       "description": "Reviewed source-use category, without inferring rights in individual records.",
@@ -2883,7 +2985,7 @@
       "type": "object"
     }
   },
-  "$id": "biomcp.nci-trial-cards/12",
+  "$id": "biomcp.nci-trial-cards/13",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "description": "One versioned command response; schema identity comes only from its body type.\nJSON readers ignore unknown fields and unknown growable enum values within a major.",
   "properties": {
@@ -2960,7 +3062,7 @@
       "description": "Answer when available."
     },
     "schema": {
-      "const": "biomcp.nci-trial-cards/12",
+      "const": "biomcp.nci-trial-cards/13",
       "type": "string"
     },
     "sources": {

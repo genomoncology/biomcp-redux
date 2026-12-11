@@ -7,7 +7,7 @@ reader: A developer or agent parsing BioMCP JSON
 sidebar:
   label: biomcp.biomarker-page/5
 kind: reference
-verified: 2026-12-04
+verified: 2026-12-10
 ---
 
 BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp search biomarker`](/reference/commands/search-biomarker/) replies with `schema` set to `biomcp.biomarker-page/5`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
@@ -26,7 +26,7 @@ Local page of a complete bounded source observation.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `items` | list of [Reply_BiomarkerHeader](/reference/schemas/types/#reply_biomarkerheader) | [Native](/concepts/glossary/#native) biomarker headers in source order. Optional. |
+| `items` | list of [Reply_BiomarkerConcept](/reference/schemas/types/#reply_biomarkerconcept) | [Native](/concepts/glossary/#native) biomarker headers in source order. Optional. |
 
 ### Reply_BiomarkerSearch
 

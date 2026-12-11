@@ -208,6 +208,17 @@ impl Problems {
     }
 }
 
+/// Split a published code into a listed value or, when the list lacks it, the unchanged text;
+/// nothing the publisher wrote is dropped.
+pub(crate) fn listed<T: std::str::FromStr>(
+    code: Option<Box<str>>,
+) -> (Option<T>, Option<Box<str>>) {
+    match code.as_deref().map(str::parse::<T>) {
+        Some(Ok(value)) => (Some(value), None),
+        _ => (None, code),
+    }
+}
+
 /// Preserve a typed source identity as neutral problem provenance.
 pub(crate) fn record(value: impl std::fmt::Display) -> Option<biodata::Text> {
     text(&value.to_string()).ok()

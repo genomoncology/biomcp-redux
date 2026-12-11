@@ -85,6 +85,11 @@
       ],
       "type": "object"
     },
+    "Reply_FiniteNumber": {
+      "description": "A finite decimal that JSON can represent without losing its value to null.",
+      "format": "double",
+      "type": "number"
+    },
     "Reply_Incomplete": {
       "description": "One thing a `partial` reply is missing, pointing at the detail already in the reply.",
       "properties": {
@@ -126,8 +131,41 @@
       "type": "object"
     },
     "Reply_Organization": {
-      "description": "One NCI organization search row. Names are not unique; counts cover trials of every status.",
+      "description": "One NCI organization search row and the trial search BioMCP offers for its exact name.",
       "properties": {
+        "address_line_1": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_Text"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "First line of the street address."
+        },
+        "address_line_2": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_Text"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Second line of the street address."
+        },
+        "city": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_Text"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "City in which the organization is located."
+        },
         "contact_email": {
           "anyOf": [
             {
@@ -137,7 +175,7 @@
               "type": "null"
             }
           ],
-          "description": "Published public contact email."
+          "description": "Email address of the public contact."
         },
         "contact_name": {
           "anyOf": [
@@ -148,7 +186,7 @@
               "type": "null"
             }
           ],
-          "description": "Published public contact name."
+          "description": "Name of the public contact, such as Site Public Contact."
         },
         "contact_phone": {
           "anyOf": [
@@ -159,16 +197,71 @@
               "type": "null"
             }
           ],
-          "description": "Published public contact telephone."
+          "description": "Telephone number of the public contact."
+        },
+        "coordinates": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_TrialCoordinates"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Geographic point the registry publishes for the organization."
         },
         "count": {
-          "description": "NCI trial count across all statuses, including closed trials.",
+          "description": "Number of trials the registry lists at this organization, across every trial status,\nclosed trials included.",
           "format": "uint64",
           "minimum": 0,
           "type": [
             "integer",
             "null"
           ]
+        },
+        "country": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_Text"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Country in which the organization is located."
+        },
+        "email": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_Text"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Email address published for the organization."
+        },
+        "family": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_Text"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Organization family or network the registry groups this organization under."
+        },
+        "fax": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_Text"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Fax number published for the organization."
         },
         "name": {
           "anyOf": [
@@ -179,7 +272,7 @@
               "type": "null"
             }
           ],
-          "description": "Exact publisher organization name, never a unique identifier."
+          "description": "Organization name as the registry lists it; several locations may share it."
         },
         "next": {
           "anyOf": [
@@ -192,7 +285,7 @@
           ],
           "description": "Search trials at this exact organization name; names may identify several locations."
         },
-        "org_address_line_1": {
+        "postal_code": {
           "anyOf": [
             {
               "$ref": "#/$defs/Reply_Text"
@@ -201,9 +294,9 @@
               "type": "null"
             }
           ],
-          "description": "First native address line."
+          "description": "Postal or ZIP code of the address."
         },
-        "org_address_line_2": {
+        "state_or_province": {
           "anyOf": [
             {
               "$ref": "#/$defs/Reply_Text"
@@ -212,124 +305,16 @@
               "type": "null"
             }
           ],
-          "description": "Second native address line."
+          "description": "State or province in which the organization is located."
         },
-        "org_city": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Reply_Text"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "Native city."
-        },
-        "org_coordinates": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Reply_OrganizationCoordinates"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "Native geographic coordinates."
-        },
-        "org_country": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Reply_Text"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "Native country."
-        },
-        "org_email": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Reply_Text"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "Published organization email."
-        },
-        "org_family": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Reply_Text"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "Native organization family."
-        },
-        "org_fax": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Reply_Text"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "Published organization fax."
-        },
-        "org_postal_code": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Reply_Text"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "Native postal code."
-        },
-        "org_state_or_province": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Reply_Text"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "Native state or province."
-        },
-        "org_va": {
-          "description": "Native Veterans Affairs marker.",
+        "va": {
+          "description": "Whether the registry marks the organization as a Veterans Affairs site.",
           "type": [
             "boolean",
             "null"
           ]
         }
       },
-      "type": "object"
-    },
-    "Reply_OrganizationCoordinates": {
-      "description": "Geographic point published by NCI, in degrees.",
-      "properties": {
-        "lat": {
-          "description": "Latitude in degrees.",
-          "format": "double",
-          "type": "number"
-        },
-        "lon": {
-          "description": "Longitude in degrees.",
-          "format": "double",
-          "type": "number"
-        }
-      },
-      "required": [
-        "lat",
-        "lon"
-      ],
       "type": "object"
     },
     "Reply_OrganizationPage": {
@@ -1197,6 +1182,24 @@
       "pattern": "^(?![\\s\\S]*[\\x00-\\x1f\\x7f-\\x9f\\u061c\\u200e\\u200f\\u202a-\\u202e\\u2066-\\u2069])",
       "type": "string"
     },
+    "Reply_TrialCoordinates": {
+      "description": "Checked geographic coordinates in degrees; no genomic coordinate type is involved.",
+      "properties": {
+        "latitude": {
+          "$ref": "#/$defs/Reply_FiniteNumber",
+          "description": "Latitude in degrees."
+        },
+        "longitude": {
+          "$ref": "#/$defs/Reply_FiniteNumber",
+          "description": "Longitude in degrees."
+        }
+      },
+      "required": [
+        "latitude",
+        "longitude"
+      ],
+      "type": "object"
+    },
     "Reply_Use": {
       "description": "Reviewed source-use category, without inferring rights in individual records.",
       "enum": [
@@ -1209,7 +1212,7 @@
       "type": "string"
     }
   },
-  "$id": "biomcp.organization-page/5",
+  "$id": "biomcp.organization-page/6",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "description": "One versioned command response; schema identity comes only from its body type.\nJSON readers ignore unknown fields and unknown growable enum values within a major.",
   "properties": {
@@ -1286,7 +1289,7 @@
       "description": "Answer when available."
     },
     "schema": {
-      "const": "biomcp.organization-page/5",
+      "const": "biomcp.organization-page/6",
       "type": "string"
     },
     "sources": {

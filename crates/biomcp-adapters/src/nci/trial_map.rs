@@ -46,7 +46,6 @@ impl From<raw::Trial> for Trial {
             protocol,
             #[cfg(feature = "fetch")]
             nct_id: row.nct_id,
-            brief_summary,
             diseases,
             #[cfg(feature = "fetch")]
             eligibility,
@@ -60,25 +59,25 @@ impl From<raw::Trial> for Trial {
         }
     }
 }
-fn disease(row: raw::Disease, p: &mut Problems) -> biomcp_types::NciDisease {
-    biomcp_types::NciDisease {
+fn disease(row: raw::Disease, p: &mut Problems) -> biodata::TrialDisease {
+    biodata::TrialDisease {
         name: p.source_field("diseases.name", row.name),
-        nci_thesaurus_concept_id: row.nci_thesaurus_concept_id,
-        inclusion_indicator: p.field("diseases.inclusion_indicator", row.inclusion_indicator),
-        is_lead_disease: p.field("diseases.is_lead_disease", row.is_lead_disease),
+        ncit_id: row.nci_thesaurus_concept_id,
+        inclusion: p.field("diseases.inclusion_indicator", row.inclusion_indicator),
+        lead: p.field("diseases.is_lead_disease", row.is_lead_disease),
         kind: p.fields("diseases.type", row.kind),
         parents: p.fields("diseases.parents", row.parents),
         synonyms: p.fields("diseases.synonyms", row.synonyms),
     }
 }
-fn intervention(row: raw::Intervention, p: &mut Problems) -> biomcp_types::NciIntervention {
-    biomcp_types::NciIntervention {
+fn intervention(row: raw::Intervention, p: &mut Problems) -> biodata::TrialInterventionConcept {
+    biodata::TrialInterventionConcept {
         name: p.source_field("arms.interventions.name", row.name),
         description: p.field("arms.interventions.description", row.description),
-        nci_thesaurus_concept_id: row.nci_thesaurus_concept_id,
-        r#type: p.field("arms.interventions.type", row.r#type),
+        ncit_id: row.nci_thesaurus_concept_id,
+        kind: p.field("arms.interventions.type", row.r#type),
         category: p.field("arms.interventions.category", row.category),
-        inclusion_indicator: p.field(
+        inclusion: p.field(
             "arms.interventions.inclusion_indicator",
             row.inclusion_indicator,
         ),
@@ -86,13 +85,42 @@ fn intervention(row: raw::Intervention, p: &mut Problems) -> biomcp_types::NciIn
         synonyms: p.fields("arms.interventions.synonyms", row.synonyms),
     }
 }
+/// NCI's outcome codes and the shared collection each names.
 #[cfg(feature = "fetch")]
-fn outcome(row: raw::Outcome, p: &mut Problems) -> biomcp_types::NciOutcome {
-    biomcp_types::NciOutcome {
-        name: p.field("outcome_measures.name", row.name),
+fn outcome_kind(code: &str) -> Option<biodata::TrialOutcomeKind> {
+    use biodata::TrialOutcomeKind::{Other, Primary, Secondary};
+    match code {
+        "PRIMARY" => Some(Primary),
+        "SECONDARY" => Some(Secondary),
+        "OTHER_PRE_SPECIFIED" => Some(Other),
+        _ => None,
+    }
+}
+/// An outcome whose collection code is missing or new is kept, with NCI's code when published.
+#[cfg(feature = "fetch")]
+fn outcome(row: raw::Outcome, p: &mut Problems) -> biodata::TrialCodedOutcome {
+    let kind_code = p.field("outcome_measures.type_code", row.type_code);
+    biodata::TrialCodedOutcome {
+        kind: kind_code.as_deref().and_then(outcome_kind),
+        kind_code,
+        measure: p.field("outcome_measures.name", row.name),
         description: p.field("outcome_measures.description", row.description),
-        timeframe: p.field("outcome_measures.timeframe", row.timeframe),
-        type_code: p.field("outcome_measures.type_code", row.type_code),
+        time_frame: p.field("outcome_measures.timeframe", row.timeframe),
+    }
+}
+/// A listed arm type fills kind; any other type NCI publishes is kept as unlisted_kind.
+fn arm(
+    name: Option<crate::raw::Field<Box<str>>>,
+    description: Option<crate::raw::Field<Box<str>>>,
+    kind: Option<crate::raw::Field<Box<str>>>,
+    p: &mut Problems,
+) -> biodata::TrialCodedArm {
+    let (kind, unlisted_kind) = crate::mapped::listed(p.field("arms.type", kind));
+    biodata::TrialCodedArm {
+        label: p.field("arms.name", name),
+        kind,
+        unlisted_kind,
+        description: p.field("arms.description", description),
     }
 }
 fn arms(
@@ -106,16 +134,13 @@ fn arms(
             continue;
         };
         let arm_index = index as u32;
+        let interventions = row.interventions;
         result.push(biomcp_types::NciArmRecord::Arm {
             arm_index,
-            data: biomcp_types::NciArm {
-                name: p.field("arms.name", row.name),
-                description: p.field("arms.description", row.description),
-                r#type: p.field("arms.type", row.r#type),
-            },
+            data: arm(row.name, row.description, row.r#type, p),
         });
         for (index, row) in p
-            .field("arms.interventions", row.interventions)
+            .field("arms.interventions", interventions)
             .into_iter()
             .flatten()
             .enumerate()

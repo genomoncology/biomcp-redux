@@ -1,10 +1,53 @@
 {
   "$defs": {
-    "Reply_BiomarkerCard": {
-      "description": "Native terminology card; source criteria remain uninterpreted.",
+    "Reply_BiomarkerConcept": {
+      "description": "A biomarker concept's codes, name, categories and trial count. Codes identify concepts,\nnot unique rows.",
+      "properties": {
+        "codes": {
+          "description": "NCI Thesaurus codes of the concept, in the publisher's order.",
+          "items": {
+            "$ref": "#/$defs/Reply_NcitId"
+          },
+          "type": "array"
+        },
+        "count": {
+          "description": "Number of trials that list the concept, across every trial status.",
+          "format": "uint64",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "name": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_Text"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Concept name as the publisher lists it."
+        },
+        "type": {
+          "description": "Publisher categories of the concept; an empty list is omitted.",
+          "items": {
+            "$ref": "#/$defs/Reply_Text"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "codes"
+      ],
+      "type": "object"
+    },
+    "Reply_BiomarkerConceptDetail": {
+      "description": "A biomarker concept with its synonyms, hierarchy and eligibility uses.",
       "properties": {
         "ancestor_ids": {
-          "description": "Native ancestor codes.",
+          "description": "NCI Thesaurus codes of every ancestor of the concept.",
           "items": {
             "$ref": "#/$defs/Reply_NcitId"
           },
@@ -14,7 +57,7 @@
           ]
         },
         "eligibility_criterion": {
-          "description": "Native eligibility criterion values, exactly as published.",
+          "description": "Inclusion or exclusion uses the publisher records for the concept in trial\neligibility, exactly as published.",
           "items": {
             "$ref": "#/$defs/Reply_Text"
           },
@@ -24,11 +67,11 @@
           ]
         },
         "header": {
-          "$ref": "#/$defs/Reply_BiomarkerHeader",
-          "description": "Native concept identity and count."
+          "$ref": "#/$defs/Reply_BiomarkerConcept",
+          "description": "The concept's codes, name, categories and trial count."
         },
         "parent_ids": {
-          "description": "Native direct parent codes.",
+          "description": "NCI Thesaurus codes of the concept's direct parents.",
           "items": {
             "$ref": "#/$defs/Reply_NcitId"
           },
@@ -38,7 +81,7 @@
           ]
         },
         "synonyms": {
-          "description": "Native synonym values.",
+          "description": "Alternative names the publisher lists for the concept.",
           "items": {
             "$ref": "#/$defs/Reply_Text"
           },
@@ -72,63 +115,20 @@
       ],
       "type": "object"
     },
-    "Reply_BiomarkerHeader": {
-      "description": "One native biomarker header. Codes identify concepts, not unique result rows.",
-      "properties": {
-        "codes": {
-          "description": "Published NCIt codes, in source order.",
-          "items": {
-            "$ref": "#/$defs/Reply_NcitId"
-          },
-          "type": "array"
-        },
-        "count": {
-          "description": "Native NCI trial count across trial statuses.",
-          "format": "uint64",
-          "minimum": 0,
-          "type": [
-            "integer",
-            "null"
-          ]
-        },
-        "name": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Reply_Text"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "Native biomarker concept name."
-        },
-        "type": {
-          "description": "Native type values; an empty source list is omitted.",
-          "items": {
-            "$ref": "#/$defs/Reply_Text"
-          },
-          "type": "array"
-        }
-      },
-      "required": [
-        "codes"
-      ],
-      "type": "object"
-    },
     "Reply_BiomarkerResult": {
       "description": "Exact code result; multiple rows are candidates, never a selected card.",
       "properties": {
         "candidates": {
           "description": "Every native candidate when several rows matched the code.",
           "items": {
-            "$ref": "#/$defs/Reply_BiomarkerCard"
+            "$ref": "#/$defs/Reply_BiomarkerConceptDetail"
           },
           "type": "array"
         },
         "card": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Reply_BiomarkerCard"
+              "$ref": "#/$defs/Reply_BiomarkerConceptDetail"
             },
             {
               "type": "null"

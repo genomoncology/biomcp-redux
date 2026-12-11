@@ -127,16 +127,10 @@ pub use trial_get::{
 };
 
 mod nci_trial;
-pub use nci_trial::{
-    NciDisease, NciDiseaseRef, NciMatchedSite, NciTrial, NciTrialBiomarker, NciTrialCards,
-    NciTrialItem, NciTrialPage,
-};
+pub use nci_trial::{NciTrial, NciTrialCards, NciTrialItem, NciTrialPage};
 
 mod nci_detail;
-pub use nci_detail::{
-    NciArm, NciArmRecord, NciCriterion, NciEligibility, NciEligibilityPage,
-    NciEligibilityStructured, NciIntervention, NciOutcome, NciTextPage, NciTrialSections,
-};
+pub use nci_detail::{NciArmRecord, NciEligibilityPage, NciTextPage, NciTrialSections};
 mod trial_document;
 pub use trial_document::{
     TrialDocumentHit, TrialDocumentReadResult, TrialDocumentResult, TrialDocumentSaveQuery,
@@ -202,20 +196,17 @@ pub use alphagenome_scalar::{AlphaGenomeNonfiniteKind, AlphaGenomeScalar};
 mod civic_vocabulary;
 pub use civic_vocabulary::{CivicKind, CivicSignificance, CivicStatus};
 
-mod nci_phase;
-pub use nci_phase::{NciPhaseFilter, NciTrialPhase};
-
 mod grant;
 pub use grant::{
     GRANT_HINT, Grant, GrantInstitute, GrantInvestigator, GrantOrganization, GrantPage,
 };
 
 mod organization;
-pub use organization::{Organization, OrganizationCoordinates, OrganizationPage};
+pub use organization::{Organization, OrganizationPage};
 
 mod biomarker;
 mod registry;
-pub use biomarker::{BiomarkerCard, BiomarkerHeader, BiomarkerPage, BiomarkerResult};
+pub use biomarker::{BiomarkerPage, BiomarkerResult};
 
 mod usage;
 pub use usage::{UsageArguments, UsageError};

@@ -1,5 +1,5 @@
-//! NCI source fields keep their native names and vocabulary.
-use crate::{NctId, Text, TrialGet, TrialSearch};
+//! NCI trial cards hold BioData trial records; BioMCP adds the site match, previews and paging.
+use crate::{NctId, TrialGet, TrialSearch};
 use serde::{Deserialize, Serialize};
 /// NCI trial card without registry status or phase coercion.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -10,46 +10,18 @@ pub struct NciTrial {
     pub protocol: biodata::TrialProtocol,
     /// First site with an exact case-insensitive organization name, in source order.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub matched_site: Option<NciMatchedSite>,
+    pub matched_site: Option<biodata::TrialSiteSummary>,
     /// Number of sites with that name, without deduplication; present only for facility searches.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub matching_sites: Option<u32>,
     /// Entries with the exact searched biomarker code, preserving source order and native fields.
     #[serde(default, skip_serializing_if = "<[_]>::is_empty")]
-    pub matched_biomarkers: Box<[NciTrialBiomarker]>,
+    pub matched_biomarkers: Box<[biodata::TrialBiomarker]>,
     /// Native short summary, only on exact retrieval.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub summary: Option<crate::NciTextPage>,
     /// Publisher-provided disease concepts in source order.
-    pub diseases: crate::TrialRecords<NciDiseaseRef>,
-}
-/// One NCI disease concept; names never substitute for an NCIt identity.
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
-pub struct NciDisease {
-    /// Source concept name.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub name: Option<Text>,
-    /// Publisher NCIt identity.
-    pub nci_thesaurus_concept_id: biodata::NcitId,
-    /// Publisher coding provenance, without local interpretation.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub inclusion_indicator: Option<Text>,
-    /// Native lead-disease marker.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub is_lead_disease: Option<bool>,
-    /// Original concept categories.
-    #[serde(rename = "type", default)]
-    #[serde(skip_serializing_if = "<[_]>::is_empty")]
-    pub kind: Box<[Text]>,
-    /// Original immediate ancestors.
-    #[serde(default)]
-    #[serde(skip_serializing_if = "<[_]>::is_empty")]
-    pub parents: Box<[Text]>,
-    /// Original alternative labels.
-    #[serde(default)]
-    #[serde(skip_serializing_if = "<[_]>::is_empty")]
-    pub synonyms: Box<[Text]>,
+    pub diseases: crate::TrialRecords<biodata::TrialDiseaseRef>,
 }
 /// NCI search page in native order with native count.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -69,7 +41,7 @@ pub struct NciTrialPage {
     pub attribution: Box<str>,
 }
 impl super::ResponseBody for NciTrialPage {
-    const SCHEMA: &'static str = "biomcp.nci-trial-page/14";
+    const SCHEMA: &'static str = "biomcp.nci-trial-page/15";
     type Query = TrialSearch;
 }
 /// Independent exact NCI answers in caller order.
@@ -83,7 +55,7 @@ pub struct NciTrialCards {
     pub attribution: Box<str>,
 }
 impl super::ResponseBody for NciTrialCards {
-    const SCHEMA: &'static str = "biomcp.nci-trial-cards/12";
+    const SCHEMA: &'static str = "biomcp.nci-trial-cards/13";
     type Query = TrialGet;
 }
 /// An exact NCI card and its source state.
@@ -109,46 +81,4 @@ pub struct NciTrialItem {
     /// Requested sections without proven public-tier support.
     #[serde(default, skip_serializing_if = "<[_]>::is_empty")]
     pub unsupported_sections: Box<[crate::TrialSection]>,
-}
-
-/// Compact source disease reference; the diseases section retains every coding field.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
-pub struct NciDiseaseRef {
-    /// Native source name.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub name: Option<Text>,
-    /// Source NCIt identity.
-    pub nci_thesaurus_concept_id: biodata::NcitId,
-}
-
-/// Compact source site observation; its presence does not establish enrollment.
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
-pub struct NciMatchedSite {
-    /// Published organization name.
-    pub org_name: Text,
-    /// Native city, when provided.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub org_city: Option<Text>,
-    /// Native state or province, when provided.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub org_state_or_province: Option<Text>,
-    /// Native recruitment status, without translation or enrollment inference.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub recruitment_status: Option<Text>,
-}
-
-/// One listed NCI biomarker entry; native values do not establish patient eligibility.
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
-pub struct NciTrialBiomarker {
-    /// Exact source NCIt concept identity.
-    pub nci_thesaurus_concept_id: biodata::NcitId,
-    /// Native criterion, without rewriting or a positivity inference.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub eligibility_criterion: Option<Box<str>>,
-    /// Native inclusion indicator, without interpretation.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub inclusion_indicator: Option<Box<str>>,
 }

@@ -2,7 +2,6 @@
 use crate::native_text::NativeText;
 use crate::raw::Field;
 use biodata::{NcitId, Text};
-use biomcp_fetch::{BadReply, Reply};
 use serde::Deserialize;
 #[derive(Debug, Deserialize)]
 pub(super) struct Page {
@@ -10,15 +9,22 @@ pub(super) struct Page {
     error: Option<serde::de::IgnoredAny>,
     pub data: Vec<Biomarker>,
 }
-impl Reply for Page {
-    fn check(&self) -> Result<(), BadReply> {
-        if self.error.is_some()
-            || self.total != self.data.len() as u64
-            || self.data.iter().any(|row| row.codes.is_empty())
-        {
-            return Err(BadReply);
+impl Page {
+    /// A page is whole when it carries no error, every counted row, and codes on each row.
+    pub(super) fn complete(&self) -> bool {
+        self.error.is_none()
+            && self.total == self.data.len() as u64
+            && self.data.iter().all(|row| !row.codes.is_empty())
+    }
+}
+#[cfg(feature = "fetch")]
+impl biomcp_fetch::Reply for Page {
+    fn check(&self) -> Result<(), biomcp_fetch::BadReply> {
+        if self.complete() {
+            Ok(())
+        } else {
+            Err(biomcp_fetch::BadReply)
         }
-        Ok(())
     }
 }
 #[derive(Debug, Deserialize)]

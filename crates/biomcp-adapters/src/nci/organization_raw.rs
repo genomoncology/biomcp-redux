@@ -1,8 +1,7 @@
 //! Complete native organization observations reject missing totals or cut collections.
 use crate::native_text::NativeText;
 use crate::raw::Field;
-use biodata::Text;
-use biomcp_fetch::{BadReply, Reply};
+use biodata::{FiniteNumber, Text};
 use serde::Deserialize;
 #[derive(Debug, Deserialize)]
 pub(super) struct Page {
@@ -10,12 +9,20 @@ pub(super) struct Page {
     error: Option<serde::de::IgnoredAny>,
     pub data: Vec<Organization>,
 }
-impl Reply for Page {
-    fn check(&self) -> Result<(), BadReply> {
-        if self.error.is_some() || self.total != self.data.len() as u64 {
-            return Err(BadReply);
+impl Page {
+    /// A page is whole when it carries no error and every counted row.
+    pub(super) fn complete(&self) -> bool {
+        self.error.is_none() && self.total == self.data.len() as u64
+    }
+}
+#[cfg(feature = "fetch")]
+impl biomcp_fetch::Reply for Page {
+    fn check(&self) -> Result<(), biomcp_fetch::BadReply> {
+        if self.complete() {
+            Ok(())
+        } else {
+            Err(biomcp_fetch::BadReply)
         }
-        Ok(())
     }
 }
 #[derive(Debug, Deserialize)]
@@ -34,7 +41,11 @@ pub(super) struct Organization {
     pub contact_name: Option<Field<NativeText>>,
     pub contact_phone: Option<Field<Text>>,
     pub contact_email: Option<Field<Text>>,
-    pub org_coordinates:
-        Option<Field<crate::strict_input::Input<biomcp_types::OrganizationCoordinates>>>,
+    pub org_coordinates: Option<Field<crate::strict_input::Input<Coordinates>>>,
     pub org_va: Option<Field<bool>>,
+}
+#[derive(Debug, Deserialize)]
+pub(super) struct Coordinates {
+    pub lat: FiniteNumber,
+    pub lon: FiniteNumber,
 }

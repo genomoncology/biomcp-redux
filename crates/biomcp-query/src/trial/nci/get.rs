@@ -8,7 +8,7 @@ use biomcp_fetch::{CacheError, RequestError};
 use biomcp_types::{
     NciTrialCards, Reason, ReplyData, Request, Source, SourceOutcome, StepKind, TrialGet,
 };
-const SNAPSHOT_NAMESPACE: &str = "nci-trial/2";
+const SNAPSHOT_NAMESPACE: &str = "nci-trial/3";
 
 #[derive(serde::Serialize, serde::Deserialize)]
 pub(super) struct Snapshot {

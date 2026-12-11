@@ -11,12 +11,8 @@ const SECTION_BYTES: usize = 6000;
 /// The length an offset is past, for text; a row list past its end is an empty page (1061).
 pub(super) fn past_text(q: &TrialGet, s: &Snapshot) -> Option<usize> {
     let n = match q.sections().first() {
-        Some(TrialSection::Eligibility) => s
-            .detail
-            .eligibility
-            .as_ref()
-            .map_or(0, |e| e.unstructured.len()),
-        Some(TrialSection::Summary) => s.detail.summary.as_ref().map_or(0, |s| s.chars().count()),
+        Some(TrialSection::Eligibility) => s.detail.criteria.as_ref().map_or(0, |c| c.len()),
+        Some(TrialSection::Summary) => summary_text(s).map_or(0, |s| s.chars().count()),
         Some(TrialSection::Outcomes | TrialSection::Arms | TrialSection::Diseases) => return None,
         _ => 0,
     };
@@ -146,7 +142,7 @@ fn summary(
     pool: Option<&Text>,
     out: &mut Outcome,
 ) -> Section<biomcp_types::NciTextPage> {
-    let Some(text) = s.detail.summary.as_ref() else {
+    let Some(text) = summary_text(s) else {
         return Section::Empty {
             source: Source::Nci,
             record: None,
@@ -196,10 +192,10 @@ fn eligibility(
     pool: Option<&Text>,
     out: &mut Outcome,
 ) -> Result<Section<NciEligibilityPage>, RequestError> {
-    Ok(if let Some(e) = &s.detail.eligibility {
+    Ok(if let Some(criteria) = &s.detail.criteria {
         let records = records(
             q,
-            &e.unstructured,
+            criteria,
             TrialSection::Eligibility,
             s.detail.nct_id,
             pool,
@@ -209,7 +205,7 @@ fn eligibility(
         Section::Data {
             source: Source::Nci,
             data: NciEligibilityPage {
-                structured: e.structured.clone(),
+                structured: s.detail.eligibility.clone(),
                 unstructured: records,
             },
         }
@@ -219,6 +215,15 @@ fn eligibility(
             record: None,
         }
     })
+}
+
+/// The whole brief summary, which the card shows only a preview of.
+fn summary_text(s: &Snapshot) -> Option<&str> {
+    s.detail
+        .protocol
+        .brief_summary
+        .as_ref()
+        .map(biodata::Markdown::as_str)
 }
 
 fn omitted(q: &TrialGet, id: biodata::NctId, out: &mut Outcome) -> Box<[TrialSection]> {

@@ -43,7 +43,7 @@
     "route": "/reference/commands/search-organization/",
     "description": "Search clinical research organizations.",
     "schemas": [
-      "biomcp.organization-page/5"
+      "biomcp.organization-page/6"
     ]
   },
   {
@@ -532,7 +532,7 @@
     "route": "/reference/commands/search-trial/",
     "description": "Finds clinical trials with the filters the selected registry supports.",
     "schemas": [
-      "biomcp.nci-trial-page/14",
+      "biomcp.nci-trial-page/15",
       "biomcp.trial-page/18"
     ]
   },
@@ -542,7 +542,7 @@
     "route": "/reference/commands/get-trial/",
     "description": "Reads clinical trials by registry ID and optionally returns sections such as eligibility or locations.",
     "schemas": [
-      "biomcp.nci-trial-cards/12",
+      "biomcp.nci-trial-cards/13",
       "biomcp.trial-cards/14"
     ]
   },
@@ -805,8 +805,8 @@
       "biomcp.grant-page/1",
       "biomcp.gwas-page/9",
       "biomcp.gwas-study-page/2",
-      "biomcp.nci-trial-page/14",
-      "biomcp.organization-page/5",
+      "biomcp.nci-trial-page/15",
+      "biomcp.organization-page/6",
       "biomcp.pathway-page/9",
       "biomcp.pgx-discovery/1",
       "biomcp.pgx-page/7",
@@ -883,7 +883,7 @@
       "biomcp.gwas-loci/5",
       "biomcp.gwas-page/9",
       "biomcp.gwas-study/7",
-      "biomcp.nci-trial-cards/12",
+      "biomcp.nci-trial-cards/13",
       "biomcp.pathway-card/11",
       "biomcp.pgx-annotation/6",
       "biomcp.pgx-annotations/6",

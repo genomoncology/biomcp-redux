@@ -9,9 +9,7 @@ use crate::{CtgovStudyType, CtgovTrialStatus, GeneInput, NctId, PartialDate, Tex
 pub use biomarker::NciBiomarkerUse;
 pub use capability::TrialFilter;
 pub use country::near as country_near;
-pub use filters::{
-    NciStatusFilter, PhaseFilter, SponsorRole, SponsorType, TrialPhaseFilter, TrialStatusFilter,
-};
+pub use filters::{PhaseFilter, SponsorRole, SponsorType, TrialPhaseFilter, TrialStatusFilter};
 use serde::{Deserialize, Serialize};
 const MAX_ALTERNATIVES: usize = 5;
 /// Search ClinicalTrials.gov or keyed NCI with native counts. NCI --facility matches exact organization names; a listed site is not necessarily enrolling.
@@ -383,14 +381,14 @@ impl TrialSearch {
         }
     }
     /// Exact NCI status selected by the caller.
-    pub fn nci_status(&self) -> Option<NciStatusFilter> {
+    pub fn nci_status(&self) -> Option<biodata::NciTrialStatus> {
         match self.0.status.as_ref()? {
             TrialStatusFilter::Nci(value) => Some(*value),
             TrialStatusFilter::Registry(_) => None,
         }
     }
     /// Exact NCI phase selected by the caller.
-    pub fn nci_phase(&self) -> Option<crate::NciPhaseFilter> {
+    pub fn nci_phase(&self) -> Option<biodata::NciTrialPhase> {
         match self.0.phase.as_ref()? {
             TrialPhaseFilter::Nci(value) => Some(*value),
             TrialPhaseFilter::Registry(_) => None,

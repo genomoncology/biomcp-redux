@@ -2,7 +2,8 @@
 use biodata::NcitId;
 use biomcp_fetch::{Arg, BadReply, Endpoint, Freshness, Leg, RequestError};
 use biomcp_fetch::{Input, Read};
-use biomcp_types::{BiomarkerCard, BiomarkerSearch};
+use biodata::BiomarkerConceptDetail;
+use biomcp_types::BiomarkerSearch;
 /// Maximum complete biomarker observation before a typed narrowing refusal.
 pub const MAX_BYTES: u64 = 1024 * 1024;
 const SEARCH: Endpoint = super::SPEC
@@ -13,7 +14,7 @@ const SEARCH: Endpoint = super::SPEC
 pub fn search(
     leg: &Leg<'_>,
     q: &BiomarkerSearch,
-) -> Result<crate::Mapped<Vec<BiomarkerCard>>, RequestError> {
+) -> Result<crate::Mapped<Vec<BiomarkerConceptDetail>>, RequestError> {
     let args: Vec<_> = q
         .name()
         .map(|name| ("name", Arg::Text(name.as_str())))
@@ -29,7 +30,7 @@ pub fn search(
     .map(super::biomarker_map::page)
 }
 /// Search exact native codes; reject unrelated identities before cache admission.
-pub fn get(leg: &Leg<'_>, id: &NcitId) -> Result<crate::Mapped<Vec<BiomarkerCard>>, RequestError> {
+pub fn get(leg: &Leg<'_>, id: &NcitId) -> Result<crate::Mapped<Vec<BiomarkerConceptDetail>>, RequestError> {
     let code = id.to_string();
     leg.call(
         &SEARCH,

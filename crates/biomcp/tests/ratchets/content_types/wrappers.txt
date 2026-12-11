@@ -158,6 +158,7 @@ crates/biomcp-adapters/src/native_text.rs::NativeText | adapter-result | seeded:
 crates/biomcp-adapters/src/native_window.rs::NativeWindow | adapter-result | seeded: an adapter result or an exposed decode row
 crates/biomcp-adapters/src/nci/mod.rs::Detail | adapter-result | seeded: an adapter result or an exposed decode row
 crates/biomcp-adapters/src/nci/mod.rs::Page | adapter-result | seeded: an adapter result or an exposed decode row
+crates/biomcp-adapters/src/nci/mod.rs::Page.received | rows BioMCP counted on the received page before it refused malformed identities; NCI states no such number
 crates/biomcp-adapters/src/nci/mod.rs::Trial | adapter-result | seeded: an adapter result or an exposed decode row
 crates/biomcp-adapters/src/ols/ancestors.rs::Ancestors | adapter-result | seeded: an adapter result or an exposed decode row
 crates/biomcp-adapters/src/ols/descendants.rs::DescendantLookup | adapter-result | seeded: an adapter result or an exposed decode row
@@ -831,13 +832,20 @@ crates/biomcp-types/src/response/key.rs::RegisteredKeys | local | seeded: local 
 crates/biomcp-types/src/response/key.rs::SwitchableSource | local | seeded: local store, keys, health, help, schema catalog, PDF text
 crates/biomcp-types/src/response/key.rs::SwitchableSources | local | seeded: local store, keys, health, help, schema catalog, PDF text
 crates/biomcp-types/src/response/nci_detail.rs::NciArmRecord | section-holder | seeded: reply card, page, section or computed aggregate
+crates/biomcp-types/src/response/nci_detail.rs::NciArmRecord.Arm.arm_index | the position BioMCP gives each arm from the source order, so intervention records can name their arm
+crates/biomcp-types/src/response/nci_detail.rs::NciArmRecord.Intervention.arm_index | the position of the parent arm, which BioMCP assigns from the source order
 crates/biomcp-types/src/response/nci_detail.rs::NciEligibilityPage | section-holder | seeded: reply card, page, section or computed aggregate
 crates/biomcp-types/src/response/nci_detail.rs::NciTextPage | text-window | a window over text BioMCP read, with offsets
+crates/biomcp-types/src/response/nci_detail.rs::NciTextPage.total_characters | the length BioMCP counted over the whole summary for its own text window
 crates/biomcp-types/src/response/nci_detail.rs::NciTrialSections | section-holder | seeded: reply card, page, section or computed aggregate
 crates/biomcp-types/src/response/nci_trial.rs::NciTrial | section-holder | seeded: reply card, page, section or computed aggregate
+crates/biomcp-types/src/response/nci_trial.rs::NciTrial.matching_sites | the number of sites BioMCP found with the searched name; NCI states no such count
 crates/biomcp-types/src/response/nci_trial.rs::NciTrialCards | section-holder | seeded: reply card, page, section or computed aggregate
+crates/biomcp-types/src/response/nci_trial.rs::NciTrialCards.attribution | BioMCP's fixed attribution and terms notice for the source, not a publisher value
 crates/biomcp-types/src/response/nci_trial.rs::NciTrialItem | section-holder | seeded: reply card, page, section or computed aggregate
 crates/biomcp-types/src/response/nci_trial.rs::NciTrialPage | section-holder | seeded: reply card, page, section or computed aggregate
+crates/biomcp-types/src/response/nci_trial.rs::NciTrialPage.attribution | BioMCP's fixed attribution and terms notice for the source, not a publisher value
+crates/biomcp-types/src/response/organization.rs::Organization | section-holder | holds BioData's organization record and the trial search BioMCP offers for its exact name
 crates/biomcp-types/src/response/organization.rs::OrganizationPage | section-holder | seeded: reply card, page, section or computed aggregate
 crates/biomcp-types/src/response/packet.rs::ReplyData | envelope | seeded: envelope, status, problem, next step, source identity, timestamps, paging
 crates/biomcp-types/src/response/page.rs::PageInfo | paging | seeded: envelope, status, problem, next step, source identity, timestamps, paging

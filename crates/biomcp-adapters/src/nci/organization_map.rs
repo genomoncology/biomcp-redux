@@ -1,8 +1,9 @@
 //! Map published organization details with rejected fields disclosed once.
-use super::organization_raw::Page;
+use super::organization_raw::{Organization, Page};
 use crate::{Mapped, mapped::Problems};
-use biomcp_types::{Organization, Source};
-pub(super) fn page(raw: Page) -> Mapped<Vec<Organization>> {
+use biodata::{TrialCoordinates, TrialOrganization};
+use biomcp_types::Source;
+pub(super) fn page(raw: Page) -> Mapped<Vec<TrialOrganization>> {
     let mut problems = Vec::new();
     let value = raw
         .data
@@ -16,77 +17,36 @@ pub(super) fn page(raw: Page) -> Mapped<Vec<Organization>> {
     }
 }
 
-fn organization(
-    row: super::organization_raw::Organization,
-    problems: &mut Vec<biomcp_types::Problem>,
-) -> Organization {
+fn organization(row: Organization, problems: &mut Vec<biomcp_types::Problem>) -> TrialOrganization {
     let mut p = Problems {
         source: Source::Nci,
         record: None,
         list: Vec::new(),
     };
-    let value = Organization {
-        next: None,
+    let value = TrialOrganization {
         name: p.source_field("name", row.name),
         count: p.field("count", row.count),
-        org_city: p.optional(
-            "org_city",
-            row.org_city.map(|v| v.value().map(Into::into).ok_or(())),
-        ),
-        org_state_or_province: p.optional(
-            "org_state_or_province",
-            row.org_state_or_province
-                .map(|v| v.value().map(Into::into).ok_or(())),
-        ),
-        org_country: p.optional(
-            "org_country",
-            row.org_country.map(|v| v.value().map(Into::into).ok_or(())),
-        ),
-        org_address_line_1: p.optional(
-            "org_address_line_1",
-            row.org_address_line_1
-                .map(|v| v.value().map(Into::into).ok_or(())),
-        ),
-        org_address_line_2: p.optional(
-            "org_address_line_2",
-            row.org_address_line_2
-                .map(|v| v.value().map(Into::into).ok_or(())),
-        ),
-        org_postal_code: p.optional(
-            "org_postal_code",
-            row.org_postal_code.map(|v| v.value().ok_or(())),
-        ),
-        org_family: p.optional(
-            "org_family",
-            row.org_family.map(|v| v.value().map(Into::into).ok_or(())),
-        ),
-        org_email: p.optional("org_email", row.org_email.map(|v| v.value().ok_or(()))),
-        org_fax: p.optional("org_fax", row.org_fax.map(|v| v.value().ok_or(()))),
-        contact_name: p.optional(
-            "contact_name",
-            row.contact_name
-                .map(|v| v.value().map(Into::into).ok_or(())),
-        ),
-        contact_phone: p.optional(
-            "contact_phone",
-            row.contact_phone.map(|v| v.value().ok_or(())),
-        ),
-        contact_email: p.optional(
-            "contact_email",
-            row.contact_email.map(|v| v.value().ok_or(())),
-        ),
-        org_coordinates: p.optional(
+        city: p.source_field("org_city", row.org_city),
+        state_or_province: p.source_field("org_state_or_province", row.org_state_or_province),
+        country: p.source_field("org_country", row.org_country),
+        address_line_1: p.source_field("org_address_line_1", row.org_address_line_1),
+        address_line_2: p.source_field("org_address_line_2", row.org_address_line_2),
+        postal_code: p.field("org_postal_code", row.org_postal_code),
+        family: p.source_field("org_family", row.org_family),
+        email: p.field("org_email", row.org_email),
+        fax: p.field("org_fax", row.org_fax),
+        contact_name: p.source_field("contact_name", row.contact_name),
+        contact_phone: p.field("contact_phone", row.contact_phone),
+        contact_email: p.field("contact_email", row.contact_email),
+        coordinates: p.optional(
             "org_coordinates",
             row.org_coordinates.map(|v| {
                 v.value()
-                    .map(|v| v.0)
-                    .filter(|v| {
-                        (-90.0..=90.0).contains(&v.lat) && (-180.0..=180.0).contains(&v.lon)
-                    })
                     .ok_or(())
+                    .and_then(|v| TrialCoordinates::new(v.0.lat, v.0.lon).map_err(|_| ()))
             }),
         ),
-        org_va: p.optional("org_va", row.org_va.map(|v| v.value().ok_or(()))),
+        va: p.optional("org_va", row.org_va.map(|v| v.value().ok_or(()))),
     };
     problems.extend(p.list);
     value

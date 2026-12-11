@@ -1,8 +1,9 @@
 //! Preserve native biomarker values with rejected optional fields disclosed.
 use super::biomarker_raw::Page;
 use crate::{Mapped, mapped::Problems};
-use biomcp_types::{BiomarkerCard, BiomarkerHeader, Source};
-pub(super) fn page(raw: Page) -> Mapped<Vec<BiomarkerCard>> {
+use biodata::{BiomarkerConcept, BiomarkerConceptDetail};
+use biomcp_types::Source;
+pub(super) fn page(raw: Page) -> Mapped<Vec<BiomarkerConceptDetail>> {
     let mut problems = Vec::new();
     let value = raw
         .data
@@ -13,11 +14,11 @@ pub(super) fn page(raw: Page) -> Mapped<Vec<BiomarkerCard>> {
                 record: None,
                 list: Vec::new(),
             };
-            let value = BiomarkerCard {
-                header: BiomarkerHeader {
+            let value = BiomarkerConceptDetail {
+                header: BiomarkerConcept {
                     codes: row.codes,
                     name: p.source_field("name", row.name),
-                    r#type: p.fields("type", row.r#type),
+                    kind: p.fields("type", row.r#type),
                     count: p.field("count", row.count),
                 },
                 synonyms: p

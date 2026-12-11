@@ -1,8 +1,7 @@
 //! Public response values retain native source fields and distinguish data from failure.
 use biodata::Text;
-use biomcp_types::{
-    ClinGenValidity, CosmicRecord, NciDiseaseRef, Reason, Section, Source, SourceRecord,
-};
+use biodata::TrialDiseaseRef;
+use biomcp_types::{ClinGenValidity, CosmicRecord, Reason, Section, Source, SourceRecord};
 use serde_json::json;
 #[test]
 fn source_updates_keep_dates_and_timestamp_precision_distinct() {
@@ -213,10 +212,10 @@ fn response_identifiers_use_their_publisher_grammar() {
         "classification":"source classification", "classification_date":"2025-01-01",
         "expert_panel":"source panel", "report_url":"https://example.org/report"
     });
-    let ncit = json!({"name":"source name", "nci_thesaurus_concept_id":"C3224"});
+    let ncit = json!({"name":"source name", "ncit_id":"C3224"});
     assert!(serde_json::from_value::<CosmicRecord>(cosmic.clone()).is_ok());
     assert!(serde_json::from_value::<ClinGenValidity>(mondo.clone()).is_ok());
-    assert!(serde_json::from_value::<NciDiseaseRef>(ncit.clone()).is_ok());
+    assert!(serde_json::from_value::<TrialDiseaseRef>(ncit.clone()).is_ok());
     for bad in ["unrecognized", "COSM0", "COSM0476"] {
         let mut value = cosmic.clone();
         value["cosmic_id"] = json!(bad);
@@ -235,9 +234,9 @@ fn response_identifiers_use_their_publisher_grammar() {
     }
     for bad in ["unrecognized", "MONDO:0000001", "Cbad"] {
         let mut value = ncit.clone();
-        value["nci_thesaurus_concept_id"] = json!(bad);
+        value["ncit_id"] = json!(bad);
         assert!(
-            serde_json::from_value::<NciDiseaseRef>(value).is_err(),
+            serde_json::from_value::<TrialDiseaseRef>(value).is_err(),
             "accepted {bad}"
         );
     }
@@ -246,7 +245,7 @@ fn response_identifiers_use_their_publisher_grammar() {
 #[test]
 fn native_vocabulary_members_keep_exact_publisher_values() -> Result<(), serde_json::Error> {
     use biodata::CellLineSex;
-    use biomcp_types::{CivicKind, CivicSignificance, CivicStatus, NciTrialPhase};
+    use biomcp_types::{CivicKind, CivicSignificance, CivicStatus};
     assert!(matches!(
         serde_json::from_value::<CellLineSex>(json!("Female"))?,
         CellLineSex::Female
@@ -263,15 +262,6 @@ fn native_vocabulary_members_keep_exact_publisher_values() -> Result<(), serde_j
         serde_json::from_value::<CivicSignificance>(json!("RESISTANCE"))?,
         CivicSignificance::Resistance
     ));
-    assert!(matches!(
-        serde_json::from_value::<NciTrialPhase>(json!("I_II"))?,
-        NciTrialPhase::Phase1And2
-    ));
-    for original in [" new value ", "female", "PHASE1", ""] {
-        let phase = serde_json::from_value::<NciTrialPhase>(json!(original))?;
-        assert!(phase.is_unknown());
-        assert_eq!(serde_json::to_value(phase)?, json!(original));
-    }
     Ok(())
 }
 

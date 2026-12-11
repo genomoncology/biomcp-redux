@@ -63,9 +63,8 @@ pub use query::{
     protein_query_forms,
 };
 pub use query::{
-    NciBiomarkerUse, NciStatusFilter, TrialFilter, TrialPhaseFilter, TrialSearch, TrialSource,
-    TrialStatusFilter, VariantSpellings, codon_split, exact_terms, is_criteria_group,
-    variant_terms,
+    NciBiomarkerUse, TrialFilter, TrialPhaseFilter, TrialSearch, TrialSource, TrialStatusFilter,
+    VariantSpellings, codon_split, exact_terms, is_criteria_group, variant_terms,
 };
 pub use query::{
     NormalizationSource, VariantGet, VariantGetEcho, VariantNormalize, VariantResolver,
@@ -131,14 +130,8 @@ pub use response::{
     OncokbCard, OncokbGeneType, OncokbTranscript, RegisteredKey, RegisteredKeys, StoreClean,
     SwitchableSource, SwitchableSources, SyncQuery, SyncResult,
 };
-pub use response::{
-    NciArm, NciArmRecord, NciCriterion, NciEligibility, NciEligibilityPage,
-    NciEligibilityStructured, NciIntervention, NciOutcome, NciTextPage, NciTrialSections,
-};
-pub use response::{
-    NciDisease, NciDiseaseRef, NciMatchedSite, NciTrial, NciTrialBiomarker, NciTrialCards,
-    NciTrialItem, NciTrialPage,
-};
+pub use response::{NciArmRecord, NciEligibilityPage, NciTextPage, NciTrialSections};
+pub use response::{NciTrial, NciTrialCards, NciTrialItem, NciTrialPage};
 pub use response::{
     NormalizationField, NormalizationMessage, NormalizationResult, TranscriptFit,
     VariantNormalization,
@@ -304,15 +297,13 @@ pub use response::{AlphaGenomeNonfiniteKind, AlphaGenomeScalar};
 
 pub use response::{CivicKind, CivicSignificance, CivicStatus};
 
-pub use response::{NciPhaseFilter, NciTrialPhase};
-
 pub use response::{
     GRANT_HINT, Grant, GrantInstitute, GrantInvestigator, GrantOrganization, GrantPage,
 };
-pub use response::{Organization, OrganizationCoordinates, OrganizationPage};
+pub use response::{Organization, OrganizationPage};
 
 pub use query::{BiomarkerGet, BiomarkerSearch, BiomarkerSource};
-pub use response::{BiomarkerCard, BiomarkerHeader, BiomarkerPage, BiomarkerResult};
+pub use response::{BiomarkerPage, BiomarkerResult};
 
 pub use response::{UsageArguments, UsageError};
 

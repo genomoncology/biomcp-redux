@@ -1,7 +1,7 @@
 //! Preserve exact-code biomarker entries and disclose independent-filter mismatches.
 use crate::{Mapped, mapped::Problems, raw::Field};
 use biodata::{NcitId, Text};
-use biomcp_types::{NciBiomarkerUse, NciTrial, NciTrialBiomarker, Source};
+use biomcp_types::{NciBiomarkerUse, NciTrial, Source};
 use serde::Deserialize;
 #[derive(Debug, Deserialize)]
 pub(super) struct Biomarker {
@@ -35,13 +35,13 @@ impl super::Trial {
             if &id != code {
                 continue;
             }
-            entries.push(NciTrialBiomarker {
-                nci_thesaurus_concept_id: id,
+            entries.push(biodata::TrialBiomarker {
+                ncit_id: id,
                 eligibility_criterion: p.required_checked_native_text(
                     "biomarkers.eligibility_criterion",
                     row.eligibility_criterion,
                 ),
-                inclusion_indicator: p.required_checked_native_text(
+                inclusion: p.required_checked_native_text(
                     "biomarkers.inclusion_indicator",
                     row.inclusion_indicator,
                 ),

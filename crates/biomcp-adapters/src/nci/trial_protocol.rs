@@ -4,19 +4,20 @@ use crate::{
     registry::records::{RecordKind, record_url},
 };
 use biodata::{Identifier, Markdown, TrialIdentifier, TrialProtocol};
-use biomcp_types::{NciArmRecord, NciDisease, Problem, ProblemCode, Source};
+use biomcp_types::{NciArmRecord, Problem, ProblemCode, Source};
 
 pub(super) fn protocol(
     row: &mut super::trial_raw::Trial,
     problems: &mut Problems,
-    diseases: &[NciDisease],
+    diseases: &[biodata::TrialDisease],
     arms: &[NciArmRecord],
     summary: Option<&str>,
 ) -> TrialProtocol {
     let phase = problems.field("phase", row.phase.take());
+    // A phase outside NCI's published list is kept as sent and named as unknown.
     if phase
         .as_ref()
-        .is_some_and(biomcp_types::NciTrialPhase::is_unknown)
+        .is_some_and(|phase| phase.as_str().parse::<biodata::NciTrialPhase>().is_err())
     {
         problems.list.push(Problem {
             source: Source::Nci,

@@ -30,7 +30,7 @@ impl crate::nci_search::Query for BiomarkerSearch {
 }
 fn page(
     q: &BiomarkerSearch,
-    saved: snapshot::Saved<biomcp_types::BiomarkerCard>,
+    saved: snapshot::Saved<biodata::BiomarkerConceptDetail>,
     pool: Option<biodata::Text>,
     out: &mut Outcome,
 ) {

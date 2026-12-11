@@ -1,9 +1,10 @@
 //! Turn one saved source reply into its BioData record and print it as JSON.
 //!
-//! Usage: `biodata-convert-example SOURCE FILE`, where SOURCE is one of `ctgov`, `nci`, `faers`,
-//! `hpa`, `maude`, `mydisease`, `ols`, `orphadata`, `pubmed`, `gtr`, `fda-pma`, `fda-510k`,
-//! `fda-device-recall`, `fda-cdx`, `gwas`, `gnomad` or `vaers`, and FILE holds the source's reply
-//! body (for `gtr`, the decompressed test-version report).
+//! Usage: `biodata-convert-example SOURCE FILE`, where SOURCE is one of `ctgov`, `nci`,
+//! `nci-organizations`, `nci-biomarkers`, `faers`, `hpa`, `maude`, `mydisease`, `ols`,
+//! `orphadata`, `pubmed`, `gtr`, `fda-pma`, `fda-510k`, `fda-device-recall`, `fda-cdx`, `gwas`,
+//! `gnomad` or `vaers`, and FILE holds the source's reply body (for `gtr`, the decompressed
+//! test-version report).
 use biomcp_adapters::{
     ConvertError, ctgov, faers, fda_510k, fda_cdx, fda_device_recall, fda_pma, gnomad, gtr, gwas,
     hpa, maude, mydisease, nci, ols, orphadata, pubmed, vaers,
@@ -20,6 +21,8 @@ fn convert(source: &str, reply: &[u8]) -> Result<serde_json::Value, String> {
     match source {
         "ctgov" => json(ctgov::to_trial(reply)),
         "nci" => json(nci::to_trial(reply)),
+        "nci-organizations" => json(nci::to_organizations(reply)),
+        "nci-biomarkers" => json(nci::to_biomarkers(reply)),
         "faers" => json(faers::to_report(reply)),
         "hpa" => json(hpa::to_expression(reply)),
         "maude" => json(maude::to_reports(reply)),
