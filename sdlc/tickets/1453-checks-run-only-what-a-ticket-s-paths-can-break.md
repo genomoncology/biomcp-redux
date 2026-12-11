@@ -21,3 +21,7 @@ Ian, 2026-12-10, through Jarvis (`skills/project-manager.md`, "Throughput across
 ## Proof
 
 - Proof: the map file and its reader with tests; a timed fast check on a docs-only change, an adapter-only change and a shared-type change, before and after; a deliberately broken adapter change still fails its mapped check; the fast check.
+
+## Added 2026-12-11
+
+Any change under `site/`, or to text the site generates pages from (source cautions, help, reply schemas), runs `make site-build` in the fast check. Landing gate m5:584 failed because 1465 edited `site/src/data/source-cautions.md`, its fast check never ran site-build, and the generated openFDA page went stale; the 1470 backstop failure was the same class.
