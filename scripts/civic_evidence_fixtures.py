@@ -70,6 +70,11 @@ def main():
     no_direction = row(9)
     no_direction['evidenceDirection'] = 'NA'
     put('A', 3, None, [no_direction], 1)
+    nameless = row(10)
+    nameless['therapies'] = [{'id': therapy['id']}]
+    nameless['disease'] = {'doid': nameless['disease']['doid']}
+    record('drug/civic-nameless-therapy', drug_request('A'),
+           {'data': {'therapy': therapy, 'evidenceItems': connection([nameless], 1)}})
     folder = ROOT / 'tests/replies/drug/civic-assertion-status/civic'
     assertion = json.loads(next(p for p in folder.glob('0929*.json')).read_text())
     query = ('query($id:Int!,$after:String){therapy(id:$id){id name link} '

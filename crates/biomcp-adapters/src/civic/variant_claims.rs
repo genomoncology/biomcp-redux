@@ -197,13 +197,32 @@ fn build(mut row: Claim, subject: Option<&VariantRef>, cx: &mut Problems) -> Opt
     row.native.attribution.record = Some(id.clone());
     row.native.attribution.url = Some(url.clone());
     let direction = vocabulary(&mut row, cx);
+    // The statement states an unnamed therapy by its CIViC ID; the reply still names the gap.
+    if row
+        .native
+        .therapies
+        .iter()
+        .any(|therapy| therapy.label.is_none())
+    {
+        cx.required::<()>("therapies.name", None);
+    }
+    // The statement states an unnamed disease by its DOID; the reply still names the gap.
+    if row
+        .native
+        .condition
+        .as_ref()
+        .is_some_and(|condition| condition.label.is_none() && condition.id.is_some())
+    {
+        cx.required::<()>("disease.name", None);
+    }
     let statement = if row.context_bad {
         None
     } else {
         cx.required("molecularProfile.subject", subject)
             .zip(direction)
             .and_then(|(subject, direction)| {
-                cx.required("statement", statement::common(&row, subject, direction))
+                let statement = statement::common(&row, subject, direction, cx);
+                cx.required("statement", statement)
             })
     };
     Some(MappedClaim {

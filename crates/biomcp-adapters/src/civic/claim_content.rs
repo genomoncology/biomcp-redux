@@ -32,7 +32,8 @@ pub(super) fn therapies(
                 Some(if raw::id(id) { Ok(id) } else { Err(()) }),
             )
         });
-        let label = cx.required_source_field("therapies.name", row.name);
+        // variant_claims::build names a missing name without unmapping the claim.
+        let label = cx.source_field("therapies.name", row.name);
         if let Some(id) = id
             && let Some(id) = cx.optional("therapies.id", Some(id.to_string().parse()))
         {

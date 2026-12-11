@@ -1,11 +1,13 @@
 use super::{Claim, vocab};
-use biodata::{Concept, Direction, Statement, VariantRef};
+use crate::mapped::Problems;
+use biodata::{Concept, Curie, Direction, Statement, Text, VariantRef};
 use biomcp_types::CivicCommonStatement;
 
 pub(super) fn common(
     row: &Claim,
     subject: &VariantRef,
     direction: Direction,
+    cx: &mut Problems,
 ) -> Option<CivicCommonStatement> {
     let kind = row.kind.as_ref()?;
     let significance = row.significance.as_ref()?;
@@ -19,26 +21,54 @@ pub(super) fn common(
     claim.direction = Some(direction);
     claim.strength = row.native.strength.clone();
     claim.condition = row.native.condition.as_ref().and_then(|condition| {
-        condition.label.clone().map(|label| Concept {
-            id: condition.id.clone(),
-            label,
-        })
+        concept(
+            condition.id.clone(),
+            condition.label.as_ref(),
+            "disease.doid",
+            cx,
+        )
     });
+    // A therapy that is neither named nor identified leaves the claim native, never dropped.
     claim.therapies = row
         .native
         .therapies
         .iter()
-        .filter_map(|therapy| {
-            therapy
-                .label
-                .clone()
-                .map(|label| Concept { id: None, label })
+        .map(|therapy| match (&therapy.label, &therapy.id) {
+            (Some(label), _) => Some(Concept {
+                id: None,
+                label: label.clone(),
+            }),
+            (None, Some(id)) => {
+                let curie = format!("civic.tid:{}", id.id).parse::<Curie>();
+                concept(
+                    cx.optional("therapies.id", Some(curie)),
+                    None,
+                    "therapies.id",
+                    cx,
+                )
+            }
+            (None, None) => None,
         })
-        .collect();
+        .collect::<Option<_>>()?;
     claim.allele_origin = row.native.allele_origin.clone();
     claim.citations = row.native.citations.clone();
     Some(CivicCommonStatement {
         claim,
         therapy_interaction_type: row.interaction.clone(),
     })
+}
+
+/// A concept the source identifies but leaves unnamed is stated by its identifier.
+fn concept(
+    id: Option<Curie>,
+    label: Option<&Text>,
+    field: &str,
+    cx: &mut Problems,
+) -> Option<Concept> {
+    let label = match (label, &id) {
+        (Some(label), _) => label.clone(),
+        (None, Some(id)) => cx.optional(field, Some(Text::new(id.as_str())))?,
+        (None, None) => return None,
+    };
+    Some(Concept { id, label })
 }
