@@ -3,6 +3,10 @@
 The case target discovers YAML files as named tests. `--cases DIR` selects an
 external case directory. Cargo filters and `--list` retain those relative names.
 Each case shares one isolated environment across its steps.
+A case whose every step replays saved replies (no offline, hosted or HTTP step and no
+`cache_acquired`) may run in an environment an earlier case used. Its case cache is always
+new, and an environment is reused only when it holds nothing but the empty home and cache
+folders and the configuration the next case overwrites.
 An explicit name filter that selects no tests exits nonzero and names the filter on stderr.
 
 `scripts.trials.run_selected` selects exact names from an existing executable's
