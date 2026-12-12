@@ -31,4 +31,5 @@ Pins BioData `bfb4c3f9ba7177b37c3c34a85959973c92bcccaa` (biodata-public/0056, wh
 - `NciTextPage.text` holds `biodata::NciTrialText`, both for the trial page's summary window and the NCI card's summary.
 - `OncokbVariantRecord::Text.text` holds `biodata::OncokbText`.
 - All four are BioData's transparent text values over `Box<str>`, so empty and whitespace-only text is kept as before and each serializes as the same bare string.
+- The pinned BioData gives `SupplementFile` an optional `url` (for D3); the JATS supplement reader sets it to none, so supplement replies are unchanged.
 - Site family rules: `document-text` joins the shared keys (FDA PMA, Drugs@FDA and trial documents use it); the article rule gains `supplement-cell-text` and `supplement-url`, which the pinned BioData holds for D3. No `wrappers.txt` line is added.
