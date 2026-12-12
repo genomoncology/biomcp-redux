@@ -9,6 +9,7 @@ Read-only study, 2026-12-12, of core `origin/main` at `3672d73f6` ("Family M's r
 - **The 708 `seeded:` reasons on wrapper type lines stay.** The ratchet allows them on type lines, and they are not pending entries. "Zero allow-list entries" means the pending lists are empty and deleted.
 - **One BioData ticket carries every BioData half of C2 to C5**, so BioData lands once and core re-pins once.
 - **C1 splits the remaining pending lines into one list per ticket (C2 to C5)**, so the four core tickets land in one batch without editing the same lines.
+- **`EvidenceParagraph.markdown` is a publisher value (C1 review).** It holds a verbatim slice of the article paragraph's Markdown (`biomcp-query/src/article/evidence/text.rs`, `paragraphs`), so it is the publisher's text even though BioMCP picks the slice. It moves from C1 to C5; C1 moves 119 (a) lines plus `ArticleResolution.Resolved.card`, and C5 clears 16 lines. Any other field holding a slice of publisher text is treated the same way.
 
 ## Summary
 
@@ -114,15 +115,16 @@ The tickets: five closing tickets (C1 to C5), then the plan's Z-1, Z-2 and Z-3. 
   - `CurationLookup::Expanded.root` holds the BioData disease identifier type.
   - `NativeText` is `pub(crate)`. Its module is private (`biomcp-adapters/src/lib.rs:27`), so it becomes an exempt row; if the compiler refuses because an exported type names it, one `wrappers.txt` line says it is BioData `Text`.
   - The 7 normalization fields are settled by the PM decision below.
+  - `EvidenceParagraph.markdown` holds a BioData value for a slice of an article paragraph's text, flattened so the key stays `markdown` (added in C1's review).
 - **PM decision to record before starting (the (d) question):** is a normalizer's answer content or a trace? The answer is the normalized and corrected HGVS, the mapping rows and VariantValidator's transcript fits. Content would mean a BioData `variant` record. A trace of how BioMCP resolved the caller's notation is what plan section 1 says ("`NormalizationResult`, `NormalizationField`, `NormalizationMessage`, `TranscriptFit` ...: name-resolution traces").
   - I recommend content: the values are the service's statements about a variant, and the fields are already BioData `SourceText`. That needs a new BioData record such as `variant::HgvsNormalization` (normalized, corrected, the resolved description, mapping and version rows, transcript fits), flattened so JSON is unchanged.
   - If the PM keeps plan section 1's ruling, the 7 lines go to `wrappers.txt` as `name-resolution` with that reason, and C5 shrinks.
   - The message category and code, and the two totals, are (a) either way and leave in C1.
-- **BioData half:** the author-list record in `article` or `author` (names as `Text`, the same type BioData's own `Article.authors` uses by default); `variant::HgvsNormalization` if the PM decides for content.
-- **Starts from:** `adapters/sheet/mod.rs`, `pmc_oa/supplement.rs`, `biomcp-query/src/article/supplement/page.rs` and `page/fragments.rs`; `author/response.rs`, `pubmed/map.rs:130`; `response/variant_normalize.rs`, `mutalyzer/mod.rs`, `variantvalidator/`; `response/variant_query.rs`; `adapters/curation.rs`; `adapters/native_text.rs`.
+- **BioData half:** the author-list record in `article` or `author` (names as `Text`, the same type BioData's own `Article.authors` uses by default); `variant::HgvsNormalization` if the PM decides for content; a paragraph-text value beside BioData's `ArticleParagraph` for `EvidenceParagraph.markdown`.
+- **Starts from:** `adapters/sheet/mod.rs`, `pmc_oa/supplement.rs`, `biomcp-query/src/article/supplement/page.rs` and `page/fragments.rs`; `author/response.rs`, `pubmed/map.rs:130`; `response/variant_normalize.rs`, `mutalyzer/mod.rs`, `variantvalidator/`; `response/variant_query.rs`; `adapters/curation.rs`; `adapters/native_text.rs`; `response/article/evidence.rs` and `biomcp-query/src/article/evidence/text.rs`.
 - **Keeps:** the common keeps; supplement page and fragment output byte for byte.
 - **Proof:** the common proof; the article supplement, author and `variant normalize` cases.
-- **Lines:** 15 in `z_closing`.
+- **Lines:** 16 in `z_closing` (15 here plus `EvidenceParagraph.markdown`, moved from C1).
 
 ### Z-1 (core). Close the guard and correct the records. Size S, unchanged from the plan.
 
@@ -264,7 +266,7 @@ Each line gives the entry (crate shortened to `types/` or `adapters/`, path unde
 - `types/response/article/evidence.rs::EvidenceContext.character_offset` — **(a)** C1 — Offset BioMCP computes: text window.
 - `types/response/article/evidence.rs::EvidenceContext.position` — **(a)** C1 — Position BioMCP computes: text window.
 - `types/response/article/evidence.rs::EvidenceParagraph.character_offset` — **(a)** C1 — Offset: text window.
-- `types/response/article/evidence.rs::EvidenceParagraph.markdown` — **(a)** C1 — A verbatim window of a paragraph BioMCP read (plan section 1 lists `EvidenceParagraph` as a text window); only the name keeps it off the word list.
+- `types/response/article/evidence.rs::EvidenceParagraph.markdown` — **(b)** C5 — A verbatim slice of the paragraph's Markdown as the article states it: the publisher's text, though BioMCP picks the slice. Hold a BioData value for paragraph text (BioData's `ArticleParagraph` already holds the whole paragraph's `markdown`), flattened so the key stays `markdown`. Classed (a) at first; reclassed in C1's review.
 - `types/response/article/evidence.rs::EvidenceParagraph.part` — **(a)** C1 — Outline position: text window.
 - `types/response/article/evidence.rs::EvidenceParagraph.position` — **(a)** C1 — Position: text window.
 - `types/response/article_cards.rs::ArticleResolution.Resolved.card` — **(c)** C1 — Mis-flag: the scan reads the `Text` in `Article<Capped<Text>>`, which is BioData's own author type (`biodata::Article<A = Box<[Text]>>`) under BioMCP's cap. One wrappers.txt line saying so; no code.
