@@ -269,6 +269,7 @@ dependencies = [
  "quick-xml",
  "serde",
  "url",
+ "zstd",
 ]
 
 [[package]]
@@ -301,7 +302,6 @@ dependencies = [
  "tonic",
  "ureq",
  "url",
- "zstd",
 ]
 
 [[package]]

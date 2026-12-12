@@ -8,9 +8,10 @@ const LAYERS: &[(&str, &[&str])] = &[
     ("biodata", &["serde", "winnow", "schemars"]),
     ("biomcp-types", &["biodata", "serde", "schemars"]),
     // url (with its pinned ASCII-only IDNA backend) checks publisher links in both builds (1484).
+    // zstd moved here from the fetch crate with the bounded tensor decoding (1478).
     (
         "biomcp-decode",
-        &["quick-xml", "serde", "url", "idna_adapter"],
+        &["quick-xml", "serde", "url", "idna_adapter", "zstd"],
     ),
     (
         "biomcp-fetch",
@@ -31,7 +32,6 @@ const LAYERS: &[(&str, &[&str])] = &[
             "tokio-rustls",
             "base64",
             "prost",
-            "zstd",
             "httpdate",
             "tempfile",
             "rusqlite",

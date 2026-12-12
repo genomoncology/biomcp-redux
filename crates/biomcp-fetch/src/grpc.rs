@@ -1,6 +1,15 @@
 //! Execute bounded streaming RPCs with checked admission and recording.
-pub(super) const FRAME_BYTES: usize = tonic::codec::HEADER_SIZE;
-mod bounds;
+pub(super) use biomcp_decode::grpc::FRAME_BYTES;
+pub use biomcp_decode::grpc::{CodecError, Limits};
+// The shared bounds name these transport constants without linking the transport.
+const _: () = assert!(
+    FRAME_BYTES == tonic::codec::HEADER_SIZE,
+    "the shared frame header is tonic's"
+);
+const _: () = assert!(
+    biomcp_decode::grpc::MAX_QUEUED_CALLS == tokio::sync::Semaphore::MAX_PERMITS,
+    "the shared queue ceiling is the semaphore's"
+);
 mod checked;
 mod persistence;
 pub(crate) mod spool;
@@ -15,28 +24,6 @@ mod rpc_call;
 mod worker;
 pub use rpc::GrpcEndpoint;
 pub(crate) use worker::Worker;
-mod decompress;
-pub use decompress::decompress;
-
-pub use bounds::Limits;
-
-/// A codec failure never contains provider bytes or metadata.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum CodecError {
-    /// The supplied bounds cannot describe a finite supported allocation.
-    Limits,
-    /// The message violates the schema, ordering or configured resource bounds.
-    BadReply,
-}
-impl std::fmt::Display for CodecError {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.write_str(match self {
-            Self::Limits => "grpc.limits",
-            Self::BadReply => "grpc.bad_reply",
-        })
-    }
-}
-impl std::error::Error for CodecError {}
 
 #[cfg(test)]
 #[path = "../tests/grpc_worker/shutdown.rs"]

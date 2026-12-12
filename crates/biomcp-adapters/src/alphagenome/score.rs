@@ -1,9 +1,10 @@
 //! Encode the ruled ScoreVariant request without exposing provider protobuf types.
 use super::{Limits, proto};
 use super::{ScoreEnvelope, request_variant};
-use biomcp_fetch::{BadReply, InputError};
+use biomcp_decode::BadReply;
 use prost::Message;
 
+#[cfg(feature = "fetch")]
 /// Publisher scoring method.
 pub(super) const SCORE_VARIANT: &str =
     "/google.gdm.gdmscience.alphagenome.v1main.DnaModelService/ScoreVariant";
@@ -21,23 +22,36 @@ pub struct ScoreRequest {
 impl ScoreRequest {
     /// Preserve the source-resolved allele and the ruled interval construction.
     /// No organism, interval, scorer or checkpoint selector is exposed.
+    #[cfg(feature = "fetch")]
     pub fn human_legacy(
         build: biodata::Build,
         chromosome: biodata::Chromosome,
         position: i64,
         reference: &str,
         alternate: &str,
-    ) -> Result<Self, InputError> {
+    ) -> Result<Self, biomcp_fetch::InputError> {
+        Self::checked(build, chromosome, position, reference, alternate)
+            .ok_or(biomcp_fetch::InputError::Path)
+    }
+    /// The one request construction, shared by live scoring and the public conversion, which
+    /// rebuilds a saved request to confirm BioMCP sent it.
+    pub(super) fn checked(
+        build: biodata::Build,
+        chromosome: biodata::Chromosome,
+        position: i64,
+        reference: &str,
+        alternate: &str,
+    ) -> Option<Self> {
         // This integration has no verified mitochondrial chromosome/interval contract.
         // Do not invent chrMT/chrM normalization or make a publisher support claim.
         if chromosome.number() == 25 {
-            return Err(InputError::Path);
+            return None;
         }
         let chromosome = format!("chr{}", chromosome.name());
         let variant = request_variant::checked(build, &chromosome, position, reference, alternate)?;
-        let center = position.checked_sub(1).ok_or(InputError::Path)?;
+        let center = position.checked_sub(1)?;
         let start = center.saturating_sub(INTERVAL_HALF).max(0);
-        let mut end = center.checked_add(INTERVAL_HALF).ok_or(InputError::Path)?;
+        let mut end = center.checked_add(INTERVAL_HALF)?;
         if start == 0 {
             end = end.max(INTERVAL_HALF * 2);
         }
@@ -56,7 +70,7 @@ impl ScoreRequest {
             merge_stranded_gene_tracks: false,
         };
         let bytes = request.encode_to_vec();
-        Ok(Self {
+        Some(Self {
             build,
             request,
             bytes,

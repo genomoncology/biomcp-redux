@@ -1,5 +1,5 @@
 //! Admit complete scorer groups by request ordinal without inventing native scorer labels.
-use super::{Limits, StreamDecoder, TensorStream, proto};
+use super::{Limits, TensorStream, proto};
 use super::{
     envelope_budget::EnvelopeBudget,
     score_metadata,
@@ -176,19 +176,16 @@ impl ScoreEnvelope {
 pub(super) const fn headroom(measured: usize) -> usize {
     (measured * 115).div_ceil(100)
 }
-impl StreamDecoder for ScoreEnvelope {
-    type Reply = ScoreReply;
-    fn message(&mut self, bytes: &[u8]) -> Result<(), BadReply> {
+// The live transport and the public conversion drive the same two steps.
+impl ScoreEnvelope {
+    pub(super) fn admit(&mut self, bytes: &[u8]) -> Result<(), BadReply> {
         let result = self.read(bytes);
         if result.is_err() {
             self.failure.get_or_insert(Reason::BadReply);
         }
         result
     }
-    fn message_failure(&self) -> Reason {
-        self.failure.unwrap_or(Reason::BadReply)
-    }
-    fn finish(self) -> Result<ScoreReply, BadReply> {
+    pub(super) fn reply(self) -> Result<ScoreReply, BadReply> {
         if self.failure.is_some() || self.active.is_some() || self.complete != self.expected {
             return Err(BadReply);
         }
@@ -199,5 +196,18 @@ impl StreamDecoder for ScoreEnvelope {
             groups: self.groups,
             problems: self.problems,
         })
+    }
+}
+#[cfg(feature = "fetch")]
+impl biomcp_fetch::grpc::StreamDecoder for ScoreEnvelope {
+    type Reply = ScoreReply;
+    fn message(&mut self, bytes: &[u8]) -> Result<(), BadReply> {
+        self.admit(bytes)
+    }
+    fn message_failure(&self) -> Reason {
+        self.failure.unwrap_or(Reason::BadReply)
+    }
+    fn finish(self) -> Result<ScoreReply, BadReply> {
+        self.reply()
     }
 }

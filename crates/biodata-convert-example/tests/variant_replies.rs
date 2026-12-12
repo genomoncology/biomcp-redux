@@ -308,3 +308,183 @@ fn erepo_summary_becomes_expert_panel_assertions() {
         "a failed reply is not a record"
     );
 }
+
+/// A synthetic AlphaGenome scoring exchange, written field by field from the provider's message
+/// types, since AlphaGenome replies are licensed and none is saved in the repository.
+mod alphagenome_stream {
+    const POSITION: u64 = 140_753_336;
+    const BRAF: &[u8] = b"ENSG00000157764";
+    const MET: &[u8] = b"ENSG00000105976";
+    /// One zstd frame (single segment, one raw block) holding the float32 2.0.
+    const ZSTD_TWO: &[u8] = &[
+        0x28, 0xb5, 0x2f, 0xfd, 0x20, 0x04, 0x21, 0x00, 0x00, 0x00, 0x00, 0x00, 0x40,
+    ];
+
+    fn number(tag: u8, mut value: u64) -> Vec<u8> {
+        let mut bytes = vec![tag << 3];
+        while value > 127 {
+            bytes.push((value as u8 & 127) | 128);
+            value >>= 7;
+        }
+        bytes.push(value as u8);
+        bytes
+    }
+    fn field(tag: u8, data: &[u8]) -> Vec<u8> {
+        let mut bytes = number(tag, data.len() as u64);
+        if let Some(first) = bytes.first_mut() {
+            *first |= 2;
+        }
+        bytes.extend(data);
+        bytes
+    }
+    fn variant(position: u64) -> Vec<u8> {
+        let fields = [
+            field(1, b"chr7"),
+            number(2, position),
+            field(3, b"A"),
+            field(4, b"T"),
+        ];
+        fields.concat()
+    }
+    /// The ScoreVariantRequest BioMCP sends for chr7:140753336 A>T, with `scorers` of its three.
+    pub(super) fn request(scorers: usize) -> Vec<u8> {
+        let interval = [
+            field(1, b"chr7"),
+            number(2, POSITION - 1 - 262_144),
+            number(3, POSITION - 1 + 262_144),
+            number(4, 3),
+        ];
+        let center = [number(1, 501), number(2, 1), number(3, 3)].concat();
+        let scorers = [
+            field(2, &number(1, 4)),
+            field(3, &number(2, 7)),
+            field(1, &center),
+        ]
+        .into_iter()
+        .take(scorers)
+        .map(|scorer| field(4, &scorer));
+        [
+            vec![field(1, &interval.concat()), field(2, &variant(POSITION))],
+            vec![number(3, 9606)],
+            scorers.collect(),
+        ]
+        .concat()
+        .concat()
+    }
+    /// One scorer group: its float32 tensor descriptor with track and gene metadata, then the
+    /// chunk holding `data`, compressed when `zstd` is set.
+    fn group(
+        position: u64,
+        shape: [u8; 3],
+        genes: &[&[u8]],
+        data: &[u8],
+        zstd: bool,
+    ) -> [Vec<u8>; 2] {
+        let tensor = [field(1, &shape), number(2, 2), number(4, 1)].concat();
+        let track = [field(1, b"synthetic RNA-seq track"), number(2, 1)].concat();
+        let mut metadata = [field(1, &variant(position)), field(2, &track)].concat();
+        for gene in genes {
+            metadata.extend(field(3, &[field(1, gene), field(3, b"SYNTHETIC")].concat()));
+        }
+        // ScoreVariantOutput holds VariantData: the tensor, then its metadata.
+        let output = field(1, &[field(1, &tensor), field(2, &metadata)].concat());
+        let chunk = if zstd {
+            [field(1, ZSTD_TWO), number(2, 1)].concat()
+        } else {
+            field(1, data)
+        };
+        [field(1, &output), field(2, &chunk)]
+    }
+    /// gRPC's framing: a zero flag byte and a four-byte big-endian length before each message.
+    pub(super) fn body(messages: &[Vec<u8>]) -> Vec<u8> {
+        let mut body = Vec::new();
+        for message in messages {
+            body.push(0);
+            body.extend((message.len() as u32).to_be_bytes());
+            body.extend(message);
+        }
+        body
+    }
+    /// A complete reply for the request: two gene rows, one gene row, and one nongene aggregate.
+    pub(super) fn reply(first_position: u64) -> Vec<Vec<u8>> {
+        let rows = [0.5f32, -1.25].map(f32::to_le_bytes).concat();
+        [
+            group(first_position, [1, 2, 1], &[BRAF, MET], &rows, false),
+            group(POSITION, [1, 1, 1], &[BRAF], &f32::NAN.to_le_bytes(), false),
+            group(POSITION, [1, 1, 1], &[], &[], true),
+        ]
+        .concat()
+    }
+    pub(super) const SAME: u64 = POSITION;
+    pub(super) const OTHER: u64 = POSITION + 1;
+}
+
+#[test]
+fn alphagenome_scoring_stream_becomes_values_read_against_its_request() {
+    use alphagenome_stream::{OTHER, SAME, body, reply, request};
+    let to_values = biomcp_adapters::alphagenome::to_values;
+    let values = record(to_values(&request(3), &body(&reply(SAME))).unwrap()).unwrap();
+    let scorers = values.as_array().expect("one list per requested scorer");
+    assert_eq!(scorers.len(), 3, "{values:#}");
+    let rows = &values[0];
+    assert_eq!(rows[0]["tensor_index"], json!([0, 0, 0]), "{values:#}");
+    assert_eq!(rows[0]["value"], json!(0.5), "{values:#}");
+    assert_eq!(rows[0]["gene"]["gene_id"], "ENSG00000157764", "{values:#}");
+    assert_eq!(
+        rows[0]["track"]["name"], "synthetic RNA-seq track",
+        "{values:#}"
+    );
+    assert_eq!(
+        rows[1]["tensor_index"],
+        json!([0, 1, 0]),
+        "row-major: {values:#}"
+    );
+    assert_eq!(rows[1]["value"], json!(-1.25), "{values:#}");
+    assert_eq!(rows[1]["gene"]["gene_id"], "ENSG00000105976", "{values:#}");
+    assert_eq!(
+        values[1][0]["value"],
+        json!({"kind": "nan"}),
+        "a nonfinite score is named, never null: {values:#}"
+    );
+    assert_eq!(
+        values[2][0]["value"],
+        json!(2.0),
+        "a zstd chunk expands: {values:#}"
+    );
+    assert!(
+        values[2][0].get("gene").is_none(),
+        "an aggregate row is about no one gene: {values:#}"
+    );
+
+    let other = record(to_values(&request(3), &body(&reply(OTHER))).unwrap()).unwrap();
+    assert_eq!(
+        other[0],
+        json!([]),
+        "a group naming another variant gives no value: {other:#}"
+    );
+    assert_eq!(other[1].as_array().map(Vec::len), Some(1), "{other:#}");
+
+    let complete = body(&reply(SAME));
+    let mut compressed = complete.clone();
+    compressed[0] = 1;
+    for (why, request, reply) in [
+        (
+            "a request BioMCP would not send",
+            request(2),
+            complete.clone(),
+        ),
+        (
+            "a truncated stream",
+            request(3),
+            complete[..complete.len() - 1].to_vec(),
+        ),
+        (
+            "a missing scorer group",
+            request(3),
+            body(&reply(SAME)[..4]),
+        ),
+        ("a compressed message", request(3), compressed),
+    ] {
+        assert!(to_values(&request, &reply).is_err(), "{why} is refused");
+    }
+}

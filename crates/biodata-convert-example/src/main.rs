@@ -1,6 +1,6 @@
 //! Turn one saved source reply into its BioData record and print it as JSON.
 //!
-//! Usage: `biodata-convert-example SOURCE FILE [TERMS]`, where SOURCE is one of `cbioportal`,
+//! Usage: `biodata-convert-example SOURCE FILE [TERMS | REQUEST]`, where SOURCE is one of `cbioportal`,
 //! `cellosaurus`, `chembl`, `ctgov`, `ctgov-results`, `nci`, `nci-organizations`, `nci-biomarkers`,
 //! `faers`, `hpa`, `maude`, `mydisease`, `nih-reporter`, `ols`, `orphadata`, `pubmed`, `reactome`,
 //! `seer`, `string-db`, `gtr`, `fda-pma`, `fda-510k`, `fda-device-recall`, `fda-cdx`,
@@ -13,6 +13,9 @@
 //! article's JATS XML; for the ClinGen, GenCC and HGNC sources, the whole downloaded file; for
 //! `wikipathways`, one of its two JSON catalogs). For `monarch`, TERMS names the HP terms the
 //! similarity search asked about, comma-separated and in the request's order.
+//!
+//! SOURCE may also be `alphagenome`, whose reply decodes only against its request: FILE holds the
+//! gRPC response body and the third argument names the file holding the request BioMCP sent.
 use biomcp_adapters::{
     ConvertError, cbioportal, cellosaurus, chembl, civic, clingen, clinvar, ctgov, erepo, faers,
     fda_510k, fda_cdx, fda_device_recall, fda_pma, gencc, gnomad, gtr, gwas, hgnc, hotspots, hpa,
@@ -70,6 +73,13 @@ fn phenotype(
     })
 }
 
+/// AlphaGenome's scoring reply, read against the saved request the third argument names.
+fn alphagenome(reply: &[u8], request: Option<&str>) -> Result<serde_json::Value, String> {
+    let path = request.ok_or("this source needs the file holding the request")?;
+    let request = std::fs::read(path).map_err(|error| format!("{path}: {error}"))?;
+    json(biomcp_adapters::alphagenome::to_values(&request, reply))
+}
+
 fn convert(source: &str, reply: &[u8], terms: Option<&str>) -> Result<serde_json::Value, String> {
     if let Some(record) = gene_section(source, reply).or_else(|| phenotype(source, reply, terms)) {
         return record;
@@ -118,6 +128,7 @@ fn convert(source: &str, reply: &[u8], terms: Option<&str>) -> Result<serde_json
         "myvariant-transcripts" => json(myvariant::to_transcripts(reply)),
         "clinvar" => json(clinvar::to_assertions(reply)),
         "erepo" => json(erepo::to_assertions(reply)),
+        "alphagenome" => alphagenome(reply, terms),
         other => Err(format!("unknown source {other}")),
     }
 }
@@ -130,7 +141,7 @@ fn main() -> ExitCode {
         _ => {
             let _ = writeln!(
                 std::io::stderr(),
-                "usage: biodata-convert-example SOURCE FILE [TERMS]"
+                "usage: biodata-convert-example SOURCE FILE [TERMS | REQUEST]"
             );
             return ExitCode::FAILURE;
         }

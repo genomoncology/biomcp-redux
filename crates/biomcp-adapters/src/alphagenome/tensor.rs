@@ -172,7 +172,7 @@ impl TensorStream {
         if chunk.compression_type == 0 {
             extend(active, &chunk.data)?;
         } else if chunk.compression_type == 1 {
-            biomcp_fetch::grpc::decompress(&chunk.data, self.limits.zstd_window_log, |bytes| {
+            biomcp_decode::grpc::decompress(&chunk.data, self.limits.zstd_window_log, |bytes| {
                 extend(active, bytes)
             })?;
         } else {

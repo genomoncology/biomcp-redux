@@ -11,6 +11,8 @@ idna_adapter.workspace = true
 quick-xml.workspace = true
 serde.workspace = true
 url.workspace = true
+# Bounded tensor chunk expansion, shared by the fetch layer and the conversions.
+zstd = { version = "=0.14.3", default-features = false }
 
 [lints]
 workspace = true

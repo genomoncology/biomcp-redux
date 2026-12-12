@@ -37,8 +37,7 @@ mod source_text;
 mod text_parts;
 mod xml_element;
 
-#[cfg(feature = "fetch")]
-/// Restricted AlphaGenome prediction service.
+/// Restricted AlphaGenome prediction service; without the fetch layer, only its conversion.
 pub mod alphagenome;
 #[cfg(feature = "fetch")]
 mod bundle_mapping;
