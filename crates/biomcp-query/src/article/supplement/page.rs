@@ -52,7 +52,7 @@ pub(super) fn select(
         && (sheets.len() > 1 && query.sheet().is_none()
             || query
                 .sheet()
-                .is_some_and(|name| !sheets.iter().any(|s| s.sheet.name == *name)))
+                .is_some_and(|name| !sheets.iter().any(|s| s.name() == Some(name))))
     {
         return Ok(false);
     }
@@ -121,21 +121,17 @@ fn context_steps(
     rows: &[SheetRow],
     out: &mut Outcome,
 ) {
-    for sheet in sheets.iter().filter(|sheet| {
-        rows.iter().any(|row| {
-            row.row
-                .sheet
-                .as_ref()
-                .is_some_and(|name| *name == sheet.sheet.name)
-        })
-    }) {
+    for (sheet, name) in sheets
+        .iter()
+        .filter_map(|sheet| Some((sheet, sheet.name()?)))
+        .filter(|(_, name)| rows.iter().any(|row| row.row.sheet.as_ref() == Some(*name)))
+    {
         out.next.push(crate::next::Step::run(
             StepKind::Section,
             &super::super::next::text_sources(query.input()),
-            Request::ArticleSupplement(query.first_rows(
-                sheet.sheet.name.clone(),
-                sheet.rows.last().map_or(1, |row| row.row),
-            )),
+            Request::ArticleSupplement(
+                query.first_rows(name.clone(), sheet.rows.last().map_or(1, |row| row.row)),
+            ),
             false,
         ));
     }
@@ -148,7 +144,7 @@ fn collect(
     page: &mut Page,
 ) -> Result<(), Reason> {
     for sheet in sheets {
-        if query.sheet().is_some_and(|v| *v != sheet.sheet.name) {
+        if query.sheet().is_some_and(|v| sheet.name() != Some(v)) {
             continue;
         }
         let empty_first_row = SupplementSheetRow {
@@ -161,7 +157,7 @@ fn collect(
             .first()
             .filter(|row| row.row == 1)
             .unwrap_or(&empty_first_row);
-        let name = &sheet.sheet.name;
+        let name = sheet.name();
         for row in &sheet.rows {
             if page.end.expired() {
                 return Err(Reason::DeadlineExceeded);
@@ -187,15 +183,27 @@ fn overview(
     content: &mut SupplementContent,
     out: &mut Outcome,
 ) {
-    content.sheets = Some(sheets.iter().map(|s| s.sheet.clone()).collect());
-    if let Some(first) = sheets.first() {
+    content.sheets = Some(sheets.iter().filter_map(|s| s.sheet.clone()).collect());
+    // A sheet the file leaves unnamed is still searched; the overview cannot list it by name.
+    for (index, sheet) in sheets.iter().enumerate() {
+        if sheet.sheet.is_none() {
+            out.problems.push(biomcp_types::Problem {
+                source: biomcp_types::Source::PmcOa,
+                record: None,
+                field: format!("sheets.{index}.name").into(),
+                code: biomcp_types::ProblemCode::ValueUnknown,
+            });
+        }
+    }
+    if let Some(first) = sheets.first()
+        && let Some(name) = first.name()
+    {
         out.next.push(crate::next::Step::run(
             StepKind::Page,
             &super::super::next::text_sources(query.input()),
-            Request::ArticleSupplement(query.first_rows(
-                first.sheet.name.clone(),
-                first.rows.last().map_or(1, |r| r.row),
-            )),
+            Request::ArticleSupplement(
+                query.first_rows(name.clone(), first.rows.last().map_or(1, |r| r.row)),
+            ),
             false,
         ));
     }

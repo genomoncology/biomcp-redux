@@ -17,7 +17,7 @@ pub(super) fn matches(row: &SheetRow, needles: &[String]) -> bool {
 }
 pub(super) fn push(
     out: &mut Page,
-    sheet: &Text,
+    sheet: Option<&Text>,
     row: &SupplementSheetRow,
     first_row: &SupplementSheetRow,
     needles: &[String],
@@ -25,7 +25,7 @@ pub(super) fn push(
 ) -> Result<(), Reason> {
     let simple = SheetRow {
         row: SupplementSheetRow {
-            sheet: Some(sheet.clone()),
+            sheet: sheet.cloned(),
             ..row.clone()
         },
         first_row: first_row.clone(),
@@ -45,7 +45,7 @@ pub(super) fn push(
                 let hit = !is_first_row && contains(&chunk, needles);
                 if matching.is_none_or(|v| v == hit) {
                     out.push(SheetRow {
-                        row: bare(Some(sheet.clone()), row.row),
+                        row: bare(sheet.cloned(), row.row),
                         first_row: bare(None, first_row.row),
                         fragment: Some(CellFragment {
                             first_row: is_first_row,

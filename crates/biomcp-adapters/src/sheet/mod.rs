@@ -12,16 +12,19 @@ struct Draft {
 /// One sheet as the file states it: its name and last row number, and its populated rows.
 #[derive(Debug)]
 pub struct Sheet {
-    /// The sheet's name and its last one-based row number.
-    pub sheet: biodata::SupplementSheet,
+    /// The sheet's name and its last one-based row number; absent when the file names the sheet
+    /// with no text, whose rows are still read.
+    pub sheet: Option<biodata::SupplementSheet>,
     /// Populated rows in file order, each with its own number and cells; `sheet` is absent.
     pub rows: Vec<biodata::SupplementSheetRow>,
 }
 impl Sheet {
-    /// The file's sheet; control characters in its name become visible escapes, and a sheet
-    /// with an empty name makes the file a bad reply.
-    fn stated(name: &str, drafts: Vec<Draft>) -> Result<Self, Reason> {
-        let name = biodata::Text::from_source(name).map_err(|_| Reason::BadReply)?;
+    /// The sheet's name, when the file gives it one.
+    pub fn name(&self) -> Option<&biodata::Text> {
+        self.sheet.as_ref().map(|sheet| &sheet.name)
+    }
+    /// The file's sheet with every row; control characters in its name become visible escapes.
+    fn stated(name: &str, drafts: Vec<Draft>) -> Self {
         let rows: Vec<_> = drafts
             .into_iter()
             .map(|draft| biodata::SupplementSheetRow {
@@ -35,10 +38,12 @@ impl Sheet {
             })
             .collect();
         let last = rows.last().map_or(0, |row| row.row);
-        Ok(Self {
-            sheet: biodata::SupplementSheet { name, rows: last },
-            rows,
-        })
+        let sheet = match biodata::Text::from_source(name) {
+            Ok(name) => Some(biodata::SupplementSheet { name, rows: last }),
+            // An empty name: the sheet is kept without one, and its reader says so.
+            Err(_) => None,
+        };
+        Self { sheet, rows }
     }
 }
 struct Limits {
@@ -79,7 +84,7 @@ pub fn read(
                     cells: vec![line.to_owned()],
                 });
             }
-            Ok(vec![Sheet::stated("text", rows)?])
+            Ok(vec![Sheet::stated("text", rows)])
         }
         _ => Err(Reason::Unsupported),
     }
@@ -115,5 +120,5 @@ fn delimited(
             cells: record.iter().map(str::to_owned).collect(),
         });
     }
-    Ok(vec![Sheet::stated("text", rows)?])
+    Ok(vec![Sheet::stated("text", rows)])
 }
