@@ -308,6 +308,43 @@ class Stages(unittest.TestCase):
                           'cases', 'changed-tool-proofs', 'changed-library-tests', 'changed-schema-release-check',
                           'site-build'])
 
+    def test_a_ratchet_list_edit_runs_the_ratchets_and_the_docs_check(self):
+        # The fifteen paths 1479 changed; its landing gate ran everything for one line of wrappers.txt (1483).
+        paths = ['crates/biomcp-adapters/src/faers/mod.rs', 'crates/biomcp-adapters/src/faers/pages.rs',
+                 'crates/biomcp-adapters/src/faers/search.rs', 'crates/biomcp-adapters/src/faers/suspect.rs',
+                 'crates/biomcp-adapters/src/maude/search.rs', 'crates/biomcp-query/src/adverse_event.rs',
+                 'crates/biomcp-query/src/adverse_event/oversize.rs', 'crates/biomcp-types/src/adverse_event/query.rs',
+                 'crates/biomcp/tests/ratchets/content_types/wrappers.txt', 'crates/biomcp/tests/runner/faers_search.rs',
+                 'crates/biomcp/tests/runner/faers_search/oversize.rs', 'crates/biomcp/tests/runner/faers_search/pages.rs',
+                 'sdlc/tickets/1479-faers-suspect-search-reads-large-candidate-reports-in-pages.md',
+                 'site/src/content/docs/sources/faers.mdx', 'site/src/data/source-cautions.md']
+        stages, filters = quiet(check_paths.select, paths)
+        self.assertEqual(stages, {*RULES['groups']['rust'], 'cases', 'site-build', 'docs-tests'})
+        self.assertIn('/adverse-event/', filters)
+        self.assertEqual(filters[-1], check_paths.PROTOCOL)
+        for other in ('/article/', '/drug/', '/gene/', '/pathway/', '/protein/', '/study/', '/trial/', '/variant/'):
+            self.assertNotIn(other, filters)
+        self.assertEqual([stage for stage, _ in landing_gate.chosen(LANDING, True, stages, filters)],
+                         ['docs-tests', 'rights', 'audit', 'secrets', 'pre-job', 'first-read-check', 'workflow-lint',
+                          'cases', 'changed-tool-proofs', 'changed-library-tests', 'changed-schema-release-check',
+                          'site-build'])
+        # Every list a ratchet reads (wrappers, pending lists, ceilings, the audit) runs only the ratchets,
+        # which at landing run inside pre-job beside the docs check; the ratchets' Rust code runs everything.
+        ratchets = ROOT / 'crates/biomcp/tests/ratchets'
+        lists = sorted(path.relative_to(ROOT).as_posix() for path in ratchets.rglob('*')
+                       if path.is_file() and path.suffix != '.rs')
+        self.assertIn('crates/biomcp/tests/ratchets/content_types/pending/a_adverse_events.txt', lists)
+        for path in lists:
+            self.assertEqual(check_paths.checks([path], RULES), {'ratchets'}, path)
+            stages, filters = quiet(check_paths.select, [path])
+            self.assertEqual(landing_gate.chosen(HANDOFF, False, stages, filters),
+                             [('docs-text-check', []), ('ratchets', []), ('secrets', [])], path)
+            self.assertEqual([stage for stage, _ in landing_gate.chosen(LANDING, True, stages, filters)],
+                             ['rights', 'audit', 'secrets', 'pre-job'], path)
+        for path in ('crates/biomcp/tests/ratchets/content_types.rs', 'crates/biomcp/tests/ratchets/required/pending.rs',
+                     'crates/biomcp/tests/ratchets.rs'):
+            self.assertIsNone(check_paths.checks([path], RULES), path)
+
     def test_script_and_release_tests_run_only_for_the_inputs_they_check(self):
         def landing(*paths):
             stages, filters = quiet(check_paths.select, list(paths))
