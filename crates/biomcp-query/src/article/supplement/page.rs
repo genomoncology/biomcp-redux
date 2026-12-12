@@ -1,6 +1,6 @@
 mod fragments;
 use crate::Outcome;
-use biodata::Text;
+use biodata::SupplementSheetRow;
 use biomcp_adapters::sheet;
 use biomcp_fetch::LocalDeadline;
 use biomcp_types::{
@@ -52,7 +52,7 @@ pub(super) fn select(
         && (sheets.len() > 1 && query.sheet().is_none()
             || query
                 .sheet()
-                .is_some_and(|name| !sheets.iter().any(|s| s.name == name.as_str())))
+                .is_some_and(|name| !sheets.iter().any(|s| s.sheet.name == *name)))
     {
         return Ok(false);
     }
@@ -110,7 +110,7 @@ pub(super) fn select(
         truncated: None,
     });
     if !needles.is_empty() {
-        context_steps(query, sheets, &page.rows, out)?;
+        context_steps(query, sheets, &page.rows, out);
     }
     content.rows = Some(page.rows.into());
     Ok(true)
@@ -120,26 +120,25 @@ fn context_steps(
     sheets: &[sheet::Sheet],
     rows: &[SheetRow],
     out: &mut Outcome,
-) -> Result<(), Reason> {
+) {
     for sheet in sheets.iter().filter(|sheet| {
         rows.iter().any(|row| {
             row.row
                 .sheet
                 .as_ref()
-                .is_some_and(|name| name.as_str() == sheet.name)
+                .is_some_and(|name| *name == sheet.sheet.name)
         })
     }) {
         out.next.push(crate::next::Step::run(
             StepKind::Section,
             &super::super::next::text_sources(query.input()),
             Request::ArticleSupplement(query.first_rows(
-                Text::new(&sheet.name).map_err(|_| Reason::BadReply)?,
-                sheet.rows.last().map_or(1, |row| row.number),
+                sheet.sheet.name.clone(),
+                sheet.rows.last().map_or(1, |row| row.row),
             )),
             false,
         ));
     }
-    Ok(())
 }
 fn collect(
     query: &ArticleSupplement,
@@ -149,30 +148,33 @@ fn collect(
     page: &mut Page,
 ) -> Result<(), Reason> {
     for sheet in sheets {
-        if query.sheet().is_some_and(|v| v.as_str() != sheet.name) {
+        if query.sheet().is_some_and(|v| *v != sheet.sheet.name) {
             continue;
         }
-        let empty_first_row = sheet::Row {
-            number: 1,
-            cells: Vec::new(),
+        let empty_first_row = SupplementSheetRow {
+            sheet: None,
+            row: 1,
+            cells: Box::default(),
         };
         let first_row = sheet
             .rows
             .first()
-            .filter(|row| row.number == 1)
+            .filter(|row| row.row == 1)
             .unwrap_or(&empty_first_row);
-        let name = Text::new(&sheet.name).map_err(|_| Reason::BadReply)?;
+        let name = &sheet.sheet.name;
         for row in &sheet.rows {
             if page.end.expired() {
                 return Err(Reason::DeadlineExceeded);
             }
             let included = if let Some(range) = query.rows() {
-                row.number >= range.start() && row.number <= range.end()
+                row.row >= range.start() && row.row <= range.end()
             } else {
-                row.cells.iter().any(|v| fragments::contains(v, needles))
+                row.cells
+                    .iter()
+                    .any(|v| fragments::contains(v.as_str(), needles))
             };
             if included {
-                fragments::push(page, name.clone(), row, first_row, needles, matching)?;
+                fragments::push(page, name, row, first_row, needles, matching)?;
             }
         }
     }
@@ -185,30 +187,15 @@ fn overview(
     content: &mut SupplementContent,
     out: &mut Outcome,
 ) {
-    content.sheets = Some(
-        sheets
-            .iter()
-            .filter_map(|s| {
-                Some(biomcp_types::SupplementSheet {
-                    name: Text::new(&s.name).ok()?,
-                    rows: s.rows.last().map_or(0, |r| r.number),
-                })
-            })
-            .collect(),
-    );
-    if let Some(first) = sheets.first()
-        && let Some(name) = crate::next::checked(
-            Text::new(&first.name),
-            biomcp_types::Source::PmcOa,
-            &mut out.problems,
-        )
-    {
+    content.sheets = Some(sheets.iter().map(|s| s.sheet.clone()).collect());
+    if let Some(first) = sheets.first() {
         out.next.push(crate::next::Step::run(
             StepKind::Page,
             &super::super::next::text_sources(query.input()),
-            Request::ArticleSupplement(
-                query.first_rows(name, first.rows.last().map_or(1, |r| r.number)),
-            ),
+            Request::ArticleSupplement(query.first_rows(
+                first.sheet.name.clone(),
+                first.rows.last().map_or(1, |r| r.row),
+            )),
             false,
         ));
     }
