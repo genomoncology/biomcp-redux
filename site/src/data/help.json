@@ -4575,7 +4575,7 @@
         },
         {
           "name": "input",
-          "description": "PubMed or PMC identity.\nForm: INPUT FILE; not --input.",
+          "description": "A PubMed ID such as 39214094 or a PMC ID such as PMC5606870.\nForm: INPUT FILE; not --input.",
           "value_type": "string",
           "required": true,
           "position": 0
@@ -4649,7 +4649,7 @@
       "arguments": [
         {
           "name": "input",
-          "description": "Article identity.\nForm: INPUT; not --input.",
+          "description": "A PubMed ID such as 39214094, a PMC ID such as PMC5606870, a DOI such as 10.64898/2026.09.05.749365, or a Europe PMC preprint ID such as PPR1295425.\nForm: INPUT; not --input.",
           "value_type": "string",
           "required": true,
           "position": 0
@@ -4706,7 +4706,7 @@
         },
         {
           "name": "input",
-          "description": "PubMed or PMC identity. DOI selectors are not accepted by the reader.\nForm: INPUT; not --input.",
+          "description": "A PubMed ID such as 39214094, a PMC ID such as PMC5606870, or a Europe PMC preprint ID such as PPR1295425.\nForm: INPUT; not --input.",
           "value_type": "string",
           "required": true,
           "position": 0
@@ -4988,7 +4988,7 @@
         },
         {
           "name": "--negative",
-          "description": "Up to ten negative paper identities. Value form: repeatable values (repeat the flag); example: --negative 33433946.",
+          "description": "Up to ten negative papers: PubMed IDs, PMC IDs or DOIs. Value form: repeatable values (repeat the flag); example: --negative 33433946.",
           "value_type": "array",
           "required": false,
           "maximum": 10
@@ -5009,7 +5009,7 @@
         },
         {
           "name": "seeds",
-          "description": "One to ten positive paper identities.\nForm: SEEDS...; not --seeds.",
+          "description": "One to ten positive papers: PubMed IDs, PMC IDs or DOIs.\nForm: SEEDS...; not --seeds.",
           "value_type": "array",
           "required": true,
           "position": 0,

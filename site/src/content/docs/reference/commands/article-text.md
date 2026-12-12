@@ -30,7 +30,7 @@ biomcp article text [OPTIONS] <input>
 | `--replace` | boolean | no |  |  | Replace an existing destination only when explicitly requested with save. Value form: boolean; example: --replace. |
 | `--save` | string | no |  |  | Save the whole original document to an explicit file or existing folder. Value form: string; example: --save article-output. |
 | `--variant` | string | no |  |  | Explicit checked protein substitution. Value form: string; example: --variant p.V600E. |
-| `input` (position 1) | string | yes |  |  | PubMed or PMC identity. DOI selectors are not accepted by the reader.<br />Form: INPUT; not --input. |
+| `input` (position 1) | string | yes |  |  | A PubMed ID such as 39214094, a PMC ID such as PMC5606870, or a Europe PMC preprint ID such as PPR1295425.<br />Form: INPUT; not --input. |
 
 ## Examples
 

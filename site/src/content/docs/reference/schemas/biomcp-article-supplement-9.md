@@ -37,7 +37,7 @@ Read a checked supplement file or page its original rows.
 | --- | --- | --- |
 | `file` | [Reply_Text](/reference/schemas/types/#reply_text) | Exact file name from the supplements section. |
 | `find` | [Reply_Text](/reference/schemas/types/#reply_text) | Text to find, matched as typed, ignoring case. Optional. |
-| `input` | [Reply_ArticleInput](/reference/schemas/types/#reply_articleinput) | PubMed or PMC identity. |
+| `input` | [Reply_ArticleInput](/reference/schemas/types/#reply_articleinput) | A PubMed ID such as 39214094 or a PMC ID such as PMC5606870. |
 | `offset` | integer (uint32) | Matching-row or text-fragment offset. Optional. |
 | `replace` | boolean | Replace an existing destination only when explicitly requested with save. Optional. |
 | `rows` | [Reply_SheetRows](#reply_sheetrows) | Inclusive original row range. Optional. |

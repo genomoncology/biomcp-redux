@@ -12,7 +12,7 @@ pub struct ArticleText(Fields);
 #[serde(deny_unknown_fields)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 struct Fields {
-    /// PubMed or PMC identity. DOI selectors are not accepted by the reader.
+    /// A PubMed ID such as 39214094, a PMC ID such as PMC5606870, or a Europe PMC preprint ID such as PPR1295425.
     #[cfg_attr(feature="schema", schemars(extend("x-positional"=0)))]
     input: ArticleInput,
     /// One-based body part. Bare PMIDs start at 1. Other IDs default to the abstract card.

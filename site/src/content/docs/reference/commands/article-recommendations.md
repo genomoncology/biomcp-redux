@@ -25,10 +25,10 @@ biomcp article recommendations [OPTIONS] <seeds>...
 | Argument | Type | Required | Limits | Choices | Description |
 | --- | --- | --- | --- | --- | --- |
 | `--limit` | integer | no | min 1, max 100 |  | Maximum recommendations requested, in source order. Value form: integer; example: --limit 5. |
-| `--negative` | array | no | max 10 |  | Up to ten negative paper identities. Value form: repeatable values (repeat the flag); example: --negative 33433946. |
+| `--negative` | array | no | max 10 |  | Up to ten negative papers: PubMed IDs, PMC IDs or DOIs. Value form: repeatable values (repeat the flag); example: --negative 33433946. |
 | `--offset` | integer | no | min 0 |  | Stored recommendations to skip. Value form: integer; example: --offset 1. |
 | `--pool` | string | no |  |  | Fixed recommendation [pool](/concepts/glossary/#pool). Value form: string; example: --pool &lt;pool&gt; (syntax; replace the placeholder with your retained value). |
-| `seeds` (position 1) | array | yes | min 1, max 10 |  | One to ten positive paper identities.<br />Form: SEEDS...; not --seeds. |
+| `seeds` (position 1) | array | yes | min 1, max 10 |  | One to ten positive papers: PubMed IDs, PMC IDs or DOIs.<br />Form: SEEDS...; not --seeds. |
 
 ## Examples
 

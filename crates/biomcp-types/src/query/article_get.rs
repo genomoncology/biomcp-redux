@@ -11,7 +11,7 @@ pub struct ArticleGet(Fields);
 #[serde(deny_unknown_fields)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 struct Fields {
-    /// PubMed, PMC or DOI identifiers in input order.
+    /// PubMed IDs, PMC IDs, DOIs or Europe PMC preprint IDs, in input order.
     #[cfg_attr(feature="schema", schemars(length(min=1,max=20), extend("x-positional"=0)))]
     input: Box<[ArticleInput]>,
     /// Requested section words; trailing words and --section share this field.

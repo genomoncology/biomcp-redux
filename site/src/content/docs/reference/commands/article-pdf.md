@@ -25,7 +25,7 @@ biomcp article pdf [OPTIONS] --save <save> <input>
 | --- | --- | --- | --- | --- | --- |
 | `--replace` | boolean | no |  |  | Replace an existing file only when explicitly requested. Value form: boolean; example: --replace. |
 | `--save` | string | yes |  |  | Destination file or existing folder. Value form: string; example: --save owned.pdf. |
-| `input` (position 1) | string | yes |  |  | Article identity.<br />Form: INPUT; not --input. |
+| `input` (position 1) | string | yes |  |  | A PubMed ID such as 39214094, a PMC ID such as PMC5606870, a DOI such as 10.64898/2026.09.05.749365, or a Europe PMC preprint ID such as PPR1295425.<br />Form: INPUT; not --input. |
 
 ## Examples
 

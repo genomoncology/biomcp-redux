@@ -28,3 +28,12 @@ Every accepted and refused input exactly as today.
 - Accepted and refused inputs are unchanged: only the schema description moved, so the 15 schemas and the generated types page change by that one line each.
 - Commands that take fewer forms (the reader takes no DOI) keep their own per-option descriptions; the shared type names every form the type accepts.
 - Proof: `tests/cases/article/input-forms.yaml` refuses `article text "PMC 5606870"` and `get article "PMID 39214094"` offline and expects the new text as the valid value.
+
+### After review (reject of 3079286)
+
+- The shared text was right for the type, but every article command reported it, and some commands take fewer forms: the reader and supplements refuse a DOI, and citations, references, recommendations and evidence refuse a Europe PMC preprint ID. PM decision: when an option has its own description, a refused value names the option's text, not the type's.
+- `described` in `crates/biomcp/src/grammar/validation.rs` gives the option's first line before the type's text. A survey of every command schema found about 40 shared types where both texts exist. For 11 of them the type's text names the forms and the option's text names only its role (for example the protein-change, variant-ID, UniProt, HPO, PMID, CURIE, date and row-range types), so `TYPE_TEXT_WINS` keeps the type's text for those and no error there changes. The others now name the option's text, which is as specific or more; one case changed, `get trial "lung cancer"`, which now names "1–20 NCT IDs in caller order."
+- Option texts now name exactly the forms each command takes: the reader (PubMed, PMC or Europe PMC preprint ID), supplements (PubMed or PMC ID; a preprint ID parses but has no PMC supplements), get (all four), pdf (all four), recommendations (PubMed, PMC or DOI). Citations, references and evidence already did.
+- The type text now names the http://doi.org/ form too.
+- Cases in `tests/cases/article/input-forms.yaml`: the reader refusing a DOI and a malformed ID names no DOI; citations refusing a Europe PMC preprint ID names none; get names all four.
+- Not changed: the batch help line for `get article` ("PubMed, PMC or DOI IDs in order") omits preprint IDs; it is a separate help string, left for a follow-up.
