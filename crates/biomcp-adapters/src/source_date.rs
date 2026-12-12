@@ -60,16 +60,16 @@ fn two_digits(value: &str) -> Option<u8> {
     digits(value, 1..=2).map(|number| number as u8)
 }
 
-#[cfg(feature = "fetch")]
-/// The field order and separators of an all-digit date.
+/// The field order and separators of an all-digit date. Without the fetch layer only EMA's
+/// day-first dates and FDA's month-first web page dates are read, so only those orders are built.
 #[derive(Clone, Copy)]
 pub(crate) enum NumericDate {
+    #[cfg(feature = "fetch")]
     MonthFirstSlash,
     MonthFirstSlashOrDash,
     DayFirstSlash,
 }
 
-#[cfg(feature = "fetch")]
 impl NumericDate {
     /// A recognized numeric spelling produces either a calendar day or a value error.
     pub(crate) fn parse(self, text: &str) -> Option<Result<PartialDate, biodata::Error>> {
@@ -77,21 +77,28 @@ impl NumericDate {
         Some(PartialDate::new(year, Some(month), Some(day)))
     }
 
+    /// The separators this order allows between its fields.
+    fn separators(self) -> &'static [char] {
+        if matches!(self, Self::MonthFirstSlashOrDash) {
+            &['/', '-']
+        } else {
+            &['/']
+        }
+    }
+
     /// Parse the components before a caller applies its own calendar eligibility rules.
     pub(crate) fn parts(self, text: &str) -> Option<(u16, u8, u8)> {
-        let separators: &[char] = match self {
-            Self::MonthFirstSlash | Self::DayFirstSlash => &['/'],
-            Self::MonthFirstSlashOrDash => &['/', '-'],
-        };
+        let separators = self.separators();
         let mut parts = text.split(separators);
         let (first, second, year) = (parts.next()?, parts.next()?, parts.next()?);
         if parts.next().is_some() {
             return None;
         }
         let (first, second) = (two_digits(first)?, two_digits(second)?);
-        let (month, day) = match self {
-            Self::DayFirstSlash => (second, first),
-            Self::MonthFirstSlash | Self::MonthFirstSlashOrDash => (first, second),
+        let (month, day) = if matches!(self, Self::DayFirstSlash) {
+            (second, first)
+        } else {
+            (first, second)
         };
         Some((self::year(year)?, month, day))
     }

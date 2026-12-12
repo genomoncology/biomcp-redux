@@ -1,5 +1,7 @@
 //! Admit ChEMBL metadata without discarding the owning native record.
-use super::raw::{CrossReference, Hierarchy, Indication, Mechanism, Molecule, Reference, Synonym};
+use super::raw::{CrossReference, Hierarchy, Molecule, Synonym};
+#[cfg(feature = "fetch")]
+use super::raw::{Indication, Mechanism, Reference};
 use serde::Deserialize;
 #[derive(Debug, Deserialize)]
 pub(super) struct ReceivedMolecule {
@@ -69,6 +71,7 @@ impl From<ReceivedSynonym> for Synonym {
     }
 }
 
+#[cfg(feature = "fetch")]
 #[derive(Debug, Deserialize)]
 pub(super) struct ReceivedMechanism {
     /// Source relation ID.
@@ -82,6 +85,7 @@ pub(super) struct ReceivedMechanism {
     /// Native source links.
     pub mechanism_refs: Option<crate::raw::Field<Vec<crate::raw::Field<Reference>>>>,
 }
+#[cfg(feature = "fetch")]
 impl From<ReceivedMechanism> for Mechanism {
     fn from(row: ReceivedMechanism) -> Self {
         let mut problems = crate::mapped::Problems {
@@ -109,6 +113,7 @@ impl From<ReceivedMechanism> for Mechanism {
     }
 }
 
+#[cfg(feature = "fetch")]
 #[derive(Debug, Deserialize)]
 pub(super) struct ReceivedIndication {
     /// Native indication ID.
@@ -126,6 +131,7 @@ pub(super) struct ReceivedIndication {
     /// Native source links.
     pub indication_refs: Option<crate::raw::Field<Vec<crate::raw::Field<Reference>>>>,
 }
+#[cfg(feature = "fetch")]
 impl From<ReceivedIndication> for Indication {
     fn from(row: ReceivedIndication) -> Self {
         let mut problems = crate::mapped::Problems {
@@ -156,6 +162,7 @@ impl From<ReceivedIndication> for Indication {
     }
 }
 
+#[cfg(feature = "fetch")]
 #[derive(Debug, Deserialize)]
 pub(super) struct ReceivedReference {
     /// Original reference identity, including source-provided lists.
@@ -165,6 +172,7 @@ pub(super) struct ReceivedReference {
     /// Original source URL.
     pub ref_url: Option<crate::raw::Field<String>>,
 }
+#[cfg(feature = "fetch")]
 impl From<ReceivedReference> for Reference {
     fn from(row: ReceivedReference) -> Self {
         let mut problems = crate::mapped::Problems {

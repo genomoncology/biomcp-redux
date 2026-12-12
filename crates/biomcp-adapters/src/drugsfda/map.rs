@@ -1,12 +1,51 @@
 //! Preserve independent native FDA products and application submission facts.
 use super::raw::{Application as RawApplication, Product, Submission};
+#[cfg(feature = "fetch")]
 use biodata::PartialDate;
+use biodata::{DrugIdentity, DrugIdentityLevel};
+use biomcp_decode::BadReply;
+#[cfg(feature = "fetch")]
 use biomcp_fetch::RequestError;
 use biomcp_types::{
-    DrugFdaCandidate, DrugFdaLatestSubmission, DrugFdaOriginalApproval, DrugFdaProduct,
-    DrugFdaSubmission, DrugNameMatch,
+    DrugFdaCandidate, DrugFdaLatestSubmission, DrugFdaOriginalApproval, DrugHeader, DrugSource,
 };
+#[cfg(feature = "fetch")]
+use biomcp_types::{DrugFdaProduct, DrugFdaSubmission, DrugNameMatch};
+/// One application's approval facts as BioData records: its identity, its products, its newest
+/// submission and its original approval, as an approvals row shows them, then every submission
+/// with the documents it lists, in openFDA's order.
+pub type Approval = (
+    DrugIdentity,
+    Box<[biodata::DrugFdaProduct]>,
+    Option<DrugFdaLatestSubmission>,
+    Option<DrugFdaOriginalApproval>,
+    Box<[super::parts::SubmissionRecord]>,
+);
 impl RawApplication {
+    /// An application endpoint establishes application identity, without choosing a brand.
+    pub(super) fn header(&self) -> DrugHeader {
+        DrugHeader::new(
+            DrugSource::Drugsfda,
+            self.application_number.clone(),
+            DrugIdentityLevel::FdaApplication,
+        )
+    }
+    /// The application's approval facts as BioData records.
+    pub(super) fn approval(&self) -> Result<Approval, BadReply> {
+        let submissions = self
+            .submissions
+            .iter()
+            .map(|s| s.record(self))
+            .collect::<Result<_, _>>()?;
+        let row = self.candidate();
+        Ok((
+            row.identity.identity,
+            row.products,
+            row.latest_submission,
+            row.original_approval,
+            submissions,
+        ))
+    }
     /// Expose an application name only when all native products share exact brand wording.
     pub(super) fn candidate(&self) -> DrugFdaCandidate {
         let identity = self.header();
@@ -76,9 +115,11 @@ impl RawApplication {
         rows
     }
 }
+#[cfg(feature = "fetch")]
 /// Name rank that marks an approvals lookup matched through an ingredient form.
 pub const SALT_OR_ESTER_RANK: u8 = 2;
 
+#[cfg(feature = "fetch")]
 fn ingredient_rank(ingredient: &str, name: &str, approvals: bool) -> Option<u8> {
     // The one salt list (1420) holds dihydrochloride, which FDA lists as a single trailing
     // form, e.g. on NDA209936.
@@ -92,9 +133,11 @@ fn ingredient_rank(ingredient: &str, name: &str, approvals: bool) -> Option<u8> 
 }
 
 /// Accepted application facts with native wire fields private to the adapter.
+#[cfg(feature = "fetch")]
 #[derive(Debug, serde::Deserialize)]
 #[serde(transparent)]
 pub struct Application(pub(super) super::raw::Application);
+#[cfg(feature = "fetch")]
 impl Application {
     /// Exact native brand or ingredient match, original application first, then earliest approved submission.
     pub fn name_rank(&self, name: &str) -> Option<(u8, u8, Option<String>)> {

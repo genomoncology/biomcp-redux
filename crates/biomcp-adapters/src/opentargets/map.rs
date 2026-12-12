@@ -279,18 +279,18 @@ impl Drug {
     }
 }
 
-/// Map the native source card and supported sections.
-pub fn card(header: DrugHeader, fetched: Option<i64>) -> biomcp_types::DrugCard {
-    biomcp_types::DrugCard {
-        header,
-        content_revision: None,
-        details: crate::drug_sources::no_details(),
-        cross_references: Box::default(),
-        parents: Box::default(),
-        products: Box::default(),
-        formulations: Box::default(),
-        retrieved: crate::drug_sources::received_date(fetched),
-        available_sections: biomcp_types::DrugSource::Opentargets.sections().into(),
-        next: Box::default(),
-    }
+/// Map a drug reply's identity, indications and targets as the drug's sections map them; a
+/// mechanism row the source sends malformed is left out, as the targets section leaves it out.
+pub(super) fn evidence(row: super::raw::Drug) -> Result<super::Evidence, Error> {
+    let drug = Drug(row);
+    let identity = header(&drug)?.value.identity;
+    let Drug(row) = drug;
+    let claims = indications(&identity, Indications(row.indications))?.value;
+    let relations = targets(&identity, Mechanisms(row.mechanisms_of_action))?
+        .value
+        .into_vec()
+        .into_iter()
+        .flatten()
+        .collect();
+    Ok((identity, claims, relations))
 }

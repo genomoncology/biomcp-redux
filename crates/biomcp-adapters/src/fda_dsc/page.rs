@@ -13,7 +13,8 @@ pub(super) struct Listed {
     pub title: Text,
     /// The Date cell is absent, a valid date, or a problem to report for this row.
     pub date: Date,
-    /// The page's path on www.fda.gov.
+    /// The page's path on www.fda.gov, which the fetch layer reads the page from.
+    #[cfg(feature = "fetch")]
     pub path: String,
     /// The page's address.
     pub url: Text,
@@ -26,6 +27,8 @@ pub(super) struct Page {
     pub updated: Date,
     pub applications: Vec<Text>,
     pub drugs: Vec<Text>,
+    /// The page's visible text, which only a live read searches and returns.
+    #[cfg(feature = "fetch")]
     pub text: String,
 }
 
@@ -84,6 +87,7 @@ fn listed(when: &str, what: &str) -> Result<Listed, BadReply> {
         date: date(&date_text)
             .or((!date_text.is_empty()).then_some(Err(ProblemCode::ValueUnknown))),
         title: Text::from_source(&title).map_err(|_| BadReply)?,
+        #[cfg(feature = "fetch")]
         path: path.to_owned(),
         url: Text::from_source(&format!("{}{path}", super::SITE)).map_err(|_| BadReply)?,
     })
@@ -129,7 +133,10 @@ pub(super) fn page(body: &str) -> Option<Page> {
             }
         }
     }
-    out.text = words;
+    #[cfg(feature = "fetch")]
+    {
+        out.text = words;
+    }
     Some(out)
 }
 

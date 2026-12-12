@@ -61,19 +61,6 @@ pub fn identity(
 ) -> Result<biodata::DrugIdentity, biodata::Error> {
     Ok(header.identity.clone())
 }
-/// Whether a ChEMBL synonym type names an official drug name.
-pub(crate) fn official_name(syn_type: Option<&str>) -> bool {
-    matches!(syn_type, Some("INN" | "USAN" | "BAN" | "JAN" | "FDA"))
-}
-/// Whether a ChEMBL synonym type names a brand or trade name.
-pub(crate) fn brand_name(syn_type: Option<&str>) -> bool {
-    matches!(syn_type, Some("TRADE_NAME"))
-}
-/// Whether a ChEMBL synonym type names a research or development code.
-pub(crate) fn code_name(syn_type: Option<&str>) -> bool {
-    matches!(syn_type, Some("RESEARCH_CODE"))
-}
-
 /// Details for a record that states no other names and no revision.
 pub(crate) fn no_details() -> biodata::DrugRecordDetails {
     biodata::DrugRecordDetails {

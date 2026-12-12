@@ -1,4 +1,7 @@
-use crate::openfda::{Envelope, Item};
+#[cfg(feature = "fetch")]
+use crate::openfda::Envelope;
+use crate::openfda::Item;
+#[cfg(feature = "fetch")]
 pub(super) type Response = Envelope<Record>;
 use crate::native_text::NativeText;
 use biodata::{DrugId, Text};
@@ -31,8 +34,10 @@ pub(super) struct Names {
     pub spl_set_id: Option<Vec<DrugId>>,
     /// `[true]` on a label filed by its product's original packager; openFDA omits it on a
     /// repackager's copy, which instead names the original product NDC.
+    #[cfg(feature = "fetch")]
     pub is_original_packager: Option<Vec<bool>>,
     /// Routes of administration, such as ORAL or TOPICAL.
+    #[cfg(feature = "fetch")]
     pub route: Option<Vec<NativeText>>,
 }
 impl Record {
@@ -67,6 +72,7 @@ impl Record {
         }
         (name, problems.list)
     }
+    #[cfg(feature = "fetch")]
     /// Admit each recent major changes element, naming any that cannot be admitted.
     pub(super) fn recent_major_changes(&self) -> (Box<[Text]>, Vec<biomcp_types::Problem>) {
         let mut problems = crate::mapped::Problems {

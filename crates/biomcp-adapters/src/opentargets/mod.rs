@@ -20,8 +20,11 @@ pub static SPEC: SourceSpec = SourceSpec {
     command_budget: None,
 };
 mod raw;
+mod record;
 use biomcp_fetch::{BadReply, Freshness, Leg, RequestError};
 pub use map::{Drug, Indications, Mechanisms, Search};
+pub use record::Evidence;
+pub use record::to_drug;
 use serde::Serialize;
 const GRAPHQL: biomcp_fetch::Endpoint = SPEC.post_json("/graphql").fresh(Freshness::Days(1));
 const DETAIL: &str = "query Drug($id:String!){drug(chemblId:$id){id name indications{rows{maxClinicalStage disease{id \
@@ -146,9 +149,7 @@ fn release_month(version: raw::DataVersion) -> Result<String, BadReply> {
     }
 }
 mod map;
-pub use map::{
-    card, header, indications as map_indications, search_headers, targets as map_targets,
-};
+pub use map::{header, indications as map_indications, search_headers, targets as map_targets};
 
 fn search_query(index: u32, size: u32) -> String {
     format!(
@@ -156,6 +157,22 @@ fn search_query(index: u32, size: u32) -> String {
         DrugSearch($q:String!){{search(queryString:$q,entityNames:[\"drug\"],page:{{index:{index},size:{size\
         }}}){{total hits{{id name entity}}}}}}"
     )
+}
+
+/// Map the native source card and supported sections.
+pub fn card(header: biomcp_types::DrugHeader, fetched: Option<i64>) -> biomcp_types::DrugCard {
+    biomcp_types::DrugCard {
+        header,
+        content_revision: None,
+        details: crate::drug_sources::no_details(),
+        cross_references: Box::default(),
+        parents: Box::default(),
+        products: Box::default(),
+        formulations: Box::default(),
+        retrieved: crate::drug_sources::received_date(fetched),
+        available_sections: biomcp_types::DrugSource::Opentargets.sections().into(),
+        next: Box::default(),
+    }
 }
 
 /// Complete source policy and command declaration.

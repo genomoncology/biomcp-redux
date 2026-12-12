@@ -4,6 +4,8 @@ mod matching;
 mod medicine;
 mod raw;
 mod read;
+mod record;
+pub use record::to_listing;
 mod search;
 pub use read::{LISTINGS_SCOPE, Listings, SPEC, essential_medicines};
 pub use search::{SearchResults, medicines};

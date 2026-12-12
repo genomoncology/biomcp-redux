@@ -1,6 +1,8 @@
 //! Canonical EMA source declaration.
 mod map;
 mod raw;
+mod record;
+pub use record::{Authorization, to_authorizations};
 mod referrals;
 mod scope;
 use biodata::DrugId;

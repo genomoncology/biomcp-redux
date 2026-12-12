@@ -1,7 +1,9 @@
 use super::raw;
 use biodata::AuthorizationDateRole;
 use biodata::{Attribution, AuthorizationDate, AuthorizationEvent, DrugIdentityLevel, Text};
-use biomcp_types::{DrugCard, DrugHeader, DrugSection, DrugSource};
+#[cfg(feature = "fetch")]
+use biomcp_types::{DrugCard, DrugSection};
+use biomcp_types::{DrugHeader, DrugSource};
 /// EMA's own words for its medicine date keys, from two EMA pages:
 /// - "Download website data in JSON data format", section "Medicines through centralised procedure -
 ///   data included":
@@ -104,6 +106,7 @@ pub(super) fn header(row: &raw::Medicine, problems: &mut crate::mapped::Problems
         },
     }
 }
+#[cfg(feature = "fetch")]
 pub(super) fn card(row: &raw::Medicine, problems: &mut crate::mapped::Problems) -> DrugCard {
     DrugCard {
         header: header(row, problems),

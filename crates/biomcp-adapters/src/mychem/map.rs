@@ -1,14 +1,21 @@
 use super::kinds;
+use super::kinds::name;
 use super::links::{native_xrefs, strings};
-use super::names::name;
-use super::raw::{Component, Hit, Page};
+#[cfg(feature = "fetch")]
+use super::raw::Page;
+use super::raw::{Component, Hit};
 pub(super) use crate::mapped::text;
 use biodata::{DrugIdentityLevel, DrugIdentityRelation};
-use biomcp_fetch::{BadReply, Leg};
-use biomcp_types::{DrugCard, DrugHeader, DrugPage, DrugSource};
+use biomcp_decode::BadReply;
+#[cfg(feature = "fetch")]
+use biomcp_fetch::Leg;
+#[cfg(feature = "fetch")]
+use biomcp_types::DrugPage;
+use biomcp_types::{DrugCard, DrugHeader, DrugSource};
+/// The record's components that `admitted` lets through, in the source's order.
 pub(super) fn components(
     hit: Hit,
-    leg: &Leg<'_>,
+    admitted: &dyn Fn(&str) -> bool,
     problems: &mut crate::mapped::Problems,
 ) -> (String, Option<u64>, Vec<(&'static str, Component)>) {
     let mut rows = Vec::new();
@@ -21,9 +28,7 @@ pub(super) fn components(
         ("ndc", hit.ndc),
         ("openfda", hit.openfda),
     ] {
-        if crate::drug_sources::components::all()
-            .find(|c| c.name == name)
-            .is_some_and(|c| !c.disabled_on_leg(leg))
+        if admitted(name)
             && let Some(value) = values.and_then(|value| problems.required(name, value.value()))
         {
             for row in value.values() {
@@ -69,6 +74,7 @@ fn header(id: &str, rows: &[(&str, Component)]) -> Result<DrugHeader, BadReply> 
         },
     })
 }
+#[cfg(feature = "fetch")]
 /// One page, with the native evidence for each mapped item: its speaking rows, and every product
 /// row's brand and ingredient names, including combination rows the speaking rows leave out.
 pub(super) fn page(
@@ -103,7 +109,11 @@ pub(super) fn page(
             continue;
         }
         let score = hit.score();
-        let (id, _, rows) = components(hit, leg, &mut problems);
+        let (id, _, rows) = components(
+            hit,
+            &crate::drug_sources::components::on_leg(leg),
+            &mut problems,
+        );
         let products = super::name_hits::product_labels(&rows);
         let rows = super::names::speaking(rows);
         let mut item = header(&id, &rows)?;
@@ -122,14 +132,14 @@ pub(super) fn page(
 }
 pub(super) fn card(
     hit: Hit,
-    leg: &Leg<'_>,
-) -> Result<crate::Mapped<super::DrugDocument>, BadReply> {
+    admitted: &dyn Fn(&str) -> bool,
+) -> Result<crate::Mapped<super::record::Card>, BadReply> {
     let mut mapped = crate::mapped::Problems {
         source: biomcp_types::Source::Mychem,
         record: crate::mapped::record(&hit.id),
         list: Vec::new(),
     };
-    let (id, version, rows) = components(hit, leg, &mut mapped);
+    let (id, version, rows) = components(hit, admitted, &mut mapped);
     let mut card = DrugCard {
         header: header(&id, &rows)?,
         cross_references: Box::default(),
@@ -158,7 +168,7 @@ pub(super) fn card(
         aliases.extend(aliases_for(&c));
         official.extend(kinds::official(&c));
         brands.extend(kinds::brands(&c));
-        codes.extend(kinds::typed(&c, crate::drug_sources::code_name));
+        codes.extend(kinds::typed(&c, crate::drug_card::code_name));
         refs.extend(references_for(&id, component, &c, &mut problems));
         refs.extend(native_xrefs(&id, component, &c, &mut problems));
         parents.extend(parents_for(&id, component, &c, &mut problems));
@@ -167,31 +177,24 @@ pub(super) fn card(
     card.official_names = kinds::distinct(official)?;
     card.brand_names = kinds::distinct(brands)?;
     card.code_names = kinds::distinct(codes)?;
-    // Thousands of product rows give thousands of links, so each is keyed once rather than
-    // compared with every link kept: the pairwise check took seconds for acetaminophen (1428).
-    // The derived `Debug` text holds every field, so equal keys are equal links.
-    let mut distinct = Vec::new();
-    let mut seen = std::collections::HashSet::new();
-    for reference in refs.into_iter().chain(parents) {
-        if seen.insert(format!("{reference:?}")) {
-            distinct.push(reference);
-        }
-    }
-    if !distinct.is_empty() || !problems.is_empty() {
+    let references = super::record::distinct(refs);
+    let parents = super::record::distinct(parents);
+    if !references.is_empty() || !parents.is_empty() || !problems.is_empty() {
         card.available_sections = vec![biomcp_types::DrugSection::Xrefs].into();
     }
     Ok(crate::Mapped {
         refusals: crate::Refusal::None,
-        value: super::DrugDocument {
+        value: super::record::Card {
             card,
-            xrefs: distinct.into(),
+            references,
+            parents,
         },
         problems,
     })
 }
 
 pub(super) fn aliases_for(c: &Component) -> Vec<String> {
-    let mut aliases = super::names::synonyms(c).collect::<Vec<_>>();
+    let mut aliases = super::kinds::synonyms(c).collect::<Vec<_>>();
     for values in [&c.generic_name, &c.brand_name] {
         aliases.extend(
             values
@@ -199,7 +202,7 @@ pub(super) fn aliases_for(c: &Component) -> Vec<String> {
                 .map(strings)
                 .unwrap_or_default()
                 .into_iter()
-                .flat_map(super::names::split)
+                .flat_map(super::kinds::split)
                 .map(str::to_owned),
         );
     }

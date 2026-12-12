@@ -49,22 +49,7 @@ fn partitioned<S: serde::Serializer>(
     details: &DrugRecordDetails,
     serializer: S,
 ) -> Result<S::Ok, S::Error> {
-    let mut details = details.clone();
-    let mut seen = std::collections::BTreeSet::new();
-    for list in [
-        &mut details.official_names,
-        &mut details.brand_names,
-        &mut details.code_names,
-        &mut details.alternate_names,
-    ] {
-        let kept: Vec<_> = list
-            .iter()
-            .filter(|name| seen.insert(name.as_str().to_owned()))
-            .cloned()
-            .collect();
-        *list = kept.into();
-    }
-    details.serialize(serializer)
+    details.clone().partitioned().serialize(serializer)
 }
 impl std::ops::Deref for DrugCard {
     type Target = DrugRecordDetails;

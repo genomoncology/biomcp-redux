@@ -1,6 +1,21 @@
 //! Canonical CHEMBL source declaration.
 mod cell;
 pub use cell::to_cells;
+mod molecule;
+mod raw;
+mod receive;
+/// Turn a saved ChEMBL molecule reply (`/molecule/{id}.json`) into BioData's drug record: the
+/// molecule's identity, its synonyms by ChEMBL's name type, its cross-references and its parent,
+/// mapped as BioMCP's drug card maps them, with no network. A reply that names no ChEMBL molecule
+/// ID is refused; a synonym or link ChEMBL sends malformed is left out, as BioMCP leaves it out.
+pub fn to_drug(reply: &[u8]) -> Result<biodata::DrugRecord, crate::ConvertError> {
+    let row: raw::Molecule = crate::convert::json(reply)?;
+    if !row.identified() {
+        return Err(crate::ConvertError::Record);
+    }
+    let card = molecule::card(row, None).map_err(|_| crate::ConvertError::Record)?;
+    Ok(crate::drug_card::record(card.value))
+}
 fetch! {
 use biomcp_fetch::Input;
 use biomcp_fetch::{KeyUse, SourceSpec, Terms};
@@ -23,8 +38,6 @@ pub static SPEC: SourceSpec = SourceSpec {
     command_budget: None,
 };
 mod pages;
-mod raw;
-mod receive;
 mod records;
 use biomcp_fetch::{Arg, BadReply, Freshness, Leg, PathSegment, RequestError};
 pub use map::{Indication, Mechanism, Molecule};
@@ -153,7 +166,6 @@ fn page<T>(window: &crate::NativeWindow<T>, limit: u32, offset: u32) -> Result<(
     }
 }
 mod map;
-mod molecule;
 mod scope;
 pub use map::{indications as map_indications, targets as map_targets};
 pub use map::{molecule_card, molecule_header};

@@ -1,7 +1,6 @@
 //! Name a label that lacks harmonized names only where its own printed text marks the name's end.
 use super::raw::Record;
 use biodata::Text;
-use biomcp_fetch::RequestError;
 
 /// Registered and trademark signs, allowed directly before a name's end.
 const MARKS: [char; 2] = ['®', '™'];
@@ -17,7 +16,7 @@ impl Record {
     /// the whole of that text. Any other stop gives no name, because a name cut there can be a
     /// brand alone or another product, as in `Vicks® VapoRub`. The indications section is never
     /// read, because it names the drug family, such as ZYPREXA for ZYPREXA Zydis.
-    pub(super) fn text_name(&self) -> Result<Option<Text>, RequestError> {
+    pub(super) fn text_name(&self) -> Result<Option<Text>, biomcp_decode::BadReply> {
         let Some(product) = self.product_name().0 else {
             return Ok(None);
         };
@@ -55,7 +54,7 @@ impl Record {
         // Leading words of admitted text always admit; a failure is a broken reply, not no name.
         crate::native_text::admit(&name.join(" "))
             .map(Some)
-            .map_err(|_| biomcp_fetch::bad_reply(biomcp_types::Source::OpenfdaLabel, Some(200)))
+            .map_err(|_| biomcp_decode::BadReply)
     }
 }
 

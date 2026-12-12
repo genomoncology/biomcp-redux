@@ -1,4 +1,5 @@
 use biodata::Text;
+#[cfg(feature = "fetch")]
 use biomcp_fetch::{KeyKind, Keys, Row};
 use serde::Deserialize;
 
@@ -84,6 +85,7 @@ impl NativeRow {
         self.0.level.as_ref().and_then(crate::raw::Field::as_ref)
     }
 }
+#[cfg(feature = "fetch")]
 impl Row for NativeRow {
     fn keys(&self) -> Keys {
         Keys {

@@ -3,11 +3,11 @@ pub(crate) use crate::bundle_mapping::{bundle_problems, bundle_sync};
 use crate::{native_text::NativeText, raw::Field};
 use biomcp_types::Problem;
 
-#[cfg(feature = "fetch")]
 mod declined;
 mod fields;
+pub(crate) use declined::declined;
 #[cfg(feature = "fetch")]
-pub(crate) use declined::{declined, page_problems};
+pub(crate) use declined::page_problems;
 pub(crate) use fields::{field_code_text, field_text};
 pub(crate) use fields::{optional_pmids, optional_text, optional_texts};
 pub(crate) mod refusal_serde;

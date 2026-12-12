@@ -30,6 +30,7 @@ pub(crate) fn declined(
     }
 }
 
+#[cfg(feature = "fetch")]
 /// Add a record's problems to its page: a rejected field once, each declined record once.
 pub(crate) fn page_problems(page: &mut Vec<Problem>, record: Vec<Problem>) {
     for problem in record {

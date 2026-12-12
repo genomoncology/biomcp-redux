@@ -100,7 +100,7 @@ pub(super) fn card(row: Molecule, fetched: Option<i64>) -> Result<crate::Mapped<
         parents: parents.into(),
         products: Box::default(),
         formulations: Box::default(),
-        retrieved: crate::drug_sources::received_date(fetched),
+        retrieved: crate::received_date(fetched),
         available_sections: sections.into(),
         next: Box::default(),
         content_revision: None,
@@ -192,9 +192,9 @@ fn names(
         ) {
             let kind = synonym.syn_type.as_deref();
             for (typed, list) in [
-                (crate::drug_sources::official_name(kind), &mut names.official),
-                (crate::drug_sources::brand_name(kind), &mut names.brand),
-                (crate::drug_sources::code_name(kind), &mut names.code),
+                (crate::drug_card::official_name(kind), &mut names.official),
+                (crate::drug_card::brand_name(kind), &mut names.brand),
+                (crate::drug_card::code_name(kind), &mut names.code),
                 (true, &mut names.all),
             ] {
                 if typed && !list.contains(&name) {

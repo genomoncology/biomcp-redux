@@ -1,7 +1,13 @@
-use super::{NativeRow, PartRow};
+#[cfg(feature = "fetch")]
+use super::NativeRow;
+#[cfg(feature = "fetch")]
+use super::PartRow;
 use biodata::{DrugIdentity, DrugIdentityLevel, Text};
+#[cfg(feature = "fetch")]
 use biomcp_types::DrugHeader;
+#[cfg(feature = "fetch")]
 use std::collections::BTreeSet;
+#[cfg(feature = "fetch")]
 /// Literal source-name candidates in native partition and row order.
 pub(super) fn candidates(mut rows: Vec<PartRow>, query: &str) -> crate::Mapped<Vec<DrugHeader>> {
     rows.sort_by(|a, b| (&a.part, a.row).cmp(&(&b.part, b.row)));
@@ -27,6 +33,7 @@ pub(super) fn candidates(mut rows: Vec<PartRow>, query: &str) -> crate::Mapped<V
         refusals,
     }
 }
+#[cfg(feature = "fetch")]
 pub(super) fn identities(row: &NativeRow) -> [(&str, Option<&str>); 2] {
     [(row.id_a(), row.name_a()), (row.id_b(), row.name_b())]
 }
@@ -45,6 +52,7 @@ pub(super) fn identity(id: &str, name: Option<&str>) -> Result<DrugIdentity, bio
         route: Box::default(),
     })
 }
+#[cfg(feature = "fetch")]
 pub(super) fn header(identity: DrugIdentity) -> DrugHeader {
     // DDInter identities carry the namespace `ddinter`, the drug source's own spelling.
     DrugHeader::of(identity)

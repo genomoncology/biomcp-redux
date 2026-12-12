@@ -3,12 +3,15 @@ mod identity;
 mod pairs;
 use identity::candidates;
 mod bundle;
+mod parts;
 mod raw;
+mod record;
 use biomcp_fetch::{KeyUse, SourceSpec, Terms};
 use biomcp_types::Source;
 pub use bundle::{card, interactions, search, sync};
 use pairs::{PartRow, level_counts, partners};
 use raw::NativeRow;
+pub use record::to_interactions;
 use std::time::Duration;
 /// Publisher policy shared by health, request admission and response outcomes.
 pub static SPEC: SourceSpec = SourceSpec {

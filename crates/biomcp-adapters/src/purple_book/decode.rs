@@ -1,5 +1,4 @@
 //! Decode the FDA report's full roster and preserve each product number separately.
-use super::stored::Stored;
 use biodata::DrugId;
 use biomcp_decode::BadReply;
 use biomcp_types::{PurpleBookLicense, PurpleBookPresentation};
@@ -8,6 +7,10 @@ use serde::Deserialize;
 use std::collections::{BTreeMap, HashSet};
 
 const TITLE: &str = "Purple Book Monthly Historical Data Changes Report - ";
+
+fetch! {
+use super::stored::Stored;
+
 /// Chronological key and published human-readable release month.
 #[derive(Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub(super) struct ReleaseMonth {
@@ -16,24 +19,12 @@ pub(super) struct ReleaseMonth {
     name: &'static str,
 }
 impl ReleaseMonth {
-    fn from_title(title: &str) -> Result<Self, BadReply> {
-        let (month, year) = title
-            .strip_prefix(TITLE)
-            .and_then(|value| value.split_once(' '))
-            .ok_or(BadReply)?;
-        let month = usize::from(crate::source_date::month(month).ok_or(BadReply)?);
-        Self::new(year, month)
-    }
     pub(super) fn from_key(key: &str) -> Result<Self, BadReply> {
         let (year, month) = key.split_once('-').ok_or(BadReply)?;
-        Self::new(year, month.parse().map_err(|_| BadReply)?)
+        Self::new(release_key(year, month.parse().map_err(|_| BadReply)?)?)
     }
-    fn new(year: &str, month: usize) -> Result<Self, BadReply> {
-        let year: u16 = year.parse().map_err(|_| BadReply)?;
+    fn new((year, month): (u16, usize)) -> Result<Self, BadReply> {
         let name = crate::source_date::month_name(month).ok_or(BadReply)?;
-        if !(1900..=9999).contains(&year) {
-            return Err(BadReply);
-        }
         Ok(Self { year, month, name })
     }
     fn key(&self) -> String {
@@ -45,6 +36,52 @@ impl ReleaseMonth {
     pub(super) fn age_in_months(&self, (year, month): (i64, i64)) -> i64 {
         ((year - i64::from(self.year)) * 12 + month - self.month as i64).max(0)
     }
+}
+
+pub(super) struct Release {
+    pub(super) month: ReleaseMonth,
+    pub(super) date: String,
+    pub(super) rows: Vec<Stored>,
+}
+
+// Imports written before the full roster kept only biosimilars. A suffix lets
+// the same FDA month replace its old projection without allowing older months.
+pub(super) const FULL_ROSTER_SUFFIX: &str = "/full";
+
+/// A release as BioMCP stores it: its month and each presentation under the release's date.
+pub(super) fn decode(bytes: &[u8]) -> Result<Release, BadReply> {
+    let (month, rows) = release(bytes)?;
+    let month = ReleaseMonth::new(month)?;
+    let date = month.key();
+    let stored_date = format!("{date}{FULL_ROSTER_SUFFIX}");
+    let rows = rows
+        .into_iter()
+        .map(|row| Stored {
+            date: stored_date.as_str().into(),
+            row,
+        })
+        .collect();
+    Ok(Release { month, date, rows })
+}
+}
+
+/// The release's year and month from the report's first cell, which names the month.
+fn title_month(title: &str) -> Result<(u16, usize), BadReply> {
+    let (month, year) = title
+        .strip_prefix(TITLE)
+        .and_then(|value| value.split_once(' '))
+        .ok_or(BadReply)?;
+    let month = usize::from(crate::source_date::month(month).ok_or(BadReply)?);
+    release_key(year, month)
+}
+
+/// A release's year and month, refused outside the months and years a release can name.
+fn release_key(year: &str, month: usize) -> Result<(u16, usize), BadReply> {
+    let year: u16 = year.parse().map_err(|_| BadReply)?;
+    if !(1..=12).contains(&month) || !(1900..=9999).contains(&year) {
+        return Err(BadReply);
+    }
+    Ok((year, month))
 }
 
 #[derive(Debug, Deserialize)]
@@ -79,25 +116,25 @@ struct Native {
     first_interchangeable_exclusivity_expiration: Option<Box<str>>,
 }
 
-pub(super) struct Release {
-    pub(super) month: ReleaseMonth,
-    pub(super) date: String,
-    pub(super) rows: Vec<Stored>,
-}
+/// Standalone applications by their proprietary and proper names, the reference products a
+/// biosimilar or interchangeable row names.
+type References = BTreeMap<(String, String), BTreeMap<Box<str>, DrugId>>;
 
-// Imports written before the full roster kept only biosimilars. A suffix lets
-// the same FDA month replace its old projection without allowing older months.
-pub(super) const FULL_ROSTER_SUFFIX: &str = "/full";
-
-pub(super) fn decode(bytes: &[u8]) -> Result<Release, BadReply> {
+/// The release's year and month and every presentation of its full roster, the rows after the
+/// repeated header, in BLA and product number order. A licence type FDA adds later is kept as
+/// printed. A report whose title names no month, whose roster repeats a presentation or lacks a
+/// product number or proper name, or that lists no standalone or only standalone licences, is
+/// not a complete monthly report.
+pub(super) fn release(
+    bytes: &[u8],
+) -> Result<((u16, usize), Vec<PurpleBookPresentation>), BadReply> {
     let mut reader = ReaderBuilder::new()
         .has_headers(false)
         .trim(Trim::All)
         .from_reader(bytes);
     let mut records = reader.records();
     let title = records.next().ok_or(BadReply)?.map_err(csv_error)?;
-    let month = ReleaseMonth::from_title(title.get(0).ok_or(BadReply)?)?;
-    let date = month.key();
+    let month = title_month(title.get(0).ok_or(BadReply)?)?;
     let mut headers = None;
     let mut full = false;
     let mut rows = Vec::new();
@@ -122,9 +159,32 @@ pub(super) fn decode(bytes: &[u8]) -> Result<Release, BadReply> {
             rows.push((bla, native));
         }
     }
-    let mut references = BTreeMap::<_, BTreeMap<_, _>>::new();
+    let references = references(&rows)?;
+    rows.sort_unstable_by(|(_, a), (_, b)| {
+        (&a.bla, &a.product_number).cmp(&(&b.bla, &b.product_number))
+    });
     let standalone = <&str>::from(PurpleBookLicense::Standalone);
-    for (bla, row) in &rows {
+    if rows
+        .iter()
+        .all(|(_, row)| row.license_type.as_ref() == standalone)
+    {
+        return Err(BadReply);
+    }
+    let rows = rows
+        .into_iter()
+        .map(|(bla, row)| {
+            let candidates =
+                references.get(&name_key(&row.reference_name, &row.reference_proper_name));
+            presentation(bla, row, candidates)
+        })
+        .collect::<Result<Vec<_>, BadReply>>()?;
+    Ok((month, rows))
+}
+
+fn references(rows: &[(DrugId, Native)]) -> Result<References, BadReply> {
+    let mut references = References::new();
+    let standalone = <&str>::from(PurpleBookLicense::Standalone);
+    for (bla, row) in rows {
         if row.license_type.as_ref() == standalone {
             references
                 .entry(name_key(&row.name, &row.proper_name))
@@ -135,29 +195,7 @@ pub(super) fn decode(bytes: &[u8]) -> Result<Release, BadReply> {
     if references.is_empty() {
         return Err(BadReply);
     }
-    rows.sort_unstable_by(|(_, a), (_, b)| {
-        (&a.bla, &a.product_number).cmp(&(&b.bla, &b.product_number))
-    });
-    if rows
-        .iter()
-        .all(|(_, row)| row.license_type.as_ref() == standalone)
-    {
-        return Err(BadReply);
-    }
-    let stored_date = format!("{date}{FULL_ROSTER_SUFFIX}");
-    let mut presentations = Vec::with_capacity(rows.len());
-    for (bla, row) in rows {
-        let candidates = references.get(&name_key(&row.reference_name, &row.reference_proper_name));
-        presentations.push(Stored {
-            date: stored_date.as_str().into(),
-            row: presentation(bla, row, candidates)?,
-        });
-    }
-    Ok(Release {
-        month,
-        date,
-        rows: presentations,
-    })
+    Ok(references)
 }
 
 fn is_header(record: &StringRecord) -> bool {

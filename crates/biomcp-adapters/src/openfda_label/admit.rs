@@ -18,8 +18,10 @@ impl From<wire::Record> for Record {
                 brand_name: p.optional_fields("openfda.brand_name", v.brand_name),
                 generic_name: p.optional_fields("openfda.generic_name", v.generic_name),
                 spl_set_id: p.optional_fields("openfda.spl_set_id", v.spl_set_id),
+                #[cfg(feature = "fetch")]
                 is_original_packager: p
                     .optional_fields("openfda.is_original_packager", v.is_original_packager),
+                #[cfg(feature = "fetch")]
                 route: p.optional_fields("openfda.route", v.route),
             })
             .unwrap_or(Names {
@@ -27,7 +29,9 @@ impl From<wire::Record> for Record {
                 brand_name: None,
                 generic_name: None,
                 spl_set_id: None,
+                #[cfg(feature = "fetch")]
                 is_original_packager: None,
+                #[cfg(feature = "fetch")]
                 route: None,
             });
         let effective_time = p

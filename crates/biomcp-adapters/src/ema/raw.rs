@@ -1,4 +1,6 @@
-use biomcp_fetch::{BadReply, KeyKind, Keys, Row};
+use biomcp_decode::BadReply;
+#[cfg(feature = "fetch")]
+use biomcp_fetch::{KeyKind, Keys, Row};
 use serde::Deserialize;
 use std::collections::BTreeMap;
 #[derive(Debug, Deserialize)]
@@ -71,6 +73,7 @@ fn field<'a>(
         crate::raw::Field::Invalid(_) => Some(Err(BadReply)),
     }
 }
+#[cfg(feature = "fetch")]
 /// One row of EMA's referrals file, keyed by its `reference_number`.
 #[derive(Debug)]
 pub(super) struct Referral {
@@ -78,6 +81,7 @@ pub(super) struct Referral {
     pub meta: Meta,
     pub fields: BTreeMap<String, crate::raw::Field<String>>,
 }
+#[cfg(feature = "fetch")]
 impl<'de> Deserialize<'de> for Referral {
     fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
         let value = Fields::deserialize(deserializer)?;
@@ -92,11 +96,13 @@ impl<'de> Deserialize<'de> for Referral {
         })
     }
 }
+#[cfg(feature = "fetch")]
 impl Referral {
     pub(super) fn field(&self, name: &str) -> Option<Result<&str, BadReply>> {
         field(&self.fields, name)
     }
 }
+#[cfg(feature = "fetch")]
 impl Row for Referral {
     fn data_date(&self) -> Option<&str> {
         self.meta.data_date()
@@ -113,6 +119,7 @@ impl Row for Referral {
         }
     }
 }
+#[cfg(feature = "fetch")]
 impl Meta {
     fn data_date(&self) -> Option<&str> {
         self.timestamp
@@ -127,6 +134,7 @@ impl Meta {
         Ok(())
     }
 }
+#[cfg(feature = "fetch")]
 impl Row for Medicine {
     fn data_date(&self) -> Option<&str> {
         self.meta.data_date()

@@ -147,3 +147,17 @@ mod adverse_event_terminologies {
         Ok(())
     }
 }
+
+/// MyChem's conversion reads the components BioMCP reads by default: every component the
+/// declaration lists, in its order, none switched off.
+#[test]
+fn mychem_conversion_reads_the_declared_components() {
+    let declared: Vec<_> = biomcp_adapters::drug_sources::components::all()
+        .map(|component| component.name)
+        .collect();
+    assert_eq!(
+        declared,
+        biomcp_adapters::mychem::DEFAULT_COMPONENTS,
+        "the conversion's component list is the declaration's"
+    );
+}

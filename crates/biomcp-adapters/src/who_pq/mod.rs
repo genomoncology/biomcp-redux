@@ -1,10 +1,12 @@
 //! WHO finished-product CSV stays source-scoped and synchronizes only explicitly.
 mod raw;
+mod record;
 use biomcp_fetch::{
     BundleInfo, BundlePart, BundleSet, Fetch, Find, Freshness, KeyKind, KeyUse, Leg, RequestError,
     RowFormat, SourceSpec, Terms,
 };
 use biomcp_types::{DrugWhoCard, DrugWhoRow, Source, Use};
+pub use record::to_rows;
 use std::{marker::PhantomData, time::Duration};
 /// One declaration owns publisher terms, admission and public source outcomes.
 pub static SPEC: SourceSpec = SourceSpec {

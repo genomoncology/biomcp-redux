@@ -25,6 +25,8 @@ mod label_identity;
 mod map;
 mod page;
 mod raw;
+mod record;
+pub use record::to_drugs;
 mod sentence;
 mod subsection;
 mod text_name;

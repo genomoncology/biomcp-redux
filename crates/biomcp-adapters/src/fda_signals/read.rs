@@ -1,5 +1,5 @@
 //! Join FDA's currently listed reports with the shipped quarterly tables.
-use super::table::{decode, page_rows};
+use super::table::{decode, page_rows, quarter_key};
 use super::{
     SPEC, archive,
     decl::{INDEX, SOURCE},
@@ -133,7 +133,9 @@ pub(super) fn gather(
             (Err(_), Some(report)) => {
                 spaced |= !syncing && !report.path.starts_with("https://");
                 signals.seed_date = Some(seed_date);
-                signals.include_table(decode(&report.table, &report.path, &report.quarter)?);
+                let table = decode(&report.table, &report.path, &report.quarter)
+                    .map_err(|_| malformed())?;
+                signals.include_table(table);
             }
             (Err(error), None) => {
                 signals.read_error.get_or_insert(error);
@@ -276,19 +278,6 @@ fn index_reports(body: String) -> Result<Reports, RequestError> {
     } else {
         Ok(reports)
     }
-}
-
-pub(super) fn quarter_key(quarter: &str) -> Option<Quarter> {
-    use crate::source_date::month;
-    let (months, year) = quarter.trim().rsplit_once(' ')?;
-    let year = crate::source_date::year(year)?;
-    let months = months.trim();
-    if let [b'Q' | b'q', digit @ b'1'..=b'4'] = months.as_bytes() {
-        return Some((year, digit - b'0'));
-    }
-    let (start, end) = months.split_once(['-', '–', '—'])?;
-    let (start, end) = (month(start.trim())?, month(end.trim())?);
-    (matches!(start, 1 | 4 | 7 | 10) && end == start + 2).then_some((year, start / 3 + 1))
 }
 
 pub(super) fn malformed() -> RequestError {

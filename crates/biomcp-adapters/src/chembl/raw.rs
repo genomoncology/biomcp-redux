@@ -1,4 +1,5 @@
 //! Native ChEMBL records; source fields never become chemical or regulatory inference.
+#[cfg(feature = "fetch")]
 use biomcp_fetch::{BadReply, Reply};
 use serde::Deserialize;
 /// Native molecule identity returned by the molecule endpoint.
@@ -38,6 +39,7 @@ pub(super) struct Hierarchy {
     /// Source parent ID, possibly the molecule itself.
     pub parent_chembl_id: String,
 }
+#[cfg(feature = "fetch")]
 /// Source page metadata, independent of local row counts.
 #[derive(Debug, Deserialize)]
 pub(super) struct PageMeta {
@@ -49,6 +51,7 @@ pub(super) struct PageMeta {
     pub limit: u32,
 }
 
+#[cfg(feature = "fetch")]
 /// Native target mechanism, which need not identify a gene.
 #[derive(Debug, Deserialize)]
 #[serde(from = "super::receive::ReceivedMechanism")]
@@ -68,6 +71,7 @@ pub(super) struct Mechanism {
     /// Native source links.
     pub mechanism_refs: Vec<Reference>,
 }
+#[cfg(feature = "fetch")]
 impl Mechanism {
     pub(super) fn target_identity(&self) -> Result<Option<biodata::Text>, biodata::Error> {
         self.target_chembl_id
@@ -76,6 +80,7 @@ impl Mechanism {
             .transpose()
     }
 }
+#[cfg(feature = "fetch")]
 /// Native indication, independent of a regulatory authorization.
 #[derive(Debug, Deserialize)]
 #[serde(from = "super::receive::ReceivedIndication")]
@@ -99,6 +104,7 @@ pub(super) struct Indication {
     /// Native source links.
     pub indication_refs: Vec<Reference>,
 }
+#[cfg(feature = "fetch")]
 /// Native source reference, retaining its original identifiers and URL.
 #[derive(Debug, Deserialize)]
 #[serde(from = "super::receive::ReceivedReference")]
@@ -113,11 +119,17 @@ pub(super) struct Reference {
     pub ref_url: Option<String>,
 }
 
+impl Molecule {
+    /// Whether the reply names a ChEMBL molecule ID, the identity a card needs.
+    pub(super) fn identified(&self) -> bool {
+        self.molecule_chembl_id.starts_with("CHEMBL")
+            && self.molecule_chembl_id.parse::<biodata::DrugId>().is_ok()
+    }
+}
+#[cfg(feature = "fetch")]
 impl Reply for Molecule {
     fn check(&self) -> Result<(), BadReply> {
-        if self.molecule_chembl_id.starts_with("CHEMBL")
-            && self.molecule_chembl_id.parse::<biodata::DrugId>().is_ok()
-        {
+        if self.identified() {
             Ok(())
         } else {
             Err(BadReply)

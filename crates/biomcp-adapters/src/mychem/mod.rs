@@ -29,12 +29,14 @@ mod name_record;
 mod names;
 mod normalize;
 mod raw;
+mod record;
 use biomcp_fetch::{Arg, Endpoint, Freshness, Leg, PathSegment, RequestError};
 use biomcp_types::{DrugCard, DrugPage};
 pub use chembl_names::{ChemblNames, ChemblRecord, chembl_names};
 pub use name_hits::{NameHit, NameHits, search_names};
 pub use name_record::NameRecord;
 use name_record::NameRow;
+pub use record::{DEFAULT_COMPONENTS, to_drug};
 /// Reviewed identity fields, excluding every unapproved source component.
 pub const SEARCH_FIELDS: &str = "drugbank.id,drugbank.name,chembl.molecule_chembl_id,chembl.pref_name,chembl.molecule_type,\
                     gtopdb.ligand_id,gtopdb.name,gtopdb.type,unii.unii,unii.display_name,unii.ingredient_type,ndc.product_id,\
@@ -247,10 +249,26 @@ pub fn get(leg: &Leg<'_>, id: &str) -> Result<crate::Mapped<DrugDocument>, Reque
         )
         .map(|received| (received.value, received.meta))?
     };
-    let mut card =
-        map::card(reply, leg).map_err(|_| biomcp_fetch::bad_reply(Source::Mychem, None))?;
-    card.value.card.retrieved = crate::drug_sources::received_date(received.fetched);
-    Ok(card)
+    let crate::Mapped {
+        refusals,
+        value:
+            record::Card {
+                mut card,
+                references,
+                parents,
+            },
+        problems,
+    } = map::card(reply, &crate::drug_sources::components::on_leg(leg))
+        .map_err(|_| biomcp_fetch::bad_reply(Source::Mychem, None))?;
+    card.retrieved = crate::received_date(received.fetched);
+    Ok(crate::Mapped {
+        refusals,
+        value: DrugDocument {
+            card,
+            xrefs: references.into_iter().chain(parents).collect(),
+        },
+        problems,
+    })
 }
 
 /// One exact native document, separating its small identity from complete native links.

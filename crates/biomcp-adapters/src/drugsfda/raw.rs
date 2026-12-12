@@ -1,5 +1,8 @@
 //! Native FDA application scope; submission rows never acquire a product number.
-use crate::openfda::{Envelope, Item};
+#[cfg(feature = "fetch")]
+use crate::openfda::Envelope;
+use crate::openfda::Item;
+#[cfg(feature = "fetch")]
 pub(super) type Response = Envelope<Application>;
 use crate::native_text::NativeText;
 use biodata::{DrugId, PartialDate, Text};
@@ -10,8 +13,10 @@ use serde::Deserialize;
 #[serde(from = "super::wire::Application")]
 pub(super) struct Application {
     /// Actual refused native records, independent of optional fields.
+    #[cfg(feature = "fetch")]
     pub refusals: crate::Refusal,
     /// Rejected native source fields.
+    #[cfg(feature = "fetch")]
     pub problems: Vec<biomcp_types::Problem>,
     /// Native application identifier.
     pub application_number: DrugId,

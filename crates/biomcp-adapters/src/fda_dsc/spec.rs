@@ -1,7 +1,10 @@
 //! The source's declaration: FDA's site, its terms, and the client name it is read with.
-use biomcp_fetch::{KeyUse, SourceSpec, Terms};
-use biomcp_types::{Source, Use};
-use std::time::Duration;
+#[cfg(feature = "fetch")]
+use {
+    biomcp_fetch::{KeyUse, SourceSpec, Terms},
+    biomcp_types::{Source, Use},
+    std::time::Duration,
+};
 
 /// FDA's website, which serves the index and every page.
 pub(crate) const SITE: &str = "https://www.fda.gov";
@@ -14,6 +17,7 @@ pub fn index_url() -> String {
     format!("{SITE}{INDEX_PATH}")
 }
 
+#[cfg(feature = "fetch")]
 /// FDA's website policies: "Unless otherwise noted, the contents of the FDA website
 /// (www.fda.gov) — both text and graphics — are not copyrighted. They are in the public domain
 /// and may be republished, reprinted and otherwise used freely by anyone without the need to

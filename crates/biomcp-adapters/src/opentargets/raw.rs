@@ -1,5 +1,6 @@
 //! Typed native Open Targets responses; no dataset release is invented.
 use crate::raw::Field;
+#[cfg(feature = "fetch")]
 use biomcp_fetch::{BadReply, Reply};
 use serde::Deserialize;
 /// GraphQL response with source errors kept distinct from empty data.
@@ -9,21 +10,30 @@ pub(super) struct Response<T> {
     pub data: T,
     errors: Option<Vec<serde::de::IgnoredAny>>,
 }
+impl<T> Response<T> {
+    /// Whether Open Targets reported an error beside its data.
+    pub(super) fn has_errors(&self) -> bool {
+        self.errors.as_ref().is_some_and(|e| !e.is_empty())
+    }
+}
+#[cfg(feature = "fetch")]
 impl<T: for<'de> Deserialize<'de>> Reply for Response<T> {
     fn check(&self) -> Result<(), BadReply> {
-        if self.errors.as_ref().is_some_and(|e| !e.is_empty()) {
+        if self.has_errors() {
             Err(BadReply)
         } else {
             Ok(())
         }
     }
 }
+#[cfg(feature = "fetch")]
 /// Platform metadata, read apart from drug queries so their request identities stay unchanged.
 #[derive(Debug, Deserialize)]
 pub(super) struct VersionData {
     /// Native platform metadata.
     pub meta: Meta,
 }
+#[cfg(feature = "fetch")]
 /// Native platform metadata.
 #[derive(Debug, Deserialize)]
 pub(super) struct Meta {
@@ -31,6 +41,7 @@ pub(super) struct Meta {
     #[serde(rename = "dataVersion")]
     pub data_version: Option<Field<DataVersion>>,
 }
+#[cfg(feature = "fetch")]
 /// Published data release, with month precision.
 #[derive(Debug, Deserialize)]
 pub(super) struct DataVersion {
@@ -39,6 +50,7 @@ pub(super) struct DataVersion {
     /// Native month spelling.
     pub month: String,
 }
+#[cfg(feature = "fetch")]
 /// Source candidate collection.
 #[derive(Debug, Deserialize)]
 pub(super) struct SearchData {

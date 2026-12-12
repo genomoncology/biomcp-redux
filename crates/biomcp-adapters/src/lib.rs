@@ -6,6 +6,8 @@ mod feature;
 mod convert;
 pub use convert::ConvertError;
 pub mod article_rights;
+/// Drug card helpers that hold no fetch policy.
+mod drug_card;
 mod mapped;
 mod native_positions;
 pub use native_positions::NativePositions;
@@ -114,6 +116,10 @@ pub mod dailymed;
 pub mod dbsnp;
 #[cfg(feature = "fetch")]
 pub mod ddinter;
+/// Without the fetch layer, DDInter holds only the partition file conversion.
+#[cfg(not(feature = "fetch"))]
+#[path = "ddinter/conversions.rs"]
+pub mod ddinter;
 #[cfg(feature = "fetch")]
 /// Disease publisher policy and pre-request component admission.
 pub mod disease_sources;
@@ -122,8 +128,16 @@ pub mod disease_sources;
 pub mod drug_sources;
 #[cfg(feature = "fetch")]
 pub mod drugsfda;
+/// Without the fetch layer, Drugs@FDA holds only the approvals conversion.
+#[cfg(not(feature = "fetch"))]
+#[path = "drugsfda/conversions.rs"]
+pub mod drugsfda;
 #[cfg(feature = "fetch")]
 /// EMA medicines bundle, fetched on first read and refreshed by explicit synchronization.
+pub mod ema;
+/// Without the fetch layer, EMA holds only the medicines file conversion.
+#[cfg(not(feature = "fetch"))]
+#[path = "ema/conversions.rs"]
 pub mod ema;
 pub mod erepo;
 #[cfg(feature = "fetch")]
@@ -159,13 +173,25 @@ pub mod mutalyzer;
 #[cfg(feature = "fetch")]
 /// MyChem literal native candidate and document identity adapter.
 pub mod mychem;
+/// Without the fetch layer, MyChem holds only the drug record conversion.
+#[cfg(not(feature = "fetch"))]
+#[path = "mychem/conversions.rs"]
+pub mod mychem;
 /// MyVariant exact source identities and carried component facts.
 pub mod myvariant;
 /// NIH RePORTER research project grants.
 pub mod nih_reporter;
 #[cfg(feature = "fetch")]
 pub mod openfda_label;
+/// Without the fetch layer, openFDA labels hold only the drug record conversion.
+#[cfg(not(feature = "fetch"))]
+#[path = "openfda_label/conversions.rs"]
+pub mod openfda_label;
 #[cfg(feature = "fetch")]
+pub mod opentargets;
+/// Without the fetch layer, Open Targets holds only its drug mapping and conversion.
+#[cfg(not(feature = "fetch"))]
+#[path = "opentargets/conversions.rs"]
 pub mod opentargets;
 #[cfg(feature = "fetch")]
 /// Exact public ORCID person and whole works records.
@@ -175,7 +201,6 @@ pub mod orcid;
 pub mod pdf;
 pub mod pmc_oa;
 pub mod pubtator;
-#[cfg(feature = "fetch")]
 mod received;
 pub mod seer;
 pub mod semantic_scholar;
@@ -183,7 +208,6 @@ pub mod semantic_scholar;
 pub mod sheet;
 #[cfg(feature = "fetch")]
 pub mod variantvalidator;
-#[cfg(feature = "fetch")]
 pub use received::received_date;
 #[cfg(feature = "fetch")]
 /// Adverse event publisher declarations and component admission.
@@ -203,19 +227,30 @@ pub mod fda_cdx;
 /// Native medical device recall records and exact enforcement classification.
 pub mod fda_device_recall;
 #[cfg(feature = "fetch")]
-/// Native FDA drug enforcement records.
+pub mod fda_drug_recall;
+#[cfg(not(feature = "fetch"))]
+#[path = "fda_drug_recall/conversions.rs"]
 pub mod fda_drug_recall;
 #[cfg(feature = "fetch")]
-/// FDA Drug Safety Communications from FDA's index and pages.
 pub mod fda_dsc;
-#[cfg(feature = "fetch")]
+#[cfg(not(feature = "fetch"))]
+#[path = "fda_dsc/conversions.rs"]
+pub mod fda_dsc;
 mod fda_html;
 /// openFDA PMA publisher policy.
 pub mod fda_pma;
 #[cfg(feature = "fetch")]
 pub mod fda_signals;
+#[cfg(not(feature = "fetch"))]
+#[path = "fda_signals/conversions.rs"]
+pub mod fda_signals;
 #[cfg(feature = "fetch")]
 pub mod fda_withdrawals;
+#[cfg(not(feature = "fetch"))]
+#[path = "fda_withdrawals_table.rs"]
+pub mod fda_withdrawals;
+#[cfg(feature = "fetch")]
+mod fda_withdrawals_table;
 /// Diagnostic publisher declarations; command dispatch is not yet implemented.
 pub mod gtr;
 #[cfg(feature = "fetch")]
@@ -229,18 +264,27 @@ mod openfda_key;
 /// Shared pharmacogenomics publisher policy.
 pub mod pgx_sources;
 #[cfg(feature = "fetch")]
-/// Dated local FDA Purple Book snapshot.
+pub mod purple_book;
+#[cfg(not(feature = "fetch"))]
+#[path = "purple_book/conversions.rs"]
 pub mod purple_book;
 /// Explicit CDC WONDER vaccine report summaries.
 pub mod vaers;
 #[cfg(feature = "fetch")]
 /// WHO Model List of Essential Medicines listings from the WHO eEML.
 pub mod who_eml;
+/// Without the fetch layer, the WHO eEML holds only the listing conversion.
+#[cfg(not(feature = "fetch"))]
+#[path = "who_eml/conversions.rs"]
+pub mod who_eml;
 #[cfg(feature = "fetch")]
 /// WHO export publisher policy.
 pub mod who_ivd;
 #[cfg(feature = "fetch")]
 /// WHO finished pharmaceutical product prequalification.
+pub mod who_pq;
+#[cfg(not(feature = "fetch"))]
+#[path = "who_pq/conversions.rs"]
 pub mod who_pq;
 #[cfg(feature = "fetch")]
 pub use native_window::{NativeWindow, native_page_short};

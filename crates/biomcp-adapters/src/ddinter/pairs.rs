@@ -1,4 +1,5 @@
 use super::NativeRow;
+#[cfg(feature = "fetch")]
 use std::collections::BTreeMap;
 /// An original native row's location in one published partition.
 #[derive(Debug)]
@@ -8,6 +9,7 @@ struct Provenance {
     /// One-based logical CSV row, including the header.
     row: u64,
 }
+#[cfg(feature = "fetch")]
 /// A checked row and its original location in the complete replacement set.
 pub(super) type PartRow = biomcp_fetch::SetRow<NativeRow>;
 /// One native pair oriented to the selected source ID.
@@ -20,6 +22,28 @@ pub(super) struct Pair {
     reversed: bool,
 }
 impl Pair {
+    /// A pair as one published row states it, in the row's own order, from the row's location.
+    pub(super) fn published(native: NativeRow, part: &str, row: u64) -> Self {
+        Self {
+            native,
+            provenance: vec![Provenance {
+                part: part.into(),
+                row,
+            }],
+            reversed: false,
+        }
+    }
+    /// Another published row that states the same two drugs, kept as a further origin.
+    pub(super) fn also(&mut self, part: &str, row: u64) {
+        self.provenance.push(Provenance {
+            part: part.into(),
+            row,
+        });
+    }
+    /// The two drug IDs the pair names, in either order.
+    pub(super) fn drugs(&self) -> [&str; 2] {
+        [self.native.id_a(), self.native.id_b()]
+    }
     /// Map the complete native pair with primary and distinct further source origins. DDInter
     /// states no version, so each origin's attribution has none; the digest BioMCP computes for
     /// the files is the page's `content_revision`, never a claim's version.
@@ -56,6 +80,7 @@ impl Pair {
             self.native.id_b()
         }
     }
+    #[cfg(feature = "fetch")]
     /// Native level from the retained row.
     pub(super) fn level(&self) -> Option<&biodata::Text> {
         self.native.level()
@@ -77,6 +102,7 @@ impl Pair {
         }
     }
 }
+#[cfg(feature = "fetch")]
 /// Select exact source partners in partition/row order, retaining every duplicate origin.
 pub(super) fn partners(mut rows: Vec<PartRow>, anchor: &str) -> Vec<Pair> {
     rows.sort_by(|a, b| (&a.part, a.row).cmp(&(&b.part, b.row)));
@@ -116,6 +142,7 @@ pub(super) fn partners(mut rows: Vec<PartRow>, anchor: &str) -> Vec<Pair> {
         .collect()
 }
 
+#[cfg(feature = "fetch")]
 /// Pairs per native level, most severe first, then other levels by name, then pairs with none.
 pub(super) fn level_counts(pairs: &[Pair]) -> Box<[biomcp_types::DrugLevelCount]> {
     let mut counts = BTreeMap::<(u8, Option<&str>), (Option<&biodata::Text>, u64)>::new();
@@ -144,10 +171,10 @@ pub(super) fn level_counts(pairs: &[Pair]) -> Box<[biomcp_types::DrugLevelCount]
 
 fn attribution(origin: &Provenance) -> Result<biodata::Attribution, biodata::Error> {
     use biodata::Text;
-    let path = super::bundle::PARTS
+    let path = super::parts::PART_PATHS
         .iter()
-        .find(|part| part.name == origin.part.as_ref())
-        .map(|part| part.path)
+        .find(|(name, _)| *name == origin.part.as_ref())
+        .map(|(_, path)| *path)
         .ok_or(biodata::Error::TextEmpty)?;
     let filename = path.rsplit('/').next().ok_or(biodata::Error::TextEmpty)?;
     Ok(biodata::Attribution {

@@ -1,6 +1,7 @@
 //! The eEML's schema.org JSON-LD recommendation page.
 use crate::{mapped::Problems, native_text::NativeText, raw::Field};
 use biodata::Text;
+#[cfg(feature = "fetch")]
 use biomcp_fetch::{BadReply, Reply};
 use biomcp_types::{DrugEssentialMedicineDecision, DrugEssentialMedicineListing};
 use serde::Deserialize;
@@ -26,14 +27,22 @@ pub(crate) struct Recommendation {
     #[serde(rename = "therapeuticEquivalents")]
     equivalents: Option<Field<Vec<Field<Equivalent>>>>,
 }
-impl Reply for Recommendation {
+/// The WHO eEML's address, which its pages name their records under.
+pub(crate) const BASE: &str = "https://list.essentialmeds.org";
+impl Recommendation {
     /// Every recommendation page states its status, which decides whether it is a listing.
+    pub(super) fn states_status(&self) -> bool {
+        self.status.as_ref().and_then(Field::as_ref).is_some()
+    }
+}
+#[cfg(feature = "fetch")]
+impl Reply for Recommendation {
     fn check(&self) -> Result<(), BadReply> {
-        self.status
-            .as_ref()
-            .and_then(Field::as_ref)
-            .map(|_| ())
-            .ok_or(BadReply)
+        if self.states_status() {
+            Ok(())
+        } else {
+            Err(BadReply)
+        }
     }
 }
 #[derive(Deserialize)]

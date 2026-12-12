@@ -1,4 +1,6 @@
-use biomcp_fetch::{BadReply, KeyKind, Keys, Row};
+use biomcp_decode::BadReply;
+#[cfg(feature = "fetch")]
+use biomcp_fetch::{KeyKind, Keys, Row};
 use serde::Deserialize;
 #[derive(Debug, Deserialize)]
 pub(super) struct Native {
@@ -19,6 +21,7 @@ pub(super) struct Native {
     #[serde(rename = "Date of Prequalification")]
     date: Box<str>,
 }
+#[cfg(feature = "fetch")]
 impl Row for Native {
     fn keys(&self) -> Keys {
         Keys {
@@ -27,6 +30,7 @@ impl Row for Native {
         }
     }
 }
+#[cfg(feature = "fetch")]
 impl Native {
     /// Whole words of the INN, dosage form and strength cell, ignoring letter case.
     pub(super) fn matches(&self, query: &str) -> bool {
@@ -36,6 +40,11 @@ impl Native {
     pub(super) fn in_area(&self, area: &str) -> bool {
         has_words(&self.therapeutic_area, area)
     }
+    pub(super) fn reference(&self) -> &biodata::Text {
+        &self.reference
+    }
+}
+impl Native {
     /// Parse only a complete native date; absent and unfamiliar cells stay absent for filtering.
     pub(super) fn prequalified_date(&self) -> Result<biodata::PartialDate, BadReply> {
         let mut parts = self
@@ -52,10 +61,8 @@ impl Native {
         }
         crate::source_date::named_date(year, Some(month), Some(day))
     }
-    pub(super) fn reference(&self) -> &biodata::Text {
-        &self.reference
-    }
 }
+#[cfg(feature = "fetch")]
 /// Whether the cell holds the query's words in order, as whole words, ignoring letter case.
 fn has_words(cell: &str, query: &str) -> bool {
     let words = |s: &str| {
@@ -93,6 +100,6 @@ impl From<Native> for biomcp_types::DrugWhoRow {
     }
 }
 
-#[cfg(test)]
+#[cfg(all(test, feature = "fetch"))]
 #[path = "raw_tests.rs"]
 mod tests;

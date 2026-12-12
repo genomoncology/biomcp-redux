@@ -22,14 +22,16 @@ mod admit;
 mod map;
 mod parts;
 mod raw;
+mod record;
+pub use parts::SubmissionRecord;
+pub use record::to_approvals;
 mod search;
 mod whole;
 mod wire;
-use biodata::{DrugId, DrugIdentityLevel, Text};
+use biodata::{DrugId, Text};
 use biomcp_fetch::{Arg, BadReply, Endpoint, Freshness, Leg, ReplyMetadata, RequestError};
-use biomcp_types::{DrugFdaSort, DrugHeader, DrugSource};
-pub use map::{Application, SALT_OR_ESTER_RANK};
-use raw::Application as RawApplication;
+use biomcp_types::{DrugFdaSort, DrugSource};
+pub use map::{Application, Approval, SALT_OR_ESTER_RANK};
 pub(crate) use raw::date;
 pub use search::{NameStep, names_fit, search, search_widened};
 pub use whole::{MOST as WHOLE_MOST, NamePages};
@@ -260,16 +262,6 @@ fn read(
         metadata,
         updated,
     })
-}
-impl RawApplication {
-    /// An application endpoint establishes application identity, without choosing a brand.
-    pub(super) fn header(&self) -> DrugHeader {
-        DrugHeader::new(
-            DrugSource::Drugsfda,
-            self.application_number.clone(),
-            DrugIdentityLevel::FdaApplication,
-        )
-    }
 }
 
 /// Complete source policy and command declaration.

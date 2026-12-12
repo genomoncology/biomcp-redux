@@ -44,3 +44,11 @@ pub fn allowed_fields(leg: &Leg<'_>, fields: &str) -> String {
 pub fn all() -> impl Iterator<Item = &'static Component> {
     crate::mychem::decl::DECL.components.iter()
 }
+/// Whether the leg's source policy admits a component, as every live read applies it.
+pub(crate) fn on_leg<'a>(leg: &'a Leg<'_>) -> impl Fn(&str) -> bool + 'a {
+    move |name: &str| {
+        all()
+            .find(|c| c.name == name)
+            .is_some_and(|c| !c.disabled_on_leg(leg))
+    }
+}

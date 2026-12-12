@@ -135,7 +135,11 @@ fn chembl_records(
             refusals = crate::Refusal::Refused;
             continue;
         }
-        let (_, _, rows) = super::map::components(hit, leg, &mut problems);
+        let (_, _, rows) = super::map::components(
+            hit,
+            &crate::drug_sources::components::on_leg(leg),
+            &mut problems,
+        );
         for (_, c) in rows.iter().filter(|(component, _)| *component == "chembl") {
             let synonyms = || {
                 c.molecule_synonyms

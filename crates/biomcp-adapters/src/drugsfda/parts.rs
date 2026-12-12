@@ -1,10 +1,18 @@
 //! Map native FDA products and submissions without inferring product applicability.
 use super::raw::{Application as RawApplication, Product, Submission};
 use biodata::{Attribution, AuthorizationDate, AuthorizationEvent};
+use biomcp_decode::BadReply;
+#[cfg(feature = "fetch")]
 use biomcp_fetch::RequestError;
-use biomcp_types::{
-    DrugFdaDocument, DrugFdaIngredient, DrugFdaProduct, DrugFdaProperty, DrugFdaSubmission,
-};
+#[cfg(feature = "fetch")]
+use biomcp_types::{DrugFdaDocument, DrugFdaSubmission};
+use biomcp_types::{DrugFdaIngredient, DrugFdaProduct, DrugFdaProperty};
+/// One submission as BioData records: the submission and the application documents it lists,
+/// `None` when the submission has no document list and empty when it lists none.
+pub type SubmissionRecord = (
+    biodata::DrugFdaSubmission,
+    Option<Box<[biodata::DrugFdaDocument]>>,
+);
 
 impl Product {
     /// Map a native product without associating it with any submission.
@@ -30,14 +38,12 @@ impl Product {
     }
 }
 impl Submission {
-    /// Retain the application owner and native date roles without assigning product applicability.
-    pub(super) fn mapped(
+    /// The submission and its listed documents as BioData records, owned by their application,
+    /// without assigning product applicability.
+    pub(super) fn record(
         &self,
         application: &RawApplication,
-    ) -> Result<DrugFdaSubmission, RequestError> {
-        let role = "submission_status_date"
-            .parse()
-            .map_err(|_| biomcp_fetch::bad_reply(biomcp_types::Source::Drugsfda, Some(200)))?;
+    ) -> Result<SubmissionRecord, BadReply> {
         let submission = biodata::DrugFdaSubmission {
             event: AuthorizationEvent {
                 record: application.application_number.clone(),
@@ -47,19 +53,27 @@ impl Submission {
                 kind: self.submission_type.clone(),
                 dates: self
                     .submission_status_date
-                    .map(|date| AuthorizationDate { role, date })
+                    .map(|date| {
+                        Ok(AuthorizationDate {
+                            role: "submission_status_date".parse().map_err(|_| BadReply)?,
+                            date,
+                        })
+                    })
+                    .transpose()?
                     .into_iter()
                     .collect(),
                 indication: None,
                 attribution: Attribution {
                     approved: None,
                     published: None,
-                    source: "drugsfda".parse().map_err(|_| {
-                        biomcp_fetch::bad_reply(biomcp_types::Source::Drugsfda, Some(200))
-                    })?,
-                    record: Some(application.application_number.to_string().parse().map_err(
-                        |_| biomcp_fetch::bad_reply(biomcp_types::Source::Drugsfda, Some(200)),
-                    )?),
+                    source: "drugsfda".parse().map_err(|_| BadReply)?,
+                    record: Some(
+                        application
+                            .application_number
+                            .to_string()
+                            .parse()
+                            .map_err(|_| BadReply)?,
+                    ),
                     version: None,
                     release: None,
                     submitter: application.sponsor_name.clone(),
@@ -82,28 +96,40 @@ impl Submission {
                     .collect()
             }),
         };
+        let documents = self.application_docs.as_ref().map(|docs| {
+            docs.iter()
+                .map(|d| biodata::DrugFdaDocument {
+                    id: d.id.clone(),
+                    url: d.url.clone(),
+                    date: d.date,
+                    r#type: d.r#type.clone(),
+                })
+                .collect()
+        });
+        Ok((submission, documents))
+    }
+    /// The submission as BioMCP's reply row, its documents not yet read.
+    #[cfg(feature = "fetch")]
+    pub(super) fn mapped(
+        &self,
+        application: &RawApplication,
+    ) -> Result<DrugFdaSubmission, RequestError> {
+        let (submission, documents) = self
+            .record(application)
+            .map_err(|_| biomcp_fetch::bad_reply(biomcp_types::Source::Drugsfda, Some(200)))?;
         Ok(DrugFdaSubmission {
             submission,
             supplement_purpose: None,
-            application_docs: self
-                .application_docs
-                .as_ref()
-                .map(|docs| {
-                    docs.iter()
-                        .map(|d| {
-                            Ok(DrugFdaDocument {
-                                document: biodata::DrugFdaDocument {
-                                    id: d.id.clone(),
-                                    url: d.url.clone(),
-                                    date: d.date,
-                                    r#type: d.r#type.clone(),
-                                },
-                                text: None,
-                            })
-                        })
-                        .collect::<Result<Box<[_]>, RequestError>>()
-                })
-                .transpose()?,
+            application_docs: documents.map(|documents| {
+                documents
+                    .into_vec()
+                    .into_iter()
+                    .map(|document| DrugFdaDocument {
+                        document,
+                        text: None,
+                    })
+                    .collect()
+            }),
         })
     }
 }

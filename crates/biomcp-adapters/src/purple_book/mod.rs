@@ -7,6 +7,8 @@ mod decode;
 mod products;
 pub use products::summarize;
 mod read;
+mod record;
+pub use record::to_presentations;
 mod stored;
 pub use read::SPEC;
 pub use read::{SnapshotSearch, reference_products, search, sync_file, unavailable_notice};

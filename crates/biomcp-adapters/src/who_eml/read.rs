@@ -17,7 +17,7 @@ use std::time::Duration;
 /// commercial products or suggesting WHO endorsement (<https://list.essentialmeds.org/licencing>).
 pub static SPEC: SourceSpec = SourceSpec {
     source: Source::WhoEml,
-    base: "https://list.essentialmeds.org",
+    base: super::raw::BASE,
     terms: biomcp_fetch::Terms {
         name: "CC BY 3.0 IGO; not for promoting commercial products or implying WHO endorsement",
         url: "https://list.essentialmeds.org/licencing",

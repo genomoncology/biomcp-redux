@@ -146,6 +146,7 @@ pub(crate) fn anchors(body: &str) -> impl Iterator<Item = (&str, String)> {
     })
 }
 
+#[cfg(feature = "fetch")]
 /// FDA drug page paths paired with their visible labels.
 pub(crate) fn links(body: &str) -> impl Iterator<Item = (&str, String)> {
     anchors(body).filter_map(|(path, label)| {
@@ -154,6 +155,7 @@ pub(crate) fn links(body: &str) -> impl Iterator<Item = (&str, String)> {
     })
 }
 
+#[cfg(feature = "fetch")]
 /// Read HTML over the checked fetch layer, optionally from the local cache alone.
 pub(crate) fn read(
     leg: &biomcp_fetch::Leg<'_>,

@@ -33,12 +33,14 @@ impl From<wire::Application> for Application {
             }),
         });
         Self {
+            #[cfg(feature = "fetch")]
             refusals,
             application_number: row.application_number,
             sponsor_name: p.source_field("sponsor_name", row.sponsor_name),
             products,
             submissions,
             openfda,
+            #[cfg(feature = "fetch")]
             problems: p.list,
         }
     }

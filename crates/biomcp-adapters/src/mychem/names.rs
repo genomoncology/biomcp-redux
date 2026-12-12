@@ -1,14 +1,6 @@
 //! Complete native names used by the same MyChem search source.
-use super::{links::strings, raw::Component};
+use super::{kinds::split, kinds::synonyms, links::strings, raw::Component};
 use biomcp_types::DrugNameMatch;
-pub(super) fn name(c: &Component) -> Option<&str> {
-    c.name
-        .as_deref()
-        .or(c.pref_name.as_deref())
-        .or(c.display_name.as_deref())
-        .or(c.proprietaryname.as_deref())
-        .or(c.nonproprietaryname.as_deref())
-}
 pub(super) fn matching(rows: &[(&str, Component)], query: &str) -> Option<DrugNameMatch> {
     matching_with(rows, query, DrugNameMatch::generic_name, |c| {
         c.synonyms.as_ref().is_some_and(|v| {
@@ -28,25 +20,6 @@ pub(super) fn exact_matching(rows: &[(&str, Component)], query: &str) -> Option<
     matching_with(rows, query, DrugNameMatch::same_identity, |c| {
         synonyms(c).any(|s| DrugNameMatch::same_identity(&s, query))
     })
-}
-
-/// Split the source's synonym fields into complete names.
-pub(super) fn synonyms(c: &Component) -> impl Iterator<Item = String> + '_ {
-    c.synonyms
-        .as_ref()
-        .map(strings)
-        .unwrap_or_default()
-        .into_iter()
-        .flat_map(split)
-        .map(str::to_owned)
-        .chain(
-            c.molecule_synonyms
-                .iter()
-                .flatten()
-                .filter_map(|s| s.molecule_synonym.as_deref())
-                .flat_map(split)
-                .map(str::to_owned),
-        )
 }
 
 pub(super) type NameMatch = fn(&[(&str, Component)], &str) -> Option<DrugNameMatch>;
@@ -115,7 +88,11 @@ pub(super) fn name_records(
             refusals = crate::Refusal::Refused;
             continue;
         }
-        let (id, _, rows) = super::map::components(hit, leg, &mut problems);
+        let (id, _, rows) = super::map::components(
+            hit,
+            &crate::drug_sources::components::on_leg(leg),
+            &mut problems,
+        );
         let rows = speaking(rows);
         if matching(&rows, query).is_some()
             || stated(&rows)
@@ -244,14 +221,6 @@ fn stated(rows: &[(&str, Component)]) -> Vec<String> {
                 .chain(super::map::aliases_for(c))
         })
         .collect()
-}
-
-/// One source value may hold several names joined by a pipe.
-pub(super) fn split(value: &str) -> impl Iterator<Item = &str> {
-    value
-        .split('|')
-        .map(str::trim)
-        .filter(|name| !name.is_empty())
 }
 
 /// The structure a row describes: an InChIKey's skeleton, so stereo forms of one molecule agree.

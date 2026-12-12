@@ -1,44 +1,13 @@
+use super::parts::PARTS;
 use super::{NativeRow, SPEC, identity, level_counts, partners};
 use biodata::{DrugId, Text};
 use biomcp_fetch::{
-    BundleInfo, BundlePart, BundleSet, Fetch, Find, Freshness, KeyKind, Leg, RequestError,
-    RowFormat,
+    BundleInfo, BundleSet, Fetch, Find, Freshness, KeyKind, Leg, RequestError, RowFormat,
 };
 use biomcp_types::{
     DrugCard, DrugHeader, DrugInteractions, DrugRecords, DrugSection, Section, Source,
 };
 use std::marker::PhantomData;
-macro_rules! part {
-    ($code:literal) => {
-        BundlePart {
-            format: None,
-            name: $code,
-            path: concat!(
-                "/static/media/download/ddinter_downloads_code_",
-                $code,
-                ".csv"
-            ),
-        }
-    };
-}
-/// Every partition DDInter publishes at this path (checked 2026-11-13).
-pub(super) const PARTS: &[BundlePart] = &[
-    part!("A"),
-    part!("B"),
-    part!("C"),
-    part!("D"),
-    part!("G"),
-    part!("H"),
-    part!("J"),
-    part!("L"),
-    part!("M"),
-    part!("N"),
-    part!("P"),
-    part!("R"),
-    part!("S"),
-    part!("U"),
-    part!("V"),
-];
 const PAIRS: BundleSet<NativeRow> = BundleSet {
     spec: &SPEC,
     name: "ddinter",

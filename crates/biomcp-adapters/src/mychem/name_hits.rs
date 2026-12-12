@@ -231,7 +231,7 @@ impl NameEvidence {
 fn named(rows: &[(&str, Component)], query: &str) -> bool {
     super::names::preferred(rows)
         .iter()
-        .flat_map(|name| super::names::split(name))
+        .flat_map(|name| super::kinds::split(name))
         .any(|name| DrugNameMatch::same_identity(name, query))
 }
 

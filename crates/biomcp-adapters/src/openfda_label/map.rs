@@ -1,20 +1,28 @@
 use super::raw::Record as RawRecord;
-use biodata::{Attribution, DrugIdentityLevel, DrugLabelReference, PartialDate, Text};
+#[cfg(feature = "fetch")]
+use biodata::{Attribution, DrugLabelReference};
+use biodata::{DrugIdentityLevel, PartialDate, Text};
+use biomcp_decode::BadReply;
+#[cfg(feature = "fetch")]
 use biomcp_fetch::RequestError;
 use biomcp_types::{DrugCard, DrugHeader, DrugSection, DrugSource};
+/// A label the live read cannot map is a bad reply from openFDA's label service.
+#[cfg(feature = "fetch")]
+pub(super) fn unreadable(_: BadReply) -> RequestError {
+    biomcp_fetch::bad_reply(biomcp_types::Source::OpenfdaLabel, Some(200))
+}
 impl RawRecord {
-    fn url(&self) -> Result<Text, RequestError> {
+    fn url(&self) -> Result<Text, BadReply> {
         format!(
             "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid={}",
             self.set_id
         )
         .parse()
-        .map_err(|_| biomcp_fetch::bad_reply(biomcp_types::Source::OpenfdaLabel, Some(200)))
+        .map_err(|_| BadReply)
     }
     /// Identity comes from the SPL endpoint; no name or field-shape identity join occurs.
-    pub(super) fn header(&self) -> Result<DrugHeader, RequestError> {
-        self.check()
-            .map_err(|_| biomcp_fetch::bad_reply(biomcp_types::Source::OpenfdaLabel, Some(200)))?;
+    pub(super) fn header(&self) -> Result<DrugHeader, BadReply> {
+        self.check()?;
         // Display order: brand, generic, then the product name the label's own text
         // prints; a label with none has no name, never its set ID as one (1060).
         let name = match self
@@ -55,10 +63,10 @@ impl RawRecord {
         })
     }
     /// Version and revision ID remain source-scoped and separate from the set ID.
+    #[cfg(feature = "fetch")]
     pub(super) fn reference(&self) -> Result<DrugLabelReference, RequestError> {
-        self.check()
-            .map_err(|_| biomcp_fetch::bad_reply(biomcp_types::Source::OpenfdaLabel, Some(200)))?;
-        let url = self.url()?;
+        self.check().map_err(unreadable)?;
+        let url = self.url().map_err(unreadable)?;
         Ok(DrugLabelReference {
             id: self.set_id.clone(),
             version: self.version.clone(),
@@ -82,7 +90,7 @@ impl RawRecord {
         })
     }
     /// An identity-only card does not copy any clinical text or authorization facts.
-    pub(super) fn card(&self, retrieved: Option<PartialDate>) -> Result<DrugCard, RequestError> {
+    pub(super) fn card(&self, retrieved: Option<PartialDate>) -> Result<DrugCard, BadReply> {
         let alternate_names = self
             .openfda
             .brand_name
@@ -130,16 +138,18 @@ impl RawRecord {
 }
 
 /// Accepted SPL record whose provider fields remain private to the adapter.
+#[cfg(feature = "fetch")]
 #[derive(Debug)]
 pub struct Record(pub(super) super::raw::Record);
+#[cfg(feature = "fetch")]
 impl Record {
     /// Map the native identity and optional name.
     pub fn header(&self) -> Result<DrugHeader, RequestError> {
-        self.0.header()
+        self.0.header().map_err(unreadable)
     }
     /// Map a mechanism search row with all brands named by the same label.
     pub fn mechanism_header(&self) -> Result<DrugHeader, RequestError> {
-        let mut header = self.0.header()?;
+        let mut header = self.0.header().map_err(unreadable)?;
         if let Some(brands) = &self.0.openfda.brand_name
             && brands.len() > 1
         {
@@ -152,7 +162,7 @@ impl Record {
     }
     /// Map the source card and original retrieval date.
     pub fn card(&self, retrieved: Option<PartialDate>) -> Result<DrugCard, RequestError> {
-        self.0.card(retrieved)
+        self.0.card(retrieved).map_err(unreadable)
     }
     /// The label's recent major changes section, each native element as admitted text, with a
     /// problem for each element that cannot be admitted.

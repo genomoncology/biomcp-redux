@@ -2,8 +2,8 @@
 use super::decl::{ARCHIVE_IT, SOURCE, WAYBACK};
 use super::{
     SPEC,
-    read::{Quarter, Report, Reports, quarter_key},
-    table::decode,
+    read::{Quarter, Report, Reports},
+    table::{decode, quarter_key},
 };
 use crate::{Mapped, Refusal, mapped::Problems};
 use biomcp_fetch::{Endpoint, Freshness, Input, Leg, Read, RequestError, SourceSpec};
@@ -98,7 +98,7 @@ pub(super) fn table(
         .fresh(Freshness::Days(365));
     let parse = |bytes: &biomcp_fetch::Bytes| {
         let body = std::str::from_utf8(&bytes.0).map_err(|_| super::read::malformed())?;
-        decode(body, &report.path, &report.quarter)
+        decode(body, &report.path, &report.quarter).map_err(|_| super::read::malformed())
     };
     let validate = |bytes: &biomcp_fetch::Bytes| parse(bytes).is_ok();
     let read = Read::bytes()

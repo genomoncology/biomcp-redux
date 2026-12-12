@@ -1,11 +1,15 @@
 use crate::raw::OneOrMany;
-use biomcp_fetch::{BadReply, Reply};
+use biomcp_decode::BadReply;
+#[cfg(feature = "fetch")]
+use biomcp_fetch::Reply;
 use serde::Deserialize;
+#[cfg(feature = "fetch")]
 #[derive(Debug, Deserialize)]
 pub(super) struct Page {
     pub total: u64,
     pub hits: Vec<crate::raw::Field<Hit>>,
 }
+#[cfg(feature = "fetch")]
 impl Page {
     pub(super) fn score_bounds(&self) -> Option<(f64, f64)> {
         let mut scores = self.hits.iter();
@@ -23,6 +27,7 @@ impl Page {
         })
     }
 }
+#[cfg(feature = "fetch")]
 impl Reply for Page {
     fn check(&self) -> Result<(), BadReply> {
         if self.hits.len() as u64 > self.total {
@@ -35,6 +40,7 @@ impl Reply for Page {
 pub(super) struct Hit {
     #[serde(rename = "_id")]
     pub id: String,
+    #[cfg(feature = "fetch")]
     #[serde(rename = "_score")]
     score: Option<crate::raw::Field<f64>>,
     #[serde(rename = "_version")]
@@ -48,6 +54,7 @@ pub(super) struct Hit {
     pub openfda: Option<crate::raw::Field<OneOrMany<crate::raw::Field<ReceivedComponent>>>>,
 }
 impl Hit {
+    #[cfg(feature = "fetch")]
     pub(super) fn score(&self) -> Option<f64> {
         self.score
             .as_ref()?
@@ -56,6 +63,7 @@ impl Hit {
             .filter(|score| score.is_finite())
     }
 
+    #[cfg(feature = "fetch")]
     /// MyChem serves a record for a ChEMBL molecule ID under the record's structure key, so
     /// the record answers for the ID when its ChEMBL component states it.
     pub(super) fn states_chembl_id(&self, id: &str) -> bool {
@@ -77,6 +85,7 @@ impl Hit {
         self.id.parse().map_err(|_| BadReply)
     }
 }
+#[cfg(feature = "fetch")]
 impl Reply for Hit {
     fn check(&self) -> Result<(), BadReply> {
         if self.identity().is_err() {

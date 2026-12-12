@@ -2,11 +2,13 @@
 use biomcp_fetch::{Input, Read};
 mod map;
 mod raw;
+mod record;
 use crate::raw::Field;
 use biodata::{DrugRecallNumber, Text};
 use biomcp_fetch::{Arg, BadReply, Freshness, Leg, RequestError, SourceSpec};
 use biomcp_types::{DrugRecallCard, DrugRecallHeader, DrugSearch, Problem, SearchName, Source};
 pub(crate) use map::date;
+pub use record::to_recalls;
 use std::time::Duration;
 /// Shared openFDA admission policy for recall and its exact enforcement lookup.
 pub static SPEC: SourceSpec = SourceSpec {

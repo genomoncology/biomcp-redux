@@ -1,6 +1,7 @@
 # 1477 — Drug sources get their public conversions
 
-Status: OPEN.
+Status: COMPLETE.
+Landed: 6b7bb98a4ab9479faa7fd484084023b09d6ecfe7
 
 ## Outcome
 
@@ -27,3 +28,15 @@ A drug card has no single BioData record: it is a `DrugIdentity`, its `DrugRecor
 ## Proof
 
 - One conversion per listed source, each with an example arm and a test against a saved reply; the no-fetch build and lint; the conversion example tests; the fast check; the docs check.
+
+## Report
+
+- Family M's regulatory conversions moved to ticket 1487, which starts from this branch. This ticket covers family L's eight sources.
+- BioData gained `DrugRecord` (BioData ticket 0052). ChEMBL, MyChem and openFDA label convert to it through one helper, `drug_card::record`, which applies BioData's `DrugRecordDetails::partitioned`. Core's reply serializer calls the same function, so the name rule lives in BioData only.
+- The other sources convert to their existing records: Drugs@FDA to each application's identity, products, newest submission, original approval and every submission with its listed documents; EMA to each medicine's identity, authorization event and date roles; WHO eEML to one listing; DDInter to interaction claims, with rows naming the same unordered pair merged; Open Targets to identity, indication claims and target relations.
+- Orange Book has no conversion of its own: BioMCP reads it only as Drugs@FDA's `reference_drug` product field, which the Drugs@FDA conversion carries.
+- MyChem's conversion reads only `mychem::DEFAULT_COMPONENTS`; a fetch-build test checks that list against the component declaration's default policy.
+- EMA's conversion keeps veterinary rows, as the medicines file states them, and makes no referral decision. WHO eEML's listing leaves `alternative_to` empty, because that list comes from a second request.
+- Drugs@FDA's conversion leaves out a product, submission or document row a live read refuses and keeps the rest of the application, as BioMCP's approvals rows keep it (review fix). A submission with no document list gives `None`, apart from an empty list.
+- DDInter's conversion reads an empty cell as an absent value, as the partition download reads it (review fix).
+- Fetch-only items are gated with `cfg(feature = "fetch")`; no dead-code expectation was added. `NumericDate` builds without fetch with only its day-first order.
