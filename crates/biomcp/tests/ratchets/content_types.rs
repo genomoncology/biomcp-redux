@@ -36,26 +36,21 @@ const REQUEST_PLACES: &str = "/query/ /query.rs /command.rs /selectors.rs /searc
 const LOCAL_PLACES: &str = "/saved/ /response/catalog.rs /response/health.rs /response/help.rs /response/key.rs \
                             /response/pdf.rs /response/store.rs /response/usage.rs";
 
-/// Each family's pending list and its size when the guard was added: its content types plus
-/// the field exceptions recorded unjudged for its wrappers. A list only shrinks. Never raise a
-/// number or add a family, and lower a family's number to 0 in the change that empties its
-/// list. `z_closing` holds the unjudged exceptions no family owns, for the closing ticket.
+/// Each pending list and its size: field exceptions that hold a publisher's value, each list
+/// emptied by one closing ticket (C2 to C5 in sdlc/records/2026-12-12-closing-classification.md).
+/// A list only shrinks. Never raise a number or add a list, and lower a list's number to 0 in
+/// the change that empties it. A family's list may go once its number is 0.
 const PENDING: &[(&str, usize)] = &[
+    // Empty; kept because scripts/test_check_paths.py names its file.
     ("a_adverse_events", 0),
-    ("b_diagnostics", 0),
-    ("c_gwas_population", 0),
-    ("d_gene_sections", 0),
-    ("e_nci_biomarker_organization", 0),
-    ("f_disease_phenotype_pathway", 0),
-    ("g_protein_cell_line_study_grant", 0),
-    ("h_variant_assertions", 0),
-    ("i_civic_oncokb", 0),
-    ("j_variant_other", 0),
-    ("k_trial_ctgov", 0),
-    ("l_drug_identity", 0),
-    ("m_drug_regulatory", 10),
-    ("n_article", 0),
-    ("z_closing", 153),
+    // C2: drug replies hold BioData for their last publisher fields.
+    ("z2_drug", 7),
+    // C3: publisher release dates, versions, timestamps and record IDs.
+    ("z3_release", 10),
+    // C4: count keys and trial documents.
+    ("z4_count_trial", 10),
+    // C5: variant normalization, author lists, supplement sheets and adapter helpers.
+    ("z5_variant_author", 15),
 ];
 
 /// Wrappers that are looked through to the types they hold.

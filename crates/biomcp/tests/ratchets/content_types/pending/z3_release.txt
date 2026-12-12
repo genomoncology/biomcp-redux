@@ -1,0 +1,11 @@
+max: 10
+crates/biomcp-adapters/src/purple_book/read.rs::SnapshotSearch.release_month
+crates/biomcp-types/src/drug/purple_book.rs::DrugPurpleBookPage.release_month
+crates/biomcp-types/src/drug/purple_book_product.rs::DrugPurpleBookProducts.release_month
+crates/biomcp-types/src/response/gene.rs::SyncResult.data_date
+crates/biomcp-types/src/response/section.rs::SourceRecord.id
+crates/biomcp-types/src/response/source.rs::RegistryVersion.0
+crates/biomcp-types/src/response/source.rs::SourceNotice.RegistryRelease.data_date
+crates/biomcp-types/src/response/source.rs::SourceNotice.RequestGuidance.data_date
+crates/biomcp-types/src/response/source_timestamp/local.rs::SourceLocalTimestampValue.0
+crates/biomcp-types/src/response/source_timestamp/value.rs::SourceTimestampValue.0
