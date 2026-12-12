@@ -37,3 +37,4 @@ Every accepted and refused input exactly as today.
 - The type text now names the http://doi.org/ form too.
 - Cases in `tests/cases/article/input-forms.yaml`: the reader refusing a DOI and a malformed ID names no DOI; citations refusing a Europe PMC preprint ID names none; get names all four.
 - Not changed: the batch help line for `get article` ("PubMed, PMC or DOI IDs in order") omits preprint IDs; it is a separate help string, left for a follow-up.
+- The site's saved `biomcp get gene` usage example now names "Gene symbols or checked identifiers, in input order." instead of the gene input type's text (job m5:865's site build caught it; everything else in that job passed).
