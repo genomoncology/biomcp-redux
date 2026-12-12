@@ -8,6 +8,8 @@ mod drug_replies;
 mod gene_replies;
 #[path = "phenotype_replies.rs"]
 mod phenotype_replies;
+#[path = "safety_communication_replies.rs"]
+mod safety_communication_replies;
 #[path = "saved_replies.rs"]
 mod saved_replies;
 mod support;
