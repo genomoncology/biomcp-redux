@@ -268,16 +268,21 @@ fn drug_phenotypes(
 fn drug_label(q: &PgxGet) -> String {
     q.drug_id().map_or_else(String::new, ToString::to_string)
 }
-fn gene_phenotype(row: &biodata::PgxDrugRecommendation, q: &PgxGet) -> Option<Box<str>> {
+fn gene_phenotype(
+    row: &biodata::PgxDrugRecommendation,
+    q: &PgxGet,
+) -> Option<biodata::PgxPhenotype> {
     let gene = q.gene().to_string();
     row.phenotypes
         .as_ref()?
         .iter()
         .find(|(k, _)| k.to_string() == gene)
-        .map(|(_, v)| v.clone())
+        .map(|(_, v)| v.clone().into())
 }
 /// Count rows per phenotype, keeping first-seen order.
-fn tally(phenotypes: impl Iterator<Item = Box<str>>) -> Vec<biomcp_types::PgxPhenotypeRows> {
+fn tally(
+    phenotypes: impl Iterator<Item = biodata::PgxPhenotype>,
+) -> Vec<biomcp_types::PgxPhenotypeRows> {
     let mut out: Vec<biomcp_types::PgxPhenotypeRows> = Vec::new();
     for phenotype in phenotypes {
         match out.iter_mut().find(|p| p.phenotype == phenotype) {

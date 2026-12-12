@@ -1,5 +1,5 @@
 //! Facilities counted over every page of a registry match, each name exactly as registered.
-use biodata::{NctId, Text};
+use biodata::{NctId, Text, TrialLocation};
 use biomcp_fetch::{Arg, BadReply, Input, Leg, Reply, RequestError};
 use biomcp_types::{Source, TrialSearch, TrialSiteCount, TrialSiteCounts};
 use serde::Deserialize;
@@ -94,9 +94,16 @@ pub fn site_count(
         facilities: rows
             .into_iter()
             .map(|((facility, city, country), trials)| TrialSiteCount {
-                facility,
-                city,
-                country,
+                site: TrialLocation {
+                    facility: Some(facility),
+                    city,
+                    state: None,
+                    zip: None,
+                    country,
+                    status: None,
+                    coordinates: None,
+                    contacts: Box::default(),
+                },
                 trials,
             })
             .collect(),

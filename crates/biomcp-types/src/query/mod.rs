@@ -59,7 +59,7 @@ mod trial_section;
 pub use trial_section::TrialSection;
 
 mod trial_document;
-pub use trial_document::TrialDocumentGet;
+pub use trial_document::{TrialDocumentGet, TrialDocumentSaveQuery};
 
 mod protein_change;
 pub(crate) use protein_change::ProteinQuery;

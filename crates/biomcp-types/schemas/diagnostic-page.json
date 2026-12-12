@@ -97,6 +97,26 @@
       ],
       "type": "string"
     },
+    "Reply_DeviceProductCodeCount": {
+      "description": "One FDA product code and the matching 510(k) records openFDA's count facet files under it.",
+      "properties": {
+        "count": {
+          "description": "Matching 510(k) records with this product code, from the count reply's `count`.",
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "product_code": {
+          "$ref": "#/$defs/Reply_Text",
+          "description": "FDA's three-letter device product code exactly as the count reply's `term` gives it."
+        }
+      },
+      "required": [
+        "product_code",
+        "count"
+      ],
+      "type": "object"
+    },
     "Reply_DeviceRecallHeader": {
       "description": "The identity of one FDA medical device product recall record, independent of event grouping.",
       "properties": {
@@ -603,33 +623,13 @@
       ],
       "type": "object"
     },
-    "Reply_DiagnosticProductCodeCount": {
-      "description": "One FDA product code and the matching 510(k) records filed under it.",
-      "properties": {
-        "count": {
-          "description": "Matching 510(k) records with this product code.",
-          "format": "uint64",
-          "minimum": 0,
-          "type": "integer"
-        },
-        "product_code": {
-          "$ref": "#/$defs/Reply_Text",
-          "description": "Native FDA product code."
-        }
-      },
-      "required": [
-        "product_code",
-        "count"
-      ],
-      "type": "object"
-    },
     "Reply_DiagnosticProductCodeCounts": {
       "description": "Matching 510(k) records counted by product code with openFDA's count facet (1019).",
       "properties": {
         "items": {
           "description": "Product codes in openFDA's order, most records first.",
           "items": {
-            "$ref": "#/$defs/Reply_DiagnosticProductCodeCount"
+            "$ref": "#/$defs/Reply_DeviceProductCodeCount"
           },
           "type": "array"
         },

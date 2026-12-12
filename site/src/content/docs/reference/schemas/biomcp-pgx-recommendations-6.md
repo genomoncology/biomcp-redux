@@ -7,7 +7,7 @@ reader: A developer or agent parsing BioMCP JSON
 sidebar:
   label: biomcp.pgx-recommendations/6
 kind: reference
-verified: 2026-12-04
+verified: 2026-12-12
 ---
 
 BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp get pgx`](/reference/commands/get-pgx/) replies with `schema` set to `biomcp.pgx-recommendations/6`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
@@ -31,10 +31,10 @@ One of these forms:
 
 ### Other types in this reply
 
-3 more types appear only in this reply: [Reply_PgxDrugRecommendation](#reply_pgxdrugrecommendation), [Reply_PgxPhenotypeRows](#reply_pgxphenotyperows), [Reply_PgxRecommendation](#reply_pgxrecommendation). Open the list below to read their fields.
+4 more types appear only in this reply: [Reply_PgxDrugRecommendation](#reply_pgxdrugrecommendation), [Reply_PgxPhenotype](#reply_pgxphenotype), [Reply_PgxPhenotypeRows](#reply_pgxphenotyperows), [Reply_PgxRecommendation](#reply_pgxrecommendation). Open the list below to read their fields.
 
 <details>
-<summary>Fields of the 3 other types</summary>
+<summary>Fields of the 4 other types</summary>
 
 ### Reply_PgxDrugRecommendation
 
@@ -59,13 +59,19 @@ CPIC recommendation for a specific drug, with its lookup values and recommendati
 | `population` | string or null | Population to which the recommendation applies. Optional. |
 | `version` | integer or null | Integer revision of this CPIC record. Optional. |
 
+### Reply_PgxPhenotype
+
+A phenotype as CPIC words it for one gene, such as Poor Metabolizer; wording CPIC adds later is kept as text.
+
+Type: string.
+
 ### Reply_PgxPhenotypeRows
 
 One phenotype CPIC lists for the gene and drug, with its count of recommendation rows.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `phenotype` | string | Native phenotype text for the gene; filter with --phenotype. |
+| `phenotype` | [Reply_PgxPhenotype](#reply_pgxphenotype) | Native phenotype text for the gene; filter with --phenotype. |
 | `rows` | integer (uint32) | Recommendation rows with this phenotype, across all pages. |
 
 ### Reply_PgxRecommendation

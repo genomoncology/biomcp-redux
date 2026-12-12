@@ -1,5 +1,6 @@
 //! CPIC's phenotype text for one gene: the exact filter and the first page's phenotype list.
 use super::SPEC;
+use biodata::PgxPhenotype;
 use biomcp_fetch::{Arg, BadReply, Freshness, Input, Leg, Reply, RequestError};
 use biomcp_types::PgxGet;
 use serde::Deserialize;
@@ -8,7 +9,7 @@ use serde::Deserialize;
 const PHENOTYPE_ROWS: u32 = 1000;
 #[derive(Deserialize)]
 struct PhenotypeRow {
-    phenotype: Option<Box<str>>,
+    phenotype: Option<PgxPhenotype>,
 }
 #[derive(Deserialize)]
 #[serde(transparent)]
@@ -22,7 +23,7 @@ impl Reply for PhenotypeRows {
 #[derive(Debug)]
 pub struct PhenotypeList {
     /// Each row's phenotype for the gene in native row order; rows without one are skipped.
-    pub phenotypes: Vec<Box<str>>,
+    pub phenotypes: Vec<PgxPhenotype>,
     /// All rows, including those without a phenotype for the gene (HLA rows carry none).
     pub rows: u64,
 }

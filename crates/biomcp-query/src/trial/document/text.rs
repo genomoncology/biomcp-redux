@@ -67,7 +67,7 @@ pub(super) fn answer(
             source: SOURCE,
             data: TrialDocumentText {
                 document,
-                version,
+                cover: biodata::TrialDocumentCover { version },
                 text,
                 hits,
             },

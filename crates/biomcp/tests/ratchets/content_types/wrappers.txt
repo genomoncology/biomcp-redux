@@ -813,6 +813,7 @@ crates/biomcp-types/src/query/trial/filters.rs::SponsorType | request | seeded: 
 crates/biomcp-types/src/query/trial/filters.rs::TrialPhaseFilter | request | seeded: request, selector or research tool
 crates/biomcp-types/src/query/trial/filters.rs::TrialStatusFilter | request | seeded: request, selector or research tool
 crates/biomcp-types/src/query/trial_document.rs::TrialDocumentGet | request | seeded: request, selector or research tool
+crates/biomcp-types/src/query/trial_document.rs::TrialDocumentSaveQuery | request | the document and destination the caller typed for a save, echoed in the reply
 crates/biomcp-types/src/query/trial_get.rs::Fields | request | seeded, not in the classification: request, selector or research tool
 crates/biomcp-types/src/query/trial_get.rs::TrialGet | request | seeded: request, selector or research tool
 crates/biomcp-types/src/query/trial_section.rs::TrialSection | request | seeded: request, selector or research tool
@@ -944,7 +945,6 @@ crates/biomcp-types/src/response/diagnostic_companion.rs::CompanionDiagnosticRow
 crates/biomcp-types/src/response/diagnostic_companion.rs::CompanionDiagnosticRow.Individual.biomarker_negated | whether the biomarker cell names the asked biomarker only as "Not NAME": a match BioMCP reads for --biomarker
 crates/biomcp-types/src/response/diagnostic_companion.rs::CompanionMatch | match | seeded: BioMCP vocabulary (match class, state, unit, order)
 crates/biomcp-types/src/response/diagnostic_companion.rs::CompanionOwned | section-holder | seeded: reply card, page, section or computed aggregate
-crates/biomcp-types/src/response/diagnostic_counts.rs::DiagnosticProductCodeCount | aggregate | a total BioMCP computes from its own searches
 crates/biomcp-types/src/response/diagnostic_counts.rs::DiagnosticProductCodeCounts | aggregate | a total BioMCP computes from its own searches
 crates/biomcp-types/src/response/diagnostic_counts.rs::DiagnosticProductCodeCounts.limit_reached | whether openFDA returned its most count terms, so more codes may exist: paging state of BioMCP's count request
 crates/biomcp-types/src/response/diagnostic_counts.rs::DiagnosticProductCodeCounts.sum | the sum BioMCP computes of the listed counts: an aggregate
@@ -1202,7 +1202,6 @@ crates/biomcp-types/src/response/trial_condition.rs::TrialConditionResolution | 
 crates/biomcp-types/src/response/trial_document.rs::TrialDocumentHit | section-holder | seeded: reply card, page, section or computed aggregate
 crates/biomcp-types/src/response/trial_document.rs::TrialDocumentReadResult | section-holder | seeded: reply card, page, section or computed aggregate
 crates/biomcp-types/src/response/trial_document.rs::TrialDocumentResult | section-holder | seeded: reply card, page, section or computed aggregate
-crates/biomcp-types/src/response/trial_document.rs::TrialDocumentSaveQuery | section-holder | seeded: reply card, page, section or computed aggregate
 crates/biomcp-types/src/response/trial_document.rs::TrialDocumentSaved | section-holder | seeded: reply card, page, section or computed aggregate
 crates/biomcp-types/src/response/trial_document.rs::TrialDocumentText | text-window | a window over text BioMCP read, with offsets
 crates/biomcp-types/src/response/trial_get.rs::TrialArmRecord | section-holder | seeded: reply card, page, section or computed aggregate

@@ -126,8 +126,8 @@ mod nci_detail;
 pub use nci_detail::{NciArmRecord, NciEligibilityPage, NciTextPage, NciTrialSections};
 mod trial_document;
 pub use trial_document::{
-    TrialDocumentHit, TrialDocumentReadResult, TrialDocumentResult, TrialDocumentSaveQuery,
-    TrialDocumentSaved, TrialDocumentText,
+    TrialDocumentHit, TrialDocumentReadResult, TrialDocumentResult, TrialDocumentSaved,
+    TrialDocumentText,
 };
 
 mod variant_assertions;

@@ -1354,7 +1354,7 @@
           "description": "Text part, or extraction state and bounds for a find."
         },
         "version": {
-          "description": "Version explicitly printed on the PDF cover, when available.",
+          "description": "Protocol or plan version printed on the PDF cover, as printed; absent when the cover\nstates none.",
           "type": [
             "string",
             "null"

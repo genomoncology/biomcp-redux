@@ -70,9 +70,9 @@ One registered facility and the number of trials read that list it.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `city` | string or null | Site city as registered. Optional. |
-| `country` | string or null | Site country as registered. Optional. |
-| `facility` | string | Facility name as registered. |
+| `city` | string or null | City in which the study site is located. Optional. |
+| `country` | string or null | Country in which the study site is located. Optional. |
+| `facility` | string | Facility name as registered; a counted site always names one. |
 | `trials` | integer (uint64) | Trials read that list this site. |
 
 ### Reply_TrialSiteCounts

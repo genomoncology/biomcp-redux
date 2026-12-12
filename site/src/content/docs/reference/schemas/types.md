@@ -5172,6 +5172,24 @@ Exact condition identity used for one trial request, without eligibility inferen
 | `resolver` | [Reply_Source](#reply_source) or null | Named exact resolver; absent for explicit NCIt input. Optional. |
 | `selected_ncit` | [Reply_Curie](#reply_curie) or null | Explicit or unique source-provided NCIt identifier actually sent to NCI. Optional. |
 
+### Reply_TrialContact
+
+A registry contact with its source role and original contact details.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `email` | string or null | Source email address. Optional. |
+| `name` | string or null | Name of the person or office listed as the study contact. Optional. |
+| `phone` | string or null | Source telephone number, without normalization. Optional. |
+| `phone_ext` | string or null | Source extension, kept separate from the number. Optional. |
+| `role` | [Reply_TrialContactRole](#reply_trialcontactrole) or null | Source contact role, absent if the registry omitted it. Optional. |
+
+### Reply_TrialContactRole
+
+Role assigned to the named contact, such as study chair or investigator.
+
+Values: `CONTACT`, `STUDY_CHAIR`, `STUDY_DIRECTOR`, `PRINCIPAL_INVESTIGATOR`, `SUB_INVESTIGATOR`.
+
 ### Reply_TrialCoordinates
 
 Checked geographic coordinates in degrees; no genomic coordinate type is involved.

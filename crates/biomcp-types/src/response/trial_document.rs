@@ -19,9 +19,9 @@ pub struct TrialDocumentSaved {
 pub struct TrialDocumentText {
     /// Original manifest metadata and publisher URL.
     pub document: TrialDocument,
-    /// Version explicitly printed on the PDF cover, when available.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub version: Option<Box<str>>,
+    /// What the PDF prints on its cover: the version it states, when available.
+    #[serde(flatten)]
+    pub cover: biodata::TrialDocumentCover,
     /// Text part, or extraction state and bounds for a find.
     pub text: PdfText,
     /// Match passages on a find call.
@@ -57,22 +57,5 @@ pub struct TrialDocumentResult {
 }
 impl super::ResponseBody for TrialDocumentResult {
     const SCHEMA: &'static str = "biomcp.trial-document/8";
-    type Query = TrialDocumentSaveQuery;
-}
-/// The exact trial document and destination echoed by an original-byte save.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(deny_unknown_fields)]
-#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
-pub struct TrialDocumentSaveQuery {
-    /// Exact registry identity.
-    #[cfg_attr(feature="schema", schemars(extend("x-positional"=0)))]
-    pub input: crate::NctId,
-    /// Exact filename from the registry manifest.
-    #[cfg_attr(feature="schema", schemars(extend("x-positional"=1)))]
-    pub file: Text,
-    /// Caller-owned file or existing folder.
-    pub save: Text,
-    /// Replace an existing file only when explicitly requested.
-    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
-    pub replace: bool,
+    type Query = crate::TrialDocumentSaveQuery;
 }

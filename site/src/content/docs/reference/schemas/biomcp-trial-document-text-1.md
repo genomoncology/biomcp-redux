@@ -7,7 +7,7 @@ reader: A developer or agent parsing BioMCP JSON
 sidebar:
   label: biomcp.trial-document-text/1
 kind: reference
-verified: 2026-12-04
+verified: 2026-12-12
 ---
 
 BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp trial document`](/reference/commands/trial-document/) replies with `schema` set to `biomcp.trial-document-text/1`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
@@ -79,7 +79,7 @@ The selected registry document and its bounded embedded text.
 | `document` | [Reply_TrialDocument](/reference/schemas/types/#reply_trialdocument) | Original manifest metadata and publisher URL. |
 | `hits` | list of [Reply_TrialDocumentHit](#reply_trialdocumenthit) or null | Match passages on a find call. Optional. |
 | `text` | [Reply_PdfText](/reference/schemas/types/#reply_pdftext) | Text part, or extraction state and bounds for a find. |
-| `version` | string or null | Version explicitly printed on the PDF cover, when available. Optional. |
+| `version` | string or null | Protocol or plan version printed on the PDF cover, as printed; absent when the cover<br />states none. Optional. |
 
 </details>
 

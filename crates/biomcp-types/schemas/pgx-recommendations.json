@@ -569,12 +569,16 @@
       ],
       "type": "object"
     },
+    "Reply_PgxPhenotype": {
+      "description": "A phenotype as CPIC words it for one gene, such as Poor Metabolizer; wording CPIC adds later is kept as text.",
+      "type": "string"
+    },
     "Reply_PgxPhenotypeRows": {
       "description": "One phenotype CPIC lists for the gene and drug, with its count of recommendation rows.",
       "properties": {
         "phenotype": {
-          "description": "Native phenotype text for the gene; filter with --phenotype.",
-          "type": "string"
+          "$ref": "#/$defs/Reply_PgxPhenotype",
+          "description": "Native phenotype text for the gene; filter with --phenotype."
         },
         "rows": {
           "description": "Recommendation rows with this phenotype, across all pages.",

@@ -48,7 +48,7 @@ const PENDING: &[(&str, usize)] = &[
     // C3: publisher release dates, versions, timestamps and record IDs.
     ("z3_release", 0),
     // C4: count keys and trial documents.
-    ("z4_count_trial", 10),
+    ("z4_count_trial", 0),
     // C5: variant normalization, author lists, paragraph text, supplement sheets and helpers.
     ("z5_variant_author", 16),
 ];

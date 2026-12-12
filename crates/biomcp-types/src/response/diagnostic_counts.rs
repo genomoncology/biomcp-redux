@@ -1,20 +1,13 @@
 //! 510(k) records counted by product code beside a search page (1019).
-use biodata::Text;
 use serde::{Deserialize, Serialize};
 
 fn is_zero(n: &u64) -> bool {
     *n == 0
 }
 
-/// One FDA product code and the matching 510(k) records filed under it.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
-pub struct DiagnosticProductCodeCount {
-    /// Native FDA product code.
-    pub product_code: Text,
-    /// Matching 510(k) records with this product code.
-    pub count: u64,
-}
+/// One FDA product code and the matching 510(k) records filed under it, as openFDA's count
+/// reply publishes them.
+pub use biodata::DeviceProductCodeCount as DiagnosticProductCodeCount;
 
 /// Matching 510(k) records counted by product code with openFDA's count facet (1019).
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
