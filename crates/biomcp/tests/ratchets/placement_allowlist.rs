@@ -193,10 +193,6 @@ pub(super) const ALLOWED: &[(&str, &str)] = &[
         "Exercise public drug header and card disclosure boundaries through their serialized values and schemas.",
     ),
     (
-        "crates/biomcp-types/tests/schemas/registry.rs",
-        "Register public value and research query schema contracts for schema drift checks.",
-    ),
-    (
         "crates/biomcp-types/tests/schemas/ownership.rs",
         "Check published schema namespaces against the crate that defines each Rust type.",
     ),
@@ -596,5 +592,9 @@ pub(super) const ALLOWED: &[(&str, &str)] = &[
     (
         "crates/biodata-convert-example/tests/drug_replies.rs",
         "Call each public drug source conversion on a saved reply from a program that depends on neither the BioMCP binary nor the fetch crate.",
+    ),
+    (
+        "crates/biodata-convert-example/tests/safety_communication_replies.rs",
+        "Refuse synthetic safety communication copies the live read refuses, from a program that depends on neither the BioMCP binary nor the fetch crate.",
     ),
 ];

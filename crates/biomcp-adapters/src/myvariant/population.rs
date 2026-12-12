@@ -60,13 +60,13 @@ pub(super) fn candidates(
                     }
                     _ => mapped.problems.push(crate::mapped::problem(
                         Source::MyVariant,
-                        Some(row.record.id.clone()),
+                        Some(row.record.entry.id.clone()),
                         "clingen.caid",
                     )),
                 },
                 Some(Field::Invalid(_)) => mapped.problems.push(crate::mapped::problem(
                     Source::MyVariant,
-                    Some(row.record.id.clone()),
+                    Some(row.record.entry.id.clone()),
                     "clingen.caid",
                 )),
                 None => (),

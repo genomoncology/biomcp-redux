@@ -1,6 +1,6 @@
 //! A program that is not BioMCP turns a saved source reply into its BioData record by calling one
 //! public function, with no network and no BioMCP settings.
-mod support;
+use crate::support;
 
 use biomcp_adapters::{
     cbioportal, cellosaurus, chembl, ctgov, faers, fda_510k, fda_cdx, fda_device_recall, fda_pma,

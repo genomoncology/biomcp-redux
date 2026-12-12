@@ -42,7 +42,6 @@ pub use predictor::{
     SubjectQualification, VariantComponent, VariantConservation, VariantCosmic, VariantPredictors,
 };
 pub use query::PhaseFilter;
-pub use query::TrialDocumentGet;
 pub use query::{ArticleEdges, EdgeSource};
 pub use query::{ArticleEvidence, ArticlePdf, ArticleRecommend};
 pub use query::{
@@ -70,6 +69,7 @@ pub use query::{
 };
 pub use query::{RecurrenceSource, VariantRecurrenceQuery};
 pub use query::{SponsorRole, SponsorType, country_near};
+pub use query::{TrialDocumentGet, TrialDocumentSaveQuery};
 pub use query::{TrialGet, TrialSection};
 pub use query::{VariantInput, VariantNamespace};
 pub use query::{VariantPopulationQuery, VariantPopulationQueryEcho};
@@ -143,8 +143,8 @@ pub use response::{
 };
 pub use response::{TrialConditionResolution, TrialPage, TrialSiteCount, TrialSiteCounts};
 pub use response::{
-    TrialDocumentHit, TrialDocumentReadResult, TrialDocumentResult, TrialDocumentSaveQuery,
-    TrialDocumentSaved, TrialDocumentText,
+    TrialDocumentHit, TrialDocumentReadResult, TrialDocumentResult, TrialDocumentSaved,
+    TrialDocumentText,
 };
 pub use response::{VariantCard, VariantHeader, VariantResolution, VariantTranscriptRow};
 pub use response::{VariantPage, VariantSearchExclusionReason, VariantSearchExclusions};

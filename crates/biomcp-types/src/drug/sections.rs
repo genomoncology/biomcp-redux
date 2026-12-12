@@ -109,14 +109,12 @@ pub struct DrugLabelPart {
     /// The requested label heading, as given.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub label_section: Option<Text>,
-    /// The label's own recent major changes section text, when it has one; given once, in the first label part.
-    #[serde(default, skip_serializing_if = "<[ _ ]>::is_empty")]
-    pub recent_major_changes: Box<[Text]>,
+    /// The label's own recent major changes, given once, in the first label part, and its section
+    /// names; in an all-section phrase search, the names list other matching sections.
+    #[serde(flatten)]
+    pub outline: biodata::DrugLabelOutline,
     /// Existing typed section state, preserving empty, unavailable and skipped outcomes.
     pub label: Section<DrugLabelText>,
-    /// Label section names. In an all-section phrase search, this lists other matching sections.
-    #[serde(default, skip_serializing_if = "<[ _ ]>::is_empty")]
-    pub sections: Box<[Text]>,
     /// How to read one of those sections, which requested section the label lacks, or why a section returned no text in this reply.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub hint: Option<Text>,
@@ -213,17 +211,12 @@ impl DrugSectionBody for DrugLabel {
             outline,
             label,
         } = self;
-        let biodata::DrugLabelOutline {
-            recent_major_changes,
-            sections,
-        } = outline;
         (
             identity,
             DrugLabelPart {
                 label_section: query.label_section().cloned(),
-                recent_major_changes,
+                outline,
                 label,
-                sections,
                 hint,
             },
         )

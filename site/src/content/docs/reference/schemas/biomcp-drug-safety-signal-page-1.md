@@ -7,7 +7,7 @@ reader: A developer or agent parsing BioMCP JSON
 sidebar:
   label: biomcp.drug-safety-signal-page/1
 kind: reference
-verified: 2026-12-11
+verified: 2026-12-12
 ---
 
 BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp search drug`](/reference/commands/search-drug/) replies with `schema` set to `biomcp.drug-safety-signal-page/1`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
@@ -26,7 +26,7 @@ A page of matches from FDA's quarterly reports.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `caution` | string | FDA's statement on the meaning of a listing. |
+| `caution` | string | FDA's statement on the meaning of a listing: appearing on a report is not a finding of<br />risk or causation. |
 | `items` | list of [Reply_DrugSafetySignal](#reply_drugsafetysignal) | Matching rows. Optional. |
 | `seed_date` | [Reply_PartialDate](/reference/schemas/types/#reply_partialdate) or null | When the shipped tables were collected, if used. Optional. |
 | `total` | integer (uint64) | Number of matching rows. |

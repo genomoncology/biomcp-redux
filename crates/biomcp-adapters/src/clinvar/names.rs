@@ -175,11 +175,7 @@ fn rows<'a>(
             label: Box::new(biodata::ClinvarVariationTitle { label }),
             transcripts: Box::default(),
             source: Source::ClinVar,
-            record: SourceRecord {
-                namespace: biodata::IdentifierNamespace::Unknown,
-                id: record_id,
-                url: None,
-            },
+            record: SourceRecord::unstated(record_id, None),
             myvariant: None,
             sections: None,
             component_terms: Box::default(),

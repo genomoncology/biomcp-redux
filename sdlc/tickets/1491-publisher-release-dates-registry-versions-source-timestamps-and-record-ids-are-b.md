@@ -1,6 +1,7 @@
 # 1491 — Publisher release dates, registry versions, source timestamps and record IDs are BioData values
 
-Status: OPEN.
+Status: COMPLETE.
+Landed: 30e5855ef370713744fa1d27b639ad587237d5e2
 
 ## Outcome
 
@@ -21,3 +22,17 @@ Every reply's JSON field names and values, except where the record names a chang
 ## Proof
 
 The content-type ratchet with this ticket's list at 0. `make schema-generate` leaves no diff. The cases of each touched family. The fast check.
+
+## Decision
+
+The PM chose BioData's small values that keep the publisher's text as written, not `SourceRelease` (closing record, PM decisions, 2026-12-12): `SourceRelease` would rename `data_date` to `updated` and turn `registry_version` into an object, and an unknown date form must be kept as text.
+
+## Report
+
+- `SyncResult.data_date`, both `SourceNotice` `data_date` fields and the three Purple Book `release_month` fields hold `biodata::SourceReleaseDate`, which keeps any text as written. BioMCP's bundle store keeps its own copy as plain text and converts it where it builds the sync reply.
+- `RegistryVersion` is `biodata::SourceReleaseVersion`. The four adapters that read a registry version (Reactome, Cellosaurus, ChEMBL, OncoKB) convert the registry's text into it before reporting it.
+- `SourceTimestampValue` and `SourceLocalTimestampValue` are BioData's, re-exported under their names; core's copies and their two wrapper lines are gone.
+- `SourceRecord` flattens BioData's existing `PublisherRecord` (namespace, id and link), so the record's `url`, which Allele Registry and CIViC give, is BioData's too, not only its ID; the record named `Identifier<Text>` beside a core `url`, and the PM asked for a BioData identifier-with-link record if one existed (2026-12-12). `SourceRecord::unstated` builds the eleven records whose source states no authority.
+- Reply JSON keys and values are unchanged. The site's shared BioData keys name the four new values.
+- New case `source-age/ema-date-as-written`: an EMA feed timestamp in a day-first form (`24/10/2026 18:22`) is kept as written in `sync` and in the search notice, with no age claim. It passes before the change too, since the old field was plain text; it guards the new type against reformatting or refusing such a date.
+- Pending list `z3_release` is empty at `max: 0`. No `wrappers.txt` field exception added.

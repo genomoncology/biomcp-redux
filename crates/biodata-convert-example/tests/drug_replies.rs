@@ -1,6 +1,6 @@
 //! Drug sources: a program that is not BioMCP turns a saved reply or downloaded file into BioData
 //! records by calling one public function, with no network and no BioMCP settings.
-mod support;
+use crate::support;
 
 use biomcp_adapters::{
     chembl, ddinter, drugsfda, ema, fda_drug_recall, fda_dsc, fda_signals, fda_withdrawals, mychem,

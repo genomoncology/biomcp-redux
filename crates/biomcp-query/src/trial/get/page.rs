@@ -153,11 +153,9 @@ pub(super) fn section<T>(page: TrialRecords<T>, id: NctId) -> Section<TrialRecor
     }
 }
 fn record(id: NctId) -> Option<SourceRecord> {
-    Text::new(&id.to_string()).ok().map(|id| SourceRecord {
-        namespace: biodata::IdentifierNamespace::Unknown,
-        id,
-        url: None,
-    })
+    Text::new(&id.to_string())
+        .ok()
+        .map(|id| SourceRecord::unstated(id, None))
 }
 pub(in crate::trial) fn advance(
     query: &TrialGet,

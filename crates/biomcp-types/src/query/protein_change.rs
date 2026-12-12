@@ -147,7 +147,19 @@ impl std::fmt::Display for ProteinQuery {
         f.write_str(&self.original)
     }
 }
-text_value!(ProteinQuery, "ProteinQuery", protein_pattern(true));
+// The description is the valid value a refused --protein names, so it says how to write one.
+// X is not read as a stop: trial registries write X for any change at a codon (G12X), as
+// `VariantSpellings` does, so R213X could mean either (1496).
+text_value!(
+    ProteinQuery,
+    "ProteinQuery",
+    protein_pattern(true),
+    concat!(
+        "A protein change in one- or three-letter residue codes, with or without p.: V600E, ",
+        "p.Val600Glu, R213* or R213Ter for a stop, V600= for no change. X is not read, since ",
+        "sources write it both for a stop and for any change."
+    )
+);
 
 pub(super) fn protein_pattern(synonymous: bool) -> String {
     let residues = AMINO

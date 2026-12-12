@@ -141,7 +141,7 @@ impl Fetch {
             matches!(notice,
                 SourceNotice::RequestGuidance { data_date: Some(known), .. }
                 | SourceNotice::RegistryRelease { data_date: Some(known), .. }
-                if known.as_ref() == date
+                if known.as_str() == date
             )
         }) {
             *notice = updated;
@@ -174,13 +174,13 @@ impl Fetch {
                         data_date: Some(date),
                         ..
                     } => {
-                        *notice = self.data_date_notice(date);
+                        *notice = self.data_date_notice(date.as_str());
                     }
                     SourceNotice::RegistryRelease {
                         data_date: Some(date),
                         ..
                     } => {
-                        *notice = self.registry_date_notice(date);
+                        *notice = self.registry_date_notice(date.as_str());
                     }
                     _ => {}
                 }

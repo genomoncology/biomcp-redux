@@ -35,9 +35,8 @@ fn quota_declarations_reject_empty_invalid_and_zero_limits() {
     assert!(format!("{VALID:?}").contains("valid-1"));
 }
 
-mod support;
-#[path = "support/timing.rs"]
-mod timing;
+use crate::support;
+use crate::timing;
 use biomcp_fetch::{
     Credential, Fetch, FetchConfig, KeyPlace, KeyUse, Mode, RateShare, RequestError, Secret,
     SecretName, Secrets, SourceSpec,

@@ -80,7 +80,7 @@ impl CopyReceipt {
     }
 }
 /// Version text a registry reported through a request separate from the returned records.
-pub type RegistryVersion = crate::Text;
+pub type RegistryVersion = biodata::SourceReleaseVersion;
 
 /// One source's outcome with source notices and request guidance.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -227,7 +227,7 @@ pub enum SourceNotice {
     RequestGuidance {
         /// Retained publisher dataset date, independent of acquisition and record events.
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        data_date: Option<Box<str>>,
+        data_date: Option<biodata::SourceReleaseDate>,
         /// Reviewed guidance; any quoted provider wording remains source data.
         message: Box<str>,
         /// Seconds left before another source request may be admitted.
@@ -238,7 +238,7 @@ pub enum SourceNotice {
     RegistryRelease {
         /// Date or processing timestamp the registry reported, when available.
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        data_date: Option<Box<str>>,
+        data_date: Option<biodata::SourceReleaseDate>,
         /// Description of the independently checked release.
         message: Box<str>,
     },

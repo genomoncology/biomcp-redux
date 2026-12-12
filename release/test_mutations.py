@@ -276,9 +276,8 @@ class MutationCommands(unittest.TestCase):
                              ['biomcp', 'biomcp-fetch', 'biomcp-query'])
             self.assertEqual([arg.removeprefix('--cargo-arg=') for arg in args
                               if arg.startswith('--cargo-arg=')],
-                             ['--locked', '--test=cases', '--test=cache', '--test=bundle',
-                              '--test=transport', '--test=double_gzip', '--test=xml',
-                              '--test=record', '--test=health', '--package=biomcp',
+                             ['--locked', '--test=cases', '--test=fetch', '--test=query',
+                              '--package=biomcp',
                               '--package=biomcp-fetch', '--package=biomcp-query'])
         self.assertEqual(run['args'][run['args'].index('--baseline') + 1], 'run')
         self.assertEqual((run['build'], run['tests']), ('2', '2'))

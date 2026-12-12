@@ -49,7 +49,7 @@ use serde_json::Value;
 use std::{fs, path::Path};
 
 struct Contract {
-    kind: crate::policy::ContractKind,
+    kind: crate::schemas::policy::ContractKind,
     name: &'static str,
     id: &'static str,
     rust_type: &'static str,
@@ -79,10 +79,10 @@ macro_rules! contracts {
                 generate: contracts!(@generate $ty $(, $kind)?),
             }),*]
         };
-        (@generate $ty:ty, query) => { crate::generation::query::<$ty> };
-        (@generate $ty:ty) => { crate::generation::reply::<$ty> };
-        (@kind query) => { crate::policy::ContractKind::Query };
-        (@kind) => { crate::policy::ContractKind::Reply };
+        (@generate $ty:ty, query) => { crate::schemas::generation::query::<$ty> };
+        (@generate $ty:ty) => { crate::schemas::generation::reply::<$ty> };
+        (@kind query) => { crate::schemas::policy::ContractKind::Query };
+        (@kind) => { crate::schemas::policy::ContractKind::Reply };
     }
 
 macro_rules! reply_contracts {

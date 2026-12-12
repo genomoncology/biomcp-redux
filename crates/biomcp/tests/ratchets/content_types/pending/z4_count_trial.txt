@@ -1,11 +1,1 @@
-max: 10
-crates/biomcp-adapters/src/cpic/phenotypes.rs::PhenotypeList.phenotypes
-crates/biomcp-types/src/pgx/response.rs::PgxPhenotypeRows.phenotype
-crates/biomcp-types/src/response/diagnostic_counts.rs::DiagnosticProductCodeCount.product_code
-crates/biomcp-types/src/response/trial.rs::TrialSiteCount.city
-crates/biomcp-types/src/response/trial.rs::TrialSiteCount.country
-crates/biomcp-types/src/response/trial.rs::TrialSiteCount.facility
-crates/biomcp-types/src/response/trial_document.rs::TrialDocumentSaveQuery.file
-crates/biomcp-types/src/response/trial_document.rs::TrialDocumentSaveQuery.replace
-crates/biomcp-types/src/response/trial_document.rs::TrialDocumentSaveQuery.save
-crates/biomcp-types/src/response/trial_document.rs::TrialDocumentText.version
+max: 0

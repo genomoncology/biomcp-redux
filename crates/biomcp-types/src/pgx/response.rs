@@ -46,7 +46,7 @@ pub struct PgxPageInfo {
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 pub struct PgxPhenotypeRows {
     /// Native phenotype text for the gene; filter with --phenotype.
-    pub phenotype: Box<str>,
+    pub phenotype: biodata::PgxPhenotype,
     /// Recommendation rows with this phenotype, across all pages.
     pub rows: u32,
 }

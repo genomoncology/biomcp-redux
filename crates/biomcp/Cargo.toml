@@ -4,6 +4,8 @@ version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
+# Every tests/*.rs file is a test program listed below or a module of one (1454).
+autotests = false
 
 [dependencies]
 shlex.workspace = true
@@ -46,6 +48,9 @@ toml.workspace = true
 
 [lints]
 workspace = true
+
+[[test]]
+name = "ratchets"
 
 [[test]]
 name = "cases"

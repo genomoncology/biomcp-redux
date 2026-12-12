@@ -14,7 +14,6 @@ pub(super) struct Listed {
     /// The Date cell is absent, a valid date, or a problem to report for this row.
     pub date: Date,
     /// The page's path on www.fda.gov, which the fetch layer reads the page from.
-    #[cfg(feature = "fetch")]
     pub path: String,
     /// The page's address.
     pub url: Text,
@@ -27,8 +26,8 @@ pub(super) struct Page {
     pub updated: Date,
     pub applications: Vec<Text>,
     pub drugs: Vec<Text>,
-    /// The page's visible text, which only a live read searches and returns.
-    #[cfg(feature = "fetch")]
+    /// The page's visible text, which a live read searches and returns; a get refuses a page
+    /// without any.
     pub text: String,
 }
 
@@ -87,10 +86,20 @@ fn listed(when: &str, what: &str) -> Result<Listed, BadReply> {
         date: date(&date_text)
             .or((!date_text.is_empty()).then_some(Err(ProblemCode::ValueUnknown))),
         title: Text::from_source(&title).map_err(|_| BadReply)?,
-        #[cfg(feature = "fetch")]
         path: path.to_owned(),
         url: Text::from_source(&format!("{}{path}", super::SITE)).map_err(|_| BadReply)?,
     })
+}
+
+/// Whether an index link names one of FDA's `/drugs/` pages, the only pages BioMCP reads for a
+/// communication; a `.` or `..` step would leave them, and BioMCP reads no link holding `%`, `\`
+/// or a control character.
+pub(super) fn drugs_page(path: &str) -> bool {
+    path.starts_with("/drugs/")
+        && !path.split('/').any(|step| matches!(step, "." | ".."))
+        && !path
+            .chars()
+            .any(|c| c.is_control() || matches!(c, '\\' | '%'))
 }
 
 /// The page's own facts; `None` when its main content is not where FDA puts it.
@@ -133,10 +142,7 @@ pub(super) fn page(body: &str) -> Option<Page> {
             }
         }
     }
-    #[cfg(feature = "fetch")]
-    {
-        out.text = words;
-    }
+    out.text = words;
     Some(out)
 }
 

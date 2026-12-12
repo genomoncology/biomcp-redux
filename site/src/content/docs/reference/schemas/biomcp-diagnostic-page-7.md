@@ -7,7 +7,7 @@ reader: A developer or agent parsing BioMCP JSON
 sidebar:
   label: biomcp.diagnostic-page/7
 kind: reference
-verified: 2026-12-04
+verified: 2026-12-12
 ---
 
 BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp search diagnostic`](/reference/commands/search-diagnostic/) replies with `schema` set to `biomcp.diagnostic-page/7`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
@@ -34,10 +34,19 @@ Source-ordered [native](/concepts/glossary/#native) diagnostic and medical-devic
 
 ### Other types in this reply
 
-8 more types appear only in this reply: [Reply_DiagnosticCandidate](#reply_diagnosticcandidate), [Reply_DiagnosticProductCodeCount](#reply_diagnosticproductcodecount), [Reply_DiagnosticProductCodeCounts](#reply_diagnosticproductcodecounts), [Reply_GtrConditionReference](#reply_gtrconditionreference), [Reply_GtrConditionRelation](#reply_gtrconditionrelation), [Reply_GtrGeneRelation](#reply_gtrgenerelation), [Reply_GtrNameMatch](#reply_gtrnamematch), [Reply_GtrTestRelation](#reply_gtrtestrelation). Open the list below to read their fields.
+8 more types appear only in this reply: [Reply_DeviceProductCodeCount](#reply_deviceproductcodecount), [Reply_DiagnosticCandidate](#reply_diagnosticcandidate), [Reply_DiagnosticProductCodeCounts](#reply_diagnosticproductcodecounts), [Reply_GtrConditionReference](#reply_gtrconditionreference), [Reply_GtrConditionRelation](#reply_gtrconditionrelation), [Reply_GtrGeneRelation](#reply_gtrgenerelation), [Reply_GtrNameMatch](#reply_gtrnamematch), [Reply_GtrTestRelation](#reply_gtrtestrelation). Open the list below to read their fields.
 
 <details>
 <summary>Fields of the 8 other types</summary>
+
+### Reply_DeviceProductCodeCount
+
+One FDA product code and the matching 510(k) records openFDA's count facet files under it.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `count` | integer (uint64) | Matching 510(k) records with this product code, from the count reply's `count`. |
+| `product_code` | [Reply_Text](/reference/schemas/types/#reply_text) | FDA's three-letter device product code exactly as the count reply's `term` gives it. |
 
 ### Reply_DiagnosticCandidate
 
@@ -53,22 +62,13 @@ One of these forms:
 - `identity_status` is `"missing-card"`: A native relation remains visible without a current card. Fields: `id` ([Reply_GtrTestId](/reference/schemas/types/#reply_gtrtestid)), `matched` ([Reply_GtrTestRelation](#reply_gtrtestrelation)).
 - `identity_status` is `"conflict"`: Several incompatible native rows with the same exact accession/version. Fields: `id` ([Reply_GtrTestId](/reference/schemas/types/#reply_gtrtestid)), `name_match` ([Reply_GtrNameMatch](#reply_gtrnamematch) or null, optional), `problem` ([Reply_Problem](/reference/schemas/types/#reply_problem)).
 
-### Reply_DiagnosticProductCodeCount
-
-One FDA product code and the matching 510(k) records filed under it.
-
-| Field | Type | Meaning |
-| --- | --- | --- |
-| `count` | integer (uint64) | Matching 510(k) records with this product code. |
-| `product_code` | [Reply_Text](/reference/schemas/types/#reply_text) | Native FDA product code. |
-
 ### Reply_DiagnosticProductCodeCounts
 
 Matching 510(k) records counted by product code with openFDA's count facet (1019).
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `items` | list of [Reply_DiagnosticProductCodeCount](#reply_diagnosticproductcodecount) | Product codes in openFDA's order, most records first. |
+| `items` | list of [Reply_DeviceProductCodeCount](#reply_deviceproductcodecount) | Product codes in openFDA's order, most records first. |
 | `limit_reached` | boolean | openFDA returned its most codes for one count, 1,000; more codes may exist. A narrower<br />decision-date range lists every code. |
 | `sum` | integer (uint64) | Sum of the listed counts and the records without a product code. |
 | `sum_matches_total` | boolean | The sum equals the page total, so every matching record is counted under a listed code. |

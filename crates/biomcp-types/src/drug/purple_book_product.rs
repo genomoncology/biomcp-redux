@@ -7,7 +7,7 @@ use serde::{Deserialize, Serialize};
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 pub struct DrugPurpleBookProducts {
     /// FDA release month.
-    pub release_month: Box<str>,
+    pub release_month: biodata::SourceReleaseDate,
     /// Number of matching applications.
     pub total: u64,
     /// Reference names and application evidence shared by this roster.

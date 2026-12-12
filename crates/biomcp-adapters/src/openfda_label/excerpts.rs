@@ -133,8 +133,10 @@ impl Search {
                 windows.push(window);
                 self.excerpts.push(DrugLabelExcerpt {
                     text: excerpt,
-                    table_header: header.map(context),
-                    table_caption: caption.map(context),
+                    table: biodata::DrugLabelTableContext {
+                        table_header: header.map(context),
+                        table_caption: caption.map(context),
+                    },
                 });
             }
         }

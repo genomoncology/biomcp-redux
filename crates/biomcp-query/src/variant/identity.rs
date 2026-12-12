@@ -292,7 +292,8 @@ pub(super) fn choice(
 ) -> Option<(biomcp_types::Request, Source)> {
     use biomcp_types::{Request, VariantResolver, VariantSearch};
     let build = native_build(row);
-    let mut input = crate::next::checked(row.record.id.as_str().parse(), row.source, problems)?;
+    let mut input =
+        crate::next::checked(row.record.entry.id.as_str().parse(), row.source, problems)?;
     if build.is_none() {
         let ids: Vec<_> = row
             .identity
@@ -375,7 +376,7 @@ pub(super) fn native_build(row: &VariantHeader) -> Option<biodata::Build> {
         .iter()
         .find_map(|representation| {
             (representation.source == row.source.text()
-                && representation.expression.value().as_str() == row.record.id.as_str())
+                && representation.expression.value().as_str() == row.record.entry.id.as_str())
             .then_some(representation.build)
             .flatten()
         })

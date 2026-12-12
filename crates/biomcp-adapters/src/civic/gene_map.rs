@@ -70,11 +70,7 @@ pub(super) fn map(
     Some(if variant_count == Some(0) && description.is_none() {
         Section::Empty {
             source: Source::Civic,
-            record: Some(SourceRecord {
-                namespace: biodata::IdentifierNamespace::Unknown,
-                id: cx.record.clone()?,
-                url,
-            }),
+            record: Some(SourceRecord::unstated(cx.record.clone()?, url)),
         }
     } else {
         Section::Data {

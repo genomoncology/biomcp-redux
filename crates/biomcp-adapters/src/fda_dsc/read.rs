@@ -1,7 +1,7 @@
 //! FDA's index joined with the shipped seed; pages the seed lacks are read one at a time, only
 //! while FDA's 30-second spacing allows, and a row not yet read is kept, marked, never dropped.
-use super::page::{Listed, Page, index, page};
-use super::read_map::{row, with_page};
+use super::page::{Listed, Page, drugs_page, index, page};
+use super::read_map::{self, row, with_page};
 use super::seed::{SearchRow, Seed, seed};
 use super::{INDEX_PATH, SITE, SPEC};
 use crate::{Mapped, Refusal};
@@ -178,9 +178,8 @@ pub fn communication(
         });
     };
     let page = read_page(leg, &listed.path, false)?;
-    let text = crate::native_text::admit(&page.text).map_err(|_| malformed())?;
-    let header = with_page(&listed, page, &mut problems);
-    let value = Some((row(&listed, Some(header), &mut problems), text));
+    let value =
+        Some(read_map::communication(&listed, page, &mut problems).map_err(|_| malformed())?);
     Ok(Mapped {
         value,
         problems,
@@ -224,7 +223,7 @@ fn read_page(leg: &Leg<'_>, path: &str, cache_only: bool) -> Result<Page, Reques
         .map(PathSegment::new)
         .collect::<Result<Vec<_>, _>>()
         .map_err(RequestError::Input)?;
-    if !path.starts_with("/drugs/") || segments.is_empty() {
+    if !drugs_page(path) {
         return Err(malformed());
     }
     let endpoint = PAGE.clone().with_segments(&segments);

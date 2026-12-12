@@ -1,5 +1,4 @@
 //! FDA-specific native details remain separate from the shared authorization event.
-use biodata::Text;
 pub use biodata::{
     DrugFdaIngredient, DrugFdaLatestSubmission, DrugFdaOriginalApproval, DrugFdaProduct,
     DrugFdaProperty,
@@ -56,12 +55,9 @@ pub enum DrugFdaSupplementPurpose {
     Unavailable {
         /// What evidence is absent or could not be read.
         message: Box<str>,
-        /// Selected native letter, when one was linked.
-        #[serde(default, skip_serializing_if = "Option::is_none")]
-        document_id: Option<Text>,
-        /// Selected native letter URL, when supplied.
-        #[serde(default, skip_serializing_if = "Option::is_none")]
-        url: Option<Text>,
+        /// The linked letter, as Drugs@FDA names it, when one was linked.
+        #[serde(flatten)]
+        letter: biodata::DrugFdaLetterReference,
         /// Actual download failure, when a request failed.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         reason: Option<crate::Reason>,
@@ -95,21 +91,12 @@ impl std::ops::DerefMut for DrugFdaDocument {
 pub struct DrugFdaCandidate {
     /// Exact application identifier, shared with the retained application identity.
     pub id: biodata::DrugId,
-    /// Exact brand wording shared by every product; omitted for zero or differing brands.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "schema", schemars(with = "Text"))]
-    pub name: Option<Text>,
     /// Exact native application identity; no product has been selected.
     pub identity: super::DrugHeader,
-    /// Complete native product candidates within this application.
-    #[serde(default, skip_serializing_if = "<[_]>::is_empty")]
-    pub products: Box<[DrugFdaProduct]>,
-    /// The submission with the latest status date; omitted when no submission is dated.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub latest_submission: Option<DrugFdaLatestSubmission>,
-    /// The earliest approved original (ORIG, status AP) submission; omitted when there is none.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub original_approval: Option<DrugFdaOriginalApproval>,
+    /// The application as Drugs@FDA summarizes it: the brand its products share, its products,
+    /// and its latest and original submissions.
+    #[serde(flatten)]
+    pub application: biodata::DrugFdaApplication,
 }
 /// A source-owned application page preserving complete product context and source order.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]

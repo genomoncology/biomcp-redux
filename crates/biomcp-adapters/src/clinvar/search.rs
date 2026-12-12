@@ -237,11 +237,7 @@ fn mapped_page(page: Page, summaries: Option<Summaries>, matched: Option<&Matche
                     .optional("title", Some(crate::mapped::source_text(&summary.title)))
                     ;
             }
-            let record = SourceRecord {
-                namespace: biodata::IdentifierNamespace::Unknown,
-                id: record_id,
-                url: None,
-            };
+            let record = SourceRecord::unstated(record_id, None);
             Some(VariantHeader {
                 identity: Variant {
                     ids: ids.into(),

@@ -1,7 +1,7 @@
 //! Saved work is stored and read back by any 1.x build, so its schemas only add optional
 //! fields (sdlc/planning/saved-work.md, Compatibility point 3).
 use super::Shape;
-use crate::policy::{ContractKind, Reviews};
+use crate::schemas::policy::{ContractKind, Reviews};
 
 /// The usual check, and for saved work also its reverse.
 pub(super) fn compatible(

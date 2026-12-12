@@ -40,9 +40,9 @@ impl RawApplication {
         let row = self.candidate();
         Ok((
             row.identity.identity,
-            row.products,
-            row.latest_submission,
-            row.original_approval,
+            row.application.products,
+            row.application.latest_submission,
+            row.application.original_approval,
             submissions,
         ))
     }
@@ -60,19 +60,21 @@ impl RawApplication {
             .and_then(|product| product.brand_name.clone());
         DrugFdaCandidate {
             id: identity.id.clone(),
-            name,
             identity,
-            products: self.products.iter().map(Product::mapped).collect(),
-            latest_submission: self.newest_first().into_iter().next().and_then(|s| {
-                Some(DrugFdaLatestSubmission {
-                    date: s.submission_status_date?,
-                    submission_type: s.submission_type.clone(),
-                    submission_number: s.submission_number.clone(),
-                    status: s.submission_status.clone(),
-                    submission_class_code: s.submission_class_code.clone(),
-                })
-            }),
-            original_approval: self.original_approval(),
+            application: biodata::DrugFdaApplication {
+                name,
+                products: self.products.iter().map(Product::mapped).collect(),
+                latest_submission: self.newest_first().into_iter().next().and_then(|s| {
+                    Some(DrugFdaLatestSubmission {
+                        date: s.submission_status_date?,
+                        submission_type: s.submission_type.clone(),
+                        submission_number: s.submission_number.clone(),
+                        status: s.submission_status.clone(),
+                        submission_class_code: s.submission_class_code.clone(),
+                    })
+                }),
+                original_approval: self.original_approval(),
+            },
         }
     }
     /// The earliest dated ORIG submission with status AP, lowest submission number on a tie.

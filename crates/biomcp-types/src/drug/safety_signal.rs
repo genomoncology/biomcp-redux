@@ -18,8 +18,9 @@ pub struct DrugSafetySignalPage {
     /// FDA-listed quarters whose tables could not be read, as Q1–Q4 and year.
     #[serde(default, skip_serializing_if = "<[_]>::is_empty")]
     pub unread_quarter_ids: Box<[Box<str>]>,
-    /// FDA's statement on the meaning of a listing.
-    pub caution: Box<str>,
+    /// What FDA's quarterly reports say a listing does and does not mean, as FDA words it.
+    #[serde(flatten)]
+    pub report: biodata::DrugSafetySignalReport,
     /// Matching rows.
     #[serde(default)]
     pub items: Box<[DrugSafetySignal]>,

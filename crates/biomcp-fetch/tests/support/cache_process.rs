@@ -46,7 +46,7 @@ impl Worker {
         std::fs::write(&sqlite, []).unwrap();
         std::fs::write(path.with_file_name(format!("{key}-phases.jsonl")), []).unwrap();
         let mut process = Command::new(std::env::current_exe().unwrap())
-            .args(["--exact", "cache_process::child", "--nocapture"])
+            .args(["--exact", "cache::cache_process::child", "--nocapture"])
             .env(biomcp_fetch::SQLITE_DIAGNOSTICS, sqlite)
             .env("CACHE_CHILD", key)
             .env("CACHE_PATH", path)

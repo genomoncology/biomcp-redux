@@ -46,11 +46,7 @@ pub(super) fn resolve(raw: Response, input: &str) -> Resolution {
                     genes: Box::default(),
                 },
                 source: Source::VariantValidator,
-                record: SourceRecord {
-                    namespace: biodata::IdentifierNamespace::Unknown,
-                    id: key,
-                    url: None,
-                },
+                record: SourceRecord::unstated(key, None),
                 transcripts: Box::default(),
                 myvariant: None,
                 label: Box::new(biodata::ClinvarVariationTitle { label: None }),

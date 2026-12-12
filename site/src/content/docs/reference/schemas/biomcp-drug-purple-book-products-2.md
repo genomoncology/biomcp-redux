@@ -29,7 +29,7 @@ One complete roster of matching applications from the active FDA release.
 | --- | --- | --- |
 | `items` | list of [Reply_PurpleBookProduct](#reply_purplebookproduct) | Products in BLA order. Optional. |
 | `references` | list of [Reply_PurpleBookReference](#reply_purplebookreference) | Reference names and application evidence shared by this roster. Optional. |
-| `release_month` | string | FDA release month. |
+| `release_month` | [Reply_SourceReleaseDate](/reference/schemas/types/#reply_sourcereleasedate) | FDA release month. |
 | `total` | integer (uint64) | Number of matching applications. |
 
 ### Other types in this reply

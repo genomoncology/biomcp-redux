@@ -1,6 +1,6 @@
 //! Saved variant replies (CIViC, OncoKB, hotspots, MyVariant, ClinVar, ClinGen evidence) become
 //! BioData records through one public function each, with no network and no BioMCP settings.
-mod support;
+use crate::support;
 
 use biomcp_adapters::{civic, clinvar, erepo, hotspots, myvariant, oncokb};
 use serde_json::json;

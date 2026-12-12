@@ -1,13 +1,11 @@
 //! Preserve native processing timestamps without inventing a missing timezone.
 use serde::{Deserialize, Serialize};
 mod date_time;
-mod local;
 mod updated;
-mod value;
+/// The checked timestamp texts are BioData values, kept under their names here.
+pub use biodata::{SourceLocalTimestampValue, SourceTimestampValue};
 pub use date_time::{SourceDateTime, SourceDateTimeValue};
-pub use local::SourceLocalTimestampValue;
 pub use updated::SourceUpdated;
-pub use value::SourceTimestampValue;
 
 /// Checked source timestamp with its stated precision and offset.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]

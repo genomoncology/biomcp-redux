@@ -7,7 +7,7 @@
 use biomcp_fetch::{Input, Read};
 use biomcp_test_support::wait::machine_wait;
 const CAPTURE_WAIT: Duration = Duration::from_secs(10);
-mod support;
+use crate::support;
 use biomcp_fetch::{
     Arg, Fetch, FetchConfig, KeyUse, Mode, Quota, Rate, RecordError, RequestError, SourceKey,
     SourceSpec,

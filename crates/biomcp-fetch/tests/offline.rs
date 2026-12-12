@@ -7,7 +7,7 @@
 use biomcp_fetch::{Input, Read};
 use biomcp_test_support::wait::machine_wait;
 
-mod support;
+use crate::support;
 use biomcp_fetch::{
     Fetch, FetchConfig, Freshness, KeyUse, Mode, Quota, Rate, RecordError, ReplayCache,
     RequestError, SourceKey,

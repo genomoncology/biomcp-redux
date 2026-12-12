@@ -7,7 +7,7 @@ use serde_json::{Value, json};
 use std::time::Duration;
 type Check = Result<(), Box<dyn std::error::Error>>;
 
-fn trials() -> Vec<Trial> {
+pub(super) fn trials() -> Vec<Trial> {
     vec![Trial::test(
         "drug-native-sources/collection-refusals-stay-with-accepted-collection",
         || collection_pages().map_err(|error| error.to_string().into()),
@@ -176,8 +176,4 @@ fn check_page(
         "query returned count changed"
     );
     Ok(())
-}
-
-fn main() {
-    libtest_mimic::run(&libtest_mimic::Arguments::from_args(), trials()).exit();
 }

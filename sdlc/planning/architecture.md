@@ -208,7 +208,6 @@ The runner tool proof `schema-discovery/capture-retains-replay-owner` drops the 
 | `crates/biomcp-types/tests/schemas/compatibility_saved_cases.rs` | Hold saved-work schemas to added optional fields only. |
 | `crates/biomcp-types/tests/schemas/temporal.rs` | Exercise native timestamp schema spelling and temporal property consistency. |
 | `crates/biomcp-types/tests/schemas/drug.rs` | Exercise public drug header and card disclosure boundaries through their serialized values and schemas. |
-| `crates/biomcp-types/tests/schemas/registry.rs` | Register public value and research query schema contracts for schema drift checks. |
 | `crates/biomcp-types/tests/schemas/ownership.rs` | Check published schema namespaces against the crate that defines each Rust type. |
 | `crates/biomcp-types/tests/schemas/values.rs` | Exercise checked values and schema contracts through the public library API. |
 | `crates/biomcp-types/tests/value_conventions/sweep.rs` | Exercise public text value construction, parsing, JSON and hashing through the Rust consumer boundary. |
@@ -309,6 +308,7 @@ The runner tool proof `schema-discovery/capture-retains-replay-owner` drops the 
 | `crates/biodata-convert-example/tests/gene_replies.rs` | Call each public gene-section source conversion on a saved reply from a program that depends on neither the BioMCP binary nor the fetch crate. |
 | `crates/biodata-convert-example/tests/phenotype_replies.rs` | Call each public phenotype or pathway conversion on a saved reply from a program that depends on neither the BioMCP binary nor the fetch crate. |
 | `crates/biodata-convert-example/tests/drug_replies.rs` | Call each public drug source conversion on a saved reply from a program that depends on neither the BioMCP binary nor the fetch crate. |
+| `crates/biodata-convert-example/tests/safety_communication_replies.rs` | Refuse synthetic safety communication copies the live read refuses, from a program that depends on neither the BioMCP binary nor the fetch crate. |
 
 The label section finder has item-specific test placement exceptions in the ratchet. Everything else goes through the runner.
 

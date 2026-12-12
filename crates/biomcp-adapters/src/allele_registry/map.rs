@@ -38,11 +38,7 @@ pub(super) fn allele(raw: RawAllele, expected: Option<&str>) -> Resolution {
             genes: Box::default(),
         },
         source: Source::AlleleRegistry,
-        record: SourceRecord {
-            namespace: biodata::IdentifierNamespace::Unknown,
-            id: record,
-            url: Some(url),
-        },
+        record: SourceRecord::unstated(record, Some(url)),
         transcripts: Box::default(),
         myvariant: None,
         sections: None,

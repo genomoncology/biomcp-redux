@@ -6,11 +6,6 @@ use biomcp_fetch::RequestError;
 use biomcp_types::{DrugSafetySignalPage, DrugSearch, ReplyBody, Source, StepKind};
 
 const SOURCE: Source = Source::FdaSafetySignals;
-const CAUTION: &str = concat!(
-    "The appearance of a drug or biological product on a quarterly report does not mean that FDA has concluded ",
-    "that the drug or biological product has the listed risk or that FDA has identified a causal relationship ",
-    "between the drug or biological product and the listed risk at the time the report is posted."
-);
 
 pub(crate) fn search(cx: &Ctx<'_>, q: &DrugSearch) -> Outcome {
     let mut out = status::empty(DrugSafetySignalPage::into_reply(q.clone(), None));
@@ -58,7 +53,7 @@ pub(crate) fn search(cx: &Ctx<'_>, q: &DrugSearch) -> Outcome {
                     .into_iter()
                     .map(String::into_boxed_str)
                     .collect(),
-                caution: CAUTION.into(),
+                report: fda_signals::report(),
                 items,
             }
             .with_query(q.clone());

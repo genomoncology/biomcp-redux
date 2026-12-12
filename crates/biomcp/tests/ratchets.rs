@@ -39,6 +39,8 @@ mod source_declaration_proof;
 mod source_declarations;
 #[path = "ratchets/spellings.rs"]
 mod spellings;
+#[path = "ratchets/test_programs.rs"]
+mod test_programs;
 #[path = "ratchets/transport_sources.rs"]
 mod transport_sources;
 #[path = "ratchets/unread_replies.rs"]
@@ -105,8 +107,45 @@ fn repository_obeys_structural_contract() -> Check {
     diagnostics(vec![
         lints::check(&root),
         module_shape::check(&root),
+        test_programs::check(&root),
         check(&root),
     ])
+}
+
+#[test]
+fn a_test_file_outside_its_crates_programs_is_rejected() -> Check {
+    let root = tempfile::tempdir()?;
+    let put = |path: &str, text: &str| proof_support::put(root.path(), path, text);
+    let failure = || {
+        test_programs::check(root.path())
+            .err()
+            .map(|error| error.to_string())
+            .ok_or("a planted test program layout passed")
+    };
+    put(
+        "crates/a/Cargo.toml",
+        "[package]\nautotests = false\n[[test]]\nname = 'a'\n",
+    )?;
+    put("crates/a/tests/a.rs", "#[path = \"one.rs\"]\nmod one;\n")?;
+    put("crates/a/tests/one.rs", "#[test]\nfn one() {}\n")?;
+    test_programs::check(root.path())?;
+    put("crates/a/tests/two.rs", "#[test]\nfn two() {}\n")?;
+    let unlisted = failure()?;
+    assert!(
+        unlisted.contains("crates/a/tests/two.rs: not a module"),
+        "{unlisted}"
+    );
+    put(
+        "crates/a/Cargo.toml",
+        "[package]\n[[test]]\nname = 'a'\n[[test]]\nname = 'two'\n",
+    )?;
+    let separate = failure()?;
+    assert!(separate.contains("autotests = false"), "{separate}");
+    assert!(
+        separate.contains("one libtest program, not a, two"),
+        "{separate}"
+    );
+    Ok(())
 }
 
 /// Every type in core is a listed wrapper or content still waiting to move to BioData (1437).
