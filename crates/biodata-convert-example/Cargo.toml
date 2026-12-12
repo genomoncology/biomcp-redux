@@ -4,6 +4,8 @@ version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
+# Every tests/*.rs file is a test program listed below or a module of one (1454).
+autotests = false
 publish = false
 description = "Example program that turns saved source replies into BioData records without BioMCP's fetch layer."
 
@@ -18,3 +20,6 @@ biodata = { workspace = true }
 
 [lints]
 workspace = true
+
+[[test]]
+name = "convert_example"

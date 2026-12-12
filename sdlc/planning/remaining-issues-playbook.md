@@ -15,8 +15,8 @@ The existing case runner rejects an empty selection. List its actual names befor
 ```sh
 cargo test --locked -p biomcp --test cases -- --list
 cargo test --locked -p biomcp --test cases gwas/
-cargo test --locked -p biomcp-fetch --test cache
-cargo test --locked -p biomcp-fetch --test offline
+cargo test --locked -p biomcp-fetch --test fetch cache::
+cargo test --locked -p biomcp-fetch --test fetch offline::
 python3.13 scripts/test_nightly_live_check.py
 make docs-check
 ```

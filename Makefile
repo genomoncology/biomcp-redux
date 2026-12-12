@@ -356,10 +356,7 @@ stress:
 ifeq ($(filter --list,$(STRESS_ARGS)),)
 	mkdir -p target/stress
 	cargo build --locked -p biomcp -p biomcp-fetch -p biomcp-query --bin biomcp \
-		--test cases --test tools --test cache --test retries --test transport --test quotas \
-		--test grpc_worker --test grpc_persistence --test bundle --test article_search --test gene_resolution \
-		--test article_rights --test health \
-		--test batch --test double_gzip --test record --test post \
+		--test cases --test tools --test fetch --test query \
 		--message-format=json > target/stress/build.jsonl
 	cargo test --locked -p biomcp-fetch -p biomcp-query --lib --no-run \
 		--message-format=json >> target/stress/build.jsonl

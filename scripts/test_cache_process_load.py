@@ -60,6 +60,15 @@ class FailedRun(unittest.TestCase):
         self.assertEqual(pinned, [0, 1])
         pin.assert_called_once_with(0, [0, 1])
 
+    def test_module_check_runs_only_its_own_module(self):
+        listing = 'bundle::set_record::writes: test\nrecord::reads: test\nrecord::slow: test\nrecord_bench: benchmark\n'
+        with mock.patch.object(load.subprocess, 'run',
+                               return_value=subprocess.CompletedProcess([], 0, stdout=listing)):
+            argv = load.command('fetch/record', ('fetch', 'record'), {'fetch': 'fetch-program'}, None)
+            empty = load.command('fetch/post', ('fetch', 'post'), {'fetch': 'fetch-program'}, None)
+        self.assertEqual(argv, ['fetch-program', '--exact', 'record::reads', 'record::slow', '--test-threads', '2'])
+        self.assertEqual(empty, ['fetch-program', '--exact', 'post::', '--test-threads', '2'])
+
     def test_only_refuses_an_unknown_name(self):
         with self.assertRaises(SystemExit), contextlib.redirect_stderr(io.StringIO()):
             load.main(['--only', 'no-such-check'])

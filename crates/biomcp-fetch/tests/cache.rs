@@ -12,9 +12,8 @@ use biomcp_fetch::{Input, Read};
 use biomcp_test_support::wait::machine_wait;
 #[path = "support/cache_process.rs"]
 mod cache_process;
-#[path = "support/early.rs"]
-mod early;
-mod support;
+use crate::early;
+use crate::support;
 use biomcp_fetch::{
     Arg, BadReply, CacheError, Credential, Endpoint, Fetch, FetchConfig, FetchError, Freshness,
     KeyPlace, KeyUse, Mode, Quota, Rate, Reply, RequestError, Secret, SecretName, SourceKey,

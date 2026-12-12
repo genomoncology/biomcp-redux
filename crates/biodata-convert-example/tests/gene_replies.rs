@@ -1,6 +1,6 @@
 //! Gene-section sources: a program that is not BioMCP turns a saved reply or downloaded file into
 //! BioData records by calling one public function, with no network and no BioMCP settings.
-mod support;
+use crate::support;
 
 use biomcp_adapters::{civic, clingen, gencc, gnomad, hgnc, oncokb};
 use serde_json::{Value, json};

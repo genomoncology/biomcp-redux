@@ -8,7 +8,8 @@
 use biomcp_fetch::{Input, Read};
 use biomcp_test_support::wait::machine_wait;
 
-mod support;
+use crate::support;
+use crate::timing;
 use biomcp_fetch::{Fetch, FetchConfig, KeyUse, Quota, Rate, RequestError, SourceKey};
 #[expect(
     clippy::disallowed_types,
@@ -24,8 +25,6 @@ use std::{
     time::Duration,
 };
 use support::Answer;
-#[path = "support/timing.rs"]
-mod timing;
 use timing::Server;
 
 fn quota(in_flight: u8) -> &'static Quota {

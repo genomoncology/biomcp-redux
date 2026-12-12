@@ -116,10 +116,9 @@ def native_args():
     return ['cargo', 'mutants', '--no-shuffle', '--test-package', 'biomcp',
             '--test-package', 'biomcp-fetch', '--test-package', 'biomcp-query',
             '--exclude-re', equivalent,
-            '--cargo-arg=--locked', '--cargo-arg=--test=cases', '--cargo-arg=--test=cache',
-            '--cargo-arg=--test=bundle', '--cargo-arg=--test=transport',
-            '--cargo-arg=--test=double_gzip', '--cargo-arg=--test=xml',
-            '--cargo-arg=--test=record', '--cargo-arg=--test=health',
+            # fetch and query are each crate's one test program (1454).
+            '--cargo-arg=--locked', '--cargo-arg=--test=cases', '--cargo-arg=--test=fetch',
+            '--cargo-arg=--test=query',
             '--cargo-arg=--package=biomcp', '--cargo-arg=--package=biomcp-fetch',
             '--cargo-arg=--package=biomcp-query']
 

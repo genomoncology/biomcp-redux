@@ -1,6 +1,6 @@
 //! Saved article replies (PubMed indexing, iCite, LitSense, LitVar, PubTator, Semantic Scholar,
 //! PMC) become BioData records through one public function each, with no network or settings.
-mod support;
+use crate::support;
 
 use biomcp_adapters::{icite, litsense, litvar, pmc_oa, pubmed, pubtator, semantic_scholar};
 use serde_json::json;

@@ -1,4 +1,7 @@
 //! Source refusals survive the shared query request boundary.
+//! This trial runner also holds the collection refusal trials, so the crate links two test programs (1454).
+#[path = "collection_refusals.rs"]
+mod collection_refusals;
 #[path = "query_refusals/label_search_freshness.rs"]
 mod label_search_freshness;
 use biomcp_test_support::wait::machine_wait;
@@ -84,5 +87,7 @@ fn context(fetch: &biomcp_fetch::Fetch) -> biomcp_query::Ctx<'_> {
 
 use biomcp_test_support::replay as replay_support;
 fn main() {
-    libtest_mimic::run(&libtest_mimic::Arguments::from_args(), trials()).exit();
+    let mut trials = trials();
+    trials.extend(collection_refusals::trials());
+    libtest_mimic::run(&libtest_mimic::Arguments::from_args(), trials).exit();
 }
