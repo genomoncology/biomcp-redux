@@ -1175,9 +1175,7 @@ crates/biomcp-types/src/response/source_timestamp.rs::SourceTimestamp | source-i
 crates/biomcp-types/src/response/source_timestamp.rs::SourceTimestampTimezone | status | seeded: envelope, status, problem, next step, source identity, timestamps, paging
 crates/biomcp-types/src/response/source_timestamp/date_time.rs::SourceDateTime | source-identity | seeded: envelope, status, problem, next step, source identity, timestamps, paging
 crates/biomcp-types/src/response/source_timestamp/date_time.rs::SourceDateTimeValue | source-identity | seeded: envelope, status, problem, next step, source identity, timestamps, paging
-crates/biomcp-types/src/response/source_timestamp/local.rs::SourceLocalTimestampValue | source-identity | seeded: envelope, status, problem, next step, source identity, timestamps, paging
 crates/biomcp-types/src/response/source_timestamp/updated.rs::SourceUpdated | source-identity | seeded: envelope, status, problem, next step, source identity, timestamps, paging
-crates/biomcp-types/src/response/source_timestamp/value.rs::SourceTimestampValue | source-identity | seeded: envelope, status, problem, next step, source identity, timestamps, paging
 crates/biomcp-types/src/response/status.rs::Incomplete | status | seeded: envelope, status, problem, next step, source identity, timestamps, paging
 crates/biomcp-types/src/response/status.rs::Incomplete.at | a JSON pointer into BioMCP's own reply: a reply status
 crates/biomcp-types/src/response/status.rs::ItemStatus | status | another name for Status

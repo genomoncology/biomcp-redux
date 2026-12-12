@@ -87,7 +87,7 @@ pub struct SyncQuery {
 pub struct SyncResult {
     /// Native publisher dataset date, separate from local synchronization time.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub data_date: Option<Box<str>>,
+    pub data_date: Option<biodata::SourceReleaseDate>,
     /// Catalog content revision and acquisition time, separate from source headers.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub snapshot: Option<crate::StudySnapshot>,

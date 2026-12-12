@@ -212,6 +212,6 @@ pub fn release(leg: &Leg<'_>) -> Result<Text, RequestError> {
         .value;
     let version = value.0.to_string();
     let text = Text::new(&version).map_err(|_| biomcp_fetch::InputError::Serialization)?;
-    leg.registry_release(None, Some(&text));
+    leg.registry_release(None, Some(&biomcp_types::RegistryVersion::from(text.clone())));
     Ok(text)
 }

@@ -8,7 +8,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 /// Summarize matching FDA presentations in BLA order with shared reference evidence.
 pub fn summarize(
-    release_month: Box<str>,
+    release_month: biodata::SourceReleaseDate,
     rows: &[PurpleBookPresentation],
 ) -> DrugPurpleBookProducts {
     let references = references(rows);

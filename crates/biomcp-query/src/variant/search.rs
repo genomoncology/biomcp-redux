@@ -249,7 +249,7 @@ fn next(
     let mut next = Vec::new();
     for row in rows {
         if let Some(input) =
-            crate::next::checked(row.record.id.as_str().parse(), row.source, problems)
+            crate::next::checked(row.record.entry.id.as_str().parse(), row.source, problems)
             && let Some(q) = crate::next::checked(
                 VariantGet::new(
                     input,

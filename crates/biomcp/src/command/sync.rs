@@ -45,8 +45,8 @@ fn finish_bundle(
             let date_notice = result
                 .as_ref()
                 .ok()
-                .and_then(|mapped| mapped.value.data_date.as_deref())
-                .map(|date| fetch.data_date_notice(date));
+                .and_then(|mapped| mapped.value.data_date.as_ref())
+                .map(|date| fetch.data_date_notice(date.as_str()));
             finish(
                 bundle,
                 result,

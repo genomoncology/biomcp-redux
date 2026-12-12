@@ -26,7 +26,7 @@ pub(super) fn target(candidates: &[VariantHeader]) -> Option<(String, Build)> {
     if candidate.source == Source::MyVariant
         && let Some(build) = super::identity::native_build(candidate)
     {
-        return Some((candidate.record.id.to_string(), build));
+        return Some((candidate.record.entry.id.to_string(), build));
     }
     [biomcp_types::VariantGet::DEFAULT_BUILD, Build::GRCh37]
         .into_iter()

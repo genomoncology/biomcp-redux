@@ -165,7 +165,8 @@ pub(super) fn next(
     if resolution == VariantResolution::Candidates
         || resolution == VariantResolution::Resolved
             && candidates.iter().any(|row| {
-                row.source == Source::MyVariant && row.record.id.as_str() != query.input().as_str()
+                row.source == Source::MyVariant
+                    && row.record.entry.id.as_str() != query.input().as_str()
             })
     {
         for row in candidates {
@@ -243,7 +244,7 @@ fn candidate_request(
         };
         return Some((request, sources));
     }
-    let input = crate::next::checked(row.record.id.as_str().parse(), row.source, problems)?;
+    let input = crate::next::checked(row.record.entry.id.as_str().parse(), row.source, problems)?;
     let query = crate::next::checked(
         VariantGet::new(input, query.resolver(), super::identity::native_build(row)),
         row.source,

@@ -80,7 +80,7 @@ pub(super) fn probe(leg: &Leg<'_>) -> Result<(), RequestError> {
 #[derive(Debug)]
 pub struct SnapshotSearch {
     /// FDA release month in the publisher's report.
-    pub release_month: Box<str>,
+    pub release_month: biodata::SourceReleaseDate,
     /// Matching licensed presentations in the snapshot.
     pub rows: Vec<PurpleBookPresentation>,
     /// Snapshot age and, for an empty result, its coverage and import instructions.
@@ -138,7 +138,7 @@ pub fn search(leg: &Leg<'_>, query: &DrugSearch) -> Result<SnapshotSearch, Reque
         String::new()
     };
     Ok(SnapshotSearch {
-        release_month,
+        release_month: release_month.into(),
         rows,
         notice: snapshot_notice(leg, &snapshot.month, &guidance),
     })

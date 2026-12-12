@@ -717,11 +717,15 @@
           "description": "Local request limits, source observations and recovery guidance.",
           "properties": {
             "data_date": {
-              "description": "Retained publisher dataset date, independent of acquisition and record events.",
-              "type": [
-                "string",
-                "null"
-              ]
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Reply_SourceReleaseDate"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Retained publisher dataset date, independent of acquisition and record events."
             },
             "kind": {
               "const": "request-guidance",
@@ -751,11 +755,15 @@
           "description": "Release metadata from a registry request made independently of the returned records.",
           "properties": {
             "data_date": {
-              "description": "Date or processing timestamp the registry reported, when available.",
-              "type": [
-                "string",
-                "null"
-              ]
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Reply_SourceReleaseDate"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Date or processing timestamp the registry reported, when available."
             },
             "kind": {
               "const": "registry-release",
@@ -931,7 +939,7 @@
         "registry_version": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Reply_Text"
+              "$ref": "#/$defs/Reply_SourceReleaseVersion"
             },
             {
               "type": "null"
@@ -1006,6 +1014,17 @@
         }
       },
       "type": "object"
+    },
+    "Reply_SourceReleaseDate": {
+      "description": "A release date or month exactly as the publisher writes it; an unfamiliar form is kept as text.",
+      "type": "string"
+    },
+    "Reply_SourceReleaseVersion": {
+      "description": "A release version a publisher or registry states, kept as written apart from surrounding whitespace.",
+      "maxLength": 1048576,
+      "minLength": 1,
+      "pattern": "^(?![\\s\\S]*[\\x00-\\x1f\\x7f-\\x9f\\u061c\\u200e\\u200f\\u202a-\\u202e\\u2066-\\u2069])",
+      "type": "string"
     },
     "Reply_SourceState": {
       "description": "State of a source actually asked by the command.",

@@ -4582,8 +4582,8 @@ One of these forms:
 
 - `kind` is `"drug-name-search"`: Source-stated spellings actually searched. Fields: `input` ([Reply_Text](#reply_text)), `message` (string), `names` (list of [Reply_Text](#reply_text)).
 - `kind` is `"variant-search"`: Variant spellings and registry fields actually searched. Fields: `codon` (list of [Reply_Text](#reply_text), optional), `input` ([Reply_Text](#reply_text)), `message` (string), `spellings` (list of [Reply_Text](#reply_text)).
-- `kind` is `"request-guidance"`: Local request limits, source observations and recovery guidance. Fields: `data_date` (string or null, optional), `message` (string), `retry_after_seconds` (integer or null, optional).
-- `kind` is `"registry-release"`: Release metadata from a registry request made independently of the returned records. Fields: `data_date` (string or null, optional), `message` (string).
+- `kind` is `"request-guidance"`: Local request limits, source observations and recovery guidance. Fields: `data_date` ([Reply_SourceReleaseDate](#reply_sourcereleasedate) or null, optional), `message` (string), `retry_after_seconds` (integer or null, optional).
+- `kind` is `"registry-release"`: Release metadata from a registry request made independently of the returned records. Fields: `data_date` ([Reply_SourceReleaseDate](#reply_sourcereleasedate) or null, optional), `message` (string).
 - `kind` is `"condition-word-mismatch"`: Registered conditions lack the literal words requested in a condition search. Fields: `message` (string).
 - `kind` is `"cache-problem"`: A checked provider answer survived a local cache failure. Fields: `reason` ([Reply_CacheProblem](#reply_cacheproblem)).
 - `kind` is `"graph-truncated"`: The source still has graph pages after the bounded fetch window. Fields: `fallback` ([Reply_Text](#reply_text)).
@@ -4601,7 +4601,7 @@ One source's outcome with source notices and request guidance.
 | `count` | integer or null | How many records matched at the source. Optional. |
 | `notices` | list of [Reply_SourceNotice](#reply_sourcenotice) | Source notices and request recovery guidance. Optional. |
 | `reason` | [Reply_Reason](#reply_reason) or null | Why the source failed, or why BioMCP answered with older stored data. Optional. |
-| `registry_version` | [Reply_Text](#reply_text) or null | Version from a registry request made independently of the returned records. Optional. |
+| `registry_version` | [Reply_SourceReleaseVersion](#reply_sourcereleaseversion) or null | Version from a registry request made independently of the returned records. Optional. |
 | `retrieved_count` | integer or null | Number of retrieved identities. Optional. |
 | `source` | [Reply_Source](#reply_source) | The source BioMCP asked. |
 | `state` | [Reply_SourceState](#reply_sourcestate) | What happened: `ok`, `stale`, `syncing`, `failed` or `skipped`. |
@@ -4614,9 +4614,9 @@ The source's own entry for an entity.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `id` | [Reply_Text](#reply_text) | Native source identifier. |
-| `namespace` | [Reply_IdentifierNamespace](#reply_identifiernamespace) | Native authority; unknown means the source did not state one. |
-| `url` | [Reply_Text](#reply_text) or null | Link to that entry. Optional. |
+| `id` | [Reply_Text](#reply_text) | Identifier the publisher assigns to the entry. |
+| `namespace` | [Reply_IdentifierNamespace](#reply_identifiernamespace) | Issuing authority as written; the literal unknown means the publisher stated none. |
+| `url` | [Reply_Text](#reply_text) or null | Link to the entry on the publisher's site. Optional. |
 
 ### Reply_SourceRelease
 
@@ -4626,6 +4626,18 @@ A publisher's database release number and date, apart from record data and retri
 | --- | --- | --- |
 | `updated` | [Reply_PartialDate](#reply_partialdate) or null | Date the publisher released that database version. Optional. |
 | `version` | [Reply_Text](#reply_text) or null | Publisher's database release number, such as 50.0. Optional. |
+
+### Reply_SourceReleaseDate
+
+A release date or month exactly as the publisher writes it; an unfamiliar form is kept as text.
+
+Type: string.
+
+### Reply_SourceReleaseVersion
+
+A release version a publisher or registry states, kept as written apart from surrounding whitespace.
+
+Type: string.
 
 ### Reply_SourceState
 

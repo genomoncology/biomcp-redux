@@ -148,11 +148,7 @@ pub(super) fn candidate(query: &VariantGet, source: Source) -> VariantHeader {
         label: Box::new(biodata::ClinvarVariationTitle { label: None }),
         requested: query.input().identity().cloned(),
         source,
-        record: biomcp_types::SourceRecord {
-            namespace: biodata::IdentifierNamespace::Unknown,
-            id: query.input().text().clone(),
-            url: None,
-        },
+        record: biomcp_types::SourceRecord::unstated(query.input().text().clone(), None),
         transcripts: Box::default(),
         myvariant: None,
         sections: None,

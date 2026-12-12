@@ -51,7 +51,7 @@ fn presentations(
     out: &mut Outcome,
     query: &DrugSearch,
     fresh: bool,
-    release_month: Box<str>,
+    release_month: biodata::SourceReleaseDate,
     rows: Vec<PurpleBookPresentation>,
 ) {
     let total = rows.len() as u64;
@@ -86,7 +86,7 @@ fn products(
     out: &mut Outcome,
     query: &DrugSearch,
     fresh: bool,
-    release_month: Box<str>,
+    release_month: biodata::SourceReleaseDate,
     rows: &[PurpleBookPresentation],
 ) {
     let roster = purple_book::summarize(release_month, rows);

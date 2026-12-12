@@ -168,11 +168,7 @@ pub fn resolve(leg: &Leg<'_>, input: &str) -> Result<Resolution, RequestError> {
             genes: Box::default(),
         },
         source: Source::Mutalyzer,
-        record: SourceRecord {
-            namespace: biodata::IdentifierNamespace::Unknown,
-            id: notation,
-            url: None,
-        },
+        record: SourceRecord::unstated(notation, None),
         transcripts: Box::default(),
         myvariant: None,
         label: Box::new(biodata::ClinvarVariationTitle { label: None }),

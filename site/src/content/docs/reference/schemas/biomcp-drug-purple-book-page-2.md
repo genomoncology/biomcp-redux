@@ -27,7 +27,7 @@ Paged presentations from one release, including the date on a zero-match search.
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `items` | list of [Reply_PurpleBookPresentation](#reply_purplebookpresentation) | FDA rows in BLA and product number order. Optional. |
-| `release_month` | string | FDA release month, not the download or import date. |
+| `release_month` | [Reply_SourceReleaseDate](/reference/schemas/types/#reply_sourcereleasedate) | FDA release month, not the download or import date. |
 | `total` | integer (uint64) | Number of matching presentation rows. |
 
 ### Other types in this reply

@@ -14,6 +14,7 @@ pub fn release(
         .value;
     let mapped = super::release_reply::release(reply);
     let date = mapped.value.updated.map(|date| date.to_string());
-    leg.registry_release(date.as_deref(), mapped.value.version.as_ref());
+    let version = mapped.value.version.clone().map(biomcp_types::RegistryVersion::from);
+    leg.registry_release(date.as_deref(), version.as_ref());
     Ok(mapped)
 }

@@ -39,6 +39,7 @@ const sharedKeys = new Set([
   'partial-date', 'position1', 'predicate', 'proposition', 'publisher-record', 'scientific-p-value',
   'source-release', 'source-text', 'span0', 'statement', 'statistic-estimate', 'statistic-selector', 'strand',
   'subject', 'summary-source', 'term', 'text', 'uncertain-span0', 'with-unit-finite-number-text',
+  'source-local-timestamp-value', 'source-release-date', 'source-release-version', 'source-timestamp-value',
 ]);
 const familyOf = (key) => (familyRules.find(([, , pattern]) => pattern.test(key)) ?? shared)[0];
 const route = (family) => `/biodata/${family}/`;

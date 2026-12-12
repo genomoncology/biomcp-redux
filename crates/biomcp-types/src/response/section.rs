@@ -5,26 +5,33 @@ use serde::{Deserialize, Serialize};
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[cfg_attr(feature = "schema", schemars(extend("x-identifier" = true)))]
 pub struct SourceRecord {
-    /// Native authority; unknown means the source did not state one.
-    pub namespace: biodata::IdentifierNamespace,
-    /// Native source identifier.
-    pub id: Text,
-    /// Link to that entry.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "schema", schemars(extend("format" = "uri")))]
-    pub url: Option<Text>,
+    /// The source's identifier, its authority (unknown when the source stated none) and its link.
+    #[serde(flatten)]
+    pub entry: biodata::PublisherRecord,
 }
 impl SourceRecord {
+    /// Name a source's own record whose authority the source did not state.
+    pub fn unstated(id: Text, url: Option<Text>) -> Self {
+        Self {
+            entry: biodata::PublisherRecord {
+                namespace: biodata::IdentifierNamespace::Unknown,
+                id,
+                url,
+            },
+        }
+    }
     /// Name the identifier a source was asked, under its authority when the
     /// identifier does not carry one, such as `UniProt` `P33981` or `HGNC:1097`.
     pub fn asked(namespace: Option<&str>, id: impl std::fmt::Display) -> Option<Self> {
         Some(Self {
-            namespace: match namespace {
-                Some(namespace) => Text::new(namespace).ok()?.into(),
-                None => biodata::IdentifierNamespace::Unknown,
+            entry: biodata::PublisherRecord {
+                namespace: match namespace {
+                    Some(namespace) => Text::new(namespace).ok()?.into(),
+                    None => biodata::IdentifierNamespace::Unknown,
+                },
+                id: Text::new(&id.to_string()).ok()?,
+                url: None,
             },
-            id: Text::new(&id.to_string()).ok()?,
-            url: None,
         })
     }
 }

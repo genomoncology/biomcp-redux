@@ -31,7 +31,7 @@ pub(super) fn candidates(
         problems.record = Some(hit.id.clone());
         if hit.check().is_err()
             || !hit.matches(query)
-            || value.iter().any(|v: &VariantHeader| v.record.id == hit.id)
+            || value.iter().any(|v: &VariantHeader| v.record.entry.id == hit.id)
         {
             problems.required::<()>("identity", None);
             refusals = crate::Refusal::Refused;
@@ -118,11 +118,7 @@ fn candidate(
             genes: genes.into(),
         },
         source: Source::MyVariant,
-        record: SourceRecord {
-            namespace: biodata::IdentifierNamespace::Unknown,
-            id: hit.id,
-            url: None,
-        },
+        record: SourceRecord::unstated(hit.id, None),
         transcripts,
         myvariant: None,
         label: Box::new(biodata::ClinvarVariationTitle { label: None }),

@@ -212,11 +212,7 @@ fn page<T>(
                 .to_string()
                 .parse()
                 .ok()
-                .map(|id| biomcp_types::SourceRecord {
-                    namespace: biodata::IdentifierNamespace::Unknown,
-                    id,
-                    url: None,
-                }),
+                .map(|id| biomcp_types::SourceRecord::unstated(id, None)),
         }
     } else {
         Section::Data {
