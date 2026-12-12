@@ -27,6 +27,13 @@ pub fn new() -> io::Result<tempfile::TempDir> {
     }
     Ok(root)
 }
+/// Create a kept folder for a tool's evidence beside the test environments, outside hidden folders.
+pub fn kept_folder(prefix: &str) -> io::Result<PathBuf> {
+    Ok(tempfile::Builder::new()
+        .prefix(prefix)
+        .tempdir_in(visible_temp())?
+        .keep())
+}
 /// MCP refuses a save whose resolved path passes through a hidden folder, and children run in
 /// the root, so the root avoids a system temporary folder that sits under a hidden folder.
 fn visible_temp() -> PathBuf {

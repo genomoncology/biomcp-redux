@@ -58,10 +58,11 @@ check-cheap:
 	$(PYTHON) scripts/check_docs.py
 	+$(MAKE) --no-print-directory --keep-going -j1 shell-check fmt $(LINT_GOALS) ratchets value-proof
 
-# The retained other-source value proofs rotted unseen while nothing ran them (1025).
+# The retained other-source value proofs rotted unseen while nothing ran them (1025). With no
+# folder given, the proof keeps its evidence outside hidden temporary folders (1486).
 .PHONY: value-proof
 value-proof:
-	cargo test --locked -p biomcp --test tools -- --other-source-value-proof "$$(mktemp -d)"
+	cargo test --locked -p biomcp --test tools -- --other-source-value-proof
 
 .PHONY: shell-check
 shell-check:

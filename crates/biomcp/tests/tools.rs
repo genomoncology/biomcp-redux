@@ -104,8 +104,7 @@ fn native_proof() -> Option<ExitCode> {
     Some(
         match env::args()
             .nth(2)
-            .map(PathBuf::from)
-            .ok_or("missing evidence directory".to_owned())
+            .map_or_else(evidence_folder, |p| Ok(PathBuf::from(p)))
             .and_then(|p| run(&p))
         {
             Ok(()) => ExitCode::SUCCESS,
@@ -116,4 +115,14 @@ fn native_proof() -> Option<ExitCode> {
             }
         },
     )
+}
+
+/// Without a folder argument, a tool keeps its evidence where the test environments go, which is
+/// never under a hidden folder, even when the job's temporary folder is (1486).
+fn evidence_folder() -> Result<PathBuf, String> {
+    use std::io::Write;
+    let folder = biomcp_test_support::environment::kept_folder("biomcp-evidence-")
+        .map_err(|error| format!("evidence folder: {error}"))?;
+    let _ = writeln!(std::io::stderr(), "evidence: {}", folder.display());
+    Ok(folder)
 }

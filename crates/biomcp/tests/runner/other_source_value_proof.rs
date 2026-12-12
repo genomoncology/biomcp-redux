@@ -214,11 +214,20 @@ fn acquire_at_exit(
     let result = invoke(&env, args, exit);
     let received = stub.finish()?.len();
     if received != expected_requests {
-        return Err("native request count changed".into());
+        return Err(count_changed(expected_requests, received, &result));
     }
     let value = result?;
     registry.validate(&value, &case.args, exit == 0)?;
     Ok(value)
+}
+/// Name what the product returned, so a changed count shows whether it failed before asking (1486).
+fn count_changed(expected: usize, received: usize, result: &Check<Value>) -> String {
+    let outcome = match result {
+        Ok(value) => value.to_string(),
+        Err(error) => error.clone(),
+    };
+    let outcome: String = outcome.chars().take(1500).collect();
+    format!("native request count changed: expected {expected}, received {received}; product: {outcome}")
 }
 fn rejected(value: &Value, mutation: &Mutation) -> Check {
     if value.pointer(mutation.present).is_none() || value.pointer(mutation.absent).is_some() {
