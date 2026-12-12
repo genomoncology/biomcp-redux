@@ -1,6 +1,8 @@
 # 1486 — Every gate check runs under a hidden temp folder
 
-Status: OPEN.
+Status: WITHDRAWN.
+
+Reason: Not the cause: Relay moved Linux job roots and temp folders out of hidden paths (questions 1507, 1549), and the remaining Gator gate failures come from its overloaded disk (question 1526). Main's full gate on Blue (blue:283) passed every stage it reached but ran past the 120-minute limit, so gates stay on the M5.
 
 ## Outcome
 
