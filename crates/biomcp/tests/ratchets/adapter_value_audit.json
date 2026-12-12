@@ -701,7 +701,7 @@
       "site": "stated: : : SupplementSheet { name , rows : last } ) , Err ( _ ) = > None ,",
       "maximum": 1,
       "class": "legitimate_absence",
-      "owner": "article",
+      "owner": "sheet",
       "reason": "A workbook sheet whose name is empty keeps every row and only lacks a SupplementSheet; the supplement overview reports it as a sheets.N.name problem, and searches and row reads still cover it."
     },
     {
