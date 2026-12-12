@@ -1,8 +1,10 @@
 //! Keyed gene annotations, joined only by checked HGNC Entrez identity.
 use biomcp_fetch::{Absent, Input};
+mod gene;
 mod narrative;
 use crate::mapped::push_problem;
 use crate::mapped::record as record_text;
+pub use gene::to_gene;
 mod raw;
 mod variant;
 mod variant_groups;

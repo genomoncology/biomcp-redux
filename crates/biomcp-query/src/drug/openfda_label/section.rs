@@ -94,10 +94,12 @@ pub(super) fn select(
     };
     out.body = (DrugLabel {
         identity,
-        recent_major_changes,
         hint,
+        outline: biodata::DrugLabelOutline {
+            recent_major_changes,
+            sections: Box::default(),
+        },
         label,
-        sections: Box::default(),
     })
     .with_query(query.clone());
     Ok(())
@@ -127,7 +129,7 @@ fn subsection_text(
             let shown = matches
                 .iter()
                 .take(2)
-                .map(String::as_str)
+                .map(|heading| heading.heading.as_str())
                 .collect::<Vec<_>>()
                 .join(", ");
             let more = if matches.len() > 2 { " and others" } else { "" };
@@ -203,7 +205,7 @@ fn find(
     let (label, hint) = match result {
         Ok(Some(mut data)) => {
             data.retrieved = received_date(fetched);
-            let hint = printed_name(asked, data.heading.as_str())?;
+            let hint = printed_name(asked, data.heading.heading.as_str())?;
             (
                 Section::Data {
                     source: SOURCE,
@@ -227,10 +229,12 @@ fn find(
     };
     out.body = DrugLabel {
         identity,
-        recent_major_changes: Box::default(),
-        label,
-        sections: Box::default(),
         hint,
+        outline: biodata::DrugLabelOutline {
+            recent_major_changes: Box::default(),
+            sections: Box::default(),
+        },
+        label,
     }
     .with_query(query.clone());
     Ok(())
@@ -251,7 +255,7 @@ fn find_all(
         match record.find_label(heading, query.label_find()) {
             Ok(Some(data)) if data.search.as_ref().is_some_and(|search| search.matched) => {
                 if matched.is_some() {
-                    sections.push(data.heading);
+                    sections.push(data.heading.heading);
                 } else {
                     matched = Some(data);
                 }
@@ -295,13 +299,15 @@ fn find_all(
     };
     Ok(DrugLabel {
         identity: record.label_header()?,
-        recent_major_changes: Box::default(),
-        label,
-        sections: sections.into(),
         hint: hint
             .map(str::parse)
             .transpose()
             .map_err(|_| biomcp_fetch::bad_reply(SOURCE, Some(200)))?,
+        outline: biodata::DrugLabelOutline {
+            recent_major_changes: Box::default(),
+            sections: sections.into(),
+        },
+        label,
     })
 }
 
@@ -364,12 +370,14 @@ fn section_names(
 ) -> Result<biomcp_types::ReplyData, RequestError> {
     Ok(DrugLabel {
         identity: record.label_header()?,
-        recent_major_changes,
+        outline: biodata::DrugLabelOutline {
+            recent_major_changes,
+            sections: headings(record)?,
+        },
         label: Section::Empty {
             source: SOURCE,
             record: None,
         },
-        sections: headings(record)?,
         hint: Some(
             "pass sections as label_section (--label-section on the command line), several separated by commas, to read their text"
                 .parse()
@@ -395,12 +403,14 @@ fn absent_heading(
     );
     Ok(DrugLabel {
         identity,
-        recent_major_changes,
+        outline: biodata::DrugLabelOutline {
+            recent_major_changes,
+            sections: headings(record)?,
+        },
         label: Section::Empty {
             source: SOURCE,
             record: None,
         },
-        sections: headings(record)?,
         hint: Some(
             hint.parse()
                 .map_err(|_| biomcp_fetch::bad_reply(SOURCE, Some(200)))?,

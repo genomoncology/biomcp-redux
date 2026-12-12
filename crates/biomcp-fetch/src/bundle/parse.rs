@@ -46,73 +46,27 @@ pub(super) struct Parsed {
     pub keys: Keys,
 }
 pub(super) fn tsv<R: Row>(body: &[u8]) -> Result<ParsedRows, BadReply> {
-    let text = std::str::from_utf8(body).map_err(|_| BadReply)?;
-    let mut lines = text.lines();
-    let header = lines.next().ok_or(BadReply)?;
-    tsv_rows::<R>(header, lines, 2)
+    Ok(admit_lines::<R>(biomcp_decode::table::tsv(body)?))
 }
 /// Leading `#` lines are a banner; the last of them names the columns.
 pub(super) fn commented_tsv<R: Row>(body: &[u8]) -> Result<ParsedRows, BadReply> {
-    let text = std::str::from_utf8(body).map_err(|_| BadReply)?;
-    let banner = text
-        .lines()
-        .take_while(|line| line.starts_with('#'))
-        .count();
-    let header = text
-        .lines()
-        .nth(banner.checked_sub(1).ok_or(BadReply)?)
-        .and_then(|line| line.strip_prefix('#'))
-        .ok_or(BadReply)?;
-    tsv_rows::<R>(header, text.lines().skip(banner), banner + 1)
+    Ok(admit_lines::<R>(biomcp_decode::table::commented_tsv(body)?))
 }
-fn tsv_rows<'a, R: Row>(
-    header: &str,
-    lines: impl Iterator<Item = &'a str>,
-    first: usize,
-) -> Result<ParsedRows, BadReply> {
-    let names: Vec<_> = header.split('\t').collect();
-    let unique: BTreeSet<_> = names.iter().collect();
-    if names
-        .iter()
-        .any(|name| name.is_empty() || name.contains('"'))
-        || unique.len() != names.len()
-    {
-        return Err(BadReply);
-    }
+/// Admit each table line as one row, rejecting a line with the wrong number of cells.
+fn admit_lines<R: Row>(lines: Vec<biomcp_decode::table::Line>) -> ParsedRows {
     let mut rows = ParsedRows::default();
-    for (index, line) in lines.enumerate() {
-        let values = line
-            .split('\t')
-            .map(tsv_cell)
-            .collect::<Result<Vec<_>, _>>()?;
-        if values.len() != names.len() {
-            rows.reject(index + first, "wrong number of columns");
+    for line in lines {
+        let Some(cells) = line.cells else {
+            rows.reject(line.number, "wrong number of columns");
             continue;
-        }
-        let mut object = serde_json::Map::new();
-        for (name, value) in names.iter().zip(values) {
-            if !value.is_empty() {
-                object.insert((*name).to_owned(), value.into());
-            }
-        }
-        let value = serde_json::Value::Object(object);
-        rows.admit::<R>(value, index + first);
+        };
+        let object: serde_json::Map<_, _> = cells
+            .into_iter()
+            .map(|(name, value)| (name, serde_json::Value::String(value)))
+            .collect();
+        rows.admit::<R>(serde_json::Value::Object(object), line.number);
     }
-    Ok(rows)
-}
-
-fn tsv_cell(value: &str) -> Result<&str, BadReply> {
-    if value.starts_with('"') || value.ends_with('"') {
-        value
-            .strip_prefix('"')
-            .and_then(|v| v.strip_suffix('"'))
-            .filter(|v| !v.contains('"'))
-            .ok_or(BadReply)
-    } else if value.contains('"') {
-        Err(BadReply)
-    } else {
-        Ok(value)
-    }
+    rows
 }
 
 /// Check one set part's rows. `expired` stops a long check once the sync's time limit has
@@ -179,91 +133,11 @@ pub(super) fn rows<R: Row>(body: &[u8], format: RowFormat) -> Result<ParsedRows,
     }
 }
 fn csv<R: Row>(body: &[u8], banner_lines: usize, native: bool) -> Result<ParsedRows, BadReply> {
-    let mut text = std::str::from_utf8(body).map_err(|_| BadReply)?;
-    for _ in 0..banner_lines {
-        text = text.split_once('\n').ok_or(BadReply)?.1;
-    }
-    let mut records = records(text)?.into_iter();
-    let names = records.next().ok_or(BadReply)?;
-    let unique: BTreeSet<_> = names.iter().collect();
-    if names.iter().any(String::is_empty) || unique.len() != names.len() {
-        return Err(BadReply);
-    }
-    let mut rows = ParsedRows::default();
-    for (index, values) in records.enumerate() {
-        if banner_lines > 0
-            && values
-                .iter()
-                .all(|v| !v.is_empty() && v.bytes().all(|c| c == b'+'))
-        {
-            continue;
-        }
-        if values.len() != names.len() {
-            rows.reject(index + banner_lines + 2, "wrong number of columns");
-            continue;
-        }
-        let object: serde_json::Map<_, _> = names
-            .iter()
-            .zip(values)
-            .filter(|(_, v)| native || !v.is_empty())
-            .map(|(k, v)| (k.clone(), serde_json::Value::String(v)))
-            .collect();
-        let value = serde_json::Value::Object(object);
-        rows.admit::<R>(value, index + banner_lines + 2);
-    }
-    Ok(rows)
-}
-// Quoting is a wire boundary: keep the complete logical-record state machine here.
-fn records(text: &str) -> Result<Vec<Vec<String>>, BadReply> {
-    let mut chars = text.chars().peekable();
-    let mut rows = Vec::new();
-    let mut row = Vec::new();
-    let mut cell = String::new();
-    let (mut quoted, mut closed, mut started) = (false, false, false);
-    while let Some(c) = chars.next() {
-        started = true;
-        if quoted {
-            if c == '"' {
-                if chars.peek() == Some(&'"') {
-                    chars.next();
-                    cell.push('"');
-                } else {
-                    quoted = false;
-                    closed = true;
-                }
-            } else {
-                cell.push(c);
-            }
-            continue;
-        }
-        match c {
-            '"' if cell.is_empty() && !closed => quoted = true,
-            ',' => {
-                row.push(std::mem::take(&mut cell));
-                closed = false;
-            }
-            '\n' | '\r' => {
-                if c == '\r' && chars.next() != Some('\n') {
-                    return Err(BadReply);
-                }
-                row.push(std::mem::take(&mut cell));
-                rows.push(std::mem::take(&mut row));
-                closed = false;
-                started = false;
-            }
-            '"' => return Err(BadReply),
-            _ if closed => return Err(BadReply),
-            _ => cell.push(c),
-        }
-    }
-    if quoted {
-        return Err(BadReply);
-    }
-    if started {
-        row.push(cell);
-        rows.push(row);
-    }
-    Ok(rows)
+    Ok(admit_lines::<R>(biomcp_decode::table::csv(
+        body,
+        banner_lines,
+        native,
+    )?))
 }
 
 fn json<R: Row>(body: &[u8], field: &str, metadata: &str) -> Result<ParsedRows, BadReply> {

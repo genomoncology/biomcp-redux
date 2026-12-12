@@ -114,9 +114,12 @@ pub(super) fn card(row: &raw::Medicine, problems: &mut crate::mapped::Problems) 
         retrieved: None,
         available_sections: vec![DrugSection::Regulatory].into(),
         next: Box::default(),
+        content_revision: None,
         details: biodata::DrugRecordDetails {
             alternate_names: Box::default(),
             official_names: Box::default(),
+            brand_names: Box::default(),
+            code_names: Box::default(),
             version: item(row, problems, "revision_number"),
             updated: problems.optional(
                 "last_updated_date",

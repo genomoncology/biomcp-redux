@@ -1,15 +1,20 @@
 //! Ordered GraphQL alias batches preserve duplicate keys for admission checks.
 use biomcp_decode::BadReply;
+#[cfg(feature = "fetch")]
+use serde::Serialize;
 use serde::{
-    Deserialize, Serialize,
+    Deserialize,
     de::{MapAccess, Visitor},
 };
+#[cfg(feature = "fetch")]
 use std::collections::BTreeMap;
+#[cfg(feature = "fetch")]
 #[derive(Serialize)]
 pub(crate) struct Query {
     pub(crate) query: String,
     pub(crate) variables: BTreeMap<String, String>,
 }
+#[cfg(feature = "fetch")]
 impl Query {
     pub(crate) fn aliases(
         values: impl Iterator<Item = String>,

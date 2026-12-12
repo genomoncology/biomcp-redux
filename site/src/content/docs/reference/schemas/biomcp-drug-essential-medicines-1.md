@@ -7,7 +7,7 @@ reader: A developer or agent parsing BioMCP JSON
 sidebar:
   label: biomcp.drug-essential-medicines/1
 kind: reference
-verified: 2026-12-04
+verified: 2026-12-11
 ---
 
 BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp get drug`](/reference/commands/get-drug/) replies with `schema` set to `biomcp.drug-essential-medicines/1`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
@@ -75,12 +75,14 @@ One bounded [native](/concepts/glossary/#native) row page, without fabricating a
 
 | Field | Type | Meaning |
 | --- | --- | --- |
+| `content_revision` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Revision BioMCP computed for the downloaded file it read, `sha256:` and the file's digest,<br />for a publisher that states no version; never a version the publisher states. Optional. |
 | `offset` | integer (uint32) | Source row offset. |
 | `records` | list of [Reply_DrugEssentialMedicineListing](#reply_drugessentialmedicinelisting) | Native source rows in order. Optional. |
 | `retrieved` | [Reply_PartialDate](/reference/schemas/types/#reply_partialdate) or null | Actual retrieval date, never substituted for source revision. Optional. |
 | `total` | integer or null | Native total only when supplied. Optional. |
 | `truncated` | boolean or null | Native source truncation indicator. Optional. |
-| `version` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Dataset or [bundle](/concepts/glossary/#bundle) revision. Optional. |
+| `updated` | [Reply_PartialDate](/reference/schemas/types/#reply_partialdate) or null | Date the publisher released that database version. Optional. |
+| `version` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Publisher's database release number, such as 50.0. Optional. |
 
 ### Reply_Section_DrugRecords_DrugEssentialMedicineListing
 

@@ -1,10 +1,9 @@
 use super::{
-    Withdrawn,
     fields::{self, Fields},
     raw,
 };
 use crate::Mapped;
-use biodata::{Gene, GeneStatus, GeneSymbol, HgncId};
+use biodata::{Gene, GeneStatus, GeneSymbol};
 
 pub(super) fn genes(rows: Vec<raw::Gene>) -> Mapped<Vec<Gene>> {
     let mut problems = Vec::new();
@@ -93,60 +92,4 @@ fn gene(row: raw::Gene, f: &mut Fields) -> Option<Gene> {
         spans: Box::new([]),
         summary: None,
     })
-}
-pub(super) fn withdrawn(rows: Vec<raw::Withdrawn>) -> Mapped<Vec<Withdrawn>> {
-    let mut problems = Vec::new();
-    let mut refusals = crate::Refusal::None;
-    let value = rows
-        .into_iter()
-        .filter_map(|row| {
-            let mut f = Fields {
-                id: raw::cell(row.hgnc_id.as_deref()).parse().ok(),
-                problems: Vec::new(),
-            };
-            let id = f.required("hgnc_id", f.id);
-            let symbol = f.required(
-                "symbol",
-                GeneSymbol::new(raw::cell(row.symbol.as_deref())).ok(),
-            );
-            let hgnc_status = f.required(
-                "hgnc_status",
-                match raw::cell(row.status.as_deref()) {
-                    "Entry Withdrawn" => Some(biodata::HgncStatus::EntryWithdrawn),
-                    "Merged/Split" => Some(biodata::HgncStatus::MergedSplit),
-                    _ => None,
-                },
-            );
-            let merged_into = if raw::cell(row.merged.as_deref()).is_empty() {
-                Vec::new()
-            } else {
-                raw::cell(row.merged.as_deref())
-                    .split(", ")
-                    .filter_map(|part| {
-                        let id = part
-                            .split('|')
-                            .next()
-                            .and_then(|id| id.parse::<HgncId>().ok());
-                        f.required("merged_into", id)
-                    })
-                    .collect()
-            };
-            problems.extend(f.problems);
-            let (Some(hgnc_id), Some(symbol), Some(hgnc_status)) = (id, symbol, hgnc_status) else {
-                refusals = crate::Refusal::Refused;
-                return None;
-            };
-            Some(Withdrawn {
-                hgnc_id,
-                symbol,
-                hgnc_status,
-                merged_into: merged_into.into(),
-            })
-        })
-        .collect();
-    Mapped {
-        refusals,
-        value,
-        problems,
-    }
 }

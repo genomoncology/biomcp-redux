@@ -45,7 +45,7 @@ def counts(*values):
 def drug(record, name_input, status='complete', offered=()):
     alternatives = [{'kind': 'disambiguate', 'args': ['get', 'drug', other, '--source', 'mychem']}
                     for other in offered]
-    return {'schema': 'biomcp.drug-card/7', 'status': status, 'query': {'input': record},
+    return {'schema': 'biomcp.drug-card/8', 'status': status, 'query': {'input': record},
             'result': {'header': {'name_resolution': {'input': name_input, 'basis': 'brand',
                                                       'alternatives': alternatives},
                                   'id': record, 'source': 'mychem'}}}

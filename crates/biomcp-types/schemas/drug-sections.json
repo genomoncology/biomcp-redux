@@ -2985,7 +2985,7 @@
         },
         "heading": {
           "$ref": "#/$defs/Reply_Text",
-          "description": "Exact native label heading."
+          "description": "The heading exactly as the label gives it, such as `6.2 Postmarketing Experience`, or the field name the publisher files the text under."
         },
         "label": {
           "$ref": "#/$defs/Reply_DrugLabelReference",
@@ -3068,7 +3068,7 @@
               "type": "null"
             }
           ],
-          "description": "DDInter's level as published; omitted for pairs whose row gives none."
+          "description": "Source label for the interaction level, such as Major; absent when the source row gives none."
         }
       },
       "required": [
@@ -3252,6 +3252,17 @@
     "Reply_DrugRecords_AuthorizationEvent": {
       "description": "One bounded native row page, without fabricating an unknown total.",
       "properties": {
+        "content_revision": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_Text"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Revision BioMCP computed for the downloaded file it read, `sha256:` and the file's digest,\nfor a publisher that states no version; never a version the publisher states."
+        },
         "offset": {
           "description": "Source row offset.",
           "format": "uint32",
@@ -3292,6 +3303,17 @@
             "null"
           ]
         },
+        "updated": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_PartialDate"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Date the publisher released that database version."
+        },
         "version": {
           "anyOf": [
             {
@@ -3301,7 +3323,7 @@
               "type": "null"
             }
           ],
-          "description": "Dataset or bundle revision."
+          "description": "Publisher's database release number, such as 50.0."
         }
       },
       "required": [
@@ -3312,6 +3334,17 @@
     "Reply_DrugRecords_DrugFdaSubmission": {
       "description": "One bounded native row page, without fabricating an unknown total.",
       "properties": {
+        "content_revision": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_Text"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Revision BioMCP computed for the downloaded file it read, `sha256:` and the file's digest,\nfor a publisher that states no version; never a version the publisher states."
+        },
         "offset": {
           "description": "Source row offset.",
           "format": "uint32",
@@ -3352,6 +3385,17 @@
             "null"
           ]
         },
+        "updated": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_PartialDate"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Date the publisher released that database version."
+        },
         "version": {
           "anyOf": [
             {
@@ -3361,7 +3405,7 @@
               "type": "null"
             }
           ],
-          "description": "Dataset or bundle revision."
+          "description": "Publisher's database release number, such as 50.0."
         }
       },
       "required": [
@@ -3372,6 +3416,17 @@
     "Reply_DrugRecords_DrugIdentityRelation": {
       "description": "One bounded native row page, without fabricating an unknown total.",
       "properties": {
+        "content_revision": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_Text"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Revision BioMCP computed for the downloaded file it read, `sha256:` and the file's digest,\nfor a publisher that states no version; never a version the publisher states."
+        },
         "offset": {
           "description": "Source row offset.",
           "format": "uint32",
@@ -3412,6 +3467,17 @@
             "null"
           ]
         },
+        "updated": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_PartialDate"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Date the publisher released that database version."
+        },
         "version": {
           "anyOf": [
             {
@@ -3421,7 +3487,7 @@
               "type": "null"
             }
           ],
-          "description": "Dataset or bundle revision."
+          "description": "Publisher's database release number, such as 50.0."
         }
       },
       "required": [
@@ -3432,6 +3498,17 @@
     "Reply_DrugRecords_DrugIndicationRow": {
       "description": "One bounded native row page, without fabricating an unknown total.",
       "properties": {
+        "content_revision": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_Text"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Revision BioMCP computed for the downloaded file it read, `sha256:` and the file's digest,\nfor a publisher that states no version; never a version the publisher states."
+        },
         "offset": {
           "description": "Source row offset.",
           "format": "uint32",
@@ -3472,6 +3549,17 @@
             "null"
           ]
         },
+        "updated": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_PartialDate"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Date the publisher released that database version."
+        },
         "version": {
           "anyOf": [
             {
@@ -3481,7 +3569,7 @@
               "type": "null"
             }
           ],
-          "description": "Dataset or bundle revision."
+          "description": "Publisher's database release number, such as 50.0."
         }
       },
       "required": [
@@ -3492,6 +3580,17 @@
     "Reply_DrugRecords_DrugInteractionClaim": {
       "description": "One bounded native row page, without fabricating an unknown total.",
       "properties": {
+        "content_revision": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_Text"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Revision BioMCP computed for the downloaded file it read, `sha256:` and the file's digest,\nfor a publisher that states no version; never a version the publisher states."
+        },
         "offset": {
           "description": "Source row offset.",
           "format": "uint32",
@@ -3532,6 +3631,17 @@
             "null"
           ]
         },
+        "updated": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_PartialDate"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Date the publisher released that database version."
+        },
         "version": {
           "anyOf": [
             {
@@ -3541,7 +3651,7 @@
               "type": "null"
             }
           ],
-          "description": "Dataset or bundle revision."
+          "description": "Publisher's database release number, such as 50.0."
         }
       },
       "required": [
@@ -3552,6 +3662,17 @@
     "Reply_DrugRecords_DrugTargetRelation": {
       "description": "One bounded native row page, without fabricating an unknown total.",
       "properties": {
+        "content_revision": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_Text"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Revision BioMCP computed for the downloaded file it read, `sha256:` and the file's digest,\nfor a publisher that states no version; never a version the publisher states."
+        },
         "offset": {
           "description": "Source row offset.",
           "format": "uint32",
@@ -3592,6 +3713,17 @@
             "null"
           ]
         },
+        "updated": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_PartialDate"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Date the publisher released that database version."
+        },
         "version": {
           "anyOf": [
             {
@@ -3601,7 +3733,7 @@
               "type": "null"
             }
           ],
-          "description": "Dataset or bundle revision."
+          "description": "Publisher's database release number, such as 50.0."
         }
       },
       "required": [

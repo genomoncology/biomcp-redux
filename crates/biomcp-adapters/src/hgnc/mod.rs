@@ -3,9 +3,11 @@ mod fields;
 mod map;
 mod omim;
 mod raw;
+mod withdrawn;
 use crate::{Mapped, quotas};
 use biodata::{Gene, HgncId, MatchKind, Text};
 pub use omim::{OMIM_SPEC, omim_genes};
+pub use withdrawn::to_withdrawn;
 
 /// Gene search reads the approved complete set. Exact gets also read the withdrawn file.
 pub const SEARCH_SCOPE: &str = "HGNC gene search covers approved human gene records.";
@@ -42,7 +44,7 @@ const COMPLETE: Bundle<raw::Gene> = Bundle {
     fresh: Freshness::Days(7),
     row: PhantomData,
 };
-const WITHDRAWN: Bundle<raw::Withdrawn> = Bundle {
+const WITHDRAWN: Bundle<withdrawn::Withdrawn> = Bundle {
     spec: &SPEC,
     name: "hgnc-withdrawn",
     path: "/withdrawn.txt",
@@ -123,7 +125,7 @@ pub fn withdrawn(leg: &Leg<'_>, input: &GeneInput) -> Result<Mapped<Vec<Withdraw
             });
         }
     };
-    Ok(map::withdrawn(
+    Ok(withdrawn::map(
         leg.rows(&WITHDRAWN, Find::Exact(kind, &text))?,
     ))
 }

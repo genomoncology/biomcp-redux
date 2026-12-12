@@ -222,8 +222,8 @@ pub struct LabelVersionMatch {
     pub version: LabelVersion,
     /// The subsection heading above the first match, as the label's contents name it, such as
     /// `6.2 Postmarketing Experience`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub heading: Option<Text>,
+    #[serde(flatten)]
+    pub heading: biodata::DrugLabelPassage,
     /// At most two distinct sentences holding a searched text, each at most 300 characters,
     /// as the PDF's text gives them.
     pub sentences: Box<[Text]>,

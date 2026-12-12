@@ -2,6 +2,8 @@
 mod catalog;
 pub(crate) const SCHEDULED: &[&dyn biomcp_fetch::ScheduledBundle] = catalog::SCHEDULED;
 mod catalog_row;
+mod convert;
+pub use convert::to_pathways;
 mod gpml;
 mod gpml_raw;
 mod pvjson;

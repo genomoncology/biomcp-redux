@@ -615,14 +615,14 @@
           "description": "Existing typed section state, preserving empty, unavailable and skipped outcomes."
         },
         "recent_major_changes": {
-          "description": "The label's own recent major changes section text, when it has one, so a reader sees what changed lately without asking for it.",
+          "description": "Lines of the label's Recent Major Changes section, as published, in label order.",
           "items": {
             "$ref": "#/$defs/Reply_Text"
           },
           "type": "array"
         },
         "sections": {
-          "description": "Label section names. In an all-section phrase search, this lists other matching sections.",
+          "description": "Section headings from the label, as published, in label order; a search of the label may keep only the sections that matched.",
           "items": {
             "$ref": "#/$defs/Reply_Text"
           },
@@ -788,7 +788,7 @@
         },
         "heading": {
           "$ref": "#/$defs/Reply_Text",
-          "description": "Exact native label heading."
+          "description": "The heading exactly as the label gives it, such as `6.2 Postmarketing Experience`, or the field name the publisher files the text under."
         },
         "label": {
           "$ref": "#/$defs/Reply_DrugLabelReference",

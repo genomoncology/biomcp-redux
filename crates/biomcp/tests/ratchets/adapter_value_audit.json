@@ -226,7 +226,7 @@
     },
     {
       "path": "crates/biomcp-adapters/src/gnomad/raw.rs",
-      "site": "check: ) ; let errors = self . errors . as_deref ( ) . unwrap_or_default ( )",
+      "site": "admit: ) ; let errors = self . errors . as_deref ( ) . unwrap_or_default ( )",
       "maximum": 1,
       "class": "legitimate_absence",
       "owner": "gnomad",
@@ -339,30 +339,6 @@
     {
       "path": "crates/biomcp-adapters/src/hgnc/map.rs",
       "site": "genes: row . hgnc_id . as_deref ( ) ) . parse ( ) . ok ( )",
-      "maximum": 1,
-      "class": "identity_refusal",
-      "owner": "hgnc",
-      "reason": "Typed IDs, symbols and source indexing admit record or lookup identities; optional metadata is disclosed by the mapper"
-    },
-    {
-      "path": "crates/biomcp-adapters/src/hgnc/map.rs",
-      "site": "withdrawn: : cell ( row . symbol . as_deref ( ) ) ) . ok ( )",
-      "maximum": 1,
-      "class": "identity_refusal",
-      "owner": "hgnc",
-      "reason": "Typed IDs, symbols and source indexing admit record or lookup identities; optional metadata is disclosed by the mapper"
-    },
-    {
-      "path": "crates/biomcp-adapters/src/hgnc/map.rs",
-      "site": "withdrawn: id | id . parse : : < HgncId > ( ) . ok ( )",
-      "maximum": 1,
-      "class": "migrated",
-      "owner": "hgnc",
-      "reason": "The received metadata parse result feeds Fields::required or optional and reports its field without refusing the gene identity"
-    },
-    {
-      "path": "crates/biomcp-adapters/src/hgnc/map.rs",
-      "site": "withdrawn: row . hgnc_id . as_deref ( ) ) . parse ( ) . ok ( )",
       "maximum": 1,
       "class": "identity_refusal",
       "owner": "hgnc",
@@ -2079,6 +2055,30 @@
       "class": "legitimate_absence",
       "owner": "drug.rs",
       "reason": "An application number that cannot form a native request stays a name and resolves as one (1428)."
+    },
+    {
+      "path": "crates/biomcp-adapters/src/hgnc/withdrawn.rs",
+      "site": "map: ( ) ) . parse : : < HgncId > ( ) . ok ( )",
+      "maximum": 1,
+      "class": "identity_refusal",
+      "owner": "hgnc",
+      "reason": "Typed IDs, symbols and source indexing admit record or lookup identities; optional metadata is disclosed by the mapper"
+    },
+    {
+      "path": "crates/biomcp-adapters/src/hgnc/withdrawn.rs",
+      "site": "map: ( cell ( row . symbol . as_deref ( ) ) ) . ok ( )",
+      "maximum": 1,
+      "class": "identity_refusal",
+      "owner": "hgnc",
+      "reason": "Typed IDs, symbols and source indexing admit record or lookup identities; optional metadata is disclosed by the mapper"
+    },
+    {
+      "path": "crates/biomcp-adapters/src/hgnc/withdrawn.rs",
+      "site": "merged_into: id | id . parse : : < HgncId > ( ) . ok ( )",
+      "maximum": 1,
+      "class": "migrated",
+      "owner": "hgnc",
+      "reason": "The received metadata parse result feeds Fields::required or optional and reports its field without refusing the gene identity"
     }
   ],
   "fields": [

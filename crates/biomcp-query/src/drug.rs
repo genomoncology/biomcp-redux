@@ -448,7 +448,11 @@ fn link_page(
                 offset,
                 total: Some(total),
                 truncated: None,
-                version: card.details.version,
+                release: biodata::SourceRelease {
+                    version: card.details.version,
+                    updated: None,
+                },
+                content_revision: None,
                 retrieved: card.retrieved,
             },
         },

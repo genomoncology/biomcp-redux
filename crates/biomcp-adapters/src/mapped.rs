@@ -57,7 +57,6 @@ pub(crate) fn text(value: &str) -> Result<biodata::Text, biomcp_decode::BadReply
     biodata::Text::new(value).map_err(|_| biomcp_decode::BadReply)
 }
 
-#[cfg(feature = "fetch")]
 /// Pair an unchanged native scalar with its checked authority at the mapping boundary.
 pub(crate) fn identifier<T>(
     namespace: &str,
@@ -180,6 +179,24 @@ impl Problems {
             .into_iter()
             .filter_map(|value| self.native_text(field, Some(value)))
             .collect()
+    }
+    /// Keep the native spelling of an annotation URL with an HTTP(S) scheme and a host. The
+    /// fetch layer's URL parser is not linked here, so a saved reply is checked by its form.
+    #[cfg(not(feature = "fetch"))]
+    pub(crate) fn url(
+        &mut self,
+        field: &str,
+        value: Option<crate::raw::Field<biodata::Text>>,
+    ) -> Option<biodata::Text> {
+        let value = self.field(field, value)?;
+        let text = value.as_str();
+        let host = text
+            .strip_prefix("https://")
+            .or_else(|| text.strip_prefix("http://"))
+            .and_then(|rest| rest.split(['/', '?', '#']).next())
+            .filter(|host| !host.is_empty() && !host.contains(char::is_whitespace));
+        self.required(field, host)?;
+        Some(value)
     }
     /// Keep the native spelling of a checked annotation URL without download policy.
     #[cfg(feature = "fetch")]

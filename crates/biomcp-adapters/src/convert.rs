@@ -40,3 +40,25 @@ pub(crate) fn json<T: serde::de::DeserializeOwned>(reply: &[u8]) -> Result<T, Co
 pub(crate) fn xml(reply: &[u8]) -> Result<&str, ConvertError> {
     biomcp_decode::xml::document(reply).ok_or(ConvertError::Decode)
 }
+
+/// Decode each table line into a source's row type. A conversion returns records only, so it
+/// cannot leave a line out unseen: a line with the wrong number of cells, which a bundle download
+/// sets aside as a counted rejection, fails the conversion, and so does a line the row type cannot
+/// read, since either means the file is not in the shape the source publishes.
+pub(crate) fn rows<R: serde::de::DeserializeOwned>(
+    lines: Vec<biomcp_decode::table::Line>,
+) -> Result<Vec<R>, ConvertError> {
+    lines
+        .into_iter()
+        .map(|line| {
+            let object = line
+                .cells
+                .ok_or(ConvertError::Decode)?
+                .into_iter()
+                .map(|(name, value)| (name, serde_json::Value::String(value)))
+                .collect();
+            serde_json::from_value(serde_json::Value::Object(object))
+                .map_err(|_| ConvertError::Record)
+        })
+        .collect()
+}

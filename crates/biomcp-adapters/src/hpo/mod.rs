@@ -23,9 +23,11 @@ pub static SPEC: SourceSpec = SourceSpec {
 };
 
 mod raw;
-use biodata::{Attribution, PhenotypeCard, PhenotypeSynonym, PhenotypeXref, Text};
+mod term;
+use biodata::{PhenotypeSynonym, PhenotypeXref};
 use biomcp_fetch::{Freshness, InputError, Leg, ReplyMetadata, RequestError};
 use biomcp_types::{PhenotypeGet, PhenotypeSection, PhenotypeTermCard};
+pub use term::to_term;
 /// Exact native term and its original retrieval metadata.
 #[derive(Debug)]
 pub struct Record {
@@ -64,84 +66,28 @@ fn map(
 ) -> Result<Record, RequestError> {
     let mut problems = crate::mapped::Problems {
         source: Source::Hpo,
-        record: crate::mapped::record(&term.id),
+        record: None,
         list: Vec::new(),
     };
-    let label = problems.required_field("name", term.name);
-    let definition = problems.field("definition", term.definition);
-    let comment = problems.field("comment", term.comment);
-    let publications = term
-        .publications
-        .map(|v| problems.fields("publicationReferences", Some(v)));
-    let descendants = problems.field("descendantCount", term.descendants);
-    // HPO sends `[]` for none, so a missing list is a changed reply, named as a problem.
-    let synonyms = problems
-        .required("synonyms", term.synonyms)
-        .map(|v| problems.fields("synonyms", Some(v)));
-    let xrefs = problems
-        .required("xrefs", term.xrefs)
-        .map(|v| problems.fields("xrefs", Some(v)));
+    let term = term::mapped(term, query.id().clone(), &mut problems)
+        .map_err(|_| InputError::Serialization)?;
     let mut sections = Vec::new();
-    if synonyms.is_some() {
+    if term.synonyms.is_some() {
         sections.push(PhenotypeSection::Synonyms);
     }
-    if xrefs.is_some() {
+    if term.xrefs.is_some() {
         sections.push(PhenotypeSection::Xrefs);
     }
-    let attribution = attribution(&term.id)?;
-    let synonyms = synonyms.map(|rows| {
-        rows.into_vec()
-            .into_iter()
-            .map(|value| PhenotypeSynonym {
-                value,
-                relationship: None,
-                attribution: attribution.clone(),
-            })
-            .collect()
-    });
-    let xrefs = xrefs.map(|rows| {
-        rows.into_vec()
-            .into_iter()
-            .map(|id| PhenotypeXref {
-                id,
-                predicate: None,
-                attribution: attribution.clone(),
-            })
-            .collect()
-    });
     Ok(Record {
         problems: problems.list,
-        synonyms,
-        xrefs,
+        synonyms: term.synonyms,
+        xrefs: term.xrefs,
         card: PhenotypeTermCard {
-            term: PhenotypeCard::Hpo {
-                requested_id: query.id().clone(),
-                returned_id: term.id,
-                label,
-                definition,
-                comment,
-                publication_references: publications,
-                hpo_descendant_count: descendants,
-                attribution,
-            },
+            term: term.card,
             sections: sections.into(),
             components: Box::default(),
         },
         metadata,
-    })
-}
-fn attribution(id: &biodata::HpId) -> Result<Attribution, RequestError> {
-    let text = |s: &str| Text::new(s).map_err(|_| InputError::Serialization);
-    Ok(Attribution {
-        approved: None,
-        published: None,
-        source: text("hpo")?,
-        record: Some(text(id.as_str())?),
-        url: Some(text(&format!("https://hpo.jax.org/browse/term/{id}"))?),
-        version: None,
-        release: None,
-        submitter: None,
-        evaluated: None,
     })
 }
 

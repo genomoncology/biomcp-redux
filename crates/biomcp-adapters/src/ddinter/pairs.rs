@@ -20,20 +20,18 @@ pub(super) struct Pair {
     reversed: bool,
 }
 impl Pair {
-    /// Map the complete native pair with primary and distinct further source origins.
+    /// Map the complete native pair with primary and distinct further source origins. DDInter
+    /// states no version, so each origin's attribution has none; the digest BioMCP computes for
+    /// the files is the page's `content_revision`, never a claim's version.
     pub(super) fn claim(
         &self,
-        content_revision: Option<&str>,
     ) -> Result<crate::Mapped<biodata::DrugInteractionClaim>, biodata::Error> {
         let anchor_id = if self.reversed {
             self.native.id_b()
         } else {
             self.native.id_a()
         };
-        let mut origins = self
-            .provenance
-            .iter()
-            .map(|origin| attribution(origin, content_revision));
+        let mut origins = self.provenance.iter().map(attribution);
         let primary = origins.next().ok_or(biodata::Error::TextEmpty)??;
         let additional = origins.collect::<Result<Vec<_>, _>>()?;
         let problems = self.native.problems(primary.record.clone());
@@ -136,16 +134,15 @@ pub(super) fn level_counts(pairs: &[Pair]) -> Box<[biomcp_types::DrugLevelCount]
     counts
         .into_values()
         .map(|(level, count)| biomcp_types::DrugLevelCount {
-            level: level.cloned(),
+            level: biodata::DrugInteractionLevel {
+                level: level.cloned(),
+            },
             count,
         })
         .collect()
 }
 
-fn attribution(
-    origin: &Provenance,
-    revision: Option<&str>,
-) -> Result<biodata::Attribution, biodata::Error> {
+fn attribution(origin: &Provenance) -> Result<biodata::Attribution, biodata::Error> {
     use biodata::Text;
     let path = super::bundle::PARTS
         .iter()
@@ -158,7 +155,7 @@ fn attribution(
         published: None,
         source: Text::new("ddinter")?,
         record: Some(Text::new(&format!("{filename}:{}", origin.row))?),
-        version: revision.map(Text::new).transpose()?,
+        version: None,
         release: None,
         submitter: None,
         evaluated: None,

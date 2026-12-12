@@ -2129,7 +2129,7 @@ A mechanical continuation of one native label heading.
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `fragments` | list of [Reply_DrugLabelFragment](#reply_druglabelfragment) | Native array boundaries; consume the flat text in this order without separators. Optional. |
-| `heading` | [Reply_Text](#reply_text) | Exact native label heading. |
+| `heading` | [Reply_Text](#reply_text) | The heading exactly as the label gives it, such as `6.2 Postmarketing Experience`, or the field name the publisher files the text under. |
 | `label` | [Reply_DrugLabelReference](#reply_druglabelreference) | Exact source label set and revision. |
 | `offset` | integer (uint32) | Zero-based bounded text fragment offset; section_limit is a maximum fragment count. |
 | `remaining` | integer or null | Fragments of this section after this reply; absent when this reply ends the section. Optional. |
@@ -2145,7 +2145,7 @@ How many listed pairs carry one DDInter level.
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `count` | integer (uint64) | Listed pairs with this level. |
-| `level` | [Reply_Text](#reply_text) or null | DDInter's level as published; omitted for pairs whose row gives none. Optional. |
+| `level` | [Reply_Text](#reply_text) or null | Source label for the interaction level, such as Major; absent when the source row gives none. Optional. |
 
 ### Reply_DrugNameMatch
 
@@ -2241,12 +2241,14 @@ One bounded native row page, without fabricating an unknown total.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
+| `content_revision` | [Reply_Text](#reply_text) or null | Revision BioMCP computed for the downloaded file it read, `sha256:` and the file's digest,<br />for a publisher that states no version; never a version the publisher states. Optional. |
 | `offset` | integer (uint32) | Source row offset. |
 | `records` | list of [Reply_AuthorizationEvent](#reply_authorizationevent) | Native source rows in order. Optional. |
 | `retrieved` | [Reply_PartialDate](#reply_partialdate) or null | Actual retrieval date, never substituted for source revision. Optional. |
 | `total` | integer or null | Native total only when supplied. Optional. |
 | `truncated` | boolean or null | Native source truncation indicator. Optional. |
-| `version` | [Reply_Text](#reply_text) or null | Dataset or bundle revision. Optional. |
+| `updated` | [Reply_PartialDate](#reply_partialdate) or null | Date the publisher released that database version. Optional. |
+| `version` | [Reply_Text](#reply_text) or null | Publisher's database release number, such as 50.0. Optional. |
 
 ### Reply_DrugRecords_DrugFdaSubmission
 
@@ -2254,12 +2256,14 @@ One bounded native row page, without fabricating an unknown total.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
+| `content_revision` | [Reply_Text](#reply_text) or null | Revision BioMCP computed for the downloaded file it read, `sha256:` and the file's digest,<br />for a publisher that states no version; never a version the publisher states. Optional. |
 | `offset` | integer (uint32) | Source row offset. |
 | `records` | list of [Reply_DrugFdaSubmission](#reply_drugfdasubmission) | Native source rows in order. Optional. |
 | `retrieved` | [Reply_PartialDate](#reply_partialdate) or null | Actual retrieval date, never substituted for source revision. Optional. |
 | `total` | integer or null | Native total only when supplied. Optional. |
 | `truncated` | boolean or null | Native source truncation indicator. Optional. |
-| `version` | [Reply_Text](#reply_text) or null | Dataset or bundle revision. Optional. |
+| `updated` | [Reply_PartialDate](#reply_partialdate) or null | Date the publisher released that database version. Optional. |
+| `version` | [Reply_Text](#reply_text) or null | Publisher's database release number, such as 50.0. Optional. |
 
 ### Reply_DrugRecords_DrugIdentityRelation
 
@@ -2267,12 +2271,14 @@ One bounded native row page, without fabricating an unknown total.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
+| `content_revision` | [Reply_Text](#reply_text) or null | Revision BioMCP computed for the downloaded file it read, `sha256:` and the file's digest,<br />for a publisher that states no version; never a version the publisher states. Optional. |
 | `offset` | integer (uint32) | Source row offset. |
 | `records` | list of [Reply_DrugIdentityRelation](#reply_drugidentityrelation) | Native source rows in order. Optional. |
 | `retrieved` | [Reply_PartialDate](#reply_partialdate) or null | Actual retrieval date, never substituted for source revision. Optional. |
 | `total` | integer or null | Native total only when supplied. Optional. |
 | `truncated` | boolean or null | Native source truncation indicator. Optional. |
-| `version` | [Reply_Text](#reply_text) or null | Dataset or bundle revision. Optional. |
+| `updated` | [Reply_PartialDate](#reply_partialdate) or null | Date the publisher released that database version. Optional. |
+| `version` | [Reply_Text](#reply_text) or null | Publisher's database release number, such as 50.0. Optional. |
 
 ### Reply_DrugRecords_DrugIndicationRow
 
@@ -2280,12 +2286,14 @@ One bounded native row page, without fabricating an unknown total.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
+| `content_revision` | [Reply_Text](#reply_text) or null | Revision BioMCP computed for the downloaded file it read, `sha256:` and the file's digest,<br />for a publisher that states no version; never a version the publisher states. Optional. |
 | `offset` | integer (uint32) | Source row offset. |
 | `records` | list of [Reply_DrugIndicationRow](#reply_drugindicationrow) | Native source rows in order. Optional. |
 | `retrieved` | [Reply_PartialDate](#reply_partialdate) or null | Actual retrieval date, never substituted for source revision. Optional. |
 | `total` | integer or null | Native total only when supplied. Optional. |
 | `truncated` | boolean or null | Native source truncation indicator. Optional. |
-| `version` | [Reply_Text](#reply_text) or null | Dataset or bundle revision. Optional. |
+| `updated` | [Reply_PartialDate](#reply_partialdate) or null | Date the publisher released that database version. Optional. |
+| `version` | [Reply_Text](#reply_text) or null | Publisher's database release number, such as 50.0. Optional. |
 
 ### Reply_DrugRecords_DrugInteractionClaim
 
@@ -2293,12 +2301,14 @@ One bounded native row page, without fabricating an unknown total.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
+| `content_revision` | [Reply_Text](#reply_text) or null | Revision BioMCP computed for the downloaded file it read, `sha256:` and the file's digest,<br />for a publisher that states no version; never a version the publisher states. Optional. |
 | `offset` | integer (uint32) | Source row offset. |
 | `records` | list of [Reply_DrugInteractionClaim](#reply_druginteractionclaim) | Native source rows in order. Optional. |
 | `retrieved` | [Reply_PartialDate](#reply_partialdate) or null | Actual retrieval date, never substituted for source revision. Optional. |
 | `total` | integer or null | Native total only when supplied. Optional. |
 | `truncated` | boolean or null | Native source truncation indicator. Optional. |
-| `version` | [Reply_Text](#reply_text) or null | Dataset or bundle revision. Optional. |
+| `updated` | [Reply_PartialDate](#reply_partialdate) or null | Date the publisher released that database version. Optional. |
+| `version` | [Reply_Text](#reply_text) or null | Publisher's database release number, such as 50.0. Optional. |
 
 ### Reply_DrugRecords_DrugTargetRelation
 
@@ -2306,12 +2316,14 @@ One bounded native row page, without fabricating an unknown total.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
+| `content_revision` | [Reply_Text](#reply_text) or null | Revision BioMCP computed for the downloaded file it read, `sha256:` and the file's digest,<br />for a publisher that states no version; never a version the publisher states. Optional. |
 | `offset` | integer (uint32) | Source row offset. |
 | `records` | list of [Reply_DrugTargetRelation](#reply_drugtargetrelation) | Native source rows in order. Optional. |
 | `retrieved` | [Reply_PartialDate](#reply_partialdate) or null | Actual retrieval date, never substituted for source revision. Optional. |
 | `total` | integer or null | Native total only when supplied. Optional. |
 | `truncated` | boolean or null | Native source truncation indicator. Optional. |
-| `version` | [Reply_Text](#reply_text) or null | Dataset or bundle revision. Optional. |
+| `updated` | [Reply_PartialDate](#reply_partialdate) or null | Date the publisher released that database version. Optional. |
+| `version` | [Reply_Text](#reply_text) or null | Publisher's database release number, such as 50.0. Optional. |
 
 ### Reply_DrugRegulatoryContext
 
@@ -5598,7 +5610,7 @@ Consumer identity header with an exact source selection and compact annotation e
 | --- | --- | --- |
 | `component_terms` | list of [Reply_ComponentLabel](#reply_componentlabel) | Terms for carried component identifiers on this consumer header. Optional. |
 | `identity` | [Reply_Variant](#reply_variant) | Source-qualified variant entity. |
-| `label` | [Reply_Text](#reply_text) or null | Native ClinVar variation title, including range records without a small-variant HGVS. Optional. |
+| `label` | [Reply_Text](#reply_text) or null | The variation's name as ClinVar gives it, including range records that have no small-variant HGVS; absent when ClinVar gives none. Optional. |
 | `myvariant` | [Reply_Variant](#reply_variant) or null | Compact MyVariant annotations, attributed by their field name. Optional. |
 | `record` | [Reply_SourceRecord](#reply_sourcerecord) | Exact source record, including source keys that are expressions rather than identifiers. |
 | `requested` | [Reply_VariantId](#reply_variantid) or null | Checked caller ID used by a source-only section, without asserting resolved identity. Optional. |

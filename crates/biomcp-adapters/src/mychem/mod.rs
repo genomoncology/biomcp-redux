@@ -21,6 +21,7 @@ pub static SPEC: SourceSpec = SourceSpec {
 };
 mod by_key;
 mod chembl_names;
+mod kinds;
 mod links;
 mod map;
 mod name_hits;

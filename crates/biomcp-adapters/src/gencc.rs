@@ -1,16 +1,16 @@
 //! GenCC submissions remain separate records indexed by native gene or disease identity.
-use crate::native_text::NativeText;
 mod by_disease;
-use crate::{Mapped, mapped::Problems, quotas, raw::Field};
-use biodata::{GeneSymbol, HgncId, Text};
+mod submission;
+use crate::{Mapped, quotas};
+use biodata::{GeneSymbol, HgncId};
 use biomcp_fetch::{
-    Bundle, Fetch, Find, Freshness, KeyKind, KeyUse, Keys, Leg, RequestError, Row, RowFormat,
-    SourceSpec,
+    Bundle, Fetch, Find, Freshness, KeyKind, KeyUse, Leg, RequestError, RowFormat, SourceSpec,
 };
-use biomcp_types::{GenccGene, GenccSubmission, Source, SyncResult};
+use biomcp_types::{GenccGene, Source, SyncResult};
 pub use by_disease::{by_disease, has_submitted_disease_namespace};
-use serde::Deserialize;
 use std::{marker::PhantomData, time::Duration};
+pub use submission::to_submissions;
+use submission::{Submission, rejected_key};
 
 /// Public GenCC export and its publisher terms.
 pub static SPEC: SourceSpec = SourceSpec {
@@ -93,124 +93,6 @@ pub(crate) const HEALTH_PATH: &str = "/";
 /// Inspect the stored export without a network request.
 pub(crate) fn bundle_state(leg: &Leg<'_>) -> Result<biomcp_types::LocalBundleState, RequestError> {
     leg.stored_bundle_state(&SUBMISSIONS)
-}
-
-#[derive(Deserialize)]
-struct Submission {
-    gene_curie: Option<Field<HgncId>>,
-    gene_symbol: Option<Field<GeneSymbol>>,
-    // The export identifies submissions by sgc_id and version_number.
-    // https://thegencc.org/download
-    sgc_id: Option<Field<Text>>,
-    version_number: Option<Field<Text>>,
-    disease_curie: Option<Field<Text>>,
-    submitted_as_disease_id: Option<Field<Text>>,
-    disease_title: Option<Field<NativeText>>,
-    classification_curie: Option<Field<Text>>,
-    classification_title: Option<Field<NativeText>>,
-    moi_curie: Option<Field<Text>>,
-    moi_title: Option<Field<NativeText>>,
-    submitter_curie: Option<Field<Text>>,
-    submitter_title: Option<Field<NativeText>>,
-    submitted_as_date: Option<String>,
-    submitted_run_date: Option<String>,
-}
-impl Row for Submission {
-    fn keys(&self) -> Keys {
-        let exact = match self.gene_curie.as_ref().and_then(Field::as_ref) {
-            Some(id) => vec![(KeyKind::Id, id.to_string().into())],
-            None => self
-                .gene_symbol
-                .as_ref()
-                .and_then(Field::as_ref)
-                .map(|symbol| vec![(KeyKind::Symbol, rejected_key(symbol).into())])
-                .unwrap_or_default(),
-        };
-        let mut keys = Keys {
-            exact,
-            words: Vec::new(),
-        };
-        let (id, name) = self.disease_keys();
-        crate::curation::index(&mut keys, id, name);
-        if !keys.exact.is_empty() {
-            keys.exact.extend(
-                self.submitted_disease_keys()
-                    .map(|key| (KeyKind::Alias, key.into())),
-            );
-        }
-        keys
-    }
-}
-impl Submission {
-    fn disease_keys(&self) -> (Option<&str>, Option<&str>) {
-        (
-            self.disease_curie
-                .as_ref()
-                .and_then(Field::as_ref)
-                .map(Text::as_str),
-            self.disease_title
-                .as_ref()
-                .and_then(Field::as_ref)
-                .map(|name| name.as_str()),
-        )
-    }
-
-    fn into_record(self, requested: Option<HgncId>) -> Mapped<Option<(HgncId, GenccSubmission)>> {
-        let mut cx = Problems {
-            source: Source::Gencc,
-            record: None,
-            list: Vec::new(),
-        };
-        let id = cx.required_field("sgc_id", self.sgc_id);
-        cx.record = id.clone();
-        let gene = cx.required_field("gene_curie", self.gene_curie);
-        let matches = gene.is_some_and(|gene| requested.is_none_or(|expected| expected == gene));
-        if gene.is_some() && !matches {
-            cx.required::<()>("gene_curie", None);
-        }
-        let version = cx.required_field("version_number", self.version_number);
-        let mut refusals = crate::Refusal::None;
-        let value = match (id, version, gene) {
-            (Some(id), Some(version), Some(gene)) if matches => Some((
-                gene,
-                GenccSubmission {
-                    id,
-                    version,
-                    disease_id: cx.field("disease_curie", self.disease_curie),
-                    disease: cx.source_field("disease_title", self.disease_title),
-                    classification_id: cx.field("classification_curie", self.classification_curie),
-                    classification: cx
-                        .source_field("classification_title", self.classification_title),
-                    mode_of_inheritance_id: cx.field("moi_curie", self.moi_curie),
-                    mode_of_inheritance: cx.source_field("moi_title", self.moi_title),
-                    submitter_id: cx.field("submitter_curie", self.submitter_curie),
-                    submitter: cx.source_field("submitter_title", self.submitter_title),
-                    evaluated_date: cx.text(
-                        "submitted_as_date",
-                        self.submitted_as_date.as_deref().filter(|v| !v.is_empty()),
-                    ),
-                    submitted_date: cx.text(
-                        "submitted_run_date",
-                        self.submitted_run_date.as_deref().filter(|v| !v.is_empty()),
-                    ),
-                },
-            )),
-            _ => {
-                refusals = crate::Refusal::Refused;
-                None
-            }
-        };
-        Mapped {
-            refusals,
-            value,
-            problems: cx.list,
-        }
-    }
-}
-
-// This key scopes a refused HGNC join by an independently checked native symbol.
-fn rejected_key(symbol: &GeneSymbol) -> String {
-    format!("rejected-hgnc:{symbol}")
 }
 
 pub(crate) const SCHEDULED: &[&dyn biomcp_fetch::ScheduledBundle] = &[&SUBMISSIONS];

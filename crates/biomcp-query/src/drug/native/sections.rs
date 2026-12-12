@@ -226,7 +226,11 @@ fn page<T>(
                 offset,
                 total: Some(total),
                 truncated: None,
-                version: None,
+                release: biodata::SourceRelease {
+                    version: None,
+                    updated: None,
+                },
+                content_revision: None,
                 retrieved: biomcp_adapters::drug_sources::received_date(fetched),
             },
         }

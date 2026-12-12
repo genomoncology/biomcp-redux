@@ -65,7 +65,7 @@ BioMCP 1.0.0 prints one JSON object, the reply, for each command. Its `schema` f
 | [`biomcp.disease-validity/1`](/reference/schemas/biomcp-disease-validity-1/) | [`get disease`](/reference/commands/get-disease/) |
 | [`biomcp.disease-xrefs/6`](/reference/schemas/biomcp-disease-xrefs-6/) | [`get disease`](/reference/commands/get-disease/) |
 | [`biomcp.drug-approvals/9`](/reference/schemas/biomcp-drug-approvals-9/) | [`get drug`](/reference/commands/get-drug/) |
-| [`biomcp.drug-card/7`](/reference/schemas/biomcp-drug-card-7/) | [`get drug`](/reference/commands/get-drug/) |
+| [`biomcp.drug-card/8`](/reference/schemas/biomcp-drug-card-8/) | [`get drug`](/reference/commands/get-drug/) |
 | [`biomcp.drug-civic/13`](/reference/schemas/biomcp-drug-civic-13/) | [`get drug`](/reference/commands/get-drug/) |
 | [`biomcp.drug-essential-medicines/1`](/reference/schemas/biomcp-drug-essential-medicines-1/) | [`get drug`](/reference/commands/get-drug/) |
 | [`biomcp.drug-fda-page/8`](/reference/schemas/biomcp-drug-fda-page-8/) | [`search drug`](/reference/commands/search-drug/) |

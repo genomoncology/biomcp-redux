@@ -28,7 +28,9 @@ impl Record {
         };
         Ok(Some(DrugLabelText {
             label: self.0.reference()?,
-            heading: heading.parse().map_err(|_| bad())?,
+            heading: biodata::DrugLabelHeading {
+                heading: heading.parse().map_err(|_| bad())?,
+            },
             remaining: None,
             text: "".into(),
             search: Some(excerpts(parts, terms, heading.ends_with("_table")).map_err(|_| bad())?),

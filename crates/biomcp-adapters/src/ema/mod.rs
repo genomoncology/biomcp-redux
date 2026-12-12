@@ -206,7 +206,11 @@ pub fn regulatory(
                         offset: 0,
                         total: Some(1),
                         truncated: None,
-                        version: problems.field("_bundle_meta.timestamp", row.meta.timestamp),
+                        release: biodata::SourceRelease {
+                            version: problems.field("_bundle_meta.timestamp", row.meta.timestamp),
+                            updated: None,
+                        },
+                        content_revision: None,
                         retrieved: None,
                     },
                 }),

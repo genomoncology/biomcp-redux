@@ -1,8 +1,1 @@
-max: 7
-crates/biomcp-adapters/src/openfda_label/page.rs::SubsectionPage.Ambiguous.0
-crates/biomcp-types/src/drug/history.rs::LabelVersionMatch.heading
-crates/biomcp-types/src/drug/response.rs::DrugLabel.recent_major_changes
-crates/biomcp-types/src/drug/response.rs::DrugLabel.sections
-crates/biomcp-types/src/drug/response.rs::DrugLabelText.heading
-crates/biomcp-types/src/drug/response.rs::DrugLevelCount.level
-crates/biomcp-types/src/drug/response.rs::DrugRecords.version
+max: 0

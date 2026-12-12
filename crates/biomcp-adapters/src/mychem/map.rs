@@ -1,3 +1,4 @@
+use super::kinds;
 use super::links::{native_xrefs, strings};
 use super::names::name;
 use super::raw::{Component, Hit, Page};
@@ -138,41 +139,34 @@ pub(super) fn card(
         retrieved: None,
         available_sections: Box::default(),
         next: Box::default(),
+        content_revision: None,
         details: biodata::DrugRecordDetails {
             alternate_names: Box::default(),
             official_names: Box::default(),
+            brand_names: Box::default(),
+            code_names: Box::default(),
             version: version.map(|n| text(&n.to_string())).transpose()?,
             updated: None,
         },
     };
     let mut problems = mapped.list;
-    let mut aliases = Vec::new();
-    let mut official = Vec::new();
+    let (mut aliases, mut official, mut brands, mut codes) =
+        (Vec::new(), Vec::new(), Vec::new(), Vec::new());
     let mut refs = Vec::new();
     let mut parents = Vec::new();
     for (component, c) in rows {
         aliases.extend(aliases_for(&c));
-        official.extend(super::names::official(&c));
+        official.extend(kinds::official(&c));
+        brands.extend(kinds::brands(&c));
+        codes.extend(kinds::typed(&c, crate::drug_sources::code_name));
         refs.extend(references_for(&id, component, &c, &mut problems));
         refs.extend(native_xrefs(&id, component, &c, &mut problems));
         parents.extend(parents_for(&id, component, &c, &mut problems));
     }
-    let mut names = Vec::new();
-    for alias in aliases {
-        let alias = crate::mapped::source_text(&alias)?;
-        if !names.contains(&alias) {
-            names.push(alias);
-        }
-    }
-    card.alternate_names = names.into();
-    let mut names = Vec::new();
-    for name in official {
-        let name = crate::mapped::source_text(&name)?;
-        if !names.contains(&name) {
-            names.push(name);
-        }
-    }
-    card.official_names = names.into();
+    card.alternate_names = kinds::distinct(aliases)?;
+    card.official_names = kinds::distinct(official)?;
+    card.brand_names = kinds::distinct(brands)?;
+    card.code_names = kinds::distinct(codes)?;
     // Thousands of product rows give thousands of links, so each is keyed once rather than
     // compared with every link kept: the pairwise check took seconds for acetaminophen (1428).
     // The derived `Debug` text holds every field, so equal keys are equal links.

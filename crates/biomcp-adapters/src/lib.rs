@@ -50,6 +50,10 @@ pub mod civic;
 pub mod civic;
 #[cfg(feature = "fetch")]
 pub mod clingen;
+/// Without the fetch layer, ClinGen holds only the validity and dosage summary conversions.
+#[cfg(not(feature = "fetch"))]
+#[path = "clingen/conversions.rs"]
+pub mod clingen;
 #[cfg(feature = "fetch")]
 pub mod complex_portal;
 #[cfg(feature = "fetch")]
@@ -58,8 +62,16 @@ mod curation;
 pub mod gnomad;
 #[cfg(feature = "fetch")]
 pub mod hgnc;
+/// Without the fetch layer, HGNC holds only the withdrawn-symbols conversion.
+#[cfg(not(feature = "fetch"))]
+#[path = "hgnc/conversions.rs"]
+pub mod hgnc;
 #[cfg(feature = "fetch")]
 /// Direct HPO publisher policy.
+pub mod hpo;
+/// Without the fetch layer, HPO holds only the term conversion.
+#[cfg(not(feature = "fetch"))]
+#[path = "hpo/conversions.rs"]
 pub mod hpo;
 #[cfg(feature = "fetch")]
 pub mod interpro;
@@ -82,6 +94,10 @@ pub mod string_db;
 #[cfg(feature = "fetch")]
 pub mod uniprot;
 #[cfg(feature = "fetch")]
+pub mod wikipathways;
+/// Without the fetch layer, WikiPathways holds only the catalog conversion.
+#[cfg(not(feature = "fetch"))]
+#[path = "wikipathways/conversions.rs"]
 pub mod wikipathways;
 #[cfg(feature = "fetch")]
 pub use curation::{CurationLookup, CurationMatches};
@@ -115,6 +131,10 @@ pub mod erepo;
 pub mod europepmc;
 #[cfg(feature = "fetch")]
 pub mod gencc;
+/// Without the fetch layer, GenCC holds only the submissions conversion.
+#[cfg(not(feature = "fetch"))]
+#[path = "gencc/conversions.rs"]
+pub mod gencc;
 #[cfg(feature = "fetch")]
 pub mod guidance;
 /// GWAS Catalog v2 exact rsID associations.
@@ -130,6 +150,10 @@ pub mod litsense;
 /// Exact variant publication lookup.
 pub mod litvar;
 #[cfg(feature = "fetch")]
+pub mod monarch;
+/// Without the fetch layer, Monarch holds only the phenotype match conversion.
+#[cfg(not(feature = "fetch"))]
+#[path = "monarch/conversions.rs"]
 pub mod monarch;
 #[cfg(feature = "fetch")]
 pub mod mutalyzer;
@@ -221,7 +245,7 @@ pub mod who_ivd;
 pub mod who_pq;
 #[cfg(feature = "fetch")]
 pub use native_window::{NativeWindow, native_page_short};
-#[cfg(feature = "fetch")]
+/// GraphQL alias batches; without the fetch layer only their reply reader.
 mod graphql;
 #[cfg(feature = "fetch")]
 pub use openfda::NamePageError;

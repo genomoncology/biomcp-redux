@@ -209,11 +209,14 @@ impl DrugSectionBody for DrugLabel {
     fn split(self, query: &DrugGet) -> (DrugHeader, Self::Part) {
         let Self {
             identity,
-            recent_major_changes,
-            label,
-            sections,
             hint,
+            outline,
+            label,
         } = self;
+        let biodata::DrugLabelOutline {
+            recent_major_changes,
+            sections,
+        } = outline;
         (
             identity,
             DrugLabelPart {

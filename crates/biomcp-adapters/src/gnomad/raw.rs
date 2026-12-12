@@ -1,9 +1,12 @@
 //! Preserve nullable constraint metrics independently of the requested gene and transcript.
 //! Publisher schema: <https://github.com/broadinstitute/gnomad-browser/blob/main/graphql-api/src/graphql/types/gene.graphql>
 use crate::raw::Field;
-use biodata::{AccessionBase, EnsemblGeneId, FiniteNumber};
-
-use biomcp_fetch::{BadReply, Reply};
+#[cfg(feature = "fetch")]
+use biodata::EnsemblGeneId;
+use biodata::{AccessionBase, FiniteNumber};
+use biomcp_decode::BadReply;
+#[cfg(feature = "fetch")]
+use biomcp_fetch::Reply;
 use serde::Deserialize;
 
 #[derive(Debug, Deserialize)]
@@ -16,8 +19,15 @@ pub(super) struct GraphError {
     message: String,
 }
 pub(super) type Aliases = crate::graphql::Aliases<Field<Gene>>;
+#[cfg(feature = "fetch")]
 impl<const N: usize> Reply for Genes<N> {
     fn check(&self) -> Result<(), BadReply> {
+        self.admit()
+    }
+}
+impl<const N: usize> Genes<N> {
+    /// N distinct aliases, and gnomAD's own not-found error for each null gene.
+    pub(super) fn admit(&self) -> Result<(), BadReply> {
         self.data.check::<N>()?;
         let missing = self
             .data
@@ -73,6 +83,7 @@ impl Gene {
             .map_err(|_| field)
     }
 }
+#[cfg(feature = "fetch")]
 impl<const N: usize> Genes<N> {
     pub(super) fn eligible(&self, ids: &[EnsemblGeneId]) -> bool {
         ids.iter().enumerate().all(|(index, id)| {

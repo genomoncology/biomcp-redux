@@ -820,7 +820,7 @@
               "type": "null"
             }
           ],
-          "description": "The subsection heading above the first match, as the label's contents name it, such as\n`6.2 Postmarketing Experience`."
+          "description": "The subsection heading above the passage, as the label's contents name it, such as `6.2 Postmarketing Experience`; absent when the label names none."
         },
         "label": {
           "anyOf": [

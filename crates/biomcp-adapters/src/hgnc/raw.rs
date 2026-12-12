@@ -68,7 +68,7 @@ impl Row for Gene {
         keys
     }
 }
-fn identity(id: &str, symbol: &str) -> Keys {
+pub(super) fn identity(id: &str, symbol: &str) -> Keys {
     let mut exact = Vec::new();
     if let Ok(id) = id.parse::<HgncId>() {
         exact.push((KeyKind::Id, id.to_string().into()));
@@ -79,21 +79,5 @@ fn identity(id: &str, symbol: &str) -> Keys {
     Keys {
         exact,
         words: vec![symbol.into()],
-    }
-}
-#[derive(Debug, Deserialize)]
-pub(super) struct Withdrawn {
-    #[serde(rename = "HGNC_ID")]
-    pub hgnc_id: Option<String>,
-    #[serde(rename = "STATUS")]
-    pub status: Option<String>,
-    #[serde(rename = "WITHDRAWN_SYMBOL")]
-    pub symbol: Option<String>,
-    #[serde(rename = "MERGED_INTO_REPORT(S) (i.e HGNC_ID|SYMBOL|STATUS)")]
-    pub merged: Option<String>,
-}
-impl Row for Withdrawn {
-    fn keys(&self) -> Keys {
-        identity(cell(self.hgnc_id.as_deref()), cell(self.symbol.as_deref()))
     }
 }

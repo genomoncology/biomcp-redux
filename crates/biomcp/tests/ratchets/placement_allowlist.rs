@@ -585,4 +585,12 @@ pub(super) const ALLOWED: &[(&str, &str)] = &[
         "crates/biodata-convert-example/tests/article_replies.rs",
         "Call each public article source conversion on a saved reply from a program that depends on neither the BioMCP binary nor the fetch crate.",
     ),
+    (
+        "crates/biodata-convert-example/tests/gene_replies.rs",
+        "Call each public gene-section source conversion on a saved reply from a program that depends on neither the BioMCP binary nor the fetch crate.",
+    ),
+    (
+        "crates/biodata-convert-example/tests/phenotype_replies.rs",
+        "Call each public phenotype or pathway conversion on a saved reply from a program that depends on neither the BioMCP binary nor the fetch crate.",
+    ),
 ];

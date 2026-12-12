@@ -4,6 +4,8 @@ pub mod associations;
 mod counts;
 pub mod matches;
 mod matches_raw;
+mod ranking;
+pub use ranking::to_phenotype_matches;
 mod raw;
 mod sections;
 use biodata::{Attribution, PhenotypeCard, PhenotypeHeader, Text};

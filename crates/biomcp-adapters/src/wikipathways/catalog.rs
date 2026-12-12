@@ -1,6 +1,6 @@
 use super::{SPEC, catalog_row::CatalogRow};
 use crate::Mapped;
-use biodata::{Pathway, PathwayId, PathwaySpecies, WikiPathwaysId};
+use biodata::{Pathway, PathwayId, WikiPathwaysId};
 use biomcp_fetch::{
     BundleInfo, BundlePart, BundleSet, Fetch, Find, Freshness, KeyKind, Leg, RequestError,
     RowFormat,
@@ -130,17 +130,7 @@ pub fn card(
             continue;
         }
         mapped.value = Some(PathwayCard {
-            pathway: Pathway {
-                id: PathwayId::Wikipathways(row.id),
-                name: row.name,
-                species: PathwaySpecies::Human,
-                description: summary.then_some(row.description).flatten(),
-                summations: None,
-                references: None,
-                cited_in: row.cited_in,
-                version: None,
-                revision: row.revision,
-            },
+            pathway: super::convert::pathway(row, summary),
             release: None,
             description_truncated: summary.then_some(true),
             sections: vec![PathwaySection::Summary, PathwaySection::Genes].into(),

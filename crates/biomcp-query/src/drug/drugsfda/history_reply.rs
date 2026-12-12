@@ -98,7 +98,9 @@ fn matched(search: &Search<'_, '_>, at: usize) -> Result<Option<LabelVersionMatc
     version.record.letter = found.letter.clone();
     Ok(Some(LabelVersionMatch {
         version,
-        heading: opened.heading.as_deref().map(text).transpose()?,
+        heading: biodata::DrugLabelPassage {
+            heading: opened.heading.as_deref().map(text).transpose()?,
+        },
         sentences: opened
             .sentences
             .iter()

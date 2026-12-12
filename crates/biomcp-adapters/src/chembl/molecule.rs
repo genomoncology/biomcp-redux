@@ -57,7 +57,7 @@ pub(super) fn card(row: Molecule, fetched: Option<i64>) -> Result<crate::Mapped<
         url: header.value.url.clone(),
     };
     let mut refusals = header.refusals;
-    let (names, official) = names(row.molecule_synonyms, &mut problems, &mut refusals);
+    let names = names(row.molecule_synonyms, &mut problems, &mut refusals);
     let references = cross_references(
         row.cross_references,
         &attribution,
@@ -103,9 +103,12 @@ pub(super) fn card(row: Molecule, fetched: Option<i64>) -> Result<crate::Mapped<
         retrieved: crate::drug_sources::received_date(fetched),
         available_sections: sections.into(),
         next: Box::default(),
+        content_revision: None,
         details: biodata::DrugRecordDetails {
-            alternate_names: names.into(),
-            official_names: official.into(),
+            alternate_names: names.all.into(),
+            official_names: names.official.into(),
+            brand_names: names.brand.into(),
+            code_names: names.code.into(),
             version: None,
             updated: None,
         },
@@ -160,13 +163,20 @@ fn cross_references(
     Ok(references)
 }
 
+/// A molecule's synonyms, and those ChEMBL types as official, brand or code names.
+#[derive(Default)]
+struct Names {
+    all: Vec<Text>,
+    official: Vec<Text>,
+    brand: Vec<Text>,
+    code: Vec<Text>,
+}
 fn names(
     rows: Vec<super::raw::Synonym>,
     problems: &mut Problems,
     refusals: &mut crate::Refusal,
-) -> (Vec<Text>, Vec<Text>) {
-    let mut names = Vec::new();
-    let mut official = Vec::new();
+) -> Names {
+    let mut names = Names::default();
     for synonym in rows {
         for issue in synonym.problems {
             crate::mapped::push_problem(
@@ -180,17 +190,20 @@ fn names(
             "molecule_synonyms.molecule_synonym",
             synonym.molecule_synonym.as_deref(),
         ) {
-            if crate::drug_sources::official_name(synonym.syn_type.as_deref())
-                && !official.contains(&name)
-            {
-                official.push(name.clone());
-            }
-            if !names.contains(&name) {
-                names.push(name);
+            let kind = synonym.syn_type.as_deref();
+            for (typed, list) in [
+                (crate::drug_sources::official_name(kind), &mut names.official),
+                (crate::drug_sources::brand_name(kind), &mut names.brand),
+                (crate::drug_sources::code_name(kind), &mut names.code),
+                (true, &mut names.all),
+            ] {
+                if typed && !list.contains(&name) {
+                    list.push(name.clone());
+                }
             }
         } else {
             *refusals = crate::Refusal::Refused;
         }
     }
-    (names, official)
+    names
 }

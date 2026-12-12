@@ -235,7 +235,7 @@ fn mapped_page(page: Page, summaries: Option<Summaries>, matched: Option<&Matche
                 record_id = accession;
                 label = problems
                     .optional("title", Some(crate::mapped::source_text(&summary.title)))
-                    .map(Box::new);
+                    ;
             }
             let record = SourceRecord {
                 namespace: biodata::IdentifierNamespace::Unknown,
@@ -249,7 +249,7 @@ fn mapped_page(page: Page, summaries: Option<Summaries>, matched: Option<&Matche
                     genes: Box::default(),
                 },
                 requested: None,
-                label,
+                label: Box::new(biodata::ClinvarVariationTitle { label }),
                 transcripts: Box::default(),
                 source: Source::ClinVar,
                 record,

@@ -1,5 +1,7 @@
 //! Map independent constraint metrics for each checked source gene and transcript.
-use super::{GeneConstraint, raw};
+#[cfg(feature = "fetch")]
+use super::GeneConstraint;
+use super::raw;
 use crate::{
     Mapped,
     mapped::{Problems, record as record_text},
@@ -8,6 +10,7 @@ use biodata::EnsemblGeneId;
 use biomcp_decode::BadReply;
 use biomcp_types::{Constraint, Source};
 
+#[cfg(feature = "fetch")]
 pub(super) fn constraints(
     mut raw: raw::Aliases,
     ids: &[EnsemblGeneId],
@@ -27,7 +30,7 @@ pub(super) fn constraints(
         })
         .collect()
 }
-fn constraint(
+pub(super) fn constraint(
     gene: Option<crate::raw::Field<raw::Gene>>,
     id: &EnsemblGeneId,
 ) -> Result<Mapped<Option<Constraint>>, BadReply> {

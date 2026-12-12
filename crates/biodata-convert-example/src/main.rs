@@ -1,28 +1,78 @@
 //! Turn one saved source reply into its BioData record and print it as JSON.
 //!
-//! Usage: `biodata-convert-example SOURCE FILE`, where SOURCE is one of `cbioportal`,
+//! Usage: `biodata-convert-example SOURCE FILE [TERMS]`, where SOURCE is one of `cbioportal`,
 //! `cellosaurus`, `chembl`, `ctgov`, `ctgov-results`, `nci`, `nci-organizations`, `nci-biomarkers`,
 //! `faers`, `hpa`, `maude`, `mydisease`, `nih-reporter`, `ols`, `orphadata`, `pubmed`, `reactome`,
 //! `seer`, `string-db`, `gtr`, `fda-pma`, `fda-510k`, `fda-device-recall`, `fda-cdx`,
 //! `pubmed-indexing`, `icite`, `litsense`, `litvar`, `pmc-oa-figures`, `pmc-oa-supplements`,
 //! `pubtator`, `semantic-scholar-pdf`, `semantic-scholar-tldr`, `gwas`, `gnomad`, `vaers`, `civic`,
-//! `oncokb`, `hotspots`, `myvariant-cosmic`, `myvariant-transcripts`, `clinvar` or `erepo`, and
-//! FILE holds the source's reply body (for `gtr`, the decompressed test-version report; for
-//! `pmc-oa-*`, the article's JATS XML).
+//! `oncokb`, `hotspots`, `myvariant-cosmic`, `myvariant-transcripts`, `clinvar`, `erepo`,
+//! `gnomad-constraint`, `clingen-validity`, `clingen-dosage`, `gencc`, `oncokb-gene`,
+//! `civic-gene`, `hgnc-withdrawn`, `hpo`, `monarch` or `wikipathways`, and FILE holds the
+//! source's reply body (for `gtr`, the decompressed test-version report; for `pmc-oa-*`, the
+//! article's JATS XML; for the ClinGen, GenCC and HGNC sources, the whole downloaded file; for
+//! `wikipathways`, one of its two JSON catalogs). For `monarch`, TERMS names the HP terms the
+//! similarity search asked about, comma-separated and in the request's order.
 use biomcp_adapters::{
-    ConvertError, cbioportal, cellosaurus, chembl, civic, clinvar, ctgov, erepo, faers, fda_510k,
-    fda_cdx, fda_device_recall, fda_pma, gnomad, gtr, gwas, hotspots, hpa, icite, litsense, litvar,
-    maude, mydisease, myvariant, nci, nih_reporter, ols, oncokb, orphadata, pmc_oa, pubmed,
-    pubtator, reactome, seer, semantic_scholar, string_db, vaers,
+    ConvertError, cbioportal, cellosaurus, chembl, civic, clingen, clinvar, ctgov, erepo, faers,
+    fda_510k, fda_cdx, fda_device_recall, fda_pma, gencc, gnomad, gtr, gwas, hgnc, hotspots, hpa,
+    hpo, icite, litsense, litvar, maude, monarch, mydisease, myvariant, nci, nih_reporter, ols,
+    oncokb, orphadata, pmc_oa, pubmed, pubtator, reactome, seer, semantic_scholar, string_db,
+    vaers, wikipathways,
 };
 use std::io::Write as _;
 use std::process::ExitCode;
 
-fn convert(source: &str, reply: &[u8]) -> Result<serde_json::Value, String> {
-    fn json<T: serde::Serialize>(
-        value: Result<T, ConvertError>,
-    ) -> Result<serde_json::Value, String> {
-        serde_json::to_value(value.map_err(|error| error.to_string())?).map_err(|e| e.to_string())
+fn json<T: serde::Serialize>(value: Result<T, ConvertError>) -> Result<serde_json::Value, String> {
+    serde_json::to_value(value.map_err(|error| error.to_string())?).map_err(|e| e.to_string())
+}
+
+/// Gene-section sources: each record beside the gene identity its source files it under.
+fn gene_section(source: &str, reply: &[u8]) -> Option<Result<serde_json::Value, String>> {
+    Some(match source {
+        "gnomad-constraint" => json(gnomad::to_constraint(reply)),
+        "clingen-validity" => json(clingen::to_validity(reply)),
+        "clingen-dosage" => json(clingen::to_dosage(reply)),
+        "gencc" => json(gencc::to_submissions(reply)),
+        "oncokb-gene" => json(oncokb::to_gene(reply)),
+        "civic-gene" => json(civic::to_gene(reply)),
+        "hgnc-withdrawn" => json(hgnc::to_withdrawn(reply)),
+        _ => return None,
+    })
+}
+
+/// Read a reply against the comma-separated terms its request named, in the request's order.
+fn with_terms<T: std::str::FromStr, R: serde::Serialize>(
+    terms: Option<&str>,
+    reply: &[u8],
+    convert: fn(&[T], &[u8]) -> Result<R, ConvertError>,
+) -> Result<serde_json::Value, String> {
+    let terms = terms
+        .ok_or("this source needs the request's terms")?
+        .split(',')
+        .map(|term| term.parse().map_err(|_| format!("not a term: {term}")))
+        .collect::<Result<Vec<T>, String>>()?;
+    json(convert(&terms, reply))
+}
+
+/// Phenotype and pathway sources; Monarch's similarity search reads its rows against the terms
+/// the request named.
+fn phenotype(
+    source: &str,
+    reply: &[u8],
+    terms: Option<&str>,
+) -> Option<Result<serde_json::Value, String>> {
+    Some(match source {
+        "hpo" => json(hpo::to_term(reply)),
+        "wikipathways" => json(wikipathways::to_pathways(reply)),
+        "monarch" => with_terms(terms, reply, monarch::to_phenotype_matches),
+        _ => return None,
+    })
+}
+
+fn convert(source: &str, reply: &[u8], terms: Option<&str>) -> Result<serde_json::Value, String> {
+    if let Some(record) = gene_section(source, reply).or_else(|| phenotype(source, reply, terms)) {
+        return record;
     }
     match source {
         "cbioportal" => json(cbioportal::to_mutations(reply)),
@@ -74,16 +124,20 @@ fn convert(source: &str, reply: &[u8]) -> Result<serde_json::Value, String> {
 
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
-    let [source, path] = args.as_slice() else {
-        let _ = writeln!(
-            std::io::stderr(),
-            "usage: biodata-convert-example SOURCE FILE"
-        );
-        return ExitCode::FAILURE;
+    let (source, path, terms) = match args.as_slice() {
+        [source, path] => (source, path, None),
+        [source, path, terms] => (source, path, Some(terms.as_str())),
+        _ => {
+            let _ = writeln!(
+                std::io::stderr(),
+                "usage: biodata-convert-example SOURCE FILE [TERMS]"
+            );
+            return ExitCode::FAILURE;
+        }
     };
     let result = std::fs::read(path)
         .map_err(|error| format!("{path}: {error}"))
-        .and_then(|reply| convert(source, &reply));
+        .and_then(|reply| convert(source, &reply, terms));
     match result {
         Ok(record) => {
             let _ = writeln!(std::io::stdout(), "{record:#}");

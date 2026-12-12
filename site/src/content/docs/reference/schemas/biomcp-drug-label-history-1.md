@@ -70,7 +70,7 @@ The first matching version and the sentences that hold the searched text.
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `approved` | [Reply_PartialDate](/reference/schemas/types/#reply_partialdate) or null | Status date the regulator gives the supplement's approval. Optional. |
-| `heading` | [Reply_Text](/reference/schemas/types/#reply_text) or null | The subsection heading above the first match, as the label's contents name it, such as<br />`6.2 Postmarketing Experience`. Optional. |
+| `heading` | [Reply_Text](/reference/schemas/types/#reply_text) or null | The subsection heading above the passage, as the label's contents name it, such as `6.2 Postmarketing Experience`; absent when the label names none. Optional. |
 | `label` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Web address of the label document archived for the supplement. Optional. |
 | `letter` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Web address of the approval letter archived for the supplement. Optional. |
 | `private_use` | boolean | True when the section's text holds private-use characters, which stand for symbols,<br />digits or letters the PDF's fonts do not name; a searched text with them may be missed. Optional. |

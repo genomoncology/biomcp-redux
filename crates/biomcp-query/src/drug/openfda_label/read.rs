@@ -76,7 +76,7 @@ fn read(cx: &Ctx<'_>, queries: &[DrugGet], deadline: Deadline<'_>, check: bool) 
                             body: Some(body), ..
                         } = &mut part.body
                     {
-                        body.recent_major_changes = Box::default();
+                        body.outline.recent_major_changes = Box::default();
                     }
                     left = left.saturating_sub(text_bytes(&part));
                     if let Err(error) = selected {

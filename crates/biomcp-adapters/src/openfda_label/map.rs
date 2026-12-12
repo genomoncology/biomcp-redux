@@ -92,6 +92,14 @@ impl RawRecord {
             .cloned()
             .map(Into::into)
             .collect();
+        let brand_names = self
+            .openfda
+            .brand_name
+            .iter()
+            .flatten()
+            .cloned()
+            .map(Into::into)
+            .collect();
         Ok(DrugCard {
             header: self.header()?,
             cross_references: Box::default(),
@@ -108,9 +116,12 @@ impl RawRecord {
                 Box::default()
             },
             next: Box::default(),
+            content_revision: None,
             details: biodata::DrugRecordDetails {
                 alternate_names,
                 official_names: Box::default(),
+                brand_names,
+                code_names: Box::default(),
                 version: self.version.clone(),
                 updated: self.effective_time,
             },

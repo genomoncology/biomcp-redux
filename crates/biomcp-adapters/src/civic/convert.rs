@@ -55,3 +55,32 @@ pub fn to_profiles(reply: &[u8]) -> Result<Vec<biodata::CivicProfile>, ConvertEr
     }
     Ok(profiles)
 }
+
+/// Turn a saved CIViC GraphQL gene reply (BioMCP's `gene(entrezSymbol:)` query for one gene,
+/// aliased `g0`) into CIViC's BioData gene entry, with no network. A gene CIViC does not know,
+/// or one with no variants and no description, has none; a reply that reports GraphQL errors,
+/// or a gene entry the adapter refuses, is an error.
+pub fn to_gene(reply: &[u8]) -> Result<Option<biodata::CivicGene>, ConvertError> {
+    let reply: super::raw::Genes<1> = crate::convert::json(reply)?;
+    reply.admit()?;
+    let Some(gene) = reply.data.0.first().and_then(|(_, gene)| gene.as_ref()) else {
+        return Ok(None);
+    };
+    let mut cx = Problems {
+        source: Source::Civic,
+        record: None,
+        list: Vec::new(),
+    };
+    let requested = cx
+        .required(
+            "entrezId",
+            gene.entrez_id.as_ref().and_then(Field::as_ref).copied(),
+        )
+        .and_then(|id| cx.optional("entrezId", Some(biodata::NcbiGeneId::new(id))))
+        .ok_or(ConvertError::Record)?;
+    match super::gene_map::map(gene, requested, &mut cx) {
+        Some(biomcp_types::Section::Data { data, .. }) => Ok(Some(data)),
+        Some(_) => Ok(None),
+        None => Err(ConvertError::Record),
+    }
+}

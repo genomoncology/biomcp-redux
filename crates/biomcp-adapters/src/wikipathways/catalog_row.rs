@@ -1,11 +1,11 @@
-use super::raw::{Catalog, Native, WireNative};
+use super::convert::{duplicates, mapped};
+use super::raw::{Catalog, Native};
 use crate::mapped::{Problems, record};
 use biomcp_fetch::{
     BadReply, KeyKind, Keys, Row, bundle_sha256, decode_bundle_document, encode_bundle_row,
 };
 use biomcp_types::{Problem, Source, WikiPathwaysCatalogReceipt};
 use serde::{Deserialize, Serialize};
-use std::collections::BTreeSet;
 
 #[derive(Debug, Deserialize, Serialize)]
 pub(super) struct CatalogRow {
@@ -16,28 +16,8 @@ pub(super) struct CatalogRow {
     #[serde(skip_serializing_if = "Option::is_none")]
     search: Option<bool>,
 }
-fn mapped(row: WireNative, p: &mut Problems) -> Option<Native> {
-    if !biodata::Text::new(&row.species).is_ok_and(|s| s.as_str() == row.species.as_ref())
-        || row.url.as_str() != format!("https://www.wikipathways.org/instance/{}", row.id)
-        || row.datanodes.is_some() != row.annotations.is_some()
-    {
-        return p.required("identity", None);
-    }
-    Some(Native {
-        id: row.id,
-        url: row.url,
-        species: row.species,
-        name: p.source_field("name", row.name),
-        revision: p.source_field("revision", row.revision),
-        authors: p.field("authors", row.authors),
-        description: p.field("description", row.description),
-        cited_in: p.field("citedIn", row.cited_in),
-        datanodes: p.field("datanodes", row.datanodes),
-        annotations: p.field("annotations", row.annotations),
-    })
-}
 impl Row for CatalogRow {
-    const MAX_BYTES: u64 = 8 * 1024 * 1024;
+    const MAX_BYTES: u64 = super::convert::MAX_BYTES;
     fn decode_document(body: &[u8]) -> Result<Vec<String>, BadReply> {
         if body.len() as u64 > Self::MAX_BYTES {
             return Err(BadReply);
@@ -46,14 +26,7 @@ impl Row for CatalogRow {
         if catalog.rows.is_empty() {
             return Err(BadReply);
         }
-        let (mut ids, mut duplicates) = (BTreeSet::new(), BTreeSet::new());
-        for row in &catalog.rows {
-            if let Some(row) = row.as_ref()
-                && !ids.insert(row.id.to_string())
-            {
-                duplicates.insert(row.id.to_string());
-            }
-        }
+        let duplicates = duplicates(&catalog);
         let sha256 = bundle_sha256(body);
         let receipt = WikiPathwaysCatalogReceipt {
             sha256: sha256.parse().map_err(|_| BadReply)?,

@@ -101,13 +101,16 @@ pub fn card(leg: &Leg<'_>, id: &DrugId) -> Result<crate::Mapped<Option<DrugCard>
         retrieved: crate::received_date(info.retrieved_at),
         available_sections: vec![DrugSection::Interactions].into(),
         next: Box::default(),
+        content_revision: info
+            .content_revision
+            .as_deref()
+            .and_then(|v| Text::new(v).ok()),
         details: biodata::DrugRecordDetails {
             alternate_names: Box::default(),
             official_names: Box::default(),
-            version: info
-                .content_revision
-                .as_deref()
-                .and_then(|v| Text::new(v).ok()),
+            brand_names: Box::default(),
+            code_names: Box::default(),
+            version: None,
             updated: None,
         },
     });
@@ -203,7 +206,7 @@ pub fn interactions(
         .skip(offset as usize)
         .take(limit as usize)
         .map(|pair| {
-            let mapped = pair.claim(info.content_revision.as_deref())?;
+            let mapped = pair.claim()?;
             refusals.include(mapped.refusals);
             problems.extend(mapped.problems);
             Ok::<_, biodata::Error>(mapped.value)
@@ -222,7 +225,11 @@ pub fn interactions(
                     offset,
                     total: Some(total),
                     truncated: None,
-                    version: info
+                    release: biodata::SourceRelease {
+                        version: None,
+                        updated: None,
+                    },
+                    content_revision: info
                         .content_revision
                         .as_deref()
                         .and_then(|v| Text::new(v).ok()),

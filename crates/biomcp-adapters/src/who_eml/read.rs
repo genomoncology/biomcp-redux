@@ -113,7 +113,8 @@ pub fn essential_medicines(
         total: Some(total),
         truncated: None,
         records: records.into(),
-        version: None,
+        release: unstated_release(),
+        content_revision: None,
         retrieved: None,
     };
     let listings = if total == 0 {
@@ -204,3 +205,11 @@ pub(super) fn header(
 #[cfg(test)]
 #[path = "matching_tests.rs"]
 mod matching_tests;
+
+/// The WHO eEML states no database release for its listings.
+fn unstated_release() -> biodata::SourceRelease {
+    biodata::SourceRelease {
+        version: None,
+        updated: None,
+    }
+}

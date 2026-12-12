@@ -7,7 +7,7 @@ reader: A developer or agent parsing BioMCP JSON
 sidebar:
   label: biomcp.drug-label/8
 kind: reference
-verified: 2026-12-04
+verified: 2026-12-11
 ---
 
 BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp get drug`](/reference/commands/get-drug/) replies with `schema` set to `biomcp.drug-label/8`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
@@ -29,8 +29,8 @@ One explicit [native](/concepts/glossary/#native) label heading and text continu
 | `hint` | [Reply_Text](/reference/schemas/types/#reply_text) or null | How to read one of those sections, which requested section the label lacks, or why a section returned no text in this reply. Optional. |
 | `identity` | [Reply_DrugHeader](/reference/schemas/types/#reply_drugheader) | Selected native identity, checked independently of section facts. |
 | `label` | [Reply_Section_DrugLabelText](/reference/schemas/types/#reply_section_druglabeltext) | Existing typed section state, preserving empty, unavailable and skipped outcomes. |
-| `recent_major_changes` | list of [Reply_Text](/reference/schemas/types/#reply_text) | The label's own recent major changes section text, when it has one, so a reader sees what changed lately without asking for it. Optional. |
-| `sections` | list of [Reply_Text](/reference/schemas/types/#reply_text) | Label section names. In an all-section phrase search, this lists other matching sections. Optional. |
+| `recent_major_changes` | list of [Reply_Text](/reference/schemas/types/#reply_text) | Lines of the label's Recent Major Changes section, as published, in label order. Optional. |
+| `sections` | list of [Reply_Text](/reference/schemas/types/#reply_text) | Section headings from the label, as published, in label order; a search of the label may keep only the sections that matched. Optional. |
 
 ## Next
 

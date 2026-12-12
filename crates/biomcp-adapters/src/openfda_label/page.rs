@@ -11,8 +11,8 @@ pub enum SubsectionPage {
     Data(Box<DrugLabelText>),
     /// No numbered heading matches the selector.
     Missing,
-    /// Multiple supported headings match the selector.
-    Ambiguous(Vec<String>),
+    /// Multiple supported headings match the selector, as the label prints them.
+    Ambiguous(Vec<biodata::DrugLabelHeading>),
 }
 
 struct Fragment {
@@ -72,9 +72,11 @@ impl Record {
         let remaining = total.saturating_sub(u64::from(offset) + selected.len() as u64);
         Ok(DrugLabelText {
             label: self.reference()?,
-            heading: heading
-                .parse()
-                .map_err(|_| bad_reply(Source::OpenfdaLabel, Some(200)))?,
+            heading: biodata::DrugLabelHeading {
+                heading: heading
+                    .parse()
+                    .map_err(|_| bad_reply(Source::OpenfdaLabel, Some(200)))?,
+            },
             remaining: (remaining > 0).then_some(remaining),
             search: None,
             text: text.into(),
@@ -108,8 +110,14 @@ impl super::Record {
         };
         let others: Vec<_> = matching.map(|(_, h)| h.printed()).collect();
         if !others.is_empty() {
-            let mut titles = vec![heading.printed()];
-            titles.extend(others);
+            let titles = std::iter::once(heading.printed())
+                .chain(others)
+                .map(|title| {
+                    biodata::Text::new(&title)
+                        .map(|heading| biodata::DrugLabelHeading { heading })
+                        .map_err(|_| bad_reply(Source::OpenfdaLabel, Some(200)))
+                })
+                .collect::<Result<_, _>>()?;
             return Ok(SubsectionPage::Ambiguous(titles));
         }
         let end = headings

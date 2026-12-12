@@ -1,13 +1,17 @@
 use crate::mapped::Problems;
 use crate::raw::Field;
-use biodata::{GeneSymbol, NcbiGeneId, Text};
+#[cfg(feature = "fetch")]
+use biodata::Text;
+use biodata::{GeneSymbol, NcbiGeneId};
 
+#[cfg(feature = "fetch")]
 use biomcp_fetch::{BadReply, Reply};
 use biomcp_types::{Oncokb, OncokbCard, OncokbGeneType, OncokbTranscript};
 use serde::Deserialize;
 #[derive(Deserialize)]
 #[serde(transparent)]
 pub(super) struct Genes(pub Vec<Gene>);
+#[cfg(feature = "fetch")]
 impl Reply for Genes {
     fn check(&self) -> Result<(), BadReply> {
         Ok(())
@@ -31,6 +35,27 @@ pub(super) struct Gene {
     grch38_refseq: Option<Field<String>>,
 }
 impl Gene {
+    /// The row under its own Entrez identity and symbol, or `None` when it lacks either.
+    pub(super) fn own(self) -> Option<(NcbiGeneId, OncokbCard, Oncokb)> {
+        let mut cx = Problems {
+            source: biomcp_types::Source::Oncokb,
+            record: None,
+            list: Vec::new(),
+        };
+        let id = cx
+            .required(
+                "entrezGeneId",
+                self.entrez_gene_id
+                    .as_ref()
+                    .and_then(Field::as_ref)
+                    .copied(),
+            )
+            .and_then(|value| cx.optional("entrezGeneId", Some(NcbiGeneId::new(value))))?;
+        self.hugo_symbol.as_ref().and_then(Field::as_ref)?;
+        let (card, section) = self.values(&mut cx);
+        Some((id, card, section))
+    }
+    #[cfg(feature = "fetch")]
     pub(super) fn mapped(
         self,
         symbol: &GeneSymbol,
@@ -67,18 +92,18 @@ impl Gene {
             *problems = cx.list;
             return None;
         }
-        let value = self.values(&mut cx);
+        let (card, section) = self.values(&mut cx);
         *problems = cx.list;
-        Some(value)
+        Some(super::GeneData { card, section })
     }
-    fn values(self, cx: &mut Problems) -> super::GeneData {
+    fn values(self, cx: &mut Problems) -> (OncokbCard, Oncokb) {
         let (gene_type, gene_type_code) = gene_type(self.gene_type, cx);
         let mut text = |value, field| {
             cx.field(field, value)
                 .and_then(|value: String| cx.text(field, Some(&value)))
         };
-        super::GeneData {
-            card: OncokbCard {
+        (
+            OncokbCard {
                 gene_type,
                 gene_type_code,
                 highest_sensitive_level: text(
@@ -91,7 +116,7 @@ impl Gene {
                 ),
                 version: None,
             },
-            section: Oncokb {
+            Oncokb {
                 version: None,
                 summary: text(self.summary, "summary"),
                 background: text(self.background, "background"),
@@ -104,7 +129,7 @@ impl Gene {
                     refseq: text(self.grch38_refseq, "grch38.refseq"),
                 },
             },
-        }
+        )
     }
 }
 
@@ -130,15 +155,18 @@ fn gene_type(
     (gene_type, gene_type_code)
 }
 
+#[cfg(feature = "fetch")]
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub(super) struct Info {
     pub data_version: Option<Field<Version>>,
 }
+#[cfg(feature = "fetch")]
 #[derive(Deserialize)]
 pub(super) struct Version {
     pub version: Option<Field<Text>>,
 }
+#[cfg(feature = "fetch")]
 impl Reply for Info {
     fn check(&self) -> Result<(), BadReply> {
         Ok(())

@@ -83,9 +83,12 @@ pub(in crate::drug) fn get(cx: &Ctx<'_>, query: &DrugGet) -> Outcome {
                     retrieved: received_date(page.metadata.fetched),
                     available_sections: vec![DrugSection::Approvals].into(),
                     next: Box::default(),
+                    content_revision: None,
                     details: biodata::DrugRecordDetails {
                         alternate_names: Box::default(),
                         official_names: Box::default(),
+                        brand_names: Box::default(),
+                        code_names: Box::default(),
                         version: None,
                         updated: None,
                     },

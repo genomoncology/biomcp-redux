@@ -4,5 +4,7 @@
 //! checked the same way whether it came over the network or from a file.
 mod error;
 pub use error::BadReply;
+/// Delimited text tables: CSV and TSV.
+pub mod table;
 /// Bounded XML documents and ordered inline text.
 pub mod xml;

@@ -466,6 +466,7 @@ crates/biomcp-types/src/drug/resolved_search.rs::ResolvedSearch | request | seed
 crates/biomcp-types/src/drug/response.rs::DrugApprovals | section-holder | seeded: reply card, page, section or computed aggregate
 crates/biomcp-types/src/drug/response.rs::DrugApprovals.order | the order BioMCP presents submissions in
 crates/biomcp-types/src/drug/response.rs::DrugCard | section-holder | a selected drug: BioMCP's header, BioData's record details and relations, and the sections and next steps BioMCP offers
+crates/biomcp-types/src/drug/response.rs::DrugCard.content_revision | a revision BioMCP computes from the downloaded file's bytes, sha256 and its digest; never a version the publisher states
 crates/biomcp-types/src/drug/response.rs::DrugCivic | section-holder | seeded: reply card, page, section or computed aggregate
 crates/biomcp-types/src/drug/response.rs::DrugInteractions | section-holder | seeded: reply card, page, section or computed aggregate
 crates/biomcp-types/src/drug/response.rs::DrugLabel | section-holder | seeded: reply card, page, section or computed aggregate
@@ -481,6 +482,7 @@ crates/biomcp-types/src/drug/response.rs::DrugNameResolution.ranking | the rule 
 crates/biomcp-types/src/drug/response.rs::DrugNameResolution.reason | why BioMCP chose this record
 crates/biomcp-types/src/drug/response.rs::DrugPage | section-holder | seeded: reply card, page, section or computed aggregate
 crates/biomcp-types/src/drug/response.rs::DrugRecords | section-holder | seeded: reply card, page, section or computed aggregate
+crates/biomcp-types/src/drug/response.rs::DrugRecords.content_revision | a revision BioMCP computes from the downloaded file's bytes, sha256 and its digest; never a version the publisher states
 crates/biomcp-types/src/drug/response.rs::DrugRegulatory | section-holder | seeded: reply card, page, section or computed aggregate
 crates/biomcp-types/src/drug/response.rs::DrugRegulatoryContext | section-holder | seeded: reply card, page, section or computed aggregate
 crates/biomcp-types/src/drug/response.rs::DrugRegulatoryContext.indications_linked | BioMCP's statement that it has not linked indications to FDA events

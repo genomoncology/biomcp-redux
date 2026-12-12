@@ -1,19 +1,27 @@
 //! Admit native gene–disease–MOI identities before optional curation fields.
 //! Publisher SOP v11 pp. 10–11: <https://clinicalgenome.org/site/assets/files/9851/gene-disease_validity_standard_operating_procedures-_version_11_docx.pdf>
 //! Export field names: <https://search.clinicalgenome.org/kb/gene-validity/download>
+#[cfg(feature = "fetch")]
 pub(super) use super::raw_region::{Region, bounds};
 use crate::native_text::NativeText;
-use biodata::{GeneSymbol, HgncId, Text};
+#[cfg(feature = "fetch")]
+use biodata::GeneSymbol;
+use biodata::{HgncId, Text};
 
 use crate::{mapped::Problems, raw::Field};
+#[cfg(feature = "fetch")]
 use biomcp_fetch::{KeyKind, Keys, Row};
 use biomcp_types::ClinGenValidity;
 use serde::Deserialize;
+/// Physical lines before the column names in the validity and dosage summary downloads.
+pub(super) const BANNER_LINES: usize = 4;
 #[derive(Debug, Deserialize)]
 pub(super) struct Validity {
     #[serde(rename = "GENE ID (HGNC)")]
     id: Option<Field<HgncId>>,
     #[serde(rename = "GENE SYMBOL")]
+    // Only the fetch layer's index reads this column.
+    #[cfg(feature = "fetch")]
     pub(super) symbol: Option<Field<GeneSymbol>>,
     #[serde(rename = "DISEASE LABEL")]
     disease: Option<Field<NativeText>>,
@@ -50,6 +58,7 @@ impl Validity {
         ))
     }
 }
+#[cfg(feature = "fetch")]
 impl Validity {
     pub(super) fn disease_keys(&self) -> (Option<&str>, Option<&str>) {
         (
@@ -64,6 +73,7 @@ impl Validity {
         )
     }
 }
+#[cfg(feature = "fetch")]
 impl Row for Validity {
     fn keys(&self) -> Keys {
         let mut keys = keys(self.id.as_ref(), self.symbol.as_ref());
@@ -77,6 +87,8 @@ pub(super) struct Dosage {
     #[serde(rename = "HGNC ID")]
     id: Option<Field<HgncId>>,
     #[serde(rename = "GENE SYMBOL")]
+    // Only the fetch layer's index reads this column.
+    #[cfg(feature = "fetch")]
     symbol: Option<Field<GeneSymbol>>,
     #[serde(rename = "HAPLOINSUFFICIENCY")]
     pub haploinsufficiency: Option<Field<Text>>,
@@ -85,11 +97,13 @@ pub(super) struct Dosage {
     #[serde(rename = "DATE")]
     pub date: Option<Field<Text>>,
 }
+#[cfg(feature = "fetch")]
 impl Row for Dosage {
     fn keys(&self) -> Keys {
         keys(self.id.as_ref(), self.symbol.as_ref())
     }
 }
+#[cfg(feature = "fetch")]
 fn keys(id: Option<&Field<HgncId>>, symbol: Option<&Field<GeneSymbol>>) -> Keys {
     let key = match id.and_then(Field::as_ref) {
         Some(id) => Some(id.to_string()),
@@ -104,21 +118,29 @@ fn keys(id: Option<&Field<HgncId>>, symbol: Option<&Field<GeneSymbol>>) -> Keys 
     }
 }
 /// Rejection-only index key; a native symbol scopes disclosures without admitting an identity.
+#[cfg(feature = "fetch")]
 pub(super) fn rejected_key(symbol: &GeneSymbol) -> String {
     format!("rejected-hgnc:{symbol}")
 }
 impl Dosage {
-    pub(super) fn checked(self, problems: &mut Problems) -> Option<biodata::ClinGenDosage> {
+    pub(super) fn checked(
+        self,
+        problems: &mut Problems,
+    ) -> Option<(HgncId, biodata::ClinGenDosage)> {
         problems.record = None;
         let id = problems.required_field("HGNC ID", self.id)?;
         problems.record = crate::mapped::record(id);
-        Some(biodata::ClinGenDosage {
-            haploinsufficiency: problems.field("HAPLOINSUFFICIENCY", self.haploinsufficiency),
-            triplosensitivity: problems.field("TRIPLOSENSITIVITY", self.triplosensitivity),
-            dosage_date: problems.field("DATE", self.date),
-        })
+        Some((
+            id,
+            biodata::ClinGenDosage {
+                haploinsufficiency: problems.field("HAPLOINSUFFICIENCY", self.haploinsufficiency),
+                triplosensitivity: problems.field("TRIPLOSENSITIVITY", self.triplosensitivity),
+                dosage_date: problems.field("DATE", self.date),
+            },
+        ))
     }
 }
+#[cfg(feature = "fetch")]
 pub(super) fn dosage_pmids(
     problems: &mut Problems,
     kind: &str,

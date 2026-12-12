@@ -1,6 +1,7 @@
 use crate::raw::Field;
-
-use biomcp_fetch::{BadReply, Reply};
+use biomcp_decode::BadReply;
+#[cfg(feature = "fetch")]
+use biomcp_fetch::Reply;
 use serde::Deserialize;
 #[derive(Debug, Deserialize)]
 pub(super) struct Genes<const N: usize> {
@@ -9,8 +10,15 @@ pub(super) struct Genes<const N: usize> {
     extra: std::collections::BTreeMap<String, serde::de::IgnoredAny>,
 }
 pub(super) type Aliases = crate::graphql::Aliases<Gene>;
+#[cfg(feature = "fetch")]
 impl<const N: usize> Reply for Genes<N> {
     fn check(&self) -> Result<(), BadReply> {
+        self.admit()
+    }
+}
+impl<const N: usize> Genes<N> {
+    /// N distinct aliases and no GraphQL errors.
+    pub(super) fn admit(&self) -> Result<(), BadReply> {
         if self.extra.contains_key("errors") {
             return Err(BadReply);
         }

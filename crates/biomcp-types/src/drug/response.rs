@@ -11,9 +11,15 @@ use serde::{Deserialize, Serialize};
 pub struct DrugCard {
     /// Selected source-native identity.
     pub header: DrugHeader,
-    /// The record's other names, official names, revision and update date, as its source states them.
-    #[serde(flatten)]
+    /// The record's names by kind, revision and update date, as its source states them. In memory
+    /// `alternate_names` keeps every other name in the source's order and the typed lists repeat
+    /// theirs; the reply lists each name once (see `partitioned`).
+    #[serde(flatten, serialize_with = "partitioned")]
     pub details: DrugRecordDetails,
+    /// Revision BioMCP computed for the downloaded file it read, `sha256:` and the file's digest,
+    /// for a publisher that states no version; never a version the publisher states.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub content_revision: Option<Text>,
     /// Explicit source cross-references with their native relation and provenance.
     #[serde(default, skip_serializing_if = "<[ _ ]>::is_empty")]
     pub cross_references: Box<[DrugIdentityRelation]>,
@@ -35,6 +41,30 @@ pub struct DrugCard {
     /// Typed actions preserving exact source and identity.
     #[serde(default, skip_serializing_if = "<[ _ ]>::is_empty")]
     pub next: Box<[Step]>,
+}
+/// Write a card's names partitioned by kind: each name once, as official, else brand, else code,
+/// else among the other names, as BioData's `DrugRecordDetails` describes them. In memory the
+/// other names keep every name in the source's order, which BioMCP's name matching reads.
+fn partitioned<S: serde::Serializer>(
+    details: &DrugRecordDetails,
+    serializer: S,
+) -> Result<S::Ok, S::Error> {
+    let mut details = details.clone();
+    let mut seen = std::collections::BTreeSet::new();
+    for list in [
+        &mut details.official_names,
+        &mut details.brand_names,
+        &mut details.code_names,
+        &mut details.alternate_names,
+    ] {
+        let kept: Vec<_> = list
+            .iter()
+            .filter(|name| seen.insert(name.as_str().to_owned()))
+            .cloned()
+            .collect();
+        *list = kept.into();
+    }
+    details.serialize(serializer)
 }
 impl std::ops::Deref for DrugCard {
     type Target = DrugRecordDetails;
@@ -79,9 +109,13 @@ pub struct DrugRecords<T> {
     /// Native source rows in order.
     #[serde(default, skip_serializing_if = "<[ _ ]>::is_empty")]
     pub records: Box<[T]>,
-    /// Dataset or bundle revision.
+    /// Dataset release as the publisher numbers it, and its release date when stated.
+    #[serde(flatten)]
+    pub release: biodata::SourceRelease,
+    /// Revision BioMCP computed for the downloaded file it read, `sha256:` and the file's digest,
+    /// for a publisher that states no version; never a version the publisher states.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub version: Option<Text>,
+    pub content_revision: Option<Text>,
     /// Actual retrieval date, never substituted for source revision.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub retrieved: Option<PartialDate>,
@@ -104,7 +138,8 @@ pub struct DrugLabelText {
     /// Exact source label set and revision.
     pub label: DrugLabelReference,
     /// Exact native label heading.
-    pub heading: Text,
+    #[serde(flatten)]
+    pub heading: biodata::DrugLabelHeading,
     /// Fragments of this section after this reply; absent when this reply ends the section.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub remaining: Option<u64>,
@@ -131,18 +166,17 @@ pub struct DrugLabelText {
 pub struct DrugLabel {
     /// Selected native identity, checked independently of section facts.
     pub identity: DrugHeader,
-    /// The label's own recent major changes section text, when it has one, so a reader sees what changed lately without asking for it.
-    #[serde(default, skip_serializing_if = "<[ _ ]>::is_empty")]
-    pub recent_major_changes: Box<[Text]>,
     /// How to read one of those sections, which requested section the label lacks, or why a section returned no text in this reply.
     // Serialized before the section list so a reader that stops early still sees it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub hint: Option<Text>,
+    /// The label's own recent major changes section text, when it has one, so a reader sees
+    /// what changed lately without asking for it; and its section names. In an all-section
+    /// phrase search, the section names are the other matching sections.
+    #[serde(flatten)]
+    pub outline: biodata::DrugLabelOutline,
     /// Existing typed section state, preserving empty, unavailable and skipped outcomes.
     pub label: Section<DrugLabelText>,
-    /// Label section names. In an all-section phrase search, this lists other matching sections.
-    #[serde(default, skip_serializing_if = "<[ _ ]>::is_empty")]
-    pub sections: Box<[Text]>,
 }
 /// Native target and mechanism relations, without a clinical indication inference.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -231,8 +265,8 @@ pub struct DrugInteractions {
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 pub struct DrugLevelCount {
     /// DDInter's level as published; omitted for pairs whose row gives none.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub level: Option<Text>,
+    #[serde(flatten)]
+    pub level: biodata::DrugInteractionLevel,
     /// Listed pairs with this level.
     pub count: u64,
 }
@@ -241,7 +275,7 @@ impl ResponseBody for DrugPage {
     type Query = DrugSearch;
 }
 impl ResponseBody for DrugCard {
-    const SCHEMA: &'static str = "biomcp.drug-card/7";
+    const SCHEMA: &'static str = "biomcp.drug-card/8";
     type Query = DrugGet;
 }
 impl ResponseBody for DrugLabel {

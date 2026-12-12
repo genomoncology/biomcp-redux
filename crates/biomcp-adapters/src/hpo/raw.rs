@@ -1,5 +1,6 @@
 use crate::raw::Field;
 use biodata::{Curie, HpId};
+#[cfg(feature = "fetch")]
 use biomcp_fetch::{BadReply, Reply};
 use serde::Deserialize;
 #[derive(Debug, Deserialize)]
@@ -15,16 +16,19 @@ pub(super) struct Term {
     pub synonyms: Option<Field<Vec<Field<Box<str>>>>>,
     pub xrefs: Option<Field<Vec<Field<Curie>>>>,
 }
+#[cfg(feature = "fetch")]
 impl Reply for Term {
     fn check(&self) -> Result<(), BadReply> {
         Ok(())
     }
 }
 
+#[cfg(feature = "fetch")]
 #[derive(Debug, Deserialize)]
 pub(super) struct PublishedRelease {
     pub tag_name: Box<str>,
 }
+#[cfg(feature = "fetch")]
 impl Reply for PublishedRelease {
     fn check(&self) -> Result<(), BadReply> {
         Ok(())

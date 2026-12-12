@@ -9,6 +9,7 @@ mod drug_map;
 mod drug_raw;
 mod drug_request;
 mod evidence_filter;
+mod gene_map;
 mod member_raw;
 mod raw;
 mod variant;
@@ -22,12 +23,12 @@ mod variant_protein;
 mod variant_raw;
 mod variant_request;
 mod variant_subject;
-use crate::{Mapped, quotas, raw::Field};
-use biodata::{GeneSymbol, NcbiGeneId, Text};
+use crate::{Mapped, quotas};
+use biodata::{GeneSymbol, NcbiGeneId};
 
 use biomcp_fetch::{Endpoint, Freshness, KeyUse, Leg, RequestError, SourceSpec};
-use biomcp_types::{CivicGene, Section, Source, SourceRecord};
-pub use convert::to_profiles;
+use biomcp_types::{CivicGene, Section, Source};
+pub use convert::{to_gene, to_profiles};
 pub use drug::drug_search;
 pub use drug_get::drug_civic;
 use std::time::Duration;
@@ -112,7 +113,7 @@ fn mapped(raw: &raw::Aliases, index: usize, symbol: GeneSymbol, id: NcbiGeneId) 
     };
     let mut refusals = crate::Refusal::None;
     let value = gene
-        .and_then(|gene| match map(gene, id, &mut cx) {
+        .and_then(|gene| match gene_map::map(gene, id, &mut cx) {
             Some(row) => Some(row),
             None => {
                 refusals = crate::Refusal::Refused;
@@ -133,88 +134,5 @@ fn mapped(raw: &raw::Aliases, index: usize, symbol: GeneSymbol, id: NcbiGeneId) 
         },
     }
 }
-fn map(
-    gene: &raw::Gene,
-    requested: NcbiGeneId,
-    cx: &mut crate::mapped::Problems,
-) -> Option<Section<CivicGene>> {
-    let id = gene
-        .id
-        .as_ref()
-        .and_then(Field::as_ref)
-        .copied()
-        .filter(|id| *id > 0 && *id <= i32::MAX as u64);
-    cx.record = id.and_then(crate::mapped::record);
-    let id = cx.required("id", id)?;
-    let entrez = cx.optional(
-        "entrezId",
-        gene.entrez_id.as_ref().map(|value| {
-            value
-                .as_ref()
-                .copied()
-                .ok_or(())
-                .and_then(|id| NcbiGeneId::new(id).map_err(|_| ()))
-        }),
-    );
-    let entrez = cx.required("entrezId", entrez)?;
-    if entrez != requested {
-        cx.required::<()>("entrezId", None);
-        return None;
-    }
-    let url = cx.optional(
-        "link",
-        gene.link.as_ref().map(|field| {
-            field.as_ref().ok_or(()).and_then(|link| {
-                if !link.starts_with("/features/") {
-                    return Err(());
-                }
-                Text::new(&format!("https://civicdb.org{link}")).map_err(|_| ())
-            })
-        }),
-    );
-    let description = cx.optional(
-        "description",
-        gene.description.as_ref().map(|field| {
-            field
-                .as_ref()
-                .ok_or(())
-                .and_then(|text| crate::native_text::admit(text).map_err(|_| ()))
-        }),
-    );
-    let variants = cx.optional(
-        "variants",
-        gene.variants.as_ref().map(|field| field.as_ref().ok_or(())),
-    );
-    let variant_count = variants.and_then(|variants| {
-        cx.optional(
-            "variants.totalCount",
-            variants
-                .total_count
-                .as_ref()
-                .map(|field| field.as_ref().copied().ok_or(())),
-        )
-    });
-    Some(if variant_count == Some(0) && description.is_none() {
-        Section::Empty {
-            source: Source::Civic,
-            record: Some(SourceRecord {
-                namespace: biodata::IdentifierNamespace::Unknown,
-                id: cx.record.clone()?,
-                url,
-            }),
-        }
-    } else {
-        Section::Data {
-            source: Source::Civic,
-            data: CivicGene {
-                id: cx.optional("id", Some(crate::mapped::identifier("CIViC", id)))?,
-                variant_count,
-                url,
-                description,
-            },
-        }
-    })
-}
-
 /// Complete source policy and command declaration.
 pub(crate) mod decl;

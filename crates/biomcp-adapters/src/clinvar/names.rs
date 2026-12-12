@@ -160,7 +160,7 @@ fn rows<'a>(
         };
         let label = problems
             .optional("title", Some(crate::mapped::source_text(&summary.title)))
-            .map(Box::new);
+            ;
         value.push(VariantHeader {
             identity: Variant {
                 ids: vec![
@@ -172,7 +172,7 @@ fn rows<'a>(
                 genes: Box::default(),
             },
             requested: None,
-            label,
+            label: Box::new(biodata::ClinvarVariationTitle { label }),
             transcripts: Box::default(),
             source: Source::ClinVar,
             record: SourceRecord {

@@ -169,7 +169,7 @@ fn chembl_records(
                 id,
                 names,
                 preferred: c.pref_name.clone().into_iter().collect(),
-                official: super::names::official(c),
+                official: super::kinds::official(c),
                 research_code: c.molecule_synonyms.iter().flatten().any(|synonym| {
                     synonym.syn_type.as_deref() == Some("RESEARCH_CODE")
                         && synonym.molecule_synonym.as_deref().is_some_and(exact)

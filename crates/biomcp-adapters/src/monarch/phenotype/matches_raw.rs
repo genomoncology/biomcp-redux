@@ -1,6 +1,7 @@
 //! Monarch semantic similarity search rows as received, before mapping.
 use crate::raw::Field;
 use biodata::{Curie, FiniteNumber, HpId, PhenotypeBestMatch, PhenotypeMatchMethod};
+#[cfg(feature = "fetch")]
 use biomcp_fetch::{BadReply, Reply};
 use serde::Deserialize;
 use std::collections::BTreeMap;
@@ -8,6 +9,7 @@ use std::collections::BTreeMap;
 #[derive(Debug, Deserialize)]
 #[serde(transparent)]
 pub(super) struct Rows(pub(super) Vec<Row>);
+#[cfg(feature = "fetch")]
 impl Reply for Rows {
     fn check(&self) -> Result<(), BadReply> {
         Ok(())
@@ -22,6 +24,7 @@ pub(super) struct Row {
     pub(super) similarity: Option<Field<Similarity>>,
     pub(super) search_settings: Option<Field<Settings>>,
 }
+#[cfg(feature = "fetch")]
 impl Row {
     pub(super) fn admitted(&self) -> bool {
         self.subject

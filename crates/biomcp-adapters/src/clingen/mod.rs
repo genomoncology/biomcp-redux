@@ -5,6 +5,8 @@ mod by_disease;
 pub use by_disease::by_disease;
 mod gene_dosage;
 pub use gene_dosage::{Evidence, evidence};
+mod convert;
+pub use convert::{to_dosage, to_validity};
 mod raw;
 mod raw_region;
 use crate::{Mapped, mapped::Problems, quotas};
@@ -34,7 +36,9 @@ const VALIDITY: Bundle<raw::Validity> = Bundle {
     spec: &SPEC,
     name: "clingen-validity",
     path: "/kb/gene-validity/download",
-    format: RowFormat::Csv { banner_lines: 4 },
+    format: RowFormat::Csv {
+        banner_lines: raw::BANNER_LINES,
+    },
     fresh: Freshness::Days(1),
     row: PhantomData,
 };
@@ -42,7 +46,9 @@ const DOSAGE: Bundle<raw::Dosage> = Bundle {
     spec: &SPEC,
     name: "clingen-dosage",
     path: "/kb/gene-dosage/download",
-    format: RowFormat::Csv { banner_lines: 4 },
+    format: RowFormat::Csv {
+        banner_lines: raw::BANNER_LINES,
+    },
     fresh: Freshness::Days(1),
     row: PhantomData,
 };
@@ -148,7 +154,7 @@ pub fn dosage(
     let mut rows: Vec<_> = rows
         .into_iter()
         .filter_map(|row| match row.checked(&mut problems) {
-            Some(row) => Some(row),
+            Some((_, row)) => Some(row),
             None => {
                 refusals = crate::Refusal::Refused;
                 None

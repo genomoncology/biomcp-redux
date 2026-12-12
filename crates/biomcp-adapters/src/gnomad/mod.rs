@@ -1,13 +1,36 @@
 //! gnomAD population constraint for checked human Ensembl identities.
 //! Without the fetch layer it holds only the short-variant reader, for its public conversion.
 
+mod map;
+mod raw;
 /// Exact source-qualified population observations.
 pub mod variant;
 
+/// Turn a saved gnomAD GraphQL gene reply (`POST /api` with BioMCP's constraint query for one
+/// gene, aliased `g0`) into its BioData constraint, with no network. A gene gnomAD does not know,
+/// or one it knows without constraint metrics, has none; a gene the adapter refuses is an error,
+/// as BioMCP reports it as a bad reply rather than a miss.
+pub fn to_constraint(reply: &[u8]) -> Result<Option<biodata::Constraint>, crate::ConvertError> {
+    let mut reply: raw::Genes<1> = crate::convert::json(reply)?;
+    reply.admit()?;
+    let gene = reply.data.0.pop().and_then(|(_, gene)| gene);
+    let id: biodata::EnsemblGeneId = match &gene {
+        None => return Ok(None),
+        Some(crate::raw::Field::Value(gene)) => gene
+            .gene_id
+            .parse()
+            .map_err(|_| crate::ConvertError::Record)?,
+        Some(crate::raw::Field::Invalid(_)) => return Err(crate::ConvertError::Record),
+    };
+    let mapped = map::constraint(gene, &id)?;
+    match mapped.value {
+        None if mapped.refusals == crate::Refusal::Refused => Err(crate::ConvertError::Record),
+        value => Ok(value),
+    }
+}
+
 fetch! {
 use biomcp_fetch::{Input, Read};
-mod map;
-mod raw;
 
 /// Indexed gnomAD release constraint tables.
 pub mod release;

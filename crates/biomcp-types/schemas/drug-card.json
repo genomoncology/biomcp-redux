@@ -249,7 +249,7 @@
       "description": "Exact source identity and explicit native links; deeper facts require named sections.",
       "properties": {
         "alternate_names": {
-          "description": "Other names the record gives the drug, as published, without expansion from other sources.",
+          "description": "Other names the record gives the drug, as published, of no kind listed beside them; each name appears in one list only.",
           "items": {
             "$ref": "#/$defs/Reply_Text"
           },
@@ -261,6 +261,31 @@
             "$ref": "#/$defs/Reply_DrugSection"
           },
           "type": "array"
+        },
+        "brand_names": {
+          "description": "Names the record types as brand or trade names, and not as official, as published.",
+          "items": {
+            "$ref": "#/$defs/Reply_Text"
+          },
+          "type": "array"
+        },
+        "code_names": {
+          "description": "Names the record types as research or development codes, and not as official or brand names, as published.",
+          "items": {
+            "$ref": "#/$defs/Reply_Text"
+          },
+          "type": "array"
+        },
+        "content_revision": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_Text"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Revision BioMCP computed for the downloaded file it read, `sha256:` and the file's digest,\nfor a publisher that states no version; never a version the publisher states."
         },
         "cross_references": {
           "description": "Explicit source cross-references with their native relation and provenance.",
@@ -288,7 +313,7 @@
           "type": "array"
         },
         "official_names": {
-          "description": "Those other names the record types as official, such as INN, USAN, BAN, JAN or FDA names.",
+          "description": "Names the record types as official, such as INN, USAN, BAN, JAN or FDA names, as published.",
           "items": {
             "$ref": "#/$defs/Reply_Text"
           },
@@ -1738,7 +1763,7 @@
       "type": "string"
     }
   },
-  "$id": "biomcp.drug-card/7",
+  "$id": "biomcp.drug-card/8",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "description": "One versioned command response; schema identity comes only from its body type.\nJSON readers ignore unknown fields and unknown growable enum values within a major.",
   "properties": {
@@ -1815,7 +1840,7 @@
       "description": "Answer when available."
     },
     "schema": {
-      "const": "biomcp.drug-card/7",
+      "const": "biomcp.drug-card/8",
       "type": "string"
     },
     "sources": {

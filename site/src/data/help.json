@@ -3758,7 +3758,7 @@
       "description": "Get drug or medicine. Sources: chembl, civic, ddinter, drugsfda, ema, fda-drug-recall, fda-dsc, mychem, openfda-label, opentargets, who-eml, who-pq.\nListed choices accept any letter case; replies use their listed spelling.\nOptions apply to every listed source unless noted.\nPaging: --limit and --offset; --section-limit and --section-offset are the same options.",
       "reply_schemas": [
         "biomcp.drug-approvals/9",
-        "biomcp.drug-card/7",
+        "biomcp.drug-card/8",
         "biomcp.drug-civic/13",
         "biomcp.drug-essential-medicines/1",
         "biomcp.drug-indications/10",
@@ -7368,7 +7368,7 @@
         "biomcp.disease-validity/1",
         "biomcp.disease-xrefs/6",
         "biomcp.drug-approvals/9",
-        "biomcp.drug-card/7",
+        "biomcp.drug-card/8",
         "biomcp.drug-civic/13",
         "biomcp.drug-essential-medicines/1",
         "biomcp.drug-indications/10",

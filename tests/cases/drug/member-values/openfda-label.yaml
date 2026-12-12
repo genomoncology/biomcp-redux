@@ -15,8 +15,10 @@
       "expect": {
         "/result/header/name": "Synthetic retained brand",
         "/result/alternate_names": [
-          "Synthetic retained brand",
           "Synthetic retained generic"
+        ],
+        "/result/brand_names": [
+          "Synthetic retained brand"
         ]
       }
     },

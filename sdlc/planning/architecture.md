@@ -306,6 +306,8 @@ The runner tool proof `schema-discovery/capture-retains-replay-owner` drops the 
 | `crates/biodata-convert-example/tests/saved_replies.rs` | Call each public source conversion on a saved reply from a program that depends on neither the BioMCP binary nor the fetch crate. |
 | `crates/biodata-convert-example/tests/variant_replies.rs` | Call each public variant source conversion on a saved reply from a program that depends on neither the BioMCP binary nor the fetch crate. |
 | `crates/biodata-convert-example/tests/article_replies.rs` | Call each public article source conversion on a saved reply from a program that depends on neither the BioMCP binary nor the fetch crate. |
+| `crates/biodata-convert-example/tests/gene_replies.rs` | Call each public gene-section source conversion on a saved reply from a program that depends on neither the BioMCP binary nor the fetch crate. |
+| `crates/biodata-convert-example/tests/phenotype_replies.rs` | Call each public phenotype or pathway conversion on a saved reply from a program that depends on neither the BioMCP binary nor the fetch crate. |
 
 The label section finder has item-specific test placement exceptions in the ratchet. Everything else goes through the runner.
 

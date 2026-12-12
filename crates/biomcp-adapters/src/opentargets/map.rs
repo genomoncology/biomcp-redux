@@ -283,12 +283,8 @@ impl Drug {
 pub fn card(header: DrugHeader, fetched: Option<i64>) -> biomcp_types::DrugCard {
     biomcp_types::DrugCard {
         header,
-        details: biodata::DrugRecordDetails {
-            alternate_names: Box::default(),
-            official_names: Box::default(),
-            version: None,
-            updated: None,
-        },
+        content_revision: None,
+        details: crate::drug_sources::no_details(),
         cross_references: Box::default(),
         parents: Box::default(),
         products: Box::default(),
