@@ -5104,9 +5104,9 @@ Options:
           Fixed snapshot from an earlier page.
 
       --source <source>
-          Graph source; iCite remains the default.
+          Graph source; default iCite.
 
-          iCite lists the most-cited papers first by each row's `cited_by`; Semantic Scholar keeps its own order.
+          iCite lists the most-cited papers first by `counts.cited_by`; Semantic Scholar keeps its own order.
 
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
@@ -5138,9 +5138,9 @@ Paging: --limit and --offset.
 - `pmid`: PMID, PMC or DOI; iCite accepts only a PMID.
 Form: PMID; not --pmid.
 - `--pool`: Fixed snapshot from an earlier page. Value form: string; example: --pool <pool> (syntax; replace the placeholder with your retained value).
-- `--source`: Graph source; iCite remains the default.
+- `--source`: Graph source; default iCite.
 
-iCite lists the most-cited papers first by each row's `cited_by`; Semantic Scholar keeps its own order. Value form: string; example: --source semantic-scholar.
+iCite lists the most-cited papers first by `counts.cited_by`; Semantic Scholar keeps its own order. Value form: string; example: --source semantic-scholar.
 
 ## biomcp article references
 
@@ -5173,9 +5173,9 @@ Options:
           Fixed snapshot from an earlier page.
 
       --source <source>
-          Graph source; iCite remains the default.
+          Graph source; default iCite.
 
-          iCite lists the most-cited papers first by each row's `cited_by`; Semantic Scholar keeps its own order.
+          iCite lists the most-cited papers first by `counts.cited_by`; Semantic Scholar keeps its own order.
 
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
@@ -5207,9 +5207,9 @@ Paging: --limit and --offset.
 - `pmid`: PMID, PMC or DOI; iCite accepts only a PMID.
 Form: PMID; not --pmid.
 - `--pool`: Fixed snapshot from an earlier page. Value form: string; example: --pool <pool> (syntax; replace the placeholder with your retained value).
-- `--source`: Graph source; iCite remains the default.
+- `--source`: Graph source; default iCite.
 
-iCite lists the most-cited papers first by each row's `cited_by`; Semantic Scholar keeps its own order. Value form: string; example: --source semantic-scholar.
+iCite lists the most-cited papers first by `counts.cited_by`; Semantic Scholar keeps its own order. Value form: string; example: --source semantic-scholar.
 
 ## biomcp article citation-evidence
 
@@ -5311,7 +5311,7 @@ Options:
           Up to ten negative paper identities.
 
       --offset <offset>
-          Number of stored recommendations to skip.
+          Stored recommendations to skip.
 
       --pool <pool>
           Fixed recommendation pool.
@@ -5342,7 +5342,7 @@ Paging: --limit and --offset.
 
 - `--limit`: Maximum recommendations requested, in source order. Value form: integer; example: --limit 5.
 - `--negative`: Up to ten negative paper identities. Value form: repeatable values (repeat the flag); example: --negative 33433946.
-- `--offset`: Number of stored recommendations to skip. Value form: integer; example: --offset 1.
+- `--offset`: Stored recommendations to skip. Value form: integer; example: --offset 1.
 - `--pool`: Fixed recommendation pool. Value form: string; example: --pool <pool> (syntax; replace the placeholder with your retained value).
 - `seeds`: One to ten positive paper identities.
 Form: SEEDS...; not --seeds.

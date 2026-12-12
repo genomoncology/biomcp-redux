@@ -9,7 +9,7 @@ reader: A BioMCP user or agent checking one command
 sidebar:
   label: article citation-evidence
 kind: reference
-verified: 2026-12-04
+verified: 2026-12-11
 ---
 
 Get research article citation evidence. Sources: pmc-oa, pubmed, semantic-scholar.
@@ -45,7 +45,7 @@ biomcp article citation-evidence 33123537 17611497 --fulltext
 
 ## Reply
 
-The reply is one JSON object. Its schema is [`biomcp.article-evidence/7`](/reference/schemas/biomcp-article-evidence-7/), whose page lists its fields.
+The reply is one JSON object. Its schema is [`biomcp.article-evidence/8`](/reference/schemas/biomcp-article-evidence-8/), whose page lists its fields.
 
 ## Next
 

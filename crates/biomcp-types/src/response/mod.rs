@@ -7,8 +7,8 @@ pub use catalog::{SchemaCatalog, SchemaEntry};
 mod article;
 pub use article::{ArticlePdfResult, PdfLink, PdfSaved, license_terms};
 pub use article::{
-    ArticleSupplementResult, CellFragment, FirstSheetRow, SheetInfo, SheetRow, SupplementContent,
-    SupplementFile, SupplementFileKind, Supplements, supplement_readable,
+    ArticleSupplementResult, CellFragment, SheetRow, SupplementContent, SupplementFile,
+    SupplementFileKind, SupplementSheet, SupplementSheetRow, Supplements, supplement_readable,
 };
 mod article_cards;
 pub use article::{
@@ -19,7 +19,7 @@ mod article_text;
 pub use article_cards::{ArticleCardItem, ArticleCards, ArticleMatch, ArticleResolution};
 pub use article_text::{
     ArticleSaved, ArticleTextResult, FigureCaption, FullText, PmcRecordVersion, TextContent,
-    TextHit, TextPart, TextPartKind,
+    TextHit, TextPart,
 };
 mod error;
 mod problem;

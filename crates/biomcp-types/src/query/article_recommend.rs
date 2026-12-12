@@ -22,7 +22,7 @@ struct Fields {
     #[serde(default = "limit")]
     #[cfg_attr(feature = "schema", schemars(range(min = 1, max = 100)))]
     limit: u32,
-    /// Number of stored recommendations to skip.
+    /// Stored recommendations to skip.
     #[serde(default)]
     offset: u32,
     /// Fixed recommendation pool.

@@ -122,6 +122,50 @@
       ],
       "type": "object"
     },
+    "Reply_ArticleCitationCounts": {
+      "description": "Citation counts a citation database reports for one PubMed paper; an absent count is\nnever a confirmed zero.",
+      "properties": {
+        "cited_by": {
+          "description": "Number of citing PubMed papers.",
+          "format": "uint64",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "cited_by_clinical": {
+          "description": "Number of distinct clinical papers in the citing list, when the list was supplied.",
+          "format": "uint64",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "rcr": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_FiniteNumber"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Relative citation ratio, only when the database marks it final rather than provisional."
+        },
+        "references": {
+          "description": "Number of distinct papers in the reference list, when the list was supplied.",
+          "format": "uint64",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
     "Reply_ArticleIdentity": {
       "anyOf": [
         {
@@ -180,40 +224,55 @@
       "pattern": "(^(?:4294967295|[1-9][0-9]{0,8}|[1-3][0-9]{9}|4[0-1][0-9]{8}|42[0-8][0-9]{7}|429[0-3][0-9]{6}|4294[0-8][0-9]{5}|42949[0-5][0-9]{4}|429496[0-6][0-9]{3}|4294967[0-1][0-9]{2}|42949672[0-8][0-9]{1}|429496729[0-4][0-9]{0})$|^PMC(?:4294967295|[1-9][0-9]{0,8}|[1-3][0-9]{9}|4[0-1][0-9]{8}|42[0-8][0-9]{7}|429[0-3][0-9]{6}|4294[0-8][0-9]{5}|42949[0-5][0-9]{4}|429496[0-6][0-9]{3}|4294967[0-1][0-9]{2}|42949672[0-8][0-9]{1}|429496729[0-4][0-9]{0})$|(?=PPR)^(?=.{1,64}$)[A-Z]{1,8}[0-9]*[1-9][0-9]*$|^(?:https?://doi\\.org/)?10\\.[0-9]+/[^\\x09-\\x0d\\x20\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\x00-\\x1f\\x7f-\\x9f]+$)",
       "type": "string"
     },
-    "Reply_ArticleItem": {
-      "description": "One original pool position, including a summary hole.",
+    "Reply_ArticleRecommend": {
+      "description": "Recommendations in the provider's recent-paper pool order.",
       "properties": {
-        "cited_by": {
-          "description": "iCite citing-paper count, only under citation ordering.",
-          "format": "uint64",
+        "limit": {
+          "default": 10,
+          "description": "Maximum recommendations requested, in native order.",
+          "format": "uint32",
+          "maximum": 100,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "negative": {
+          "description": "Up to ten negative paper identities.",
+          "items": {
+            "$ref": "#/$defs/Reply_ArticleInput"
+          },
+          "maxItems": 10,
+          "type": "array"
+        },
+        "offset": {
+          "default": 0,
+          "description": "Stored recommendations to skip.",
+          "format": "uint32",
           "minimum": 0,
-          "type": [
-            "integer",
-            "null"
-          ]
+          "type": "integer"
         },
-        "context_license": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Reply_License"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "Record-owned license of the citing paper that supplied context text."
+        "pool": {
+          "$ref": "#/$defs/Reply_Text",
+          "description": "Fixed recommendation pool."
         },
-        "contexts": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Reply_Capped_Text"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "First citation context and the source's complete context count."
-        },
+        "seeds": {
+          "description": "One to ten positive paper identities.",
+          "items": {
+            "$ref": "#/$defs/Reply_ArticleInput"
+          },
+          "maxItems": 10,
+          "minItems": 1,
+          "type": "array",
+          "x-positional": 0
+        }
+      },
+      "required": [
+        "seeds"
+      ],
+      "type": "object"
+    },
+    "Reply_ArticleRecommendationRow": {
+      "description": "One recommended paper in provider order, including a summary hole.",
+      "properties": {
         "found_by": {
           "description": "Native one-based source positions, disclosed only for multiple sources.",
           "properties": {
@@ -261,23 +320,6 @@
           ],
           "description": "Citation metadata when accepted."
         },
-        "influential": {
-          "description": "Provider's influential flag; absent is distinct from false.",
-          "type": [
-            "boolean",
-            "null"
-          ]
-        },
-        "intents": {
-          "description": "Citation intents in provider order; absent means not reported.",
-          "items": {
-            "$ref": "#/$defs/Reply_CitationIntent"
-          },
-          "type": [
-            "array",
-            "null"
-          ]
-        },
         "key": {
           "$ref": "#/$defs/Reply_ArticleIdentity",
           "description": "The paper's preferred checked identifier when the provider supplies one: its PMID, else its\nPMCID, DOI, Europe PMC ID or Semantic Scholar paper ID, in that order.",
@@ -292,14 +334,14 @@
               "type": "null"
             }
           ],
-          "description": "License Europe PMC states for the paper, even when it is not open access."
+          "description": "License the archive states for the paper, even when it does not count it as open access."
         },
         "license_not_checked": {
           "description": "True on a search row whose licence was not checked; only the Europe PMC lookup reads licences.",
           "type": "boolean"
         },
         "open_access": {
-          "description": "Open-access flag from `open_access_source`; the two sources define open access differently. Not a licence.",
+          "description": "Whether the archive counts the paper as open access; archives define this differently,\nand it is not a license.",
           "type": [
             "boolean",
             "null"
@@ -349,52 +391,6 @@
       },
       "type": "object"
     },
-    "Reply_ArticleRecommend": {
-      "description": "Recommendations in the provider's recent-paper pool order.",
-      "properties": {
-        "limit": {
-          "default": 10,
-          "description": "Maximum recommendations requested, in native order.",
-          "format": "uint32",
-          "maximum": 100,
-          "minimum": 1,
-          "type": "integer"
-        },
-        "negative": {
-          "description": "Up to ten negative paper identities.",
-          "items": {
-            "$ref": "#/$defs/Reply_ArticleInput"
-          },
-          "maxItems": 10,
-          "type": "array"
-        },
-        "offset": {
-          "default": 0,
-          "description": "Number of stored recommendations to skip.",
-          "format": "uint32",
-          "minimum": 0,
-          "type": "integer"
-        },
-        "pool": {
-          "$ref": "#/$defs/Reply_Text",
-          "description": "Fixed recommendation pool."
-        },
-        "seeds": {
-          "description": "One to ten positive paper identities.",
-          "items": {
-            "$ref": "#/$defs/Reply_ArticleInput"
-          },
-          "maxItems": 10,
-          "minItems": 1,
-          "type": "array",
-          "x-positional": 0
-        }
-      },
-      "required": [
-        "seeds"
-      ],
-      "type": "object"
-    },
     "Reply_ArticleRecommendations": {
       "description": "Source-native recommendation page.",
       "properties": {
@@ -402,7 +398,7 @@
           "default": [],
           "description": "Papers in provider order, without a local topic filter.",
           "items": {
-            "$ref": "#/$defs/Reply_ArticleItem"
+            "$ref": "#/$defs/Reply_ArticleRecommendationRow"
           },
           "type": "array"
         },
@@ -487,13 +483,13 @@
       ],
       "type": "string"
     },
-    "Reply_Capped_Text": {
+    "Reply_Capped_CitationContext": {
       "description": "A bounded list with the total before its cap was applied.",
       "properties": {
         "items": {
           "description": "References in stable source order.",
           "items": {
-            "$ref": "#/$defs/Reply_Text"
+            "$ref": "#/$defs/Reply_CitationContext"
           },
           "type": "array"
         },
@@ -508,6 +504,10 @@
         "total"
       ],
       "type": "object"
+    },
+    "Reply_CitationContext": {
+      "description": "A passage of a citing paper that carries a citation, unchanged as a citation index supplies it.",
+      "type": "string"
     },
     "Reply_CitationIntent": {
       "description": "Reason a provider reports for one paper citing another.",
@@ -606,6 +606,11 @@
         "no-recommendations"
       ],
       "type": "string"
+    },
+    "Reply_FiniteNumber": {
+      "description": "A finite decimal that JSON can represent without losing its value to null.",
+      "format": "double",
+      "type": "number"
     },
     "Reply_Incomplete": {
       "description": "One thing a `partial` reply is missing, pointing at the detail already in the reply.",
@@ -1550,7 +1555,7 @@
       "type": "object"
     }
   },
-  "$id": "biomcp.article-recommendations/12",
+  "$id": "biomcp.article-recommendations/13",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "description": "One versioned command response; schema identity comes only from its body type.\nJSON readers ignore unknown fields and unknown growable enum values within a major.",
   "properties": {
@@ -1627,7 +1632,7 @@
       "description": "Answer when available."
     },
     "schema": {
-      "const": "biomcp.article-recommendations/12",
+      "const": "biomcp.article-recommendations/13",
       "type": "string"
     },
     "sources": {

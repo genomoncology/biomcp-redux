@@ -8,7 +8,7 @@ reader: A BioMCP user or agent checking one command
 sidebar:
   label: article supplement
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-11
 ---
 
 Read a research article supplementary file. Sources: pmc-oa, pubmed.
@@ -47,7 +47,7 @@ biomcp article supplement 28944238 MGG3-5-553-s002.xlsx --variant P245S
 
 ## Reply
 
-The reply is one JSON object. Its schema is [`biomcp.article-supplement/8`](/reference/schemas/biomcp-article-supplement-8/), whose page lists its fields.
+The reply is one JSON object. Its schema is [`biomcp.article-supplement/9`](/reference/schemas/biomcp-article-supplement-9/), whose page lists its fields.
 
 ## Next
 

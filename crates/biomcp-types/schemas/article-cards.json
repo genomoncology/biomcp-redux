@@ -24,6 +24,13 @@
       ],
       "type": "object"
     },
+    "Reply_Affiliation": {
+      "description": "An institution an author lists as an affiliation, as the citation record writes it.",
+      "maxLength": 1048576,
+      "minLength": 1,
+      "pattern": "^(?![\\s\\S]*[\\x00-\\x1f\\x7f-\\x9f\\u061c\\u200e\\u200f\\u202a-\\u202e\\u2066-\\u2069])",
+      "type": "string"
+    },
     "Reply_AnnotatedEntity": {
       "description": "One normalized concept a text-mining service found in an article, with its mention count.",
       "properties": {
@@ -268,6 +275,18 @@
       ],
       "type": "object"
     },
+    "Reply_ArticleBodyPartKind": {
+      "description": "Whether a part of an article's body is one of its sections or one of its tables.",
+      "type": "string",
+      "x-enum-descriptions": [
+        " A section of the body.",
+        " A table with its caption and rows."
+      ],
+      "x-extensible-enum": [
+        "section",
+        "table"
+      ]
+    },
     "Reply_ArticleCardItem": {
       "description": "Answer to one input; shared DOIs may expand to several consecutive items.",
       "properties": {
@@ -403,7 +422,7 @@
       "description": "Index terms and author identities a citation record supplies for one article.",
       "properties": {
         "affiliations": {
-          "$ref": "#/$defs/Reply_Capped_Text",
+          "$ref": "#/$defs/Reply_Capped_Affiliation",
           "description": "Author affiliations in source order."
         },
         "keywords": {
@@ -719,6 +738,28 @@
         "recording-non-utf8"
       ],
       "type": "string"
+    },
+    "Reply_Capped_Affiliation": {
+      "description": "A bounded list with the total before its cap was applied.",
+      "properties": {
+        "items": {
+          "description": "References in stable source order.",
+          "items": {
+            "$ref": "#/$defs/Reply_Affiliation"
+          },
+          "type": "array"
+        },
+        "total": {
+          "description": "Distinct references before capping.",
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "total"
+      ],
+      "type": "object"
     },
     "Reply_Capped_AnnotatedEntity": {
       "description": "A bounded list with the total before its cap was applied.",
@@ -2953,8 +2994,8 @@
       "description": "One independently readable bounded part.",
       "properties": {
         "kind": {
-          "$ref": "#/$defs/Reply_TextPartKind",
-          "description": "Source structure kind."
+          "$ref": "#/$defs/Reply_ArticleBodyPartKind",
+          "description": "Whether the part is a section or a table."
         },
         "number": {
           "description": "One-based reader selector.",
@@ -2971,7 +3012,7 @@
               "type": "null"
             }
           ],
-          "description": "Source section title or table label."
+          "description": "The section's title or the table's label, as the article writes it."
         },
         "tokens": {
           "description": "Compact serialized text bytes divided by four, rounded up.",
@@ -2986,18 +3027,6 @@
         "tokens"
       ],
       "type": "object"
-    },
-    "Reply_TextPartKind": {
-      "description": "Body part kind.",
-      "type": "string",
-      "x-enum-descriptions": [
-        " Top-level body section.",
-        " Table, including caption and rows."
-      ],
-      "x-extensible-enum": [
-        "section",
-        "table"
-      ]
     },
     "Reply_Use": {
       "description": "Reviewed source-use category, without inferring rights in individual records.",

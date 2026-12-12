@@ -106,7 +106,7 @@ fn paragraphs(
             else {
                 continue;
             };
-            for (offset, text) in super::page::split(&paragraph.markdown) {
+            for (offset, text) in super::page::split(paragraph.markdown.as_str()) {
                 paragraphs.push(EvidenceParagraph {
                     position,
                     part: part.meta.number,

@@ -2,6 +2,8 @@
 #![cfg(feature = "schema")]
 #[path = "schemas/annotations.rs"]
 mod annotations;
+#[path = "schemas/article_rows.rs"]
+mod article_rows;
 #[path = "schemas/compatibility.rs"]
 mod compatibility;
 #[path = "schemas/compatibility_cases.rs"]
@@ -24,6 +26,10 @@ mod release;
 mod section_totals;
 #[path = "schemas/temporal.rs"]
 mod temporal;
+#[test]
+fn search_and_recommendation_rows_offer_only_filled_fields() -> Result<(), String> {
+    article_rows::rows_offer_only_filled_fields()
+}
 #[test]
 fn temporal_properties_have_one_type_across_registered_schemas() -> Result<(), String> {
     temporal::temporal_properties_have_one_type_across_registered_schemas()

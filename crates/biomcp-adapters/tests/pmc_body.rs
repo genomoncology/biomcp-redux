@@ -35,7 +35,7 @@ fn bounded_parts_preserve_original_unicode_rows_and_escapes()
             .body
             .rows
             .iter()
-            .map(|r| r.markdown.clone())
+            .map(|r| r.markdown.as_str().to_owned())
             .collect::<Vec<_>>()
     );
     assert!(
@@ -43,7 +43,7 @@ fn bounded_parts_preserve_original_unicode_rows_and_escapes()
             .body
             .rows
             .iter()
-            .any(|r| r.plain == format!("Large {}", "αβ\\\" ".repeat(5000)))
+            .any(|r| r.plain.as_str() == format!("Large {}", "αβ\\\" ".repeat(5000)))
     );
     assert!(reconstructed.contains(&"| AXIN2 row | Value |".to_owned()));
     assert!(reconstructed.contains(&format!("| Large cell | {} |", "β".repeat(13000))));

@@ -4,7 +4,7 @@ use biodata::Text;
 use biomcp_adapters::sheet;
 use biomcp_fetch::LocalDeadline;
 use biomcp_types::{
-    ArticleSupplement, PageInfo, Reason, Request, SheetInfo, SheetRow, StepKind, SupplementContent,
+    ArticleSupplement, PageInfo, Reason, Request, SheetRow, StepKind, SupplementContent,
 };
 const PAGE_BYTES: usize = 4000;
 struct Page {
@@ -121,10 +121,14 @@ fn context_steps(
     rows: &[SheetRow],
     out: &mut Outcome,
 ) -> Result<(), Reason> {
-    for sheet in sheets
-        .iter()
-        .filter(|sheet| rows.iter().any(|row| row.sheet.as_str() == sheet.name))
-    {
+    for sheet in sheets.iter().filter(|sheet| {
+        rows.iter().any(|row| {
+            row.row
+                .sheet
+                .as_ref()
+                .is_some_and(|name| name.as_str() == sheet.name)
+        })
+    }) {
         out.next.push(crate::next::Step::run(
             StepKind::Section,
             &super::super::next::text_sources(query.input()),
@@ -185,7 +189,7 @@ fn overview(
         sheets
             .iter()
             .filter_map(|s| {
-                Some(SheetInfo {
+                Some(biomcp_types::SupplementSheet {
                     name: Text::new(&s.name).ok()?,
                     rows: s.rows.last().map_or(0, |r| r.number),
                 })

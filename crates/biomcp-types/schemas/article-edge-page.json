@@ -122,6 +122,50 @@
       ],
       "type": "object"
     },
+    "Reply_ArticleCitationCounts": {
+      "description": "Citation counts a citation database reports for one PubMed paper; an absent count is\nnever a confirmed zero.",
+      "properties": {
+        "cited_by": {
+          "description": "Number of citing PubMed papers.",
+          "format": "uint64",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "cited_by_clinical": {
+          "description": "Number of distinct clinical papers in the citing list, when the list was supplied.",
+          "format": "uint64",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "rcr": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_FiniteNumber"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Relative citation ratio, only when the database marks it final rather than provisional."
+        },
+        "references": {
+          "description": "Number of distinct papers in the reference list, when the list was supplied.",
+          "format": "uint64",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
     "Reply_ArticleEdgePage": {
       "description": "A page of citing or referenced papers.",
       "properties": {
@@ -142,7 +186,7 @@
               "type": "null"
             }
           ],
-          "description": "How the pool is ordered: iCite pools list the most-cited papers first by each row's `cited_by`."
+          "description": "How the pool is ordered: iCite pools list the most-cited papers first by `counts.cited_by`."
         }
       },
       "type": "object"
@@ -177,7 +221,7 @@
         "source": {
           "$ref": "#/$defs/Reply_EdgeSource",
           "default": "icite",
-          "description": "Graph provider; iCite remains the default.\n\niCite lists the most-cited papers first by each row's `cited_by`; Semantic Scholar keeps its own order."
+          "description": "Graph provider; default iCite.\n\niCite lists the most-cited papers first by `counts.cited_by`; Semantic Scholar keeps its own order."
         }
       },
       "required": [
@@ -246,15 +290,6 @@
     "Reply_ArticleItem": {
       "description": "One original pool position, including a summary hole.",
       "properties": {
-        "cited_by": {
-          "description": "iCite citing-paper count, only under citation ordering.",
-          "format": "uint64",
-          "minimum": 0,
-          "type": [
-            "integer",
-            "null"
-          ]
-        },
         "context_license": {
           "anyOf": [
             {
@@ -269,13 +304,24 @@
         "contexts": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Reply_Capped_Text"
+              "$ref": "#/$defs/Reply_Capped_CitationContext"
             },
             {
               "type": "null"
             }
           ],
           "description": "First citation context and the source's complete context count."
+        },
+        "counts": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_ArticleCitationCounts"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "iCite's counts for the paper, only under citation ordering."
         },
         "found_by": {
           "description": "Native one-based source positions, disclosed only for multiple sources.",
@@ -325,14 +371,14 @@
           "description": "Citation metadata when accepted."
         },
         "influential": {
-          "description": "Provider's influential flag; absent is distinct from false.",
+          "description": "Whether the index marks the citation as influential; absent is not false.",
           "type": [
             "boolean",
             "null"
           ]
         },
         "intents": {
-          "description": "Citation intents in provider order; absent means not reported.",
+          "description": "Reasons the index gives for the citation, in its order; absent means it reported none.",
           "items": {
             "$ref": "#/$defs/Reply_CitationIntent"
           },
@@ -355,14 +401,14 @@
               "type": "null"
             }
           ],
-          "description": "License Europe PMC states for the paper, even when it is not open access."
+          "description": "License the archive states for the paper, even when it does not count it as open access."
         },
         "license_not_checked": {
           "description": "True on a search row whose licence was not checked; only the Europe PMC lookup reads licences.",
           "type": "boolean"
         },
         "open_access": {
-          "description": "Open-access flag from `open_access_source`; the two sources define open access differently. Not a licence.",
+          "description": "Whether the archive counts the paper as open access; archives define this differently,\nand it is not a license.",
           "type": [
             "boolean",
             "null"
@@ -408,6 +454,13 @@
             }
           ],
           "description": "Record-owned text was not admitted under the current use policy."
+        },
+        "unlisted_intents": {
+          "description": "Reasons the index gives that are not a listed intent, as it spells them, in its order.",
+          "items": {
+            "$ref": "#/$defs/Reply_Text"
+          },
+          "type": "array"
         }
       },
       "type": "object"
@@ -472,13 +525,13 @@
       ],
       "type": "string"
     },
-    "Reply_Capped_Text": {
+    "Reply_Capped_CitationContext": {
       "description": "A bounded list with the total before its cap was applied.",
       "properties": {
         "items": {
           "description": "References in stable source order.",
           "items": {
-            "$ref": "#/$defs/Reply_Text"
+            "$ref": "#/$defs/Reply_CitationContext"
           },
           "type": "array"
         },
@@ -493,6 +546,10 @@
         "total"
       ],
       "type": "object"
+    },
+    "Reply_CitationContext": {
+      "description": "A passage of a citing paper that carries a citation, unchanged as a citation index supplies it.",
+      "type": "string"
     },
     "Reply_CitationIntent": {
       "description": "Reason a provider reports for one paper citing another.",
@@ -597,6 +654,11 @@
       "description": "Europe PMC source prefix followed by its positive numeric local identifier.",
       "pattern": "^(?=.{1,64}$)[A-Z]{1,8}[0-9]*[1-9][0-9]*$",
       "type": "string"
+    },
+    "Reply_FiniteNumber": {
+      "description": "A finite decimal that JSON can represent without losing its value to null.",
+      "format": "double",
+      "type": "number"
     },
     "Reply_Incomplete": {
       "description": "One thing a `partial` reply is missing, pointing at the detail already in the reply.",
@@ -1541,7 +1603,7 @@
       "type": "object"
     }
   },
-  "$id": "biomcp.article-edges/13",
+  "$id": "biomcp.article-edges/14",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "description": "One versioned command response; schema identity comes only from its body type.\nJSON readers ignore unknown fields and unknown growable enum values within a major.",
   "properties": {
@@ -1618,7 +1680,7 @@
       "description": "Answer when available."
     },
     "schema": {
-      "const": "biomcp.article-edges/13",
+      "const": "biomcp.article-edges/14",
       "type": "string"
     },
     "sources": {

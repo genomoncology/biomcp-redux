@@ -4,10 +4,11 @@ use crate::{native_text::NativeText, raw::Field};
 use biodata::ArticleTldr;
 use serde::Deserialize;
 
-/// Independent machine-written summary and source counts.
+/// The paper reply as Semantic Scholar writes it; its summary and counts become BioData's
+/// `ArticleTldr`.
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
-pub struct PaperSummary {
+pub(crate) struct PaperSummary {
     // A successful HTTP status can still carry the provider's protocol error.
     error: Option<serde::de::IgnoredAny>,
     #[cfg(feature = "fetch")]
@@ -75,7 +76,7 @@ impl PaperSummary {
 }
 impl PaperSummary {
     /// Preserve missing counts independently from an available summary.
-    pub fn section(
+    pub(crate) fn section(
         self,
         problems: &mut Vec<biomcp_types::Problem>,
     ) -> biomcp_types::Section<ArticleTldr> {

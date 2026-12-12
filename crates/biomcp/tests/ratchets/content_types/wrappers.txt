@@ -170,8 +170,6 @@ crates/biomcp-adapters/src/jats/parts.rs::Part.continuation | whether the next b
 crates/biomcp-adapters/src/jats/parts.rs::Part.separator | the separator BioMCP counts in a bounded part's size: a text window
 crates/biomcp-adapters/src/jats/parts.rs::Row | adapter-result | seeded: an adapter result or an exposed decode row
 crates/biomcp-adapters/src/jats/parts.rs::Row.source_row | the index of the body row a part came from, which BioMCP uses to find text across part boundaries: a text window
-crates/biomcp-adapters/src/jats/references.rs::Paragraph | adapter-result | seeded: an adapter result or an exposed decode row
-crates/biomcp-adapters/src/jats/references.rs::Reference | adapter-result | seeded: an adapter result or an exposed decode row
 crates/biomcp-adapters/src/litsense/mod.rs::Search | adapter-result | seeded: an adapter result or an exposed decode row
 crates/biomcp-adapters/src/litsense/mod.rs::Search.capped | whether LitSense returned its most sentences, so more may exist: paging
 crates/biomcp-adapters/src/litvar/mod.rs::Candidate | adapter-result | seeded: an adapter result or an exposed decode row
@@ -297,7 +295,6 @@ crates/biomcp-adapters/src/semantic_scholar/recommend.rs::Recommendations.receiv
 crates/biomcp-adapters/src/semantic_scholar/search.rs::Paper | adapter-result | seeded: an adapter result or an exposed decode row
 crates/biomcp-adapters/src/semantic_scholar/search.rs::Search | adapter-result | seeded: an adapter result or an exposed decode row
 crates/biomcp-adapters/src/semantic_scholar/search.rs::Search.received | rows the page read, kept or not, so the next page starts after them: paging
-crates/biomcp-adapters/src/semantic_scholar/summary.rs::PaperSummary | adapter-result | seeded: an adapter result or an exposed decode row
 crates/biomcp-adapters/src/sheet/mod.rs::Row | adapter-result | seeded: an adapter result or an exposed decode row
 crates/biomcp-adapters/src/sheet/mod.rs::Sheet | adapter-result | seeded: an adapter result or an exposed decode row
 crates/biomcp-adapters/src/uniprot/entry.rs::Entry | adapter-result | seeded: an adapter result or an exposed decode row
@@ -836,12 +833,7 @@ crates/biomcp-types/src/response/article/supplement.rs::ArticleSupplementResult 
 crates/biomcp-types/src/response/article/supplement.rs::CellFragment | text-window | a window over text BioMCP read, with offsets
 crates/biomcp-types/src/response/article/supplement.rs::CellFragment.column | the sheet column of a cell BioMCP matched: a text window
 crates/biomcp-types/src/response/article/supplement.rs::CellFragment.first_row | the first sheet row of a cell BioMCP matched: a text window
-crates/biomcp-types/src/response/article/supplement.rs::FirstSheetRow | text-window | a window over text BioMCP read, with offsets
-crates/biomcp-types/src/response/article/supplement.rs::FirstSheetRow.row | the sheet row number BioMCP read: a text window
-crates/biomcp-types/src/response/article/supplement.rs::SheetInfo | text-window | a window over text BioMCP read, with offsets
-crates/biomcp-types/src/response/article/supplement.rs::SheetInfo.rows | the rows BioMCP counted in a sheet: an aggregate
 crates/biomcp-types/src/response/article/supplement.rs::SheetRow | text-window | a window over text BioMCP read, with offsets
-crates/biomcp-types/src/response/article/supplement.rs::SheetRow.row | the sheet row number BioMCP read: a text window
 crates/biomcp-types/src/response/article/supplement.rs::SupplementContent | text-window | a window over text BioMCP read, with offsets
 crates/biomcp-types/src/response/article/supplement.rs::SupplementContent.forms | the other forms BioMCP can show the file in: a hint
 crates/biomcp-types/src/response/article/supplement.rs::SupplementContent.search_message | why BioMCP found no match in the file: a reply status
@@ -867,7 +859,6 @@ crates/biomcp-types/src/response/article_text.rs::TextHit.part | the part holdin
 crates/biomcp-types/src/response/article_text.rs::TextPart | text-window | a window over text BioMCP read, with offsets
 crates/biomcp-types/src/response/article_text.rs::TextPart.number | the number of a part BioMCP split the text into: a text window
 crates/biomcp-types/src/response/article_text.rs::TextPart.tokens | the size BioMCP counted for a part: a text window
-crates/biomcp-types/src/response/article_text.rs::TextPartKind | match | seeded: BioMCP vocabulary (match class, state, unit, order)
 crates/biomcp-types/src/response/biomarker.rs::BiomarkerPage | section-holder | seeded: reply card, page, section or computed aggregate
 crates/biomcp-types/src/response/biomarker.rs::BiomarkerResult | section-holder | seeded: reply card, page, section or computed aggregate
 crates/biomcp-types/src/response/catalog.rs::SchemaCatalog | local | seeded: local store, keys, health, help, schema catalog, PDF text

@@ -1,23 +1,15 @@
 //! Preserve explicit source reference identities for later joins; perform no citation lookup.
 use super::blocks;
-use biodata::{Doi, Pmid, Text};
+use biodata::{ArticleParagraph, ArticleReference, SourceText, Text};
 
 use biomcp_decode::BadReply;
-/// One JATS reference's own checked identifiers.
-#[derive(Debug)]
-pub struct Reference {
-    /// Source reference identity, matched only to explicit xref/rid values.
-    pub id: Text,
-    /// Explicit PubMed identity, when canonical.
-    pub pmid: Option<Pmid>,
-    /// Explicit DOI, when canonical.
-    pub doi: Option<Doi>,
-}
+/// Each reference list entry with its own label and the PMID and DOI it states, when canonical;
+/// an entry is matched only to explicit xref/rid values.
 pub(super) fn rows(
     xml: &str,
     problems: &mut crate::mapped::Problems,
     refusals: &mut crate::Refusal,
-) -> Result<Vec<Reference>, BadReply> {
+) -> Result<Vec<ArticleReference>, BadReply> {
     let mut out = Vec::new();
     for reference in blocks::descendants(xml, "ref")? {
         let Some(id) = reference.attr("id")? else {
@@ -28,7 +20,7 @@ pub(super) fn rows(
             *refusals = crate::Refusal::Refused;
             continue;
         };
-        let mut row = Reference {
+        let mut row = ArticleReference {
             id,
             pmid: None,
             doi: None,
@@ -74,20 +66,13 @@ fn typed_ids(xml: &str, kinds: &[&str]) -> Result<Box<[Text]>, BadReply> {
     Ok(out.into())
 }
 
-/// One original JATS paragraph and its explicit reference relationships.
-#[derive(Clone, Debug)]
-pub struct Paragraph {
-    /// Whole original paragraph as Markdown.
-    pub markdown: String,
-    /// Exact source xref/rid identifiers.
-    pub references: Box<[Text]>,
-}
-pub(super) fn paragraphs(xml: &str) -> Result<Vec<Paragraph>, BadReply> {
+/// Each original JATS paragraph as Markdown, with its exact xref/rid reference identifiers.
+pub(super) fn paragraphs(xml: &str) -> Result<Vec<ArticleParagraph>, BadReply> {
     blocks::descendants(xml, "p")?
         .into_iter()
         .map(|node| {
-            Ok(Paragraph {
-                markdown: super::markdown::inline(node.0)?.trim().to_owned(),
+            Ok(ArticleParagraph {
+                markdown: SourceText::from(super::markdown::inline(node.0)?.trim()),
                 references: ids(node.0)?,
             })
         })

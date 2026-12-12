@@ -237,28 +237,6 @@
       ],
       "type": "object"
     },
-    "Reply_FirstSheetRow": {
-      "description": "The first original row without interpreting its cells as column headings.",
-      "properties": {
-        "cells": {
-          "description": "Original cells, empty when represented by cell fragments.",
-          "items": {
-            "type": "string"
-          },
-          "type": "array"
-        },
-        "row": {
-          "description": "Original one-based row number.",
-          "format": "uint32",
-          "minimum": 0,
-          "type": "integer"
-        }
-      },
-      "required": [
-        "row"
-      ],
-      "type": "object"
-    },
     "Reply_IdentifierNamespace": {
       "description": "A source-stated authority or an explicit unknown authority, represented by the string unknown.",
       "maxLength": 1048576,
@@ -643,39 +621,19 @@
         }
       ]
     },
-    "Reply_SheetInfo": {
-      "description": "Source sheet with its maximum original row number.",
-      "properties": {
-        "name": {
-          "$ref": "#/$defs/Reply_Text",
-          "description": "Sheet name."
-        },
-        "rows": {
-          "description": "Last original row number, preserving gaps.",
-          "format": "uint32",
-          "minimum": 0,
-          "type": "integer"
-        }
-      },
-      "required": [
-        "name",
-        "rows"
-      ],
-      "type": "object"
-    },
     "Reply_SheetRow": {
       "description": "One original sparse row with its numbered first source row.",
       "properties": {
         "cells": {
-          "description": "This row's cells, including empty cells before populated columns.",
+          "description": "The row's cells as the file holds them, empty cells before filled columns included;\na reader that shows the row in pieces may leave them out.",
           "items": {
-            "type": "string"
+            "$ref": "#/$defs/Reply_SourceText"
           },
           "type": "array"
         },
         "first_row": {
-          "$ref": "#/$defs/Reply_FirstSheetRow",
-          "description": "First original row, including empty cells; never inferred column headings."
+          "$ref": "#/$defs/Reply_SupplementSheetRow",
+          "description": "First original row, including empty cells; never inferred column headings. Its cells are\nleft out when represented by cell fragments."
         },
         "fragment": {
           "anyOf": [
@@ -689,18 +647,24 @@
           "description": "Sparse source cell fragment when the complete row exceeds the output bound."
         },
         "row": {
-          "description": "Original one-based row number.",
+          "description": "The row's one-based number in its sheet.",
           "format": "uint32",
           "minimum": 0,
           "type": "integer"
         },
         "sheet": {
-          "$ref": "#/$defs/Reply_Text",
-          "description": "Original sheet name."
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_Text"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Name of the sheet holding the row, when the row is given apart from its sheet."
         }
       },
       "required": [
-        "sheet",
         "row",
         "first_row"
       ],
@@ -1263,6 +1227,10 @@
       ],
       "type": "string"
     },
+    "Reply_SourceText": {
+      "description": "Unchanged free source text, including empty values and surrounding whitespace.",
+      "type": "string"
+    },
     "Reply_Status": {
       "description": "Overall command outcome.",
       "enum": [
@@ -1388,7 +1356,7 @@
         "sheets": {
           "description": "Original sheet dimensions.",
           "items": {
-            "$ref": "#/$defs/Reply_SheetInfo"
+            "$ref": "#/$defs/Reply_SupplementSheet"
           },
           "type": [
             "array",
@@ -1413,6 +1381,59 @@
       ],
       "type": "object"
     },
+    "Reply_SupplementSheet": {
+      "description": "One sheet of a supplementary spreadsheet.",
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/Reply_Text",
+          "description": "The sheet's name in the workbook, or the reader's name for a text file's only sheet."
+        },
+        "rows": {
+          "description": "The sheet's last one-based row number, counting empty rows between filled ones.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "name",
+        "rows"
+      ],
+      "type": "object"
+    },
+    "Reply_SupplementSheetRow": {
+      "description": "One row of a supplementary spreadsheet, its cells in column order.",
+      "properties": {
+        "cells": {
+          "description": "The row's cells as the file holds them, empty cells before filled columns included;\na reader that shows the row in pieces may leave them out.",
+          "items": {
+            "$ref": "#/$defs/Reply_SourceText"
+          },
+          "type": "array"
+        },
+        "row": {
+          "description": "The row's one-based number in its sheet.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "sheet": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_Text"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Name of the sheet holding the row, when the row is given apart from its sheet."
+        }
+      },
+      "required": [
+        "row"
+      ],
+      "type": "object"
+    },
     "Reply_Text": {
       "description": "Bounded nonempty text with surrounding Unicode whitespace removed.",
       "maxLength": 1048576,
@@ -1432,7 +1453,7 @@
       "type": "string"
     }
   },
-  "$id": "biomcp.article-supplement/8",
+  "$id": "biomcp.article-supplement/9",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "description": "One versioned command response; schema identity comes only from its body type.\nJSON readers ignore unknown fields and unknown growable enum values within a major.",
   "properties": {
@@ -1509,7 +1530,7 @@
       "description": "Answer when available."
     },
     "schema": {
-      "const": "biomcp.article-supplement/8",
+      "const": "biomcp.article-supplement/9",
       "type": "string"
     },
     "sources": {

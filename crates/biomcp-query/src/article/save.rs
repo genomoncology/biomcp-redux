@@ -35,9 +35,13 @@ impl State {
         }
         let mut text = format!(
             "# {}\n\nID: {input}\n",
-            doc.body.title.as_ref().map_or("Article", Text::as_str)
+            doc.body
+                .front
+                .title
+                .as_ref()
+                .map_or("Article", Text::as_str)
         );
-        for id in &doc.body.identifiers {
+        for id in doc.body.front.identifiers.iter() {
             let kind = id.namespace.as_deref().unwrap_or("unknown");
             text.push_str(&format!("{kind}: {}\n", id.id));
         }

@@ -1,25 +1,15 @@
 use crate::{ArticleText, License, Pmcid, Text};
+use biodata::{ArticleBodyExcerpt, ArticleBodyPart};
 use serde::{Deserialize, Serialize};
-biodata::canonical_enum! {
-    /// Body part kind.
-    TextPartKind, SourceUnknown {
-        /// Top-level body section.
-        Section => "section",
-        /// Table, including caption and rows.
-        Table => "table",
-    }
-}
 /// One independently readable bounded part.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 pub struct TextPart {
     /// One-based reader selector.
     pub number: u32,
-    /// Source section title or table label.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub title: Option<Text>,
-    /// Source structure kind.
-    pub kind: TextPartKind,
+    /// The source section's title or table's label, and whether the part is a section or a table.
+    #[serde(flatten)]
+    pub part: ArticleBodyPart,
     /// Compact serialized text bytes divided by four, rounded up.
     pub tokens: u32,
 }
@@ -49,11 +39,9 @@ pub struct FullText {
 pub struct TextHit {
     /// Outline part containing this text.
     pub part: u32,
-    /// Whole bounded source row.
-    pub markdown: crate::Markdown,
-    /// Section ancestry in source order.
-    #[serde(default, skip_serializing_if = "<[_]>::is_empty")]
-    pub heading_path: Box<[Text]>,
+    /// Whole bounded source row, with its section ancestry in source order.
+    #[serde(flatten)]
+    pub excerpt: ArticleBodyExcerpt,
 }
 /// Body text response; the envelope supplies advancing reader steps.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -92,18 +80,15 @@ pub struct TextContent {
     /// Part number for a direct part selection.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub part: Option<u32>,
-    /// Bounded body text for a direct part selection.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub markdown: Option<crate::Markdown>,
-    /// Section ancestry for a selected part.
-    #[serde(skip_serializing_if = "biodata::absent_or_empty")]
-    pub heading_path: Option<Box<[Text]>>,
+    /// Bounded body text and its section ancestry, for a direct part selection.
+    #[serde(flatten)]
+    pub excerpt: Option<ArticleBodyExcerpt>,
     /// Matching source rows for a find selection.
     #[serde(skip_serializing_if = "biodata::absent_or_empty")]
     pub hits: Option<Box<[TextHit]>>,
 }
 impl super::ResponseBody for ArticleTextResult {
-    const SCHEMA: &'static str = "biomcp.article-text/9";
+    const SCHEMA: &'static str = "biomcp.article-text/10";
     type Query = ArticleText;
 }
 

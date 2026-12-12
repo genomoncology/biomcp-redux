@@ -39,10 +39,10 @@ Get one to twenty article inputs in caller order.
 
 ### Other types in this reply
 
-35 more types appear only in this reply: [Reply_AbstractPart](#reply_abstractpart), [Reply_AnnotatedEntity](#reply_annotatedentity), [Reply_AnnotationKind](#reply_annotationkind), [Reply_Article](#reply_article), [Reply_ArticleCardItem](#reply_articlecarditem), [Reply_ArticleCitationCounts](#reply_articlecitationcounts), [Reply_ArticleIndexing](#reply_articleindexing), [Reply_ArticleMatch](#reply_articlematch), [Reply_ArticleMatchKind](#reply_articlematchkind), [Reply_ArticleResolution](#reply_articleresolution), [Reply_ArticleSection](#reply_articlesection), [Reply_ArticleSectionWord](#reply_articlesectionword), [Reply_ArticleSections](#reply_articlesections), [Reply_ArticleTldr](#reply_articletldr), [Reply_Capped_AnnotatedEntity](#reply_capped_annotatedentity), [Reply_FigureCaption](#reply_figurecaption), [Reply_FullText](#reply_fulltext), [Reply_MeshHeading](#reply_meshheading), [Reply_MeshQualifier](#reply_meshqualifier), [Reply_PdfLink](#reply_pdflink), [Reply_PublicationRelation](#reply_publicationrelation), [Reply_PublicationRelationDirection](#reply_publicationrelationdirection), [Reply_PublicationRelationKind](#reply_publicationrelationkind), [Reply_Section_ArticleCitationCounts](#reply_section_articlecitationcounts), [Reply_Section_ArticleIndexing](#reply_section_articleindexing), [Reply_Section_ArticleTldr](#reply_section_articletldr), [Reply_Section_Capped_AnnotatedEntity](#reply_section_capped_annotatedentity), [Reply_Section_FullText](#reply_section_fulltext), [Reply_Section_PdfLink](#reply_section_pdflink), [Reply_Section_Supplements](#reply_section_supplements), [Reply_SupplementFile](#reply_supplementfile), [Reply_SupplementFileKind](#reply_supplementfilekind), [Reply_Supplements](#reply_supplements), [Reply_TextPart](#reply_textpart), [Reply_TextPartKind](#reply_textpartkind). Open the list below to read their fields.
+36 more types appear only in this reply: [Reply_AbstractPart](#reply_abstractpart), [Reply_Affiliation](#reply_affiliation), [Reply_AnnotatedEntity](#reply_annotatedentity), [Reply_AnnotationKind](#reply_annotationkind), [Reply_Article](#reply_article), [Reply_ArticleBodyPartKind](#reply_articlebodypartkind), [Reply_ArticleCardItem](#reply_articlecarditem), [Reply_ArticleIndexing](#reply_articleindexing), [Reply_ArticleMatch](#reply_articlematch), [Reply_ArticleMatchKind](#reply_articlematchkind), [Reply_ArticleResolution](#reply_articleresolution), [Reply_ArticleSection](#reply_articlesection), [Reply_ArticleSectionWord](#reply_articlesectionword), [Reply_ArticleSections](#reply_articlesections), [Reply_ArticleTldr](#reply_articletldr), [Reply_Capped_Affiliation](#reply_capped_affiliation), [Reply_Capped_AnnotatedEntity](#reply_capped_annotatedentity), [Reply_FigureCaption](#reply_figurecaption), [Reply_FullText](#reply_fulltext), [Reply_MeshHeading](#reply_meshheading), [Reply_MeshQualifier](#reply_meshqualifier), [Reply_PdfLink](#reply_pdflink), [Reply_PublicationRelation](#reply_publicationrelation), [Reply_PublicationRelationDirection](#reply_publicationrelationdirection), [Reply_PublicationRelationKind](#reply_publicationrelationkind), [Reply_Section_ArticleCitationCounts](#reply_section_articlecitationcounts), [Reply_Section_ArticleIndexing](#reply_section_articleindexing), [Reply_Section_ArticleTldr](#reply_section_articletldr), [Reply_Section_Capped_AnnotatedEntity](#reply_section_capped_annotatedentity), [Reply_Section_FullText](#reply_section_fulltext), [Reply_Section_PdfLink](#reply_section_pdflink), [Reply_Section_Supplements](#reply_section_supplements), [Reply_SupplementFile](#reply_supplementfile), [Reply_SupplementFileKind](#reply_supplementfilekind), [Reply_Supplements](#reply_supplements), [Reply_TextPart](#reply_textpart). Open the list below to read their fields.
 
 <details>
-<summary>Fields of the 35 other types</summary>
+<summary>Fields of the 36 other types</summary>
 
 ### Reply_AbstractPart
 
@@ -52,6 +52,12 @@ One source-labelled abstract paragraph.
 | --- | --- | --- |
 | `label` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Heading that identifies the abstract section, such as Methods or Results. Optional. |
 | `text` | [Reply_Markdown](/reference/schemas/types/#reply_markdown) | Whole paragraph text. |
+
+### Reply_Affiliation
+
+An institution an author lists as an affiliation, as the citation record writes it.
+
+Type: string.
 
 ### Reply_AnnotatedEntity
 
@@ -97,6 +103,12 @@ Publication content and the result of applying text access terms.
 | `title` | [Reply_Text](/reference/schemas/types/#reply_text) | Whole title with inline text preserved. Optional. |
 | `types` | list of [Reply_PublicationType](/reference/schemas/types/#reply_publicationtype) | Publication categories supplied by the source. Optional. |
 
+### Reply_ArticleBodyPartKind
+
+Whether a part of an article's body is one of its sections or one of its tables.
+
+Type: string.
+
 ### Reply_ArticleCardItem
 
 Answer to one input; shared DOIs may expand to several consecutive items.
@@ -109,24 +121,13 @@ Answer to one input; shared DOIs may expand to several consecutive items.
 | `sections` | [Reply_ArticleSections](#reply_articlesections) or null | Requested section states for a resolved card. Optional. |
 | `status` | [Reply_Status](/reference/schemas/types/#reply_status) | This card's outcome. |
 
-### Reply_ArticleCitationCounts
-
-Citation counts a citation database reports for one PubMed paper; an absent count is never a confirmed zero.
-
-| Field | Type | Meaning |
-| --- | --- | --- |
-| `cited_by` | integer or null | Number of citing PubMed papers. Optional. |
-| `cited_by_clinical` | integer or null | Number of distinct clinical papers in the citing list, when the list was supplied. Optional. |
-| `rcr` | [Reply_FiniteNumber](/reference/schemas/types/#reply_finitenumber) or null | Relative citation ratio, only when the database marks it final rather than provisional. Optional. |
-| `references` | integer or null | Number of distinct papers in the reference list, when the list was supplied. Optional. |
-
 ### Reply_ArticleIndexing
 
 Index terms and author identities a citation record supplies for one article.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `affiliations` | [Reply_Capped_Text](/reference/schemas/types/#reply_capped_text) | Author affiliations in source order. |
+| `affiliations` | [Reply_Capped_Affiliation](#reply_capped_affiliation) | Author affiliations in source order. |
 | `keywords` | list of [Reply_Text](/reference/schemas/types/#reply_text) | Author keywords in source order. Optional. |
 | `mesh` | list of [Reply_MeshHeading](#reply_meshheading) | MeSH headings in source order. Optional. |
 | `orcids` | list of [Reply_Text](/reference/schemas/types/#reply_text) | Author ORCID identifiers, as the source spells them. Optional. |
@@ -191,6 +192,15 @@ A machine-written one-sentence summary of a paper, with the provider's citation 
 | `machine_written` | boolean | True: the summary is generated prose, not the authors' words. |
 | `model` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Version of the model that wrote the summary, as the provider names it. Optional. |
 | `text` | [Reply_Text](/reference/schemas/types/#reply_text) or null | The provider's complete one-sentence summary. Optional. |
+
+### Reply_Capped_Affiliation
+
+A list cut to a maximum length. `total` counts the items before the cut.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `items` | list of [Reply_Affiliation](#reply_affiliation) | The items, in the source's order. Optional. |
+| `total` | integer (uint64) | How many distinct items there were before the cut. |
 
 ### Reply_Capped_AnnotatedEntity
 
@@ -284,7 +294,7 @@ One section of a record. `state` says whether the source returned data (`data`),
 
 One of these forms:
 
-- `state` is `"data"`: The source returned data for the section. Fields: `data` ([Reply_ArticleCitationCounts](#reply_articlecitationcounts)), `source` ([Reply_Source](/reference/schemas/types/#reply_source)).
+- `state` is `"data"`: The source returned data for the section. Fields: `data` ([Reply_ArticleCitationCounts](/reference/schemas/types/#reply_articlecitationcounts)), `source` ([Reply_Source](/reference/schemas/types/#reply_source)).
 - `state` is `"empty"`: The source answered, with no data for this section. Fields: `record` ([Reply_SourceRecord](/reference/schemas/types/#reply_sourcerecord) or null, optional), `source` ([Reply_Source](/reference/schemas/types/#reply_source)).
 - `state` is `"unavailable"`: The source failed to answer. Fields: `reason` ([Reply_Reason](/reference/schemas/types/#reply_reason)), `source` ([Reply_Source](/reference/schemas/types/#reply_source)).
 - `state` is `"skipped"`: Your settings turned the source off, or a key it needs is missing, so BioMCP did not ask it. Fields: `reason` ([Reply_Reason](/reference/schemas/types/#reply_reason)), `source` ([Reply_Source](/reference/schemas/types/#reply_source)).
@@ -395,16 +405,10 @@ One independently readable bounded part.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `kind` | [Reply_TextPartKind](#reply_textpartkind) | Source structure kind. |
+| `kind` | [Reply_ArticleBodyPartKind](#reply_articlebodypartkind) | Whether the part is a section or a table. |
 | `number` | integer (uint32) | One-based reader selector. |
-| `title` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Source section title or table label. Optional. |
+| `title` | [Reply_Text](/reference/schemas/types/#reply_text) or null | The section's title or the table's label, as the article writes it. Optional. |
 | `tokens` | integer (uint32) | Compact serialized text bytes divided by four, rounded up. |
-
-### Reply_TextPartKind
-
-Body part kind.
-
-Type: string.
 
 </details>
 

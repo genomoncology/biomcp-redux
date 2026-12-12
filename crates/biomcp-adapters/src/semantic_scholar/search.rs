@@ -40,17 +40,12 @@ pub struct Paper {
     pub paper_id: Option<SemanticScholarId>,
     /// The PMID, PMCID and DOI the source reports, when it reports any.
     pub external_ids: Option<ArticleIdentity>,
-    /// Whole title when supplied.
-    pub title: Option<NativeText>,
-    /// Source venue.
-    pub venue: Option<String>,
-    /// Publication year when full date is absent.
-    pub year: Option<u16>,
-    /// Publication date at source precision.
-    pub publication_date: Option<PartialDate>,
-    /// Authors in source order.
-    pub authors: Option<Vec<AuthorByline>>,
+    /// The paper's title, venue, publication date and byline as BioData's citation record;
+    /// absent when the row has no title.
+    pub citation: Option<biodata::ArticleCitation>,
     problems: Vec<biomcp_types::Problem>,
+    // Reported with the row it becomes, never in the identities the page discovers.
+    citation_problems: Vec<biomcp_types::Problem>,
 }
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -120,16 +115,26 @@ impl From<RawPaper> for Paper {
                 })
                 .collect()
         });
+        let stated = paper::Stated {
+            title: p.field("title", raw.title),
+            venue: p.field("venue", raw.venue),
+            year: p.field("year", raw.year),
+            date: p.field("date", raw.publication_date),
+            authors,
+        };
+        let mut read = Problems {
+            source: p.source,
+            record: p.record.clone(),
+            list: Vec::new(),
+        };
+        let citation = stated.citation(external_ids.as_ref(), &mut read);
         Self {
             refusals,
             paper_id: raw.paper_id,
             external_ids,
-            title: p.field("title", raw.title),
-            venue: p.field("venue", raw.venue),
-            year: p.field("year", raw.year),
-            publication_date: p.field("date", raw.publication_date),
-            authors,
+            citation,
             problems: p.list,
+            citation_problems: read.list,
         }
     }
 }

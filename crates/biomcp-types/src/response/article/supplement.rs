@@ -1,5 +1,5 @@
 use crate::{License, Pmcid, Section, Text};
-pub use biodata::{SupplementFile, SupplementFileKind};
+pub use biodata::{SupplementFile, SupplementFileKind, SupplementSheet, SupplementSheetRow};
 use serde::{Deserialize, Serialize};
 /// Whether BioMCP's local reader parses files of this format.
 pub fn supplement_readable(kind: SupplementFileKind) -> bool {
@@ -28,28 +28,16 @@ pub struct Supplements {
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 pub struct SheetRow {
-    /// Original sheet name.
-    pub sheet: Text,
-    /// Original one-based row number.
-    pub row: u32,
-    /// First original row, including empty cells; never inferred column headings.
-    pub first_row: FirstSheetRow,
-    /// This row's cells, including empty cells before populated columns.
-    #[serde(default, skip_serializing_if = "<[_]>::is_empty")]
-    pub cells: Box<[String]>,
+    /// The row's sheet, number and cells, empty cells before populated columns included; the
+    /// cells are left out when `fragment` holds a piece of one.
+    #[serde(flatten)]
+    pub row: SupplementSheetRow,
+    /// First original row, including empty cells; never inferred column headings. Its cells are
+    /// left out when represented by cell fragments.
+    pub first_row: SupplementSheetRow,
     /// Sparse source cell fragment when the complete row exceeds the output bound.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub fragment: Option<CellFragment>,
-}
-/// The first original row without interpreting its cells as column headings.
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
-pub struct FirstSheetRow {
-    /// Original one-based row number.
-    pub row: u32,
-    /// Original cells, empty when represented by cell fragments.
-    #[serde(default, skip_serializing_if = "<[_]>::is_empty")]
-    pub cells: Box<[String]>,
 }
 /// A bounded portion of one original first-row or selected-row cell.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -63,15 +51,6 @@ pub struct CellFragment {
     pub offset: u32,
     /// Original cell text at this offset.
     pub text: String,
-}
-/// Source sheet with its maximum original row number.
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
-pub struct SheetInfo {
-    /// Sheet name.
-    pub name: Text,
-    /// Last original row number, preserving gaps.
-    pub rows: u32,
 }
 /// Downloaded bounded file contents or an unsupported format's original URL.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -94,7 +73,7 @@ pub struct SupplementContent {
     pub reason: Option<crate::Reason>,
     /// Original sheet dimensions.
     #[serde(skip_serializing_if = "biodata::absent_or_empty")]
-    pub sheets: Option<Box<[SheetInfo]>>,
+    pub sheets: Option<Box<[SupplementSheet]>>,
     /// Selected original rows.
     #[serde(skip_serializing_if = "biodata::absent_or_empty")]
     pub rows: Option<Box<[SheetRow]>>,
@@ -116,6 +95,6 @@ pub struct ArticleSupplementResult {
     pub content: Section<SupplementContent>,
 }
 impl super::super::ResponseBody for ArticleSupplementResult {
-    const SCHEMA: &'static str = "biomcp.article-supplement/8";
+    const SCHEMA: &'static str = "biomcp.article-supplement/9";
     type Query = crate::ArticleSupplement;
 }

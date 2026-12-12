@@ -5744,7 +5744,7 @@
         },
         "offset": {
           "default": 0,
-          "description": "Number of stored recommendations to skip.",
+          "description": "Stored recommendations to skip.",
           "format": "uint32",
           "minimum": 0,
           "type": "integer"
@@ -5914,7 +5914,7 @@
         "source": {
           "$ref": "#/$defs/EdgeSource",
           "default": "icite",
-          "description": "Graph provider; iCite remains the default.\n\niCite lists the most-cited papers first by each row's `cited_by`; Semantic Scholar keeps its own order."
+          "description": "Graph provider; default iCite.\n\niCite lists the most-cited papers first by `counts.cited_by`; Semantic Scholar keeps its own order."
         }
       },
       "required": [
@@ -5958,7 +5958,7 @@
         "source": {
           "$ref": "#/$defs/EdgeSource",
           "default": "icite",
-          "description": "Graph provider; iCite remains the default.\n\niCite lists the most-cited papers first by each row's `cited_by`; Semantic Scholar keeps its own order."
+          "description": "Graph provider; default iCite.\n\niCite lists the most-cited papers first by `counts.cited_by`; Semantic Scholar keeps its own order."
         }
       },
       "required": [

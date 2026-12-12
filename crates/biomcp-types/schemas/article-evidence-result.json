@@ -148,14 +148,14 @@
           "description": "Every context remains accessible through the advancing step."
         },
         "influential": {
-          "description": "Missing is distinct from false.",
+          "description": "Whether the index marks the citation as influential; absent is not false.",
           "type": [
             "boolean",
             "null"
           ]
         },
         "intents": {
-          "description": "Source-reported citation intents.",
+          "description": "Reasons the index gives for the citation, in its order; absent means it reported none.",
           "items": {
             "$ref": "#/$defs/Reply_CitationIntent"
           },
@@ -205,6 +205,13 @@
             }
           ],
           "description": "The edge remains present when its text cannot be returned."
+        },
+        "unlisted_intents": {
+          "description": "Reasons the index gives that are not a listed intent, as it spells them, in its order.",
+          "items": {
+            "$ref": "#/$defs/Reply_Text"
+          },
+          "type": "array"
         }
       },
       "required": [
@@ -1526,7 +1533,7 @@
       "type": "object"
     }
   },
-  "$id": "biomcp.article-evidence/7",
+  "$id": "biomcp.article-evidence/8",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "description": "One versioned command response; schema identity comes only from its body type.\nJSON readers ignore unknown fields and unknown growable enum values within a major.",
   "properties": {
@@ -1603,7 +1610,7 @@
       "description": "Answer when available."
     },
     "schema": {
-      "const": "biomcp.article-evidence/7",
+      "const": "biomcp.article-evidence/8",
       "type": "string"
     },
     "sources": {

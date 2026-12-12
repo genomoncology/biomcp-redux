@@ -171,7 +171,7 @@ fn retain(snapshot: &mut Snapshot, edge: semantic_scholar::Edge) -> Result<(), R
     let refused = slots.iter().filter(|slot| slot.is_none()).count();
     for (index, text) in slots.into_iter().enumerate() {
         let Some(text) = text else { continue };
-        for (offset, text) in super::page::split(&text) {
+        for (offset, text) in super::page::split(text.as_str()) {
             contexts.push(EvidenceContext {
                 position: u32::try_from(index + 1)
                     .map_err(|_| biomcp_fetch::bad_reply(Source::SemanticScholar, None))?,
@@ -191,8 +191,7 @@ fn retain(snapshot: &mut Snapshot, edge: semantic_scholar::Edge) -> Result<(), R
             },
             complete: false,
             source_cursor: None,
-            intents: edge.intents,
-            influential: edge.is_influential,
+            citation: edge.citation,
             notice: None,
         },
     };
@@ -211,8 +210,7 @@ pub(super) fn finish(snapshot: &mut Snapshot) {
                 },
                 complete: false,
                 source_cursor: None,
-                intents: None,
-                influential: None,
+                citation: Default::default(),
                 notice: None,
             },
         };

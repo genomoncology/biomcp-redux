@@ -36,7 +36,7 @@
         "--limit",
         "30"
       ],
-      "max_bytes": 15451,
+      "max_bytes": 17332,
       "expect": {
         "/status": "complete",
         "/result/items/*/pmid": {
@@ -45,7 +45,7 @@
         "/result/items": {
           "count": 30
         },
-        "/result/items/*/cited_by": {
+        "/result/items/*/counts/cited_by": {
           "nonincreasing": true
         }
       }

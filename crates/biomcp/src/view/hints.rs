@@ -40,13 +40,13 @@ const HINTS: &[Hint] = &[
             "header/journal",
             "header/date",
             "found_by",
-            "cited_by",
+            "counts/cited_by",
         ],
     },
     Hint {
         schema: biomcp_types::ArticleEdgePage::SCHEMA,
         title: "",
-        columns: &["pmid", "header/title", "header/journal", "cited_by"],
+        columns: &["pmid", "header/title", "header/journal", "counts/cited_by"],
     },
 ];
 pub(super) fn find(schema: &str) -> Option<&'static Hint> {

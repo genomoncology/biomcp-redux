@@ -450,7 +450,7 @@
     "route": "/reference/commands/search-article/",
     "description": "Finds articles by text, gene, disease, drug, variant, author, journal or date.",
     "schemas": [
-      "biomcp.article-page/12"
+      "biomcp.article-page/13"
     ]
   },
   {
@@ -468,7 +468,7 @@
     "route": "/reference/commands/article-supplement/",
     "description": "Reads one supplementary file of an article, or the rows of it that match a search, or saves the file.",
     "schemas": [
-      "biomcp.article-supplement/8"
+      "biomcp.article-supplement/9"
     ]
   },
   {
@@ -487,7 +487,7 @@
     "description": "Reads one part of an article's full text, finds matching passages, or saves the text as Markdown.",
     "schemas": [
       "biomcp.article-cards/11",
-      "biomcp.article-text/9"
+      "biomcp.article-text/10"
     ]
   },
   {
@@ -496,7 +496,7 @@
     "route": "/reference/commands/article-citations/",
     "description": "Lists papers that cite an article, a page at a time.",
     "schemas": [
-      "biomcp.article-edges/13"
+      "biomcp.article-edges/14"
     ]
   },
   {
@@ -505,7 +505,7 @@
     "route": "/reference/commands/article-references/",
     "description": "Lists the papers an article cites, a page at a time.",
     "schemas": [
-      "biomcp.article-edges/13"
+      "biomcp.article-edges/14"
     ]
   },
   {
@@ -514,7 +514,7 @@
     "route": "/reference/commands/article-citation-evidence/",
     "description": "Shows where and how one article cites another, with the citing passage when the full text is open.",
     "schemas": [
-      "biomcp.article-evidence/7"
+      "biomcp.article-evidence/8"
     ]
   },
   {
@@ -523,7 +523,7 @@
     "route": "/reference/commands/article-recommendations/",
     "description": "Lists papers that Semantic Scholar recommends from one or more seed papers.",
     "schemas": [
-      "biomcp.article-recommendations/12"
+      "biomcp.article-recommendations/13"
     ]
   },
   {
@@ -782,7 +782,7 @@
     "description": "Search source records by entity and checked filters.",
     "schemas": [
       "biomcp.adverse-event-page/8",
-      "biomcp.article-page/12",
+      "biomcp.article-page/13",
       "biomcp.author-page/6",
       "biomcp.biomarker-page/5",
       "biomcp.cell-line-filtered-page/3",
@@ -964,12 +964,12 @@
     "description": "Read article text, references, citations and files.",
     "schemas": [
       "biomcp.article-cards/11",
-      "biomcp.article-edges/13",
-      "biomcp.article-evidence/7",
+      "biomcp.article-edges/14",
+      "biomcp.article-evidence/8",
       "biomcp.article-pdf/8",
-      "biomcp.article-recommendations/12",
-      "biomcp.article-supplement/8",
-      "biomcp.article-text/9"
+      "biomcp.article-recommendations/13",
+      "biomcp.article-supplement/9",
+      "biomcp.article-text/10"
     ]
   },
   {

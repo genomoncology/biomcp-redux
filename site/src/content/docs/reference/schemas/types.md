@@ -378,6 +378,17 @@ Bibliographic metadata for a publication.
 | `types` | list of [Reply_PublicationType](#reply_publicationtype) | Clinical publication types. Optional. |
 | `types_unknown` | boolean | The provider does not supply checked publication types. Optional. |
 
+### Reply_ArticleCitationCounts
+
+Citation counts a citation database reports for one PubMed paper; an absent count is never a confirmed zero.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `cited_by` | integer or null | Number of citing PubMed papers. Optional. |
+| `cited_by_clinical` | integer or null | Number of distinct clinical papers in the citing list, when the list was supplied. Optional. |
+| `rcr` | [Reply_FiniteNumber](#reply_finitenumber) or null | Relative citation ratio, only when the database marks it final rather than provisional. Optional. |
+| `references` | integer or null | Number of distinct papers in the reference list, when the list was supplied. Optional. |
+
 ### Reply_ArticleIdentity
 
 The checked identifiers of a publication, at least one of which is present.
@@ -395,29 +406,6 @@ The checked identifiers of a publication, at least one of which is present.
 A validated canonical ArticleInput string.
 
 Type: string.
-
-### Reply_ArticleItem
-
-One original [pool](/concepts/glossary/#pool) position, including a summary hole.
-
-| Field | Type | Meaning |
-| --- | --- | --- |
-| `cited_by` | integer or null | iCite citing-paper count, only under citation ordering. Optional. |
-| `context_license` | [Reply_License](#reply_license) or null | Record-owned license of the citing paper that supplied context text. Optional. |
-| `contexts` | [Reply_Capped_Text](#reply_capped_text) or null | First citation context and the source's complete context count. Optional. |
-| `found_by` | object | Native one-based source positions, disclosed only for multiple sources. Optional. |
-| `header` | [Reply_ArticleCitation](#reply_articlecitation) or null | Citation metadata when accepted. Optional. |
-| `influential` | boolean or null | Provider's influential flag; absent is distinct from false. Optional. |
-| `intents` | list of [Reply_CitationIntent](#reply_citationintent) or null | Citation intents in provider order; absent means not reported. Optional. |
-| `key` | [Reply_ArticleIdentity](#reply_articleidentity) | The paper's preferred checked identifier when the provider supplies one: its PMID, else its<br />PMCID, DOI, Europe PMC ID or Semantic Scholar paper ID, in that order. Optional. |
-| `license` | [Reply_License](#reply_license) or null | License Europe PMC states for the paper, even when it is not open access. Optional. |
-| `license_not_checked` | boolean | True on a search row whose licence was not checked; only the Europe PMC lookup reads licences. Optional. |
-| `open_access` | boolean or null | Open-access flag from `open_access_source`; the two sources define open access differently. Not a licence. Optional. |
-| `open_access_not_checked` | boolean | True on a search row whose open-access flag was not checked or could not be read. Optional. |
-| `open_access_source` | [Reply_Source](#reply_source) or null | `pubmed`: in PubMed Central's open-access subset, per NCBI's filter; `europepmc`: Europe PMC's flag. Optional. |
-| `pmid` | [Reply_Pmid](#reply_pmid) | The selected PMID, retained when summary mapping fails. Optional. |
-| `sentence` | [Reply_ArticleSentence](#reply_articlesentence) or null | First matching sentence in LitSense2 provider order. Optional. |
-| `text_withheld` | [Reply_WithheldArticleText](#reply_withheldarticletext) or null | Record-owned text was not admitted under the current use policy. Optional. |
 
 ### Reply_ArticleSaved
 
@@ -702,6 +690,15 @@ A list cut to a maximum length. `total` counts the items before the cut.
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `items` | list of [Reply_CellLineVariation](#reply_celllinevariation) | The items, in the source's order. Optional. |
+| `total` | integer (uint64) | How many distinct items there were before the cut. |
+
+### Reply_Capped_CitationContext
+
+A list cut to a maximum length. `total` counts the items before the cut.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `items` | list of [Reply_CitationContext](#reply_citationcontext) | The items, in the source's order. Optional. |
 | `total` | integer (uint64) | How many distinct items there were before the cut. |
 
 ### Reply_Capped_Text
@@ -1021,6 +1018,12 @@ Type: string.
 ### Reply_Chromosome
 
 A primary chromosome in the caller's reference build.
+
+Type: string.
+
+### Reply_CitationContext
+
+A passage of a citing paper that carries a citation, unchanged as a citation index supplies it.
 
 Type: string.
 

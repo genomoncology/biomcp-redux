@@ -1,13 +1,18 @@
 //! Preserve original cell coordinates while returning matching text before context.
 use super::Page;
-use biodata::Text;
+use biodata::{SourceText, SupplementSheetRow, Text};
 use biomcp_adapters::sheet;
-use biomcp_types::{CellFragment, FirstSheetRow, Reason, SheetRow};
+use biomcp_types::{CellFragment, Reason, SheetRow};
 const FRAGMENT_BYTES: usize = 1000;
 pub(super) use crate::text_find::contains;
 pub(super) fn matches(row: &SheetRow, needles: &[String]) -> bool {
     row.fragment.as_ref().map_or_else(
-        || row.cells.iter().any(|cell| contains(cell, needles)),
+        || {
+            row.row
+                .cells
+                .iter()
+                .any(|cell| contains(cell.as_str(), needles))
+        },
         |fragment| !fragment.first_row && contains(&fragment.text, needles),
     )
 }
@@ -20,13 +25,8 @@ pub(super) fn push(
     matching: Option<bool>,
 ) -> Result<(), Reason> {
     let simple = SheetRow {
-        sheet: sheet.clone(),
-        row: row.number,
-        first_row: FirstSheetRow {
-            row: first_row.number,
-            cells: first_row.cells.clone().into(),
-        },
-        cells: row.cells.clone().into(),
+        row: stated(Some(sheet.clone()), row.number, &row.cells),
+        first_row: stated(None, first_row.number, &first_row.cells),
         fragment: None,
     };
     if serde_json::to_vec(&simple).is_ok_and(|v| v.len() <= FRAGMENT_BYTES) {
@@ -46,13 +46,8 @@ pub(super) fn push(
                 let hit = !is_first_row && contains(&chunk, needles);
                 if matching.is_none_or(|v| v == hit) {
                     out.push(SheetRow {
-                        sheet: sheet.clone(),
-                        row: row.number,
-                        first_row: FirstSheetRow {
-                            row: first_row.number,
-                            cells: Box::default(),
-                        },
-                        cells: Box::default(),
+                        row: stated(Some(sheet.clone()), row.number, &[]),
+                        first_row: stated(None, first_row.number, &[]),
                         fragment: Some(CellFragment {
                             first_row: is_first_row,
                             column: column as u32 + 1,
@@ -66,6 +61,17 @@ pub(super) fn push(
         }
     }
     Ok(())
+}
+/// A row as the file states it, with the given cells.
+fn stated(sheet: Option<Text>, row: u32, cells: &[String]) -> SupplementSheetRow {
+    SupplementSheetRow {
+        sheet,
+        row,
+        cells: cells
+            .iter()
+            .map(|cell| SourceText::from(cell.as_str()))
+            .collect(),
+    }
 }
 fn chunks(value: &str, needles: &[String]) -> Vec<String> {
     let ordinary = bounded_chunks(value);

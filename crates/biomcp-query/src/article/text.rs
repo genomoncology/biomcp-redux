@@ -303,8 +303,7 @@ fn select(
         })
         .ok()?,
         part: None,
-        markdown: None,
-        heading_path: None,
+        excerpt: None,
         hits: None,
     };
     if query.save().is_some() {
@@ -317,8 +316,7 @@ fn select(
             .iter()
             .find(|p| p.meta.number == number)?;
         content.part = Some(number);
-        content.heading_path = Some(part.heading_path.clone());
-        content.markdown = biodata::Markdown::new(
+        content.excerpt = biodata::Markdown::new(
             &part
                 .rows
                 .iter()
@@ -326,7 +324,11 @@ fn select(
                 .collect::<Vec<_>>()
                 .join(part.separator),
         )
-        .ok();
+        .ok()
+        .map(|markdown| biodata::ArticleBodyExcerpt {
+            markdown,
+            heading_path: part.context.heading_path.clone(),
+        });
         if part.continuation {
             super::sections::fulltext::next_input(
                 input,
@@ -375,7 +377,7 @@ fn find(
         .body
         .rows
         .iter()
-        .map(|r| crate::text_find::contains(&r.plain, &needles))
+        .map(|r| crate::text_find::contains(r.plain.as_str(), &needles))
         .collect();
     let hits = matches(document, &matching);
     let found =
@@ -388,8 +390,10 @@ fn find(
         .map(|(part, path, row)| {
             Some(TextHit {
                 part: *part,
-                markdown: biodata::Markdown::new(row).ok()?,
-                heading_path: path.clone(),
+                excerpt: biodata::ArticleBodyExcerpt {
+                    markdown: biodata::Markdown::new(row).ok()?,
+                    heading_path: path.clone(),
+                },
             })
         })
         .collect::<Option<Vec<_>>>()?;
@@ -417,7 +421,7 @@ fn matches(document: &pmc_oa::Document, matching: &[bool]) -> Vec<Hit> {
         if matching_rows.is_empty() {
             continue;
         }
-        if let Some(context) = &part.context {
+        if let Some(context) = &part.context.table_heading {
             let data: Vec<_> = matching_rows
                 .iter()
                 .filter(|r| {
@@ -430,17 +434,23 @@ fn matches(document: &pmc_oa::Document, matching: &[bool]) -> Vec<Hit> {
                 .map(|r| r.text.as_str())
                 .collect();
             let markdown = if data.is_empty() {
-                context.clone()
+                context.as_str().to_owned()
             } else {
                 format!("{context}\n{}", data.join("\n"))
             };
-            hits.push((part.meta.number, part.heading_path.clone(), markdown));
+            hits.push((
+                part.meta.number,
+                part.context.heading_path.clone(),
+                markdown,
+            ));
         } else {
-            hits.extend(
-                matching_rows
-                    .into_iter()
-                    .map(|r| (part.meta.number, part.heading_path.clone(), r.text.clone())),
-            );
+            hits.extend(matching_rows.into_iter().map(|r| {
+                (
+                    part.meta.number,
+                    part.context.heading_path.clone(),
+                    r.text.clone(),
+                )
+            }));
         }
     }
     hits

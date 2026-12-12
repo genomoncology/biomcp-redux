@@ -62,12 +62,12 @@ pub(super) fn wanted(cx: &Ctx<'_>, query: Cursor<'_>, rows: &[StoredItem]) -> Wa
         open: if search.no_access_lookup() || offline || cx.fetch.disabled(Source::PubMed) {
             Vec::new()
         } else {
-            pmids(|item| item.open_access.is_none())
+            pmids(|item| item.access.open_access.is_none())
         },
         license: if !search.license_lookup() || offline || cx.fetch.disabled(Source::EuropePmc) {
             Vec::new()
         } else {
-            pmids(|item| item.license.is_none())
+            pmids(|item| item.access.license.is_none())
         },
     }
 }
@@ -189,13 +189,13 @@ fn apply_open(
     };
     let mut changed = Vec::new();
     for row in rows.iter_mut() {
-        if row.item.open_access.is_some() {
+        if row.item.access.open_access.is_some() {
             continue;
         }
         let Some(pmid) = row.item.pmid else {
             continue;
         };
-        row.item.open_access = Some(open.contains(&pmid));
+        row.item.access.open_access = Some(open.contains(&pmid));
         row.item.open_access_source = Some(Source::PubMed);
         changed.push(row.item.clone());
     }
@@ -231,11 +231,11 @@ fn apply<'a>(
         let Some(access) = found.value.iter().find(|a| Some(a.pmid) == row.item.pmid) else {
             continue;
         };
-        if access.open_access.is_some() {
-            row.item.open_access = access.open_access;
+        if access.access.open_access.is_some() {
+            row.item.access.open_access = access.access.open_access;
             row.item.open_access_source = Some(Source::EuropePmc);
         }
-        row.item.license = row.item.license.or(access.license);
+        row.item.access.license = row.item.access.license.or(access.access.license);
         changed.push(row.item.clone());
     }
     keep(store, id, &changed, out)?;
@@ -262,7 +262,7 @@ fn keep(
 pub(super) fn mark_licenses(query: Cursor<'_>, rows: &mut [StoredItem], answered: &[Pmid]) {
     if matches!(query, Cursor::Search(_)) {
         for row in rows {
-            row.item.license_not_checked = row.item.license.is_none()
+            row.item.license_not_checked = row.item.access.license.is_none()
                 && row.item.pmid.is_none_or(|pmid| !answered.contains(&pmid));
         }
     }

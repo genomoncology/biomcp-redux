@@ -377,14 +377,12 @@ fn pubmed_search<'a>(
                     key: biomcp_types::pubmed_key(id),
                     pmid: Some(id),
                     header: None,
-                    cited_by: None,
-                    open_access: None,
+                    counts: None,
                     open_access_source: None,
                     open_access_not_checked: false,
                     license_not_checked: false,
-                    license: None,
-                    intents: None,
-                    influential: None,
+                    access: Default::default(),
+                    citation: Default::default(),
                     contexts: None,
                     found_by: Default::default(),
                     sentence: None,
@@ -488,15 +486,22 @@ fn prepare_litvar<'a>(
             let candidates = candidates
                 .into_iter()
                 .map(|candidate| {
-                    let selected = query
-                        .with_source(ArticleSource::Litvar)
-                        .with_variant(candidate.id);
-                    out.next.push(crate::next::Step::run(
-                        biomcp_types::StepKind::Disambiguate,
-                        &[Source::LitVar],
-                        biomcp_types::Request::SearchArticle(selected),
-                        cx.fresh,
-                    ));
+                    // A LitVar ID is checked text, so this always offers the step.
+                    if let Some(variant) = crate::next::checked(
+                        Text::new(candidate.id.as_str()),
+                        Source::LitVar,
+                        &mut out.problems,
+                    ) {
+                        let selected = query
+                            .with_source(ArticleSource::Litvar)
+                            .with_variant(variant);
+                        out.next.push(crate::next::Step::run(
+                            biomcp_types::StepKind::Disambiguate,
+                            &[Source::LitVar],
+                            biomcp_types::Request::SearchArticle(selected),
+                            cx.fresh,
+                        ));
+                    }
                     candidate.details
                 })
                 .collect();
@@ -550,14 +555,12 @@ fn litvar_search((leg, selected): PreparedLitvar<'_>) -> ResultLeg {
                     key: biomcp_types::pubmed_key(id),
                     pmid: Some(id),
                     header: None,
-                    cited_by: None,
-                    open_access: None,
+                    counts: None,
                     open_access_source: None,
                     open_access_not_checked: false,
                     license_not_checked: false,
-                    license: None,
-                    intents: None,
-                    influential: None,
+                    access: Default::default(),
+                    citation: Default::default(),
                     contexts: None,
                     found_by: Default::default(),
                     sentence: None,

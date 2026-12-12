@@ -4,8 +4,8 @@
 use biodata::{
     Build, CtgovStudyType, CtgovTrialPhase, CtgovTrialStatus, Cytoband, Doi, EnsemblGeneId, Error,
     EuropePmcId, Expression, ExpressionSyntax, GeneSymbol, HgncId, HgvsText, License, LocusGroup,
-    Markdown, NcbiGeneId, NctId, PartialDate, Pmcid, Pmid, PredictorScore, RcvId, RsId, ScvId,
-    Text, TrialArm, TrialContact, TrialDocument, TrialIntervention, TrialLocation, TrialOfficial,
+    NcbiGeneId, NctId, PartialDate, Pmcid, Pmid, PredictorScore, RcvId, RsId, ScvId, Text,
+    TrialArm, TrialContact, TrialDocument, TrialIntervention, TrialLocation, TrialOfficial,
     TrialOutcome, TrialReference, TrialSex, Variant, VariantId, VcvId, canonical_enum, text_value,
 };
 
@@ -91,11 +91,11 @@ pub use response::{
 pub use response::{ArticlePdfResult, PdfLink, PdfSaved, license_terms};
 pub use response::{
     ArticleSaved, ArticleTextResult, FigureCaption, FullText, PmcRecordVersion, TextContent,
-    TextHit, TextPart, TextPartKind,
+    TextHit, TextPart,
 };
 pub use response::{
-    ArticleSupplementResult, CellFragment, FirstSheetRow, SheetInfo, SheetRow, SupplementContent,
-    SupplementFile, SupplementFileKind, Supplements, supplement_readable,
+    ArticleSupplementResult, CellFragment, SheetRow, SupplementContent, SupplementFile,
+    SupplementFileKind, SupplementSheet, SupplementSheetRow, Supplements, supplement_readable,
 };
 pub use response::{BundleSize, ComponentHealth, StoreSize};
 pub use response::{

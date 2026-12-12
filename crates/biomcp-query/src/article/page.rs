@@ -262,7 +262,7 @@ fn finish(query: Cursor<'_>, pool: &Pool, rows: Vec<StoredItem>, out: &mut Outco
     let items = rows
         .into_iter()
         .map(|mut r| {
-            r.item.open_access_not_checked = search && r.item.open_access.is_none();
+            r.item.open_access_not_checked = search && r.item.access.open_access.is_none();
             r.item.license_not_checked &= search;
             r.item
         })
@@ -543,7 +543,7 @@ fn candidates(out: &mut Outcome) -> Vec<biomcp_types::LitVarCandidate> {
     }
 }
 
-/// iCite pools are sorted by `cited_by` when created; Semantic Scholar pools keep source order.
+/// iCite pools are sorted by `counts.cited_by` when created; Semantic Scholar pools keep source order.
 /// An empty page states no order.
 fn edge_page(
     query: &ArticleEdges,

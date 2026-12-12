@@ -36,7 +36,7 @@
     },
     "offset": {
       "default": 0,
-      "description": "Number of stored recommendations to skip.",
+      "description": "Stored recommendations to skip.",
       "format": "uint32",
       "minimum": 0,
       "type": "integer"

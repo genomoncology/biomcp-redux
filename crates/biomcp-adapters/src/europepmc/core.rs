@@ -247,8 +247,8 @@ pub fn read(
             biomcp_fetch::Read::<jats::Body>::xml(),
         )?
         .value;
-    if body.title.is_none() {
-        body.title = p.source_field("title", raw.title);
+    if body.front.title.is_none() {
+        body.front.title = p.source_field("title", raw.title);
     }
     let value = pmc_oa::Document {
         url: Text::new(&format!("{}/{id}/fullTextXML", SPEC.base))

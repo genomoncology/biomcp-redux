@@ -6,7 +6,7 @@ use crate::{
     pmc_oa,
     raw::Field,
 };
-use biodata::{License, Pmid};
+use biodata::{ArticleAccess, Pmid};
 use biomcp_fetch::{Arg, BadReply, Input, Leg, Read, Reply, RequestError};
 use biomcp_types::Source;
 use serde::Deserialize;
@@ -22,10 +22,8 @@ const KEPT: [&str; 4] = ["source", "pmid", "isOpenAccess", "license"];
 pub struct Access {
     /// The paper.
     pub pmid: Pmid,
-    /// Europe PMC's open-access flag, when it states one.
-    pub open_access: Option<bool>,
-    /// The license Europe PMC states, when it states one.
-    pub license: Option<License>,
+    /// Europe PMC's open-access flag and the license it states, each when it states one.
+    pub access: ArticleAccess,
 }
 
 /// One core search for the given PubMed papers; a paper Europe PMC lacks is left out.
@@ -85,8 +83,10 @@ pub fn access(leg: &Leg<'_>, ids: &[Pmid]) -> Result<Mapped<Vec<Access>>, Reques
         problems.extend(p.list);
         found.push(Access {
             pmid,
-            open_access,
-            license,
+            access: ArticleAccess {
+                open_access,
+                license,
+            },
         });
     }
     Ok(Mapped {

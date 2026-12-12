@@ -1,18 +1,18 @@
 ---
-title: Reply of biomcp article citation-evidence (biomcp.article-evidence/7)
+title: Reply of biomcp article citation-evidence (biomcp.article-evidence/8)
 description: "The JSON reply BioMCP 1.0.0 prints for biomcp article
-  citation-evidence: the fields of schema biomcp.article-evidence/7."
-goal: "Parse the biomcp.article-evidence/7 reply: see what each field means."
+  citation-evidence: the fields of schema biomcp.article-evidence/8."
+goal: "Parse the biomcp.article-evidence/8 reply: see what each field means."
 reader: A developer or agent parsing BioMCP JSON
 sidebar:
-  label: biomcp.article-evidence/7
+  label: biomcp.article-evidence/8
 kind: reference
-verified: 2026-12-04
+verified: 2026-12-11
 ---
 
-BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp article citation-evidence`](/reference/commands/article-citation-evidence/) replies with `schema` set to `biomcp.article-evidence/7`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
+BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp article citation-evidence`](/reference/commands/article-citation-evidence/) replies with `schema` set to `biomcp.article-evidence/8`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
 
-`biomcp schema biomcp.article-evidence/7` prints the full JSON Schema.
+`biomcp schema biomcp.article-evidence/8` prints the full JSON Schema.
 
 ## Fields
 
@@ -75,12 +75,13 @@ Source edge metadata and a bounded advancing context page.
 | --- | --- | --- |
 | `complete` | boolean | Completion means a terminal source page was reached. |
 | `contexts` | [Reply_Capped_EvidenceContext](#reply_capped_evidencecontext) | Every context remains accessible through the advancing step. |
-| `influential` | boolean or null | Missing is distinct from false. Optional. |
-| `intents` | list of [Reply_CitationIntent](/reference/schemas/types/#reply_citationintent) or null | Source-reported citation intents. Optional. |
+| `influential` | boolean or null | Whether the index marks the citation as influential; absent is not false. Optional. |
+| `intents` | list of [Reply_CitationIntent](/reference/schemas/types/#reply_citationintent) or null | Reasons the index gives for the citation, in its order; absent means it reported none. Optional. |
 | `license` | [Reply_License](/reference/schemas/types/#reply_license) or null | Record-owned license of the citing paper when independently checked. Optional. |
 | `notice` | [Reply_EvidenceNotice](/reference/schemas/types/#reply_evidencenotice) or null | Why the graph found no contexts or could not resolve the reference. Optional. |
 | `source_cursor` | integer or null | [Native](/concepts/glossary/#native) next source offset when a scan is incomplete. Optional. |
 | `text_withheld` | [Reply_WithheldArticleText](/reference/schemas/types/#reply_withheldarticletext) or null | The edge remains present when its text cannot be returned. Optional. |
+| `unlisted_intents` | list of [Reply_Text](/reference/schemas/types/#reply_text) | Reasons the index gives that are not a listed intent, as it spells them, in its order. Optional. |
 
 ### Reply_CitationParagraphs
 

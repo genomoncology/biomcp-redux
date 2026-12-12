@@ -7,7 +7,7 @@ reader: A BioMCP user or agent checking one command
 sidebar:
   label: article recommendations
 kind: reference
-verified: 2026-12-10
+verified: 2026-12-11
 ---
 
 Get related research article recommendations. Sources: semantic-scholar.
@@ -26,7 +26,7 @@ biomcp article recommendations [OPTIONS] <seeds>...
 | --- | --- | --- | --- | --- | --- |
 | `--limit` | integer | no | min 1, max 100 |  | Maximum recommendations requested, in source order. Value form: integer; example: --limit 5. |
 | `--negative` | array | no | max 10 |  | Up to ten negative paper identities. Value form: repeatable values (repeat the flag); example: --negative 33433946. |
-| `--offset` | integer | no | min 0 |  | Number of stored recommendations to skip. Value form: integer; example: --offset 1. |
+| `--offset` | integer | no | min 0 |  | Stored recommendations to skip. Value form: integer; example: --offset 1. |
 | `--pool` | string | no |  |  | Fixed recommendation [pool](/concepts/glossary/#pool). Value form: string; example: --pool &lt;pool&gt; (syntax; replace the placeholder with your retained value). |
 | `seeds` (position 1) | array | yes | min 1, max 10 |  | One to ten positive paper identities.<br />Form: SEEDS...; not --seeds. |
 
@@ -42,7 +42,7 @@ biomcp article recommendations 34096690 32955176 --negative 33433946 --limit 5
 
 ## Reply
 
-The reply is one JSON object. Its schema is [`biomcp.article-recommendations/12`](/reference/schemas/biomcp-article-recommendations-12/), whose page lists its fields.
+The reply is one JSON object. Its schema is [`biomcp.article-recommendations/13`](/reference/schemas/biomcp-article-recommendations-13/), whose page lists its fields.
 
 ## Next
 

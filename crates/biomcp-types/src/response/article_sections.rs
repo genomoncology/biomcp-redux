@@ -1,4 +1,4 @@
-use crate::{Capped, Section, Text};
+use crate::{Capped, Section};
 pub use biodata::{AnnotatedEntity, AnnotationKind, ArticleCitationCounts, ArticleTldr};
 use serde::{Deserialize, Serialize};
 /// Capped entity annotations and the distinct total.
@@ -12,7 +12,7 @@ pub struct ArticleSections {
     pub pdf: Option<Section<crate::PdfLink>>,
     /// Index terms from the card's own EFetch citation.
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub indexing: Option<Section<biodata::ArticleIndexing<Capped<Text>>>>,
+    pub indexing: Option<Section<biodata::ArticleIndexing<Capped<biodata::Affiliation>>>>,
     /// JATS supplementary files confirmed by the bucket record.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub supplements: Option<Section<crate::Supplements>>,

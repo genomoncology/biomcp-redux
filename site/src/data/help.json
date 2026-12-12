@@ -4257,7 +4257,7 @@
       ],
       "description": "Search research articles and biomedical papers. Sources: europepmc, litsense, litvar, pubmed, pubtator, semantic-scholar.\nListed choices accept any letter case; replies use their listed spelling.\nOptions apply to every listed source unless noted.\nPaging: --limit and --offset.",
       "reply_schemas": [
-        "biomcp.article-page/12"
+        "biomcp.article-page/13"
       ],
       "arguments": [
         {
@@ -4557,7 +4557,7 @@
       ],
       "description": "Read a research article supplementary file. Sources: pmc-oa, pubmed.\nOptions apply to every listed source unless noted.\nPaging: --offset.",
       "reply_schemas": [
-        "biomcp.article-supplement/8"
+        "biomcp.article-supplement/9"
       ],
       "arguments": [
         {
@@ -4695,7 +4695,7 @@
       "description": "Read body text. A bare PMID starts at part 1. Sources: europepmc, pmc-oa, pubmed.\nOptions apply to every listed source unless noted.\nPaging: --offset.",
       "reply_schemas": [
         "biomcp.article-cards/11",
-        "biomcp.article-text/9"
+        "biomcp.article-text/10"
       ],
       "arguments": [
         {
@@ -4770,7 +4770,7 @@
       ],
       "description": "List research papers citing an article. Sources: europepmc, icite, pubmed, semantic-scholar.\nListed choices accept any letter case; replies use their listed spelling.\nOptions apply to every listed source unless noted.\nPaging: --limit and --offset.",
       "reply_schemas": [
-        "biomcp.article-edges/13"
+        "biomcp.article-edges/14"
       ],
       "arguments": [
         {
@@ -4806,7 +4806,7 @@
         {
           "name": "--source",
           "default": "icite",
-          "description": "Graph source; iCite remains the default.\n\niCite lists the most-cited papers first by each row's `cited_by`; Semantic Scholar keeps its own order. Value form: string; example: --source semantic-scholar.",
+          "description": "Graph source; default iCite.\n\niCite lists the most-cited papers first by `counts.cited_by`; Semantic Scholar keeps its own order. Value form: string; example: --source semantic-scholar.",
           "value_type": "string",
           "required": false,
           "choices": [
@@ -4837,7 +4837,7 @@
       ],
       "description": "List research papers referenced by an article. Sources: europepmc, icite, pubmed, semantic-scholar.\nListed choices accept any letter case; replies use their listed spelling.\nOptions apply to every listed source unless noted.\nPaging: --limit and --offset.",
       "reply_schemas": [
-        "biomcp.article-edges/13"
+        "biomcp.article-edges/14"
       ],
       "arguments": [
         {
@@ -4873,7 +4873,7 @@
         {
           "name": "--source",
           "default": "icite",
-          "description": "Graph source; iCite remains the default.\n\niCite lists the most-cited papers first by each row's `cited_by`; Semantic Scholar keeps its own order. Value form: string; example: --source semantic-scholar.",
+          "description": "Graph source; default iCite.\n\niCite lists the most-cited papers first by `counts.cited_by`; Semantic Scholar keeps its own order. Value form: string; example: --source semantic-scholar.",
           "value_type": "string",
           "required": false,
           "choices": [
@@ -4904,7 +4904,7 @@
       ],
       "description": "Get research article citation evidence. Sources: pmc-oa, pubmed, semantic-scholar.\nOptions apply to every listed source unless noted.\nPaging: --offset.",
       "reply_schemas": [
-        "biomcp.article-evidence/7"
+        "biomcp.article-evidence/8"
       ],
       "arguments": [
         {
@@ -4974,7 +4974,7 @@
       ],
       "description": "Get related research article recommendations. Sources: semantic-scholar.\nOptions apply to every listed source unless noted.\nPaging: --limit and --offset.",
       "reply_schemas": [
-        "biomcp.article-recommendations/12"
+        "biomcp.article-recommendations/13"
       ],
       "arguments": [
         {
@@ -4996,7 +4996,7 @@
         {
           "name": "--offset",
           "default": "0",
-          "description": "Number of stored recommendations to skip. Value form: integer; example: --offset 1.",
+          "description": "Stored recommendations to skip. Value form: integer; example: --offset 1.",
           "value_type": "integer",
           "required": false,
           "minimum": 0
@@ -7278,7 +7278,7 @@
       "description": "Search source records by entity and checked filters.",
       "reply_schemas": [
         "biomcp.adverse-event-page/8",
-        "biomcp.article-page/12",
+        "biomcp.article-page/13",
         "biomcp.author-page/6",
         "biomcp.biomarker-page/5",
         "biomcp.cell-line-filtered-page/3",
@@ -7504,12 +7504,12 @@
       "description": "Read article text, references, citations and files.",
       "reply_schemas": [
         "biomcp.article-cards/11",
-        "biomcp.article-edges/13",
-        "biomcp.article-evidence/7",
+        "biomcp.article-edges/14",
+        "biomcp.article-evidence/8",
         "biomcp.article-pdf/8",
-        "biomcp.article-recommendations/12",
-        "biomcp.article-supplement/8",
-        "biomcp.article-text/9"
+        "biomcp.article-recommendations/13",
+        "biomcp.article-supplement/9",
+        "biomcp.article-text/10"
       ],
       "examples": [
         [

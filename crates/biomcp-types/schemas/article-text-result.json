@@ -1231,14 +1231,11 @@
           ]
         },
         "heading_path": {
-          "description": "Section ancestry for a selected part.",
+          "description": "Titles of the sections that hold the text, outermost first.",
           "items": {
             "$ref": "#/$defs/Reply_Text"
           },
-          "type": [
-            "array",
-            "null"
-          ]
+          "type": "array"
         },
         "hits": {
           "description": "Matching source rows for a find selection.",
@@ -1262,15 +1259,8 @@
           ]
         },
         "markdown": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Reply_Markdown"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "Bounded body text for a direct part selection."
+          "$ref": "#/$defs/Reply_Markdown",
+          "description": "The body text with its markup written as Markdown."
         },
         "part": {
           "description": "Part number for a direct part selection.",
@@ -1328,7 +1318,7 @@
       "description": "One matching paragraph or table row, split when necessary to fit the text budget.",
       "properties": {
         "heading_path": {
-          "description": "Section ancestry in source order.",
+          "description": "Titles of the sections that hold the text, outermost first.",
           "items": {
             "$ref": "#/$defs/Reply_Text"
           },
@@ -1336,7 +1326,7 @@
         },
         "markdown": {
           "$ref": "#/$defs/Reply_Markdown",
-          "description": "Whole bounded source row."
+          "description": "The body text with its markup written as Markdown."
         },
         "part": {
           "description": "Outline part containing this text.",
@@ -1387,7 +1377,7 @@
       "type": "object"
     }
   },
-  "$id": "biomcp.article-text/9",
+  "$id": "biomcp.article-text/10",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "description": "One versioned command response; schema identity comes only from its body type.\nJSON readers ignore unknown fields and unknown growable enum values within a major.",
   "properties": {
@@ -1464,7 +1454,7 @@
       "description": "Answer when available."
     },
     "schema": {
-      "const": "biomcp.article-text/9",
+      "const": "biomcp.article-text/10",
       "type": "string"
     },
     "sources": {

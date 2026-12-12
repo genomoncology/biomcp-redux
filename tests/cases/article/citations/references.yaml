@@ -17,7 +17,7 @@
           "unique": true,
           "count": 37
         },
-        "/result/items/*/cited_by": {
+        "/result/items/*/counts/cited_by": {
           "nonincreasing": true
         }
       },
@@ -25,7 +25,7 @@
         "items": "/result/items",
         "max_pages": 5
       },
-      "max_bytes": 5722
+      "max_bytes": 6361
     }
   ],
   "verified": "Walk maximum4975bytes/1244tokens. Bounds add15percent; no comparable0.9 reference-page baseline is recorded."

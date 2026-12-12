@@ -14,8 +14,8 @@
         "/page/total": 1045,
         "/result/order": "most-cited-first",
         "/result/items/0/pmid": "28431241",
-        "/result/items/0/cited_by": 3084,
-        "/result/items/*/cited_by": {
+        "/result/items/0/counts/cited_by": 3084,
+        "/result/items/*/counts/cited_by": {
           "nonincreasing": true
         }
       },

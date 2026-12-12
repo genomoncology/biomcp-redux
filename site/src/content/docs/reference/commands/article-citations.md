@@ -7,7 +7,7 @@ reader: A BioMCP user or agent checking one command
 sidebar:
   label: article citations
 kind: reference
-verified: 2026-12-10
+verified: 2026-12-11
 ---
 
 List research papers citing an article. Sources: europepmc, icite, pubmed, semantic-scholar.
@@ -28,7 +28,7 @@ biomcp article citations [OPTIONS] <pmid>
 | `--limit` | integer | no | min 1, max 50 |  | Maximum papers on one page. Value form: integer; example: --limit 1. |
 | `--offset` | integer | no | min 0 |  | Number of [pool](/concepts/glossary/#pool) items to skip. Value form: integer; example: --offset 0. |
 | `--pool` | string | no |  |  | Fixed snapshot from an earlier page. Value form: string; example: --pool &lt;pool&gt; (syntax; replace the placeholder with your retained value). |
-| `--source` | string | no |  | `icite`, `semantic-scholar` | Graph source; iCite remains the default.<br />iCite lists the most-cited papers first by each row's `cited_by`; Semantic Scholar keeps its own order. Value form: string; example: --source semantic-scholar. |
+| `--source` | string | no |  | `icite`, `semantic-scholar` | Graph source; default iCite.<br />iCite lists the most-cited papers first by `counts.cited_by`; Semantic Scholar keeps its own order. Value form: string; example: --source semantic-scholar. |
 | `pmid` (position 1) | string | yes |  |  | PMID, PMC or DOI; iCite accepts only a PMID.<br />Form: PMID; not --pmid. |
 
 ## Sources
@@ -47,7 +47,7 @@ biomcp article citations 23000897 --source semantic-scholar
 
 ## Reply
 
-The reply is one JSON object. Its schema is [`biomcp.article-edges/13`](/reference/schemas/biomcp-article-edges-13/), whose page lists its fields.
+The reply is one JSON object. Its schema is [`biomcp.article-edges/14`](/reference/schemas/biomcp-article-edges-14/), whose page lists its fields.
 
 ## Next
 

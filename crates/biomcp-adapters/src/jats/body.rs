@@ -1,21 +1,39 @@
 use super::{blocks, markdown, parts::Part};
 use crate::xml_element::Element;
-use biodata::Text;
+use biodata::{ArticleBodyBlock, ArticleBodyPartKind, ArticleParagraph, SourceText, Text};
 use biomcp_decode::BadReply;
-use biomcp_types::TextPartKind;
 /// One source row and its rendered representation, before bounded fragmentation.
-#[derive(Debug)]
+#[derive(Clone, Debug)]
 pub struct BodyRow {
-    /// Original paragraphs owned by this source row, including nested list paragraphs.
-    pub paragraphs: Vec<super::references::Paragraph>,
-    /// Source text used for literal matching.
-    pub plain: String,
-    /// Whole rendered source row.
-    pub markdown: String,
+    /// The row's plain and Markdown text, its citations and the paragraphs it holds.
+    pub block: ArticleBodyBlock,
     /// This row supplies a table's caption or column headings.
     pub context: bool,
-    /// Explicit citation reference identities for this source row.
-    pub references: Box<[Text]>,
+}
+impl BodyRow {
+    pub(super) fn new(
+        paragraphs: Vec<ArticleParagraph>,
+        plain: &str,
+        markdown: &str,
+        references: Box<[Text]>,
+        context: bool,
+    ) -> Self {
+        Self {
+            block: ArticleBodyBlock {
+                plain: SourceText::from(plain),
+                markdown: SourceText::from(markdown),
+                references,
+                paragraphs: paragraphs.into(),
+            },
+            context,
+        }
+    }
+}
+impl std::ops::Deref for BodyRow {
+    type Target = ArticleBodyBlock;
+    fn deref(&self) -> &ArticleBodyBlock {
+        &self.block
+    }
 }
 #[derive(Default)]
 pub(super) struct Rows {
@@ -25,14 +43,14 @@ pub(super) struct Rows {
 pub(super) struct Group {
     pub(super) title: Option<String>,
     pub(super) path: Vec<Text>,
-    pub(super) kind: TextPartKind,
+    pub(super) kind: ArticleBodyPartKind,
     pub(super) context: Option<String>,
     pub(super) rows: Vec<BodyRow>,
     pub(super) table_refs: Vec<Text>,
 }
 impl Group {
     pub(super) fn separator(&self) -> &'static str {
-        if self.kind == TextPartKind::Table {
+        if self.kind == ArticleBodyPartKind::Table {
             "\n"
         } else {
             "\n\n"
@@ -42,7 +60,7 @@ impl Group {
         Self {
             title: Some(path.last().map_or("Body", Text::as_str).to_owned()),
             path,
-            kind: TextPartKind::Section,
+            kind: ArticleBodyPartKind::Section,
             context: None,
             rows: Vec::new(),
             table_refs: Vec::new(),
@@ -68,17 +86,17 @@ pub(super) fn section(
         group.title = None;
     }
     if let Some(title) = node.child("title")?.filter(|_| !invalid_title) {
-        group.rows.push(BodyRow {
-            paragraphs: Vec::new(),
-            plain: title.text()?,
-            markdown: format!(
+        group.rows.push(BodyRow::new(
+            Vec::new(),
+            &title.text()?,
+            &format!(
                 "{} {}",
                 "#".repeat(path.len() + 1),
                 markdown::inline(title.0)?.trim()
             ),
-            context: false,
-            references: super::references::ids(title.0)?,
-        });
+            super::references::ids(title.0)?,
+            false,
+        ));
     }
     let mut out = Vec::new();
     for (name, child) in blocks::body_nodes(node.0)? {
@@ -107,13 +125,13 @@ pub(super) fn section(
             _ => {
                 let plain = child.text()?;
                 if !plain.trim().is_empty() {
-                    group.rows.push(BodyRow {
-                        paragraphs: super::references::paragraphs(child.0)?,
-                        plain,
-                        markdown: markdown::inline(child.0)?.trim().to_owned(),
-                        context: false,
-                        references: super::references::ids(child.0)?,
-                    });
+                    group.rows.push(BodyRow::new(
+                        super::references::paragraphs(child.0)?,
+                        &plain,
+                        markdown::inline(child.0)?.trim(),
+                        super::references::ids(child.0)?,
+                        false,
+                    ));
                 }
             }
         }
@@ -132,17 +150,17 @@ pub(super) fn figure(fig: Element<'_>) -> Result<Option<BodyRow>, BadReply> {
     if plain.trim().is_empty() {
         return Ok(None);
     }
-    Ok(Some(BodyRow {
-        paragraphs: super::references::paragraphs(caption.0)?,
-        plain,
-        markdown: format!(
+    Ok(Some(BodyRow::new(
+        super::references::paragraphs(caption.0)?,
+        &plain,
+        &format!(
             "**{}.** {}",
             label.trim_end_matches('.'),
             markdown::inline(caption.0)?.trim()
         ),
-        context: false,
-        references: super::references::ids(caption.0)?,
-    }))
+        super::references::ids(caption.0)?,
+        false,
+    )))
 }
 pub(super) fn append(
     parts: &mut Vec<Part>,
@@ -170,13 +188,13 @@ pub(super) fn groups(
         if plain.trim().is_empty() {
             None
         } else {
-            Some(BodyRow {
-                paragraphs: super::references::paragraphs(node.0)?,
-                plain,
-                markdown: markdown::inline(node.0)?.trim().to_owned(),
-                context: false,
-                references: super::references::ids(node.0)?,
-            })
+            Some(BodyRow::new(
+                super::references::paragraphs(node.0)?,
+                &plain,
+                markdown::inline(node.0)?.trim(),
+                super::references::ids(node.0)?,
+                false,
+            ))
         }
     };
     if let Some(row) = rendered {

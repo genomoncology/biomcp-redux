@@ -56,13 +56,19 @@ pub(in crate::article) fn join(
 /// The indexing section shows the first ten affiliations and their complete count.
 fn capped(
     indexing: &biodata::ArticleIndexing,
-) -> biodata::ArticleIndexing<biomcp_types::Capped<biodata::Text>> {
+) -> biodata::ArticleIndexing<biomcp_types::Capped<biodata::Affiliation>> {
     biodata::ArticleIndexing {
         mesh: indexing.mesh.clone(),
         keywords: indexing.keywords.clone(),
         affiliations: biomcp_types::Capped {
             total: indexing.affiliations.len() as u64,
-            items: indexing.affiliations.iter().take(10).cloned().collect(),
+            items: indexing
+                .affiliations
+                .iter()
+                .take(10)
+                .cloned()
+                .map(biodata::Affiliation::from)
+                .collect(),
         },
         orcids: indexing.orcids.clone(),
     }

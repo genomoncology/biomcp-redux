@@ -20,13 +20,13 @@ BioMCP 1.0.0 prints one JSON object, the reply, for each command. Its `schema` f
 | [`biomcp.adverse-event-page/8`](/reference/schemas/biomcp-adverse-event-page-8/) | [`search adverse-event`](/reference/commands/search-adverse-event/) |
 | [`biomcp.adverse-event-reactions/8`](/reference/schemas/biomcp-adverse-event-reactions-8/) | [`get adverse-event`](/reference/commands/get-adverse-event/) |
 | [`biomcp.article-cards/11`](/reference/schemas/biomcp-article-cards-11/) | [`get article`](/reference/commands/get-article/), [`article text`](/reference/commands/article-text/) |
-| [`biomcp.article-edges/13`](/reference/schemas/biomcp-article-edges-13/) | [`article citations`](/reference/commands/article-citations/), [`article references`](/reference/commands/article-references/) |
-| [`biomcp.article-evidence/7`](/reference/schemas/biomcp-article-evidence-7/) | [`article citation-evidence`](/reference/commands/article-citation-evidence/) |
-| [`biomcp.article-page/12`](/reference/schemas/biomcp-article-page-12/) | [`search article`](/reference/commands/search-article/) |
+| [`biomcp.article-edges/14`](/reference/schemas/biomcp-article-edges-14/) | [`article citations`](/reference/commands/article-citations/), [`article references`](/reference/commands/article-references/) |
+| [`biomcp.article-evidence/8`](/reference/schemas/biomcp-article-evidence-8/) | [`article citation-evidence`](/reference/commands/article-citation-evidence/) |
+| [`biomcp.article-page/13`](/reference/schemas/biomcp-article-page-13/) | [`search article`](/reference/commands/search-article/) |
 | [`biomcp.article-pdf/8`](/reference/schemas/biomcp-article-pdf-8/) | [`article pdf`](/reference/commands/article-pdf/) |
-| [`biomcp.article-recommendations/12`](/reference/schemas/biomcp-article-recommendations-12/) | [`article recommendations`](/reference/commands/article-recommendations/) |
-| [`biomcp.article-supplement/8`](/reference/schemas/biomcp-article-supplement-8/) | [`article supplement`](/reference/commands/article-supplement/) |
-| [`biomcp.article-text/9`](/reference/schemas/biomcp-article-text-9/) | [`article text`](/reference/commands/article-text/) |
+| [`biomcp.article-recommendations/13`](/reference/schemas/biomcp-article-recommendations-13/) | [`article recommendations`](/reference/commands/article-recommendations/) |
+| [`biomcp.article-supplement/9`](/reference/schemas/biomcp-article-supplement-9/) | [`article supplement`](/reference/commands/article-supplement/) |
+| [`biomcp.article-text/10`](/reference/schemas/biomcp-article-text-10/) | [`article text`](/reference/commands/article-text/) |
 | [`biomcp.author-card/7`](/reference/schemas/biomcp-author-card-7/) | [`get author`](/reference/commands/get-author/) |
 | [`biomcp.author-page/6`](/reference/schemas/biomcp-author-page-6/) | [`search author`](/reference/commands/search-author/) |
 | [`biomcp.author-paper-details/7`](/reference/schemas/biomcp-author-paper-details-7/) | [`author papers`](/reference/commands/author-papers/) |

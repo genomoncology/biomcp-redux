@@ -2,7 +2,7 @@
 pub(crate) mod pdf;
 pub use pdf::{PdfRecord, recognized_license, to_pdf_link};
 mod summary;
-pub use summary::{PaperSummary, to_tldr};
+pub use summary::to_tldr;
 fetch! {
 use biomcp_fetch::{Credential, KeyPlace, KeyUse, SecretName, SourceSpec};
 use biomcp_types::Source;

@@ -4,15 +4,14 @@ use super::{
     markdown, references,
 };
 use crate::xml_element::Element;
-use biodata::Text;
+use biodata::{ArticleBodyPartKind, ArticleParagraph, Text};
 use biomcp_decode::BadReply;
-use biomcp_types::TextPartKind;
 const MAX_COLUMNS: usize = 256;
 struct Cells {
     expanded: Vec<String>,
     plain: String,
     references: Box<[Text]>,
-    paragraphs: Vec<super::references::Paragraph>,
+    paragraphs: Vec<ArticleParagraph>,
 }
 pub(super) fn group(
     table: Element<'_>,
@@ -54,25 +53,25 @@ pub(super) fn group(
             .map(|m| m.replace('|', "\\|").replace('\n', "<br>"))
             .collect();
         md.resize(width, String::new());
-        rendered.push(BodyRow {
-            paragraphs: cells.paragraphs,
-            plain: cells.plain,
-            markdown: format!("| {} |", md.join(" | ")),
-            context: false,
-            references: cells.references,
-        });
+        rendered.push(BodyRow::new(
+            cells.paragraphs,
+            &cells.plain,
+            &format!("| {} |", md.join(" | ")),
+            cells.references,
+            false,
+        ));
     }
-    let mut rows = vec![BodyRow {
-        paragraphs: table
+    let mut rows = vec![BodyRow::new(
+        table
             .child("caption")?
             .map(|node| references::paragraphs(node.0))
             .transpose()?
             .unwrap_or_default(),
-        plain: format!("{label} {}", table.value(&["caption"])?.unwrap_or_default()),
-        markdown: caption.clone(),
-        context: true,
-        references: references::ids(table.0)?,
-    }];
+        &format!("{label} {}", table.value(&["caption"])?.unwrap_or_default()),
+        &caption,
+        references::ids(table.0)?,
+        true,
+    )];
     let mut context = caption;
     if !rendered.is_empty() {
         let mut header = rendered.remove(0);
@@ -80,19 +79,19 @@ pub(super) fn group(
         let separator = format!("| {} |", vec!["---"; width].join(" | "));
         context.push_str(&format!("\n\n{}\n{separator}", header.markdown));
         rows.push(header);
-        rows.push(BodyRow {
-            paragraphs: Vec::new(),
-            plain: String::new(),
-            markdown: separator,
-            context: true,
-            references: Box::default(),
-        });
+        rows.push(BodyRow::new(
+            Vec::new(),
+            "",
+            &separator,
+            Box::default(),
+            true,
+        ));
     }
     rows.extend(rendered);
     Ok(Group {
         title: Some(label),
         path: path.to_vec(),
-        kind: TextPartKind::Table,
+        kind: ArticleBodyPartKind::Table,
         context: Some(context),
         rows,
         table_refs: Vec::new(),

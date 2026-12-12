@@ -1,4 +1,4 @@
-max: 154
+max: 153
 crates/biomcp-adapters/src/allele_registry/mod.rs::Resolution.Rejected.0
 crates/biomcp-adapters/src/cpic/phenotypes.rs::PhenotypeList.phenotypes
 crates/biomcp-adapters/src/cpic/phenotypes.rs::PhenotypeList.rows
@@ -56,7 +56,6 @@ crates/biomcp-types/src/pgx/response.rs::PgxPhenotypeRows.phenotype
 crates/biomcp-types/src/pgx/response.rs::PgxPhenotypeRows.rows
 crates/biomcp-types/src/pgx/response.rs::PgxSearchHeader.drug
 crates/biomcp-types/src/response/article/evidence.rs::ArticleRecommendations.scope
-crates/biomcp-types/src/response/article/evidence.rs::CitationContexts.influential
 crates/biomcp-types/src/response/article/evidence.rs::CitationContexts.source_cursor
 crates/biomcp-types/src/response/article/evidence.rs::EvidenceContext.character_offset
 crates/biomcp-types/src/response/article/evidence.rs::EvidenceContext.position

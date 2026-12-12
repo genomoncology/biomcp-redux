@@ -1,18 +1,18 @@
 ---
-title: Reply of biomcp article supplement (biomcp.article-supplement/8)
+title: Reply of biomcp article supplement (biomcp.article-supplement/9)
 description: "The JSON reply BioMCP 1.0.0 prints for biomcp article supplement:
-  the fields of schema biomcp.article-supplement/8."
-goal: "Parse the biomcp.article-supplement/8 reply: see what each field means."
+  the fields of schema biomcp.article-supplement/9."
+goal: "Parse the biomcp.article-supplement/9 reply: see what each field means."
 reader: A developer or agent parsing BioMCP JSON
 sidebar:
-  label: biomcp.article-supplement/8
+  label: biomcp.article-supplement/9
 kind: reference
-verified: 2026-12-04
+verified: 2026-12-11
 ---
 
-BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp article supplement`](/reference/commands/article-supplement/) replies with `schema` set to `biomcp.article-supplement/8`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
+BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp article supplement`](/reference/commands/article-supplement/) replies with `schema` set to `biomcp.article-supplement/9`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
 
-`biomcp schema biomcp.article-supplement/8` prints the full JSON Schema.
+`biomcp schema biomcp.article-supplement/9` prints the full JSON Schema.
 
 ## Fields
 
@@ -47,7 +47,7 @@ Read a checked supplement file or page its original rows.
 
 ### Other types in this reply
 
-7 more types appear only in this reply: [Reply_CellFragment](#reply_cellfragment), [Reply_FirstSheetRow](#reply_firstsheetrow), [Reply_Section_SupplementContent](#reply_section_supplementcontent), [Reply_SheetInfo](#reply_sheetinfo), [Reply_SheetRow](#reply_sheetrow), [Reply_SheetRows](#reply_sheetrows), [Reply_SupplementContent](#reply_supplementcontent). Open the list below to read their fields.
+7 more types appear only in this reply: [Reply_CellFragment](#reply_cellfragment), [Reply_Section_SupplementContent](#reply_section_supplementcontent), [Reply_SheetRow](#reply_sheetrow), [Reply_SheetRows](#reply_sheetrows), [Reply_SupplementContent](#reply_supplementcontent), [Reply_SupplementSheet](#reply_supplementsheet), [Reply_SupplementSheetRow](#reply_supplementsheetrow). Open the list below to read their fields.
 
 <details>
 <summary>Fields of the 7 other types</summary>
@@ -63,15 +63,6 @@ A bounded portion of one original first-row or selected-row cell.
 | `offset` | integer (uint32) | Unicode character offset within this cell. |
 | `text` | string | Original cell text at this offset. |
 
-### Reply_FirstSheetRow
-
-The first original row without interpreting its cells as column headings.
-
-| Field | Type | Meaning |
-| --- | --- | --- |
-| `cells` | list of string | Original cells, empty when represented by cell fragments. Optional. |
-| `row` | integer (uint32) | Original one-based row number. |
-
 ### Reply_Section_SupplementContent
 
 One section of a record. `state` says whether the source returned data (`data`), answered with nothing (`empty`), failed (`unavailable`), was turned off (`skipped`), or the section does not apply to this record.
@@ -84,26 +75,17 @@ One of these forms:
 - `state` is `"skipped"`: Your settings turned the source off, or a key it needs is missing, so BioMCP did not ask it. Fields: `reason` ([Reply_Reason](/reference/schemas/types/#reply_reason)), `source` ([Reply_Source](/reference/schemas/types/#reply_source)).
 - `state` is `"not-applicable"`: The section does not apply to this record.
 
-### Reply_SheetInfo
-
-Source sheet with its maximum original row number.
-
-| Field | Type | Meaning |
-| --- | --- | --- |
-| `name` | [Reply_Text](/reference/schemas/types/#reply_text) | Sheet name. |
-| `rows` | integer (uint32) | Last original row number, preserving gaps. |
-
 ### Reply_SheetRow
 
 One original sparse row with its numbered first source row.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `cells` | list of string | This row's cells, including empty cells before populated columns. Optional. |
-| `first_row` | [Reply_FirstSheetRow](#reply_firstsheetrow) | First original row, including empty cells; never inferred column headings. |
+| `cells` | list of [Reply_SourceText](/reference/schemas/types/#reply_sourcetext) | The row's cells as the file holds them, empty cells before filled columns included;<br />a reader that shows the row in pieces may leave them out. Optional. |
+| `first_row` | [Reply_SupplementSheetRow](#reply_supplementsheetrow) | First original row, including empty cells; never inferred column headings. Its cells are<br />left out when represented by cell fragments. |
 | `fragment` | [Reply_CellFragment](#reply_cellfragment) or null | Sparse source cell fragment when the complete row exceeds the output bound. Optional. |
-| `row` | integer (uint32) | Original one-based row number. |
-| `sheet` | [Reply_Text](/reference/schemas/types/#reply_text) | Original sheet name. |
+| `row` | integer (uint32) | The row's one-based number in its sheet. |
+| `sheet` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Name of the sheet holding the row, when the row is given apart from its sheet. Optional. |
 
 ### Reply_SheetRows
 
@@ -124,8 +106,27 @@ Downloaded bounded file contents or an unsupported format's original URL.
 | `saved` | [Reply_ArticleSaved](/reference/schemas/types/#reply_articlesaved) or null | Explicit original-byte save receipt. Optional. |
 | `search_message` | string or null | Explicit absence of matching text from the returned search page. Optional. |
 | `sha256` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Hash of the original downloaded bytes; absent when no download occurred. Optional. |
-| `sheets` | list of [Reply_SheetInfo](#reply_sheetinfo) or null | Original sheet dimensions. Optional. |
+| `sheets` | list of [Reply_SupplementSheet](#reply_supplementsheet) or null | Original sheet dimensions. Optional. |
 | `url` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Unsupported file URL, returned without downloading it. Optional. |
+
+### Reply_SupplementSheet
+
+One sheet of a supplementary spreadsheet.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `name` | [Reply_Text](/reference/schemas/types/#reply_text) | The sheet's name in the workbook, or the reader's name for a text file's only sheet. |
+| `rows` | integer (uint32) | The sheet's last one-based row number, counting empty rows between filled ones. |
+
+### Reply_SupplementSheetRow
+
+One row of a supplementary spreadsheet, its cells in column order.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `cells` | list of [Reply_SourceText](/reference/schemas/types/#reply_sourcetext) | The row's cells as the file holds them, empty cells before filled columns included;<br />a reader that shows the row in pieces may leave them out. Optional. |
+| `row` | integer (uint32) | The row's one-based number in its sheet. |
+| `sheet` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Name of the sheet holding the row, when the row is given apart from its sheet. Optional. |
 
 </details>
 

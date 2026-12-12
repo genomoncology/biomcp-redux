@@ -1,4 +1,4 @@
-use crate::{Capped, CitationIntent, License, Section};
+use crate::{Capped, License, Section};
 use serde::{Deserialize, Serialize};
 /// One advancing piece of an original source citation context.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -56,12 +56,10 @@ pub struct CitationContexts {
     /// Native next source offset when a scan is incomplete.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub source_cursor: Option<u32>,
-    /// Source-reported citation intents.
-    #[serde(skip_serializing_if = "biodata::absent_or_empty")]
-    pub intents: Option<Box<[CitationIntent]>>,
-    /// Missing is distinct from false.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub influential: Option<bool>,
+    /// Source-reported citation intents, unlisted reasons as spelled, and the influential flag;
+    /// a missing flag is distinct from false.
+    #[serde(flatten)]
+    pub citation: biodata::CitationClassification,
     /// Why the graph found no contexts or could not resolve the reference.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub notice: Option<EvidenceNotice>,
@@ -86,7 +84,7 @@ pub struct ArticleEvidenceResult {
     pub fulltext: Option<Section<CitationParagraphs>>,
 }
 impl super::super::ResponseBody for ArticleEvidenceResult {
-    const SCHEMA: &'static str = "biomcp.article-evidence/7";
+    const SCHEMA: &'static str = "biomcp.article-evidence/8";
     type Query = crate::ArticleEvidence;
 }
 /// Source-native recommendation page.
@@ -95,6 +93,10 @@ impl super::super::ResponseBody for ArticleEvidenceResult {
 pub struct ArticleRecommendations {
     /// Papers in provider order, without a local topic filter.
     #[serde(default)]
+    #[cfg_attr(
+        feature = "schema",
+        schemars(schema_with = "super::recommendation_rows")
+    )]
     pub items: Box<[crate::ArticleItem]>,
     /// Provider's default pool, stated without a clinical relevance claim.
     pub scope: Box<str>,
@@ -103,6 +105,6 @@ pub struct ArticleRecommendations {
     pub notice: Option<EvidenceNotice>,
 }
 impl super::super::ResponseBody for ArticleRecommendations {
-    const SCHEMA: &'static str = "biomcp.article-recommendations/12";
+    const SCHEMA: &'static str = "biomcp.article-recommendations/13";
     type Query = crate::ArticleRecommend;
 }

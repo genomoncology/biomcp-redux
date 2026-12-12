@@ -54,8 +54,8 @@ const PENDING: &[(&str, usize)] = &[
     ("k_trial_ctgov", 0),
     ("l_drug_identity", 0),
     ("m_drug_regulatory", 10),
-    ("n_article", 34),
-    ("z_closing", 154),
+    ("n_article", 0),
+    ("z_closing", 153),
 ];
 
 /// Wrappers that are looked through to the types they hold.

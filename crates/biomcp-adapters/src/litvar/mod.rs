@@ -1,5 +1,5 @@
 //! Exact LitVar2 candidate selection and source-ordered publication identifiers.
-use biodata::Text;
+use biodata::{LitVarId, Text};
 use biomcp_decode::BadReply;
 use biomcp_types::LitVarCandidate;
 mod raw;
@@ -38,7 +38,7 @@ const PUBLICATIONS: Endpoint = SPEC.get("/variant/get").fresh(Freshness::Days(1)
 /// Exact source identity retained between autocomplete and publications.
 #[derive(Debug)]
 pub struct Variant {
-    id: Text,
+    id: LitVarId,
     term: Text,
 }
 impl Variant {
@@ -80,7 +80,7 @@ pub fn select(
         return Ok(crate::Mapped {
             refusals: crate::Refusal::None,
             value: Selection::Exact(Variant {
-                term: id.clone(),
+                term: Text::new(id.as_str()).map_err(|_| InputError::Path)?,
                 id,
             }),
             problems: Vec::new(),
@@ -198,12 +198,13 @@ pub fn publications(leg: &Leg<'_>, selected: Variant) -> Result<Search, RequestE
         problems: problems.list,
     })
 }
-fn checked_id(value: &str) -> Result<Text, InputError> {
+fn checked_id(value: &str) -> Result<LitVarId, InputError> {
     if !is_native_id(value) {
         return Err(InputError::Path);
     }
     PathSegment::new(value)?;
-    Text::new(value).map_err(|_| InputError::Path)
+    Text::new(value).map_err(|_| InputError::Path)?;
+    value.parse().map_err(|_| InputError::Path)
 }
 }
 /// Maximum number of disambiguation candidates shown.
@@ -212,7 +213,7 @@ pub const CANDIDATE_LIMIT: usize = 5;
 #[derive(Debug)]
 pub struct Candidate {
     /// Exact LitVar record ID.
-    pub id: Text,
+    pub id: LitVarId,
     /// Candidate labels and publication count reported by the source.
     pub details: LitVarCandidate,
 }
@@ -237,12 +238,13 @@ pub fn is_native_id(value: &str) -> bool {
 }
 
 /// A LitVar record ID, `litvar@` and a non-empty suffix; a fetch also requires one path segment.
-fn candidate_id(value: &str) -> Result<Text, BadReply> {
+fn candidate_id(value: &str) -> Result<LitVarId, BadReply> {
     #[cfg(feature = "fetch")]
     return checked_id(value).map_err(|_| BadReply);
     #[cfg(not(feature = "fetch"))]
     if is_native_id(value) {
-        Text::new(value).map_err(|_| BadReply)
+        Text::new(value).map_err(|_| BadReply)?;
+        value.parse().map_err(|_| BadReply)
     } else {
         Err(BadReply)
     }

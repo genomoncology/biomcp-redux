@@ -15,8 +15,13 @@ pub fn paper_endpoint(input: &ArticleInput) -> Result<Endpoint, RequestError> {
     let part = PathSegment::new(&value).map_err(RequestError::Input)?;
     Ok(PAPER.clone().with_segments(&[part]))
 }
-/// Read the summary under the shared optional-key source declaration.
-pub fn summary(leg: &Leg<'_>, input: &ArticleInput) -> Result<PaperSummary, RequestError> {
+/// Read the summary under the shared optional-key source declaration, as BioData's summary
+/// section; a missing count or field becomes a problem.
+pub fn summary(
+    leg: &Leg<'_>,
+    input: &ArticleInput,
+    problems: &mut Vec<biomcp_types::Problem>,
+) -> Result<biomcp_types::Section<biodata::ArticleTldr>, RequestError> {
     leg.call(
         &paper_endpoint(input)?,
         biomcp_fetch::Input::Params(&[(
@@ -25,7 +30,7 @@ pub fn summary(leg: &Leg<'_>, input: &ArticleInput) -> Result<PaperSummary, Requ
         )]),
         biomcp_fetch::Read::<PaperSummary>::json().check(&|paper| paper.check_identity(input)),
     )
-    .map(|received| received.value)
+    .map(|received| received.value.section(problems))
 }
 /// One source graph page; `next` is a provider offset, never a client guess.
 #[derive(Debug)]
@@ -51,12 +56,10 @@ pub struct Edge {
     pub citing_paper: Option<super::Paper>,
     /// Present in a references reply.
     pub cited_paper: Option<super::Paper>,
-    /// Provider intent labels.
-    pub intents: Option<Box<[biomcp_types::CitationIntent]>>,
-    /// Missing is distinct from false.
-    pub is_influential: Option<bool>,
+    /// Provider intent labels and influential flag; a missing flag is distinct from false.
+    pub citation: biodata::CitationClassification,
     /// Source positions, with refused contexts kept as empty slots.
-    pub contexts: Option<Vec<Option<String>>>,
+    pub contexts: Option<Vec<Option<biodata::CitationContext>>>,
     /// At least one context or its collection could not be read.
     pub contexts_refused: bool,
     /// Independently resolved license of the citing paper.
@@ -71,13 +74,20 @@ pub struct Edge {
 struct RawEdge {
     citing_paper: Option<super::Paper>,
     cited_paper: Option<super::Paper>,
-    intents: Option<Field<Vec<Field<biomcp_types::CitationIntent>>>>,
+    intents: Option<Field<Vec<Field<RawIntent>>>>,
     is_influential: Option<Field<bool>>,
     contexts: Option<Field<Vec<Field<String>>>>,
     #[serde(rename = "biomcpContextLicense")]
     context_license: Option<biodata::License>,
     #[serde(rename = "biomcpTextWithheld")]
     text_withheld: Option<biomcp_types::WithheldArticleText>,
+}
+/// One reason the index gives: a listed intent, or its own spelling of another reason.
+#[derive(Debug, Deserialize)]
+#[serde(untagged)]
+enum RawIntent {
+    Listed(biomcp_types::CitationIntent),
+    Unlisted(crate::native_text::NativeText),
 }
 impl From<RawEdge> for Edge {
     fn from(raw: RawEdge) -> Self {
@@ -87,10 +97,17 @@ impl From<RawEdge> for Edge {
             record: paper.and_then(|r| r.paper_id.as_ref()).and_then(record),
             list: Vec::new(),
         };
+        let mut unlisted_intents = Vec::new();
         let intents = p.field("intents", raw.intents).map(|values| {
             values
                 .into_iter()
-                .filter_map(|v| p.field("intents", Some(v)))
+                .filter_map(|v| match p.field("intents", Some(v))? {
+                    RawIntent::Listed(intent) => Some(intent),
+                    RawIntent::Unlisted(text) => {
+                        unlisted_intents.push(text.into());
+                        None
+                    }
+                })
                 .collect()
         });
         let is_influential = p.field("influential", raw.is_influential);
@@ -108,6 +125,7 @@ impl From<RawEdge> for Edge {
                             value.value().filter(|text| !text.is_empty()).ok_or(()),
                             &mut refusals,
                         )
+                        .map(biodata::CitationContext::from)
                     })
                     .collect()
             });
@@ -119,8 +137,11 @@ impl From<RawEdge> for Edge {
             refusals,
             citing_paper: raw.citing_paper,
             cited_paper: raw.cited_paper,
-            intents,
-            is_influential,
+            citation: biodata::CitationClassification {
+                intents,
+                unlisted_intents: unlisted_intents.into(),
+                influential: is_influential,
+            },
             contexts,
             contexts_refused,
             context_license: raw.context_license,

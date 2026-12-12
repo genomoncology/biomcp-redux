@@ -58,12 +58,12 @@ fn cases() -> Vec<(&'static str, Vec<&'static str>, &'static str)> {
         (
             "article-text",
             vec!["article", "text", "28944238"],
-            "biomcp.article-text/9",
+            "biomcp.article-text/10",
         ),
         (
             "article-supplement",
             vec!["article", "supplement", "28944238", "MGG3-5-553-s002.xlsx"],
-            "biomcp.article-supplement/8",
+            "biomcp.article-supplement/9",
         ),
         (
             "article-pdf",

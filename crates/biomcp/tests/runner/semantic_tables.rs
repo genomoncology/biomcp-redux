@@ -14,6 +14,7 @@ pub(super) fn check() -> Check {
     fields()?;
     anonymous()?;
     titleless_dois()?;
+    unlisted_intents()?;
     failures()
 }
 fn fields() -> Check {
@@ -171,6 +172,56 @@ fn anonymous() -> Check {
         if value.pointer(&format!("/result/items/{i}/key")).is_some() {
             return Err("anonymous row gained an identity".into());
         }
+    }
+    Ok(())
+}
+
+// A reason outside the listed intents stays on the row and the evidence, with no problem.
+fn unlisted_intents() -> Check {
+    let value = checked_case(
+        CAPTURE,
+        ARGS,
+        |source, record| {
+            if source == "semantic-scholar" {
+                reply(
+                    record,
+                    json!({"data":[{
+                        "citedPaper":{"paperId":"0123456789abcdef0123456789abcdef01234567","externalIds":{},"title":"Invented article title.","year":2020},
+                        "intents":["background","synthetic-unlisted"]
+                    }]}),
+                );
+            }
+        },
+        json!({"/result/items/0/intents":["background"],"/result/items/0/unlisted_intents":["synthetic-unlisted"]}),
+        0,
+    )?;
+    no_intent_problem(&value)?;
+    let value = checked_case(
+        "article/evidence/source",
+        &["article", "citation-evidence", "33123537", "17611497"],
+        |source, record| {
+            if source != "semantic-scholar" {
+                return;
+            }
+            let rows = record
+                .pointer_mut("/exchanges/0/body/value/data")
+                .and_then(Value::as_array_mut);
+            for row in rows.into_iter().flatten() {
+                if let Some(intents) = row.get_mut("intents").and_then(Value::as_array_mut) {
+                    intents.push("synthetic-unlisted".into());
+                }
+            }
+        },
+        json!({"/result/semantic_scholar/data/intents":["background"],"/result/semantic_scholar/data/unlisted_intents":["synthetic-unlisted"]}),
+        0,
+    )?;
+    no_intent_problem(&value)
+}
+
+fn no_intent_problem(value: &Value) -> Check {
+    let problems = value.get("problems").map(Value::to_string).unwrap_or_default();
+    if problems.contains("intents") {
+        return Err(format!("an unlisted intent became a problem: {problems}").into());
     }
     Ok(())
 }

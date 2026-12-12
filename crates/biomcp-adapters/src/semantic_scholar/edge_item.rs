@@ -19,8 +19,7 @@ impl Edge {
         }
         .ok_or(BadReply)?
         .item(problems);
-        item.intents = self.intents;
-        item.influential = self.is_influential;
+        item.citation = self.citation;
         item.context_license = self.context_license;
         item.text_withheld = self.text_withheld.map(|notice| {
             if notice.url.is_some() {
@@ -44,8 +43,9 @@ impl Edge {
                                 record: item.pmid.and_then(record),
                                 list: Vec::new(),
                             };
-                            let value =
-                                p.optional("contexts", Some(crate::native_text::admit(&text)));
+                            let value = p
+                                .optional("contexts", Some(crate::native_text::admit(text.as_str())))
+                                .map(|text| biodata::CitationContext::from(text.as_str()));
                             problems.extend(p.list);
                             value
                         })

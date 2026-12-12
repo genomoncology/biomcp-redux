@@ -107,14 +107,17 @@ pub(super) fn apply<'a>(
         status::append(&mut out.problems, row.problems.clone());
     }
     for item in items.iter_mut() {
-        item.cited_by = result
+        item.counts = result
             .rows
             .iter()
             .find(|r| Some(r.pmid) == item.pmid)
-            .and_then(|r| r.counts.cited_by);
+            .map(|r| r.counts.clone())
+            .filter(|counts| *counts != biodata::ArticleCitationCounts::default());
     }
     // Stable sort preserves the native fold order for equal or absent counts.
-    items.sort_by_key(|item| std::cmp::Reverse(item.cited_by));
+    items.sort_by_key(|item| {
+        std::cmp::Reverse(item.counts.as_ref().and_then(|counts| counts.cited_by))
+    });
     Ok(true)
 }
 /// A broad pool may still fit when some of its items have no PMID.

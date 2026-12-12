@@ -122,6 +122,50 @@
       ],
       "type": "object"
     },
+    "Reply_ArticleCitationCounts": {
+      "description": "Citation counts a citation database reports for one PubMed paper; an absent count is\nnever a confirmed zero.",
+      "properties": {
+        "cited_by": {
+          "description": "Number of citing PubMed papers.",
+          "format": "uint64",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "cited_by_clinical": {
+          "description": "Number of distinct clinical papers in the citing list, when the list was supplied.",
+          "format": "uint64",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "rcr": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_FiniteNumber"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Relative citation ratio, only when the database marks it final rather than provisional."
+        },
+        "references": {
+          "description": "Number of distinct papers in the reference list, when the list was supplied.",
+          "format": "uint64",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
     "Reply_ArticleIdentity": {
       "anyOf": [
         {
@@ -175,175 +219,6 @@
       },
       "type": "object"
     },
-    "Reply_ArticleItem": {
-      "description": "One original pool position, including a summary hole.",
-      "properties": {
-        "cited_by": {
-          "description": "iCite citing-paper count, only under citation ordering.",
-          "format": "uint64",
-          "minimum": 0,
-          "type": [
-            "integer",
-            "null"
-          ]
-        },
-        "context_license": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Reply_License"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "Record-owned license of the citing paper that supplied context text."
-        },
-        "contexts": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Reply_Capped_Text"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "First citation context and the source's complete context count."
-        },
-        "found_by": {
-          "description": "Native one-based source positions, disclosed only for multiple sources.",
-          "properties": {
-            "europepmc": {
-              "format": "uint32",
-              "minimum": 0,
-              "type": "integer"
-            },
-            "litsense": {
-              "format": "uint32",
-              "minimum": 0,
-              "type": "integer"
-            },
-            "litvar": {
-              "format": "uint32",
-              "minimum": 0,
-              "type": "integer"
-            },
-            "pubmed": {
-              "format": "uint32",
-              "minimum": 0,
-              "type": "integer"
-            },
-            "pubtator": {
-              "format": "uint32",
-              "minimum": 0,
-              "type": "integer"
-            },
-            "semantic-scholar": {
-              "format": "uint32",
-              "minimum": 0,
-              "type": "integer"
-            }
-          },
-          "type": "object"
-        },
-        "header": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Reply_ArticleCitation"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "Citation metadata when accepted."
-        },
-        "influential": {
-          "description": "Provider's influential flag; absent is distinct from false.",
-          "type": [
-            "boolean",
-            "null"
-          ]
-        },
-        "intents": {
-          "description": "Citation intents in provider order; absent means not reported.",
-          "items": {
-            "$ref": "#/$defs/Reply_CitationIntent"
-          },
-          "type": [
-            "array",
-            "null"
-          ]
-        },
-        "key": {
-          "$ref": "#/$defs/Reply_ArticleIdentity",
-          "description": "The paper's preferred checked identifier when the provider supplies one: its PMID, else its\nPMCID, DOI, Europe PMC ID or Semantic Scholar paper ID, in that order.",
-          "x-kept": true
-        },
-        "license": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Reply_License"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "License Europe PMC states for the paper, even when it is not open access."
-        },
-        "license_not_checked": {
-          "description": "True on a search row whose licence was not checked; only the Europe PMC lookup reads licences.",
-          "type": "boolean"
-        },
-        "open_access": {
-          "description": "Open-access flag from `open_access_source`; the two sources define open access differently. Not a licence.",
-          "type": [
-            "boolean",
-            "null"
-          ]
-        },
-        "open_access_not_checked": {
-          "description": "True on a search row whose open-access flag was not checked or could not be read.",
-          "type": "boolean"
-        },
-        "open_access_source": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Reply_Source"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "`pubmed`: in PubMed Central's open-access subset, per NCBI's filter; `europepmc`: Europe PMC's flag."
-        },
-        "pmid": {
-          "$ref": "#/$defs/Reply_Pmid",
-          "description": "The selected PMID, retained when summary mapping fails."
-        },
-        "sentence": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Reply_ArticleSentence"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "First matching sentence in LitSense2 provider order."
-        },
-        "text_withheld": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Reply_WithheldArticleText"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "Record-owned text was not admitted under the current use policy."
-        }
-      },
-      "type": "object"
-    },
     "Reply_ArticlePage": {
       "description": "A slice of the stored article source order.",
       "properties": {
@@ -358,7 +233,7 @@
           "default": [],
           "description": "Original ordered items.",
           "items": {
-            "$ref": "#/$defs/Reply_ArticleItem"
+            "$ref": "#/$defs/Reply_ArticleSearchRow"
           },
           "type": "array"
         }
@@ -552,6 +427,138 @@
       },
       "type": "object"
     },
+    "Reply_ArticleSearchRow": {
+      "description": "One search result in source order, including a summary hole; iCite counts only under citation ordering.",
+      "properties": {
+        "counts": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_ArticleCitationCounts"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "iCite's counts for the paper, only under citation ordering."
+        },
+        "found_by": {
+          "description": "Native one-based source positions, disclosed only for multiple sources.",
+          "properties": {
+            "europepmc": {
+              "format": "uint32",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "litsense": {
+              "format": "uint32",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "litvar": {
+              "format": "uint32",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "pubmed": {
+              "format": "uint32",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "pubtator": {
+              "format": "uint32",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "semantic-scholar": {
+              "format": "uint32",
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "type": "object"
+        },
+        "header": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_ArticleCitation"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Citation metadata when accepted."
+        },
+        "key": {
+          "$ref": "#/$defs/Reply_ArticleIdentity",
+          "description": "The paper's preferred checked identifier when the provider supplies one: its PMID, else its\nPMCID, DOI, Europe PMC ID or Semantic Scholar paper ID, in that order.",
+          "x-kept": true
+        },
+        "license": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_License"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "License the archive states for the paper, even when it does not count it as open access."
+        },
+        "license_not_checked": {
+          "description": "True on a search row whose licence was not checked; only the Europe PMC lookup reads licences.",
+          "type": "boolean"
+        },
+        "open_access": {
+          "description": "Whether the archive counts the paper as open access; archives define this differently,\nand it is not a license.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "open_access_not_checked": {
+          "description": "True on a search row whose open-access flag was not checked or could not be read.",
+          "type": "boolean"
+        },
+        "open_access_source": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_Source"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "`pubmed`: in PubMed Central's open-access subset, per NCBI's filter; `europepmc`: Europe PMC's flag."
+        },
+        "pmid": {
+          "$ref": "#/$defs/Reply_Pmid",
+          "description": "The selected PMID, retained when summary mapping fails."
+        },
+        "sentence": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_ArticleSentence"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "First matching sentence in LitSense2 provider order."
+        },
+        "text_withheld": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_WithheldArticleText"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Record-owned text was not admitted under the current use policy."
+        }
+      },
+      "type": "object"
+    },
     "Reply_ArticleSentence": {
       "description": "A sentence a search service found resembling a query, without a claim of relevance.",
       "properties": {
@@ -646,13 +653,13 @@
       ],
       "type": "string"
     },
-    "Reply_Capped_Text": {
+    "Reply_Capped_CitationContext": {
       "description": "A bounded list with the total before its cap was applied.",
       "properties": {
         "items": {
           "description": "References in stable source order.",
           "items": {
-            "$ref": "#/$defs/Reply_Text"
+            "$ref": "#/$defs/Reply_CitationContext"
           },
           "type": "array"
         },
@@ -667,6 +674,10 @@
         "total"
       ],
       "type": "object"
+    },
+    "Reply_CitationContext": {
+      "description": "A passage of a citing paper that carries a citation, unchanged as a citation index supplies it.",
+      "type": "string"
     },
     "Reply_CitationIntent": {
       "description": "Reason a provider reports for one paper citing another.",
@@ -755,6 +766,11 @@
       "description": "Europe PMC source prefix followed by its positive numeric local identifier.",
       "pattern": "^(?=.{1,64}$)[A-Z]{1,8}[0-9]*[1-9][0-9]*$",
       "type": "string"
+    },
+    "Reply_FiniteNumber": {
+      "description": "A finite decimal that JSON can represent without losing its value to null.",
+      "format": "double",
+      "type": "number"
     },
     "Reply_GeneInput": {
       "description": "An input classified before source resolution; aliases remain free text.",
@@ -1756,7 +1772,7 @@
       "type": "object"
     }
   },
-  "$id": "biomcp.article-page/12",
+  "$id": "biomcp.article-page/13",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "description": "One versioned command response; schema identity comes only from its body type.\nJSON readers ignore unknown fields and unknown growable enum values within a major.",
   "properties": {
@@ -1833,7 +1849,7 @@
       "description": "Answer when available."
     },
     "schema": {
-      "const": "biomcp.article-page/12",
+      "const": "biomcp.article-page/13",
       "type": "string"
     },
     "sources": {

@@ -1,18 +1,18 @@
 ---
-title: Reply of biomcp search article (biomcp.article-page/12)
+title: Reply of biomcp search article (biomcp.article-page/13)
 description: "The JSON reply BioMCP 1.0.0 prints for biomcp search article: the
-  fields of schema biomcp.article-page/12."
-goal: "Parse the biomcp.article-page/12 reply: see what each field means."
+  fields of schema biomcp.article-page/13."
+goal: "Parse the biomcp.article-page/13 reply: see what each field means."
 reader: A developer or agent parsing BioMCP JSON
 sidebar:
-  label: biomcp.article-page/12
+  label: biomcp.article-page/13
 kind: reference
-verified: 2026-12-10
+verified: 2026-12-11
 ---
 
-BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp search article`](/reference/commands/search-article/) replies with `schema` set to `biomcp.article-page/12`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
+BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp search article`](/reference/commands/search-article/) replies with `schema` set to `biomcp.article-page/13`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
 
-`biomcp schema biomcp.article-page/12` prints the full JSON Schema.
+`biomcp schema biomcp.article-page/13` prints the full JSON Schema.
 
 ## Fields
 
@@ -27,7 +27,7 @@ A slice of the stored article source order.
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `candidates` | list of [Reply_LitVarCandidate](#reply_litvarcandidate) | Nearby source candidates when an exact variant was not uniquely selected. Optional. |
-| `items` | list of [Reply_ArticleItem](/reference/schemas/types/#reply_articleitem) | Original ordered items. Optional. |
+| `items` | list of [Reply_ArticleSearchRow](#reply_articlesearchrow) | Original ordered items. Optional. |
 
 ### Reply_ArticleSearch
 
@@ -60,10 +60,29 @@ Checked search selectors and [pool](/concepts/glossary/#pool) cursor.
 
 ### Other types in this reply
 
-5 more types appear only in this reply: [Reply_ArticleSort](#reply_articlesort), [Reply_ArticleSource](#reply_articlesource), [Reply_ArticleType](#reply_articletype), [Reply_LitVarCandidate](#reply_litvarcandidate), [Reply_RetractionFilter](#reply_retractionfilter). Open the list below to read their fields.
+6 more types appear only in this reply: [Reply_ArticleSearchRow](#reply_articlesearchrow), [Reply_ArticleSort](#reply_articlesort), [Reply_ArticleSource](#reply_articlesource), [Reply_ArticleType](#reply_articletype), [Reply_LitVarCandidate](#reply_litvarcandidate), [Reply_RetractionFilter](#reply_retractionfilter). Open the list below to read their fields.
 
 <details>
-<summary>Fields of the 5 other types</summary>
+<summary>Fields of the 6 other types</summary>
+
+### Reply_ArticleSearchRow
+
+One search result in source order, including a summary hole; iCite counts only under citation ordering.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `counts` | [Reply_ArticleCitationCounts](/reference/schemas/types/#reply_articlecitationcounts) or null | iCite's counts for the paper, only under citation ordering. Optional. |
+| `found_by` | object | Native one-based source positions, disclosed only for multiple sources. Optional. |
+| `header` | [Reply_ArticleCitation](/reference/schemas/types/#reply_articlecitation) or null | Citation metadata when accepted. Optional. |
+| `key` | [Reply_ArticleIdentity](/reference/schemas/types/#reply_articleidentity) | The paper's preferred checked identifier when the provider supplies one: its PMID, else its<br />PMCID, DOI, Europe PMC ID or Semantic Scholar paper ID, in that order. Optional. |
+| `license` | [Reply_License](/reference/schemas/types/#reply_license) or null | License the archive states for the paper, even when it does not count it as open access. Optional. |
+| `license_not_checked` | boolean | True on a search row whose licence was not checked; only the Europe PMC lookup reads licences. Optional. |
+| `open_access` | boolean or null | Whether the archive counts the paper as open access; archives define this differently,<br />and it is not a license. Optional. |
+| `open_access_not_checked` | boolean | True on a search row whose open-access flag was not checked or could not be read. Optional. |
+| `open_access_source` | [Reply_Source](/reference/schemas/types/#reply_source) or null | `pubmed`: in PubMed Central's open-access subset, per NCBI's filter; `europepmc`: Europe PMC's flag. Optional. |
+| `pmid` | [Reply_Pmid](/reference/schemas/types/#reply_pmid) | The selected PMID, retained when summary mapping fails. Optional. |
+| `sentence` | [Reply_ArticleSentence](/reference/schemas/types/#reply_articlesentence) or null | First matching sentence in LitSense2 provider order. Optional. |
+| `text_withheld` | [Reply_WithheldArticleText](/reference/schemas/types/#reply_withheldarticletext) or null | Record-owned text was not admitted under the current use policy. Optional. |
 
 ### Reply_ArticleSort
 

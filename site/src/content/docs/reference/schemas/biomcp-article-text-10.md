@@ -1,18 +1,18 @@
 ---
-title: Reply of biomcp article text (biomcp.article-text/9)
+title: Reply of biomcp article text (biomcp.article-text/10)
 description: "The JSON reply BioMCP 1.0.0 prints for biomcp article text: the
-  fields of schema biomcp.article-text/9."
-goal: "Parse the biomcp.article-text/9 reply: see what each field means."
+  fields of schema biomcp.article-text/10."
+goal: "Parse the biomcp.article-text/10 reply: see what each field means."
 reader: A developer or agent parsing BioMCP JSON
 sidebar:
-  label: biomcp.article-text/9
+  label: biomcp.article-text/10
 kind: reference
-verified: 2026-12-10
+verified: 2026-12-11
 ---
 
-BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp article text`](/reference/commands/article-text/) replies with `schema` set to `biomcp.article-text/9`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
+BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp article text`](/reference/commands/article-text/) replies with `schema` set to `biomcp.article-text/10`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
 
-`biomcp schema biomcp.article-text/9` prints the full JSON Schema.
+`biomcp schema biomcp.article-text/10` prints the full JSON Schema.
 
 ## Fields
 
@@ -70,11 +70,11 @@ One bounded part or matching rows with the bucket license.
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `forms` | list of string or null | Literal protein change spellings searched by an explicit variant selector. Optional. |
-| `heading_path` | list of [Reply_Text](/reference/schemas/types/#reply_text) or null | Section ancestry for a selected part. Optional. |
+| `heading_path` | list of [Reply_Text](/reference/schemas/types/#reply_text) | Titles of the sections that hold the text, outermost first. Optional. |
 | `hits` | list of [Reply_TextHit](#reply_texthit) or null | Matching source rows for a find selection. Optional. |
 | `license` | [Reply_License](/reference/schemas/types/#reply_license) | Bucket license. |
 | `manuscript` | boolean or null | Whether the record holds the author's accepted manuscript. Optional. |
-| `markdown` | [Reply_Markdown](/reference/schemas/types/#reply_markdown) or null | Bounded body text for a direct part selection. Optional. |
+| `markdown` | [Reply_Markdown](/reference/schemas/types/#reply_markdown) | The body text with its markup written as Markdown. Optional. |
 | `part` | integer or null | Part number for a direct part selection. Optional. |
 | `processing_version` | integer or null | The record's processing version, which orders PMC's reprocessing and is not a<br />publication date. Optional. |
 | `saved` | [Reply_ArticleSaved](/reference/schemas/types/#reply_articlesaved) or null | Explicit save receipt, absent for reader views. Optional. |
@@ -87,8 +87,8 @@ One matching paragraph or table row, split when necessary to fit the text budget
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `heading_path` | list of [Reply_Text](/reference/schemas/types/#reply_text) | Section ancestry in source order. Optional. |
-| `markdown` | [Reply_Markdown](/reference/schemas/types/#reply_markdown) | Whole bounded source row. |
+| `heading_path` | list of [Reply_Text](/reference/schemas/types/#reply_text) | Titles of the sections that hold the text, outermost first. Optional. |
+| `markdown` | [Reply_Markdown](/reference/schemas/types/#reply_markdown) | The body text with its markup written as Markdown. |
 | `part` | integer (uint32) | Outline part containing this text. |
 
 </details>

@@ -405,7 +405,7 @@ inventory_trials![
     source!(
         semantic_scholar,
         "article/fulltext/live-all/semantic-scholar/47f3cd5f3c0de06c0de5571fd7a6d349b5e940ec3e64cd22725565465a38c6a7.json",
-        |leg| semantic_scholar::summary(leg, &"33123537".parse()?)
+        |leg| semantic_scholar::summary(leg, &"33123537".parse()?, &mut Vec::new())
     ),
     source!(
         uniprot,

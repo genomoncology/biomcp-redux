@@ -59,9 +59,8 @@ mod render;
 const MAX_MARKDOWN_BYTES: usize = 8 * 1024 * 1024;
 mod table;
 pub use body::BodyRow;
-pub use references::{Paragraph, Reference};
 use crate::xml_element::Element;
-use biodata::{Pmcid, Text};
+use biodata::{ArticleFrontMatter, Pmcid, Text};
 
 use biomcp_decode::BadReply;
 use biomcp_fetch::{Reply, xml::XmlReply};
@@ -72,12 +71,11 @@ use serde::{Deserialize, Deserializer};
 pub struct Body {
     /// Actual refused source bibliography records.
     pub refusals: crate::Refusal,
-    /// Source title from article metadata, without an extra lookup.
-    pub title: Option<Text>,
+    /// Source title and article identifiers from article metadata, without an extra lookup;
+    /// each identifier keeps its JATS `pub-id-type`, in metadata order.
+    pub front: ArticleFrontMatter,
     /// Optional values rejected independently of the document.
     pub problems: Vec<biomcp_types::Problem>,
-    /// Explicit source article identifiers in metadata order, each with its JATS `pub-id-type`.
-    pub identifiers: Vec<biodata::Identifier<Text>>,
     /// Own PMC identity when present in JATS metadata.
     pub pmcid: Option<Pmcid>,
     /// Bounded body parts.
@@ -85,7 +83,7 @@ pub struct Body {
     /// Whole original paragraphs and table rows, used to find text across fragment boundaries.
     pub rows: Vec<BodyRow>,
     /// Source bibliography identifiers without inferred citation joins.
-    pub references: Vec<Reference>,
+    pub references: Vec<biodata::ArticleReference>,
     /// Figure captions in source order.
     pub figures: Vec<biodata::FigureCaption>,
     /// Explicit source supplementary-material declarations.
@@ -111,7 +109,7 @@ impl XmlReply for Body {
             record: pmcid.and_then(crate::mapped::record),
             list: Vec::new(),
         };
-        let (title, identifiers) = header(metadata, &mut problems)?;
+        let front = header(metadata, &mut problems)?;
         let body = root.child("body")?.ok_or(BadReply)?;
         let (parts, rows) = render::body(body, &mut problems)?;
         let figures = figures(body, &mut problems)?;
@@ -119,8 +117,7 @@ impl XmlReply for Body {
         let references = references::rows(root.0, &mut problems, &mut refusals)?;
         Ok(Self {
             refusals,
-            title,
-            identifiers,
+            front,
             pmcid,
             supplements: supplement_files(root, &mut problems)?,
             parts,
@@ -154,13 +151,15 @@ fn own_id(metadata: Option<Element<'_>>) -> Result<Option<Pmcid>, BadReply> {
     Ok(own)
 }
 
-type Header = (Option<Text>, Vec<biodata::Identifier<Text>>);
 fn header(
     metadata: Option<Element<'_>>,
     problems: &mut crate::mapped::Problems,
-) -> Result<Header, BadReply> {
+) -> Result<ArticleFrontMatter, BadReply> {
     let Some(metadata) = metadata else {
-        return Ok((None, Vec::new()));
+        return Ok(ArticleFrontMatter {
+            title: None,
+            identifiers: Box::default(),
+        });
     };
     let title = metadata
         .value(&["title-group", "article-title"])?
@@ -176,6 +175,9 @@ fn header(
             }
         }
     }
-    Ok((title, ids))
+    Ok(ArticleFrontMatter {
+        title,
+        identifiers: ids.into(),
+    })
 }
 }

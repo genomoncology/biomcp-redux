@@ -30,8 +30,8 @@ pub(super) fn run<'a>(cx: &Ctx<'a>, deadline: &mut Deadline<'a>, out: &mut Outco
         let Some(input) = input else {
             continue;
         };
-        let section = match semantic_scholar::summary(&leg, &input) {
-            Ok(reply) => reply.section(&mut out.problems),
+        let section = match semantic_scholar::summary(&leg, &input, &mut out.problems) {
+            Ok(section) => section,
             Err(e) => {
                 error.get_or_insert(e);
                 out.local = out.local.or(status::local(e));

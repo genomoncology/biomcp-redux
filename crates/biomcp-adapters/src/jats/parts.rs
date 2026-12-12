@@ -1,5 +1,5 @@
-use super::body::{BodyRow, Group, Rows};
-use biodata::Text;
+use super::body::{Group, Rows};
+use biodata::{ArticleBodyContext, ArticleBodyPart, SourceText};
 use biomcp_decode::BadReply;
 use biomcp_types::TextPart;
 /// Serialized text capacity leaves room for reader envelope and advancing step.
@@ -11,10 +11,8 @@ pub struct Part {
     pub meta: TextPart,
     /// Source paragraphs or table rows, split only for the output bound.
     pub rows: Vec<Row>,
-    /// Source heading ancestry.
-    pub heading_path: Box<[Text]>,
-    /// Caption and column headings for table find excerpts.
-    pub context: Option<String>,
+    /// Source heading ancestry, and a table's caption and column headings for find excerpts.
+    pub context: ArticleBodyContext,
     /// Structural separator whose encoded size is included in the part bound.
     pub separator: &'static str,
     /// Following part is a continuation of this source section or table.
@@ -36,7 +34,7 @@ pub(super) fn append(
 ) -> Result<(), BadReply> {
     let mut source = group;
     let incoming = source.rows.iter().try_fold(0usize, |n, r| {
-        n.checked_add(r.markdown.len()).ok_or(BadReply)
+        n.checked_add(r.markdown.as_str().len()).ok_or(BadReply)
     })?;
     originals.bytes = originals
         .bytes
@@ -72,14 +70,8 @@ pub(super) fn append(
     let mut bytes = 0;
     for row in source.rows.iter() {
         let source_row = originals.values.len();
-        let pieces = split(&row.markdown, budget);
-        originals.values.push(BodyRow {
-            paragraphs: row.paragraphs.clone(),
-            plain: row.plain.clone(),
-            markdown: row.markdown.clone(),
-            context: row.context,
-            references: row.references.clone(),
-        });
+        let pieces = split(row.markdown.as_str(), budget);
+        originals.values.push(row.clone());
         for piece in pieces {
             let size = escaped_bytes(&piece);
             if !group.is_empty() && bytes + size + escaped_bytes(source.separator()) > budget {
@@ -115,17 +107,21 @@ fn push(
     out.push(Part {
         meta: TextPart {
             number: u32::try_from(out.len() + 1).map_err(|_| BadReply)?,
-            title: source
-                .title
-                .as_ref()
-                .and_then(|v| problems.text("parts.title", Some(v))),
-            kind: source.kind,
+            part: ArticleBodyPart {
+                title: source
+                    .title
+                    .as_ref()
+                    .and_then(|v| problems.text("parts.title", Some(v))),
+                kind: source.kind,
+            },
             tokens: u32::try_from((bytes + 2).div_ceil(4)).map_err(|_| BadReply)?,
         },
         rows,
         continuation: false,
-        heading_path: source.path.clone().into(),
-        context: source.context.clone(),
+        context: ArticleBodyContext {
+            heading_path: source.path.clone().into(),
+            table_heading: source.context.as_deref().map(SourceText::from),
+        },
         separator: source.separator(),
     });
     Ok(())
