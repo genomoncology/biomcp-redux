@@ -1,0 +1,8 @@
+max: 7
+crates/biomcp-types/src/drug/fda.rs::DrugFdaCandidate.name
+crates/biomcp-types/src/drug/fda.rs::DrugFdaSupplementPurpose.Unavailable.document_id
+crates/biomcp-types/src/drug/label_find.rs::DrugLabelExcerpt.table_caption
+crates/biomcp-types/src/drug/label_find.rs::DrugLabelExcerpt.table_header
+crates/biomcp-types/src/drug/safety_signal.rs::DrugSafetySignalPage.caution
+crates/biomcp-types/src/drug/sections.rs::DrugLabelPart.recent_major_changes
+crates/biomcp-types/src/drug/sections.rs::DrugLabelPart.sections

@@ -3,6 +3,7 @@
 # One line per wrapper type: crates/NAME/src/FILE.rs::Type | KIND | REASON
 crates/biomcp-adapters/src/adverse_event_sources/received.rs::ReceivedPage | adapter-result | seeded: an adapter result or an exposed decode row
 crates/biomcp-adapters/src/allele_registry/mod.rs::Resolution | adapter-result | seeded: an adapter result or an exposed decode row
+crates/biomcp-adapters/src/allele_registry/mod.rs::Resolution.Rejected.0 | the Allele Registry's refusal code for the caller's notation, with the reference base it expected: a name-resolution outcome of the request, never kept as a fact about a variant
 crates/biomcp-adapters/src/alphagenome/score.rs::ScoreRequest | adapter-result | seeded: an adapter result or an exposed decode row
 crates/biomcp-adapters/src/alphagenome/score_envelope.rs::ScoreEnvelope | adapter-result | seeded: an adapter result or an exposed decode row
 crates/biomcp-adapters/src/alphagenome/score_envelope.rs::ScoreEnvelope.expected | the number of scorer groups BioMCP requested, which the decoder admits
@@ -61,7 +62,9 @@ crates/biomcp-adapters/src/complex_portal/mod.rs::Collection.native_total | the 
 crates/biomcp-adapters/src/complex_portal/mod.rs::Complex | adapter-result | seeded: an adapter result or an exposed decode row
 crates/biomcp-adapters/src/convert.rs::ConvertError | adapter-result | seeded: an adapter result or an exposed decode row
 crates/biomcp-adapters/src/cpic/phenotypes.rs::PhenotypeList | adapter-result | seeded: an adapter result or an exposed decode row
+crates/biomcp-adapters/src/cpic/phenotypes.rs::PhenotypeList.rows | the recommendation rows BioMCP counted for the gene, including rows without a phenotype: an aggregate
 crates/biomcp-adapters/src/cpic/read.rs::Page | adapter-result | seeded: an adapter result or an exposed decode row
+crates/biomcp-adapters/src/cpic/read.rs::Page.consumed | native rows BioMCP's paging used up before identity refusals: paging
 crates/biomcp-adapters/src/ctgov/criteria.rs::Arm | adapter-result | seeded: an adapter result or an exposed decode row
 crates/biomcp-adapters/src/ctgov/criteria.rs::Arm.heading | the arm title line BioMCP found in the criteria text, kept while it splits that text: a text window over what BioMCP read
 crates/biomcp-adapters/src/ctgov/criteria.rs::Page | adapter-result | seeded: an adapter result or an exposed decode row
@@ -80,17 +83,34 @@ crates/biomcp-adapters/src/ctgov/mod.rs::SearchPage.condition_word_mismatch | wh
 crates/biomcp-adapters/src/ctgov/mod.rs::SearchPage.count_request | the parameters of BioMCP's own count request when the registry omits a total: the request
 crates/biomcp-adapters/src/ctgov/mod.rs::SearchPage.received | studies BioMCP read from the page before it filtered refused identities; the registry states no such number
 crates/biomcp-adapters/src/curation.rs::CurationLookup | adapter-result | seeded: an adapter result or an exposed decode row
+crates/biomcp-adapters/src/curation.rs::CurationLookup.Expanded.descendants | the lowercase CURIE set BioMCP builds from the MONDO descendants of the asked disease to match curation rows against: a request plan, never in a reply
+crates/biomcp-adapters/src/curation.rs::CurationLookup.TitlePrefix.0 | the disease title prefix the caller typed: the request
 crates/biomcp-adapters/src/curation.rs::CurationMatches | adapter-result | seeded: an adapter result or an exposed decode row
 crates/biomcp-adapters/src/dailymed.rs::CurrentLabel | adapter-result | seeded: an adapter result or an exposed decode row
 crates/biomcp-adapters/src/dailymed.rs::Filter | adapter-result | seeded: an adapter result or an exposed decode row
 crates/biomcp-adapters/src/dailymed.rs::Filter.Name.0 | the brand or generic name the caller typed, sent as DailyMed's filter
 crates/biomcp-adapters/src/decl.rs::Guidance | adapter-result | seeded: an adapter result or an exposed decode row
+crates/biomcp-adapters/src/decl.rs::Guidance.deadline | BioMCP's reviewed text explaining a source's request deadline: its own declaration
+crates/biomcp-adapters/src/decl.rs::Guidance.quota | BioMCP's reviewed text explaining its local admission limit for a source: its own declaration
 crates/biomcp-adapters/src/decl.rs::KeyDecl | adapter-result | seeded: an adapter result or an exposed decode row
+crates/biomcp-adapters/src/decl.rs::KeyDecl.order | the order BioMCP lists credential commands in: its own declaration
+crates/biomcp-adapters/src/decl.rs::KeyDecl.suffix | the help text BioMCP appends to a key registration command: its own declaration
+crates/biomcp-adapters/src/decl.rs::KeyDecl.word | the command word BioMCP uses for a credential: its own declaration
 crates/biomcp-adapters/src/decl.rs::SourceDecl | adapter-result | seeded: an adapter result or an exposed decode row
+crates/biomcp-adapters/src/decl.rs::SourceDecl.discovery_aliases | the names BioMCP uses for a source in its command descriptions: source identity it declares
+crates/biomcp-adapters/src/decl.rs::SourceDecl.display | the display name BioMCP declares for a source: source identity
+crates/biomcp-adapters/src/decl.rs::SourceDecl.registry_order | the order BioMCP lists directly requested sources in: its own declaration
 crates/biomcp-adapters/src/decl/bundle.rs::Bundle | adapter-result | seeded: an adapter result or an exposed decode row
 crates/biomcp-adapters/src/decl/bundle.rs::BundleDecl | adapter-result | seeded: an adapter result or an exposed decode row
+crates/biomcp-adapters/src/decl/bundle.rs::BundleDecl.help | BioMCP's help text for a sync command: its own declaration
+crates/biomcp-adapters/src/decl/bundle.rs::BundleDecl.name | BioMCP's command word for a local catalog: its own declaration
+crates/biomcp-adapters/src/decl/bundle.rs::BundleDecl.order | the order BioMCP lists sync commands in: its own declaration
 crates/biomcp-adapters/src/decl/bundle.rs::BundleReply | adapter-result | seeded: an adapter result or an exposed decode row
+crates/biomcp-adapters/src/decl/bundle.rs::BundleReply.Standard.1 | whether BioMCP's last admitted local catalog is stale: a reply status
 crates/biomcp-adapters/src/decl/probe.rs::Probe | adapter-result | seeded: an adapter result or an exposed decode row
+crates/biomcp-adapters/src/decl/probe.rs::Probe.Get.0 | the endpoint BioMCP's health probe requests: its own declaration
+crates/biomcp-adapters/src/decl/probe.rs::Probe.Get.1 | the fixed parameters BioMCP's health probe sends: its own declaration
+crates/biomcp-adapters/src/decl/probe.rs::Probe.GraphQl.0 | the read-only query BioMCP's health probe sends: its own declaration
 crates/biomcp-adapters/src/device_search.rs::Page | adapter-result | seeded: an adapter result or an exposed decode row
 crates/biomcp-adapters/src/drugsfda/map.rs::Application | adapter-result | seeded: an adapter result or an exposed decode row
 crates/biomcp-adapters/src/drugsfda/mod.rs::Order | adapter-result | seeded: an adapter result or an exposed decode row
@@ -139,6 +159,7 @@ crates/biomcp-adapters/src/fda_signals/read.rs::Signals.archive_unchecked | a pa
 crates/biomcp-adapters/src/fda_signals/read.rs::Signals.quarter_only | whether the request named one quarter
 crates/biomcp-adapters/src/fda_signals/read.rs::Signals.unmapped_quarters | how many archive links BioMCP could not place in a quarter
 crates/biomcp-adapters/src/fda_signals/read.rs::Signals.unpublished | a requested quarter outside FDA's published inventory
+crates/biomcp-adapters/src/fda_signals/read.rs::Signals.unread | FDA-listed quarters BioMCP could not read, in BioMCP's own `Q{n} {year}` spelling: a reply status of BioMCP's reads
 crates/biomcp-adapters/src/fda_withdrawals.rs::Withdrawals | adapter-result | seeded: an adapter result or an exposed decode row
 crates/biomcp-adapters/src/gnomad/mod.rs::GeneConstraint | adapter-result | seeded: an adapter result or an exposed decode row
 crates/biomcp-adapters/src/gnomad/variant.rs::Population | adapter-result | the BioData counts, joint totals and native groups read from one gnomAD reply
@@ -190,6 +211,7 @@ crates/biomcp-adapters/src/monarch/phenotype/mod.rs::Page | adapter-result | see
 crates/biomcp-adapters/src/monarch/phenotype/mod.rs::Page.received | paging: native HP rows on this page, counted before invalid identities are refused
 crates/biomcp-adapters/src/monarch/phenotype/mod.rs::Record | adapter-result | seeded: an adapter result or an exposed decode row
 crates/biomcp-adapters/src/mutalyzer/mod.rs::Resolution | adapter-result | seeded: an adapter result or an exposed decode row
+crates/biomcp-adapters/src/mutalyzer/mod.rs::Resolution.Rejected.0 | Mutalyzer's error codes refusing the caller's input: a name-resolution outcome of the request, never kept as a fact about a variant
 crates/biomcp-adapters/src/mychem/chembl_names.rs::ChemblNames | adapter-result | seeded: an adapter result or an exposed decode row
 crates/biomcp-adapters/src/mychem/chembl_names.rs::ChemblNames.received | rows BioMCP consumed from the native page before filtering
 crates/biomcp-adapters/src/mychem/chembl_names.rs::ChemblRecord | adapter-result | seeded: an adapter result or an exposed decode row
@@ -208,8 +230,10 @@ crates/biomcp-adapters/src/myvariant/search.rs::SearchPage | adapter-result | se
 crates/biomcp-adapters/src/myvariant/search.rs::SearchPage.consumed | native positions BioMCP consumed, including refused records, for its paging
 crates/biomcp-adapters/src/myvariant/search.rs::SearchPage.excluded | candidates BioMCP excluded because it could not confirm their reference allele
 crates/biomcp-adapters/src/native_positions.rs::NativePositions | adapter-result | seeded: an adapter result or an exposed decode row
+crates/biomcp-adapters/src/native_positions.rs::NativePositions.indexes | the native position BioMCP records for each row it admitted after dropping members: a position it computes
 crates/biomcp-adapters/src/native_text.rs::NativeText | adapter-result | seeded: an adapter result or an exposed decode row
 crates/biomcp-adapters/src/native_window.rs::NativeWindow | adapter-result | seeded: an adapter result or an exposed decode row
+crates/biomcp-adapters/src/native_window.rs::NativeWindow.received | the rows BioMCP received on the page before refusals: paging
 crates/biomcp-adapters/src/nci/mod.rs::Detail | adapter-result | seeded: an adapter result or an exposed decode row
 crates/biomcp-adapters/src/nci/mod.rs::Page | adapter-result | seeded: an adapter result or an exposed decode row
 crates/biomcp-adapters/src/nci/mod.rs::Page.received | rows BioMCP counted on the received page before it refused malformed identities; NCI states no such number
@@ -226,6 +250,7 @@ crates/biomcp-adapters/src/ols/search.rs::SearchPage.received | paging: native w
 crates/biomcp-adapters/src/ols/search.rs::SearchPage.unidentified | index: page positions of rows whose identities were refused, kept so the display page keeps the publisher's order
 crates/biomcp-adapters/src/oncokb/mod.rs::GeneData | adapter-result | seeded: an adapter result or an exposed decode row
 crates/biomcp-adapters/src/openfda.rs::NamePageError | adapter-result | seeded: an adapter result or an exposed decode row
+crates/biomcp-adapters/src/openfda.rs::NamePageError.Gap.0 | BioMCP's fixed guidance on why the pages cannot describe one result set: a reply status
 crates/biomcp-adapters/src/openfda_label/map.rs::Record | adapter-result | seeded: an adapter result or an exposed decode row
 crates/biomcp-adapters/src/openfda_label/mod.rs::Page | adapter-result | seeded: an adapter result or an exposed decode row
 crates/biomcp-adapters/src/openfda_label/page.rs::SubsectionPage | adapter-result | seeded: an adapter result or an exposed decode row
@@ -241,7 +266,11 @@ crates/biomcp-adapters/src/opentargets/map.rs::Indications | adapter-result | se
 crates/biomcp-adapters/src/opentargets/map.rs::Mechanisms | adapter-result | seeded: an adapter result or an exposed decode row
 crates/biomcp-adapters/src/opentargets/map.rs::Search | adapter-result | seeded: an adapter result or an exposed decode row
 crates/biomcp-adapters/src/pdf/embedded.rs::Embedded | adapter-result | seeded: an adapter result or an exposed decode row
+crates/biomcp-adapters/src/pdf/embedded.rs::Embedded.page_starts | byte offsets BioMCP computes for each page of the text it extracted: a text window
+crates/biomcp-adapters/src/pdf/embedded.rs::Embedded.pages | the page count of a PDF BioMCP opened: a text window over what BioMCP read
+crates/biomcp-adapters/src/pdf/embedded.rs::Embedded.private_symbol | whether BioMCP's reader kept a private-use Symbol character: reader state
 crates/biomcp-adapters/src/pdf/text.rs::DownloadedText | adapter-result | seeded: an adapter result or an exposed decode row
+crates/biomcp-adapters/src/pdf/text.rs::DownloadedText.can_save | whether the downloaded bytes fit BioMCP's save limit: BioMCP's download state
 crates/biomcp-adapters/src/pmc_oa/mod.rs::Document | adapter-result | seeded: an adapter result or an exposed decode row
 crates/biomcp-adapters/src/pmc_oa/mod.rs::Document.license_stated | whether the PMC record stated a license BioMCP recognized, which decides what BioMCP may show: a match
 crates/biomcp-adapters/src/pmc_oa/supplement.rs::Download | adapter-result | seeded: an adapter result or an exposed decode row
@@ -258,6 +287,7 @@ crates/biomcp-adapters/src/pubtator/search.rs::Term.0 | the query term BioMCP bu
 crates/biomcp-adapters/src/purple_book/cber.rs::CberProduct | adapter-result | a copyable handle on one row of the Purple Book licence list BioMCP ships, which the drug-name resolver passes by value; record() gives BioData's PurpleBookLicensedProduct
 crates/biomcp-adapters/src/purple_book/read.rs::SnapshotSearch | adapter-result | seeded: an adapter result or an exposed decode row
 crates/biomcp-adapters/src/quota_policy.rs::SourcePolicy | adapter-result | seeded: an adapter result or an exposed decode row
+crates/biomcp-adapters/src/quota_policy.rs::SourcePolicy.citation | BioMCP's note of where and when it checked a source's rate policy: its own declaration
 crates/biomcp-adapters/src/reactome/discovery.rs::Page | adapter-result | seeded: an adapter result or an exposed decode row
 crates/biomcp-adapters/src/reactome/discovery.rs::Page.consumed | paging: native rows read from Reactome's window, independent of admitted rows
 crates/biomcp-adapters/src/reactome/mod.rs::MappingId | adapter-result | seeded: an adapter result or an exposed decode row
@@ -266,7 +296,10 @@ crates/biomcp-adapters/src/reactome/relations.rs::Members | adapter-result | see
 crates/biomcp-adapters/src/reactome/relations.rs::Members.physical_entities | aggregate: physical entities BioMCP counts across the participant reply
 crates/biomcp-adapters/src/reactome/relations.rs::Members.reference_occurrences | aggregate: reference occurrences BioMCP counts before grouping distinct references
 crates/biomcp-adapters/src/registry/component.rs::Component | adapter-result | seeded: an adapter result or an exposed decode row
+crates/biomcp-adapters/src/registry/component.rs::Component.name | the component name BioMCP declares for a carried source: source identity
 crates/biomcp-adapters/src/registry/records.rs::RecordDeclaration | adapter-result | seeded: an adapter result or an exposed decode row
+crates/biomcp-adapters/src/registry/records.rs::RecordDeclaration.display_name | the display name BioMCP declares for a record kind when the record has no title: source identity
+crates/biomcp-adapters/src/registry/records.rs::RecordDeclaration.template | the record URL template BioMCP verified and declares: its own declaration
 crates/biomcp-adapters/src/registry/records.rs::RecordKind | adapter-result | seeded: an adapter result or an exposed decode row
 crates/biomcp-adapters/src/seer/mod.rs::CatalogPage | adapter-result | seeded: an adapter result or an exposed decode row
 crates/biomcp-adapters/src/seer/mod.rs::CatalogPage.catalog_total | aggregate: catalog sites BioMCP counts before its own name filter
@@ -302,9 +335,13 @@ crates/biomcp-adapters/src/uniprot/entry/lookup.rs::Lookup | adapter-result | se
 crates/biomcp-adapters/src/uniprot/entry/lookup.rs::Scope | adapter-result | seeded: an adapter result or an exposed decode row
 crates/biomcp-adapters/src/uniprot/search.rs::SearchPage | adapter-result | seeded: an adapter result or an exposed decode row
 crates/biomcp-adapters/src/variantvalidator/fit.rs::FitQuery | adapter-result | seeded: an adapter result or an exposed decode row
+crates/biomcp-adapters/src/variantvalidator/fit.rs::FitQuery.transcripts | the transcripts BioMCP chose to try the caller's change on: the request it sends
 crates/biomcp-adapters/src/variantvalidator/mod.rs::Resolution | adapter-result | seeded: an adapter result or an exposed decode row
+crates/biomcp-adapters/src/variantvalidator/mod.rs::Resolution.rejected | whether VariantValidator's warning refused the caller's input: a name-resolution outcome of the request
 crates/biomcp-adapters/src/who_eml/read.rs::Listings | adapter-result | seeded: an adapter result or an exposed decode row
+crates/biomcp-adapters/src/who_eml/read.rs::Listings.hidden | whether BioMCP found an eEML search page that counted matches but showed none: a read state that only adds scope guidance, never in a reply
 crates/biomcp-adapters/src/who_eml/search.rs::SearchResults | adapter-result | seeded: an adapter result or an exposed decode row
+crates/biomcp-adapters/src/who_eml/search.rs::SearchResults.hidden | whether BioMCP found an eEML search page that counted matches but showed none: a read state that only adds scope guidance, never in a reply
 crates/biomcp-adapters/src/who_ivd/search.rs::Search | adapter-result | seeded: an adapter result or an exposed decode row
 crates/biomcp-adapters/src/wikipathways/gpml.rs::Members | adapter-result | seeded: an adapter result or an exposed decode row
 crates/biomcp-adapters/src/wikipathways/gpml.rs::Members.data_nodes | aggregate: GPML data nodes BioMCP counts, including excluded metabolite and pathway nodes
@@ -384,11 +421,15 @@ crates/biomcp-types/src/author/query.rs::SearchFields | request | seeded, not in
 crates/biomcp-types/src/author/response.rs::AuthorCardItem | section-holder | seeded: reply card, page, section or computed aggregate
 crates/biomcp-types/src/author/response.rs::AuthorCards | section-holder | seeded: reply card, page, section or computed aggregate
 crates/biomcp-types/src/author/response.rs::AuthorLiterature | section-holder | holds a BioData value plus a field BioMCP adds
+crates/biomcp-types/src/author/response.rs::AuthorLiterature.identity_resolution | BioMCP's fixed statement that author names on papers are not resolved people
 crates/biomcp-types/src/author/response.rs::AuthorPage | section-holder | seeded: reply card, page, section or computed aggregate
+crates/biomcp-types/src/author/response.rs::AuthorPage.matching_records | the provider's match total for the caller's search: paging
 crates/biomcp-types/src/author/response.rs::AuthorPaperDetails | section-holder | declared by a local macro: a page or section of rows
 crates/biomcp-types/src/author/response.rs::AuthorPapers | section-holder | declared by a local macro: a page or section of rows
 crates/biomcp-types/src/author/response.rs::AuthorPublication | section-holder | holds a BioData value plus a field BioMCP adds
+crates/biomcp-types/src/author/response.rs::AuthorPublication.authors_omitted | how many author names BioMCP left out under its cap: a count it computes
 crates/biomcp-types/src/author/response.rs::OrcidWorks | section-holder | seeded: reply card, page, section or computed aggregate
+crates/biomcp-types/src/author/response.rs::OrcidWorks.observed_groups | the work groups BioMCP counted in the reply it received: a count it computes
 crates/biomcp-types/src/author/response.rs::OrcidWorksScope | match | seeded: BioMCP vocabulary (match class, state, unit, order)
 crates/biomcp-types/src/author/response.rs::papers! | section-holder | the fields a local macro gives each type it declares
 crates/biomcp-types/src/cell_line/page.rs::CappedPage | section-holder | seeded: reply card, page, section or computed aggregate
@@ -460,6 +501,8 @@ crates/biomcp-types/src/drug/indication.rs::DrugIndicationsPart | section-holder
 crates/biomcp-types/src/drug/indication.rs::DrugIndicationsPart.regulatory_context | the command BioMCP offers for FDA application events matched by drug name
 crates/biomcp-types/src/drug/label_find.rs::DrugLabelExcerpt | text-window | a window over text BioMCP read, with offsets
 crates/biomcp-types/src/drug/label_find.rs::DrugLabelMatches | text-window | a window over text BioMCP read, with offsets
+crates/biomcp-types/src/drug/label_find.rs::DrugLabelMatches.matched | whether BioMCP found a requested phrase in the section: a match BioMCP computes
+crates/biomcp-types/src/drug/label_find.rs::DrugLabelMatches.total_matches | the occurrences of the requested phrases BioMCP counted: a match BioMCP computes
 crates/biomcp-types/src/drug/markets.rs::DrugMarket | section-holder | one market's BioData authorization record beside BioMCP's source, lookup state, match count and choice
 crates/biomcp-types/src/drug/markets.rs::DrugMarket.choice | BioMCP's account of how it chose this record among the matches
 crates/biomcp-types/src/drug/markets.rs::DrugMarket.matches | a count of the records BioMCP found matching the name in this source
@@ -504,6 +547,7 @@ crates/biomcp-types/src/drug/response.rs::DrugRegulatoryContext.total_applicatio
 crates/biomcp-types/src/drug/response.rs::DrugTargets | section-holder | seeded: reply card, page, section or computed aggregate
 crates/biomcp-types/src/drug/response.rs::DrugXrefs | section-holder | seeded: reply card, page, section or computed aggregate
 crates/biomcp-types/src/drug/safety_signal.rs::DrugSafetySignalPage | section-holder | seeded: reply card, page, section or computed aggregate
+crates/biomcp-types/src/drug/safety_signal.rs::DrugSafetySignalPage.unread_quarter_ids | FDA-listed quarters BioMCP could not read, in BioMCP's own `Q{n} {year}` spelling: a reply status of BioMCP's reads
 crates/biomcp-types/src/drug/safety_signal.rs::DrugSafetySignalPage.unread_quarters | how many listed quarters BioMCP could not read
 crates/biomcp-types/src/drug/search.rs::DrugFdaSort | request | seeded: request, selector or research tool
 crates/biomcp-types/src/drug/search.rs::DrugSearch | request | seeded: request, selector or research tool
@@ -513,9 +557,11 @@ crates/biomcp-types/src/drug/search.rs::SearchSource | request | seeded, not in 
 crates/biomcp-types/src/drug/search_name.rs::SearchName | request | seeded: request, selector or research tool
 crates/biomcp-types/src/drug/section_name.rs::DrugSection | request | seeded: request, selector or research tool
 crates/biomcp-types/src/drug/sections.rs::DrugApprovalsPart | section-holder | seeded: reply card, page, section or computed aggregate
+crates/biomcp-types/src/drug/sections.rs::DrugApprovalsPart.order | the order BioMCP presents submissions in
 crates/biomcp-types/src/drug/sections.rs::DrugCivicPart | section-holder | seeded: reply card, page, section or computed aggregate
 crates/biomcp-types/src/drug/sections.rs::DrugInteractionsPart | section-holder | seeded: reply card, page, section or computed aggregate
 crates/biomcp-types/src/drug/sections.rs::DrugLabelPart | section-holder | seeded: reply card, page, section or computed aggregate
+crates/biomcp-types/src/drug/sections.rs::DrugLabelPart.label_section | the label heading the caller asked for, as given: the request
 crates/biomcp-types/src/drug/sections.rs::DrugRegulatoryPart | section-holder | seeded: reply card, page, section or computed aggregate
 crates/biomcp-types/src/drug/sections.rs::DrugSectionPart | section-holder | seeded: reply card, page, section or computed aggregate
 crates/biomcp-types/src/drug/sections.rs::DrugSectionReply | section-holder | seeded: reply card, page, section or computed aggregate
@@ -574,8 +620,10 @@ crates/biomcp-types/src/pgx/response.rs::PgxHeader | section-holder | seeded: re
 crates/biomcp-types/src/pgx/response.rs::PgxPage | section-holder | declared by a local macro: a page or section of rows
 crates/biomcp-types/src/pgx/response.rs::PgxPageInfo | section-holder | seeded: reply card, page, section or computed aggregate
 crates/biomcp-types/src/pgx/response.rs::PgxPhenotypeRows | section-holder | seeded: reply card, page, section or computed aggregate
+crates/biomcp-types/src/pgx/response.rs::PgxPhenotypeRows.rows | the recommendation rows BioMCP counted for the phenotype across all pages: an aggregate
 crates/biomcp-types/src/pgx/response.rs::PgxRecommendations | section-holder | seeded: reply card, page, section or computed aggregate
 crates/biomcp-types/src/pgx/response.rs::PgxSearchHeader | section-holder | seeded: reply card, page, section or computed aggregate
+crates/biomcp-types/src/pgx/response.rs::PgxSearchHeader.drug | the drug name the caller selected: the request
 crates/biomcp-types/src/pgx/response.rs::collection! | section-holder | the fields a local macro gives each type it declares
 crates/biomcp-types/src/pgx/selectors.rs::PgxAnnotationKind | request | seeded: request, selector or research tool
 crates/biomcp-types/src/pgx/selectors.rs::PgxEvidenceLevel | request | seeded: request, selector or research tool
@@ -820,11 +868,18 @@ crates/biomcp-types/src/response/article.rs::EdgeOrder | match | seeded: BioMCP 
 crates/biomcp-types/src/response/article.rs::WithheldArticleText | section-holder | seeded: reply card, page, section or computed aggregate
 crates/biomcp-types/src/response/article/evidence.rs::ArticleEvidenceResult | section-holder | seeded: reply card, page, section or computed aggregate
 crates/biomcp-types/src/response/article/evidence.rs::ArticleRecommendations | section-holder | seeded: reply card, page, section or computed aggregate
+crates/biomcp-types/src/response/article/evidence.rs::ArticleRecommendations.scope | BioMCP's fixed statement of what the provider's recommendation pool is
 crates/biomcp-types/src/response/article/evidence.rs::CitationContexts | text-window | a window over text BioMCP read, with offsets
+crates/biomcp-types/src/response/article/evidence.rs::CitationContexts.source_cursor | the source offset BioMCP's scan resumes from: paging
 crates/biomcp-types/src/response/article/evidence.rs::CitationParagraphs | section-holder | seeded: reply card, page, section or computed aggregate
 crates/biomcp-types/src/response/article/evidence.rs::EvidenceContext | text-window | a window over text BioMCP read, with offsets
+crates/biomcp-types/src/response/article/evidence.rs::EvidenceContext.character_offset | the character position BioMCP computes within a context: a text window
+crates/biomcp-types/src/response/article/evidence.rs::EvidenceContext.position | the context position BioMCP computes: a text window
 crates/biomcp-types/src/response/article/evidence.rs::EvidenceNotice | status | seeded: BioMCP vocabulary (match class, state, unit, order)
 crates/biomcp-types/src/response/article/evidence.rs::EvidenceParagraph | text-window | a window over text BioMCP read, with offsets
+crates/biomcp-types/src/response/article/evidence.rs::EvidenceParagraph.character_offset | the character position BioMCP computes within a paragraph: a text window
+crates/biomcp-types/src/response/article/evidence.rs::EvidenceParagraph.part | the outline part BioMCP finds the paragraph in: a text window
+crates/biomcp-types/src/response/article/evidence.rs::EvidenceParagraph.position | the paragraph position BioMCP counts in the body: a text window
 crates/biomcp-types/src/response/article/pdf.rs::ArticlePdfResult | section-holder | seeded: reply card, page, section or computed aggregate
 crates/biomcp-types/src/response/article/pdf.rs::PdfLink | section-holder | BioData AuthorPaperAccess (the paper access record) plus BioMCP's reading of its license label
 crates/biomcp-types/src/response/article/pdf.rs::PdfLink.license_terms | what the recognized license allows, or that an unrecognized one grants no reuse, in plain words BioMCP writes
@@ -843,6 +898,7 @@ crates/biomcp-types/src/response/article_cards.rs::ArticleCardItem | section-hol
 crates/biomcp-types/src/response/article_cards.rs::ArticleCards | section-holder | seeded: reply card, page, section or computed aggregate
 crates/biomcp-types/src/response/article_cards.rs::ArticleMatch | section-holder | seeded: reply card, page, section or computed aggregate
 crates/biomcp-types/src/response/article_cards.rs::ArticleResolution | section-holder | seeded: reply card, page, section or computed aggregate
+crates/biomcp-types/src/response/article_cards.rs::ArticleResolution.Resolved.card | a listed Article card over BioData's article record; the scan flags the `Text` in its generic argument, which is BioData's own author name type under BioMCP's cap
 crates/biomcp-types/src/response/article_sections.rs::Annotations | section-holder | a capped list of AnnotatedEntity
 crates/biomcp-types/src/response/article_sections.rs::ArticleSections | section-holder | seeded: reply card, page, section or computed aggregate
 crates/biomcp-types/src/response/article_text.rs::ArticleSaved | section-holder | seeded: reply card, page, section or computed aggregate
@@ -890,6 +946,10 @@ crates/biomcp-types/src/response/diagnostic_companion.rs::CompanionMatch | match
 crates/biomcp-types/src/response/diagnostic_companion.rs::CompanionOwned | section-holder | seeded: reply card, page, section or computed aggregate
 crates/biomcp-types/src/response/diagnostic_counts.rs::DiagnosticProductCodeCount | aggregate | a total BioMCP computes from its own searches
 crates/biomcp-types/src/response/diagnostic_counts.rs::DiagnosticProductCodeCounts | aggregate | a total BioMCP computes from its own searches
+crates/biomcp-types/src/response/diagnostic_counts.rs::DiagnosticProductCodeCounts.limit_reached | whether openFDA returned its most count terms, so more codes may exist: paging state of BioMCP's count request
+crates/biomcp-types/src/response/diagnostic_counts.rs::DiagnosticProductCodeCounts.sum | the sum BioMCP computes of the listed counts: an aggregate
+crates/biomcp-types/src/response/diagnostic_counts.rs::DiagnosticProductCodeCounts.sum_matches_total | whether BioMCP's sum equals the page total: a check it computes
+crates/biomcp-types/src/response/diagnostic_counts.rs::DiagnosticProductCodeCounts.without_product_code | records BioMCP totals from the count terms that hold no product code: an aggregate
 crates/biomcp-types/src/response/disease.rs::DiseaseAssociationItem | section-holder | seeded: reply card, page, section or computed aggregate
 crates/biomcp-types/src/response/disease.rs::DiseaseCard | section-holder | seeded: reply card, page, section or computed aggregate
 crates/biomcp-types/src/response/disease.rs::DiseaseGenes | section-holder | declared by a local macro: a page or section of rows
@@ -917,21 +977,39 @@ crates/biomcp-types/src/response/disease_validity.rs::DiseaseCurationGene | sect
 crates/biomcp-types/src/response/disease_validity.rs::DiseaseValidity | section-holder | seeded: reply card, page, section or computed aggregate
 crates/biomcp-types/src/response/envelope.rs::EmptyQuery | envelope | seeded: envelope, status, problem, next step, source identity, timestamps, paging
 crates/biomcp-types/src/response/envelope.rs::Envelope | envelope | seeded: envelope, status, problem, next step, source identity, timestamps, paging
+crates/biomcp-types/src/response/envelope.rs::Envelope.absent | the IDs the caller asked for that a get of several did not find: the envelope
+crates/biomcp-types/src/response/envelope.rs::Envelope.fields | the row fields the caller chose with `--fields`, as given: the envelope
+crates/biomcp-types/src/response/envelope.rs::Envelope.schema | BioMCP's own reply schema ID: the envelope
 crates/biomcp-types/src/response/error/envelope.rs::ErrorDetail | envelope | seeded, not in the classification: envelope, status, problem, next step, source identity, timestamps, paging
+crates/biomcp-types/src/response/error/envelope.rs::ErrorDetail.option | the option name BioMCP rejected: the error envelope
+crates/biomcp-types/src/response/error/envelope.rs::ErrorDetail.unplaced | the caller's `--fields` names BioMCP could not place: the error envelope
+crates/biomcp-types/src/response/error/envelope.rs::ErrorDetail.valid_values | the values BioMCP accepts for a rejected option: the error envelope
+crates/biomcp-types/src/response/error/envelope.rs::ErrorDetail.valid_values_by_source | the classification labels BioMCP's filter accepts for each selected source, given when it refuses the caller's value: the error envelope
+crates/biomcp-types/src/response/error/envelope.rs::ErrorDetail.value | the caller's rejected value, echoed: the error envelope
 crates/biomcp-types/src/response/error/envelope.rs::ErrorEnvelope | envelope | seeded: envelope, status, problem, next step, source identity, timestamps, paging
+crates/biomcp-types/src/response/error/envelope.rs::ErrorEnvelope.cache_path | the path of a damaged file in BioMCP's local cache: local
 crates/biomcp-types/src/response/error/literals.rs::ErrorCode | envelope | declared by a local macro: fixed words of the error reply
 crates/biomcp-types/src/response/error/literals.rs::ErrorSchema | envelope | declared by a local macro: fixed words of the error reply
 crates/biomcp-types/src/response/error/literals.rs::ErrorStatus | envelope | declared by a local macro: fixed words of the error reply
 crates/biomcp-types/src/response/error/literals.rs::singleton! | envelope | the fields a local macro gives each type it declares
 crates/biomcp-types/src/response/error/messages.rs::ErrorMessage | envelope | declared by a local macro: fixed words of the error reply
 crates/biomcp-types/src/response/error/wire_message.rs::NamedOption | envelope | seeded: envelope, status, problem, next step, source identity, timestamps, paging
+crates/biomcp-types/src/response/error/wire_message.rs::NamedOption.0 | an option name inside BioMCP's own error text: the error envelope
 crates/biomcp-types/src/response/error/wire_message.rs::WireMessage | envelope | seeded: envelope, status, problem, next step, source identity, timestamps, paging
 crates/biomcp-types/src/response/gene.rs::GeneCards | section-holder | seeded: reply card, page, section or computed aggregate
 crates/biomcp-types/src/response/gene.rs::GeneItem | section-holder | seeded: reply card, page, section or computed aggregate
 crates/biomcp-types/src/response/gene.rs::GenePage | section-holder | seeded: reply card, page, section or computed aggregate
+crates/biomcp-types/src/response/gene.rs::GenePage.clingen_regions_matched | the ClinGen regions BioMCP reports as matching the search: a count
+crates/biomcp-types/src/response/gene.rs::GenePage.regions_total | the matching regions before BioMCP's cap: a count
 crates/biomcp-types/src/response/gene.rs::GeneSections | section-holder | seeded: reply card, page, section or computed aggregate
 crates/biomcp-types/src/response/gene.rs::SyncQuery | section-holder | seeded: reply card, page, section or computed aggregate
 crates/biomcp-types/src/response/gene.rs::SyncResult | source-identity | source identity, licence terms or a snapshot
+crates/biomcp-types/src/response/gene.rs::SyncResult.downloaded_bytes | the bytes BioMCP downloaded in this sync: a count it computes
+crates/biomcp-types/src/response/gene.rs::SyncResult.duplicate_identities | the repeated identities BioMCP counted across the source version: a count it computes
+crates/biomcp-types/src/response/gene.rs::SyncResult.etag | the HTTP ETag BioMCP keeps to re-check its copy: a transport validator, not a statement about any record
+crates/biomcp-types/src/response/gene.rs::SyncResult.last_modified | the HTTP Last-Modified header BioMCP keeps to re-check its copy: a transport validator, not a statement about any record
+crates/biomcp-types/src/response/gene.rs::SyncResult.native_rows | the catalog rows BioMCP examined before identity admission: a count it computes
+crates/biomcp-types/src/response/gene.rs::SyncResult.rows | the rows BioMCP imported: a count it computes
 crates/biomcp-types/src/response/gene/clingen.rs::ClinGenActionability | section-holder | holds the adult and pediatric read results and BioMCP's fixed link to the report index
 crates/biomcp-types/src/response/gene/clingen.rs::ClinGenActionability.report_index | a fixed link to ClinGen's report index that BioMCP adds; no source row states it
 crates/biomcp-types/src/response/gene/clingen.rs::ClinGenActionabilityContext | section-holder | seeded: reply card, page, section or computed aggregate
@@ -1012,8 +1090,13 @@ crates/biomcp-types/src/response/nci_trial.rs::NciTrialPage.attribution | BioMCP
 crates/biomcp-types/src/response/organization.rs::Organization | section-holder | holds BioData's organization record and the trial search BioMCP offers for its exact name
 crates/biomcp-types/src/response/organization.rs::OrganizationPage | section-holder | seeded: reply card, page, section or computed aggregate
 crates/biomcp-types/src/response/packet.rs::ReplyData | envelope | seeded: envelope, status, problem, next step, source identity, timestamps, paging
+crates/biomcp-types/src/response/packet.rs::ReplyData.PoolError.mismatch | whether BioMCP's checked selectors differ from the snapshot's: paging status
 crates/biomcp-types/src/response/page.rs::PageInfo | paging | seeded: envelope, status, problem, next step, source identity, timestamps, paging
 crates/biomcp-types/src/response/page.rs::PoolInfo | paging | seeded: envelope, status, problem, next step, source identity, timestamps, paging
+crates/biomcp-types/src/response/page.rs::PoolInfo.created | when BioMCP published its result snapshot: paging
+crates/biomcp-types/src/response/page.rs::PoolInfo.expires | when BioMCP's result snapshot expires: paging
+crates/biomcp-types/src/response/page.rs::PoolInfo.id | BioMCP's opaque result snapshot ID: paging
+crates/biomcp-types/src/response/page.rs::PoolInfo.size | the identities in BioMCP's result snapshot: paging
 crates/biomcp-types/src/response/pathway.rs::PathwayCard | section-holder | seeded: reply card, page, section or computed aggregate
 crates/biomcp-types/src/response/pathway.rs::PathwayCard.description_truncated | text-window: says the catalog text BioMCP read is the publisher's shortened description, not the full text
 crates/biomcp-types/src/response/pathway.rs::PathwayCard.release | source-identity: the Reactome database release BioMCP read, separate from the pathway's own version
@@ -1042,9 +1125,14 @@ crates/biomcp-types/src/response/pathway.rs::WikiPathwaysSync | section-holder |
 crates/biomcp-types/src/response/pathway.rs::WikiPathwaysSync.downloaded_bytes | local: body bytes this synchronization received
 crates/biomcp-types/src/response/pdf.rs::PdfMissing | local | seeded: local store, keys, health, help, schema catalog, PDF text
 crates/biomcp-types/src/response/pdf.rs::PdfText | text-window | a window over text BioMCP read, with offsets
+crates/biomcp-types/src/response/pdf.rs::PdfText.pages | the page count of a PDF BioMCP opened: a text window over what BioMCP read
+crates/biomcp-types/src/response/pdf.rs::PdfText.private_symbol | whether BioMCP's reader kept a private-use Symbol character; never serialized: reader state
 crates/biomcp-types/src/response/pdf.rs::PdfTextHit | text-window | a window over text BioMCP read, with offsets
+crates/biomcp-types/src/response/pdf.rs::PdfTextHit.fragment | the text fragment BioMCP finds a passage in: a text window
 crates/biomcp-types/src/response/pdf.rs::PdfTextState | status | seeded: local store, keys, health, help, schema catalog, PDF text
 crates/biomcp-types/src/response/problem.rs::Problem | envelope | seeded: envelope, status, problem, next step, source identity, timestamps, paging
+crates/biomcp-types/src/response/problem.rs::Problem.field | the BioData field a problem names: the envelope
+crates/biomcp-types/src/response/problem.rs::Problem.record | the record key a problem points at: the envelope
 crates/biomcp-types/src/response/problem.rs::ProblemCode | status | seeded: envelope, status, problem, next step, source identity, timestamps, paging
 crates/biomcp-types/src/response/recurrence.rs::RecurrenceGranularity | match | seeded: BioMCP vocabulary (match class, state, unit, order)
 crates/biomcp-types/src/response/recurrence.rs::RecurrenceTerms | section-holder | seeded: reply card, page, section or computed aggregate
@@ -1060,9 +1148,26 @@ crates/biomcp-types/src/response/section.rs::SourceRecord | envelope | seeded: e
 crates/biomcp-types/src/response/source.rs::CacheProblem | match | seeded: request, selector or research tool
 crates/biomcp-types/src/response/source.rs::CopyOrigin | match | seeded: request, selector or research tool
 crates/biomcp-types/src/response/source.rs::CopyReceipt | source-identity | where a copy of source data came from
+crates/biomcp-types/src/response/source.rs::CopyReceipt.revision | the content revision of BioMCP's retained catalog copy: snapshot identity
 crates/biomcp-types/src/response/source.rs::RegistryVersion | source-identity | the version of a source registry
 crates/biomcp-types/src/response/source.rs::SourceNotice | status | a notice BioMCP attaches about one source
+crates/biomcp-types/src/response/source.rs::SourceNotice.ConditionWordMismatch.message | BioMCP's notice text
+crates/biomcp-types/src/response/source.rs::SourceNotice.DrugNameSearch.message | BioMCP's notice text
+crates/biomcp-types/src/response/source.rs::SourceNotice.DrugNameSearch.names | the names BioMCP searched for the caller's drug: a name-resolution trace
+crates/biomcp-types/src/response/source.rs::SourceNotice.GraphTruncated.fallback | a BioMCP command offering another graph view
+crates/biomcp-types/src/response/source.rs::SourceNotice.LitvarRsidHint.message | BioMCP's guidance text
+crates/biomcp-types/src/response/source.rs::SourceNotice.NotFoundWords.words | the caller's search words PubMed says it did not index: a status of the request
+crates/biomcp-types/src/response/source.rs::SourceNotice.PubmedWarning.name | the name of PubMed's warning about the caller's query: a status of the request, not a fact about a biomedical thing
+crates/biomcp-types/src/response/source.rs::SourceNotice.PubmedWarning.phrases | the query phrases PubMed's warning names: a status of the request
+crates/biomcp-types/src/response/source.rs::SourceNotice.RegistryRelease.message | BioMCP's description of the release check it made
+crates/biomcp-types/src/response/source.rs::SourceNotice.RequestGuidance.message | BioMCP's reviewed guidance text
+crates/biomcp-types/src/response/source.rs::SourceNotice.RequestGuidance.retry_after_seconds | the seconds before BioMCP admits another request: its admission timing
+crates/biomcp-types/src/response/source.rs::SourceNotice.VariantSearch.codon | the codon forms BioMCP generated and searched: a name-resolution trace
+crates/biomcp-types/src/response/source.rs::SourceNotice.VariantSearch.message | BioMCP's notice text
+crates/biomcp-types/src/response/source.rs::SourceNotice.VariantSearch.spellings | the spellings BioMCP searched for the caller's change: a name-resolution trace
 crates/biomcp-types/src/response/source.rs::SourceOutcome | status | what one source did for this reply
+crates/biomcp-types/src/response/source.rs::SourceOutcome.retrieved_count | the identities BioMCP retrieved: a count
+crates/biomcp-types/src/response/source.rs::SourceOutcome.term | the search term BioMCP sent the provider: the request
 crates/biomcp-types/src/response/source.rs::SourceState | match | seeded: request, selector or research tool
 crates/biomcp-types/src/response/source_status.rs::SourceStatus | status | seeded: envelope, status, problem, next step, source identity, timestamps, paging
 crates/biomcp-types/src/response/source_status.rs::SourceStatusView | status | seeded: envelope, status, problem, next step, source identity, timestamps, paging
@@ -1074,17 +1179,27 @@ crates/biomcp-types/src/response/source_timestamp/local.rs::SourceLocalTimestamp
 crates/biomcp-types/src/response/source_timestamp/updated.rs::SourceUpdated | source-identity | seeded: envelope, status, problem, next step, source identity, timestamps, paging
 crates/biomcp-types/src/response/source_timestamp/value.rs::SourceTimestampValue | source-identity | seeded: envelope, status, problem, next step, source identity, timestamps, paging
 crates/biomcp-types/src/response/status.rs::Incomplete | status | seeded: envelope, status, problem, next step, source identity, timestamps, paging
+crates/biomcp-types/src/response/status.rs::Incomplete.at | a JSON pointer into BioMCP's own reply: a reply status
 crates/biomcp-types/src/response/status.rs::ItemStatus | status | another name for Status
 crates/biomcp-types/src/response/status.rs::Status | status | seeded: envelope, status, problem, next step, source identity, timestamps, paging
 crates/biomcp-types/src/response/step.rs::Step | envelope | seeded: envelope, status, problem, next step, source identity, timestamps, paging
+crates/biomcp-types/src/response/step.rs::Step.args | the arguments of a next command BioMCP offers: the envelope
+crates/biomcp-types/src/response/step.rs::Step.options | the options a next command BioMCP offers also takes: the envelope
 crates/biomcp-types/src/response/step.rs::StepKind | status | seeded: envelope, status, problem, next step, source identity, timestamps, paging
 crates/biomcp-types/src/response/store.rs::BundleSize | status | seeded: local store, keys, health, help, schema catalog, PDF text
 crates/biomcp-types/src/response/store.rs::StoreClean | local | seeded: local store, keys, health, help, schema catalog, PDF text
 crates/biomcp-types/src/response/store.rs::StoreSize | local | seeded: local store, keys, health, help, schema catalog, PDF text
 crates/biomcp-types/src/response/trial.rs::TrialPage | section-holder | seeded: reply card, page, section or computed aggregate
+crates/biomcp-types/src/response/trial.rs::TrialPage.attribution | BioMCP's fixed attribution and terms notice for the source, not a publisher value
 crates/biomcp-types/src/response/trial.rs::TrialParameter | section-holder | seeded: reply card, page, section or computed aggregate
+crates/biomcp-types/src/response/trial.rs::TrialParameter.name | the name of a parameter BioMCP sent: the request
+crates/biomcp-types/src/response/trial.rs::TrialParameter.value | the value of a parameter BioMCP sent: the request
 crates/biomcp-types/src/response/trial.rs::TrialSiteCount | aggregate | a total BioMCP computes from its own searches
+crates/biomcp-types/src/response/trial.rs::TrialSiteCount.trials | the trials BioMCP counted that list the site: an aggregate
 crates/biomcp-types/src/response/trial.rs::TrialSiteCounts | aggregate | a total BioMCP computes from its own searches
+crates/biomcp-types/src/response/trial.rs::TrialSiteCounts.facilities_total | the distinct site rows BioMCP counted: an aggregate
+crates/biomcp-types/src/response/trial.rs::TrialSiteCounts.trials_matched | the registry's match total for the search: paging
+crates/biomcp-types/src/response/trial.rs::TrialSiteCounts.trials_read | the trial records BioMCP read: a count it computes
 crates/biomcp-types/src/response/trial_condition.rs::TrialConditionResolution | name-resolution | a trace of how BioMCP resolved a name
 crates/biomcp-types/src/response/trial_document.rs::TrialDocumentHit | section-holder | seeded: reply card, page, section or computed aggregate
 crates/biomcp-types/src/response/trial_document.rs::TrialDocumentReadResult | section-holder | seeded: reply card, page, section or computed aggregate
@@ -1151,7 +1266,11 @@ crates/biomcp-types/src/response/variant_hotspots.rs::HotspotMembership | match 
 crates/biomcp-types/src/response/variant_hotspots.rs::VariantHotspots | section-holder | seeded: reply card, page, section or computed aggregate
 crates/biomcp-types/src/response/variant_normalize.rs::NormalizationField | name-resolution | a trace of how BioMCP resolved a name
 crates/biomcp-types/src/response/variant_normalize.rs::NormalizationMessage | name-resolution | a trace of how BioMCP resolved a name
+crates/biomcp-types/src/response/variant_normalize.rs::NormalizationMessage.category | the list BioMCP found the service's message in (errors, warnings and the like): a status of the caller's input
+crates/biomcp-types/src/response/variant_normalize.rs::NormalizationMessage.code | the service's message code about the caller's input: a status of the request, like the adapters' refusal codes
 crates/biomcp-types/src/response/variant_normalize.rs::NormalizationResult | name-resolution | a trace of how BioMCP resolved a name
+crates/biomcp-types/src/response/variant_normalize.rs::NormalizationResult.total_mappings | the mappings before BioMCP's paging: a count
+crates/biomcp-types/src/response/variant_normalize.rs::NormalizationResult.total_messages | the messages before BioMCP's paging: a count
 crates/biomcp-types/src/response/variant_normalize.rs::TranscriptFit | name-resolution | a trace of how BioMCP resolved a name
 crates/biomcp-types/src/response/variant_normalize.rs::VariantNormalization | section-holder | seeded: reply card, page, section or computed aggregate
 crates/biomcp-types/src/response/variant_oncokb.rs::OncokbVariantRecord | section-holder | one row of the OncoKB section: a BioData statement, citation or implication, or a window of narrative text BioMCP cut
@@ -1169,6 +1288,7 @@ crates/biomcp-types/src/response/variant_population.rs::VariantPopulation | sect
 crates/biomcp-types/src/response/variant_population.rs::VariantPopulationResult | section-holder | seeded: reply card, page, section or computed aggregate
 crates/biomcp-types/src/response/variant_query.rs::VariantGetQuery | section-holder | seeded: reply card, page, section or computed aggregate
 crates/biomcp-types/src/response_page.rs::page! | envelope | the fields a local macro gives each type it declares
+crates/biomcp-types/src/response_page.rs::page!.distinct_id_total | the distinct IDs BioMCP counted across the collection: a count it computes
 crates/biomcp-types/src/saved/mod.rs::ChangeReport | local | seeded: local store, keys, health, help, schema catalog, PDF text
 crates/biomcp-types/src/saved/mod.rs::ChangeSnapshot | local | seeded: local store, keys, health, help, schema catalog, PDF text
 crates/biomcp-types/src/saved/mod.rs::ChangeState | status | seeded: local store, keys, health, help, schema catalog, PDF text
