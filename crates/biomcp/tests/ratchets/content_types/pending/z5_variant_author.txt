@@ -1,10 +1,11 @@
-max: 15
+max: 16
 crates/biomcp-adapters/src/curation.rs::CurationLookup.Expanded.root
 crates/biomcp-adapters/src/native_text.rs::NativeText.0
 crates/biomcp-adapters/src/sheet/mod.rs::Row.cells
 crates/biomcp-adapters/src/sheet/mod.rs::Row.number
 crates/biomcp-adapters/src/sheet/mod.rs::Sheet.name
 crates/biomcp-types/src/author/response.rs::AuthorPublication.authors
+crates/biomcp-types/src/response/article/evidence.rs::EvidenceParagraph.markdown
 crates/biomcp-types/src/response/variant_normalize.rs::NormalizationField.field
 crates/biomcp-types/src/response/variant_normalize.rs::NormalizationField.value
 crates/biomcp-types/src/response/variant_normalize.rs::NormalizationResult.corrected

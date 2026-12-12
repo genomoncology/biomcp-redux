@@ -878,7 +878,6 @@ crates/biomcp-types/src/response/article/evidence.rs::EvidenceContext.position |
 crates/biomcp-types/src/response/article/evidence.rs::EvidenceNotice | status | seeded: BioMCP vocabulary (match class, state, unit, order)
 crates/biomcp-types/src/response/article/evidence.rs::EvidenceParagraph | text-window | a window over text BioMCP read, with offsets
 crates/biomcp-types/src/response/article/evidence.rs::EvidenceParagraph.character_offset | the character position BioMCP computes within a paragraph: a text window
-crates/biomcp-types/src/response/article/evidence.rs::EvidenceParagraph.markdown | a page-sized slice BioMCP cuts from a BioData paragraph's Markdown: a text window, as `text` is in EvidenceContext
 crates/biomcp-types/src/response/article/evidence.rs::EvidenceParagraph.part | the outline part BioMCP finds the paragraph in: a text window
 crates/biomcp-types/src/response/article/evidence.rs::EvidenceParagraph.position | the paragraph position BioMCP counts in the body: a text window
 crates/biomcp-types/src/response/article/pdf.rs::ArticlePdfResult | section-holder | seeded: reply card, page, section or computed aggregate
