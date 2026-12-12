@@ -21,3 +21,10 @@ Every accepted and refused input exactly as today.
 ## Proof
 
 `make schema-generate` with the schemas regenerated; a usage-error case showing the new text; the docs check; the fast check.
+
+## Notes
+
+- The description is the fourth argument of `text_value!` for `ArticleInput`, as 1496 did for `ProteinQuery`. It is read from `ArticleInput::from_str` and the BioData parsers it calls: a PubMed ID is a positive number with no leading zero; a PMC ID is `PMC` and such a number; a DOI starts `10.`, digits, `/` and a suffix with no spaces, bare or after `https://doi.org/` or `http://doi.org/`; a Europe PMC ID is reached only through a `PPR` prefix. Prefixes are case-sensitive, and `PMID:` or `doi:` prefixes are refused. The examples are IDs the article cases already use.
+- Accepted and refused inputs are unchanged: only the schema description moved, so the 15 schemas and the generated types page change by that one line each.
+- Commands that take fewer forms (the reader takes no DOI) keep their own per-option descriptions; the shared type names every form the type accepts.
+- Proof: `tests/cases/article/input-forms.yaml` refuses `article text pmc5606870` and `get article PMID:39214094` offline and expects the new text as the valid value.

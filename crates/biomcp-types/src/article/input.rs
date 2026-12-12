@@ -42,6 +42,8 @@ impl std::fmt::Display for ArticleInput {
         }
     }
 }
+// The description is the valid value a refused article ID names, so it says how to write one,
+// matching `from_str` above: prefixes are case-sensitive and only a doi.org link is unwrapped (1501).
 text_value!(
     ArticleInput,
     "ArticleInput",
@@ -51,6 +53,11 @@ text_value!(
         Pmcid::pattern(),
         EuropePmcId::pattern(),
         Doi::pattern().trim_start_matches('^')
+    ),
+    concat!(
+        "A PubMed ID such as 39214094, a PMC ID such as PMC5606870, a DOI such as ",
+        "10.64898/2026.09.05.749365 (also as a https://doi.org/ link), or a Europe PMC preprint ",
+        "ID such as PPR1295425. Write PMC and PPR in capitals, with no PMID: or doi: prefix."
     )
 );
 biodata::canonical_enum! {

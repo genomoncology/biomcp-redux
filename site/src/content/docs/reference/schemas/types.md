@@ -403,7 +403,7 @@ The checked identifiers of a publication, at least one of which is present.
 
 ### Reply_ArticleInput
 
-A validated canonical ArticleInput string.
+A PubMed ID such as 39214094, a PMC ID such as PMC5606870, a DOI such as 10.64898/2026.09.05.749365 (also as a https://doi.org/ link), or a Europe PMC preprint ID such as PPR1295425. Write PMC and PPR in capitals, with no PMID: or doi: prefix.
 
 Type: string.
 

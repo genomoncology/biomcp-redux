@@ -1,0 +1,31 @@
+{
+  "feature": "article-get",
+  "live_check": "local-only argument validation with offline mode; no source requests",
+  "story": "A refused article ID names, as its valid value, the ID forms the article commands read: a PubMed ID, a PMC ID, a DOI or doi.org link, or a Europe PMC preprint ID, with PMC and PPR in capitals and no PMID: or doi: prefix.",
+  "steps": [
+    {
+      "run": ["article", "text", "pmc5606870"],
+      "offline": true,
+      "exit": 2,
+      "is_error": true,
+      "expect": {
+        "/status": "usage",
+        "/error/code": "usage.arguments",
+        "/error/option": "input",
+        "/error/valid_values": ["A PubMed ID such as 39214094, a PMC ID such as PMC5606870, a DOI such as 10.64898/2026.09.05.749365 (also as a https://doi.org/ link), or a Europe PMC preprint ID such as PPR1295425. Write PMC and PPR in capitals, with no PMID: or doi: prefix."]
+      }
+    },
+    {
+      "run": ["get", "article", "PMID:39214094"],
+      "offline": true,
+      "exit": 2,
+      "is_error": true,
+      "expect": {
+        "/status": "usage",
+        "/error/code": "usage.arguments",
+        "/error/option": "input",
+        "/error/valid_values": ["A PubMed ID such as 39214094, a PMC ID such as PMC5606870, a DOI such as 10.64898/2026.09.05.749365 (also as a https://doi.org/ link), or a Europe PMC preprint ID such as PPR1295425. Write PMC and PPR in capitals, with no PMID: or doi: prefix."]
+      }
+    }
+  ]
+}
