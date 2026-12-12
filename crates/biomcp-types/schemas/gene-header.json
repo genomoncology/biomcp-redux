@@ -94,13 +94,13 @@
       "type": "string"
     }
   },
-  "$id": "biomcp.gene-header/6",
+  "$id": "biomcp.gene-header/7",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "description": "Enough gene identity to choose a search result.",
   "properties": {
     "hgnc_id": {
       "$ref": "#/$defs/Reply_HgncId",
-      "description": "HGNC identifier."
+      "description": "Stable identifier assigned by HGNC in HGNC:number form."
     },
     "location": {
       "anyOf": [
@@ -147,18 +147,35 @@
       "description": "Gene name."
     },
     "status": {
-      "$ref": "#/$defs/Reply_GeneStatus",
-      "description": "HGNC record status."
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Reply_GeneStatus"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "HGNC record status, absent if HGNC gave one outside the listed statuses."
     },
     "symbol": {
       "$ref": "#/$defs/Reply_GeneSymbol",
       "description": "Source-preserved symbol."
+    },
+    "unlisted_status": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Reply_Text"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "HGNC record status outside the listed statuses, kept as HGNC spells it while status\nstays empty."
     }
   },
   "required": [
     "hgnc_id",
-    "symbol",
-    "status"
+    "symbol"
   ],
   "title": "GeneHeader",
   "type": "object"

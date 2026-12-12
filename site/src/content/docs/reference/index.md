@@ -6,7 +6,7 @@ goal: Find the reference page for a command, entity, source, option, exit code
   or MCP tool.
 reader: A BioMCP user or agent looking up an exact fact
 kind: reference
-verified: 2026-12-09
+verified: 2026-12-12
 ---
 
 Look up a command, a source or a reply field.
@@ -23,4 +23,4 @@ Look up a command, a source or a reply field.
 - [Command map from 0.9](/reference/upgrade-map/): what happened to each 0.9 command.
 - [MCP tools](/reference/mcp-server/): the 3 tools the server offers.
 
-Run `biomcp help` to discover commands, or `biomcp help get gene` for one command. `biomcp schema ID` prints a reply's JSON schema, such as `biomcp schema biomcp.gene-cards/14`.
+Run `biomcp help` to discover commands, or `biomcp help get gene` for one command. `biomcp schema ID` prints a reply's JSON schema, such as `biomcp schema biomcp.gene-cards/15`.

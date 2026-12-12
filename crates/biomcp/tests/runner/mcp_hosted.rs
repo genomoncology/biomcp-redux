@@ -46,7 +46,7 @@ fn cases() -> Vec<(&'static str, Vec<&'static str>, &'static str)> {
         (
             "fresh",
             vec!["get", "gene", "BRAF", "--fresh"],
-            "biomcp.gene-cards/14",
+            "biomcp.gene-cards/15",
         ),
         ("key-list", vec!["key", "list"], "biomcp.error/5"),
         ("key-set", vec!["key", "set", "oncokb"], "biomcp.error/5"),

@@ -476,8 +476,15 @@
           "type": "array"
         },
         "status": {
-          "$ref": "#/$defs/Reply_GeneStatus",
-          "description": "HGNC record status."
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_GeneStatus"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "HGNC record status, absent if HGNC gave one outside the listed statuses."
         },
         "summary": {
           "anyOf": [
@@ -500,12 +507,22 @@
             "$ref": "#/$defs/Reply_UniProtAcc"
           },
           "type": "array"
+        },
+        "unlisted_status": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_Text"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "HGNC record status outside the listed statuses, kept as HGNC spells it while status\nstays empty."
         }
       },
       "required": [
         "hgnc_id",
-        "symbol",
-        "status"
+        "symbol"
       ],
       "type": "object"
     },
@@ -514,7 +531,7 @@
       "properties": {
         "hgnc_id": {
           "$ref": "#/$defs/Reply_HgncId",
-          "description": "HGNC identifier."
+          "description": "Stable identifier assigned by HGNC in HGNC:number form."
         },
         "location": {
           "anyOf": [
@@ -561,18 +578,35 @@
           "description": "Gene name."
         },
         "status": {
-          "$ref": "#/$defs/Reply_GeneStatus",
-          "description": "HGNC record status."
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_GeneStatus"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "HGNC record status, absent if HGNC gave one outside the listed statuses."
         },
         "symbol": {
           "$ref": "#/$defs/Reply_GeneSymbol",
           "description": "Source-preserved symbol."
+        },
+        "unlisted_status": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_Text"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "HGNC record status outside the listed statuses, kept as HGNC spells it while status\nstays empty."
         }
       },
       "required": [
         "hgnc_id",
-        "symbol",
-        "status"
+        "symbol"
       ],
       "type": "object"
     },
@@ -694,18 +728,25 @@
           "type": "object"
         },
         {
-          "description": "The original withdrawn identity and stated successors.",
+          "description": "The original withdrawn identity, its stated HGNC status and stated successors.",
           "properties": {
             "hgnc_id": {
               "$ref": "#/$defs/Reply_HgncId",
-              "description": "Original HGNC identifier."
+              "description": "HGNC identifier the withdrawn record had."
             },
             "hgnc_status": {
-              "$ref": "#/$defs/Reply_HgncStatus",
-              "description": "Stated HGNC withdrawn-file status."
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Reply_HgncStatus"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Status HGNC's withdrawn file gives the record, absent if HGNC gave one outside the\nlisted statuses."
             },
             "merged_into": {
-              "description": "All stated merge destinations.",
+              "description": "Every HGNC record the withdrawn file names as a merge destination.",
               "items": {
                 "$ref": "#/$defs/Reply_HgncId"
               },
@@ -717,14 +758,24 @@
             },
             "symbol": {
               "$ref": "#/$defs/Reply_GeneSymbol",
-              "description": "Original symbol."
+              "description": "Symbol the withdrawn record had."
+            },
+            "unlisted_hgnc_status": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Reply_Text"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Withdrawn-file status outside the listed statuses, kept as HGNC spells it while\nhgnc_status stays empty."
             }
           },
           "required": [
             "resolution",
             "hgnc_id",
-            "symbol",
-            "hgnc_status"
+            "symbol"
           ],
           "type": "object"
         },
@@ -2974,8 +3025,15 @@
           "description": "HGNC identifier the withdrawn record had."
         },
         "hgnc_status": {
-          "$ref": "#/$defs/Reply_HgncStatus",
-          "description": "Status HGNC's withdrawn file gives the record."
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_HgncStatus"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Status HGNC's withdrawn file gives the record, absent if HGNC gave one outside the\nlisted statuses."
         },
         "merged_into": {
           "description": "Every HGNC record the withdrawn file names as a merge destination.",
@@ -2987,17 +3045,27 @@
         "symbol": {
           "$ref": "#/$defs/Reply_GeneSymbol",
           "description": "Symbol the withdrawn record had."
+        },
+        "unlisted_hgnc_status": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_Text"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Withdrawn-file status outside the listed statuses, kept as HGNC spells it while\nhgnc_status stays empty."
         }
       },
       "required": [
         "hgnc_id",
-        "symbol",
-        "hgnc_status"
+        "symbol"
       ],
       "type": "object"
     }
   },
-  "$id": "biomcp.trial-page/19",
+  "$id": "biomcp.trial-page/20",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "description": "One versioned command response; schema identity comes only from its body type.\nJSON readers ignore unknown fields and unknown growable enum values within a major.",
   "properties": {
@@ -3074,7 +3142,7 @@
       "description": "Answer when available."
     },
     "schema": {
-      "const": "biomcp.trial-page/19",
+      "const": "biomcp.trial-page/20",
       "type": "string"
     },
     "sources": {

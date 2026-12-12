@@ -218,7 +218,7 @@
       "properties": {
         "hgnc_id": {
           "$ref": "#/$defs/Reply_HgncId",
-          "description": "HGNC identifier."
+          "description": "Stable identifier assigned by HGNC in HGNC:number form."
         },
         "location": {
           "anyOf": [
@@ -265,18 +265,35 @@
           "description": "Gene name."
         },
         "status": {
-          "$ref": "#/$defs/Reply_GeneStatus",
-          "description": "HGNC record status."
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_GeneStatus"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "HGNC record status, absent if HGNC gave one outside the listed statuses."
         },
         "symbol": {
           "$ref": "#/$defs/Reply_GeneSymbol",
           "description": "Source-preserved symbol."
+        },
+        "unlisted_status": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_Text"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "HGNC record status outside the listed statuses, kept as HGNC spells it while status\nstays empty."
         }
       },
       "required": [
         "hgnc_id",
-        "symbol",
-        "status"
+        "symbol"
       ],
       "type": "object"
     },
@@ -1295,7 +1312,7 @@
       "type": "string"
     }
   },
-  "$id": "biomcp.gene-page/9",
+  "$id": "biomcp.gene-page/10",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "description": "One versioned command response; schema identity comes only from its body type.\nJSON readers ignore unknown fields and unknown growable enum values within a major.",
   "properties": {
@@ -1372,7 +1389,7 @@
       "description": "Answer when available."
     },
     "schema": {
-      "const": "biomcp.gene-page/9",
+      "const": "biomcp.gene-page/10",
       "type": "string"
     },
     "sources": {

@@ -136,9 +136,6 @@ pub fn in_band(leg: &Leg<'_>, prefix: &str) -> Result<Mapped<Vec<GeneHeader>>, R
         .value
         .into_iter()
         .map(|gene| GeneHeader {
-            hgnc_id: gene.hgnc_id,
-            symbol: gene.symbol,
-            locus_group: gene.locus_group,
             r#match: gene
                 .location
                 .as_ref()
@@ -147,9 +144,7 @@ pub fn in_band(leg: &Leg<'_>, prefix: &str) -> Result<Mapped<Vec<GeneHeader>>, R
                     kind: MatchKind::Band,
                     text,
                 }),
-            location: gene.location,
-            status: gene.status,
-            name: gene.name,
+            gene: gene.into(),
         })
         .collect();
     Ok(Mapped {

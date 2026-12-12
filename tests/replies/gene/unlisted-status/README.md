@@ -1,0 +1,1 @@
+Authored HGNC files, shaped like the withdrawn-symbol recordings. Every identifier, symbol, name and the status "Synthetic Later Status" are synthetic; they stand for a status HGNC adds after this release. Each file also holds records with listed statuses; the complete set has one Approved and one Entry Withdrawn record.

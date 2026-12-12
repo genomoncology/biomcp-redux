@@ -1,5 +1,5 @@
 {
-  "schema": "biomcp.gene-page/9",
+  "schema": "biomcp.gene-page/10",
   "status": "complete",
   "symbol": "BRAF"
 }

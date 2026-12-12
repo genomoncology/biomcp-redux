@@ -81,7 +81,7 @@ pub(super) fn resolve<'a>(
         }
         GeneResolution::Ambiguous { candidates } => {
             for candidate in candidates.iter().take(5) {
-                let checked = query.with_gene(GeneInput::HgncId(candidate.hgnc_id));
+                let checked = query.with_gene(GeneInput::HgncId(candidate.gene.hgnc_id));
                 out.next.push(crate::next::Step::run(
                     StepKind::Disambiguate,
                     &super::next::search_sources(&checked),

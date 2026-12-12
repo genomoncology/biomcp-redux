@@ -66,11 +66,11 @@ pub struct GenePage {
     pub regions: Box<[ClinGenRegion]>,
 }
 impl ResponseBody for GeneCards {
-    const SCHEMA: &'static str = "biomcp.gene-cards/14";
+    const SCHEMA: &'static str = "biomcp.gene-cards/15";
     type Query = GeneGet;
 }
 impl ResponseBody for GenePage {
-    const SCHEMA: &'static str = "biomcp.gene-page/9";
+    const SCHEMA: &'static str = "biomcp.gene-page/10";
     type Query = GeneSearch;
 }
 /// Explicit source synchronization selector.

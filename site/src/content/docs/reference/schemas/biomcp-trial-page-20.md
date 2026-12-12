@@ -1,18 +1,18 @@
 ---
-title: Reply of biomcp search trial (biomcp.trial-page/19)
+title: Reply of biomcp search trial (biomcp.trial-page/20)
 description: "The JSON reply BioMCP 1.0.0 prints for biomcp search trial: the
-  fields of schema biomcp.trial-page/19."
-goal: "Parse the biomcp.trial-page/19 reply: see what each field means."
+  fields of schema biomcp.trial-page/20."
+goal: "Parse the biomcp.trial-page/20 reply: see what each field means."
 reader: A developer or agent parsing BioMCP JSON
 sidebar:
-  label: biomcp.trial-page/19
+  label: biomcp.trial-page/20
 kind: reference
-verified: 2026-12-11
+verified: 2026-12-12
 ---
 
-BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp search trial`](/reference/commands/search-trial/) replies with `schema` set to `biomcp.trial-page/19`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
+BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp search trial`](/reference/commands/search-trial/) replies with `schema` set to `biomcp.trial-page/20`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
 
-`biomcp schema biomcp.trial-page/19` prints the full JSON Schema.
+`biomcp schema biomcp.trial-page/20` prints the full JSON Schema.
 
 ## Fields
 

@@ -75,14 +75,17 @@ fn gene_page(
     headers.retain(|(_, header)| {
         query
             .locus_group()
-            .is_none_or(|group| header.locus_group == Some(group))
+            .is_none_or(|group| header.gene.locus_group == Some(group))
     });
     // Stable sort preserves published row order inside each rank and locus group.
     headers.sort_by_key(|(rank, header)| {
-        (*rank, header.locus_group != Some(LocusGroup::ProteinCoding))
+        (
+            *rank,
+            header.gene.locus_group != Some(LocusGroup::ProteinCoding),
+        )
     });
     let mut seen = std::collections::BTreeSet::new();
-    headers.retain(|(_, header)| seen.insert(header.hgnc_id));
+    headers.retain(|(_, header)| seen.insert(header.gene.hgnc_id));
     let total = headers.len() as u64;
     let items: Vec<_> = headers
         .into_iter()
@@ -233,12 +236,7 @@ fn header(gene: Gene, kind: Option<MatchKind>, text: &Text) -> GeneHeader {
         })
     });
     GeneHeader {
-        hgnc_id: gene.hgnc_id,
-        symbol: gene.symbol,
-        locus_group: gene.locus_group,
-        location: gene.location,
-        status: gene.status,
-        name: gene.name,
+        gene: gene.into(),
         r#match: matched,
     }
 }

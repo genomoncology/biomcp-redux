@@ -95,7 +95,7 @@ pub(crate) fn get(
     for item in items {
         let candidates: Vec<_> = match &item.answer {
             Some(GeneResolution::Ambiguous { candidates }) => {
-                candidates.iter().map(|row| row.hgnc_id).collect()
+                candidates.iter().map(|row| row.gene.hgnc_id).collect()
             }
             Some(GeneResolution::AmbiguousWithdrawn { candidates }) => {
                 candidates.iter().map(|row| row.hgnc_id).collect()
@@ -260,7 +260,7 @@ pub(crate) fn search(
         ));
     }
     if let Some(header) = items.first()
-        && let Some(step) = get_id(header.hgnc_id, problems)
+        && let Some(step) = get_id(header.gene.hgnc_id, problems)
     {
         steps.push(step);
     }

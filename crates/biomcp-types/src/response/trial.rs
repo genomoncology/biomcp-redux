@@ -54,7 +54,7 @@ pub struct TrialSiteCount {
     pub trials: u64,
 }
 impl super::ResponseBody for TrialPage {
-    const SCHEMA: &'static str = "biomcp.trial-page/19";
+    const SCHEMA: &'static str = "biomcp.trial-page/20";
     type Query = crate::TrialSearch;
 }
 

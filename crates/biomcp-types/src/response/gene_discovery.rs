@@ -1,7 +1,5 @@
 pub use biodata::WithdrawnGene;
-use biodata::{
-    Gene, GeneLocation, GeneStatus, GeneSymbol, HgncId, HgncStatus, LocusGroup, MatchKind, Text,
-};
+use biodata::{Gene, GeneSearchRow, GeneSymbol, HgncId, MatchKind, Text};
 use serde::{Deserialize, Serialize};
 /// A source-stated match, preserving the text that matched.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -16,21 +14,9 @@ pub struct Match {
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 pub struct GeneHeader {
-    /// HGNC identifier.
-    pub hgnc_id: HgncId,
-    /// Source-preserved symbol.
-    pub symbol: GeneSymbol,
-    /// HGNC locus group.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub locus_group: Option<LocusGroup>,
-    /// Source-stated location, including unparsed publisher text.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub location: Option<GeneLocation>,
-    /// HGNC record status.
-    pub status: GeneStatus,
-    /// Gene name.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub name: Option<Text>,
+    /// HGNC's values for the row, as BioData states them.
+    #[serde(flatten)]
+    pub gene: GeneSearchRow,
     /// Match information when this header answers an input.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub r#match: Option<Match>,
@@ -74,17 +60,11 @@ pub enum GeneResolution {
         /// Candidate withdrawn records in HGNC identifier order.
         candidates: Box<[WithdrawnGene]>,
     },
-    /// The original withdrawn identity and stated successors.
+    /// The original withdrawn identity, its stated HGNC status and stated successors.
     Withdrawn {
-        /// Original HGNC identifier.
-        hgnc_id: HgncId,
-        /// Original symbol.
-        symbol: GeneSymbol,
-        /// Stated HGNC withdrawn-file status.
-        hgnc_status: HgncStatus,
-        /// All stated merge destinations.
-        #[serde(default, skip_serializing_if = "<[_]>::is_empty")]
-        merged_into: Box<[HgncId]>,
+        /// HGNC's withdrawn record, as BioData states it.
+        #[serde(flatten)]
+        record: WithdrawnGene,
     },
     /// No source identity matched.
     NotFound {},

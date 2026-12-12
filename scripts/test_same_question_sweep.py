@@ -17,13 +17,13 @@ def gene(*symbols, resolution='resolved'):
     else:
         answer = {'resolution': resolution,
                   'candidates': [{'gene': {'hgnc_id': symbol}} for symbol in symbols]}
-    return {'schema': 'biomcp.gene-cards/14', 'status': 'complete', 'query': {'input': ['X']},
+    return {'schema': 'biomcp.gene-cards/15', 'status': 'complete', 'query': {'input': ['X']},
             'result': {'items': [{'input': 'X', 'status': 'complete', 'answer': answer}]}}
 
 
 def page(total):
     """A search page reply in the shape `search trial --count-only` prints."""
-    return {'schema': 'biomcp.trial-page/19', 'status': 'complete', 'page': {'total': total},
+    return {'schema': 'biomcp.trial-page/20', 'status': 'complete', 'page': {'total': total},
             'result': {'items': []}}
 
 

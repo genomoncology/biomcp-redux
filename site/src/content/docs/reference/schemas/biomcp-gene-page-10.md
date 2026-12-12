@@ -1,18 +1,18 @@
 ---
-title: Reply of biomcp search gene (biomcp.gene-page/9)
+title: Reply of biomcp search gene (biomcp.gene-page/10)
 description: "The JSON reply BioMCP 1.0.0 prints for biomcp search gene: the
-  fields of schema biomcp.gene-page/9."
-goal: "Parse the biomcp.gene-page/9 reply: see what each field means."
+  fields of schema biomcp.gene-page/10."
+goal: "Parse the biomcp.gene-page/10 reply: see what each field means."
 reader: A developer or agent parsing BioMCP JSON
 sidebar:
-  label: biomcp.gene-page/9
+  label: biomcp.gene-page/10
 kind: reference
-verified: 2026-12-10
+verified: 2026-12-12
 ---
 
-BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp search gene`](/reference/commands/search-gene/) replies with `schema` set to `biomcp.gene-page/9`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
+BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp search gene`](/reference/commands/search-gene/) replies with `schema` set to `biomcp.gene-page/10`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
 
-`biomcp schema biomcp.gene-page/9` prints the full JSON Schema.
+`biomcp schema biomcp.gene-page/10` prints the full JSON Schema.
 
 ## Fields
 

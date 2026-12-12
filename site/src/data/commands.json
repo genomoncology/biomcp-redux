@@ -432,7 +432,7 @@
     "route": "/reference/commands/get-gene/",
     "description": "Reads one to twenty human genes, in the order you give, and optionally sections such as constraint or expression.",
     "schemas": [
-      "biomcp.gene-cards/14"
+      "biomcp.gene-cards/15"
     ]
   },
   {
@@ -441,7 +441,7 @@
     "route": "/reference/commands/search-gene/",
     "description": "Finds human genes by text, by cytoband, or both.",
     "schemas": [
-      "biomcp.gene-page/9"
+      "biomcp.gene-page/10"
     ]
   },
   {
@@ -533,7 +533,7 @@
     "description": "Finds clinical trials with the filters the selected registry supports.",
     "schemas": [
       "biomcp.nci-trial-page/16",
-      "biomcp.trial-page/19"
+      "biomcp.trial-page/20"
     ]
   },
   {
@@ -801,7 +801,7 @@
       "biomcp.drug-safety-signal-page/1",
       "biomcp.drug-who-page/6",
       "biomcp.drug-withdrawal-page/1",
-      "biomcp.gene-page/9",
+      "biomcp.gene-page/10",
       "biomcp.grant-page/1",
       "biomcp.gwas-page/9",
       "biomcp.gwas-study-page/2",
@@ -814,7 +814,7 @@
       "biomcp.phenotype-search/6",
       "biomcp.protein-page/6",
       "biomcp.study-page/6",
-      "biomcp.trial-page/19",
+      "biomcp.trial-page/20",
       "biomcp.vaers-summary/6",
       "biomcp.variant-page/18"
     ]
@@ -877,7 +877,7 @@
       "biomcp.drug-targets/9",
       "biomcp.drug-who-card/4",
       "biomcp.drug-xrefs/6",
-      "biomcp.gene-cards/14",
+      "biomcp.gene-cards/15",
       "biomcp.gwas-ancestries/6",
       "biomcp.gwas-association/7",
       "biomcp.gwas-loci/5",

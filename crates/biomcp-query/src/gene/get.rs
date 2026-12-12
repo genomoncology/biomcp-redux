@@ -329,12 +329,7 @@ impl Synonyms<'_> {
                 candidates: genes
                     .iter()
                     .map(|(gene, matched)| biomcp_types::GeneHeader {
-                        hgnc_id: gene.hgnc_id,
-                        symbol: gene.symbol.clone(),
-                        locus_group: gene.locus_group,
-                        location: gene.location.clone(),
-                        status: gene.status,
-                        name: gene.name.clone(),
+                        gene: gene.into(),
                         r#match: Some(matched.clone()),
                     })
                     .collect(),

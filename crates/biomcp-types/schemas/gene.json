@@ -311,7 +311,7 @@
       "type": "string"
     }
   },
-  "$id": "biodata.gene/7",
+  "$id": "biodata.gene/8",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "description": "Human gene identity and whole source annotations, independent of response cards.",
   "properties": {
@@ -421,8 +421,15 @@
       "type": "array"
     },
     "status": {
-      "$ref": "#/$defs/GeneStatus",
-      "description": "HGNC record status."
+      "anyOf": [
+        {
+          "$ref": "#/$defs/GeneStatus"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "HGNC record status, absent if HGNC gave one outside the listed statuses."
     },
     "summary": {
       "anyOf": [
@@ -445,12 +452,22 @@
         "$ref": "#/$defs/UniProtAcc"
       },
       "type": "array"
+    },
+    "unlisted_status": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Text"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "HGNC record status outside the listed statuses, kept as HGNC spells it while status\nstays empty."
     }
   },
   "required": [
     "hgnc_id",
-    "symbol",
-    "status"
+    "symbol"
   ],
   "title": "Gene",
   "type": "object"

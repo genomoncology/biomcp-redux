@@ -105,12 +105,7 @@ fn withdrawn(
     rows.dedup();
     Ok(match rows.pop() {
         None => GeneResolution::NotFound {},
-        Some(row) if rows.is_empty() => GeneResolution::Withdrawn {
-            hgnc_id: row.hgnc_id,
-            symbol: row.symbol,
-            hgnc_status: row.hgnc_status,
-            merged_into: row.merged_into,
-        },
+        Some(record) if rows.is_empty() => GeneResolution::Withdrawn { record },
         Some(last) => {
             rows.push(last);
             GeneResolution::AmbiguousWithdrawn {
@@ -198,12 +193,7 @@ fn resolved(candidates: Vec<(Gene, Match)>) -> GeneResolution {
         candidates: values
             .into_iter()
             .map(|(gene, matched)| GeneHeader {
-                hgnc_id: gene.hgnc_id,
-                symbol: gene.symbol,
-                locus_group: gene.locus_group,
-                location: gene.location,
-                status: gene.status,
-                name: gene.name,
+                gene: gene.into(),
                 r#match: Some(matched),
             })
             .collect(),
@@ -227,7 +217,7 @@ pub(crate) fn named_genes(
             for candidate in candidates.iter() {
                 let rows = hgnc::lookup(
                     leg,
-                    Find::Exact(KeyKind::Id, &candidate.hgnc_id.to_string()),
+                    Find::Exact(KeyKind::Id, &candidate.gene.hgnc_id.to_string()),
                 )?;
                 append_problems(&mut problems, rows.problems);
                 if let (Some(gene), Some(matched)) =

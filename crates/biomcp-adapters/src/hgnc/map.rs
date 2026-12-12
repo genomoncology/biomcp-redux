@@ -3,7 +3,7 @@ use super::{
     raw,
 };
 use crate::Mapped;
-use biodata::{Gene, GeneStatus, GeneSymbol};
+use biodata::{Gene, GeneSymbol};
 
 pub(super) fn genes(rows: Vec<raw::Gene>) -> Mapped<Vec<Gene>> {
     let mut problems = Vec::new();
@@ -51,12 +51,9 @@ fn gene(row: raw::Gene, f: &mut Fields) -> Option<Gene> {
         .as_deref()
         .filter(|v| !v.is_empty())
         .and_then(|group| f.required("locus_group", fields::group(group)));
-    let status = f.required(
-        "status",
-        (raw::cell(row.status.as_deref()) == "Approved").then_some(GeneStatus::Approved),
-    );
+    let status = f.status(raw::cell(row.status.as_deref()));
     // All required fields are checked before dropping a record.
-    let (hgnc_id, symbol, status) = (id?, symbol?, status?);
+    let (hgnc_id, symbol, (status, unlisted_status)) = (id?, symbol?, status?);
     let locus_type = if raw::cell(row.locus_type.as_deref()).is_empty() {
         None
     } else {
@@ -79,6 +76,7 @@ fn gene(row: raw::Gene, f: &mut Fields) -> Option<Gene> {
         name,
         locus_group,
         status,
+        unlisted_status,
         locus_type,
         mane: mane_select.into_iter().collect(),
         location: (!raw::cell(row.location.as_deref()).is_empty())

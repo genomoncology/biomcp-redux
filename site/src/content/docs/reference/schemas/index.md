@@ -7,7 +7,7 @@ kind: reference
 verified: 2026-12-12
 ---
 
-BioMCP 1.0.0 prints one JSON object, the reply, for each command. Its `schema` field names the reply schema, such as `biomcp.gene-cards/14`, so code that parses replies can pick the right fields. Each schema below has a page with its fields. The fields every reply shares are on [reply envelope and shared types](/reference/schemas/types/). `biomcp schema ID` prints one schema as JSON Schema.
+BioMCP 1.0.0 prints one JSON object, the reply, for each command. Its `schema` field names the reply schema, such as `biomcp.gene-cards/15`, so code that parses replies can pick the right fields. Each schema below has a page with its fields. The fields every reply shares are on [reply envelope and shared types](/reference/schemas/types/). `biomcp schema ID` prints one schema as JSON Schema.
 
 | Schema | Returned by |
 | --- | --- |
@@ -90,8 +90,8 @@ BioMCP 1.0.0 prints one JSON object, the reply, for each command. Its `schema` f
 | [`biomcp.drug-withdrawal-page/1`](/reference/schemas/biomcp-drug-withdrawal-page-1/) | [`search drug`](/reference/commands/search-drug/) |
 | [`biomcp.drug-xrefs/6`](/reference/schemas/biomcp-drug-xrefs-6/) | [`get drug`](/reference/commands/get-drug/) |
 | [`biomcp.error/5`](/reference/schemas/biomcp-error-5/) | Any command on a usage or local error |
-| [`biomcp.gene-cards/14`](/reference/schemas/biomcp-gene-cards-14/) | [`get gene`](/reference/commands/get-gene/) |
-| [`biomcp.gene-page/9`](/reference/schemas/biomcp-gene-page-9/) | [`search gene`](/reference/commands/search-gene/) |
+| [`biomcp.gene-cards/15`](/reference/schemas/biomcp-gene-cards-15/) | [`get gene`](/reference/commands/get-gene/) |
+| [`biomcp.gene-page/10`](/reference/schemas/biomcp-gene-page-10/) | [`search gene`](/reference/commands/search-gene/) |
 | [`biomcp.grant-page/1`](/reference/schemas/biomcp-grant-page-1/) | [`search grant`](/reference/commands/search-grant/) |
 | [`biomcp.gwas-ancestries/6`](/reference/schemas/biomcp-gwas-ancestries-6/) | [`get gwas`](/reference/commands/get-gwas/) |
 | [`biomcp.gwas-association/7`](/reference/schemas/biomcp-gwas-association-7/) | [`get gwas`](/reference/commands/get-gwas/) |
@@ -156,7 +156,7 @@ BioMCP 1.0.0 prints one JSON object, the reply, for each command. Its `schema` f
 | [`biomcp.trial-cards/15`](/reference/schemas/biomcp-trial-cards-15/) | [`get trial`](/reference/commands/get-trial/) |
 | [`biomcp.trial-document-text/1`](/reference/schemas/biomcp-trial-document-text-1/) | [`trial document`](/reference/commands/trial-document/) |
 | [`biomcp.trial-document/8`](/reference/schemas/biomcp-trial-document-8/) | [`trial document`](/reference/commands/trial-document/) |
-| [`biomcp.trial-page/19`](/reference/schemas/biomcp-trial-page-19/) | [`search trial`](/reference/commands/search-trial/) |
+| [`biomcp.trial-page/20`](/reference/schemas/biomcp-trial-page-20/) | [`search trial`](/reference/commands/search-trial/) |
 | [`biomcp.vaers-summary/6`](/reference/schemas/biomcp-vaers-summary-6/) | [`search adverse-event`](/reference/commands/search-adverse-event/) |
 | [`biomcp.variant-assertions/10`](/reference/schemas/biomcp-variant-assertions-10/) | [`variant assertions`](/reference/commands/variant-assertions/) |
 | [`biomcp.variant-card/17`](/reference/schemas/biomcp-variant-card-17/) | [`get variant`](/reference/commands/get-variant/) |

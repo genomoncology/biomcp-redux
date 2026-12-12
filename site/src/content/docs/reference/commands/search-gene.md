@@ -7,7 +7,7 @@ reader: A BioMCP user or agent checking one command
 sidebar:
   label: search gene
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-12
 ---
 
 Search human genes by name, identifier or cytoband, and ClinGen dosage regions by cytoband or GRCh38 interval. Sources: clingen, hgnc.
@@ -45,7 +45,7 @@ biomcp search gene p16
 
 ## Reply
 
-The reply is one JSON object. Its schema is [`biomcp.gene-page/9`](/reference/schemas/biomcp-gene-page-9/), whose page lists its fields.
+The reply is one JSON object. Its schema is [`biomcp.gene-page/10`](/reference/schemas/biomcp-gene-page-10/), whose page lists its fields.
 
 ## Next
 

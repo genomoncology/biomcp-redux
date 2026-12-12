@@ -963,8 +963,7 @@ crates/biomcp-types/src/response/gene/clinvar.rs::ClinVarReviewCounts.practice_g
 crates/biomcp-types/src/response/gene/clinvar.rs::ClinVarReviewCounts.single_submitter | a count BioMCP computes from its own ClinVar searches
 crates/biomcp-types/src/response/gene/gencc.rs::GenccGene | section-holder | seeded: reply card, page, section or computed aggregate
 crates/biomcp-types/src/response/gene/pathways.rs::Capped | section-holder | seeded: reply card, page, section or computed aggregate
-crates/biomcp-types/src/response/gene_discovery.rs::GeneHeader | section-holder | a search row: five BioData gene values, the gene name and BioMCP's match
-crates/biomcp-types/src/response/gene_discovery.rs::GeneHeader.name | biodata::Gene's name copied onto a search row, which projects Gene to fit the row budget
+crates/biomcp-types/src/response/gene_discovery.rs::GeneHeader | section-holder | a search row: holds biodata::GeneSearchRow flattened, with BioMCP's match
 crates/biomcp-types/src/response/gene_discovery.rs::GeneIdentity | name-resolution | a trace of how BioMCP resolved a name
 crates/biomcp-types/src/response/gene_discovery.rs::GeneResolution | name-resolution | a trace of how BioMCP resolved a name
 crates/biomcp-types/src/response/gene_discovery.rs::Match | name-resolution | a trace of how BioMCP resolved a name

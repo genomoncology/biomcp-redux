@@ -1,6 +1,6 @@
 use crate::mapped::push_problem;
 use crate::mapped::record as record_text;
-use biodata::{HgncId, LocusGroup, LocusType, Mane};
+use biodata::{GeneStatus, HgncId, LocusGroup, LocusType, Mane, Text};
 
 use biomcp_types::{Problem, Source};
 use std::str::FromStr;
@@ -26,6 +26,18 @@ impl Fields {
             return None;
         }
         self.required(field, value.parse().ok())
+    }
+    /// HGNC's record status: a listed one, or a status outside the list kept as HGNC spells it.
+    /// An empty or unreadable status is a problem that refuses the record.
+    pub(super) fn status(&mut self, value: &str) -> Option<(Option<GeneStatus>, Option<Text>)> {
+        match value {
+            "Approved" => Some((Some(GeneStatus::Approved), None)),
+            "Entry Withdrawn" => Some((Some(GeneStatus::Withdrawn), None)),
+            "" => self.required("status", None),
+            other => self
+                .optional("status", other)
+                .map(|text| (None, Some(text))),
+        }
     }
     pub(super) fn list<T: FromStr>(&mut self, field: &str, value: &str) -> Box<[T]> {
         super::raw::parts(value)

@@ -1,0 +1,42 @@
+feature: gene-identity
+story: An HGNC status BioMCP does not list is kept as HGNC spells it, on a gene and on a withdrawn record, instead of refusing the record; a listed status, including HGNC's Entry Withdrawn, reads as before.
+live_check: Synthetic HGNC files; no public record has the synthetic status.
+replay: gene/unlisted-status
+config: {mcp_tool_mode: typed}
+steps:
+  - run: [search, gene, ZZUNLISTEDX]
+    expect:
+      /status: complete
+      /page/total: 1
+      /result/items/0/hgnc_id: 'HGNC:990010'
+      /result/items/0/unlisted_status: Synthetic Later Status
+      /result/items/0: {omits: [status]}
+  - run: [search, gene, ZZLISTEDX]
+    expect:
+      /status: complete
+      /result/items/0/status: approved
+      /result/items/0: {omits: [unlisted_status]}
+  - run: [search, gene, ZZENTRYWDX]
+    expect:
+      /status: complete
+      /result/items/0/hgnc_id: 'HGNC:990014'
+      /result/items/0/status: withdrawn
+      /result/items/0: {omits: [unlisted_status]}
+  - run: [get, gene, ZZWITHDRAWNY]
+    expect: &withdrawn
+      /status: complete
+      /result/items/0/answer/resolution: withdrawn
+      /result/items/0/answer/hgnc_id: 'HGNC:990011'
+      /result/items/0/answer/unlisted_hgnc_status: Synthetic Later Status
+      /result/items/0/answer: {omits: [hgnc_status]}
+  - mcp_call:
+      name: gene
+      arguments:
+        action: get
+        get: {id: ZZWITHDRAWNY}
+    expect: *withdrawn
+  - run: [get, gene, ZZWITHDRAWNZ]
+    expect:
+      /status: complete
+      /result/items/0/answer/hgnc_status: entry_withdrawn
+      /result/items/0/answer: {omits: [unlisted_hgnc_status]}

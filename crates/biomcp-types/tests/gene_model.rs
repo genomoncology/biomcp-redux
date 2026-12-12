@@ -15,12 +15,15 @@ fn round_trip<T: Serialize + DeserializeOwned + PartialEq + Debug>(value: &T) ->
 }
 fn header() -> Result<GeneHeader, Error> {
     Ok(GeneHeader {
-        hgnc_id: HgncId::new(1097).map_err(|_| Error::HgncIdInvalid)?,
-        symbol: GeneSymbol::new("BRAF")?,
-        name: Some(Text::new("BRAF name")?),
-        locus_group: Some(LocusGroup::ProteinCoding),
-        location: None,
-        status: GeneStatus::Approved,
+        gene: GeneSearchRow {
+            hgnc_id: HgncId::new(1097).map_err(|_| Error::HgncIdInvalid)?,
+            symbol: GeneSymbol::new("BRAF")?,
+            name: Some(Text::new("BRAF name")?),
+            locus_group: Some(LocusGroup::ProteinCoding),
+            location: None,
+            status: Some(GeneStatus::Approved),
+            unlisted_status: None,
+        },
         r#match: None,
     })
 }
@@ -31,7 +34,8 @@ fn gene() -> Result<Gene, Error> {
         entrez_id: None,
         ensembl_id: None,
         name: Some(Text::new("BRAF name")?),
-        status: GeneStatus::Approved,
+        status: Some(GeneStatus::Approved),
+        unlisted_status: None,
         locus_group: Some(LocusGroup::ProteinCoding),
         locus_type: None,
         location: None,
@@ -89,10 +93,13 @@ fn gene_resolutions_preserve_every_candidate_and_withdrawn_identity() -> Check {
             candidates: vec![header()?, header()?].into_boxed_slice(),
         },
         GeneResolution::Withdrawn {
-            hgnc_id: HgncId::new(18617)?,
-            symbol: GeneSymbol::new("BRCA3")?,
-            hgnc_status: HgncStatus::EntryWithdrawn,
-            merged_into: vec![HgncId::new(1)?, HgncId::new(2)?].into_boxed_slice(),
+            record: WithdrawnGene {
+                hgnc_id: HgncId::new(18617)?,
+                symbol: GeneSymbol::new("BRCA3")?,
+                hgnc_status: Some(HgncStatus::EntryWithdrawn),
+                unlisted_hgnc_status: None,
+                merged_into: vec![HgncId::new(1)?, HgncId::new(2)?].into_boxed_slice(),
+            },
         },
         GeneResolution::NotFound {},
     ] {

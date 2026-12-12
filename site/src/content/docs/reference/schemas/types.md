@@ -7,7 +7,7 @@ reader: A developer or agent parsing BioMCP JSON
 sidebar:
   label: Shared types
 kind: reference
-verified: 2026-12-11
+verified: 2026-12-12
 ---
 
 BioMCP 1.0.0 prints one JSON object, the reply, for each command. Every reply has the same outer fields, the **[envelope](/reference/schemas/types/)**: `schema`, `status`, `query`, `result`, `sources` and `next`. This page defines those fields and every type that more than one reply uses. Each [reply schema](/reference/schemas/) page shows a real reply and the types only that reply has.
@@ -2560,10 +2560,11 @@ Human gene identity and whole source annotations, independent of response cards.
 | `omim` | list of [Reply_OmimId](#reply_omimid) | All stated OMIM identifiers. Optional. |
 | `previous_symbols` | list of [Reply_GeneSymbol](#reply_genesymbol) | All stated previous symbols. Optional. |
 | `spans` | list of [Reply_GenomicInterval](#reply_genomicinterval) | Source intervals with explicit assembly and counting rule. Optional. |
-| `status` | [Reply_GeneStatus](#reply_genestatus) | HGNC record status. |
+| `status` | [Reply_GeneStatus](#reply_genestatus) or null | HGNC record status, absent if HGNC gave one outside the listed statuses. Optional. |
 | `summary` | [Reply_Summary](#reply_summary) or null | Whole attributed summary, if stated. Optional. |
 | `symbol` | [Reply_GeneSymbol](#reply_genesymbol) | Source-preserved symbol. |
 | `uniprot` | list of [Reply_UniProtAcc](#reply_uniprotacc) | All stated UniProt base accessions. Optional. |
+| `unlisted_status` | [Reply_Text](#reply_text) or null | HGNC record status outside the listed statuses, kept as HGNC spells it while status<br />stays empty. Optional. |
 
 ### Reply_GeneHeader
 
@@ -2571,13 +2572,14 @@ Enough gene identity to choose a search result.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `hgnc_id` | [Reply_HgncId](#reply_hgncid) | HGNC identifier. |
+| `hgnc_id` | [Reply_HgncId](#reply_hgncid) | Stable identifier assigned by HGNC in HGNC:number form. |
 | `location` | [Reply_GeneLocation](#reply_genelocation) or null | Source-stated location, including unparsed publisher text. Optional. |
 | `locus_group` | [Reply_LocusGroup](#reply_locusgroup) or null | HGNC locus group. Optional. |
 | `match` | [Reply_Match](#reply_match) or null | Match information when this header answers an input. Optional. |
 | `name` | [Reply_Text](#reply_text) or null | Gene name. Optional. |
-| `status` | [Reply_GeneStatus](#reply_genestatus) | HGNC record status. |
+| `status` | [Reply_GeneStatus](#reply_genestatus) or null | HGNC record status, absent if HGNC gave one outside the listed statuses. Optional. |
 | `symbol` | [Reply_GeneSymbol](#reply_genesymbol) | Source-preserved symbol. |
+| `unlisted_status` | [Reply_Text](#reply_text) or null | HGNC record status outside the listed statuses, kept as HGNC spells it while status<br />stays empty. Optional. |
 
 ### Reply_GeneIdentity
 
@@ -2625,7 +2627,7 @@ One of these forms:
 - `resolution` is `"resolved-identity"`: One resolved identity in a section-only read. Fields: `gene` ([Reply_GeneIdentity](#reply_geneidentity)), `match` ([Reply_Match](#reply_match)).
 - `resolution` is `"ambiguous"`: Every candidate, with no silent selection. Fields: `candidates` (list of [Reply_GeneHeader](#reply_geneheader), optional).
 - `resolution` is `"ambiguous-withdrawn"`: Several withdrawn records share the requested symbol. Fields: `candidates` (list of [Reply_WithdrawnGene](#reply_withdrawngene)).
-- `resolution` is `"withdrawn"`: The original withdrawn identity and stated successors. Fields: `hgnc_id` ([Reply_HgncId](#reply_hgncid)), `hgnc_status` ([Reply_HgncStatus](#reply_hgncstatus)), `merged_into` (list of [Reply_HgncId](#reply_hgncid), optional), `symbol` ([Reply_GeneSymbol](#reply_genesymbol)).
+- `resolution` is `"withdrawn"`: The original withdrawn identity, its stated HGNC status and stated successors. Fields: `hgnc_id` ([Reply_HgncId](#reply_hgncid)), `hgnc_status` ([Reply_HgncStatus](#reply_hgncstatus) or null, optional), `merged_into` (list of [Reply_HgncId](#reply_hgncid), optional), `symbol` ([Reply_GeneSymbol](#reply_genesymbol)), `unlisted_hgnc_status` ([Reply_Text](#reply_text) or null, optional).
 - `resolution` is `"not-found"`: No source identity matched.
 
 ### Reply_GeneStatus
@@ -5811,9 +5813,10 @@ One withdrawn HGNC record and the records HGNC says it was merged into.
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `hgnc_id` | [Reply_HgncId](#reply_hgncid) | HGNC identifier the withdrawn record had. |
-| `hgnc_status` | [Reply_HgncStatus](#reply_hgncstatus) | Status HGNC's withdrawn file gives the record. |
+| `hgnc_status` | [Reply_HgncStatus](#reply_hgncstatus) or null | Status HGNC's withdrawn file gives the record, absent if HGNC gave one outside the<br />listed statuses. Optional. |
 | `merged_into` | list of [Reply_HgncId](#reply_hgncid) | Every HGNC record the withdrawn file names as a merge destination. Optional. |
 | `symbol` | [Reply_GeneSymbol](#reply_genesymbol) | Symbol the withdrawn record had. |
+| `unlisted_hgnc_status` | [Reply_Text](#reply_text) or null | Withdrawn-file status outside the listed statuses, kept as HGNC spells it while<br />hgnc_status stays empty. Optional. |
 
 ### Reply_WithheldArticleText
 
