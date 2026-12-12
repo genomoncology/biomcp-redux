@@ -897,14 +897,6 @@
       "reason": "This existing success or checked-selector branch retains its established failure or absence path in the owning function; it does not admit a source record by ignoring an identity error."
     },
     {
-      "path": "crates/biomcp-query/src/article/supplement/page.rs",
-      "site": "overview: name : Text : : new ( & s . name ) . ok ( )",
-      "maximum": 1,
-      "class": "legitimate_absence",
-      "owner": "article",
-      "reason": "The optional disclosure or projection parses an already checked identifier or bounded text. Its absence does not remove the independently retained source record or its existing source problems."
-    },
-    {
       "path": "crates/biomcp-query/src/article/text.rs",
       "site": "download: . with_query ( query . clone ( ) ) , ) ; let Ok ( selection ) = super : : protein_change : : Selection : : new",
       "maximum": 1,

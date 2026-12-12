@@ -18,9 +18,10 @@ pub struct Sheet {
     pub rows: Vec<biodata::SupplementSheetRow>,
 }
 impl Sheet {
-    /// The file's sheet, or none when its name is not readable text (an empty or control name).
-    fn stated(name: &str, drafts: Vec<Draft>) -> Option<Self> {
-        let name = biodata::Text::new(name).ok()?;
+    /// The file's sheet; control characters in its name become visible escapes, and a sheet
+    /// with an empty name makes the file a bad reply.
+    fn stated(name: &str, drafts: Vec<Draft>) -> Result<Self, Reason> {
+        let name = biodata::Text::from_source(name).map_err(|_| Reason::BadReply)?;
         let rows: Vec<_> = drafts
             .into_iter()
             .map(|draft| biodata::SupplementSheetRow {
@@ -34,7 +35,7 @@ impl Sheet {
             })
             .collect();
         let last = rows.last().map_or(0, |row| row.row);
-        Some(Self {
+        Ok(Self {
             sheet: biodata::SupplementSheet { name, rows: last },
             rows,
         })
@@ -78,7 +79,7 @@ pub fn read(
                     cells: vec![line.to_owned()],
                 });
             }
-            Ok(Sheet::stated("text", rows).into_iter().collect())
+            Ok(vec![Sheet::stated("text", rows)?])
         }
         _ => Err(Reason::Unsupported),
     }
@@ -114,5 +115,5 @@ fn delimited(
             cells: record.iter().map(str::to_owned).collect(),
         });
     }
-    Ok(Sheet::stated("text", rows).into_iter().collect())
+    Ok(vec![Sheet::stated("text", rows)?])
 }

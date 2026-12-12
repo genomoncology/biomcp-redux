@@ -68,7 +68,7 @@ pub(super) fn read(bytes: &[u8], end: &LocalDeadline) -> Result<Vec<Sheet>, Reas
             current.cells.resize(column, String::new());
             current.cells.push(value);
         }
-        sheets.extend(Sheet::stated(&name, rows));
+        sheets.push(Sheet::stated(&name, rows)?);
     }
     Ok(sheets)
 }
