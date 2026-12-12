@@ -117,14 +117,15 @@ fn workbook_sheets_without_a_clean_name_keep_their_rows() -> Result<(), Error> {
     let recorded = include_bytes!(
         "../../../tests/replies/article/supplements/synthetic-unnamed-sheet/pmc-oa/51c9ef213345bdbc7ed493ea19928bd900d5791413a6c5a65b60f2c50eac690f-0.bin"
     );
-    let mut archive = zip::ZipArchive::new(std::io::Cursor::new(&recorded[..]))?;
+    let mut archive = zip::ZipArchive::new(std::io::Cursor::new(recorded.as_slice()))?;
     let mut workbook = ZipWriter::new(std::io::Cursor::new(Vec::new()));
     let options = SimpleFileOptions::default().compression_method(zip::CompressionMethod::Stored);
     for index in 0..archive.len() {
         let mut entry = archive.by_index(index)?;
+        let name = entry.name()?.into_owned();
         let mut bytes = Vec::new();
         std::io::Read::read_to_end(&mut entry, &mut bytes)?;
-        if entry.name() == "xl/workbook.xml" {
+        if name == "xl/workbook.xml" {
             // Surrounding spaces and a bidi control in the second sheet's name.
             bytes = String::from_utf8(bytes)?
                 .replace(
@@ -133,7 +134,7 @@ fn workbook_sheets_without_a_clean_name_keep_their_rows() -> Result<(), Error> {
                 )
                 .into_bytes();
         }
-        workbook.start_file(entry.name(), options)?;
+        workbook.start_file(name, options)?;
         workbook.write_all(&bytes)?;
     }
     let bytes = workbook.finish()?.into_inner();
