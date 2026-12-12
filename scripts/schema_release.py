@@ -22,7 +22,8 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_BASELINE = ROOT / "release/schema-baseline.json"
-GENERATION_TEST = "checked_in_schemas_match_types"
+# The schema checks are the schemas module of the types crate's one test program (1454).
+GENERATION_TEST = "schemas::checked_in_schemas_match_types"
 BASE_REF = os.environ.get("SCHEMA_RELEASE_BASE", "origin/main")
 INPUTS = ("crates/biomcp-types/", "release/schema-", "scripts/schema_release.py", ".cargo/")
 WORKSPACE_FILES = ("Cargo.toml", "Cargo.lock", "rust-toolchain", "rust-toolchain.toml", "Makefile")
@@ -56,7 +57,7 @@ def changed():
 def run_schema_test(name, environment, nocapture=False):
     command = [
         "cargo", "test", "--locked", "-p", "biomcp-types", "--features", "schema",
-        "--test", "schemas", name, "--", "--exact",
+        "--test", "types", name, "--", "--exact",
     ]
     if nocapture:
         command.append("--nocapture")
@@ -135,7 +136,7 @@ def check(path):
             environment["BIOMCP_SCHEMA_REVIEWS"] = str(reviews.resolve())
         # Run both the release comparison and the default generation/drift check.
         environment.pop("UPDATE_SCHEMAS", None)
-        run_schema_test("generated_schemas_preserve_release_contracts", environment, nocapture=True)
+        run_schema_test("schemas::generated_schemas_preserve_release_contracts", environment, nocapture=True)
         run_schema_test(GENERATION_TEST, environment)
 
 

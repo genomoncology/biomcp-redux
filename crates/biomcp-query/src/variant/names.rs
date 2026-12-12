@@ -8,7 +8,7 @@ use biomcp_adapters::clinvar::{self, NameMatch};
 use biomcp_fetch::Deadline;
 use biomcp_types::{
     ReplyData, Request, Source, SourceNotice, Status, StepKind, VariantCard, VariantGet,
-    VariantInput, VariantResolution,
+    VariantHeader, VariantInput, VariantResolution,
 };
 
 /// Read a gene and name in another form through ClinVar's own names, under the gene HGNC names
@@ -63,7 +63,9 @@ fn get<'a>(
             &mut unbuilt,
         )
     {
-        if !settled {
+        if settled {
+            chosen(&mut exact, *id, &found.rows.value);
+        } else {
             offered(&mut exact);
         }
         return exact;
@@ -124,6 +126,34 @@ fn failed(
     ));
     status::item(&mut out, false, true, false);
     out
+}
+
+/// ClinVar's names settle the record, so that record is the answer whatever the allele lookup
+/// that follows does (1496). When MyVariant does not answer in time, the lookup reads the
+/// ClinVar record but leaves it unresolved; when no time is left for that either, the answer is
+/// ClinVar's own row for the name. The failed sources keep the reply partial.
+fn chosen(exact: &mut Outcome, id: biodata::ClinVarVariationId, named: &[VariantHeader]) {
+    let carries = |row: &VariantHeader| row.identity.ids.contains(&VariantId::ClinVarVariation(id));
+    let ReplyData::VariantCard {
+        body: Some(card), ..
+    } = &mut exact.body
+    else {
+        return;
+    };
+    let row = match (card.resolution, &*card.candidates) {
+        (VariantResolution::Unresolved, [one]) if carries(one) => None,
+        (VariantResolution::Unavailable, []) => match named.iter().find(|row| carries(row)) {
+            Some(row) => Some(row.clone()),
+            None => return,
+        },
+        _ => return,
+    };
+    if let Some(row) = row {
+        card.candidates = Box::new([row]);
+    }
+    card.resolution = VariantResolution::Resolved;
+    // Found, and partial only when a source failed or a field was dropped.
+    status::item(exact, true, false, false);
 }
 
 /// ClinVar's text finds one record but none of its names is this one: it is read so the reply

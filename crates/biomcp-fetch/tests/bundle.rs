@@ -12,7 +12,7 @@ const OFFLINE_WAIT: Duration = Duration::from_secs(1);
 const BUNDLE_READ_WAIT: Duration = Duration::from_secs(5);
 const CAPTURE_WAIT: Duration = Duration::from_secs(30);
 
-mod support;
+use crate::support;
 use biomcp_fetch::{
     Bundle, Fetch, FetchConfig, Find, Freshness, KeyKind, KeyUse, Keys, Quota, Rate, Row,
     RowFormat, ScheduledBundle, ScheduledRefresh, SourceKey,
@@ -80,7 +80,11 @@ fn nonpositive_declarations_do_not_start_refresh_work() {
     let environment = child_environment::new().unwrap();
     let output =
         child_environment::command(&std::env::current_exe().unwrap(), environment.path(), &[])
-            .args(["--exact", "nonpositive_declarations_child", "--nocapture"])
+            .args([
+                "--exact",
+                "bundle::nonpositive_declarations_child",
+                "--nocapture",
+            ])
             .env("NONPOSITIVE_CHILD", "1")
             .output()
             .unwrap();
@@ -279,7 +283,7 @@ impl Child {
         let mut command =
             child_environment::command(&std::env::current_exe().unwrap(), environment.path(), &[]);
         command
-            .args(["--exact", "bundle_sync_child", "--nocapture"])
+            .args(["--exact", "bundle::bundle_sync_child", "--nocapture"])
             .env("BUNDLE_PATH", path)
             .env("BUNDLE_BASE", base)
             .env("BUNDLE_EXPECTED", expected)
@@ -309,6 +313,8 @@ impl Child {
                     .read_to_string(&mut output)
                     .unwrap();
                 assert!(status.success(), "{output}");
+                // A filter that matches no test exits 0 (1454).
+                assert!(output.contains(" 1 passed"), "child ran no test: {output}");
                 break;
             }
             assert!(std::time::Instant::now() < end, "bundle child stalled");

@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 class SchemaRelease(unittest.TestCase):
     def test_generation_requires_one_named_passing_test(self):
-        name = "checked_in_schemas_match_types"
+        name = "schemas::checked_in_schemas_match_types"
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
             (root / "scripts").mkdir()
@@ -52,7 +52,7 @@ class SchemaRelease(unittest.TestCase):
             invocation = json.loads((root / "invocation.json").read_text())
             self.assertEqual(invocation, {
                 "args": ["test", "--locked", "-p", "biomcp-types", "--features", "schema",
-                         "--test", "schemas", name, "--", "--exact"],
+                         "--test", "types", name, "--", "--exact"],
                 "update": "1",
             })
 
@@ -91,7 +91,7 @@ class SchemaRelease(unittest.TestCase):
             environment = dict(os.environ, CARGO_TARGET_DIR=str(target))
             schema_test = [
                 "cargo", "test", "--locked", "-p", "biomcp-types", "--features", "schema",
-                "--test", "schemas", "checked_in_schemas_match_types", "--", "--exact",
+                "--test", "types", "schemas::checked_in_schemas_match_types", "--", "--exact",
             ]
             originals = {}
             try:
@@ -169,7 +169,8 @@ class SchemaRelease(unittest.TestCase):
             git("init", "-q", "-b", "main")
             git("config", "user.name", "Fixture"); git("config", "user.email", "fixture@example.invalid")
             commit("README.md")
-            compared = ["generated_schemas_preserve_release_contracts", "checked_in_schemas_match_types"]
+            compared = ["schemas::generated_schemas_preserve_release_contracts",
+                        "schemas::checked_in_schemas_match_types"]
             for number, (path, ran) in enumerate((
                     ("docs/notes.md", []), ("crates/biomcp/src/main.rs", []), ("release/notes.md", []),
                     ("crates/biomcp-types/src/response.rs", compared),

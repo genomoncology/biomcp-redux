@@ -4,6 +4,8 @@ version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
+# Every tests/*.rs file is a test program listed below or a module of one (1454).
+autotests = false
 
 [features]
 schema = ["dep:schemars", "biodata/schema"]
@@ -21,3 +23,6 @@ jsonschema.workspace = true
 
 [lints]
 workspace = true
+
+[[test]]
+name = "types"

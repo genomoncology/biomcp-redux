@@ -21,7 +21,8 @@ ROUNDS = 10
 CACHE_PROCESS_ROUNDS = 12
 CACHE_PROCESS_AT_ONCE = 4
 HANG_GUARD_SECONDS = 3600
-CACHE_PROCESS = 'cache_process::concurrent_first_opens_and_distinct_writes_survive_into_a_new_process'
+CACHE_PROCESS = 'cache::cache_process::concurrent_first_opens_and_distinct_writes_survive_into_a_new_process'
+# Each name is a module of its crate's one test program (1454).
 FETCH_TESTS = ('cache', 'retries', 'transport', 'quotas', 'grpc_worker', 'grpc_persistence', 'bundle', 'batch', 'double_gzip', 'record', 'post')
 QUERY_TESTS = ('article_rights', 'article_search', 'gene_resolution', 'health')
 PYTHON_MODULES = (
@@ -195,17 +196,28 @@ def command(name, spec, built, binary):
                 str(OUTPUT / 'first-open' / str(time.time_ns())), '--artifact', 'stress run',
                 '--source', source]
     if name == 'cache-process':
-        return [built['cache'], '--exact', CACHE_PROCESS, '--nocapture']
+        return [built['fetch'], '--exact', CACHE_PROCESS, '--nocapture']
     if isinstance(spec, list):
         return spec
     kind, value = spec
     if kind in ('fetch', 'query'):
-        return [built[value], '--test-threads', '2']
+        return [built[kind], '--exact', *module_tests(built[kind], value), '--test-threads', '2']
     if kind == 'cases':
         return [built['cases'], value, '--exact']
     if kind == 'tools':
         return [built['tools'], '--proofs', value, '--exact']
     return [built[kind], value]
+
+
+def module_tests(program, module):
+    """Name every test of one module of a crate's test program; a substring filter such as record::
+    would also select bundle::set_record:: (1454). An empty module keeps a filter that runs no test,
+    which run_once fails."""
+    listed = subprocess.run([program, '--list', '--format', 'terse'], cwd=ROOT, capture_output=True,
+                            text=True, check=True).stdout.splitlines()
+    names = [line.removesuffix(': test') for line in listed
+             if line.startswith(f'{module}::') and line.endswith(': test')]
+    return names or [f'{module}::']
 
 
 def sqlite_steps(log, diagnostics):

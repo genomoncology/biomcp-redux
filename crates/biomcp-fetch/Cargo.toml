@@ -4,6 +4,8 @@ version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
+# Every tests/*.rs file is a test program listed below or a module of one (1454).
+autotests = false
 
 [dependencies]
 prost.workspace = true
@@ -44,3 +46,6 @@ workspace = true
 [package.metadata.cargo-machete]
 # This exact direct constraint selects url's ASCII-only IDNA backend.
 ignored = ["idna_adapter"]
+
+[[test]]
+name = "fetch"

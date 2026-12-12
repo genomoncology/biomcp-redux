@@ -7,7 +7,7 @@
 use biomcp_fetch::{Input, Read};
 use biomcp_test_support::wait::machine_wait;
 
-mod support;
+use crate::support;
 use biomcp_fetch::{
     Arg, BadReply, Fetch, FetchConfig, Freshness, KeyUse, Quota, Rate, Reply, SourceKey,
     xml::{MixedText, XmlReply},

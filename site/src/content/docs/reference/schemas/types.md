@@ -4046,7 +4046,7 @@ A member database signature, not an integrated IPR entry.
 
 ### Reply_ProteinQuery
 
-A validated canonical ProteinQuery string.
+A protein change in one- or three-letter residue codes, with or without p.: V600E, p.Val600Glu, R213* or R213Ter for a stop, V600= for no change. X is not read, since sources write it both for a stop and for any change.
 
 Type: string.
 

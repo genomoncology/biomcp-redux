@@ -3,7 +3,7 @@
     clippy::disallowed_methods,
     reason = "Local public transport fixture owns capture and cache files"
 )]
-mod support;
+use crate::support;
 use biomcp_fetch::{
     Fetch, FetchConfig, Freshness, Input, InputError, KeyUse, Mode, Quota, Rate, Read, SourceKey,
 };

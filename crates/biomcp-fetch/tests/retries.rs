@@ -6,11 +6,9 @@
 use biomcp_fetch::{Input, Read};
 use biomcp_test_support::wait::machine_wait;
 
-#[path = "support/early.rs"]
-mod early;
-mod support;
-#[path = "support/timing.rs"]
-mod timing;
+use crate::early;
+use crate::support;
+use crate::timing;
 use biomcp_fetch::{Fetch, FetchConfig, KeyUse, Quota, Rate, SourceKey};
 use biomcp_types::Reason;
 use std::{

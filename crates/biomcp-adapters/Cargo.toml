@@ -4,6 +4,8 @@ version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
+# Every tests/*.rs file is a test program listed below or a module of one (1454).
+autotests = false
 
 # Without the default fetch feature, the crate holds only the public source conversions
 # (saved reply in, BioData record out) and never links the fetch crate or any network code.
@@ -40,3 +42,6 @@ workspace = true
 [[test]]
 name = "mapped_refusals"
 harness = false
+
+[[test]]
+name = "adapters"

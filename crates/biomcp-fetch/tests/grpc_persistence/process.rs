@@ -22,7 +22,11 @@ fn another_process_reads_checked_cache_without_connecting() -> Check {
     let mut process =
         child_environment::command(&std::env::current_exe()?, environment.path(), &[]);
     let result = process
-        .args(["--exact", "process::offline_child", "--nocapture"])
+        .args([
+            "--exact",
+            "grpc_persistence::process::offline_child",
+            "--nocapture",
+        ])
         .env("RPC_TEST_CACHE", cache)
         .env("RPC_TEST_ORIGIN", source.base)
         .output()?;
@@ -31,6 +35,11 @@ fn another_process_reads_checked_cache_without_connecting() -> Check {
         "child: {} {}",
         String::from_utf8_lossy(&result.stdout),
         String::from_utf8_lossy(&result.stderr)
+    );
+    // A filter that matches no test exits 0, so the child must report its one test (1454).
+    assert!(
+        String::from_utf8_lossy(&result.stdout).contains(" 1 passed"),
+        "the child filter ran no test"
     );
     assert_eq!(fixture.count.load(std::sync::atomic::Ordering::SeqCst), 1);
     fixture.finish()
