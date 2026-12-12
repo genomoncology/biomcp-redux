@@ -27,7 +27,7 @@ fn batch(verb: &str, entity: &str) -> Option<Ids> {
         "article" => (
             article,
             true,
-            "PubMed, PMC or DOI IDs in order. Use spaces or commas.",
+            "PubMed, PMC, DOI or Europe PMC preprint IDs in order. Use spaces or commas.",
         ),
         "gene" => (
             gene,

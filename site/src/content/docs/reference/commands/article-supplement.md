@@ -32,7 +32,7 @@ biomcp article supplement [OPTIONS] <input> <file>
 | `--save` | string | no |  |  | Save the whole original document to an explicit file or existing folder. Value form: string; example: --save article-output. |
 | `--sheet` | string | no |  |  | Sheet name for row selection. Value form: string; example: --sheet ST2. |
 | `--variant` | string | no |  |  | Explicit protein substitution. Value form: string; example: --variant P245S. |
-| `input` (position 1) | string | yes |  |  | PubMed or PMC identity.<br />Form: INPUT FILE; not --input. |
+| `input` (position 1) | string | yes |  |  | A PubMed ID such as 39214094 or a PMC ID such as PMC5606870.<br />Form: INPUT FILE; not --input. |
 | `file` (position 2) | string | yes |  |  | Exact file name from the supplements section.<br />Form: INPUT FILE; not --file. |
 
 ## Examples

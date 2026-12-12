@@ -34,7 +34,7 @@ Download one publisher PDF to an explicit file or existing folder.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `input` | [Reply_ArticleInput](/reference/schemas/types/#reply_articleinput) | Article identity. |
+| `input` | [Reply_ArticleInput](/reference/schemas/types/#reply_articleinput) | A PubMed ID such as 39214094, a PMC ID such as PMC5606870, a DOI such as 10.64898/2026.09.05.749365, or a Europe PMC preprint ID such as PPR1295425. |
 | `replace` | boolean | Replace an existing file only when explicitly requested. Optional. |
 | `save` | [Reply_Text](/reference/schemas/types/#reply_text) | Destination file or existing folder. |
 

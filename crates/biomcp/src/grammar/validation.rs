@@ -209,11 +209,7 @@ pub(super) fn accepted(schema: &Value, property: &Value) -> Option<Box<[biodata:
         }
         vec![form]
     } else {
-        let description = value
-            .get("description")
-            .or_else(|| property.get("description"))
-            .and_then(Value::as_str)
-            .or_else(|| super::property_type(value))?;
+        let description = described(property, value)?;
         let mut form = description.split_whitespace().collect::<Vec<_>>().join(" ");
         for (key, label) in [
             ("minimum", "Minimum"),
@@ -232,6 +228,61 @@ pub(super) fn accepted(schema: &Value, property: &Value) -> Option<Box<[biodata:
         .map(|form| biodata::Text::new(&form).ok())
         .collect::<Option<Vec<_>>>()
         .map(Into::into)
+}
+
+/// Shared types whose own description names the forms a caller may write, used by options whose
+/// text names only their role, such as "Exact source protein sequence identity." (1501).
+const TYPE_TEXT_WINS: [&str; 12] = [
+    "AuthorId",
+    "CodingChange",
+    "ComplexPortalId",
+    "Curie",
+    "HpId",
+    "PartialDate",
+    "Pmid",
+    "ProteinQuery",
+    "RecurrenceInput",
+    "SheetRows",
+    "UniProtIsoform",
+    "VariantLookupInput",
+];
+
+/// The text a refused value names: the option's own first line when it has one, since a command
+/// can take fewer forms than its shared type (article text takes no DOI), else the type's (1501).
+fn described<'a>(property: &'a Value, value: &'a Value) -> Option<&'a str> {
+    let typed = value.get("description").and_then(Value::as_str);
+    let full = property.get("description").and_then(Value::as_str);
+    if std::ptr::eq(property, value) || typed.is_none() {
+        return typed.or(full).or_else(|| super::property_type(value));
+    }
+    let own = full
+        .and_then(|text| text.lines().next())
+        .map(str::trim)
+        .filter(|text| !text.is_empty());
+    let type_wins = reference(property)
+        .and_then(|name| name.strip_prefix("#/$defs/"))
+        .is_some_and(|name| TYPE_TEXT_WINS.contains(&name));
+    let text = if type_wins {
+        typed.or(own)
+    } else {
+        own.or(typed)
+    };
+    text.or_else(|| super::property_type(value))
+}
+
+/// The shared type a property names, directly, nullable or as list items.
+fn reference(property: &Value) -> Option<&str> {
+    property
+        .get("$ref")
+        .and_then(Value::as_str)
+        .or_else(|| {
+            property
+                .get("anyOf")?
+                .as_array()?
+                .iter()
+                .find_map(reference)
+        })
+        .or_else(|| property.get("items").and_then(reference))
 }
 
 /// Whether a property is the shared bounded text type, directly, nullable or as list items.

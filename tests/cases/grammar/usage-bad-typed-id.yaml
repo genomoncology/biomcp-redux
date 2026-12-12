@@ -16,7 +16,7 @@
         "/error/option": "input",
         "/error/message": "value not accepted: give error.option a value valid_values accepts",
         "/error/valid_values": [
-          "Canonical ClinicalTrials.gov identifier."
+          "1–20 NCT IDs in caller order."
         ],
         "/next/*/args": {
           "includes": [

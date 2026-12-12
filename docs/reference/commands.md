@@ -3620,7 +3620,7 @@ Usage: biomcp get article [OPTIONS] <input>...
 
 Arguments:
   <input>...
-          PubMed, PMC or DOI IDs in order. Use spaces or commas.
+          PubMed, PMC, DOI or Europe PMC preprint IDs in order. Use spaces or commas.
 
 Options:
       --format <format>
@@ -3659,7 +3659,7 @@ Get research article details. Sources: europepmc, icite, pmc-oa, pubmed, pubtato
 Listed choices accept any letter case; replies use their listed spelling.
 Options apply to every listed source unless noted.
 
-- `input`: PubMed, PMC or DOI IDs in order. Use spaces or commas.
+- `input`: PubMed, PMC, DOI or Europe PMC preprint IDs in order. Use spaces or commas.
 Form: get article INPUT...; not --input.
 - `--section`: Requested section words; trailing words and --section share… (full rule with the sections). Value form: repeatable values (repeat the flag); example: --section fulltext.
 
@@ -4865,7 +4865,7 @@ Usage: biomcp article supplement [OPTIONS] <input> <file>
 
 Arguments:
   <input>
-          PubMed or PMC identity.
+          A PubMed ID such as 39214094 or a PMC ID such as PMC5606870.
 
   <file>
           Exact file name from the supplements section.
@@ -4931,7 +4931,7 @@ Paging: --offset.
 - `file`: Exact file name from the supplements section.
 Form: INPUT FILE; not --file.
 - `--find`: Exact case-insensitive needle. Value form: string; example: --find F1761I.
-- `input`: PubMed or PMC identity.
+- `input`: A PubMed ID such as 39214094 or a PMC ID such as PMC5606870.
 Form: INPUT FILE; not --input.
 - `--offset`: Matching-row or text-fragment offset. Value form: integer; example: --offset 3.
 - `--replace`: Replace an existing destination only when explicitly requested with save. Value form: boolean; example: --replace.
@@ -4949,7 +4949,7 @@ Usage: biomcp article pdf [OPTIONS] --save <save> <input>
 
 Arguments:
   <input>
-          Article identity.
+          A PubMed ID such as 39214094, a PMC ID such as PMC5606870, a DOI such as 10.64898/2026.09.05.749365, or a Europe PMC preprint ID such as PPR1295425.
 
 Options:
       --format <format>
@@ -4993,7 +4993,7 @@ Options:
 Save a research article PDF. Sources: semantic-scholar.
 Options apply to every listed source unless noted.
 
-- `input`: Article identity.
+- `input`: A PubMed ID such as 39214094, a PMC ID such as PMC5606870, a DOI such as 10.64898/2026.09.05.749365, or a Europe PMC preprint ID such as PPR1295425.
 Form: INPUT; not --input.
 - `--replace`: Replace an existing file only when explicitly requested. Value form: boolean; example: --replace.
 - `--save`: Destination file or existing folder. Value form: string; example: --save owned.pdf.
@@ -5007,7 +5007,7 @@ Usage: biomcp article text [OPTIONS] <input>
 
 Arguments:
   <input>
-          PubMed or PMC identity. DOI selectors are not accepted by the reader.
+          A PubMed ID such as 39214094, a PMC ID such as PMC5606870, or a Europe PMC preprint ID such as PPR1295425.
 
 Options:
       --find <find>
@@ -5065,7 +5065,7 @@ Options apply to every listed source unless noted.
 Paging: --offset.
 
 - `--find`: Case-insensitive exact text to find. Value form: string; example: --find AXIN2.
-- `input`: PubMed or PMC identity. DOI selectors are not accepted by the reader.
+- `input`: A PubMed ID such as 39214094, a PMC ID such as PMC5606870, or a Europe PMC preprint ID such as PPR1295425.
 Form: INPUT; not --input.
 - `--offset`: Number of matching rows already returned. Value form: integer; example: --offset 0.
 - `--part`: One-based body part. Bare PMIDs start at 1. Other IDs default to the abstract card. Value form: integer; example: --part 1.
@@ -5292,7 +5292,7 @@ Usage: biomcp article recommendations [OPTIONS] <seeds>...
 
 Arguments:
   <seeds>...
-          One to ten positive paper identities.
+          One to ten positive papers: PubMed IDs, PMC IDs or DOIs.
 
 Options:
       --format <format>
@@ -5308,7 +5308,7 @@ Options:
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
       --negative <negative>...
-          Up to ten negative paper identities.
+          Up to ten negative papers: PubMed IDs, PMC IDs or DOIs.
 
       --offset <offset>
           Stored recommendations to skip.
@@ -5341,10 +5341,10 @@ Options apply to every listed source unless noted.
 Paging: --limit and --offset.
 
 - `--limit`: Maximum recommendations requested, in source order. Value form: integer; example: --limit 5.
-- `--negative`: Up to ten negative paper identities. Value form: repeatable values (repeat the flag); example: --negative 33433946.
+- `--negative`: Up to ten negative papers: PubMed IDs, PMC IDs or DOIs. Value form: repeatable values (repeat the flag); example: --negative 33433946.
 - `--offset`: Stored recommendations to skip. Value form: integer; example: --offset 1.
 - `--pool`: Fixed recommendation pool. Value form: string; example: --pool <pool> (syntax; replace the placeholder with your retained value).
-- `seeds`: One to ten positive paper identities.
+- `seeds`: One to ten positive papers: PubMed IDs, PMC IDs or DOIs.
 Form: SEEDS...; not --seeds.
 
 ## biomcp trial

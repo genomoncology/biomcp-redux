@@ -37,10 +37,10 @@ Recommendations in the provider's recent-paper pool order.
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `limit` | integer (uint32) | Maximum recommendations requested, in native order. Optional. |
-| `negative` | list of [Reply_ArticleInput](/reference/schemas/types/#reply_articleinput) | Up to ten negative paper identities. Optional. |
+| `negative` | list of [Reply_ArticleInput](/reference/schemas/types/#reply_articleinput) | Up to ten negative papers: PubMed IDs, PMC IDs or DOIs. Optional. |
 | `offset` | integer (uint32) | Stored recommendations to skip. Optional. |
 | `pool` | [Reply_Text](/reference/schemas/types/#reply_text) | Fixed recommendation pool. Optional. |
-| `seeds` | list of [Reply_ArticleInput](/reference/schemas/types/#reply_articleinput) | One to ten positive paper identities. |
+| `seeds` | list of [Reply_ArticleInput](/reference/schemas/types/#reply_articleinput) | One to ten positive papers: PubMed IDs, PMC IDs or DOIs. |
 
 ### Other types in this reply
 

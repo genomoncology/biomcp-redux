@@ -26,7 +26,7 @@ biomcp get article [OPTIONS] <input>...
 | Argument | Type | Required | Limits | Choices | Description |
 | --- | --- | --- | --- | --- | --- |
 | `--section` | array | no |  | `annotations`, `fulltext`, `supplements`, `tldr`, `citations`, `indexing`, `pdf`, `all` | Requested [section words](/concepts/progressive-disclosure/); trailing words and --section share… (full rule with the sections). Value form: repeatable values (repeat the flag); example: --section fulltext. |
-| `input` (position 1) | array | yes | min 1, max 20 |  | PubMed, PMC or DOI IDs in order. Use spaces or commas.<br />Form: get article INPUT...; not --input. |
+| `input` (position 1) | array | yes | min 1, max 20 |  | PubMed, PMC, DOI or Europe PMC preprint IDs in order. Use spaces or commas.<br />Form: get article INPUT...; not --input. |
 
 ## Sections
 

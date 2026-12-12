@@ -34,7 +34,7 @@ Get one to twenty article inputs in caller order.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `input` | list of [Reply_ArticleInput](/reference/schemas/types/#reply_articleinput) | PubMed, PMC or DOI identifiers in input order. |
+| `input` | list of [Reply_ArticleInput](/reference/schemas/types/#reply_articleinput) | PubMed IDs, PMC IDs, DOIs or Europe PMC preprint IDs, in input order. |
 | `section` | list of [Reply_ArticleSectionWord](#reply_articlesectionword) | Requested [section words](/concepts/progressive-disclosure/); trailing words and --section share this field. Optional. |
 
 ### Other types in this reply

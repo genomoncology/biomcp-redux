@@ -5,7 +5,7 @@ use serde::{Deserialize, Serialize};
 #[serde(deny_unknown_fields)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 pub struct ArticlePdf {
-    /// Article identity.
+    /// A PubMed ID such as 39214094, a PMC ID such as PMC5606870, a DOI such as 10.64898/2026.09.05.749365, or a Europe PMC preprint ID such as PPR1295425.
     #[cfg_attr(feature="schema", schemars(extend("x-positional"=0)))]
     pub input: ArticleInput,
     /// Destination file or existing folder.

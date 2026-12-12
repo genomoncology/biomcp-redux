@@ -58,7 +58,7 @@ pub struct ArticleSupplement(Fields);
 #[serde(deny_unknown_fields)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 struct Fields {
-    /// PubMed or PMC identity.
+    /// A PubMed ID such as 39214094 or a PMC ID such as PMC5606870.
     #[cfg_attr(feature="schema", schemars(extend("x-positional"=0)))]
     input: ArticleInput,
     /// Exact file name from the supplements section.

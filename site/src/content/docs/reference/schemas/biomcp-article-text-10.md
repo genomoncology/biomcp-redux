@@ -37,7 +37,7 @@ Read body text. A bare PMID starts at part 1.
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `find` | [Reply_Text](/reference/schemas/types/#reply_text) | Case-insensitive literal text to find. Optional. |
-| `input` | [Reply_ArticleInput](/reference/schemas/types/#reply_articleinput) | PubMed or PMC identity. DOI selectors are not accepted by the reader. |
+| `input` | [Reply_ArticleInput](/reference/schemas/types/#reply_articleinput) | A PubMed ID such as 39214094, a PMC ID such as PMC5606870, or a Europe PMC preprint ID such as PPR1295425. |
 | `offset` | integer (uint32) | Number of matching rows already returned. Optional. |
 | `part` | integer (uint32) | One-based body part. Bare PMIDs start at 1. Other IDs default to the abstract card. Optional. |
 | `replace` | boolean | Replace an existing destination only when explicitly requested with save. Optional. |

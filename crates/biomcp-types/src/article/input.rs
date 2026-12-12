@@ -42,6 +42,10 @@ impl std::fmt::Display for ArticleInput {
         }
     }
 }
+// The description says every form `from_str` above reads; only a doi.org link is unwrapped. It
+// names no letter case or PMID: and doi: prefixes, since the commands retry those spellings before
+// refusing (1405). A command that takes fewer forms says so in its own option text, which a
+// refused value names instead (1501).
 text_value!(
     ArticleInput,
     "ArticleInput",
@@ -51,6 +55,11 @@ text_value!(
         Pmcid::pattern(),
         EuropePmcId::pattern(),
         Doi::pattern().trim_start_matches('^')
+    ),
+    concat!(
+        "A PubMed ID such as 39214094, a PMC ID such as PMC5606870, a DOI such as ",
+        "10.64898/2026.09.05.749365 (also as an https://doi.org/ or http://doi.org/ link), ",
+        "or a Europe PMC preprint ID such as PPR1295425."
     )
 );
 biodata::canonical_enum! {
