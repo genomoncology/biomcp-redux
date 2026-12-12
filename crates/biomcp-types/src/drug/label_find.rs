@@ -91,10 +91,7 @@ pub struct DrugLabelMatches {
 pub struct DrugLabelExcerpt {
     /// Wording around the match, with visible ellipses where clipped.
     pub text: Box<str>,
-    /// Column headings from the same table, when preserved by the source.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub table_header: Option<Box<str>>,
-    /// Caption from the same table, when preserved by the source.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub table_caption: Option<Box<str>>,
+    /// The column headings and caption of the table the row sits in, as the label gives them.
+    #[serde(flatten)]
+    pub table: biodata::DrugLabelTableContext,
 }

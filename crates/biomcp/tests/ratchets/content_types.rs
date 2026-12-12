@@ -44,7 +44,7 @@ const PENDING: &[(&str, usize)] = &[
     // Empty; kept because scripts/test_check_paths.py names its file.
     ("a_adverse_events", 0),
     // C2: drug replies hold BioData for their last publisher fields.
-    ("z2_drug", 7),
+    ("z2_drug", 0),
     // C3: publisher release dates, versions, timestamps and record IDs.
     ("z3_release", 0),
     // C4: count keys and trial documents.

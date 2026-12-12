@@ -143,15 +143,17 @@ fn fda_application(
     let candidate = application.candidate();
     row.state = DrugMarketState::Found;
     row.record = text(&candidate.id.to_string(), Source::Drugsfda, "record", out);
-    row.name = candidate.name;
+    row.name = candidate.application.name;
     row.holder = application.sponsor().cloned();
     row.status = distinct(
         candidate
+            .application
             .products
             .iter()
             .filter_map(|p| p.marketing_status.clone()),
     );
     row.first_approval = candidate
+        .application
         .original_approval
         .and_then(|first| dated("submission_status_date", first.date, Source::Drugsfda, out));
     row.url = kept(

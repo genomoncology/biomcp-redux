@@ -157,7 +157,7 @@
       "description": "A page of matches from FDA's quarterly reports.",
       "properties": {
         "caution": {
-          "description": "FDA's statement on the meaning of a listing.",
+          "description": "FDA's statement on the meaning of a listing: appearing on a report is not a finding of\nrisk or causation.",
           "type": "string"
         },
         "items": {

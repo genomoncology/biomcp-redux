@@ -29,7 +29,8 @@
 //! approvals page) and `who-pq` (WHO's finished-product export). Two are assembled from a page and
 //! the index that links it, so FILE is the page, INDEX names the file holding the index and KEY
 //! picks the index's entry: `fda-dsc` (one communication's page; KEY is FDA's ID for it) and
-//! `fda-safety-signals` (one quarter's table; KEY is the address the index links for it).
+//! `fda-safety-signals` (one quarter's table; KEY is the address the index links for it), which
+//! prints FDA's caveat on what a listing means as `report` beside the quarter's `signals`.
 use biomcp_adapters::{
     ConvertError, cbioportal, cellosaurus, chembl, civic, clingen, clinvar, ctgov, ddinter,
     drugsfda, ema, erepo, faers, fda_510k, fda_cdx, fda_device_recall, fda_drug_recall, fda_dsc,
@@ -127,7 +128,9 @@ fn regulatory(
             json(fda_dsc::to_communication(index, id, reply))
         }),
         "fda-safety-signals" => with_index(extra, "the report's address", |index, url| {
-            json(fda_signals::to_signals(index, url, reply))
+            let signals = json(fda_signals::to_signals(index, url, reply))?;
+            let report = json(Ok(fda_signals::report()))?;
+            Ok(serde_json::json!({ "report": report, "signals": signals }))
         }),
         _ => return None,
     })

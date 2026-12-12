@@ -738,7 +738,7 @@
                   "type": "null"
                 }
               ],
-              "description": "Selected native letter, when one was linked."
+              "description": "Identifier of the letter among the submission's documents, when one was linked."
             },
             "message": {
               "description": "What evidence is absent or could not be read.",
@@ -768,7 +768,8 @@
                   "type": "null"
                 }
               ],
-              "description": "Selected native letter URL, when supplied."
+              "description": "Web address of the letter, when Drugs@FDA supplies one.",
+              "format": "uri"
             }
           },
           "required": [

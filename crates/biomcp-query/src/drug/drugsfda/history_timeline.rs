@@ -42,7 +42,7 @@ fn related(
     out: &mut Outcome,
     versions: &mut Versions,
 ) -> Result<bool, RequestError> {
-    let Some(brand) = row.candidate().name else {
+    let Some(brand) = row.candidate().application.name else {
         return Ok(false);
     };
     let leg = cx.fetch.leg(&source::SPEC, deadline).fresh(cx.fresh);
@@ -85,16 +85,17 @@ fn related(
     if !complete {
         return Ok(false);
     }
-    let products = row.candidate().products;
+    let products = row.candidate().application.products;
     for other in page.records {
         let candidate = other.candidate();
         let application = candidate.id.to_string();
         if application == id
             || !candidate
+                .application
                 .name
                 .as_ref()
                 .is_some_and(|name| DrugNameMatch::same_identity(name.as_str(), brand.as_str()))
-            || !candidate.products.iter().any(|product| {
+            || !candidate.application.products.iter().any(|product| {
                 !product.active_ingredients.is_empty()
                     && products
                         .iter()

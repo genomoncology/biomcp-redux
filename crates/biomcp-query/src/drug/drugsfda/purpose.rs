@@ -165,8 +165,10 @@ fn unavailable(
 ) -> DrugFdaSupplementPurpose {
     DrugFdaSupplementPurpose::Unavailable {
         message: message.into(),
-        document_id: document.map(|d| d.id.clone()),
-        url: document.and_then(|d| d.url.clone()),
+        letter: biodata::DrugFdaLetterReference {
+            document_id: document.map(|d| d.id.clone()),
+            url: document.and_then(|d| d.url.clone()),
+        },
         reason,
     }
 }

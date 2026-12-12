@@ -8,4 +8,4 @@ mod table;
 pub use decl::NAME;
 pub use decl::SPEC;
 pub use read::{Signals, read};
-pub use record::to_signals;
+pub use record::{report, to_signals};

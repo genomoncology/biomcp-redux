@@ -7,7 +7,7 @@ reader: A developer or agent parsing BioMCP JSON
 sidebar:
   label: biomcp.drug-fda-page/8
 kind: reference
-verified: 2026-12-11
+verified: 2026-12-12
 ---
 
 BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp search drug`](/reference/commands/search-drug/) replies with `schema` set to `biomcp.drug-fda-page/8`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
@@ -48,7 +48,7 @@ One candidate application and its independent source-listed products.
 | `latest_submission` | [Reply_DrugFdaLatestSubmission](#reply_drugfdalatestsubmission) or null | The submission with the latest status date; omitted when no submission is dated. Optional. |
 | `name` | [Reply_Text](/reference/schemas/types/#reply_text) | Exact brand wording shared by every product; omitted for zero or differing brands. Optional. |
 | `original_approval` | [Reply_DrugFdaOriginalApproval](#reply_drugfdaoriginalapproval) or null | The earliest approved original (ORIG, status AP) submission; omitted when there is none. Optional. |
-| `products` | list of [Reply_DrugFdaProduct](/reference/schemas/types/#reply_drugfdaproduct) | Complete native product candidates within this application. Optional. |
+| `products` | list of [Reply_DrugFdaProduct](/reference/schemas/types/#reply_drugfdaproduct) | Every product the application lists, in Drugs@FDA's order. Optional. |
 
 ### Reply_DrugFdaLatestSubmission
 

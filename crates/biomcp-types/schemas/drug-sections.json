@@ -2090,7 +2090,7 @@
                   "type": "null"
                 }
               ],
-              "description": "Selected native letter, when one was linked."
+              "description": "Identifier of the letter among the submission's documents, when one was linked."
             },
             "message": {
               "description": "What evidence is absent or could not be read.",
@@ -2120,7 +2120,8 @@
                   "type": "null"
                 }
               ],
-              "description": "Selected native letter URL, when supplied."
+              "description": "Web address of the letter, when Drugs@FDA supplies one.",
+              "format": "uri"
             }
           },
           "required": [
@@ -2902,14 +2903,14 @@
           "description": "The requested label heading, as given."
         },
         "recent_major_changes": {
-          "description": "The label's own recent major changes section text, when it has one; given once, in the first label part.",
+          "description": "Lines of the label's Recent Major Changes section, as published, in label order.",
           "items": {
             "$ref": "#/$defs/Reply_Text"
           },
           "type": "array"
         },
         "sections": {
-          "description": "Label section names. In an all-section phrase search, this lists other matching sections.",
+          "description": "Section headings from the label, as published, in label order; a search of the label may keep only the sections that matched.",
           "items": {
             "$ref": "#/$defs/Reply_Text"
           },

@@ -24,6 +24,20 @@ pub fn to_signals(
     Ok(super::table::decode(body, url, &quarter)?.value)
 }
 
+/// FDA's caveat on what a listing in its quarterly potential-signal reports means, as FDA words it
+/// on the reports. The wording is FDA's own and is the same for every quarter, so it comes from no
+/// one page.
+pub fn report() -> biodata::DrugSafetySignalReport {
+    biodata::DrugSafetySignalReport {
+        caution: concat!(
+            "The appearance of a drug or biological product on a quarterly report does not mean that FDA has concluded ",
+            "that the drug or biological product has the listed risk or that FDA has identified a causal relationship ",
+            "between the drug or biological product and the listed risk at the time the report is posted."
+        )
+        .into(),
+    }
+}
+
 /// An address on FDA's website as its path, so a link written either way names the same page.
 fn path(address: &str) -> &str {
     address

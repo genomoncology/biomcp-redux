@@ -123,7 +123,7 @@
           "description": "The earliest approved original (ORIG, status AP) submission; omitted when there is none."
         },
         "products": {
-          "description": "Complete native product candidates within this application.",
+          "description": "Every product the application lists, in Drugs@FDA's order.",
           "items": {
             "$ref": "#/$defs/Reply_DrugFdaProduct"
           },
