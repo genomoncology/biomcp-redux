@@ -106,12 +106,12 @@
       ]
     },
     "Reply_DrugRecallClassification": {
-      "description": "FDA's native recall classification, with no local ranking.",
+      "description": "FDA's recall classification as published, with no local ranking.",
       "type": "string",
       "x-enum-descriptions": [
-        " Native Class I.",
-        " Native Class II.",
-        " Native Class III."
+        " FDA's Class I.",
+        " FDA's Class II.",
+        " FDA's Class III."
       ],
       "x-extensible-enum": [
         "Class I",
@@ -120,7 +120,7 @@
       ]
     },
     "Reply_DrugSafetySignal": {
-      "description": "One row from a quarterly FDA safety-signal report.",
+      "description": "One row of FDA's quarterly potential signals of serious risks or new safety information.",
       "properties": {
         "additional_information": {
           "description": "FDA's additional information and follow-up.",

@@ -143,16 +143,17 @@ pub(in crate::drug::resolve) fn label(
             if out.candidates.is_empty()
                 && out.refusals == biomcp_adapters::Refusal::None
                 && let Some(product) =
-                    product.filter(|p| !p.brand.is_empty() && !p.proper.is_empty())
+                    product.filter(|p| !p.brand().is_empty() && !p.proper().is_empty())
             {
                 let page = biomcp_adapters::openfda_label::search_product(
                     leg,
-                    product.brand,
-                    product.proper,
+                    product.brand(),
+                    product.proper(),
                 )?;
                 out.refusals.include(page.window.refusals());
                 out.problems.extend(page.problems);
-                let matched = if DrugNameMatch::same_identity(product.brand, get.input().as_str()) {
+                let matched = if DrugNameMatch::same_identity(product.brand(), get.input().as_str())
+                {
                     DrugNameMatch::Brand
                 } else {
                     DrugNameMatch::Generic

@@ -38,7 +38,7 @@ impl Submission {
         let role = "submission_status_date"
             .parse()
             .map_err(|_| biomcp_fetch::bad_reply(biomcp_types::Source::Drugsfda, Some(200)))?;
-        Ok(DrugFdaSubmission {
+        let submission = biodata::DrugFdaSubmission {
             event: AuthorizationEvent {
                 record: application.application_number.clone(),
                 product_number: None,
@@ -68,7 +68,6 @@ impl Submission {
                 },
             },
             submission_number: self.submission_number.clone(),
-            supplement_purpose: None,
             review_priority: self.review_priority.clone(),
             submission_class_code: self.submission_class_code.clone(),
             submission_class_code_description: self
@@ -82,6 +81,10 @@ impl Submission {
                     })
                     .collect()
             }),
+        };
+        Ok(DrugFdaSubmission {
+            submission,
+            supplement_purpose: None,
             application_docs: self
                 .application_docs
                 .as_ref()
@@ -89,11 +92,13 @@ impl Submission {
                     docs.iter()
                         .map(|d| {
                             Ok(DrugFdaDocument {
-                                id: d.id.clone(),
+                                document: biodata::DrugFdaDocument {
+                                    id: d.id.clone(),
+                                    url: d.url.clone(),
+                                    date: d.date,
+                                    r#type: d.r#type.clone(),
+                                },
                                 text: None,
-                                url: d.url.clone(),
-                                date: d.date,
-                                r#type: d.r#type.clone(),
                             })
                         })
                         .collect::<Result<Box<[_]>, RequestError>>()

@@ -431,11 +431,11 @@
               "type": "null"
             }
           ],
-          "description": "Native document date, independent of event dates."
+          "description": "Document date, separate from submission dates."
         },
         "id": {
           "$ref": "#/$defs/Reply_Text",
-          "description": "Source document identifier."
+          "description": "Document identifier Drugs@FDA assigns."
         },
         "text": {
           "anyOf": [
@@ -457,7 +457,7 @@
               "type": "null"
             }
           ],
-          "description": "Original document type."
+          "description": "Document type as published."
         },
         "url": {
           "anyOf": [
@@ -468,7 +468,7 @@
               "type": "null"
             }
           ],
-          "description": "Original source URL.",
+          "description": "Web address of the document.",
           "format": "uri"
         }
       },
@@ -478,7 +478,7 @@
       "type": "object"
     },
     "Reply_DrugFdaIngredient": {
-      "description": "An unchanged native ingredient and strength, without local normalization.",
+      "description": "One active ingredient and its strength as Drugs@FDA lists them, without normalization.",
       "properties": {
         "name": {
           "anyOf": [
@@ -489,20 +489,20 @@
               "type": "null"
             }
           ],
-          "description": "Native ingredient name."
+          "description": "Ingredient name as listed."
         },
         "strength": {
           "$ref": "#/$defs/Reply_Text",
-          "description": "Full source strength wording."
+          "description": "Strength wording as listed."
         }
       },
       "type": "object"
     },
     "Reply_DrugFdaProduct": {
-      "description": "One explicit native product within the selected FDA application.",
+      "description": "One product listed within a Drugs@FDA application, as Drugs@FDA states it.",
       "properties": {
         "active_ingredients": {
-          "description": "Complete source-listed ingredient and strength pairs.",
+          "description": "Every listed active ingredient with its strength.",
           "items": {
             "$ref": "#/$defs/Reply_DrugFdaIngredient"
           },
@@ -517,7 +517,7 @@
               "type": "null"
             }
           ],
-          "description": "Source brand wording, without inferred ingredient equivalence."
+          "description": "Brand name as Drugs@FDA words it, without inferred ingredient equivalence."
         },
         "dosage_form": {
           "anyOf": [
@@ -528,7 +528,7 @@
               "type": "null"
             }
           ],
-          "description": "Native dosage form."
+          "description": "Dosage form as listed."
         },
         "marketing_status": {
           "anyOf": [
@@ -543,7 +543,7 @@
         },
         "product_number": {
           "$ref": "#/$defs/Reply_Text",
-          "description": "Exact source product number, scoped by the response application."
+          "description": "Product number, scoped by its application."
         },
         "reference_drug": {
           "anyOf": [
@@ -554,7 +554,7 @@
               "type": "null"
             }
           ],
-          "description": "Original source reference-drug designation."
+          "description": "Reference listed drug designation as published."
         },
         "reference_standard": {
           "anyOf": [
@@ -565,7 +565,7 @@
               "type": "null"
             }
           ],
-          "description": "Original source reference-standard designation when supplied."
+          "description": "Reference standard designation as published, when supplied."
         },
         "route": {
           "anyOf": [
@@ -576,7 +576,7 @@
               "type": "null"
             }
           ],
-          "description": "Native route; absent and null remain unavailable."
+          "description": "Route of administration as listed."
         },
         "te_code": {
           "anyOf": [
@@ -587,7 +587,7 @@
               "type": "null"
             }
           ],
-          "description": "Native therapeutic-equivalence code when supplied."
+          "description": "Therapeutic equivalence code, when supplied."
         }
       },
       "required": [
@@ -596,7 +596,7 @@
       "type": "object"
     },
     "Reply_DrugFdaProperty": {
-      "description": "A source-stated submission property, without interpretation.",
+      "description": "One submission property Drugs@FDA states, without interpretation.",
       "properties": {
         "code": {
           "anyOf": [
@@ -607,13 +607,13 @@
               "type": "null"
             }
           ],
-          "description": "Original property code."
+          "description": "Property code as published."
         }
       },
       "type": "object"
     },
     "Reply_DrugFdaSubmission": {
-      "description": "One application-owned submission with common event facts and native FDA context.",
+      "description": "One application-owned submission: BioData's Drugs@FDA submission, the application documents\nwith letter text BioMCP read for a selected one, and the purpose a linked letter states.",
       "properties": {
         "application_docs": {
           "description": "Native documents; document dates remain separate from the submission status date.",
@@ -627,7 +627,7 @@
         },
         "event": {
           "$ref": "#/$defs/Reply_AuthorizationEvent",
-          "description": "Historical native status, type and status date; no product applicability is implied."
+          "description": "Submission status, type and status date as a regulator event; no product applicability is implied."
         },
         "review_priority": {
           "anyOf": [
@@ -638,7 +638,7 @@
               "type": "null"
             }
           ],
-          "description": "Original review priority."
+          "description": "FDA's review priority for the submission, such as STANDARD or PRIORITY, as published."
         },
         "submission_class_code": {
           "anyOf": [
@@ -649,7 +649,7 @@
               "type": "null"
             }
           ],
-          "description": "Native submission class code."
+          "description": "FDA's code for the kind of change the submission makes, such as EFFICACY or LABELING."
         },
         "submission_class_code_description": {
           "anyOf": [
@@ -660,14 +660,14 @@
               "type": "null"
             }
           ],
-          "description": "Native submission class description."
+          "description": "Description Drugs@FDA gives the submission class code."
         },
         "submission_number": {
           "$ref": "#/$defs/Reply_Text",
-          "description": "Original submission number, scoped by application and event kind."
+          "description": "Submission number, scoped by application and submission type."
         },
         "submission_property_type": {
-          "description": "Native property collection; missing stays missing and an empty list stays empty.",
+          "description": "Submission property codes; a missing list stays missing and an empty list stays empty.",
           "items": {
             "$ref": "#/$defs/Reply_DrugFdaProperty"
           },
@@ -702,7 +702,7 @@
           "properties": {
             "document_id": {
               "$ref": "#/$defs/Reply_Text",
-              "description": "The document belongs to this submission in Drugs@FDA."
+              "description": "Identifier of the letter among the submission's documents."
             },
             "state": {
               "const": "stated",
@@ -710,11 +710,11 @@
             },
             "text": {
               "$ref": "#/$defs/Reply_Text",
-              "description": "FDA wording with PDF line wrapping normalized to spaces."
+              "description": "Purpose wording from the letter, with its line wrapping joined by spaces."
             },
             "url": {
               "$ref": "#/$defs/Reply_Text",
-              "description": "Published FDA letter URL.",
+              "description": "Web address of the letter.",
               "format": "uri"
             }
           },

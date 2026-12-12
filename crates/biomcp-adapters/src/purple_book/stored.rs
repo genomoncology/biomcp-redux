@@ -47,7 +47,7 @@ impl Stored {
     }
 
     pub(super) fn matches_reference(&self, query: &str) -> bool {
-        self.row.license_type != PurpleBookLicense::Standalone
+        self.row.license_type != Some(PurpleBookLicense::Standalone)
             && self
                 .reference_keys()
                 .any(|key| key.eq_ignore_ascii_case(query))

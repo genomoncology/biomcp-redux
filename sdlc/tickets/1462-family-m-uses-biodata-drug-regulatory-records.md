@@ -1,6 +1,7 @@
 # 1462 — Family M uses BioData: drug regulatory records
 
-Status: OPEN.
+Status: COMPLETE.
+Landed: e4ed8e4f77d4d800ed97bb441bc2d30603053cca
 
 ## Outcome
 
@@ -29,3 +30,16 @@ Only the "Core half" of the paragraph above is this ticket; the BioData half is 
 - Proof: the content-type ratchet with this family's pending list at `max: 0`; `make schema-generate` leaves no diff after commit; the family's cases; `cargo run -p biodata-convert-example` for each new function; the fast check through `relay ticket check` (the lander runs the landing gate). While developing, the branch pins BioData at the paired ticket's branch commit; the lander re-pins core main once per wave.
 
 Depends on: biodata-public/0045
+
+## Changes
+
+- Built on ticket 1461 (family L), which shares the drug module's re-exports.
+- BioData now declares Drugs@FDA products, ingredients, property codes, original approvals and latest submissions; Purple Book license types, presentations, references, products and designation counts; recall classifications, headers and full recalls (BioMCP's recall card is BioData's `DrugRecall`); safety signals; withdrawn accelerated approvals; WHO prequalification rows and their date status; and essential-medicine listings and decisions. BioMCP re-exports them under the same names.
+- `DrugWhoRow` and `DrugRecallHeader` are now BioData types, so their IDs move to `biodata.drug-who-row/3` and `biodata.drug-recall-header/3`. The schema compatibility check (`crates/biomcp-types/tests/schemas/compatibility.rs`, `check_reviewed`) accepts a namespace move only to a higher major with a reviewed successor, so BioData 0045 publishes both at major 3 and `release/schema-reviews.json` lists the two successors from `biomcp.NAME/2`. Their fields are unchanged (PM, question 1106).
+- Wrappers that hold a BioData record beside what BioMCP adds, each with its JSON unchanged except key order inside the wrapper: `DrugFdaSubmission` (BioData's submission, the application documents and the letter purpose BioMCP read), `DrugFdaDocument` (BioData's document and the letter text BioMCP read for a selected one), `DrugSafetyCommunication` (BioData's communication, whether BioMCP read its page, and where the name matched). `DrugFdaSupplementPurpose` stays BioMCP's read state; its stated purpose is BioData's `DrugFdaLetterPurpose`.
+- `DrugWhoCard` stays an aggregate: the rows WHO publishes under the one reference asked for.
+- `purple_book::CberProduct` is a copyable handle on one row of the shipped Purple Book licence list (its position), so the drug-name resolver still passes it by value; `number()`, `brand()` and `proper()` read the row and `record()` gives it as BioData's `PurpleBookLicensedProduct`. It holds no publisher value.
+
+- Field exceptions recorded unjudged for this family that hold only what BioMCP computes moved to `wrappers.txt` with reasons: counts of what BioMCP searched or read, request echoes, and its read states. The ten that hold a publisher's value stay on `pending/m_drug_regulatory.txt` (`max: 10`) for the follow-up: `DrugFdaCandidate.name`, `DrugFdaSupplementPurpose.Unavailable.document_id`, the three Purple Book `release_month` fields, `DrugSafetySignalPage.caution` and `.unread_quarter_ids`, `fda_signals::Signals.unread`, and the eEML `hidden` flags.
+- Public conversions: none in this ticket. The family's sources are read with the fetch feature and assembled across several reads (Drugs@FDA submissions with letters, safety communications with their pages, Purple Book products from presentations), so they are left for a follow-up like 1452.
+- Review of befec44: the Purple Book decoder keeps a licence type outside the three listed types in BioData's `unlisted_license_type` instead of refusing the release. Designation counts carry it, the reference list skips a row that names no reference product, and only a listed interchangeable type sets `interchangeable`. A licence cell FDA leaves empty also keeps its row with neither field. The case `drug-purple-book/unlisted-licence-type` imports a synthetic monthly release with both rows through `sync purple-book --file`, finds them by name, and checks the counts, the printed type, `interchangeable` and that no empty reference is added; it replaces the inline `purple_book/decode_tests.rs`, which the structural ratchet does not list. `biomcp.drug-purple-book-page` and `biomcp.drug-purple-book-products` move to major 2. A `required_removals` entry cannot carry this change: the reply schema check also compares a field's types, and the optional `license_type` adds null to them, which only a major version accepts. Merged core main (with 1452's drug card changes) and BioData 0045 after BioData main. The throwaway pin is BioData 0045's tip without BioData 0050, whose core half (1485) has not landed.

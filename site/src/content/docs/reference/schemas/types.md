@@ -1897,44 +1897,44 @@ A native application document link, with embedded text only when its document ID
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `date` | [Reply_PartialDate](#reply_partialdate) or null | Native document date, independent of event dates. Optional. |
-| `id` | [Reply_Text](#reply_text) | Source document identifier. |
+| `date` | [Reply_PartialDate](#reply_partialdate) or null | Document date, separate from submission dates. Optional. |
+| `id` | [Reply_Text](#reply_text) | Document identifier Drugs@FDA assigns. |
 | `text` | [Reply_PdfText](#reply_pdftext) or null | Bounded embedded letter text, present only when selected by document ID. Optional. |
-| `type` | [Reply_Text](#reply_text) or null | Original document type. Optional. |
-| `url` | [Reply_Text](#reply_text) or null | Original source URL. Optional. |
+| `type` | [Reply_Text](#reply_text) or null | Document type as published. Optional. |
+| `url` | [Reply_Text](#reply_text) or null | Web address of the document. Optional. |
 
 ### Reply_DrugFdaIngredient
 
-An unchanged native ingredient and strength, without local normalization.
+One active ingredient and its strength as Drugs@FDA lists them, without normalization.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `name` | [Reply_Text](#reply_text) or null | Native ingredient name. Optional. |
-| `strength` | [Reply_Text](#reply_text) | Full source strength wording. Optional. |
+| `name` | [Reply_Text](#reply_text) or null | Ingredient name as listed. Optional. |
+| `strength` | [Reply_Text](#reply_text) | Strength wording as listed. Optional. |
 
 ### Reply_DrugFdaProduct
 
-One explicit native product within the selected FDA application.
+One product listed within a Drugs@FDA application, as Drugs@FDA states it.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `active_ingredients` | list of [Reply_DrugFdaIngredient](#reply_drugfdaingredient) | Complete source-listed ingredient and strength pairs. Optional. |
-| `brand_name` | [Reply_Text](#reply_text) or null | Source brand wording, without inferred ingredient equivalence. Optional. |
-| `dosage_form` | [Reply_Text](#reply_text) or null | Native dosage form. Optional. |
+| `active_ingredients` | list of [Reply_DrugFdaIngredient](#reply_drugfdaingredient) | Every listed active ingredient with its strength. Optional. |
+| `brand_name` | [Reply_Text](#reply_text) or null | Brand name as Drugs@FDA words it, without inferred ingredient equivalence. Optional. |
+| `dosage_form` | [Reply_Text](#reply_text) or null | Dosage form as listed. Optional. |
 | `marketing_status` | [Reply_Text](#reply_text) or null | Product marketing status, independent of submission history. Optional. |
-| `product_number` | [Reply_Text](#reply_text) | Exact source product number, scoped by the response application. |
-| `reference_drug` | [Reply_Text](#reply_text) or null | Original source reference-drug designation. Optional. |
-| `reference_standard` | [Reply_Text](#reply_text) or null | Original source reference-standard designation when supplied. Optional. |
-| `route` | [Reply_Text](#reply_text) or null | Native route; absent and null remain unavailable. Optional. |
-| `te_code` | [Reply_Text](#reply_text) or null | Native therapeutic-equivalence code when supplied. Optional. |
+| `product_number` | [Reply_Text](#reply_text) | Product number, scoped by its application. |
+| `reference_drug` | [Reply_Text](#reply_text) or null | Reference listed drug designation as published. Optional. |
+| `reference_standard` | [Reply_Text](#reply_text) or null | Reference standard designation as published, when supplied. Optional. |
+| `route` | [Reply_Text](#reply_text) or null | Route of administration as listed. Optional. |
+| `te_code` | [Reply_Text](#reply_text) or null | Therapeutic equivalence code, when supplied. Optional. |
 
 ### Reply_DrugFdaProperty
 
-A source-stated submission property, without interpretation.
+One submission property Drugs@FDA states, without interpretation.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `code` | [Reply_Text](#reply_text) or null | Original property code. Optional. |
+| `code` | [Reply_Text](#reply_text) or null | Property code as published. Optional. |
 
 ### Reply_DrugFdaSort
 
@@ -1944,17 +1944,17 @@ Values: `newest`, `original-approval`.
 
 ### Reply_DrugFdaSubmission
 
-One application-owned submission with common event facts and native FDA context.
+One application-owned submission: BioData's Drugs@FDA submission, the application documents with letter text BioMCP read for a selected one, and the purpose a linked letter states.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `application_docs` | list of [Reply_DrugFdaDocument](#reply_drugfdadocument) or null | Native documents; document dates remain separate from the submission status date. Optional. |
-| `event` | [Reply_AuthorizationEvent](#reply_authorizationevent) | Historical native status, type and status date; no product applicability is implied. |
-| `review_priority` | [Reply_Text](#reply_text) or null | Original review priority. Optional. |
-| `submission_class_code` | [Reply_Text](#reply_text) or null | Native submission class code. Optional. |
-| `submission_class_code_description` | [Reply_Text](#reply_text) or null | Native submission class description. Optional. |
-| `submission_number` | [Reply_Text](#reply_text) | Original submission number, scoped by application and event kind. |
-| `submission_property_type` | list of [Reply_DrugFdaProperty](#reply_drugfdaproperty) or null | Native property collection; missing stays missing and an empty list stays empty. Optional. |
+| `event` | [Reply_AuthorizationEvent](#reply_authorizationevent) | Submission status, type and status date as a regulator event; no product applicability is implied. |
+| `review_priority` | [Reply_Text](#reply_text) or null | FDA's review priority for the submission, such as STANDARD or PRIORITY, as published. Optional. |
+| `submission_class_code` | [Reply_Text](#reply_text) or null | FDA's code for the kind of change the submission makes, such as EFFICACY or LABELING. Optional. |
+| `submission_class_code_description` | [Reply_Text](#reply_text) or null | Description Drugs@FDA gives the submission class code. Optional. |
+| `submission_number` | [Reply_Text](#reply_text) | Submission number, scoped by application and submission type. |
+| `submission_property_type` | list of [Reply_DrugFdaProperty](#reply_drugfdaproperty) or null | Submission property codes; a missing list stays missing and an empty list stays empty. Optional. |
 | `supplement_purpose` | [Reply_DrugFdaSupplementPurpose](#reply_drugfdasupplementpurpose) or null | Literal supplement purpose from its linked FDA letter; never a current-indication inference. Optional. |
 
 ### Reply_DrugFdaSupplementPurpose
@@ -2211,23 +2211,23 @@ Values: `gene`, `build`, `variant`, `tumor-type`.
 
 ### Reply_DrugRecallClassification
 
-FDA's native recall classification, with no local ranking.
+FDA's recall classification as published, with no local ranking.
 
 Type: string.
 
 ### Reply_DrugRecallHeader
 
-One native drug recall record, independent of its event.
+One FDA drug recall record's header, independent of its recall event.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `classification` | [Reply_Text](#reply_text) or null | Native FDA classification, without local interpretation. Optional. |
-| `firm` | [Reply_Text](#reply_text) or null | Published recalling firm. Optional. |
-| `initiated` | [Reply_PartialDate](#reply_partialdate) or null | Native recall initiation day. Optional. |
-| `product_description` | [Reply_Text](#reply_text) or null | Published product wording; harmonized names never enter this field. Optional. |
-| `recall_number` | [Reply_DrugRecallNumber](#reply_drugrecallnumber) | Native recall number. |
-| `reported` | [Reply_PartialDate](#reply_partialdate) or null | Native enforcement report day. Optional. |
-| `status` | [Reply_Text](#reply_text) or null | Published recall status. Optional. |
+| `classification` | [Reply_Text](#reply_text) or null | FDA classification as published, without interpretation. Optional. |
+| `firm` | [Reply_Text](#reply_text) or null | Recalling firm as published. Optional. |
+| `initiated` | [Reply_PartialDate](#reply_partialdate) or null | Day the recall was initiated. Optional. |
+| `product_description` | [Reply_Text](#reply_text) or null | Product wording as published; harmonized names never enter this field. Optional. |
+| `recall_number` | [Reply_DrugRecallNumber](#reply_drugrecallnumber) | Recall number FDA assigns. |
+| `reported` | [Reply_PartialDate](#reply_partialdate) or null | Day of the enforcement report. Optional. |
+| `status` | [Reply_Text](#reply_text) or null | Recall status as published. Optional. |
 
 ### Reply_DrugRecallNumber
 
@@ -2338,7 +2338,7 @@ Native FDA events beside phase facts, without an indication-level assertion.
 
 ### Reply_DrugSafetyCommunication
 
-One FDA Drug Safety Communication, as FDA's index lists it and its page links it.
+One FDA Drug Safety Communication: BioData's record, whether BioMCP has read its page, and where the search name matched.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
@@ -2346,12 +2346,12 @@ One FDA Drug Safety Communication, as FDA's index lists it and its page links it
 | `date` | [Reply_PartialDate](#reply_partialdate) or null | The date FDA's index lists, when it reads as a full date. Optional. |
 | `drugs` | list of [Reply_Text](#reply_text) | The drug names those Drugs@FDA links show, as FDA wrote them. Optional. |
 | `id` | [Reply_Text](#reply_text) | FDA's own identifier for the communication's page, stable when its address moves. |
-| `issued` | [Reply_PartialDate](#reply_partialdate) or null | The date the communication's page states for itself, when the page was read. Optional. |
+| `issued` | [Reply_PartialDate](#reply_partialdate) or null | The date the communication's page states for itself. Optional. |
 | `matched_in` | list of [Reply_DrugSafetyMatch](#reply_drugsafetymatch) | Places that matched the search name. Omitted on an unfiltered list or get. Optional. |
 | `page_read` | boolean | False when the page has not been read yet, so `issued`, `updated`, `applications` and<br />`drugs` are not known; the row then matches by its title only. |
 | `title` | [Reply_Text](#reply_text) | Title as FDA wrote it. |
 | `updated` | [Reply_PartialDate](#reply_partialdate) or null | The page's "Content current as of" date: its last update, not its issue date. Optional. |
-| `url` | [Reply_Text](#reply_text) | The communication's page on www.fda.gov. |
+| `url` | [Reply_Text](#reply_text) | The communication's page on FDA's website. |
 
 ### Reply_DrugSafetyMatch
 
@@ -2430,20 +2430,20 @@ A published relation between a drug and a target, with any statement about mecha
 
 ### Reply_DrugWhoRow
 
-Every published cell of one WHO finished-product record, including empty cells.
+Every published cell of one WHO prequalified finished pharmaceutical product record, including empty cells.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `applicant` | string | Native Applicant wording. |
-| `basis_of_listing` | string | Native Basis of Listing wording. |
-| `date_of_prequalification` | string | Native Date of Prequalification text, including spacing and empty strings. |
-| `dosage_form` | string | Native Dosage Form cell, independent of the combined cell. |
-| `inn_dosage_form_strength` | string | Native combined INN, Dosage Form and Strength cell; never split or interpreted. |
-| `prequalified_on` | [Reply_PartialDate](#reply_partialdate) or null | Date of Prequalification as YYYY-MM-DD; absent when prequalified_on_status says why. Optional. |
+| `applicant` | string | WHO's Applicant wording. |
+| `basis_of_listing` | string | WHO's Basis of Listing wording. |
+| `date_of_prequalification` | string | WHO's Date of Prequalification text, including spacing and empty strings. |
+| `dosage_form` | string | WHO's Dosage Form cell, independent of the combined cell. |
+| `inn_dosage_form_strength` | string | WHO's combined INN, Dosage Form and Strength cell; never split or interpreted. |
+| `prequalified_on` | [Reply_PartialDate](#reply_partialdate) or null | Date of Prequalification as a calendar date; absent when prequalified_on_status says why. Optional. |
 | `prequalified_on_status` | [Reply_WhoDateStatus](#reply_whodatestatus) or null | Why prequalified_on is absent: a blank cell, or a cell that is not a WHO date; absent with a date. Optional. |
-| `product_type` | string | Native Product Type, retained even when empty. |
-| `reference` | [Reply_Text](#reply_text) | Exact native WHO Reference Number, including spaces and punctuation. |
-| `therapeutic_area` | string | Native Therapeutic Area wording. |
+| `product_type` | string | WHO's Product Type cell, kept even when empty. |
+| `reference` | [Reply_Text](#reply_text) | WHO Reference Number exactly as published, including spaces and punctuation. |
+| `therapeutic_area` | string | WHO's Therapeutic Area wording. |
 
 ### Reply_EmptyQuery
 
@@ -4160,7 +4160,7 @@ A publisher's own entry for a thing: the identifier it assigns, the authority th
 
 ### Reply_PurpleBookLicense
 
-FDA's published license type for this presentation.
+FDA's published license type for one Purple Book presentation.
 
 Type: string.
 
@@ -5785,7 +5785,7 @@ Type: string.
 
 ### Reply_WhoDateStatus
 
-Why a WHO row carries no prequalification date.
+Why a WHO prequalification row carries no prequalification date.
 
 Values: `not-published`, `unreadable`.
 

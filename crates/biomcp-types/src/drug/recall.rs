@@ -1,60 +1,6 @@
-use biodata::{DrugRecallNumber, PartialDate, Text};
+use biodata::PartialDate;
+pub use biodata::{DrugRecall as DrugRecallCard, DrugRecallClassification, DrugRecallHeader};
 use serde::{Deserialize, Serialize};
-biodata::canonical_enum! {
-    /// FDA's native recall classification, with no local ranking.
-    DrugRecallClassification, SourceUnknown {
-        /// Native Class I.
-        ClassI => "Class I",
-        /// Native Class II.
-        ClassII => "Class II",
-        /// Native Class III.
-        ClassIII => "Class III",
-    }
-}
-/// One native drug recall record, independent of its event.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
-pub struct DrugRecallHeader {
-    /// Native recall number.
-    pub recall_number: DrugRecallNumber,
-    /// Native FDA classification, without local interpretation.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub classification: Option<Text>,
-    /// Published recall status.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub status: Option<Text>,
-    /// Published recalling firm.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub firm: Option<Text>,
-    /// Published product wording; harmonized names never enter this field.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub product_description: Option<Text>,
-    /// Native recall initiation day.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub initiated: Option<PartialDate>,
-    /// Native enforcement report day.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub reported: Option<PartialDate>,
-}
-/// Native detail fields from the selected recall record.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
-pub struct DrugRecallCard {
-    /// Native recall header.
-    pub header: DrugRecallHeader,
-    /// Published reason for recall.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub reason: Option<Text>,
-    /// Published distribution pattern.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub distribution_pattern: Option<Text>,
-    /// Published product code information.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub code_info: Option<Text>,
-    /// Native voluntary or mandated status.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub voluntary_mandated: Option<Text>,
-}
 biodata::canonical_enum! {
     /// The native unit counted by drug enforcement searches.
     DrugRecallCountUnit, SourceUnknown {

@@ -106,12 +106,12 @@
       ]
     },
     "Reply_DrugRecallClassification": {
-      "description": "FDA's native recall classification, with no local ranking.",
+      "description": "FDA's recall classification as published, with no local ranking.",
       "type": "string",
       "x-enum-descriptions": [
-        " Native Class I.",
-        " Native Class II.",
-        " Native Class III."
+        " FDA's Class I.",
+        " FDA's Class II.",
+        " FDA's Class III."
       ],
       "x-extensible-enum": [
         "Class I",
@@ -130,7 +130,7 @@
       ]
     },
     "Reply_DrugRecallHeader": {
-      "description": "One native drug recall record, independent of its event.",
+      "description": "One FDA drug recall record's header, independent of its recall event.",
       "properties": {
         "classification": {
           "anyOf": [
@@ -141,7 +141,7 @@
               "type": "null"
             }
           ],
-          "description": "Native FDA classification, without local interpretation."
+          "description": "FDA classification as published, without interpretation."
         },
         "firm": {
           "anyOf": [
@@ -152,7 +152,7 @@
               "type": "null"
             }
           ],
-          "description": "Published recalling firm."
+          "description": "Recalling firm as published."
         },
         "initiated": {
           "anyOf": [
@@ -163,7 +163,7 @@
               "type": "null"
             }
           ],
-          "description": "Native recall initiation day."
+          "description": "Day the recall was initiated."
         },
         "product_description": {
           "anyOf": [
@@ -174,11 +174,11 @@
               "type": "null"
             }
           ],
-          "description": "Published product wording; harmonized names never enter this field."
+          "description": "Product wording as published; harmonized names never enter this field."
         },
         "recall_number": {
           "$ref": "#/$defs/Reply_DrugRecallNumber",
-          "description": "Native recall number."
+          "description": "Recall number FDA assigns."
         },
         "reported": {
           "anyOf": [
@@ -189,7 +189,7 @@
               "type": "null"
             }
           ],
-          "description": "Native enforcement report day."
+          "description": "Day of the enforcement report."
         },
         "status": {
           "anyOf": [
@@ -200,7 +200,7 @@
               "type": "null"
             }
           ],
-          "description": "Published recall status."
+          "description": "Recall status as published."
         }
       },
       "required": [

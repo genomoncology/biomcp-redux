@@ -137,7 +137,7 @@
       "type": "object"
     },
     "Reply_DrugFdaIngredient": {
-      "description": "An unchanged native ingredient and strength, without local normalization.",
+      "description": "One active ingredient and its strength as Drugs@FDA lists them, without normalization.",
       "properties": {
         "name": {
           "anyOf": [
@@ -148,21 +148,21 @@
               "type": "null"
             }
           ],
-          "description": "Native ingredient name."
+          "description": "Ingredient name as listed."
         },
         "strength": {
           "$ref": "#/$defs/Reply_Text",
-          "description": "Full source strength wording."
+          "description": "Strength wording as listed."
         }
       },
       "type": "object"
     },
     "Reply_DrugFdaLatestSubmission": {
-      "description": "An application's most recent dated submission, as the source states it; often a labeling or\nefficacy supplement rather than the original approval.",
+      "description": "An application's most recent dated submission as Drugs@FDA states it; often a labeling or efficacy supplement.",
       "properties": {
         "date": {
           "$ref": "#/$defs/Reply_PartialDate",
-          "description": "Native submission status date."
+          "description": "Submission status date."
         },
         "status": {
           "anyOf": [
@@ -173,7 +173,7 @@
               "type": "null"
             }
           ],
-          "description": "Native status, such as AP."
+          "description": "Submission status, such as AP."
         },
         "submission_class_code": {
           "anyOf": [
@@ -184,11 +184,11 @@
               "type": "null"
             }
           ],
-          "description": "Native submission class code, such as EFFICACY or LABELING."
+          "description": "Submission class code, such as EFFICACY or LABELING."
         },
         "submission_number": {
           "$ref": "#/$defs/Reply_Text",
-          "description": "Original submission number, scoped by application and type."
+          "description": "Submission number, scoped by application and type."
         },
         "submission_type": {
           "anyOf": [
@@ -199,7 +199,7 @@
               "type": "null"
             }
           ],
-          "description": "Native submission type, such as ORIG or SUPPL."
+          "description": "Submission type, such as ORIG or SUPPL."
         }
       },
       "required": [
@@ -209,15 +209,15 @@
       "type": "object"
     },
     "Reply_DrugFdaOriginalApproval": {
-      "description": "An application's original approval, as the source states it.",
+      "description": "An application's original approval as Drugs@FDA states it.",
       "properties": {
         "date": {
           "$ref": "#/$defs/Reply_PartialDate",
-          "description": "Native submission status date of the original submission."
+          "description": "Submission status date of the original submission."
         },
         "submission_number": {
           "$ref": "#/$defs/Reply_Text",
-          "description": "Original submission number."
+          "description": "Drugs@FDA's sequence number for the original submission within its application."
         }
       },
       "required": [
@@ -261,10 +261,10 @@
       "type": "object"
     },
     "Reply_DrugFdaProduct": {
-      "description": "One explicit native product within the selected FDA application.",
+      "description": "One product listed within a Drugs@FDA application, as Drugs@FDA states it.",
       "properties": {
         "active_ingredients": {
-          "description": "Complete source-listed ingredient and strength pairs.",
+          "description": "Every listed active ingredient with its strength.",
           "items": {
             "$ref": "#/$defs/Reply_DrugFdaIngredient"
           },
@@ -279,7 +279,7 @@
               "type": "null"
             }
           ],
-          "description": "Source brand wording, without inferred ingredient equivalence."
+          "description": "Brand name as Drugs@FDA words it, without inferred ingredient equivalence."
         },
         "dosage_form": {
           "anyOf": [
@@ -290,7 +290,7 @@
               "type": "null"
             }
           ],
-          "description": "Native dosage form."
+          "description": "Dosage form as listed."
         },
         "marketing_status": {
           "anyOf": [
@@ -305,7 +305,7 @@
         },
         "product_number": {
           "$ref": "#/$defs/Reply_Text",
-          "description": "Exact source product number, scoped by the response application."
+          "description": "Product number, scoped by its application."
         },
         "reference_drug": {
           "anyOf": [
@@ -316,7 +316,7 @@
               "type": "null"
             }
           ],
-          "description": "Original source reference-drug designation."
+          "description": "Reference listed drug designation as published."
         },
         "reference_standard": {
           "anyOf": [
@@ -327,7 +327,7 @@
               "type": "null"
             }
           ],
-          "description": "Original source reference-standard designation when supplied."
+          "description": "Reference standard designation as published, when supplied."
         },
         "route": {
           "anyOf": [
@@ -338,7 +338,7 @@
               "type": "null"
             }
           ],
-          "description": "Native route; absent and null remain unavailable."
+          "description": "Route of administration as listed."
         },
         "te_code": {
           "anyOf": [
@@ -349,7 +349,7 @@
               "type": "null"
             }
           ],
-          "description": "Native therapeutic-equivalence code when supplied."
+          "description": "Therapeutic equivalence code, when supplied."
         }
       },
       "required": [
@@ -598,12 +598,12 @@
       ]
     },
     "Reply_DrugRecallClassification": {
-      "description": "FDA's native recall classification, with no local ranking.",
+      "description": "FDA's recall classification as published, with no local ranking.",
       "type": "string",
       "x-enum-descriptions": [
-        " Native Class I.",
-        " Native Class II.",
-        " Native Class III."
+        " FDA's Class I.",
+        " FDA's Class II.",
+        " FDA's Class III."
       ],
       "x-extensible-enum": [
         "Class I",

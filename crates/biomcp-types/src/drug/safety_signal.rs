@@ -1,24 +1,8 @@
 //! FDA's quarterly safety-signal rows and their report provenance.
 use crate::ResponseBody;
-use biodata::{PartialDate, Text};
+pub use biodata::DrugSafetySignal;
+use biodata::PartialDate;
 use serde::{Deserialize, Serialize};
-
-/// One row from a quarterly FDA safety-signal report.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
-pub struct DrugSafetySignal {
-    /// Product or product class as FDA names it.
-    pub product: Text,
-    /// FDA's potential signal or new safety information.
-    pub signal: Text,
-    /// FDA's additional information and follow-up.
-    pub additional_information: Box<str>,
-    /// Quarter as labeled by FDA.
-    pub quarter: Text,
-    /// FDA's quarterly report address.
-    #[cfg_attr(feature = "schema", schemars(extend("format" = "uri")))]
-    pub url: Text,
-}
 
 /// A page of matches from FDA's quarterly reports.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]

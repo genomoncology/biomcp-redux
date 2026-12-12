@@ -1958,5 +1958,17 @@
       "field": "criteria",
       "review": "Ticket 1044, 2026-11-17, coordinator review: when ClinicalTrials.gov eligibility text carries both the Inclusion Criteria and Exclusion Criteria headings, the page sends the registry's own lines word for word in preamble, inclusion and exclusion instead of repeating them in criteria, which is then absent. Efficient tools are part of the 1.0 bar. Text that is not split keeps criteria with a not_split notice."
     }
+  ],
+  "successors": [
+    {
+      "from": "biomcp.drug-recall-header/2",
+      "to": "biodata.drug-recall-header/3",
+      "review": "1462: the drug recall header moved from BioMCP to BioData as DrugRecallHeader, so its ID moves to the biodata namespace at the next major. Its fields, types and required list are unchanged."
+    },
+    {
+      "from": "biomcp.drug-who-row/2",
+      "to": "biodata.drug-who-row/3",
+      "review": "1462: the WHO prequalification row moved from BioMCP to BioData as DrugWhoRow, so its ID moves to the biodata namespace at the next major. Its fields, types and required list are unchanged."
+    }
   ]
 }

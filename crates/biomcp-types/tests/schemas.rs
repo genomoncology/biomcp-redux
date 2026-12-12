@@ -198,11 +198,11 @@ fn drug_contracts() -> Vec<Contract> {
         AuthorizationDate => ("authorization-date", "biodata.authorization-date/3"),
         AuthorizationEvent => ("authorization-event", "biodata.authorization-event/4"),
         DrugNameSelector => ("drug-name-selector", "biomcp.drug-name-selector/1", query),
-        DrugWhoRow => ("drug-who-row", "biomcp.drug-who-row/2"),
+        DrugWhoRow => ("drug-who-row", "biodata.drug-who-row/3"),
         DrugSource => ("drug-source", "biomcp.drug-source/1"),
         DrugSection => ("drug-section", "biomcp.drug-section/1"),
         DrugHeader => ("drug-header", "biomcp.drug-header/3"),
-        DrugRecallHeader => ("drug-recall-header", "biomcp.drug-recall-header/2"),
+        DrugRecallHeader => ("drug-recall-header", "biodata.drug-recall-header/3"),
     }
 }
 

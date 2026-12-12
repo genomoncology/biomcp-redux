@@ -40,7 +40,9 @@ fn product(
     );
     let mut counts = BTreeMap::new();
     for row in rows {
-        *counts.entry(row.license_type).or_insert(0) += 1;
+        *counts
+            .entry((row.license_type, row.unlisted_license_type.clone()))
+            .or_insert(0) += 1;
     }
     let applicant = rows.iter().find_map(|row| row.applicant.as_deref());
     Some(PurpleBookProduct {
@@ -65,10 +67,13 @@ fn product(
         presentation_count: rows.len() as u32,
         designations: counts
             .into_iter()
-            .map(|(license_type, count)| PurpleBookDesignationCount {
-                license_type,
-                count,
-            })
+            .map(
+                |((license_type, unlisted_license_type), count)| PurpleBookDesignationCount {
+                    license_type,
+                    unlisted_license_type,
+                    count,
+                },
+            )
             .collect(),
         earliest_approval_date: approval.earliest.clone(),
         approval_date_unreported: approval.unreported,
@@ -94,7 +99,9 @@ fn references(rows: &[PurpleBookPresentation]) -> Box<[PurpleBookReference]> {
     let mut by_names = BTreeMap::new();
     for row in rows
         .iter()
-        .filter(|row| row.license_type != PurpleBookLicense::Standalone)
+        .filter(|row| row.license_type != Some(PurpleBookLicense::Standalone))
+        // A row of an unlisted licence type names a reference product only when FDA prints one.
+        .filter(|row| !row.reference_name.is_empty() || !row.reference_proper_name.is_empty())
     {
         by_names
             .entry((&row.reference_name, &row.reference_proper_name))

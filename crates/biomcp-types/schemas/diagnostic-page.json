@@ -1067,12 +1067,12 @@
       "type": "string"
     },
     "Reply_DrugRecallClassification": {
-      "description": "FDA's native recall classification, with no local ranking.",
+      "description": "FDA's recall classification as published, with no local ranking.",
       "type": "string",
       "x-enum-descriptions": [
-        " Native Class I.",
-        " Native Class II.",
-        " Native Class III."
+        " FDA's Class I.",
+        " FDA's Class II.",
+        " FDA's Class III."
       ],
       "x-extensible-enum": [
         "Class I",

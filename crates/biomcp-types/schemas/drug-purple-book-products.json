@@ -146,12 +146,12 @@
       "type": "object"
     },
     "Reply_DrugRecallClassification": {
-      "description": "FDA's native recall classification, with no local ranking.",
+      "description": "FDA's recall classification as published, with no local ranking.",
       "type": "string",
       "x-enum-descriptions": [
-        " Native Class I.",
-        " Native Class II.",
-        " Native Class III."
+        " FDA's Class I.",
+        " FDA's Class II.",
+        " FDA's Class III."
       ],
       "x-extensible-enum": [
         "Class I",
@@ -620,7 +620,7 @@
       ]
     },
     "Reply_PurpleBookDesignationCount": {
-      "description": "How many matching presentations have this FDA designation.",
+      "description": "How many of an application's matching presentations carry one FDA designation; a designation outside the\nlisted license types is kept as published.",
       "properties": {
         "count": {
           "description": "Presentations carrying this designation.",
@@ -629,18 +629,31 @@
           "type": "integer"
         },
         "license_type": {
-          "$ref": "#/$defs/Reply_PurpleBookLicense",
-          "description": "Published FDA designation."
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_PurpleBookLicense"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Published FDA designation, when it is one of the listed license types."
+        },
+        "unlisted_license_type": {
+          "description": "A designation FDA prints that is not one of the listed license types, kept as published while license_type stays empty.",
+          "type": [
+            "string",
+            "null"
+          ]
         }
       },
       "required": [
-        "license_type",
         "count"
       ],
       "type": "object"
     },
     "Reply_PurpleBookLicense": {
-      "description": "FDA's published license type for this presentation.",
+      "description": "FDA's published license type for one Purple Book presentation.",
       "type": "string",
       "x-enum-descriptions": [
         " FDA lists the presentation under a standalone license.",
@@ -654,17 +667,17 @@
       ]
     },
     "Reply_PurpleBookProduct": {
-      "description": "One licensed application with counts and dates from its matching presentations.",
+      "description": "One licensed application in a Purple Book release, summarizing its matching presentations' names, designations and dates.",
       "properties": {
         "applicant": {
-          "description": "FDA applicant, when recorded in the active snapshot.",
+          "description": "FDA applicant, when the release records one.",
           "type": [
             "string",
             "null"
           ]
         },
         "approval_date_unreported": {
-          "description": "Presentations with no approval date, when other presentations supply one.",
+          "description": "Presentations with no approval date, when other presentations have one.",
           "format": "uint32",
           "minimum": 0,
           "type": [
@@ -691,21 +704,21 @@
           "type": "array"
         },
         "earliest_approval_date": {
-          "description": "Earliest recognized FDA approval date among the matching presentations.",
+          "description": "Earliest approval date FDA prints among the matching presentations.",
           "type": [
             "string",
             "null"
           ]
         },
         "earliest_interchangeability_date": {
-          "description": "Earliest recognized FDA interchangeability approval date among the matching presentations.",
+          "description": "Earliest interchangeability approval date FDA prints among the matching presentations.",
           "type": [
             "string",
             "null"
           ]
         },
         "first_interchangeable_exclusivity_expiration_unreported": {
-          "description": "Presentations without an expiration date, when other presentations supply one.",
+          "description": "Presentations without an exclusivity expiration date, when other presentations have one.",
           "format": "uint32",
           "minimum": 0,
           "type": [
@@ -714,14 +727,14 @@
           ]
         },
         "first_interchangeable_exclusivity_expirations": {
-          "description": "Distinct FDA first interchangeable exclusivity expiration dates, where published.",
+          "description": "Distinct first interchangeable exclusivity expiration dates FDA prints.",
           "items": {
             "type": "string"
           },
           "type": "array"
         },
         "interchangeability_date_unreported": {
-          "description": "Presentations with no interchangeability date, when other presentations supply one.",
+          "description": "Presentations with no interchangeability date, when other presentations have one.",
           "format": "uint32",
           "minimum": 0,
           "type": [
@@ -772,7 +785,7 @@
           "type": "string"
         },
         "references": {
-          "description": "The references for this product when the roster matches several reference identities.",
+          "description": "The reference products for this application when its presentations name several.",
           "items": {
             "$ref": "#/$defs/Reply_PurpleBookReference"
           },
@@ -789,7 +802,7 @@
       "type": "object"
     },
     "Reply_PurpleBookReference": {
-      "description": "One reference product named by FDA for the matching presentations.",
+      "description": "One reference product FDA names for a set of presentations, with the applications its names match.",
       "properties": {
         "bla": {
           "anyOf": [
@@ -800,10 +813,10 @@
               "type": "null"
             }
           ],
-          "description": "BLA when the FDA name pair identifies a single reference application."
+          "description": "BLA when the name pair identifies a single reference application."
         },
         "bla_candidates": {
-          "description": "Candidate BLAs when multiple applications share the published names.",
+          "description": "Candidate BLAs when several applications share the published names.",
           "items": {
             "$ref": "#/$defs/Reply_DrugId"
           },
@@ -1467,7 +1480,7 @@
       "type": "string"
     }
   },
-  "$id": "biomcp.drug-purple-book-products/1",
+  "$id": "biomcp.drug-purple-book-products/2",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "description": "One versioned command response; schema identity comes only from its body type.\nJSON readers ignore unknown fields and unknown growable enum values within a major.",
   "properties": {
@@ -1544,7 +1557,7 @@
       "description": "Answer when available."
     },
     "schema": {
-      "const": "biomcp.drug-purple-book-products/1",
+      "const": "biomcp.drug-purple-book-products/2",
       "type": "string"
     },
     "sources": {

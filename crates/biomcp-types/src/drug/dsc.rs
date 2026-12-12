@@ -18,38 +18,31 @@ pub enum DrugSafetyMatch {
     Text,
 }
 
-/// One FDA Drug Safety Communication, as FDA's index lists it and its page links it.
+/// One FDA Drug Safety Communication: BioData's record, whether BioMCP has read its page, and
+/// where the search name matched.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 pub struct DrugSafetyCommunication {
-    /// FDA's own identifier for the communication's page, stable when its address moves.
-    pub id: Text,
-    /// Title as FDA wrote it.
-    pub title: Text,
-    /// The date FDA's index lists, when it reads as a full date.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub date: Option<PartialDate>,
-    /// The date the communication's page states for itself, when the page was read.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub issued: Option<PartialDate>,
-    /// The page's "Content current as of" date: its last update, not its issue date.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub updated: Option<PartialDate>,
-    /// The communication's page on www.fda.gov.
-    #[cfg_attr(feature = "schema", schemars(extend("format" = "uri")))]
-    pub url: Text,
-    /// Drugs@FDA application numbers the page links, as FDA links them (digits only).
-    #[serde(default, skip_serializing_if = "<[_]>::is_empty")]
-    pub applications: Box<[Text]>,
-    /// The drug names those Drugs@FDA links show, as FDA wrote them.
-    #[serde(default, skip_serializing_if = "<[_]>::is_empty")]
-    pub drugs: Box<[Text]>,
+    /// The communication as FDA's index lists it and its page states.
+    #[serde(flatten)]
+    pub communication: biodata::DrugSafetyCommunication,
     /// False when the page has not been read yet, so `issued`, `updated`, `applications` and
     /// `drugs` are not known; the row then matches by its title only.
     pub page_read: bool,
     /// Places that matched the search name. Omitted on an unfiltered list or get.
     #[serde(default, skip_serializing_if = "<[_]>::is_empty")]
     pub matched_in: Box<[DrugSafetyMatch]>,
+}
+impl std::ops::Deref for DrugSafetyCommunication {
+    type Target = biodata::DrugSafetyCommunication;
+    fn deref(&self) -> &Self::Target {
+        &self.communication
+    }
+}
+impl std::ops::DerefMut for DrugSafetyCommunication {
+    fn deref_mut(&mut self) -> &mut Self::Target {
+        &mut self.communication
+    }
 }
 
 /// A bounded page of FDA Drug Safety Communications, newest first.

@@ -1,5 +1,6 @@
 //! Feature drug-purple-book: a failed manual update leaves the active FDA release readable,
-//! and every name and BLA in the shipped release finds its own license.
+//! every name and BLA in the shipped release finds its own license, and a licence type FDA
+//! adds later, or leaves empty, keeps its row.
 use crate::runner::{
     launch,
     launch::Environment,
@@ -14,8 +15,11 @@ use std::{
     fs,
 };
 
-pub(super) fn trials() -> [Trial; 2] {
+pub(super) fn trials() -> [Trial; 3] {
     [
+        transcript_trial("drug-purple-book/unlisted-licence-type", || {
+            unlisted_licence().map_err(|error| error.to_string().into())
+        }),
         transcript_trial("drug-purple-book/manual-release-import", || {
             import().map_err(|error| error.to_string().into())
         }),
@@ -175,6 +179,70 @@ fn import() -> Result<(), Box<dyn std::error::Error>> {
         return Err(format!("the import did not index the biosimilar BLA: {product}").into());
     }
     legacy_import(&env, &file, &release, &sync, &offline)
+}
+
+/// A synthetic monthly release adds one presentation of a licence type outside the listed
+/// three and one whose licence cell is empty: the import keeps both rows as printed.
+fn unlisted_licence() -> Result<(), Box<dyn std::error::Error>> {
+    const PRINTED: &str = "351(z) Synthetic Pathway";
+    let env = Environment::new()?;
+    let offline = ["--offline".into()];
+    let release = fs::read_to_string(launch::fixtures().join("fixtures/purple-book/newer.csv"))?;
+    let release = format!(
+        "{}\n,900003,Synthica-Z,synthimab-zzzz,{PRINTED},10MG/ML,Intravenous,Vial,,,,,001,,\n\
+,900004,Synthica-E,synthimab-eeee,,10MG/ML,Intravenous,Vial,,,,,001,,\n",
+        release.trim_end()
+    );
+    fs::write(env.root().join("monthly.csv"), release)?;
+    let sync = ["sync", "purple-book", "--file", "monthly.csv"].map(str::to_owned);
+    let imported = command(&env, &sync, &offline, 0)?;
+    if imported
+        .pointer("/result/data_date")
+        .and_then(Value::as_str)
+        != Some("2026-11")
+    {
+        return Err(format!("an unlisted licence type refused the release: {imported}").into());
+    }
+    let search = |name: &str, extra: &[&str]| {
+        let args: Vec<String> = ["search", "drug", name, "--source", "purple-book"]
+            .iter()
+            .chain(extra)
+            .map(|arg| (*arg).to_owned())
+            .collect();
+        command(&env, &args, &offline, 0)
+    };
+    let product = search("Synthica-Z", &[])?;
+    let designations = product.pointer("/result/items/0/designations");
+    if designations != Some(&json!([{"unlisted_license_type": PRINTED, "count": 1}])) {
+        return Err(format!("the count did not name the printed type: {product}").into());
+    }
+    let references = product
+        .pointer("/result/references")
+        .and_then(Value::as_array);
+    if references
+        .into_iter()
+        .flatten()
+        .any(|reference| reference.get("name") == Some(&json!("")))
+    {
+        return Err(
+            format!("a row naming no reference added an empty reference: {product}").into(),
+        );
+    }
+    let row = search("Synthica-Z", &["--presentations"])?;
+    let item = row
+        .pointer("/result/items/0")
+        .ok_or("the unlisted row is missing")?;
+    if item.get("license_type").is_some()
+        || item.get("unlisted_license_type") != Some(&json!(PRINTED))
+        || item.get("interchangeable") != Some(&json!(false))
+    {
+        return Err(format!("the row did not keep the printed type: {row}").into());
+    }
+    let empty = search("synthimab-eeee", &[])?;
+    if empty.pointer("/result/items/0/designations") != Some(&json!([{"count": 1}])) {
+        return Err(format!("an empty licence cell dropped its row: {empty}").into());
+    }
+    Ok(())
 }
 
 /// An earlier version stored only biosimilars, dated by month and indexed by

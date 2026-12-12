@@ -12,14 +12,16 @@ pub(super) fn with_page(
     problems: &mut Vec<Problem>,
 ) -> DrugSafetyCommunication {
     DrugSafetyCommunication {
-        id: listed.id.clone(),
-        title: listed.title.clone(),
-        date: None,
-        issued: reported_date(page.issued, &listed.id, "issued", problems),
-        updated: reported_date(page.updated, &listed.id, "updated", problems),
-        url: listed.url.clone(),
-        applications: page.applications.into(),
-        drugs: page.drugs.into(),
+        communication: biodata::DrugSafetyCommunication {
+            id: listed.id.clone(),
+            title: listed.title.clone(),
+            date: None,
+            issued: reported_date(page.issued, &listed.id, "issued", problems),
+            updated: reported_date(page.updated, &listed.id, "updated", problems),
+            url: listed.url.clone(),
+            applications: page.applications.into(),
+            drugs: page.drugs.into(),
+        },
         page_read: true,
         matched_in: Box::default(),
     }
@@ -32,14 +34,16 @@ pub(super) fn row(
     problems: &mut Vec<Problem>,
 ) -> DrugSafetyCommunication {
     let mut row = read.unwrap_or_else(|| DrugSafetyCommunication {
-        id: listed.id.clone(),
-        title: listed.title.clone(),
-        date: None,
-        issued: None,
-        updated: None,
-        url: listed.url.clone(),
-        applications: Box::default(),
-        drugs: Box::default(),
+        communication: biodata::DrugSafetyCommunication {
+            id: listed.id.clone(),
+            title: listed.title.clone(),
+            date: None,
+            issued: None,
+            updated: None,
+            url: listed.url.clone(),
+            applications: Box::default(),
+            drugs: Box::default(),
+        },
         page_read: false,
         matched_in: Box::default(),
     });

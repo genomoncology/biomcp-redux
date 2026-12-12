@@ -1,16 +1,16 @@
 {
   "$defs": {
-    "Reply_DrugRecallNumber": {
+    "DrugRecallNumber": {
       "description": "Native FDA drug recall number, D-NNNN-YYYY or the older D-NNN-YYYY, independent of its event number.",
       "pattern": "^D-[0-9]{3,4}-[0-9]{4}$",
       "type": "string"
     },
-    "Reply_PartialDate": {
+    "PartialDate": {
       "description": "A Gregorian date preserving year, month or day precision. The parser additionally validates the calendar day, including leap years.",
       "pattern": "^(?!0000)[0-9]{4}(-(0[1-9]|1[0-2])(-(0[1-9]|[12][0-9]|3[01]))?)?$",
       "type": "string"
     },
-    "Reply_Text": {
+    "Text": {
       "description": "Bounded nonempty text with surrounding Unicode whitespace removed.",
       "maxLength": 1048576,
       "minLength": 1,
@@ -18,79 +18,79 @@
       "type": "string"
     }
   },
-  "$id": "biomcp.drug-recall-header/2",
+  "$id": "biodata.drug-recall-header/3",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "description": "One native drug recall record, independent of its event.",
+  "description": "One FDA drug recall record's header, independent of its recall event.",
   "properties": {
     "classification": {
       "anyOf": [
         {
-          "$ref": "#/$defs/Reply_Text"
+          "$ref": "#/$defs/Text"
         },
         {
           "type": "null"
         }
       ],
-      "description": "Native FDA classification, without local interpretation."
+      "description": "FDA classification as published, without interpretation."
     },
     "firm": {
       "anyOf": [
         {
-          "$ref": "#/$defs/Reply_Text"
+          "$ref": "#/$defs/Text"
         },
         {
           "type": "null"
         }
       ],
-      "description": "Published recalling firm."
+      "description": "Recalling firm as published."
     },
     "initiated": {
       "anyOf": [
         {
-          "$ref": "#/$defs/Reply_PartialDate"
+          "$ref": "#/$defs/PartialDate"
         },
         {
           "type": "null"
         }
       ],
-      "description": "Native recall initiation day."
+      "description": "Day the recall was initiated."
     },
     "product_description": {
       "anyOf": [
         {
-          "$ref": "#/$defs/Reply_Text"
+          "$ref": "#/$defs/Text"
         },
         {
           "type": "null"
         }
       ],
-      "description": "Published product wording; harmonized names never enter this field."
+      "description": "Product wording as published; harmonized names never enter this field."
     },
     "recall_number": {
-      "$ref": "#/$defs/Reply_DrugRecallNumber",
-      "description": "Native recall number."
+      "$ref": "#/$defs/DrugRecallNumber",
+      "description": "Recall number FDA assigns."
     },
     "reported": {
       "anyOf": [
         {
-          "$ref": "#/$defs/Reply_PartialDate"
+          "$ref": "#/$defs/PartialDate"
         },
         {
           "type": "null"
         }
       ],
-      "description": "Native enforcement report day."
+      "description": "Day of the enforcement report."
     },
     "status": {
       "anyOf": [
         {
-          "$ref": "#/$defs/Reply_Text"
+          "$ref": "#/$defs/Text"
         },
         {
           "type": "null"
         }
       ],
-      "description": "Published recall status."
+      "description": "Recall status as published."
     }
   },
   "required": [

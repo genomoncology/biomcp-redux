@@ -7,7 +7,7 @@ reader: A developer or agent parsing BioMCP JSON
 sidebar:
   label: biomcp.drug-withdrawal-page/1
 kind: reference
-verified: 2026-12-04
+verified: 2026-12-11
 ---
 
 BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp search drug`](/reference/commands/search-drug/) replies with `schema` set to `biomcp.drug-withdrawal-page/1`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
@@ -39,7 +39,7 @@ One more type appear only in this reply: [Reply_DrugWithdrawal](#reply_drugwithd
 
 ### Reply_DrugWithdrawal
 
-One withdrawn cancer indication as listed by FDA.
+One indication FDA lists as withdrawn from accelerated approval for cancer, as FDA printed it.
 
 | Field | Type | Meaning |
 | --- | --- | --- |

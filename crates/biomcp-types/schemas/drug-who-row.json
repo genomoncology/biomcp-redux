@@ -1,19 +1,19 @@
 {
   "$defs": {
-    "Reply_PartialDate": {
+    "PartialDate": {
       "description": "A Gregorian date preserving year, month or day precision. The parser additionally validates the calendar day, including leap years.",
       "pattern": "^(?!0000)[0-9]{4}(-(0[1-9]|1[0-2])(-(0[1-9]|[12][0-9]|3[01]))?)?$",
       "type": "string"
     },
-    "Reply_Text": {
+    "Text": {
       "description": "Bounded nonempty text with surrounding Unicode whitespace removed.",
       "maxLength": 1048576,
       "minLength": 1,
       "pattern": "^(?![\\s\\S]*[\\x00-\\x1f\\x7f-\\x9f\\u061c\\u200e\\u200f\\u202a-\\u202e\\u2066-\\u2069])",
       "type": "string"
     },
-    "Reply_WhoDateStatus": {
-      "description": "Why a WHO row carries no prequalification date.",
+    "WhoDateStatus": {
+      "description": "Why a WHO prequalification row carries no prequalification date.",
       "enum": [
         "not-published",
         "unreadable"
@@ -21,45 +21,45 @@
       "type": "string"
     }
   },
-  "$id": "biomcp.drug-who-row/2",
+  "$id": "biodata.drug-who-row/3",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "description": "Every published cell of one WHO finished-product record, including empty cells.",
+  "description": "Every published cell of one WHO prequalified finished pharmaceutical product record, including empty cells.",
   "properties": {
     "applicant": {
-      "description": "Native Applicant wording.",
+      "description": "WHO's Applicant wording.",
       "type": "string"
     },
     "basis_of_listing": {
-      "description": "Native Basis of Listing wording.",
+      "description": "WHO's Basis of Listing wording.",
       "type": "string"
     },
     "date_of_prequalification": {
-      "description": "Native Date of Prequalification text, including spacing and empty strings.",
+      "description": "WHO's Date of Prequalification text, including spacing and empty strings.",
       "type": "string"
     },
     "dosage_form": {
-      "description": "Native Dosage Form cell, independent of the combined cell.",
+      "description": "WHO's Dosage Form cell, independent of the combined cell.",
       "type": "string"
     },
     "inn_dosage_form_strength": {
-      "description": "Native combined INN, Dosage Form and Strength cell; never split or interpreted.",
+      "description": "WHO's combined INN, Dosage Form and Strength cell; never split or interpreted.",
       "type": "string"
     },
     "prequalified_on": {
       "anyOf": [
         {
-          "$ref": "#/$defs/Reply_PartialDate"
+          "$ref": "#/$defs/PartialDate"
         },
         {
           "type": "null"
         }
       ],
-      "description": "Date of Prequalification as YYYY-MM-DD; absent when prequalified_on_status says why."
+      "description": "Date of Prequalification as a calendar date; absent when prequalified_on_status says why."
     },
     "prequalified_on_status": {
       "anyOf": [
         {
-          "$ref": "#/$defs/Reply_WhoDateStatus"
+          "$ref": "#/$defs/WhoDateStatus"
         },
         {
           "type": "null"
@@ -68,15 +68,15 @@
       "description": "Why prequalified_on is absent: a blank cell, or a cell that is not a WHO date; absent with a date."
     },
     "product_type": {
-      "description": "Native Product Type, retained even when empty.",
+      "description": "WHO's Product Type cell, kept even when empty.",
       "type": "string"
     },
     "reference": {
-      "$ref": "#/$defs/Reply_Text",
-      "description": "Exact native WHO Reference Number, including spaces and punctuation."
+      "$ref": "#/$defs/Text",
+      "description": "WHO Reference Number exactly as published, including spaces and punctuation."
     },
     "therapeutic_area": {
-      "description": "Native Therapeutic Area wording.",
+      "description": "WHO's Therapeutic Area wording.",
       "type": "string"
     }
   },

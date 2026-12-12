@@ -53,7 +53,7 @@ const PENDING: &[(&str, usize)] = &[
     ("j_variant_other", 0),
     ("k_trial_ctgov", 0),
     ("l_drug_identity", 0),
-    ("m_drug_regulatory", 45),
+    ("m_drug_regulatory", 10),
     ("n_article", 34),
     ("z_closing", 154),
 ];

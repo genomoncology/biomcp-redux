@@ -91,7 +91,7 @@ pub(super) fn disclose(cx: &Ctx<'_>, product: CberProduct, label_missing: bool, 
         let _ = write!(
             message,
             ". For the label, search DailyMed: https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=BLA{}",
-            product.number
+            product.number()
         );
     }
     source.notices.push(SourceNotice::RequestGuidance {
@@ -101,7 +101,7 @@ pub(super) fn disclose(cx: &Ctx<'_>, product: CberProduct, label_missing: bool, 
     });
     out.sources.push(source);
     if let Some(search) = crate::next::checked(
-        Text::new(&format!("BLA{}", product.number))
+        Text::new(&format!("BLA{}", product.number()))
             .map_err(|_| biomcp_types::QueryInvalid::new(&["query"]))
             .and_then(|name| DrugSearch::named(name, DrugSource::PurpleBook, 1)),
         SOURCE,

@@ -38,7 +38,7 @@ lopdf = { version = "=0.47.0", default-features = false }
 biomcp-test-support = { version = "=1.0.0", path = "crates/biomcp-test-support" }
 # Pin BioData main with the schema, trial, FDA report, disease and article updates (0027–0030)
 # and every field described (0031), with the family records of waves 1 and 2.
-biodata = { version = "=1.0.0", git = "https://github.com/genomoncology/biodata", rev = "6f4d0675cff5dbdfb375d55f767b8dd1216a0a55", features = ["schema"] }
+biodata = { version = "=1.0.0", git = "https://github.com/genomoncology/biodata", rev = "9eb0156af061e203e6127ba41e7b9ab69104894d", features = ["schema"] }
 biomcp-adapters = { version = "=1.0.0", path = "crates/biomcp-adapters", default-features = false }
 biomcp-decode = { version = "=1.0.0", path = "crates/biomcp-decode" }
 biomcp-fetch = { version = "=1.0.0", path = "crates/biomcp-fetch" }

@@ -4,7 +4,7 @@ description: Every reply schema in BioMCP 1.0.0, with the commands that return i
 goal: Find the JSON schema of a BioMCP reply and the commands that return it.
 reader: A developer or agent parsing BioMCP JSON
 kind: reference
-verified: 2026-12-11
+verified: 2026-12-12
 ---
 
 BioMCP 1.0.0 prints one JSON object, the reply, for each command. Its `schema` field names the reply schema, such as `biomcp.gene-cards/14`, so code that parses replies can pick the right fields. Each schema below has a page with its fields. The fields every reply shares are on [reply envelope and shared types](/reference/schemas/types/). `biomcp schema ID` prints one schema as JSON Schema.
@@ -75,8 +75,8 @@ BioMCP 1.0.0 prints one JSON object, the reply, for each command. Its `schema` f
 | [`biomcp.drug-label/8`](/reference/schemas/biomcp-drug-label-8/) | [`get drug`](/reference/commands/get-drug/) |
 | [`biomcp.drug-markets/2`](/reference/schemas/biomcp-drug-markets-2/) | [`get drug`](/reference/commands/get-drug/) |
 | [`biomcp.drug-page/8`](/reference/schemas/biomcp-drug-page-8/) | [`search drug`](/reference/commands/search-drug/) |
-| [`biomcp.drug-purple-book-page/1`](/reference/schemas/biomcp-drug-purple-book-page-1/) | [`search drug`](/reference/commands/search-drug/) |
-| [`biomcp.drug-purple-book-products/1`](/reference/schemas/biomcp-drug-purple-book-products-1/) | [`search drug`](/reference/commands/search-drug/) |
+| [`biomcp.drug-purple-book-page/2`](/reference/schemas/biomcp-drug-purple-book-page-2/) | [`search drug`](/reference/commands/search-drug/) |
+| [`biomcp.drug-purple-book-products/2`](/reference/schemas/biomcp-drug-purple-book-products-2/) | [`search drug`](/reference/commands/search-drug/) |
 | [`biomcp.drug-recall-card/4`](/reference/schemas/biomcp-drug-recall-card-4/) | [`get drug`](/reference/commands/get-drug/) |
 | [`biomcp.drug-recall-page/5`](/reference/schemas/biomcp-drug-recall-page-5/) | [`search drug`](/reference/commands/search-drug/) |
 | [`biomcp.drug-regulatory/8`](/reference/schemas/biomcp-drug-regulatory-8/) | [`get drug`](/reference/commands/get-drug/) |

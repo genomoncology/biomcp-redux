@@ -95,6 +95,9 @@ crates/biomcp-adapters/src/device_search.rs::Page | adapter-result | seeded: an 
 crates/biomcp-adapters/src/drugsfda/map.rs::Application | adapter-result | seeded: an adapter result or an exposed decode row
 crates/biomcp-adapters/src/drugsfda/mod.rs::Order | adapter-result | seeded: an adapter result or an exposed decode row
 crates/biomcp-adapters/src/drugsfda/mod.rs::Page | adapter-result | seeded: an adapter result or an exposed decode row
+crates/biomcp-adapters/src/drugsfda/mod.rs::Page.matched | the source total when BioMCP read the whole match set to order or window it
+crates/biomcp-adapters/src/drugsfda/mod.rs::Page.read | how many applications BioMCP read for the whole-set order or window
+crates/biomcp-adapters/src/drugsfda/mod.rs::Page.read_gap | why BioMCP cannot claim it read the whole set
 crates/biomcp-adapters/src/drugsfda/search.rs::NameStep | adapter-result | seeded: an adapter result or an exposed decode row
 crates/biomcp-adapters/src/drugsfda/whole.rs::NamePages | adapter-result | seeded: an adapter result or an exposed decode row
 crates/biomcp-adapters/src/ema/mod.rs::NameMatches | adapter-result | seeded: an adapter result or an exposed decode row
@@ -122,7 +125,9 @@ crates/biomcp-adapters/src/fda_device_recall/mod.rs::Page | adapter-result | see
 crates/biomcp-adapters/src/fda_device_recall/mod.rs::Page.consumed | native records the page read, declined ones included, so the next page starts after them: paging
 crates/biomcp-adapters/src/fda_device_recall/mod.rs::Page.unmatched | rows BioMCP found without a record in the joined openFDA dataset: an aggregate
 crates/biomcp-adapters/src/fda_drug_recall/mod.rs::Failure | adapter-result | seeded: an adapter result or an exposed decode row
+crates/biomcp-adapters/src/fda_drug_recall/mod.rs::Failure.identity_field | the field whose returned recall identity BioMCP refused
 crates/biomcp-adapters/src/fda_drug_recall/mod.rs::Page | adapter-result | seeded: an adapter result or an exposed decode row
+crates/biomcp-adapters/src/fda_drug_recall/mod.rs::Page.consumed | how many native records BioMCP read on the page, so the next page starts after them
 crates/biomcp-adapters/src/fda_dsc/read.rs::Communications | adapter-result | seeded: an adapter result or an exposed decode row
 crates/biomcp-adapters/src/fda_dsc/seed.rs::SearchRow | adapter-result | seeded: an adapter result or an exposed decode row
 crates/biomcp-adapters/src/fda_pma/detail.rs::Records | adapter-result | seeded: an adapter result or an exposed decode row
@@ -130,6 +135,10 @@ crates/biomcp-adapters/src/fda_pma/detail.rs::Records.identity_conflict | the na
 crates/biomcp-adapters/src/fda_pma/detail.rs::Records.revision_gap | why the publisher dates could not establish one release for BioMCP's detail reads: a reply status
 crates/biomcp-adapters/src/fda_pma/detail.rs::Records.supplement_total | the total of an already paged supplement collection: paging
 crates/biomcp-adapters/src/fda_signals/read.rs::Signals | adapter-result | seeded: an adapter result or an exposed decode row
+crates/biomcp-adapters/src/fda_signals/read.rs::Signals.archive_unchecked | a past quarter BioMCP could not find in the indexes it read
+crates/biomcp-adapters/src/fda_signals/read.rs::Signals.quarter_only | whether the request named one quarter
+crates/biomcp-adapters/src/fda_signals/read.rs::Signals.unmapped_quarters | how many archive links BioMCP could not place in a quarter
+crates/biomcp-adapters/src/fda_signals/read.rs::Signals.unpublished | a requested quarter outside FDA's published inventory
 crates/biomcp-adapters/src/fda_withdrawals.rs::Withdrawals | adapter-result | seeded: an adapter result or an exposed decode row
 crates/biomcp-adapters/src/gnomad/mod.rs::GeneConstraint | adapter-result | seeded: an adapter result or an exposed decode row
 crates/biomcp-adapters/src/gnomad/variant.rs::Population | adapter-result | the BioData counts, joint totals and native groups read from one gnomAD reply
@@ -248,6 +257,7 @@ crates/biomcp-adapters/src/pubtator/search.rs::Search | adapter-result | seeded:
 crates/biomcp-adapters/src/pubtator/search.rs::Search.short | whether PubTator returned fewer identifiers than it counted: paging
 crates/biomcp-adapters/src/pubtator/search.rs::Term | adapter-result | seeded: an adapter result or an exposed decode row
 crates/biomcp-adapters/src/pubtator/search.rs::Term.0 | the query term BioMCP built from the caller's words: a request
+crates/biomcp-adapters/src/purple_book/cber.rs::CberProduct | adapter-result | a copyable handle on one row of the Purple Book licence list BioMCP ships, which the drug-name resolver passes by value; record() gives BioData's PurpleBookLicensedProduct
 crates/biomcp-adapters/src/purple_book/read.rs::SnapshotSearch | adapter-result | seeded: an adapter result or an exposed decode row
 crates/biomcp-adapters/src/quota_policy.rs::SourcePolicy | adapter-result | seeded: an adapter result or an exposed decode row
 crates/biomcp-adapters/src/reactome/discovery.rs::Page | adapter-result | seeded: an adapter result or an exposed decode row
@@ -416,12 +426,20 @@ crates/biomcp-types/src/drug/civic.rs::DrugOncokbLookup.label | BioMCP's words f
 crates/biomcp-types/src/drug/civic.rs::DrugOncokbLookup.member | the CIViC member ID BioMCP built its offered lookup command from
 crates/biomcp-types/src/drug/civic.rs::DrugOncokbMissing | status | seeded: BioMCP vocabulary (match class, state, unit, order)
 crates/biomcp-types/src/drug/command.rs::DrugGetCommand | request | seeded: request, selector or research tool
+crates/biomcp-types/src/drug/dsc.rs::DrugSafetyCommunication | section-holder | BioData's communication with whether BioMCP read its page and where the search name matched
+crates/biomcp-types/src/drug/dsc.rs::DrugSafetyCommunication.page_read | whether BioMCP has read the communication's page
 crates/biomcp-types/src/drug/dsc.rs::DrugSafetyCommunicationCard | section-holder | seeded: reply card, page, section or computed aggregate
 crates/biomcp-types/src/drug/dsc.rs::DrugSafetyCommunicationPage | section-holder | seeded: reply card, page, section or computed aggregate
+crates/biomcp-types/src/drug/dsc.rs::DrugSafetyCommunicationPage.searched | how many communications BioMCP searched
+crates/biomcp-types/src/drug/dsc.rs::DrugSafetyCommunicationPage.text_searched | how many communication texts BioMCP searched
 crates/biomcp-types/src/drug/dsc.rs::DrugSafetyMatch | section-holder | seeded: reply card, page, section or computed aggregate
 crates/biomcp-types/src/drug/eml.rs::DrugEssentialMedicines | section-holder | seeded: reply card, page, section or computed aggregate
 crates/biomcp-types/src/drug/fda.rs::DrugFdaCandidate | section-holder | seeded: reply card, page, section or computed aggregate
+crates/biomcp-types/src/drug/fda.rs::DrugFdaDocument | section-holder | BioData's application document with the letter text BioMCP read for a selected one
 crates/biomcp-types/src/drug/fda.rs::DrugFdaPage | section-holder | seeded: reply card, page, section or computed aggregate
+crates/biomcp-types/src/drug/fda.rs::DrugFdaSubmission | section-holder | BioData's submission with its documents and the purpose BioMCP read from a linked letter
+crates/biomcp-types/src/drug/fda.rs::DrugFdaSupplementPurpose | status | whether BioMCP could read the purpose a linked letter states, holding BioData's letter purpose when it could
+crates/biomcp-types/src/drug/fda.rs::DrugFdaSupplementPurpose.Unavailable.message | why BioMCP could not show the letter's purpose
 crates/biomcp-types/src/drug/header.rs::DrugHeader | section-holder | a drug search row or selected identity: BioData's DrugIdentity, with its namespace named source, beside BioMCP's name choice and match
 crates/biomcp-types/src/drug/header.rs::DrugHeader.currency_notice | BioMCP's warning that DailyMed lists a newer version of this openFDA label
 crates/biomcp-types/src/drug/header.rs::DrugHeader.matched_sentence | the label sentence BioMCP found holding the searched mechanism wording: a text window over the label it read
@@ -456,7 +474,6 @@ crates/biomcp-types/src/drug/name_match.rs::DrugNameMatch | match | seeded: BioM
 crates/biomcp-types/src/drug/name_selector.rs::DrugNameSelector | request | seeded: request, selector or research tool
 crates/biomcp-types/src/drug/purple_book.rs::DrugPurpleBookPage | section-holder | seeded: reply card, page, section or computed aggregate
 crates/biomcp-types/src/drug/purple_book_product.rs::DrugPurpleBookProducts | section-holder | seeded: reply card, page, section or computed aggregate
-crates/biomcp-types/src/drug/purple_book_product.rs::PurpleBookDesignationCount | aggregate | a total BioMCP computes from its own searches
 crates/biomcp-types/src/drug/query.rs::DrugGet | request | seeded: request, selector or research tool
 crates/biomcp-types/src/drug/query.rs::GetFields | request | seeded: request, selector or research tool
 crates/biomcp-types/src/drug/query.rs::NativeDrugId | request | seeded, not in the classification: request, selector or research tool
@@ -490,6 +507,7 @@ crates/biomcp-types/src/drug/response.rs::DrugRegulatoryContext.total_applicatio
 crates/biomcp-types/src/drug/response.rs::DrugTargets | section-holder | seeded: reply card, page, section or computed aggregate
 crates/biomcp-types/src/drug/response.rs::DrugXrefs | section-holder | seeded: reply card, page, section or computed aggregate
 crates/biomcp-types/src/drug/safety_signal.rs::DrugSafetySignalPage | section-holder | seeded: reply card, page, section or computed aggregate
+crates/biomcp-types/src/drug/safety_signal.rs::DrugSafetySignalPage.unread_quarters | how many listed quarters BioMCP could not read
 crates/biomcp-types/src/drug/search.rs::DrugFdaSort | request | seeded: request, selector or research tool
 crates/biomcp-types/src/drug/search.rs::DrugSearch | request | seeded: request, selector or research tool
 crates/biomcp-types/src/drug/search.rs::LabelApplicationType | request | seeded: request, selector or research tool
@@ -508,11 +526,13 @@ crates/biomcp-types/src/drug/sections.rs::DrugSections | section-holder | seeded
 crates/biomcp-types/src/drug/sections.rs::DrugTargetsPart | section-holder | seeded: reply card, page, section or computed aggregate
 crates/biomcp-types/src/drug/sections.rs::DrugXrefsPart | section-holder | seeded: reply card, page, section or computed aggregate
 crates/biomcp-types/src/drug/source.rs::DrugSource | request | seeded: request, selector or research tool
+crates/biomcp-types/src/drug/who.rs::DrugWhoCard | aggregate | every WHO row under the one reference the request asked for
+crates/biomcp-types/src/drug/who.rs::DrugWhoCard.reference | the reference the request asked for, which every row repeats
 crates/biomcp-types/src/drug/who.rs::DrugWhoGet | section-holder | seeded: reply card, page, section or computed aggregate
 crates/biomcp-types/src/drug/who.rs::DrugWhoPage | section-holder | seeded: reply card, page, section or computed aggregate
 crates/biomcp-types/src/drug/who.rs::Fields | envelope | the private fields of a request, declared beside its reply
-crates/biomcp-types/src/drug/who.rs::WhoDateStatus | match | a match class or state BioMCP assigns
 crates/biomcp-types/src/drug/withdrawal.rs::DrugWithdrawalPage | section-holder | seeded: reply card, page, section or computed aggregate
+crates/biomcp-types/src/drug/withdrawal.rs::DrugWithdrawalPage.seed_date | the date of the FDA table BioMCP ships
 crates/biomcp-types/src/gwas/command.rs::GwasCommandSection | request | seeded: request, selector or research tool
 crates/biomcp-types/src/gwas/command.rs::GwasGetCommand | request | seeded: request, selector or research tool
 crates/biomcp-types/src/gwas/command.rs::GwasSearchCommand | request | seeded: request, selector or research tool

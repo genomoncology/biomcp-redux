@@ -1,43 +1,8 @@
 //! WHO prequalification rows preserve source cells without authorization inference.
 use crate::{DrugSource, QueryInvalid, ResponseBody};
 use biodata::Text;
+pub use biodata::{DrugWhoRow, WhoDateStatus};
 use serde::{Deserialize, Serialize};
-/// Every published cell of one WHO finished-product record, including empty cells.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
-pub struct DrugWhoRow {
-    /// Exact native WHO Reference Number, including spaces and punctuation.
-    pub reference: Text,
-    /// Native combined INN, Dosage Form and Strength cell; never split or interpreted.
-    pub inn_dosage_form_strength: Box<str>,
-    /// Native Product Type, retained even when empty.
-    pub product_type: Box<str>,
-    /// Native Therapeutic Area wording.
-    pub therapeutic_area: Box<str>,
-    /// Native Applicant wording.
-    pub applicant: Box<str>,
-    /// Native Dosage Form cell, independent of the combined cell.
-    pub dosage_form: Box<str>,
-    /// Native Basis of Listing wording.
-    pub basis_of_listing: Box<str>,
-    /// Native Date of Prequalification text, including spacing and empty strings.
-    pub date_of_prequalification: Box<str>,
-    /// Date of Prequalification as YYYY-MM-DD; absent when prequalified_on_status says why.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub prequalified_on: Option<biodata::PartialDate>,
-    /// Why prequalified_on is absent: a blank cell, or a cell that is not a WHO date; absent with a date.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub prequalified_on_status: Option<WhoDateStatus>,
-}
-biodata::wire_enum! {
-    /// Why a WHO row carries no prequalification date.
-    WhoDateStatus {
-        /// WHO publishes no date for this product: its Date of Prequalification cell is blank.
-        NotPublished => "not-published",
-        /// WHO's Date of Prequalification cell holds text that is not a day, month and year; the text stays in date_of_prequalification.
-        Unreadable => "unreadable"
-    }
-}
 /// Source-ordered WHO matches; prequalification does not establish US/EU authorization.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]

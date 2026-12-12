@@ -180,11 +180,22 @@ fn presentation(
     row: Native,
     candidates: Option<&BTreeMap<Box<str>, DrugId>>,
 ) -> Result<PurpleBookPresentation, BadReply> {
-    let license_type = row.license_type.parse().map_err(|_| BadReply)?;
-    if license_type != PurpleBookLicense::Standalone
-        && (row.name.is_empty()
-            || row.reference_name.is_empty()
-            || row.reference_proper_name.is_empty())
+    // A licence type FDA adds later is kept as printed, and an empty cell keeps its row; neither
+    // is a reason to refuse the release.
+    let (license_type, unlisted_license_type) = match row.license_type.parse::<PurpleBookLicense>()
+    {
+        Ok(known) => (Some(known), None),
+        Err(_) => (
+            None,
+            Some(row.license_type.clone()).filter(|text| !text.is_empty()),
+        ),
+    };
+    if matches!(
+        license_type,
+        Some(PurpleBookLicense::Biosimilar | PurpleBookLicense::Interchangeable)
+    ) && (row.name.is_empty()
+        || row.reference_name.is_empty()
+        || row.reference_proper_name.is_empty())
     {
         return Err(BadReply);
     }
@@ -210,7 +221,8 @@ fn presentation(
         device: row.device,
         route: row.route,
         license_type,
-        interchangeable: license_type == PurpleBookLicense::Interchangeable,
+        unlisted_license_type,
+        interchangeable: license_type == Some(PurpleBookLicense::Interchangeable),
         approval_date: known(row.approval_date),
         interchangeability_date: known(row.interchangeability_date),
         first_interchangeable_exclusivity_expiration: known(

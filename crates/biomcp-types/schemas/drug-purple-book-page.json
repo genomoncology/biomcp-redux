@@ -139,12 +139,12 @@
       "type": "object"
     },
     "Reply_DrugRecallClassification": {
-      "description": "FDA's native recall classification, with no local ranking.",
+      "description": "FDA's recall classification as published, with no local ranking.",
       "type": "string",
       "x-enum-descriptions": [
-        " Native Class I.",
-        " Native Class II.",
-        " Native Class III."
+        " FDA's Class I.",
+        " FDA's Class II.",
+        " FDA's Class III."
       ],
       "x-extensible-enum": [
         "Class I",
@@ -613,7 +613,7 @@
       ]
     },
     "Reply_PurpleBookLicense": {
-      "description": "FDA's published license type for this presentation.",
+      "description": "FDA's published license type for one Purple Book presentation.",
       "type": "string",
       "x-enum-descriptions": [
         " FDA lists the presentation under a standalone license.",
@@ -627,7 +627,7 @@
       ]
     },
     "Reply_PurpleBookPresentation": {
-      "description": "One product presentation in a dated FDA Purple Book release.",
+      "description": "One product presentation in a dated FDA Purple Book release, with the reference product FDA names for it;\na license type outside the listed types is kept as published.",
       "properties": {
         "applicant": {
           "description": "Applicant on this FDA presentation row.",
@@ -637,7 +637,7 @@
           ]
         },
         "approval_date": {
-          "description": "FDA approval date as printed in the CSV.",
+          "description": "Approval date cell as FDA prints it.",
           "type": [
             "string",
             "null"
@@ -648,33 +648,40 @@
           "description": "The application's BLA number."
         },
         "device": {
-          "description": "FDA product presentation, such as a pre-filled syringe.",
+          "description": "Device or presentation wording as FDA lists it.",
           "type": [
             "string",
             "null"
           ]
         },
         "first_interchangeable_exclusivity_expiration": {
-          "description": "FDA first interchangeable exclusivity expiration date as printed, if published.",
+          "description": "First interchangeable exclusivity expiration date cell as FDA prints it.",
           "type": [
             "string",
             "null"
           ]
         },
         "interchangeability_date": {
-          "description": "FDA interchangeability approval date as printed, if published.",
+          "description": "Interchangeability approval date cell as FDA prints it.",
           "type": [
             "string",
             "null"
           ]
         },
         "interchangeable": {
-          "description": "Whether this row's FDA license type is Interchangeable.",
+          "description": "Whether FDA lists the presentation as interchangeable.",
           "type": "boolean"
         },
         "license_type": {
-          "$ref": "#/$defs/Reply_PurpleBookLicense",
-          "description": "FDA's own license type for this presentation."
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_PurpleBookLicense"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "FDA's published license type for this presentation, when it is one of the listed types."
         },
         "name": {
           "description": "The FDA proprietary name.",
@@ -697,10 +704,10 @@
               "type": "null"
             }
           ],
-          "description": "BLA of the unique 351(a) row family with the reported reference name pair."
+          "description": "BLA of the one standalone application whose names match the reference names FDA lists."
         },
         "reference_bla_candidates": {
-          "description": "BLA candidates when the FDA's reference names occur under multiple applications.",
+          "description": "Candidate BLAs when FDA's reference names occur under several applications.",
           "items": {
             "$ref": "#/$defs/Reply_DrugId"
           },
@@ -715,14 +722,21 @@
           "type": "string"
         },
         "route": {
-          "description": "FDA route of administration.",
+          "description": "Route of administration as FDA lists it.",
           "type": [
             "string",
             "null"
           ]
         },
         "strength": {
-          "description": "FDA strength cell, including units.",
+          "description": "Strength as FDA lists it.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "unlisted_license_type": {
+          "description": "A license type FDA prints that is not one of the listed types, kept as published while license_type stays empty.",
           "type": [
             "string",
             "null"
@@ -736,7 +750,6 @@
         "proper_name",
         "reference_name",
         "reference_proper_name",
-        "license_type",
         "interchangeable"
       ],
       "type": "object"
@@ -1384,7 +1397,7 @@
       "type": "string"
     }
   },
-  "$id": "biomcp.drug-purple-book-page/1",
+  "$id": "biomcp.drug-purple-book-page/2",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "description": "One versioned command response; schema identity comes only from its body type.\nJSON readers ignore unknown fields and unknown growable enum values within a major.",
   "properties": {
@@ -1461,7 +1474,7 @@
       "description": "Answer when available."
     },
     "schema": {
-      "const": "biomcp.drug-purple-book-page/1",
+      "const": "biomcp.drug-purple-book-page/2",
       "type": "string"
     },
     "sources": {

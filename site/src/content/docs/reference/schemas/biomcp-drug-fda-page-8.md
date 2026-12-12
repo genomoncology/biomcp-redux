@@ -7,7 +7,7 @@ reader: A developer or agent parsing BioMCP JSON
 sidebar:
   label: biomcp.drug-fda-page/8
 kind: reference
-verified: 2026-12-04
+verified: 2026-12-11
 ---
 
 BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp search drug`](/reference/commands/search-drug/) replies with `schema` set to `biomcp.drug-fda-page/8`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
@@ -52,24 +52,24 @@ One candidate application and its independent source-listed products.
 
 ### Reply_DrugFdaLatestSubmission
 
-An application's most recent dated submission, as the source states it; often a labeling or efficacy supplement rather than the original approval.
+An application's most recent dated submission as Drugs@FDA states it; often a labeling or efficacy supplement.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `date` | [Reply_PartialDate](/reference/schemas/types/#reply_partialdate) | Native submission status date. |
-| `status` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Native status, such as AP. Optional. |
-| `submission_class_code` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Native submission class code, such as EFFICACY or LABELING. Optional. |
-| `submission_number` | [Reply_Text](/reference/schemas/types/#reply_text) | Original submission number, scoped by application and type. |
-| `submission_type` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Native submission type, such as ORIG or SUPPL. Optional. |
+| `date` | [Reply_PartialDate](/reference/schemas/types/#reply_partialdate) | Submission status date. |
+| `status` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Submission status, such as AP. Optional. |
+| `submission_class_code` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Submission class code, such as EFFICACY or LABELING. Optional. |
+| `submission_number` | [Reply_Text](/reference/schemas/types/#reply_text) | Submission number, scoped by application and type. |
+| `submission_type` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Submission type, such as ORIG or SUPPL. Optional. |
 
 ### Reply_DrugFdaOriginalApproval
 
-An application's original approval, as the source states it.
+An application's original approval as Drugs@FDA states it.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `date` | [Reply_PartialDate](/reference/schemas/types/#reply_partialdate) | Native submission status date of the original submission. |
-| `submission_number` | [Reply_Text](/reference/schemas/types/#reply_text) | Original submission number. |
+| `date` | [Reply_PartialDate](/reference/schemas/types/#reply_partialdate) | Submission status date of the original submission. |
+| `submission_number` | [Reply_Text](/reference/schemas/types/#reply_text) | Drugs@FDA's sequence number for the original submission within its application. |
 
 </details>
 

@@ -106,12 +106,12 @@
       ]
     },
     "Reply_DrugRecallClassification": {
-      "description": "FDA's native recall classification, with no local ranking.",
+      "description": "FDA's recall classification as published, with no local ranking.",
       "type": "string",
       "x-enum-descriptions": [
-        " Native Class I.",
-        " Native Class II.",
-        " Native Class III."
+        " FDA's Class I.",
+        " FDA's Class II.",
+        " FDA's Class III."
       ],
       "x-extensible-enum": [
         "Class I",
@@ -393,7 +393,7 @@
       ]
     },
     "Reply_DrugWithdrawal": {
-      "description": "One withdrawn cancer indication as listed by FDA.",
+      "description": "One indication FDA lists as withdrawn from accelerated approval for cancer, as FDA printed it.",
       "properties": {
         "approval_date": {
           "description": "The accelerated approval date as FDA printed it.",

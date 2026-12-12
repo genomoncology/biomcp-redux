@@ -144,7 +144,7 @@
       "type": "object"
     },
     "Reply_DrugEssentialMedicineDecision": {
-      "description": "One Expert Committee decision on a listing.",
+      "description": "One WHO Expert Committee decision on an essential medicine listing.",
       "properties": {
         "date": {
           "anyOf": [
@@ -179,7 +179,7 @@
       "type": "object"
     },
     "Reply_DrugEssentialMedicineListing": {
-      "description": "One eEML recommendation: the medicine's listing for one indication.",
+      "description": "One WHO eEML recommendation: a medicine's listing on the Model List of Essential Medicines for one indication.",
       "properties": {
         "added": {
           "anyOf": [
@@ -233,7 +233,7 @@
               "type": "null"
             }
           ],
-          "description": "The Expert Committee's recommendation text; omitted when it repeats the listing before\nit. The background and evidence summaries are on the listing's page."
+          "description": "The Expert Committee's recommendation text; omitted when it repeats the listing before it."
         },
         "decisions": {
           "description": "Each distinct Expert Committee decision on this listing, latest first, as the eEML gives them.",
@@ -284,7 +284,7 @@
               "type": "null"
             }
           ],
-          "description": "`core` or `complementary`: which part of the Model List holds this listing; any other\neEML value as published."
+          "description": "`core` or `complementary`: which part of the Model List holds this listing; any other eEML value as published."
         },
         "section": {
           "anyOf": [

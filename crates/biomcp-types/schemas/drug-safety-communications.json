@@ -106,12 +106,12 @@
       ]
     },
     "Reply_DrugRecallClassification": {
-      "description": "FDA's native recall classification, with no local ranking.",
+      "description": "FDA's recall classification as published, with no local ranking.",
       "type": "string",
       "x-enum-descriptions": [
-        " Native Class I.",
-        " Native Class II.",
-        " Native Class III."
+        " FDA's Class I.",
+        " FDA's Class II.",
+        " FDA's Class III."
       ],
       "x-extensible-enum": [
         "Class I",
@@ -120,7 +120,7 @@
       ]
     },
     "Reply_DrugSafetyCommunication": {
-      "description": "One FDA Drug Safety Communication, as FDA's index lists it and its page links it.",
+      "description": "One FDA Drug Safety Communication: BioData's record, whether BioMCP has read its page, and\nwhere the search name matched.",
       "properties": {
         "applications": {
           "description": "Drugs@FDA application numbers the page links, as FDA links them (digits only).",
@@ -160,7 +160,7 @@
               "type": "null"
             }
           ],
-          "description": "The date the communication's page states for itself, when the page was read."
+          "description": "The date the communication's page states for itself."
         },
         "matched_in": {
           "description": "Places that matched the search name. Omitted on an unfiltered list or get.",
@@ -190,7 +190,7 @@
         },
         "url": {
           "$ref": "#/$defs/Reply_Text",
-          "description": "The communication's page on www.fda.gov.",
+          "description": "The communication's page on FDA's website.",
           "format": "uri"
         }
       },

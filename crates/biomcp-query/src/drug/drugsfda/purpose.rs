@@ -136,9 +136,11 @@ fn read(
                     notices.push(notice);
                 }
                 DrugFdaSupplementPurpose::Stated {
-                    text,
-                    document_id: document.id.clone(),
-                    url: url.clone(),
+                    purpose: biodata::DrugFdaLetterPurpose {
+                        text,
+                        document_id: document.id.clone(),
+                        url: url.clone(),
+                    },
                 }
             }
             Err(_) => unavailable(
