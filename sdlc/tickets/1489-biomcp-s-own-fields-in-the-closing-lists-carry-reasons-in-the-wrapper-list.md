@@ -1,6 +1,7 @@
 # 1489 — BioMCP's own fields in the closing lists carry reasons in the wrapper list
 
-Status: OPEN.
+Status: COMPLETE.
+Landed: e8ed31eeca96716500615f38929bf2bbb6b073e4
 
 ## Outcome
 
