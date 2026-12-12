@@ -4477,7 +4477,7 @@
       "arguments": [
         {
           "name": "input",
-          "description": "PubMed, PMC or DOI IDs in order. Use spaces or commas.\nForm: get article INPUT...; not --input.",
+          "description": "PubMed, PMC, DOI or Europe PMC preprint IDs in order. Use spaces or commas.\nForm: get article INPUT...; not --input.",
           "value_type": "array",
           "required": true,
           "position": 0,

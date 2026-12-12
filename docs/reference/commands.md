@@ -3620,7 +3620,7 @@ Usage: biomcp get article [OPTIONS] <input>...
 
 Arguments:
   <input>...
-          PubMed, PMC or DOI IDs in order. Use spaces or commas.
+          PubMed, PMC, DOI or Europe PMC preprint IDs in order. Use spaces or commas.
 
 Options:
       --format <format>
@@ -3659,7 +3659,7 @@ Get research article details. Sources: europepmc, icite, pmc-oa, pubmed, pubtato
 Listed choices accept any letter case; replies use their listed spelling.
 Options apply to every listed source unless noted.
 
-- `input`: PubMed, PMC or DOI IDs in order. Use spaces or commas.
+- `input`: PubMed, PMC, DOI or Europe PMC preprint IDs in order. Use spaces or commas.
 Form: get article INPUT...; not --input.
 - `--section`: Requested section words; trailing words and --section share… (full rule with the sections). Value form: repeatable values (repeat the flag); example: --section fulltext.
 

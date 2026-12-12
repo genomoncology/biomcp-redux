@@ -232,7 +232,8 @@ pub(super) fn accepted(schema: &Value, property: &Value) -> Option<Box<[biodata:
 
 /// Shared types whose own description names the forms a caller may write, used by options whose
 /// text names only their role, such as "Exact source protein sequence identity." (1501).
-const TYPE_TEXT_WINS: [&str; 11] = [
+const TYPE_TEXT_WINS: [&str; 12] = [
+    "AuthorId",
     "CodingChange",
     "ComplexPortalId",
     "Curie",
