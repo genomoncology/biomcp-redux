@@ -33,7 +33,6 @@ mod key_check;
 pub use isolate::{Contained, Isolate, IsolatedRead, Isolator};
 mod declaration;
 mod destination;
-pub use destination::check_annotation_url;
 mod hosts;
 pub use hosts::Destinations;
 mod error;

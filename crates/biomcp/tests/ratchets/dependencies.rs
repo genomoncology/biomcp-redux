@@ -7,7 +7,11 @@ use toml::Value;
 const LAYERS: &[(&str, &[&str])] = &[
     ("biodata", &["serde", "winnow", "schemars"]),
     ("biomcp-types", &["biodata", "serde", "schemars"]),
-    ("biomcp-decode", &["quick-xml", "serde"]),
+    // url (with its pinned ASCII-only IDNA backend) checks publisher links in both builds (1484).
+    (
+        "biomcp-decode",
+        &["quick-xml", "serde", "url", "idna_adapter"],
+    ),
     (
         "biomcp-fetch",
         &[

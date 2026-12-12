@@ -67,6 +67,26 @@ fn clingen_downloads_become_validity_and_dosage_records() -> Result<(), Failure>
     Ok(())
 }
 
+/// The conversion checks report links with the same function the live adapter uses: a port
+/// past 65535 is refused (the record stays, without its link), and an upper-case scheme is
+/// kept in ClinGen's spelling.
+#[test]
+fn clingen_report_links_pass_the_shared_url_check() -> Result<(), Failure> {
+    let file = "\"CLINGEN GENE DISEASE VALIDITY CURATIONS\"\n\"FILE CREATED: 2026-10-24\"\n\
+        \"WEBPAGE: https://search.clinicalgenome.org/kb/gene-validity\"\n\"+++\"\n\
+        \"GENE ID (HGNC)\",\"DISEASE ID (MONDO)\",\"MOI\",\"ONLINE REPORT\"\n\
+        \"HGNC:11529\",\"MONDO:0005835\",\"AD\",\"https://search.clinicalgenome.org:99999/kb\"\n\
+        \"HGNC:11529\",\"MONDO:0016419\",\"AD\",\"HTTPS://search.clinicalgenome.org/kb\"\n";
+    let validity = record(clingen::to_validity(file.as_bytes())?)?;
+    assert_eq!(validity[0][0], "HGNC:11529", "{validity:#}");
+    assert_eq!(validity[0][1].get("report_url"), None, "{validity:#}");
+    assert_eq!(
+        validity[1][1]["report_url"], "HTTPS://search.clinicalgenome.org/kb",
+        "{validity:#}"
+    );
+    Ok(())
+}
+
 #[test]
 fn gencc_export_becomes_separate_submissions() -> Result<(), Failure> {
     let rows = record(gencc::to_submissions(&exchange(

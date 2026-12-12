@@ -265,8 +265,10 @@ dependencies = [
 name = "biomcp-decode"
 version = "1.0.0"
 dependencies = [
+ "idna_adapter",
  "quick-xml",
  "serde",
+ "url",
 ]
 
 [[package]]

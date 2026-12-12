@@ -58,8 +58,7 @@ fn every_registry_entry_records_primary_policy_or_bounded_absence() {
                 date.parse::<biodata::PartialDate>()
                     .is_ok_and(|date| date.day().is_some())
                     && text.split_whitespace().next().is_some_and(|url| {
-                        url.starts_with("https://")
-                            && biomcp_fetch::check_annotation_url(url).is_ok()
+                        url.starts_with("https://") && biomcp_decode::link::check(url).is_ok()
                     })
             }),
             "missing dated primary citation: {policy:?}"
