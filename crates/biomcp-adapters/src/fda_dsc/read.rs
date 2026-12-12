@@ -2,10 +2,10 @@
 //! while FDA's 30-second spacing allows, and a row not yet read is kept, marked, never dropped.
 use super::page::{Listed, Page, drugs_page, index, page};
 use super::read_map::{self, row, with_page};
-use super::seed::{SearchRow, Seed, seed};
+use super::seed::{SearchRow, Seed, page_text, seed};
 use super::{INDEX_PATH, SITE, SPEC};
 use crate::{Mapped, Refusal};
-use biodata::{PartialDate, Text};
+use biodata::{DrugSafetyCommunicationText, PartialDate, Text};
 use biomcp_fetch::{
     DocumentMedia, Endpoint, Freshness, Input, Leg, PathSegment, Read, RequestError,
 };
@@ -105,7 +105,7 @@ pub fn communications(leg: &Leg<'_>) -> Result<Communications, RequestError> {
                     read_page(page_leg, &listed.path, spaced)
                 }) {
                     Ok(mut page) => {
-                        let text = std::mem::take(&mut page.text);
+                        let text = page_text(&std::mem::take(&mut page.text));
                         (Some(with_page(listed, page, &mut problems)), Some(text))
                     }
                     // After a deferred read, continue checking the cache.
@@ -147,7 +147,7 @@ pub fn communications(leg: &Leg<'_>) -> Result<Communications, RequestError> {
 pub fn communication(
     leg: &Leg<'_>,
     id: &str,
-) -> Result<Mapped<Option<(DrugSafetyCommunication, Text)>>, RequestError> {
+) -> Result<Mapped<Option<(DrugSafetyCommunication, DrugSafetyCommunicationText)>>, RequestError> {
     let seed = shipped()?;
     let mut problems = Vec::new();
     let mut refusals = Refusal::None;

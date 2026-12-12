@@ -1,6 +1,6 @@
 //! FDA communication records and available page text for searches without a full crawl.
 //! `scripts/fda_dsc_seed.py` rebuilds the seed with the FDA adapter, 30 seconds between reads.
-use biodata::PartialDate;
+use biodata::{DrugSafetyCommunicationText, PartialDate};
 use biomcp_types::DrugSafetyCommunication;
 use serde::Deserialize;
 
@@ -9,8 +9,14 @@ use serde::Deserialize;
 pub struct SearchRow {
     /// FDA's index and page facts.
     pub header: DrugSafetyCommunication,
-    /// The page's visible text, when it was collected.
-    pub text: Option<String>,
+    /// The page's visible text once the page is read: `None` while it is unread, and `Some(None)`
+    /// when the read page shows no text, which still counts as searched.
+    pub text: Option<Option<DrugSafetyCommunicationText>>,
+}
+
+/// A read page's visible text as FDA's text value; a page with no visible text holds none.
+pub(super) fn page_text(text: &str) -> Option<DrugSafetyCommunicationText> {
+    crate::native_text::admit(text).ok().map(Into::into)
 }
 
 #[derive(Deserialize)]
@@ -43,7 +49,7 @@ pub(super) fn seed() -> Result<Seed, serde_json::Error> {
             text: row
                 .text
                 .filter(|lines| !lines.is_empty())
-                .map(|lines| lines.join(" ")),
+                .map(|lines| page_text(&lines.join(" "))),
         })
         .collect();
     Ok(Seed { date, items })

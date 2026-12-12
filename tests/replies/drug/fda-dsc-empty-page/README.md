@@ -1,0 +1,1 @@
+Synthetic FDA index and reply. The index lists one communication the shipped list lacks; its page has FDA's main content block but no visible text. The page is read, so the communication counts as searched even though it holds no text to match.

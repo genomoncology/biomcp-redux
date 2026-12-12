@@ -1,0 +1,46 @@
+{
+  "feature": "drug-fda-dsc",
+  "story": "A communication whose page is read but shows no text counts as searched, not unread: its title still matches, and the searched count includes it.",
+  "live_check": "Synthetic response-only replay.",
+  "replay": "drug/fda-dsc-empty-page",
+  "cache_acquired": 42,
+  "steps": [
+    {
+      "run": [
+        "search",
+        "drug",
+        "Replayblank",
+        "--source",
+        "fda-dsc",
+        "--exact-term"
+      ],
+      "expect": {
+        "/result/total": 1,
+        "/result/searched": 45,
+        "/result/text_searched": 45,
+        "/result/items/0/id": "00000000-0000-4000-8000-000000000003",
+        "/result/items/0/page_read": true,
+        "/result/items/0/matched_in": [
+          "title"
+        ]
+      }
+    },
+    {
+      "run": [
+        "search",
+        "drug",
+        "Replaynomatch",
+        "--source",
+        "fda-dsc",
+        "--exact-term"
+      ],
+      "expect": {
+        "/result/total": 0,
+        "/result/searched": 45,
+        "/result/hint": {
+          "includes": "Searched the full text of 45 of 45 communications."
+        }
+      }
+    }
+  ]
+}
