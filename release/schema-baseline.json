@@ -1,9 +1,9 @@
 {
   "version": "1.0.0",
   "status": "release-candidate",
-  "source_commit": "84be7c1020d40928552a207b2c366cae53527d22",
+  "source_commit": "20f0c93592b95f4ae8c0d683b5a2eb0ddbb04087",
   "archive": "schema-baseline.tar.gz",
-  "sha256": "79e0da5127f85c3997d78162ce80d43d971e677dde468bb3801c25a30705b2dd",
+  "sha256": "4b1fecd4890fcdfa7573abfb5d9f273dcf61a9776689f37ae9d9048191e99caa",
   "schemas": [
     "accession-base.json",
     "accession.json",

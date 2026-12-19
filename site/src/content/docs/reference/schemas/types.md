@@ -7,7 +7,7 @@ reader: A developer or agent parsing BioMCP JSON
 sidebar:
   label: Shared types
 kind: reference
-verified: 2026-12-18
+verified: 2026-12-19
 ---
 
 BioMCP 1.0.0 prints one JSON object, the reply, for each command. Every reply has the same outer fields, the **[envelope](/reference/schemas/types/)**: `schema`, `status`, `query`, `result`, `sources` and `next`. This page defines those fields and every type that more than one reply uses. Each [reply schema](/reference/schemas/) page shows a real reply and the types only that reply has.
@@ -1367,6 +1367,17 @@ Values: `vcv`, `rcv`, `scv`.
 Checked ClinVar review status codes.
 
 Values: `practice_guideline`, `expert_panel`, `criteria_provided_multiple_submitters_no_conflicts`, `criteria_provided_conflicting_classifications`, `criteria_provided_multiple_submitters`, `criteria_provided_single_submitter`, `no_assertion_criteria_provided`, `no_classification_provided`, `no_classification_for_the_individual_variant`.
+
+### Reply_ClinvarSummaryClassification
+
+One classification from a ClinVar variation summary.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `classification` | [Reply_Text](#reply_text) | Conclusion in ClinVar's own words. |
+| `domain` | [Reply_ClinvarClassificationCode](#reply_clinvarclassificationcode) | Whether ClinVar reports germline significance, somatic clinical impact or oncogenicity. |
+| `evaluated` | [Reply_PublisherDate](#reply_publisherdate) or null | Date ClinVar gives for the last evaluation of this conclusion. Optional. |
+| `review_status` | [Reply_Text](#reply_text) or null | Review wording that accompanies this conclusion. Optional. |
 
 ### Reply_ClinVarVariationId
 
@@ -3196,6 +3207,7 @@ gnomAD allele counts for one sequencing dataset, or one native group within it, 
 | `filters` | list of [Reply_Text](#reply_text) or null | Quality filter labels gnomAD applied, never turned into a classification; an empty list was supplied empty. Optional. |
 | `frequency` | [Reply_PopulationFrequency](#reply_populationfrequency) or null | Frequency checked against a release that the same reply states alongside matching totals. Optional. |
 | `group_id` | [Reply_Text](#reply_text) or null | Whole gnomAD group key, including its sex suffix when present, such as `afr_XX`. Optional. |
+| `hemizygote_count` | integer or null | Total hemizygotes gnomAD published for this dataset or group. Optional. |
 | `homozygote_count` | integer or null | Total homozygotes gnomAD published, never calculated from other counts. Optional. |
 | `sex` | [Reply_PopulationSex](#reply_populationsex) or null | Sex stratum read from the group key's suffix by gnomAD's documented grammar. Optional. |
 
@@ -4561,6 +4573,7 @@ One source alternative-product row; all stated identifiers stay together.
 | `sequence_ids` | list of [Reply_Text](#reply_text) | Source VSP sequence identifiers. Optional. |
 | `sequence_status` | [Reply_ProteinIsoformStatus](#reply_proteinisoformstatus) or null | How UniProt identifies the isoform's sequence, such as the displayed sequence or an external sequence. Optional. |
 | `synonyms` | list of [Reply_Text](#reply_text) | Every source synonym. Optional. |
+| `transcripts` | list of [Reply_ProteinIsoformTranscript](#reply_proteinisoformtranscript) | Transcript cross-references UniProt assigns to this isoform. Optional. |
 | `unlisted_sequence_status` | string or null | Sequence status outside the listed statuses, kept as the source wrote it while<br />sequence_status stays empty. Optional. |
 
 ### Reply_ProteinIsoformStatus
@@ -4568,6 +4581,16 @@ One source alternative-product row; all stated identifiers stay together.
 How UniProt identifies a sequence for an alternative isoform.
 
 Values: `Displayed`, `Described`, `External`.
+
+### Reply_ProteinIsoformTranscript
+
+A versioned transcript that UniProt links to a protein isoform.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `database` | [Reply_Text](#reply_text) | Database that issued the accessions, such as RefSeq or Ensembl. |
+| `protein_id` | [Reply_Text](#reply_text) or null | Protein accession from the same cross-reference, when supplied. Optional. |
+| `transcript` | [Reply_TranscriptId](#reply_transcriptid) | Transcript accession including its version. |
 
 ### Reply_ProteinMemberSignature
 
@@ -4610,6 +4633,7 @@ Named protein sections; all expands to bounded first pages.
 | `chembl` | ChEMBL single-protein target with its assay and activity totals. |
 | `structures` | Native structure cross-reference links. |
 | `function` | One whole native function text record with all source paragraphs. |
+| `diseases` | UniProt disease notes, including free-text comments without a disease accession. |
 | `sequence` | Direct exact-identity sequence and audit metadata. |
 | `all` | Bounded first page of every named section. |
 
@@ -6154,7 +6178,9 @@ One source-ordered page, with native record and classification boundaries intact
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `assertions` | list of [Reply_VariantAssertion](#reply_variantassertion) | Source assertion rows in native order. Optional. |
+| `classifications` | list of [Reply_ClinvarSummaryClassification](#reply_clinvarsummaryclassification) | Conclusions reported separately for each classification domain. Optional. |
 | `included_only` | [Reply_ClinvarIncluded](#reply_clinvarincluded) or null | ClinVar record that appears only as a member of other variations. Optional. |
+| `label` | [Reply_Text](#reply_text) or null | The variation's name as ClinVar gives it, including range records that have no small-variant HGVS; absent when ClinVar gives none. Optional. |
 | `next` | [Reply_VariantAssertionsGet](#reply_variantassertionsget) or null | Typed continuation preserving source and selectors. Optional. |
 | `page` | [Reply_PageInfo](#reply_pageinfo) | Page bounds over native rows. |
 | `total` | integer (uint64) | Rows in the whole section, equal to `page.total`; the count to report (1026). Optional. |
@@ -6279,6 +6305,7 @@ Consumer identity header with an exact source selection and compact annotation e
 
 | Field | Type | Meaning |
 | --- | --- | --- |
+| `classifications` | list of [Reply_ClinvarSummaryClassification](#reply_clinvarsummaryclassification) | Conclusions reported separately for each classification domain. Optional. |
 | `component_terms` | list of [Reply_ComponentLabel](#reply_componentlabel) | Terms for carried component identifiers on this consumer header. Optional. |
 | `identity` | [Reply_Variant](#reply_variant) | Source-qualified variant entity. |
 | `label` | [Reply_Text](#reply_text) or null | The variation's name as ClinVar gives it, including range records that have no small-variant HGVS; absent when ClinVar gives none. Optional. |

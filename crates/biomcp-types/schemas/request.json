@@ -936,6 +936,7 @@
         "chembl",
         "structures",
         "function",
+        "diseases",
         "sequence",
         "all"
       ],
@@ -949,6 +950,7 @@
         " ChEMBL single-protein target with its assay and activity totals.",
         " Native structure cross-reference links.",
         " One whole native function text record with all source paragraphs.",
+        " UniProt disease notes, including free-text comments without a disease accession.",
         " Direct exact-identity sequence and audit metadata.",
         " Bounded first page of every named section."
       ]
