@@ -36,7 +36,7 @@ pub fn get(leg: &Leg<'_>, query: &DiagnosticGet) -> Result<Records, RequestError
     }
     let reply = page(leg, query, &selector, 0, NATIVE_PAGE, None)?;
     let raw::Response::Page { meta, results } = reply else {
-        crate::openfda_date::ensure_empty(leg, &ENDPOINT);
+        crate::openfda::date::ensure_empty(leg, &ENDPOINT);
         return Ok(mapped(vec![], None, None, None));
     };
     let conflict = identity(&results, query);
