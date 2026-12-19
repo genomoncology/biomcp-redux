@@ -395,9 +395,8 @@ fn over_limit_correction(
     let [verb, entity] = path else { return None };
     let argument = invalid_argument(command, path, error)?;
     let schema_field = match argument.get_id().as_str() {
-        "limit" => "limit",
+        "limit" | "candidate_limit" => "limit",
         "section_limit" => "section_limit",
-        "candidate_limit" => "limit",
         _ => return None,
     };
     let schema = super::validation::schema(verb, entity)?;

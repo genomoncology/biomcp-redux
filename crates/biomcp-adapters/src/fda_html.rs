@@ -14,6 +14,9 @@ pub(crate) struct Cell<'a> {
     span: usize,
 }
 
+/// A matched HTML table: its accepted heading row and its expanded body rows.
+pub(crate) type Table<'a, const N: usize> = ([Cell<'a>; N], Vec<[Cell<'a>; N]>);
+
 /// Read the first matching table (with its matched heading row) and disclose later tables with
 /// the same headings.
 pub(crate) fn table<'a, const N: usize>(
@@ -21,7 +24,7 @@ pub(crate) fn table<'a, const N: usize>(
     source: biomcp_types::Source,
     url: &str,
     accepts: impl Fn([&str; N]) -> bool,
-) -> Result<Mapped<([Cell<'a>; N], Vec<[Cell<'a>; N]>)>, BadReply> {
+) -> Result<Mapped<Table<'a, N>>, BadReply> {
     let mut value = None;
     let mut problems = Problems {
         source,
