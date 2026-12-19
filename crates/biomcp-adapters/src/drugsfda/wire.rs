@@ -24,6 +24,7 @@ pub(super) struct OpenFda {
     /// Source-supplied brand names.
     pub brand_name: Option<Field<Vec<Field<NativeText>>>>,
     /// Source-supplied generic names.
+    #[cfg(feature = "fetch")]
     pub generic_name: Option<Field<Vec<Field<NativeText>>>>,
 }
 /// One native product, independent of application history.

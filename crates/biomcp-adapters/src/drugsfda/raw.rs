@@ -37,6 +37,7 @@ pub(super) struct OpenFda {
     /// Source-supplied brand names.
     pub brand_name: Option<Vec<NativeText>>,
     /// Source-supplied generic names.
+    #[cfg(feature = "fetch")]
     pub generic_name: Option<Vec<NativeText>>,
 }
 /// One native product, independent of application history.
