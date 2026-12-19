@@ -165,6 +165,10 @@ pub(super) fn get(cx: &Ctx<'_>, query: &DrugGet) -> Outcome {
             .pop()
             .unwrap_or_else(|| empty(get_body(query)));
     }
+    get_card_or_regulatory(cx, query)
+}
+
+fn get_card_or_regulatory(cx: &Ctx<'_>, query: &DrugGet) -> Outcome {
     let regulatory = query.sections() == [DrugSection::Regulatory];
     let mut out = empty(get_body(query));
     if !query.supports_sections() {
