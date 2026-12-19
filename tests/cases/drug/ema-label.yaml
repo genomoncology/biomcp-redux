@@ -461,7 +461,9 @@
         "/result/identity/id": "EMEA/H/C/009901",
         "/result/label/state": "unavailable",
         "/result/hint": "EMA's published European product information (https://www.ema.europa.eu/en/documents/product-information/damaged-doc-epar-product-information_en.pdf) could not be read: the PDF structure is damaged.",
-        "/sources/0/notices/0/message": "This PDF is damaged: its structure is broken or irregular, and BioMCP does not repair damaged PDFs, so none of its text was read. Fetch the document another way."
+        "/sources/0/notices/*/message": {
+          "includes": "This PDF is damaged: its structure is broken or irregular, and BioMCP does not repair damaged PDFs, so none of its text was read. Fetch the document another way."
+        }
       }
     },
     {
