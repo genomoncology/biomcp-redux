@@ -418,12 +418,32 @@ fn annex_one(text: &str) -> &str {
     .or_else(|| find_phrase(&tokens, text, 0, &["ANNEX", "I"]))
     .unwrap_or(0);
     let start_byte = tokens.get(start_tok).map_or(0, |r| r.start);
-    let end_tok = find_phrase(&tokens, text, start_tok + 1, &["ANNEX", "II"])
-        .or_else(|| find_phrase(&tokens, text, start_tok + 1, &["ANNEX", "III"]));
+    let end_tok = annex_title(&tokens, text, start_tok + 1);
     let end_byte = end_tok
         .and_then(|idx| tokens.get(idx))
         .map_or(text.len(), |r| r.start);
     text.get(start_byte..end_byte).unwrap_or(text)
+}
+
+/// The next `ANNEX II` or `ANNEX III` title. EMA prints titles in capitals, so a sentence's
+/// "see Annex II" does not end Annex I.
+fn annex_title(tokens: &[Range<usize>], text: &str, from: usize) -> Option<usize> {
+    let word = |idx: usize| tokens.get(idx).and_then(|r| text.get(r.clone()));
+    (from..tokens.len())
+        .find(|&idx| word(idx) == Some("ANNEX") && matches!(word(idx + 1), Some("II" | "III")))
+}
+
+/// Whether the number at `idx` is cited in a sentence ("see section 5.1"), not a heading.
+fn cited(tokens: &[Range<usize>], text: &str, idx: usize) -> bool {
+    idx.checked_sub(1)
+        .and_then(|before| tokens.get(before))
+        .and_then(|r| text.get(r.clone()))
+        .is_some_and(|word| {
+            let word = word.trim_start_matches('(');
+            ["section", "sections", "see", "and", "or"]
+                .iter()
+                .any(|cue| word.eq_ignore_ascii_case(cue))
+        })
 }
 
 fn tokenize(text: &str) -> Vec<Range<usize>> {
@@ -472,7 +492,9 @@ fn find_headings(text: &str, tokens: &[Range<usize>]) -> Vec<HeadingHit> {
         };
         let tok = text.get(tok_range.clone()).unwrap_or_default();
         let num = tok.trim_end_matches('.');
-        if let Some((qrd_idx, consumed)) = match_qrd_heading(num, tokens, text, i + 1) {
+        if !cited(tokens, text, i)
+            && let Some((qrd_idx, consumed)) = match_qrd_heading(num, tokens, text, i + 1)
+        {
             let body_start = tokens.get(i + consumed).map_or(text.len(), |r| r.end);
             hits.push(HeadingHit {
                 qrd_idx,
@@ -705,6 +727,30 @@ Should not appear in Annex I.";
             !searchable.contains(&"4") && searchable.contains(&"4.4"),
             "all-section search should target leaf 4.4 instead of parent container 4"
         );
+    }
+
+    #[test]
+    fn cited_sections_and_annexes_do_not_start_or_end_text() {
+        let parsed = parse_smpc(
+            "ANNEX I\nSUMMARY OF PRODUCT CHARACTERISTICS\n\
+             1.\nNAME OF THE MEDICINAL PRODUCT\nExample 10 mg tablets\n\
+             4.1\nTherapeutic indications\n\
+             For adults (see section 5.1 Pharmacodynamic properties and Annex II for conditions).\n\
+             4.4\nSpecial warnings and precautions for use\nWarnings text.\n\
+             5.1\nPharmacodynamic properties\nTrial text.\nANNEX II\nNot Annex I.",
+        );
+        let text = |number: &str| {
+            parsed
+                .get(number)
+                .map(|section| section.parts.concat())
+                .unwrap_or_default()
+        };
+        assert!(
+            text("4.1").ends_with("Annex II for conditions)."),
+            "a cited section or annex must stay inside 4.1"
+        );
+        assert_eq!(text("4.4"), "Warnings text.", "4.4 must not be skipped");
+        assert_eq!(text("5.1"), "Trial text.", "5.1 starts at its own heading");
     }
 
     #[test]
