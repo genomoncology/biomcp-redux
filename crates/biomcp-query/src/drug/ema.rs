@@ -149,30 +149,15 @@ fn union(
     })
 }
 
-pub(super) fn get_label_parts(cx: &Ctx<'_>, queries: &[DrugGet]) -> Vec<Outcome> {
-    super::ema_label::get_parts(cx, queries)
-}
-
 fn get_body(query: &DrugGet) -> biomcp_types::ReplyData {
     if query.sections() == [DrugSection::Regulatory] {
         biomcp_types::DrugRegulatory::into_reply(query.clone(), None)
-    } else if query.sections() == [DrugSection::Label] {
-        biomcp_types::DrugLabel::into_reply(query.clone(), None)
     } else {
         biomcp_types::DrugCard::into_reply(query.clone(), None)
     }
 }
 
 pub(super) fn get(cx: &Ctx<'_>, query: &DrugGet) -> Outcome {
-    if query.sections() == [DrugSection::Label] {
-        return super::ema_label::get_parts(cx, std::slice::from_ref(query))
-            .pop()
-            .unwrap_or_else(|| empty(get_body(query)));
-    }
-    get_card_or_regulatory(cx, query)
-}
-
-fn get_card_or_regulatory(cx: &Ctx<'_>, query: &DrugGet) -> Outcome {
     let regulatory = query.sections() == [DrugSection::Regulatory];
     let mut out = empty(get_body(query));
     if !query.supports_sections() {

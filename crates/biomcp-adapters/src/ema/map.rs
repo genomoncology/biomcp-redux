@@ -117,7 +117,7 @@ pub(super) fn card(row: &raw::Medicine, problems: &mut crate::mapped::Problems) 
         products: Box::default(),
         formulations: Box::default(),
         retrieved: None,
-        available_sections: vec![DrugSection::Regulatory, DrugSection::Label].into(),
+        available_sections: vec![DrugSection::Regulatory].into(),
         next: Box::default(),
         content_revision: None,
         details: {

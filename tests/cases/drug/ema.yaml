@@ -70,11 +70,10 @@
         "/result/header/name": "Glivec",
         "/result/header/identity_level": "unknown",
         "/result/available_sections": [
-          "regulatory",
-          "label"
+          "regulatory"
         ]
       },
-      "max_bytes": 850
+      "max_bytes": 807
     },
     {
       "run": [

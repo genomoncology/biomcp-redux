@@ -127,10 +127,7 @@ fn unknown(
             &parsed.action,
             Some(Action::Run { request: Request::GetDrug(query), .. })
                 if query.sections() == [biomcp_types::DrugSection::Label]
-                    && matches!(
-                        query.source(),
-                        biomcp_types::DrugSource::OpenfdaLabel | biomcp_types::DrugSource::Ema
-                    )
+                    && query.source() == biomcp_types::DrugSource::OpenfdaLabel
                     && query.label_section().is_some()
                     && query.label_find().is_empty()
         );

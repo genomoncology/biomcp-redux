@@ -24,10 +24,10 @@ mod dailymed;
 #[cfg(feature = "fetch")]
 pub(crate) use dailymed::DailyMedSpl;
 mod excerpt_text;
-pub(crate) mod excerpts;
+mod excerpts;
 mod label_identity;
 mod map;
-pub(crate) mod page;
+mod page;
 mod raw;
 mod record;
 pub use record::to_drugs;

@@ -447,13 +447,7 @@ fn drug_explicit_source_selector(
     label_only: bool,
 ) -> Result<(), UsageError> {
     let (option, values) = if label_only {
-        (
-            "source",
-            ["openfda-label", "ema"]
-                .into_iter()
-                .map(str::parse)
-                .collect::<Result<Vec<biodata::Text>, _>>(),
-        )
+        ("source", "openfda-label".parse().map(|v| vec![v]))
     } else if !serving.is_empty() {
         (
             "source",

@@ -45,7 +45,7 @@ impl Record {
     }
 }
 
-pub(crate) fn excerpts(
+fn excerpts(
     parts: &[String],
     terms: &[Text],
     table: bool,
