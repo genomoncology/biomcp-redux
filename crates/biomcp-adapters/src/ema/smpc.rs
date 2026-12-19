@@ -592,9 +592,7 @@ fn normalize_words(input: &str) -> String {
 mod tests {
     use super::*;
 
-    #[test]
-    fn parses_multi_smpc_and_ignores_annex_iii_and_numbered_steps() {
-        let text = "\
+    const SAMPLE_MULTI_SMPC: &str = "\
 ANNEX I
 SUMMARY OF PRODUCT CHARACTERISTICS
 1.
@@ -637,7 +635,10 @@ ANNEX III
 1.
 NAME OF THE MEDICINAL PRODUCT
 Should not appear in Annex I.";
-        let parsed = parse_smpc(text);
+
+    #[test]
+    fn parses_multi_smpc_and_ignores_annex_iii_and_numbered_steps() {
+        let parsed = parse_smpc(SAMPLE_MULTI_SMPC);
         let s41 = parsed.get("4.1").expect("expected 4.1");
         assert_eq!(s41.parts.len(), 2, "expected both IV and SC parts for 4.1");
         assert!(
