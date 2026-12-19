@@ -31,10 +31,10 @@ Answers to requested inputs; ambiguous gene inputs retain all candidates.
 
 ### Other types in this reply
 
-21 more types appear only in this reply: [Reply_InteractionEvidence](#reply_interactionevidence), [Reply_ProteinCardItem](#reply_proteincarditem), [Reply_ProteinChembl](#reply_proteinchembl), [Reply_ProteinChemblTarget](#reply_proteinchembltarget), [Reply_ProteinDisease](#reply_proteindisease), [Reply_ProteinDiseaseComment](#reply_proteindiseasecomment), [Reply_ProteinDiseaseNote](#reply_proteindiseasenote), [Reply_ProteinDiseasesResult](#reply_proteindiseasesresult), [Reply_ProteinEvidence](#reply_proteinevidence), [Reply_ProteinFeaturePage](#reply_proteinfeaturepage), [Reply_ProteinInteraction](#reply_proteininteraction), [Reply_ProteinInteractions](#reply_proteininteractions), [Reply_ProteinSections](#reply_proteinsections), [Reply_Section_ProteinChembl](#reply_section_proteinchembl), [Reply_Section_ProteinComplexes](#reply_section_proteincomplexes), [Reply_Section_ProteinDiseasesResult](#reply_section_proteindiseasesresult), [Reply_Section_ProteinDomains](#reply_section_proteindomains), [Reply_Section_ProteinFeaturePage](#reply_section_proteinfeaturepage), [Reply_Section_ProteinFunctionResult](#reply_section_proteinfunctionresult), [Reply_Section_ProteinInteractions](#reply_section_proteininteractions), [Reply_Section_ProteinSequenceResult](#reply_section_proteinsequenceresult). Open the list below to read their fields.
+24 more types appear only in this reply: [Reply_InteractionEvidence](#reply_interactionevidence), [Reply_ProteinCardItem](#reply_proteincarditem), [Reply_ProteinChemblMechanism](#reply_proteinchemblmechanism), [Reply_ProteinChemblMechanisms](#reply_proteinchemblmechanisms), [Reply_ProteinChemblTarget](#reply_proteinchembltarget), [Reply_ProteinChembl](#reply_proteinchembl), [Reply_ProteinDiseaseComment](#reply_proteindiseasecomment), [Reply_ProteinDiseaseNote](#reply_proteindiseasenote), [Reply_ProteinDisease](#reply_proteindisease), [Reply_ProteinDiseasesResult](#reply_proteindiseasesresult), [Reply_ProteinEvidence](#reply_proteinevidence), [Reply_ProteinFeaturePage](#reply_proteinfeaturepage), [Reply_ProteinInteraction](#reply_proteininteraction), [Reply_ProteinInteractions](#reply_proteininteractions), [Reply_ProteinSections](#reply_proteinsections), [Reply_Section_ProteinChemblMechanisms](#reply_section_proteinchemblmechanisms), [Reply_Section_ProteinChembl](#reply_section_proteinchembl), [Reply_Section_ProteinComplexes](#reply_section_proteincomplexes), [Reply_Section_ProteinDiseasesResult](#reply_section_proteindiseasesresult), [Reply_Section_ProteinDomains](#reply_section_proteindomains), [Reply_Section_ProteinFeaturePage](#reply_section_proteinfeaturepage), [Reply_Section_ProteinFunctionResult](#reply_section_proteinfunctionresult), [Reply_Section_ProteinInteractions](#reply_section_proteininteractions), [Reply_Section_ProteinSequenceResult](#reply_section_proteinsequenceresult). Open the list below to read their fields.
 
 <details>
-<summary>Fields of the 21 other types</summary>
+<summary>Fields of the 24 other types</summary>
 
 ### Reply_InteractionEvidence
 
@@ -66,13 +66,39 @@ One requested identity and its source outcome, without first-hit selection.
 
 ### Reply_ProteinChembl
 
-ChEMBL's single-protein targets for one UniProt accession, each with ChEMBL's own totals.
+ChEMBL's human single-protein targets for one UniProt accession, with ChEMBL's own totals and curated drug mechanisms.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `accession` | [Reply_Text](/reference/schemas/types/#reply_text) or null | The UniProt accession ChEMBL was asked about: an isoform's canonical accession, since<br />ChEMBL names canonical accessions. Optional. |
 | `items` | list of [Reply_ProteinChemblTarget](#reply_proteinchembltarget) | The targets, each with its assay and activity totals. Optional. |
-| `total` | integer (uint64) | Single-protein targets ChEMBL lists for the accession; the count to report. Optional. |
+| `mechanisms` | [Reply_Section_ProteinChemblMechanisms](#reply_section_proteinchemblmechanisms) or null | Curated drug mechanisms ChEMBL lists for the targets above; a target with no curated<br />mechanism reports `state: "data"` and `total: 0`, distinct from a failed read (`state: "unavailable"`). Optional. |
+| `organism` | [Reply_Text](/reference/schemas/types/#reply_text) or null | ChEMBL organism filter applied when finding and counting targets, such as `Homo sapiens`. Optional. |
+| `target_type` | [Reply_Text](/reference/schemas/types/#reply_text) or null | ChEMBL target type filter applied when finding and counting targets, such as `SINGLE PROTEIN`. Optional. |
+| `total` | integer (uint64) | Human single-protein targets ChEMBL lists for the accession; the count to report. Optional. |
+
+### Reply_ProteinChemblMechanism
+
+One curated drug mechanism ChEMBL lists for a protein target.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `action_type` | [Reply_Text](/reference/schemas/types/#reply_text) or null | ChEMBL action type (such as `INHIBITOR`, `ANTAGONIST`, `AGONIST`), when stated. Optional. |
+| `drug` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Preferred drug name from ChEMBL when published. Optional. |
+| `max_phase` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Highest clinical development phase ChEMBL states on the mechanism (`max_phase`), when stated. Optional. |
+| `mechanism` | [Reply_Text](/reference/schemas/types/#reply_text) or null | ChEMBL mechanism-of-action wording, when stated. Optional. |
+| `molecule_chembl_id` | [Reply_DrugId](/reference/schemas/types/#reply_drugid) | ChEMBL molecule ID of the drug (such as `CHEMBL1171829`). |
+| `target_chembl_id` | [Reply_Text](/reference/schemas/types/#reply_text) | ChEMBL target ID this mechanism acts on (such as `CHEMBL2337`). |
+
+### Reply_ProteinChemblMechanisms
+
+Curated drug mechanisms ChEMBL lists for a protein's single-protein targets, with the whole-set count first.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `items` | list of [Reply_ProteinChemblMechanism](#reply_proteinchemblmechanism) | Bounded mechanism rows for this page. Optional. |
+| `offset` | integer (uint32) | Zero-based row offset of this page within the mechanisms collection. Optional. |
+| `total` | integer (uint64) | Curated mechanism rows ChEMBL lists for the protein's single-protein targets; the count to report. Optional. |
 
 ### Reply_ProteinChemblTarget
 
@@ -176,7 +202,7 @@ Independent source section states; all discloses bounded first pages only.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `chembl` | [Reply_Section_ProteinChembl](#reply_section_proteinchembl) or null | Requested ChEMBL target and its assay and activity totals. Optional. |
+| `chembl` | [Reply_Section_ProteinChembl](#reply_section_proteinchembl) or null | Requested ChEMBL human single-protein targets, totals and curated drug mechanisms. Optional. |
 | `complexes` | [Reply_Section_ProteinComplexes](#reply_section_proteincomplexes) or null | Requested exact participant-admitted header page. Optional. |
 | `diseases` | [Reply_Section_ProteinDiseasesResult](#reply_section_proteindiseasesresult) or null | Requested UniProt disease notes and structured disease comments. Optional. |
 | `domains` | [Reply_Section_ProteinDomains](#reply_section_proteindomains) or null | Requested InterPro match page. Optional. |
@@ -194,6 +220,18 @@ One section of a record. `state` says whether the source returned data (`data`),
 One of these forms:
 
 - `state` is `"data"`: The source returned data for the section. Fields: `data` ([Reply_ProteinChembl](#reply_proteinchembl)), `source` ([Reply_Source](/reference/schemas/types/#reply_source)).
+- `state` is `"empty"`: The source answered, with no data for this section. Fields: `record` ([Reply_SourceRecord](/reference/schemas/types/#reply_sourcerecord) or null, optional), `source` ([Reply_Source](/reference/schemas/types/#reply_source)).
+- `state` is `"unavailable"`: The source failed to answer. Fields: `reason` ([Reply_Reason](/reference/schemas/types/#reply_reason)), `source` ([Reply_Source](/reference/schemas/types/#reply_source)).
+- `state` is `"skipped"`: Your settings turned the source off, or a key it needs is missing, so BioMCP did not ask it. Fields: `reason` ([Reply_Reason](/reference/schemas/types/#reply_reason)), `source` ([Reply_Source](/reference/schemas/types/#reply_source)).
+- `state` is `"not-applicable"`: The section does not apply to this record.
+
+### Reply_Section_ProteinChemblMechanisms
+
+One section of a record. `state` says whether the source returned data (`data`), answered with nothing (`empty`), failed (`unavailable`), was turned off (`skipped`), or the section does not apply to this record.
+
+One of these forms:
+
+- `state` is `"data"`: The source returned data for the section. Fields: `data` ([Reply_ProteinChemblMechanisms](#reply_proteinchemblmechanisms)), `source` ([Reply_Source](/reference/schemas/types/#reply_source)).
 - `state` is `"empty"`: The source answered, with no data for this section. Fields: `record` ([Reply_SourceRecord](/reference/schemas/types/#reply_sourcerecord) or null, optional), `source` ([Reply_Source](/reference/schemas/types/#reply_source)).
 - `state` is `"unavailable"`: The source failed to answer. Fields: `reason` ([Reply_Reason](/reference/schemas/types/#reply_reason)), `source` ([Reply_Source](/reference/schemas/types/#reply_source)).
 - `state` is `"skipped"`: Your settings turned the source off, or a key it needs is missing, so BioMCP did not ask it. Fields: `reason` ([Reply_Reason](/reference/schemas/types/#reply_reason)), `source` ([Reply_Source](/reference/schemas/types/#reply_source)).

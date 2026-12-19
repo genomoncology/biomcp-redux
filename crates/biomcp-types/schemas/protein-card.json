@@ -423,6 +423,11 @@
       "pattern": "^[A-Za-z0-9_.-]+:[^:/\\x09-\\x0d\\x20\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\x00-\\x1f\\x7f-\\x9f][^:\\x09-\\x0d\\x20\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\x00-\\x1f\\x7f-\\x9f]*$",
       "type": "string"
     },
+    "Reply_DrugId": {
+      "description": "A published native drug record identifier, without a consumer source prefix.",
+      "pattern": "^(?:[A-Z][A-Z0-9_.-]*:)?[A-Za-z0-9][A-Za-z0-9_.-]*(/[A-Za-z0-9_.-]+)*$",
+      "type": "string"
+    },
     "Reply_FiniteNumber": {
       "description": "A finite decimal that JSON can represent without losing its value to null.",
       "format": "double",
@@ -1180,7 +1185,7 @@
       "type": "object"
     },
     "Reply_ProteinChembl": {
-      "description": "ChEMBL's single-protein targets for one UniProt accession, each with ChEMBL's own totals.",
+      "description": "ChEMBL's human single-protein targets for one UniProt accession, with ChEMBL's own totals and curated drug mechanisms.",
       "properties": {
         "accession": {
           "anyOf": [
@@ -1200,9 +1205,132 @@
           },
           "type": "array"
         },
+        "mechanisms": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_Section_ProteinChemblMechanisms"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Curated drug mechanisms ChEMBL lists for the targets above; a target with no curated\nmechanism reports `state: \"data\"` and `total: 0`, distinct from a failed read (`state: \"unavailable\"`)."
+        },
+        "organism": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_Text"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "ChEMBL organism filter applied when finding and counting targets, such as `Homo sapiens`."
+        },
+        "target_type": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_Text"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "ChEMBL target type filter applied when finding and counting targets, such as `SINGLE PROTEIN`."
+        },
         "total": {
           "default": 0,
-          "description": "Single-protein targets ChEMBL lists for the accession; the count to report.",
+          "description": "Human single-protein targets ChEMBL lists for the accession; the count to report.",
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "Reply_ProteinChemblMechanism": {
+      "description": "One curated drug mechanism ChEMBL lists for a protein target.",
+      "properties": {
+        "action_type": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_Text"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "ChEMBL action type (such as `INHIBITOR`, `ANTAGONIST`, `AGONIST`), when stated."
+        },
+        "drug": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_Text"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Preferred drug name from ChEMBL when published."
+        },
+        "max_phase": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_Text"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Highest clinical development phase ChEMBL states on the mechanism (`max_phase`), when stated."
+        },
+        "mechanism": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_Text"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "ChEMBL mechanism-of-action wording, when stated."
+        },
+        "molecule_chembl_id": {
+          "$ref": "#/$defs/Reply_DrugId",
+          "description": "ChEMBL molecule ID of the drug (such as `CHEMBL1171829`)."
+        },
+        "target_chembl_id": {
+          "$ref": "#/$defs/Reply_Text",
+          "description": "ChEMBL target ID this mechanism acts on (such as `CHEMBL2337`)."
+        }
+      },
+      "required": [
+        "molecule_chembl_id",
+        "target_chembl_id"
+      ],
+      "type": "object"
+    },
+    "Reply_ProteinChemblMechanisms": {
+      "description": "Curated drug mechanisms ChEMBL lists for a protein's single-protein targets, with the whole-set count first.",
+      "properties": {
+        "items": {
+          "default": [],
+          "description": "Bounded mechanism rows for this page.",
+          "items": {
+            "$ref": "#/$defs/Reply_ProteinChemblMechanism"
+          },
+          "type": "array"
+        },
+        "offset": {
+          "default": 0,
+          "description": "Zero-based row offset of this page within the mechanisms collection.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "total": {
+          "default": 0,
+          "description": "Curated mechanism rows ChEMBL lists for the protein's single-protein targets; the count to report.",
           "format": "uint64",
           "minimum": 0,
           "type": "integer"
@@ -1831,6 +1959,13 @@
           "maximum": 25,
           "minimum": 1,
           "type": "integer"
+        },
+        "section_offset": {
+          "default": 0,
+          "description": "Zero-based row offset when paging one protein's `chembl` mechanisms.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
         }
       },
       "required": [
@@ -2128,7 +2263,7 @@
         " Native alternative products.",
         " Exact human Complex Portal complex headers.",
         " STRING partners with combined scores of 0.4 or higher.",
-        " ChEMBL single-protein target with its assay and activity totals.",
+        " ChEMBL human single-protein target with assay and activity totals and curated drug mechanisms.",
         " Native structure cross-reference links.",
         " One whole native function text record with all source paragraphs.",
         " UniProt disease notes, including free-text comments without a disease accession.",
@@ -2194,7 +2329,7 @@
               "type": "null"
             }
           ],
-          "description": "Requested ChEMBL target and its assay and activity totals."
+          "description": "Requested ChEMBL human single-protein targets, totals and curated drug mechanisms."
         },
         "complexes": {
           "anyOf": [
@@ -2558,6 +2693,122 @@
           "properties": {
             "data": {
               "$ref": "#/$defs/Reply_ProteinChembl",
+              "description": "Whole section data."
+            },
+            "source": {
+              "$ref": "#/$defs/Reply_Source",
+              "description": "Source identity."
+            },
+            "state": {
+              "const": "data",
+              "type": "string"
+            }
+          },
+          "required": [
+            "state",
+            "source",
+            "data"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "The source answered with no data.",
+          "properties": {
+            "record": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Reply_SourceRecord"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Native entry, if any."
+            },
+            "source": {
+              "$ref": "#/$defs/Reply_Source",
+              "description": "Source identity."
+            },
+            "state": {
+              "const": "empty",
+              "type": "string"
+            }
+          },
+          "required": [
+            "state",
+            "source"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "A requested source failed.",
+          "properties": {
+            "reason": {
+              "$ref": "#/$defs/Reply_Reason",
+              "description": "Typed reason."
+            },
+            "source": {
+              "$ref": "#/$defs/Reply_Source",
+              "description": "Source identity."
+            },
+            "state": {
+              "const": "unavailable",
+              "type": "string"
+            }
+          },
+          "required": [
+            "state",
+            "source",
+            "reason"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "User settings prevented the source request.",
+          "properties": {
+            "reason": {
+              "$ref": "#/$defs/Reply_Reason",
+              "description": "Typed reason."
+            },
+            "source": {
+              "$ref": "#/$defs/Reply_Source",
+              "description": "Source identity."
+            },
+            "state": {
+              "const": "skipped",
+              "type": "string"
+            }
+          },
+          "required": [
+            "state",
+            "source",
+            "reason"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Entity facts rule this section out.",
+          "properties": {
+            "state": {
+              "const": "not-applicable",
+              "type": "string"
+            }
+          },
+          "required": [
+            "state"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "Reply_Section_ProteinChemblMechanisms": {
+      "description": "A requested section has exactly one state.",
+      "oneOf": [
+        {
+          "description": "The source returned data.",
+          "properties": {
+            "data": {
+              "$ref": "#/$defs/Reply_ProteinChemblMechanisms",
               "description": "Whole section data."
             },
             "source": {

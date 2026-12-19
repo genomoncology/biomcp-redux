@@ -4,7 +4,7 @@ use super::{
 };
 use crate::{ItemStatus, ResponseBody, Section};
 use biodata::{
-    ProteinAudit, ProteinChemblTarget, ProteinComplexHeader, ProteinComplexMember,
+    DrugId, ProteinAudit, ProteinChemblTarget, ProteinComplexHeader, ProteinComplexMember,
     ProteinDiseaseComment, ProteinDomainMatch, ProteinFunction, ProteinHeader, ProteinInteraction,
     ProteinIsoform, ProteinSequence, ProteinStructureRef, Text,
 };
@@ -147,7 +147,7 @@ pub struct ProteinSections {
     /// Requested STRING interaction partners, strongest first.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub interactions: Option<Section<ProteinInteractions>>,
-    /// Requested ChEMBL target and its assay and activity totals.
+    /// Requested ChEMBL human single-protein targets, totals and curated drug mechanisms.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub chembl: Option<Section<ProteinChembl>>,
     /// Requested structure-link page.
@@ -229,7 +229,7 @@ pub struct ProteinInteractions {
     #[serde(default, skip_serializing_if = "<[_]>::is_empty")]
     pub items: Box<[ProteinInteraction]>,
 }
-/// ChEMBL's single-protein targets for one UniProt accession, each with ChEMBL's own totals.
+/// ChEMBL's human single-protein targets for one UniProt accession, with ChEMBL's own totals and curated drug mechanisms.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 pub struct ProteinChembl {
@@ -237,10 +237,57 @@ pub struct ProteinChembl {
     /// ChEMBL names canonical accessions.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub accession: Option<Text>,
-    /// Single-protein targets ChEMBL lists for the accession; the count to report.
+    /// ChEMBL target type filter applied when finding and counting targets, such as `SINGLE PROTEIN`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub target_type: Option<Text>,
+    /// ChEMBL organism filter applied when finding and counting targets, such as `Homo sapiens`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub organism: Option<Text>,
+    /// Human single-protein targets ChEMBL lists for the accession; the count to report.
     #[serde(default)]
     pub total: u64,
     /// The targets, each with its assay and activity totals.
     #[serde(default, skip_serializing_if = "<[_]>::is_empty")]
     pub items: Box<[ProteinChemblTarget]>,
+    /// Curated drug mechanisms ChEMBL lists for the targets above; a target with no curated
+    /// mechanism reports `state: "data"` and `total: 0`, distinct from a failed read (`state: "unavailable"`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub mechanisms: Option<Section<ProteinChemblMechanisms>>,
+}
+
+/// Curated drug mechanisms ChEMBL lists for a protein's single-protein targets, with the whole-set count first.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+pub struct ProteinChemblMechanisms {
+    /// Curated mechanism rows ChEMBL lists for the protein's single-protein targets; the count to report.
+    #[serde(default)]
+    pub total: u64,
+    /// Zero-based row offset of this page within the mechanisms collection.
+    #[serde(default)]
+    pub offset: u32,
+    /// Bounded mechanism rows for this page.
+    #[serde(default)]
+    pub items: Box<[ProteinChemblMechanism]>,
+}
+
+/// One curated drug mechanism ChEMBL lists for a protein target.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+pub struct ProteinChemblMechanism {
+    /// Preferred drug name from ChEMBL when published.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub drug: Option<Text>,
+    /// ChEMBL molecule ID of the drug (such as `CHEMBL1171829`).
+    pub molecule_chembl_id: DrugId,
+    /// ChEMBL target ID this mechanism acts on (such as `CHEMBL2337`).
+    pub target_chembl_id: Text,
+    /// ChEMBL action type (such as `INHIBITOR`, `ANTAGONIST`, `AGONIST`), when stated.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub action_type: Option<Text>,
+    /// ChEMBL mechanism-of-action wording, when stated.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub mechanism: Option<Text>,
+    /// Highest clinical development phase ChEMBL states on the mechanism (`max_phase`), when stated.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub max_phase: Option<Text>,
 }

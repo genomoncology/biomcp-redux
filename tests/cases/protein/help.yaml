@@ -50,7 +50,8 @@
           "includes_all_of": [
             "input",
             "--section",
-            "--section-limit"
+            "--section-limit",
+            "--section-offset"
           ]
         },
         "/result/commands/0/sections/*/word": {
@@ -76,7 +77,7 @@
         },
         "/result/commands/0/section_rule": "Select source sections or all bounded first pages; function keeps one whole text record."
       },
-      "max_bytes": 2580
+      "max_bytes": 3101
     },
     {
       "run": [
