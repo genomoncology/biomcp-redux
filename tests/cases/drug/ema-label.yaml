@@ -1,0 +1,591 @@
+{
+  "feature": "drug-ema",
+  "live_check": "synthetic authored EMA medicine pages and PDFs; no live provider observation",
+  "story": "Read and search EMA European product information and opinion/refusal summaries on demand by section number, section name or --find, with document date/revision and link, distinguishing no document published yet, section not found, unreadable PDF and source failure across CLI, MCP and hosted mode without falling back to a US label.",
+  "replay": "drug/ema-label",
+  "steps": [
+    {
+      "run": [
+        "sync",
+        "ema"
+      ],
+      "expect": {
+        "/status": "complete",
+        "/result/rows": 9
+      }
+    },
+    {
+      "run": [
+        "get",
+        "drug",
+        "EMEA/H/C/009903",
+        "--source",
+        "ema"
+      ],
+      "expect": {
+        "/status": "complete",
+        "/result/header/id": "EMEA/H/C/009903",
+        "/result/available_sections": [
+          "regulatory",
+          "label"
+        ]
+      }
+    },
+    {
+      "run": [
+        "get",
+        "drug",
+        "EMEA/H/C/009903",
+        "regulatory",
+        "--source",
+        "ema"
+      ],
+      "expect": {
+        "/status": "complete",
+        "/result/identity/id": "EMEA/H/C/009903",
+        "/result/regulatory/state": "data"
+      }
+    },
+    {
+      "run": [
+        "get",
+        "drug",
+        "Darzalex",
+        "label",
+        "--source",
+        "ema"
+      ],
+      "mcp": [
+        "get",
+        "drug",
+        "Darzalex",
+        "label",
+        "--source",
+        "ema"
+      ],
+      "expect": {
+        "/schema": "biomcp.drug-label/9",
+        "/status": "complete",
+        "/result/identity/id": "EMEA/H/C/004077",
+        "/result/label/state": "empty",
+        "/result/sections": {
+          "includes_all_of": [
+            "4.1 Therapeutic indications",
+            "4.4 Special warnings and precautions for use",
+            "5.1 Pharmacodynamic properties",
+            "summary_of_opinion"
+          ]
+        },
+        "/result/hint": {
+          "includes_all_of": [
+            "https://www.ema.europa.eu/en/documents/product-information/darzalex-epar-product-information_en.pdf",
+            "2026-07-21",
+            "30"
+          ]
+        },
+        "/sources/0/source": "ema"
+      }
+    },
+    {
+      "run": [
+        "get",
+        "drug",
+        "Darzalex",
+        "label",
+        "--source",
+        "ema",
+        "--label-section",
+        "4.4",
+        "--section-limit",
+        "1"
+      ],
+      "mcp": [
+        "get",
+        "drug",
+        "Darzalex",
+        "label",
+        "--source",
+        "ema",
+        "--label-section",
+        "4.4",
+        "--section-limit",
+        "1"
+      ],
+      "expect": {
+        "/schema": "biomcp.drug-label/9",
+        "/status": "complete",
+        "/result/identity/id": "EMEA/H/C/004077",
+        "/result/label/state": "data",
+        "/result/label/source": "ema",
+        "/result/label/data/heading": "4.4 Special warnings and precautions for use",
+        "/result/label/data/label/id": "EMEA/H/C/004077",
+        "/result/label/data/label/version": "30",
+        "/result/label/data/label/revised/date": "2026-07-21",
+        "/result/label/data/label/url": "https://www.ema.europa.eu/en/documents/product-information/darzalex-epar-product-information_en.pdf",
+        "/result/label/data/offset": 0,
+        "/result/label/data/text": {
+          "includes_all_of": [
+            "DARZALEX 20 mg/mL concentrate for solution for infusion",
+            "Infusion-related reactions (IRRs)"
+          ]
+        },
+        "/next/0/kind": "page"
+      }
+    },
+    {
+      "run": [
+        "get",
+        "drug",
+        "EMEA/H/C/004077",
+        "label",
+        "--source",
+        "ema",
+        "--label-section",
+        "special_warnings_and_precautions_for_use",
+        "--section-offset",
+        "1",
+        "--section-limit",
+        "2"
+      ],
+      "expect": {
+        "/status": "complete",
+        "/result/label/state": "data",
+        "/result/label/data/heading": "4.4 Special warnings and precautions for use",
+        "/result/label/data/offset": 1,
+        "/result/label/data/text": {
+          "includes": "subcutaneous DARZALEX"
+        }
+      }
+    },
+    {
+      "run": [
+        "get",
+        "drug",
+        "Darzalex",
+        "label",
+        "--source",
+        "ema",
+        "--label-section",
+        "5.1",
+        "--find",
+        "MMY3019"
+      ],
+      "mcp": [
+        "get",
+        "drug",
+        "Darzalex",
+        "label",
+        "--source",
+        "ema",
+        "--label-section",
+        "5.1",
+        "--find",
+        "MMY3019"
+      ],
+      "expect": {
+        "/status": "complete",
+        "/result/label/state": "data",
+        "/result/label/data/heading": "5.1 Pharmacodynamic properties",
+        "/result/label/data/text": "",
+        "/result/label/data/search/matched": true,
+        "/result/label/data/search/excerpts/0/text": {
+          "includes_all_of": [
+            "MMY3019",
+            "60.9%"
+          ]
+        },
+        "/result/label/data/label/url": "https://www.ema.europa.eu/en/documents/product-information/darzalex-epar-product-information_en.pdf"
+      }
+    },
+    {
+      "mcp": [
+        "get",
+        "drug",
+        "Darzalex",
+        "label",
+        "--source",
+        "ema",
+        "--label-section",
+        "5.1",
+        "--find",
+        "MMY3019"
+      ],
+      "hosted": true,
+      "expect": {
+        "/status": "complete",
+        "/result/label/state": "data",
+        "/result/label/data/heading": "5.1 Pharmacodynamic properties",
+        "/result/label/data/search/matched": true,
+        "/result/label/data/search/excerpts/0/text": {
+          "includes": "MMY3019"
+        }
+      }
+    },
+    {
+      "run": [
+        "get",
+        "drug",
+        "Darzalex",
+        "label",
+        "--source",
+        "ema",
+        "--find",
+        "Hepatitis B"
+      ],
+      "expect": {
+        "/status": "complete",
+        "/result/label/state": "data",
+        "/result/label/data/heading": "4.4 Special warnings and precautions for use",
+        "/result/label/data/search/matched": true,
+        "/result/label/data/search/excerpts/0/text": {
+          "includes": "Hepatitis B virus"
+        }
+      }
+    },
+    {
+      "run": [
+        "get",
+        "drug",
+        "Darzalex",
+        "label",
+        "--source",
+        "ema",
+        "--label-section",
+        "4.10"
+      ],
+      "expect": {
+        "/status": "complete",
+        "/result/label/state": "empty",
+        "/result/sections": {
+          "includes": "4.4 Special warnings and precautions for use"
+        },
+        "/result/hint": {
+          "includes_all_of": [
+            "has no 4.10 section",
+            "sections lists"
+          ]
+        }
+      }
+    },
+    {
+      "run": [
+        "get",
+        "drug",
+        "Darzalex",
+        "label",
+        "--source",
+        "ema",
+        "--label-section",
+        "summary_of_opinion"
+      ],
+      "expect": {
+        "/status": "complete",
+        "/result/label/state": "data",
+        "/result/label/data/heading": "summary_of_opinion",
+        "/result/label/data/label/version": "EMA/CHMP/174469/2016",
+        "/result/label/data/label/revised/date": "2016-04-01",
+        "/result/label/data/label/url": "https://www.ema.europa.eu/en/documents/smop-initial/chmp-summary-opinion-darzalex_en.pdf",
+        "/result/label/data/text": {
+          "includes": "positive opinion recommending conditional marketing authorisation for Darzalex"
+        }
+      }
+    },
+    {
+      "run": [
+        "get",
+        "drug",
+        "Beqalzi",
+        "label",
+        "--source",
+        "ema"
+      ],
+      "mcp": [
+        "get",
+        "drug",
+        "Beqalzi",
+        "label",
+        "--source",
+        "ema"
+      ],
+      "expect": {
+        "/status": "complete",
+        "/result/identity/id": "EMEA/H/C/006770",
+        "/result/label/state": "data",
+        "/result/label/source": "ema",
+        "/result/label/data/heading": "summary_of_opinion",
+        "/result/label/data/label/version": "EMADOC-1829012207-82754",
+        "/result/label/data/label/revised/date": "2026-12-11",
+        "/result/label/data/label/url": "https://www.ema.europa.eu/en/documents/smop-initial/chmp-summary-positive-opinion-beqalzi_en.pdf",
+        "/result/label/data/text": {
+          "includes": "relapsed or refractory mantle cell lymphoma"
+        },
+        "/result/hint": {
+          "includes": "No European product information"
+        }
+      }
+    },
+    {
+      "mcp": [
+        "get",
+        "drug",
+        "Beqalzi",
+        "label",
+        "--source",
+        "ema"
+      ],
+      "hosted": true,
+      "expect": {
+        "/status": "complete",
+        "/result/label/state": "data",
+        "/result/label/data/heading": "summary_of_opinion",
+        "/result/label/data/text": {
+          "includes": "mantle cell lymphoma"
+        }
+      }
+    },
+    {
+      "run": [
+        "get",
+        "drug",
+        "Beqalzi",
+        "label",
+        "--source",
+        "ema",
+        "--label-section",
+        "4.1"
+      ],
+      "expect": {
+        "/status": "complete",
+        "/result/label/state": "empty",
+        "/result/sections": [
+          "summary_of_opinion"
+        ],
+        "/result/hint": {
+          "includes_all_of": [
+            "No European product information",
+            "summary_of_opinion"
+          ]
+        },
+        "/next/0/args": [
+          "get",
+          "drug",
+          "EMEA/H/C/006770",
+          "label",
+          "--source",
+          "ema",
+          "--label-section",
+          "summary_of_opinion"
+        ]
+      }
+    },
+    {
+      "run": [
+        "get",
+        "drug",
+        "Turalio",
+        "label",
+        "--source",
+        "ema",
+        "--find",
+        "liver"
+      ],
+      "mcp": [
+        "get",
+        "drug",
+        "Turalio",
+        "label",
+        "--source",
+        "ema",
+        "--find",
+        "liver"
+      ],
+      "expect": {
+        "/status": "complete",
+        "/result/identity/id": "EMEA/H/C/004832",
+        "/result/label/state": "data",
+        "/result/label/data/heading": "refusal_summary",
+        "/result/label/data/label/version": "EMA/336104/2020",
+        "/result/label/data/label/revised/date": "2020-06-26",
+        "/result/label/data/label/url": "https://www.ema.europa.eu/en/documents/smop-initial/questions-answers-refusal-marketing-authorisation-turalio-pexidartinib_en.pdf",
+        "/result/label/data/search/matched": true,
+        "/result/label/data/search/excerpts/0/text": {
+          "includes": "life-threatening effects of Turalio on the liver"
+        }
+      }
+    },
+    {
+      "mcp": [
+        "get",
+        "drug",
+        "Turalio",
+        "label",
+        "--source",
+        "ema"
+      ],
+      "hosted": true,
+      "expect": {
+        "/status": "complete",
+        "/result/label/state": "data",
+        "/result/label/data/heading": "refusal_summary",
+        "/result/label/data/text": {
+          "includes": "tenosynovial giant cell tumour"
+        }
+      }
+    },
+    {
+      "run": [
+        "get",
+        "drug",
+        "Comtess",
+        "label",
+        "--source",
+        "ema",
+        "--label-section",
+        "4.1"
+      ],
+      "expect": {
+        "/status": "complete",
+        "/result/identity/id": "EMEA/H/C/000170",
+        "/result/label/state": "data",
+        "/result/label/data/heading": "4.1 Therapeutic indications",
+        "/result/label/data/label/revised/date": "2026-11-26",
+        "/result/label/data/text": {
+          "includes": "Parkinson's disease"
+        },
+        "/result/hint": {
+          "includes": "Withdrawn"
+        }
+      }
+    },
+    {
+      "run": [
+        "get",
+        "drug",
+        "Ifinwil",
+        "label",
+        "--source",
+        "ema"
+      ],
+      "expect": {
+        "/status": "complete",
+        "/result/identity/id": "EMEA/H/C/006067",
+        "/result/label/state": "empty",
+        "/result/hint": {
+          "includes_all_of": [
+            "No European product information",
+            "Application withdrawn"
+          ]
+        }
+      }
+    },
+    {
+      "run": [
+        "get",
+        "drug",
+        "DamagedDoc",
+        "label",
+        "--source",
+        "ema",
+        "--label-section",
+        "4.1"
+      ],
+      "mcp": [
+        "get",
+        "drug",
+        "DamagedDoc",
+        "label",
+        "--source",
+        "ema",
+        "--label-section",
+        "4.1"
+      ],
+      "expect": {
+        "/status": "partial",
+        "/result/identity/id": "EMEA/H/C/009901",
+        "/result/label/state": "unavailable",
+        "/result/hint": {
+          "includes_all_of": [
+            "could not be read",
+            "damaged-doc-epar-product-information_en.pdf"
+          ]
+        },
+        "/sources/0/notices/0/message": {
+          "includes": "damaged"
+        }
+      }
+    },
+    {
+      "run": [
+        "get",
+        "drug",
+        "ScanDoc",
+        "label",
+        "--source",
+        "ema",
+        "--label-section",
+        "4.1"
+      ],
+      "expect": {
+        "/status": "partial",
+        "/result/identity/id": "EMEA/H/C/009902",
+        "/result/label/state": "unavailable",
+        "/result/hint": {
+          "includes_all_of": [
+            "could not be read",
+            "no embedded text"
+          ]
+        }
+      }
+    },
+    {
+      "run": [
+        "get",
+        "drug",
+        "OutageDoc",
+        "label",
+        "--source",
+        "ema",
+        "--label-section",
+        "4.1"
+      ],
+      "mcp": [
+        "get",
+        "drug",
+        "OutageDoc",
+        "label",
+        "--source",
+        "ema",
+        "--label-section",
+        "4.1"
+      ],
+      "exit": 4,
+      "is_error": true,
+      "expect": {
+        "/status": "failed",
+        "/sources/0/source": "ema",
+        "/sources/0/state": "failed",
+        "/sources/0/reason": "unavailable"
+      }
+    },
+    {
+      "mcp": [
+        "get",
+        "drug",
+        "OutageDoc",
+        "label",
+        "--source",
+        "ema",
+        "--label-section",
+        "4.1"
+      ],
+      "hosted": true,
+      "is_error": true,
+      "expect": {
+        "/status": "failed",
+        "/sources/0/source": "ema",
+        "/sources/0/state": "failed",
+        "/sources/0/reason": "unavailable"
+      }
+    }
+  ]
+}
