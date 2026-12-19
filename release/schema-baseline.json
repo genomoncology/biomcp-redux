@@ -3,7 +3,7 @@
   "status": "release-candidate",
   "source_commit": "4a3d1ac873846ed3f8425e7f574d2f96b8d531ea",
   "archive": "schema-baseline.tar.gz",
-  "sha256": "55cd633b0d82ab5551b9e315cf72aeddb6279148031a4b919c90ec12fde46db9",
+  "sha256": "b9a6acaffefa2d9c1b70e2b6e4e4d11ea4fe497976e7949c044018e143053cea",
   "schemas": [
     "accession-base.json",
     "accession.json",
