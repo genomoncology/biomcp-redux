@@ -4,10 +4,10 @@
   "url": "https://www.ebi.ac.uk/chembl/api/data/target.json?target_components__accession=P00533&target_type=SINGLE%20PROTEIN&organism=Homo%20sapiens&limit=2&offset=0",
   "exchanges": [
     {
-      "fetched": 1797685539,
+      "fetched": 1797702798,
       "status": 200,
       "content_type": "application/json",
-      "delay_ms": 35705,
+      "delay_ms": 10992,
       "retry_after_ms": null,
       "body": {
         "kind": "json",
