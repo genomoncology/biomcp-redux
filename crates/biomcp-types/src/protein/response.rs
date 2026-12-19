@@ -5,8 +5,8 @@ use super::{
 use crate::{ItemStatus, ResponseBody, Section};
 use biodata::{
     DrugId, ProteinAudit, ProteinChemblTarget, ProteinComplexHeader, ProteinComplexMember,
-    ProteinDomainMatch, ProteinFunction, ProteinHeader, ProteinInteraction, ProteinIsoform,
-    ProteinSequence, ProteinStructureRef, Text,
+    ProteinDiseaseComment, ProteinDomainMatch, ProteinFunction, ProteinHeader, ProteinInteraction,
+    ProteinIsoform, ProteinSequence, ProteinStructureRef, Text,
 };
 use serde::{Deserialize, Serialize};
 
@@ -156,6 +156,9 @@ pub struct ProteinSections {
     /// Requested whole native function text and evidence.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub function: Option<Section<ProteinFunctionResult>>,
+    /// Requested UniProt disease notes and structured disease comments.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub diseases: Option<Section<ProteinDiseasesResult>>,
     /// Requested direct sequence; absent/unavailable states remain explicit.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub sequence: Option<Section<ProteinSequenceResult>>,
@@ -185,6 +188,17 @@ pub struct ProteinFunctionResult {
 impl ResponseBody for ProteinFunctionResult {
     const SCHEMA: &'static str = "biomcp.protein-function/5";
     type Query = ProteinGet;
+}
+/// Whole source UniProt disease comments and their own evidence.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+pub struct ProteinDiseasesResult {
+    /// Disease comments in the whole section, all of them shown; the count to report.
+    #[serde(default)]
+    pub total: u64,
+    /// Native disease comments in source order, including note-only comments without a disease accession.
+    #[serde(default)]
+    pub items: Box<[ProteinDiseaseComment]>,
 }
 
 /// Bounded card rows and the size of their complete UniProt collection.

@@ -31,10 +31,10 @@ Answers to requested inputs; ambiguous gene inputs retain all candidates.
 
 ### Other types in this reply
 
-18 more types appear only in this reply: [Reply_InteractionEvidence](#reply_interactionevidence), [Reply_ProteinCardItem](#reply_proteincarditem), [Reply_ProteinChembl](#reply_proteinchembl), [Reply_ProteinChemblMechanism](#reply_proteinchemblmechanism), [Reply_ProteinChemblMechanisms](#reply_proteinchemblmechanisms), [Reply_ProteinChemblTarget](#reply_proteinchembltarget), [Reply_ProteinFeaturePage](#reply_proteinfeaturepage), [Reply_ProteinInteraction](#reply_proteininteraction), [Reply_ProteinInteractions](#reply_proteininteractions), [Reply_ProteinSections](#reply_proteinsections), [Reply_Section_ProteinChembl](#reply_section_proteinchembl), [Reply_Section_ProteinChemblMechanisms](#reply_section_proteinchemblmechanisms), [Reply_Section_ProteinComplexes](#reply_section_proteincomplexes), [Reply_Section_ProteinDomains](#reply_section_proteindomains), [Reply_Section_ProteinFeaturePage](#reply_section_proteinfeaturepage), [Reply_Section_ProteinFunctionResult](#reply_section_proteinfunctionresult), [Reply_Section_ProteinInteractions](#reply_section_proteininteractions), [Reply_Section_ProteinSequenceResult](#reply_section_proteinsequenceresult). Open the list below to read their fields.
+24 more types appear only in this reply: [Reply_InteractionEvidence](#reply_interactionevidence), [Reply_ProteinCardItem](#reply_proteincarditem), [Reply_ProteinChemblMechanism](#reply_proteinchemblmechanism), [Reply_ProteinChemblMechanisms](#reply_proteinchemblmechanisms), [Reply_ProteinChemblTarget](#reply_proteinchembltarget), [Reply_ProteinChembl](#reply_proteinchembl), [Reply_ProteinDiseaseComment](#reply_proteindiseasecomment), [Reply_ProteinDiseaseNote](#reply_proteindiseasenote), [Reply_ProteinDisease](#reply_proteindisease), [Reply_ProteinDiseasesResult](#reply_proteindiseasesresult), [Reply_ProteinEvidence](#reply_proteinevidence), [Reply_ProteinFeaturePage](#reply_proteinfeaturepage), [Reply_ProteinInteraction](#reply_proteininteraction), [Reply_ProteinInteractions](#reply_proteininteractions), [Reply_ProteinSections](#reply_proteinsections), [Reply_Section_ProteinChemblMechanisms](#reply_section_proteinchemblmechanisms), [Reply_Section_ProteinChembl](#reply_section_proteinchembl), [Reply_Section_ProteinComplexes](#reply_section_proteincomplexes), [Reply_Section_ProteinDiseasesResult](#reply_section_proteindiseasesresult), [Reply_Section_ProteinDomains](#reply_section_proteindomains), [Reply_Section_ProteinFeaturePage](#reply_section_proteinfeaturepage), [Reply_Section_ProteinFunctionResult](#reply_section_proteinfunctionresult), [Reply_Section_ProteinInteractions](#reply_section_proteininteractions), [Reply_Section_ProteinSequenceResult](#reply_section_proteinsequenceresult). Open the list below to read their fields.
 
 <details>
-<summary>Fields of the 18 other types</summary>
+<summary>Fields of the 24 other types</summary>
 
 ### Reply_InteractionEvidence
 
@@ -112,6 +112,57 @@ One ChEMBL single-protein target; its totals are ChEMBL's own counts, not rows a
 | `name` | [Reply_Text](/reference/schemas/types/#reply_text) or null | ChEMBL preferred target name. Optional. |
 | `organism` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Species of the target as ChEMBL names it, such as Homo sapiens. Optional. |
 
+### Reply_ProteinDisease
+
+A disease named in a UniProt comment.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `acronym` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Short form UniProt gives for this disease. Optional. |
+| `description` | [Reply_Text](/reference/schemas/types/#reply_text) or null | UniProt's description of the condition. Optional. |
+| `evidence` | list of [Reply_ProteinEvidence](#reply_proteinevidence) | Evidence attached directly to the structured disease. Optional. |
+| `id` | [Reply_Text](/reference/schemas/types/#reply_text) or null | UniProt disease accession, such as DI-00001. Optional. |
+| `name` | [Reply_Text](/reference/schemas/types/#reply_text) | Disease name given in UniProt's diseaseId field. |
+| `xref` | [Reply_SourceIdentifier_Text](/reference/schemas/types/#reply_sourceidentifier_text) or null | External database and identifier attached to the disease. Optional. |
+
+### Reply_ProteinDiseaseComment
+
+A UniProt disease comment containing a named disease, one or more notes, or both.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `disease` | [Reply_ProteinDisease](#reply_proteindisease) or null | Structured condition when UniProt names one. Optional. |
+| `molecule` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Protein or isoform label that scopes the whole comment. Optional. |
+| `notes` | list of [Reply_ProteinDiseaseNote](#reply_proteindiseasenote) | Statements in publisher order, each with its own evidence. Optional. |
+
+### Reply_ProteinDiseaseNote
+
+One note in a UniProt disease comment.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `evidence` | list of [Reply_ProteinEvidence](#reply_proteinevidence) | Evidence attached to this note alone. Optional. |
+| `text` | [Reply_Text](/reference/schemas/types/#reply_text) | Complete wording of this note. |
+
+### Reply_ProteinDiseasesResult
+
+Whole source UniProt disease comments and their own evidence.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `items` | list of [Reply_ProteinDiseaseComment](#reply_proteindiseasecomment) | Native disease comments in source order, including note-only comments without a disease accession. Optional. |
+| `total` | integer (uint64) | Disease comments in the whole section, all of them shown; the count to report. Optional. |
+
+### Reply_ProteinEvidence
+
+One UniProt evidence code with its optional source reference.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `code` | [Reply_Curie](/reference/schemas/types/#reply_curie) | Evidence and Conclusion Ontology identifier supplied by UniProt. |
+| `id` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Identifier of the cited record in that source. Optional. |
+| `source` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Database or publication index cited for the evidence. Optional. |
+
 ### Reply_ProteinFeaturePage
 
 First page of features embedded in the selected protein card.
@@ -153,6 +204,7 @@ Independent source section states; all discloses bounded first pages only.
 | --- | --- | --- |
 | `chembl` | [Reply_Section_ProteinChembl](#reply_section_proteinchembl) or null | Requested ChEMBL human single-protein targets, totals and curated drug mechanisms. Optional. |
 | `complexes` | [Reply_Section_ProteinComplexes](#reply_section_proteincomplexes) or null | Requested exact participant-admitted header page. Optional. |
+| `diseases` | [Reply_Section_ProteinDiseasesResult](#reply_section_proteindiseasesresult) or null | Requested UniProt disease notes and structured disease comments. Optional. |
 | `domains` | [Reply_Section_ProteinDomains](#reply_section_proteindomains) or null | Requested InterPro match page. Optional. |
 | `features` | [Reply_Section_ProteinFeaturePage](#reply_section_proteinfeaturepage) or null | Requested UniProt feature page. Optional. |
 | `function` | [Reply_Section_ProteinFunctionResult](#reply_section_proteinfunctionresult) or null | Requested whole native function text and evidence. Optional. |
@@ -192,6 +244,18 @@ One section of a record. `state` says whether the source returned data (`data`),
 One of these forms:
 
 - `state` is `"data"`: The source returned data for the section. Fields: `data` ([Reply_ProteinComplexes](/reference/schemas/types/#reply_proteincomplexes)), `source` ([Reply_Source](/reference/schemas/types/#reply_source)).
+- `state` is `"empty"`: The source answered, with no data for this section. Fields: `record` ([Reply_SourceRecord](/reference/schemas/types/#reply_sourcerecord) or null, optional), `source` ([Reply_Source](/reference/schemas/types/#reply_source)).
+- `state` is `"unavailable"`: The source failed to answer. Fields: `reason` ([Reply_Reason](/reference/schemas/types/#reply_reason)), `source` ([Reply_Source](/reference/schemas/types/#reply_source)).
+- `state` is `"skipped"`: Your settings turned the source off, or a key it needs is missing, so BioMCP did not ask it. Fields: `reason` ([Reply_Reason](/reference/schemas/types/#reply_reason)), `source` ([Reply_Source](/reference/schemas/types/#reply_source)).
+- `state` is `"not-applicable"`: The section does not apply to this record.
+
+### Reply_Section_ProteinDiseasesResult
+
+One section of a record. `state` says whether the source returned data (`data`), answered with nothing (`empty`), failed (`unavailable`), was turned off (`skipped`), or the section does not apply to this record.
+
+One of these forms:
+
+- `state` is `"data"`: The source returned data for the section. Fields: `data` ([Reply_ProteinDiseasesResult](#reply_proteindiseasesresult)), `source` ([Reply_Source](/reference/schemas/types/#reply_source)).
 - `state` is `"empty"`: The source answered, with no data for this section. Fields: `record` ([Reply_SourceRecord](/reference/schemas/types/#reply_sourcerecord) or null, optional), `source` ([Reply_Source](/reference/schemas/types/#reply_source)).
 - `state` is `"unavailable"`: The source failed to answer. Fields: `reason` ([Reply_Reason](/reference/schemas/types/#reply_reason)), `source` ([Reply_Source](/reference/schemas/types/#reply_source)).
 - `state` is `"skipped"`: Your settings turned the source off, or a key it needs is missing, so BioMCP did not ask it. Fields: `reason` ([Reply_Reason](/reference/schemas/types/#reply_reason)), `source` ([Reply_Source](/reference/schemas/types/#reply_source)).
