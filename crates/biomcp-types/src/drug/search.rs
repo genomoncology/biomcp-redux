@@ -72,7 +72,7 @@ struct SearchFields {
     )]
     #[cfg_attr(feature = "schema", schemars(with = "Text"))]
     query: Option<Text>,
-    /// Use only typed text. Name widening applies to labels, Drugs@FDA, FDA recalls and safety communications, and EMA.
+    /// Use typed text only (no drug-name widening).
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     exact_term: bool,
     /// Reuse the first page’s name token with unchanged filters.
@@ -96,12 +96,12 @@ struct SearchFields {
     #[cfg_attr(feature = "schema", schemars(with = "Text"))]
     #[cfg_attr(feature = "schema", schemars(extend("x-required-component" = crate::Source::OpenfdaLabel)))]
     mechanism_of_action: Option<Text>,
-    /// Filter by application type. For example, nda,bla excludes generics (ANDA).
+    /// Application type (e.g. nda,bla excludes ANDA).
     #[serde(default, skip_serializing_if = "<[_]>::is_empty")]
     #[cfg_attr(feature = "schema", schemars(extend("x-comma-separated" = true)))]
     #[cfg_attr(feature = "schema", schemars(extend("x-required-component" = [crate::Source::OpenfdaLabel, crate::Source::Drugsfda])))]
     application_type: Box<[LabelApplicationType]>,
-    /// Case-insensitive sponsor_name prefix. Matches listed sponsors. A drug name narrows results.
+    /// Case-insensitive sponsor_name prefix; drug name narrows results.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(extend("x-required-component" = crate::Source::Drugsfda)))]
     applicant: Option<Text>,
@@ -109,17 +109,15 @@ struct SearchFields {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(extend("x-required-component" = crate::Source::FdaCrl)))]
     company: Option<Text>,
-    /// Drugs@FDA order. newest uses the latest submission status date, including supplements.
-    /// original-approval uses original_approval. Recent first, then application number, with undated last. Default: FDA order.
+    /// Drugs@FDA order: newest (latest submission date, incl. supplements) or original-approval. Recent first, undated last. Default: FDA order.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(extend("x-required-component" = crate::Source::Drugsfda)))]
     sort: Option<DrugFdaSort>,
-    /// Earliest original_approval (inclusive, YYYY, YYYY-MM or YYYY-MM-DD). Counts matches in range.
-    /// Without a name or applicant, lists every approval in range, newest first.
+    /// Earliest original_approval (inclusive YYYY[-MM[-DD]]). Without name/applicant, lists all in range, newest first.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(extend("x-required-component" = crate::Source::Drugsfda)))]
     approved_from: Option<biodata::PartialDate>,
-    /// Latest original_approval. Inclusive (YYYY, YYYY-MM or YYYY-MM-DD).
+    /// Latest original_approval (inclusive YYYY[-MM[-DD]]).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(extend("x-required-component" = crate::Source::Drugsfda)))]
     approved_to: Option<biodata::PartialDate>,
@@ -148,11 +146,11 @@ struct SearchFields {
     #[cfg_attr(feature = "schema", schemars(extend("x-required-component" = crate::Source::FdaDrugRecall)))]
     initiated_to: Option<biodata::PartialDate>,
 
-    /// First WHO prequalification date. Inclusive (YYYY, YYYY-MM or YYYY-MM-DD).
+    /// First WHO prequalification date (inclusive YYYY[-MM[-DD]]).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(extend("x-required-component" = crate::Source::WhoPq)))]
     prequalified_from: Option<biodata::PartialDate>,
-    /// Last WHO prequalification date. Inclusive (YYYY, YYYY-MM or YYYY-MM-DD).
+    /// Last WHO prequalification date (inclusive YYYY[-MM[-DD]]).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(extend("x-required-component" = crate::Source::WhoPq)))]
     prequalified_to: Option<biodata::PartialDate>,

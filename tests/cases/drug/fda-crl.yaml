@@ -364,6 +364,9 @@
         "/schema": "biomcp.drug-fda-page/9",
         "/status": "complete",
         "/result/total": 0,
+        "/sources/0/notices/*/message": {
+          "includes": "fda-crl"
+        },
         "/next/*/args": {
           "includes_all_of": [
             [
