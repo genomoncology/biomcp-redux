@@ -4,10 +4,10 @@
   "url": "https://api.fda.gov/transparency/crl.json?search=%28application_number%3A%22BLA%20125845%22%20OR%20application_number%3A%22BL%20125845%22%29&limit=10&skip=0&sort=letter_date%3Adesc",
   "exchanges": [
     {
-      "fetched": 1797689502,
+      "fetched": 1797692397,
       "status": 200,
       "content_type": "application/json; charset=utf-8",
-      "delay_ms": 337,
+      "delay_ms": 336,
       "retry_after_ms": null,
       "body": {
         "kind": "json",

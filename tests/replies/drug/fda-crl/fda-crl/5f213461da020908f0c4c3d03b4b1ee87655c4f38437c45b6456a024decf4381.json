@@ -4,10 +4,10 @@
   "url": "https://api.fda.gov/transparency/crl.json?search=%28text%3A%22tolebrutinib%22%20OR%20company_name%3A%22tolebrutinib%22%20OR%20text%3A%22BTK%27168%22%20OR%20company_name%3A%22BTK%27168%22%20OR%20text%3A%22PRN2246%22%20OR%20company_name%3A%22PRN2246%22%20OR%20text%3A%22Cenrifki%22%20OR%20company_name%3A%22Cenrifki%22%20OR%20text%3A%22PRN-2246%22%20OR%20company_name%3A%22PRN-2246%22%20OR%20text%3A%22Sar442168%22%20OR%20company_name%3A%22Sar442168%22%20OR%20text%3A%22SAR-442168%22%20OR%20company_name%3A%22SAR-442168%22%29&limit=10&skip=0&sort=letter_date%3Adesc",
   "exchanges": [
     {
-      "fetched": 1797689500,
+      "fetched": 1797692395,
       "status": 200,
       "content_type": "application/json; charset=utf-8",
-      "delay_ms": 360,
+      "delay_ms": 392,
       "retry_after_ms": null,
       "body": {
         "kind": "json",

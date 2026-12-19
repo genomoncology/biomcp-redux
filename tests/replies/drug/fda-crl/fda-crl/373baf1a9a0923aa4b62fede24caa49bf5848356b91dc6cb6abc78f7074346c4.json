@@ -4,10 +4,10 @@
   "url": "https://api.fda.gov/transparency/crl.json?search=application_number%3A%22NDA%20219624%22&limit=50&skip=0&sort=letter_date%3Adesc",
   "exchanges": [
     {
-      "fetched": 1797689503,
+      "fetched": 1797692398,
       "status": 200,
       "content_type": "application/json; charset=utf-8",
-      "delay_ms": 357,
+      "delay_ms": 468,
       "retry_after_ms": null,
       "body": {
         "kind": "json",

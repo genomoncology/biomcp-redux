@@ -357,7 +357,8 @@
         "drug",
         "tolebrutinib",
         "--source",
-        "drugsfda"
+        "drugsfda",
+        "--exact-term"
       ],
       "expect": {
         "/schema": "biomcp.drug-fda-page/9",

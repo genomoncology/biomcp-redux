@@ -4,10 +4,10 @@
   "url": "https://api.fda.gov/drug/drugsfda.json?search=application_number%3A%22NDA219624%22&limit=1",
   "exchanges": [
     {
-      "fetched": 1797689529,
+      "fetched": 1797692407,
       "status": 404,
       "content_type": "application/json; charset=utf-8",
-      "delay_ms": 337,
+      "delay_ms": 434,
       "retry_after_ms": null,
       "body": {
         "kind": "json",

@@ -4,10 +4,10 @@
   "url": "https://api.fda.gov/transparency/crl.json?search=%28text%3A%22imatinib%22%20OR%20company_name%3A%22imatinib%22%29&limit=50&skip=0&sort=letter_date%3Adesc",
   "exchanges": [
     {
-      "fetched": 1797689524,
+      "fetched": 1797692402,
       "status": 404,
       "content_type": "application/json; charset=utf-8",
-      "delay_ms": 447,
+      "delay_ms": 339,
       "retry_after_ms": null,
       "body": {
         "kind": "json",
