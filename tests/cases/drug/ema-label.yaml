@@ -371,10 +371,10 @@
           "drug",
           "EMEA/H/C/006770",
           "label",
-          "--source",
-          "ema",
           "--label-section",
-          "summary_of_opinion"
+          "summary_of_opinion",
+          "--source",
+          "ema"
         ]
       }
     },

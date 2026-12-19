@@ -149,7 +149,7 @@ impl DrugSource {
             Self::Civic => &[Civic],
             Self::OpenfdaLabel => &[Label],
             Self::Drugsfda => &[Approvals, LabelHistory],
-            Self::Ema => &[Regulatory],
+            Self::Ema => &[Regulatory, Label],
             Self::Ddinter => &[Interactions],
             Self::WhoEml => &[EssentialMedicines],
             Self::WhoPq
@@ -239,6 +239,12 @@ pub(super) fn inferred_source(sections: &[DrugSection]) -> DrugSource {
         // FDA context is an explicit Open Targets selection. Unqualified regulatory reads use EMA.
         .filter(|source| {
             *source != DrugSource::Opentargets || !sections.contains(&DrugSection::Regulatory)
+        })
+        // European product information is an explicit EMA selection. Unqualified label reads use openFDA.
+        .filter(|source| {
+            *source != DrugSource::Ema
+                || !sections.contains(&DrugSection::Label)
+                || sections.contains(&DrugSection::Regulatory)
         })
         .filter(|source| {
             !sections.is_empty()

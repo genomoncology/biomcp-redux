@@ -111,7 +111,10 @@ impl TryFrom<GetFields> for DrugGet {
     fn try_from(mut fields: GetFields) -> Result<Self, Self::Error> {
         if fields.section.is_empty()
             && fields.label_section.is_some()
-            && matches!(fields.source, None | Some(DrugSource::OpenfdaLabel))
+            && matches!(
+                fields.source,
+                None | Some(DrugSource::OpenfdaLabel) | Some(DrugSource::Ema)
+            )
         {
             fields.section = Box::new([DrugSection::Label]);
         }
@@ -645,7 +648,10 @@ impl TryFrom<BatchFields> for DrugBatchGet {
         }
         if fields.section.is_empty()
             && fields.label_section.is_some()
-            && matches!(fields.source, None | Some(DrugSource::OpenfdaLabel))
+            && matches!(
+                fields.source,
+                None | Some(DrugSource::OpenfdaLabel) | Some(DrugSource::Ema)
+            )
         {
             fields.section = Box::new([DrugSection::Label]);
         }
