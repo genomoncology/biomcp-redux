@@ -281,6 +281,7 @@ Drugs and regulators:
 - openFDA text filters accept punctuation and accented letters: accents become base letters, other marks become spaces, and a notice shows what was searched.
 - Empty openFDA searches still state the publisher dataset date (reusing a fresh cached reply for the endpoint or making one small request, or saying the dataset date is unknown if it cannot be learned), and searches whose asked date range starts after the publisher dataset date say so plainly.
 - Missing FDA PMA applications and supplements say they are not in openFDA's copy dated on that dataset date (so a later decision may not be there yet) and link to FDA's own record page. FDA safety-signal rows include the status column heading's `as of` date. Requests whose `--limit` or `--section-limit` exceeds the command's maximum offer the same command with the maximum in `next` on the CLI and over MCP.
+- Drugs@FDA name searches, `get drug NAME approvals --source drugsfda` and `get drug NAME markets` also match openFDA's own `openfda.brand_name` and `openfda.generic_name` fields when `products` has no match (such as newly approved drugs whose product rows are not yet populated), preferring product matches when both exist; when a name still finds nothing in Drugs@FDA and an openFDA label for it states an application number, `next` offers that application number.
 
 Devices and diagnostics:
 
