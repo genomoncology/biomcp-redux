@@ -1,0 +1,387 @@
+{
+  "feature": "drug-fda-crl",
+  "story": "An agent searches and reads FDA's published complete response letters by drug name, company, or application number (with or without openFDA's space), leaves out company representative contact fields, pages through letters longer than one reply, sees openFDA's dataset date and partial-publication caveat when no letter matches, and follows Drugs@FDA misses to fda-crl.",
+  "live_check": "public",
+  "verified": "Live openFDA transparency/crl.json and drug/drugsfda.json replies recorded unchanged on 2026-12-19; see tests/replies/drug/fda-crl/README.md.",
+  "replay": "drug/fda-crl",
+  "config": {
+    "disable_sources": [
+      "mychem",
+      "chembl",
+      "openfda-label"
+    ]
+  },
+  "steps": [
+    {
+      "run": [
+        "search",
+        "drug",
+        "tolebrutinib",
+        "--source",
+        "fda-crl"
+      ],
+      "mcp": [
+        "search",
+        "drug",
+        "tolebrutinib",
+        "--source",
+        "fda-crl"
+      ],
+      "expect": {
+        "/schema": "biomcp.drug-crl-page/1",
+        "/status": "complete",
+        "/result/total": 1,
+        "/result/items/0/application_numbers": [
+          "NDA 219624"
+        ],
+        "/result/items/0/letter_date": "2025-12-23",
+        "/result/items/0/letter_type": "COMPLETE RESPONSE",
+        "/result/items/0/approval_status": "Unapproved",
+        "/result/items/0/company_name": "Genzyme Corporation",
+        "/result/items/0/file_name": "CRL_NDA219624_20251223.pdf",
+        "/result/items/0": {
+          "omits": [
+            "company_rep",
+            "company_address"
+          ]
+        },
+        "/result/hint": {
+          "includes": "only some"
+        },
+        "/sources/0/source": "fda-crl",
+        "/sources/0/state": "ok",
+        "/next/0/args": [
+          "get",
+          "drug",
+          "NDA219624",
+          "--source",
+          "fda-crl"
+        ]
+      }
+    },
+    {
+      "run": [
+        "search",
+        "drug",
+        "NDA219624",
+        "--source",
+        "fda-crl"
+      ],
+      "mcp": [
+        "search",
+        "drug",
+        "NDA219624",
+        "--source",
+        "fda-crl"
+      ],
+      "expect": {
+        "/schema": "biomcp.drug-crl-page/1",
+        "/status": "complete",
+        "/result/total": 1,
+        "/result/items/0/application_numbers": [
+          "NDA 219624"
+        ],
+        "/result/items/0/letter_date": "2025-12-23"
+      }
+    },
+    {
+      "run": [
+        "search",
+        "drug",
+        "NDA 219624",
+        "--source",
+        "fda-crl"
+      ],
+      "mcp": [
+        "search",
+        "drug",
+        "NDA 219624",
+        "--source",
+        "fda-crl"
+      ],
+      "expect": {
+        "/schema": "biomcp.drug-crl-page/1",
+        "/status": "complete",
+        "/result/total": 1,
+        "/result/items/0/application_numbers": [
+          "NDA 219624"
+        ],
+        "/result/items/0/letter_date": "2025-12-23"
+      }
+    },
+    {
+      "run": [
+        "search",
+        "drug",
+        "BLA125845",
+        "--source",
+        "fda-crl"
+      ],
+      "expect": {
+        "/schema": "biomcp.drug-crl-page/1",
+        "/status": "complete",
+        "/result/total": 1,
+        "/result/items/0/application_numbers": [
+          "BL 125845"
+        ],
+        "/result/items/0/letter_date": "2025-07-07"
+      }
+    },
+    {
+      "run": [
+        "search",
+        "drug",
+        "--company",
+        "Genzyme",
+        "--source",
+        "fda-crl"
+      ],
+      "mcp": [
+        "search",
+        "drug",
+        "--company",
+        "Genzyme",
+        "--source",
+        "fda-crl"
+      ],
+      "expect": {
+        "/schema": "biomcp.drug-crl-page/1",
+        "/status": "complete",
+        "/result/total": 1,
+        "/result/items/0/company_name": "Genzyme Corporation",
+        "/result/items/0/application_numbers": [
+          "NDA 219624"
+        ]
+      }
+    },
+    {
+      "run": [
+        "get",
+        "drug",
+        "NDA219624",
+        "--source",
+        "fda-crl"
+      ],
+      "mcp": [
+        "get",
+        "drug",
+        "NDA219624",
+        "--source",
+        "fda-crl"
+      ],
+      "expect": {
+        "/schema": "biomcp.drug-crl-card/1",
+        "/status": "complete",
+        "/result/header/application_numbers": [
+          "NDA 219624"
+        ],
+        "/result/header/letter_date": "2025-12-23",
+        "/result/header": {
+          "omits": [
+            "company_rep",
+            "company_address"
+          ]
+        },
+        "/result/text/offset": 0,
+        "/result/text/total": 4,
+        "/result/text/text": {
+          "includes": "tolebrutinib"
+        },
+        "/result/hint": {
+          "includes": "only some"
+        },
+        "/page/offset": 0,
+        "/page/returned": 1,
+        "/page/total": 4,
+        "/next/0/kind": "page",
+        "/next/0/args": [
+          "get",
+          "drug",
+          "NDA219624",
+          "--source",
+          "fda-crl",
+          "--offset",
+          "1"
+        ]
+      }
+    },
+    {
+      "follow": "page",
+      "expect": {
+        "/schema": "biomcp.drug-crl-card/1",
+        "/status": "complete",
+        "/result/text/offset": 1,
+        "/result/text/total": 4,
+        "/page/offset": 1,
+        "/page/returned": 1,
+        "/page/total": 4,
+        "/next/0/kind": "page",
+        "/next/0/args": [
+          "get",
+          "drug",
+          "NDA219624",
+          "--source",
+          "fda-crl",
+          "--offset",
+          "2"
+        ]
+      }
+    },
+    {
+      "run": [
+        "get",
+        "drug",
+        "NDA 219624",
+        "--source",
+        "fda-crl",
+        "--offset",
+        "3"
+      ],
+      "expect": {
+        "/schema": "biomcp.drug-crl-card/1",
+        "/status": "complete",
+        "/result/text/offset": 3,
+        "/result/text/total": 4,
+        "/result/text/text": {
+          "includes": "Reference ID: 5717409"
+        },
+        "/page/offset": 3,
+        "/page/returned": 1,
+        "/page/total": 4
+      }
+    },
+    {
+      "run": [
+        "get",
+        "drug",
+        "tolebrutinib",
+        "--source",
+        "fda-crl"
+      ],
+      "expect": {
+        "/schema": "biomcp.drug-crl-card/1",
+        "/status": "complete",
+        "/result/header/application_numbers": [
+          "NDA 219624"
+        ],
+        "/result/header/letter_date": "2025-12-23",
+        "/result/text/offset": 0,
+        "/result/text/total": 4
+      }
+    },
+    {
+      "run": [
+        "search",
+        "drug",
+        "imatinib",
+        "--source",
+        "fda-crl"
+      ],
+      "expect": {
+        "/schema": "biomcp.drug-crl-page/1",
+        "/status": "complete",
+        "/result/total": 0,
+        "/result/items": [],
+        "/result/hint": {
+          "includes": "only some"
+        },
+        "/sources/0/source": "fda-crl",
+        "/sources/0/state": "ok"
+      }
+    },
+    {
+      "run": [
+        "get",
+        "drug",
+        "imatinib",
+        "--source",
+        "fda-crl"
+      ],
+      "exit": 1,
+      "expect": {
+        "/schema": "biomcp.drug-crl-card/1",
+        "/status": "absent",
+        "/sources/0/source": "fda-crl",
+        "/sources/0/state": "ok"
+      }
+    },
+    {
+      "run": [
+        "get",
+        "drug",
+        "tolebrutinib",
+        "markets",
+        "--source",
+        "drugsfda"
+      ],
+      "exit": 1,
+      "expect": {
+        "/schema": "biomcp.drug-markets/3",
+        "/status": "absent",
+        "/result/markets/0/source": "drugsfda",
+        "/result/markets/0/state": "no-record",
+        "/next/*/args": {
+          "includes_all_of": [
+            [
+              "search",
+              "drug",
+              "tolebrutinib",
+              "--source",
+              "fda-crl"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "run": [
+        "get",
+        "drug",
+        "NDA219624",
+        "--source",
+        "drugsfda"
+      ],
+      "exit": 1,
+      "expect": {
+        "/schema": "biomcp.drug-card/9",
+        "/status": "absent",
+        "/next/*/args": {
+          "includes_all_of": [
+            [
+              "search",
+              "drug",
+              "NDA219624",
+              "--source",
+              "fda-crl"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "run": [
+        "search",
+        "drug",
+        "tolebrutinib",
+        "--source",
+        "drugsfda"
+      ],
+      "expect": {
+        "/schema": "biomcp.drug-fda-page/9",
+        "/status": "complete",
+        "/result/total": 0,
+        "/next/*/args": {
+          "includes_all_of": [
+            [
+              "search",
+              "drug",
+              "tolebrutinib",
+              "--source",
+              "fda-crl"
+            ]
+          ]
+        }
+      }
+    }
+  ]
+}
