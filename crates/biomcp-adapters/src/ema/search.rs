@@ -155,6 +155,21 @@ fn normalize_text(text: &str) -> String {
     out
 }
 
+/// Whether `text` holds `needle` as whole words, so "als" is not found inside "also". A plural
+/// ending still matches: "tumour" finds "tumours".
+fn has_words(text: &str, needle: &str) -> bool {
+    text.match_indices(needle).any(|(start, found)| {
+        let before = text.get(..start).unwrap_or_default();
+        let after = text.get(start + found.len()..).unwrap_or_default();
+        let ends = |rest: &str| !rest.starts_with(char::is_alphanumeric);
+        !before.ends_with(char::is_alphanumeric)
+            && (ends(after)
+                || ["s", "es"]
+                    .iter()
+                    .any(|plural| after.strip_prefix(plural).is_some_and(ends)))
+    })
+}
+
 fn row_matches_indication(row: &raw::Medicine, needle: &str) -> bool {
     if needle.is_empty() {
         return false;
@@ -164,7 +179,7 @@ fn row_matches_indication(row: &raw::Medicine, needle: &str) -> bool {
         .any(|field| {
             matches!(
                 row.field(field),
-                Some(Ok(value)) if normalize_text(value).contains(needle)
+                Some(Ok(value)) if has_words(&normalize_text(value), needle)
             )
         })
 }

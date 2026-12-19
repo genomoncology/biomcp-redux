@@ -154,6 +154,17 @@ steps:
       /sources/0/state: ok
       /sources/0/count: 0
       "": {omits: [next]}
+  # A short name is found as a word, not inside "trials"
+  - run: [search, drug, --indication, ALS, --source, ema]
+    expect:
+      /status: complete
+      /result/total: 0
+  # A singular finds its plural: Keytruda's text says only "tumours"
+  - run: [search, drug, --indication, tumour, --source, ema]
+    expect:
+      /status: complete
+      /result/total: 4
+      /result/items/*/name: {includes_all_of: [Keytruda]}
   # Typed MCP indication search and regulatory get
   - mcp_call:
       name: drug
