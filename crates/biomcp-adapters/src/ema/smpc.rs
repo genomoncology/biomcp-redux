@@ -247,6 +247,8 @@ pub struct ParsedSection {
     pub heading: String,
     /// One text part per SmPC in Annex I that contains this section.
     pub parts: Vec<String>,
+    /// Whether this heading is a top-level parent container (`4`, `5`, or `6`).
+    pub parent: bool,
 }
 
 /// Parsed Annex I SmPC sections of one EMA Product Information PDF.
@@ -260,6 +262,23 @@ impl ParsedProductInfo {
     /// Headings of every parsed section, in QRD order.
     pub fn headings(&self) -> Vec<String> {
         self.sections.iter().map(|s| s.heading.clone()).collect()
+    }
+
+    /// Sections to search on an all-section `--find`: leaf sections, plus any parent container
+    /// (`4`, `5`, `6`) whose subsections were not parsed separately.
+    pub fn searchable_sections(&self) -> Vec<&ParsedSection> {
+        self.sections
+            .iter()
+            .filter(|section| {
+                !section.parent || {
+                    let prefix = format!("{}.", section.number);
+                    !self
+                        .sections
+                        .iter()
+                        .any(|child| child.number.starts_with(&prefix))
+                }
+            })
+            .collect()
     }
 
     /// Look up one section by EMA number (such as `4.4`), full heading, or section name.
@@ -323,6 +342,7 @@ pub fn parse_smpc(raw: &str) -> ParsedProductInfo {
                 number: qrd.number,
                 heading: format!("{} {}", qrd.number, qrd.title),
                 parts,
+                parent: qrd.parent,
             })
         })
         .collect();
@@ -675,6 +695,15 @@ Should not appear in Annex I.";
         assert!(
             parsed.get("4.10").is_none(),
             "missing section must return None"
+        );
+        let searchable: Vec<&str> = parsed
+            .searchable_sections()
+            .into_iter()
+            .map(|s| s.number)
+            .collect();
+        assert!(
+            !searchable.contains(&"4") && searchable.contains(&"4.4"),
+            "all-section search should target leaf 4.4 instead of parent container 4"
         );
     }
 

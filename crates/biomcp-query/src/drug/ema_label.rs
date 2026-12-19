@@ -634,7 +634,7 @@ fn find_all_smpc(
     let mut matched: Option<DrugLabelText> = None;
     let mut readable: Option<DrugLabelText> = None;
     let mut other_sections = Vec::new();
-    for section in &parsed.sections {
+    for section in parsed.searchable_sections() {
         let reference =
             documents::reference(&record.header.id, record.revision_number.as_ref(), &pdf.doc)?;
         let data = smpc::find_in_parts(
