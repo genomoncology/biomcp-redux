@@ -301,6 +301,14 @@ pub(super) const ALLOWED: &[(&str, &str)] = &[
         "Check made-up labels through the private record: name page sections and brand matches.",
     ),
     (
+        "crates/biomcp-adapters/src/ema/documents_tests.rs",
+        "Check synthetic EMA medicine-page HTML link classification, look-alike host rejection and unparseable date retention at the private link parser.",
+    ),
+    (
+        "crates/biomcp-adapters/src/ema/smpc_tests.rs",
+        "Check synthetic EMA Annex I SmPC splitting, cited section and annex boundaries, and selector classification.",
+    ),
+    (
         "crates/biomcp-adapters/src/who_eml/matching_tests.rs",
         "Check all WHO eEML names against the private matcher with one pinned source snapshot.",
     ),

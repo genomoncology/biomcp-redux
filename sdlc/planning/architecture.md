@@ -236,6 +236,8 @@ The runner tool proof `schema-discovery/capture-retains-replay-owner` drops the 
 | `crates/biomcp-adapters/src/native_window_tests.rs` | Check the private cache admission rule for empty, usable, mixed and all-refused native pages. |
 | `crates/biomcp-adapters/src/native_text_tests.rs` | Show CR, CR-LF and blank-line runs joining to one space through the private source text helper, with other controls still escaped (0961). |
 | `crates/biomcp-adapters/src/openfda_label/search_tests.rs` | Check made-up labels through the private record: name page sections and brand matches. |
+| `crates/biomcp-adapters/src/ema/documents_tests.rs` | Check synthetic EMA medicine-page HTML link classification, look-alike host rejection and unparseable date retention at the private link parser. |
+| `crates/biomcp-adapters/src/ema/smpc_tests.rs` | Check synthetic EMA Annex I SmPC splitting, cited section and annex boundaries, and selector classification. |
 | `crates/biomcp-adapters/src/who_eml/matching_tests.rs` | Check all WHO eEML names against the private matcher with one pinned source snapshot. |
 | `crates/biomcp-adapters/src/who_pq/raw_tests.rs` | Map WHO prequalification date cells and the shared private source date rule. |
 | `crates/biomcp-fetch/src/xml_tests.rs` | Cover inline XML markup and decoder limits with many tiny inputs. |

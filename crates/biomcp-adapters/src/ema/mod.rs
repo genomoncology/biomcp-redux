@@ -2,6 +2,8 @@
 /// On-demand EMA medicine page document discovery and PDF reading.
 pub mod documents;
 mod map;
+mod medicine;
+pub use medicine::{MedicineRecord, medicine};
 mod raw;
 mod record;
 pub use record::{Authorization, to_authorizations};
@@ -153,53 +155,6 @@ fn exact(leg: &Leg<'_>, id: &DrugId) -> Result<Option<raw::Medicine>, RequestErr
     let (mut rows, _) = leg.stored_rows(&MEDICINES, Find::Exact(KeyKind::Id, &id.to_string()))?;
     // SQLite indexes fold keys; exact get still requires the published identifier itself.
     Ok(rows.pop().filter(|row| row.id == *id))
-}
-/// Local-bundle medicine metadata needed to locate on-demand EMA documents.
-#[derive(Clone, Debug)]
-pub struct MedicineRecord {
-    /// Medicine identity header from the local EMA bundle.
-    pub header: DrugHeader,
-    /// EMA medicine page URL stated in the bundle.
-    pub medicine_url: Option<biodata::Text>,
-    /// Medicine authorisation status (such as `Authorised`, `Opinion`, `Refused`, `Withdrawn`).
-    pub medicine_status: Option<biodata::Text>,
-    /// Opinion status (such as `Positive` or `Negative`), when stated.
-    pub opinion_status: Option<biodata::Text>,
-    /// Product information revision number, when stated.
-    pub revision_number: Option<biodata::Text>,
-}
-
-/// Exact native EMA medicine metadata from the local bundle, without fetching any web page.
-pub fn medicine(
-    leg: &Leg<'_>,
-    id: &DrugId,
-) -> Result<crate::Mapped<Option<MedicineRecord>>, RequestError> {
-    let mut problems = fields(Some(id));
-    let value = exact(leg, id)?.as_ref().map(|row| {
-        let field = |name: &str, problems: &mut crate::mapped::Problems| {
-            problems.optional(
-                name,
-                row.field(name)
-                    .map(|value| value.and_then(crate::mapped::source_text)),
-            )
-        };
-        let medicine_url = field("medicine_url", &mut problems);
-        let medicine_status = field("medicine_status", &mut problems);
-        let opinion_status = field("opinion_status", &mut problems);
-        let revision_number = field("revision_number", &mut problems);
-        MedicineRecord {
-            header: map::header(row, &mut problems),
-            medicine_url,
-            medicine_status,
-            opinion_status,
-            revision_number,
-        }
-    });
-    Ok(crate::Mapped {
-        refusals: crate::Refusal::None,
-        value,
-        problems: problems.list,
-    })
 }
 
 /// Exact native EMA identity card without authorization events.
