@@ -6066,6 +6066,7 @@
         " ChEMBL native records and carried component.",
         " Open Targets.",
         " openFDA SPL labels.",
+        " NLM DailyMed Structured Product Labels.",
         " Drugs@FDA application records.",
         " European Medicines Agency.",
         " WHO finished pharmaceutical products.",
@@ -6150,6 +6151,7 @@
         "chembl",
         "opentargets",
         "openfda-label",
+        "dailymed",
         "drugsfda",
         "ema",
         "who-pq",
@@ -8974,7 +8976,7 @@
           ]
         },
         "detail": {
-          "description": "Read source ancestry groups, preserving overlapping groups individually.",
+          "description": "Read source ancestry groups; overlaps stay separate.",
           "type": "boolean"
         },
         "input": {
