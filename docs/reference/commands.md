@@ -2250,7 +2250,7 @@ Paging: --limit and --offset.
 
 - `--build`: MyVariant assembly. Default GRCh38. Required for regions. Value form: string; example: --build GRCh37.
 - `--classification`: ClinVar germline classification property, such as pathogenic or uncertain significance. Requires --source clinvar. Value form: string; example: --classification pathogenic.
-- `--coding`: Coding HGVS change searched literally in ClinVar with --gene, without choosing a transcript; --source clinvar is optional. Value form: string; example: --coding 'c.333G>T'.
+- `--coding`: Coding HGVS change searched literally in ClinVar with --gene, without choosing a transcript; --source clinvar is optional. Value form: string; example: --coding 'c.3028G>A'.
 - `--condition`: Exact MyVariant clinvar.rcv.conditions.name phrase; source text is not a local diagnosis. Requires a declared protein or region selector. Value form: string; example: --condition 'Carcinoma of colon (CRC)'.
 - `--gene`: Gene symbol for a change selector or a ClinVar gene listing. Value form: string; example: --gene EGFR.
 - `--has`: Require the selected component's identifier field. Only source-proven mappings are offered. Value form: string; example: --has clinvar.
@@ -2709,6 +2709,7 @@ Select source sections or all bounded first pages; function keeps one whole text
 - `chembl`: ChEMBL human single-protein target with assay and activity totals and curated drug mechanisms.
 - `structures`: Source structure cross-reference links.
 - `function`: One whole source function text record with all source paragraphs.
+- `diseases`: UniProt disease notes, including free-text comments without a disease accession.
 - `sequence`: Direct exact-identity sequence and audit metadata.
 - `all`: Bounded first page of every named section.
 

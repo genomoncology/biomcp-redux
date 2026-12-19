@@ -773,6 +773,7 @@ crates/biomcp-types/src/protein/response.rs::ProteinChemblMechanisms | section-h
 crates/biomcp-types/src/protein/response.rs::ProteinComplexMembers | section-holder | declared by a local macro: a page or section of rows
 crates/biomcp-types/src/protein/response.rs::ProteinComplexes | section-holder | seeded: reply card, page, section or computed aggregate
 crates/biomcp-types/src/protein/response.rs::ProteinComplexes.native_total | the source's own search total before BioMCP selects and admits rows: paging
+crates/biomcp-types/src/protein/response.rs::ProteinDiseasesResult | section-holder | reply card section holding BioData UniProt disease comments and their count
 crates/biomcp-types/src/protein/response.rs::ProteinDomains | section-holder | seeded: reply card, page, section or computed aggregate
 crates/biomcp-types/src/protein/response.rs::ProteinDomains.coordinate_note | a note BioMCP writes on how to read the spans in this reply
 crates/biomcp-types/src/protein/response.rs::ProteinDomains.native_total | the source's own search total before BioMCP selects and admits rows: paging

@@ -27,6 +27,8 @@ biodata::wire_enum! { described
         Structures => "structures",
         /// One whole native function text record with all source paragraphs.
         Function => "function",
+        /// UniProt disease notes, including free-text comments without a disease accession.
+        Diseases => "diseases",
         /// Direct exact-identity sequence and audit metadata.
         Sequence => "sequence",
         /// Bounded first page of every named section.
@@ -315,6 +317,7 @@ impl ProteinSection {
             | Self::Isoforms
             | Self::Structures
             | Self::Function
+            | Self::Diseases
             | Self::Sequence => Some(Source::UniProt),
             Self::All => None,
         }
