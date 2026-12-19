@@ -233,8 +233,7 @@ fn enrich_drug_names(
 fn commit(q: &ProteinGet, items: &mut [ProteinCardItem], pending: Vec<Pending>, out: &mut Outcome) {
     for entry in pending {
         if let Some(Section::Data { data: mechs, .. }) = &entry.data.mechanisms
-            && let Ok(returned) = u32::try_from(mechs.items.len())
-            && let Some(next_offset) = mechs.offset.checked_add(returned)
+            && let Some(next_offset) = mechs.offset.checked_add(mechs.items.len() as u32)
             && u64::from(next_offset) < mechs.total
             && let Some(request) = crate::next::checked(
                 ProteinGet::chembl_page(entry.accession.clone(), q.section_limit(), next_offset),
