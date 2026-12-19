@@ -88,7 +88,7 @@ pub fn fetch_medicine_page(
     leg: &Leg<'_>,
     medicine_url: &str,
 ) -> Result<(String, Option<i64>), RequestError> {
-    if !medicine_url.starts_with(SITE) {
+    if !on_site(medicine_url) {
         return Err(bad_reply(Source::Ema, None));
     }
     let endpoint = super::SPEC
@@ -296,11 +296,17 @@ fn first_pdf_href(fragment: &str) -> Option<&str> {
     None
 }
 
+/// Whether a link is on EMA's own host, not one whose name merely begins with it.
+fn on_site(url: &str) -> bool {
+    url.strip_prefix(SITE)
+        .is_some_and(|path| path.starts_with('/'))
+}
+
 fn resolve_ema_pdf_url(href: &str) -> Option<Text> {
     let trimmed = href.trim();
     let full = if let Some(rest) = trimmed.strip_prefix('/') {
         format!("{SITE}/{rest}")
-    } else if trimmed.starts_with(SITE) {
+    } else if on_site(trimmed) {
         trimmed.to_owned()
     } else {
         return None;
@@ -449,6 +455,10 @@ mod tests {
         assert!(
             docs.product_information.is_none(),
             "off-host PDF links must be ignored"
+        );
+        assert!(
+            resolve_ema_pdf_url("https://www.ema.europa.eu.evil.example/fake_en.pdf").is_none(),
+            "a host that only begins with EMA's name must be ignored"
         );
     }
 }
