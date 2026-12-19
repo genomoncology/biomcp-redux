@@ -2663,6 +2663,9 @@ Options:
       --section-limit <section_limit>
           First-page row limit; function keeps one whole source text record and does not page its paragraphs.
 
+      --section-offset <section_offset>
+          Zero-based row offset when paging one protein's `chembl` mechanisms.
+
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
@@ -2686,12 +2689,13 @@ Options:
 Get protein details and source annotations. Sources: chembl, complex-portal, hgnc, interpro, string-db, uniprot.
 Listed choices accept any letter case; replies use their listed spelling.
 Options apply to every listed source unless noted.
-Paging: --limit; --section-limit is the same option.
+Paging: --limit and --offset; --section-limit and --section-offset are the same options.
 
 - `input`: Accessions or gene symbols in order. Spaces or commas.
 Form: get protein INPUT...; not --input.
 - `--section`: Select source sections or all bounded first pages; function… (full rule with the sections). Value form: repeatable values (repeat the flag); example: --section function.
 - `--section-limit`: First-page row limit; function keeps one whole source text record and does not page its paragraphs. Value form: integer; example: --section-limit 2.
+- `--section-offset`: Zero-based row offset when paging one protein's `chembl` mechanisms. Value form: integer; example: --section-offset 2.
 
 Select source sections or all bounded first pages; function keeps one whole text record.
 
@@ -2700,7 +2704,7 @@ Select source sections or all bounded first pages; function keeps one whole text
 - `isoforms`: Source alternative products.
 - `complexes`: Exact human Complex Portal complex headers.
 - `interactions`: STRING partners with combined scores of 0.4 or higher.
-- `chembl`: ChEMBL single-protein target with its assay and activity totals.
+- `chembl`: ChEMBL human single-protein target with assay and activity totals and curated drug mechanisms.
 - `structures`: Source structure cross-reference links.
 - `function`: One whole source function text record with all source paragraphs.
 - `sequence`: Direct exact-identity sequence and audit metadata.

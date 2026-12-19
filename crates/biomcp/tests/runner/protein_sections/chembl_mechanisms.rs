@@ -141,11 +141,11 @@ pub(super) fn fourteen_proteins_in_one_call() -> Result<(), String> {
     let requests = stub.finish()?;
     let mech_calls = requests
         .iter()
-        .filter(|req| req.contains("/chembl/api/data/mechanism.json"))
+        .filter(|(_, req)| req.contains("/chembl/api/data/mechanism.json"))
         .count();
     let mol_calls = requests
         .iter()
-        .filter(|req| req.contains("/chembl/api/data/molecule.json"))
+        .filter(|(_, req)| req.contains("/chembl/api/data/molecule.json"))
         .count();
     if mech_calls != 1 || mol_calls != 1 {
         return Err(format!(
