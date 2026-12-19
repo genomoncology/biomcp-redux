@@ -64,6 +64,8 @@ pub use history::{
     DrugLabelHistory, LabelHistorySection, LabelHistorySource, LabelVersion, LabelVersionMatch,
     LabelVersionState, LabelVersionSummary,
 };
+mod crl;
+pub use crl::{DrugCrlCard, DrugCrlHeader, DrugCrlPage, DrugCrlText, parse_crl_application};
 mod dsc;
 mod safety_signal;
 mod withdrawal;

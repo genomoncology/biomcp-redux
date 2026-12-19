@@ -224,6 +224,11 @@ pub mod cpic;
 pub mod fda_510k;
 /// FDA companion table publisher policy.
 pub mod fda_cdx;
+#[cfg(feature = "fetch")]
+pub mod fda_crl;
+#[cfg(not(feature = "fetch"))]
+#[path = "fda_crl/conversions.rs"]
+pub mod fda_crl;
 /// Native medical device recall records and exact enforcement classification.
 pub mod fda_device_recall;
 #[cfg(feature = "fetch")]

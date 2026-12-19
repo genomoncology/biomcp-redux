@@ -279,6 +279,16 @@ Search rows carry the same classification. One exact enforcement request per pag
 
 The MAUDE next step selects the recall's product code across manufacturers. Recall records and adverse-event reports remain separate source facts. Neither establishes product-specific harm or clinical suitability.
 
+# fda-crl
+
+## Published letters
+
+`search drug QUERY --source fda-crl` searches openFDA's Complete Response Letters endpoint (`transparency/crl.json`) by drug name, company (`--company`) or application number, with or without the space openFDA stores (for example `NDA219624` or `"NDA 219624"`, and `BLA125845` matches both `BLA 125845` and `BL 125845`). Results come newest letter date first.
+
+FDA publishes only some complete response letters in openFDA. Zero matches does not establish that FDA issued no complete response letter for a drug or application. When Drugs@FDA has no record for a drug or application number, BioMCP offers a `fda-crl` search in `next`.
+
+`get drug INPUT --source fda-crl` reads one letter by application number (compact or spaced), published PDF file name or drug name, returning one mechanical 6,144-byte fragment at a time (`--offset N` or the returned `next` page step reads later fragments). BioMCP omits openFDA's company representative name and address fields (`company_rep` and `company_address`).
+
 # fda-dsc
 
 ## Communications

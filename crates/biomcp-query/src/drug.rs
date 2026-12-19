@@ -8,6 +8,7 @@ mod aliases;
 mod cber;
 mod civic;
 mod common_words;
+mod crl;
 mod ddinter;
 mod drugsfda;
 mod dsc;
@@ -55,6 +56,11 @@ fn openfda_search(cx: &Ctx<'_>, query: &DrugSearch) -> Option<Outcome> {
                 ("--status", query.status()),
                 ("--reason", query.reason()),
             ],
+        ),
+        DrugSource::FdaCrl => (
+            crl::search(cx, query),
+            Source::FdaCrl,
+            vec![("--company", query.company())],
         ),
         DrugSource::Drugsfda => (drugsfda::search(cx, query), Source::Drugsfda, vec![]),
         DrugSource::OpenfdaLabel => (
@@ -160,6 +166,8 @@ pub(crate) fn get(cx: &Ctx<'_>, query: &DrugGet) -> Outcome {
         who_eml::get(cx, query)
     } else if query.source() == DrugSource::FdaDsc {
         dsc::get(cx, query)
+    } else if query.source() == DrugSource::FdaCrl {
+        crl::get(cx, query)
     } else if query.is_label_application() {
         label_application::get(cx, query)
     } else if let Some(native) = spaced_application(std::slice::from_ref(query)) {
@@ -197,6 +205,11 @@ pub(crate) fn get_parts(cx: &Ctx<'_>, parts: &[DrugGet]) -> Vec<Outcome> {
         .is_some_and(|p| p.source() == DrugSource::FdaDsc)
     {
         parts.iter().map(|part| dsc::get(cx, part)).collect()
+    } else if parts
+        .first()
+        .is_some_and(|p| p.source() == DrugSource::FdaCrl)
+    {
+        parts.iter().map(|part| crl::get(cx, part)).collect()
     } else if parts.first().is_some_and(DrugGet::is_label_application) {
         label_application::get_parts(cx, parts)
     } else if let Some(native) = spaced_application(parts) {

@@ -83,9 +83,9 @@ fn an_empty_page_cannot_define_an_inventory() -> Check {
 
 use biomcp_adapters::{
     allele_registry, cellosaurus, chembl, civic, clinpgx, complex_portal, dbsnp, drugsfda, erepo,
-    europepmc, fda_510k, fda_device_recall, fda_drug_recall, fda_pma, gnomad, gwas, icite, litvar,
-    mychem, mydisease, myvariant, nih_reporter, ols, oncokb, openfda_label, opentargets, pubmed,
-    reactome, seer, semantic_scholar, uniprot,
+    europepmc, fda_510k, fda_crl, fda_device_recall, fda_drug_recall, fda_pma, gnomad, gwas, icite,
+    litvar, mychem, mydisease, myvariant, nih_reporter, ols, oncokb, openfda_label, opentargets,
+    pubmed, reactome, seer, semantic_scholar, uniprot,
 };
 use biomcp_types::ArticleSort;
 
@@ -281,6 +281,13 @@ inventory_trials![
         false,
         |_fetch, leg| fda_510k::get(leg, &query!({"id":"K233537","source":"fda-510k"}))
             .map_err(|failure| failure.error)
+    ),
+    source!(
+        fda_crl,
+        "drug/fda-crl/fda-crl/373baf1a9a0923aa4b62fede24caa49bf5848356b91dc6cb6abc78f7074346c4.json",
+        Format::JsonRows("/results"),
+        false,
+        |_fetch, leg| fda_crl::fetch_letters(leg, "application_number:\"NDA 219624\"")
     ),
     source!(
         fda_device_recall,

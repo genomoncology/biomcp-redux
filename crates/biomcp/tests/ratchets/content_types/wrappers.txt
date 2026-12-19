@@ -148,6 +148,10 @@ crates/biomcp-adapters/src/fda_510k/counts.rs::ProductCodes.without_product_code
 crates/biomcp-adapters/src/fda_510k/mod.rs::Failure | adapter-result | seeded: an adapter result or an exposed decode row
 crates/biomcp-adapters/src/fda_510k/mod.rs::Failure.identity_conflict | whether the reply named another exact identity than the one asked: a reply status
 crates/biomcp-adapters/src/fda_cdx/search.rs::Search | adapter-result | seeded: an adapter result or an exposed decode row
+crates/biomcp-adapters/src/fda_crl/map.rs::Letter | adapter-result | one openFDA complete response letter header paired with its verbatim text
+crates/biomcp-adapters/src/fda_crl/mod.rs::Letters | adapter-result | bounded openFDA complete response letters fetched for a lookup
+crates/biomcp-adapters/src/fda_crl/mod.rs::Page | adapter-result | bounded openFDA complete response letter header page
+crates/biomcp-adapters/src/fda_crl/mod.rs::Page.consumed | native openFDA records consumed on this page so the next page starts after them
 crates/biomcp-adapters/src/fda_device_recall/exact.rs::Failure | adapter-result | seeded: an adapter result or an exposed decode row
 crates/biomcp-adapters/src/fda_device_recall/exact.rs::Failure.identity_field | the native field whose identity conflicted with the request: a reply status
 crates/biomcp-adapters/src/fda_device_recall/mod.rs::Page | adapter-result | seeded: an adapter result or an exposed decode row
@@ -490,6 +494,20 @@ crates/biomcp-types/src/drug/civic.rs::DrugOncokbLookup.label | BioMCP's words f
 crates/biomcp-types/src/drug/civic.rs::DrugOncokbLookup.member | the CIViC member ID BioMCP built its offered lookup command from
 crates/biomcp-types/src/drug/civic.rs::DrugOncokbMissing | status | seeded: BioMCP vocabulary (match class, state, unit, order)
 crates/biomcp-types/src/drug/command.rs::DrugGetCommand | request | seeded: request, selector or research tool
+crates/biomcp-types/src/drug/crl.rs::DrugCrlCard | section-holder | one openFDA complete response letter card with bounded verbatim text
+crates/biomcp-types/src/drug/crl.rs::DrugCrlCard.hint | BioMCP's sentence noting partial FDA publication and any additional matching letters
+crates/biomcp-types/src/drug/crl.rs::DrugCrlHeader | section-holder | one openFDA complete response letter header without company representative contact fields
+crates/biomcp-types/src/drug/crl.rs::DrugCrlHeader.application_numbers | application numbers openFDA lists on the complete response letter
+crates/biomcp-types/src/drug/crl.rs::DrugCrlHeader.approval_status | approval status label openFDA publishes on the complete response letter
+crates/biomcp-types/src/drug/crl.rs::DrugCrlHeader.approver_center | FDA center and division names openFDA publishes on the complete response letter
+crates/biomcp-types/src/drug/crl.rs::DrugCrlHeader.approver_name | FDA signing official or office name openFDA publishes on the complete response letter
+crates/biomcp-types/src/drug/crl.rs::DrugCrlHeader.approver_title | FDA signing official title openFDA publishes on the complete response letter
+crates/biomcp-types/src/drug/crl.rs::DrugCrlHeader.company_name | sponsor company name openFDA publishes on the complete response letter
+crates/biomcp-types/src/drug/crl.rs::DrugCrlHeader.file_name | published FDA PDF file name openFDA publishes on the complete response letter
+crates/biomcp-types/src/drug/crl.rs::DrugCrlHeader.letter_type | letter type label openFDA publishes on the complete response letter
+crates/biomcp-types/src/drug/crl.rs::DrugCrlPage | section-holder | bounded page of openFDA complete response letter headers
+crates/biomcp-types/src/drug/crl.rs::DrugCrlPage.hint | BioMCP's sentence noting that FDA publishes only some complete response letters
+crates/biomcp-types/src/drug/crl.rs::DrugCrlText | text-window | one mechanical 6,144-byte fragment of a complete response letter's text
 crates/biomcp-types/src/drug/dsc.rs::DrugSafetyCommunication | section-holder | BioData's communication with whether BioMCP read its page and where the search name matched
 crates/biomcp-types/src/drug/dsc.rs::DrugSafetyCommunication.page_read | whether BioMCP has read the communication's page
 crates/biomcp-types/src/drug/dsc.rs::DrugSafetyCommunicationCard | section-holder | seeded: reply card, page, section or computed aggregate
