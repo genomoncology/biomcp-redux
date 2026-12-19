@@ -55,7 +55,7 @@ steps:
     expect:
       "":
         includes_all_of:
-          - Conditional approval
+          - '**conditional\_approval:** true'
           - "Lymphoma, Mantle-Cell"
           - L01XX
   # Orphan authorised medicine (Romvimza)
