@@ -201,11 +201,11 @@ pub use drug::{
     DrugSafetyCommunicationPage, DrugSafetyMatch, DrugSafetySignal, DrugSafetySignalPage,
     DrugSearch, DrugSection, DrugSectionBody, DrugSectionPart, DrugSectionReply, DrugSections,
     DrugSource, DrugTargets, DrugTargetsPart, DrugWhoCard, DrugWhoGet, DrugWhoPage, DrugWhoRow,
-    DrugWithdrawal, DrugWithdrawalPage, DrugXrefs, DrugXrefsPart, LabelApplicationType,
-    LabelHistorySection, LabelHistorySource, LabelVersion, LabelVersionMatch, LabelVersionState,
-    LabelVersionSummary, OPENFDA_LABEL_HEADINGS, PurpleBookDesignationCount, PurpleBookLicense,
-    PurpleBookPresentation, PurpleBookProduct, PurpleBookReference, ResolvedSearch, SearchName,
-    WhoDateStatus, in_decision_window, openfda_label_field,
+    DrugWithdrawal, DrugWithdrawalPage, DrugXrefs, DrugXrefsPart, EmaRegulatoryFlags,
+    LabelApplicationType, LabelHistorySection, LabelHistorySource, LabelVersion, LabelVersionMatch,
+    LabelVersionState, LabelVersionSummary, OPENFDA_LABEL_HEADINGS, PurpleBookDesignationCount,
+    PurpleBookLicense, PurpleBookPresentation, PurpleBookProduct, PurpleBookReference,
+    ResolvedSearch, SearchName, WhoDateStatus, in_decision_window, openfda_label_field,
 };
 
 pub use query::{CheckedQuery, QueryInvalid};

@@ -55,7 +55,7 @@ steps:
     expect:
       "":
         includes_all_of:
-          - conditional_approval
+          - Conditional approval
           - "Lymphoma, Mantle-Cell"
           - L01XX
   # Orphan authorised medicine (Romvimza)
@@ -124,6 +124,9 @@ steps:
     expect:
       /status: complete
       /result/total: 0
+      /sources/0/source: ema
+      /sources/0/state: ok
+      /sources/0/count: 0
       /next/0/kind: configure
       /next/0/args:
         - search
@@ -147,6 +150,9 @@ steps:
       /status: complete
       /result/total: 0
       /result/items: {count: 0}
+      /sources/0/source: ema
+      /sources/0/state: ok
+      /sources/0/count: 0
       "": {omits: [next]}
   # Typed MCP indication search and regulatory get
   - mcp_call:

@@ -45,6 +45,7 @@ impl LabelApplicationType {
 #[doc = " Search one drug source. FDA drug recalls accept a name or native firm, classification, \
     status, reason and initiation dates; counts are recall records. \
     WHO prequalification accepts a name, area or date range. openFDA labels also accept literal indication or mechanism wording. \
+    EMA accepts a medicine or active-substance name or indication and disease area wording. \
     Drugs@FDA accepts a name, applicant or approval dates. FDA signals take a drug or report text. \
     FDA withdrawals take a drug, indication or withdrawal date (YYYY, YYYY-MM or YYYY-MM-DD). \
     Purple Book takes a proprietary name, proper name or BLA and lists FDA licenses."]
@@ -78,14 +79,14 @@ struct SearchFields {
     /// Reuse the first page’s name token with unchanged filters.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     name_snapshot: Option<Text>,
-    /// Exact Indications and Usage wording. No disease synonyms. Drug names narrow results.
+    /// Exact openFDA Indications and Usage wording, or EMA indication and disease area text. No disease synonyms. Drug names narrow results.
     #[serde(
         default,
         deserialize_with = "present_query",
         skip_serializing_if = "Option::is_none"
     )]
     #[cfg_attr(feature = "schema", schemars(with = "Text"))]
-    #[cfg_attr(feature = "schema", schemars(extend("x-required-component" = crate::Source::OpenfdaLabel)))]
+    #[cfg_attr(feature = "schema", schemars(extend("x-required-component" = [crate::Source::OpenfdaLabel, crate::Source::Ema])))]
     indication: Option<Text>,
     /// Exact Mechanism of Action wording. No synonyms or drug class inference.
     #[serde(
@@ -203,7 +204,9 @@ impl TryFrom<SearchFields> for DrugSearch {
         if !(1..=50).contains(&fields.limit) {
             return Err(QueryInvalid::new(&["limit"]));
         }
-        if fields.indication.is_some() && source != DrugSource::OpenfdaLabel {
+        if fields.indication.is_some()
+            && !matches!(source, DrugSource::OpenfdaLabel | DrugSource::Ema)
+        {
             return Err(QueryInvalid::new(&["indication", "source"]));
         }
         if fields.mechanism_of_action.is_some() && source != DrugSource::OpenfdaLabel {
@@ -288,6 +291,16 @@ impl DrugSearch {
         let mut query = self.clone();
         query.0.query = Some(name);
         query
+    }
+    /// Switch a drug name search to an indication search on the same source, from the first page.
+    pub fn as_indication(&self, indication: Text) -> Result<Self, QueryInvalid> {
+        let mut fields = self.0.clone();
+        fields.query = None;
+        fields.indication = Some(indication);
+        fields.exact_term = false;
+        fields.name_snapshot = None;
+        fields.offset = 0;
+        fields.try_into()
     }
     /// Select the native ChEMBL synonym filter without changing the request's other fields.
     pub fn with_name_selector(

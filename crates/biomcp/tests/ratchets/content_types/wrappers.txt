@@ -616,12 +616,26 @@ crates/biomcp-types/src/drug/sections.rs::DrugLabelPart | section-holder | seede
 crates/biomcp-types/src/drug/sections.rs::DrugLabelPart.hint | BioMCP's sentence on how to read a section, which requested section the label lacks, or why none returned text; it may name the label; for an ambiguous subsection it is one fixed sentence pointing to the matching headings listed in sections, and quotes none of them
 crates/biomcp-types/src/drug/sections.rs::DrugLabelPart.label_section | the label heading the caller asked for, as given: the request
 crates/biomcp-types/src/drug/sections.rs::DrugRegulatoryPart | section-holder | seeded: reply card, page, section or computed aggregate
+crates/biomcp-types/src/drug/sections.rs::DrugRegulatoryPart.atc_codes | EMA human ATC codes carried on the regulatory section beside the BioData event
+crates/biomcp-types/src/drug/sections.rs::DrugRegulatoryPart.pharmacotherapeutic_groups | EMA human pharmacotherapeutic groups carried on the regulatory section beside the BioData event
+crates/biomcp-types/src/drug/sections.rs::DrugRegulatoryPart.therapeutic_areas | EMA disease area MeSH headings carried on the regulatory section beside the BioData event
 crates/biomcp-types/src/drug/sections.rs::DrugSectionPart | section-holder | seeded: reply card, page, section or computed aggregate
 crates/biomcp-types/src/drug/sections.rs::DrugSectionReply | section-holder | seeded: reply card, page, section or computed aggregate
 crates/biomcp-types/src/drug/sections.rs::DrugSectionReply.input | the caller's SPL set ID for this part of a label batch, echoed as typed
 crates/biomcp-types/src/drug/sections.rs::DrugSections | section-holder | seeded: reply card, page, section or computed aggregate
 crates/biomcp-types/src/drug/sections.rs::DrugTargetsPart | section-holder | seeded: reply card, page, section or computed aggregate
 crates/biomcp-types/src/drug/sections.rs::DrugXrefsPart | section-holder | seeded: reply card, page, section or computed aggregate
+crates/biomcp-types/src/drug/sections.rs::EmaRegulatoryFlags | section-holder | EMA medicine regulatory flags stated in EMA's medicines file
+crates/biomcp-types/src/drug/sections.rs::EmaRegulatoryFlags.accelerated_assessment | EMA accelerated_assessment flag as stated (Yes/No); omitted when EMA leaves it empty
+crates/biomcp-types/src/drug/sections.rs::EmaRegulatoryFlags.additional_monitoring | EMA additional_monitoring flag as stated (Yes/No); omitted when EMA leaves it empty
+crates/biomcp-types/src/drug/sections.rs::EmaRegulatoryFlags.advanced_therapy | EMA advanced_therapy flag as stated (Yes/No); omitted when EMA leaves it empty
+crates/biomcp-types/src/drug/sections.rs::EmaRegulatoryFlags.biosimilar | EMA biosimilar flag as stated (Yes/No); omitted when EMA leaves it empty
+crates/biomcp-types/src/drug/sections.rs::EmaRegulatoryFlags.conditional_approval | EMA conditional_approval flag as stated (Yes/No); omitted when EMA leaves it empty
+crates/biomcp-types/src/drug/sections.rs::EmaRegulatoryFlags.exceptional_circumstances | EMA exceptional_circumstances flag as stated (Yes/No); omitted when EMA leaves it empty
+crates/biomcp-types/src/drug/sections.rs::EmaRegulatoryFlags.generic | EMA generic flag as stated (Yes/No); omitted when EMA leaves it empty
+crates/biomcp-types/src/drug/sections.rs::EmaRegulatoryFlags.orphan_medicine | EMA orphan_medicine flag as stated (Yes/No); omitted when EMA leaves it empty
+crates/biomcp-types/src/drug/sections.rs::EmaRegulatoryFlags.patient_safety | EMA patient_safety flag as stated (Yes/No); omitted when EMA leaves it empty
+crates/biomcp-types/src/drug/sections.rs::EmaRegulatoryFlags.prime_priority_medicine | EMA prime_priority_medicine flag as stated (Yes/No); omitted when EMA leaves it empty
 crates/biomcp-types/src/drug/source.rs::DrugSource | request | seeded: request, selector or research tool
 crates/biomcp-types/src/drug/who.rs::DrugWhoCard | aggregate | every WHO row under the one reference the request asked for
 crates/biomcp-types/src/drug/who.rs::DrugWhoCard.reference | the reference the request asked for, which every row repeats

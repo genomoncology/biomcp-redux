@@ -44,7 +44,7 @@ mod sections;
 pub use sections::{
     DrugApprovalsPart, DrugCivicPart, DrugInteractionsPart, DrugLabelHistoryPart, DrugLabelPart,
     DrugRegulatoryPart, DrugSectionBody, DrugSectionPart, DrugSectionReply, DrugSections,
-    DrugTargetsPart, DrugXrefsPart,
+    DrugTargetsPart, DrugXrefsPart, EmaRegulatoryFlags,
 };
 
 pub use source::DrugSource;
