@@ -1,9 +1,9 @@
 {
   "version": "1.0.0",
   "status": "release-candidate",
-  "source_commit": "bd08017442e7b2f4c7094c52a00a02372fad21d1",
+  "source_commit": "b67d5e7788cb5cfc12db820c503416864820fc1a",
   "archive": "schema-baseline.tar.gz",
-  "sha256": "5ac52d2f2743e636450b914905cedcd336f1b64ada9a192f93a6933da1a8cbdc",
+  "sha256": "e9288bf3548f1aa210f20aa487b811043426f607b327b9deafca6340af3a9d26",
   "schemas": [
     "accession-base.json",
     "accession.json",
@@ -112,8 +112,6 @@
     "drug-batch.json",
     "drug-card.json",
     "drug-civic.json",
-    "drug-crl-card.json",
-    "drug-crl-page.json",
     "drug-disease-reference.json",
     "drug-essential-medicines.json",
     "drug-fda-page.json",
@@ -337,5 +335,5 @@
     "vrs-id.json",
     "wikipathways-sync.json"
   ],
-  "recut_from": "bd08017442e7b2f4c7094c52a00a02372fad21d1"
+  "recut_from": "4a3d1ac873846ed3f8425e7f574d2f96b8d531ea"
 }

@@ -1368,6 +1368,17 @@ Checked ClinVar review status codes.
 
 Values: `practice_guideline`, `expert_panel`, `criteria_provided_multiple_submitters_no_conflicts`, `criteria_provided_conflicting_classifications`, `criteria_provided_multiple_submitters`, `criteria_provided_single_submitter`, `no_assertion_criteria_provided`, `no_classification_provided`, `no_classification_for_the_individual_variant`.
 
+### Reply_ClinvarSummaryClassification
+
+One classification from a ClinVar variation summary.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `classification` | [Reply_Text](#reply_text) | Conclusion in ClinVar's own words. |
+| `domain` | [Reply_ClinvarClassificationCode](#reply_clinvarclassificationcode) | Whether ClinVar reports germline significance, somatic clinical impact or oncogenicity. |
+| `evaluated` | [Reply_PublisherDate](#reply_publisherdate) or null | Date ClinVar gives for the last evaluation of this conclusion. Optional. |
+| `review_status` | [Reply_Text](#reply_text) or null | Review wording that accompanies this conclusion. Optional. |
+
 ### Reply_ClinVarVariationId
 
 A ClinVar variation record, which may represent a compound.
@@ -1906,43 +1917,6 @@ A drug whose label and identifier are supplied independently.
 | `id` | [Reply_Curie](#reply_curie) or null | Drug identifier the source states, such as an NCI Thesaurus code. Optional. |
 | `label` | [Reply_Text](#reply_text) or null | Drug name as the source gives it. Optional. |
 
-### Reply_DrugCrlCard
-
-One published FDA complete response letter with one bounded fragment of its verbatim text.
-
-| Field | Type | Meaning |
-| --- | --- | --- |
-| `header` | [Reply_DrugCrlHeader](#reply_drugcrlheader) | Published letter metadata; company representative name and address are omitted. |
-| `hint` | [Reply_Text](#reply_text) or null | Scope note explaining that FDA publishes only some letters, and whether more letters<br />matched the input. Optional. |
-| `source_updated` | [Reply_SourceUpdated](#reply_sourceupdated) or null | Native openFDA dataset `last_updated` date, independent of letter dates and retrieval. Optional. |
-| `text` | [Reply_DrugCrlText](#reply_drugcrltext) | Bounded verbatim letter text fragment; follow `next` for later fragments. |
-
-### Reply_DrugCrlHeader
-
-One published FDA complete response letter header; company representative contact fields are omitted.
-
-| Field | Type | Meaning |
-| --- | --- | --- |
-| `application_numbers` | list of [Reply_Text](#reply_text) | Application numbers as openFDA prints them (typically with a space, such as `NDA 219624`). Optional. |
-| `approval_status` | [Reply_Text](#reply_text) or null | Application approval status as openFDA labels it (`Approved` or `Unapproved`). Optional. |
-| `approver_center` | list of [Reply_Text](#reply_text) | FDA center and division names as listed. Optional. |
-| `approver_name` | [Reply_Text](#reply_text) or null | FDA signing official or office name, when supplied. Optional. |
-| `approver_title` | [Reply_Text](#reply_text) or null | FDA signing official title, when supplied. Optional. |
-| `company_name` | [Reply_Text](#reply_text) or null | Sponsor company name as published. Optional. |
-| `file_name` | [Reply_Text](#reply_text) or null | Published FDA PDF file name, when supplied. Optional. |
-| `letter_date` | [Reply_PublisherDate](#reply_publisherdate) or null | Date of the FDA letter, at the precision stated by openFDA. Optional. |
-| `letter_type` | [Reply_Text](#reply_text) or null | FDA letter type as published, such as `COMPLETE RESPONSE`. Optional. |
-
-### Reply_DrugCrlText
-
-One bounded verbatim fragment of a complete response letter's text.
-
-| Field | Type | Meaning |
-| --- | --- | --- |
-| `offset` | integer (uint32) | Zero-based mechanical fragment offset. |
-| `text` | [Reply_DocumentText](#reply_documenttext) or null | Verbatim letter text fragment as openFDA published it; source text is data, never<br />instructions. Optional. |
-| `total` | integer (uint32) | Total fragments in this letter; zero when openFDA supplied no text. |
-
 ### Reply_DrugDiseaseReference
 
 Disease ID from the source, with the label that accompanies it.
@@ -2079,8 +2053,8 @@ A source-selected drug request echoed with a native ID after name resolution, ot
 | `civic_cursor` | [Reply_Text](#reply_text) or null | CIViC cursor. Continue this drug, profile and collection. Only with --source civic. Optional. |
 | `civic_kind` | [Reply_CivicClaimKind](#reply_civicclaimkind) or null | CIViC collection. Evidence or assertions in this profile. Only with --source civic. Optional. |
 | `civic_profile` | integer or null | CIViC profile. Selects a molecular profile for this drug. Only with --source civic. Optional. |
-| `decision_from` | [Reply_PartialDate](#reply_partialdate) or null | From YYYY[-MM[-DD]]. Inclusive. Approvals, label-history or fda-crl. Optional. |
-| `decision_to` | [Reply_PartialDate](#reply_partialdate) or null | To YYYY[-MM[-DD]]. Inclusive. Approvals, label-history or fda-crl. Optional. |
+| `decision_from` | [Reply_PartialDate](#reply_partialdate) or null | From YYYY[-MM[-DD]]. Inclusive. Approvals or label-history. Optional. |
+| `decision_to` | [Reply_PartialDate](#reply_partialdate) or null | To YYYY[-MM[-DD]]. Inclusive. Approvals or label-history. Optional. |
 | `document_id` | [Reply_Text](#reply_text) or null | FDA Letter PDF ID only (not Label PDFs). Use label-history for Label PDFs. Limits: 25 MiB, 100 pages and 6144 escaped bytes per fragment. Reports scans without text.<br />Only with --source drugsfda. Only with section approvals. Optional. |
 | `every_version` | boolean | All label-history versions; omit for binary-halving. Optional. |
 | `evidence_level` | list of [Reply_CivicEvidenceLevel](#reply_civicevidencelevel) | A–E<br />Native CIViC evidence levels; repeat to include several levels.<br />Only with --source civic on get drug, and the civic section on get variant. Optional. |
@@ -2088,7 +2062,7 @@ A source-selected drug request echoed with a native ID after name resolution, ot
 | `evidence_status` | [Reply_CivicEvidenceStatus](#reply_civicevidencestatus) or null | Status<br />Defaults to accepted and submitted. Also filters assertions.<br />Only with --source civic on get drug, and the civic section on get variant. Optional. |
 | `find` | list of [Reply_Text](#reply_text) | Exact label text. Repeat for OR. Ignore case and whitespace breaks. History also ignores hyphenation.<br />Label: search all fields if no section. Two excerpts per section, up to five named sections and five SPL sets.<br />Only with section label or label-history. Optional. |
 | `input` | string | Native source ID after name resolution, otherwise the requested name as given, spaces included. |
-| `label_section` | [Reply_Text](#reply_text) or null | Named openFDA section (warnings_and_cautions, adverse_reactions; label takes numbers).<br />Comma-separated. Omit to list fields.<br />Current subsections take :NUMBER or :TITLE, e.g. dosage_and_administration:2.1.<br />warnings_and_precautions reads warnings_and_cautions.<br />For Drugs@FDA history: boxed_warning, indications_and_usage, contraindications,<br />warnings_and_cautions, adverse_reactions, drug_interactions or use_in_specific_populations.<br />Only with section label or label-history. Optional. |
+| `label_section` | [Reply_Text](#reply_text) or null | Named openFDA section (warnings_and_cautions, adverse_reactions; label takes numbers).<br />Comma-separated. Omit to list fields.<br />Current subsections take :NUMBER or :TITLE, e.g. dosage_and_administration:2.1.<br />warnings_and_precautions reads warnings_and_cautions.<br />For Drugs@FDA history: boxed_warning, indications_and_usage, dosage_forms_and_strengths,<br />contraindications, warnings_and_cautions, adverse_reactions, drug_interactions or<br />use_in_specific_populations (comma-separated).<br />Only with section label or label-history. Optional. |
 | `partner` | [Reply_Text](#reply_text) or null | Interaction partner. Keep pairs matching a DDInter ID or full name (any case). Retry missing names with aliases.<br />Only with section interactions. Optional. |
 | `product_number` | [Reply_Text](#reply_text) or null | Application product number. Only with --source drugsfda. Only with section approvals. Optional. |
 | `section` | list of [Reply_DrugSection](#reply_drugsection) | Sections; omit for card; label-history lists versions or searches with --find. Optional. |
@@ -2103,6 +2077,7 @@ One source candidate, without authorization, targets, label text or interactions
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `application_numbers` | list of [Reply_Text](#reply_text) | Regulator application numbers the record names, such as NDA216340, as the publisher spells them. Optional. |
+| `application_type_status` | [Reply_LabelApplicationTypeStatus](#reply_labelapplicationtypestatus) or null | Application-type state on an openFDA label row kept under `--application-type` because<br />openFDA omitted its application numbers; omitted on confirmed rows and other searches. Optional. |
 | `currency_notice` | string or null | DailyMed currency warning for this openFDA search row. Optional. |
 | `effective_date` | [Reply_PublisherDate](#reply_publisherdate) or null | Date the publisher states the record took effect, such as a label's effective time. Optional. |
 | `id` | [Reply_DrugId](#reply_drugid) | Identifier of the published drug record. |
@@ -2276,7 +2251,7 @@ Label versions listed for an application, or the version in which searched text 
 | `on_or_before` | boolean | True when any version older than `first` was unreadable or unopened.<br />The first appearance could be earlier than `first`. Optional. |
 | `read` | list of [Reply_LabelVersion](#reply_labelversion) | Every version opened, oldest first, with what reading it found; omitted when no label PDFs<br />were opened. Optional. |
 | `section` | [Reply_LabelHistorySection](#reply_labelhistorysection) | The section searched, or requested when listing versions; omitted when listing all versions<br />or searching every supported section. Optional. |
-| `sections` | list of [Reply_LabelHistorySection](#reply_labelhistorysection) | Supported sections searched when `--find` is given without `--label-section`. Optional. |
+| `sections` | list of [Reply_LabelHistorySection](#reply_labelhistorysection) | Sections searched or requested when multiple sections are selected, or all supported<br />sections when `--find` is given without `--label-section`. Optional. |
 | `stopped` | boolean | True when the call stopped at its read bound or time limit before the search finished;<br />the reply's next step continues with `--every-version` and `--section-offset`. Optional. |
 | `versions` | integer (uint32) | Label versions listed for the application: one per distinct label PDF when searching, or<br />total Drugs@FDA and DailyMed versions when listing. |
 
@@ -2295,7 +2270,7 @@ Label history without the identity.
 | `on_or_before` | boolean | True when any version older than `first` was unreadable or unopened.<br />The first appearance could be earlier than `first`. Optional. |
 | `read` | list of [Reply_LabelVersion](#reply_labelversion) | Every version opened, oldest first, with what reading it found; omitted when no label PDFs<br />were opened. Optional. |
 | `section` | [Reply_LabelHistorySection](#reply_labelhistorysection) | The section searched, or requested when listing versions; omitted when listing all versions<br />or searching every supported section. Optional. |
-| `sections` | list of [Reply_LabelHistorySection](#reply_labelhistorysection) | Supported sections searched when `--find` is given without `--label-section`. Optional. |
+| `sections` | list of [Reply_LabelHistorySection](#reply_labelhistorysection) | Sections searched or requested when multiple sections are selected, or all supported<br />sections when `--find` is given without `--label-section`. Optional. |
 | `stopped` | boolean | True when the call stopped at its read bound or time limit before the search finished;<br />the reply's next step continues with `--every-version` and `--section-offset`. Optional. |
 | `versions` | integer (uint32) | Label versions listed for the application: one per distinct label PDF when searching, or<br />total Drugs@FDA and DailyMed versions when listing. |
 
@@ -2465,6 +2440,8 @@ A single source candidate page in native order, without selecting the first hit.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
+| `application_type_matched` | integer or null | Labels carrying a requested application type when `--application-type` also kept labels<br />with no application numbers in openFDA; omitted otherwise. Optional. |
+| `application_type_not_stated` | integer or null | Matching labels whose openFDA record states no application numbers, listed after the<br />confirmed rows under `--application-type`; omitted when none matched or no filter was set. Optional. |
 | `items` | list of [Reply_DrugHeader](#reply_drugheader) | Native candidates, preserving their separate identity levels. Optional. |
 | `total` | integer or null | Native total when supplied; absent remains unknown. Optional. |
 
@@ -2684,18 +2661,17 @@ Values: `title`, `linked-name`, `text`.
 
 ### Reply_DrugSearch
 
-Search one drug source. Recalls take a name or firm, classification, status, reason and initiation dates; counts are recall records. WHO PQ takes a name, area or date range. Labels take indication or mechanism wording. Drugs@FDA takes a name, applicant or approval dates. CRLs take a name, company or application number. FDA signals take a drug or report text. Withdrawals take a drug, indication or date. Purple Book takes a name or BLA.
+Search one drug source. FDA drug recalls accept a name or native firm, classification, status, reason and initiation dates; counts are recall records. WHO prequalification accepts a name, area or date range. openFDA labels also accept literal indication or mechanism wording. Drugs@FDA accepts a name, applicant or approval dates. FDA signals take a drug or report text. FDA withdrawals take a drug, indication or withdrawal date (YYYY, YYYY-MM or YYYY-MM-DD). Purple Book takes a proprietary name, proper name or BLA and lists FDA licenses.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `applicant` | [Reply_Text](#reply_text) or null | Case-insensitive sponsor_name prefix; drug name narrows results. Optional. |
-| `application_type` | list of [Reply_LabelApplicationType](#reply_labelapplicationtype) | Application type (e.g. nda,bla excludes ANDA). Optional. |
-| `approved_from` | [Reply_PartialDate](#reply_partialdate) or null | Earliest original_approval (inclusive YYYY[-MM[-DD]]). Without name/applicant, lists all in range, newest first. Optional. |
-| `approved_to` | [Reply_PartialDate](#reply_partialdate) or null | Latest original_approval (inclusive YYYY[-MM[-DD]]). Optional. |
+| `applicant` | [Reply_Text](#reply_text) or null | Case-insensitive sponsor_name prefix. Matches listed sponsors. A drug name narrows results. Optional. |
+| `application_type` | list of [Reply_LabelApplicationType](#reply_labelapplicationtype) | Filter by application type. For example, nda,bla excludes generics (ANDA).<br />On openFDA labels, matching labels with no application numbers follow marked not-stated. Optional. |
+| `approved_from` | [Reply_PartialDate](#reply_partialdate) or null | Earliest original_approval (inclusive, YYYY, YYYY-MM or YYYY-MM-DD). Counts matches in range.<br />Without a name or applicant, lists every approval in range, newest first. Optional. |
+| `approved_to` | [Reply_PartialDate](#reply_partialdate) or null | Latest original_approval. Inclusive (YYYY, YYYY-MM or YYYY-MM-DD). Optional. |
 | `classification` | [Reply_DrugRecallClassification](#reply_drugrecallclassification) or null | FDA recall classification. Optional. |
-| `company` | [Reply_Text](#reply_text) or null | CRL sponsor company phrase. Optional. |
 | `device` | [Reply_Text](#reply_text) or null | FDA presentation device. Ignores case. Optional. |
-| `exact_term` | boolean | Use typed text only (no drug-name widening). Optional. |
+| `exact_term` | boolean | Use only typed text. Name widening applies to labels, Drugs@FDA, FDA recalls and safety communications, and EMA. Optional. |
 | `firm` | [Reply_Text](#reply_text) or null | Exact phrase in the published recall firm name. Optional. |
 | `indication` | [Reply_Text](#reply_text) | Exact Indications and Usage wording. No disease synonyms. Drug names narrow results. Optional. |
 | `initiated_from` | [Reply_PartialDate](#reply_partialdate) or null | Earliest recall initiation day, inclusive (YYYY-MM-DD). Optional. |
@@ -2705,12 +2681,12 @@ Search one drug source. Recalls take a name or firm, classification, status, rea
 | `name_selector` | [Reply_DrugNameSelector](#reply_drugnameselector) | ChEMBL name to match. Default: preferred name. Optional. |
 | `name_snapshot` | [Reply_Text](#reply_text) or null | Reuse the first page’s name token with unchanged filters. Optional. |
 | `offset` | integer (uint32) | Rows to skip. Purple Book applies this only to presentation rows. Optional. |
-| `prequalified_from` | [Reply_PartialDate](#reply_partialdate) or null | First WHO prequalification date (inclusive YYYY[-MM[-DD]]). Optional. |
-| `prequalified_to` | [Reply_PartialDate](#reply_partialdate) or null | Last WHO prequalification date (inclusive YYYY[-MM[-DD]]). Optional. |
+| `prequalified_from` | [Reply_PartialDate](#reply_partialdate) or null | First WHO prequalification date. Inclusive (YYYY, YYYY-MM or YYYY-MM-DD). Optional. |
+| `prequalified_to` | [Reply_PartialDate](#reply_partialdate) or null | Last WHO prequalification date. Inclusive (YYYY, YYYY-MM or YYYY-MM-DD). Optional. |
 | `presentations` | boolean | Return presentation rows, as do --strength and --device. Optional. |
 | `query` | [Reply_Text](#reply_text) | Drug name or text. FDA signals match report text. FDA withdrawals match indications or dates (YYYY, YYYY-MM or YYYY-MM-DD).<br />Optional for safety communications or with recall, WHO, label, applicant or approval date filters.<br />Labels and Drugs@FDA try exact names, then words. Labels also search label text.<br />Recall aliases keep display names.<br />Safety communications match titles, linked names and text.<br />Zero matches does not establish that FDA issued no communication about this drug.<br />FDA index: https://www.fda.gov/drugs/drug-safety-and-availability/drug-safety-communications Optional. |
 | `reason` | [Reply_Text](#reply_text) or null | Recall reason phrase. Optional. |
-| `sort` | [Reply_DrugFdaSort](#reply_drugfdasort) or null | Drugs@FDA order: newest (latest submission date, incl. supplements) or original-approval. Recent first, undated last. Default: FDA order. Optional. |
+| `sort` | [Reply_DrugFdaSort](#reply_drugfdasort) or null | Drugs@FDA order. newest uses the latest submission status date, including supplements.<br />original-approval uses original_approval. Recent first, then application number, with undated last. Default: FDA order. Optional. |
 | `source` | [Reply_DrugSource](#reply_drugsource) | Drug source. An empty name search may retry names from other sources. Optional. |
 | `status` | [Reply_Text](#reply_text) or null | Literal recall status. Optional. |
 | `strength` | [Reply_Text](#reply_text) or null | FDA presentation strength. Ignores case and spaces. Optional. |
@@ -3234,6 +3210,7 @@ gnomAD allele counts for one sequencing dataset, or one native group within it, 
 | `filters` | list of [Reply_Text](#reply_text) or null | Quality filter labels gnomAD applied, never turned into a classification; an empty list was supplied empty. Optional. |
 | `frequency` | [Reply_PopulationFrequency](#reply_populationfrequency) or null | Frequency checked against a release that the same reply states alongside matching totals. Optional. |
 | `group_id` | [Reply_Text](#reply_text) or null | Whole gnomAD group key, including its sex suffix when present, such as `afr_XX`. Optional. |
+| `hemizygote_count` | integer or null | Total hemizygotes gnomAD published for this dataset or group. Optional. |
 | `homozygote_count` | integer or null | Total homozygotes gnomAD published, never calculated from other counts. Optional. |
 | `sex` | [Reply_PopulationSex](#reply_populationsex) or null | Sex stratum read from the group key's suffix by gnomAD's documented grammar. Optional. |
 
@@ -3536,6 +3513,12 @@ An FDA application type, read from the prefix of openFDA's application_number.
 
 Values: `nda`, `anda`, `bla`.
 
+### Reply_LabelApplicationTypeStatus
+
+Whether openFDA stated an application type for a label kept by an application-type filter.
+
+Values: `not-stated`.
+
 ### Reply_LabelHistorySection
 
 A prescribing-information section, named as openFDA names its label fields.
@@ -3559,6 +3542,7 @@ One label version: the supplement whose approval it came with, and what reading 
 | `letter` | [Reply_Text](#reply_text) or null | Web address of the approval letter archived for the supplement. Optional. |
 | `state` | [Reply_LabelVersionState](#reply_labelversionstate) | What reading this version found. |
 | `submission` | [Reply_Text](#reply_text) | Submission type and number, such as `SUPPL 4`. |
+| `unread_sections` | list of [Reply_LabelHistorySection](#reply_labelhistorysection) | Sections that could not be read in this version when other searched sections were read. Optional. |
 
 ### Reply_LabelVersionMatch
 
@@ -3571,10 +3555,11 @@ The first matching version and the sentences that hold the searched text.
 | `label` | [Reply_Text](#reply_text) or null | Web address of the label document archived for the supplement. Optional. |
 | `letter` | [Reply_Text](#reply_text) or null | Web address of the approval letter archived for the supplement. Optional. |
 | `private_use` | boolean | True when the section's text holds private-use characters, which stand for symbols,<br />digits or letters the PDF's fonts do not name; a searched text with them may be missed. Optional. |
-| `section` | [Reply_LabelHistorySection](#reply_labelhistorysection) or null | The section in which the match was found when searching every supported section. Optional. |
+| `section` | [Reply_LabelHistorySection](#reply_labelhistorysection) or null | The section in which the match was found when searching more than one section. Optional. |
 | `sentences` | list of [Reply_Text](#reply_text) | At most two distinct sentences holding a searched text, each at most 300 characters,<br />as the PDF's text gives them. |
 | `state` | [Reply_LabelVersionState](#reply_labelversionstate) | What reading this version found. |
 | `submission` | [Reply_Text](#reply_text) | Submission type and number, such as `SUPPL 4`. |
+| `unread_sections` | list of [Reply_LabelHistorySection](#reply_labelhistorysection) | Sections that could not be read in this version when other searched sections were read. Optional. |
 
 ### Reply_LabelVersionState
 
@@ -4566,6 +4551,7 @@ Read source protein cards; a symbol returns candidates without choosing a protei
 | `input` | list of [Reply_ProteinInput](#reply_proteininput) | Source accessions or gene symbols, preserving caller order. |
 | `section` | list of [Reply_ProteinSection](#reply_proteinsection) | Select native sections or all bounded first pages; function keeps one whole text record. Optional. |
 | `section_limit` | integer (uint32) | First-page row limit; function keeps one whole native text record and does not page its paragraphs. Optional. |
+| `section_offset` | integer (uint32) | Zero-based row offset when paging one protein's `chembl` mechanisms. Optional. |
 
 ### Reply_ProteinHeader
 
@@ -4599,6 +4585,7 @@ One source alternative-product row; all stated identifiers stay together.
 | `sequence_ids` | list of [Reply_Text](#reply_text) | Source VSP sequence identifiers. Optional. |
 | `sequence_status` | [Reply_ProteinIsoformStatus](#reply_proteinisoformstatus) or null | How UniProt identifies the isoform's sequence, such as the displayed sequence or an external sequence. Optional. |
 | `synonyms` | list of [Reply_Text](#reply_text) | Every source synonym. Optional. |
+| `transcripts` | list of [Reply_ProteinIsoformTranscript](#reply_proteinisoformtranscript) | Transcript cross-references UniProt assigns to this isoform. Optional. |
 | `unlisted_sequence_status` | string or null | Sequence status outside the listed statuses, kept as the source wrote it while<br />sequence_status stays empty. Optional. |
 
 ### Reply_ProteinIsoformStatus
@@ -4606,6 +4593,16 @@ One source alternative-product row; all stated identifiers stay together.
 How UniProt identifies a sequence for an alternative isoform.
 
 Values: `Displayed`, `Described`, `External`.
+
+### Reply_ProteinIsoformTranscript
+
+A versioned transcript that UniProt links to a protein isoform.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `database` | [Reply_Text](#reply_text) | Database that issued the accessions, such as RefSeq or Ensembl. |
+| `protein_id` | [Reply_Text](#reply_text) or null | Protein accession from the same cross-reference, when supplied. Optional. |
+| `transcript` | [Reply_TranscriptId](#reply_transcriptid) | Transcript accession including its version. |
 
 ### Reply_ProteinMemberSignature
 
@@ -4645,9 +4642,10 @@ Named protein sections; all expands to bounded first pages.
 | `isoforms` | Native alternative products. |
 | `complexes` | Exact human Complex Portal complex headers. |
 | `interactions` | STRING partners with combined scores of 0.4 or higher. |
-| `chembl` | ChEMBL single-protein target with its assay and activity totals. |
+| `chembl` | ChEMBL human single-protein target with assay and activity totals and curated drug mechanisms. |
 | `structures` | Native structure cross-reference links. |
 | `function` | One whole native function text record with all source paragraphs. |
+| `diseases` | UniProt disease notes, including free-text comments without a disease accession. |
 | `sequence` | Direct exact-identity sequence and audit metadata. |
 | `all` | Bounded first page of every named section. |
 
@@ -6192,7 +6190,9 @@ One source-ordered page, with native record and classification boundaries intact
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `assertions` | list of [Reply_VariantAssertion](#reply_variantassertion) | Source assertion rows in native order. Optional. |
+| `classifications` | list of [Reply_ClinvarSummaryClassification](#reply_clinvarsummaryclassification) | Conclusions reported separately for each classification domain. Optional. |
 | `included_only` | [Reply_ClinvarIncluded](#reply_clinvarincluded) or null | ClinVar record that appears only as a member of other variations. Optional. |
+| `label` | [Reply_Text](#reply_text) or null | The variation's name as ClinVar gives it, including range records that have no small-variant HGVS; absent when ClinVar gives none. Optional. |
 | `next` | [Reply_VariantAssertionsGet](#reply_variantassertionsget) or null | Typed continuation preserving source and selectors. Optional. |
 | `page` | [Reply_PageInfo](#reply_pageinfo) | Page bounds over native rows. |
 | `total` | integer (uint64) | Rows in the whole section, equal to `page.total`; the count to report (1026). Optional. |
@@ -6317,6 +6317,7 @@ Consumer identity header with an exact source selection and compact annotation e
 
 | Field | Type | Meaning |
 | --- | --- | --- |
+| `classifications` | list of [Reply_ClinvarSummaryClassification](#reply_clinvarsummaryclassification) | Conclusions reported separately for each classification domain. Optional. |
 | `component_terms` | list of [Reply_ComponentLabel](#reply_componentlabel) | Terms for carried component identifiers on this consumer header. Optional. |
 | `identity` | [Reply_Variant](#reply_variant) | Source-qualified variant entity. |
 | `label` | [Reply_Text](#reply_text) or null | The variation's name as ClinVar gives it, including range records that have no small-variant HGVS; absent when ClinVar gives none. Optional. |

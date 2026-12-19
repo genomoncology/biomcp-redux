@@ -833,6 +833,18 @@
           },
           "type": "array"
         },
+        "application_type_status": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_LabelApplicationTypeStatus"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Application-type state on an openFDA label row kept under `--application-type` because\nopenFDA omitted its application numbers; omitted on confirmed rows and other searches.",
+          "x-kept": true
+        },
         "currency_notice": {
           "description": "DailyMed currency warning for this openFDA search row.",
           "type": [
@@ -1070,7 +1082,7 @@
       ]
     },
     "Reply_DrugSearch": {
-      "description": "Search one drug source. Recalls take a name or firm, classification, status, reason and initiation dates; counts are recall records. WHO PQ takes a name, area or date range. Labels take indication or mechanism wording. Drugs@FDA takes a name, applicant or approval dates. CRLs take a name, company or application number. FDA signals take a drug or report text. Withdrawals take a drug, indication or date. Purple Book takes a name or BLA.",
+      "description": "Search one drug source. FDA drug recalls accept a name or native firm, classification, status, reason and initiation dates; counts are recall records. WHO prequalification accepts a name, area or date range. openFDA labels also accept literal indication or mechanism wording. Drugs@FDA accepts a name, applicant or approval dates. FDA signals take a drug or report text. FDA withdrawals take a drug, indication or withdrawal date (YYYY, YYYY-MM or YYYY-MM-DD). Purple Book takes a proprietary name, proper name or BLA and lists FDA licenses.",
       "properties": {
         "applicant": {
           "anyOf": [
@@ -1081,11 +1093,11 @@
               "type": "null"
             }
           ],
-          "description": "Case-insensitive sponsor_name prefix; drug name narrows results.",
+          "description": "Case-insensitive sponsor_name prefix. Matches listed sponsors. A drug name narrows results.",
           "x-required-component": "drugsfda"
         },
         "application_type": {
-          "description": "Application type (e.g. nda,bla excludes ANDA).",
+          "description": "Filter by application type. For example, nda,bla excludes generics (ANDA).\nOn openFDA labels, matching labels with no application numbers follow marked not-stated.",
           "items": {
             "$ref": "#/$defs/Reply_LabelApplicationType"
           },
@@ -1105,7 +1117,7 @@
               "type": "null"
             }
           ],
-          "description": "Earliest original_approval (inclusive YYYY[-MM[-DD]]). Without name/applicant, lists all in range, newest first.",
+          "description": "Earliest original_approval (inclusive, YYYY, YYYY-MM or YYYY-MM-DD). Counts matches in range.\nWithout a name or applicant, lists every approval in range, newest first.",
           "x-required-component": "drugsfda"
         },
         "approved_to": {
@@ -1117,7 +1129,7 @@
               "type": "null"
             }
           ],
-          "description": "Latest original_approval (inclusive YYYY[-MM[-DD]]).",
+          "description": "Latest original_approval. Inclusive (YYYY, YYYY-MM or YYYY-MM-DD).",
           "x-required-component": "drugsfda"
         },
         "classification": {
@@ -1132,18 +1144,6 @@
           "description": "FDA recall classification.",
           "x-required-component": "fda-drug-recall"
         },
-        "company": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Reply_Text"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "CRL sponsor company phrase.",
-          "x-required-component": "fda-crl"
-        },
         "device": {
           "anyOf": [
             {
@@ -1157,7 +1157,7 @@
           "x-required-component": "purple-book"
         },
         "exact_term": {
-          "description": "Use typed text only (no drug-name widening).",
+          "description": "Use only typed text. Name widening applies to labels, Drugs@FDA, FDA recalls and safety communications, and EMA.",
           "type": "boolean"
         },
         "firm": {
@@ -1246,7 +1246,7 @@
               "type": "null"
             }
           ],
-          "description": "First WHO prequalification date (inclusive YYYY[-MM[-DD]]).",
+          "description": "First WHO prequalification date. Inclusive (YYYY, YYYY-MM or YYYY-MM-DD).",
           "x-required-component": "who-pq"
         },
         "prequalified_to": {
@@ -1258,7 +1258,7 @@
               "type": "null"
             }
           ],
-          "description": "Last WHO prequalification date (inclusive YYYY[-MM[-DD]]).",
+          "description": "Last WHO prequalification date. Inclusive (YYYY, YYYY-MM or YYYY-MM-DD).",
           "x-required-component": "who-pq"
         },
         "presentations": {
@@ -1292,7 +1292,7 @@
               "type": "null"
             }
           ],
-          "description": "Drugs@FDA order: newest (latest submission date, incl. supplements) or original-approval. Recent first, undated last. Default: FDA order.",
+          "description": "Drugs@FDA order. newest uses the latest submission status date, including supplements.\noriginal-approval uses original_approval. Recent first, then application number, with undated last. Default: FDA order.",
           "x-required-component": "drugsfda"
         },
         "source": {
@@ -1338,7 +1338,6 @@
       "x-extensible-enum": [
         "who-pq",
         "fda-drug-recall",
-        "fda-crl",
         "mychem",
         "chembl",
         "opentargets",
@@ -1400,6 +1399,13 @@
         "nda",
         "anda",
         "bla"
+      ],
+      "type": "string"
+    },
+    "Reply_LabelApplicationTypeStatus": {
+      "description": "Whether openFDA stated an application type for a label kept by an application-type filter.",
+      "enum": [
+        "not-stated"
       ],
       "type": "string"
     },
@@ -1724,6 +1730,7 @@
         " ChEMBL native records and carried component.",
         " Open Targets.",
         " openFDA SPL labels.",
+        " NLM DailyMed Structured Product Labels.",
         " Drugs@FDA application records.",
         " European Medicines Agency.",
         " WHO finished pharmaceutical products.",
@@ -1757,7 +1764,6 @@
         " FDA native 510(k) clearance records.",
         " openFDA medical device product recall records.",
         " FDA drug enforcement recall records.",
-        " openFDA published Complete Response Letters.",
         " FDA Drug Safety Communications web pages.",
         " FDA potential safety signals from quarterly reports.",
         " FDA cancer indications with withdrawn accelerated approval.",
@@ -1809,6 +1815,7 @@
         "chembl",
         "opentargets",
         "openfda-label",
+        "dailymed",
         "drugsfda",
         "ema",
         "who-pq",
@@ -1842,7 +1849,6 @@
         "fda-510k",
         "fda-device-recall",
         "fda-drug-recall",
-        "fda-crl",
         "fda-dsc",
         "fda-safety-signals",
         "fda-withdrawn-approvals",

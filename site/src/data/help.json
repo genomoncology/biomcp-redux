@@ -1375,7 +1375,7 @@
         "get",
         "protein"
       ],
-      "description": "Get protein details and source annotations. Sources: chembl, complex-portal, hgnc, interpro, string-db, uniprot.\nListed choices accept any letter case; replies use their listed spelling.\nOptions apply to every listed source unless noted.\nPaging: --limit; --section-limit is the same option.",
+      "description": "Get protein details and source annotations. Sources: chembl, complex-portal, hgnc, interpro, string-db, uniprot.\nListed choices accept any letter case; replies use their listed spelling.\nOptions apply to every listed source unless noted.\nPaging: --limit and --offset; --section-limit and --section-offset are the same options.",
       "reply_schemas": [
         "biomcp.protein-card/14",
         "biomcp.protein-function/5"
@@ -1404,6 +1404,7 @@
             "chembl",
             "structures",
             "function",
+            "diseases",
             "sequence",
             "all"
           ]
@@ -1416,6 +1417,14 @@
           "required": false,
           "minimum": 1,
           "maximum": 25
+        },
+        {
+          "name": "--section-offset",
+          "default": "0",
+          "description": "Zero-based row offset when paging one protein's `chembl` mechanisms. Value form: integer; example: --section-offset 2.",
+          "value_type": "integer",
+          "required": false,
+          "minimum": 0
         }
       ],
       "sections": [
@@ -1441,7 +1450,7 @@
         },
         {
           "word": "chembl",
-          "description": "ChEMBL single-protein target with its assay and activity totals."
+          "description": "ChEMBL human single-protein target with assay and activity totals and curated drug mechanisms."
         },
         {
           "word": "structures",
@@ -1450,6 +1459,10 @@
         {
           "word": "function",
           "description": "One whole source function text record with all source paragraphs."
+        },
+        {
+          "word": "diseases",
+          "description": "UniProt disease notes, including free-text comments without a disease accession."
         },
         {
           "word": "sequence",
@@ -3509,9 +3522,8 @@
         "search",
         "drug"
       ],
-      "description": "Search drugs and medicines by name, source label indication or mechanism of action. Sources: chembl, civic, ddinter, drugsfda, ema, fda-crl, fda-drug-recall, fda-dsc, fda-safety-signals, fda-withdrawn-approvals, mychem, openfda-label, opentargets, purple-book, who-eml, who-pq.\nListed choices accept any letter case; replies use their listed spelling.\nOptions apply to every listed source unless noted.\nPaging: --limit and --offset.",
+      "description": "Search drugs and medicines by name, source label indication or mechanism of action. Sources: chembl, civic, ddinter, drugsfda, ema, fda-drug-recall, fda-dsc, fda-safety-signals, fda-withdrawn-approvals, mychem, openfda-label, opentargets, purple-book, who-eml, who-pq.\nListed choices accept any letter case; replies use their listed spelling.\nOptions apply to every listed source unless noted.\nPaging: --limit and --offset.",
       "reply_schemas": [
-        "biomcp.drug-crl-page/1",
         "biomcp.drug-fda-page/9",
         "biomcp.drug-page/9",
         "biomcp.drug-purple-book-page/2",
@@ -3525,13 +3537,13 @@
       "arguments": [
         {
           "name": "--applicant",
-          "description": "Case-insensitive sponsor_name prefix; drug name narrows results. Value form: string; example: 'ALNYLAM PHARMS INC'; only with --source drugsfda.",
+          "description": "Case-insensitive sponsor_name prefix. Matches listed sponsors. A drug name narrows results. Value form: string; example: 'ALNYLAM PHARMS INC'; only with --source drugsfda.",
           "value_type": "string",
           "required": false
         },
         {
           "name": "--application-type",
-          "description": "Application type (e.g. nda,bla excludes ANDA). Value form: repeatable values (repeat the flag); example: 'nda,bla'; only with --source openfda-label or drugsfda.",
+          "description": "Filter by application type. For example, nda,bla excludes generics (ANDA).\nOn openFDA labels, matching labels with no application numbers follow marked not-stated. Value form: repeatable values (repeat the flag); example: 'nda,bla'; only with --source openfda-label or drugsfda.",
           "value_type": "array",
           "required": false,
           "choices": [
@@ -3542,13 +3554,13 @@
         },
         {
           "name": "--approved-from",
-          "description": "Earliest original_approval (inclusive YYYY[-MM[-DD]]). Without name/applicant, lists all in range, newest first. Value form: string; example: 2026-11-23; only with --source drugsfda.",
+          "description": "Earliest original_approval (inclusive, YYYY, YYYY-MM or YYYY-MM-DD). Counts matches in range.\nWithout a name or applicant, lists every approval in range, newest first. Value form: string; example: 2026-11-23; only with --source drugsfda.",
           "value_type": "string",
           "required": false
         },
         {
           "name": "--approved-to",
-          "description": "Latest original_approval (inclusive YYYY[-MM[-DD]]). Value form: string; example: 2026-11-24; only with --source drugsfda.",
+          "description": "Latest original_approval. Inclusive (YYYY, YYYY-MM or YYYY-MM-DD). Value form: string; example: 2026-11-24; only with --source drugsfda.",
           "value_type": "string",
           "required": false
         },
@@ -3564,12 +3576,6 @@
           ]
         },
         {
-          "name": "--company",
-          "description": "CRL sponsor company phrase. Value form: string; example: Genzyme; only with --source fda-crl.",
-          "value_type": "string",
-          "required": false
-        },
-        {
           "name": "--device",
           "description": "FDA presentation device. Ignores case. Value form: string; example: Autoinjector; only with --source purple-book.",
           "value_type": "string",
@@ -3578,7 +3584,7 @@
         {
           "name": "--exact-term",
           "default": "false",
-          "description": "Use typed text only (no drug-name widening). Value form: boolean; example: --exact-term.",
+          "description": "Use only typed text. Name widening applies to labels, Drugs@FDA, FDA recalls and safety communications, and EMA. Value form: boolean; example: --exact-term.",
           "value_type": "boolean",
           "required": false
         },
@@ -3617,7 +3623,7 @@
         },
         {
           "name": "--mechanism-of-action",
-          "description": "Exact Mechanism of Action wording. No synonyms or drug class inference. Value form: string; example: 'Janus kinase'; only with --source openfda-label.",
+          "description": "Exact Mechanism of Action wording. No synonyms or drug class inference. Value form: string; example: CD3; only with --source openfda-label.",
           "value_type": "string",
           "required": false
         },
@@ -3647,13 +3653,13 @@
         },
         {
           "name": "--prequalified-from",
-          "description": "First WHO prequalification date (inclusive YYYY[-MM[-DD]]). Value form: string; example: 2020; only with --source who-pq.",
+          "description": "First WHO prequalification date. Inclusive (YYYY, YYYY-MM or YYYY-MM-DD). Value form: string; example: 2020; only with --source who-pq.",
           "value_type": "string",
           "required": false
         },
         {
           "name": "--prequalified-to",
-          "description": "Last WHO prequalification date (inclusive YYYY[-MM[-DD]]). Value form: string; example: --prequalified-to 2020; only with --source who-pq.",
+          "description": "Last WHO prequalification date. Inclusive (YYYY, YYYY-MM or YYYY-MM-DD). Value form: string; example: --prequalified-to 2020; only with --source who-pq.",
           "value_type": "string",
           "required": false
         },
@@ -3679,7 +3685,7 @@
         },
         {
           "name": "--sort",
-          "description": "Drugs@FDA order: newest (latest submission date, incl. supplements) or original-approval. Recent first, undated last. Default: FDA order. Value form: string; example: newest; only with --source drugsfda.",
+          "description": "Drugs@FDA order. newest uses the latest submission status date, including supplements.\noriginal-approval uses original_approval. Recent first, then application number, with undated last. Default: FDA order. Value form: string; example: newest; only with --source drugsfda.",
           "value_type": "string",
           "required": false,
           "choices": [
@@ -3696,7 +3702,6 @@
           "choices": [
             "who-pq",
             "fda-drug-recall",
-            "fda-crl",
             "mychem",
             "chembl",
             "opentargets",
@@ -3760,13 +3765,12 @@
         "get",
         "drug"
       ],
-      "description": "Get drug or medicine. Sources: chembl, civic, ddinter, drugsfda, ema, fda-crl, fda-drug-recall, fda-dsc, mychem, openfda-label, opentargets, who-eml, who-pq.\nListed choices accept any letter case; replies use their listed spelling.\nOptions apply to every listed source unless noted.\nPaging: --limit and --offset; --section-limit and --section-offset are the same options.",
+      "description": "Get drug or medicine. Sources: chembl, civic, ddinter, drugsfda, ema, fda-drug-recall, fda-dsc, mychem, openfda-label, opentargets, who-eml, who-pq.\nListed choices accept any letter case; replies use their listed spelling.\nOptions apply to every listed source unless noted.\nPaging: --limit and --offset; --section-limit and --section-offset are the same options.",
       "reply_schemas": [
         "biomcp.drug-approvals/10",
         "biomcp.drug-batch/1",
         "biomcp.drug-card/9",
         "biomcp.drug-civic/15",
-        "biomcp.drug-crl-card/1",
         "biomcp.drug-essential-medicines/2",
         "biomcp.drug-indications/11",
         "biomcp.drug-interactions/10",
@@ -3808,13 +3812,13 @@
         },
         {
           "name": "--decision-from",
-          "description": "From YYYY[-MM[-DD]]. Inclusive. Approvals, label-history or fda-crl. Value form: string; example: --decision-from 2020-08-01; only with --source drugsfda or fda-crl.",
+          "description": "From YYYY[-MM[-DD]]. Inclusive. Approvals or label-history. Value form: string; example: --decision-from 2020-08-01; only with --source drugsfda.",
           "value_type": "string",
           "required": false
         },
         {
           "name": "--decision-to",
-          "description": "To YYYY[-MM[-DD]]. Inclusive. Approvals, label-history or fda-crl. Value form: string; example: --decision-to 2020-08-31; only with --source drugsfda or fda-crl.",
+          "description": "To YYYY[-MM[-DD]]. Inclusive. Approvals or label-history. Value form: string; example: --decision-to 2020-08-31; only with --source drugsfda.",
           "value_type": "string",
           "required": false
         },
@@ -3905,7 +3909,7 @@
         },
         {
           "name": "--label-section",
-          "description": "Named openFDA section (warnings_and_cautions, adverse_reactions; label takes numbers).\nComma-separated. Omit to list fields.\nCurrent subsections take :NUMBER or :TITLE, e.g. dosage_and_administration:2.1.\nwarnings_and_precautions reads warnings_and_cautions.\nFor Drugs@FDA history: boxed_warning, indications_and_usage, contraindications,\nwarnings_and_cautions, adverse_reactions, drug_interactions or use_in_specific_populations.\nOnly with section label or label-history. Value form: string; example: --label-section warnings_and_cautions.",
+          "description": "Named openFDA section (warnings_and_cautions, adverse_reactions; label takes numbers).\nComma-separated. Omit to list fields.\nCurrent subsections take :NUMBER or :TITLE, e.g. dosage_and_administration:2.1.\nwarnings_and_precautions reads warnings_and_cautions.\nFor Drugs@FDA history: boxed_warning, indications_and_usage, dosage_forms_and_strengths,\ncontraindications, warnings_and_cautions, adverse_reactions, drug_interactions or\nuse_in_specific_populations (comma-separated).\nOnly with section label or label-history. Value form: string; example: --label-section warnings_and_cautions.",
           "value_type": "string",
           "required": false
         },
@@ -3963,7 +3967,6 @@
           "choices": [
             "who-pq",
             "fda-drug-recall",
-            "fda-crl",
             "mychem",
             "chembl",
             "opentargets",
@@ -6342,7 +6345,7 @@
         {
           "name": "--detail",
           "default": "false",
-          "description": "Read source ancestry groups, preserving overlapping groups individually. Value form: boolean; example: --detail.",
+          "description": "Read source ancestry groups; overlaps stay separate. Value form: boolean; example: --detail.",
           "value_type": "boolean",
           "required": false
         },
@@ -6428,7 +6431,7 @@
         },
         {
           "name": "--coding",
-          "description": "Coding HGVS change searched literally in ClinVar with --gene, without choosing a transcript; --source clinvar is optional. Value form: string; example: --coding 'c.333G>T'.",
+          "description": "Coding HGVS change searched literally in ClinVar with --gene, without choosing a transcript; --source clinvar is optional. Value form: string; example: --coding 'c.3028G>A'.",
           "value_type": "string",
           "required": false
         },
@@ -7322,7 +7325,6 @@
         "biomcp.disease-hpo-page/1",
         "biomcp.disease-page/7",
         "biomcp.disease-sites/7",
-        "biomcp.drug-crl-page/1",
         "biomcp.drug-fda-page/9",
         "biomcp.drug-page/9",
         "biomcp.drug-purple-book-page/2",
@@ -7406,7 +7408,6 @@
         "biomcp.drug-batch/1",
         "biomcp.drug-card/9",
         "biomcp.drug-civic/15",
-        "biomcp.drug-crl-card/1",
         "biomcp.drug-essential-medicines/2",
         "biomcp.drug-indications/11",
         "biomcp.drug-interactions/10",
@@ -9473,7 +9474,7 @@
         "help",
         "relations"
       ],
-      "description": "Follow source relationships through a named get section or a search filter. These links retrieve source records without deciding their clinical meaning.\nadverse-event -> drug (get section drugs)\nauthor -> article (search --author)\nbiomarker -> diagnostic (search --biomarker)\ncell-line -> variant (get section variants)\ndiagnostic -> gene (get section genes)\ndisease -> article (search --disease), cell-line (search --disease), gene (get section genes), phenotype (get section phenotypes)\ndrug -> adverse-event (search --drug), article (search --drug), pgx (search --drug)\ngene -> article (search --gene), cell-line (search --gene), diagnostic (search --gene), diagnostic (search --gene-id), gwas (search --gene), pathway (get section pathways), pathway (search --gene), pgx (search --gene), protein (get section protein), protein (search --gene), trial (search --gene), variant (search --gene)\npathway -> gene (get section genes)\nphenotype -> disease (get section diseases), disease (search --phenotype), gene (get section genes)\nprotein -> cell-line (search --protein), variant (search --protein)\nstudy -> gwas (search --study)\ntrial -> disease (get section diseases)\nvariant -> article (search --variant), gwas (get section gwas), gwas (search --variant), pgx (search --variant), trial (search --variant)",
+      "description": "Follow source relationships through a named get section or a search filter. These links retrieve source records without deciding their clinical meaning.\nadverse-event -> drug (get section drugs)\nauthor -> article (search --author)\nbiomarker -> diagnostic (search --biomarker)\ncell-line -> variant (get section variants)\ndiagnostic -> gene (get section genes)\ndisease -> article (search --disease), cell-line (search --disease), gene (get section genes), phenotype (get section phenotypes)\ndrug -> adverse-event (search --drug), article (search --drug), pgx (search --drug)\ngene -> article (search --gene), cell-line (search --gene), diagnostic (search --gene), diagnostic (search --gene-id), gwas (search --gene), pathway (get section pathways), pathway (search --gene), pgx (search --gene), protein (get section protein), protein (search --gene), trial (search --gene), variant (search --gene)\npathway -> gene (get section genes)\nphenotype -> disease (get section diseases), disease (search --phenotype), gene (get section genes)\nprotein -> cell-line (search --protein), disease (get section diseases), variant (search --protein)\nstudy -> gwas (search --study)\ntrial -> disease (get section diseases)\nvariant -> article (search --variant), gwas (get section gwas), gwas (search --variant), pgx (search --variant), trial (search --variant)",
       "reply_schemas": [
         "biomcp.help/7"
       ]

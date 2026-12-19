@@ -219,16 +219,14 @@ fn get_named_parts(cx: &Ctx<'_>, queries: &[DrugGet]) -> Vec<Outcome> {
         return outcomes;
     }
     let input = query.input();
-    if query.source() == DrugSource::OpenfdaLabel
-        && let Some(found) = crate::drug::openfda_label::recover(
-            &within(cx, deadline.remaining()),
-            queries,
-            biomcp_adapters::dailymed::Filter::Name(input),
-            out,
-        )
-    {
-        return found;
-    }
+    let dailymed_failure = if query.source() == DrugSource::OpenfdaLabel {
+        match recover_dailymed(&within(cx, deadline.remaining()), queries, query, out) {
+            DailyMedOutcome::Return(found) => return found,
+            DailyMedOutcome::Continue(failure) => failure,
+        }
+    } else {
+        None
+    };
     let (found, stated, generic, evidence) = if query.source() == DrugSource::OpenfdaLabel {
         let resolved = label_fallback::resolve(&within(cx, deadline.remaining()), queries);
         (
@@ -257,21 +255,47 @@ fn get_named_parts(cx: &Ctx<'_>, queries: &[DrugGet]) -> Vec<Outcome> {
         return outcomes;
     };
     evidence.append(&mut out, query.source());
+    if let Some(failed) = dailymed_failed_parts(queries, input, &mut out, dailymed_failure) {
+        return failed;
+    }
     if stated.is_none() && !lookup_failed {
         return vec![out];
     }
     // A Usage reply discards source metadata, including the other-source hint and a source the
     // lookup could not use (1087).
+    absent_parts(
+        cx,
+        queries,
+        &out,
+        (lookup_failed, stated.as_ref(), generic.as_ref(), &evidence),
+    )
+}
+
+fn absent_parts(
+    cx: &Ctx<'_>,
+    queries: &[DrugGet],
+    out: &Outcome,
+    (lookup_failed, stated, generic, evidence): (bool, Option<&Stated>, Option<&Text>, &Evidence),
+) -> Vec<Outcome> {
     queries
         .iter()
         .map(|query| {
-            let mut part = fork(&out, DrugCard::into_reply(query.clone(), None));
+            let input = query.input();
+            let mut part = fork(out, DrugCard::into_reply(query.clone(), None));
             if lookup_failed {
                 status::item(&mut part, false, true, false);
                 recovery(&mut part, Request::GetDrug(query.clone()));
-            } else if let Some(stated) = &stated {
+            } else if let Some(stated) = stated {
                 if query.source() == DrugSource::OpenfdaLabel {
-                    label_fallback::offer_candidate(&mut part, input, generic.as_ref(), cx.fresh);
+                    label_fallback::offer_candidate(&mut part, input, generic, cx.fresh);
+                } else if query.source() == DrugSource::Drugsfda {
+                    offer_label_applications(
+                        &mut part,
+                        input,
+                        &evidence.label_applications,
+                        |id| query.with_native_id(id.clone()),
+                        cx.fresh,
+                    );
                 }
                 hint(&mut part, stated, input, query.source(), cx.fresh);
                 status::item(&mut part, false, false, false);
@@ -295,6 +319,92 @@ fn veterinary_label(part: &mut Outcome, query: &DrugGet, stated: bool) {
         let scope = crate::route_scope::VETERINARY_LABELS.into();
         notice(part, DrugSource::OpenfdaLabel, scope);
     }
+}
+
+type DailyMedFailure = (
+    biomcp_types::SourceOutcome,
+    Option<biomcp_fetch::RequestError>,
+);
+
+enum DailyMedOutcome {
+    Return(Vec<Outcome>),
+    Continue(Option<DailyMedFailure>),
+}
+
+fn recover_dailymed(
+    cx: &Ctx<'_>,
+    queries: &[DrugGet],
+    query: &DrugGet,
+    out: &mut Outcome,
+) -> DailyMedOutcome {
+    match crate::drug::openfda_label::recover(
+        cx,
+        queries,
+        biomcp_adapters::dailymed::Filter::Name(query.input()),
+        out,
+    ) {
+        crate::drug::openfda_label::Recovery::Answered(found) => DailyMedOutcome::Return(found),
+        crate::drug::openfda_label::Recovery::Absent => {
+            if let Some(product) = crate::drug::cber::for_query(cx, query) {
+                let copy = fork(out, DrugCard::into_reply(query.clone(), None));
+                return DailyMedOutcome::Return(vec![crate::drug::cber::no_label(
+                    cx, query, product, copy, None,
+                )]);
+            }
+            DailyMedOutcome::Continue(None)
+        }
+        crate::drug::openfda_label::Recovery::Failed { dailymed, local } => {
+            if let Some(product) = crate::drug::cber::for_query(cx, query) {
+                let copy = fork(out, DrugCard::into_reply(query.clone(), None));
+                return DailyMedOutcome::Return(vec![crate::drug::cber::no_label(
+                    cx,
+                    query,
+                    product,
+                    copy,
+                    Some((dailymed, local)),
+                )]);
+            }
+            DailyMedOutcome::Continue(Some((dailymed, local)))
+        }
+    }
+}
+
+fn dailymed_failed_parts(
+    queries: &[DrugGet],
+    input: &Text,
+    out: &mut Outcome,
+    failure: Option<DailyMedFailure>,
+) -> Option<Vec<Outcome>> {
+    let (dailymed, local) = failure?;
+    if dailymed.reason == Some(biomcp_types::Reason::ReplayMiss) {
+        notice(
+            out,
+            DrugSource::OpenfdaLabel,
+            "Label currency wasn't checked with DailyMed.".to_owned(),
+        );
+        return None;
+    }
+    out.local = out.local.or(local);
+    let encoded = input.as_str().replace(' ', "%20");
+    notice(
+        out,
+        DrugSource::OpenfdaLabel,
+        format!(
+            "openFDA does not carry this label, and DailyMed could not be read. Search DailyMed: https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query={encoded}"
+        ),
+    );
+    out.sources.push(dailymed);
+    Some(
+        queries
+            .iter()
+            .map(|query| {
+                let mut part = fork(out, DrugCard::into_reply(query.clone(), None));
+                status::item(&mut part, false, true, false);
+                recovery(&mut part, Request::GetDrug(query.clone()));
+                part
+            })
+            .collect(),
+    )
 }
 
 fn chembl_identity(cx: &Ctx<'_>, query: &DrugGet, primary: &mut Outcome) -> Option<Outcome> {
@@ -534,6 +644,47 @@ pub(super) fn notice(out: &mut Outcome, selected: DrugSource, message: String) {
             message: message.into(),
             retry_after_seconds: None,
         });
+    }
+}
+
+/// Maximum application-number follow-ups offered from an openFDA label.
+const MAX_LABEL_APPLICATIONS: usize = 5;
+
+pub(super) fn offer_label_applications(
+    out: &mut Outcome,
+    input: &Text,
+    applications: &[biodata::DrugId],
+    make: impl Fn(&biodata::DrugId) -> Result<DrugGet, biomcp_types::QueryInvalid>,
+    fresh: bool,
+) {
+    if applications.is_empty() {
+        return;
+    }
+    let shown: Vec<String> = applications
+        .iter()
+        .take(MAX_LABEL_APPLICATIONS)
+        .map(ToString::to_string)
+        .collect();
+    notice(
+        out,
+        DrugSource::Drugsfda,
+        format!(
+            "An openFDA label for {:?} states FDA application {}; follow next to read it in Drugs@FDA.",
+            input.as_str(),
+            shown.join(", ")
+        ),
+    );
+    for id in applications.iter().take(MAX_LABEL_APPLICATIONS) {
+        if let Some(request) =
+            crate::next::checked(make(id), biomcp_types::Source::Drugsfda, &mut out.problems)
+        {
+            out.next.push(crate::next::Step::run(
+                StepKind::Disambiguate,
+                &[biomcp_types::Source::Drugsfda],
+                Request::GetDrug(request),
+                fresh,
+            ));
+        }
     }
 }
 

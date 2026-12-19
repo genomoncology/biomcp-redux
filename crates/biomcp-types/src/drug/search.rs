@@ -42,6 +42,13 @@ impl LabelApplicationType {
         }
     }
 }
+biodata::wire_enum! {
+    /// Whether openFDA stated an application type for a label kept by an application-type filter.
+    LabelApplicationTypeStatus {
+        /// openFDA omitted application numbers on this label, so BioMCP kept it without inferring its type.
+        NotStated => "not-stated"
+    }
+}
 #[doc = " Search one drug source. Recalls take a name or firm, classification, \
     status, reason and initiation dates; counts are recall records. \
     WHO PQ takes a name, area or date range. Labels take indication or mechanism wording. \
@@ -57,9 +64,9 @@ pub struct DrugSearch(SearchFields);
 #[serde(deny_unknown_fields)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 struct SearchFields {
-    /// Drug name or text. FDA signals match report text. FDA withdrawals match indications or dates (YYYY, YYYY-MM or YYYY-MM-DD).
+    /// Drug name or text. FDA signals match report text. FDA withdrawals match indications or dates (YYYY[-MM[-DD]]).
     /// Optional for safety communications or with recall, WHO, label, applicant or approval date filters.
-    /// Labels and Drugs@FDA try exact names, then words. Labels also search label text.
+    /// Labels and Drugs@FDA try exact names then words; labels also search text.
     /// Recall aliases keep display names.
     /// Safety communications match titles, linked names and text.
     /// Zero matches does not establish that FDA issued no communication about this drug.
@@ -87,7 +94,7 @@ struct SearchFields {
     #[cfg_attr(feature = "schema", schemars(with = "Text"))]
     #[cfg_attr(feature = "schema", schemars(extend("x-required-component" = crate::Source::OpenfdaLabel)))]
     indication: Option<Text>,
-    /// Exact Mechanism of Action wording. No synonyms or drug class inference.
+    /// Exact Mechanism of Action wording (no synonyms or class inference).
     #[serde(
         default,
         deserialize_with = "present_query",
@@ -97,6 +104,7 @@ struct SearchFields {
     #[cfg_attr(feature = "schema", schemars(extend("x-required-component" = crate::Source::OpenfdaLabel)))]
     mechanism_of_action: Option<Text>,
     /// Application type (e.g. nda,bla excludes ANDA).
+    /// On openFDA labels, matching labels with no application numbers follow marked not-stated.
     #[serde(default, skip_serializing_if = "<[_]>::is_empty")]
     #[cfg_attr(feature = "schema", schemars(extend("x-comma-separated" = true)))]
     #[cfg_attr(feature = "schema", schemars(extend("x-required-component" = [crate::Source::OpenfdaLabel, crate::Source::Drugsfda])))]
@@ -109,7 +117,7 @@ struct SearchFields {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(extend("x-required-component" = crate::Source::FdaCrl)))]
     company: Option<Text>,
-    /// Drugs@FDA order: newest (latest submission date, incl. supplements) or original-approval. Recent first, undated last. Default: FDA order.
+    /// Drugs@FDA order: newest (latest submission, incl. supplements) or original-approval; recent first, undated last. Default: FDA order.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(extend("x-required-component" = crate::Source::Drugsfda)))]
     sort: Option<DrugFdaSort>,
@@ -121,7 +129,7 @@ struct SearchFields {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(extend("x-required-component" = crate::Source::Drugsfda)))]
     approved_to: Option<biodata::PartialDate>,
-    /// Exact phrase in the published recall firm name.
+    /// Exact phrase in recall firm name.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(extend("x-required-component" = crate::Source::FdaDrugRecall)))]
     firm: Option<Text>,
@@ -154,7 +162,7 @@ struct SearchFields {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(extend("x-required-component" = crate::Source::WhoPq)))]
     prequalified_to: Option<biodata::PartialDate>,
-    /// WHO therapeutic area. Match whole words, ignoring case (e.g. Oncology).
+    /// WHO therapeutic area; whole words, case-insensitive (e.g. Oncology).
     #[serde(
         default,
         deserialize_with = "present_query",
@@ -168,11 +176,11 @@ struct SearchFields {
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     #[cfg_attr(feature = "schema", schemars(extend("x-required-component" = crate::Source::PurpleBook)))]
     presentations: bool,
-    /// FDA presentation strength. Ignores case and spaces.
+    /// Presentation strength (ignores case and spaces).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(extend("x-required-component" = crate::Source::PurpleBook)))]
     strength: Option<Text>,
-    /// FDA presentation device. Ignores case.
+    /// Presentation device (ignores case).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(extend("x-required-component" = crate::Source::PurpleBook)))]
     device: Option<Text>,
@@ -189,11 +197,11 @@ struct SearchFields {
     #[cfg_attr(feature = "schema", schemars(with = "super::DrugNameSelector"))]
     #[cfg_attr(feature = "schema", schemars(extend("x-required-component" = crate::Source::Chembl)))]
     name_selector: Option<super::DrugNameSelector>,
-    /// Rows per page. Purple Book product summaries always return the full roster.
+    /// Rows per page (Purple Book summaries return all rows).
     #[serde(default = "default_limit")]
     #[cfg_attr(feature = "schema", schemars(range(min = 1, max = 50)))]
     limit: u32,
-    /// Rows to skip. Purple Book applies this only to presentation rows.
+    /// Rows to skip (Purple Book: presentation rows only).
     #[serde(default)]
     offset: u32,
 }

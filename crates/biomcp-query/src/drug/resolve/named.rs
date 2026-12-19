@@ -191,10 +191,7 @@ fn resolve_named(
     };
     distinct(&mut candidates);
     let Some((_, selected)) = candidates.first() else {
-        return vec![match product {
-            Some(product) => cber::unresolved(cx, query, product, discovery),
-            None => unresolved(query, discovery),
-        }];
+        return vec![no_candidate(cx, query, product, discovery)];
     };
     let (parts, skipped) = match recovered.map_or_else(
         || {
@@ -235,6 +232,20 @@ fn resolve_named(
             out
         })
         .collect()
+}
+
+fn no_candidate(
+    cx: &Ctx<'_>,
+    query: &DrugGet,
+    product: Option<CberProduct>,
+    discovery: Outcome,
+) -> Outcome {
+    match product {
+        Some(product) if query.source() == DrugSource::Drugsfda => {
+            cber::unresolved(cx, query, product, discovery)
+        }
+        _ => unresolved(query, discovery),
+    }
 }
 
 /// Each candidate record once, in first-seen order.
@@ -299,9 +310,10 @@ fn discover(
     (out, candidates, None)
 }
 
-/// Salt and ester forms retain the generic tier in the existing FDA application order.
-fn fda_rank_order(rank: &Rank) -> (u8, u8, &str) {
-    (u8::from(rank.0 != 0), rank.1, &rank.4)
+/// Product matches come before openFDA fallback matches; salt and ester forms retain the
+/// generic tier in the existing FDA application order.
+fn fda_rank_order(rank: &Rank) -> (u8, u8, u8, &str) {
+    (rank.2, u8::from(rank.0 != 0), rank.1, &rank.4)
 }
 
 /// Whether MyChem answered every attempted native read with a definite miss.

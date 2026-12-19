@@ -541,7 +541,6 @@
       "enum": [
         "who-pq",
         "fda-drug-recall",
-        "fda-crl",
         "mychem",
         "chembl",
         "opentargets",
@@ -937,6 +936,7 @@
         "chembl",
         "structures",
         "function",
+        "diseases",
         "sequence",
         "all"
       ],
@@ -947,9 +947,10 @@
         " Native alternative products.",
         " Exact human Complex Portal complex headers.",
         " STRING partners with combined scores of 0.4 or higher.",
-        " ChEMBL single-protein target with its assay and activity totals.",
+        " ChEMBL human single-protein target with assay and activity totals and curated drug mechanisms.",
         " Native structure cross-reference links.",
         " One whole native function text record with all source paragraphs.",
+        " UniProt disease notes, including free-text comments without a disease accession.",
         " Direct exact-identity sequence and audit metadata.",
         " Bounded first page of every named section."
       ]
@@ -2395,6 +2396,13 @@
           "format": "uint32",
           "maximum": 25,
           "minimum": 1,
+          "type": "integer"
+        },
+        "section_offset": {
+          "default": 0,
+          "description": "Zero-based row offset when paging one protein's `chembl` mechanisms.",
+          "format": "uint32",
+          "minimum": 0,
           "type": "integer"
         }
       },
@@ -4044,11 +4052,11 @@
               "type": "null"
             }
           ],
-          "description": "Case-insensitive sponsor_name prefix; drug name narrows results.",
+          "description": "Case-insensitive sponsor_name prefix. Matches listed sponsors. A drug name narrows results.",
           "x-required-component": "drugsfda"
         },
         "application_type": {
-          "description": "Application type (e.g. nda,bla excludes ANDA).",
+          "description": "Filter by application type. For example, nda,bla excludes generics (ANDA).\nOn openFDA labels, matching labels with no application numbers follow marked not-stated.",
           "items": {
             "$ref": "#/$defs/LabelApplicationType"
           },
@@ -4068,7 +4076,7 @@
               "type": "null"
             }
           ],
-          "description": "Earliest original_approval (inclusive YYYY[-MM[-DD]]). Without name/applicant, lists all in range, newest first.",
+          "description": "Earliest original_approval (inclusive, YYYY, YYYY-MM or YYYY-MM-DD). Counts matches in range.\nWithout a name or applicant, lists every approval in range, newest first.",
           "x-required-component": "drugsfda"
         },
         "approved_to": {
@@ -4080,7 +4088,7 @@
               "type": "null"
             }
           ],
-          "description": "Latest original_approval (inclusive YYYY[-MM[-DD]]).",
+          "description": "Latest original_approval. Inclusive (YYYY, YYYY-MM or YYYY-MM-DD).",
           "x-required-component": "drugsfda"
         },
         "classification": {
@@ -4099,18 +4107,6 @@
           "const": "search-drug",
           "type": "string"
         },
-        "company": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Text"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "CRL sponsor company phrase.",
-          "x-required-component": "fda-crl"
-        },
         "device": {
           "anyOf": [
             {
@@ -4124,7 +4120,7 @@
           "x-required-component": "purple-book"
         },
         "exact_term": {
-          "description": "Use typed text only (no drug-name widening).",
+          "description": "Use only typed text. Name widening applies to labels, Drugs@FDA, FDA recalls and safety communications, and EMA.",
           "type": "boolean"
         },
         "firm": {
@@ -4213,7 +4209,7 @@
               "type": "null"
             }
           ],
-          "description": "First WHO prequalification date (inclusive YYYY[-MM[-DD]]).",
+          "description": "First WHO prequalification date. Inclusive (YYYY, YYYY-MM or YYYY-MM-DD).",
           "x-required-component": "who-pq"
         },
         "prequalified_to": {
@@ -4225,7 +4221,7 @@
               "type": "null"
             }
           ],
-          "description": "Last WHO prequalification date (inclusive YYYY[-MM[-DD]]).",
+          "description": "Last WHO prequalification date. Inclusive (YYYY, YYYY-MM or YYYY-MM-DD).",
           "x-required-component": "who-pq"
         },
         "presentations": {
@@ -4259,7 +4255,7 @@
               "type": "null"
             }
           ],
-          "description": "Drugs@FDA order: newest (latest submission date, incl. supplements) or original-approval. Recent first, undated last. Default: FDA order.",
+          "description": "Drugs@FDA order. newest uses the latest submission status date, including supplements.\noriginal-approval uses original_approval. Recent first, then application number, with undated last. Default: FDA order.",
           "x-required-component": "drugsfda"
         },
         "source": {
@@ -4351,11 +4347,8 @@
               "type": "null"
             }
           ],
-          "description": "From YYYY[-MM[-DD]]. Inclusive. Approvals, label-history or fda-crl.",
-          "x-required-component": [
-            "drugsfda",
-            "fda-crl"
-          ]
+          "description": "From YYYY[-MM[-DD]]. Inclusive. Approvals or label-history.",
+          "x-required-component": "drugsfda"
         },
         "decision_to": {
           "anyOf": [
@@ -4366,11 +4359,8 @@
               "type": "null"
             }
           ],
-          "description": "To YYYY[-MM[-DD]]. Inclusive. Approvals, label-history or fda-crl.",
-          "x-required-component": [
-            "drugsfda",
-            "fda-crl"
-          ]
+          "description": "To YYYY[-MM[-DD]]. Inclusive. Approvals or label-history.",
+          "x-required-component": "drugsfda"
         },
         "document_id": {
           "anyOf": [
@@ -4438,7 +4428,7 @@
               "type": "null"
             }
           ],
-          "description": "Named openFDA section (warnings_and_cautions, adverse_reactions; label takes numbers).\nComma-separated. Omit to list fields.\nCurrent subsections take :NUMBER or :TITLE, e.g. dosage_and_administration:2.1.\nwarnings_and_precautions reads warnings_and_cautions.\nFor Drugs@FDA history: boxed_warning, indications_and_usage, contraindications,\nwarnings_and_cautions, adverse_reactions, drug_interactions or use_in_specific_populations.\nOnly with section label or label-history.",
+          "description": "Named openFDA section (warnings_and_cautions, adverse_reactions; label takes numbers).\nComma-separated. Omit to list fields.\nCurrent subsections take :NUMBER or :TITLE, e.g. dosage_and_administration:2.1.\nwarnings_and_precautions reads warnings_and_cautions.\nFor Drugs@FDA history: boxed_warning, indications_and_usage, dosage_forms_and_strengths,\ncontraindications, warnings_and_cautions, adverse_reactions, drug_interactions or\nuse_in_specific_populations (comma-separated).\nOnly with section label or label-history.",
           "x-comma-separated": true
         },
         "partner": {
@@ -4874,7 +4864,7 @@
           "type": "string"
         },
         "detail": {
-          "description": "Read source ancestry groups, preserving overlapping groups individually.",
+          "description": "Read source ancestry groups; overlaps stay separate.",
           "type": "boolean"
         },
         "input": {
