@@ -107,12 +107,19 @@ pub(super) struct GetFields {
     pub(super) partner: Option<Text>,
 }
 crate::query::validation::checked_query!(DrugGet, GetFields);
+fn allows_implicit_label_section(source: Option<DrugSource>) -> bool {
+    matches!(
+        source,
+        None | Some(DrugSource::OpenfdaLabel | DrugSource::Ema)
+    )
+}
+
 impl TryFrom<GetFields> for DrugGet {
     type Error = QueryInvalid;
     fn try_from(mut fields: GetFields) -> Result<Self, Self::Error> {
         if fields.section.is_empty()
             && fields.label_section.is_some()
-            && matches!(fields.source, None | Some(DrugSource::OpenfdaLabel))
+            && allows_implicit_label_section(fields.source)
         {
             fields.section = Box::new([DrugSection::Label]);
         }
@@ -647,7 +654,7 @@ impl TryFrom<BatchFields> for DrugBatchGet {
         }
         if fields.section.is_empty()
             && fields.label_section.is_some()
-            && matches!(fields.source, None | Some(DrugSource::OpenfdaLabel))
+            && allows_implicit_label_section(fields.source)
         {
             fields.section = Box::new([DrugSection::Label]);
         }
