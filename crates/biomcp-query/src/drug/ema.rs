@@ -168,7 +168,7 @@ fn union(
     let mut veterinary = false;
     let mut all = biomcp_adapters::Mapped {
         refusals: biomcp_adapters::Refusal::None,
-        value: Vec::new(),
+        value: Vec::<biomcp_types::DrugHeader>::new(),
         problems: Vec::new(),
     };
     for name in names {
