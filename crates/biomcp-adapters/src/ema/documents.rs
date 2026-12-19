@@ -316,7 +316,7 @@ fn extract_date(item: &str, class_name: &str) -> Option<PublisherDate> {
     let text = visible(inner);
     if !text.is_empty() {
         let parsed = super::raw::date(&text);
-        if parsed.date.is_some() {
+        if parsed.date().is_some() {
             return Some(parsed);
         }
     }
@@ -377,8 +377,8 @@ mod tests {
         );
         assert_eq!(
             pi.stated_date()
-                .and_then(|d| d.date.as_ref())
-                .map(ToString::to_string)
+                .and_then(PublisherDate::date)
+                .map(|d| d.to_string())
                 .as_deref(),
             Some("2026-07-21"),
             "expected last_updated date to win over first_published"

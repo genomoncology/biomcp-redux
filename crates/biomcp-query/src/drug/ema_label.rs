@@ -824,10 +824,13 @@ fn bare_pi_hint(
     let mut meta = Vec::new();
     if let Some(date) = doc.stated_date() {
         let shown = date
-            .date
-            .as_ref()
-            .map_or_else(|| date.raw.to_string(), ToString::to_string);
-        meta.push(format!("revised {shown}"));
+            .date()
+            .map(|d| d.to_string())
+            .or_else(|| date.source_text().map(str::to_owned))
+            .unwrap_or_default();
+        if !shown.is_empty() {
+            meta.push(format!("revised {shown}"));
+        }
     }
     if let Some(rev) = record.revision_number.as_ref().or(doc.reference.as_ref()) {
         meta.push(format!("revision {}", rev.as_str()));

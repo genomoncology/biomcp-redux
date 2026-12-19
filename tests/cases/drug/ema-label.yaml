@@ -120,7 +120,7 @@
         "/result/label/data/heading": "4.4 Special warnings and precautions for use",
         "/result/label/data/label/id": "EMEA/H/C/004077",
         "/result/label/data/label/version": "30",
-        "/result/label/data/label/revised/date": "2026-07-21",
+        "/result/label/data/label/revised": "2026-07-21",
         "/result/label/data/label/url": "https://www.ema.europa.eu/en/documents/product-information/darzalex-epar-product-information_en.pdf",
         "/result/label/data/offset": 0,
         "/result/label/data/text": {
@@ -283,7 +283,7 @@
         "/result/label/state": "data",
         "/result/label/data/heading": "summary_of_opinion",
         "/result/label/data/label/version": "EMA/CHMP/174469/2016",
-        "/result/label/data/label/revised/date": "2016-04-01",
+        "/result/label/data/label/revised": "2016-04-01",
         "/result/label/data/label/url": "https://www.ema.europa.eu/en/documents/smop-initial/chmp-summary-opinion-darzalex_en.pdf",
         "/result/label/data/text": {
           "includes": "positive opinion recommending conditional marketing authorisation for Darzalex"
@@ -314,7 +314,7 @@
         "/result/label/source": "ema",
         "/result/label/data/heading": "summary_of_opinion",
         "/result/label/data/label/version": "EMADOC-1829012207-82754",
-        "/result/label/data/label/revised/date": "2026-12-11",
+        "/result/label/data/label/revised": "2026-12-11",
         "/result/label/data/label/url": "https://www.ema.europa.eu/en/documents/smop-initial/chmp-summary-positive-opinion-beqalzi_en.pdf",
         "/result/label/data/text": {
           "includes": "relapsed or refractory mantle cell lymphoma"
@@ -405,7 +405,7 @@
         "/result/label/state": "data",
         "/result/label/data/heading": "refusal_summary",
         "/result/label/data/label/version": "EMA/336104/2020",
-        "/result/label/data/label/revised/date": "2020-06-26",
+        "/result/label/data/label/revised": "2020-06-26",
         "/result/label/data/label/url": "https://www.ema.europa.eu/en/documents/smop-initial/questions-answers-refusal-marketing-authorisation-turalio-pexidartinib_en.pdf",
         "/result/label/data/search/matched": true,
         "/result/label/data/search/excerpts/0/text": {
@@ -448,7 +448,7 @@
         "/result/identity/id": "EMEA/H/C/000170",
         "/result/label/state": "data",
         "/result/label/data/heading": "4.1 Therapeutic indications",
-        "/result/label/data/label/revised/date": "2026-11-26",
+        "/result/label/data/label/revised": "2026-11-26",
         "/result/label/data/text": {
           "includes": "Parkinson's disease"
         },
