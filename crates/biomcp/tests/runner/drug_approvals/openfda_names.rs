@@ -197,31 +197,29 @@ fn stub_multi(
     Ok((env, stub))
 }
 
-/// Newly approved brand with `products: null` is found by brand and generic name in
-/// `get drug ... approvals --source drugsfda` and `search drug ... --source drugsfda`.
-fn no_products() -> Check {
+fn khondaya_stub() -> Result<(Environment, Stub), String> {
     let row = khondaya_row();
-    let (env, stub) = stub_multi(move |request| {
+    stub_multi(move |request| {
         let line = request_line(request);
         if line.contains("/v1/query") {
             return (200, json!({"total": 0, "hits": []}).to_string());
         }
-        if line.contains("/drug/drugsfda.json") {
-            if line.contains("application_number%3A%22BLA761479%22") {
-                return (200, page_json(line, std::slice::from_ref(&row), 1));
-            }
-            if line.contains("openfda.brand_name")
-                && (line.contains("Khondaya") || line.contains("ianalumab-bdux"))
-            {
-                return (200, page_json(line, std::slice::from_ref(&row), 1));
-            }
-            if line.ends_with("?limit=1 HTTP/1.1") {
-                return (200, page_json(line, std::slice::from_ref(&row), 1));
-            }
+        if line.contains("/drug/drugsfda.json")
+            && (line.contains("application_number%3A%22BLA761479%22")
+                || (line.contains("openfda.brand_name")
+                    && (line.contains("Khondaya") || line.contains("ianalumab-bdux")))
+                || line.ends_with("?limit=1 HTTP/1.1"))
+        {
+            return (200, page_json(line, std::slice::from_ref(&row), 1));
         }
         (404, NOT_FOUND.to_owned())
-    })?;
+    })
+}
 
+/// Newly approved brand with `products: null` is found by brand and generic name in
+/// `get drug ... approvals --source drugsfda` and `search drug ... --source drugsfda`.
+fn no_products() -> Check {
+    let (env, stub) = khondaya_stub()?;
     let approvals = run(
         &env,
         &[
@@ -244,7 +242,6 @@ fn no_products() -> Check {
             "product-less Drugs@FDA brand lookup did not resolve BLA761479: {approvals}"
         ));
     }
-
     let generic = run(
         &env,
         &[
@@ -265,7 +262,6 @@ fn no_products() -> Check {
             "product-less Drugs@FDA generic lookup did not resolve BLA761479: {generic}"
         ));
     }
-
     let search = run(
         &env,
         &[
@@ -291,41 +287,40 @@ fn no_products() -> Check {
     Ok(())
 }
 
-/// Ordinary brands still match `products` directly without touching `openfda.*`, and when
-/// both a product match and an `openfda`-only match exist, the product match wins.
-fn product_preferred() -> Check {
+fn product_preferred_stub() -> Result<(Environment, Stub), String> {
     let ordinary = product_row("NDA099001", "BRANDPROD", "SAMPLEDRUG", "20200501");
     let prod_dual = product_row("NDA099002", "DUALBRAND", "DUALDRUG", "20200101");
     let ofda_dual = openfda_only_row("BLA761500", "DUALBRAND", "DUALDRUG", "20150101");
-
-    let (env, stub) = stub_multi(move |request| {
+    stub_multi(move |request| {
         let line = request_line(request);
         if line.contains("/v1/query") {
             return (200, json!({"total": 0, "hits": []}).to_string());
         }
         if line.contains("/drug/drugsfda.json") {
-            if line.contains("application_number%3A%22NDA099001%22") {
+            if line.contains("application_number%3A%22NDA099001%22")
+                || line.contains("products.brand_name%3A%22BrandProd%22")
+            {
                 return (200, page_json(line, std::slice::from_ref(&ordinary), 1));
             }
-            if line.contains("application_number%3A%22NDA099002%22") {
+            if line.contains("application_number%3A%22NDA099002%22")
+                || line.contains("products.brand_name%3A%22DualBrand%22")
+            {
                 return (200, page_json(line, std::slice::from_ref(&prod_dual), 1));
             }
-            if line.contains("application_number%3A%22BLA761500%22") {
-                return (200, page_json(line, std::slice::from_ref(&ofda_dual), 1));
-            }
-            if line.contains("products.brand_name%3A%22BrandProd%22") {
-                return (200, page_json(line, std::slice::from_ref(&ordinary), 1));
-            }
-            if line.contains("products.brand_name%3A%22DualBrand%22") {
-                return (200, page_json(line, std::slice::from_ref(&prod_dual), 1));
-            }
-            if line.contains("openfda.brand_name") && line.contains("DualBrand") {
+            if line.contains("application_number%3A%22BLA761500%22")
+                || (line.contains("openfda.brand_name") && line.contains("DualBrand"))
+            {
                 return (200, page_json(line, std::slice::from_ref(&ofda_dual), 1));
             }
         }
         (404, NOT_FOUND.to_owned())
-    })?;
+    })
+}
 
+/// Ordinary brands still match `products` directly without touching `openfda.*`, and when
+/// both a product match and an `openfda`-only match exist, the product match wins.
+fn product_preferred() -> Check {
+    let (env, stub) = product_preferred_stub()?;
     let get_ordinary = run(
         &env,
         &[
@@ -363,7 +358,6 @@ fn product_preferred() -> Check {
         0,
     )?;
     let requests = stub.finish()?;
-
     if get_ordinary.pointer("/result/identity/id") != Some(&json!("NDA099001"))
         || search_ordinary.pointer("/result/items/0/id") != Some(&json!("NDA099001"))
     {
@@ -387,10 +381,7 @@ fn product_preferred() -> Check {
     Ok(())
 }
 
-/// A generic name with many applications whose `products.*.exact` matches nothing (like
-/// metformin -> METFORMIN HYDROCHLORIDE) keeps all 15 `products.*` word matches and never
-/// stops early on a smaller `openfda.generic_name.exact` subset.
-fn generic_unchanged() -> Check {
+fn generic_stub() -> Result<(Environment, Stub), String> {
     let glucophage = product_row(
         "NDA020357",
         "GLUCOPHAGE",
@@ -403,15 +394,14 @@ fn generic_unchanged() -> Check {
             &format!("ANDA075{idx:03}"),
             "METFORMIN HYDROCHLORIDE",
             "METFORMIN HYDROCHLORIDE",
-            &format!("200201{:02}", idx),
+            &format!("200201{idx:02}"),
         ));
     }
     let small_openfda = vec![
         openfda_only_row("ANDA075001", "METFORMIN", "METFORMIN", "20020101"),
         openfda_only_row("ANDA075002", "METFORMIN", "METFORMIN", "20020102"),
     ];
-
-    let (env, stub) = stub_multi(move |request| {
+    stub_multi(move |request| {
         let line = request_line(request);
         if line.contains("/v1/query") {
             return (200, json!({"total": 0, "hits": []}).to_string());
@@ -431,8 +421,14 @@ fn generic_unchanged() -> Check {
             }
         }
         (404, NOT_FOUND.to_owned())
-    })?;
+    })
+}
 
+/// A generic name with many applications whose `products.*.exact` matches nothing (like
+/// metformin -> METFORMIN HYDROCHLORIDE) keeps all 15 `products.*` word matches and never
+/// stops early on a smaller `openfda.generic_name.exact` subset.
+fn generic_unchanged() -> Check {
+    let (env, stub) = generic_stub()?;
     let search = run(
         &env,
         &[
@@ -458,7 +454,6 @@ fn generic_unchanged() -> Check {
         0,
     )?;
     let requests = stub.finish()?;
-
     if search.pointer("/page/total") != Some(&json!(15)) {
         return Err(format!("generic search total changed from 15: {search}"));
     }
@@ -480,22 +475,7 @@ fn generic_unchanged() -> Check {
 
 /// `get drug Khondaya markets --source drugsfda` finds the newly approved US record.
 fn markets_no_products() -> Check {
-    let row = khondaya_row();
-    let (env, stub) = stub_multi(move |request| {
-        let line = request_line(request);
-        if line.contains("/v1/query") {
-            return (200, json!({"total": 0, "hits": []}).to_string());
-        }
-        if line.contains("/drug/drugsfda.json") {
-            if line.contains("application_number%3A%22BLA761479%22")
-                || (line.contains("openfda.brand_name") && line.contains("Khondaya"))
-            {
-                return (200, page_json(line, std::slice::from_ref(&row), 1));
-            }
-        }
-        (404, NOT_FOUND.to_owned())
-    })?;
-
+    let (env, stub) = khondaya_stub()?;
     let reply = run(
         &env,
         &["get", "drug", "Khondaya", "markets", "--source", "drugsfda"],
@@ -517,9 +497,7 @@ fn markets_no_products() -> Check {
     Ok(())
 }
 
-/// When Drugs@FDA still finds nothing in `products.*` or `openfda.*`, and an openFDA label
-/// for the name states an application number, `next` offers that application number.
-fn label_application_next() -> Check {
+fn unindexed_label_stub() -> Result<(Environment, Stub), String> {
     let label = json!({
         "id": "11111111-1111-1111-1111-111111111111",
         "set_id": "22222222-2222-2222-2222-222222222222",
@@ -533,7 +511,7 @@ fn label_application_next() -> Check {
             "is_original_packager": [true]
         }
     });
-    let (env, stub) = stub_multi(move |request| {
+    stub_multi(move |request| {
         let line = request_line(request);
         if line.contains("/v1/query") {
             return (200, json!({"total": 0, "hits": []}).to_string());
@@ -555,8 +533,13 @@ fn label_application_next() -> Check {
             );
         }
         (404, NOT_FOUND.to_owned())
-    })?;
+    })
+}
 
+/// When Drugs@FDA still finds nothing in `products.*` or `openfda.*`, and an openFDA label
+/// for the name states an application number, `next` offers that application number.
+fn label_application_next() -> Check {
+    let (env, stub) = unindexed_label_stub()?;
     let get = run(
         &env,
         &[
@@ -585,7 +568,6 @@ fn label_application_next() -> Check {
             "absent approvals lookup did not offer label application number BLA761888 in next: {get}"
         ));
     }
-
     let search = run(
         &env,
         &["search", "drug", "UnindexedBrand", "--source", "drugsfda"],
@@ -601,7 +583,6 @@ fn label_application_next() -> Check {
             "empty Drugs@FDA search did not offer label application number BLA761888 in next: {search}"
         ));
     }
-
     let markets = run(
         &env,
         &[

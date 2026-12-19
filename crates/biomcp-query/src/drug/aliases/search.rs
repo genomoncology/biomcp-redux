@@ -71,25 +71,36 @@ pub(crate) fn search(cx: &Ctx<'_>, query: &DrugSearch) -> Outcome {
     }
     let unfinished = retries_unfinished(&mut evidence, query.source(), &unanswered);
     evidence.append(&mut out, query.source());
-    if evidence.lookup_failed() {
-        status::search(&mut out);
-        recovery(&mut out, Request::SearchDrug(query.clone()));
-    } else if let Some(stated) = stated {
-        if query.source() == DrugSource::Drugsfda {
-            offer_label_applications(
-                &mut out,
-                input,
-                &evidence.label_applications,
-                |id| DrugGet::new(id.clone(), DrugSource::Drugsfda),
-                cx.fresh,
-            );
-        }
-        hint(&mut out, &stated, input, query.source(), cx.fresh);
-    }
+    finish_absent(cx.fresh, query, input, stated.as_ref(), &evidence, &mut out);
     if unfinished {
         retries_notice(&mut out, query.source(), input, &unanswered);
     }
     out
+}
+
+fn finish_absent(
+    fresh: bool,
+    query: &DrugSearch,
+    input: &Text,
+    stated: Option<&super::alias_lookup::Stated>,
+    evidence: &Evidence,
+    out: &mut Outcome,
+) {
+    if evidence.lookup_failed() {
+        status::search(out);
+        recovery(out, Request::SearchDrug(query.clone()));
+    } else if let Some(stated) = stated {
+        if query.source() == DrugSource::Drugsfda {
+            offer_label_applications(
+                out,
+                input,
+                &evidence.label_applications,
+                |id| DrugGet::new(id.clone(), DrugSource::Drugsfda),
+                fresh,
+            );
+        }
+        hint(out, stated, input, query.source(), fresh);
+    }
 }
 
 /// Whether the selected source left a retry under another source's name unanswered, as when

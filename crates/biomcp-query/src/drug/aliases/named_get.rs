@@ -254,26 +254,41 @@ fn get_named_parts(cx: &Ctx<'_>, queries: &[DrugGet]) -> Vec<Outcome> {
     }
     // A Usage reply discards source metadata, including the other-source hint and a source the
     // lookup could not use (1087).
+    absent_parts(
+        cx.fresh,
+        queries,
+        &out,
+        (lookup_failed, stated.as_ref(), generic.as_ref(), &evidence),
+    )
+}
+
+fn absent_parts(
+    fresh: bool,
+    queries: &[DrugGet],
+    out: &Outcome,
+    (lookup_failed, stated, generic, evidence): (bool, Option<&Stated>, Option<&Text>, &Evidence),
+) -> Vec<Outcome> {
     queries
         .iter()
         .map(|query| {
-            let mut part = fork(&out, DrugCard::into_reply(query.clone(), None));
+            let input = query.input();
+            let mut part = fork(out, DrugCard::into_reply(query.clone(), None));
             if lookup_failed {
                 status::item(&mut part, false, true, false);
                 recovery(&mut part, Request::GetDrug(query.clone()));
-            } else if let Some(stated) = &stated {
+            } else if let Some(stated) = stated {
                 if query.source() == DrugSource::OpenfdaLabel {
-                    label_fallback::offer_candidate(&mut part, input, generic.as_ref(), cx.fresh);
+                    label_fallback::offer_candidate(&mut part, input, generic, fresh);
                 } else if query.source() == DrugSource::Drugsfda {
                     offer_label_applications(
                         &mut part,
                         input,
                         &evidence.label_applications,
                         |id| query.with_native_id(id.clone()),
-                        cx.fresh,
+                        fresh,
                     );
                 }
-                hint(&mut part, stated, input, query.source(), cx.fresh);
+                hint(&mut part, stated, input, query.source(), fresh);
                 status::item(&mut part, false, false, false);
                 veterinary_label(&mut part, query, evidence.veterinary);
             }
