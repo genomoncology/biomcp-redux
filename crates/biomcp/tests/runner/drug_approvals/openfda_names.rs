@@ -278,7 +278,7 @@ fn no_products() -> Check {
     if search.pointer("/status") != Some(&json!("complete"))
         || search.pointer("/page/total") != Some(&json!(1))
         || search.pointer("/result/items/0/id") != Some(&json!("BLA761479"))
-        || search.pointer("/result/items/0/application/name") != Some(&json!("KHONDAYA"))
+        || search.pointer("/result/items/0/name") != Some(&json!("KHONDAYA"))
     {
         return Err(format!(
             "product-less Drugs@FDA search did not return BLA761479 with KHONDAYA: {search}"
