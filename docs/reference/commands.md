@@ -1432,7 +1432,7 @@ Arguments:
 
 Options:
       --applicant <applicant>
-          Case-insensitive sponsor_name prefix. Matches listed sponsors. A drug name narrows results.
+          Case-insensitive sponsor_name prefix; drug name narrows results.
 
       --format <format>
           Choose JSON or Markdown output; configuration can change the default.
@@ -1441,17 +1441,16 @@ Options:
           [possible values: json, md]
 
       --application-type <application_type>
-          Filter by application type. For example, nda,bla excludes generics (ANDA).
+          Application type (e.g. nda,bla excludes ANDA).
 
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
       --approved-from <approved_from>
-          Earliest original_approval (inclusive, YYYY, YYYY-MM or YYYY-MM-DD). Counts matches in range.
-          Without a name or applicant, lists every approval in range, newest first.
+          Earliest original_approval (inclusive YYYY[-MM[-DD]]). Without name/applicant, lists all in range, newest first.
 
       --approved-to <approved_to>
-          Latest original_approval. Inclusive (YYYY, YYYY-MM or YYYY-MM-DD).
+          Latest original_approval (inclusive YYYY[-MM[-DD]]).
 
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
@@ -1469,7 +1468,7 @@ Options:
           FDA presentation device. Ignores case.
 
       --exact-term[=<exact_term>]
-          Use only typed text. Name widening applies to labels, Drugs@FDA, FDA recalls and safety communications, and EMA.
+          Use typed text only (no drug-name widening).
 
           [default: false]
           [possible values: true, false]
@@ -1514,10 +1513,10 @@ Options:
           Rows to skip. Purple Book applies this only to presentation rows.
 
       --prequalified-from <prequalified_from>
-          First WHO prequalification date. Inclusive (YYYY, YYYY-MM or YYYY-MM-DD).
+          First WHO prequalification date (inclusive YYYY[-MM[-DD]]).
 
       --prequalified-to <prequalified_to>
-          Last WHO prequalification date. Inclusive (YYYY, YYYY-MM or YYYY-MM-DD).
+          Last WHO prequalification date (inclusive YYYY[-MM[-DD]]).
 
       --presentations[=<presentations>]
           Return presentation rows, as do --strength and --device.
@@ -1529,8 +1528,7 @@ Options:
           Recall reason phrase.
 
       --sort <sort>
-          Drugs@FDA order. newest uses the latest submission status date, including supplements.
-          original-approval uses original_approval. Recent first, then application number, with undated last. Default: FDA order.
+          Drugs@FDA order: newest (latest submission date, incl. supplements) or original-approval. Recent first, undated last. Default: FDA order.
 
       --source <source>
           Drug source. An empty name search may retry names from other sources.
@@ -1551,15 +1549,14 @@ Listed choices accept any letter case; replies use their listed spelling.
 Options apply to every listed source unless noted.
 Paging: --limit and --offset.
 
-- `--applicant`: Case-insensitive sponsor_name prefix. Matches listed sponsors. A drug name narrows results. Value form: string; example: 'ALNYLAM PHARMS INC'; only with --source drugsfda.
-- `--application-type`: Filter by application type. For example, nda,bla excludes generics (ANDA). Value form: repeatable values (repeat the flag); example: 'nda,bla'; only with --source openfda-label or drugsfda.
-- `--approved-from`: Earliest original_approval (inclusive, YYYY, YYYY-MM or YYYY-MM-DD). Counts matches in range.
-Without a name or applicant, lists every approval in range, newest first. Value form: string; example: 2026-11-23; only with --source drugsfda.
-- `--approved-to`: Latest original_approval. Inclusive (YYYY, YYYY-MM or YYYY-MM-DD). Value form: string; example: 2026-11-24; only with --source drugsfda.
+- `--applicant`: Case-insensitive sponsor_name prefix; drug name narrows results. Value form: string; example: 'ALNYLAM PHARMS INC'; only with --source drugsfda.
+- `--application-type`: Application type (e.g. nda,bla excludes ANDA). Value form: repeatable values (repeat the flag); example: 'nda,bla'; only with --source openfda-label or drugsfda.
+- `--approved-from`: Earliest original_approval (inclusive YYYY[-MM[-DD]]). Without name/applicant, lists all in range, newest first. Value form: string; example: 2026-11-23; only with --source drugsfda.
+- `--approved-to`: Latest original_approval (inclusive YYYY[-MM[-DD]]). Value form: string; example: 2026-11-24; only with --source drugsfda.
 - `--classification`: FDA recall classification. Value form: string; example: 'Class II'; only with --source fda-drug-recall.
 - `--company`: CRL sponsor company phrase. Value form: string; example: Genzyme; only with --source fda-crl.
 - `--device`: FDA presentation device. Ignores case. Value form: string; example: Autoinjector; only with --source purple-book.
-- `--exact-term`: Use only typed text. Name widening applies to labels, Drugs@FDA, FDA recalls and safety communications, and EMA. Value form: boolean; example: --exact-term.
+- `--exact-term`: Use typed text only (no drug-name widening). Value form: boolean; example: --exact-term.
 - `--firm`: Exact phrase in the published recall firm name. Value form: string; example: Apotex; only with --source fda-drug-recall.
 - `--indication`: Exact Indications and Usage wording. No disease synonyms. Drug names narrow results. Value form: string; example: melanoma; only with --source openfda-label.
 - `--initiated-from`: Earliest recall initiation day, inclusive (YYYY-MM-DD). Value form: string; example: 2024-01-01; only with --source fda-drug-recall.
@@ -1569,8 +1566,8 @@ Without a name or applicant, lists every approval in range, newest first. Value 
 - `--name-selector`: ChEMBL name to match. Default: preferred name. Value form: string; example: preferred; only with --source chembl.
 - `--name-snapshot`: Reuse the first page’s name token with unchanged filters. Value form: string; example: <name-snapshot> (syntax; replace the placeholder with your retained value).
 - `--offset`: Rows to skip. Purple Book applies this only to presentation rows. Value form: integer; example: --offset 1.
-- `--prequalified-from`: First WHO prequalification date. Inclusive (YYYY, YYYY-MM or YYYY-MM-DD). Value form: string; example: 2020; only with --source who-pq.
-- `--prequalified-to`: Last WHO prequalification date. Inclusive (YYYY, YYYY-MM or YYYY-MM-DD). Value form: string; example: --prequalified-to 2020; only with --source who-pq.
+- `--prequalified-from`: First WHO prequalification date (inclusive YYYY[-MM[-DD]]). Value form: string; example: 2020; only with --source who-pq.
+- `--prequalified-to`: Last WHO prequalification date (inclusive YYYY[-MM[-DD]]). Value form: string; example: --prequalified-to 2020; only with --source who-pq.
 - `--presentations`: Return presentation rows, as do --strength and --device. Value form: boolean; example: --presentations; only with --source purple-book.
 - `query`: Drug name or text. FDA signals match report text. FDA withdrawals match indications or dates (YYYY, YYYY-MM or YYYY-MM-DD).
 Optional for safety communications or with recall, WHO, label, applicant or approval date filters.
@@ -1581,8 +1578,7 @@ Zero matches does not establish that FDA issued no communication about this drug
 FDA index: https://www.fda.gov/drugs/drug-safety-and-availability/drug-safety-communications
 Form: search drug QUERY; not --query.
 - `--reason`: Recall reason phrase. Value form: string; example: 'Lack of Sterility Assurance'; only with --source fda-drug-recall.
-- `--sort`: Drugs@FDA order. newest uses the latest submission status date, including supplements.
-original-approval uses original_approval. Recent first, then application number, with undated last. Default: FDA order. Value form: string; example: newest; only with --source drugsfda.
+- `--sort`: Drugs@FDA order: newest (latest submission date, incl. supplements) or original-approval. Recent first, undated last. Default: FDA order. Value form: string; example: newest; only with --source drugsfda.
 - `--source`: Drug source. An empty name search may retry names from other sources. Value form: string; example: ema.
 - `--status`: Exact recall status. Value form: string; example: Ongoing; only with --source fda-drug-recall.
 - `--strength`: FDA presentation strength. Ignores case and spaces. Value form: string; example: 50MG/ML; only with --source purple-book.

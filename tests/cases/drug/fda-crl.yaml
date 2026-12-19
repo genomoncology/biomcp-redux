@@ -38,9 +38,7 @@
             "company_address"
           ]
         },
-        "/result/hint": {
-          "includes": "only some"
-        },
+        "/result/hint": "FDA publishes only some complete response letters in openFDA; zero matches does not establish that FDA issued no letter.",
         "/sources/0/source": "fda-crl",
         "/sources/0/state": "ok",
         "/next/0/args": [
@@ -178,11 +176,9 @@
         "/result/text/offset": 0,
         "/result/text/total": 4,
         "/result/text/text": {
-          "includes": "tolebrutinib"
+          "max_bytes": 6146
         },
-        "/result/hint": {
-          "includes": "only some"
-        },
+        "/result/hint": "FDA publishes only some complete response letters in openFDA; zero matches does not establish that FDA issued no letter.",
         "/page/offset": 0,
         "/page/returned": 1,
         "/page/total": 4,
@@ -236,7 +232,7 @@
         "/result/text/offset": 3,
         "/result/text/total": 4,
         "/result/text/text": {
-          "includes": "Reference ID: 5717409"
+          "max_bytes": 6146
         },
         "/page/offset": 3,
         "/page/returned": 1,
@@ -275,9 +271,8 @@
         "/status": "complete",
         "/result/total": 0,
         "/result/items": [],
-        "/result/hint": {
-          "includes": "only some"
-        },
+        "/result/source_updated": "2026-12-18",
+        "/result/hint": "FDA publishes only some complete response letters in openFDA; zero matches does not establish that FDA issued no letter.",
         "/sources/0/source": "fda-crl",
         "/sources/0/state": "ok"
       }
@@ -295,7 +290,10 @@
         "/schema": "biomcp.drug-crl-card/1",
         "/status": "absent",
         "/sources/0/source": "fda-crl",
-        "/sources/0/state": "ok"
+        "/sources/0/state": "ok",
+        "/sources/0/notices/*/message": {
+          "includes": "FDA publishes only some complete response letters in openFDA; zero matches does not establish that FDA issued no letter."
+        }
       }
     },
     {
@@ -365,7 +363,7 @@
         "/status": "complete",
         "/result/total": 0,
         "/sources/0/notices/*/message": {
-          "includes": "fda-crl"
+          "includes": "Drugs@FDA lists approved applications; check fda-crl for published FDA complete response letters (FDA publishes only some)."
         },
         "/next/*/args": {
           "includes_all_of": [

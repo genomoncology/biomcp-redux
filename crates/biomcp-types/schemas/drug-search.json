@@ -92,11 +92,11 @@
           "type": "null"
         }
       ],
-      "description": "Case-insensitive sponsor_name prefix. Matches listed sponsors. A drug name narrows results.",
+      "description": "Case-insensitive sponsor_name prefix; drug name narrows results.",
       "x-required-component": "drugsfda"
     },
     "application_type": {
-      "description": "Filter by application type. For example, nda,bla excludes; help search drug\nFilter by application type. For example, nda,bla excludes generics (ANDA).",
+      "description": "Application type (e.g. nda,bla excludes ANDA); help search drug\nApplication type (e.g. nda,bla excludes ANDA).",
       "items": {
         "$ref": "#/$defs/LabelApplicationType"
       },
@@ -116,7 +116,7 @@
           "type": "null"
         }
       ],
-      "description": "Earliest original_approval (inclusive, YYYY, YYYY-MM or YYYY-MM-DD). Counts matches in range.\nWithout a name or applicant, lists every approval in range, newest first.",
+      "description": "Earliest original_approval (inclusive YYYY[-MM[-DD]]). Without name/applicant, lists all in range, newest first.",
       "x-required-component": "drugsfda"
     },
     "approved_to": {
@@ -128,7 +128,7 @@
           "type": "null"
         }
       ],
-      "description": "Latest original_approval. Inclusive (YYYY, YYYY-MM or YYYY-MM-DD).",
+      "description": "Latest original_approval (inclusive YYYY[-MM[-DD]]).",
       "x-required-component": "drugsfda"
     },
     "classification": {
@@ -168,7 +168,7 @@
       "x-required-component": "purple-book"
     },
     "exact_term": {
-      "description": "Use only typed text. Name widening applies to labels, Drugs@FDA, FDA recalls and safety communications, and EMA.",
+      "description": "Use typed text only (no drug-name widening).",
       "type": "boolean"
     },
     "firm": {
@@ -257,7 +257,7 @@
           "type": "null"
         }
       ],
-      "description": "First WHO prequalification date. Inclusive (YYYY, YYYY-MM or YYYY-MM-DD).",
+      "description": "First WHO prequalification date (inclusive YYYY[-MM[-DD]]).",
       "x-required-component": "who-pq"
     },
     "prequalified_to": {
@@ -269,7 +269,7 @@
           "type": "null"
         }
       ],
-      "description": "Last WHO prequalification date. Inclusive (YYYY, YYYY-MM or YYYY-MM-DD).",
+      "description": "Last WHO prequalification date (inclusive YYYY[-MM[-DD]]).",
       "x-required-component": "who-pq"
     },
     "presentations": {
@@ -303,7 +303,7 @@
           "type": "null"
         }
       ],
-      "description": "Drugs@FDA order. newest uses the latest submission status; help search drug\nDrugs@FDA order. newest uses the latest submission status date, including supplements.\noriginal-approval uses original_approval. Recent first, then application number, with undated last. Default: FDA order.",
+      "description": "Drugs@FDA order: newest (latest submission date, incl; help search drug\nDrugs@FDA order: newest (latest submission date, incl. supplements) or original-approval. Recent first, undated last. Default: FDA order.",
       "x-required-component": "drugsfda"
     },
     "source": {

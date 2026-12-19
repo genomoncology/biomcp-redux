@@ -25,14 +25,14 @@ biomcp search drug [OPTIONS] [query]
 
 | Argument | Type | Required | Limits | Choices | Description |
 | --- | --- | --- | --- | --- | --- |
-| `--applicant` | string | no |  |  | Case-insensitive sponsor_name prefix. Matches listed sponsors. A drug name narrows results. Value form: string; example: 'ALNYLAM PHARMS INC'; only with --source drugsfda. |
-| `--application-type` | array | no |  | `nda`, `anda`, `bla` | Filter by application type. For example, nda,bla excludes generics (ANDA). Value form: repeatable values (repeat the flag); example: 'nda,bla'; only with --source openfda-label or drugsfda. |
-| `--approved-from` | string | no |  |  | Earliest original_approval (inclusive, YYYY, YYYY-MM or YYYY-MM-DD). Counts matches in range.<br />Without a name or applicant, lists every approval in range, newest first. Value form: string; example: 2026-11-23; only with --source drugsfda. |
-| `--approved-to` | string | no |  |  | Latest original_approval. Inclusive (YYYY, YYYY-MM or YYYY-MM-DD). Value form: string; example: 2026-11-24; only with --source drugsfda. |
+| `--applicant` | string | no |  |  | Case-insensitive sponsor_name prefix; drug name narrows results. Value form: string; example: 'ALNYLAM PHARMS INC'; only with --source drugsfda. |
+| `--application-type` | array | no |  | `nda`, `anda`, `bla` | Application type (e.g. nda,bla excludes ANDA). Value form: repeatable values (repeat the flag); example: 'nda,bla'; only with --source openfda-label or drugsfda. |
+| `--approved-from` | string | no |  |  | Earliest original_approval (inclusive YYYY[-MM[-DD]]). Without name/applicant, lists all in range, newest first. Value form: string; example: 2026-11-23; only with --source drugsfda. |
+| `--approved-to` | string | no |  |  | Latest original_approval (inclusive YYYY[-MM[-DD]]). Value form: string; example: 2026-11-24; only with --source drugsfda. |
 | `--classification` | string | no |  | `Class I`, `Class II`, `Class III` | FDA recall classification. Value form: string; example: 'Class II'; only with --source fda-drug-recall. |
 | `--company` | string | no |  |  | CRL sponsor company phrase. Value form: string; example: Genzyme; only with --source fda-crl. |
 | `--device` | string | no |  |  | FDA presentation device. Ignores case. Value form: string; example: Autoinjector; only with --source purple-book. |
-| `--exact-term` | boolean | no |  |  | Use only typed text. Name widening applies to labels, Drugs@FDA, FDA recalls and safety communications, and EMA. Value form: boolean; example: --exact-term. |
+| `--exact-term` | boolean | no |  |  | Use typed text only (no drug-name widening). Value form: boolean; example: --exact-term. |
 | `--firm` | string | no |  |  | Exact phrase in the published recall firm name. Value form: string; example: Apotex; only with --source fda-drug-recall. |
 | `--indication` | string | no |  |  | Exact Indications and Usage wording. No disease synonyms. Drug names narrow results. Value form: string; example: melanoma; only with --source openfda-label. |
 | `--initiated-from` | string | no |  |  | Earliest recall initiation day, inclusive (YYYY-MM-DD). Value form: string; example: 2024-01-01; only with --source fda-drug-recall. |
@@ -42,11 +42,11 @@ biomcp search drug [OPTIONS] [query]
 | `--name-selector` | string | no |  | `preferred`, `synonym` | ChEMBL name to match. Default: preferred name. Value form: string; example: preferred; only with --source chembl. |
 | `--name-snapshot` | string | no |  |  | Reuse the first page’s name token with unchanged filters. Value form: string; example: &lt;name-snapshot&gt; (syntax; replace the placeholder with your retained value). |
 | `--offset` | integer | no | min 0 |  | Rows to skip. Purple Book applies this only to presentation rows. Value form: integer; example: --offset 1. |
-| `--prequalified-from` | string | no |  |  | First WHO prequalification date. Inclusive (YYYY, YYYY-MM or YYYY-MM-DD). Value form: string; example: 2020; only with --source who-pq. |
-| `--prequalified-to` | string | no |  |  | Last WHO prequalification date. Inclusive (YYYY, YYYY-MM or YYYY-MM-DD). Value form: string; example: --prequalified-to 2020; only with --source who-pq. |
+| `--prequalified-from` | string | no |  |  | First WHO prequalification date (inclusive YYYY[-MM[-DD]]). Value form: string; example: 2020; only with --source who-pq. |
+| `--prequalified-to` | string | no |  |  | Last WHO prequalification date (inclusive YYYY[-MM[-DD]]). Value form: string; example: --prequalified-to 2020; only with --source who-pq. |
 | `--presentations` | boolean | no |  |  | Return presentation rows, as do --strength and --device. Value form: boolean; example: --presentations; only with --source purple-book. |
 | `--reason` | string | no |  |  | Recall reason phrase. Value form: string; example: 'Lack of Sterility Assurance'; only with --source fda-drug-recall. |
-| `--sort` | string | no |  | `newest`, `original-approval` | Drugs@FDA order. newest uses the latest submission status date, including supplements.<br />original-approval uses original_approval. Recent first, then application number, with undated last. Default: FDA order. Value form: string; example: newest; only with --source drugsfda. |
+| `--sort` | string | no |  | `newest`, `original-approval` | Drugs@FDA order: newest (latest submission date, incl. supplements) or original-approval. Recent first, undated last. Default: FDA order. Value form: string; example: newest; only with --source drugsfda. |
 | `--source` | string | no |  | `who-pq`, `fda-drug-recall`, `fda-crl`, `mychem`, `chembl`, `opentargets`, `civic`, `openfda-label`, `drugsfda`, `ema`, `ddinter`, `who-eml`, `fda-dsc`, `fda-safety-signals`, `fda-withdrawn-approvals`, `purple-book` | Drug source. An empty name search may retry names from other sources. Value form: string; example: ema. |
 | `--status` | string | no |  |  | Exact recall status. Value form: string; example: Ongoing; only with --source fda-drug-recall. |
 | `--strength` | string | no |  |  | FDA presentation strength. Ignores case and spaces. Value form: string; example: 50MG/ML; only with --source purple-book. |

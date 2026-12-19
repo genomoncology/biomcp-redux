@@ -3525,13 +3525,13 @@
       "arguments": [
         {
           "name": "--applicant",
-          "description": "Case-insensitive sponsor_name prefix. Matches listed sponsors. A drug name narrows results. Value form: string; example: 'ALNYLAM PHARMS INC'; only with --source drugsfda.",
+          "description": "Case-insensitive sponsor_name prefix; drug name narrows results. Value form: string; example: 'ALNYLAM PHARMS INC'; only with --source drugsfda.",
           "value_type": "string",
           "required": false
         },
         {
           "name": "--application-type",
-          "description": "Filter by application type. For example, nda,bla excludes generics (ANDA). Value form: repeatable values (repeat the flag); example: 'nda,bla'; only with --source openfda-label or drugsfda.",
+          "description": "Application type (e.g. nda,bla excludes ANDA). Value form: repeatable values (repeat the flag); example: 'nda,bla'; only with --source openfda-label or drugsfda.",
           "value_type": "array",
           "required": false,
           "choices": [
@@ -3542,13 +3542,13 @@
         },
         {
           "name": "--approved-from",
-          "description": "Earliest original_approval (inclusive, YYYY, YYYY-MM or YYYY-MM-DD). Counts matches in range.\nWithout a name or applicant, lists every approval in range, newest first. Value form: string; example: 2026-11-23; only with --source drugsfda.",
+          "description": "Earliest original_approval (inclusive YYYY[-MM[-DD]]). Without name/applicant, lists all in range, newest first. Value form: string; example: 2026-11-23; only with --source drugsfda.",
           "value_type": "string",
           "required": false
         },
         {
           "name": "--approved-to",
-          "description": "Latest original_approval. Inclusive (YYYY, YYYY-MM or YYYY-MM-DD). Value form: string; example: 2026-11-24; only with --source drugsfda.",
+          "description": "Latest original_approval (inclusive YYYY[-MM[-DD]]). Value form: string; example: 2026-11-24; only with --source drugsfda.",
           "value_type": "string",
           "required": false
         },
@@ -3578,7 +3578,7 @@
         {
           "name": "--exact-term",
           "default": "false",
-          "description": "Use only typed text. Name widening applies to labels, Drugs@FDA, FDA recalls and safety communications, and EMA. Value form: boolean; example: --exact-term.",
+          "description": "Use typed text only (no drug-name widening). Value form: boolean; example: --exact-term.",
           "value_type": "boolean",
           "required": false
         },
@@ -3647,13 +3647,13 @@
         },
         {
           "name": "--prequalified-from",
-          "description": "First WHO prequalification date. Inclusive (YYYY, YYYY-MM or YYYY-MM-DD). Value form: string; example: 2020; only with --source who-pq.",
+          "description": "First WHO prequalification date (inclusive YYYY[-MM[-DD]]). Value form: string; example: 2020; only with --source who-pq.",
           "value_type": "string",
           "required": false
         },
         {
           "name": "--prequalified-to",
-          "description": "Last WHO prequalification date. Inclusive (YYYY, YYYY-MM or YYYY-MM-DD). Value form: string; example: --prequalified-to 2020; only with --source who-pq.",
+          "description": "Last WHO prequalification date (inclusive YYYY[-MM[-DD]]). Value form: string; example: --prequalified-to 2020; only with --source who-pq.",
           "value_type": "string",
           "required": false
         },
@@ -3679,7 +3679,7 @@
         },
         {
           "name": "--sort",
-          "description": "Drugs@FDA order. newest uses the latest submission status date, including supplements.\noriginal-approval uses original_approval. Recent first, then application number, with undated last. Default: FDA order. Value form: string; example: newest; only with --source drugsfda.",
+          "description": "Drugs@FDA order: newest (latest submission date, incl. supplements) or original-approval. Recent first, undated last. Default: FDA order. Value form: string; example: newest; only with --source drugsfda.",
           "value_type": "string",
           "required": false,
           "choices": [

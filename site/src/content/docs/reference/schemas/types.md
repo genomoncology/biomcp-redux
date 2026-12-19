@@ -2688,14 +2688,14 @@ Search one drug source. Recalls take a name or firm, classification, status, rea
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `applicant` | [Reply_Text](#reply_text) or null | Case-insensitive sponsor_name prefix. Matches listed sponsors. A drug name narrows results. Optional. |
-| `application_type` | list of [Reply_LabelApplicationType](#reply_labelapplicationtype) | Filter by application type. For example, nda,bla excludes generics (ANDA). Optional. |
-| `approved_from` | [Reply_PartialDate](#reply_partialdate) or null | Earliest original_approval (inclusive, YYYY, YYYY-MM or YYYY-MM-DD). Counts matches in range.<br />Without a name or applicant, lists every approval in range, newest first. Optional. |
-| `approved_to` | [Reply_PartialDate](#reply_partialdate) or null | Latest original_approval. Inclusive (YYYY, YYYY-MM or YYYY-MM-DD). Optional. |
+| `applicant` | [Reply_Text](#reply_text) or null | Case-insensitive sponsor_name prefix; drug name narrows results. Optional. |
+| `application_type` | list of [Reply_LabelApplicationType](#reply_labelapplicationtype) | Application type (e.g. nda,bla excludes ANDA). Optional. |
+| `approved_from` | [Reply_PartialDate](#reply_partialdate) or null | Earliest original_approval (inclusive YYYY[-MM[-DD]]). Without name/applicant, lists all in range, newest first. Optional. |
+| `approved_to` | [Reply_PartialDate](#reply_partialdate) or null | Latest original_approval (inclusive YYYY[-MM[-DD]]). Optional. |
 | `classification` | [Reply_DrugRecallClassification](#reply_drugrecallclassification) or null | FDA recall classification. Optional. |
 | `company` | [Reply_Text](#reply_text) or null | CRL sponsor company phrase. Optional. |
 | `device` | [Reply_Text](#reply_text) or null | FDA presentation device. Ignores case. Optional. |
-| `exact_term` | boolean | Use only typed text. Name widening applies to labels, Drugs@FDA, FDA recalls and safety communications, and EMA. Optional. |
+| `exact_term` | boolean | Use typed text only (no drug-name widening). Optional. |
 | `firm` | [Reply_Text](#reply_text) or null | Exact phrase in the published recall firm name. Optional. |
 | `indication` | [Reply_Text](#reply_text) | Exact Indications and Usage wording. No disease synonyms. Drug names narrow results. Optional. |
 | `initiated_from` | [Reply_PartialDate](#reply_partialdate) or null | Earliest recall initiation day, inclusive (YYYY-MM-DD). Optional. |
@@ -2705,12 +2705,12 @@ Search one drug source. Recalls take a name or firm, classification, status, rea
 | `name_selector` | [Reply_DrugNameSelector](#reply_drugnameselector) | ChEMBL name to match. Default: preferred name. Optional. |
 | `name_snapshot` | [Reply_Text](#reply_text) or null | Reuse the first page’s name token with unchanged filters. Optional. |
 | `offset` | integer (uint32) | Rows to skip. Purple Book applies this only to presentation rows. Optional. |
-| `prequalified_from` | [Reply_PartialDate](#reply_partialdate) or null | First WHO prequalification date. Inclusive (YYYY, YYYY-MM or YYYY-MM-DD). Optional. |
-| `prequalified_to` | [Reply_PartialDate](#reply_partialdate) or null | Last WHO prequalification date. Inclusive (YYYY, YYYY-MM or YYYY-MM-DD). Optional. |
+| `prequalified_from` | [Reply_PartialDate](#reply_partialdate) or null | First WHO prequalification date (inclusive YYYY[-MM[-DD]]). Optional. |
+| `prequalified_to` | [Reply_PartialDate](#reply_partialdate) or null | Last WHO prequalification date (inclusive YYYY[-MM[-DD]]). Optional. |
 | `presentations` | boolean | Return presentation rows, as do --strength and --device. Optional. |
 | `query` | [Reply_Text](#reply_text) | Drug name or text. FDA signals match report text. FDA withdrawals match indications or dates (YYYY, YYYY-MM or YYYY-MM-DD).<br />Optional for safety communications or with recall, WHO, label, applicant or approval date filters.<br />Labels and Drugs@FDA try exact names, then words. Labels also search label text.<br />Recall aliases keep display names.<br />Safety communications match titles, linked names and text.<br />Zero matches does not establish that FDA issued no communication about this drug.<br />FDA index: https://www.fda.gov/drugs/drug-safety-and-availability/drug-safety-communications Optional. |
 | `reason` | [Reply_Text](#reply_text) or null | Recall reason phrase. Optional. |
-| `sort` | [Reply_DrugFdaSort](#reply_drugfdasort) or null | Drugs@FDA order. newest uses the latest submission status date, including supplements.<br />original-approval uses original_approval. Recent first, then application number, with undated last. Default: FDA order. Optional. |
+| `sort` | [Reply_DrugFdaSort](#reply_drugfdasort) or null | Drugs@FDA order: newest (latest submission date, incl. supplements) or original-approval. Recent first, undated last. Default: FDA order. Optional. |
 | `source` | [Reply_DrugSource](#reply_drugsource) | Drug source. An empty name search may retry names from other sources. Optional. |
 | `status` | [Reply_Text](#reply_text) or null | Literal recall status. Optional. |
 | `strength` | [Reply_Text](#reply_text) or null | FDA presentation strength. Ignores case and spaces. Optional. |
