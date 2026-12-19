@@ -4540,6 +4540,7 @@ Read source protein cards; a symbol returns candidates without choosing a protei
 | `input` | list of [Reply_ProteinInput](#reply_proteininput) | Source accessions or gene symbols, preserving caller order. |
 | `section` | list of [Reply_ProteinSection](#reply_proteinsection) | Select native sections or all bounded first pages; function keeps one whole text record. Optional. |
 | `section_limit` | integer (uint32) | First-page row limit; function keeps one whole native text record and does not page its paragraphs. Optional. |
+| `section_offset` | integer (uint32) | Zero-based row offset when paging one protein's `chembl` mechanisms. Optional. |
 
 ### Reply_ProteinHeader
 
@@ -4619,7 +4620,7 @@ Named protein sections; all expands to bounded first pages.
 | `isoforms` | Native alternative products. |
 | `complexes` | Exact human Complex Portal complex headers. |
 | `interactions` | STRING partners with combined scores of 0.4 or higher. |
-| `chembl` | ChEMBL single-protein target with its assay and activity totals. |
+| `chembl` | ChEMBL human single-protein target with assay and activity totals and curated drug mechanisms. |
 | `structures` | Native structure cross-reference links. |
 | `function` | One whole native function text record with all source paragraphs. |
 | `sequence` | Direct exact-identity sequence and audit metadata. |

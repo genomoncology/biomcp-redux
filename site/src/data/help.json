@@ -1375,7 +1375,7 @@
         "get",
         "protein"
       ],
-      "description": "Get protein details and source annotations. Sources: chembl, complex-portal, hgnc, interpro, string-db, uniprot.\nListed choices accept any letter case; replies use their listed spelling.\nOptions apply to every listed source unless noted.\nPaging: --limit; --section-limit is the same option.",
+      "description": "Get protein details and source annotations. Sources: chembl, complex-portal, hgnc, interpro, string-db, uniprot.\nListed choices accept any letter case; replies use their listed spelling.\nOptions apply to every listed source unless noted.\nPaging: --limit and --offset; --section-limit and --section-offset are the same options.",
       "reply_schemas": [
         "biomcp.protein-card/14",
         "biomcp.protein-function/5"
@@ -1416,6 +1416,14 @@
           "required": false,
           "minimum": 1,
           "maximum": 25
+        },
+        {
+          "name": "--section-offset",
+          "default": "0",
+          "description": "Zero-based row offset when paging one protein's `chembl` mechanisms. Value form: integer; example: --section-offset 2.",
+          "value_type": "integer",
+          "required": false,
+          "minimum": 0
         }
       ],
       "sections": [
@@ -1441,7 +1449,7 @@
         },
         {
           "word": "chembl",
-          "description": "ChEMBL single-protein target with its assay and activity totals."
+          "description": "ChEMBL human single-protein target with assay and activity totals and curated drug mechanisms."
         },
         {
           "word": "structures",

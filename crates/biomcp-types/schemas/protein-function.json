@@ -343,6 +343,13 @@
           "maximum": 25,
           "minimum": 1,
           "type": "integer"
+        },
+        "section_offset": {
+          "default": 0,
+          "description": "Zero-based row offset when paging one protein's `chembl` mechanisms.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
         }
       },
       "required": [
@@ -378,7 +385,7 @@
         " Native alternative products.",
         " Exact human Complex Portal complex headers.",
         " STRING partners with combined scores of 0.4 or higher.",
-        " ChEMBL single-protein target with its assay and activity totals.",
+        " ChEMBL human single-protein target with assay and activity totals and curated drug mechanisms.",
         " Native structure cross-reference links.",
         " One whole native function text record with all source paragraphs.",
         " Direct exact-identity sequence and audit metadata.",

@@ -1,6 +1,7 @@
 # 1592 — List the drugs ChEMBL says act on a protein
 
-Status: OPEN.
+Status: COMPLETE.
+Landed: 373d600da31a4abc710179a12b88606e6ed968c3
 
 ## Outcome
 
