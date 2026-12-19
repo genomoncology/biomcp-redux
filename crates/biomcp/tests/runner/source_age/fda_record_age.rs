@@ -340,10 +340,14 @@ fn has_notice(reply: &Value, needle: &str) -> bool {
 }
 
 fn safety_signal_status_date() -> Check {
-    // 1. Shipped seed tables carry FDA's "(as of ...)" column heading date.
+    safety_signal_shipped()?;
+    safety_signal_live()
+}
+
+fn safety_signal_shipped() -> Check {
     let env = Environment::new().map_err(|e| e.to_string())?;
     let offline = ["--offline".to_owned()];
-    let offline = command(
+    let reply = command(
         &env,
         &[
             "search",
@@ -358,17 +362,19 @@ fn safety_signal_status_date() -> Check {
         &offline,
         0,
     )?;
-    let info = offline
+    let info = reply
         .pointer("/result/items/0/additional_information")
         .and_then(Value::as_str)
         .unwrap_or_default();
     if !info.contains("as of September 4, 2026") {
         return Err(format!(
-            "shipped signal row omitted FDA status heading date: {offline}"
+            "shipped signal row omitted FDA status heading date: {reply}"
         ));
     }
+    Ok(())
+}
 
-    // 2. Live/stubbed FDA table carries heading "(as of ...)" even with &nbsp; or no space.
+fn safety_signal_live() -> Check {
     let index_html = concat!(
         "<a href=\"/drugs/fda-adverse-event-monitoring-system-aems/q3-2026-signals\">",
         "July - September 2026</a>",
@@ -426,14 +432,14 @@ fn safety_signal_status_date() -> Check {
 
 fn over_limit_next() -> Check {
     let env = Environment::new().map_err(|e| e.to_string())?;
-    over_limit_next_cli(&env)?;
-    over_limit_next_mcp(&env)
+    over_limit_next_cli_search(&env)?;
+    over_limit_next_cli_section_and_zero(&env)?;
+    over_limit_next_typed_mcp(&env)?;
+    over_limit_next_single_mcp(&env)
 }
 
-fn over_limit_next_cli(env: &Environment) -> Check {
+fn over_limit_next_cli_search(env: &Environment) -> Check {
     let offline = ["--offline".to_owned()];
-
-    // 1. CLI search --limit 100 (max 50) -> next offers same command with --limit 50.
     let pma = command(
         env,
         &[
@@ -465,7 +471,6 @@ fn over_limit_next_cli(env: &Environment) -> Check {
         return Err(format!("CLI over-limit did not offer clamped next: {pma}"));
     }
 
-    // 2. CLI inline --limit=100 -> next offers --limit 50.
     let inline = command(
         env,
         &["search", "drug", "aspirin", "--limit=100"].map(str::to_owned),
@@ -479,8 +484,11 @@ fn over_limit_next_cli(env: &Environment) -> Check {
             "CLI inline --limit=100 did not offer clamped next: {inline}"
         ));
     }
+    Ok(())
+}
 
-    // 3. CLI --section-limit 250 (max 200) -> next offers --limit 200.
+fn over_limit_next_cli_section_and_zero(env: &Environment) -> Check {
+    let offline = ["--offline".to_owned()];
     let section = command(
         env,
         &[
@@ -514,7 +522,6 @@ fn over_limit_next_cli(env: &Environment) -> Check {
         ));
     }
 
-    // 4. CLI below minimum (--limit 0) keeps help, does not clamp to 50.
     let zero = command(
         env,
         &[
@@ -535,8 +542,7 @@ fn over_limit_next_cli(env: &Environment) -> Check {
     Ok(())
 }
 
-fn over_limit_next_mcp(env: &Environment) -> Check {
-    // 5. Typed MCP over-limit -> next offers the same typed tool call with limit: 50.
+fn over_limit_next_typed_mcp(env: &Environment) -> Check {
     let typed_replies = exchange_with_globals(
         env,
         &[
@@ -602,8 +608,10 @@ fn over_limit_next_mcp(env: &Environment) -> Check {
             "typed MCP over-limit with fields lost fields or limit: {typed_fields}"
         ));
     }
+    Ok(())
+}
 
-    // 6. Single-tool MCP (`biomcp`) over-limit -> next offers the clamped command.
+fn over_limit_next_single_mcp(env: &Environment) -> Check {
     let single_replies = exchange_with_globals(
         env,
         &[request(
