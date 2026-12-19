@@ -79,6 +79,7 @@ fn checked_requests_refuse_conflicts_and_bounds_before_io() -> Result<(), Box<dy
         "complexes",
         "structures",
         "function",
+        "diseases",
         "sequence",
         "all",
     ] {
