@@ -375,10 +375,6 @@ fn safety_signal_shipped() -> Check {
 }
 
 fn safety_signal_live() -> Check {
-    let index_html = concat!(
-        "<a href=\"/drugs/fda-adverse-event-monitoring-system-aems/q3-2026-signals\">",
-        "July - September 2026</a>",
-    );
     let table_html = concat!(
         "<table><thead><tr>",
         "<th>Product Name: Trade (Active Ingredient) or Product Class</th>",
@@ -390,21 +386,15 @@ fn safety_signal_live() -> Check {
         "<tr><td>BlankStatusMab</td><td>Empty status signal</td><td></td></tr>",
         "</tbody></table>",
     );
-    let stub = Stub::for_source("www.fda.gov", "text/html", move |request| {
-        let line = request.lines().next().unwrap_or_default();
-        if line.contains("q3-2026-signals") {
-            Ok(table_html.into())
-        } else {
-            Ok(index_html.into())
-        }
-    })?;
+    let stub = Stub::for_source("www.fda.gov", "text/html", move |_| Ok(table_html.into()))?;
     let live_env = env_for(&stub)?;
+    // Q1 2026 is in the shipped index, so this fetches the report page directly in one request.
     let live = run(
         &live_env,
         &[
             "search",
             "drug",
-            "Q3 2026",
+            "Q1 2026",
             "--source",
             "fda-safety-signals",
         ],
