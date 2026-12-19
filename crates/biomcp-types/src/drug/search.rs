@@ -204,61 +204,10 @@ impl TryFrom<SearchFields> for DrugSearch {
         if !(1..=50).contains(&fields.limit) {
             return Err(QueryInvalid::new(&["limit"]));
         }
-        if fields.indication.is_some()
-            && !matches!(source, DrugSource::OpenfdaLabel | DrugSource::Ema)
-        {
-            return Err(QueryInvalid::new(&["indication", "source"]));
-        }
-        if fields.mechanism_of_action.is_some() && source != DrugSource::OpenfdaLabel {
-            return Err(QueryInvalid::new(&["mechanism_of_action", "source"]));
-        }
-        if !fields.application_type.is_empty()
-            && !matches!(source, DrugSource::OpenfdaLabel | DrugSource::Drugsfda)
-        {
-            return Err(QueryInvalid::new(&["application_type", "source"]));
-        }
-        if fields.name_selector.is_some() && source != DrugSource::Chembl {
-            return Err(QueryInvalid::new(&["name_selector", "source"]));
-        }
-        if fields.applicant.is_some() && source != DrugSource::Drugsfda {
-            return Err(QueryInvalid::new(&["applicant", "source"]));
-        }
-        if fields.sort.is_some() && source != DrugSource::Drugsfda {
-            return Err(QueryInvalid::new(&["sort", "source"]));
-        }
+        validate_source_filters(&fields, source)?;
         validate_purple_book_selection(&fields, source)?;
         validate_approved(&fields, source)?;
-        let who_dates = fields.prequalified_from.is_some() || fields.prequalified_to.is_some();
-        if who_dates && source != DrugSource::WhoPq {
-            return Err(QueryInvalid::new(&[
-                "prequalified_from",
-                "prequalified_to",
-                "source",
-            ]));
-        }
-        if fields.therapeutic_area.is_some() && source != DrugSource::WhoPq {
-            return Err(QueryInvalid::new(&["therapeutic_area", "source"]));
-        }
-        let who_filters = who_dates || fields.therapeutic_area.is_some();
-        if source == DrugSource::WhoPq && fields.query.is_none() && !who_filters {
-            return Err(QueryInvalid::new(&[
-                "query",
-                "therapeutic_area",
-                "prequalified_from",
-                "prequalified_to",
-            ])
-            .with_message(crate::ErrorMessage::WhoSearchFilters));
-        }
-        if fields
-            .prequalified_from
-            .zip(fields.prequalified_to)
-            .is_some_and(|(a, b)| {
-                (a.year(), a.month().unwrap_or(1), a.day().unwrap_or(1))
-                    > (b.year(), b.month().unwrap_or(12), b.day().unwrap_or(31))
-            })
-        {
-            return Err(QueryInvalid::new(&["prequalified_from", "prequalified_to"]));
-        }
+        let who_filters = validate_who(&fields, source)?;
         super::recall::validate_search(
             source,
             fields.query.is_some()
@@ -284,6 +233,64 @@ impl TryFrom<SearchFields> for DrugSearch {
         validate_names(&query)?;
         Ok(query)
     }
+}
+fn validate_source_filters(fields: &SearchFields, source: DrugSource) -> Result<(), QueryInvalid> {
+    if fields.indication.is_some() && !matches!(source, DrugSource::OpenfdaLabel | DrugSource::Ema)
+    {
+        return Err(QueryInvalid::new(&["indication", "source"]));
+    }
+    if fields.mechanism_of_action.is_some() && source != DrugSource::OpenfdaLabel {
+        return Err(QueryInvalid::new(&["mechanism_of_action", "source"]));
+    }
+    if !fields.application_type.is_empty()
+        && !matches!(source, DrugSource::OpenfdaLabel | DrugSource::Drugsfda)
+    {
+        return Err(QueryInvalid::new(&["application_type", "source"]));
+    }
+    if fields.name_selector.is_some() && source != DrugSource::Chembl {
+        return Err(QueryInvalid::new(&["name_selector", "source"]));
+    }
+    if fields.applicant.is_some() && source != DrugSource::Drugsfda {
+        return Err(QueryInvalid::new(&["applicant", "source"]));
+    }
+    if fields.sort.is_some() && source != DrugSource::Drugsfda {
+        return Err(QueryInvalid::new(&["sort", "source"]));
+    }
+    Ok(())
+}
+fn validate_who(fields: &SearchFields, source: DrugSource) -> Result<bool, QueryInvalid> {
+    let who_dates = fields.prequalified_from.is_some() || fields.prequalified_to.is_some();
+    if who_dates && source != DrugSource::WhoPq {
+        return Err(QueryInvalid::new(&[
+            "prequalified_from",
+            "prequalified_to",
+            "source",
+        ]));
+    }
+    if fields.therapeutic_area.is_some() && source != DrugSource::WhoPq {
+        return Err(QueryInvalid::new(&["therapeutic_area", "source"]));
+    }
+    let who_filters = who_dates || fields.therapeutic_area.is_some();
+    if source == DrugSource::WhoPq && fields.query.is_none() && !who_filters {
+        return Err(QueryInvalid::new(&[
+            "query",
+            "therapeutic_area",
+            "prequalified_from",
+            "prequalified_to",
+        ])
+        .with_message(crate::ErrorMessage::WhoSearchFilters));
+    }
+    if fields
+        .prequalified_from
+        .zip(fields.prequalified_to)
+        .is_some_and(|(a, b)| {
+            (a.year(), a.month().unwrap_or(1), a.day().unwrap_or(1))
+                > (b.year(), b.month().unwrap_or(12), b.day().unwrap_or(31))
+        })
+    {
+        return Err(QueryInvalid::new(&["prequalified_from", "prequalified_to"]));
+    }
+    Ok(who_filters)
 }
 impl DrugSearch {
     /// Retry a source-stated name while preserving every native filter and page selector.

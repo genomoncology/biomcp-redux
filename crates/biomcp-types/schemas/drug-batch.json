@@ -5089,6 +5089,13 @@
     "Reply_DrugRegulatory": {
       "description": "Source-scoped regulator events preserving date roles and original status.",
       "properties": {
+        "atc_codes": {
+          "description": "Human ATC codes stated by EMA (`atc_code_human`).",
+          "items": {
+            "$ref": "#/$defs/Reply_Text"
+          },
+          "type": "array"
+        },
         "date_roles": {
           "description": "The publisher's description of each date role.",
           "items": {
@@ -5096,9 +5103,27 @@
           },
           "type": "array"
         },
+        "flags": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_EmaRegulatoryFlags"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "EMA regulatory flags as stated in EMA's medicines file; omitted when EMA leaves every flag empty."
+        },
         "identity": {
           "$ref": "#/$defs/Reply_DrugHeader",
           "description": "Selected native identity, checked independently of section facts."
+        },
+        "pharmacotherapeutic_groups": {
+          "description": "Human pharmacotherapeutic groups stated by EMA (`pharmacotherapeutic_group_human`).",
+          "items": {
+            "$ref": "#/$defs/Reply_Text"
+          },
+          "type": "array"
         },
         "regulatory": {
           "anyOf": [
@@ -5121,6 +5146,13 @@
             }
           ],
           "description": "FDA lookup state and application facts for an Open Targets drug name."
+        },
+        "therapeutic_areas": {
+          "description": "Disease or therapeutic area MeSH headings stated by EMA (`therapeutic_area_mesh`).",
+          "items": {
+            "$ref": "#/$defs/Reply_Text"
+          },
+          "type": "array"
         }
       },
       "required": [
@@ -5164,10 +5196,35 @@
     "Reply_DrugRegulatoryPart": {
       "description": "Regulator events without the identity.",
       "properties": {
+        "atc_codes": {
+          "description": "Human ATC codes stated by EMA (`atc_code_human`).",
+          "items": {
+            "$ref": "#/$defs/Reply_Text"
+          },
+          "type": "array"
+        },
         "date_roles": {
           "description": "The publisher's description of each date role.",
           "items": {
             "$ref": "#/$defs/Reply_AuthorizationDateRole"
+          },
+          "type": "array"
+        },
+        "flags": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_EmaRegulatoryFlags"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "EMA regulatory flags as stated in EMA's medicines file; omitted when EMA leaves every flag empty."
+        },
+        "pharmacotherapeutic_groups": {
+          "description": "Human pharmacotherapeutic groups stated by EMA (`pharmacotherapeutic_group_human`).",
+          "items": {
+            "$ref": "#/$defs/Reply_Text"
           },
           "type": "array"
         },
@@ -5192,6 +5249,13 @@
             }
           ],
           "description": "FDA lookup state and application facts for an Open Targets drug name."
+        },
+        "therapeutic_areas": {
+          "description": "Disease or therapeutic area MeSH headings stated by EMA (`therapeutic_area_mesh`).",
+          "items": {
+            "$ref": "#/$defs/Reply_Text"
+          },
+          "type": "array"
         }
       },
       "type": "object"
@@ -6602,6 +6666,82 @@
       "required": [
         "xrefs"
       ],
+      "type": "object"
+    },
+    "Reply_EmaRegulatoryFlags": {
+      "description": "EMA regulatory flags as stated in EMA's medicines file (`Yes` as `true`, `No` as `false`).\nAny flag EMA leaves empty is omitted (not stated, not `false`).",
+      "properties": {
+        "accelerated_assessment": {
+          "description": "EMA `accelerated_assessment`: accelerated assessment procedure.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "additional_monitoring": {
+          "description": "EMA `additional_monitoring`: subject to additional monitoring.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "advanced_therapy": {
+          "description": "EMA `advanced_therapy`: advanced therapy medicinal product (ATMP).",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "biosimilar": {
+          "description": "EMA `biosimilar`: biosimilar medicine.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "conditional_approval": {
+          "description": "EMA `conditional_approval`: conditional marketing authorisation (or positive opinion for one).",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "exceptional_circumstances": {
+          "description": "EMA `exceptional_circumstances`: marketing authorisation under exceptional circumstances.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "generic": {
+          "description": "EMA `generic`: generic medicine.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "orphan_medicine": {
+          "description": "EMA `orphan_medicine`: designated orphan medicine.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "patient_safety": {
+          "description": "EMA `patient_safety`: patient safety flag as published by EMA.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "prime_priority_medicine": {
+          "description": "EMA `prime_priority_medicine`: PRIME (Priority Medicines) scheme.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      },
       "type": "object"
     },
     "Reply_EnsemblGeneId": {

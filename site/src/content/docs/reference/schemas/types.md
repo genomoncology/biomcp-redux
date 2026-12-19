@@ -7,7 +7,7 @@ reader: A developer or agent parsing BioMCP JSON
 sidebar:
   label: Shared types
 kind: reference
-verified: 2026-12-18
+verified: 2026-12-19
 ---
 
 BioMCP 1.0.0 prints one JSON object, the reply, for each command. Every reply has the same outer fields, the **[envelope](/reference/schemas/types/)**: `schema`, `status`, `query`, `result`, `sources` and `next`. This page defines those fields and every type that more than one reply uses. Each [reply schema](/reference/schemas/) page shows a real reply and the types only that reply has.
@@ -2580,10 +2580,14 @@ Source-scoped regulator events preserving date roles and original status.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
+| `atc_codes` | list of [Reply_Text](#reply_text) | Human ATC codes stated by EMA (`atc_code_human`). Optional. |
 | `date_roles` | list of [Reply_AuthorizationDateRole](#reply_authorizationdaterole) | The publisher's description of each date role. Optional. |
+| `flags` | [Reply_EmaRegulatoryFlags](#reply_emaregulatoryflags) or null | EMA regulatory flags as stated in EMA's medicines file; omitted when EMA leaves every flag empty. Optional. |
 | `identity` | [Reply_DrugHeader](#reply_drugheader) | Selected native identity, checked independently of section facts. |
+| `pharmacotherapeutic_groups` | list of [Reply_Text](#reply_text) | Human pharmacotherapeutic groups stated by EMA (`pharmacotherapeutic_group_human`). Optional. |
 | `regulatory` | [Reply_Section_DrugRecords_AuthorizationEvent](#reply_section_drugrecords_authorizationevent) or null | EMA medicine events. Each indication is the publisher's web summary. Optional. |
 | `regulatory_context` | [Reply_Section_DrugRegulatoryContext](#reply_section_drugregulatorycontext) or null | FDA lookup state and application facts for an Open Targets drug name. Optional. |
+| `therapeutic_areas` | list of [Reply_Text](#reply_text) | Disease or therapeutic area MeSH headings stated by EMA (`therapeutic_area_mesh`). Optional. |
 
 ### Reply_DrugRegulatoryContext
 
@@ -2602,9 +2606,13 @@ Regulator events without the identity.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
+| `atc_codes` | list of [Reply_Text](#reply_text) | Human ATC codes stated by EMA (`atc_code_human`). Optional. |
 | `date_roles` | list of [Reply_AuthorizationDateRole](#reply_authorizationdaterole) | The publisher's description of each date role. Optional. |
+| `flags` | [Reply_EmaRegulatoryFlags](#reply_emaregulatoryflags) or null | EMA regulatory flags as stated in EMA's medicines file; omitted when EMA leaves every flag empty. Optional. |
+| `pharmacotherapeutic_groups` | list of [Reply_Text](#reply_text) | Human pharmacotherapeutic groups stated by EMA (`pharmacotherapeutic_group_human`). Optional. |
 | `regulatory` | [Reply_Section_DrugRecords_AuthorizationEvent](#reply_section_drugrecords_authorizationevent) or null | EMA medicine events. Each indication is the publisher's web summary. Optional. |
 | `regulatory_context` | [Reply_Section_DrugRegulatoryContext](#reply_section_drugregulatorycontext) or null | FDA lookup state and application facts for an Open Targets drug name. Optional. |
+| `therapeutic_areas` | list of [Reply_Text](#reply_text) | Disease or therapeutic area MeSH headings stated by EMA (`therapeutic_area_mesh`). Optional. |
 
 ### Reply_DrugSafetyCommunication
 
@@ -2647,7 +2655,7 @@ Values: `title`, `linked-name`, `text`.
 
 ### Reply_DrugSearch
 
-Search one drug source. FDA drug recalls accept a name or native firm, classification, status, reason and initiation dates; counts are recall records. WHO prequalification accepts a name, area or date range. openFDA labels also accept literal indication or mechanism wording. Drugs@FDA accepts a name, applicant or approval dates. FDA signals take a drug or report text. FDA withdrawals take a drug, indication or withdrawal date (YYYY, YYYY-MM or YYYY-MM-DD). Purple Book takes a proprietary name, proper name or BLA and lists FDA licenses.
+Search one drug source. FDA drug recalls accept a name or native firm, classification, status, reason and initiation dates; counts are recall records. WHO prequalification accepts a name, area or date range. openFDA labels also accept literal indication or mechanism wording. EMA accepts a medicine or active-substance name or indication and disease area wording. Drugs@FDA accepts a name, applicant or approval dates. FDA signals take a drug or report text. FDA withdrawals take a drug, indication or withdrawal date (YYYY, YYYY-MM or YYYY-MM-DD). Purple Book takes a proprietary name, proper name or BLA and lists FDA licenses.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
@@ -2659,7 +2667,7 @@ Search one drug source. FDA drug recalls accept a name or native firm, classific
 | `device` | [Reply_Text](#reply_text) or null | FDA presentation device. Ignores case. Optional. |
 | `exact_term` | boolean | Use only typed text. Name widening applies to labels, Drugs@FDA, FDA recalls and safety communications, and EMA. Optional. |
 | `firm` | [Reply_Text](#reply_text) or null | Exact phrase in the published recall firm name. Optional. |
-| `indication` | [Reply_Text](#reply_text) | Exact Indications and Usage wording. No disease synonyms. Drug names narrow results. Optional. |
+| `indication` | [Reply_Text](#reply_text) | Exact openFDA Indications and Usage wording, or EMA indication and disease area text. No disease synonyms. Drug names narrow results. Optional. |
 | `initiated_from` | [Reply_PartialDate](#reply_partialdate) or null | Earliest recall initiation day, inclusive (YYYY-MM-DD). Optional. |
 | `initiated_to` | [Reply_PartialDate](#reply_partialdate) or null | Latest recall initiation day, inclusive (YYYY-MM-DD). Optional. |
 | `limit` | integer (uint32) | Rows per page. Purple Book product summaries always return the full roster. Optional. |
@@ -2941,6 +2949,23 @@ Cross-references without the identity.
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `xrefs` | [Reply_Section_DrugRecords_DrugIdentityRelation](#reply_section_drugrecords_drugidentityrelation) | Native links with an exact link count, original version and retrieval date. |
+
+### Reply_EmaRegulatoryFlags
+
+EMA regulatory flags as stated in EMA's medicines file (`Yes` as `true`, `No` as `false`). Any flag EMA leaves empty is omitted (not stated, not `false`).
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `accelerated_assessment` | boolean or null | EMA `accelerated_assessment`: accelerated assessment procedure. Optional. |
+| `additional_monitoring` | boolean or null | EMA `additional_monitoring`: subject to additional monitoring. Optional. |
+| `advanced_therapy` | boolean or null | EMA `advanced_therapy`: advanced therapy medicinal product (ATMP). Optional. |
+| `biosimilar` | boolean or null | EMA `biosimilar`: biosimilar medicine. Optional. |
+| `conditional_approval` | boolean or null | EMA `conditional_approval`: conditional marketing authorisation (or positive opinion for one). Optional. |
+| `exceptional_circumstances` | boolean or null | EMA `exceptional_circumstances`: marketing authorisation under exceptional circumstances. Optional. |
+| `generic` | boolean or null | EMA `generic`: generic medicine. Optional. |
+| `orphan_medicine` | boolean or null | EMA `orphan_medicine`: designated orphan medicine. Optional. |
+| `patient_safety` | boolean or null | EMA `patient_safety`: patient safety flag as published by EMA. Optional. |
+| `prime_priority_medicine` | boolean or null | EMA `prime_priority_medicine`: PRIME (Priority Medicines) scheme. Optional. |
 
 ### Reply_EmptyQuery
 

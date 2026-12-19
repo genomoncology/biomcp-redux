@@ -69,30 +69,35 @@ fn five_at_once() -> Result<(), String> {
     }
 
     for (index, (name, expected_id)) in NAMES.iter().enumerate() {
-        let id = json!(index + 1);
-        let reply = replies
-            .iter()
-            .find(|frame| frame.get("id") == Some(&id))
-            .ok_or_else(|| format!("missing reply for {name} (id {id})"))?;
-        let body = reply
-            .pointer("/result/structuredContent")
-            .ok_or_else(|| format!("missing structuredContent for {name}: {reply}"))?;
-        let sources = body
-            .get("sources")
-            .and_then(Value::as_array)
-            .ok_or_else(|| format!("missing sources for {name}: {body}"))?;
-        if body.get("status") != Some(&json!("complete"))
-            || sources.len() != 1
-            || sources[0].get("source") != Some(&json!("ema"))
-            || sources[0].get("state") != Some(&json!("ok"))
-            || body.pointer("/result/total") != Some(&json!(1))
-            || body.pointer("/result/items/0/id") != Some(&json!(expected_id))
-            || body.pointer("/result/items/0/matched_name") != Some(&json!("brand"))
-        {
-            return Err(format!(
-                "parallel EMA search for {name} did not answer locally with brand label: {body}"
-            ));
-        }
+        check_reply(&replies, index + 1, name, expected_id)?;
+    }
+    Ok(())
+}
+
+fn check_reply(replies: &[Value], id: usize, name: &str, expected_id: &str) -> Result<(), String> {
+    let id = json!(id);
+    let reply = replies
+        .iter()
+        .find(|frame| frame.get("id") == Some(&id))
+        .ok_or_else(|| format!("missing reply for {name} (id {id})"))?;
+    let body = reply
+        .pointer("/result/structuredContent")
+        .ok_or_else(|| format!("missing structuredContent for {name}: {reply}"))?;
+    let sources = body
+        .get("sources")
+        .and_then(Value::as_array)
+        .ok_or_else(|| format!("missing sources for {name}: {body}"))?;
+    if body.get("status") != Some(&json!("complete"))
+        || sources.len() != 1
+        || sources[0].get("source") != Some(&json!("ema"))
+        || sources[0].get("state") != Some(&json!("ok"))
+        || body.pointer("/result/total") != Some(&json!(1))
+        || body.pointer("/result/items/0/id") != Some(&json!(expected_id))
+        || body.pointer("/result/items/0/matched_name") != Some(&json!("brand"))
+    {
+        return Err(format!(
+            "parallel EMA search for {name} did not answer locally with brand label: {body}"
+        ));
     }
     Ok(())
 }

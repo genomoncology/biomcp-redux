@@ -8,7 +8,7 @@ reader: A BioMCP user checking one data source
 sidebar:
   label: ema
 kind: reference
-verified: 2026-12-04
+verified: 2026-12-19
 ---
 
 import Example from '../../../components/Example.astro';
@@ -40,10 +40,6 @@ Pick this source with `--source ema` on these commands:
 ## Limits
 
 BioMCP reads a local copy, current as of your last `biomcp sync ema`. Records cover centrally authorised medicines.
-
-`get drug ID regulatory --source ema` includes the regulatory flags EMA states in its medicines file (`conditional_approval`, `orphan_medicine`, `prime_priority_medicine`, `accelerated_assessment`, `exceptional_circumstances`, `additional_monitoring`, `advanced_therapy`, `biosimilar`, `generic` and `patient_safety`), leaving any empty flag omitted as not stated, together with EMA's therapeutic area MeSH headings, human ATC codes and pharmacotherapeutic groups.
-
-`search drug --indication TEXT --source ema` searches EMA's therapeutic indication and disease area text without disease synonyms. A name search whose typed name already matches a human medicine or active substance in EMA's file answers directly from the local file; an empty name search offers the `--indication` search in `next`.
 
 ## Cautions
 

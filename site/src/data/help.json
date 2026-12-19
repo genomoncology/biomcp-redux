@@ -3583,7 +3583,7 @@
         },
         {
           "name": "--indication",
-          "description": "Exact Indications and Usage wording. No disease synonyms. Drug names narrow results. Value form: string; example: melanoma; only with --source openfda-label.",
+          "description": "Exact openFDA Indications and Usage wording, or EMA indication and disease area text. No disease synonyms. Drug names narrow results. Value form: string; example: 'tenosynovial giant cell'; only with --source openfda-label or ema.",
           "value_type": "string",
           "required": false
         },

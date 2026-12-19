@@ -4128,8 +4128,11 @@
         },
         "indication": {
           "$ref": "#/$defs/Text",
-          "description": "Exact Indications and Usage wording. No disease synonyms. Drug names narrow results.",
-          "x-required-component": "openfda-label"
+          "description": "Exact openFDA Indications and Usage wording, or EMA indication and disease area text. No disease synonyms. Drug names narrow results.",
+          "x-required-component": [
+            "openfda-label",
+            "ema"
+          ]
         },
         "initiated_from": {
           "anyOf": [

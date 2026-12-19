@@ -58,47 +58,10 @@ pub(super) fn search(cx: &Ctx<'_>, query: &DrugSearch) -> Outcome {
     }
     let command = cx.fetch.command_deadline(cx.budget);
     let mut deadline = command.deadline();
-    let (leg, result, widened) = match query.query() {
-        None => {
-            let leg = cx.fetch.leg(&ema::SPEC, deadline).fresh(cx.fresh);
-            let result = ema::search_indication(&leg, indication.unwrap_or_default());
-            (leg, result, None)
-        }
-        Some(name) => {
-            let direct = if query.name_snapshot().is_none() && query.widens_drug_names() {
-                let leg = cx.fetch.leg(&ema::SPEC, deadline).fresh(cx.fresh);
-                match ema::search_exact_name(&leg, &super::search_names::as_typed(name), indication)
-                {
-                    Ok(Some(matches)) => Some((leg, Ok(matches))),
-                    Err(error) => Some((leg, Err(error))),
-                    Ok(None) => None,
-                }
-            } else {
-                None
-            };
-            if let Some((leg, result)) = direct {
-                (leg, result, None)
-            } else {
-                // Each EMA name is its own local lookup, so no request bound limits the group.
-                let widened =
-                    match super::widen::begin::<()>(cx, query, &mut deadline, |_| true, &mut out) {
-                        super::widen::Start::Typed => None,
-                        super::widen::Start::Widened(saved) => Some(saved),
-                        super::widen::Start::Answered => return out,
-                    };
-                let leg = cx.fetch.leg(&ema::SPEC, deadline).fresh(cx.fresh);
-                let result = match &widened {
-                    Some(saved) => union(&leg, name.as_str(), &saved.names, indication),
-                    // No other names were looked up, so the typed name is sent as typed.
-                    None => ema::search_with_indication(
-                        &leg,
-                        &super::search_names::as_typed(name),
-                        indication,
-                    ),
-                };
-                (leg, result, widened)
-            }
-        }
+    let Some((leg, result, widened)) =
+        search_source(cx, query, indication, &mut deadline, &mut out)
+    else {
+        return out;
     };
     let (matches, error) = match result {
         Ok(matches) => (Some(matches), None),
@@ -151,6 +114,47 @@ pub(super) fn search(cx: &Ctx<'_>, query: &DrugSearch) -> Outcome {
     sync_step(&mut out);
     command.finish(deadline.remaining());
     out
+}
+
+type SearchResult = Result<ema::NameMatches<biomcp_types::DrugHeader>, biomcp_fetch::RequestError>;
+
+fn search_source<'a>(
+    cx: &Ctx<'a>,
+    query: &DrugSearch,
+    indication: Option<&str>,
+    deadline: &mut biomcp_fetch::Deadline<'a>,
+    out: &mut Outcome,
+) -> Option<(
+    biomcp_fetch::Leg<'a>,
+    SearchResult,
+    Option<super::widen::Saved<()>>,
+)> {
+    let Some(name) = query.query() else {
+        let leg = cx.fetch.leg(&ema::SPEC, *deadline).fresh(cx.fresh);
+        let result = ema::search_indication(&leg, indication.unwrap_or_default());
+        return Some((leg, result, None));
+    };
+    if query.name_snapshot().is_none() && query.widens_drug_names() {
+        let leg = cx.fetch.leg(&ema::SPEC, *deadline).fresh(cx.fresh);
+        match ema::search_exact_name(&leg, &super::search_names::as_typed(name), indication) {
+            Ok(Some(matches)) => return Some((leg, Ok(matches), None)),
+            Err(error) => return Some((leg, Err(error), None)),
+            Ok(None) => {}
+        }
+    }
+    // Each EMA name is its own local lookup, so no request bound limits the group.
+    let widened = match super::widen::begin::<()>(cx, query, deadline, |_| true, out) {
+        super::widen::Start::Typed => None,
+        super::widen::Start::Widened(saved) => Some(saved),
+        super::widen::Start::Answered => return None,
+    };
+    let leg = cx.fetch.leg(&ema::SPEC, *deadline).fresh(cx.fresh);
+    let result = match &widened {
+        Some(saved) => union(&leg, name.as_str(), &saved.names, indication),
+        // No other names were looked up, so the typed name is sent as typed.
+        None => ema::search_with_indication(&leg, &super::search_names::as_typed(name), indication),
+    };
+    Some((leg, result, widened))
 }
 
 /// How the names were searched, for the one notice.

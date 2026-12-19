@@ -7,7 +7,7 @@ reader: A BioMCP user or agent checking one command
 sidebar:
   label: search drug
 kind: reference
-verified: 2026-12-18
+verified: 2026-12-19
 ---
 
 Search drugs and medicines by name, source label indication or mechanism of action. Sources: chembl, civic, ddinter, drugsfda, ema, fda-drug-recall, fda-dsc, fda-safety-signals, fda-withdrawn-approvals, mychem, openfda-label, opentargets, purple-book, who-eml, who-pq.
@@ -33,7 +33,7 @@ biomcp search drug [OPTIONS] [query]
 | `--device` | string | no |  |  | FDA presentation device. Ignores case. Value form: string; example: Autoinjector; only with --source purple-book. |
 | `--exact-term` | boolean | no |  |  | Use only typed text. Name widening applies to labels, Drugs@FDA, FDA recalls and safety communications, and EMA. Value form: boolean; example: --exact-term. |
 | `--firm` | string | no |  |  | Exact phrase in the published recall firm name. Value form: string; example: Apotex; only with --source fda-drug-recall. |
-| `--indication` | string | no |  |  | Exact Indications and Usage wording. No disease synonyms. Drug names narrow results. Value form: string; example: melanoma; only with --source openfda-label. |
+| `--indication` | string | no |  |  | Exact openFDA Indications and Usage wording, or EMA indication and disease area text. No disease synonyms. Drug names narrow results. Value form: string; example: 'tenosynovial giant cell'; only with --source openfda-label or ema. |
 | `--initiated-from` | string | no |  |  | Earliest recall initiation day, inclusive (YYYY-MM-DD). Value form: string; example: 2024-01-01; only with --source fda-drug-recall. |
 | `--initiated-to` | string | no |  |  | Latest recall initiation day, inclusive (YYYY-MM-DD). Value form: string; example: 2024-12-31; only with --source fda-drug-recall. |
 | `--limit` | integer | no | min 1, max 50 |  | Rows per page. Purple Book product summaries always return the full roster. Value form: integer; example: 1. |
