@@ -87,10 +87,11 @@ fn check_reply(replies: &[Value], id: usize, name: &str, expected_id: &str) -> R
         .get("sources")
         .and_then(Value::as_array)
         .ok_or_else(|| format!("missing sources for {name}: {body}"))?;
+    let first = sources.first();
     if body.get("status") != Some(&json!("complete"))
         || sources.len() != 1
-        || sources[0].get("source") != Some(&json!("ema"))
-        || sources[0].get("state") != Some(&json!("ok"))
+        || first.and_then(|source| source.get("source")) != Some(&json!("ema"))
+        || first.and_then(|source| source.get("state")) != Some(&json!("ok"))
         || body.pointer("/result/total") != Some(&json!(1))
         || body.pointer("/result/items/0/id") != Some(&json!(expected_id))
         || body.pointer("/result/items/0/matched_name") != Some(&json!("brand"))

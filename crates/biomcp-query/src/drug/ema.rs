@@ -191,8 +191,11 @@ fn union(
         for row in found.value {
             let key = row.id.to_string();
             if let Some(&index) = seen.get(&key) {
-                if is_typed && row.matched_name.is_some() {
-                    all.value[index].matched_name = row.matched_name;
+                if is_typed
+                    && row.matched_name.is_some()
+                    && let Some(existing) = all.value.get_mut(index)
+                {
+                    existing.matched_name = row.matched_name;
                 }
             } else {
                 seen.insert(key, all.value.len());
