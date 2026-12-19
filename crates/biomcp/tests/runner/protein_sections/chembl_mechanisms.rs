@@ -232,7 +232,8 @@ fn has_filter_notice(reply: &Value) -> bool {
 }
 
 fn mcp_protein(env: &Environment, get_args: Value) -> Result<Value, String> {
-    let globals = env.globals(None, false);
+    let mut globals = env.globals(None, false);
+    globals.extend(["--tool-mode".into(), "typed".into()]);
     let replies = super::super::mcp::exchange_with_globals(
         env,
         &[super::super::mcp::request(

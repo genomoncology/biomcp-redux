@@ -5,7 +5,7 @@ use biomcp_adapters::chembl;
 use biomcp_fetch::{Deadline, Leg, RequestError, SourceError};
 use biomcp_types::{
     ProteinCardItem, ProteinChembl, ProteinChemblMechanisms, ProteinGet, Reason, Request, Section,
-    Source, SourceRecord, SourceState, StepKind,
+    Source, SourceOutcome, SourceRecord, SourceState, StepKind,
 };
 use std::collections::BTreeSet;
 
@@ -26,30 +26,76 @@ pub(super) fn read(
     if !items.iter().any(|item| item.header.is_some()) {
         return;
     }
+    if cx.fetch.disabled(Source::Chembl) {
+        disabled(cx, items, out, deadline);
+        return;
+    }
+    let mut combined: Option<SourceOutcome> = None;
+    let mut pending = read_targets(cx, q, items, out, deadline, &mut combined);
+    if !pending.is_empty() {
+        let leg = cx
+            .fetch
+            .leg(&chembl::TARGET_COUNTS, deadline)
+            .fresh(cx.fresh);
+        let mut batch_error = None;
+        attach_mechanisms(&leg, q, items, &mut pending, out, &mut batch_error);
+        enrich_drug_names(&leg, items, &mut pending, out, &mut batch_error);
+        merge_source(
+            &mut combined,
+            status::source(Source::Chembl, leg.finish(), batch_error),
+        );
+    }
+    commit(q, items, pending, out);
+    finish_source(items, out, combined);
+}
+
+fn disabled(
+    cx: &Ctx<'_>,
+    items: &mut [ProteinCardItem],
+    out: &mut Outcome,
+    deadline: Deadline<'_>,
+) {
     let leg = cx
         .fetch
         .leg(&chembl::TARGET_COUNTS, deadline)
         .fresh(cx.fresh);
-    if cx.fetch.disabled(Source::Chembl) {
-        let error: RequestError = SourceError::disabled(Source::Chembl).into();
-        out.sources
-            .push(status::source(Source::Chembl, leg.finish(), Some(error)));
-        for item in items.iter_mut().filter(|item| item.header.is_some()) {
-            if let Some(sections) = &mut item.sections {
-                sections.chembl = Some(Section::unavailable(Source::Chembl, Reason::Disabled));
-            }
+    let error: RequestError = SourceError::disabled(Source::Chembl).into();
+    out.sources
+        .push(status::source(Source::Chembl, leg.finish(), Some(error)));
+    for item in items.iter_mut().filter(|item| item.header.is_some()) {
+        if let Some(sections) = &mut item.sections {
+            sections.chembl = Some(Section::unavailable(Source::Chembl, Reason::Disabled));
         }
-        return;
     }
+}
 
-    let mut chembl_error = None;
+fn read_targets(
+    cx: &Ctx<'_>,
+    q: &ProteinGet,
+    items: &mut [ProteinCardItem],
+    out: &mut Outcome,
+    deadline: Deadline<'_>,
+    combined: &mut Option<SourceOutcome>,
+) -> Vec<Pending> {
     let mut pending = Vec::new();
     for (index, item) in items.iter_mut().enumerate() {
         let Some(header) = &item.header else {
             continue;
         };
         let id = header.protein.accession.clone();
-        match chembl::protein_targets(&leg, &id, q.section_limit()) {
+        // Each protein gets its own per-source leg inside the shared command budget so a
+        // multi-protein batch does not hit the 30 s single-leg cap after ~10 proteins.
+        let leg = cx
+            .fetch
+            .leg(&chembl::TARGET_COUNTS, deadline)
+            .fresh(cx.fresh);
+        let result = chembl::protein_targets(&leg, &id, q.section_limit());
+        let error = result.as_ref().err().copied();
+        merge_source(
+            combined,
+            status::source(Source::Chembl, leg.finish(), error),
+        );
+        match result {
             Ok(data) if data.items.is_empty() => {
                 if let Some(sections) = &mut item.sections {
                     sections.chembl = Some(Section::Empty {
@@ -64,7 +110,6 @@ pub(super) fn read(
                 data,
             }),
             Err(error) => {
-                chembl_error = chembl_error.or(Some(error));
                 super::super::reply_problem(out, Source::Chembl, &id, error);
                 let reason = status::reason(error).unwrap_or(Reason::Unavailable);
                 mark_failed_item(item, reason);
@@ -74,24 +119,35 @@ pub(super) fn read(
             }
         }
     }
+    pending
+}
 
-    attach_mechanisms(&leg, q, items, &mut pending, out, &mut chembl_error);
-    enrich_drug_names(&leg, items, &mut pending, out, &mut chembl_error);
-    commit(q, items, pending, out);
-
-    let mut source = status::source(Source::Chembl, leg.finish(), chembl_error);
-    if source.state == SourceState::Stale {
-        for item in items.iter_mut().filter(|item| item.header.is_some()) {
-            item.status = status::item_status(true, false, true);
+fn finish_source(
+    items: &mut [ProteinCardItem],
+    out: &mut Outcome,
+    combined: Option<SourceOutcome>,
+) {
+    if let Some(mut source) = combined {
+        if source.state == SourceState::Stale {
+            for item in items.iter_mut().filter(|item| item.header.is_some()) {
+                item.status = status::item_status(true, false, true);
+            }
         }
+        source.guide(format!(
+            "ChEMBL targets are filtered to {} {} targets for the canonical UniProt accession; \
+             complexes, families and protein-protein interaction targets are not counted.",
+            chembl::ORGANISM,
+            chembl::TARGET_TYPE
+        ));
+        out.sources.push(source);
     }
-    source.guide(format!(
-        "ChEMBL targets are filtered to {} {} targets for the canonical UniProt accession; \
-         complexes, families and protein-protein interaction targets are not counted.",
-        chembl::ORGANISM,
-        chembl::TARGET_TYPE
-    ));
-    out.sources.push(source);
+}
+
+fn merge_source(combined: &mut Option<SourceOutcome>, incoming: SourceOutcome) {
+    match combined {
+        Some(existing) => status::retain_source_state(existing, &incoming),
+        None => *combined = Some(incoming),
+    }
 }
 
 fn attach_mechanisms(
