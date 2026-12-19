@@ -3509,8 +3509,9 @@
         "search",
         "drug"
       ],
-      "description": "Search drugs and medicines by name, source label indication or mechanism of action. Sources: chembl, civic, ddinter, drugsfda, ema, fda-drug-recall, fda-dsc, fda-safety-signals, fda-withdrawn-approvals, mychem, openfda-label, opentargets, purple-book, who-eml, who-pq.\nListed choices accept any letter case; replies use their listed spelling.\nOptions apply to every listed source unless noted.\nPaging: --limit and --offset.",
+      "description": "Search drugs and medicines by name, source label indication or mechanism of action. Sources: chembl, civic, ddinter, drugsfda, ema, fda-crl, fda-drug-recall, fda-dsc, fda-safety-signals, fda-withdrawn-approvals, mychem, openfda-label, opentargets, purple-book, who-eml, who-pq.\nListed choices accept any letter case; replies use their listed spelling.\nOptions apply to every listed source unless noted.\nPaging: --limit and --offset.",
       "reply_schemas": [
+        "biomcp.drug-crl-page/1",
         "biomcp.drug-fda-page/9",
         "biomcp.drug-page/9",
         "biomcp.drug-purple-book-page/2",
@@ -3561,6 +3562,12 @@
             "Class II",
             "Class III"
           ]
+        },
+        {
+          "name": "--company",
+          "description": "CRL sponsor company phrase. Value form: string; example: Genzyme; only with --source fda-crl.",
+          "value_type": "string",
+          "required": false
         },
         {
           "name": "--device",
@@ -3689,6 +3696,7 @@
           "choices": [
             "who-pq",
             "fda-drug-recall",
+            "fda-crl",
             "mychem",
             "chembl",
             "opentargets",
@@ -3752,12 +3760,13 @@
         "get",
         "drug"
       ],
-      "description": "Get drug or medicine. Sources: chembl, civic, ddinter, drugsfda, ema, fda-drug-recall, fda-dsc, mychem, openfda-label, opentargets, who-eml, who-pq.\nListed choices accept any letter case; replies use their listed spelling.\nOptions apply to every listed source unless noted.\nPaging: --limit and --offset; --section-limit and --section-offset are the same options.",
+      "description": "Get drug or medicine. Sources: chembl, civic, ddinter, drugsfda, ema, fda-crl, fda-drug-recall, fda-dsc, mychem, openfda-label, opentargets, who-eml, who-pq.\nListed choices accept any letter case; replies use their listed spelling.\nOptions apply to every listed source unless noted.\nPaging: --limit and --offset; --section-limit and --section-offset are the same options.",
       "reply_schemas": [
         "biomcp.drug-approvals/10",
         "biomcp.drug-batch/1",
         "biomcp.drug-card/9",
         "biomcp.drug-civic/15",
+        "biomcp.drug-crl-card/1",
         "biomcp.drug-essential-medicines/2",
         "biomcp.drug-indications/11",
         "biomcp.drug-interactions/10",
@@ -3799,13 +3808,13 @@
         },
         {
           "name": "--decision-from",
-          "description": "From YYYY[-MM[-DD]]. Inclusive. Approvals or label-history. Value form: string; example: --decision-from 2020-08-01; only with --source drugsfda.",
+          "description": "From YYYY[-MM[-DD]]. Inclusive. Approvals, label-history or fda-crl. Value form: string; example: --decision-from 2020-08-01; only with --source drugsfda or fda-crl.",
           "value_type": "string",
           "required": false
         },
         {
           "name": "--decision-to",
-          "description": "To YYYY[-MM[-DD]]. Inclusive. Approvals or label-history. Value form: string; example: --decision-to 2020-08-31; only with --source drugsfda.",
+          "description": "To YYYY[-MM[-DD]]. Inclusive. Approvals, label-history or fda-crl. Value form: string; example: --decision-to 2020-08-31; only with --source drugsfda or fda-crl.",
           "value_type": "string",
           "required": false
         },
@@ -3954,6 +3963,7 @@
           "choices": [
             "who-pq",
             "fda-drug-recall",
+            "fda-crl",
             "mychem",
             "chembl",
             "opentargets",
@@ -7312,6 +7322,7 @@
         "biomcp.disease-hpo-page/1",
         "biomcp.disease-page/7",
         "biomcp.disease-sites/7",
+        "biomcp.drug-crl-page/1",
         "biomcp.drug-fda-page/9",
         "biomcp.drug-page/9",
         "biomcp.drug-purple-book-page/2",
@@ -7395,6 +7406,7 @@
         "biomcp.drug-batch/1",
         "biomcp.drug-card/9",
         "biomcp.drug-civic/15",
+        "biomcp.drug-crl-card/1",
         "biomcp.drug-essential-medicines/2",
         "biomcp.drug-indications/11",
         "biomcp.drug-interactions/10",

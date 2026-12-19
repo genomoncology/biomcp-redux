@@ -128,7 +128,7 @@ Commands:
   diagnostic     Search five source records by default. FDA device recalls cover every medical device and show class; totals count recall records, without harm inference.
   adverse-event  Search five report headers by default. MAUDE accepts device text or a manufacturer, product-code, problem or event-type filter. One report may list several devices; filters may match different devices. VAERS accepts MMR, COVID19, COVID-19 vaccine or one exact qualified source influenza code, matched without case; use influenza to list codes and labels. Tables remain separate and are never summed. One report may list several vaccines. VAERS returns five reported symptom rows by default; seriousness and age select independent tables. Counts are reports, not people. Reports do not show that a vaccine caused an event and cannot measure risk or compare vaccine safety.
   disease        Search by text, SEER site name, or HPO annotations.
-  drug           Search one drug source. FDA drug recalls accept a name or source firm, classification, status, reason and initiation dates; counts are recall records. WHO prequalification accepts a name, area or date range. openFDA labels also accept exact indication or mechanism wording. Drugs@FDA accepts a name, applicant or approval dates. FDA signals take a drug or report text. FDA withdrawals take a drug, indication or withdrawal date (YYYY, YYYY-MM or YYYY-MM-DD). Purple Book takes a proprietary name, proper name or BLA and lists FDA licenses.
+  drug           Search one drug source. Recalls take a name or firm, classification, status, reason and initiation dates; counts are recall records. WHO PQ takes a name, area or date range. Labels take indication or mechanism wording. Drugs@FDA takes a name, applicant or approval dates. CRLs take a name, company or application number. FDA signals take a drug or report text. Withdrawals take a drug, indication or date. Purple Book takes a name or BLA.
   gene           Search genes by text, cytoband, or their intersection, with ClinGen dosage regions that match.
   article        Checked search selectors and pool cursor.
   trial          Search ClinicalTrials.gov or keyed NCI with source counts. NCI --facility matches exact organization names; a listed site is not necessarily enrolling.
@@ -1416,7 +1416,7 @@ Form: search disease TEXT; not --text.
 ## biomcp search drug
 
 ```text
-Search one drug source. FDA drug recalls accept a name or source firm, classification, status, reason and initiation dates; counts are recall records. WHO prequalification accepts a name, area or date range. openFDA labels also accept exact indication or mechanism wording. Drugs@FDA accepts a name, applicant or approval dates. FDA signals take a drug or report text. FDA withdrawals take a drug, indication or withdrawal date (YYYY, YYYY-MM or YYYY-MM-DD). Purple Book takes a proprietary name, proper name or BLA and lists FDA licenses.
+Search one drug source. Recalls take a name or firm, classification, status, reason and initiation dates; counts are recall records. WHO PQ takes a name, area or date range. Labels take indication or mechanism wording. Drugs@FDA takes a name, applicant or approval dates. CRLs take a name, company or application number. FDA signals take a drug or report text. Withdrawals take a drug, indication or date. Purple Book takes a name or BLA.
 
 Usage: biomcp search drug [OPTIONS] [query]
 
@@ -1462,6 +1462,9 @@ Options:
       --config <config>
           Read configuration from this file. Example: --config config.json.
 
+      --company <company>
+          CRL sponsor company phrase.
+
       --device <device>
           FDA presentation device. Ignores case.
 
@@ -1477,9 +1480,6 @@ Options:
       --indication <indication>
           Exact Indications and Usage wording. No disease synonyms. Drug names narrow results.
 
-      --initiated-from <initiated_from>
-          Earliest recall initiation day, inclusive (YYYY-MM-DD).
-
       --offline[=<offline>]
           Read local data without source requests.
 
@@ -1491,6 +1491,9 @@ Options:
 
           [default: false]
           [possible values: true, false]
+
+      --initiated-from <initiated_from>
+          Earliest recall initiation day, inclusive (YYYY-MM-DD).
 
       --initiated-to <initiated_to>
           Latest recall initiation day, inclusive (YYYY-MM-DD).
@@ -1543,7 +1546,7 @@ Options:
 
 ```
 
-Search drugs and medicines by name, source label indication or mechanism of action. Sources: chembl, civic, ddinter, drugsfda, ema, fda-drug-recall, fda-dsc, fda-safety-signals, fda-withdrawn-approvals, mychem, openfda-label, opentargets, purple-book, who-eml, who-pq.
+Search drugs and medicines by name, source label indication or mechanism of action. Sources: chembl, civic, ddinter, drugsfda, ema, fda-crl, fda-drug-recall, fda-dsc, fda-safety-signals, fda-withdrawn-approvals, mychem, openfda-label, opentargets, purple-book, who-eml, who-pq.
 Listed choices accept any letter case; replies use their listed spelling.
 Options apply to every listed source unless noted.
 Paging: --limit and --offset.
@@ -1554,6 +1557,7 @@ Paging: --limit and --offset.
 Without a name or applicant, lists every approval in range, newest first. Value form: string; example: 2026-11-23; only with --source drugsfda.
 - `--approved-to`: Latest original_approval. Inclusive (YYYY, YYYY-MM or YYYY-MM-DD). Value form: string; example: 2026-11-24; only with --source drugsfda.
 - `--classification`: FDA recall classification. Value form: string; example: 'Class II'; only with --source fda-drug-recall.
+- `--company`: CRL sponsor company phrase. Value form: string; example: Genzyme; only with --source fda-crl.
 - `--device`: FDA presentation device. Ignores case. Value form: string; example: Autoinjector; only with --source purple-book.
 - `--exact-term`: Use only typed text. Name widening applies to labels, Drugs@FDA, FDA recalls and safety communications, and EMA. Value form: boolean; example: --exact-term.
 - `--firm`: Exact phrase in the published recall firm name. Value form: string; example: Apotex; only with --source fda-drug-recall.
@@ -3379,7 +3383,7 @@ Options:
           CIViC profile. Selects a molecular profile for this drug. Only with --source civic.
 
       --decision-from <decision_from>
-          From YYYY[-MM[-DD]]. Inclusive. Approvals or label-history.
+          From YYYY[-MM[-DD]]. Inclusive. Approvals, label-history or fda-crl.
 
       --source-pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
@@ -3388,7 +3392,7 @@ Options:
           Read configuration from this file. Example: --config config.json.
 
       --decision-to <decision_to>
-          To YYYY[-MM[-DD]]. Inclusive. Approvals or label-history.
+          To YYYY[-MM[-DD]]. Inclusive. Approvals, label-history or fda-crl.
 
       --document-id <document_id>
           FDA Letter PDF ID only (not Label PDFs). Use label-history for Label PDFs. Limits: 25 MiB, 100 pages and 6144 escaped bytes per fragment. Reports scans without text.
@@ -3463,7 +3467,7 @@ Options:
 
 ```
 
-Get drug or medicine. Sources: chembl, civic, ddinter, drugsfda, ema, fda-drug-recall, fda-dsc, mychem, openfda-label, opentargets, who-eml, who-pq.
+Get drug or medicine. Sources: chembl, civic, ddinter, drugsfda, ema, fda-crl, fda-drug-recall, fda-dsc, mychem, openfda-label, opentargets, who-eml, who-pq.
 Listed choices accept any letter case; replies use their listed spelling.
 Options apply to every listed source unless noted.
 Paging: --limit and --offset; --section-limit and --section-offset are the same options.
@@ -3471,8 +3475,8 @@ Paging: --limit and --offset; --section-limit and --section-offset are the same 
 - `--civic-cursor`: CIViC cursor. Continue this drug, profile and collection. Only with --source civic. Value form: string; example: --civic-cursor <cursor from next>.
 - `--civic-kind`: CIViC collection. Evidence or assertions in this profile. Only with --source civic. Value form: string; example: --civic-kind assertions.
 - `--civic-profile`: CIViC profile. Selects a molecular profile for this drug. Only with --source civic. Value form: integer; example: --civic-profile 5117.
-- `--decision-from`: From YYYY[-MM[-DD]]. Inclusive. Approvals or label-history. Value form: string; example: --decision-from 2020-08-01; only with --source drugsfda.
-- `--decision-to`: To YYYY[-MM[-DD]]. Inclusive. Approvals or label-history. Value form: string; example: --decision-to 2020-08-31; only with --source drugsfda.
+- `--decision-from`: From YYYY[-MM[-DD]]. Inclusive. Approvals, label-history or fda-crl. Value form: string; example: --decision-from 2020-08-01; only with --source drugsfda or fda-crl.
+- `--decision-to`: To YYYY[-MM[-DD]]. Inclusive. Approvals, label-history or fda-crl. Value form: string; example: --decision-to 2020-08-31; only with --source drugsfda or fda-crl.
 - `--document-id`: FDA Letter PDF ID only (not Label PDFs). Use label-history for Label PDFs. Limits: 25 MiB, 100 pages and 6144 escaped bytes per fragment. Reports scans without text.
 Only with --source drugsfda. Only with section approvals. Value form: string; example: --document-id 64255.
 - `--every-version`: All label-history versions; omit for binary-halving. Value form: boolean; example: --every-version.

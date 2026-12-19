@@ -39,6 +39,7 @@
       "enum": [
         "who-pq",
         "fda-drug-recall",
+        "fda-crl",
         "mychem",
         "chembl",
         "opentargets",
@@ -80,7 +81,7 @@
   "$id": "biomcp.drug-search/4",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": false,
-  "description": "Search one drug source. FDA drug recalls accept a name or native firm, classification, status, reason and initiation dates; counts are recall records. WHO prequalification accepts a name, area or date range. openFDA labels also accept literal indication or mechanism wording. Drugs@FDA accepts a name, applicant or approval dates. FDA signals take a drug or report text. FDA withdrawals take a drug, indication or withdrawal date (YYYY, YYYY-MM or YYYY-MM-DD). Purple Book takes a proprietary name, proper name or BLA and lists FDA licenses.",
+  "description": "Search one drug source. Recalls take a name or firm, classification, status, reason and initiation dates; counts are recall records. WHO PQ takes a name, area or date range. Labels take indication or mechanism wording. Drugs@FDA takes a name, applicant or approval dates. CRLs take a name, company or application number. FDA signals take a drug or report text. Withdrawals take a drug, indication or date. Purple Book takes a name or BLA.",
   "properties": {
     "applicant": {
       "anyOf": [
@@ -141,6 +142,18 @@
       ],
       "description": "FDA recall classification; help search drug\nFDA recall classification.",
       "x-required-component": "fda-drug-recall"
+    },
+    "company": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Text"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "CRL sponsor company phrase.",
+      "x-required-component": "fda-crl"
     },
     "device": {
       "anyOf": [

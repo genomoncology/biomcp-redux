@@ -541,6 +541,7 @@
       "enum": [
         "who-pq",
         "fda-drug-recall",
+        "fda-crl",
         "mychem",
         "chembl",
         "opentargets",
@@ -4098,6 +4099,18 @@
           "const": "search-drug",
           "type": "string"
         },
+        "company": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Text"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "CRL sponsor company phrase.",
+          "x-required-component": "fda-crl"
+        },
         "device": {
           "anyOf": [
             {
@@ -4338,8 +4351,11 @@
               "type": "null"
             }
           ],
-          "description": "From YYYY[-MM[-DD]]. Inclusive. Approvals or label-history.",
-          "x-required-component": "drugsfda"
+          "description": "From YYYY[-MM[-DD]]. Inclusive. Approvals, label-history or fda-crl.",
+          "x-required-component": [
+            "drugsfda",
+            "fda-crl"
+          ]
         },
         "decision_to": {
           "anyOf": [
@@ -4350,8 +4366,11 @@
               "type": "null"
             }
           ],
-          "description": "To YYYY[-MM[-DD]]. Inclusive. Approvals or label-history.",
-          "x-required-component": "drugsfda"
+          "description": "To YYYY[-MM[-DD]]. Inclusive. Approvals, label-history or fda-crl.",
+          "x-required-component": [
+            "drugsfda",
+            "fda-crl"
+          ]
         },
         "document_id": {
           "anyOf": [

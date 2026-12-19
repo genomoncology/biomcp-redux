@@ -28,7 +28,7 @@ pub(crate) fn search(cx: &Ctx<'_>, query: &DrugSearch) -> Outcome {
     if cber::search_miss(cx, query, input, &mut out) {
         return out;
     }
-    if query.exact_term() {
+    if query.exact_term() || query.source() == DrugSource::FdaCrl {
         if query.source() == DrugSource::Drugsfda {
             crate::drug::crl::drugsfda_miss_pivot(cx, Some(input), query.applicant(), &mut out);
         }

@@ -286,7 +286,7 @@
       "type": "string"
     },
     "Reply_DrugSearch": {
-      "description": "Search one drug source. FDA drug recalls accept a name or native firm, classification, status, reason and initiation dates; counts are recall records. WHO prequalification accepts a name, area or date range. openFDA labels also accept literal indication or mechanism wording. Drugs@FDA accepts a name, applicant or approval dates. FDA signals take a drug or report text. FDA withdrawals take a drug, indication or withdrawal date (YYYY, YYYY-MM or YYYY-MM-DD). Purple Book takes a proprietary name, proper name or BLA and lists FDA licenses.",
+      "description": "Search one drug source. Recalls take a name or firm, classification, status, reason and initiation dates; counts are recall records. WHO PQ takes a name, area or date range. Labels take indication or mechanism wording. Drugs@FDA takes a name, applicant or approval dates. CRLs take a name, company or application number. FDA signals take a drug or report text. Withdrawals take a drug, indication or date. Purple Book takes a name or BLA.",
       "properties": {
         "applicant": {
           "anyOf": [
@@ -347,6 +347,18 @@
           ],
           "description": "FDA recall classification.",
           "x-required-component": "fda-drug-recall"
+        },
+        "company": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_Text"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "CRL sponsor company phrase.",
+          "x-required-component": "fda-crl"
         },
         "device": {
           "anyOf": [
@@ -542,6 +554,7 @@
       "x-extensible-enum": [
         "who-pq",
         "fda-drug-recall",
+        "fda-crl",
         "mychem",
         "chembl",
         "opentargets",
@@ -894,6 +907,7 @@
         " FDA native 510(k) clearance records.",
         " openFDA medical device product recall records.",
         " FDA drug enforcement recall records.",
+        " openFDA published Complete Response Letters.",
         " FDA Drug Safety Communications web pages.",
         " FDA potential safety signals from quarterly reports.",
         " FDA cancer indications with withdrawn accelerated approval.",
@@ -978,6 +992,7 @@
         "fda-510k",
         "fda-device-recall",
         "fda-drug-recall",
+        "fda-crl",
         "fda-dsc",
         "fda-safety-signals",
         "fda-withdrawn-approvals",
