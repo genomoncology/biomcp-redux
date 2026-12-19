@@ -139,7 +139,7 @@ impl Record {
         budget: usize,
     ) -> Result<DrugLabelText, RequestError> {
         label_page_parts(
-            Source::OpenfdaLabel,
+            self.source,
             self.reference()?,
             heading,
             parts,
@@ -177,7 +177,7 @@ impl super::Record {
                 .map(|title| {
                     biodata::Text::new(&title)
                         .map(biodata::DrugLabelHeading::new)
-                        .map_err(|_| bad_reply(Source::OpenfdaLabel, Some(200)))
+                        .map_err(|_| bad_reply(self.0.source, Some(200)))
                 })
                 .collect::<Result<_, _>>()?;
             return Ok(SubsectionPage::Ambiguous(titles));
