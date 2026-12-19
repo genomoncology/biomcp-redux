@@ -114,3 +114,16 @@ fn expire_ema(env: &Environment) -> Result<(), String> {
         .map_err(|e| e.to_string())?;
     Ok(())
 }
+
+pub(in crate::runner) fn with_expired_mychem(
+    args: &[String],
+) -> Result<(Value, Option<i32>), String> {
+    let env = Environment::new().map_err(|e| e.to_string())?;
+    let current = recordings(&env, "current", false)?;
+    let down = recordings(&env, "down", true)?;
+    invoke(&env, args, &env.globals(Some(&current), false))?;
+    expire(env.root(), "mychem")?;
+    let result = invoke(&env, args, &env.globals(Some(&down), false))?;
+    unread(&result.0, "mychem", "fresh")?;
+    Ok(result)
+}
