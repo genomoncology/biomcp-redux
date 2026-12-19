@@ -280,6 +280,7 @@ Drugs and regulators:
 - FDA drug recalls: `--status` and `--reason` searches return full pages, and older recall numbers such as `D-502-2013` appear and can be read. A recall page names each record it drops with the new `record.declined` problem.
 - openFDA text filters accept punctuation and accented letters: accents become base letters, other marks become spaces, and a notice shows what was searched.
 - Empty openFDA searches still state the publisher dataset date (reusing a fresh cached reply for the endpoint or making one small request, or saying the dataset date is unknown if it cannot be learned), and searches whose asked date range starts after the publisher dataset date say so plainly.
+- Missing FDA PMA applications and supplements say they are not in openFDA's copy dated on that dataset date (so a later decision may not be there yet) and link to FDA's own record page. FDA safety-signal rows include the status column heading's `as of` date. Requests whose `--limit` or `--section-limit` exceeds the command's maximum offer the same command with the maximum in `next` on the CLI and over MCP.
 
 Devices and diagnostics:
 
