@@ -36,11 +36,17 @@ pub(crate) fn table<'a, const N: usize>(
         let table = fragment.split_once("</table>");
         let contents = table.map_or(fragment, |(contents, _)| contents);
         let mut rows = contents.split("<tr").skip(1);
-        let header = rows.by_ref().find_map(|row| {
-            let head = cells(row).and_then(as_row::<N>).ok()?;
-            accepts(head.each_ref().map(|cell| cell.text.as_str())).then_some(head)
+        let mut header = None;
+        let found = rows.by_ref().any(|row| {
+            cells(row).and_then(as_row::<N>).is_ok_and(|head| {
+                let matched = accepts(head.each_ref().map(|cell| cell.text.as_str()));
+                if matched {
+                    header = Some(head);
+                }
+                matched
+            })
         });
-        let Some(header) = header else {
+        let Some(header) = header.filter(|_| found) else {
             continue;
         };
         if value.is_some() {
