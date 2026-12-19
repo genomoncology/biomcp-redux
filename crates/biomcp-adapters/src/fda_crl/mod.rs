@@ -17,7 +17,7 @@ use std::time::Duration;
 pub const FRAGMENT_BYTES: usize = 6144;
 
 /// Maximum native bytes admitted for one CRL search or lookup page (up to 50 full letters).
-const PAGE_BYTES: usize = 8 * 1024 * 1024;
+const PAGE_BYTES: u64 = 8 * 1024 * 1024;
 
 /// Shared openFDA admission policy for Complete Response Letters.
 pub static SPEC: SourceSpec = SourceSpec {

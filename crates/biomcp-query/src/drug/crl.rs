@@ -49,11 +49,14 @@ pub(super) fn search(cx: &Ctx<'_>, q: &DrugSearch) -> Outcome {
         Some(saved) => widened_page(&leg, q, saved),
         None => source::search_names(&leg, q, &typed(q)),
     };
-    let error = result.as_ref().err().copied();
-    if let Ok(page) = result {
-        let sent = super::widen::retain(cx, q, widened.as_ref(), deadline, true, &mut out);
-        reply_page(cx.fresh, &sent, page, &mut out);
-    }
+    let error = match result {
+        Ok(page) => {
+            let sent = super::widen::retain(cx, q, widened.as_ref(), deadline, true, &mut out);
+            reply_page(cx.fresh, &sent, page, &mut out);
+            None
+        }
+        Err(error) => Some(error),
+    };
     finish(&mut out, leg, error);
     status::search(&mut out);
     if let Some(saved) = widened {
@@ -118,10 +121,13 @@ pub(super) fn get(cx: &Ctx<'_>, q: &DrugGet) -> Outcome {
     let deadline = command.deadline();
     let leg = cx.fetch.leg(&source::SPEC, deadline).fresh(cx.fresh);
     let result = source::fetch_letters(&leg, &selector);
-    let error = result.as_ref().err().copied();
-    if let Ok(fetched) = result {
-        populate_card(cx.fresh, q, fetched, exact_file, &mut out);
-    }
+    let error = match result {
+        Ok(fetched) => {
+            populate_card(cx.fresh, q, fetched, exact_file, &mut out);
+            None
+        }
+        Err(error) => Some(error),
+    };
     finish(&mut out, leg, error);
     if out.status() == Status::Absent
         && let Some(report) = out
@@ -300,7 +306,7 @@ fn lookup_selector(input: &str) -> (String, Option<&str>) {
 
 fn header_lookup_input(item: &DrugCrlHeader) -> Option<String> {
     for raw in &item.application_numbers {
-        let base = raw.as_str().split('/').next().unwrap_or_default();
+        let base = raw.as_str().split('/').next().unwrap_or("");
         if let Some((prefix, digits)) = parse_crl_application(base) {
             let normalized = if prefix == "BL" { "BLA" } else { prefix };
             return Some(format!("{normalized}{digits}"));

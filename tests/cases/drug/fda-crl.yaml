@@ -4,13 +4,6 @@
   "live_check": "public",
   "verified": "Live openFDA transparency/crl.json and drug/drugsfda.json replies recorded unchanged on 2026-12-19; see tests/replies/drug/fda-crl/README.md.",
   "replay": "drug/fda-crl",
-  "config": {
-    "disable_sources": [
-      "mychem",
-      "chembl",
-      "openfda-label"
-    ]
-  },
   "steps": [
     {
       "run": [
