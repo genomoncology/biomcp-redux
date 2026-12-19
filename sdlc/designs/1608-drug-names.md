@@ -1,6 +1,6 @@
 # Decide drug identity once
 
-Review against main 91d138054 and 1604 ec787ad5a (EMA, European documents and FDA letters). The 60 landings since November 19 include the three module roots as well as their directories. [The table](../../crates/biomcp/tests/runner/drug_names.jsonl) gives literal commands. Omitted source means the command default. The case selects the recording and settings. The same spelling can have different evidence, as with JNJ-54767414 before and after the synonym field was recorded.
+Review against main 91d138054 and 1604 ec787ad5a (EMA, European documents and FDA letters). The requested log returned 60 landings including the three module roots. Starting at midnight November 19 also finds 1063, which protects application IDs on label reads. [The table](../../crates/biomcp/tests/runner/drug_names.jsonl) gives literal commands. Omitted source means the command default. The case selects the recording and settings. The same spelling can have different evidence, as with JNJ-54767414 before and after the synonym field was recorded.
 
 ## Why 1420 did not finish this
 
@@ -45,7 +45,7 @@ Each slice switches its callers and deletes the superseded paths in the same com
 
 ## Replies and review questions
 
-No intentional public reply changes proposed. Keep typed-first label requests and the two timeout outcomes above. Historical comparison outputs and request counts cannot verify today's replies. Rows with `needs_recording` identify those gaps. Rows marked `branch` activate with 1604. For a demonstrated mismatch, record the old exit and assertions under `wrong.observed` with the reason, review old and new replies here and remove the mark when the row passes.
+No intentional public reply changes proposed. Keep typed-first label requests and the two timeout outcomes above. Historical comparison outputs and request counts cannot verify today's replies. Rows with `needs_recording` identify those gaps. Rows marked `branch` activate with 1604. For a demonstrated mismatch, record the old exit under `wrong.exit`, its assertions under `wrong.observed` and the reason under `wrong.reason`, review old and new replies here and remove the mark when the row passes.
 
 Should label searches for acetaminophen and paracetamol or aspirin and acetylsalicylic acid be required to return equal totals even when the typed exact matches differ? I would preserve the native match order. Can the older comparison IDs still be confirmed, especially after product listings changed? Recheck before treating them as a change list. Keep licensed replies out of Git.
 

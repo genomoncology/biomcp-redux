@@ -100,9 +100,12 @@ fn check(row: &Row) -> Result<bool, String> {
     let case = super::read_case(&cases.join(format!("{}.yaml", row.case)))?;
     let env = launch::Environment::new().map_err(|e| e.to_string())?;
     env.case_config(&case).map_err(|e| e.to_string())?;
+    if row.run.iter().any(|word| word == "--offline") {
+        return compare(row, &env, &[]);
+    }
     let replay = super::response_cases::replay(&env, case.replay.as_deref(), case.cache_acquired)?;
     let globals = env.globals(replay.as_deref(), false);
-    if replay.is_none() && !row.run.iter().any(|s| s == "--offline") {
+    if replay.is_none() {
         return Err("no offline fixture".into());
     }
     for step in case.steps {
@@ -110,7 +113,7 @@ fn check(row: &Row) -> Result<bool, String> {
             if args == row.run {
                 break;
             }
-            if args.first().is_some_and(|s| s == "sync") && replay.is_some() {
+            if args.first().is_some_and(|s| s == "sync") {
                 super::trial_get::command(&env, &args, &globals, step.exit)?;
             }
         }
