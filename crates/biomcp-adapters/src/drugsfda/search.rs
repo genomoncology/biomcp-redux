@@ -185,3 +185,21 @@ pub fn search_widened(
         NameStep::OpenFda,
     )
 }
+
+/// Fallback name lookup on openFDA's own brand and generic fields when `products` has no match.
+pub fn search_openfda_names(
+    leg: &Leg<'_>,
+    text: &Text,
+    limit: u32,
+    offset: u32,
+) -> Result<Page, RequestError> {
+    let name = literal(text.as_str());
+    page(
+        leg,
+        &format!("openfda.brand_name:{name} OR openfda.generic_name:{name}"),
+        Order::default(),
+        limit,
+        offset,
+        None,
+    )
+}

@@ -21,6 +21,7 @@ pub static SPEC: SourceSpec = SourceSpec {
 mod admit;
 mod map;
 mod parts;
+mod rank;
 mod raw;
 mod record;
 pub use parts::SubmissionRecord;
@@ -31,9 +32,10 @@ mod wire;
 use biodata::{DrugId, Text};
 use biomcp_fetch::{Arg, BadReply, Endpoint, Freshness, Leg, ReplyMetadata, RequestError};
 use biomcp_types::{DrugFdaSort, DrugSource};
-pub use map::{Application, Approval, SALT_OR_ESTER_RANK};
+pub use map::{Application, Approval};
+pub use rank::SALT_OR_ESTER_RANK;
 pub(crate) use raw::date;
-pub use search::{NameStep, names_fit, search, search_widened};
+pub use search::{NameStep, names_fit, search, search_openfda_names, search_widened};
 pub use whole::{Kinds, MOST as WHOLE_MOST, NamePages};
 /// The native sort that orders applications by their latest submission status date. The source
 /// sorts a many-valued field by its largest value; the application number breaks ties so pages
@@ -112,23 +114,6 @@ pub fn search_names(
     page(
         leg,
         &format!("products.brand_name:{name} OR products.active_ingredients.name:{name}"),
-        Order::default(),
-        limit,
-        offset,
-        None,
-    )
-}
-/// Fallback name lookup on openFDA's own brand and generic fields when `products` has no match.
-pub fn search_openfda_names(
-    leg: &Leg<'_>,
-    text: &Text,
-    limit: u32,
-    offset: u32,
-) -> Result<Page, RequestError> {
-    let name = literal(text.as_str());
-    page(
-        leg,
-        &format!("openfda.brand_name:{name} OR openfda.generic_name:{name}"),
         Order::default(),
         limit,
         offset,
