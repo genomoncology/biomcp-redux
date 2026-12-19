@@ -2,7 +2,7 @@
 use super::{
     alias_lookup::{usable, with_aliases},
     name_evidence::{Evidence, recovery},
-    named_get::{hint, notice},
+    named_get::{hint, notice, offer_label_applications},
 };
 use crate::drug::{
     cber,
@@ -10,7 +10,7 @@ use crate::drug::{
 };
 use crate::{Ctx, Outcome, status};
 use biodata::Text;
-use biomcp_types::{DrugNameSelector, DrugSearch, DrugSource, Reason, Request};
+use biomcp_types::{DrugGet, DrugNameSelector, DrugSearch, DrugSource, Reason, Request};
 
 pub(crate) fn search(cx: &Ctx<'_>, query: &DrugSearch) -> Outcome {
     let deadline = lookup_deadline(cx);
@@ -75,6 +75,15 @@ pub(crate) fn search(cx: &Ctx<'_>, query: &DrugSearch) -> Outcome {
         status::search(&mut out);
         recovery(&mut out, Request::SearchDrug(query.clone()));
     } else if let Some(stated) = stated {
+        if query.source() == DrugSource::Drugsfda {
+            offer_label_applications(
+                &mut out,
+                input,
+                &evidence.label_applications,
+                |id| DrugGet::new(id.clone(), DrugSource::Drugsfda),
+                cx.fresh,
+            );
+        }
         hint(&mut out, &stated, input, query.source(), cx.fresh);
     }
     if unfinished {

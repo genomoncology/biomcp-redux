@@ -264,6 +264,14 @@ fn get_named_parts(cx: &Ctx<'_>, queries: &[DrugGet]) -> Vec<Outcome> {
             } else if let Some(stated) = &stated {
                 if query.source() == DrugSource::OpenfdaLabel {
                     label_fallback::offer_candidate(&mut part, input, generic.as_ref(), cx.fresh);
+                } else if query.source() == DrugSource::Drugsfda {
+                    offer_label_applications(
+                        &mut part,
+                        input,
+                        &evidence.label_applications,
+                        |id| query.with_native_id(id.clone()),
+                        cx.fresh,
+                    );
                 }
                 hint(&mut part, stated, input, query.source(), cx.fresh);
                 status::item(&mut part, false, false, false);
@@ -523,6 +531,47 @@ pub(super) fn notice(out: &mut Outcome, selected: DrugSource, message: String) {
             message: message.into(),
             retry_after_seconds: None,
         });
+    }
+}
+
+/// Maximum application-number follow-ups offered from an openFDA label.
+const MAX_LABEL_APPLICATIONS: usize = 5;
+
+pub(super) fn offer_label_applications(
+    out: &mut Outcome,
+    input: &Text,
+    applications: &[biodata::DrugId],
+    make: impl Fn(&biodata::DrugId) -> Result<DrugGet, biomcp_types::QueryInvalid>,
+    fresh: bool,
+) {
+    if applications.is_empty() {
+        return;
+    }
+    let shown: Vec<String> = applications
+        .iter()
+        .take(MAX_LABEL_APPLICATIONS)
+        .map(ToString::to_string)
+        .collect();
+    notice(
+        out,
+        DrugSource::Drugsfda,
+        format!(
+            "An openFDA label for {:?} states FDA application {}; follow next to read it in Drugs@FDA.",
+            input.as_str(),
+            shown.join(", ")
+        ),
+    );
+    for id in applications.iter().take(MAX_LABEL_APPLICATIONS) {
+        if let Some(request) =
+            crate::next::checked(make(id), biomcp_types::Source::Drugsfda, &mut out.problems)
+        {
+            out.next.push(crate::next::Step::run(
+                StepKind::Disambiguate,
+                &[biomcp_types::Source::Drugsfda],
+                Request::GetDrug(request),
+                fresh,
+            ));
+        }
     }
 }
 

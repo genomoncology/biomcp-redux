@@ -167,7 +167,18 @@ fn card(cx: &Ctx<'_>, input: &Text, source: DrugSource, evidence: &mut Evidence)
     else {
         return None;
     };
-    Some(Stated::card(card))
+    let stated = Stated::card(card);
+    if source == DrugSource::OpenfdaLabel && stated.literal(input) {
+        for number in card.header.application_numbers.iter() {
+            if let Ok(id) = number.as_str().parse::<DrugId>()
+                && DrugSource::Drugsfda.accepts(&id)
+                && !evidence.label_applications.contains(&id)
+            {
+                evidence.label_applications.push(id);
+            }
+        }
+    }
+    Some(stated)
 }
 
 /// The ChEMBL molecule stating the name, from MyChem's copy of ChEMBL rather than ChEMBL's API.

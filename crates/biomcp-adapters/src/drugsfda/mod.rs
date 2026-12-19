@@ -118,6 +118,23 @@ pub fn search_names(
         None,
     )
 }
+/// Fallback name lookup on openFDA's own brand and generic fields when `products` has no match.
+pub fn search_openfda_names(
+    leg: &Leg<'_>,
+    text: &Text,
+    limit: u32,
+    offset: u32,
+) -> Result<Page, RequestError> {
+    let name = literal(text.as_str());
+    page(
+        leg,
+        &format!("openfda.brand_name:{name} OR openfda.generic_name:{name}"),
+        Order::default(),
+        limit,
+        offset,
+        None,
+    )
+}
 /// How many applications one reference-drug request names, well inside openFDA's query bound.
 const REFERENCE_GROUP: usize = 40;
 /// The applications among `applications` that Drugs@FDA marks as a Reference Listed Drug: one

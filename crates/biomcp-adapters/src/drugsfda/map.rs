@@ -44,18 +44,31 @@ impl RawApplication {
             submissions,
         ))
     }
-    /// Expose an application name only when all native products share exact brand wording.
+    /// Expose an application name when all native products share exact brand wording,
+    /// or when the record has no products and openFDA's brand names share exact wording.
     pub(super) fn candidate(&self) -> DrugFdaCandidate {
         let identity = self.header();
-        let name = self
-            .products
-            .first()
-            .filter(|first| {
-                self.products
-                    .iter()
-                    .all(|p| p.brand_name == first.brand_name)
-            })
-            .and_then(|product| product.brand_name.clone());
+        let name = if !self.products.is_empty() {
+            self.products
+                .first()
+                .filter(|first| {
+                    self.products
+                        .iter()
+                        .all(|p| p.brand_name == first.brand_name)
+                })
+                .and_then(|product| product.brand_name.clone())
+        } else {
+            self.openfda
+                .as_ref()
+                .and_then(|openfda| openfda.brand_name.as_deref())
+                .and_then(|brands| {
+                    let first = brands.first()?;
+                    brands
+                        .iter()
+                        .all(|brand| brand == first)
+                        .then(|| first.clone().into())
+                })
+        };
         DrugFdaCandidate {
             id: identity.id.clone(),
             identity,
@@ -157,15 +170,17 @@ fn ingredient_rank(ingredient: &str, name: &str, approvals: bool) -> Option<u8> 
 pub struct Application(pub(super) super::raw::Application);
 #[cfg(feature = "fetch")]
 impl Application {
-    /// Exact native brand or ingredient match, original application first, then earliest approved submission.
-    pub fn name_rank(&self, name: &str) -> Option<(u8, u8, Option<String>)> {
+    /// Exact native brand or ingredient match, preferring product fields over openFDA's own
+    /// fields, original application first, then earliest approved submission.
+    /// Returns `(name_tier, anda_flag, from_openfda, earliest_approval_date)`.
+    pub fn name_rank(&self, name: &str) -> Option<(u8, u8, u8, Option<String>)> {
         self.rank_name(name, false)
     }
     /// Approvals also accept additional salt forms listed by Drugs@FDA and mark form matches.
-    pub fn approval_name_rank(&self, name: &str) -> Option<(u8, u8, Option<String>)> {
+    pub fn approval_name_rank(&self, name: &str) -> Option<(u8, u8, u8, Option<String>)> {
         self.rank_name(name, true)
     }
-    fn rank_name(&self, name: &str, approvals: bool) -> Option<(u8, u8, Option<String>)> {
+    fn product_rank(&self, name: &str, approvals: bool) -> Option<u8> {
         let brand = self.0.products.iter().any(|p| {
             p.brand_name.as_ref().is_some_and(|brand| {
                 DrugNameMatch::same_identity(brand.as_str(), name)
@@ -176,8 +191,8 @@ impl Application {
                     })
             })
         });
-        let rank = if brand {
-            0
+        if brand {
+            Some(0)
         } else {
             self.0
                 .products
@@ -185,7 +200,37 @@ impl Application {
                 .flat_map(|p| &p.active_ingredients)
                 .filter_map(|i| i.name.as_ref())
                 .filter_map(|i| ingredient_rank(i.as_str(), name, approvals))
-                .min()?
+                .min()
+        }
+    }
+    fn openfda_rank(&self, name: &str, approvals: bool) -> Option<u8> {
+        let openfda = self.0.openfda.as_ref()?;
+        let exact_generic = openfda
+            .generic_name
+            .iter()
+            .flatten()
+            .any(|g| DrugNameMatch::same_identity(g.as_str(), name));
+        let brand = !exact_generic
+            && openfda
+                .brand_name
+                .iter()
+                .flatten()
+                .any(|b| DrugNameMatch::same_identity(b.as_str(), name));
+        if brand {
+            Some(0)
+        } else {
+            openfda
+                .generic_name
+                .iter()
+                .flatten()
+                .filter_map(|g| ingredient_rank(g.as_str(), name, approvals))
+                .min()
+        }
+    }
+    fn rank_name(&self, name: &str, approvals: bool) -> Option<(u8, u8, u8, Option<String>)> {
+        let (rank, from_openfda) = match self.product_rank(name, approvals) {
+            Some(rank) => (rank, 0),
+            None => (self.openfda_rank(name, approvals)?, 1),
         };
         let first = self
             .0
@@ -206,6 +251,7 @@ impl Application {
         Some((
             rank,
             u8::from(self.0.application_number.to_string().starts_with("ANDA")),
+            from_openfda,
             first,
         ))
     }
