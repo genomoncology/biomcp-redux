@@ -350,9 +350,10 @@ fn target_reply(
 
 fn count_reply(request: &str, key: &str, total: u64) -> Result<String, String> {
     let tid = query_param(request, "target_chembl_id").ok_or("missing target_chembl_id")?;
+    let next = (total > 1).then(|| format!("/chembl/api/data/{key}.json?limit=1&offset=1"));
     Ok(json!({
         key: [{"target_chembl_id": tid}],
-        "page_meta": {"limit": 1, "offset": 0, "total_count": total, "next": null, "previous": null}
+        "page_meta": {"limit": 1, "offset": 0, "total_count": total, "next": next, "previous": null}
     })
     .to_string())
 }
@@ -436,9 +437,21 @@ fn mechanism_reply(request: &str) -> Result<String, String> {
         .collect();
     let total = matching.len();
     let page: Vec<Value> = matching.into_iter().skip(offset).take(limit).collect();
+    let next = (offset + limit < total).then(|| {
+        format!(
+            "/chembl/api/data/mechanism.json?limit={limit}&offset={}",
+            offset + limit
+        )
+    });
+    let previous = (offset > 0).then(|| {
+        format!(
+            "/chembl/api/data/mechanism.json?limit={limit}&offset={}",
+            offset.saturating_sub(limit)
+        )
+    });
     Ok(json!({
         "mechanisms": page,
-        "page_meta": {"limit": limit, "offset": offset, "total_count": total, "next": null, "previous": null}
+        "page_meta": {"limit": limit, "offset": offset, "total_count": total, "next": next, "previous": previous}
     })
     .to_string())
 }

@@ -183,8 +183,12 @@ pub fn targets_mechanisms_batch(
                     ("offset", Arg::Num(offset.into())),
                 ]),
                 biomcp_fetch::Read::json().check(&|r: &MechanismPage| {
-                    r.page_meta
-                        .check(r.mechanisms.len(), BATCH_MECHANISM_LIMIT, offset)?;
+                    r.page_meta.check_bounded(
+                        r.mechanisms.len(),
+                        BATCH_MECHANISM_LIMIT,
+                        offset,
+                        BATCH_MECHANISM_LIMIT,
+                    )?;
                     let exact = r.mechanisms.iter().all(|row| {
                         row.target_chembl_id
                             .as_deref()
@@ -236,7 +240,12 @@ pub fn molecule_names(
                     ("offset", Arg::Num(0)),
                 ]),
                 biomcp_fetch::Read::json().check(&|r: &MoleculeNamePage| {
-                    r.page_meta.check(r.molecules.len(), limit, 0)?;
+                    r.page_meta.check_bounded(
+                        r.molecules.len(),
+                        limit,
+                        0,
+                        MOLECULE_CHUNK_SIZE as u32,
+                    )?;
                     let exact = r
                         .molecules
                         .iter()
