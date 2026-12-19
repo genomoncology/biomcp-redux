@@ -12,6 +12,7 @@ mod ddinter;
 mod drugsfda;
 mod dsc;
 mod ema;
+mod ema_label;
 mod fda_list;
 pub(crate) mod ingredients;
 mod label_application;
@@ -268,6 +269,14 @@ fn native_parts(cx: &Ctx<'_>, parts: &[DrugGet], check: bool) -> Vec<Outcome> {
             .all(|part| part.source() == DrugSource::OpenfdaLabel)
     {
         return openfda_label::get(cx, parts, check);
+    }
+    if !parts.is_empty()
+        && parts.iter().all(|part| {
+            part.source() == DrugSource::Ema
+                && part.sections() == [biomcp_types::DrugSection::Label]
+        })
+    {
+        return ema::get_label_parts(cx, parts);
     }
     parts
         .iter()
