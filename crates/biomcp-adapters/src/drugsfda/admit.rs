@@ -32,6 +32,7 @@ impl From<wire::Application> for Application {
                     .collect()
             }),
             brand_name: p.optional_fields("openfda.brand_name", v.brand_name),
+            #[cfg(feature = "fetch")]
             generic_name: p.optional_fields("openfda.generic_name", v.generic_name),
         });
         Self {
