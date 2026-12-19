@@ -14,13 +14,14 @@ pub(crate) struct Cell<'a> {
     span: usize,
 }
 
-/// Read the first matching table and disclose later tables with the same headings.
-pub(crate) fn rows<'a, const N: usize>(
+/// Read the first matching table (with its matched heading row) and disclose later tables with
+/// the same headings.
+pub(crate) fn table<'a, const N: usize>(
     body: &'a str,
     source: biomcp_types::Source,
     url: &str,
     accepts: impl Fn([&str; N]) -> bool,
-) -> Result<Mapped<Vec<[Cell<'a>; N]>>, BadReply> {
+) -> Result<Mapped<([Cell<'a>; N], Vec<[Cell<'a>; N]>)>, BadReply> {
     let mut value = None;
     let mut problems = Problems {
         source,
@@ -32,25 +33,39 @@ pub(crate) fn rows<'a, const N: usize>(
         let table = fragment.split_once("</table>");
         let contents = table.map_or(fragment, |(contents, _)| contents);
         let mut rows = contents.split("<tr").skip(1);
-        let found = rows.by_ref().any(|row| {
-            cells(row)
-                .and_then(as_row::<N>)
-                .is_ok_and(|head| accepts(head.each_ref().map(|cell| cell.text.as_str())))
+        let header = rows.by_ref().find_map(|row| {
+            let head = cells(row).and_then(as_row::<N>).ok()?;
+            accepts(head.each_ref().map(|cell| cell.text.as_str())).then_some(head)
         });
-        if !found {
+        let Some(header) = header else {
             continue;
-        }
+        };
         if value.is_some() {
             problems.member::<(), _>(&format!("tables.{}", index + 1), Err(()), &mut refusals);
         } else {
             table.ok_or(BadReply)?;
-            value = Some(table_rows(rows)?);
+            value = Some((header, table_rows(rows)?));
         }
     }
     Ok(Mapped {
         value: value.ok_or(BadReply)?,
         problems: problems.list,
         refusals,
+    })
+}
+
+/// Read the first matching table and disclose later tables with the same headings.
+pub(crate) fn rows<'a, const N: usize>(
+    body: &'a str,
+    source: biomcp_types::Source,
+    url: &str,
+    accepts: impl Fn([&str; N]) -> bool,
+) -> Result<Mapped<Vec<[Cell<'a>; N]>>, BadReply> {
+    let table = table(body, source, url, accepts)?;
+    Ok(Mapped {
+        value: table.value.1,
+        problems: table.problems,
+        refusals: table.refusals,
     })
 }
 

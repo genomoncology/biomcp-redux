@@ -342,6 +342,7 @@ fn has_notice(reply: &Value, needle: &str) -> bool {
 fn safety_signal_status_date() -> Check {
     // 1. Shipped seed tables carry FDA's "(as of ...)" column heading date.
     let env = Environment::new().map_err(|e| e.to_string())?;
+    let offline = ["--offline".to_owned()];
     let offline = command(
         &env,
         &[
@@ -354,7 +355,7 @@ fn safety_signal_status_date() -> Check {
             "2",
         ]
         .map(str::to_owned),
-        &env.globals(None, true),
+        &offline,
         0,
     )?;
     let info = offline
@@ -425,11 +426,16 @@ fn safety_signal_status_date() -> Check {
 
 fn over_limit_next() -> Check {
     let env = Environment::new().map_err(|e| e.to_string())?;
-    let offline = env.globals(None, true);
+    over_limit_next_cli(&env)?;
+    over_limit_next_mcp(&env)
+}
+
+fn over_limit_next_cli(env: &Environment) -> Check {
+    let offline = ["--offline".to_owned()];
 
     // 1. CLI search --limit 100 (max 50) -> next offers same command with --limit 50.
     let pma = command(
-        &env,
+        env,
         &[
             "search",
             "diagnostic",
@@ -461,7 +467,7 @@ fn over_limit_next() -> Check {
 
     // 2. CLI inline --limit=100 -> next offers --limit 50.
     let inline = command(
-        &env,
+        env,
         &["search", "drug", "aspirin", "--limit=100"].map(str::to_owned),
         &offline,
         2,
@@ -476,7 +482,7 @@ fn over_limit_next() -> Check {
 
     // 3. CLI --section-limit 250 (max 200) -> next offers --limit 200.
     let section = command(
-        &env,
+        env,
         &[
             "get",
             "diagnostic",
@@ -510,7 +516,7 @@ fn over_limit_next() -> Check {
 
     // 4. CLI below minimum (--limit 0) keeps help, does not clamp to 50.
     let zero = command(
-        &env,
+        env,
         &[
             "search",
             "diagnostic",
@@ -526,10 +532,13 @@ fn over_limit_next() -> Check {
     if zero.pointer("/next/0/args") != Some(&json!(["help", "search", "diagnostic"])) {
         return Err(format!("--limit 0 must keep help in next: {zero}"));
     }
+    Ok(())
+}
 
+fn over_limit_next_mcp(env: &Environment) -> Check {
     // 5. Typed MCP over-limit -> next offers the same typed tool call with limit: 50.
     let typed_replies = exchange_with_globals(
-        &env,
+        env,
         &[
             request(
                 json!("typed-pma"),
@@ -567,9 +576,10 @@ fn over_limit_next() -> Check {
             "full".into(),
         ],
     )?;
-    let typed_pma = typed_replies[0]
-        .pointer("/result/structuredContent")
-        .ok_or_else(|| format!("missing typed-pma structuredContent: {}", typed_replies[0]))?;
+    let typed_pma = typed_replies
+        .first()
+        .and_then(|reply| reply.pointer("/result/structuredContent"))
+        .ok_or_else(|| format!("missing typed-pma structuredContent: {typed_replies:?}"))?;
     if typed_pma.get("status") != Some(&json!("usage"))
         || typed_pma.pointer("/next/0/kind") != Some(&json!("configure"))
         || typed_pma.pointer("/next/0/name") != Some(&json!("diagnostic"))
@@ -581,14 +591,10 @@ fn over_limit_next() -> Check {
             "typed MCP over-limit did not offer clamped next: {typed_pma}"
         ));
     }
-    let typed_fields = typed_replies[1]
-        .pointer("/result/structuredContent")
-        .ok_or_else(|| {
-            format!(
-                "missing typed-fields structuredContent: {}",
-                typed_replies[1]
-            )
-        })?;
+    let typed_fields = typed_replies
+        .get(1)
+        .and_then(|reply| reply.pointer("/result/structuredContent"))
+        .ok_or_else(|| format!("missing typed-fields structuredContent: {typed_replies:?}"))?;
     if typed_fields.pointer("/next/0/arguments/fields") != Some(&json!(["product", "signal"]))
         || typed_fields.pointer("/next/0/arguments/search/limit") != Some(&json!(50))
     {
@@ -599,7 +605,7 @@ fn over_limit_next() -> Check {
 
     // 6. Single-tool MCP (`biomcp`) over-limit -> next offers the clamped command.
     let single_replies = exchange_with_globals(
-        &env,
+        env,
         &[request(
             json!("single-pma"),
             "tools/call",
@@ -612,14 +618,10 @@ fn over_limit_next() -> Check {
         )],
         &["--offline".into(), "--tool-mode".into(), "single".into()],
     )?;
-    let single_pma = single_replies[0]
-        .pointer("/result/structuredContent")
-        .ok_or_else(|| {
-            format!(
-                "missing single-pma structuredContent: {}",
-                single_replies[0]
-            )
-        })?;
+    let single_pma = single_replies
+        .first()
+        .and_then(|reply| reply.pointer("/result/structuredContent"))
+        .ok_or_else(|| format!("missing single-pma structuredContent: {single_replies:?}"))?;
     if single_pma.get("status") != Some(&json!("usage"))
         || single_pma.pointer("/next/0/args")
             != Some(&json!([

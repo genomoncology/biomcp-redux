@@ -65,7 +65,7 @@ pub(super) fn decode(
         Text::new(&format!("{}{path}", crate::fda_dsc::SITE))
     }
     .map_err(|_| BadReply)?;
-    let table = fda_html::rows(
+    let table = fda_html::table(
         body,
         Source::FdaSafetySignals,
         url.as_str(),
@@ -77,14 +77,15 @@ pub(super) fn decode(
                     .starts_with("additional information")
         },
     )?;
-    let value = table
-        .value
+    let ([_, _, info_heading], rows) = table.value;
+    let as_of = status_as_of(&info_heading.text);
+    let value = rows
         .into_iter()
         .map(|[product, signal, additional_information]| {
             Ok(DrugSafetySignal::new(
                 crate::native_text::admit(&product.text).map_err(|_| BadReply)?,
                 crate::native_text::admit(&signal.text).map_err(|_| BadReply)?,
-                additional_information.text.into(),
+                additional_info(additional_information.text, as_of),
                 quarter.clone(),
                 url.clone(),
             ))
@@ -95,4 +96,74 @@ pub(super) fn decode(
         problems: table.problems,
         refusals: table.refusals,
     })
+}
+
+/// Extract FDA's `"as of ..."` status date from the third column heading, preserving FDA's wording.
+fn status_as_of(heading: &str) -> Option<&str> {
+    const PREFIX: &str = "additional information";
+    let tail = heading
+        .get(..PREFIX.len())
+        .filter(|prefix| prefix.eq_ignore_ascii_case(PREFIX))
+        .and_then(|_| heading.get(PREFIX.len()..))?
+        .trim();
+    let inner = tail
+        .strip_prefix('(')
+        .and_then(|rest| rest.strip_suffix(')'))
+        .unwrap_or(tail)
+        .trim();
+    const AS_OF: &str = "as of ";
+    inner
+        .get(..AS_OF.len())
+        .filter(|prefix| prefix.eq_ignore_ascii_case(AS_OF))
+        .and_then(|_| inner.get(AS_OF.len()..))
+        .filter(|date| !date.trim().is_empty())
+        .map(|_| inner)
+}
+
+fn additional_info(cell: String, as_of: Option<&str>) -> Box<str> {
+    match as_of {
+        Some(as_of) if cell.is_empty() => as_of.into(),
+        Some(as_of) => format!("{cell} ({as_of})").into(),
+        None => cell.into(),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::decode;
+    use biomcp_decode::BadReply;
+
+    #[test]
+    fn preserves_heading_as_of_date_and_leaves_undated_headings_plain() -> Result<(), BadReply> {
+        let dated = concat!(
+            "<table><tr><th>Product Name</th><th>Potential Signal</th>",
+            "<th>Additional Information(as of&nbsp;June 4, 2026)</th></tr>",
+            "<tr><td>Drug A</td><td>Signal A</td><td>FDA is evaluating.</td></tr>",
+            "<tr><td>Drug B</td><td>Signal B</td><td></td></tr></table>",
+        );
+        let rows = decode(dated, "/drugs/q1-2026", "January - March 2026")?.value;
+        assert_eq!(
+            rows.first().map(|r| r.additional_information.as_ref()),
+            Some("FDA is evaluating. (as of June 4, 2026)"),
+            "dated heading appends as-of date to status text"
+        );
+        assert_eq!(
+            rows.get(1).map(|r| r.additional_information.as_ref()),
+            Some("as of June 4, 2026"),
+            "dated heading populates empty status cell"
+        );
+
+        let undated = concat!(
+            "<table><tr><th>Product Name</th><th>Potential Signal</th>",
+            "<th>Additional Information</th></tr>",
+            "<tr><td>Drug A</td><td>Signal A</td><td>Follow-up.</td></tr></table>",
+        );
+        let rows = decode(undated, "/drugs/q1-2026", "January - March 2026")?.value;
+        assert_eq!(
+            rows.first().map(|r| r.additional_information.as_ref()),
+            Some("Follow-up."),
+            "undated heading leaves status text unchanged"
+        );
+        Ok(())
+    }
 }
