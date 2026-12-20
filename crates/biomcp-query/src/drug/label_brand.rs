@@ -70,7 +70,7 @@ pub(super) fn read(
             ingredient: Some(ingredient),
         };
     };
-    let found = crate::drug::resolve::get_parts(cx, &renamed);
+    let found = crate::drug::identity::get_parts(cx, &renamed);
     if found.is_empty()
         || !found
             .iter()

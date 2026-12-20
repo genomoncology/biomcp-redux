@@ -1,6 +1,6 @@
 //! Read candidate names from other sources and try each unique, literal alias.
 use super::name_evidence::Evidence;
-use crate::drug::resolve::{lookup_deadline, within};
+use crate::drug::identity::{lookup_deadline, within};
 use crate::{Ctx, Outcome, status};
 use biodata::{DrugId, Text};
 use biomcp_types::{DrugCard, DrugGet, DrugSource, Reason, ReplyData, SourceState, SourceStatus};
@@ -135,7 +135,7 @@ pub(super) fn mychem_card(cx: &Ctx<'_>, input: &Text, evidence: &mut Evidence) -
         source.source(),
         &mut evidence.problems,
     )?;
-    let (out, unsettled) = super::super::resolve::get_direct_with_name_state(cx, &query);
+    let (out, unsettled) = super::super::identity::get_direct_with_name_state(cx, &query);
     evidence.observe(&out, source, unsettled);
     if unsettled || !usable(&out, source) || out.dropped {
         return None;
@@ -156,7 +156,7 @@ fn card(cx: &Ctx<'_>, input: &Text, source: DrugSource, evidence: &mut Evidence)
         source.source(),
         &mut evidence.problems,
     )?;
-    let (out, unsettled) = super::super::resolve::get_with_name_state(cx, &query);
+    let (out, unsettled) = super::super::identity::get_with_name_state(cx, &query);
     evidence.observe(&out, source, unsettled);
     if unsettled || !usable(&out, source) || out.dropped {
         return None;
@@ -204,7 +204,7 @@ fn chembl(cx: &Ctx<'_>, input: &Text, evidence: &mut Evidence) -> Option<Stated>
     if cx.fetch.disabled(DrugSource::Mychem.source()) {
         return None;
     }
-    let copy = super::super::search_names::chembl_copy(cx, input);
+    let copy = super::super::identity::chembl_copy(cx, input);
     evidence.observe_sources(copy.evidence, DrugSource::Mychem, copy.molecules.is_none());
     evidence.problems.extend(copy.problems);
     evidence.local = evidence.local.or(copy.error.and_then(status::local));

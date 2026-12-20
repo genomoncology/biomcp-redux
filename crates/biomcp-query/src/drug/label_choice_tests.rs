@@ -1,6 +1,6 @@
 //! The reference and application steps of the label rule on labels shaped like live ones.
 use super::label_choice::{GENERIC_NAMED, NOT_REFERENCE, analyse, arrange, mark, unmark};
-use crate::drug::resolve::Rank;
+use crate::drug::identity::Rank;
 use biodata::{DrugId, DrugIdentityLevel, Text};
 use biomcp_types::{DrugHeader, DrugSource};
 use std::cmp::Reverse;

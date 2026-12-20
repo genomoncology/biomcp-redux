@@ -1833,7 +1833,7 @@
       "reason": "Neither rule, not a publisher value: A fallback name whose molecule part is not valid text adds no molecule name; every name the source stated is still searched (1450)."
     },
     {
-      "path": "crates/biomcp-query/src/drug/resolver.rs",
+      "path": "crates/biomcp-query/src/drug/identity.rs",
       "site": "bracketed_brands: | Text : : new ( brand . trim ( ) ) . ok ( )",
       "maximum": 1,
       "class": "legitimate_absence",
@@ -1841,7 +1841,7 @@
       "reason": "Neither rule, not a publisher value: A bracketed brand whose plain name is not valid text adds no name; the record's stated names are still searched (1420 review)."
     },
     {
-      "path": "crates/biomcp-query/src/drug/resolver.rs",
+      "path": "crates/biomcp-query/src/drug/identity.rs",
       "site": "molecule: and_then ( | base | Text : : new ( base ) . ok ( )",
       "maximum": 1,
       "class": "legitimate_absence",
@@ -1849,8 +1849,8 @@
       "reason": "Neither rule, not a publisher value: A name with no salt word, or one whose base is not valid text, has no molecule form; the record's own names are searched instead (1420)."
     },
     {
-      "path": "crates/biomcp-query/src/drug/resolver.rs",
-      "site": "structure: fn structure ( read : & PhraseRead ) - > Stated { let Ok ( page ) = & read . result else { return Stated : :",
+      "path": "crates/biomcp-query/src/drug/identity.rs",
+      "site": "phrase_target: fn phrase_target ( read : & PhraseRead ) - > Stated { let Ok ( page ) = & read . result else { return Stated : :",
       "maximum": 1,
       "class": "legitimate_absence",
       "owner": "drug",
@@ -1881,7 +1881,7 @@
       "reason": "Neither rule, not a publisher value: A salt name whose base is not valid text adds no molecule name; the stated names are still tried (1420)."
     },
     {
-      "path": "crates/biomcp-query/src/drug/resolve/products.rs",
+      "path": "crates/biomcp-query/src/drug/identity/products.rs",
       "site": "as_code: Text : : new ( & hyphenated ( typed ) ? ) . ok ( )",
       "maximum": 1,
       "class": "legitimate_absence",
@@ -1889,7 +1889,7 @@
       "reason": "Neither rule, not a publisher value: A typed code whose hyphenated form cannot form a checked name keeps the reply the typed code already gave, absent or otherwise; nothing is admitted or dropped (1420)."
     },
     {
-      "path": "crates/biomcp-query/src/drug/resolve/products.rs",
+      "path": "crates/biomcp-query/src/drug/identity/products.rs",
       "site": "as_code: q | q . with_name ( code . clone ( ) ) . ok ( )",
       "maximum": 1,
       "class": "legitimate_absence",
@@ -1897,7 +1897,7 @@
       "reason": "Neither rule, not a publisher value: A typed code whose hyphenated form cannot form a drug request keeps the reply the typed code already gave; nothing is admitted or dropped (1420)."
     },
     {
-      "path": "crates/biomcp-query/src/drug/resolve/products.rs",
+      "path": "crates/biomcp-query/src/drug/identity/products.rs",
       "site": "renamed_parts: > { let name = Text : : new ( name ) . ok ( )",
       "maximum": 1,
       "class": "legitimate_absence",
@@ -1905,7 +1905,7 @@
       "reason": "Neither rule, not a publisher value: A brand's single product ingredient that cannot form a checked name keeps the existing product-only card; no source record is admitted or dropped (1405, moved from named.rs in 1420)."
     },
     {
-      "path": "crates/biomcp-query/src/drug/resolve/products.rs",
+      "path": "crates/biomcp-query/src/drug/identity/products.rs",
       "site": "renamed_parts: q | q . with_name ( name . clone ( ) ) . ok ( )",
       "maximum": 1,
       "class": "legitimate_absence",
@@ -1945,7 +1945,7 @@
       "reason": "Rule 2, identity: A cross-referenced key that is no valid drug ID keeps the ChEMBL-keyed record the typed ID opened (1420)."
     },
     {
-      "path": "crates/biomcp-query/src/drug/resolve/combination.rs",
+      "path": "crates/biomcp-query/src/drug/identity/mixtures.rs",
       "site": "brand: ) , error ) ; command . finish ( remaining ) ; let Ok ( page ) = result else { return ( None , evidence ) ;",
       "maximum": 1,
       "class": "legitimate_absence",
@@ -1953,7 +1953,7 @@
       "reason": "Neither rule, not a publisher value: A failed Drugs@FDA read is returned as its source row with the error, and the name keeps the reply it already had; it is not read as a combination (1420)."
     },
     {
-      "path": "crates/biomcp-query/src/drug/resolve/named.rs",
+      "path": "crates/biomcp-query/src/drug/identity/named.rs",
       "site": "resolve_named: , query ) ; let deadline = lookup_deadline ( cx ) ; let Ok ( search ) = DrugSearch : : named ( query . input ( )",
       "maximum": 1,
       "class": "legitimate_absence",
@@ -1961,7 +1961,7 @@
       "reason": "Neither rule, not a publisher value: A typed name that cannot form a name search answers with a usage error for the input, not an empty result (1420)."
     },
     {
-      "path": "crates/biomcp-query/src/drug/resolver.rs",
+      "path": "crates/biomcp-query/src/drug/identity.rs",
       "site": "of_record: mut self , key : & str ) - > Self { if let Ok ( page ) = & mut self . result { page . value",
       "maximum": 1,
       "class": "legitimate_absence",

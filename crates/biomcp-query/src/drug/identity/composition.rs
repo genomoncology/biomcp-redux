@@ -1,7 +1,8 @@
 //! Establish a typed drug name's active-ingredient set from MyChem's phrase page so combination
 //! products expand only to names for the same set of active ingredients, never to one ingredient.
-use super::resolve::{
-    adds_ingredient, as_records_name, listed, molecules, named_parts, split, unbracketed, unjoined,
+use super::mixtures::{
+    abbreviations, adds_ingredient, admitted_products, as_records_name, listed, molecules,
+    named_parts, split, unbracketed, unjoined,
 };
 use biodata::Text;
 use biomcp_adapters::mychem::NamePage;
@@ -195,7 +196,7 @@ pub(super) fn classify(
     if page.named() && named_parts(split(typed)).is_none() {
         return PageIngredients::Single;
     }
-    let short_abbrs = abbreviations(page.products());
+    let short_abbrs = abbreviations(page.products().iter());
     let records = page.record_names();
     let parsed: Vec<(&str, &str, Vec<String>)> = page
         .products()
@@ -228,7 +229,7 @@ pub(super) fn classify(
 }
 
 /// Classify a fallback openFDA label card as single-ingredient or combination.
-pub(super) fn card_scope(card: &DrugCard) -> IngredientScope {
+pub(in crate::drug) fn card_scope(card: &DrugCard) -> IngredientScope {
     let multi = card
         .header
         .name
@@ -248,24 +249,7 @@ fn by_brand(
     problems: &mut Vec<Problem>,
 ) -> Option<PageIngredients> {
     let typed = input.as_str();
-    let exact: Vec<_> = parsed
-        .iter()
-        .filter(|(brand, _, _)| DrugNameMatch::same_identity(brand, typed))
-        .collect();
-    let matched: Vec<_> = if !exact.is_empty() {
-        exact
-    } else {
-        let prefix = format!("{} ", typed.trim().to_lowercase());
-        parsed
-            .iter()
-            .filter(|(brand, _, set)| {
-                brand
-                    .to_lowercase()
-                    .strip_prefix(&prefix)
-                    .is_some_and(|added| !adds_ingredient(added, set))
-            })
-            .collect()
-    };
+    let matched = admitted_products(parsed, typed.trim(), |row| (row.0, row.2.as_slice()));
     if matched.is_empty() {
         return None;
     }
@@ -441,21 +425,6 @@ fn strip_route_and_form(part: &str, own: &[String]) -> String {
         last_popped = last;
     }
     words.join(" ")
-}
-
-fn abbreviations(products: &[(String, String)]) -> Vec<String> {
-    products
-        .iter()
-        .filter(|(_, text)| text.chars().any(char::is_lowercase))
-        .flat_map(|(_, text)| {
-            text.split(|c: char| !c.is_ascii_alphanumeric())
-                .filter(|word| {
-                    (2..=5).contains(&word.len()) && word.chars().all(|c| c.is_ascii_uppercase())
-                })
-                .map(str::to_lowercase)
-                .collect::<Vec<_>>()
-        })
-        .collect()
 }
 
 fn product_names(

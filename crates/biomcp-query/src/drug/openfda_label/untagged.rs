@@ -6,8 +6,8 @@
 //! the brand there under the labeler code of the original packager that openFDA names on the
 //! copies.
 use super::{SOURCE, currency};
+use crate::drug::identity::{Rank, within};
 use crate::drug::label_choice::{candidate, disclose};
-use crate::drug::resolve::{Rank, within};
 use crate::drug::selected_as;
 use crate::{Ctx, Outcome, status};
 use biodata::{DrugId, Text};

@@ -1,6 +1,6 @@
 //! Resolve once, retain evidence and keep native offset pages on the same spellings.
 use crate::{
-    Ctx, Outcome, drug::ingredients::IngredientScope, drug::search_names, source_snapshot, status,
+    Ctx, Outcome, drug::identity::IngredientScope, drug::search_names, source_snapshot, status,
 };
 use biomcp_fetch::{Deadline, RequestError};
 use biomcp_types::{

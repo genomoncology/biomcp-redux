@@ -1,7 +1,7 @@
 //! Choose one label when several share a drug name, by a written rule of facts the sources
 //! state, and say which step chose it and how many labels match. BioMCP makes no clinical
 //! choice here: no route, indication or product preference enters the rule.
-use super::resolve::{Rank, within};
+use super::identity::{Rank, within};
 use crate::{Ctx, Outcome, status};
 use biodata::{DrugId, Text};
 use biomcp_adapters::openfda_label::{self as source, Record};

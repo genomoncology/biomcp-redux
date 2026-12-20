@@ -1,5 +1,5 @@
 //! Gather drug names for searches that widen multiple typed names.
-use super::ingredients::IngredientScope;
+use super::identity::IngredientScope;
 use super::name_fit::{Corpus, openfda};
 use super::search_names::{Resolved, UNFINISHED, bounded, record_evidence, resolve, stated};
 use crate::{Ctx, Outcome, status};
@@ -136,7 +136,7 @@ fn molecule_names<'a>(
         more.unsettled = Some(if lookup.remaining().is_zero() {
             super::search_names::GUESSED
         } else {
-            super::resolver::UNREAD
+            super::identity::UNREAD
         });
     }
     more
@@ -329,11 +329,11 @@ pub(super) fn unexpanded(
         let timed_out = guessed == Some(super::search_names::GUESSED);
         let mychem = DrugSource::Mychem.source();
         if failed.is_empty() || (timed_out && !failed.iter().any(|row| row.source == mychem)) {
-            let row = SourceStatus::Failed(guessed.map(super::resolver::guess_reason));
+            let row = SourceStatus::Failed(guessed.map(super::identity::guess_reason));
             failed.insert(0, biomcp_adapters::registry::outcome(mychem, row));
         }
         skip_failed(&mut failed);
-        let off = guessed == Some(super::resolver::DISABLED) && ambiguous.is_none();
+        let off = guessed == Some(super::identity::DISABLED) && ambiguous.is_none();
         let message = if off {
             "MyChem, the drug-name source, is disabled, so names were not expanded; searched \
              only the typed term. Records under the drug's other names may be missing."
@@ -343,7 +343,7 @@ pub(super) fn unexpanded(
                        searched only the typed term. Records under the drug's other names \
                        may be missing; repeat the search to retry the lookup."
                 .to_owned();
-            message.push_str(&super::resolver::guess_note(guessed));
+            message.push_str(&super::identity::guess_note(guessed));
             message
         };
         record_evidence(out, failed, input, &typed, message);
@@ -359,7 +359,7 @@ pub(super) fn unexpanded(
         let mut message = "The name matches more than one drug structure; \
                        searched the typed term without expansion."
             .to_owned();
-        message.push_str(&super::resolver::guess_note(guessed));
+        message.push_str(&super::identity::guess_note(guessed));
         record_evidence(out, evidence, input, &typed, message);
         return Resolved {
             names: stated(typed),

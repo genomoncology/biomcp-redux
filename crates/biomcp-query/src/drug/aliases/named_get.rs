@@ -4,8 +4,8 @@ use super::{
     label_fallback,
     name_evidence::{Evidence, recovery},
 };
-use crate::drug::resolve::{lookup_deadline, within};
-use crate::drug::{fork, resolve, selected_parts};
+use crate::drug::identity::{lookup_deadline, within};
+use crate::drug::{fork, identity, selected_parts};
 use crate::{Ctx, Outcome, status};
 use biodata::Text;
 use biomcp_types::{
@@ -38,7 +38,7 @@ pub(in crate::drug) fn get_parts(cx: &Ctx<'_>, queries: &[DrugGet]) -> Vec<Outco
     // synonym fields (1428).
     let outcomes = synonym_of(cx, queries, &outcomes).unwrap_or(outcomes);
     // A code that opens nothing may be one MyChem states only hyphenated (1420 review).
-    resolve::coded(cx, queries, &outcomes).unwrap_or(outcomes)
+    identity::coded(cx, queries, &outcomes).unwrap_or(outcomes)
 }
 
 /// The record a name opens when MyChem states it only in synonym fields its free-text search
@@ -55,7 +55,7 @@ fn synonym_of(cx: &Ctx<'_>, queries: &[DrugGet], found: &[Outcome]) -> Option<Ve
         return None;
     }
     let typed = query.input();
-    let read = crate::drug::resolver::phrase_read(cx, typed);
+    let read = crate::drug::identity::phrase_read(cx, typed);
     let page = read.result.ok()?;
     if page.refusals == biomcp_adapters::Refusal::Refused
         || u64::from(page.value.received) != page.value.total
@@ -97,7 +97,7 @@ fn synonym_of(cx: &Ctx<'_>, queries: &[DrugGet], found: &[Outcome]) -> Option<Ve
         opened
             .into_iter()
             .map(|mut out| {
-                if let Some(resolution) = resolve::header_name_resolution(&mut out) {
+                if let Some(resolution) = identity::header_name_resolution(&mut out) {
                     resolution.input = typed.clone();
                     resolution.reason = Some(match resolution.reason.take() {
                         Some(earlier) => format!("{reason} {earlier}").into(),
@@ -187,7 +187,7 @@ fn get_key_or_name(cx: &Ctx<'_>, keys: &[DrugGet], names: &[DrugGet]) -> Vec<Out
     let deadline = lookup_deadline(cx);
     let native = selected_parts(cx, keys);
     // The parent get settles a not-found reply after its recovery paths have run.
-    if !resolve::mychem_not_found(&native) {
+    if !identity::mychem_not_found(&native) {
         return native;
     }
     let named = get_named_parts(&within(cx, deadline.remaining()), names);
@@ -202,7 +202,7 @@ fn get_key_or_name(cx: &Ctx<'_>, keys: &[DrugGet], names: &[DrugGet]) -> Vec<Out
 
 fn get_named_parts(cx: &Ctx<'_>, queries: &[DrugGet]) -> Vec<Outcome> {
     let deadline = lookup_deadline(cx);
-    let (mut outcomes, line) = resolve::get_parts_and_line(cx, queries);
+    let (mut outcomes, line) = identity::get_parts_and_line(cx, queries);
     let Some(query) = queries.first() else {
         return outcomes;
     };
@@ -471,14 +471,14 @@ pub(super) fn retry_name(
             )
         })
         .collect::<Option<Vec<_>>>()?;
-    let mut found = resolve::get_parts(cx, &retries);
+    let mut found = identity::get_parts(cx, &retries);
     if !answered_alias(&found, query.source(), evidence) {
         return None;
     }
     for found in &mut found {
         // A combination found under the source's name speaks of the typed brand, as Motrin PM,
         // not of the label's ingredient text (1428 review).
-        if let Some(resolution) = resolve::header_name_resolution(found)
+        if let Some(resolution) = identity::header_name_resolution(found)
             && biomcp_types::DrugNameMatch::same_identity(resolution.input.as_str(), name.as_str())
         {
             let combination = format!("{} is a combination product of", name.as_str());

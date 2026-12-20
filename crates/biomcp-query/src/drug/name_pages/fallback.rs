@@ -1,12 +1,12 @@
 //! Page sources that expose name candidates through their ordinary search.
 use super::native::{NativePage, native_names, plain};
-use crate::drug::resolve::{Rank, lookup_deadline, within};
+use crate::drug::identity::{Rank, lookup_deadline, within};
 use crate::{Ctx, Outcome};
 use biomcp_types::{
     DrugGet, DrugHeader, DrugNameMatch, DrugPage, DrugSearch, ReplyBody, ReplyData, StepKind,
 };
 
-pub(in crate::drug::resolve) fn discover(
+pub(in crate::drug::identity) fn discover(
     cx: &Ctx<'_>,
     search: &DrugSearch,
 ) -> (Outcome, Vec<(Rank, DrugHeader)>) {
@@ -68,7 +68,7 @@ pub(in crate::drug::resolve) fn discover(
     (out, candidates)
 }
 
-pub(in crate::drug::resolve) fn ema(
+pub(in crate::drug::identity) fn ema(
     cx: &Ctx<'_>,
     get: &DrugGet,
     query: &DrugSearch,

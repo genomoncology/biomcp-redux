@@ -28,7 +28,7 @@ impl Evidence {
             return found;
         };
         let lookup_failed = self.lookup_failed();
-        let mut found = crate::drug::resolve::lined(found, query.input().as_str(), line);
+        let mut found = crate::drug::identity::lined(found, query.input().as_str(), line);
         for (part, requested) in found.iter_mut().zip(queries) {
             self.append(part, query.source());
             if lookup_failed {

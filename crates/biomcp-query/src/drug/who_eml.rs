@@ -84,7 +84,7 @@ fn read_listings(
     }
     let mut failed = None;
     let (found, aliased) =
-        super::aliases::listing_name(&super::resolve::within(cx, remaining), input, |name| {
+        super::aliases::listing_name(&super::identity::within(cx, remaining), input, |name| {
             match read(name.as_str()) {
                 Ok(listings) => listings.medicine.value.is_some().then_some(listings),
                 Err(error) => {

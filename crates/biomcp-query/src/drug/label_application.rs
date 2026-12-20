@@ -1,5 +1,5 @@
 //! An FDA application number gets the openFDA label filed under it, or lists its labels (1063).
-use super::resolve::{carry, within};
+use super::identity::{carry, within};
 use crate::Action;
 use crate::{Ctx, Outcome, status};
 use biodata::DrugId;

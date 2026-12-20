@@ -219,7 +219,7 @@ fn answer_queries(
 fn sharing<'a>(cx: &Ctx<'a>, label_bytes: usize) -> Ctx<'a> {
     Ctx {
         fetch: cx.fetch,
-        // As in resolve::within: drug source credentials remain in the borrowed Fetch, no drug
+        // As in identity::within: drug source credentials remain in the borrowed Fetch, no drug
         // source contacts NCBI, and the contact (a Secret) cannot be copied.
         ncbi_email: None,
         budget: cx.budget,

@@ -1,8 +1,8 @@
 //! Say when the label a name chose is not the whole answer: a name that matched brands only by
 //! prefix, or an asked section the chosen label lacks while other labels under the same
 //! name carry it (minoxidil's oral tablets carry a boxed warning; its topical labels do not).
+use super::identity::{Rank, within};
 use super::label_choice;
-use super::resolve::{Rank, within};
 use crate::{Ctx, Outcome, status};
 use biomcp_adapters::{NamePageError, Refusal, openfda_label as source};
 use biomcp_fetch::Deadline;

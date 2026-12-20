@@ -1,16 +1,17 @@
 //! Resolve complete source names before the unchanged native-ID path.
-use super::name_pages::{self, MychemNames};
+use super::{ResolvedDrug, name_pages, ranking};
 use crate::drug::aliases::name_evidence::recovery;
 use crate::drug::{cber, fork, label_choice, rejected_input, selected_as};
 use crate::{Ctx, Outcome, status};
 use biodata::{DrugId, Text};
 use biomcp_adapters::drugsfda::SALT_OR_ESTER_RANK;
+
 use biomcp_adapters::purple_book::CberProduct;
 use biomcp_types::ReplyBody;
 use biomcp_types::{
-    DrugCard, DrugGet, DrugHeader, DrugNameMatch, DrugNameResolution, DrugSearch, DrugSection,
-    DrugSource, Reason, ReplyData, Request, Source, SourceState, Status, Step, StepKind,
-    UsageArguments, UsageError,
+    DrugCard, DrugGet, DrugHeader, DrugNameMatch, DrugNameResolution, DrugSearch, DrugSource,
+    Reason, ReplyData, Request, Source, SourceState, Status, Step, StepKind, UsageArguments,
+    UsageError,
 };
 use std::cmp::Reverse;
 
@@ -64,14 +65,14 @@ pub(super) fn resolve_parts_from(
     unsettled: &mut bool,
     products: bool,
 ) -> (Vec<Outcome>, Line) {
-    let mut read = NameRead::default();
+    let mut read = super::ProductEvidence::default();
     let outs = resolve_named(cx, queries, unsettled, products, &mut read);
-    let NameRead {
+    let super::ProductEvidence {
         products_only,
         stated,
         line,
     } = read;
-    if !products || !queries.first().is_some_and(super::combination::applies) {
+    if !products || !queries.first().is_some_and(super::mixtures::applies) {
         return (outs, None);
     }
     // A name read that failed for any reason but MyChem's refusal of the input has not shown
@@ -86,12 +87,12 @@ pub(super) fn resolve_parts_from(
     // drug record of its own, may be a combination product's (1420 review).
     let unopened = outs
         .first()
-        .is_some_and(|out| super::combination::unopened(out, products_only));
+        .is_some_and(|out| super::mixtures::unopened(out, products_only));
     let had_record = outs
         .first()
-        .is_some_and(|out| !super::combination::unopened(out, false));
+        .is_some_and(|out| !super::mixtures::unopened(out, false));
     if (stated.is_some() || unopened)
-        && let Some(parts) = super::combination::parts(cx, queries, unsettled, (stated, had_record))
+        && let Some(parts) = super::mixtures::parts(cx, queries, unsettled, (stated, had_record))
     {
         return (parts, None);
     }
@@ -101,11 +102,11 @@ pub(super) fn resolve_parts_from(
         .first()
         .is_some_and(|out| header_mut(&mut out.body.clone()).is_some());
     match (line, queries.first()) {
-        ((Some(sets), _), Some(query)) if opened => (
-            super::combination::lined(outs, query.input().as_str(), Some(&sets)),
+        (Some(super::mixtures::ProductLine { exact: true, sets }), Some(query)) if opened => (
+            super::mixtures::lined(outs, query.input().as_str(), Some(&sets)),
             None,
         ),
-        ((_, longer), _) => (outs, longer.filter(|_| !opened)),
+        (line, _) => (outs, line.filter(|_| !opened).map(|line| line.sets)),
     }
 }
 
@@ -127,34 +128,12 @@ pub(super) fn unfinished(why: Reason) -> bool {
     !matches!(why, Reason::Rejected | Reason::NotFound)
 }
 
-/// What MyChem's name read says about a brand, for the combination and product-line rules.
-#[derive(Default)]
-struct NameRead {
-    /// The name found no drug record, only product rows or none.
-    products_only: bool,
-    /// The one ingredient set of two or more the product rows sold under the name give.
-    stated: Option<Vec<String>>,
-    /// The different ingredient sets of products sold as the name (1428 review), and of those
-    /// sold under it with longer names when none is sold exactly as it (1440).
-    line: (Line, Line),
-}
-
-impl NameRead {
-    fn of(names: &MychemNames, typed: &str) -> Self {
-        Self {
-            products_only: names.products_only(),
-            stated: super::combination::stated(names, typed),
-            line: super::combination::lines(names, typed),
-        }
-    }
-}
-
 fn resolve_named(
     cx: &Ctx<'_>,
     queries: &[DrugGet],
     unsettled: &mut bool,
     products: bool,
-    read: &mut NameRead,
+    read: &mut super::ProductEvidence,
 ) -> Vec<Outcome> {
     let Some(query) = queries.first() else {
         return Vec::new();
@@ -164,10 +143,15 @@ fn resolve_named(
     let Ok(search) = DrugSearch::named(query.input().clone(), query.source(), 50) else {
         return vec![input_usage()];
     };
-    let (mut discovery, mut candidates, mychem) =
-        discover(cx, (query, queries), &search, product, unsettled);
+    let resolved = ResolvedDrug::discover(cx, (query, queries), &search, product);
+    let super::Candidates {
+        mut discovery,
+        mut candidates,
+        mychem,
+    } = resolved.evidence;
     if let Some(names) = &mychem {
-        *read = NameRead::of(names, query.input().as_str());
+        *unsettled = names.unfinished;
+        *read = super::ProductEvidence::of(names, resolved.typed.as_str());
     }
     let names = mychem.as_ref().filter(|_| products);
     if let Some(outs) =
@@ -184,11 +168,9 @@ fn resolve_named(
             .map(|query| failed_name(&discovery, query))
             .collect();
     }
-    let recovered = if query.source() == DrugSource::OpenfdaLabel {
-        label_choice::choose(cx, &deadline, queries, &mut candidates, &mut discovery)
-    } else {
-        None
-    };
+    let recovered = (resolved.source == DrugSource::OpenfdaLabel)
+        .then(|| label_choice::choose(cx, &deadline, queries, &mut candidates, &mut discovery))
+        .flatten();
     distinct(&mut candidates);
     let Some((_, selected)) = candidates.first() else {
         return vec![no_candidate(cx, query, product, discovery)];
@@ -205,7 +187,7 @@ fn resolve_named(
         Ok(read) => read,
         Err(_) => return vec![rejected_input(query.source(), "input", discovery)],
     };
-    let choice = mychem.as_ref().and_then(|names| names.choice(skipped));
+    let choice = mychem.as_ref().and_then(|names| names.explain(skipped));
     *unsettled |= choice.as_ref().is_some_and(|choice| choice.unsettled);
     let candidates = choice.as_ref().map_or_else(
         || candidates.get(skipped..).unwrap_or(&candidates),
@@ -274,46 +256,6 @@ fn disclose_name_source(
     {
         recovery(out, Request::GetDrug(query.clone()));
     }
-}
-
-fn discover(
-    cx: &Ctx<'_>,
-    (query, queries): (&DrugGet, &[DrugGet]),
-    search: &DrugSearch,
-    product: Option<CberProduct>,
-    unsettled: &mut bool,
-) -> (
-    Outcome,
-    Vec<(Rank, DrugHeader)>,
-    Option<name_pages::MychemNames>,
-) {
-    let approvals = queries
-        .iter()
-        .any(|part| part.sections().contains(&DrugSection::Approvals));
-    let (out, mut candidates) = match query.source() {
-        DrugSource::Drugsfda => name_pages::fda(cx, query.input(), search, approvals),
-        DrugSource::OpenfdaLabel => name_pages::label(cx, query, search, product),
-        DrugSource::Mychem => {
-            let (out, names) = name_pages::mychem(cx, query, search);
-            *unsettled = names.unfinished;
-            return (out, names.candidates(), Some(names));
-        }
-        DrugSource::Chembl => name_pages::chembl(cx, query, search),
-        DrugSource::Ema => name_pages::ema(cx, query, search),
-        _ => name_pages::discover(cx, search),
-    };
-    if query.source() == DrugSource::Drugsfda {
-        candidates.sort_by(|(a, _), (b, _)| fda_rank_order(a).cmp(&fda_rank_order(b)));
-    } else {
-        candidates.sort_by(|a, b| a.0.cmp(&b.0));
-    }
-    (out, candidates, None)
-}
-
-/// Product matches come before openFDA fallback matches; salt and ester forms retain the
-/// generic tier in the existing FDA application order.
-fn fda_rank_order(rank: &Rank) -> (u8, u8, u8, &str) {
-    (rank.2, u8::from(rank.0 != 0), rank.1, &rank.4)
 }
 
 /// Whether MyChem answered every attempted native read with a definite miss.
@@ -433,7 +375,7 @@ fn chosen_name(
     candidates: &[(Rank, DrugHeader)],
     discovery: &Outcome,
     mut out: Outcome,
-    mychem: Option<&name_pages::Choice>,
+    mychem: Option<&ranking::Choice>,
 ) -> Outcome {
     let ranking = if let Some(choice) = mychem {
         choice.ranking

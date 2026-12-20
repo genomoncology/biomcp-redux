@@ -1,7 +1,7 @@
 //! The reason a label name lookup states: which label the rule chose and how each step
 //! narrowed the labels that share the name.
 use super::label_choice::{Analysis, PREFIX, UNCHECKED, analyse, prefixed};
-use crate::drug::resolve::Rank;
+use crate::drug::identity::Rank;
 use biomcp_types::DrugHeader;
 use std::cmp::Reverse;
 

@@ -105,7 +105,7 @@ const EXCEPTIONS: &[(&str, &str)] = &[
         "Time nested drug commands on the shared clock they charge (1038)",
     ),
     (
-        "crates/biomcp-query/src/drug/resolve/named.rs",
+        "crates/biomcp-query/src/drug/identity/named.rs",
         "Time nested drug commands on the shared clock they charge (1038)",
     ),
     (
@@ -113,7 +113,7 @@ const EXCEPTIONS: &[(&str, &str)] = &[
         "Time nested drug commands on the shared clock they charge (1038)",
     ),
     (
-        "crates/biomcp-query/src/drug/search_names.rs",
+        "crates/biomcp-query/src/drug/identity.rs",
         "Time nested drug commands on the shared clock they charge (1038)",
     ),
     (

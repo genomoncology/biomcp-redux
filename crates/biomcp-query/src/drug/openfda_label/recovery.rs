@@ -1,7 +1,7 @@
 //! Recover the current set from DailyMed after an openFDA miss, reading DailyMed SPL XML when
 //! openFDA lacks the set and listing matching sets when several share a brand or license.
 use super::{SOURCE, currency};
-use crate::drug::{resolve::within, selected_as};
+use crate::drug::{identity::within, selected_as};
 use crate::{Ctx, Outcome, status};
 use biodata::{DrugIdentityLevel, Text};
 use biomcp_adapters::dailymed::{self, CurrentLabel, Filter};

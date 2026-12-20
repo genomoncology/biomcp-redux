@@ -15,7 +15,7 @@ mod dsc;
 mod ema;
 mod ema_label;
 mod fda_list;
-pub(crate) mod ingredients;
+pub(crate) mod identity;
 mod label_application;
 mod label_choice;
 #[cfg(test)]
@@ -29,8 +29,6 @@ mod next;
 mod openfda_label;
 pub(crate) mod purple_book;
 mod recall;
-mod resolve;
-pub(crate) mod resolver;
 pub(crate) mod search_names;
 #[cfg(test)]
 mod search_names_tests;
@@ -121,7 +119,7 @@ fn search(cx: &Ctx<'_>, query: &DrugSearch) -> Outcome {
     let offset = query.offset();
     let limit = query.limit();
     let result = if ranked {
-        mychem::search_ranked(&leg, name.as_str(), limit, offset)
+        identity::discovery_window(&leg, name.as_str(), limit, offset)
     } else {
         mychem::search(&leg, name.as_str(), limit, offset).map(|(page, received)| {
             let short =
@@ -140,7 +138,7 @@ fn search(cx: &Ctx<'_>, query: &DrugSearch) -> Outcome {
             if short {
                 status::unread(&mut out, biodata::text!("/page"), Source::Mychem);
             }
-            let unfinished_rank = ranked && offset < mychem::RANKED_ROWS && short;
+            let unfinished_rank = ranked && offset < identity::NAME_CAP && short;
             let advance = if unfinished_rank { 0 } else { received };
             search_results(query, cx.fresh, page.value, &mut out, advance);
             if ranked && let Some(source) = out.sources.first_mut() {
@@ -149,7 +147,7 @@ fn search(cx: &Ctx<'_>, query: &DrugSearch) -> Outcome {
                 } else {
                     source.guide(format!(
                         "Total counts MyChem source rows. Exact names and synonyms rank first within the first {} rows. matched_name also marks synonyms.",
-                        mychem::RANKED_ROWS
+                        identity::NAME_CAP
                     ));
                 }
             }
@@ -183,7 +181,7 @@ pub(crate) fn get(cx: &Ctx<'_>, query: &DrugGet) -> Outcome {
         let parts = std::slice::from_ref(query);
         let native = vec![selected_get(cx, query, true)];
         let mut found = aliases::chembl_richer(cx, parts, &native)
-            .or_else(|| resolve::coded(cx, parts, &native))
+            .or_else(|| identity::coded(cx, parts, &native))
             .unwrap_or(native);
         found
             .pop()
@@ -222,7 +220,7 @@ pub(crate) fn get_parts(cx: &Ctx<'_>, parts: &[DrugGet]) -> Vec<Outcome> {
     } else {
         let native = native_parts(cx, parts, true);
         aliases::chembl_richer(cx, parts, &native)
-            .or_else(|| resolve::coded(cx, parts, &native))
+            .or_else(|| identity::coded(cx, parts, &native))
             .unwrap_or(native)
     };
     for (part, out) in parts.iter().zip(&mut outcomes) {

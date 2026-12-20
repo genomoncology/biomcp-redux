@@ -69,43 +69,17 @@ pub fn search(
 ) -> Result<(crate::Mapped<DrugPage>, u32), RequestError> {
     search_fields(leg, query, limit, offset, SEARCH_FIELDS, names::matching)
 }
-/// Number of native rows considered for promotion on default discovery.
-pub const RANKED_ROWS: u32 = 250;
 const RANK_FIELDS: &str = "drugbank.synonyms,chembl.molecule_synonyms.molecule_synonym,drugcentral.synonyms,\
                     gtopdb.synonyms,openfda.generic_name,openfda.brand_name";
-/// Rank one fixed prefix before applying user offsets. Later rows retain the source order.
-/// Return consumed page slots and whether the native read was short.
-pub fn search_ranked(
+/// Return a native window with the fields that identify an exact name match.
+pub fn search_matches(
     leg: &Leg<'_>,
     query: &str,
     limit: u32,
     offset: u32,
-) -> Result<(crate::Mapped<DrugPage>, u32, bool), RequestError> {
+) -> Result<(crate::Mapped<DrugPage>, u32), RequestError> {
     let fields = format!("{SEARCH_FIELDS},{RANK_FIELDS}");
-    if offset >= RANKED_ROWS {
-        let (mapped, received) =
-            search_fields(leg, query, limit, offset, &fields, names::exact_matching)?;
-        let short = crate::native_page_short(offset, limit, mapped.value.total, received);
-        return Ok((mapped, received, short));
-    }
-    let (mut mapped, received) =
-        search_fields(leg, query, RANKED_ROWS, 0, &fields, names::exact_matching)?;
-    mapped
-        .value
-        .items
-        .sort_by_key(|row| row.matched_name.is_none());
-    // A rejected native row still consumes a position. Never assign its slot to a tail row.
-    let consumed = received.saturating_sub(offset).min(limit);
-    mapped.value.items = mapped
-        .value
-        .items
-        .into_vec()
-        .into_iter()
-        .skip(offset as usize)
-        .take(consumed as usize)
-        .collect();
-    let short = crate::native_page_short(0, RANKED_ROWS, mapped.value.total, received);
-    Ok((mapped, consumed, short))
+    search_fields(leg, query, limit, offset, &fields, names::exact_matching)
 }
 /// A bounded native candidate window, before and after identity admission.
 #[derive(Debug)]

@@ -7,8 +7,8 @@ use super::{
     named_get::{answered_alias, notice, retry_name},
 };
 use crate::drug::{
+    identity::{self, lookup_deadline, within},
     label_application,
-    resolve::{self, lookup_deadline, within},
 };
 use crate::{Ctx, Outcome};
 use biodata::{DrugId, Text};
@@ -213,7 +213,7 @@ fn chembl_lookup(
             generic: None,
         };
     }
-    let copy = crate::drug::search_names::chembl_copy(&within(cx, deadline.remaining()), input);
+    let copy = crate::drug::identity::chembl_copy(&within(cx, deadline.remaining()), input);
     let current = copy
         .evidence
         .iter()
@@ -432,7 +432,7 @@ fn applications(
         Source::Drugsfda,
         &mut evidence.problems,
     )?;
-    let (lookup, ids) = resolve::applications(cx, name, &search, brand_only);
+    let (lookup, ids) = identity::applications(cx, name, &search, brand_only);
     evidence.observe(&lookup, DrugSource::Drugsfda, false);
     ids
 }
@@ -505,7 +505,7 @@ fn biologic_suffix_fallback(
             )
         })
         .collect::<Option<Vec<_>>>()?;
-    let mut found = resolve::get_parts(cx, &retries);
+    let mut found = identity::get_parts(cx, &retries);
     if !answered_alias(&found, DrugSource::OpenfdaLabel, evidence) {
         return None;
     }
@@ -515,7 +515,7 @@ fn biologic_suffix_fallback(
         base.as_str(),
     );
     for out in &mut found {
-        if let Some(resolution) = resolve::header_name_resolution(out) {
+        if let Some(resolution) = identity::header_name_resolution(out) {
             resolution.input = input.clone();
             resolution.reason = Some(match resolution.reason.take() {
                 Some(earlier) => format!("{explanation} {earlier}").into(),

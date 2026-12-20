@@ -6,7 +6,7 @@ use super::{
 };
 use crate::drug::{
     cber,
-    resolve::{lookup_deadline, within},
+    identity::{lookup_deadline, within},
 };
 use crate::{Ctx, Outcome, status};
 use biodata::Text;

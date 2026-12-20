@@ -1,6 +1,6 @@
 //! Stop MyChem discovery only after a checked score boundary or the read cap.
-use super::native::{NativePage, native_names, plain};
-use crate::drug::resolve::Rank;
+use super::name_pages::native::{NativePage, native_names, plain};
+use crate::drug::identity::Rank;
 use crate::{Ctx, Outcome};
 use biodata::DrugId;
 use biomcp_adapters::mychem::{self, NameHit};
@@ -8,7 +8,40 @@ use biomcp_types::{DrugGet, DrugHeader, DrugNameMatch, DrugSearch, SourceState};
 use std::{cmp::Ordering, collections::HashSet};
 
 /// Keep the existing hard cap when a score boundary cannot settle the name.
-const NAME_CAP: u32 = 250;
+pub(in crate::drug) const NAME_CAP: u32 = 250;
+use biomcp_fetch::{Leg, RequestError};
+use biomcp_types::DrugPage;
+/// Rank one fixed prefix before applying user offsets. Later rows retain the source order.
+/// Return consumed page slots and whether the native read was short.
+pub(in crate::drug) fn discovery_window(
+    leg: &Leg<'_>,
+    query: &str,
+    limit: u32,
+    offset: u32,
+) -> Result<(biomcp_adapters::Mapped<DrugPage>, u32, bool), RequestError> {
+    if offset >= NAME_CAP {
+        let (mapped, received) = mychem::search_matches(leg, query, limit, offset)?;
+        let short = biomcp_adapters::native_page_short(offset, limit, mapped.value.total, received);
+        return Ok((mapped, received, short));
+    }
+    let (mut mapped, received) = mychem::search_matches(leg, query, NAME_CAP, 0)?;
+    mapped
+        .value
+        .items
+        .sort_by_key(|row| row.matched_name.is_none());
+    // A rejected native row still consumes a position. Never assign its slot to a tail row.
+    let consumed = received.saturating_sub(offset).min(limit);
+    mapped.value.items = mapped
+        .value
+        .items
+        .into_vec()
+        .into_iter()
+        .skip(offset as usize)
+        .take(consumed as usize)
+        .collect();
+    let short = biomcp_adapters::native_page_short(0, NAME_CAP, mapped.value.total, received);
+    Ok((mapped, consumed, short))
+}
 
 #[derive(Default)]
 struct Read {
@@ -49,7 +82,7 @@ impl Read {
     }
 }
 
-pub(in crate::drug::resolve) fn mychem(
+pub(super) fn read_records(
     cx: &Ctx<'_>,
     get: &DrugGet,
     query: &DrugSearch,
@@ -167,14 +200,14 @@ fn class_word(hits: &[NameHit], input: &str, own: bool) -> Option<Vec<String>> {
     })
 }
 
-pub(in crate::drug::resolve) struct MychemNames {
+pub(super) struct MychemNames {
     hits: Vec<NameHit>,
     scored: bool,
     cutoff: Option<f64>,
     read: (u32, u64),
     own: bool,
     yielded: HashSet<DrugId>,
-    pub(in crate::drug::resolve) unfinished: bool,
+    pub(super) unfinished: bool,
     /// The drugs a class word names, when the name is one (`class_word`).
     class: Option<Vec<String>>,
     /// Product rows sold under the name on records that state no name match (1428).
@@ -185,21 +218,35 @@ pub(in crate::drug::resolve) struct MychemNames {
     sold: Vec<(String, String)>,
 }
 
-pub(in crate::drug::resolve) struct Choice {
-    pub(in crate::drug::resolve) distinct: Vec<(Rank, DrugHeader)>,
-    pub(in crate::drug::resolve) unsettled: bool,
-    pub(in crate::drug::resolve) ranking: &'static str,
-    pub(in crate::drug::resolve) reason: Option<Box<str>>,
+pub(super) struct Choice {
+    pub(super) distinct: Vec<(Rank, DrugHeader)>,
+    pub(super) unsettled: bool,
+    pub(super) ranking: &'static str,
+    pub(super) reason: Option<Box<str>>,
 }
 
 impl MychemNames {
     fn new(mut hits: Vec<NameHit>, read: &Read, unfinished: bool) -> Self {
         let scored = hits.iter().all(|hit| hit.score().is_some());
-        let yielded = yielded(&hits);
-        hits.sort_by(|left, right| compare(left, right, scored, read.own, &yielded));
+        let yielded = stereo_exceptions(&hits);
+        hits.sort_by(|left, right| priority(left, right, scored, read.own, &yielded));
         let mut seen = HashSet::new();
         hits.retain(|hit| seen.insert(hit.header.id.clone()));
-        richest_first(&mut hits);
+        // Promote a better identified representative only inside the winner's identity.
+        if let Some(winner) = hits.first().filter(|hit| hit.identifiers() == 0) {
+            let group = hits
+                .iter()
+                .enumerate()
+                .filter(|(_, hit)| hit.drug() && same_drug(&[winner], hit));
+            let best = group
+                .filter(|(_, hit)| hit.identifiers() > 0)
+                .max_by_key(|(i, hit)| (hit.identifiers(), std::cmp::Reverse(*i)));
+            if let Some((i, _)) = best
+                && let Some(group) = hits.get_mut(..=i)
+            {
+                group.rotate_right(1);
+            }
+        }
         Self {
             hits,
             scored,
@@ -216,35 +263,35 @@ impl MychemNames {
     }
 
     /// Preserve distinct native IDs for fallback when an indexed record cannot be read.
-    pub(in crate::drug::resolve) fn candidates(&self) -> Vec<(Rank, DrugHeader)> {
+    pub(super) fn candidates(&self) -> Vec<(Rank, DrugHeader)> {
         self.hits.iter().map(candidate).collect()
     }
 
     /// Whether the name found no drug record, only product rows or none.
-    pub(in crate::drug::resolve) fn products_only(&self) -> bool {
+    pub(super) fn products_only(&self) -> bool {
         !self.hits.iter().any(NameHit::drug)
     }
 
     /// Every product row's brand and ingredient names among the hits read.
-    pub(in crate::drug::resolve) fn product_rows(&self) -> impl Iterator<Item = &(String, String)> {
+    pub(super) fn product_rows(&self) -> impl Iterator<Item = &(String, String)> {
         self.hits.iter().flat_map(NameHit::products)
     }
 
     /// The product rows sold under the name on records that state no match for it: MyChem
     /// files Excedrin Migraine's rows only under its three ingredients' records (1428).
-    pub(in crate::drug::resolve) fn listed_rows(&self) -> &[(String, String)] {
+    pub(super) fn listed_rows(&self) -> &[(String, String)] {
         &self.listed
     }
 
     /// Every product row read under the name: the hits' own, those of product records a drug
     /// record outranked, and those listed on records that state no match (1428 review).
-    pub(in crate::drug::resolve) fn sold_rows(&self) -> impl Iterator<Item = &(String, String)> {
+    pub(super) fn sold_rows(&self) -> impl Iterator<Item = &(String, String)> {
         self.product_rows().chain(&self.sold).chain(&self.listed)
     }
 
     /// The own names of the drug records read and of the records whose rows were listed, as
     /// MyChem states them.
-    pub(in crate::drug::resolve) fn record_names(&self) -> Vec<String> {
+    pub(super) fn record_names(&self) -> Vec<String> {
         self.hits
             .iter()
             .filter(|hit| hit.drug())
@@ -255,13 +302,13 @@ impl MychemNames {
 
     /// Whether some drug record carries the name as its own main name; a product row's brand is
     /// not a drug's own name.
-    pub(in crate::drug::resolve) fn named(&self) -> bool {
+    pub(super) fn named(&self) -> bool {
         self.hits.iter().any(|hit| hit.drug() && hit.named())
     }
 
     /// When the name found only products, all of one ingredient, that ingredient's name.
     /// A read that stopped early may have left the drug's own record unread, so it has none.
-    pub(in crate::drug::resolve) fn product_ingredient(&self) -> Option<String> {
+    pub(super) fn product_ingredient(&self) -> Option<String> {
         if self.unfinished {
             return None;
         }
@@ -280,7 +327,7 @@ impl MychemNames {
             || (self.cutoff.is_some() && self.own && !self.hits.iter().any(NameHit::named))
     }
 
-    pub(in crate::drug::resolve) fn choice(&self, selected: usize) -> Option<Choice> {
+    pub(super) fn explain(&self, selected: usize) -> Option<Choice> {
         let hits = self.hits.get(selected..)?;
         let winner = hits.first()?;
         let mut groups: Vec<Vec<&NameHit>> = Vec::new();
@@ -294,11 +341,11 @@ impl MychemNames {
         let tied = leaders
             .clone()
             .take_while(|hit| {
-                compare(winner, hit, self.scored, self.own, &self.yielded) == Ordering::Equal
+                priority(winner, hit, self.scored, self.own, &self.yielded) == Ordering::Equal
             })
             .count();
         // The drug's best score speaks for it: a richer record of the same drug that opens in
-        // place of a thin, higher-scored one (`richest_first`) keeps that record's proof, as
+        // place of a thin, higher-scored one in the same group keeps that record's proof, as
         // ustekinumab's UNII record does for its PubChem entry.
         let score = groups.first().and_then(|group| {
             group
@@ -392,7 +439,7 @@ fn ranking(scored: bool, own: bool) -> &'static str {
 /// it as a salt form, whatever MyChem scores them: hydrocortisone acetate outscores
 /// hydrocortisone for `hydrocortisone` (1409). When the asked name is itself a salt form
 /// (`own` is false), the own name only breaks ties in score and brand (1407).
-fn compare(
+fn priority(
     left: &NameHit,
     right: &NameHit,
     scored: bool,
@@ -412,7 +459,7 @@ fn compare(
 /// Own-name records that give way to a higher-scored record of the same molecule: for
 /// `noradrenaline`, the racemic record named noradrenaline yields to L-norepinephrine, which
 /// lists the name as a synonym. A stereo form is not a salt or ester; the score decides.
-fn yielded(hits: &[NameHit]) -> HashSet<DrugId> {
+fn stereo_exceptions(hits: &[NameHit]) -> HashSet<DrugId> {
     let outscored = |hit: &NameHit, other: &NameHit| {
         other.drug()
             && other.same_molecule(hit)
@@ -445,26 +492,6 @@ fn name_rank(hit: &NameHit) -> u8 {
 
 fn candidate(hit: &NameHit) -> (Rank, DrugHeader) {
     (plain(name_rank(hit), 0, String::new()), hit.header.clone())
-}
-
-/// A winner with no InChIKey, ChEMBL or UNII gives way to the richest record for the same drug:
-/// MyChem scores a thin Guide to Pharmacology entry for pembrolizumab above the record carrying
-/// its DrugBank, ChEMBL, UNII and RxNorm links (1420, from the 1410 review). A winner that has
-/// any of these keeps its place, so the own-name and salt rules above still decide among them.
-fn richest_first(hits: &mut [NameHit]) {
-    let Some(winner) = hits.first().filter(|hit| hit.identifiers() == 0) else {
-        return;
-    };
-    let richer = hits
-        .iter()
-        .enumerate()
-        .filter(|(_, hit)| hit.drug() && same_drug(&[winner], hit))
-        .filter(|(_, hit)| hit.identifiers() > winner.identifiers())
-        .max_by_key(|(index, hit)| (hit.identifiers(), std::cmp::Reverse(*index)))
-        .map(|(index, _)| index);
-    if let Some(slice) = richer.and_then(|index| hits.get_mut(..=index)) {
-        slice.rotate_right(1);
-    }
 }
 
 fn same_drug(group: &[&NameHit], hit: &NameHit) -> bool {

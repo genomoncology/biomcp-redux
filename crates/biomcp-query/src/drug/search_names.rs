@@ -1,5 +1,5 @@
 //! Resolve one typed drug name to the names its sources state, for trial and article search.
-use super::ingredients::IngredientScope;
+use super::identity::{Decision, IngredientScope, ProductNames, RecordNames, ResolvedDrug};
 use super::name_fit::capped;
 pub(crate) use super::name_fit::{
     Corpus, Fit, alternatives, any, one_request_each, pubmed_alternatives, ranked_terms, refused,
@@ -7,12 +7,11 @@ pub(crate) use super::name_fit::{
 };
 pub(crate) use super::name_gather::{Molecules, gather, salt_base, unfinished, unfinished_lookup};
 use super::name_gather::{fallback_molecules, unexpanded};
-use crate::{Ctx, Outcome, status};
+use crate::{Ctx, Outcome};
 use biodata::Text;
-use biomcp_fetch::{Deadline, RequestError};
+use biomcp_fetch::Deadline;
 use biomcp_types::{
-    DrugGet, DrugNameMatch, DrugSource, Reason, ReplyData, SearchName, SourceNotice, SourceOutcome,
-    SourceState, SourceStatus,
+    DrugSource, Reason, SearchName, SourceNotice, SourceOutcome, SourceState, SourceStatus,
 };
 
 /// MyChem rows read per page for one name. The trial-name lookup reads one page of its scoped
@@ -37,36 +36,6 @@ pub(crate) struct Resolved {
     pub left_out: Vec<String>,
     /// What the lookup established about the typed name's active-ingredient set.
     pub scope: IngredientScope,
-}
-
-pub(super) struct FoundNames {
-    pub(super) names: Vec<Text>,
-    pub(super) preferred: Vec<String>,
-    pub(super) official: Vec<String>,
-    pub(super) record: String,
-    pub(super) evidence: Vec<SourceOutcome>,
-    pub(super) problems: Vec<biomcp_types::Problem>,
-    pub(super) scope: IngredientScope,
-}
-
-pub(super) struct FoundCombination {
-    pub(super) ingredients: Vec<String>,
-    pub(super) names: Vec<Text>,
-    pub(super) evidence: Vec<SourceOutcome>,
-    pub(super) problems: Vec<biomcp_types::Problem>,
-}
-
-pub(super) enum Found {
-    Names(FoundNames),
-    /// Combination product established from MyChem product or component rows.
-    Combination(FoundCombination),
-    /// Product line with multiple different active-ingredient sets; stays typed only.
-    MultipleSets(Vec<SourceOutcome>),
-    Ambiguous(Vec<SourceOutcome>),
-    Failed(Vec<SourceOutcome>),
-    Nothing,
-    /// MyChem holds no row for the name at all.
-    Unknown,
 }
 
 /// Run lookups under `drug_name_lookup_seconds`, charging only what they spent.
@@ -113,7 +82,7 @@ pub(crate) fn resolve<'a>(
     let disabled = cx
         .fetch
         .disabled(DrugSource::Mychem.source())
-        .then_some(super::resolver::DISABLED);
+        .then_some(super::identity::DISABLED);
     let mut unread = None;
     for source in [
         DrugSource::Mychem,
@@ -133,10 +102,15 @@ pub(crate) fn resolve<'a>(
             ));
             continue;
         }
-        let (found, unfinished) = lookup_source(cx, source, input, out, deadline);
+        let ResolvedDrug {
+            typed: input,
+            source,
+            evidence: found,
+            unfinished,
+        } = ResolvedDrug::search(cx, source, input, out, deadline);
         guessed = guessed.or(unfinished);
         match found {
-            Found::Names(found) => {
+            Decision::Names(found) => {
                 return resolved_names(
                     cx,
                     input,
@@ -146,19 +120,19 @@ pub(crate) fn resolve<'a>(
                     found,
                 );
             }
-            Found::Combination(found) => {
+            Decision::Combination(found) => {
                 return resolved_combination(cx, input, out, provider, failed, found);
             }
-            Found::MultipleSets(evidence) => {
+            Decision::MultipleSets(evidence) => {
                 return resolved_multiple_sets(input, out, failed, evidence);
             }
-            Found::Ambiguous(evidence) => ambiguous = ambiguous.or(Some(evidence)),
-            Found::Failed(evidence) => {
+            Decision::Ambiguous(evidence) => ambiguous = ambiguous.or(Some(evidence)),
+            Decision::Failed(evidence) => {
                 unread = unread.or(mychem_down(source, &evidence));
                 failed.extend(evidence);
             }
-            Found::Nothing => {}
-            Found::Unknown => unknown = true,
+            Decision::Nothing => {}
+            Decision::Unknown => unknown = true,
         }
     }
     unexpanded(
@@ -168,33 +142,6 @@ pub(crate) fn resolve<'a>(
         guessed.or(disabled),
         unknown,
     )
-}
-
-#[expect(
-    clippy::disallowed_methods,
-    reason = "Times nested commands, which charge their own command clocks; it opens no leg (1038)"
-)]
-fn lookup_source<'a>(
-    cx: &Ctx<'a>,
-    source: DrugSource,
-    input: &Text,
-    out: &mut Outcome,
-    deadline: &mut Deadline<'a>,
-) -> (Found, Option<&'static str>) {
-    let stage = cx.fetch.deadline(deadline.remaining());
-    let started = stage.remaining();
-    let lookup = super::resolve::within(cx, deadline.remaining());
-    let result = if source == DrugSource::Mychem {
-        // A quarter of the share stays for the phrase names, the fallback when the get fails.
-        let get = super::resolve::within(cx, deadline.remaining() * 3 / 4);
-        super::resolver::record(&get, input, out)
-    } else if source == DrugSource::Chembl {
-        (chembl(&lookup, input), None)
-    } else {
-        (card(&lookup, source, input, out), None)
-    };
-    *deadline = deadline.after_stage(started.saturating_sub(stage.remaining()));
-    result
 }
 
 /// Names stated by one resolved drug or label record, ranked and capped for the provider.
@@ -209,9 +156,9 @@ fn resolved_names(
         Option<&'static str>,
     ),
     mut failed: Vec<SourceOutcome>,
-    found: FoundNames,
+    found: RecordNames,
 ) -> Resolved {
-    let FoundNames {
+    let RecordNames {
         names,
         preferred,
         official,
@@ -224,7 +171,7 @@ fn resolved_names(
     let ranked = (preferred.as_slice(), official.as_slice());
     let kept = capped(names, ranked, input, cx.drug_name_limit, provider);
     let mut message = kept.message(source.source(), &record);
-    message.push_str(&super::resolver::guess_note(guessed));
+    message.push_str(&super::identity::guess_note(guessed));
     let mut listed = kept.names.clone();
     listed.sort_by_key(lowered);
     record_evidence(out, evidence, input, &listed, message);
@@ -247,9 +194,9 @@ fn resolved_combination(
     out: &mut Outcome,
     provider: (Fit, Corpus),
     failed: Vec<SourceOutcome>,
-    found: FoundCombination,
+    found: ProductNames,
 ) -> Resolved {
-    let FoundCombination {
+    let ProductNames {
         ingredients,
         names,
         evidence,
@@ -317,7 +264,7 @@ fn mychem_down(source: DrugSource, evidence: &[SourceOutcome]) -> Option<&'stati
         row.source == DrugSource::Mychem.source()
             && matches!(row.state, SourceState::Failed | SourceState::Syncing)
     });
-    (source == DrugSource::Mychem && down).then_some(super::resolver::UNREAD)
+    (source == DrugSource::Mychem && down).then_some(super::identity::UNREAD)
 }
 
 /// The names the resolver settled on for a typed name: the only place a search's drug names are
@@ -338,233 +285,6 @@ pub(crate) fn stated(names: Vec<Text>) -> Vec<SearchName> {
 )]
 pub(crate) fn as_typed(name: &Text) -> SearchName {
     SearchName::stated(name.clone())
-}
-
-/// The names a phrase read states. Product rows and stereo forms are not separate drugs, and
-/// product rows give no names when the drug has rows of its own.
-pub(super) fn phrase_found(cx: &Ctx<'_>, read: super::resolver::PhraseRead) -> Found {
-    let (input, result, parent) = (read.input, read.result, read.parent);
-    let input = &input;
-    let error = result.as_ref().err().copied();
-    let mapped = match result {
-        Ok(mapped) => mapped,
-        Err(_) => return failure(error, vec![parent]),
-    };
-    let carried = super::components(cx, &parent, false, false);
-    let evidence: Vec<_> = std::iter::once(parent).chain(carried).collect();
-    if mapped.refusals == biomcp_adapters::Refusal::Refused
-        || u64::from(mapped.value.received) != mapped.value.total
-    {
-        return Found::Failed(evidence);
-    }
-    let structures: std::collections::BTreeSet<_> = mapped
-        .value
-        .records
-        .iter()
-        .filter_map(|row| row.structure())
-        .collect();
-    if structures.len() > 1 {
-        return Found::Ambiguous(evidence);
-    }
-    if mapped.value.total == 0 {
-        return Found::Unknown;
-    }
-    let Some(record) = mapped
-        .value
-        .records
-        .iter()
-        .find(|row| row.structure().is_some())
-    else {
-        return Found::Nothing;
-    };
-    let record = record.id().to_owned();
-    // A product row with no structure of its own never describes this drug.
-    let drug_rows = || {
-        mapped
-            .value
-            .records
-            .iter()
-            .filter(|row| row.structure().is_some())
-    };
-    let names = drug_rows()
-        .flat_map(|row| row.names().iter().cloned())
-        .collect();
-    let preferred = drug_rows()
-        .flat_map(|row| row.preferred().iter().cloned())
-        .collect();
-    let official = drug_rows()
-        .flat_map(|row| row.official().iter().cloned())
-        .collect();
-    with_other_names(
-        (names, preferred, official),
-        input,
-        record,
-        evidence,
-        mapped.problems,
-    )
-}
-
-/// The ChEMBL molecules stating one name, read from MyChem's copy of ChEMBL.
-pub(super) struct ChemblCopy {
-    /// The molecules, or `None` when the read failed, was refused or was cut short.
-    pub(super) molecules: Option<Vec<biomcp_adapters::mychem::ChemblRecord>>,
-    pub(super) error: Option<RequestError>,
-    /// MyChem as the source asked, then ChEMBL as the records' source.
-    pub(super) evidence: Vec<SourceOutcome>,
-    pub(super) problems: Vec<biomcp_types::Problem>,
-}
-
-/// Read the ChEMBL molecules stating the name from MyChem's copy of ChEMBL, in one request,
-/// never from ChEMBL's own API.
-pub(super) fn chembl_copy(cx: &Ctx<'_>, input: &Text) -> ChemblCopy {
-    let command = cx.fetch.command_deadline(cx.budget);
-    let leg = cx
-        .fetch
-        .leg(&biomcp_adapters::mychem::SPEC, command.deadline())
-        .fresh(cx.fresh);
-    let result = biomcp_adapters::mychem::chembl_names(&leg, input.as_str(), NAME_ROWS);
-    let error = result.as_ref().err().copied();
-    let remaining = leg.command_remaining();
-    let parent = status::source(DrugSource::Mychem.source(), leg.finish(), error);
-    command.finish(remaining);
-    let copied = biomcp_adapters::registry::outcome(DrugSource::Chembl.source(), parent.status());
-    let evidence = vec![parent, copied];
-    let mapped = match result {
-        Ok(mapped) => mapped,
-        Err(_) => {
-            return ChemblCopy {
-                molecules: None,
-                error,
-                evidence,
-                problems: Vec::new(),
-            };
-        }
-    };
-    let complete = mapped.refusals != biomcp_adapters::Refusal::Refused
-        && u64::from(mapped.value.received) == mapped.value.total;
-    ChemblCopy {
-        molecules: complete.then_some(mapped.value.molecules),
-        error,
-        evidence,
-        problems: mapped.problems,
-    }
-}
-
-/// Read the ChEMBL molecule stating the name from MyChem's copy of ChEMBL. Like ChEMBL's own
-/// exact-name filters, a name two molecules state gives no names.
-fn chembl(cx: &Ctx<'_>, input: &Text) -> Found {
-    let copy = chembl_copy(cx, input);
-    let Some(mut molecules) = copy.molecules else {
-        return failure(copy.error, copy.evidence);
-    };
-    if molecules.len() > 1 {
-        return Found::Ambiguous(copy.evidence);
-    }
-    let Some(molecule) = molecules.pop() else {
-        return Found::Nothing;
-    };
-    let (id, names, preferred, official) = molecule.into_parts();
-    with_other_names(
-        (names, preferred, official),
-        input,
-        id,
-        copy.evidence,
-        copy.problems,
-    )
-}
-
-/// Read one exact label record through the get drug path; label rows are products of one drug.
-fn card(cx: &Ctx<'_>, source: DrugSource, input: &Text, out: &mut Outcome) -> Found {
-    let Some(query) = crate::next::checked(
-        DrugGet::named(input.clone(), source),
-        source.source(),
-        &mut out.problems,
-    ) else {
-        return Found::Nothing;
-    };
-    let found = super::resolve::get(cx, &query);
-    if found
-        .sources
-        .iter()
-        .any(|s| s.source == source.source() && s.state != SourceState::Ok)
-    {
-        let error = found.local;
-        return failure(error, found.sources);
-    }
-    if found.dropped {
-        return Found::Failed(found.sources);
-    }
-    let ReplyData::DrugCard {
-        body: Some(card), ..
-    } = &found.body
-    else {
-        return Found::Nothing;
-    };
-    let names = super::aliases::names(card);
-    if !names
-        .iter()
-        .any(|name| DrugNameMatch::same_identity(name.as_str(), input.as_str()))
-    {
-        return Found::Nothing;
-    }
-    let preferred = names
-        .first()
-        .map(|name| name.to_string())
-        .into_iter()
-        .collect();
-    let names = names.into_iter().cloned().collect();
-    let official = card.official_names.iter().map(Text::to_string).collect();
-    let record = card.header.id.to_string();
-    let scope = super::ingredients::card_scope(card);
-    match with_other_names(
-        (names, preferred, official),
-        input,
-        record,
-        found.sources,
-        found.problems,
-    ) {
-        Found::Names(mut found) => {
-            found.scope = scope;
-            Found::Names(found)
-        }
-        other => other,
-    }
-}
-
-pub(super) fn with_other_names(
-    (names, preferred, official): (Vec<Text>, Vec<String>, Vec<String>),
-    input: &Text,
-    record: String,
-    evidence: Vec<SourceOutcome>,
-    problems: Vec<biomcp_types::Problem>,
-) -> Found {
-    if names
-        .iter()
-        .all(|name| biomcp_types::same_spelling(name.as_str(), input.as_str()))
-    {
-        return Found::Nothing;
-    }
-    Found::Names(FoundNames {
-        names,
-        preferred,
-        official,
-        record,
-        evidence,
-        problems,
-        scope: IngredientScope::Single,
-    })
-}
-
-/// A lookup with no recording says nothing about its source; only replay reaches this.
-fn failure(error: Option<RequestError>, evidence: Vec<SourceOutcome>) -> Found {
-    if error.and_then(status::reason) == Some(Reason::ReplayMiss)
-        || evidence
-            .iter()
-            .any(|s| s.reason == Some(Reason::ReplayMiss))
-    {
-        return Found::Nothing;
-    }
-    Found::Failed(evidence)
 }
 
 fn lowered(name: &Text) -> String {
@@ -657,7 +377,7 @@ pub(crate) fn compact(
     }
     if !rejected {
         parts.extend(unsettled.iter().map(|note| {
-            if super::resolver::guessed(note) {
+            if super::identity::guessed(note) {
                 format!("{note}; other names from the typed name's own source")
             } else {
                 format!("{note}; typed only")

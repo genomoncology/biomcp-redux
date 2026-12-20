@@ -86,7 +86,7 @@ pub(super) fn search(cx: &Ctx<'_>, query: &DrugSearch) -> Outcome {
 /// opens the first; say so, and give every other one the same read as a next step.
 pub(super) fn matched_therapies(
     query: &DrugGet,
-    candidates: &[(super::resolve::Rank, biomcp_types::DrugHeader)],
+    candidates: &[(super::identity::Rank, biomcp_types::DrugHeader)],
     fresh: bool,
     out: &mut Outcome,
 ) {

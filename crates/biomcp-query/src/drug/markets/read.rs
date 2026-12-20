@@ -3,7 +3,7 @@
 use super::market_values::{dated, distinct, kept, row, text};
 use crate::drug::{
     cber,
-    resolve::{lookup_deadline, within},
+    identity::{lookup_deadline, within},
 };
 use crate::{Ctx, Outcome, status};
 use biodata::Text;
@@ -87,7 +87,7 @@ fn fda(cx: &Ctx<'_>, name: &Text, out: &mut Outcome) -> DrugMarket {
     };
     let product = cber::product(cx, name);
     let sub = if product.is_some() {
-        crate::drug::resolve::get(cx, &get)
+        crate::drug::identity::get(cx, &get)
     } else {
         crate::drug::get(cx, &get)
     };

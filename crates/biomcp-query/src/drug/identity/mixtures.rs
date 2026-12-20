@@ -2,9 +2,9 @@
 //! and Entresto are several drugs in one product, so no one drug record is their record. The
 //! reply opens the first ingredient's record, names every component, offers each as a next
 //! read, and says partial.
-use super::name_pages::MychemNames;
 use super::named::{header_mut, unsettled_reason};
 use super::products::{opened_drug, renamed_parts};
+use super::ranking::MychemNames;
 use crate::{Ctx, Outcome};
 use biodata::Text;
 use biomcp_types::{DrugGet, DrugNameMatch, DrugSource, Source, SourceOutcome, Step, StepKind};
@@ -117,7 +117,7 @@ pub(super) fn stated(names: &MychemNames, typed: &str) -> Option<Vec<String>> {
             rows.extend(names.listed_rows().iter().map(row));
             combination(&rows)
         })
-        .map(|set| as_records_name(set, &records, &abbreviations(names)))
+        .map(|set| as_records_name(set, &records, &abbreviations(names.sold_rows())))
 }
 
 /// The parts with each one that runs several ingredient names together, joined by spaces alone,
@@ -164,10 +164,8 @@ fn run_of_names(words: &[&str], own: &impl Fn(&str) -> bool) -> Option<Vec<Strin
 
 /// The words the product rows write in capitals inside mixed-case ingredient text, as APAP in
 /// "Hydrocodone/APAP": the rows' abbreviations, lower-cased. All-capital text marks none.
-fn abbreviations(names: &MychemNames) -> Vec<String> {
-    names
-        .sold_rows()
-        .filter(|(_, text)| text.chars().any(char::is_lowercase))
+pub(super) fn abbreviations<'a>(rows: impl Iterator<Item = &'a (String, String)>) -> Vec<String> {
+    rows.filter(|(_, text)| text.chars().any(char::is_lowercase))
         .flat_map(|(_, text)| {
             text.split(|c: char| !c.is_ascii_alphanumeric())
                 .filter(|word| {
@@ -213,21 +211,15 @@ pub(in crate::drug) fn as_records_name(
     set
 }
 
+pub(super) struct ProductLine {
+    pub(super) exact: bool,
+    pub(super) sets: Vec<Vec<String>>,
+}
+
 /// The product line of a name opened as a record, sold exactly as typed, and of a name that
 /// opened none, sold under longer names too: `sodium` opens sodium acetate, and products named
 /// Sodium Fluoride are no line of it (1440).
-pub(super) fn lines(names: &MychemNames, typed: &str) -> (super::named::Line, super::named::Line) {
-    (line(names, typed, false), line(names, typed, true))
-}
-
-/// The distinct ingredient sets of the products MyChem lists sold exactly as the typed name,
-/// or with `longer`, as `sold` reads them, when there are two or more and the name is no
-/// record's own. MyChem's products named Robitussin list dextromethorphan, guaifenesin and
-/// doxylamine or chlorpheniramine, while ChEMBL names guaifenesin Robitussin; Theraflu is
-/// eleven products of different ingredients (1428 review). MyChem sells no product named
-/// exactly Neosporin, only Neosporin Original and others of different ingredients, while
-/// ChEMBL names neomycin sulfate Neosporin (1440).
-fn line(names: &MychemNames, typed: &str, longer: bool) -> Option<Vec<Vec<String>>> {
+pub(super) fn product_line(names: &MychemNames, typed: &str) -> Option<ProductLine> {
     if names.named() {
         return None;
     }
@@ -240,19 +232,22 @@ fn line(names: &MychemNames, typed: &str, longer: bool) -> Option<Vec<Vec<String
     };
     let products: Vec<(String, Vec<String>)> = names
         .sold_rows()
-        .filter(|(brand, _)| longer || DrugNameMatch::same_identity(brand, typed))
         .map(|(brand, ingredients)| {
             let written = split(ingredients).into_iter().map(short).collect();
             (brand.clone(), molecules(unjoined(written, &records)))
         })
         .collect();
     let mut sets: Vec<Vec<String>> = Vec::new();
-    for set in sold(&products, typed) {
+    let rows = admitted_products(&products, typed, |row| (&row.0, row.1.as_slice()));
+    let exact = rows
+        .first()
+        .is_some_and(|row| DrugNameMatch::same_identity(&row.0, typed));
+    for (_, set) in rows {
         if !set.is_empty() && !sets.contains(set) {
             sets.push(set.clone());
         }
     }
-    (sets.len() > 1).then_some(sets)
+    (sets.len() > 1).then_some(ProductLine { exact, sets })
 }
 
 /// A reply opened for a brand sold as products of different ingredients is `partial` unless
@@ -462,30 +457,32 @@ fn brand(cx: &Ctx<'_>, typed: &Text) -> (Option<Vec<String>>, SourceOutcome) {
 /// name another ingredient or a line extension, as Fioricet W/ Codeine and Tylenol PM do, is
 /// another product, not the brand.
 fn sold_as(products: &[(String, Vec<String>)], typed: &str) -> Option<Vec<String>> {
-    let sold = sold(products, typed);
-    let first = *sold.first()?;
-    (!first.is_empty() && sold.iter().all(|set| *set == first)).then(|| first.clone())
+    let sold = admitted_products(products, typed, |row| (&row.0, row.1.as_slice()));
+    let first = &sold.first()?.1;
+    (!first.is_empty() && sold.iter().all(|row| &row.1 == first)).then(|| first.clone())
 }
 
-/// The ingredient sets of the products sold under a brand, by the one rule `sold_as` and
-/// `line` share: products named exactly as typed, else those whose added words add no
-/// ingredient.
-fn sold<'a>(products: &'a [(String, Vec<String>)], typed: &str) -> Vec<&'a Vec<String>> {
-    let exact: Vec<&Vec<String>> = products
+/// Exact rows take precedence over permitted extensions in both get and search.
+pub(super) fn admitted_products<'a, T>(
+    rows: &'a [T],
+    typed: &str,
+    fields: impl Fn(&'a T) -> (&'a str, &'a [String]),
+) -> Vec<&'a T> {
+    let exact: Vec<_> = rows
         .iter()
-        .filter(|(brand, _)| DrugNameMatch::same_identity(brand, typed))
-        .map(|(_, set)| set)
+        .filter(|row| DrugNameMatch::same_identity(fields(row).0, typed))
         .collect();
     if !exact.is_empty() {
         return exact;
     }
     let prefix = format!("{} ", typed.to_lowercase());
-    products
-        .iter()
-        .filter_map(|(brand, set)| {
-            let brand = brand.to_lowercase();
-            let added = brand.strip_prefix(&prefix)?;
-            (!adds_ingredient(added, set)).then_some(set)
+    rows.iter()
+        .filter(|row| {
+            let (brand, ingredients) = fields(row);
+            brand
+                .to_lowercase()
+                .strip_prefix(&prefix)
+                .is_some_and(|tail| !adds_ingredient(tail, ingredients))
         })
         .collect()
 }

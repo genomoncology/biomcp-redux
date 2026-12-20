@@ -1,5 +1,5 @@
 //! Read the native name selectors and gather candidates for drug identity resolution.
-use crate::drug::resolve::{Rank, carry, lookup_deadline, within};
+use crate::drug::identity::{Rank, carry, lookup_deadline, within};
 use crate::{Ctx, Outcome, status};
 use biodata::Text;
 use biomcp_adapters::{NamePageError, purple_book::CberProduct};
@@ -10,16 +10,16 @@ use biomcp_types::{
 use std::cmp::Reverse;
 
 /// The rank of a source without label packagers or effective dates.
-pub(super) fn plain(name: u8, tier: u8, key: String) -> Rank {
+pub(in crate::drug::identity) fn plain(name: u8, tier: u8, key: String) -> Rank {
     (name, tier, 0, Reverse(0), key)
 }
-pub(super) struct NativePage<C> {
-    pub(super) candidates: Vec<C>,
-    pub(super) next_offset: Option<u32>,
-    pub(super) problems: Vec<biomcp_types::Problem>,
-    pub(super) refusals: biomcp_adapters::Refusal,
+pub(in crate::drug::identity) struct NativePage<C> {
+    pub(in crate::drug::identity) candidates: Vec<C>,
+    pub(in crate::drug::identity) next_offset: Option<u32>,
+    pub(in crate::drug::identity) problems: Vec<biomcp_types::Problem>,
+    pub(in crate::drug::identity) refusals: biomcp_adapters::Refusal,
 }
-pub(super) fn native_names<C>(
+pub(in crate::drug::identity) fn native_names<C>(
     cx: &Ctx<'_>,
     query: &DrugSearch,
     spec: &'static biomcp_fetch::SourceSpec,
@@ -71,7 +71,7 @@ pub(super) fn native_names<C>(
 /// rule) needs the whole set, so a lookup answers whole or fails, never partly. Product
 /// matches are read first; openFDA's own brand and generic fields are read only when products
 /// yield no match.
-pub(in crate::drug::resolve) fn fda(
+pub(in crate::drug::identity) fn fda(
     cx: &Ctx<'_>,
     name: &Text,
     query: &DrugSearch,
@@ -135,7 +135,7 @@ fn fda_pass(
     }
     Ok(out)
 }
-pub(in crate::drug::resolve) fn label(
+pub(in crate::drug::identity) fn label(
     cx: &Ctx<'_>,
     get: &DrugGet,
     query: &DrugSearch,
@@ -203,7 +203,7 @@ pub(in crate::drug::resolve) fn label(
     (out, candidates)
 }
 
-pub(in crate::drug::resolve) fn chembl(
+pub(in crate::drug::identity) fn chembl(
     cx: &Ctx<'_>,
     get: &DrugGet,
     query: &DrugSearch,

@@ -1,6 +1,6 @@
 //! The 1431 review's rules for a failed name read and a combination's reason, and the 1433
 //! rule for ingredient names a product row runs together.
-use super::combination::{as_records_name, line_note, unjoined};
+use super::mixtures::{as_records_name, line_note, unjoined};
 use super::named::unfinished;
 use biomcp_types::Reason;
 
