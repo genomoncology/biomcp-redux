@@ -444,7 +444,7 @@
 {"ticket": 1433, "case": "", "run": ["get", "drug", "Juluca"], "expect": {"/status": "partial", "/result/header/name": "Dolutegravir"}, "needs_recording": "1440 probe only. Ingredients: dolutegravir and rilpivirine"}
 {"ticket": 1420, "case": "", "run": ["get", "drug", "Kadcyla"], "expect": {"/result/header/id": "SE2KH7T06F"}, "needs_recording": "Comparison output only. Trastuzumab emtansine"}
 {"ticket": 1433, "case": "", "run": ["get", "drug", "Kaletra"], "expect": {"/status": "partial", "/result/header/name": "Lopinavir"}, "needs_recording": "1440 probe only. Ingredients: lopinavir and ritonavir"}
-{"ticket": 1428, "case": "", "run": ["get", "drug", "LCZ696"], "expect": {"/result/header/name": "Sacubitril"}, "needs_recording": "Full name read required"}
+{"ticket": 1428, "case": "drug/code-without-name", "run": ["get", "drug", "LCZ696"], "expect": {"/status": "absent", "/sources/0/source": "mychem", "/sources/0/count": 0, "/next/0/args": ["search", "drug", "LCZ696"]}, "exit": 1}
 {"ticket": 1420, "case": "", "run": ["get", "drug", "LOXO-292"], "expect": {"/result/header/id": "XIIOFHFUYBLOLW-UHFFFAOYSA-N"}, "needs_recording": "Comparison output only. Selpercatinib"}
 {"ticket": 1420, "case": "", "run": ["get", "drug", "LY2835219"], "expect": {"/result/header/id": "UZWDCWONPYILKI-UHFFFAOYSA-N"}, "needs_recording": "Comparison output only. Abemaciclib"}
 {"ticket": 1420, "case": "", "run": ["get", "drug", "Lantus"], "expect": {"/result/header/id": "COCFEDIXXNGUNL-RFKWWTKHSA-N"}, "needs_recording": "Comparison output only. Insulin glargine"}
