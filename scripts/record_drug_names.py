@@ -81,7 +81,7 @@ initially empty home. Keep this directory private, including source replies.
     seen = {}
     for line, raw in enumerate(TABLE.read_text().splitlines(), 1):
         row = json.loads(raw)
-        if 'needs_recording' not in row:
+        if 'private_recording' not in row:
             continue
         args = row['run']
         folder = ROOT / str(line)

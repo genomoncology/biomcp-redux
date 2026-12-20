@@ -45,10 +45,16 @@ Each slice switches its callers and deletes the superseded paths in the same com
 
 ## Replies and baseline
 
-No intentional public reply changes proposed. Keep typed-first label requests and the two timeout outcomes above. Historical comparison outputs and request counts cannot verify today's replies. Rows with `needs_recording` identify those gaps. For a demonstrated mismatch, record the old exit under `wrong.exit`, its assertions under `wrong.observed` and the reason under `wrong.reason`, review old and new replies here and remove the mark when the row passes.
+No intentional public reply changes proposed. Keep typed-first label requests and the two timeout outcomes above. Historical comparison outputs and request counts cannot verify today's replies. Rows with `private_recording` use the private captures when the runner is given their directory. For a demonstrated mismatch, record the old exit under `wrong.exit`, its assertions under `wrong.observed` and the reason under `wrong.reason`, review old and new replies here and remove the mark when the row passes.
 
 Keep native match order for typed-first label searches. Acetaminophen and paracetamol or aspirin and acetylsalicylic acid may return different totals. Check older comparison IDs against the recorded source replies before treating them as changes. Keep licensed replies out of Git.
 
 The first complete run against ec787ad5a found five table errors in 390 recorded rows. Ivosidenib, osimertinib, imatinib and tolebrutinib lacked the source evidence for zero results. Darzalex without a label section lists available sections with an empty label. The EMA identity EMEA/H/C/004077 was correct.
 
 For each slice run the table and all drug cases, compare transcripts and count non-test files and lines. Compare per-source requests on the same cold inputs before and after, rejecting any increase. Use get for hydrocortisone, dilevalol, sodium, Keytruda, Lexapro, Inflectra, RG7204, T-DXd, Neosporin and Prepopik, FAERS for Soliqua, Symbicort, Robitussin, Advil and Ozempic, label search for Pepaxto, EMA search for Beqalzi, approvals for Khondaya and letter get for metformin and naloxone. Run the drug questions from the 48 once each on the final build.
+
+## Offline comparison
+
+Run `python3 scripts/replay_drug_names.py` on the build host. The private directory `~/.local/share/agent-runs/biomcp-drug-names/` holds the saved CLI, live replies and request observations, indexed by table line and checked against the literal command. Keep it outside Git. The ordinary cases run covers public rows. The full command also checks private rows, reports all mismatches together and prints uncached requests by row and source. Initial setup uses `python3 scripts/record_drug_names.py` once and `python3 scripts/replay_drug_names.py --baseline` with the original executable. A failed comparison cannot establish the request budget.
+
+The recorded LCZ696 lookup confirms the [1420 decision](../records/1420/resolver-design.md). MyChem has no supported name on the sole code hit. The ketorolac label is Acular, the reference product on NDA019700. DDInter requires a sync before the local interaction lookup. The nivolumab search finished before timeout and the tafasitamab suspect filter exceeded the 100-candidate bound. PubMed searched the bisoprolol fumarate and hydrochlorothiazide phrase literally. MyChem supplied the spelling NACl on the sodium chloride recall lookup.

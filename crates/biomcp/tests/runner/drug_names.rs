@@ -20,7 +20,7 @@ struct Row {
     #[serde(default)]
     exit: i32,
     wrong: Option<Wrong>,
-    needs_recording: Option<String>,
+    private_recording: Option<String>,
 }
 
 // A known discrepancy excuses only the observed answer, never a broken replay.
@@ -123,7 +123,7 @@ fn check(row: &Row, folder: Option<&Path>, observe: &[String]) -> Result<bool, S
     if row.expect.is_empty() || row.run.is_empty() || row.ticket == 0 {
         return Err("missing command, ticket or expected answer".into());
     }
-    if let Some(reason) = &row.needs_recording {
+    if let Some(reason) = &row.private_recording {
         if reason.trim().is_empty() || !row.case.is_empty() {
             return Err("a private capture needs a reason and no public case".into());
         }
