@@ -103,8 +103,8 @@ fn replay(
             if item.get("error").is_some() {
                 return Err("incomplete observation log".into());
             }
-            if let Some(source) = item["source"].as_str()
-                && item["cached"] != true
+            if let Some(source) = item.get("source").and_then(Value::as_str)
+                && item.get("cached").and_then(Value::as_bool) != Some(true)
             {
                 *requests.entry(source.into()).or_default() += 1;
             }
@@ -204,17 +204,24 @@ fn identity(bytes: &[u8]) -> Result<Value, String> {
         .and_then(Value::as_array)
         .into_iter()
         .flatten()
-        .map(|item| &item["id"])
+        .map(|item| item.get("id"))
         .collect::<Vec<_>>();
-    let names = reply["sources"]
-        .as_array()
+    let names = reply
+        .get("sources")
+        .and_then(Value::as_array)
         .into_iter()
         .flatten()
-        .flat_map(|source| source["notices"].as_array().into_iter().flatten())
+        .flat_map(|source| {
+            source
+                .get("notices")
+                .and_then(Value::as_array)
+                .into_iter()
+                .flatten()
+        })
         .filter_map(|notice| notice.get("names"))
         .collect::<Vec<_>>();
     Ok(json!([
-        reply["status"],
+        reply.get("status"),
         reply.pointer("/result/header/id"),
         reply.pointer("/result/identity/id"),
         reply.pointer("/page/total"),
