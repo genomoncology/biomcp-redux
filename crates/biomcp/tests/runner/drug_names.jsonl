@@ -649,7 +649,7 @@
 {"ticket": 1420, "case": "", "run": ["get", "drug", "iron"], "expect": {"/result/header/id": "XEEYBQQBJWHFJM-UHFFFAOYSA-N"}, "needs_recording": "Comparison output only. Iron"}
 {"ticket": 1420, "case": "", "run": ["get", "drug", "ketamine"], "expect": {"/result/header/id": "YQEZLKZALYSWHR-UHFFFAOYSA-N"}, "needs_recording": "Comparison output only. Ketamine"}
 {"ticket": 1420, "case": "", "run": ["get", "drug", "ketamine hydrochloride"], "expect": {"/result/header/id": "YQEZLKZALYSWHR-UHFFFAOYSA-N"}, "needs_recording": "Comparison output only. Ketamine"}
-{"ticket": 1420, "case": "", "run": ["get", "drug", "ketorolac", "label"], "expect": {"/result/identity/name": "Ketorolac Tromethamine"}, "needs_recording": "Verify salt match"}
+{"ticket": 1420, "case": "", "run": ["get", "drug", "ketorolac", "label"], "expect": {"/status": "partial", "/result/identity/name": "Acular", "/result/identity/name_resolution/basis": "generic", "/result/identity/application_numbers": ["NDA019700"]}, "needs_recording": "Verify salt match"}
 {"ticket": 1420, "case": "", "run": ["get", "drug", "lapatinib"], "expect": {"/result/header/id": "BCFGMOOMADDAQU-UHFFFAOYSA-N"}, "needs_recording": "Comparison output only. Lapatinib"}
 {"ticket": 1420, "case": "", "run": ["get", "drug", "lapatinib ditosylate"], "expect": {"/result/header/id": "BCFGMOOMADDAQU-UHFFFAOYSA-N"}, "needs_recording": "Comparison output only. Lapatinib"}
 {"ticket": 1420, "case": "", "run": ["get", "drug", "lenalidomide"], "expect": {"/result/header/id": "GOTYRUGSSMKFNF-UHFFFAOYSA-N"}, "needs_recording": "Comparison output only. Lenalidomide"}

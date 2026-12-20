@@ -46,6 +46,15 @@ def capture(binary, args, folder, env):
     return reply.get('status'), len(events), max(1, delay)
 
 
+def local_ddinter(binary, folder, env):
+    # This source serves local files. Record the sync once, then let the
+    # table read the installed bundle in an isolated replay home.
+    replies = folder / 'replies'
+    with (folder / 'sync.json').open('xb') as output:
+        subprocess.run([binary, '--record', replies, 'sync', 'ddinter'],
+                       env=env, stdout=output, check=True)
+
+
 def main():
     os.umask(0o077)
     binary = ROOT / 'biomcp-ec787ad5'
@@ -80,6 +89,15 @@ initially empty home. Keep this directory private, including source replies.
             if not folder.exists():
                 folder.symlink_to(seen[tuple(args)], target_is_directory=True)
         seen[tuple(args)] = folder
+        if 'ddinter' in args:
+            folder.mkdir(exist_ok=True)
+            if not (folder / 'command.json').exists():
+                (folder / 'command.json').write_text(json.dumps(args))
+            if not (folder / 'sync.json').exists():
+                local_ddinter(binary, folder, env)
+            if json.loads((folder / 'sync.json').read_text())['status'] != 'complete':
+                raise SystemExit('Inspect incomplete DDInter sync')
+            continue
         if (folder / 'exit').exists():
             if json.loads((folder / 'command.json').read_text()) != args:
                 raise SystemExit(f'Command changed at {line}')

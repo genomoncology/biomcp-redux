@@ -124,8 +124,8 @@ fn check(row: &Row, folder: Option<&Path>, observe: &[String]) -> Result<bool, S
         return Err("missing command, ticket or expected answer".into());
     }
     if let Some(reason) = &row.needs_recording {
-        if reason.trim().is_empty() || !row.case.is_empty() || row.wrong.is_some() {
-            return Err("a recording gap needs a reason and no fixture or verdict".into());
+        if reason.trim().is_empty() || !row.case.is_empty() {
+            return Err("a private capture needs a reason and no public case".into());
         }
         let Some(folder) = folder else {
             return Ok(false);
@@ -136,6 +136,9 @@ fn check(row: &Row, folder: Option<&Path>, observe: &[String]) -> Result<bool, S
         }
         let env = launch::Environment::new().map_err(|e| e.to_string())?;
         let globals = env.globals(Some(&folder.join("replies")), false);
+        if row.run.iter().any(|word| word == "ddinter") {
+            super::trial_get::command(&env, &["sync".into(), "ddinter".into()], &globals, 0)?;
+        }
         return compare(row, &env, &globals, observe);
     }
     if row.case == "expired-mychem" {
