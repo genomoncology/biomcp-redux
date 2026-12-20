@@ -81,7 +81,7 @@ fn check(row: &Row) -> Result<bool, String> {
         return Ok(false);
     }
     if row.case == "expired-mychem" {
-        let (reply, exit) = super::source_age::named_calls::with_expired_mychem(&row.run)?;
+        let (reply, exit) = super::protocol::with_expired_mychem(&row.run)?;
         let bytes = serde_json::to_vec(&reply).map_err(|e| e.to_string())?;
         // A stale hit can be partial, an unread miss failed (1087).
         return verdict(row, exit, &bytes);
