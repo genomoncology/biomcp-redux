@@ -6,7 +6,7 @@ use super::{
 };
 use serde::Deserialize;
 use serde_json::{Value, json};
-use std::collections::BTreeMap;
+use std::{collections::BTreeMap, fs, path::Path};
 
 type Checks = BTreeMap<String, Value>;
 
@@ -37,11 +37,14 @@ pub(super) fn trial() -> libtest_mimic::Trial {
     super::transcript_trial("drug-name-get/resolution-table", || {
         let mut failures = Vec::new();
         let mut checked = 0;
+        let private = std::env::var_os("BIOMCP_DRUG_RECORDINGS");
+        let root = private.as_deref().map(Path::new);
+        let mut counts = Vec::new();
         for (index, line) in include_str!("drug_names.jsonl").lines().enumerate() {
             let result = serde_json::from_str::<Row>(line)
                 .map_err(|e| e.to_string())
                 .and_then(|row| {
-                    check(&row)
+                    replay(&row, root, index + 1, &mut counts)
                         .map_err(|e| format!("{} {:?} ({}): {e}", row.ticket, row.run, row.case))
                 });
             match result {
@@ -49,6 +52,13 @@ pub(super) fn trial() -> libtest_mimic::Trial {
                 Ok(false) => (),
                 Err(error) => failures.push(format!("line {}: {error}", index + 1)),
             }
+        }
+        if let Some(root) = root {
+            fs::write(
+                root.join("counts.json"),
+                serde_json::to_vec_pretty(&counts).map_err(|e| e.to_string())?,
+            )
+            .map_err(|e| e.to_string())?;
         }
         if checked == 0 {
             failures.push("no recorded names checked".into());
@@ -70,7 +80,47 @@ fn fixture(case: &str) -> Result<(launch::Environment, Stub), String> {
     }
 }
 
-fn check(row: &Row) -> Result<bool, String> {
+fn replay(
+    row: &Row,
+    root: Option<&Path>,
+    line: usize,
+    counts: &mut Vec<Value>,
+) -> Result<bool, String> {
+    let Some(root) = root else {
+        return check(row, None, &[]);
+    };
+    let folder = root.join(line.to_string());
+    let temp = tempfile::tempdir().map_err(|e| e.to_string())?;
+    let wire = temp.path().join("requests.jsonl");
+    let observe = ["--observe".into(), wire.to_string_lossy().into_owned()];
+    let result = check(row, Some(&folder), &observe);
+    let mut requests = BTreeMap::<String, usize>::new();
+    if wire.exists() {
+        for event in fs::read_to_string(&wire)
+            .map_err(|e| e.to_string())?
+            .lines()
+        {
+            let item: Value = serde_json::from_str(event).map_err(|e| e.to_string())?;
+            if item.get("error").is_some() {
+                return Err("incomplete observation log".into());
+            }
+            if let Some(source) = item["source"].as_str()
+                && item["cached"] != true
+            {
+                *requests.entry(source.into()).or_default() += 1;
+            }
+        }
+    } else {
+        result?;
+        return Err("missing request log".into());
+    }
+    counts.push(
+        json!({"line": line, "run": row.run, "requests": requests, "wrong": row.wrong.is_some()}),
+    );
+    result
+}
+
+fn check(row: &Row, folder: Option<&Path>, observe: &[String]) -> Result<bool, String> {
     if row.expect.is_empty() || row.run.is_empty() || row.ticket == 0 {
         return Err("missing command, ticket or expected answer".into());
     }
@@ -78,17 +128,26 @@ fn check(row: &Row) -> Result<bool, String> {
         if reason.trim().is_empty() || !row.case.is_empty() || row.wrong.is_some() {
             return Err("a recording gap needs a reason and no fixture or verdict".into());
         }
-        return Ok(false);
+        let Some(folder) = folder else {
+            return Ok(false);
+        };
+        let command = fs::read(folder.join("command.json")).map_err(|e| e.to_string())?;
+        if serde_json::from_slice::<Vec<String>>(&command).map_err(|e| e.to_string())? != row.run {
+            return Err("private recording belongs to another command".into());
+        }
+        let env = launch::Environment::new().map_err(|e| e.to_string())?;
+        let globals = env.globals(Some(&folder.join("replies")), false);
+        return compare(row, &env, &globals, observe);
     }
     if row.case == "expired-mychem" {
-        let (reply, exit) = super::protocol::with_expired_mychem(&row.run)?;
+        let (reply, exit) = super::protocol::with_expired_mychem(&row.run, observe)?;
         let bytes = serde_json::to_vec(&reply).map_err(|e| e.to_string())?;
         // A stale hit can be partial, an unread miss failed (1087).
         return verdict(row, exit, &bytes);
     }
     if let Some(stub) = row.case.strip_prefix("stub/") {
         let (env, server) = fixture(stub)?;
-        let result = compare(row, &env, &[]);
+        let result = compare(row, &env, &[], observe);
         server.finish()?;
         return result;
     }
@@ -101,7 +160,7 @@ fn check(row: &Row) -> Result<bool, String> {
     let env = launch::Environment::new().map_err(|e| e.to_string())?;
     env.case_config(&case).map_err(|e| e.to_string())?;
     if row.run.iter().any(|word| word == "--offline") {
-        return compare(row, &env, &[]);
+        return compare(row, &env, &[], observe);
     }
     let replay = super::response_cases::replay(&env, case.replay.as_deref(), case.cache_acquired)?;
     let globals = env.globals(replay.as_deref(), false);
@@ -118,11 +177,16 @@ fn check(row: &Row) -> Result<bool, String> {
             }
         }
     }
-    compare(row, &env, &globals)
+    compare(row, &env, &globals, observe)
 }
 
-fn compare(row: &Row, env: &launch::Environment, globals: &[String]) -> Result<bool, String> {
-    let args = launch::arguments(&row.run, globals);
+fn compare(
+    row: &Row,
+    env: &launch::Environment,
+    globals: &[String],
+    observe: &[String],
+) -> Result<bool, String> {
+    let args = launch::arguments(&row.run, &[globals, observe].concat());
     let mut command = env.command(env!("CARGO_BIN_EXE_biomcp"), &args);
     let output = super::execution::output(&mut command, None)?;
     verdict(row, output.status.code(), &output.stdout)
