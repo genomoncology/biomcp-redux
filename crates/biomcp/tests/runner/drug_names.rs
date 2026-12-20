@@ -135,7 +135,14 @@ fn check(row: &Row, folder: Option<&Path>, observe: &[String]) -> Result<bool, S
             return Err("private recording belongs to another command".into());
         }
         let env = launch::Environment::new().map_err(|e| e.to_string())?;
-        let globals = env.globals(Some(&folder.join("replies")), false);
+        // The live clock includes parsing and scheduling. A separate fixture
+        // models requests unfinished at the deadline, preserving the raw capture.
+        let capture = if folder.join("deadline.md").is_file() {
+            "deadline"
+        } else {
+            "replies"
+        };
+        let globals = env.globals(Some(&folder.join(capture)), false);
         if row.run.iter().any(|word| word == "ddinter") {
             super::trial_get::command(&env, &["sync".into(), "ddinter".into()], &globals, 0)?;
         }
