@@ -139,7 +139,17 @@ fn check(row: &Row, folder: Option<&Path>, observe: &[String]) -> Result<bool, S
         if row.run.iter().any(|word| word == "ddinter") {
             super::trial_get::command(&env, &["sync".into(), "ddinter".into()], &globals, 0)?;
         }
-        return compare(row, &env, &globals, observe);
+        let args = launch::arguments(&row.run, &[globals.as_slice(), observe].concat());
+        let mut command = env.command(env!("CARGO_BIN_EXE_biomcp"), &args);
+        let output = super::execution::output(&mut command, None)?;
+        let matched = verdict(row, output.status.code(), &output.stdout)?;
+        if !row.run.iter().any(|word| word == "ddinter") {
+            let live = fs::read(folder.join("stdout.json")).map_err(|e| e.to_string())?;
+            if identity(&live)? != identity(&output.stdout)? {
+                return Err("replay differs from live status, record order or search names".into());
+            }
+        }
+        return Ok(matched);
     }
     if row.case == "expired-mychem" {
         let (reply, exit) = super::protocol::with_expired_mychem(&row.run, observe)?;
@@ -176,6 +186,34 @@ fn check(row: &Row, folder: Option<&Path>, observe: &[String]) -> Result<bool, S
         }
     }
     compare(row, &env, &globals, observe)
+}
+
+// Keep the actual projection private. In particular, a unique source list
+// alone cannot detect widening a combination to an unrelated ingredient.
+fn identity(bytes: &[u8]) -> Result<Value, String> {
+    let reply: Value = serde_json::from_slice(bytes).map_err(|e| e.to_string())?;
+    let items = reply
+        .pointer("/result/items")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .map(|item| &item["id"])
+        .collect::<Vec<_>>();
+    let names = reply["sources"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .flat_map(|source| source["notices"].as_array().into_iter().flatten())
+        .filter_map(|notice| notice.get("names"))
+        .collect::<Vec<_>>();
+    Ok(json!([
+        reply["status"],
+        reply.pointer("/result/header/id"),
+        reply.pointer("/result/identity/id"),
+        reply.pointer("/page/total"),
+        items,
+        names
+    ]))
 }
 
 fn compare(
