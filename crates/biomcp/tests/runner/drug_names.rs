@@ -20,7 +20,6 @@ struct Row {
     #[serde(default)]
     exit: i32,
     wrong: Option<Wrong>,
-    branch: Option<u16>,
     needs_recording: Option<String>,
 }
 
@@ -152,10 +151,6 @@ fn check(row: &Row, folder: Option<&Path>, observe: &[String]) -> Result<bool, S
         return result;
     }
     let cases = launch::fixtures().join("cases");
-    // Activate the incoming cases together when 1604 lands.
-    if row.branch == Some(1604) && !cases.join("drug/fda-crl.yaml").exists() {
-        return Ok(false);
-    }
     let case = super::read_case(&cases.join(format!("{}.yaml", row.case)))?;
     let env = launch::Environment::new().map_err(|e| e.to_string())?;
     env.case_config(&case).map_err(|e| e.to_string())?;
