@@ -40,3 +40,23 @@ pub(super) fn read(input: &mut impl BufRead) -> io::Result<Frame> {
         }
     }
 }
+
+#[test]
+fn interrupted_input_preserves_partial_frame() -> io::Result<()> {
+    use std::io::{BufReader, Read};
+
+    struct Signal(bool);
+    impl Read for Signal {
+        fn read(&mut self, _: &mut [u8]) -> io::Result<usize> {
+            if std::mem::take(&mut self.0) {
+                Err(io::ErrorKind::Interrupted.into())
+            } else {
+                Ok(0)
+            }
+        }
+    }
+    let input = b"{".as_slice().chain(Signal(true)).chain(b"}\n".as_slice());
+    let frame = read(&mut BufReader::new(input))?;
+    assert!(matches!(frame, Frame::Message(bytes) if bytes == b"{}\n"));
+    Ok(())
+}
