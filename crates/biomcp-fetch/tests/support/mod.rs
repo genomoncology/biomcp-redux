@@ -68,7 +68,7 @@ impl<T> Read for Request<T> {
     fn read(&mut self, bytes: &mut [u8]) -> std::io::Result<usize> {
         self.peer
             .set_read_timeout(Some(machine_wait(Duration::from_secs(30))))?;
-        self.peer.read(bytes)
+        biomcp_test_support::socket::read(&mut self.peer, bytes)
     }
 }
 
@@ -87,14 +87,14 @@ impl<T: Default + Send + 'static> Server<T> {
         let (sent, requests) = mpsc::channel();
         let worker = thread::spawn(move || {
             let mut handlers = Vec::new();
-            for stream in listener.incoming() {
+            for stream in biomcp_test_support::socket::incoming(&listener) {
                 let mut stream = stream.unwrap();
                 stream
                     .set_read_timeout(Some(machine_wait(Duration::from_secs(10))))
                     .unwrap();
                 let mut bytes = Vec::new();
                 let mut byte = [0];
-                while stream.read(&mut byte).unwrap_or(0) == 1 {
+                while biomcp_test_support::socket::read(&mut stream, &mut byte).unwrap_or(0) == 1 {
                     bytes.push(byte[0]);
                     assert!(
                         bytes.len() <= 64 * 1024,

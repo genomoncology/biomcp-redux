@@ -161,7 +161,7 @@ fn turn(hosted: bool) -> Result<(), String> {
         .map_err(|e| e.to_string())?;
     let mut response = Vec::new();
     let mut early = [0; 4096];
-    match waiting.read(&mut early) {
+    match super::socket_read::read(&mut waiting, &mut early) {
         Err(error)
             if matches!(
                 error.kind(),

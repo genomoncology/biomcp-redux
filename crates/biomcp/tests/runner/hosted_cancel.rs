@@ -96,7 +96,12 @@ fn accept(listener: &std::net::TcpListener) -> Result<std::net::TcpStream, Strin
     let stream = loop {
         match listener.accept() {
             Ok((stream, _)) => break stream,
-            Err(error) if error.kind() == std::io::ErrorKind::WouldBlock => {
+            Err(error)
+                if matches!(
+                    error.kind(),
+                    std::io::ErrorKind::Interrupted | std::io::ErrorKind::WouldBlock
+                ) =>
+            {
                 if std::time::Instant::now() >= end {
                     return Err("the call made no source request".into());
                 }

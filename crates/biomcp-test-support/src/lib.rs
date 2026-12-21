@@ -10,5 +10,6 @@ pub mod network_stub;
 pub mod readers;
 pub mod recordings;
 pub mod replay;
+pub mod socket;
 pub mod value;
 pub mod wait;

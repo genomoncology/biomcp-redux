@@ -193,7 +193,7 @@ impl Stub {
         let hosts = hosts.iter().map(|s| s.to_string()).collect::<Vec<_>>();
         let worker = thread::spawn(move || {
             let mut requests = Vec::new();
-            for stream in listener.incoming() {
+            for stream in crate::socket::incoming(&listener) {
                 if stopping.try_recv().is_ok() {
                     break;
                 }
@@ -230,7 +230,7 @@ impl Stub {
                         length(&request, body.len()),
                         range(&request)
                     ))?;
-                    observed.check("TLS flush", tls.flush())?;
+                    observed.check("TLS flush", crate::socket::retry(|| tls.flush()))?;
                     requests.push((connect, request));
                 }
             }
@@ -284,7 +284,7 @@ fn disconnected(socket: &mut TcpStream) -> Result<(), String> {
     socket
         .set_read_timeout(Some(machine_wait(std::time::Duration::from_secs(30))))
         .map_err(|error| error.to_string())?;
-    match socket.read(&mut [0]) {
+    match crate::socket::read(socket, &mut [0]) {
         Ok(0) => Ok(()),
         Err(error)
             if matches!(

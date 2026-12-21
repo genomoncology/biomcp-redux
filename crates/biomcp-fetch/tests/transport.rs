@@ -59,14 +59,14 @@ impl Stub {
         let (release, wait) = mpsc::channel();
         let blocked = blocked.map(str::to_owned);
         let worker = thread::spawn(move || {
-            for stream in listener.incoming() {
+            for stream in biomcp_test_support::socket::incoming(&listener) {
                 let mut stream = stream.unwrap();
                 stream
                     .set_read_timeout(Some(machine_wait(Duration::from_secs(10))))
                     .unwrap();
                 let mut request = Vec::new();
                 let mut byte = [0];
-                while stream.read(&mut byte).unwrap_or(0) == 1 {
+                while biomcp_test_support::socket::read(&mut stream, &mut byte).unwrap_or(0) == 1 {
                     request.push(byte[0]);
                     if request.ends_with(b"\r\n\r\n") {
                         break;

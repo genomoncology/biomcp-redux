@@ -6,13 +6,7 @@ use biomcp_test_support::wait::machine_wait;
 use biomcp_types::{Reason, Source};
 use flate2::{Compression, write::GzEncoder};
 use serde::Deserialize;
-use std::{
-    io::{Read as _, Write},
-    net::TcpListener,
-    sync::mpsc,
-    thread,
-    time::Duration,
-};
+use std::{io::Write, net::TcpListener, sync::mpsc, thread, time::Duration};
 
 #[derive(Debug, Deserialize)]
 struct Answer {
@@ -44,10 +38,12 @@ fn serve(encoded: bool, body: Vec<u8>) -> (&'static str, mpsc::Receiver<String>)
     let base = Box::leak(format!("http://{}", listener.local_addr().unwrap()).into_boxed_str());
     let (sent, seen) = mpsc::channel();
     thread::spawn(move || {
-        let (mut stream, _) = listener.accept().unwrap();
+        let (mut stream, _) = biomcp_test_support::socket::retry(|| listener.accept()).unwrap();
         let mut request = Vec::new();
         let mut byte = [0];
-        while !request.ends_with(b"\r\n\r\n") && stream.read(&mut byte).unwrap_or(0) == 1 {
+        while !request.ends_with(b"\r\n\r\n")
+            && biomcp_test_support::socket::read(&mut stream, &mut byte).unwrap_or(0) == 1
+        {
             request.push(byte[0]);
         }
         let encoding = if encoded {

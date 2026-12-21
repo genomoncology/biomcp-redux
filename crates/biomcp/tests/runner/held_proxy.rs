@@ -293,7 +293,12 @@ fn hold(
         }
         match listener.accept() {
             Ok((stream, _)) => held.push(proxy_request(stream, &connected)?),
-            Err(error) if error.kind() == std::io::ErrorKind::WouldBlock => {
+            Err(error)
+                if matches!(
+                    error.kind(),
+                    std::io::ErrorKind::Interrupted | std::io::ErrorKind::WouldBlock
+                ) =>
+            {
                 thread::sleep(Duration::from_millis(5))
             }
             Err(error) => return Err(error.to_string()),
@@ -356,7 +361,7 @@ fn resume_other(
         body.len()
     )
     .map_err(|e| e.to_string())?;
-    tls.flush().map_err(|e| e.to_string())
+    biomcp_test_support::socket::retry(|| tls.flush()).map_err(|e| e.to_string())
 }
 pub(super) fn proxy_request(
     mut stream: std::net::TcpStream,

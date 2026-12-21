@@ -119,7 +119,7 @@ fn serve_grpc_status(
         return Err("unexpected HTTP/2 client preface".into());
     }
     write_h2_frame(&mut tls, 0x04, 0x00, 0, &[])?;
-    tls.flush()?;
+    biomcp_test_support::socket::retry(|| tls.flush())?;
 
     let mut header = [0u8; 9];
     loop {
@@ -135,10 +135,10 @@ fn serve_grpc_status(
         tls.read_exact(&mut payload)?;
         if kind == 0x04 && flags & 0x01 == 0 {
             write_h2_frame(&mut tls, 0x04, 0x01, 0, &[])?;
-            tls.flush()?;
+            biomcp_test_support::socket::retry(|| tls.flush())?;
         } else if kind == 0x06 && flags & 0x01 == 0 {
             write_h2_frame(&mut tls, 0x06, 0x01, 0, &payload)?;
-            tls.flush()?;
+            biomcp_test_support::socket::retry(|| tls.flush())?;
         } else if stream_id != 0 && matches!(kind, 0x00 | 0x01) && flags & 0x01 != 0 {
             let mut headers = vec![0x88];
             hpack_literal(&mut headers, b"content-type", b"application/grpc");
@@ -147,9 +147,11 @@ fn serve_grpc_status(
             hpack_literal(&mut trailers, b"grpc-status", grpc_status.as_bytes());
             hpack_literal(&mut trailers, b"grpc-message", grpc_message.as_bytes());
             write_h2_frame(&mut tls, 0x01, 0x05, stream_id, &trailers)?;
-            tls.flush()?;
+            biomcp_test_support::socket::retry(|| tls.flush())?;
             let mut drain = [0u8; 64];
-            while matches!(tls.read(&mut drain), Ok(n) if n > 0) {}
+            while matches!(biomcp_test_support::socket::retry(|| tls.read(&mut drain)), Ok(n) if n > 0)
+            {
+            }
             return Ok(());
         }
     }
@@ -172,7 +174,7 @@ fn run_key_check_against_status(
     let listener = std::net::TcpListener::bind("127.0.0.1:0")?;
     let address = listener.local_addr()?;
     let worker = std::thread::spawn(move || -> Check {
-        let (stream, _) = listener.accept()?;
+        let (stream, _) = biomcp_test_support::socket::retry(|| listener.accept())?;
         serve_grpc_status(stream, tls, grpc_status, grpc_message)
     });
     let mut secrets = Secrets::default();

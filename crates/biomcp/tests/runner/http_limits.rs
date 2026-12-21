@@ -137,7 +137,7 @@ pub(super) fn early_close_proof() -> Check {
     let listener = std::net::TcpListener::bind("127.0.0.1:0").map_err(|e| e.to_string())?;
     let address = listener.local_addr().map_err(|e| e.to_string())?;
     let peer = std::thread::spawn(move || -> std::io::Result<()> {
-        let (mut socket, _) = listener.accept()?;
+        let (mut socket, _) = biomcp_test_support::socket::retry(|| listener.accept())?;
         socket.set_read_timeout(Some(machine_wait(Duration::from_secs(4))))?;
         super::socket_read::read(&mut socket, &mut [0; 1024])?;
         socket.shutdown(std::net::Shutdown::Both)

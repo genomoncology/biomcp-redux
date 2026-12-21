@@ -227,7 +227,7 @@ fn receive(mut stream: TcpStream) -> Result<Value, Error> {
 
 fn pending(stream: &TcpStream) -> Result<(), Error> {
     stream.set_read_timeout(Some(Duration::from_millis(200)))?;
-    let result = stream.peek(&mut [0]);
+    let result = biomcp_test_support::socket::peek(stream, &mut [0]);
     stream.set_read_timeout(Some(machine_wait(GUARD)))?;
     match result {
         Err(error)

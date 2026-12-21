@@ -68,7 +68,6 @@ impl Request {
 pub(super) fn read(stream: &mut TcpStream) -> io::Result<Request> {
     let end = Instant::now() + READ_BUDGET;
     let (mut request, bytes, offset) = head(stream, end)?;
-    let mut buffer = [0; 4096];
     let encoding = request.one("transfer-encoding").map_err(|_| malformed())?;
     let length = request.one("content-length").map_err(|_| malformed())?;
     if let Some(encoding) = encoding {
@@ -100,21 +99,12 @@ pub(super) fn read(stream: &mut TcpStream) -> io::Result<Request> {
         return Err(malformed());
     }
     while request.body.len() < length {
-        timeout(stream, end)?;
-        let available = buffer.len().min(length - request.body.len());
-        let n = stream.read(buffer.get_mut(..available).ok_or_else(malformed)?)?;
-        if n == 0 {
-            return Err(malformed());
-        }
-        request
-            .body
-            .extend_from_slice(buffer.get(..n).ok_or_else(malformed)?);
+        read_more(stream, &mut request.body, length, end)?;
     }
     Ok(request)
 }
 fn head(stream: &mut TcpStream, end: Instant) -> io::Result<(Request, Vec<u8>, usize)> {
     let mut bytes = Vec::with_capacity(MAX_HEAD);
-    let mut buffer = [0; 4096];
     let (request, offset) = loop {
         let mut headers = [httparse::EMPTY_HEADER; 64];
         let mut parsed = httparse::Request::new(&mut headers);
@@ -142,18 +132,7 @@ fn head(stream: &mut TcpStream, end: Instant) -> io::Result<(Request, Vec<u8>, u
                 };
                 break (request, offset);
             }
-            httparse::Status::Partial => {
-                if bytes.len() >= MAX_HEAD {
-                    return Err(malformed());
-                }
-                timeout(stream, end)?;
-                let available = buffer.len().min(MAX_HEAD - bytes.len());
-                let n = stream.read(buffer.get_mut(..available).ok_or_else(malformed)?)?;
-                if n == 0 {
-                    return Err(malformed());
-                }
-                bytes.extend_from_slice(buffer.get(..n).ok_or_else(malformed)?);
-            }
+            httparse::Status::Partial => read_more(stream, &mut bytes, MAX_HEAD, end)?,
         }
     };
     Ok((request, bytes, offset))
@@ -212,10 +191,16 @@ pub(super) fn read_more(
     if bytes.len() >= cap {
         return Err(malformed());
     }
-    timeout(stream, end)?;
     let mut buffer = [0; 4096];
     let available = buffer.len().min(cap - bytes.len());
-    let read = stream.read(buffer.get_mut(..available).ok_or_else(malformed)?)?;
+    let target = buffer.get_mut(..available).ok_or_else(malformed)?;
+    let read = loop {
+        timeout(stream, end)?;
+        match stream.read(target) {
+            Err(error) if error.kind() == io::ErrorKind::Interrupted => continue,
+            result => break result?,
+        }
+    };
     if read == 0 {
         return Err(malformed());
     }
@@ -230,7 +215,10 @@ fn write_part(stream: &mut TcpStream, mut bytes: &[u8], end: Instant) -> io::Res
             .filter(|left| !left.is_zero())
             .ok_or_else(|| io::Error::new(io::ErrorKind::TimedOut, "HTTP write budget"))?;
         stream.set_write_timeout(Some(left))?;
-        let written = stream.write(bytes)?;
+        let written = match stream.write(bytes) {
+            Err(error) if error.kind() == io::ErrorKind::Interrupted => continue,
+            result => result?,
+        };
         if written == 0 {
             return Err(io::Error::from(io::ErrorKind::WriteZero));
         }

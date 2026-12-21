@@ -79,7 +79,7 @@ fn serve(
 ) -> Result<Events, String> {
     let mut events = Vec::new();
     let mut held = Vec::new();
-    for socket in listener.incoming() {
+    for socket in biomcp_test_support::socket::incoming(&listener) {
         if stopping.try_recv().is_ok() {
             break;
         }
@@ -180,7 +180,7 @@ fn body(host: &str, request: &str) -> Result<(&'static str, &'static str, String
 fn reply(tls: &mut Tls, content_type: &str, body: &str) -> Result<(), String> {
     write!(tls, "HTTP/1.1 200 Synthetic\r\nContent-Type: {content_type}\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}", body.len())
         .map_err(|e| e.to_string())?;
-    tls.flush().map_err(|e| e.to_string())
+    biomcp_test_support::socket::retry(|| tls.flush()).map_err(|e| e.to_string())
 }
 fn ready(events: &[&str]) -> Result<(), String> {
     if events.iter().filter(|e| **e == "clinvar").count() != 1

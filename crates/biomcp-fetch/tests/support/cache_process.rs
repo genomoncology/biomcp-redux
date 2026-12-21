@@ -61,7 +61,10 @@ impl Worker {
             match listener.accept() {
                 Ok((stream, _)) => break stream,
                 Err(error)
-                    if error.kind() == std::io::ErrorKind::WouldBlock && Instant::now() < end =>
+                    if matches!(
+                        error.kind(),
+                        std::io::ErrorKind::Interrupted | std::io::ErrorKind::WouldBlock
+                    ) && Instant::now() < end =>
                 {
                     match process.try_wait() {
                         Ok(Some(_)) => failure(&mut process, "child exited before connecting"),

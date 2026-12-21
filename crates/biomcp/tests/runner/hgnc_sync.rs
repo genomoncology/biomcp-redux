@@ -185,7 +185,12 @@ impl Pending {
                         _socket: socket,
                     });
                 }
-                Err(e) if e.kind() == std::io::ErrorKind::WouldBlock && Instant::now() < end => {
+                Err(e)
+                    if matches!(
+                        e.kind(),
+                        std::io::ErrorKind::Interrupted | std::io::ErrorKind::WouldBlock
+                    ) && Instant::now() < end =>
+                {
                     if let Some(status) = child.try_wait().map_err(|e| e.to_string())? {
                         return Err(format!("sync exited before CONNECT: {status}"));
                     }

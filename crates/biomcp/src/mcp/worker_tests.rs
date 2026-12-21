@@ -67,3 +67,27 @@ fn serialized_result_character_boundaries() {
         "JSON escapes must count toward the cap"
     );
 }
+
+#[test]
+fn interrupted_input_preserves_partial_frame() -> std::io::Result<()> {
+    use super::super::framing::{Frame, read};
+    use std::io::{self, BufReader, Read};
+
+    struct Signal(bool);
+    impl Read for Signal {
+        fn read(&mut self, _: &mut [u8]) -> io::Result<usize> {
+            if std::mem::take(&mut self.0) {
+                Err(io::ErrorKind::Interrupted.into())
+            } else {
+                Ok(0)
+            }
+        }
+    }
+    let input = b"{".as_slice().chain(Signal(true)).chain(b"}\n".as_slice());
+    let frame = read(&mut BufReader::new(input))?;
+    assert!(
+        matches!(frame, Frame::Message(bytes) if bytes == b"{}\n"),
+        "lost bytes across signal"
+    );
+    Ok(())
+}
