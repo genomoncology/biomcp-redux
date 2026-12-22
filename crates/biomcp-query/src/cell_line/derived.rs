@@ -11,10 +11,12 @@ pub(super) fn say(out: &mut Outcome, query: &CellLineSearchCommand, total: Optio
         .iter_mut()
         .find(|source| source.source == Source::Cellosaurus)
     {
-        let matched = total.map_or_else(String::new, |total| format!("{total} lines matched. "));
+        let matched = total.map_or_else(
+            || "The matches include".to_owned(),
+            |total| format!("{total} lines matched, including"),
+        );
         source.guide(format!(
-            "{matched}These results include lines derived from other lines; --exclude-derived \
-             shows only original lines."
+            "{matched} lines derived from other lines; --exclude-derived shows only original lines."
         ));
     }
     out.next.insert(
