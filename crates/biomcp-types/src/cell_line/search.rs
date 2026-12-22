@@ -133,6 +133,21 @@ impl CellLineSearchCommand {
     pub fn exclude_derived(&self) -> bool {
         self.0.exclude_derived
     }
+    /// Whether a name search can return lines derived from the one it names.
+    pub fn may_return_derived(&self) -> bool {
+        !self.exclude_derived()
+            && self.query().is_some_and(|text| {
+                text.as_str()
+                    .parse::<biodata::CellosaurusAccession>()
+                    .is_err()
+            })
+    }
+    /// The first page of the same search without derived lines.
+    pub fn without_derived(&self) -> Self {
+        let mut q = crate::Paged::restart(self);
+        q.0.exclude_derived = true;
+        q
+    }
     /// What a variation filter asked the source to match, if any.
     pub fn variation_match(&self) -> Option<CellLineVariationMatch> {
         let terms: Vec<Text> = self

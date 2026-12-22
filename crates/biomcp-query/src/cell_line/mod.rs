@@ -3,6 +3,7 @@ use biomcp_types::Paged;
 use biomcp_types::ReplyBody;
 mod all;
 mod chembl;
+mod derived;
 mod get;
 pub(crate) use chembl::assay_count;
 mod provenance;
@@ -90,6 +91,9 @@ fn search(cx: &Ctx<'_>, query: &CellLineSearchCommand) -> Outcome {
                 &[biomcp_types::Source::Cellosaurus],
                 run(Request::SearchCellLine(query.at_offset(offset))),
             ));
+        }
+        if page.derived {
+            derived::say(&mut out, query, total);
         }
         status::search(&mut out);
         out.body = search_body(

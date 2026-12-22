@@ -36,6 +36,8 @@ pub(super) struct Record {
     pub comment_list: Option<Box<[Comment]>>,
     pub xref_list: Option<Box<[Xref]>>,
     pub sequence_variation_list: Option<Box<[Variation]>>,
+    /// The record names a parent line.
+    pub derived: bool,
 }
 // Native xrefs can carry additional publisher fields, unlike the public projection.
 #[derive(Debug, Deserialize)]

@@ -153,6 +153,7 @@ fn candidates(schema: &Value, property: &Value, missing: bool) -> Vec<Value> {
 }
 
 /// An unqualified cell line name belongs to search, which can return its accession.
+/// Lines made from the named one can fill the first page, so the search leaves them out (1639).
 pub(crate) fn cell_line_name(name: &str) -> Option<Step> {
     if name.contains(':') || name.to_ascii_uppercase().starts_with("CVCL_") {
         return None;
@@ -160,7 +161,7 @@ pub(crate) fn cell_line_name(name: &str) -> Option<Step> {
     checked(
         Rewrite::SearchCellLine,
         ("search", "cell-line"),
-        serde_json::json!({"query": name}),
+        serde_json::json!({"query": name, "exclude_derived": true}),
     )
 }
 

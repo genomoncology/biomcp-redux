@@ -42,6 +42,8 @@ const SEARCH_FIELDS: &str = "ac,id,sy,ox,di,ca";
 const REVERSE_FIELDS: &str = "ac,id,sy,ox,di,ca,dr";
 const REVERSE_LIMIT: u32 = 5;
 const VARIATION_SEARCH_FIELDS: &str = "ac,id,sy,ox,di,ca,var";
+/// Added to a name search's fields: the hi field names a line's parent.
+const PARENT_FIELD: &str = ",hi";
 const CARD_FIELDS: &str = "ac,id,ox,di,ca,sx,ag,problematic,caution,dt";
 const VERIFY_FIELDS: &str = "ac,id,sy,ox,di,ca,sx,ag,dr,var,prob,caution,dt";
 /// Source-ordered checked candidate page and original retrieval metadata.
@@ -55,6 +57,8 @@ pub struct Page {
     pub received: u32,
     /// Whole bounded headers.
     pub items: Vec<CellLineHeader>,
+    /// Whether a received row names a parent line; only a name search asks.
+    pub derived: bool,
     /// Retrieval metadata, not release metadata.
     pub metadata: ReplyMetadata,
 }
@@ -97,9 +101,19 @@ pub fn search(leg: &Leg<'_>, q: &CellLineSearchCommand) -> Result<Page, RequestE
         gene: q.gene(),
         mutations: &mutations,
     });
+    let mut fields = if shown.is_some() {
+        VARIATION_SEARCH_FIELDS
+    } else {
+        SEARCH_FIELDS
+    }
+    .to_owned();
+    if q.may_return_derived() {
+        fields.push_str(PARENT_FIELD);
+    }
     candidates(
         leg,
         &search_query(q),
+        &fields,
         q.limit(),
         (accession.is_some() || q.offset() > 0).then_some(q.offset()),
         shown,
@@ -142,6 +156,7 @@ pub fn reverse(leg: &Leg<'_>, id: &CellLineSourceId) -> Result<Reverse, RequestE
     let page = candidates(
         leg,
         &query,
+        REVERSE_FIELDS,
         REVERSE_LIMIT,
         (native_database(id) == Some("ChEMBL-Cells")).then_some(0),
         None,
@@ -167,19 +182,13 @@ pub fn reverse(leg: &Leg<'_>, id: &CellLineSourceId) -> Result<Reverse, RequestE
 fn candidates(
     leg: &Leg<'_>,
     query: &str,
+    fields: &str,
     limit: u32,
     offset: Option<u32>,
     shown: Option<sections::Wanted<'_>>,
     source: Option<&CellLineSourceId>,
 ) -> Result<Page, RequestError> {
     let endpoint = SPEC.get("/search/cell-line").fresh(Freshness::Days(1));
-    let fields = if source.is_some() {
-        REVERSE_FIELDS
-    } else if shown.is_some() {
-        VARIATION_SEARCH_FIELDS
-    } else {
-        SEARCH_FIELDS
-    };
     let mut args = vec![
         ("q", Arg::Text(query)),
         ("format", Arg::Text("json")),
@@ -216,11 +225,13 @@ fn candidates(
     let rejected = source.map_or(crate::Refusal::None, |id| {
         identity::qualified_rows(&mut data.rows, id)
     });
+    let derived = data.rows.iter().any(|row| row.derived);
     let (items, problems, mut refusals) = rows::headers(data.rows, shown)?;
     refusals.include(rejected);
     Ok(Page {
         refusals,
         items,
+        derived,
         problems,
         received,
         metadata,

@@ -344,6 +344,7 @@ fn command_call(
                     .and_then(Value::as_str)
                     .and_then(crate::grammar::cell_line_name)
             {
+                usage.message = Some(ErrorMessage::CellLineName);
                 usage.next = vec![step];
             } else if refusal::unknown(&input, &values).as_ref() == Some(&refused.argument)
                 && let Some(step) = refusal::fix(root, &args, &input, &values)

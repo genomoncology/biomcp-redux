@@ -18,6 +18,7 @@ pub(super) struct ReceivedRecord {
     pub comment_list: Option<crate::raw::Field<Vec<crate::raw::Field<ReceivedComment>>>>,
     pub xref_list: Option<crate::raw::Field<Vec<crate::raw::Field<Xref>>>>,
     pub sequence_variation_list: Option<crate::raw::Field<Vec<crate::raw::Field<Variation>>>>,
+    pub derived_from: Option<crate::raw::Field<Vec<serde::de::IgnoredAny>>>,
 }
 impl From<ReceivedRecord> for super::raw::Record {
     fn from(row: ReceivedRecord) -> Self {
@@ -74,6 +75,9 @@ impl From<ReceivedRecord> for super::raw::Record {
             sequence_variation_list: row
                 .sequence_variation_list
                 .map(|v| problems.fields("sequence-variation-list", Some(v))),
+            derived: problems
+                .field("derived-from", row.derived_from)
+                .is_some_and(|parents| !parents.is_empty()),
             problems: problems.list,
         }
     }

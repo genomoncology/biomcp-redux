@@ -384,6 +384,10 @@ pub(super) fn checked_invalid(
                         .map(|(step, _)| step)
                     })
                 });
+            // The only correction of a refused cell line ID is the search for it as a name.
+            if (verb, entity) == ("get", "cell-line") && names == ["id"] && corrected.is_some() {
+                arguments.message = Some(biomcp_types::ErrorMessage::CellLineName);
+            }
             super::recovery::next(&mut arguments, corrected);
             arguments
         })

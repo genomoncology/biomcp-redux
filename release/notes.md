@@ -376,6 +376,7 @@ Other commands:
 - `variant recurrence` fails, with no counts, when `--sample-set` is unknown or belongs to another study or list.
 - `get study ID cna --gene GENE` gives cBioPortal's own counts of samples with a high-level amplification (`amplified`, GISTIC call 2) and a deep deletion (`deep_deleted`, call -2) of the gene in the study's discrete copy-number profile, out of `number_of_samples`; brca_tcga has ERBB2 amplified in 133 of 1,080. `--molecular-profile` picks another discrete profile.
 - `search cell-line` reports Cellosaurus's own match count as its total.
+- From 1.0.1, a `search cell-line` by name whose results include derived lines says so, and its first `next` step is the same search with `--exclude-derived`: `search cell-line HeLa` leads to HeLa itself, which Cellosaurus lists behind the lines made from it. The rows, their order and the other steps stay as they were. `get cell-line HeLa` still takes only an accession or a source ID, and now says so and leads to that search.
 - `search cell-line --disease` says that Cellosaurus matches a disease name as a phrase and adds no narrower NCIt diseases, so a subtype such as Pancreatic ductal adenocarcinoma is its own search.
 - `biomcp health` honours `command_timeout_seconds` and each source's deadline instead of a 3-second cap.
 - `help questions` lists every command by the question it answers, and `help examples` gives one worked call per use case in CLI and typed form. The MCP `help` tool takes the same words.

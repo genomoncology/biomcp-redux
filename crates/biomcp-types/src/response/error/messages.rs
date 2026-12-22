@@ -54,6 +54,8 @@ singleton! {
  PathwaySourceImplicit => "get pathway rejects --source. The Reactome stable ID selects Reactome.",
  PathwayMultipleSections => "get pathway allows only one section. Use all for the first pages of genes and events. Page each section separately.",
  CellLineMultipleSections => "get cell-line allows only one section per call. Choose one from valid_values or use all for the first pages.",
+ CellLineName => "get cell-line takes an accession or a source ID, not a name. Next searches for the name with \
+ --exclude-derived, which shows only original lines; leave that option out to find a derived line.",
  ArticleTextPaging => "Use --part N for one body part. Use --offset only with --find or --variant to page matches. Article text does not take --limit.",
  ArticleOutline => "fulltext returns an outline. Use article text to search or save the paper.",
  ArgumentValue => "value not accepted: give error.option a value valid_values accepts",
