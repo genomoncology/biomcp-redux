@@ -1,6 +1,8 @@
 # 1639 — Cell line search leads to the line you named
 
 Status: OPEN.
+
+Stands (December 22, 2026): paused by Ian. The code is on this branch without recorded replies or a review, because Cellosaurus was down. Next, when Ian picks it up: record the replies, run the check, then review.
 Kind: bug.
 Milestone: 1.0.1.
 Worth: B, because a search for HeLa shows 25 other lines and never says how to reach HeLa.
