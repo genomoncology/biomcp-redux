@@ -32,3 +32,13 @@ In `mcp/http/call.rs` the worker and the thread that waits for it share one end 
 - A hosted trial in real time, with a short `command_timeout_seconds` and a source that never answers: a partial or failed reply naming the source, not a JSON-RPC error. It fails on main.
 - A worker that never returns still gets the timeout error, within the deadline plus 2 seconds.
 - Stdio MCP and plain HTTP checked for the same fault: fix it there too if they have it, or say why they don't.
+
+## Where this stands
+
+Keep the source deadline and give the hosted server a short, separate wait for the command's reply.
+Remove the rule that discards a reply the moment source time runs out.
+Prove this with a silent local source and a blocked settings reader, and keep the replay, cancellation and capacity checks.
+
+On the original branch, `crates/biomcp/src/mcp/http/call.rs:252-262` uses the source deadline both to stop waiting and to reject a reply already received. The replay trial spends virtual time, so the wall clock never reaches that check. All hosted tool calls share this waiter, including calls that wait for a slot, use a longer source budget or pay for trial pacing. A slow last source can leave partial results or a failed command. A blocked settings read leaves no reply. Client departure and shutdown must still cancel work. Plain HTTP waits on `recv()` in the same file and stdio delivers `Event::Completed` in `mcp.rs` unless explicitly cancelled. Neither checks the source deadline again.
+
+On unchanged 1.0.2 code at `006578d0ad`, `BIOMCP_CASE_FILTERS="silent-source-at-deadline whole-call-deadline replay-partial-at-deadline" cargo test --locked -q -p biomcp --test cases` returned the bare `-32000 Tool deadline exceeded` for both hosted cases. The blocked reader returned after 2.035 seconds. The same silent proxy passed on stdio and plain HTTP, and the replay partial passed. The source expectation comes from `protein/slow-uniprot.yaml`.
