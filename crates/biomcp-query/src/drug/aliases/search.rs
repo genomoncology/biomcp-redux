@@ -49,17 +49,11 @@ fn search_with_retries(cx: &Ctx<'_>, query: &DrugSearch) -> Outcome {
         }
         return out;
     };
-    // Coverage guidance does not substitute a different name into the search.
-    if cber::search_miss(cx, query, input, &mut out) {
-        return out;
-    }
-    if query.exact_term() || query.source() == DrugSource::FdaCrl {
-        if query.source() == DrugSource::Drugsfda {
-            crate::drug::crl::drugsfda_miss_pivot(cx, Some(input), query.applicant(), &mut out);
-        }
+    if !can_retry(cx, query, input, &mut out) {
         return out;
     }
     let group = searched_group(&out, query.source());
+    let mut empty_scope = None;
     let mut unanswered = Vec::new();
     let (found, stated, mut evidence) = with_aliases(
         &within(cx, deadline.remaining()),
@@ -67,6 +61,17 @@ fn search_with_retries(cx: &Ctx<'_>, query: &DrugSearch) -> Outcome {
         query.source(),
         |stated, name, _| {
             if query.explicit_name_selector() || !eligible(group, stated, name) {
+                return None;
+            }
+            if query.source() == DrugSource::OpenfdaLabel
+                && group.is_some()
+                && *empty_scope.get_or_insert_with(|| {
+                    crate::drug::openfda_label::empty_scope(
+                        &within(cx, deadline.remaining()),
+                        query,
+                    )
+                })
+            {
                 return None;
             }
             let retry = if group.is_some() {
@@ -106,6 +111,20 @@ fn search_with_retries(cx: &Ctx<'_>, query: &DrugSearch) -> Outcome {
         crate::drug::crl::drugsfda_miss_pivot(cx, Some(input), query.applicant(), &mut out);
     }
     out
+}
+
+// Coverage guidance does not substitute a different name into the search.
+fn can_retry(cx: &Ctx<'_>, query: &DrugSearch, input: &Text, out: &mut Outcome) -> bool {
+    if cber::search_miss(cx, query, input, out) {
+        return false;
+    }
+    if query.exact_term() || query.source() == DrugSource::FdaCrl {
+        if query.source() == DrugSource::Drugsfda {
+            crate::drug::crl::drugsfda_miss_pivot(cx, Some(input), query.applicant(), out);
+        }
+        return false;
+    }
+    true
 }
 
 fn recovered(

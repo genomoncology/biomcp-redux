@@ -9,8 +9,11 @@ use super::super::{
 use serde_json::{Value, json};
 use std::fs;
 
-pub(super) fn trials() -> [libtest_mimic::Trial; 4] {
+pub(super) fn trials() -> [libtest_mimic::Trial; 5] {
     [
+        trial("drug-name-search/empty-label-scope", || {
+            empty_labels().map_err(Into::into)
+        }),
         trial("drug-name-search/empty-ema-reads", || {
             reads(false).map_err(Into::into)
         }),
@@ -65,8 +68,8 @@ fn recorded_sources(spelling: bool) -> Result<Stub, String> {
             let bytes =
                 fs::read(file.map_err(|e| e.to_string())?.path()).map_err(|e| e.to_string())?;
             let record: Value = serde_json::from_slice(&bytes).map_err(|e| e.to_string())?;
-            let url =
-                url::Url::parse(record.get("url").and_then(Value::as_str).ok_or("URL")?).map_err(|e| e.to_string())?;
+            let url = url::Url::parse(record.get("url").and_then(Value::as_str).ok_or("URL")?)
+                .map_err(|e| e.to_string())?;
             let mut value = record
                 .pointer("/exchanges/0/body/value")
                 .ok_or("body")?
@@ -104,11 +107,17 @@ fn recorded_sources(spelling: bool) -> Result<Stub, String> {
         }
     }
     Stub::for_sources(
-        &["www.ema.europa.eu", "mychem.info"],
+        &["www.ema.europa.eu", "mychem.info", "api.fda.gov"],
         |_| "application/json",
         move |request| {
             if let Some((_, body)) = routes.iter().find(|(path, _)| request.contains(path)) {
                 return Ok(body.clone());
+            }
+            if request.contains("/drug/label.json?") {
+                return Ok(
+                    json!({"meta":{"results":{"skip":0,"limit":1,"total":0}},"results":[]})
+                        .to_string(),
+                );
             }
             if request.contains("/v1/query?") {
                 return Ok(json!({"total":0,"hits":[]}).to_string());
@@ -162,7 +171,8 @@ fn reads(spelling: bool) -> Result<(), String> {
     }
     if reply.get("status") != Some(&json!("complete"))
         || reply.pointer("/page/total") != Some(&json!(0))
-        || !reply.pointer("/sources/0/notices")
+        || !reply
+            .pointer("/sources/0/notices")
             .and_then(Value::as_array)
             .is_some_and(|notes| {
                 notes.iter().any(|note| {
@@ -173,6 +183,47 @@ fn reads(spelling: bool) -> Result<(), String> {
             })
     {
         return Err(format!("unexpected EMA miss: {reply}"));
+    }
+    Ok(())
+}
+
+fn empty_labels() -> Result<(), String> {
+    let stub = recorded_sources(true)?;
+    let env = source_environment(&stub)?;
+    let args = [
+        "--disable-sources",
+        "chembl,drugsfda",
+        "search",
+        "drug",
+        "valproic acid",
+        "--source",
+        "openfda-label",
+        "--indication",
+        "metamizole",
+        "--limit",
+        "1",
+    ];
+    let reply = invoke(&env, args.into_iter().map(String::from).collect(), 0)?;
+    let requests = stub.finish()?;
+    let labels: Vec<_> = requests
+        .iter()
+        .filter(|(_, r)| r.contains("/drug/label.json?"))
+        .collect();
+    // Two unscoped label reads resolve valproate. Only the four group steps
+    // and one scope-only probe can carry the user's indication.
+    if labels.len() != 7
+        || labels
+            .iter()
+            .filter(|(_, r)| r.contains("metamizole"))
+            .count()
+            != 5
+        || !labels
+            .iter()
+            .any(|(_, r)| r.contains("search=indications_and_usage%3A%22metamizole%22&"))
+        || reply.get("status") != Some(&json!("complete"))
+        || reply.pointer("/page/total") != Some(&json!(0))
+    {
+        return Err(format!("unexpected label requests: {labels:?}"));
     }
     Ok(())
 }
