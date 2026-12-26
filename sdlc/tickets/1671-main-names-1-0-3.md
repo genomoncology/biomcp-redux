@@ -29,3 +29,13 @@ Every reply and every schema, apart from the version number. No behavior changes
 ## Proof
 
 `make schema-check` prints that it compares with 1.0.2 and passes. The cases that check the current version fail before and pass after. A search of the tree for 1.0.2 leaves only places that mean the published release, listed in the ticket.
+
+## Where this stands
+
+Set the workspace, package metadata, recorded replies and command map to 1.0.3.
+Remove the old release date from the citation and keep published history and install commands intact.
+Prove both version commands change and compare the schemas with the public v1.0.2 files.
+
+Cargo.toml:6 still sets the published workspace version. Both commands print that value through crates/biomcp/src/housekeeping.rs:111, and scripts/schema_release.py:292 requires exact schemas when it equals the baseline version. The old cases expected the published value too.
+
+Both updated cases failed at step 1 with actual `biomcp 1.0.2` and expected `biomcp 1.0.3`. The source and Cargo files matched public tag v1.0.2 (cf60cf43b22bd9fae2411748196cf1078b64f11d).
