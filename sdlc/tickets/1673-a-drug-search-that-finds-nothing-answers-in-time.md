@@ -23,7 +23,7 @@ The fallback dates from November 5, 2026 (0661), before searches widened by them
 - PM decision, December 26, 2026: after a widened search, the fallback tries only names that search did not send, each as an exact term, with no second name lookup.
 - PM decision: a name the first pass left out because it may mean another drug (too short and "mostly of other things", a component of another product) is not tried by the fallback either. A name left out only for its spelling or for the name limit may be.
 - Sources that don't widen keep their fallback, one plain search per name.
-- PM decision: a search that found nothing and did not finish gives no number: `result.total` is null and the reply has no `page`, as other partial replies already do. A finished search keeps 0. The schemas already allow both; if one doesn't, stop and ask.
+- PM decision, December 26, 2026, replacing an earlier one that misread the formats: a 1.0.x release breaks no reply format (`sdlc/decisions/does-biomcp-keep-old-names-and-formats-working.md`). So a search that found nothing and did not finish leaves out `result.total` on EMA and label searches, whose format allows that. It leaves out `page` on every drug search whose published format makes `page` optional. Drugs@FDA, recalls, safety communications and complete response letters keep their required integer total, with the partial status and the notice as now. `sdlc/decisions/what-comes-in-1-1.md` gets one line: those four totals may be unknown. A finished search keeps 0 everywhere.
 - `get drug NAME --source ema` and the other callers of `with_aliases` share the code. Measure them for the same two drugs, and fix them here if they repeat the lookups too.
 
 ## Keeps
@@ -33,7 +33,7 @@ Rows found today through a name that another source states, on every source: fin
 ## Proof
 
 - A case with recorded replies that counts requests for valproic acid on EMA: it fails on main and passes after, and the number of MyChem requests no longer grows with the number of names.
-- A case for an unfinished search with no rows: no `page`, `total` null, status partial.
+- A case for an unfinished EMA search with no rows: no `page`, no `result.total`, status partial. One for a source with a required total: its format unchanged, status partial.
 - Live, from a fresh home, one at a time, before and after: valproic acid, minoxidil, propofol and metamizole on ema, drugsfda, fda-dsc and fda-drug-recall. Same rows, each complete, each under 8 seconds, or say which source was slow and why.
 
 ## Where this stands
@@ -42,7 +42,7 @@ After a widened miss, try only eligible names the source has not searched, each 
 Remove repeated widening from those retries and keep plain retries for sources that never widen.
 Prove this with a recorded MyChem request count, an unfinished empty reply and the live comparison below.
 
-Stopped before implementation at the schema decision. In `crates/biomcp-types/schemas/`, `drug-fda-page.json:528`, `drug-recall-page.json:235` and `drug-safety-communications.json:271` require integer totals. The same applies to `drug-crl-page.json:242`. EMA and labels use `drug-page.json:385`, which permits null, but `crates/biomcp-types/src/drug/response.rs:72` omits an unknown total. Should 1.0.3 fix the repeated lookups and defer the change to unfinished totals until the response contracts can change?
+Stopped before implementation at the schema decision. In `crates/biomcp-types/schemas/`, `drug-fda-page.json:528`, `drug-recall-page.json:235` and `drug-safety-communications.json:271` require integer totals. The same applies to `drug-crl-page.json:242`. EMA and labels use `drug-page.json:385`, which permits null, but `crates/biomcp-types/src/drug/response.rs:72` omits an unknown total. Answered by the PM decision above.
 
 At `crates/biomcp-query/src/drug/aliases/search.rs:46-47`, the retry replaces only the name, so it widens again even for names already sent. This affects EMA, Drugs@FDA, FDA safety communications, recalls and labels. Complete response letters widen but bypass this retry. Preserve spelling and limit omissions as candidates, excluding ambiguous abbreviations and components. The existing `source-aliases` and `source-aliases-review-later` cases cover recovery through other names and `recall-empty` covers a completed zero, but none counts requests after a widened miss. EMA get uses native name matching in `name_pages/fallback.rs:71`. DDInter partner and WHO listing callbacks read their own sources directly.
 
