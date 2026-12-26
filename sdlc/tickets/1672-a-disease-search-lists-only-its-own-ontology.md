@@ -33,3 +33,13 @@ Every MONDO, DOID and NCIT term that a search returns now. Offset, limit, totals
 ## Proof
 
 Cases that fail on main and pass after: fever and malignant hyperthermia in MONDO, seizure in DOID, SLC6A1, an NCIT search that doesn't change, and `get disease HP:0002047`. Record the replies from OLS. One live comparison, old against new, for 60 real disease names in the three ontologies: list every row that disappears, and show that its ID belongs to another ontology.
+
+## Where this stands
+
+Ask OLS for local terms on both search paths, check suggested actions before publication and redirect phenotype IDs.
+Remove the imported gene parsing and the two gene exceptions.
+Prove the change with recorded searches, an exit-2 correction and a live comparison of 60 names across three ontologies.
+
+On 1.0.2, the first rows for fever, malignant hyperthermia, SLC6A1 and DOID seizure were HP:0001945, HP:0002047, HGNC:11042 and SYMP:0000124. NCIT melanoma led with NCIT:C3224. A direct HP:0002047 request exited 2 with disease help.
+
+In the original adapter, ols/search.rs:65 and ols/named.rs:103 requested all terms in each file and treated ontology_name as proof of ownership. The old ols-source-rows case required imported genes, and disease/ols.rs:53 only suppressed follow-ups for two gene prefixes. Check ordinary pages, exact matches across ontologies, possessive spellings, ID fallbacks (OBO ID, IRI and short form), missing IDs, native non-human terms and offsets. The separate get-by-name path in ols/diseases.rs:98 already checks active MONDO IDs. HPO and SEER searches use other sources.
