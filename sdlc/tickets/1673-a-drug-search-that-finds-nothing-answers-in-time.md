@@ -56,3 +56,5 @@ Published 1.0.2, one fresh home, after `biomcp sync ema`. Ran `biomcp search dru
 | fda-drug-recall | 0.51 / 19 | 0.51 / 12 | 0.50 / 19 | 1.77 / 0 |
 
 `biomcp get drug NAME --source ema` answered absent for valproic acid in 3.24 seconds and minoxidil in 1.20 seconds. No code or test changes yet.
+
+The runner registers the new cases in `crates/biomcp/tests/runner/drug_name_load.rs`. Exact retries need a method on `crates/biomcp-types/src/drug/search.rs` because the exact-term flag and snapshot are private. Reuse the name exclusions in `crates/biomcp-query/src/drug/name_fit.rs` so the two passes agree about unsafe names.
