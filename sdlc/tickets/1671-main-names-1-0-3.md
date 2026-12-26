@@ -50,3 +50,5 @@ Remaining matches from `git grep -lFw 1.0.2`:
 - Unrelated dependency versions in Cargo.lock (sync_wrapper), site/package-lock.json and tests/interop/package-lock.json.
 
 Run `cargo test --locked -p biomcp --test cases readme/version` and `cargo test --locked -p biomcp --test cases local/commands` for the two commands, then `make schema-check` and `make docs-check`. Full checks and landing remain with the release team.
+
+Both cases passed on f3a6bd0301, as did `make docs-check` with the tracked files present at HEAD. The first docs run lacked the command index in its empty Git snapshot. `make schema-check` passed generation. The target that actually prints `Schema baseline: 1.0.2` is `make schema-release-check` (Makefile:360), which also passed. No release was published.
