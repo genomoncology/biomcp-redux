@@ -10,7 +10,7 @@ steps:
       /page/total: 125
       /result/items/0/concept/id: MONDO:0001195
       /next/0/args/2: MONDO:0001195
-  - run: [search, disease, malignant hyperthermia]
+  - run: [search, disease, malignant hyperthermia, --ontology, mondo]
     expect:
       /status: complete
       /result/items/*/concept/id: ["MONDO:0018493", "MONDO:0007783", "MONDO:0011163", "MONDO:0009012", "MONDO:0007939"]
