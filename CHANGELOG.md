@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.3
+
+- **Hosted calls keep the answers that arrived in time.** When a source runs out of time, the reply names it, even if every source failed. The server allows one extra second to finish the reply. Source requests still stop at the deadline. If the server still has no reply, the timeout message gives the call's time limit and explains when a retry may help.
+
 ## 1.0.2 (2026-12-24)
 
 This release fixes answers that came from the wrong record or gave a number without saying what it counted. It removes no command, option or JSON field.

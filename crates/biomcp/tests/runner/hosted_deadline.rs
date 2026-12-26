@@ -130,23 +130,7 @@ fn blocked_settings() -> Result<(), String> {
         .environment()
         .config(&serde_json::json!({}))
         .map_err(|e| e.to_string())?;
-    let reply = reply?;
-    if elapsed > std::time::Duration::from_secs(4)
-        || reply.pointer("/error/code") != Some(&serde_json::json!(-32000))
-        || reply.pointer("/error/data/reason") != Some(&serde_json::json!("deadline-exceeded"))
-        || !reply
-            .pointer("/error/message")
-            .and_then(serde_json::Value::as_str)
-            .is_some_and(|message| {
-                message.starts_with("Tool deadline exceeded")
-                    && message.contains("2 seconds")
-                    && message.contains("Retry")
-            })
-    {
-        return Err(format!(
-            "wrong whole-call timeout after {elapsed:?}: {reply}"
-        ));
-    }
+    check_timeout(reply?, elapsed)?;
     // Finished timed-out work must release ownership so the same service can answer again.
     let (status, reply) = server.request(
         "POST",
@@ -160,6 +144,29 @@ fn blocked_settings() -> Result<(), String> {
         ));
     }
     server.stop()
+}
+
+#[cfg(unix)]
+fn check_timeout(reply: serde_json::Value, elapsed: std::time::Duration) -> Result<(), String> {
+    if elapsed < std::time::Duration::from_secs(2)
+        || elapsed > std::time::Duration::from_secs(4)
+        || reply.pointer("/error/code") != Some(&serde_json::json!(-32000))
+        || reply.pointer("/error/data/reason") != Some(&serde_json::json!("deadline-exceeded"))
+        || !reply
+            .pointer("/error/message")
+            .and_then(serde_json::Value::as_str)
+            .is_some_and(|message| {
+                message.starts_with("Tool deadline exceeded")
+                    && message.contains("2 seconds")
+                    && message.contains("Retry")
+                    && message.contains("cached")
+            })
+    {
+        return Err(format!(
+            "wrong whole-call timeout after {elapsed:?}: {reply}"
+        ));
+    }
+    Ok(())
 }
 
 #[cfg(unix)]
