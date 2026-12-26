@@ -9,10 +9,13 @@ use super::super::{
 use serde_json::{Value, json};
 use std::fs;
 
-pub(super) fn trials() -> [libtest_mimic::Trial; 3] {
+pub(super) fn trials() -> [libtest_mimic::Trial; 4] {
     [
         trial("drug-name-search/empty-ema-reads", || {
-            reads().map_err(Into::into)
+            reads(false).map_err(Into::into)
+        }),
+        trial("drug-name-search/empty-ema-spelling", || {
+            reads(true).map_err(Into::into)
         }),
         trial("drug-name-search/empty-ema-partial", || {
             partial("ema", "drug/search-unfinished-names").map_err(Into::into)
@@ -51,7 +54,7 @@ fn partial(source: &str, capture: &str) -> Result<(), String> {
     Ok(())
 }
 
-fn reads() -> Result<(), String> {
+fn recorded_sources(spelling: bool) -> Result<Stub, String> {
     // Recorded MyChem replies reduced to the matching structure and its naming fields.
     // Serve the same EMA export as the parallel brand case. Any extra phrase read
     // receives an empty page so the counter also sees later aliases.
@@ -63,8 +66,33 @@ fn reads() -> Result<(), String> {
                 fs::read(file.map_err(|e| e.to_string())?.path()).map_err(|e| e.to_string())?;
             let record: Value = serde_json::from_slice(&bytes).map_err(|e| e.to_string())?;
             let url =
-                url::Url::parse(record["url"].as_str().ok_or("URL")?).map_err(|e| e.to_string())?;
-            let value = record.pointer("/exchanges/0/body/value").ok_or("body")?;
+                url::Url::parse(record.get("url").and_then(Value::as_str).ok_or("URL")?).map_err(|e| e.to_string())?;
+            let mut value = record
+                .pointer("/exchanges/0/body/value")
+                .ok_or("body")?
+                .clone();
+            if spelling {
+                // Synthetic membership: unsafe names would hit other medicines before
+                // the eligible accented spelling. None belongs to the original group.
+                if let Some(names) = value
+                    .pointer_mut("/drugcentral/synonyms")
+                    .and_then(Value::as_array_mut)
+                {
+                    names.extend([
+                        json!("DPA"),
+                        json!("Acid component of combination"),
+                        json!("acide valproïque"),
+                    ]);
+                }
+                if let Some(export) = value.as_str() {
+                    value = json!(
+                        export
+                            .replace("Beqalzi", "DPA")
+                            .replace("Romvimza", "Acid component of combination")
+                            .replace("Turalio", "acide valproïque")
+                    );
+                }
+            }
             let body = value
                 .as_str()
                 .map_or_else(|| value.to_string(), str::to_owned);
@@ -75,7 +103,7 @@ fn reads() -> Result<(), String> {
             routes.push((path.to_owned(), body));
         }
     }
-    let stub = Stub::for_sources(
+    Stub::for_sources(
         &["www.ema.europa.eu", "mychem.info"],
         |_| "application/json",
         move |request| {
@@ -87,7 +115,11 @@ fn reads() -> Result<(), String> {
             }
             Err(format!("unexpected request: {request}"))
         },
-    )?;
+    )
+}
+
+fn reads(spelling: bool) -> Result<(), String> {
+    let stub = recorded_sources(spelling)?;
     let env = source_environment(&stub)?;
     let args = [
         "--disable-sources",
@@ -100,24 +132,47 @@ fn reads() -> Result<(), String> {
     ];
     let reply = invoke(&env, args.into_iter().map(String::from).collect(), 0)?;
     let requests = stub.finish()?;
-    let count = requests.iter().filter(|(_, r)| r.contains("/v1/")).count();
-    // One scoped phrase, one record and one free-text read for the typed name.
-    if count != 3
-        || reply.get("status") != Some(&json!("complete"))
+    // The initial group includes a lookup for the salt's base molecule, valproate.
+    // The only remaining read is the free-text check for the original input.
+    let expected = [
+        "/v1/query?q=%22valproic%20acid%22",
+        "/v1/chem/NIJJYAXOARWZEE-UHFFFAOYSA-N",
+        "/v1/query?q=%22valproate%22",
+        "/v1/query?q=valproic%20acid&",
+    ];
+    let reads: Vec<_> = requests
+        .iter()
+        .filter(|(_, r)| r.contains("/v1/"))
+        .collect();
+    if reads.len() != expected.len()
+        || !expected
+            .iter()
+            .all(|path| reads.iter().any(|(_, r)| r.contains(path)))
+    {
+        return Err(format!("unexpected MyChem reads: {reads:?}"));
+    }
+    if spelling {
+        if reply.pointer("/query/exact_term") != Some(&json!(true))
+            || reply.pointer("/result/items/0/id") != Some(&json!("EMEA/H/C/004832"))
+            || reply.get("status") != Some(&json!("complete"))
+        {
+            return Err(format!("wrong EMA spelling retry: {reply}"));
+        }
+        return Ok(());
+    }
+    if reply.get("status") != Some(&json!("complete"))
         || reply.pointer("/page/total") != Some(&json!(0))
-        || !reply["sources"][0]["notices"]
-            .as_array()
+        || !reply.pointer("/sources/0/notices")
+            .and_then(Value::as_array)
             .is_some_and(|notes| {
                 notes.iter().any(|note| {
-                    note["names"]
-                        .as_array()
+                    note.get("names")
+                        .and_then(Value::as_array)
                         .is_some_and(|names| names.len() > 10)
                 })
             })
     {
-        return Err(format!(
-            "{count} MyChem requests for a widened EMA miss: {reply}"
-        ));
+        return Err(format!("unexpected EMA miss: {reply}"));
     }
     Ok(())
 }

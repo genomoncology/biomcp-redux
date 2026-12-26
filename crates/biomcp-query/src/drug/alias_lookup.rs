@@ -3,7 +3,9 @@ use super::name_evidence::Evidence;
 use crate::drug::resolve::{lookup_deadline, within};
 use crate::{Ctx, Outcome, status};
 use biodata::{DrugId, Text};
-use biomcp_types::{DrugCard, DrugGet, DrugSource, Reason, ReplyData, SourceState, SourceStatus};
+use biomcp_types::{
+    DrugCard, DrugGet, DrugSource, Reason, ReplyData, SourceNotice, SourceState, SourceStatus,
+};
 
 /// One other source's record for a name, with the names it states.
 pub(super) struct Stated {
@@ -240,4 +242,24 @@ pub(super) fn usable(out: &Outcome, source: DrugSource) -> bool {
             .sources
             .iter()
             .any(|s| s.source == source.source() && s.state == SourceState::Ok)
+}
+
+// The structured notice records the actual group, including the typed name alone
+// when the provider refused a wider request.
+pub(super) fn searched_group(out: &Outcome, source: DrugSource) -> Option<&SourceNotice> {
+    out.sources
+        .iter()
+        .filter(|row| row.source == source.source())
+        .flat_map(|row| &row.notices)
+        .find(|notice| matches!(notice, SourceNotice::DrugNameSearch { .. }))
+}
+
+/// A widened miss can only retry safe names absent from the first request.
+pub(super) fn eligible(group: Option<&SourceNotice>, stated: &Stated, name: &Text) -> bool {
+    let Some(SourceNotice::DrugNameSearch { names, .. }) = group else {
+        return true;
+    };
+    let key = name.as_str().to_lowercase();
+    !names.iter().any(|sent| sent.as_str().to_lowercase() == key)
+        && crate::drug::name_fit::retry_alias(name, stated.names())
 }

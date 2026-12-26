@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.3
+
+- **An empty drug search no longer looks up every name again.** After searching a group of names, BioMCP tries only remaining names that can identify the drug, each on its own. An unfinished search with no matches omits `page`. EMA and label searches also omit `result.total`. A completed search with no matches still reports zero.
+
 ## 1.0.2 (2026-12-24)
 
 This release fixes answers that came from the wrong record or gave a number without saying what it counted. It removes no command, option or JSON field.

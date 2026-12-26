@@ -236,11 +236,15 @@ fn get_named_parts(cx: &Ctx<'_>, queries: &[DrugGet]) -> Vec<Outcome> {
             resolved.evidence,
         )
     } else {
+        let group = super::alias_lookup::searched_group(out, query.source());
         let (found, stated, evidence) = with_aliases(
             &within(cx, deadline.remaining()),
             input,
             query.source(),
             |stated, name, evidence| {
+                if !super::alias_lookup::eligible(group, stated, name) {
+                    return None;
+                }
                 let cx = &within(cx, deadline.remaining());
                 retry_name(cx, queries, stated, name, evidence)
             },

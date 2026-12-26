@@ -318,6 +318,13 @@ impl DrugSearch {
         query.0.query = Some(name);
         query
     }
+    /// Search a remaining alias on its own, without the original name group's continuation.
+    pub fn with_exact_name(&self, name: Text) -> Self {
+        let mut query = self.with_name(name);
+        query.0.exact_term = true;
+        query.0.name_snapshot = None;
+        query
+    }
     /// Switch a drug name search to an indication search on the same source, from the first page.
     pub fn as_indication(&self, indication: Text) -> Result<Self, QueryInvalid> {
         let mut fields = self.0.clone();

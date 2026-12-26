@@ -1,6 +1,6 @@
 //! Cross-source aliases for an empty drug search and ChEMBL's native synonym fallback.
 use super::{
-    alias_lookup::{usable, with_aliases},
+    alias_lookup::{Stated, eligible, searched_group, usable, with_aliases},
     name_evidence::{Evidence, recovery},
     named_get::{hint, notice, offer_label_applications},
 };
@@ -10,9 +10,34 @@ use crate::drug::{
 };
 use crate::{Ctx, Outcome, status};
 use biodata::Text;
-use biomcp_types::{DrugGet, DrugNameSelector, DrugSearch, DrugSource, Reason, Request};
+use biomcp_types::{
+    DrugGet, DrugNameSelector, DrugSearch, DrugSource, Reason, ReplyData, Request, SourceNotice,
+    Status,
+};
 
 pub(crate) fn search(cx: &Ctx<'_>, query: &DrugSearch) -> Outcome {
+    let mut out = search_with_retries(cx, query);
+    // Wait until after retries and miss guidance: both need the native empty page.
+    if out.status() == Status::Partial
+        && out
+            .page
+            .as_ref()
+            .is_some_and(|page| page.total == 0 && page.returned == 0)
+    {
+        out.page = None;
+        // Dedicated FDA pages require an integer total in 1.0.
+        if matches!(query.source(), DrugSource::Ema | DrugSource::OpenfdaLabel)
+            && let ReplyData::DrugPage {
+                body: Some(page), ..
+            } = &mut out.body
+        {
+            page.total = None;
+        }
+    }
+    out
+}
+
+fn search_with_retries(cx: &Ctx<'_>, query: &DrugSearch) -> Outcome {
     let deadline = lookup_deadline(cx);
     let (mut out, hidden) = search_spelling(cx, query);
     if hidden || query.offset() != 0 || !zero(&out, query.source()) {
@@ -34,16 +59,21 @@ pub(crate) fn search(cx: &Ctx<'_>, query: &DrugSearch) -> Outcome {
         }
         return out;
     }
+    let group = searched_group(&out, query.source());
     let mut unanswered = Vec::new();
     let (found, stated, mut evidence) = with_aliases(
         &within(cx, deadline.remaining()),
         input,
         query.source(),
         |stated, name, _| {
-            if query.explicit_name_selector() {
+            if query.explicit_name_selector() || !eligible(group, stated, name) {
                 return None;
             }
-            let retry = query.with_name(name.clone());
+            let retry = if group.is_some() {
+                query.with_exact_name(name.clone())
+            } else {
+                query.with_name(name.clone())
+            };
             let (mut found, _) = search_spelling(&within(cx, deadline.remaining()), &retry);
             // A retry the selected source did not answer leaves the typed search's own answer
             // standing; it is named in a notice, never returned in its place (1450).
@@ -54,19 +84,7 @@ pub(crate) fn search(cx: &Ctx<'_>, query: &DrugSearch) -> Outcome {
             if zero(&found, query.source()) {
                 return None;
             }
-            notice(
-                &mut found,
-                query.source(),
-                format!(
-                    "The search for {:?} returned no rows. {} record {} supplies the name {:?}; \
-                     tried the selected source with that name. \
-                     Returned rows and totals belong to the selected source.",
-                    input.as_str(),
-                    stated.source,
-                    stated.id,
-                    name.as_str()
-                ),
-            );
+            recovered(&mut found, query.source(), input, stated, name, group);
             Some(found)
         },
     );
@@ -88,6 +106,37 @@ pub(crate) fn search(cx: &Ctx<'_>, query: &DrugSearch) -> Outcome {
         crate::drug::crl::drugsfda_miss_pivot(cx, Some(input), query.applicant(), &mut out);
     }
     out
+}
+
+fn recovered(
+    found: &mut Outcome,
+    source: DrugSource,
+    input: &Text,
+    stated: &Stated,
+    name: &Text,
+    group: Option<&SourceNotice>,
+) {
+    if let Some(notice) = group
+        && let Some(row) = found
+            .sources
+            .iter_mut()
+            .find(|row| row.source == source.source())
+    {
+        row.notices.push(notice.clone());
+    }
+    notice(
+        found,
+        source,
+        format!(
+            "The search for {:?} returned no rows. {} record {} supplies the name {:?}; \
+         tried the selected source with that name. \
+         Returned rows and totals belong to the selected source.",
+            input.as_str(),
+            stated.source,
+            stated.id,
+            name.as_str()
+        ),
+    );
 }
 
 fn finish_absent(

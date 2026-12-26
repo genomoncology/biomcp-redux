@@ -58,3 +58,7 @@ Published 1.0.2, one fresh home, after `biomcp sync ema`. Ran `biomcp search dru
 `biomcp get drug NAME --source ema` answered absent for valproic acid in 3.24 seconds and minoxidil in 1.20 seconds. No code or test changes yet.
 
 The runner registers the new cases in `crates/biomcp/tests/runner/drug_name_load.rs`. Exact retries need a method on `crates/biomcp-types/src/drug/search.rs` because the exact-term flag and snapshot are private. Reuse the name exclusions in `crates/biomcp-query/src/drug/name_fit.rs` so the two passes agree about unsafe names.
+
+The affected suite also asserts the old empty partial page in `tests/cases/mcp/typed/drug-source-aliases-review-evidence.yaml` and `crates/biomcp/tests/runner/drug_names.jsonl`. Update those mirrors with the CLI assertions for the same replies.
+
+The published recall get for a name also widens on each retry (11 MyChem requests for each drug). Its discovery search is built in `crates/biomcp-query/src/drug/resolve/named.rs`, so this file needs to distinguish a retry from the original get. No other get uses widened discovery for these names.
