@@ -35,3 +35,24 @@ Rows found today through a name that another source states, on every source: fin
 - A case with recorded replies that counts requests for valproic acid on EMA: it fails on main and passes after, and the number of MyChem requests no longer grows with the number of names.
 - A case for an unfinished search with no rows: no `page`, `total` null, status partial.
 - Live, from a fresh home, one at a time, before and after: valproic acid, minoxidil, propofol and metamizole on ema, drugsfda, fda-dsc and fda-drug-recall. Same rows, each complete, each under 8 seconds, or say which source was slow and why.
+
+## Where this stands
+
+After a widened miss, try only eligible names the source has not searched, each exactly once.
+Remove repeated widening from those retries and keep plain retries for sources that never widen.
+Prove this with a recorded MyChem request count, an unfinished empty reply and the live comparison below.
+
+Stopped before implementation at the schema decision. In `crates/biomcp-types/schemas/`, `drug-fda-page.json:528`, `drug-recall-page.json:235` and `drug-safety-communications.json:271` require integer totals. The same applies to `drug-crl-page.json:242`. EMA and labels use `drug-page.json:385`, which permits null, but `crates/biomcp-types/src/drug/response.rs:72` omits an unknown total. Should 1.0.3 fix the repeated lookups and defer the change to unfinished totals until the response contracts can change?
+
+At `crates/biomcp-query/src/drug/aliases/search.rs:46-47`, the retry replaces only the name, so it widens again even for names already sent. This affects EMA, Drugs@FDA, FDA safety communications, recalls and labels. Complete response letters widen but bypass this retry. Preserve spelling and limit omissions as candidates, excluding ambiguous abbreviations and components. The existing `source-aliases` and `source-aliases-review-later` cases cover recovery through other names and `recall-empty` covers a completed zero, but none counts requests after a widened miss. EMA get uses native name matching in `name_pages/fallback.rs:71`. DDInter partner and WHO listing callbacks read their own sources directly.
+
+Published 1.0.2, one fresh home, after `biomcp sync ema`. Ran `biomcp search drug NAME --source SOURCE` sequentially. Each cell gives seconds and total. An asterisk marks a partial reply. All others completed.
+
+| Source | valproic acid | minoxidil | propofol | metamizole |
+| --- | --- | --- | --- | --- |
+| ema | 20.05 / 0* | 20.03 / 0* | 20.02 / 0* | 7.30 / 0 |
+| drugsfda | 0.60 / 67 | 0.50 / 37 | 0.50 / 17 | 3.68 / 0 |
+| fda-dsc | 20.75 / 0* | 14.40 / 0 | 4.49 / 0 | 1.04 / 0 |
+| fda-drug-recall | 0.51 / 19 | 0.51 / 12 | 0.50 / 19 | 1.77 / 0 |
+
+`biomcp get drug NAME --source ema` answered absent for valproic acid in 3.24 seconds and minoxidil in 1.20 seconds. No code or test changes yet.
