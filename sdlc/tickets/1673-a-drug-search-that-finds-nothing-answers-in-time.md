@@ -23,7 +23,9 @@ The fallback dates from November 5, 2026 (0661), before searches widened by them
 - PM decision, December 26, 2026: after a widened search, the fallback tries only names that search did not send, each as an exact term, with no second name lookup.
 - PM decision: a name the first pass left out because it may mean another drug (too short and "mostly of other things", a component of another product) is not tried by the fallback either. A name left out only for its spelling or for the name limit may be.
 - Sources that don't widen keep their fallback, one plain search per name.
-- PM decision, December 26, 2026, replacing an earlier one that misread the formats: a 1.0.x release breaks no reply format (`sdlc/decisions/does-biomcp-keep-old-names-and-formats-working.md`). So a search that found nothing and did not finish leaves out `result.total` on EMA and label searches, whose format allows that. It leaves out `page` on every drug search whose published format makes `page` optional. Drugs@FDA, recalls, safety communications and complete response letters keep their required integer total, with the partial status and the notice as now. `sdlc/decisions/what-comes-in-1-1.md` gets one line: those four totals may be unknown. A finished search keeps 0 everywhere.
+- PM decision, December 26, 2026, final, after a review of the formats and of the branch: no reply format changes. An **unfinished** drug search that found nothing claims no number, on every drug source. EMA and label searches leave out `page` and `result.total`. Every source whose result requires an integer total leaves out `page` and the whole `result`, which every published format allows, as a failed search does. This replaces the 1.1 line, which goes.
+- **Unfinished means that something the search needed was not read:** a name lookup that failed, ran out of time or was switched off, a retry left unanswered, an archive or page left unread. It does not mean the status `partial` by itself: a search that finished and carries a coverage or date warning keeps its `page` and its 0.
+- A search that finished but could not look up other names is not `complete`: it says partial and why.
 - `get drug NAME --source ema` and the other callers of `with_aliases` share the code. Measure them for the same two drugs, and fix them here if they repeat the lookups too.
 
 ## Keeps
@@ -33,7 +35,7 @@ Rows found today through a name that another source states, on every source: fin
 ## Proof
 
 - A case with recorded replies that counts requests for valproic acid on EMA: it fails on main and passes after, and the number of MyChem requests no longer grows with the number of names.
-- A case for an unfinished EMA search with no rows: no `page`, no `result.total`, status partial. One for a source with a required total: its format unchanged, status partial.
+- A case for an unfinished EMA search with no rows: no `page`, no `result.total`, status partial. One for a source with a required total: no `page`, no `result`, status partial. One for a finished search with a coverage warning: `page` and its 0 stay.
 - Live, from a fresh home, one at a time, before and after: valproic acid, minoxidil, propofol and metamizole on ema, drugsfda, fda-dsc and fda-drug-recall. Same rows, each complete, each under 8 seconds, or say which source was slow and why.
 
 ## Where this stands
