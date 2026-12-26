@@ -12,6 +12,11 @@ steps:
     is_error: true
     expect:
       /error/code: usage.arguments
+  - run: [search, drug, Nonexistent medicine, --source, fda-safety-signals]
+    expect:
+      /status: partial
+      "": {omits: [page, result]}
+      /next/0/args: [sync, fda-safety-signals]
   - run: [search, drug, Example archive medicine, --source, fda-safety-signals]
     expect:
       /status: partial

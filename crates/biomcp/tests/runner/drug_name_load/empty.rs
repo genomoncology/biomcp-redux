@@ -46,11 +46,11 @@ fn partial(source: &str, capture: &str) -> Result<(), String> {
         source,
     ];
     let reply = invoke(&env, cached(&args, &cache, Some(&replay)), 0)?;
-    let zero = json!(0);
     if reply.get("status") != Some(&json!("partial"))
         || reply.get("page").is_some()
-        || reply.pointer("/result/items") != Some(&json!([]))
-        || reply.pointer("/result/total") != (source != "ema").then_some(&zero)
+        || reply.pointer("/result/total").is_some()
+        || reply.pointer("/result/items") != (source == "ema").then_some(&json!([]))
+        || (source != "ema" && reply.get("result").is_some())
     {
         return Err(format!("unfinished empty {source} search: {reply}"));
     }

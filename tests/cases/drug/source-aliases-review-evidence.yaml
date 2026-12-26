@@ -28,7 +28,7 @@
         "/sources/0/state": "ok",
         "/sources/3/source": "chembl",
         "/sources/3/state": "failed",
-        "/result/total": 0,
+        "/result": {"omits": ["total"]},
         "/result/items": [],
         "/status": "partial",
         "": {"omits": ["next", "page"]},
