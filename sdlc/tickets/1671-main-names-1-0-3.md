@@ -39,3 +39,14 @@ Prove both version commands change and compare the schemas with the public v1.0.
 Cargo.toml:6 still sets the published workspace version. Both commands print that value through crates/biomcp/src/housekeeping.rs:111, and scripts/schema_release.py:292 requires exact schemas when it equals the baseline version. The old cases expected the published value too.
 
 Both updated cases failed at step 1 with actual `biomcp 1.0.2` and expected `biomcp 1.0.3`. The source and Cargo files matched public tag v1.0.2 (cf60cf43b22bd9fae2411748196cf1078b64f11d).
+
+The version appears in the workspace and six path pins, eight locked workspace packages, plugin, citation, Zenodo, site data, 0.9 upgrade map, recipes, and recordings for version, server health, MCP initialization and skill installation. The changelog heading and citation stay undated. No schema or review changed. The baseline JSON (including SHA-256), archive and empty reviews already match the public tag byte for byte.
+
+Remaining matches from `git grep -lFw 1.0.2`:
+
+- Published release and installation records in CHANGELOG.md, release/notes.md, release/schema-baseline.json and the pinned install example in site/src/data/site.json.
+- Behavior introduced in that release in docs/configuration.md, site data for config settings and source cautions, and the site pages for settings, labels, FAERS, FDA drug recalls, OLS and Orphadata.
+- Historical observations and planning in sdlc/ideas.md, sdlc/plan.md, sdlc/planning/slices/disease.md and tickets 1671 to 1673.
+- Unrelated dependency versions in Cargo.lock (sync_wrapper), site/package-lock.json and tests/interop/package-lock.json.
+
+Run `cargo test --locked -p biomcp --test cases readme/version` and `cargo test --locked -p biomcp --test cases local/commands` for the two commands, then `make schema-check` and `make docs-check`. Full checks and landing remain with the release team.
