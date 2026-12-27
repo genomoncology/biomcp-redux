@@ -1,6 +1,7 @@
 # 1680 — A newcomer can connect the hosted BioMCP to Claude Code
 
-Status: OPEN.
+Status: COMPLETE.
+Landed: 19aee39e1416d14c16782180bab72adae0f7bcbf
 
 ## Outcome
 
@@ -20,7 +21,7 @@ Three pages' worth of text at most, in plain words, short sentences and the styl
 
 **`site/src/content/docs/getting-started/mcp-clients.mdx`** ("Connect an agent")
 
-- A new section, `## Use the hosted service in Claude Code`, before "Add the server". Nothing to install. The two commands, in one `sh` block:
+- A new section, `## Use the hosted service in Claude Code`, before "Add the server". Nothing to install. The two commands, each in its own `sh` block, because the first one wraps:
 
   ```sh
   claude mcp add --scope user --transport http biomcp https://biomcp.org/mcp
