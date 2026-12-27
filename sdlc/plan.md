@@ -1,22 +1,8 @@
 # Plan: BioMCP after 1.0
 
-**In work: 1.0.3**, since December 26, 2026. BioMCP 1.0.2 is published, and [biomcp.org](https://biomcp.org) runs it. A user reported two faults in public issue 299, both confirmed, and Ian asked for their fixes. After 1.0.3 the project pauses again, as it did on December 24.
+**Paused.** BioMCP 1.0.3 is published, and [biomcp.org](https://biomcp.org) runs it. The project was paused on December 24, 2026, woken by a user's report on December 26, and paused again once its fixes were out.
 
 **What wakes it from a pause:** a person reports something (a GitHub issue, an email, or Ian), the site is down or its data stops renewing, or there is a security problem. What we find ourselves becomes one line in [ideas.md](ideas.md), not a ticket and not a fix.
-
-## Milestone: 1.0.3
-
-- Main names 1.0.3, before anything else lands, so that the landing gate compares replies with the published 1.0.2.
-- A disease search lists only the chosen ontology's own terms, and no suggested command is refused.
-- A drug search that finds nothing answers in its normal time, however many names the drug has.
-- A hosted call returns the answers it has when its time runs out.
-- A site count counts the trials that the search lists.
-- CPIC pages by brand name, and genes CPIC lists under an older symbol, reach every row.
-- A gene's other name opens that gene, and never a different one.
-
-All seven landed on December 26, 2026 (1671 to 1677). Ian asked for the last four when the report's causes turned up related faults.
-
-**Done when** main is ready (1678), the release checks have passed on that commit, and Ian has been asked for his yes to publish.
 
 ## Promises
 
@@ -30,6 +16,7 @@ All seven landed on December 26, 2026 (1671 to 1677). Ian asked for the last fou
 
 - [BioMCP 1.0.1](initiatives/1-0-1.md), December 23, 2026: it fixed what the first day of 1.0 found.
 - BioMCP 1.0.2, December 24, 2026: small fixes to misleading replies. A drug's boxed warning opens a label that has one, a disease opens by its name, a brand's numbers say whose they are, and a server renews its own saved copies without running out of memory (1661 to 1670; `CHANGELOG.md` has the list).
+- BioMCP 1.0.3, December 26, 2026: both faults of public issue 299 and five related ones. Disease searches list only the chosen ontology's terms, drug searches finish, a gene's other name opens the right gene, and site counts match the trial list (1671 to 1678; `CHANGELOG.md` has the list).
 - The simpler website, with one page for connecting an app, went live with 1.0.1. The hosting repository deploys the site; this one owns its pages, titles, redirects and checks.
 
 ## Milestone: later
