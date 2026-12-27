@@ -1,6 +1,7 @@
 # 1679 — The configuration page is right about refreshing and the drug name limit
 
-Status: OPEN.
+Status: COMPLETE.
+Landed: 3d7c912169ea1c4f4365c3efe18b177f91571c87
 
 ## Outcome
 
@@ -15,7 +16,8 @@ Two statements in `docs/configuration.md` are wrong:
 
 ## Change
 
-- `docs/configuration.md`: both statements.
+- `docs/configuration.md`: both statements. For refreshing it now links to the caution instead of repeating it.
+- `docs/cautions.md`, Local bundles: the review found that it left out `--fresh` for FDA's companion diagnostics and the hosted schedule for other copies.
 - `site/src/data/config-settings.yaml` and `site/src/content/docs/reference/settings.md`: the one-line description of `drug_search_name_limit`.
 
 No code changes. It goes out with the next normal update.
