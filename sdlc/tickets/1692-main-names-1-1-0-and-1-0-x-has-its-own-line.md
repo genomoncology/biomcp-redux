@@ -1,0 +1,30 @@
+# 1692 — Main names 1.1.0 and 1.0.x has its own line
+
+Status: OPEN.
+
+Kind: release.
+Milestone: 1.1
+
+## Outcome
+
+Main names version 1.1.0, and its reply formats are compared with those of the published 1.0.3. Fixes for 1.0.x are made on main and brought to the branch `release/1.0.x`, which begins at 0ec8db6441, the commit whose files are exactly those of the public tag v1.0.3.
+
+## Starts from
+
+da20f22fdc (1671) did the same for 1.0.3. The schema baseline is 1.0.3's own already.
+
+## Decisions
+
+- Ian, December 28, 2026: the next release with new abilities is 1.1, and a line for 1.0.x stays open for bugs.
+- A fix is made on main and brought to `release/1.0.x`. Main is never merged into it.
+- `release/1.0.x` takes a small fix for something users meet, with its own test. No new ability, no changed reply format.
+- `docs/development.md` says this in "Publish an approved release".
+- The changelog gets a 1.1.0 heading without a date.
+
+## Keeps
+
+Every reply and every schema, apart from the version number.
+
+## Proof
+
+The version cases fail before and pass after. `make schema-release-check` compares with 1.0.3 and passes.
