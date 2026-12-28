@@ -44,3 +44,19 @@ One line for each thing that is real but can wait, with what would bring it back
 | The label history replies hold no hidden Mac files | 148 files whose names start with `._` came along in `tests/replies/drug/label-history-*/drugsfda`. They hold nothing but a mark that macOS sets, and no test reads them | The next ticket that touches the saved replies |
 | The label memory test (`hosted_label_memory.py`) runs again | It stops with `KeyError: 'bytes'`: two rows in the `label-many-names` `provenance.json` have no size | The next ticket that touches the saved replies |
 | Clinical trials from the EU register (CTIS, euclinicaltrials.eu) | Looked at on December 28, 2026. Its pages name no programming interface, no bulk file and no terms for reuse; they offer a CSV of a search, by a button, and RSS. EMA's legal notice allows reuse with its name, but for "EMA's webpages", and not for content of third parties | EMA documents an interface, or says in writing that programs may read the register |
+
+## After 1.0.4: names and words that find nothing (reviewed on December 28, 2026, with 1.0.3)
+
+Each was replayed. The table of 1703 says which matter most.
+
+- One owner for all forms of a drug's name, instead of `search_names` and `with_aliases`.
+- Greek letters in gene and disease names: `TNF-α`, `IFN-γ`, `β-thalassemia` (gene/name_rule.rs near 600).
+- Variants in papers and cell lines: `p.Val600Glu` finds 56 papers where `V600E` finds 9,132; `V600E` as a cell line's mutation finds 0 of 1,278.
+- Variants written as `BRAF:V600E`, `BRAF-V600E`, `CFTR ΔF508`, `chr7:140753336A>T` (variant_shorthand.rs near 12).
+- cBioPortal and WikiPathways want the words together and in order: `breast TCGA`, `MSK IMPACT`, `MAPK signaling pathway`.
+- WHO's test list doesn't know `hepatitis B`, `TB` or `COVID-19`; show its eleven values.
+- American spelling in side-effect reports: `diarrhea`, `anemia`.
+- GWAS pages repeat rows, 6 in 600, because equal p-values change their order from page to page.
+- A saved copy isn't read once the time of the whole call is used up (cache_request.rs near 62).
+- First use of GenCC and ClinGen comes close to the time limit or past it.
+- Small refusals with one meaning: `NCT 04267848`, `PMID22663011`, `65 years`, sections in the singular.

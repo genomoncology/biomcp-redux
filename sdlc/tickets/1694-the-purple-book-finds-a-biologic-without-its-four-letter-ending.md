@@ -23,6 +23,7 @@ Counted in the packed list of November 2026: 671 proper names, 272 with an endin
 - Every product is also found by its proper name without the ending, whatever its licence type.
 - FDA's prefixes in the list are `ado-`, `fam-` and `tbo-`, one name each. A name is also found without its prefix, unless the rest is another product's name: `trastuzumab deruxtecan` and `trastuzumab emtansine` find theirs, `filgrastim` doesn't gain `tbo-filgrastim`.
 - `trastuzumab` keeps its six products; the conjugates are other drugs and don't join them.
+- Products that combine the asked ingredient with another, such as Keytruda Qlex, Darzalex Faspro and Phesgo, are named in one notice with their brand and number, so that a complete answer for `pembrolizumab` doesn't hide them. They don't join the rows or the total.
 - The searches that say which original a copy belongs to (`reference_named`, `matches_reference`) answer as before. If the wider match reaches them, show each changed answer.
 - The other places that look a biologic up by name (crates/biomcp-query/src/drug/name_pages/native.rs, cber.rs, label_choice.rs, resolve/named.rs) are read for the same fault.
 - Only for 1.1: when Drugs@FDA has nothing for a name that the Purple Book holds, the reply's next step names the Purple Book.
