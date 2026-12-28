@@ -1,6 +1,7 @@
 # 1692 — Main names 1.1.0 and 1.0.x has its own line
 
-Status: OPEN.
+Status: COMPLETE.
+Landed: e9df6a0a76159a200a71c33e02f4d8d23b606858
 
 Kind: release.
 Milestone: 1.1
@@ -29,3 +30,9 @@ Every reply and every schema, apart from the version number.
 ## Proof
 
 The version cases fail before and pass after. `make schema-release-check` compares with 1.0.3 and passes.
+
+## Where this stands
+
+The version is 1.1.0 in the workspace, its path pins, the eight locked workspace packages, the plugin, citation, Zenodo, site data, the 0.9 upgrade map, the recipes and the recordings for version, server health, MCP initialization and skill installation. The changelog heading and the citation have no date. The schema baseline stays 1.0.3's own.
+
+What still says 1.0.3 means the published release, the dependency httpdate, or a file name of the GWAS Catalog in `scripts/weekly_reach_census.py`.
