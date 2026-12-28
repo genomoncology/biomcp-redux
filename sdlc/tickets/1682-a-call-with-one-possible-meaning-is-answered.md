@@ -2,7 +2,7 @@
 
 Status: OPEN.
 
-Milestone: 1.1; its first reading, the missing or misplaced action, also for 1.0.4
+Milestone: 1.0.4
 
 ## Outcome
 

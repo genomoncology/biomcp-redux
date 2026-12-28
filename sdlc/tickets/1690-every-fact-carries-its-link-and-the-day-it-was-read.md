@@ -2,7 +2,7 @@
 
 Status: OPEN.
 
-Milestone: 1.1
+Milestone: 1.0.4, every place where an answer of today lacks its link or its day
 
 ## Outcome
 

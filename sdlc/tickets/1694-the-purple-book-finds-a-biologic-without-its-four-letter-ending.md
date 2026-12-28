@@ -2,7 +2,7 @@
 
 Status: OPEN.
 
-Milestone: 1.0.4 and 1.1
+Milestone: 1.0.4
 
 ## Outcome
 

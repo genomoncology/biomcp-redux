@@ -2,7 +2,7 @@
 
 Status: OPEN.
 
-Milestone: after 1.1
+Milestone: 1.0.4 for marks that are ignored without a word; gene symbols that are also words come after 1.1
 
 ## Outcome
 

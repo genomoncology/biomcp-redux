@@ -17,7 +17,8 @@ da20f22fdc (1671) did the same for 1.0.3. The schema baseline is 1.0.3's own alr
 
 - Ian, December 28, 2026: the next release with new abilities is 1.1, and a line for 1.0.x stays open for bugs.
 - A fix is made on main and brought to `release/1.0.x`. Main is never merged into it.
-- `release/1.0.x` takes a small fix for something users meet, with its own test. No new ability, no changed reply format.
+- Ian, December 28, 2026: a bug is where something that exists answers wrong, misleads, drops something or refuses what it could do; it goes into 1.0.x. What BioMCP couldn't be asked before is 1.1.
+- In 1.0.x a field may be added to a reply. None is removed, renamed or given another meaning.
 - `docs/development.md` says this in "Publish an approved release".
 - The changelog gets a 1.1.0 heading without a date.
 
