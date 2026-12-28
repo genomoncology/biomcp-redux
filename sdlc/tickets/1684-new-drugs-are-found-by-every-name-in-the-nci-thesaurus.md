@@ -22,24 +22,27 @@ New drugs are in the NCI Thesaurus before other sources have them. Zoldonrasib i
 
 ## Change
 
-- **From a target to its drugs:** `drug search` with `target: KRAS` answers, where it is refused today. NCI holds this as data, not only in words: zoldonrasib has the parent `KRAS G12D Inhibitor` and the association `Has_Target` to `KRAS NP_004976.2:p.G12D`. Each drug comes with its names, the mutation if NCI names one, the class, and how it was found: by the target field, by the class, or only by the word in the definition. The last kind is marked as weaker.
-- **What it can't do is said in the reply:** compared with 111 KRAS drugs checked by hand, NCI had 55 under KRAS and 5 more under the RAS family; most of the others aren't in NCI at all and are known only from their trials. So the reply says that newer drugs may be missing and gives the trial search for the target as its next call.
-- **Packed:** a target's drugs can't be asked in one request, so the drugs, their names, classes, targets and NCI's definitions are a packed source like the others, renewed monthly. The flat file (17 MB zipped) has no associations; the OWL file (46 MB zipped) has. Measure the packed size and the memory before choosing.
-- `drug search` and `drug get` accept `source: ncit`. A search without a source uses it where it adds a drug that the others don't have.
-- The card shows the preferred name, the code, the other names and NCI's definition word for word, with the version. No definition: say so. Nothing is derived from the definition, such as a target field.
-- The names go where the other drug names go for a trial search (`crates/biomcp-query/src/drug/name_gather.rs`), under the same rules: an exact match of one drug, and the reply says which names were used and where they come from.
-- A term that isn't a drug isn't answered as one. Use the concept's semantic type.
+An outside reading of the first design, with NCI's files and interface, made it smaller (December 28, 2026).
+
+- **From a target to its drugs:** `drug search` with `target: KRAS` answers, where it is refused today. One search with inverse associations gave the target links of KRAS (60 KB), one list request all 83 records with names, parents and targets (151 KB). Each drug comes with its names, its concept link, the version, and how it is tied to the target:
+  - the target field (`Has_Target`), with the mutation if NCI names one,
+  - the class, such as `KRAS G12D Inhibitor`, shown apart: BI 1701963 stands in the class Pan-KRAS and acts on SOS1.
+  - A word in a definition is no evidence and isn't used: zotatifin's definition names KRAS, and it binds eIF4A.
+- **Asked live, with a saved copy** by version, like other live sources. Packing it (46 MB zipped, 756 MB open) comes only if the live way proves too slow or too often down: on the same day five searches in a row answered 504. Measure over three days first.
+- **Names for the trial search:** the lookup in `trial/drug_names.rs` returns at the first source that answers (`drug/search_names.rs`), so a name that only NCI has is lost if NCI is just added at the end. The names of NCI join those found before. NCI has the code name of four of five drugs below; for icotrokinra PubChem has all three.
+- **Other names that trials state** are used only if a second source or a second trial says the same: NCT07492342 calls sintilimab another name of fulzerasib.
+- **What it can't do is said in the reply:** many drugs are known only from their trials. The next call is the trial search for the target.
 
 ## Not in this ticket
 
-Diseases and biomarkers. The rest of the hierarchy.
+Diseases and biomarkers. The rest of the hierarchy. Definitions as cards. A general search of the Thesaurus. Joining this into every drug search.
 
 ## Proof
 
 - Trials found by the name alone, today and after: icotrokinra 4 of 17 (JNJ-77242113, JNJ-2113, PN-235), rusfertide 6 of 10 (PTG-300), zoldonrasib 5 of 9 (RMC-9805), calderasib 15 of 18 (MK-1084), cemdisiran 15 of 16 (ALN-CC5). For icotrokinra, rusfertide, cemdisiran and zoldonrasib the drug's first trial is among the missing. If the Thesaurus doesn't have a code name either, say so and look at the other names that the registry's own trials state for the drug.
 - KRAS, KIT and MET against lists checked by hand: how many found, how many wrong, and which way each was found.
 - A target whose name is also a word (`KIT`, `MET`) brings no drug that only has the word.
-- Recorded replies for zoldonrasib, daraxonrasib, povetacicept, one drug without a definition, an old drug with many names, a name that fits several concepts, and a name that isn't there.
+- Recorded replies for zoldonrasib, daraxonrasib, cemdisiran (one active and one retired concept), setidegrasib (two concepts, ASP3082 apart), and a name that isn't there.
 - The trial search for zoldonrasib finds at least what it found before; every added trial names the drug under one of the names used. Count both.
 - A search that finds nothing says that the Thesaurus was asked.
 - The peak memory and the time of `drug get`, before and after.
