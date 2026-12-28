@@ -2,7 +2,7 @@
 
 Status: OPEN.
 
-Milestone: next release
+Milestone: 1.1; the word "partial" and the line that says what is left, also for 1.0.4
 
 ## Outcome
 

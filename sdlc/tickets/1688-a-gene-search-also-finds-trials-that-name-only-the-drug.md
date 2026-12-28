@@ -2,7 +2,7 @@
 
 Status: OPEN.
 
-Milestone: next release, after 1684
+Milestone: 1.1, after 1684
 
 ## Outcome
 

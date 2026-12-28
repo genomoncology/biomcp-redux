@@ -2,7 +2,7 @@
 
 Status: OPEN.
 
-Milestone: next release
+Milestone: 1.0.4
 
 ## Outcome
 
