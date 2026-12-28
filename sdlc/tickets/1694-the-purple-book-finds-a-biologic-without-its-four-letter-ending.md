@@ -10,14 +10,22 @@ A biologic is found in the Purple Book by its proper name without the four-lette
 
 ## Why
 
-With 1.0.3, `drug search` with `source: purple-book` answers `complete` with 0 for `trastuzumab deruxtecan` and `vusolimogene oderparepvec`. Both are in the list, as Enhertu's `fam-trastuzumab deruxtecan-nxki` and as `vusolimogene oderparepvec-wtpg`. `trastuzumab` finds its six products, so one word works. A false zero that says `complete` is the worst kind of answer.
+FDA gives newer biologics a proper name with an ending of four letters, and nobody types it. With 1.0.3, `drug search` with `source: purple-book` answers `complete` with 0 for `teclistamab`, `tarlatamab`, `emapalumab`, `sacituzumab govitecan`, `trastuzumab deruxtecan` and `vusolimogene oderparepvec`. All are in the list, with their ending. A false zero that says `complete` is the worst kind of answer.
+
+Counted in the packed list of November 2026: 671 proper names, 272 with an ending. They make 198 names without it, and 169 of those are no product's full proper name, so today they find nothing. All 169 belong to originals, licence type 351(a).
+
+## Cause
+
+`Stored::product_keys` (crates/biomcp-adapters/src/purple_book/stored.rs) adds the name without its ending only through `unlinked_base`, and that is limited to copies whose original FDA left blank. The matching and the index both use these keys.
 
 ## Change
 
-- Find the cause first. `biologic_suffix_base` (crates/biomcp-adapters/src/purple_book/stored.rs) already takes the ending off; see why it doesn't for a name of several words.
-- A name matches with or without its ending, and with or without FDA's prefix, such as `fam-` or `ado-`. Look through the whole list for all prefixes and endings that really occur.
-- A search for `trastuzumab` keeps its six; the conjugates are other drugs and don't join them.
-- When Drugs@FDA has nothing for a name that the Purple Book holds, the reply's next step names the Purple Book. That part is for 1.1.
+- Every product is also found by its proper name without the ending, whatever its licence type.
+- FDA's prefixes in the list are `ado-`, `fam-` and `tbo-`, one name each. A name is also found without its prefix, unless the rest is another product's name: `trastuzumab deruxtecan` and `trastuzumab emtansine` find theirs, `filgrastim` doesn't gain `tbo-filgrastim`.
+- `trastuzumab` keeps its six products; the conjugates are other drugs and don't join them.
+- The searches that say which original a copy belongs to (`reference_named`, `matches_reference`) answer as before. If the wider match reaches them, show each changed answer.
+- The other places that look a biologic up by name (crates/biomcp-query/src/drug/name_pages/native.rs, cber.rs, label_choice.rs, resolve/named.rs) are read for the same fault.
+- Only for 1.1: when Drugs@FDA has nothing for a name that the Purple Book holds, the reply's next step names the Purple Book.
 
 ## Proof
 
