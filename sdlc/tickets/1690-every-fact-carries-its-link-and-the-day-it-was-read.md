@@ -17,6 +17,7 @@ Every fact that an answer gives carries the link where a person can check it, an
 - **Look first.** For every answer that the landscape prompt uses (trial search and get, drug search and get with approvals and label, companion tests, article search, gene), one table in this ticket: which fact, does the row have a link that opens the record itself, and does it have the day it was read or the source's own date.
 - **Then mend the gaps.** A link is the publisher's own page for people, not our request address. It is in the row, also with `fields`, or can be asked for as a field in every row.
 - A packed source gives the day of the copy.
+- An empty answer is a fact too: "not found" carries the link of the publisher's own search or list for that question. In the measured run 25 of 105 cells were "not found" without a link, while an agent that asked the publishers itself linked them all.
 - Where the publisher has no page for one record, the row says so and gives the closest one.
 
 ## Proof
