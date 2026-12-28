@@ -19,6 +19,8 @@ The same question about KRAS drugs, live with 1.0.3 on December 28, 2026, one ru
 
 The program can do it already. Nothing tells an agent. Both runs named all 18 drugs that are approved or in Phase 3, and all 15 phases in each table were right. In the second run many of the 88 stand in its lists of drugs that it couldn't settle.
 
+The same lines help an agent without BioMCP as well. Asked with them on the same day, one run each: web search named 88 in 37 calls and 6.8 minutes, own scripts 91 in 15 calls and 6.1 minutes. With a source, and not only as unsettled, BioMCP named 42, web search 50, scripts 57. So this ticket brings BioMCP level in names and ahead in time, not more.
+
 ## Change
 
 The tool descriptions, the help and the skill say, each in the place where an agent reads it before its first call:
