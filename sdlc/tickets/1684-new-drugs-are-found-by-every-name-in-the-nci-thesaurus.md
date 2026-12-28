@@ -14,6 +14,8 @@ New drugs are in the NCI Thesaurus before other sources have them. Zoldonrasib i
 
 For the question "which drugs act on this target" it is also the missing source: in a measured run BioMCP named 88 of 111 KRAS drugs, but only 42 with a source that says so. Own scripts had 57.
 
+Of the 46 it left unsettled, NCI's target field names KRAS for 25; for 39 no reply of that run held any words that tie the drug to KRAS. So this ticket comes first in 1.1.
+
 ## The source
 
 - `https://api-evsrest.nci.nih.gov/api/v1`, keyless. The search is `/concept/ncit/search?term=…&include=synonyms,definitions`.
@@ -33,6 +35,7 @@ An outside reading of the first design, with NCI's files and interface, made it 
 - **Asked live, with a saved copy** by version, like other live sources. Packing it (46 MB zipped, 756 MB open) comes only if the live way proves too slow or too often down: on the same day five searches in a row answered 504. Measure over three days first.
 - **Names for the trial search:** the lookup in `trial/drug_names.rs` returns at the first source that answers (`drug/search_names.rs`), so a name that only NCI has is lost if NCI is just added at the end. The names of NCI join those found before. NCI has the code name of four of five drugs below; for icotrokinra PubChem has all three.
 - **Other names that trials state** are used only if a second source or a second trial says the same: NCT07492342 calls sintilimab another name of fulzerasib.
+- **When NCI doesn't answer,** the reply is `partial` and says so. Never a shorter list without a word.
 - **What it can't do is said in the reply:** many drugs are known only from their trials. The next call is the trial search for the target.
 
 ## Not in this ticket

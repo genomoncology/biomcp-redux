@@ -20,7 +20,7 @@ On December 28, 2026 the question "which drugs act on KRAS" was asked with BioMC
 
 - For a target and its mutations, asked together: all trials whose interventions name it, all pages, every intervention, not the first three. For KRAS that is 725 trials in one page of the registry and 804 names; as short rows 51 KB. A list from every trial that only mentions the target would be 3,337 trials and too large for a reply (150,000 characters).
 - One row per name: the name, the other names that the trial states, how many trials, one trial ID with its link. Partners such as cetuximab are in it; the program doesn't decide what acts on the target.
-- The trial's words that tie a drug to the target come on request, for the drugs that the agent picks.
+- If the trial itself ties the drug to the target, its own words stand in the row, at most 120 characters, taken first from the drug's description, then the title, then the summary: "SY-5933: KRAS p.G12C inhibitor". They come without being asked for: of 46 drugs left unsettled in a measured run, the agent had asked about nine. Words about the patients' mutation are not words about the drug ("in KRAS-mutated cancers").
 - The reply says how many trials it read, what it left out and how to go on.
 - Names that a trial states as "other names" are shown as that trial's statement. They join two drugs only as 1684 says.
 - The paging in ctgov/site_count.rs reads 1,000 projected rows at a time and checks for repeats; take that loop, not the search with 100 rows.
