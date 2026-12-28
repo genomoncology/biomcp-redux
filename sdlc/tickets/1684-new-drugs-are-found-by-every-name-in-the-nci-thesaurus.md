@@ -36,6 +36,7 @@ Diseases and biomarkers. The rest of the hierarchy.
 
 ## Proof
 
+- Trials found by the name alone, today and after: icotrokinra 4 of 17 (JNJ-77242113, JNJ-2113, PN-235), rusfertide 6 of 10 (PTG-300), zoldonrasib 5 of 9 (RMC-9805), calderasib 15 of 18 (MK-1084), cemdisiran 15 of 16 (ALN-CC5). For icotrokinra, rusfertide, cemdisiran and zoldonrasib the drug's first trial is among the missing. If the Thesaurus doesn't have a code name either, say so and look at the other names that the registry's own trials state for the drug.
 - KRAS, KIT and MET against lists checked by hand: how many found, how many wrong, and which way each was found.
 - A target whose name is also a word (`KIT`, `MET`) brings no drug that only has the word.
 - Recorded replies for zoldonrasib, daraxonrasib, povetacicept, one drug without a definition, an old drug with many names, a name that fits several concepts, and a name that isn't there.

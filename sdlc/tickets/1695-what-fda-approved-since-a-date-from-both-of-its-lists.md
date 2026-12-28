@@ -19,6 +19,18 @@ Drugs@FDA holds what CDER approves; gene and cell therapies and vaccines are app
 - What each one treats, from its label, word for word.
 - The date of the Purple Book's packed copy is in the reply: approvals after it are missing, and the reply says so.
 
+## From a full run on the approvals of 2026, with 1.0.3
+
+70 new medicines, checked against FDA's pages. What was hard or wrong and belongs here:
+
+- No filter for the submission class, so Type 1 had to be sorted out of 140 rows by the agent. The summary counted 48 new molecular entities and 33 biologics, and 13 stand in both: the number of new drugs was 61.
+- The company is today's holder: Rigel for Veppanu, where the letter says Arvinas. The reply doesn't say so.
+- An application without a name in the publisher's data (NDA220415, Juvmo): the letter has it.
+- The publisher lags FDA's page by days (Lohypto, December 18). The day of the data is in the reply; it belongs at the top.
+- Trials have no order by start date, so the first trial of a drug means reading all.
+- Approval letters whose first page is an image give text from page 2 on without a word.
+- Search rows of labels without the drug's name (Awiqli, Tregzi).
+
 ## Proof
 
 - January 1 to the date of the copy, 2026, against CBER's own page of 2026 approvals and CDER's list of new drugs: every one found or named as missing, with the reason.
