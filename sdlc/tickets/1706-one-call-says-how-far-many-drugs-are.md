@@ -1,0 +1,32 @@
+# 1706 — One call says how far many drugs are
+
+Status: OPEN.
+
+Milestone: 1.1
+
+## Outcome
+
+One call with up to 20 drugs says for each how far it is in trials, with the trial that shows it.
+
+## Change
+
+- Each drug comes with the other names that the caller knows; ours are added. The names of all are asked in a few grouped searches at the registry, not one search per drug, and each trial is then matched to its drugs. The first 20 groups of the measured script were 293 trials in one reply of 843 KB.
+- One row per drug: highest phase of a trial that tests it, trial, link, status, registered sponsor, conditions, number of trials, number open. Each statement has its own trial. A trial of a higher phase whose role isn't settled stays visible beside it. Phase 4 is Phase 4.
+- **What "tests it" means** comes from comparing all arms of a trial:
+  - in every arm, such as pembrolizumab in NCT07777822: background, not tested;
+  - only in the comparator, such as fulzerasib in NCT07601048 (written there as "Fulzerasib Tablets"): compared with;
+  - only in experimental arms, alone or added together with others (NCT06252649): tested, and the reply names what was added with it;
+  - the only active drug against placebo or no treatment: tested, whatever the arm is called. Ripretinib (NCT03353753) and sunitinib (NCT00075218, written as SU011248);
+  - anything else, such as NCT07145450, where every arm is `OTHER`: not settled.
+- A drug inside a combination's name (HRS-4642 in NCT07900789) counts only if the arm says so.
+- Streamed page by page; only counts and the trials shown are kept in memory.
+
+## Not in this ticket
+
+Approvals for many names in one call. It comes only if the measure still needs it; approvals for several applications in one `get` work today. Ranking, advice.
+
+## Proof
+
+- Each trial named above as a case from its recorded reply.
+- The 111 hand-checked KRAS drugs: the highest phase agrees, or each difference is explained from the registry.
+- Time, memory and requests of a call with 20 drugs, within the registry's limit and the hosted server's memory.
