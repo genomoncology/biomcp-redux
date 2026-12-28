@@ -23,11 +23,26 @@ A drug's first trials are often registered under its code name. Measured on Dece
 | Trastuzumab deruxtecan | 235 | 264 | 30, still to be read: some only mention it, some are observational |
 | Adagrasib, zoldonrasib, calderasib | 40, 5, 15 | the same | none |
 
+A careful agent types the code name itself, so that is the fair comparison. The registry's own search for `NAME OR CODE NAME`, same day:
+
+| Drug | Name alone | Name or one code name | BioMCP |
+| --- | --- | --- | --- |
+| Glecirasib, JAB-21822 | 8 | 17 | 17 |
+| Daraxonrasib, RMC-6236 | 18 | 24 | 24 |
+| Olomorasib, LY3537982 | 16 | 18 | 18 |
+| Divarasib, GDC-6036 | 14 | 15 | 15 |
+| Sotorasib, AMG 510 | 73 | 75 | 75 |
+| Datopotamab deruxtecan, Dato-DXd | 52 | 55 | 55 |
+| Calderasib, MK-1084 | 15 | 18 | 15 |
+| Zoldonrasib, RMC-9805 | 5 | 9 | 5 |
+
+So BioMCP spares the asker from knowing the code name, and for calderasib and zoldonrasib it finds fewer than somebody who knows it. 1684 has to change the last two rows.
+
 One trial that only the registry finds, NCT06686394 for trastuzumab deruxtecan, tests patritumab deruxtecan and trastuzumab. Leaving it out is right.
 
 ## Change
 
-- One script that makes the table: drug, both counts, each extra trial with what the drug does in it, each missing trial. The role comes from the registry's arms by all of the drug's names, short ones such as T-DXd included.
+- One script that makes the table: drug, the registry's count by name and by name or code name, ours, each extra trial with what the drug does in it, each missing trial. The role comes from the registry's arms by all of the drug's names, short ones such as T-DXd included.
 - Twenty drugs, new and old, small molecules, antibodies, cells and vaccines. The list is fixed, so that releases can be compared.
 - It runs with the release checks, not with each change, because it asks the live registry.
 - The table with its date goes into `sdlc/records`, and its totals into the release notes.
