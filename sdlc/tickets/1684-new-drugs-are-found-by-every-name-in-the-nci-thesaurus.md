@@ -12,9 +12,9 @@ A person who asks about a new drug finds it by any of its names, code names incl
 
 New drugs are in the NCI Thesaurus before other sources have them. Zoldonrasib isn't in ChEMBL; the Thesaurus has it as C201828 with the names RMC-9805, RM-036 and others, and a definition: an "orally bioavailable covalent tri-complex inhibitor of the oncogenic KRAS substitution mutation G12D". Of eight new drugs tried on December 28, 2026, all eight were there, and three had a definition.
 
-For the question "which drugs act on this target" it is also the missing source: in a measured run BioMCP named 88 of 111 KRAS drugs, but only 42 with a source that says so. Own scripts had 57.
+For the question "which drugs act on this target" it is also the missing source: in a measured run BioMCP named 96 of 108 KRAS drugs, but only 54 with a source that says so. Own scripts had 71. (Counted with the key corrected on December 28, 2026.)
 
-Of the 46 it left unsettled, NCI's target field names KRAS for 25; for 39 no reply of that run held any words that tie the drug to KRAS. So this ticket comes first in 1.1.
+Of the 54 it left without a source, NCI's target field names KRAS for 27. For most of the 54, no reply of that run held words that tie the drug to KRAS. So this ticket comes first in 1.1.
 
 ## The source
 

@@ -12,14 +12,14 @@ An agent that asks about many drugs, trials or articles finds in the help how to
 
 The same question about KRAS drugs, live with 1.0.3 on December 28, 2026, one run each:
 
-| | Drugs named, of 111 checked by hand | Calls | Minutes | Text read |
+| | Drugs named, of 108 checked by hand | Calls | Minutes | Text read |
 | --- | --- | --- | --- | --- |
-| The question alone | 69 | 147 | 5.9 | 864 KB |
-| With nine lines on asking in batches | 88 | 47 | 4.9 | 729 KB |
+| The question alone | 68 | 147 | 5.9 | 864 KB |
+| With nine lines on asking in batches | 96 | 47 | 4.9 | 729 KB |
 
-The program can do it already. Nothing tells an agent. Both runs named all 18 drugs that are approved or in Phase 3, and all 15 phases in each table were right. In the second run many of the 88 stand in its lists of drugs that it couldn't settle.
+The program can do it already. Nothing tells an agent. Both runs named all 18 drugs that are approved or in Phase 3, and all 15 phases in each table were right. In the second run many of the 96 stand in its lists of drugs that it couldn't settle.
 
-The same lines help an agent without BioMCP as well. Asked with them on the same day, one run each: web search named 88 in 37 calls and 6.8 minutes, own scripts 91 in 15 calls and 6.1 minutes. With a source, and not only as unsettled, BioMCP named 42, web search 50, scripts 57. So this ticket brings BioMCP level in names and ahead in time, not more.
+The same lines help an agent without BioMCP as well. Asked with them on the same day, one run each: web search named 95 in 37 calls and 6.8 minutes, own scripts 99 in 15 calls and 6.1 minutes. With a source, and not only as unsettled, BioMCP named 54, web search 64, scripts 71. So this ticket brings BioMCP level in names and ahead in time, not more.
 
 ## Change
 

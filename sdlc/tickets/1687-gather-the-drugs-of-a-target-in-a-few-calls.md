@@ -10,9 +10,9 @@ One call lists the distinct drugs in the trials of a target, each once, small en
 
 ## Why
 
-On December 28, 2026 the question "which drugs act on KRAS" was asked with BioMCP (147 calls, 69 of 111 hand-checked drugs named), with web search (71) and with scripts of the agent's own (74, 23 calls). An outside reading of the logs showed:
+On December 28, 2026 the question "which drugs act on KRAS" was asked with BioMCP (147 calls, 68 of 108 hand-checked drugs named), with web search (70) and with scripts of the agent's own (84, 23 calls). An outside reading of the logs showed:
 
-- Our trial replies already held 87 of the 111 names. The agent lost 18 of them in 864 KB of text.
+- Our trial replies already held 87 of the 111 names on the list as it was then. The agent lost 18 of them in 864 KB of text.
 - The script read 513 trials, kept their distinct drugs, and showed the model one line for each.
 - With hints on asking in batches, BioMCP named 88 in 47 calls (1705). What is left is text: 729 KB, of which about 380 KB were lists of trials, read only to find names. Each trial shows its first three drugs only, so a drug listed fourth is missed.
 
