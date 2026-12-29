@@ -4,6 +4,7 @@ mod condition;
 mod continuation;
 pub mod document;
 mod drug_names;
+mod drugs;
 mod gene_notice;
 pub(crate) mod get;
 mod nci;
@@ -44,6 +45,13 @@ pub(crate) fn search_bound(cx: &Ctx<'_>, query: &TrialSearch) -> Outcome {
     }
     let command = cx.fetch.command_deadline(cx.budget);
     let mut deadline = command.deadline();
+    if query.drugs() {
+        // Every page of a drug list reads the same trials, so the search itself has no token.
+        outcome = search(cx, &query.first_page(), outcome, &mut deadline);
+        drugs::page(query, &mut outcome);
+        command.finish(deadline.remaining());
+        return outcome;
+    }
     match continuation::restore(cx, query, deadline) {
         Ok(Some(saved)) => {
             outcome = search(cx, &saved.query, outcome, &mut deadline);
@@ -86,7 +94,7 @@ fn search<'a>(
     let sent = send(&leg, &expanded.typed, &widened.query, call);
     let (result, mut search_notices, searched) = (sent.result, sent.notices, &sent.searched);
     let rejected = request_rejected(result.as_ref().err());
-    let generic_rejected = search_notices.is_empty() && rejected && !query.site_count();
+    let generic_rejected = search_notices.is_empty() && rejected && lists_trials(query);
     let version = version_and_sponsor_notice(
         &leg,
         searched,
@@ -99,6 +107,7 @@ fn search<'a>(
     let error = match &result {
         Ok(Matches::Rows(page)) => unversioned.or(page.side_error()),
         Ok(Matches::Sites(found)) => found.unread.or(unversioned),
+        Ok(Matches::Drugs(found)) => found.unread.or(unversioned),
         Err(error) => Some(*error),
     };
     *deadline = deadline.after_stage(started.saturating_sub(leg.remaining()));
@@ -128,6 +137,7 @@ fn search<'a>(
                 condition::empty_exact(searched, Some(matched), &mut source);
                 site_count::apply(found, &mut source, &mut outcome);
             }
+            Matches::Drugs(found) => drugs::apply(found, searched, &mut source, &mut outcome),
         }
         source
             .notices
@@ -139,7 +149,7 @@ fn search<'a>(
         outcome.body = ReplyData::Usage(biomcp_types::UsageError::TextPositionError("query"));
     }
     outcome.local = finish_version(&mut outcome, version, error);
-    if !query.site_count() {
+    if lists_trials(query) {
         condition::text_notice(query, &mut source);
     }
     outcome.sources.push(source);
@@ -150,6 +160,12 @@ fn search<'a>(
 enum Matches {
     Rows(ctgov::SearchPage),
     Sites(ctgov::SiteCounts),
+    Drugs(ctgov::Drugs),
+}
+
+/// Whether the reply holds trials, not what is counted or listed across all of them.
+fn lists_trials(query: &TrialSearch) -> bool {
+    !(query.site_count() || query.drugs())
 }
 
 /// What `send` sent and what came back.
@@ -182,6 +198,9 @@ fn send(
         if search.site_count() {
             let (result, notices) = ctgov::site_count(leg, search, gene, conditions);
             (result.map(Matches::Sites), notices)
+        } else if search.drugs() {
+            let (result, notices) = ctgov::drugs(leg, search, gene, conditions);
+            (result.map(Matches::Drugs), notices)
         } else {
             let (result, notices) = ctgov::search_query(leg, search, gene, conditions);
             (result.map(Matches::Rows), notices)
@@ -439,7 +458,8 @@ fn empty(query: &TrialSearch) -> Outcome {
         crate::status::Parts {
             dropped: false,
             body: (TrialPage {
-                items: (!(query.count_only() || query.site_count())).then(Box::default),
+                drugs: None,
+                items: (!query.count_only() && lists_trials(query)).then(Box::default),
                 source_updated: None,
                 attribution:
                     "ClinicalTrials.gov; source-native discovery, no eligibility assessment".into(),

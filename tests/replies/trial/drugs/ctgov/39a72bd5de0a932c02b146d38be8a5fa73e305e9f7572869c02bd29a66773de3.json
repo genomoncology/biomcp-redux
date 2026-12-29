@@ -1,0 +1,110 @@
+{
+  "method": "GET",
+  "source": "ctgov",
+  "url": "https://clinicaltrials.gov/api/v2/studies?countTotal=true&fields=NCTId%2CBriefTitle%2COfficialTitle%2CBriefSummary%2CInterventionType%2CInterventionName%2CInterventionOtherName%2CInterventionDescription%2CArmGroupType%2CArmGroupInterventionName&pageSize=1000&query.intr=%28CD19%29",
+  "exchanges": [
+    {
+      "fetched": 1798500000,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 0,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {
+          "studies": [
+            {
+              "protocolSection": {
+                "identificationModule": {
+                  "nctId": "NCT09200001",
+                  "briefTitle": "First Study"
+                },
+                "armsInterventionsModule": {
+                  "interventions": [
+                    {
+                      "type": "BIOLOGICAL",
+                      "name": "AB-9 Injection; CD19 antibody Injection"
+                    },
+                    {
+                      "type": "BIOLOGICAL",
+                      "name": "Partnerinib, CD19 inhibitor"
+                    },
+                    {
+                      "type": "BIOLOGICAL",
+                      "name": "Partnerumab and CD19 antibody"
+                    },
+                    {
+                      "type": "BIOLOGICAL",
+                      "name": "BCMA CAR-T cells and CD19 CAR-T cells"
+                    },
+                    {
+                      "type": "BIOLOGICAL",
+                      "name": "CD19 antibody, Partnerinib"
+                    },
+                    {
+                      "type": "BIOLOGICAL",
+                      "name": "CD19 CAR-T and BCMA CAR-T"
+                    },
+                    {
+                      "type": "BIOLOGICAL",
+                      "name": "AB-112: Autologous, engineered T Cells targeting CD19"
+                    },
+                    {
+                      "type": "DRUG",
+                      "name": "CDE-334543, CD19/CD3 inhibitor; oral"
+                    },
+                    {
+                      "type": "BIOLOGICAL",
+                      "name": "CD19 and CD22 targeted CAR-T cells"
+                    },
+                    {
+                      "type": "BIOLOGICAL",
+                      "name": "Examplumab, an engineered anti-CD19 antibody"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "protocolSection": {
+                "identificationModule": {
+                  "nctId": "NCT09200002",
+                  "briefTitle": "Second Study"
+                },
+                "armsInterventionsModule": {
+                  "interventions": [
+                    {
+                      "type": "BIOLOGICAL",
+                      "name": "AB-9 Injection; CD19 antibody Injection"
+                    },
+                    {
+                      "type": "BIOLOGICAL",
+                      "name": "Partnerinib, CD19 inhibitor"
+                    },
+                    {
+                      "type": "BIOLOGICAL",
+                      "name": "Partnerumab and CD19 antibody"
+                    },
+                    {
+                      "type": "BIOLOGICAL",
+                      "name": "BCMA CAR-T cells and CD19 CAR-T cells"
+                    },
+                    {
+                      "type": "BIOLOGICAL",
+                      "name": "CD19 antibody, Partnerinib"
+                    },
+                    {
+                      "type": "BIOLOGICAL",
+                      "name": "CD19 CAR-T and BCMA CAR-T"
+                    }
+                  ]
+                }
+              }
+            }
+          ],
+          "totalCount": 2
+        }
+      }
+    }
+  ]
+}

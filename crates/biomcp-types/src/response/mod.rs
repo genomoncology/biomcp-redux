@@ -104,7 +104,9 @@ pub use variant::{
 pub use variant_normalize::{NormalizationMessage, NormalizationResult, VariantNormalization};
 mod trial;
 mod trial_condition;
-pub use trial::{TrialPage, TrialParameter, TrialSiteCount, TrialSiteCounts};
+pub use trial::{
+    TrialDrug, TrialDrugs, TrialPage, TrialParameter, TrialSiteCount, TrialSiteCounts,
+};
 pub use trial_condition::TrialConditionResolution;
 
 mod trial_get;

@@ -15,6 +15,8 @@ impl TryFrom<Fields> for TrialSearch {
             f.id = Some(id);
             f.query = None;
         }
+        // First, so that any clash with the drug list is answered with the corrected list.
+        validate_drugs(&f)?;
         if let Some(id) = &mut f.condition_id {
             *id = crate::canonical_disease_id(id.as_str())
                 .parse()
@@ -81,6 +83,27 @@ fn validate_counts(f: &Fields) -> Result<(), QueryInvalid> {
         return Err(QueryInvalid::new(&["why_stopped"]));
     }
     Ok(())
+}
+
+/// The drug list reads every page of the registry itself and cuts its own pages. Only their token
+/// opens a later one, because it knows its list. The refusal names the other option first, so that
+/// the corrected call keeps the list. A typed page size of ten looks like the default here, so the
+/// command line and MCP refuse that one themselves.
+fn validate_drugs(f: &Fields) -> Result<(), QueryInvalid> {
+    let other = [
+        (f.source != TrialSource::Ctgov, "source"),
+        (f.count_only, "count_only"),
+        (f.site_count, "site_count"),
+        (f.arms_for.is_some(), "arms_for"),
+        (f.offset > 0, "offset"),
+        (f.limit != super::default_limit(), "limit"),
+    ]
+    .into_iter()
+    .find_map(|(given, name)| given.then_some(name));
+    match other {
+        Some(other) if f.drugs => Err(QueryInvalid::new(&[other, "drugs"])),
+        _ => Ok(()),
+    }
 }
 
 fn validate_exact_condition(f: &Fields) -> Result<(), QueryInvalid> {

@@ -1,0 +1,54 @@
+{
+  "method": "GET",
+  "source": "ctgov",
+  "url": "https://clinicaltrials.gov/api/v2/studies?countTotal=true&fields=NCTId%2CBriefTitle%2COfficialTitle%2CBriefSummary%2CInterventionType%2CInterventionName%2CInterventionOtherName%2CInterventionDescription%2CArmGroupType%2CArmGroupInterventionName&pageSize=1000&query.intr=%28VEGF%29",
+  "exchanges": [
+    {
+      "fetched": 1798500000,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 0,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {
+          "studies": [
+            {
+              "protocolSection": {
+                "identificationModule": {
+                  "nctId": "NCT09100001",
+                  "briefTitle": "Neighbors Study"
+                },
+                "armsInterventionsModule": {
+                  "interventions": [
+                    {
+                      "type": "DRUG",
+                      "name": "NO-1",
+                      "description": "VEGFR2 inhibitor"
+                    },
+                    {
+                      "type": "DRUG",
+                      "name": "NO-2",
+                      "description": "VEGF receptor inhibitor"
+                    },
+                    {
+                      "type": "DRUG",
+                      "name": "NO-3",
+                      "description": "VEGF-R2 inhibitor"
+                    },
+                    {
+                      "type": "DRUG",
+                      "name": "NO-4",
+                      "description": "VEGF inhibitor"
+                    }
+                  ]
+                }
+              }
+            }
+          ],
+          "totalCount": 1
+        }
+      }
+    }
+  ]
+}

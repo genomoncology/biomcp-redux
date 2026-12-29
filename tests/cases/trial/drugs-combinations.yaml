@@ -1,0 +1,23 @@
+feature: trial-search
+story: Targets that are given in combination put a partner's words beside a drug. Another name that is the partner's, a row of two drugs, a description that doses two drugs, and the target's receptor bring no words. A test, a control, a comparator and a phrase aren't placed by their name.
+live_check: Synthetic registry pages in the wordings of live PD-1, PD-L1, HLA, HPV and VEGF trials of 2026-12-29.
+replay: trial/drugs
+steps:
+  - run: [--format, json, search, trial, --intervention, PD-1, --drugs]
+    expect:
+      /result/drugs/items/*/name:
+        equals: [JK-8, PD-1 antibody FG-6, Anti-PD-1 antibody blood test, AT-3 Injection; BE-4 Injection, "Comparator: PD-1 antibody", EV-1, GC-2, GC-3, PD-1 antibody; LM-9 injection, PD-1 antibody-activated cells, PD-1 antibody DE-5, PD-1 antibody HI-7]
+      /result/drugs/items/0/words: PD-1 inhibitor
+      /result/drugs/items/1: {omits: [words]}
+      /result/drugs/items/3: {omits: [words]}
+      /result/drugs/items/5: {omits: [words]}
+      /result/drugs/items/6: {omits: [words]}
+      /result/drugs/items/7: {omits: [words]}
+  - run: [--format, json, search, trial, --intervention, VEGF, --drugs]
+    expect:
+      /result/drugs/items/*/name:
+        equals: [NO-4, NO-1, NO-2, NO-3]
+      /result/drugs/items/0/words: VEGF inhibitor
+      /result/drugs/items/1: {omits: [words]}
+      /result/drugs/items/2: {omits: [words]}
+      /result/drugs/items/3: {omits: [words]}

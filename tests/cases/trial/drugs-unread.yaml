@@ -1,0 +1,25 @@
+feature: trial-search
+story: When a page of the registry can't be read, the drug list is partial and says how many trials are missing. Its rows can still move, so it offers no next page, only the same call from the start. A target without trials gives an empty list, not a failure.
+live_check: Synthetic match of three trials whose second page answers 403, and one empty match.
+replay: trial/drugs
+steps:
+  - run: [--format, json, search, trial, --intervention, BRAF, --drugs]
+    expect:
+      /status: partial
+      /result/drugs/page: '1 of 3 trials not read; ask again from the start; 2 of 2 drugs found so far'
+      /next/0/kind: restart
+      /next/0/args:
+        equals: [search, trial, --drugs, --intervention, BRAF]
+      /result/drugs/trials_matched: 3
+      /result/drugs/trials_read: 2
+      /result/drugs/left_out: 'trials the registry did not return: 1'
+      /result/drugs/items/*/name: {equals: [ST-1, UV-2]}
+      /sources/0/state: failed
+      /sources/0/notices/*/message: {includes: 'ClinicalTrials.gov did not return every page of this search. The drugs come from 2 of 3 matched trials; trials missing: 1.'}
+      /incomplete/*/source: {includes: ctgov}
+  - run: [--format, json, search, trial, --intervention, SMARCX9, --drugs]
+    expect:
+      /status: complete
+      /result/drugs/page: 'no drugs in the matched trials'
+      /result/drugs/trials_read: 0
+      /result/drugs/items: {count: 0}

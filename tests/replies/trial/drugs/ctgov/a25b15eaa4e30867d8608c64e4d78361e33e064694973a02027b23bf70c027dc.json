@@ -1,0 +1,69 @@
+{
+  "method": "GET",
+  "source": "ctgov",
+  "url": "https://clinicaltrials.gov/api/v2/studies?countTotal=true&fields=NCTId%2CBriefTitle%2COfficialTitle%2CBriefSummary%2CInterventionType%2CInterventionName%2CInterventionOtherName%2CInterventionDescription%2CArmGroupType%2CArmGroupInterventionName&pageSize=1000&query.intr=%28KIT%29",
+  "exchanges": [
+    {
+      "fetched": 1798500000,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 0,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {
+          "studies": [
+            {
+              "protocolSection": {
+                "identificationModule": {
+                  "nctId": "NCT02000001",
+                  "briefTitle": "A Study of KIT in Solid Tumors"
+                },
+                "armsInterventionsModule": {
+                  "interventions": [
+                    {
+                      "type": "GENETIC",
+                      "name": "DNA extraction",
+                      "description": "DNA is extracted with the Blood DNA Kit."
+                    },
+                    {
+                      "type": "COMBINATION_PRODUCT",
+                      "name": "ctDNA Targeted Kit",
+                      "description": "The Targeted Kit, Expanded Kit and Surveillance Kit."
+                    },
+                    {
+                      "type": "DRUG",
+                      "name": "Tracer",
+                      "description": "Kit for the preparation of a Tc-99m antibody"
+                    },
+                    {
+                      "type": "DRUG",
+                      "name": "IJ-4",
+                      "description": "Oral KIT/PDGFRA kinase inhibitor"
+                    },
+                    {
+                      "type": "BIOLOGICAL",
+                      "name": "YZ-9",
+                      "description": "Antibody for injection. The partner is a tablet. It can inhibit VEGFR2 and c-Kit."
+                    },
+                    {
+                      "type": "DRUG",
+                      "name": "KL-5",
+                      "description": "KL-5 inhibits VEGFR2, PDGFR and c-Kit."
+                    },
+                    {
+                      "type": "DRUG",
+                      "name": "MN-2",
+                      "description": "For patients with KIT exon 11 mutation, 400 mg"
+                    }
+                  ]
+                }
+              }
+            }
+          ],
+          "totalCount": 1
+        }
+      }
+    }
+  ]
+}

@@ -5,6 +5,24 @@ use biomcp_types::{
 };
 use serde_json::{Map, Value, json};
 
+/// What a list of drugs doesn't take beside the search's filters.
+const NOT_WITH_DRUGS: &[&str] = &[
+    "source",
+    "count_only",
+    "site_count",
+    "arms_for",
+    "offset",
+    "limit",
+];
+
+/// A page size typed for a drug list, even one that equals the default and so leaves no trace in
+/// the request itself.
+pub(super) fn drug_page_size(entity: &str, value: &Value) -> Option<QueryInvalid> {
+    let fields = value.as_object()?;
+    (entity == "trial" && present(fields, "drugs") && present(fields, "limit"))
+        .then(|| QueryInvalid::new(&["limit", "drugs"]))
+}
+
 pub(super) fn invalid(
     via: Rewrite,
     path: (&str, &str),
@@ -73,6 +91,13 @@ fn next(
         {
             fields.insert("source".into(), json!(VariantSearchSource::Clinvar));
             ErrorMessage::VariantReviewStatusSource
+        }
+        // The drug list keeps every filter; every other view, source and page size goes at once.
+        ("search", "trial")
+            if (cause.arguments().last()).is_some_and(|name| name.as_ref() == "drugs") =>
+        {
+            remove(&mut fields, NOT_WITH_DRUGS);
+            ErrorMessage::ArgumentCombination
         }
         _ => return None,
     };

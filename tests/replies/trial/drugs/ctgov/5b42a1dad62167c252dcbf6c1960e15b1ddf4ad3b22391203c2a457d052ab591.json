@@ -1,0 +1,146 @@
+{
+  "method": "GET",
+  "source": "ctgov",
+  "url": "https://clinicaltrials.gov/api/v2/studies?countTotal=true&fields=NCTId%2CBriefTitle%2COfficialTitle%2CBriefSummary%2CInterventionType%2CInterventionName%2CInterventionOtherName%2CInterventionDescription%2CArmGroupType%2CArmGroupInterventionName&pageSize=1000&query.intr=%28PD-1%29",
+  "exchanges": [
+    {
+      "fetched": 1798500000,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 0,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {
+          "studies": [
+            {
+              "protocolSection": {
+                "identificationModule": {
+                  "nctId": "NCT09000001",
+                  "briefTitle": "EV-1 With the PD-1 Inhibitor Partnerumab"
+                },
+                "armsInterventionsModule": {
+                  "interventions": [
+                    {
+                      "type": "BIOLOGICAL",
+                      "name": "EV-1",
+                      "description": "Vaccine",
+                      "otherNames": [
+                        "Partnerumab"
+                      ]
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "protocolSection": {
+                "identificationModule": {
+                  "nctId": "NCT09000002",
+                  "briefTitle": "Dosing Study"
+                },
+                "armsInterventionsModule": {
+                  "interventions": [
+                    {
+                      "type": "DRUG",
+                      "name": "GC-2",
+                      "description": "PD-1 antibody is given on day 1, and GC-2 on days 1 to 7."
+                    },
+                    {
+                      "type": "DRUG",
+                      "name": "GC-3",
+                      "description": "PD-1 antibody 200 mg every three weeks, followed by tablets"
+                    },
+                    {
+                      "type": "DRUG",
+                      "name": "AT-3 Injection; BE-4 Injection",
+                      "description": "PD-1 inhibitor"
+                    },
+                    {
+                      "type": "DRUG",
+                      "name": "JK-8",
+                      "description": "PD-1 inhibitor"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "protocolSection": {
+                "identificationModule": {
+                  "nctId": "NCT09000003",
+                  "briefTitle": "Arms Study"
+                },
+                "armsInterventionsModule": {
+                  "interventions": [
+                    {
+                      "type": "BIOLOGICAL",
+                      "name": "Anti-PD-1 antibody blood test"
+                    },
+                    {
+                      "type": "BIOLOGICAL",
+                      "name": "Comparator: PD-1 antibody"
+                    },
+                    {
+                      "type": "BIOLOGICAL",
+                      "name": "PD-1 antibody DE-5"
+                    },
+                    {
+                      "type": "BIOLOGICAL",
+                      "name": "PD-1 antibody FG-6"
+                    },
+                    {
+                      "type": "BIOLOGICAL",
+                      "name": "PD-1 antibody HI-7"
+                    },
+                    {
+                      "type": "BIOLOGICAL",
+                      "name": "PD-1 antibody-activated cells"
+                    },
+                    {
+                      "type": "BIOLOGICAL",
+                      "name": "PD-1 antibody; LM-9 injection"
+                    }
+                  ],
+                  "armGroups": [
+                    {
+                      "type": "EXPERIMENTAL",
+                      "interventionNames": [
+                        "Biological: PD-1 antibody FG-6",
+                        "Biological: PD-1 antibody HI-7"
+                      ]
+                    },
+                    {
+                      "type": "ACTIVE_COMPARATOR",
+                      "interventionNames": [
+                        "Biological: PD-1 antibody DE-5",
+                        "Biological: PD-1 antibody FG-6"
+                      ]
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "protocolSection": {
+                "identificationModule": {
+                  "nctId": "NCT09000004",
+                  "briefTitle": "Test Study"
+                },
+                "armsInterventionsModule": {
+                  "interventions": [
+                    {
+                      "type": "DIAGNOSTIC_TEST",
+                      "name": "PD-1 antibody HI-7"
+                    }
+                  ]
+                }
+              }
+            }
+          ],
+          "totalCount": 4
+        }
+      }
+    }
+  ]
+}

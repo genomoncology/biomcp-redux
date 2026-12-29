@@ -1,0 +1,29 @@
+feature: trial-search
+story: --drugs lists every drug of a target's trials once instead of the trials. The rows a trial's own words tie to the target come first, then the others by number of trials. Words about the patients' mutation, a partner or a placebo are not words about the drug.
+live_check: Synthetic registry page of three trials in the shape of a live reply of 2026-12-29.
+replay: trial/drugs
+steps:
+  - run: [--format, json, search, trial, --intervention, KRAS, --drugs]
+    expect:
+      /status: complete
+      /page/total: 7
+      /result: {omits: [items]}
+      /result/drugs/page: 'page 1 of 1, 7 of 7 drugs; last page'
+      /result/drugs/trials_matched: 3
+      /result/drugs/trials_read: 3
+      /result/drugs/left_out: 'names registered only as something else, such as a procedure, device, test or radiation: 1'
+      /result/drugs/items/*/name:
+        equals: [AB-101, CD-7, EF-9, Cetuximab, Docetaxel, GH-3, Placebo]
+      /result/drugs/items/*/trials:
+        equals: [2, 1, 1, 2, 2, 1, 1]
+      /result/drugs/items/0:
+        equals: {name: AB-101, words: KRAS p.G12C inhibitor, other_names: [Abcasib], trials: 2, url: "https://clinicaltrials.gov/study/NCT01000001"}
+      /result/drugs/items/1/words: Pan-KRAS Inhibitor CD-7
+      /result/drugs/items/2/words: EF-9 is a fully human antibody against KRAS
+      /result/drugs/items/3: {omits: [words, other_names]}
+      /result/drugs/items/4: {omits: [words]}
+      /result/drugs/items/5: {omits: [words]}
+      /result/drugs/items/6: {omits: [words]}
+  - run: [--format, md, search, trial, --intervention, KRAS, --drugs]
+    expect:
+      '': {starts_with: 'page 1 of 1, 7 of 7 drugs; last page'}

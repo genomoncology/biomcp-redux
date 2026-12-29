@@ -143,7 +143,9 @@ pub use response::{
     TrialEligibilityArm, TrialEligibilityPage, TrialItemFailure, TrialLocationsPage, TrialRecords,
     TrialRemainingOutcome, TrialRemainingOutcomes, TrialResultsPage, TrialSections, TrialSite,
 };
-pub use response::{TrialConditionResolution, TrialPage, TrialSiteCount, TrialSiteCounts};
+pub use response::{
+    TrialConditionResolution, TrialDrug, TrialDrugs, TrialPage, TrialSiteCount, TrialSiteCounts,
+};
 pub use response::{
     TrialDocumentHit, TrialDocumentReadResult, TrialDocumentResult, TrialDocumentSaved,
     TrialDocumentText,

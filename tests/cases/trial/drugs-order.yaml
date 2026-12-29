@@ -1,0 +1,21 @@
+feature: trial-search
+story: Drugs that a trial's words tie to the target come first, then drugs whose own name says that they are against it, without words, then the rest by number of trials. A name that only holds the letters, is nothing but the target, a control or a maker's name, or names another drug's target, stays with the rest. A comma, a semicolon or an "and" takes the place away only where it joins a second drug, not where a description, another target or a form follows.
+live_check: Synthetic registry page in the kinds of names that live KRAS, ALK, MET, REST, EGFR and CD19 lists held on 2026-12-29.
+replay: trial/drugs
+steps:
+  - run: [--format, json, search, trial, --intervention, REST, --drugs]
+    expect:
+      /result/drugs/items/*/name:
+        equals: [AB-9, anti-REST CAR-T, REST peptide vaccine, Forest extract, REST, REST + PQ-4 inhibitor, REST HDM tablet, REST peptide vaccine placebo, Rest tablets, REST wild type]
+      /result/drugs/items/*/trials:
+        equals: [1, 1, 1, 2, 2, 2, 2, 2, 2, 2]
+      /result/drugs/items/0/words: AB-9 is a REST inhibitor
+      /result/drugs/items/1: {omits: [words]}
+      /result/drugs/items/2: {omits: [words]}
+  - run: [--format, json, search, trial, --intervention, CD19, --drugs]
+    expect:
+      /result/drugs/items/*/name:
+        equals: ["AB-112: Autologous, engineered T Cells targeting CD19", CD19 and CD22 targeted CAR-T cells, "CDE-334543, CD19/CD3 inhibitor; oral", "Examplumab, an engineered anti-CD19 antibody", AB-9 Injection; CD19 antibody Injection, BCMA CAR-T cells and CD19 CAR-T cells, "CD19 antibody, Partnerinib", CD19 CAR-T and BCMA CAR-T, "Partnerinib, CD19 inhibitor", Partnerumab and CD19 antibody]
+      /result/drugs/items/*/trials:
+        equals: [1, 1, 1, 1, 2, 2, 2, 2, 2, 2]
+      /result/drugs/items/0: {omits: [words]}

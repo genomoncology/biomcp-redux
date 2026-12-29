@@ -1,0 +1,56 @@
+{
+  "method": "GET",
+  "source": "ctgov",
+  "url": "https://clinicaltrials.gov/api/v2/studies?countTotal=true&fields=NCTId%2CBriefTitle%2COfficialTitle%2CBriefSummary%2CInterventionType%2CInterventionName%2CInterventionOtherName%2CInterventionDescription%2CArmGroupType%2CArmGroupInterventionName&pageSize=1000&query.intr=%28BRAF%29",
+  "exchanges": [
+    {
+      "fetched": 1798500000,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 0,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {
+          "studies": [
+            {
+              "protocolSection": {
+                "identificationModule": {
+                  "nctId": "NCT05000001",
+                  "briefTitle": "One"
+                },
+                "armsInterventionsModule": {
+                  "interventions": [
+                    {
+                      "type": "DRUG",
+                      "name": "ST-1",
+                      "description": "BRAF inhibitor"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "protocolSection": {
+                "identificationModule": {
+                  "nctId": "NCT05000002",
+                  "briefTitle": "Two"
+                },
+                "armsInterventionsModule": {
+                  "interventions": [
+                    {
+                      "type": "DRUG",
+                      "name": "UV-2"
+                    }
+                  ]
+                }
+              }
+            }
+          ],
+          "totalCount": 3,
+          "nextPageToken": "page-2"
+        }
+      }
+    }
+  ]
+}

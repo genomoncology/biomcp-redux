@@ -77,6 +77,11 @@ crates/biomcp-adapters/src/ctgov/criteria.rs::Split.exclusion | the lines BioMCP
 crates/biomcp-adapters/src/ctgov/criteria.rs::Split.inclusion | the lines BioMCP finds below an Inclusion Criteria heading when it splits the criteria text: a text window over what BioMCP read
 crates/biomcp-adapters/src/ctgov/criteria.rs::Split.preamble | the text BioMCP finds before the first criteria heading when it splits the criteria text: a text window over what BioMCP read
 crates/biomcp-adapters/src/ctgov/detail.rs::Detail | adapter-result | seeded: an adapter result or an exposed decode row
+crates/biomcp-adapters/src/ctgov/drugs.rs::Drugs | adapter-result | the listed drugs beside what the list leaves out and the failure of a later registry page
+crates/biomcp-adapters/src/ctgov/drugs.rs::Drugs.matched | the registry's match total for the search: paging
+crates/biomcp-adapters/src/ctgov/drugs.rs::Drugs.not_drugs | the names BioMCP left out because no trial registers them as a drug: a count it computes
+crates/biomcp-adapters/src/ctgov/drugs.rs::Drugs.read | the trial records BioMCP read: a count it computes
+crates/biomcp-adapters/src/ctgov/drugs.rs::Drugs.shortened | the rows whose other names BioMCP cut to five: a count it computes
 crates/biomcp-adapters/src/ctgov/gene.rs::GeneContext | adapter-result | seeded: an adapter result or an exposed decode row
 crates/biomcp-adapters/src/ctgov/gene.rs::GeneMention | adapter-result | seeded: an adapter result or an exposed decode row
 crates/biomcp-adapters/src/ctgov/gene.rs::GeneMention.ExclusionOnly.context | a bounded excerpt around the gene word BioMCP found below an exclusion heading: a match BioMCP reads
@@ -1354,6 +1359,15 @@ crates/biomcp-types/src/response/step.rs::StepKind | status | seeded: envelope, 
 crates/biomcp-types/src/response/store.rs::BundleSize | status | seeded: local store, keys, health, help, schema catalog, PDF text
 crates/biomcp-types/src/response/store.rs::StoreClean | local | seeded: local store, keys, health, help, schema catalog, PDF text
 crates/biomcp-types/src/response/store.rs::StoreSize | local | seeded: local store, keys, health, help, schema catalog, PDF text
+crates/biomcp-types/src/response/trial.rs::TrialDrug | aggregate | a registered drug name beside the number of trials BioMCP counted for it
+crates/biomcp-types/src/response/trial.rs::TrialDrug.trials | the trials BioMCP counted that name the drug: an aggregate
+crates/biomcp-types/src/response/trial.rs::TrialDrug.url | the record page link BioMCP builds from the trial ID
+crates/biomcp-types/src/response/trial.rs::TrialDrug.words | the passage BioMCP cuts out of the linked trial's text, at most 120 characters: a text window
+crates/biomcp-types/src/response/trial.rs::TrialDrugs | aggregate | the drugs BioMCP gathers from the trials of its own search
+crates/biomcp-types/src/response/trial.rs::TrialDrugs.left_out | BioMCP's statement of what the list leaves out
+crates/biomcp-types/src/response/trial.rs::TrialDrugs.page | BioMCP's statement of the page and the next call: paging
+crates/biomcp-types/src/response/trial.rs::TrialDrugs.trials_matched | the registry's match total for the search: paging
+crates/biomcp-types/src/response/trial.rs::TrialDrugs.trials_read | the trial records BioMCP read: a count it computes
 crates/biomcp-types/src/response/trial.rs::TrialPage | section-holder | seeded: reply card, page, section or computed aggregate
 crates/biomcp-types/src/response/trial.rs::TrialPage.attribution | BioMCP's fixed attribution and terms notice for the source, not a publisher value
 crates/biomcp-types/src/response/trial.rs::TrialParameter | section-holder | seeded: reply card, page, section or computed aggregate

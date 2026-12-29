@@ -1,0 +1,25 @@
+feature: trial-search
+story: A gene name that is also a word brings no words about something else. A test kit, a kit for preparing a tracer, criteria that are met and metformin's short name say nothing about KIT or MET, and an antibody against MET's ligand is not one against MET.
+live_check: Synthetic registry pages with the wordings that live KIT and MET replies held on 2026-12-29.
+replay: trial/drugs
+steps:
+  - run: [--format, json, search, trial, --intervention, KIT, --drugs]
+    expect:
+      /result/drugs/items/*/name:
+        equals: [IJ-4, KL-5, ctDNA Targeted Kit, DNA extraction, MN-2, Tracer, YZ-9]
+      /result/drugs/items/0/words: Oral KIT/PDGFRA kinase inhibitor
+      /result/drugs/items/1/words: KL-5 inhibits VEGFR2, PDGFR and c-Kit
+      /result/drugs/items/2: {omits: [words]}
+      /result/drugs/items/3: {omits: [words]}
+      /result/drugs/items/4: {omits: [words]}
+      /result/drugs/items/5: {omits: [words]}
+      /result/drugs/items/6: {omits: [words]}
+  - run: [--format, json, search, trial, --intervention, MET, --drugs]
+    expect:
+      /result/drugs/items/*/name:
+        equals: [QR-6, MET-4, Metformin, OP-8, WX-7]
+      /result/drugs/items/0/words: Oral specific c-Met inhibitor
+      /result/drugs/items/1: {omits: [words]}
+      /result/drugs/items/2: {omits: [words]}
+      /result/drugs/items/3: {omits: [words]}
+      /result/drugs/items/4: {omits: [words]}

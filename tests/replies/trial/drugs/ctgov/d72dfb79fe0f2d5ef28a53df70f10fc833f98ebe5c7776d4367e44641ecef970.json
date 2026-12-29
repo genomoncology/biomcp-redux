@@ -1,0 +1,117 @@
+{
+  "method": "GET",
+  "source": "ctgov",
+  "url": "https://clinicaltrials.gov/api/v2/studies?countTotal=true&fields=NCTId%2CBriefTitle%2COfficialTitle%2CBriefSummary%2CInterventionType%2CInterventionName%2CInterventionOtherName%2CInterventionDescription%2CArmGroupType%2CArmGroupInterventionName&pageSize=1000&query.intr=%28KRAS%29",
+  "exchanges": [
+    {
+      "fetched": 1798500000,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 0,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {
+          "studies": [
+            {
+              "protocolSection": {
+                "identificationModule": {
+                  "nctId": "NCT01000001",
+                  "briefTitle": "AB-101 With Docetaxel in KRAS G12C-Mutated Lung Cancer"
+                },
+                "armsInterventionsModule": {
+                  "interventions": [
+                    {
+                      "type": "DRUG",
+                      "name": "AB-101",
+                      "description": "KRAS p.G12C inhibitor",
+                      "otherNames": [
+                        "Abcasib",
+                        "ab101",
+                        "KRAS G12C",
+                        "KRAS inhibitor"
+                      ]
+                    },
+                    {
+                      "type": "DRUG",
+                      "name": "Docetaxel",
+                      "description": "For patients with KRAS-mutated cancer, 75 mg/m2"
+                    },
+                    {
+                      "type": "PROCEDURE",
+                      "name": "Biopsy"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "protocolSection": {
+                "identificationModule": {
+                  "nctId": "NCT01000002",
+                  "briefTitle": "Pan-KRAS Inhibitor CD-7 Combined With Cetuximab"
+                },
+                "armsInterventionsModule": {
+                  "interventions": [
+                    {
+                      "type": "DRUG",
+                      "name": "CD-7"
+                    },
+                    {
+                      "type": "BIOLOGICAL",
+                      "name": "Cetuximab",
+                      "description": "Given in combination with a KRAS G12C inhibitor"
+                    },
+                    {
+                      "type": "DRUG",
+                      "name": "AB 101",
+                      "description": "Oral tablets"
+                    },
+                    {
+                      "type": "DRUG",
+                      "name": "Placebo",
+                      "description": "KRAS inhibitor placebo"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "protocolSection": {
+                "identificationModule": {
+                  "nctId": "NCT01000003",
+                  "briefTitle": "Antibody Study in Solid Tumors",
+                  "officialTitle": "EF-9 and GH-3 in Patients With Tumors Harboring KRAS G12D Mutations"
+                },
+                "descriptionModule": {
+                  "briefSummary": "Tumors with a KRAS mutation are hard to treat. EF-9 is a fully human antibody against KRAS. GH-3 is given to patients who progressed on a KRAS inhibitor."
+                },
+                "armsInterventionsModule": {
+                  "interventions": [
+                    {
+                      "type": "BIOLOGICAL",
+                      "name": "EF-9"
+                    },
+                    {
+                      "type": "DRUG",
+                      "name": "docetaxel"
+                    },
+                    {
+                      "type": "DRUG",
+                      "name": "cetuximab"
+                    },
+                    {
+                      "type": "DRUG",
+                      "name": "GH-3"
+                    }
+                  ]
+                }
+              }
+            }
+          ],
+          "totalCount": 3
+        }
+      }
+    }
+  ]
+}

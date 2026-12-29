@@ -1,0 +1,1021 @@
+{
+  "method": "GET",
+  "source": "ctgov",
+  "url": "https://clinicaltrials.gov/api/v2/studies?countTotal=true&fields=NCTId%2CBriefTitle%2COfficialTitle%2CBriefSummary%2CInterventionType%2CInterventionName%2CInterventionOtherName%2CInterventionDescription%2CArmGroupType%2CArmGroupInterventionName&pageSize=1000&pageToken=page-2&query.intr=%28EGFR%29",
+  "exchanges": [
+    {
+      "fetched": 1798500000,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 0,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {
+          "studies": [
+            {
+              "protocolSection": {
+                "identificationModule": {
+                  "nctId": "NCT04000201",
+                  "briefTitle": "Study 201"
+                },
+                "armsInterventionsModule": {
+                  "interventions": [
+                    {
+                      "type": "DRUG",
+                      "name": "Example compound number 201",
+                      "description": "75 mg",
+                      "otherNames": [
+                        "Another name of compound 201"
+                      ]
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "protocolSection": {
+                "identificationModule": {
+                  "nctId": "NCT04000202",
+                  "briefTitle": "Study 202"
+                },
+                "armsInterventionsModule": {
+                  "interventions": [
+                    {
+                      "type": "DRUG",
+                      "name": "Example compound number 202",
+                      "description": "75 mg",
+                      "otherNames": [
+                        "Another name of compound 202"
+                      ]
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "protocolSection": {
+                "identificationModule": {
+                  "nctId": "NCT04000203",
+                  "briefTitle": "Study 203"
+                },
+                "armsInterventionsModule": {
+                  "interventions": [
+                    {
+                      "type": "DRUG",
+                      "name": "Example compound number 203",
+                      "description": "75 mg",
+                      "otherNames": [
+                        "Another name of compound 203"
+                      ]
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "protocolSection": {
+                "identificationModule": {
+                  "nctId": "NCT04000204",
+                  "briefTitle": "Study 204"
+                },
+                "armsInterventionsModule": {
+                  "interventions": [
+                    {
+                      "type": "DRUG",
+                      "name": "Example compound number 204",
+                      "description": "75 mg",
+                      "otherNames": [
+                        "Another name of compound 204"
+                      ]
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "protocolSection": {
+                "identificationModule": {
+                  "nctId": "NCT04000205",
+                  "briefTitle": "Study 205"
+                },
+                "armsInterventionsModule": {
+                  "interventions": [
+                    {
+                      "type": "DRUG",
+                      "name": "Example compound number 205",
+                      "description": "75 mg",
+                      "otherNames": [
+                        "Another name of compound 205"
+                      ]
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "protocolSection": {
+                "identificationModule": {
+                  "nctId": "NCT04000206",
+                  "briefTitle": "Study 206"
+                },
+                "armsInterventionsModule": {
+                  "interventions": [
+                    {
+                      "type": "DRUG",
+                      "name": "Example compound number 206",
+                      "description": "75 mg",
+                      "otherNames": [
+                        "Another name of compound 206"
+                      ]
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "protocolSection": {
+                "identificationModule": {
+                  "nctId": "NCT04000207",
+                  "briefTitle": "Study 207"
+                },
+                "armsInterventionsModule": {
+                  "interventions": [
+                    {
+                      "type": "DRUG",
+                      "name": "Example compound number 207",
+                      "description": "75 mg",
+                      "otherNames": [
+                        "Another name of compound 207"
+                      ]
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "protocolSection": {
+                "identificationModule": {
+                  "nctId": "NCT04000208",
+                  "briefTitle": "Study 208"
+                },
+                "armsInterventionsModule": {
+                  "interventions": [
+                    {
+                      "type": "DRUG",
+                      "name": "Example compound number 208",
+                      "description": "75 mg",
+                      "otherNames": [
+                        "Another name of compound 208"
+                      ]
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "protocolSection": {
+                "identificationModule": {
+                  "nctId": "NCT04000209",
+                  "briefTitle": "Study 209"
+                },
+                "armsInterventionsModule": {
+                  "interventions": [
+                    {
+                      "type": "DRUG",
+                      "name": "Example compound number 209",
+                      "description": "75 mg",
+                      "otherNames": [
+                        "Another name of compound 209"
+                      ]
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "protocolSection": {
+                "identificationModule": {
+                  "nctId": "NCT04000210",
+                  "briefTitle": "Study 210"
+                },
+                "armsInterventionsModule": {
+                  "interventions": [
+                    {
+                      "type": "DRUG",
+                      "name": "Example compound number 210",
+                      "description": "75 mg",
+                      "otherNames": [
+                        "Another name of compound 210"
+                      ]
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "protocolSection": {
+                "identificationModule": {
+                  "nctId": "NCT04000211",
+                  "briefTitle": "Study 211"
+                },
+                "armsInterventionsModule": {
+                  "interventions": [
+                    {
+                      "type": "DRUG",
+                      "name": "Example compound number 211",
+                      "description": "75 mg",
+                      "otherNames": [
+                        "Another name of compound 211"
+                      ]
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "protocolSection": {
+                "identificationModule": {
+                  "nctId": "NCT04000212",
+                  "briefTitle": "Study 212"
+                },
+                "armsInterventionsModule": {
+                  "interventions": [
+                    {
+                      "type": "DRUG",
+                      "name": "Example compound number 212",
+                      "description": "75 mg",
+                      "otherNames": [
+                        "Another name of compound 212"
+                      ]
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "protocolSection": {
+                "identificationModule": {
+                  "nctId": "NCT04000213",
+                  "briefTitle": "Study 213"
+                },
+                "armsInterventionsModule": {
+                  "interventions": [
+                    {
+                      "type": "DRUG",
+                      "name": "Example compound number 213",
+                      "description": "75 mg",
+                      "otherNames": [
+                        "Another name of compound 213"
+                      ]
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "protocolSection": {
+                "identificationModule": {
+                  "nctId": "NCT04000214",
+                  "briefTitle": "Study 214"
+                },
+                "armsInterventionsModule": {
+                  "interventions": [
+                    {
+                      "type": "DRUG",
+                      "name": "Example compound number 214",
+                      "description": "75 mg",
+                      "otherNames": [
+                        "Another name of compound 214"
+                      ]
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "protocolSection": {
+                "identificationModule": {
+                  "nctId": "NCT04000215",
+                  "briefTitle": "Study 215"
+                },
+                "armsInterventionsModule": {
+                  "interventions": [
+                    {
+                      "type": "DRUG",
+                      "name": "Example compound number 215",
+                      "description": "75 mg",
+                      "otherNames": [
+                        "Another name of compound 215"
+                      ]
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "protocolSection": {
+                "identificationModule": {
+                  "nctId": "NCT04000216",
+                  "briefTitle": "Study 216"
+                },
+                "armsInterventionsModule": {
+                  "interventions": [
+                    {
+                      "type": "DRUG",
+                      "name": "Example compound number 216",
+                      "description": "75 mg",
+                      "otherNames": [
+                        "Another name of compound 216"
+                      ]
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "protocolSection": {
+                "identificationModule": {
+                  "nctId": "NCT04000217",
+                  "briefTitle": "Study 217"
+                },
+                "armsInterventionsModule": {
+                  "interventions": [
+                    {
+                      "type": "DRUG",
+                      "name": "Example compound number 217",
+                      "description": "75 mg",
+                      "otherNames": [
+                        "Another name of compound 217"
+                      ]
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "protocolSection": {
+                "identificationModule": {
+                  "nctId": "NCT04000218",
+                  "briefTitle": "Study 218"
+                },
+                "armsInterventionsModule": {
+                  "interventions": [
+                    {
+                      "type": "DRUG",
+                      "name": "Example compound number 218",
+                      "description": "75 mg",
+                      "otherNames": [
+                        "Another name of compound 218"
+                      ]
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "protocolSection": {
+                "identificationModule": {
+                  "nctId": "NCT04000219",
+                  "briefTitle": "Study 219"
+                },
+                "armsInterventionsModule": {
+                  "interventions": [
+                    {
+                      "type": "DRUG",
+                      "name": "Example compound number 219",
+                      "description": "75 mg",
+                      "otherNames": [
+                        "Another name of compound 219"
+                      ]
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "protocolSection": {
+                "identificationModule": {
+                  "nctId": "NCT04000220",
+                  "briefTitle": "Study 220"
+                },
+                "armsInterventionsModule": {
+                  "interventions": [
+                    {
+                      "type": "DRUG",
+                      "name": "Example compound number 220",
+                      "description": "75 mg",
+                      "otherNames": [
+                        "Another name of compound 220"
+                      ]
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "protocolSection": {
+                "identificationModule": {
+                  "nctId": "NCT04000221",
+                  "briefTitle": "Study 221"
+                },
+                "armsInterventionsModule": {
+                  "interventions": [
+                    {
+                      "type": "DRUG",
+                      "name": "Example compound number 221",
+                      "description": "75 mg",
+                      "otherNames": [
+                        "Another name of compound 221"
+                      ]
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "protocolSection": {
+                "identificationModule": {
+                  "nctId": "NCT04000222",
+                  "briefTitle": "Study 222"
+                },
+                "armsInterventionsModule": {
+                  "interventions": [
+                    {
+                      "type": "DRUG",
+                      "name": "Example compound number 222",
+                      "description": "75 mg",
+                      "otherNames": [
+                        "Another name of compound 222"
+                      ]
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "protocolSection": {
+                "identificationModule": {
+                  "nctId": "NCT04000223",
+                  "briefTitle": "Study 223"
+                },
+                "armsInterventionsModule": {
+                  "interventions": [
+                    {
+                      "type": "DRUG",
+                      "name": "Example compound number 223",
+                      "description": "75 mg",
+                      "otherNames": [
+                        "Another name of compound 223"
+                      ]
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "protocolSection": {
+                "identificationModule": {
+                  "nctId": "NCT04000224",
+                  "briefTitle": "Study 224"
+                },
+                "armsInterventionsModule": {
+                  "interventions": [
+                    {
+                      "type": "DRUG",
+                      "name": "Example compound number 224",
+                      "description": "75 mg",
+                      "otherNames": [
+                        "Another name of compound 224"
+                      ]
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "protocolSection": {
+                "identificationModule": {
+                  "nctId": "NCT04000225",
+                  "briefTitle": "Study 225"
+                },
+                "armsInterventionsModule": {
+                  "interventions": [
+                    {
+                      "type": "DRUG",
+                      "name": "Example compound number 225",
+                      "description": "75 mg",
+                      "otherNames": [
+                        "Another name of compound 225"
+                      ]
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "protocolSection": {
+                "identificationModule": {
+                  "nctId": "NCT04000226",
+                  "briefTitle": "Study 226"
+                },
+                "armsInterventionsModule": {
+                  "interventions": [
+                    {
+                      "type": "DRUG",
+                      "name": "Example compound number 226",
+                      "description": "75 mg",
+                      "otherNames": [
+                        "Another name of compound 226"
+                      ]
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "protocolSection": {
+                "identificationModule": {
+                  "nctId": "NCT04000227",
+                  "briefTitle": "Study 227"
+                },
+                "armsInterventionsModule": {
+                  "interventions": [
+                    {
+                      "type": "DRUG",
+                      "name": "Example compound number 227",
+                      "description": "75 mg",
+                      "otherNames": [
+                        "Another name of compound 227"
+                      ]
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "protocolSection": {
+                "identificationModule": {
+                  "nctId": "NCT04000228",
+                  "briefTitle": "Study 228"
+                },
+                "armsInterventionsModule": {
+                  "interventions": [
+                    {
+                      "type": "DRUG",
+                      "name": "Example compound number 228",
+                      "description": "75 mg",
+                      "otherNames": [
+                        "Another name of compound 228"
+                      ]
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "protocolSection": {
+                "identificationModule": {
+                  "nctId": "NCT04000229",
+                  "briefTitle": "Study 229"
+                },
+                "armsInterventionsModule": {
+                  "interventions": [
+                    {
+                      "type": "DRUG",
+                      "name": "Example compound number 229",
+                      "description": "75 mg",
+                      "otherNames": [
+                        "Another name of compound 229"
+                      ]
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "protocolSection": {
+                "identificationModule": {
+                  "nctId": "NCT04000230",
+                  "briefTitle": "Study 230"
+                },
+                "armsInterventionsModule": {
+                  "interventions": [
+                    {
+                      "type": "DRUG",
+                      "name": "Example compound number 230",
+                      "description": "75 mg",
+                      "otherNames": [
+                        "Another name of compound 230"
+                      ]
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "protocolSection": {
+                "identificationModule": {
+                  "nctId": "NCT04000231",
+                  "briefTitle": "Study 231"
+                },
+                "armsInterventionsModule": {
+                  "interventions": [
+                    {
+                      "type": "DRUG",
+                      "name": "Example compound number 231",
+                      "description": "75 mg",
+                      "otherNames": [
+                        "Another name of compound 231"
+                      ]
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "protocolSection": {
+                "identificationModule": {
+                  "nctId": "NCT04000232",
+                  "briefTitle": "Study 232"
+                },
+                "armsInterventionsModule": {
+                  "interventions": [
+                    {
+                      "type": "DRUG",
+                      "name": "Example compound number 232",
+                      "description": "75 mg",
+                      "otherNames": [
+                        "Another name of compound 232"
+                      ]
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "protocolSection": {
+                "identificationModule": {
+                  "nctId": "NCT04000233",
+                  "briefTitle": "Study 233"
+                },
+                "armsInterventionsModule": {
+                  "interventions": [
+                    {
+                      "type": "DRUG",
+                      "name": "Example compound number 233",
+                      "description": "75 mg",
+                      "otherNames": [
+                        "Another name of compound 233"
+                      ]
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "protocolSection": {
+                "identificationModule": {
+                  "nctId": "NCT04000234",
+                  "briefTitle": "Study 234"
+                },
+                "armsInterventionsModule": {
+                  "interventions": [
+                    {
+                      "type": "DRUG",
+                      "name": "Example compound number 234",
+                      "description": "75 mg",
+                      "otherNames": [
+                        "Another name of compound 234"
+                      ]
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "protocolSection": {
+                "identificationModule": {
+                  "nctId": "NCT04000235",
+                  "briefTitle": "Study 235"
+                },
+                "armsInterventionsModule": {
+                  "interventions": [
+                    {
+                      "type": "DRUG",
+                      "name": "Example compound number 235",
+                      "description": "75 mg",
+                      "otherNames": [
+                        "Another name of compound 235"
+                      ]
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "protocolSection": {
+                "identificationModule": {
+                  "nctId": "NCT04000236",
+                  "briefTitle": "Study 236"
+                },
+                "armsInterventionsModule": {
+                  "interventions": [
+                    {
+                      "type": "DRUG",
+                      "name": "Example compound number 236",
+                      "description": "75 mg",
+                      "otherNames": [
+                        "Another name of compound 236"
+                      ]
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "protocolSection": {
+                "identificationModule": {
+                  "nctId": "NCT04000237",
+                  "briefTitle": "Study 237"
+                },
+                "armsInterventionsModule": {
+                  "interventions": [
+                    {
+                      "type": "DRUG",
+                      "name": "Example compound number 237",
+                      "description": "75 mg",
+                      "otherNames": [
+                        "Another name of compound 237"
+                      ]
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "protocolSection": {
+                "identificationModule": {
+                  "nctId": "NCT04000238",
+                  "briefTitle": "Study 238"
+                },
+                "armsInterventionsModule": {
+                  "interventions": [
+                    {
+                      "type": "DRUG",
+                      "name": "Example compound number 238",
+                      "description": "75 mg",
+                      "otherNames": [
+                        "Another name of compound 238"
+                      ]
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "protocolSection": {
+                "identificationModule": {
+                  "nctId": "NCT04000239",
+                  "briefTitle": "Study 239"
+                },
+                "armsInterventionsModule": {
+                  "interventions": [
+                    {
+                      "type": "DRUG",
+                      "name": "Example compound number 239",
+                      "description": "75 mg",
+                      "otherNames": [
+                        "Another name of compound 239"
+                      ]
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "protocolSection": {
+                "identificationModule": {
+                  "nctId": "NCT04000240",
+                  "briefTitle": "Study 240"
+                },
+                "armsInterventionsModule": {
+                  "interventions": [
+                    {
+                      "type": "DRUG",
+                      "name": "Example compound number 240",
+                      "description": "75 mg",
+                      "otherNames": [
+                        "Another name of compound 240"
+                      ]
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "protocolSection": {
+                "identificationModule": {
+                  "nctId": "NCT04000241",
+                  "briefTitle": "Study 241"
+                },
+                "armsInterventionsModule": {
+                  "interventions": [
+                    {
+                      "type": "DRUG",
+                      "name": "Example compound number 241",
+                      "description": "75 mg",
+                      "otherNames": [
+                        "Another name of compound 241"
+                      ]
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "protocolSection": {
+                "identificationModule": {
+                  "nctId": "NCT04000242",
+                  "briefTitle": "Study 242"
+                },
+                "armsInterventionsModule": {
+                  "interventions": [
+                    {
+                      "type": "DRUG",
+                      "name": "Example compound number 242",
+                      "description": "75 mg",
+                      "otherNames": [
+                        "Another name of compound 242"
+                      ]
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "protocolSection": {
+                "identificationModule": {
+                  "nctId": "NCT04000243",
+                  "briefTitle": "Study 243"
+                },
+                "armsInterventionsModule": {
+                  "interventions": [
+                    {
+                      "type": "DRUG",
+                      "name": "Example compound number 243",
+                      "description": "75 mg",
+                      "otherNames": [
+                        "Another name of compound 243"
+                      ]
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "protocolSection": {
+                "identificationModule": {
+                  "nctId": "NCT04000244",
+                  "briefTitle": "Study 244"
+                },
+                "armsInterventionsModule": {
+                  "interventions": [
+                    {
+                      "type": "DRUG",
+                      "name": "Example compound number 244",
+                      "description": "75 mg",
+                      "otherNames": [
+                        "Another name of compound 244"
+                      ]
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "protocolSection": {
+                "identificationModule": {
+                  "nctId": "NCT04000245",
+                  "briefTitle": "Study 245"
+                },
+                "armsInterventionsModule": {
+                  "interventions": [
+                    {
+                      "type": "DRUG",
+                      "name": "Example compound number 245",
+                      "description": "75 mg",
+                      "otherNames": [
+                        "Another name of compound 245"
+                      ]
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "protocolSection": {
+                "identificationModule": {
+                  "nctId": "NCT04000246",
+                  "briefTitle": "Study 246"
+                },
+                "armsInterventionsModule": {
+                  "interventions": [
+                    {
+                      "type": "DRUG",
+                      "name": "Example compound number 246",
+                      "description": "75 mg",
+                      "otherNames": [
+                        "Another name of compound 246"
+                      ]
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "protocolSection": {
+                "identificationModule": {
+                  "nctId": "NCT04000247",
+                  "briefTitle": "Study 247"
+                },
+                "armsInterventionsModule": {
+                  "interventions": [
+                    {
+                      "type": "DRUG",
+                      "name": "Example compound number 247",
+                      "description": "75 mg",
+                      "otherNames": [
+                        "Another name of compound 247"
+                      ]
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "protocolSection": {
+                "identificationModule": {
+                  "nctId": "NCT04000248",
+                  "briefTitle": "Study 248"
+                },
+                "armsInterventionsModule": {
+                  "interventions": [
+                    {
+                      "type": "DRUG",
+                      "name": "Example compound number 248",
+                      "description": "75 mg",
+                      "otherNames": [
+                        "Another name of compound 248"
+                      ]
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "protocolSection": {
+                "identificationModule": {
+                  "nctId": "NCT04000249",
+                  "briefTitle": "Study 249"
+                },
+                "armsInterventionsModule": {
+                  "interventions": [
+                    {
+                      "type": "DRUG",
+                      "name": "Example compound number 249",
+                      "description": "75 mg",
+                      "otherNames": [
+                        "Another name of compound 249"
+                      ]
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "protocolSection": {
+                "identificationModule": {
+                  "nctId": "NCT04000250",
+                  "briefTitle": "Study 250"
+                },
+                "armsInterventionsModule": {
+                  "interventions": [
+                    {
+                      "type": "DRUG",
+                      "name": "Example compound number 250",
+                      "description": "EGFR inhibitor",
+                      "otherNames": [
+                        "Another name of compound 250"
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

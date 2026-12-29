@@ -22,6 +22,7 @@
           "--country",
           "--criteria",
           "--distance",
+          "--drugs",
           "--exact-condition",
           "--exact-term",
           "--facility",
@@ -55,7 +56,7 @@
           "count": 1
         }
       },
-      "max_bytes": 11486,
+      "max_bytes": 11744,
       "run": [
         "help",
         "search",

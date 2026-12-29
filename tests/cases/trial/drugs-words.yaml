@@ -1,0 +1,34 @@
+feature: trial-search
+story: A drug's row carries words only where the trial says of this drug, directly, that it acts on the target. Earlier treatment, a naive or treated group, an exclusion, a washout, a choice between drugs, a partner, another gene, a pathway and a class given as another name bring no words.
+live_check: Synthetic registry pages in the wordings of live ALK, ACE and EGFR trials of 2026-12-29.
+replay: trial/drugs
+steps:
+  # The registry offers a page after the last trial here; it isn't stored, so asking for it fails.
+  - run: [--format, json, search, trial, --intervention, ALK, --drugs]
+    expect:
+      /status: complete
+      /result/drugs/trials_read: 7
+      /result/drugs/items/*/name:
+        equals: [HI-5, NO-8, BC-2, DE-3, Docetaxel, FG-4, JK-6, LM-7]
+      /result/drugs/items/0/words: HI-5 is an oral, next-generation, highly selective ALK/ROS1 dual inhibitor
+      /result/drugs/items/1/words: bispecific antibody targeting EGFR and ALK
+      /result/drugs/items/2: {omits: [words]}
+      /result/drugs/items/3: {omits: [words]}
+      /result/drugs/items/4: {omits: [words]}
+      /result/drugs/items/5: {omits: [words]}
+      /result/drugs/items/6: {omits: [words]}
+      /result/drugs/items/7: {omits: [words]}
+  - run: [--format, json, search, trial, --intervention, ACE, --drugs]
+    expect:
+      /result/drugs/items/*/name:
+        equals: [BC-7, DE-8 (ACE inhibitor), ACE inhibitor, PQ-1, RS-2, TU-3, VW-4, XY-5, ZA-6]
+      /result/drugs/items/0/words: ACE Inhibitor BC-7
+      /result/drugs/items/1/words: DE-8 (ACE inhibitor)
+      /result/drugs/items/2: {omits: [words]}
+      /result/drugs/items/3: {omits: [words]}
+      /result/drugs/items/4: {omits: [words]}
+      /result/drugs/items/4/other_names: {equals: [Resetan]}
+      /result/drugs/items/5: {omits: [words]}
+      /result/drugs/items/6: {omits: [words]}
+      /result/drugs/items/7: {omits: [words]}
+      /result/drugs/items/8: {omits: [words]}

@@ -1,0 +1,117 @@
+{
+  "method": "GET",
+  "source": "ctgov",
+  "url": "https://clinicaltrials.gov/api/v2/studies?countTotal=true&fields=NCTId%2CBriefTitle%2COfficialTitle%2CBriefSummary%2CInterventionType%2CInterventionName%2CInterventionOtherName%2CInterventionDescription%2CArmGroupType%2CArmGroupInterventionName&pageSize=1000&query.intr=%28REST%29",
+  "exchanges": [
+    {
+      "fetched": 1798500000,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 0,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {
+          "studies": [
+            {
+              "protocolSection": {
+                "identificationModule": {
+                  "nctId": "NCT08000001",
+                  "briefTitle": "First Study"
+                },
+                "descriptionModule": {
+                  "briefSummary": "AB-9 is a REST inhibitor."
+                },
+                "armsInterventionsModule": {
+                  "interventions": [
+                    {
+                      "type": "DRUG",
+                      "name": "Forest extract"
+                    },
+                    {
+                      "type": "DRUG",
+                      "name": "REST"
+                    },
+                    {
+                      "type": "DRUG",
+                      "name": "REST wild type"
+                    },
+                    {
+                      "type": "DRUG",
+                      "name": "REST HDM tablet"
+                    },
+                    {
+                      "type": "DRUG",
+                      "name": "REST + PQ-4 inhibitor"
+                    },
+                    {
+                      "type": "DRUG",
+                      "name": "Rest tablets"
+                    },
+                    {
+                      "type": "DRUG",
+                      "name": "REST peptide vaccine placebo"
+                    },
+                    {
+                      "type": "BIOLOGICAL",
+                      "name": "REST peptide vaccine"
+                    },
+                    {
+                      "type": "DRUG",
+                      "name": "AB-9"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "protocolSection": {
+                "identificationModule": {
+                  "nctId": "NCT08000002",
+                  "briefTitle": "Second Study"
+                },
+                "armsInterventionsModule": {
+                  "interventions": [
+                    {
+                      "type": "DRUG",
+                      "name": "Forest extract"
+                    },
+                    {
+                      "type": "DRUG",
+                      "name": "REST"
+                    },
+                    {
+                      "type": "DRUG",
+                      "name": "REST wild type"
+                    },
+                    {
+                      "type": "DRUG",
+                      "name": "REST HDM tablet"
+                    },
+                    {
+                      "type": "DRUG",
+                      "name": "REST + PQ-4 inhibitor"
+                    },
+                    {
+                      "type": "DRUG",
+                      "name": "Rest tablets"
+                    },
+                    {
+                      "type": "DRUG",
+                      "name": "REST peptide vaccine placebo"
+                    },
+                    {
+                      "type": "BIOLOGICAL",
+                      "name": "anti-REST CAR-T"
+                    }
+                  ]
+                }
+              }
+            }
+          ],
+          "totalCount": 2
+        }
+      }
+    }
+  ]
+}

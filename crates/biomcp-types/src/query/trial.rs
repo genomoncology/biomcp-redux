@@ -277,6 +277,11 @@ registry each time; --next-page goes deeper and keeps pages consistent."]
         matched trials, read over every page; names counted as registered, never merged."]
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     site_count: bool,
+    #[doc = "Drugs of the matched trials, each once, instead of the trials.\nClinicalTrials.gov only: \
+        read over every page; drugs tied to the target by trial words or name first, \
+        then by trial count. Put the target in intervention, sent as typed. --next-page pages; no --limit."]
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    drugs: bool,
     #[doc = "Posted results.\nClinicalTrials.gov only: require posted source results. Each row carries has_results."]
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     has_results: bool,
@@ -491,6 +496,10 @@ impl TrialSearch {
     /// Facility counts across every page instead of rows.
     pub fn site_count(&self) -> bool {
         self.0.site_count
+    }
+    /// The drugs of the matched trials across every page instead of rows.
+    pub fn drugs(&self) -> bool {
+        self.0.drugs
     }
     /// Project arms for this registered intervention name or alias.
     pub fn arms_for(&self) -> Option<&Text> {

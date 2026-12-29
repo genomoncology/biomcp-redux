@@ -20,7 +20,8 @@ pub(super) fn expand<'a>(
     deadline: &mut biomcp_fetch::Deadline<'a>,
 ) -> Expanded {
     // An exact-term search, a page token's continuation and a disabled registry send the
-    // terms as typed; every other request takes the resolver's terms below.
+    // terms as typed; every other request takes the resolver's terms below. A drug list asks
+    // for a target such as MET, which is not a drug's name.
     let typed = search_names::typed_search(query.clone());
     let mut expanded = Expanded {
         query: typed.clone(),
@@ -29,6 +30,7 @@ pub(super) fn expand<'a>(
         failed: false,
     };
     if query.exact_term()
+        || query.drugs()
         || query.next_page().is_some()
         || cx.fetch.disabled(query.source().source())
     {

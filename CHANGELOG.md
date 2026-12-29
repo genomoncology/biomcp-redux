@@ -2,6 +2,8 @@
 
 ## 1.1.0
 
+- **One call lists the drugs in the trials of a target.** `search trial --intervention KRAS --drugs` reads every matched trial on ClinicalTrials.gov and lists each drug once, with its other names, its number of trials and a link to one of them. When a trial says directly that the drug acts on the target, such as "KRAS G12C inhibitor", its words stand in the row, and those drugs come first. Drugs whose own name says it, such as "KRAS peptide vaccine", follow. Words about the patients' mutation or earlier treatment are left out. A long list comes in pages of at most 18,000 characters that say first how to go on. BioMCP doesn't decide which drug acts on the target.
+
 ## 1.0.3 (2026-12-26)
 
 This release fixes gene names that opened another gene, searches that listed or counted the wrong records, and drug searches that ran out of time. It answers both faults in issue 299. It removes no command, option or JSON field.

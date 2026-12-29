@@ -1,0 +1,145 @@
+{
+  "method": "GET",
+  "source": "ctgov",
+  "url": "https://clinicaltrials.gov/api/v2/studies?countTotal=true&fields=NCTId%2CBriefTitle%2COfficialTitle%2CBriefSummary%2CInterventionType%2CInterventionName%2CInterventionOtherName%2CInterventionDescription%2CArmGroupType%2CArmGroupInterventionName&pageSize=1000&query.intr=%28ALK%29",
+  "exchanges": [
+    {
+      "fetched": 1798500000,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 0,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {
+          "studies": [
+            {
+              "protocolSection": {
+                "identificationModule": {
+                  "nctId": "NCT06000001",
+                  "briefTitle": "BC-2 Versus Docetaxel in Participants Who Progressed on Prior ALK Tyrosine Kinase Inhibitors (BC-2-007)"
+                },
+                "armsInterventionsModule": {
+                  "interventions": [
+                    {
+                      "type": "DRUG",
+                      "name": "BC-2"
+                    },
+                    {
+                      "type": "DRUG",
+                      "name": "Docetaxel"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "protocolSection": {
+                "identificationModule": {
+                  "nctId": "NCT06000002",
+                  "briefTitle": "Study of DE-3 in ALK Inhibitor-Naïve Lung Cancer"
+                },
+                "armsInterventionsModule": {
+                  "interventions": [
+                    {
+                      "type": "DRUG",
+                      "name": "DE-3",
+                      "description": "DE-3 in ALK Inhibitor Naïve patients"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "protocolSection": {
+                "identificationModule": {
+                  "nctId": "NCT06000003",
+                  "briefTitle": "FG-4, an ALK Inhibitor-treated Group Study"
+                },
+                "armsInterventionsModule": {
+                  "interventions": [
+                    {
+                      "type": "DRUG",
+                      "name": "FG-4",
+                      "description": "ALK inhibitor-treated patients take FG-4."
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "protocolSection": {
+                "identificationModule": {
+                  "nctId": "NCT06000004",
+                  "briefTitle": "A Study of HI-5"
+                },
+                "armsInterventionsModule": {
+                  "interventions": [
+                    {
+                      "type": "DRUG",
+                      "name": "HI-5",
+                      "description": "HI-5 is an oral, next-generation, highly selective ALK/ROS1 dual inhibitor."
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "protocolSection": {
+                "identificationModule": {
+                  "nctId": "NCT06000005",
+                  "briefTitle": "A Study of JK-6"
+                },
+                "armsInterventionsModule": {
+                  "interventions": [
+                    {
+                      "type": "DRUG",
+                      "name": "JK-6",
+                      "description": "ALK-5 inhibitor"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "protocolSection": {
+                "identificationModule": {
+                  "nctId": "NCT06000006",
+                  "briefTitle": "A Study of LM-7"
+                },
+                "armsInterventionsModule": {
+                  "interventions": [
+                    {
+                      "type": "DRUG",
+                      "name": "LM-7",
+                      "description": "LM-7 inhibits ALK signaling."
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "protocolSection": {
+                "identificationModule": {
+                  "nctId": "NCT06000007",
+                  "briefTitle": "A Study of NO-8"
+                },
+                "armsInterventionsModule": {
+                  "interventions": [
+                    {
+                      "type": "BIOLOGICAL",
+                      "name": "NO-8",
+                      "description": "A bispecific antibody targeting EGFR and ALK"
+                    }
+                  ]
+                }
+              }
+            }
+          ],
+          "totalCount": 7,
+          "nextPageToken": "page-2"
+        }
+      }
+    }
+  ]
+}

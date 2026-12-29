@@ -269,8 +269,12 @@ mod search_query;
 pub use search_query::{name_fits, search_query, text_search_notice};
 mod sponsor_names;
 pub use sponsor_names::sponsor_notice;
+mod every_page;
 mod site_count;
 pub use site_count::{SiteCounts, site_count};
+mod drug_words;
+mod drugs;
+pub use drugs::{Drugs, drugs};
 mod skip;
 
 /// Complete source policy and command declaration.

@@ -1,0 +1,62 @@
+{
+  "method": "GET",
+  "source": "ctgov",
+  "url": "https://clinicaltrials.gov/api/v2/studies?countTotal=true&fields=NCTId%2CBriefTitle%2COfficialTitle%2CBriefSummary%2CInterventionType%2CInterventionName%2CInterventionOtherName%2CInterventionDescription%2CArmGroupType%2CArmGroupInterventionName&pageSize=1000&query.intr=%28MET%29",
+  "exchanges": [
+    {
+      "fetched": 1798500000,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 0,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {
+          "studies": [
+            {
+              "protocolSection": {
+                "identificationModule": {
+                  "nctId": "NCT03000001",
+                  "briefTitle": "Metformin (MET) and Other Drugs"
+                },
+                "armsInterventionsModule": {
+                  "interventions": [
+                    {
+                      "type": "DRUG",
+                      "name": "Metformin",
+                      "description": "Metformin (MET) 500 mg twice daily",
+                      "otherNames": [
+                        "MET"
+                      ]
+                    },
+                    {
+                      "type": "BIOLOGICAL",
+                      "name": "MET-4",
+                      "description": "Microbial Ecosystem Therapeutics (MET) is a new approach"
+                    },
+                    {
+                      "type": "DRUG",
+                      "name": "OP-8",
+                      "description": "Stopped once criteria are met. Antibody levels are measured."
+                    },
+                    {
+                      "type": "BIOLOGICAL",
+                      "name": "WX-7",
+                      "description": "An antibody that stops the binding of HGF/SF to its receptor MET"
+                    },
+                    {
+                      "type": "DRUG",
+                      "name": "QR-6",
+                      "description": "Oral specific c-Met inhibitor"
+                    }
+                  ]
+                }
+              }
+            }
+          ],
+          "totalCount": 1
+        }
+      }
+    }
+  ]
+}

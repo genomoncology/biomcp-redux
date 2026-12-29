@@ -1,0 +1,22 @@
+feature: trial-search
+story: The typed trial tool lists the drugs of a target's trials, and the call that the first page offers returns the second.
+live_check: retained replay; no source requests
+replay: trial/drugs
+config: {mcp_tool_mode: typed, mcp_typed_output_schema: true}
+steps:
+  - mcp_call: {name: trial, arguments: {action: search, search: {intervention: EGFR, drugs: true}}}
+    expect:
+      /status: complete
+      /result/drugs/page: 'page 1 of 3, 109 of 250 drugs; next call: the same with next_page 109-44c9b087'
+      /next/0:
+        equals: {name: trial, arguments: {action: search, search: {intervention: [EGFR], next_page: 109-44c9b087, drugs: true}}, kind: page}
+  - mcp_call: {name: trial, arguments: {action: search, search: {intervention: [EGFR], next_page: 109-44c9b087, drugs: true}}}
+    expect:
+      /result/drugs/items/0/name: Example compound number 109
+  - mcp_call: {name: trial, arguments: {action: search, search: {source: nci, intervention: KRAS, drugs: true}}}
+    is_error: true
+    expect:
+      /next/0/name: trial
+      /next/0/kind: configure
+      /next/0/arguments:
+        equals: {action: search, search: {intervention: [KRAS], drugs: true}}

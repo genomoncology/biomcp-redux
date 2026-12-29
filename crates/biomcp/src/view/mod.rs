@@ -106,8 +106,13 @@ fn write(value: &Value, form: Form) -> io::Result<Vec<u8>> {
     Ok(out.into_bytes())
 }
 /// Put first which disease a name opened, and why. The reply states it on the source that settled
-/// it, after a result that can run to pages (1665).
+/// it, after a result that can run to pages (1665). A page of a trial search's drugs says first
+/// how much is left to read.
 fn opened(reply: &Value, form: Form, out: &mut String) {
+    if let Some(page) = reply.pointer("/result/drugs/page") {
+        out.push_str(&form.block(&plain(page)));
+        out.push_str("\n\n");
+    }
     let notices = reply
         .pointer("/sources/0/notices")
         .and_then(Value::as_array)
