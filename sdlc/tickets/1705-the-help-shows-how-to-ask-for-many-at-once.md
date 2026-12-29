@@ -30,10 +30,13 @@ The tool descriptions, the help and the skill say, each in the place where an ag
 - Articles for several drugs in one search: `(NAME[ti] OR NAME[ti]) AND TARGET`, `source` pubmed, `fields` pmid and header.title.
 - Approvals for several applications in one `get`.
 - The rest of a long reply: send the call in `next`.
+- The largest `limit` where it isn't 100: trials take 100 rows; articles, FDA labels and companion tests 50. A smaller model asked each of the three for 100 and was refused.
+- For lists, ask for the fewest `fields`: some apps cut a reply over about 20,000 characters in the middle (1687).
 
 Short: the tool descriptions don't grow by more than 5 percent together. What it replaces goes.
 
 ## Proof
 
 - Each line is a call that a case sends as it stands.
+- A smaller model is asked too, not only a strong one.
 - The KRAS, KIT and MET question without any hint in the prompt, three runs each, before and after: calls, drugs named, wrong cells. A change of the help that doesn't lower the calls is taken back.

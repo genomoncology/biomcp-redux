@@ -35,6 +35,7 @@ An outside reading of the first design, with NCI's files and interface, made it 
 - **Asked live, with a saved copy** by version, like other live sources. Packing it (46 MB zipped, 756 MB open) comes only if the live way proves too slow or too often down: on the same day five searches in a row answered 504. Measure over three days first.
 - **Names for the trial search:** the lookup in `trial/drug_names.rs` returns at the first source that answers (`drug/search_names.rs`), so a name that only NCI has is lost if NCI is just added at the end. The names of NCI join those found before. NCI has the code name of four of five drugs below; for icotrokinra PubChem has all three.
 - **Other names that trials state** are used only if a second source or a second trial says the same: NCT07492342 calls sintilimab another name of fulzerasib.
+- **The list of a target's drugs is short enough to arrive whole:** at most 18,000 characters a page, for the reason in 1687.
 - **When NCI doesn't answer,** the reply is `partial` and says so. Never a shorter list without a word.
 - **What it can't do is said in the reply:** many drugs are known only from their trials. The next call is the trial search for the target.
 
