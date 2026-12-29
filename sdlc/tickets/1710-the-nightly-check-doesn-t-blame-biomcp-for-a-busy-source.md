@@ -1,12 +1,13 @@
 # 1710 — The nightly check doesn't blame BioMCP for a busy source
 
-Status: OPEN.
+Status: COMPLETE.
+Landed: f3dac54da2ba03bc1b400755c4a96b6ec793f2e4
 
 Milestone: 1.0.4
 
 ## Outcome
 
-The nightly check of the same question asked several ways leaves a group open when a source refused or failed on a way that the group lists as refused. It says "disagree" only about BioMCP.
+The nightly check of the same question asked several ways doesn't fail a group when a source refused or failed on a way that the group lists as refused. It says "disagree" only about BioMCP.
 
 ## Why
 
@@ -18,5 +19,6 @@ In `judge` (`scripts/same_question_compare.py`) a way listed as refused may be u
 
 ## Proof
 
-- The reply of that night leaves the group unsettled and not failed. Red before.
-- A way listed as refused that answers with records still fails the group, also when another source of that reply failed.
+- The reply of that night doesn't fail its group; the other two ways agree on 48. Red before.
+- That night's whole log, judged again: 0 of 399 groups fail.
+- A way listed as refused that answers with records still fails the group, also as a partial reply beside a failed source. Only a reply that failed as a whole is excused (a point of the outside look).
