@@ -50,6 +50,9 @@ One line for each thing that is real but can wait, with what would bring it back
 Each was replayed. The table of 1703 says which matter most.
 
 - One owner for all forms of a drug's name, instead of `search_names` and `with_aliases`. After 1.1. The shape: it decides which drug was asked for (one, several possible, none, not finished), and each source says which forms it takes. A form that also names another drug is not used. Steps that land alone: 1) the decision, compared with all recorded cases before anything uses it; 2) interactions and WHO's list; 3) the Purple Book, companion tests and FDA's small lists; 4) FDA products, labels, WHO's prequalified list, EMA; 5) `drug get` and the other drug searches; 6) trials, articles, side effects and pharmacogenes. Each step deletes what it replaces.
+- A drug's code name that is also a gene: `vusolimogene oderparepvec` is searched as `RP1` too, 1,554 articles where PubMed has 11, most about a gene of an eye disease. Trials and side-effect reports use the name as well. First of these to mend.
+- Code names at the exact-name lists: `MK-3475` and `STI571` find no companion test and no safety signal.
+- `Truvada` finds none of WHO's 13 products, because the list has only its two ingredients.
 - Greek letters in gene and disease names: `TNF-α`, `IFN-γ`, `β-thalassemia` (gene/name_rule.rs near 600).
 - Variants in papers and cell lines: `p.Val600Glu` finds 56 papers where `V600E` finds 9,132; `V600E` as a cell line's mutation finds 0 of 1,278.
 - Variants written as `BRAF:V600E`, `BRAF-V600E`, `CFTR ΔF508`, `chr7:140753336A>T` (variant_shorthand.rs near 12).
