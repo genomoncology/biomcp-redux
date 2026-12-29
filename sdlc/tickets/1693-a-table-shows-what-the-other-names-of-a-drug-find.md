@@ -53,3 +53,12 @@ One trial that only the registry finds, NCT06686394 for trastuzumab deruxtecan, 
 - The numbers above come out again, apart from trials that the registry has added since.
 - The 30 extra trials of trastuzumab deruxtecan read one by one: how many test it, how many only mention it. If many only mention it, a second ticket says how the reply tells them apart.
 - Zoldonrasib and calderasib before and after 1684, which gives them their other names.
+
+## Where this stands
+
+Built with 1703 as one script, `scripts/name_table.py`; the first table is `sdlc/records/2026-12-28-names-found-1-0-3.md`. `table RUN --trials` lists every extra trial with the drug's part in it.
+
+- All numbers above came out again on December 28, 2026.
+- The 30 extra trials of trastuzumab deruxtecan, read one by one: 12 give it to their patients, 10 only observe patients, 8 only mention it.
+- Articles were compared for 39 drugs: we find more for 23, the same for 11, fewer for 5. More isn't always better: `vusolimogene oderparepvec` brings articles about the gene RP1. Variants were compared for 7 at ClinVar: the same for 1, fewer for 3, none for 3 (1698).
+- Not done: zoldonrasib and calderasib after 1684, and the totals in the release notes.
