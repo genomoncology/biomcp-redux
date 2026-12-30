@@ -33,19 +33,6 @@ Whoever asks for one substance and gets another one's record is told so at the t
 - The names above as cases, red before.
 - The 1,162 ingredient names compared as in 1719: only pairs of this kind change, and each is read by eye.
 
-## Two more of the same kind, in one ticket
+## After this one
 
-Taken in on December 30, 2026 from 1721 and 1723: the same files, the same data and the same comparison of names.
-
-**A route (was 1721).** A pair of drugs names another form of the same drug if DDInter lists a stronger interaction for it. Routes were left out: "(topical)", "(ophthalmic)", "(nasal)", "(otic)". In 1,841 pairs a route's record lists more than the plain one, 50 of them Major.
-
-- Read the 50 first, by eye, and write down which of them a clinician would want to see. If they are noise from DDInter's filing, leave routes as they are and keep that table here.
-- If they matter: the same rule and place as in 1719, for Major only.
-
-**Isotopes, live vaccines, bowel preparations (was 1723).**
-
-- `get drug lumefantrine interactions --partner Moviprep` offers `polyethylene glycol (3350)`, Moderate, `complete`. The record "(3350 with electrolytes)" lists Major and isn't named. A product with PEG 3350 and any electrolytes offers the electrolytes record, or both.
-- `get drug clozapine interactions --partner "sodium phosphate, monobasic"` is `partial` because the radioactive "(p32)" record lists the pair as Major; 144 partners are affected. Inactivated typhoid vaccine shows the live vaccine's Major the same way. Isotopes, and live against inactivated vaccines, are named apart, without a level, as a different substance is. Decide it by the words in DDInter's own 190 families, read once by hand, not by a general guess.
-- GaviLyte-G and GaviLyte-C open what GaviLyte-N opens.
-
-Proof for both: the pair comparison of 1722 again, in which only the families named here change; the 50 route pairs both ways; 2,000 other pairs byte for byte as before.
+Two more rules on the same data follow as tickets of their own once this has landed: a stronger interaction listed only for one route, and isotopes, live vaccines and bowel preparations.
