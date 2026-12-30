@@ -1,0 +1,18 @@
+{
+  "method": "GET",
+  "source": "pubmed",
+  "url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%28%22HRS-7058%22%5BTitle%2FAbstract%5D%20OR%20%22HRS7058%22%5BTitle%2FAbstract%5D%29&sort=relevance&retmax=9999&retmode=json&tool=biomcp",
+  "exchanges": [
+    {
+      "fetched": 1798649232,
+      "status": 200,
+      "content_type": "application/json; charset=UTF-8",
+      "delay_ms": 103,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"header":{"type":"esearch","version":"0.3"},"esearchresult":{"count":"0","retmax":"0","retstart":"0","idlist":[],"translationset":[],"querytranslation":"(\"HRS-7058\"[Title/Abstract] OR \"HRS7058\"[Title/Abstract])","warninglist":{"phrasesignored":[],"quotedphrasesnotfound":["\"HRS-7058\"[Title/Abstract]","\"HRS7058\"[Title/Abstract]"],"outputmessages":["No items found."]}}}
+      }
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "method": "GET",
+  "source": "europepmc",
+  "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=%28%22HMPL-A830%22%29&format=json&resultType=lite&pageSize=100",
+  "exchanges": [
+    {
+      "fetched": 1798649238,
+      "status": 200,
+      "content_type": "application/json;charset=UTF-8",
+      "delay_ms": 404,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"version":"6.9","hitCount":1,"request":{"queryString":"(\"HMPL-A830\")","resultType":"lite","cursorMark":"*","pageSize":100,"sort":"","synonym":false},"resultList":{"result":[{"id":"42999985","source":"MED","pmid":"42999985","pmcid":"PMC13821161","fullTextIdList":{"fullTextId":["PMC13821161"]},"doi":"10.1158/2159-8290.cd-26-1628","title":"The Transformation of Oncology Drug Development in China: Toward a New Phase of Innovation.","authorString":"Chen Y, Liu D, Song Y, Luo Y, Shi C, Zeng H, Peng H, Xie Y, Cao C, Yuan Y, Liang K, Peng Z, Zhang X, Lu Z, Gong J, Li J, Yang Z, Shen L.","journalTitle":"Cancer Discov","issue":"12","journalVolume":"16","pubYear":"2026","journalIssn":"2159-8274; 2159-8290; ","pageInfo":"2479-2493","pubType":"review-article; review; journal article","isOpenAccess":"Y","inEPMC":"Y","inPMC":"Y","citedByCount":0,"hasReferences":"Y","hasTextMinedTerms":"Y","hasDbCrossReferences":"N","hasPDF":"Y","hasBook":"N","hasSuppl":"Y","hasLabsLinks":"Y","hasTMAccessionNumbers":"N","firstPublicationDate":"2026-12-01","firstIndexDate":"2026-11-10"}]}}
+      }
+    }
+  ]
+}

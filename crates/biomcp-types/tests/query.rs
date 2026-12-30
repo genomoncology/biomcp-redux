@@ -230,6 +230,51 @@ fn strict_pubmed_preserves_boolean_phrases_parens_fields_and_skips_connectors() 
 }
 
 #[test]
+fn pubmed_field_tag_detection_distinguishes_tags_from_non_tag_brackets() {
+    use biomcp_types::ArticleSearch;
+    for tagged in [
+        json!({"text": "\"HRS-7058\"[Title/Abstract]"}),
+        json!({"text": "KRAS[tiab]"}),
+        json!({"text": "KRAS[tiab] zzzz"}),
+        json!({"text": "HRS-7058[bogusfield]"}),
+        json!({"text": "(KRAS OR BRAF)[tiab]"}),
+        json!({"text": "cancer[MeSH Terms]"}),
+        json!({"text": "cancer[MeSH:noexp]"}),
+        json!({"text": "bicyclo[2.2.1]heptane KRAS[tiab]"}),
+        json!({"text": "[18F]FDG[tiab]"}),
+        json!({"drug": "HRS-7058[tiab]"}),
+    ] {
+        let query: ArticleSearch = serde_json::from_value(tagged.clone()).unwrap();
+        assert!(
+            query.has_pubmed_field_tag(),
+            "expected PubMed field tag: {tagged}"
+        );
+    }
+    for untagged in [
+        json!({"text": "HRS-7058"}),
+        json!({"text": "\"HRS-7058\""}),
+        json!({"text": "GFH276 RAS"}),
+        json!({"text": "[18F]FDG"}),
+        json!({"text": "PET [18F]FDG"}),
+        json!({"text": "[177Lu]Lu-PSMA-617"}),
+        json!({"text": "2-[18F]FDG"}),
+        json!({"text": "bicyclo[2.2.1]heptane"}),
+        json!({"text": "\"KRAS[tiab]\""}),
+        json!({"text": "\"[18F]FDG\""}),
+        json!({"text": "CD8[+]"}),
+        json!({"text": "foo[]"}),
+        json!({"text": "foo[bar"}),
+        json!({"text": "foo[123]"}),
+    ] {
+        let query: ArticleSearch = serde_json::from_value(untagged.clone()).unwrap();
+        assert!(
+            !query.has_pubmed_field_tag(),
+            "expected non-tag text: {untagged}"
+        );
+    }
+}
+
+#[test]
 fn hyphenated_name_plus_number_detection_excludes_dates_and_adjectives() {
     use biomcp_types::{dehyphenated_name_number, is_hyphenated_name_number};
     for positive in [

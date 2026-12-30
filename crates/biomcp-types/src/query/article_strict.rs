@@ -232,6 +232,52 @@ fn read_quoted(input: &str, pos: &mut usize) -> Option<(String, bool)> {
     }
 }
 
+/// Whether `input` carries an unquoted PubMed `[field]` tag such as `KRAS[tiab]`,
+/// `"HRS-7058"[Title/Abstract]`, or `HRS-7058[bogusfield]`.
+///
+/// Non-tag brackets — such as radiotracer prefixes (`[18F]FDG`, `[177Lu]Lu-PSMA-617`),
+/// chemical ring descriptors (`bicyclo[2.2.1]heptane`), or brackets inside quotes —
+/// return `false`.
+pub(super) fn has_pubmed_field_tag(input: &str) -> bool {
+    let mut pos = 0;
+    let mut prev: Option<char> = None;
+    while let Some(ch) = input.get(pos..).and_then(|rest| rest.chars().next()) {
+        if ch == '"' {
+            pos += 1;
+            let Some(end) = input.get(pos..).and_then(|rest| rest.find('"')) else {
+                return false;
+            };
+            pos += end + 1;
+            prev = Some('"');
+            continue;
+        }
+        if ch == '[' && prev.is_some_and(|c| c.is_alphanumeric() || matches!(c, '"' | ')' | '*')) {
+            let mut probe = pos;
+            if let Some(tag) = read_bracket_tag(input, &mut probe) {
+                let inner = tag.trim_start_matches('[').trim_end_matches(']').trim();
+                let after = input.get(probe..).and_then(|rest| rest.chars().next());
+                if is_pubmed_field_tag_name(inner)
+                    && after.is_none_or(|c| c.is_whitespace() || matches!(c, ')' | ',' | ';'))
+                {
+                    return true;
+                }
+                pos = probe;
+                prev = Some(']');
+                continue;
+            }
+        }
+        pos += ch.len_utf8();
+        prev = Some(ch);
+    }
+    false
+}
+
+fn is_pubmed_field_tag_name(inner: &str) -> bool {
+    let mut chars = inner.chars();
+    chars.next().is_some_and(|c| c.is_ascii_alphabetic())
+        && chars.all(|c| c.is_ascii_alphabetic() || matches!(c, ' ' | '/' | ':' | '_' | '-'))
+}
+
 fn read_bracket_tag(input: &str, pos: &mut usize) -> Option<String> {
     if !input[*pos..].starts_with('[') {
         return None;

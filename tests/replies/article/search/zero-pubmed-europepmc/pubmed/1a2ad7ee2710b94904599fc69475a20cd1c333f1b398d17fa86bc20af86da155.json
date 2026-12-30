@@ -1,0 +1,18 @@
+{
+  "method": "GET",
+  "source": "pubmed",
+  "url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%5B18F%5DFDG%20zzzz&sort=relevance&retmax=9999&retmode=json&tool=biomcp",
+  "exchanges": [
+    {
+      "fetched": 1798673860,
+      "status": 200,
+      "content_type": "application/json; charset=UTF-8",
+      "delay_ms": 192,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"header":{"type":"esearch","version":"0.3"},"esearchresult":{"count":"0","retmax":"0","retstart":"0","idlist":[],"translationset":[{"from":"18F]FDG","to":"\"fluorodeoxyglucose f18\"[Supplementary Concept] OR \"fluorodeoxyglucose f18\"[All Fields] OR \"18f fdg\"[All Fields] OR \"fluorodeoxyglucose f18\"[MeSH Terms] OR (\"fluorodeoxyglucose\"[All Fields] AND \"f18\"[All Fields]) OR (\"18f\"[All Fields] AND \"fdg\"[All Fields])"}],"querytranslation":"(\"fluorodeoxyglucose f18\"[Supplementary Concept] OR \"fluorodeoxyglucose f18\"[All Fields] OR \"18f fdg\"[All Fields] OR \"fluorodeoxyglucose f18\"[MeSH Terms] OR (\"fluorodeoxyglucose\"[All Fields] AND \"f18\"[All Fields]) OR (\"18f\"[All Fields] AND \"fdg\"[All Fields])) AND \"zzzz\"[All Fields]","warninglist":{"phrasesignored":[],"quotedphrasesnotfound":[],"outputmessages":["[","No items found."]}}}
+      }
+    }
+  ]
+}

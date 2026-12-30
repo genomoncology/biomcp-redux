@@ -1,0 +1,18 @@
+{
+  "method": "GET",
+  "source": "europepmc",
+  "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=%22HRS-7058%22&format=json&resultType=lite&pageSize=100",
+  "exchanges": [
+    {
+      "fetched": 1798649239,
+      "status": 200,
+      "content_type": "application/json;charset=UTF-8",
+      "delay_ms": 433,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"version":"6.9","hitCount":2,"request":{"queryString":"\"HRS-7058\"","resultType":"lite","cursorMark":"*","pageSize":100,"sort":"","synonym":false},"resultList":{"result":[{"id":"42712971","source":"MED","pmid":"42712971","pmcid":"PMC13550835","fullTextIdList":{"fullTextId":["PMC13550835"]},"doi":"10.3389/fcell.2026.1948028","title":"RAS signaling and remodeling of the immune microenvironment in pancreatic ductal adenocarcinoma: implications of emerging RAS-targeted therapy.","authorString":"Meng D, Zhang C.","journalTitle":"Front Cell Dev Biol","journalVolume":"14","pubYear":"2026","journalIssn":"2296-634x","pageInfo":"1948028","pubType":"review-article; review; journal article","isOpenAccess":"Y","inEPMC":"Y","inPMC":"Y","citedByCount":0,"hasReferences":"Y","hasTextMinedTerms":"Y","hasDbCrossReferences":"N","hasPDF":"Y","hasBook":"N","hasSuppl":"N","hasLabsLinks":"N","hasTMAccessionNumbers":"Y","tmAccessionTypeList":{"accessionType":["nct"]},"firstPublicationDate":"2026-08-25","firstIndexDate":"2026-09-10"},{"id":"42453876","source":"MED","pmid":"42453876","pmcid":"PMC13364904","fullTextIdList":{"fullTextId":["PMC13364904"]},"doi":"10.3389/fonc.2026.1817943","title":"Therapeutic inhibition of RAS in non-small cell lung cancer.","authorString":"Nichols KB, Herzberg BO.","journalTitle":"Front Oncol","journalVolume":"16","pubYear":"2026","journalIssn":"2234-943x","pageInfo":"1817943","pubType":"review-article; review; journal article","isOpenAccess":"Y","inEPMC":"Y","inPMC":"Y","citedByCount":0,"hasReferences":"Y","hasTextMinedTerms":"Y","hasDbCrossReferences":"N","hasPDF":"Y","hasBook":"N","hasSuppl":"N","hasLabsLinks":"Y","hasTMAccessionNumbers":"Y","tmAccessionTypeList":{"accessionType":["nct","doi"]},"firstPublicationDate":"2026-06-30","firstIndexDate":"2026-07-16"}]}}
+      }
+    }
+  ]
+}

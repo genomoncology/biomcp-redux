@@ -1,0 +1,22 @@
+{
+  "method": "POST",
+  "source": "pubmed",
+  "url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi",
+  "post": {
+    "request_content_type": "application/x-www-form-urlencoded",
+    "request_body_sha256": "e9503d5bfd5db564409d716292193edabc8405ecf9b1e9e49b62e6de34ffc437"
+  },
+  "exchanges": [
+    {
+      "fetched": 1798649238,
+      "status": 200,
+      "content_type": "application/json; charset=UTF-8",
+      "delay_ms": 245,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"header":{"type":"esummary","version":"0.3"},"result":{"uids":["42999985"],"42999985":{"uid":"42999985","pubdate":"2026 Dec 1","epubdate":"","source":"Cancer Discov","authors":[{"name":"Chen Y","authtype":"Author","clusterid":""},{"name":"Liu D","authtype":"Author","clusterid":""},{"name":"Song Y","authtype":"Author","clusterid":""},{"name":"Luo Y","authtype":"Author","clusterid":""},{"name":"Shi C","authtype":"Author","clusterid":""},{"name":"Zeng H","authtype":"Author","clusterid":""},{"name":"Peng H","authtype":"Author","clusterid":""},{"name":"Xie Y","authtype":"Author","clusterid":""},{"name":"Cao C","authtype":"Author","clusterid":""},{"name":"Yuan Y","authtype":"Author","clusterid":""},{"name":"Liang K","authtype":"Author","clusterid":""},{"name":"Peng Z","authtype":"Author","clusterid":""},{"name":"Zhang X","authtype":"Author","clusterid":""},{"name":"Lu Z","authtype":"Author","clusterid":""},{"name":"Gong J","authtype":"Author","clusterid":""},{"name":"Li J","authtype":"Author","clusterid":""},{"name":"Yang Z","authtype":"Author","clusterid":""},{"name":"Shen L","authtype":"Author","clusterid":""}],"lastauthor":"Shen L","title":"The Transformation of Oncology Drug Development in China: Toward a New Phase of Innovation.","sorttitle":"transformation of oncology drug development in china toward a new phase of innovation","volume":"16","issue":"12","pages":"2479-2493","lang":["eng"],"nlmuniqueid":"101561693","issn":"2159-8274","essn":"2159-8290","pubtype":["Journal Article","Review"],"recordstatus":"PubMed - indexed for MEDLINE","pubstatus":"4","articleids":[{"idtype":"pubmed","idtypen":1,"value":"42999985"},{"idtype":"pmc","idtypen":8,"value":"PMC13821161"},{"idtype":"pmcid","idtypen":5,"value":"pmc-id: PMC13821161;"},{"idtype":"doi","idtypen":3,"value":"10.1158/2159-8290.CD-26-1628"},{"idtype":"pii","idtypen":4,"value":"789876"}],"history":[{"pubstatus":"received","date":"2026/07/30 00:00"},{"pubstatus":"revised","date":"2026/09/17 00:00"},{"pubstatus":"accepted","date":"2026/10/20 00:00"},{"pubstatus":"medline","date":"2026/12/01 05:31"},{"pubstatus":"pubmed","date":"2026/11/08 18:34"},{"pubstatus":"entrez","date":"2026/11/08 12:03"},{"pubstatus":"pmc-release","date":"2026/12/01 00:00"}],"references":[],"attributes":["Has Abstract"],"pmcrefcount":72,"fulljournalname":"Cancer discovery","elocationid":"doi: 10.1158/2159-8290.CD-26-1628","doctype":"citation","srccontriblist":[],"booktitle":"","medium":"","edition":"","publisherlocation":"","publishername":"","srcdate":"","reportnumber":"","availablefromurl":"","locationlabel":"","doccontriblist":[],"docdate":"","bookname":"","chapter":"","sortpubdate":"2026/12/01 00:00","sortfirstauthor":"Chen Y","vernaculartitle":""}}}
+      }
+    }
+  ]
+}

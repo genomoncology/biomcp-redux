@@ -135,7 +135,7 @@ pub(super) fn read<'a>(
         super::access::settle(store, id, &mut rows, (reads.open, reads.access), out)?;
     filter_stored_text(cx, store, id, &mut rows, out)?;
     super::access::mark_licenses(query, &mut rows, &answered);
-    finish(query, pool, rows, out);
+    finish(cx, query, pool, rows, out);
     sort_step(query, pool, store, out);
     for source in failed_lookups {
         super::access::failed(source, out);
@@ -273,7 +273,7 @@ fn withheld_sources(cx: &Ctx<'_>, pool: &Pool) -> Vec<biomcp_types::SourceOutcom
         })
         .collect()
 }
-fn finish(query: Cursor<'_>, pool: &Pool, rows: Vec<StoredItem>, out: &mut Outcome) {
+fn finish(cx: &Ctx<'_>, query: Cursor<'_>, pool: &Pool, rows: Vec<StoredItem>, out: &mut Outcome) {
     for source in rows.iter().filter_map(|r| r.outcome.as_ref()) {
         if let Some(original) = out.sources.iter_mut().find(|s| s.source == source.source) {
             status::retain_source_state(original, source);
@@ -328,7 +328,7 @@ fn finish(query: Cursor<'_>, pool: &Pool, rows: Vec<StoredItem>, out: &mut Outco
         if u64::from(query.offset().saturating_add(returned)) >= held {
             window_end(out);
         }
-        super::next::search(search, total, partial, out);
+        super::next::search(cx, search, total, partial, out);
     }
     if partial {
         let asked_failed = out.sources.iter().any(|s| {

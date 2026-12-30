@@ -1,0 +1,270 @@
+feature: article-search
+story: "An empty PubMed article search offers the same search at Europe PMC with one sentence explaining that Europe PMC also searches the full text of open articles, without doubling the hyphenated-code notice, skips the offer when the words carry PubMed field syntax while keeping it for non-tag brackets such as radiotracers, and leaves non-empty PubMed searches, Europe PMC searches, combined PubMed+Europe PMC searches, and disabled Europe PMC unchanged."
+live_check: "Replays replies recorded live on 2026-12-30 from PubMed, Europe PMC, MyChem, and openFDA."
+verified: "Recorded live on 2026-12-30 from PubMed and Europe PMC. HRS-7058 finds 0 at PubMed and 2 at Europe PMC (42712971, 42453876); HMPL-A830 finds 0 and 1 (42999985); quoted \"HRS-7058\" finds 0 and 2 (42712971, 42453876); GFH276 RAS finds 0 and 3 (42797434, 42453876, 42446070); --drug GFH276 --disease cancer --limit 3 finds 0 and 3 (42797434, 42446070, 42453876); PubMed-tagged \"HRS-7058\"[Title/Abstract], KRAS[tiab] zzzz, and HRS-7058[bogusfield] make no Europe PMC offer; radiotracer bracket queries [18F]FDG zzzz and [177Lu]Lu-PSMA-617 zzzz keep the offer; GFH276 finds 1 at PubMed (15102963) and stays unchanged."
+replay: article/search/zero-pubmed-europepmc
+config:
+  mcp_tool_mode: typed
+  mcp_typed_output_schema: true
+steps:
+  - run: [search, article, HRS-7058]
+    expect:
+      /status: complete
+      /page/total: 0
+      /page/returned: 0
+      /sources/0/source: pubmed
+      /sources/0/count: 0
+      /sources/0/notices:
+        count: 3
+        excludes:
+          kind: request-guidance
+          message: "PubMed found no matches; Europe PMC also searches the full text of open articles."
+      /sources/0/notices/2/kind: request-guidance
+      /next/0/kind: disambiguate
+      /next/0/args: [search, article, HRS-7058, --source, europepmc]
+  - follow: disambiguate
+    expect:
+      /status: complete
+      /page/total: 2
+      /sources/0/source: europepmc
+      /result/items/*/key/pmid:
+        includes_all_of: ["42712971", "42453876"]
+  - run: [search, article, HMPL-A830]
+    expect:
+      /status: complete
+      /page/total: 0
+      /page/returned: 0
+      /sources/0/source: pubmed
+      /sources/0/count: 0
+      /sources/0/notices:
+        count: 3
+        excludes:
+          kind: request-guidance
+          message: "PubMed found no matches; Europe PMC also searches the full text of open articles."
+      /sources/0/notices/2/kind: request-guidance
+      /next/0/kind: disambiguate
+      /next/0/args: [search, article, HMPL-A830, --source, europepmc]
+  - follow: disambiguate
+    expect:
+      /status: complete
+      /page/total: 1
+      /sources/0/source: europepmc
+      /result/items/0/key/pmid: "42999985"
+  - run: [search, article, '"HRS-7058"']
+    expect:
+      /status: complete
+      /page/total: 0
+      /page/returned: 0
+      /sources/0/source: pubmed
+      /sources/0/count: 0
+      /sources/0/notices:
+        includes:
+          kind: request-guidance
+          message: "PubMed found no matches; Europe PMC also searches the full text of open articles."
+      /next/0/kind: disambiguate
+      /next/0/args: [search, article, '"HRS-7058"[Title/Abstract]', --source, pubmed]
+      /next/1/kind: disambiguate
+      /next/1/args: [search, article, '"HRS-7058"', --source, europepmc]
+  - run: [search, article, '"HRS-7058"', --source, europepmc]
+    expect:
+      /status: complete
+      /page/total: 2
+      /sources/0/source: europepmc
+      /result/items/*/key/pmid:
+        includes_all_of: ["42712971", "42453876"]
+  - run: [search, article, "GFH276 RAS"]
+    expect:
+      /status: complete
+      /page/total: 0
+      /page/returned: 0
+      /sources/0/source: pubmed
+      /sources/0/count: 0
+      /sources/0/notices:
+        includes:
+          kind: request-guidance
+          message: "PubMed found no matches; Europe PMC also searches the full text of open articles."
+      /next/0/kind: disambiguate
+      /next/0/args: [search, article, "GFH276 RAS", --source, europepmc]
+  - follow: disambiguate
+    expect:
+      /status: complete
+      /page/total: 3
+      /sources/0/source: europepmc
+      /result/items/*/key/pmid:
+        includes_all_of: ["42797434", "42453876", "42446070"]
+  - run: [search, article, --drug, GFH276, --disease, cancer, --limit, "3"]
+    expect:
+      /status: complete
+      /page/total: 0
+      /page/returned: 0
+      /sources/0/source: pubmed
+      /sources/0/count: 0
+      /sources/0/notices:
+        includes:
+          kind: request-guidance
+          message: "PubMed found no matches; Europe PMC also searches the full text of open articles."
+      /next/0/kind: disambiguate
+      /next/0/args: [search, article, --disease, cancer, --drug, GFH276, --limit, "3", --source, europepmc]
+  - follow: disambiguate
+    expect:
+      /status: complete
+      /page/total: 3
+      /sources/0/source: europepmc
+      /result/items/*/key/pmid:
+        includes_all_of: ["42797434", "42446070", "42453876"]
+  - mcp_call:
+      name: article
+      arguments:
+        action: search
+        search: {query: HRS-7058}
+    expect:
+      /status: complete
+      /page/total: 0
+      /sources/0/notices:
+        count: 3
+      /sources/0/notices/2/kind: request-guidance
+      /next/0:
+        equals:
+          kind: disambiguate
+          name: article
+          arguments:
+            action: search
+            search: {query: HRS-7058, source: [europepmc]}
+  - follow: disambiguate
+    expect:
+      /status: complete
+      /page/total: 2
+      /sources/0/source: europepmc
+      /result/items/*/key/pmid:
+        includes_all_of: ["42712971", "42453876"]
+  - mcp_call:
+      name: article
+      arguments:
+        action: search
+        search: {query: "GFH276 RAS"}
+    expect:
+      /status: complete
+      /page/total: 0
+      /sources/0/notices:
+        includes:
+          kind: request-guidance
+          message: "PubMed found no matches; Europe PMC also searches the full text of open articles."
+      /next/0:
+        equals:
+          kind: disambiguate
+          name: article
+          arguments:
+            action: search
+            search: {query: "GFH276 RAS", source: [europepmc]}
+  - follow: disambiguate
+    expect:
+      /status: complete
+      /page/total: 3
+      /sources/0/source: europepmc
+      /result/items/*/key/pmid:
+        includes_all_of: ["42797434", "42453876", "42446070"]
+  - run: [search, article, '"HRS-7058"[Title/Abstract]']
+    expect:
+      /status: complete
+      /page/total: 0
+      /sources/0/source: pubmed
+      /sources/0/state: ok
+      /sources/0/count: 0
+      /sources/0/notices/*/kind:
+        excludes: request-guidance
+      /next/*/args:
+        excludes: [search, article, '"HRS-7058"[Title/Abstract]', --source, europepmc]
+  - run: [search, article, "KRAS[tiab] zzzz"]
+    expect:
+      /status: complete
+      /page/total: 0
+      /sources/0/source: pubmed
+      /sources/0/state: ok
+      /sources/0/count: 0
+      /sources/0/notices/*/kind:
+        excludes: request-guidance
+      /next/*/args:
+        excludes: [search, article, "KRAS[tiab] zzzz", --source, europepmc]
+  - run: [search, article, "HRS-7058[bogusfield]"]
+    expect:
+      /status: complete
+      /page/total: 0
+      /sources/0/source: pubmed
+      /sources/0/state: ok
+      /sources/0/count: 0
+      /sources/0/notices/*/kind:
+        excludes: request-guidance
+      /next/*/args:
+        excludes: [search, article, "HRS-7058[bogusfield]", --source, europepmc]
+  - run: [search, article, "[18F]FDG zzzz"]
+    expect:
+      /status: complete
+      /page/total: 0
+      /sources/0/source: pubmed
+      /sources/0/state: ok
+      /sources/0/count: 0
+      /sources/0/notices:
+        includes:
+          kind: request-guidance
+          message: "PubMed found no matches; Europe PMC also searches the full text of open articles."
+      /next/*/args:
+        includes: [search, article, "[18F]FDG zzzz", --source, europepmc]
+  - run: [search, article, "[177Lu]Lu-PSMA-617 zzzz"]
+    expect:
+      /status: complete
+      /page/total: 0
+      /sources/0/source: pubmed
+      /sources/0/state: ok
+      /sources/0/count: 0
+      /sources/0/notices:
+        excludes:
+          kind: request-guidance
+          message: "PubMed found no matches; Europe PMC also searches the full text of open articles."
+      /sources/0/notices/*/kind:
+        includes: request-guidance
+      /next/0/kind: disambiguate
+      /next/0/args: [search, article, "[177Lu]Lu-PSMA-617 zzzz", --source, europepmc]
+  - run: [search, article, GFH276]
+    expect:
+      /status: complete
+      /page/total: 1
+      /sources/0/source: pubmed
+      /sources/0: {omits: [notices]}
+      /result/items/0/key/pmid: "15102963"
+      /next/*/args:
+        excludes: [search, article, GFH276, --source, europepmc]
+  - run: [search, article, GFH999999, --source, europepmc]
+    expect:
+      /status: complete
+      /page/total: 0
+      /sources/0/source: europepmc
+      /sources/0/state: ok
+      /sources/0/count: 0
+      /sources/0: {omits: [notices]}
+      /next/*/kind:
+        excludes: disambiguate
+  - run: [search, article, GFH999999, --source, "pubmed,europepmc"]
+    expect:
+      /status: complete
+      /page/total: 0
+      /sources/0/source: pubmed
+      /sources/0/state: ok
+      /sources/0/count: 0
+      /sources/1/source: europepmc
+      /sources/1/state: ok
+      /sources/1/count: 0
+      /sources/0/notices/*/kind:
+        excludes: request-guidance
+      /next/*/args:
+        excludes: [search, article, GFH999999, --source, europepmc]
+  - run: [search, article, "GFH276 RAS", --disable-sources, europepmc]
+    expect:
+      /status: complete
+      /page/total: 0
+      /sources/0/source: pubmed
+      /sources/0/state: ok
+      /sources/0/count: 0
+      /sources/0/notices/*/kind:
+        excludes: request-guidance
+      /next/*/args:
+        excludes: [--disable-sources, europepmc, search, article, "GFH276 RAS", --source, europepmc]

@@ -1,0 +1,18 @@
+{
+  "method": "GET",
+  "source": "europepmc",
+  "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=GFH276%20cancer&format=json&resultType=lite&pageSize=100",
+  "exchanges": [
+    {
+      "fetched": 1798649246,
+      "status": 200,
+      "content_type": "application/json;charset=UTF-8",
+      "delay_ms": 414,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"version":"6.9","hitCount":3,"request":{"queryString":"GFH276 cancer","resultType":"lite","cursorMark":"*","pageSize":100,"sort":"","synonym":false},"resultList":{"result":[{"id":"42797434","source":"MED","pmid":"42797434","pmcid":"PMC13610670","fullTextIdList":{"fullTextId":["PMC13610670"]},"doi":"10.3390/ph19091388","title":"Monovalent Nondegrading Molecular Glues: An Updated Overview of Emerging Mechanisms and Therapeutic Development.","authorString":"Li L, Li J, Yang L, Zhou J, Ma Y.","journalTitle":"Pharmaceuticals (Basel)","issue":"9","journalVolume":"19","pubYear":"2026","journalIssn":"1424-8247","pageInfo":"1388","pubType":"review-article; review; journal article","isOpenAccess":"Y","inEPMC":"Y","inPMC":"Y","citedByCount":0,"hasReferences":"Y","hasTextMinedTerms":"Y","hasDbCrossReferences":"N","hasPDF":"Y","hasBook":"N","hasSuppl":"N","hasLabsLinks":"N","hasTMAccessionNumbers":"Y","tmAccessionTypeList":{"accessionType":["doi"]},"firstPublicationDate":"2026-09-02","firstIndexDate":"2026-09-28"},{"id":"42446070","source":"MED","pmid":"42446070","pmcid":"PMC13369404","fullTextIdList":{"fullTextId":["PMC13369404"]},"doi":"10.1177/15330338261469099","title":"HRD Score: A Promising Biomarker for Genomic Instability Evaluation for Targeted Treatments Among Pancreatic Cancer Patients.","authorString":"Wang X, Zhang Q, Xu Y, Miao W, Tao B, Jin C, Fu D.","journalTitle":"Technol Cancer Res Treat","journalVolume":"25","pubYear":"2026","journalIssn":"1533-0346; 1533-0338; ","pageInfo":"15330338261469099","pubType":"research-article; journal article","isOpenAccess":"Y","inEPMC":"Y","inPMC":"Y","citedByCount":1,"hasReferences":"Y","hasTextMinedTerms":"Y","hasDbCrossReferences":"N","hasPDF":"Y","hasBook":"N","hasSuppl":"Y","hasLabsLinks":"Y","hasTMAccessionNumbers":"Y","tmAccessionTypeList":{"accessionType":["doi"]},"firstPublicationDate":"2026-01-01","firstIndexDate":"2026-07-15"},{"id":"42453876","source":"MED","pmid":"42453876","pmcid":"PMC13364904","fullTextIdList":{"fullTextId":["PMC13364904"]},"doi":"10.3389/fonc.2026.1817943","title":"Therapeutic inhibition of RAS in non-small cell lung cancer.","authorString":"Nichols KB, Herzberg BO.","journalTitle":"Front Oncol","journalVolume":"16","pubYear":"2026","journalIssn":"2234-943x","pageInfo":"1817943","pubType":"review-article; review; journal article","isOpenAccess":"Y","inEPMC":"Y","inPMC":"Y","citedByCount":0,"hasReferences":"Y","hasTextMinedTerms":"Y","hasDbCrossReferences":"N","hasPDF":"Y","hasBook":"N","hasSuppl":"N","hasLabsLinks":"Y","hasTMAccessionNumbers":"Y","tmAccessionTypeList":{"accessionType":["nct","doi"]},"firstPublicationDate":"2026-06-30","firstIndexDate":"2026-07-16"}]}}
+      }
+    }
+  ]
+}

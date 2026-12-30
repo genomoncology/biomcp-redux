@@ -185,34 +185,72 @@ pub(super) fn pubmed_alternative(
     }
 }
 
+const EMPTY_PUBMED_EUROPEPMC_NOTICE: &str =
+    "PubMed found no matches; Europe PMC also searches the full text of open articles.";
+
+fn empty_pubmed_europepmc(
+    cx: &crate::Ctx<'_>,
+    query: &biomcp_types::ArticleSearch,
+    total: u64,
+    sources: &[biomcp_types::SourceOutcome],
+) -> bool {
+    total == 0
+        && query
+            .sources()
+            .contains(&biomcp_types::ArticleSource::Pubmed)
+        && !query
+            .sources()
+            .contains(&biomcp_types::ArticleSource::Europepmc)
+        && !query.has_pubmed_field_tag()
+        && !cx.fetch.disabled(Source::EuropePmc)
+        && sources.iter().any(|source| {
+            source.source == Source::PubMed
+                && matches!(
+                    source.state,
+                    biomcp_types::SourceState::Ok | biomcp_types::SourceState::Stale
+                )
+                && source.count == Some(0)
+        })
+}
+
 /// A short complete pool offers caller-controlled alternatives without running them.
 pub(super) fn search(
+    cx: &crate::Ctx<'_>,
     query: &biomcp_types::ArticleSearch,
     total: u64,
     partial: bool,
     out: &mut Outcome,
 ) {
     let unmatched_hyphen = biomcp_adapters::pubmed::has_unmatched_hyphen(&out.sources);
-    if unmatched_hyphen {
-        if !query
+    let empty_pubmed = empty_pubmed_europepmc(cx, query, total, &out.sources);
+    if (empty_pubmed || (unmatched_hyphen && !query.has_pubmed_field_tag()))
+        && !query
             .sources()
             .contains(&biomcp_types::ArticleSource::Europepmc)
-        {
-            push(
-                &mut out.next,
-                StepKind::Disambiguate,
-                &[Source::EuropePmc],
-                Request::SearchArticle(query.with_source(biomcp_types::ArticleSource::Europepmc)),
-            );
-        }
-        if let Some(broader) = query.without_hyphenated_name_numbers() {
-            push(
-                &mut out.next,
-                StepKind::Disambiguate,
-                &search_sources(&broader),
-                Request::SearchArticle(broader),
-            );
-        }
+    {
+        push(
+            &mut out.next,
+            StepKind::Disambiguate,
+            &[Source::EuropePmc],
+            Request::SearchArticle(query.with_source(biomcp_types::ArticleSource::Europepmc)),
+        );
+    }
+    if empty_pubmed
+        && !unmatched_hyphen
+        && let Some(pubmed) = out
+            .sources
+            .iter_mut()
+            .find(|source| source.source == Source::PubMed)
+    {
+        pubmed.guide(EMPTY_PUBMED_EUROPEPMC_NOTICE);
+    }
+    if unmatched_hyphen && let Some(broader) = query.without_hyphenated_name_numbers() {
+        push(
+            &mut out.next,
+            StepKind::Disambiguate,
+            &search_sources(&broader),
+            Request::SearchArticle(broader),
+        );
     }
     if !unmatched_hyphen
         && out.sources.iter().any(|source| {

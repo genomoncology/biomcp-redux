@@ -52,9 +52,10 @@ impl Reply for Search {
 }
 /// PubMed's plain empty answer. Any other output message beside a zero count, such as
 /// "Wrong subquery #1" for a term holding `#1`, says PubMed could not run the term, so the zero
-/// is no answer.
+/// is no answer. A lone bracket is a character PubMed dropped before it ran the rest, as it does
+/// for the tracer name `[18F]FDG`, so that zero is an answer.
 #[cfg(feature = "fetch")]
-const NO_ITEMS: &str = "No items found.";
+const PLAIN_MESSAGES: [&str; 5] = ["No items found.", "[", "]", "(", ")"];
 #[cfg(feature = "fetch")]
 fn refused_term(r: &SearchResult) -> bool {
     r.warninglist
@@ -63,9 +64,10 @@ fn refused_term(r: &SearchResult) -> bool {
         .and_then(|warnings| warnings.get("outputmessages"))
         .and_then(Field::as_ref)
         .is_some_and(|messages| {
-            messages
-                .iter()
-                .any(|m| m.as_ref().is_none_or(|m| m.trim() != NO_ITEMS))
+            messages.iter().any(|m| {
+                m.as_ref()
+                    .is_none_or(|m| !PLAIN_MESSAGES.contains(&m.trim()))
+            })
         })
 }
 #[derive(Debug, Deserialize)]

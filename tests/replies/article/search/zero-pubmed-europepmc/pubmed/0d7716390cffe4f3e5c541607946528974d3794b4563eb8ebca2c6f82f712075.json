@@ -1,0 +1,22 @@
+{
+  "method": "POST",
+  "source": "pubmed",
+  "url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi",
+  "post": {
+    "request_content_type": "application/x-www-form-urlencoded",
+    "request_body_sha256": "fbc69967e6762c2258b5f50abddd518ae775b914b56c9c8c56e95791b5097aa6"
+  },
+  "exchanges": [
+    {
+      "fetched": 1798649248,
+      "status": 200,
+      "content_type": "application/json; charset=UTF-8",
+      "delay_ms": 105,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"header":{"type":"esummary","version":"0.3"},"result":{"uids":["15102963"],"15102963":{"uid":"15102963","pubdate":"2004 Jul","epubdate":"2004 Apr 21","source":"Nephrol Dial Transplant","authors":[{"name":"Bakoush O","authtype":"Author","clusterid":""},{"name":"Tencer J","authtype":"Author","clusterid":""},{"name":"Torffvit O","authtype":"Author","clusterid":""},{"name":"Tenstad O","authtype":"Author","clusterid":""},{"name":"Skogvall I","authtype":"Author","clusterid":""},{"name":"Rippe B","authtype":"Author","clusterid":""}],"lastauthor":"Rippe B","title":"Increased glomerular albumin permeability in old spontaneously hypertensive rats.","sorttitle":"increased glomerular albumin permeability in old spontaneously hypertensive rats","volume":"19","issue":"7","pages":"1724-31","lang":["eng"],"nlmuniqueid":"8706402","issn":"0931-0509","essn":"","pubtype":["Journal Article","Research Support, Non-U.S. Gov't"],"recordstatus":"PubMed - indexed for MEDLINE","pubstatus":"256","articleids":[{"idtype":"pubmed","idtypen":1,"value":"15102963"},{"idtype":"doi","idtypen":3,"value":"10.1093/ndt/gfh276"},{"idtype":"pii","idtypen":4,"value":"gfh276"}],"history":[{"pubstatus":"pubmed","date":"2004/04/23 05:00"},{"pubstatus":"medline","date":"2004/12/16 09:00"},{"pubstatus":"entrez","date":"2004/04/23 05:00"}],"references":[],"attributes":["Has Abstract"],"pmcrefcount":"","fulljournalname":"Nephrology, dialysis, transplantation : official publication of the European Dialysis and Transplant Association - European Renal Association","elocationid":"","doctype":"citation","srccontriblist":[],"booktitle":"","medium":"","edition":"","publisherlocation":"","publishername":"","srcdate":"","reportnumber":"","availablefromurl":"","locationlabel":"","doccontriblist":[],"docdate":"","bookname":"","chapter":"","sortpubdate":"2004/07/01 00:00","sortfirstauthor":"Bakoush O","vernaculartitle":""}}}
+      }
+    }
+  ]
+}

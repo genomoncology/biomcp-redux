@@ -1,0 +1,18 @@
+{
+  "method": "GET",
+  "source": "europepmc",
+  "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=GFH999999&format=json&resultType=lite&pageSize=100",
+  "exchanges": [
+    {
+      "fetched": 1798649249,
+      "status": 200,
+      "content_type": "application/json;charset=UTF-8",
+      "delay_ms": 394,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"version":"6.9","hitCount":0,"request":{"queryString":"GFH999999","resultType":"lite","cursorMark":"*","pageSize":100,"sort":"","synonym":false},"resultList":{"result":[]}}
+      }
+    }
+  ]
+}

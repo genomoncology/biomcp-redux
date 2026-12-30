@@ -1,0 +1,22 @@
+{
+  "method": "POST",
+  "source": "pubmed",
+  "url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi",
+  "post": {
+    "request_content_type": "application/x-www-form-urlencoded",
+    "request_body_sha256": "3540533fd45c82f0e91e2baf4b2f8f85f886b9ac91be30c76c5324445dc5b0cd"
+  },
+  "exchanges": [
+    {
+      "fetched": 1798649234,
+      "status": 200,
+      "content_type": "application/json; charset=UTF-8",
+      "delay_ms": 176,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"header":{"type":"esummary","version":"0.3"},"result":{"uids":["42453876","42712971"],"42453876":{"uid":"42453876","pubdate":"2026","epubdate":"2026 Jun 30","source":"Front Oncol","authors":[{"name":"Nichols KB","authtype":"Author","clusterid":""},{"name":"Herzberg BO","authtype":"Author","clusterid":""}],"lastauthor":"Herzberg BO","title":"Therapeutic inhibition of RAS in non-small cell lung cancer.","sorttitle":"therapeutic inhibition of ras in non small cell lung cancer","volume":"16","issue":"","pages":"1817943","lang":["eng"],"nlmuniqueid":"101568867","issn":"2234-943X","essn":"2234-943X","pubtype":["Journal Article","Review"],"recordstatus":"PubMed","pubstatus":"258","articleids":[{"idtype":"pubmed","idtypen":1,"value":"42453876"},{"idtype":"pmc","idtypen":8,"value":"PMC13364904"},{"idtype":"pmcid","idtypen":5,"value":"pmc-id: PMC13364904;"},{"idtype":"doi","idtypen":3,"value":"10.3389/fonc.2026.1817943"}],"history":[{"pubstatus":"received","date":"2026/02/26 00:00"},{"pubstatus":"revised","date":"2026/05/11 00:00"},{"pubstatus":"accepted","date":"2026/05/18 00:00"},{"pubstatus":"medline","date":"2026/07/15 06:36"},{"pubstatus":"pubmed","date":"2026/07/15 06:35"},{"pubstatus":"entrez","date":"2026/07/15 04:52"},{"pubstatus":"pmc-release","date":"2026/06/30 00:00"}],"references":[],"attributes":["Has Abstract"],"pmcrefcount":167,"fulljournalname":"Frontiers in oncology","elocationid":"doi: 10.3389/fonc.2026.1817943","doctype":"citation","srccontriblist":[],"booktitle":"","medium":"","edition":"","publisherlocation":"","publishername":"","srcdate":"","reportnumber":"","availablefromurl":"","locationlabel":"","doccontriblist":[],"docdate":"","bookname":"","chapter":"","sortpubdate":"2026/06/30 00:00","sortfirstauthor":"Nichols KB","vernaculartitle":""},"42712971":{"uid":"42712971","pubdate":"2026","epubdate":"2026 Aug 25","source":"Front Cell Dev Biol","authors":[{"name":"Meng D","authtype":"Author","clusterid":""},{"name":"Zhang C","authtype":"Author","clusterid":""}],"lastauthor":"Zhang C","title":"RAS signaling and remodeling of the immune microenvironment in pancreatic ductal adenocarcinoma: implications of emerging RAS-targeted therapy.","sorttitle":"ras signaling and remodeling of the immune microenvironment in pancreatic ductal adenocarcinoma implications of emerging ras targeted therapy","volume":"14","issue":"","pages":"1948028","lang":["eng"],"nlmuniqueid":"101630250","issn":"2296-634X","essn":"2296-634X","pubtype":["Journal Article","Review"],"recordstatus":"PubMed","pubstatus":"258","articleids":[{"idtype":"pubmed","idtypen":1,"value":"42712971"},{"idtype":"pmc","idtypen":8,"value":"PMC13550835"},{"idtype":"pmcid","idtypen":5,"value":"pmc-id: PMC13550835;"},{"idtype":"doi","idtypen":3,"value":"10.3389/fcell.2026.1948028"},{"idtype":"pii","idtypen":4,"value":"1948028"}],"history":[{"pubstatus":"received","date":"2026/07/25 00:00"},{"pubstatus":"revised","date":"2026/08/07 00:00"},{"pubstatus":"accepted","date":"2026/08/13 00:00"},{"pubstatus":"medline","date":"2026/09/09 11:39"},{"pubstatus":"pubmed","date":"2026/09/09 11:38"},{"pubstatus":"entrez","date":"2026/09/09 07:01"},{"pubstatus":"pmc-release","date":"2026/08/25 00:00"}],"references":[],"attributes":["Has Abstract"],"pmcrefcount":60,"fulljournalname":"Frontiers in cell and developmental biology","elocationid":"doi: 10.3389/fcell.2026.1948028","doctype":"citation","srccontriblist":[],"booktitle":"","medium":"","edition":"","publisherlocation":"","publishername":"","srcdate":"","reportnumber":"","availablefromurl":"","locationlabel":"","doccontriblist":[],"docdate":"","bookname":"","chapter":"","sortpubdate":"2026/08/25 00:00","sortfirstauthor":"Meng D","vernaculartitle":""}}}
+      }
+    }
+  ]
+}

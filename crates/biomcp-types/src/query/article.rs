@@ -569,6 +569,13 @@ impl ArticleSearch {
     pub fn variant(&self) -> Option<&Text> {
         self.0.variant.as_ref()
     }
+    /// Whether any word selector carries PubMed-only `[field]` syntax.
+    pub fn has_pubmed_field_tag(&self) -> bool {
+        [&self.0.text, &self.0.variant, &self.0.drug, &self.0.disease]
+            .into_iter()
+            .flatten()
+            .any(|value| super::article_strict::has_pubmed_field_tag(value.as_str()))
+    }
     /// Offer PubMed title/abstract terms without relying on phrase interpretation.
     pub fn strict_pubmed(&self) -> Option<Self> {
         let gene = self.gene().map(ToString::to_string);
