@@ -1991,7 +1991,7 @@ Options:
 
       --gene <gene>
           Gene symbol/ID.
-          ClinicalTrials.gov only: resolve one checked gene for registry text discovery; no eligibility judgment.
+          ClinicalTrials.gov only: one checked gene in registry text, not site places; no eligibility judgment.
 
       --has-results[=<has_results>]
           Posted results.
@@ -2129,11 +2129,11 @@ Search typed drug names and variant text as written, without other names or spel
 - `--facility`: Facility.
 Facility phrase; ClinicalTrials.gov broadens after zero exact matches. NCI matches exact names. Cannot combine with radius. Value form: string; example: --facility 'Dana-Farber Cancer Institute'.
 - `--gene`: Gene symbol/ID.
-ClinicalTrials.gov only: resolve one checked gene for registry text discovery; no eligibility judgment. Value form: string; example: --gene BRAF.
+ClinicalTrials.gov only: one checked gene in registry text, not site places; no eligibility judgment. Value form: string; example: --gene KRAS.
 - `--has-results`: Posted results.
 ClinicalTrials.gov only: require posted source results. Each row carries has_results. Value form: boolean; example: --has-results.
 - `--id`: NCT ID.
-ClinicalTrials.gov only: exact ID, combined with other filters. Value form: string; example: --id NCT06952504.
+ClinicalTrials.gov only: exact ID, combined with other filters. Value form: string; example: --id NCT05919823.
 - `--intervention`: Intervention.
 ClinicalTrials.gov only: repeat to join alternatives with OR. Value form: repeatable values (repeat the flag); example: --intervention pembrolizumab.
 - `--keyword`: Text; OR.

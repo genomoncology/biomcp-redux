@@ -87,13 +87,22 @@ impl Protocol {
 
     fn gene_fields(&self) -> Vec<(&'static str, &str)> {
         let mut fields = Vec::new();
-        if let Some(title) = self
-            .identification_module
-            .brief_title
-            .as_ref()
+        let names = &self.identification_module;
+        for (name, text) in [
+            ("title", &names.brief_title),
+            ("official title", &names.official_title),
+            ("acronym", &names.acronym),
+        ] {
+            if let Some(text) = text.as_ref().and_then(Field::as_ref) {
+                fields.push((name, text.as_str()));
+            }
+        }
+        let status = self.status_module.as_ref().and_then(Field::as_ref);
+        if let Some(reason) = status
+            .and_then(|status| status.why_stopped.as_ref())
             .and_then(Field::as_ref)
         {
-            fields.push(("title", title.as_str()));
+            fields.push(("reason the trial stopped", reason.as_ref()));
         }
         if let Some(description) = self.description_module.as_ref().and_then(Field::as_ref) {
             for (name, text) in [

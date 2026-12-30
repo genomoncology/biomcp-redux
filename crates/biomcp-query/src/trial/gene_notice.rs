@@ -1,8 +1,55 @@
 //! Report source wording per retained registry row, without assessing eligibility.
 use biomcp_adapters::ctgov::{GeneContext, GeneMention};
-use biomcp_types::{SourceNotice, SourceOutcome};
+use biomcp_types::{Request, SourceNotice, SourceOutcome, StepKind, TrialSearch};
 
-pub(super) fn append(gene: &str, contexts: &[GeneContext], source: &mut SourceOutcome) {
+/// Say that a text of one gene-shaped word also matches places, and offer the gene search. Asked
+/// of any word, 34 of 35 texts with an abbreviation would carry this (HIV, NSCLC, MRI); 1715.
+pub(super) fn offer_gene(
+    query: &TrialSearch,
+    fresh: bool,
+    source: &mut SourceOutcome,
+    outcome: &mut crate::Outcome,
+) {
+    let Some(search) = query.as_gene_search() else {
+        return;
+    };
+    if let Some(gene) = search.gene() {
+        source.guide(format!(
+            "ClinicalTrials.gov also searches this text in the places and names of a trial's \
+             sites. If {gene} is a gene, search with --gene {gene}."
+        ));
+    }
+    outcome.next.push(crate::next::Step::run(
+        StepKind::Disambiguate,
+        &[query.source().source()],
+        Request::SearchTrial(search),
+        fresh,
+    ));
+}
+
+/// Say once how far the total can be trusted, then what each row says.
+pub(super) fn append(
+    gene: &str,
+    contexts: &[GeneContext],
+    rows: usize,
+    source: &mut SourceOutcome,
+) {
+    let unnamed = contexts
+        .iter()
+        .filter(|row| matches!(row.mention, GeneMention::NotMentioned))
+        .count();
+    if unnamed > 0 {
+        let counted = match (unnamed, rows) {
+            (1, 1) => "The trial here doesn't".to_owned(),
+            (1, _) => format!("1 of the {rows} trials here doesn't"),
+            _ => format!("{unnamed} of the {rows} trials here don't"),
+        };
+        source.guide(format!(
+            "{counted} write {gene} as a word in the returned protocol fields. The \
+             total also counts trials that ClinicalTrials.gov matches by a word it takes for \
+             {gene}, or by the class of a trial's drug."
+        ));
+    }
     for context in contexts {
         let id = context.nct_id;
         let message = match &context.mention {

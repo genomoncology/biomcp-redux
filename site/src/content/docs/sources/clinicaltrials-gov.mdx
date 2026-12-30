@@ -12,7 +12,7 @@ reader: A BioMCP user checking one data source
 sidebar:
   label: ctgov
 kind: reference
-verified: 2026-12-21
+verified: 2026-12-30
 ---
 
 import Example from '../../../components/Example.astro';
@@ -55,6 +55,14 @@ The `--variant` filter searches general text and eligibility criteria, including
 ### Trial search terms
 
 Trial search's `--variant` searches a trial's general text and its eligibility criteria in one ClinicalTrials.gov query. A protein change (V600E) also searches its other spellings (Val600Glu, p.V600E, p.Val600Glu), and an exon deletion or insertion (exon 19 deletion) its common short forms (ex19del, 19del, del19). With `--gene`, a protein change also searches its codon (V600, V600X), which matches trials written for any change at that position. The reply names each returned trial that matched only that way. `--criteria` searches the same spellings in eligibility criteria. A source notice lists what was searched. To search only the typed text, add `--exact-term`. With `--variant`, that exact search uses general text only.
+
+#### Genes and places
+
+ClinicalTrials.gov's general search also covers the facility, city, state, country and postcode of each trial site, and reads the gene KRAS as the city of Graz. With `--gene`, and for the gene in `--variant "KRAS G12C"`, BioMCP leaves out trials that match the gene only by such a place. A trial that names the gene elsewhere in its record stays, also in a cited publication or a posted result.
+
+Trial text and `--keyword` go to the registry as typed, so they match places too: `search trial Canada` finds trials with a site there. A text with OR, AND or NOT stands in brackets of its own beside a gene, a variant or a keyword. When the whole text is one word that looks like a gene symbol, the reply offers the search with `--gene`.
+
+A gene's total can stay wide for another reason: the registry matches words it takes for the gene and the class of a trial's drug. PAH finds drugs of the class polycyclic aromatic hydrocarbons, and MET finds "met" and "meet". The reply says how many of the returned trials don't write the gene.
 
 #### Invalid trial fields
 

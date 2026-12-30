@@ -142,6 +142,7 @@ fn search<'a>(
         source
             .notices
             .extend(ctgov::text_search_notice(searched, gene.as_deref()));
+        gene_notice::offer_gene(query, cx.fresh, &mut source, &mut outcome);
     }
     if rejected && query.next_page().is_some() {
         continuation::rejected(query, &mut outcome);
@@ -324,7 +325,7 @@ fn page_notices(
     source: &mut biomcp_types::SourceOutcome,
 ) {
     if let Some(gene) = gene {
-        gene_notice::append(gene, &page.gene_contexts, source);
+        gene_notice::append(gene, &page.gene_contexts, page.items.len(), source);
     }
     intervention_notices(query, &page.items, source);
     source.count = page.total;

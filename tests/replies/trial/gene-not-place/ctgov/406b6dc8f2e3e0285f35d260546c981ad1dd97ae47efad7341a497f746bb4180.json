@@ -1,0 +1,71 @@
+{
+  "method": "GET",
+  "source": "ctgov",
+  "url": "https://clinicaltrials.gov/api/v2/studies?countTotal=true&fields=NCTId%2CBriefTitle%2COverallStatus%2CPhase%2CCondition%2CInterventionName%2CLastUpdatePostDate%2CHasResults%2CLeadSponsorName%2CStartDate%2CStartDateType%2CPrimaryCompletionDate%2CPrimaryCompletionDateType%2CWhyStopped%2CAcronym%2COfficialTitle&filter.advanced=AREA%5BBasicSearch%5D%28KRAS%29%20AND%20%28NOT%20AREA%5BLocationSearch%5D%28KRAS%29%20OR%20AREA%5BConditionSearch%5D%28KRAS%29%20OR%20AREA%5BInterventionSearch%5D%28KRAS%29%20OR%20AREA%5BOutcomeSearch%5D%28KRAS%29%20OR%20AREA%5BIdSearch%5D%28KRAS%29%20OR%20AREA%5BSponsorSearch%5D%28KRAS%29%20OR%20AREA%5BResponsiblePartySearch%5D%28KRAS%29%20OR%20AREA%5BContactSearch%5D%28KRAS%29%20OR%20AREA%5BBriefSummary%5D%28KRAS%29%20OR%20AREA%5BDetailedDescription%5D%28KRAS%29%20OR%20AREA%5BEligibilitySearch%5D%28KRAS%29%20OR%20AREA%5BBioSpecDescription%5D%28KRAS%29%20OR%20AREA%5BReferenceCitation%5D%28KRAS%29%20OR%20AREA%5BSeeAlsoLinkLabel%5D%28KRAS%29%20OR%20AREA%5BBaselineMeasureTitle%5D%28KRAS%29%20OR%20AREA%5BBaselineClassTitle%5D%28KRAS%29%20OR%20AREA%5BOutcomeClassTitle%5D%28KRAS%29%29%20AND%20AREA%5BNCTId%5DNCT00700102&pageSize=1&query.term=KRAS",
+  "exchanges": [
+    {
+      "fetched": 1798623036,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 139,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {
+          "totalCount": 1,
+          "studies": [
+            {
+              "protocolSection": {
+                "identificationModule": {
+                  "nctId": "NCT00700102",
+                  "briefTitle": "A Study of Avastin (Bevacizumab) Plus Crossover Fluoropyrimidine-Based Chemotherapy in Patients With Metastatic Colorectal Cancer.",
+                  "officialTitle": "A Randomized, Open-label Phase III Intergroup Study: Effect of Adding Bevacizumab to Cross Over Fluoropyrimidine Based Chemotherapy (CTx) in Patients With Metastatic Colorectal Cancer and Disease Progression Under First-line Standard CTx/Bevacizumab Combination"
+                },
+                "statusModule": {
+                  "overallStatus": "COMPLETED",
+                  "startDateStruct": {
+                    "date": "2006-02"
+                  },
+                  "primaryCompletionDateStruct": {
+                    "date": "2013-05",
+                    "type": "ACTUAL"
+                  },
+                  "lastUpdatePostDateStruct": {
+                    "date": "2015-07-30"
+                  }
+                },
+                "sponsorCollaboratorsModule": {
+                  "leadSponsor": {
+                    "name": "Hoffmann-La Roche"
+                  }
+                },
+                "conditionsModule": {
+                  "conditions": [
+                    "Colorectal Cancer"
+                  ]
+                },
+                "designModule": {
+                  "phases": [
+                    "PHASE3"
+                  ]
+                },
+                "armsInterventionsModule": {
+                  "interventions": [
+                    {
+                      "name": "Chemotherapy"
+                    },
+                    {
+                      "name": "Bevacizumab"
+                    }
+                  ]
+                }
+              },
+              "hasResults": true
+            }
+          ],
+          "nextPageToken": "ZVQtvJSFx_E2wRk2CJf6_LLggIrMPd8od7KrgP4YnziQsfU9IQ"
+        }
+      }
+    }
+  ]
+}

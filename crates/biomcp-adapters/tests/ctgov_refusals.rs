@@ -198,6 +198,83 @@ fn search_refusals_preserve_native_continuation_and_retained_studies() -> Check 
 }
 
 #[test]
+fn a_gene_is_held_to_what_a_trial_says() -> Check {
+    let sent = |query: Value, gene: Option<&str>| -> Check<(Option<String>, String)> {
+        let query: biomcp_types::TrialSearch = serde_json::from_value(query)?;
+        let mut sent = ctgov::parameters(&query, gene);
+        let advanced = sent.remove("filter.advanced").unwrap_or_default();
+        Ok((sent.remove("query.term"), advanced))
+    };
+    let held = |symbol: &str| {
+        format!("(NOT AREA[LocationSearch]({symbol}) OR AREA[ConditionSearch]({symbol}) OR ")
+    };
+    // The gene is a filter of its own, so no text beside it changes what it binds to.
+    let texts = json!({
+        "gene": "KRAS", "keyword": ["lung NOT breast", "heart) OR (cancer"], "id": "NCT05919823"
+    });
+    let (term, advanced) = sent(texts, Some("KRAS"))?;
+    let typed = "(KRAS) AND ((lung NOT breast) OR (heart) OR (cancer))";
+    assert_eq!(term.as_deref(), Some(typed));
+    let filter = format!("AREA[BasicSearch](KRAS) AND {}", held("KRAS"));
+    assert!(advanced.starts_with(&filter), "{advanced}");
+    assert!(
+        advanced.ends_with("(KRAS)) AND AREA[NCTId]NCT05919823"),
+        "{advanced}"
+    );
+    // The gene of a variant is held too, as typed and as later pages repeat it.
+    let widened = biomcp_types::variant_terms("KRAS G12C", None);
+    for variant in ["KRAS G12C", widened.as_str()] {
+        let (term, advanced) = sent(json!({"variant": variant}), None)?;
+        assert_eq!(term.as_deref(), Some(variant));
+        assert!(advanced.starts_with(&held("KRAS")), "{advanced}");
+    }
+    // Free text goes out as typed.
+    for text in ["melanoma Boston", "Canada", "KRAS (lung OR colon)", "KRAS"] {
+        let free = sent(json!({"query": text}), None)?;
+        assert_eq!(free, (Some(text.into()), String::new()));
+    }
+    // An operator in a text binds to that text alone when more is joined to it.
+    let beside = |text: &str, page: &str| -> Check<String> {
+        let query = json!({"query": text, "variant": "KRAS G12C", "next_page": page, "offset": 10});
+        Ok(sent(query, None)?.0.unwrap_or_default())
+    };
+    let now = "biomcp:ctgov-genes:v1:native";
+    for text in [
+        "heart OR lung",
+        "(heart) OR (lung)",
+        "lung NOT breast",
+        "AREA[Phase]PHASE3 AND lung",
+    ] {
+        assert_eq!(beside(text, now)?, format!("({text}) AND KRAS G12C"));
+        assert_eq!(beside(text, "native")?, format!("{text} AND KRAS G12C"));
+        assert_eq!(sent(json!({"query": text}), None)?.0.as_deref(), Some(text));
+    }
+    for text in [
+        "heart or lung",
+        "(heart OR lung)",
+        "\"heart OR lung\"",
+        "heart) OR (lung",
+        "heart OR \"lung",
+    ] {
+        assert_eq!(beside(text, now)?, format!("{text} AND KRAS G12C"));
+    }
+    // A page token from a version that kept places goes on with its own list.
+    let page = |token: &str| {
+        let query = json!({"gene": "KRAS", "next_page": token, "offset": 50});
+        sent(query, Some("KRAS"))
+    };
+    assert_eq!(page("native")?.1, "");
+    assert!(page("biomcp:ctgov-genes:v1:native")?.1.starts_with(&filter));
+    for native in ["", "biomcp:ctgov-names:v1:native"] {
+        assert!(
+            page(&format!("biomcp:ctgov-genes:v1:{native}")).is_err(),
+            "{native}"
+        );
+    }
+    Ok(())
+}
+
+#[test]
 fn partial_lines_use_their_actual_source_heading() {
     let text = concat!(
         "Inclusion Criteria:\nExclusion Criteria are mentioned\n",

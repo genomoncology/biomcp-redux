@@ -63,7 +63,7 @@ pub use query::{
 };
 pub use query::{
     NciBiomarkerUse, TrialFilter, TrialPhaseFilter, TrialSearch, TrialSource, TrialStatusFilter,
-    VariantSpellings, codon_split, exact_terms, is_criteria_group, variant_terms,
+    VariantSpellings, codon_split, exact_terms, is_criteria_group, variant_gene, variant_terms,
 };
 pub use query::{
     NormalizationSource, VariantGet, VariantGetEcho, VariantGetQuery, VariantNormalize,

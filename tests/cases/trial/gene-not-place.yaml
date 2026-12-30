@@ -1,0 +1,85 @@
+{
+  "feature": "trial-search",
+  "live_check": "public",
+  "story": "A gene matches what a trial says, never the city or hospital of a site alone. The registry reads KRAS as Graz, so 928 phase 3 trials with a site there and no word of KRAS no longer count. Text beside the gene can't undo that, a trial that names it only in a linked publication stays, and free text finds what it found before.",
+  "verified": "Totals compared with the registry on December 30, 2026: --gene KRAS in phase 3 matched 1,023 trials before. NCT05919823 is a schizophrenia trial without KRAS. NCT00700102 has a site in Graz and names KRAS only in a cited publication. NCT02322736 names it only in its official title. HGNC uses the synthetic KRAS and BRAF rows of trial/gene-notices.",
+  "replay": "trial/gene-not-place",
+  "steps": [
+    {
+      "run": ["search", "trial", "--gene", "KRAS", "--phase", "3", "--limit", "10", "--fields=nct_id"],
+      "expect": {
+        "/status": "complete",
+        "/page/total": 95,
+        "/sources/1/notices/*/message": {
+          "includes": "ClinicalTrials.gov general text (query.term=\"KRAS\"). The total counts this search's matches. Trials that match KRAS only by a site's place are left out. Use --acronym or --official-title to search those fields."
+        }
+      }
+    },
+    {
+      "follow": "page",
+      "expect": {
+        "/status": "complete",
+        "/page/offset": 10,
+        "/page/total": 95
+      }
+    },
+    {
+      "run": ["search", "trial", "--gene", "KRAS", "--keyword", "lung NOT breast", "--keyword", "heart NOT cancer", "--phase", "3", "--exact-term", "--count-only"],
+      "expect": {
+        "/status": "complete",
+        "/page/total": 37
+      }
+    },
+    {
+      "run": ["search", "trial", "--gene", "KRAS", "--keyword", "lung NOT breast", "--keyword", "heart NOT cancer", "--phase", "3", "--exact-term", "--id", "NCT05919823", "--count-only"],
+      "expect": {
+        "/status": "complete",
+        "/page/total": 0,
+        "/sources/1/notices/*/message": {
+          "includes": "ClinicalTrials.gov general text (query.term=\"(KRAS) AND ((lung NOT breast) OR (heart NOT cancer))\"). The total counts this search's matches. Trials that match KRAS only by a site's place are left out. Use --acronym or --official-title to search those fields."
+        }
+      }
+    },
+    {
+      "run": ["search", "trial", "--gene", "KRAS", "--id", "NCT00700102", "--count-only"],
+      "expect": {
+        "/status": "complete",
+        "/page/total": 1
+      }
+    },
+    {
+      "run": ["search", "trial", "--gene", "KRAS", "--id", "NCT02322736"],
+      "expect": {
+        "/status": "complete",
+        "/result/items/0/official_title": "A Prospective Observational Study of 1st and 2nd Line Vectibix® Use in KRAS/NRAS-wt mCRC Patients to Evaluate Pattern of Use and Overall Response Rates",
+        "/sources/1/notices/*/message": [
+          "Separate registry release check reported 2026-10-23T09:00:04Z.",
+          "ClinicalTrials.gov general text (query.term=\"KRAS\"). The total counts this search's matches. Trials that match KRAS only by a site's place are left out. Use --acronym or --official-title to search those fields."
+        ]
+      }
+    },
+    {
+      "run": ["search", "trial", "KRAS", "--phase", "3", "--exact-term", "--count-only"],
+      "expect": {
+        "/status": "complete",
+        "/page/total": 1023,
+        "/sources/0/notices/*/message": {
+          "includes": "ClinicalTrials.gov also searches this text in the places and names of a trial's sites. If KRAS is a gene, search with --gene KRAS."
+        },
+        "/next": [
+          {
+            "kind": "disambiguate",
+            "args": ["search", "trial", "--count-only", "--exact-term", "--gene", "KRAS", "--phase", "3"]
+          }
+        ]
+      }
+    },
+    {
+      "run": ["search", "trial", "melanoma Boston", "--exact-term", "--count-only"],
+      "expect": {
+        "/status": "complete",
+        "/page/total": 521
+      }
+    }
+  ]
+}

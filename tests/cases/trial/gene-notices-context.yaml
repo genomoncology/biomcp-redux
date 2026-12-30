@@ -36,9 +36,10 @@
         "/sources/1/notices/*/message": {
           "equals": [
             "Separate registry release check reported 2026-10-23T09:00:04Z.",
+            "1 of the 4 trials here doesn't write BRAF as a word in the returned protocol fields. The total also counts trials that ClinicalTrials.gov matches by a word it takes for BRAF, or by the class of a trial's drug.",
             "Trial NCT00010001: BRAF appears only under the registered exclusion-criteria heading in the returned protocol fields: \"* bRaF mutations.\". This is not an eligibility assessment.",
             "Trial NCT00010004: BRAF is not mentioned as an exact word in the returned protocol fields. Registry text matching does not establish a gene link or eligibility.",
-            "ClinicalTrials.gov general text (query.term=\"BRAF\"). The total counts this search's matches. Use --acronym or --official-title to search those fields."
+            "ClinicalTrials.gov general text (query.term=\"BRAF\"). The total counts this search's matches. Trials that match BRAF only by a site's place are left out. Use --acronym or --official-title to search those fields."
           ]
         },
         "/next/0/kind": "page"
@@ -60,7 +61,7 @@
           "equals": [
             "Separate registry release check reported 2026-10-23T09:00:04Z.",
             "Trial NCT00010007: the registered title contains \"Wild-type BRAF\". Gene-word matching does not establish eligibility.",
-            "ClinicalTrials.gov general text (query.term=\"BRAF\"). The total counts this search's matches. Use --acronym or --official-title to search those fields."
+            "ClinicalTrials.gov general text (query.term=\"BRAF\"). The total counts this search's matches. Trials that match BRAF only by a site's place are left out. Use --acronym or --official-title to search those fields."
           ]
         }
       }
@@ -85,7 +86,7 @@
         "/sources/1/notices/*/message": {
           "equals": [
             "Separate registry release check reported 2026-10-23T09:00:04Z.",
-            "ClinicalTrials.gov general text (query.term=\"BRAF\"). The total counts this search's matches. Use --acronym or --official-title to search those fields."
+            "ClinicalTrials.gov general text (query.term=\"BRAF\"). The total counts this search's matches. Trials that match BRAF only by a site's place are left out. Use --acronym or --official-title to search those fields."
           ]
         }
       }

@@ -6,7 +6,7 @@ crates/biomcp-types/schemas/*	private-name	61-2f899f82	Schema text about genome 
 crates/biomcp-adapters/src/gnomad/*	private-name	4-d5a6ffed	gnomAD's full name
 site/examples/*	private-name	3-d00adbcb	Study and journal names in example output
 sdlc/records/2026-11-06-pre-release-review.md	private-name	1-a51b9a87	The word as it was counted in a packed file
-tests/replies/*/ctgov/*	assigned-secret	74-e6295ff3	ClinicalTrials.gov page markers (nextPageToken)
+tests/replies/*/ctgov/*	assigned-secret	86-9da2bed0	ClinicalTrials.gov page markers (nextPageToken)
 tests/replies/trial/gene-notices/*.body	assigned-secret	2-4313bd85	ClinicalTrials.gov page markers (nextPageToken)
 tests/cases/*	assigned-secret	18-1d7f9c9a	A made-up NCI key for replays
 tests/retained-cases/trial/nci-sarcoma.yaml	assigned-secret	1-d2a11339	A made-up NCI key for replays

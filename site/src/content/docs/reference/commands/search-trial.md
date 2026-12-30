@@ -10,7 +10,7 @@ reader: A BioMCP user or agent checking one command
 sidebar:
   label: search trial
 kind: reference
-verified: 2026-12-29
+verified: 2026-12-30
 ---
 
 Search clinical trials. Sources: ctgov, nci.
@@ -43,9 +43,9 @@ biomcp search trial [OPTIONS] [query]
 | `--exact-condition` | boolean | no |  |  | Exact condition.<br />Registry match is case-sensitive; BioMCP also searches other letter cases and names them. Support is partial. Value form: boolean; example: --exact-condition. |
 | `--exact-term` | boolean | no |  |  | Exact terms.<br />Search typed drug names and variant text as written, without other names or spellings. Value form: boolean; example: --exact-term. |
 | `--facility` | string | no |  |  | Facility.<br />Facility phrase; ClinicalTrials.gov broadens after zero exact matches. NCI matches exact names. Cannot combine with radius. Value form: string; example: --facility 'Dana-Farber Cancer Institute'. |
-| `--gene` | string | no |  |  | Gene symbol/ID.<br />ClinicalTrials.gov only: resolve one checked gene for registry text discovery; no eligibility judgment. Value form: string; example: --gene BRAF. |
+| `--gene` | string | no |  |  | Gene symbol/ID.<br />ClinicalTrials.gov only: one checked gene in registry text, not site places; no eligibility judgment. Value form: string; example: --gene KRAS. |
 | `--has-results` | boolean | no |  |  | Posted results.<br />ClinicalTrials.gov only: require posted source results. Each row carries has_results. Value form: boolean; example: --has-results. |
-| `--id` | string | no |  |  | NCT ID.<br />ClinicalTrials.gov only: exact ID, combined with other filters. Value form: string; example: --id NCT06952504. |
+| `--id` | string | no |  |  | NCT ID.<br />ClinicalTrials.gov only: exact ID, combined with other filters. Value form: string; example: --id NCT05919823. |
 | `--intervention` | array | no | max 5 |  | Intervention.<br />ClinicalTrials.gov only: repeat to join alternatives with OR. Value form: repeatable values (repeat the flag); example: --intervention pembrolizumab. |
 | `--keyword` | array | no | max 5 |  | Text; OR.<br />Repeat for ClinicalTrials.gov general text alternatives joined with OR; different filters combine with AND. NCI accepts one keyword. Value form: repeatable values (repeat the flag); example: --keyword survival. |
 | `--lat` | string | no |  |  | Latitude.<br />ClinicalTrials.gov only: radius center latitude in degrees. Value form: string; example: --lat 42.3601. |

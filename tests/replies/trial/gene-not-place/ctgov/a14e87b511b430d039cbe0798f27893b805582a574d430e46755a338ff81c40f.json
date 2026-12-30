@@ -1,0 +1,77 @@
+{
+  "method": "GET",
+  "source": "ctgov",
+  "url": "https://clinicaltrials.gov/api/v2/studies?countTotal=true&fields=NCTId%2CBriefTitle%2COverallStatus%2CPhase%2CCondition%2CInterventionName%2CLastUpdatePostDate%2CHasResults%2CLeadSponsorName%2CStartDate%2CStartDateType%2CPrimaryCompletionDate%2CPrimaryCompletionDateType%2CWhyStopped%2CAcronym%2COfficialTitle&filter.advanced=AREA%5BPhase%5DPHASE3&pageSize=1&query.term=KRAS",
+  "exchanges": [
+    {
+      "fetched": 1798623036,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 130,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {
+          "totalCount": 1023,
+          "studies": [
+            {
+              "protocolSection": {
+                "identificationModule": {
+                  "nctId": "NCT05925803",
+                  "briefTitle": "Determine Effectiveness of Anifrolumab In SYstemic Sclerosis (DAISY)",
+                  "officialTitle": "A Multicenter, Randomized, Parallel-group, Double-blind,Two-arm Phase III Study to Evaluate the Safety and Efficacy of Anifrolumab Compared With Placebo in Male and Female Participants 18 to 70 Years of Age Inclusive With Systemic Sclerosis",
+                  "acronym": "DAISY"
+                },
+                "statusModule": {
+                  "overallStatus": "ACTIVE_NOT_RECRUITING",
+                  "startDateStruct": {
+                    "date": "2023-11-08",
+                    "type": "ACTUAL"
+                  },
+                  "primaryCompletionDateStruct": {
+                    "date": "2027-01-06",
+                    "type": "ESTIMATED"
+                  },
+                  "lastUpdatePostDateStruct": {
+                    "date": "2026-12-15"
+                  }
+                },
+                "sponsorCollaboratorsModule": {
+                  "leadSponsor": {
+                    "name": "AstraZeneca"
+                  }
+                },
+                "conditionsModule": {
+                  "conditions": [
+                    "Systemic Sclerosis",
+                    "Scleroderma"
+                  ]
+                },
+                "designModule": {
+                  "phases": [
+                    "PHASE3"
+                  ]
+                },
+                "armsInterventionsModule": {
+                  "interventions": [
+                    {
+                      "name": "Anifrolumab (blinded)"
+                    },
+                    {
+                      "name": "Placebo (blinded)"
+                    },
+                    {
+                      "name": "Anifrolumab (unblinded, open label)"
+                    }
+                  ]
+                }
+              },
+              "hasResults": false
+            }
+          ],
+          "nextPageToken": "ZVQtvJSFx_E2wRk2CJf6_LLggIrMPd8od7KrgP4blT2UvvE"
+        }
+      }
+    }
+  ]
+}

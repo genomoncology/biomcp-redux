@@ -87,7 +87,7 @@ struct Fields {
     )]
     #[cfg_attr(feature = "schema", schemars(with = "Text"))]
     arms_for: Option<Text>,
-    #[doc = "Gene symbol/ID.\nClinicalTrials.gov only: resolve one checked gene for registry text discovery; no eligibility judgment."]
+    #[doc = "Gene symbol/ID.\nClinicalTrials.gov only: one checked gene in registry text, not site places; no eligibility judgment."]
     #[serde(
         default,
         deserialize_with = "super::gene::present",
@@ -361,7 +361,7 @@ impl TrialSearch {
     pub fn intervention(&self) -> &[Text] {
         &self.0.intervention
     }
-    /// ClinicalTrials.gov only: resolve one checked gene for registry text discovery; no eligibility judgment.
+    /// ClinicalTrials.gov only: one checked gene in registry text, not site places; no eligibility judgment.
     pub fn gene(&self) -> Option<&GeneInput> {
         self.0.gene.as_ref()
     }

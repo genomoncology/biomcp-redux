@@ -1,0 +1,122 @@
+{
+  "feature": "trial-search",
+  "live_check": "public",
+  "story": "Text with an OR stays one part of the search beside a variant or a gene, so every trial returned matches both. A text in the person's own brackets, or with a small or, goes out as typed.",
+  "verified": "Registry totals asked directly on December 30, 2026: 'heart OR lung' beside KRAS G12C in phase 3 matched 6,559 trials before, among them NCT05919823, a schizophrenia trial without KRAS or G12C. HGNC uses the synthetic KRAS and BRAF rows of trial/gene-notices.",
+  "replay": "trial/variant-text-with-or",
+  "steps": [
+    {
+      "run": [
+        "search",
+        "trial",
+        "heart OR lung",
+        "--variant",
+        "KRAS G12C",
+        "--phase",
+        "3",
+        "--exact-term",
+        "--count-only"
+      ],
+      "expect": {
+        "/status": "complete",
+        "/page/total": 25
+      }
+    },
+    {
+      "run": [
+        "search",
+        "trial",
+        "heart OR lung",
+        "--variant",
+        "KRAS G12C",
+        "--phase",
+        "3",
+        "--id",
+        "NCT05919823",
+        "--exact-term",
+        "--count-only"
+      ],
+      "expect": {
+        "/status": "complete",
+        "/page/total": 0,
+        "/sources/0/notices/*/message": {
+          "includes": "ClinicalTrials.gov general text (query.term=\"(heart OR lung) AND KRAS G12C\"). The total counts this search's matches. Trials that match KRAS only by a site's place are left out. Use --acronym or --official-title to search those fields."
+        }
+      }
+    },
+    {
+      "run": [
+        "search",
+        "trial",
+        "(heart OR lung)",
+        "--variant",
+        "KRAS G12C",
+        "--phase",
+        "3",
+        "--exact-term",
+        "--count-only"
+      ],
+      "expect": {
+        "/status": "complete",
+        "/page/total": 25
+      }
+    },
+    {
+      "run": [
+        "search",
+        "trial",
+        "heart or lung",
+        "--variant",
+        "KRAS G12C",
+        "--phase",
+        "3",
+        "--exact-term",
+        "--count-only"
+      ],
+      "expect": {
+        "/status": "complete",
+        "/page/total": 2
+      }
+    },
+    {
+      "run": [
+        "search",
+        "trial",
+        "heart OR lung",
+        "--gene",
+        "BRAF",
+        "--variant",
+        "KRAS G12C",
+        "--phase",
+        "3",
+        "--exact-term",
+        "--count-only"
+      ],
+      "expect": {
+        "/status": "complete",
+        "/page/total": 1
+      }
+    },
+    {
+      "run": [
+        "search",
+        "trial",
+        "heart OR lung",
+        "--keyword",
+        "lung NOT breast",
+        "--keyword",
+        "heart",
+        "--variant",
+        "KRAS G12C",
+        "--phase",
+        "3",
+        "--exact-term",
+        "--count-only"
+      ],
+      "expect": {
+        "/status": "complete",
+        "/page/total": 25
+      }
+    }
+  ]
+}

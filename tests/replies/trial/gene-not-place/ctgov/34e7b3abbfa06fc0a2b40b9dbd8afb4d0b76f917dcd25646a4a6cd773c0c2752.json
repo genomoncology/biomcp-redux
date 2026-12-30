@@ -1,0 +1,78 @@
+{
+  "method": "GET",
+  "source": "ctgov",
+  "url": "https://clinicaltrials.gov/api/v2/studies?countTotal=true&fields=NCTId%2CBriefTitle%2COverallStatus%2CPhase%2CCondition%2CInterventionName%2CLastUpdatePostDate%2CHasResults%2CLeadSponsorName%2CStartDate%2CStartDateType%2CPrimaryCompletionDate%2CPrimaryCompletionDateType%2CWhyStopped%2CAcronym%2COfficialTitle&pageSize=1&query.term=melanoma%20Boston",
+  "exchanges": [
+    {
+      "fetched": 1798623037,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 139,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {
+          "totalCount": 521,
+          "studies": [
+            {
+              "protocolSection": {
+                "identificationModule": {
+                  "nctId": "NCT01721746",
+                  "briefTitle": "A Study to Compare BMS-936558 to the Physician's Choice of Either Dacarbazine or Carboplatin and Paclitaxel in Advanced Melanoma Patients That Have Progressed Following Anti-CTLA-4 Therapy (CheckMate 037)",
+                  "officialTitle": "A Randomized Open-Label Phase 3 Trial of BMS-936558 (Nivolumab) Versus Investigator's Choice in Advanced (Unresectable or Metastatic) Melanoma Patients Progressing Post Anti-CTLA-4 Therapy"
+                },
+                "statusModule": {
+                  "overallStatus": "COMPLETED",
+                  "startDateStruct": {
+                    "date": "2012-12-21",
+                    "type": "ACTUAL"
+                  },
+                  "primaryCompletionDateStruct": {
+                    "date": "2016-02-16",
+                    "type": "ACTUAL"
+                  },
+                  "lastUpdatePostDateStruct": {
+                    "date": "2022-04-19"
+                  }
+                },
+                "sponsorCollaboratorsModule": {
+                  "leadSponsor": {
+                    "name": "Bristol-Myers Squibb"
+                  }
+                },
+                "conditionsModule": {
+                  "conditions": [
+                    "Unresectable or Metastatic Melanoma"
+                  ]
+                },
+                "designModule": {
+                  "phases": [
+                    "PHASE3"
+                  ]
+                },
+                "armsInterventionsModule": {
+                  "interventions": [
+                    {
+                      "name": "BMS-936558"
+                    },
+                    {
+                      "name": "Dacarbazine"
+                    },
+                    {
+                      "name": "Carboplatin"
+                    },
+                    {
+                      "name": "Paclitaxel"
+                    }
+                  ]
+                }
+              },
+              "hasResults": true
+            }
+          ],
+          "nextPageToken": "ZVQtvJSFx_E2wRk2CJf6_LLggIrMPd8od7KrgP4bnz-WtA"
+        }
+      }
+    }
+  ]
+}

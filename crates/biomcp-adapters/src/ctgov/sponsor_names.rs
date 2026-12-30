@@ -56,7 +56,7 @@ fn check_spelling(
     let mut read = |sponsor| {
         params.insert(
             "filter.advanced".into(),
-            filters::advanced(query, false, None, Some(sponsor)),
+            filters::advanced(query, gene, false, None, Some(sponsor)),
         );
         let page = search_page(probe, &params, &[], &[], None, &[], None)?;
         let count = page.total.ok_or(bad_reply)?;

@@ -9,6 +9,29 @@ const FIELDS: &str = concat!(
     ",WhyStopped,Acronym,OfficialTitle"
 );
 
+/// Text fields where a trial can name a gene, beside the places of its sites: those of the
+/// registry's general search, then criteria, publications and posted results. No trial that
+/// writes the gene outside its places was lost with these for 27 genes (1715).
+/// <https://clinicaltrials.gov/api/v2/studies/search-areas>
+const NAMING: [&str; 16] = [
+    "ConditionSearch",
+    "InterventionSearch",
+    "OutcomeSearch",
+    "IdSearch",
+    "SponsorSearch",
+    "ResponsiblePartySearch",
+    "ContactSearch",
+    "BriefSummary",
+    "DetailedDescription",
+    "EligibilitySearch",
+    "BioSpecDescription",
+    "ReferenceCitation",
+    "SeeAlsoLinkLabel",
+    "BaselineMeasureTitle",
+    "BaselineClassTitle",
+    "OutcomeClassTitle",
+];
+
 pub(super) fn base_parameters(query: &TrialSearch) -> BTreeMap<String, String> {
     let mut fields = FIELDS.to_owned();
     if query.arms_for().is_some() {
@@ -39,11 +62,17 @@ pub(super) fn base_parameters(query: &TrialSearch) -> BTreeMap<String, String> {
 
 pub(super) fn advanced(
     query: &TrialSearch,
+    gene: Option<&str>,
     broader_names: bool,
     id: Option<biodata::NctId>,
     sponsor: Option<&str>,
 ) -> String {
-    let mut advanced = Vec::new();
+    let mut advanced: Vec<_> = gene
+        .filter(|_| query.current_form())
+        .map(|gene| format!("AREA[BasicSearch]({gene})"))
+        .into_iter()
+        .collect();
+    advanced.extend(held_genes(query, gene).into_iter().map(named));
     if query.exact_condition() {
         advanced.push(format!(
             "({})",
@@ -118,6 +147,29 @@ pub(super) fn advanced(
     advanced.join(" AND ")
 }
 
+/// The searched genes: the one asked for, and the one a variant such as "KRAS G12C" opens with.
+/// None on a page of a search from before they were held to what a trial says.
+pub(super) fn held_genes<'a>(query: &'a TrialSearch, gene: Option<&'a str>) -> Vec<&'a str> {
+    if !query.current_form() {
+        return Vec::new();
+    }
+    let of_variant = query
+        .variant()
+        .and_then(|terms| biomcp_types::variant_gene(terms.as_str()))
+        .filter(|symbol| !gene.is_some_and(|gene| gene.eq_ignore_ascii_case(symbol)));
+    gene.into_iter().chain(of_variant).collect()
+}
+
+/// A gene held to what a trial says: the registry's general search also covers places, and reads
+/// KRAS as the city of Graz. As a filter of its own, no text beside it can change what it binds to.
+fn named(symbol: &str) -> String {
+    let fields: String = NAMING
+        .iter()
+        .map(|field| format!(" OR AREA[{field}]({symbol})"))
+        .collect();
+    format!("(NOT AREA[LocationSearch]({symbol}){fields})")
+}
+
 fn updated_range(query: &TrialSearch) -> Option<String> {
     let since = query.updated_since();
     let until = query.updated_until();
@@ -189,6 +241,43 @@ pub(super) fn search_term(query: &TrialSearch, gene: Option<&str>) -> Option<Str
             format!("({})", super::alternatives(query.keyword()))
         };
         text.push(keywords);
+    } else if text.len() > 1 && query.current_form() {
+        for value in text.iter_mut().filter(|value| open_operator(value)) {
+            *value = format!("({value})");
+        }
     }
     (!text.is_empty()).then(|| text.join(" AND "))
+}
+
+/// Whether an OR, AND or NOT stands outside the quotes and brackets of a text, so that text joined
+/// to it would bind to one side alone. The registry reads these only in capitals. It refuses a
+/// text with an open quote or bracket, which brackets around it could turn into another search.
+fn open_operator(text: &str) -> bool {
+    let (mut depth, mut quoted, mut escaped) = (0_u32, false, false);
+    let mut outside = String::new();
+    for c in text.chars() {
+        if std::mem::take(&mut escaped) {
+            continue;
+        }
+        match c {
+            '\\' => escaped = true,
+            '"' => quoted = !quoted,
+            _ if quoted => {}
+            '(' | '[' => depth += 1,
+            ')' | ']' => match depth.checked_sub(1) {
+                Some(outer) => depth = outer,
+                None => return false,
+            },
+            _ if depth == 0 => {
+                outside.push(c);
+                continue;
+            }
+            _ => {}
+        }
+        outside.push(' ');
+    }
+    depth == 0
+        && !quoted
+        && biomcp_types::alphanumeric_words(&outside)
+            .any(|word| matches!(word, "OR" | "AND" | "NOT"))
 }

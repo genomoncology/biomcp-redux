@@ -64,7 +64,7 @@ pub(super) fn gather<S: Study, T: Default>(
         }
         let mut broader = params.clone();
         super::filters::name_parameters(query, true, &mut broader);
-        let advanced = super::filters::advanced(query, true, id, None);
+        let advanced = super::filters::advanced(query, gene, true, id, None);
         if advanced.is_empty() {
             broader.remove("filter.advanced");
         } else {

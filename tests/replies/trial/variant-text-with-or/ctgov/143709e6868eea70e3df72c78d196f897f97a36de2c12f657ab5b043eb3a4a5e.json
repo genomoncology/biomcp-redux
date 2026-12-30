@@ -1,0 +1,21 @@
+{
+  "method": "GET",
+  "source": "ctgov",
+  "url": "https://clinicaltrials.gov/api/v2/studies?countTotal=true&fields=NCTId%2CNCTIdAlias&filter.advanced=AREA%5BNCTIdAlias%5DNCT05919823&pageSize=1",
+  "exchanges": [
+    {
+      "fetched": 1798634471,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 152,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {
+          "totalCount": 0,
+          "studies": []
+        }
+      }
+    }
+  ]
+}

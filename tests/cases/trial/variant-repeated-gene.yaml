@@ -7,7 +7,7 @@ steps:
   - run: [search, trial, --gene, BRAF, --variant, 'BRAF V600E', --limit, '10']
     expect:
       /status: complete
-      /page/total: 508
+      /page/total: 511
       /sources/1/notices/1/input: BRAF V600E
       /sources/1/notices/1/codon: [V600, V600X]
-      /result/items/*/nct_id: {includes: NCT01927419}
+      /result/items/*/nct_id: {includes: NCT02034110}

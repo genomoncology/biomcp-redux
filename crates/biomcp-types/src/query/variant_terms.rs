@@ -75,6 +75,16 @@ pub fn variant_terms(typed: &str, spellings: Option<&VariantSpellings>) -> Strin
     format!("(({typed}) OR {general} OR AREA[EligibilityCriteria]{quoted})")
 }
 
+/// The gene of a variant typed as "KRAS G12C", read from that text or from the expression
+/// `variant_terms` wrote for it, which later pages repeat.
+pub fn variant_gene(terms: &str) -> Option<&str> {
+    let typed = terms
+        .strip_prefix("((")
+        .and_then(|rest| rest.split_once(") OR \""))
+        .map_or(terms, |(typed, _)| typed);
+    crate::VariantSearch::shorthand_fields(typed.trim()).map(|(gene, _)| gene)
+}
+
 /// The exact spellings alone, in general text or eligibility criteria, to tell which rows
 /// matched only through a codon form.
 pub fn exact_terms(exact: &[String]) -> String {

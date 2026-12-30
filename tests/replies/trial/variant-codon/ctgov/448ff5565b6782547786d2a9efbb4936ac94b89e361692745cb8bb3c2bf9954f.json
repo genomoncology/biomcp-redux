@@ -1,0 +1,21 @@
+{
+  "method": "GET",
+  "source": "ctgov",
+  "url": "https://clinicaltrials.gov/api/v2/studies?countTotal=true&fields=NCTId&filter.advanced=%28AREA%5BNCTId%5DNCT04248387%20OR%20AREA%5BNCTId%5DNCT02224781%20OR%20AREA%5BNCTId%5DNCT01262963%20OR%20AREA%5BNCTId%5DNCT03843775%20OR%20AREA%5BNCTId%5DNCT01286753%20OR%20AREA%5BNCTId%5DNCT02082665%20OR%20AREA%5BNCTId%5DNCT02684058%29&pageSize=7&query.term=%28%22V600E%22%20OR%20%22Val600Glu%22%20OR%20%22p.V600E%22%20OR%20%22p.Val600Glu%22%20OR%20AREA%5BEligibilityCriteria%5D%28%22V600E%22%20OR%20%22Val600Glu%22%20OR%20%22p.V600E%22%20OR%20%22p.Val600Glu%22%29%29",
+  "exchanges": [
+    {
+      "fetched": 1798623154,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 128,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {
+          "totalCount": 0,
+          "studies": []
+        }
+      }
+    }
+  ]
+}

@@ -133,7 +133,7 @@ fn search_with_id(
     {
         // Replace only the exact name selectors. Keep resolved condition/gene
         // parameters and every other strict filter from the actual first request.
-        let mut fallback = ctgov::name_parameters(query, None, true, id);
+        let mut fallback = ctgov::name_parameters(query, gene, true, id);
         for (name, value) in &params {
             if name != "filter.advanced" {
                 fallback.insert(name.clone(), value.clone());
@@ -162,16 +162,22 @@ fn search_with_id(
         None
     };
     if broader {
-        result = result.and_then(wrap_page);
+        result = result.and_then(|page| wrap_page(page, TrialSearch::broader_page_token));
+    }
+    if query.current_form() && (query.gene().is_some() || query.variant().is_some()) {
+        result = result.and_then(|page| wrap_page(page, TrialSearch::held_page_token));
     }
     (result, notice)
 }
 
-fn wrap_page(mut page: ctgov::SearchPage) -> Result<ctgov::SearchPage, RequestError> {
+fn wrap_page(
+    mut page: ctgov::SearchPage,
+    mark: fn(&biodata::Text) -> Result<biodata::Text, biodata::Error>,
+) -> Result<ctgov::SearchPage, RequestError> {
     page.next = page
         .next
         .as_ref()
-        .map(TrialSearch::broader_page_token)
+        .map(mark)
         .transpose()
         .map_err(|_| {
             RequestError::from(biomcp_fetch::SourceError {
@@ -188,8 +194,12 @@ fn wrap_page(mut page: ctgov::SearchPage) -> Result<ctgov::SearchPage, RequestEr
 /// Explain the scope of a total produced by the registry's general text search.
 pub fn text_search_notice(query: &TrialSearch, gene: Option<&str>) -> Option<SourceNotice> {
     super::filters::search_term(query, gene).map(|term| {
+        let places: String = super::filters::held_genes(query, gene)
+            .into_iter()
+            .map(|gene| format!(" Trials that match {gene} only by a site's place are left out."))
+            .collect();
         guidance(format!(
-            "ClinicalTrials.gov general text (query.term={term:?}). The total counts this search's matches. \
+            "ClinicalTrials.gov general text (query.term={term:?}). The total counts this search's matches.{places} \
              Use --acronym or --official-title to search those fields."
         ))
     })

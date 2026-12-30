@@ -102,7 +102,13 @@ fn name_parameters(
     if let Some(status) = query.status() {
         p.insert("filter.overallStatus".into(), status.as_str().to_owned());
     }
-    let advanced = filters::advanced(query, broader_names, id, query.sponsor().map(Text::as_str));
+    let advanced = filters::advanced(
+        query,
+        gene,
+        broader_names,
+        id,
+        query.sponsor().map(Text::as_str),
+    );
     if !advanced.is_empty() {
         p.insert("filter.advanced".into(), advanced);
     }

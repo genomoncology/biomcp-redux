@@ -3,7 +3,8 @@
 **Answer:** ClinicalTrials.gov is the default, and its own search decides what matches.
 
 - **Gene and variant options are discovery aids.** They send checked text, and other spellings of a protein change unless `--exact-term`. The reply names the fields and words searched. `--criteria` searches eligibility text. BioMCP never decides that a trial [requires or excludes](does-biomcp-match-patients-to-trials.md) anything. There are no therapy-line options.
-- **`--condition` searches conditions only.** Plain words search the registry's general text.
+- **`--condition` searches conditions only.** Plain words search the registry's general text, places of sites included, and go out as typed.
+- **A gene never matches by a site's place alone**, neither `--gene` nor the gene in `--variant "KRAS G12C"`: the registry reads KRAS as the city of Graz. The gene goes out as a filter of its own, so no text beside it can undo that. A page call from before this rule keeps to the list it belongs to.
 - **Age:** a missing bound counts as no limit, because the registry defines it so. A malformed one never does.
 - **Facility and distance** are separate filters over the whole trial. Asking for both is refused, because the registry can't tie them to one site.
 - **A trial ID with other filters** searches with all of them, so no filter is silently ignored.

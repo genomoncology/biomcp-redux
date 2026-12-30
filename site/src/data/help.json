@@ -5401,7 +5401,7 @@
         },
         {
           "name": "--gene",
-          "description": "Gene symbol/ID.\nClinicalTrials.gov only: resolve one checked gene for registry text discovery; no eligibility judgment. Value form: string; example: --gene BRAF.",
+          "description": "Gene symbol/ID.\nClinicalTrials.gov only: one checked gene in registry text, not site places; no eligibility judgment. Value form: string; example: --gene KRAS.",
           "value_type": "string",
           "required": false
         },
@@ -5414,7 +5414,7 @@
         },
         {
           "name": "--id",
-          "description": "NCT ID.\nClinicalTrials.gov only: exact ID, combined with other filters. Value form: string; example: --id NCT06952504.",
+          "description": "NCT ID.\nClinicalTrials.gov only: exact ID, combined with other filters. Value form: string; example: --id NCT05919823.",
           "value_type": "string",
           "required": false
         },

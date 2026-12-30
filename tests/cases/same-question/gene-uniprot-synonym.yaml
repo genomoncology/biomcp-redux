@@ -110,7 +110,7 @@
       ],
       "expect": {
         "/status": "complete",
-        "/result/items/0/nct_id": "NCT05045404",
+        "/result/items/0/nct_id": "NCT07622524",
         "/sources/0/notices/0/message": "HGNC does not list HER1; UniProt lists it as a gene-name synonym of EGFR, so this answer is for EGFR."
       }
     },

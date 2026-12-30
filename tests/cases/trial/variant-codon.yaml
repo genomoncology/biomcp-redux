@@ -18,19 +18,19 @@
       ],
       "expect": {
         "/status": "complete",
-        "/page/total": 508,
+        "/page/total": 511,
         "/result/items/*/nct_id": {
           "equals": [
-            "NCT05900219",
-            "NCT01543698",
-            "NCT01266967",
-            "NCT02109653",
-            "NCT05004350",
-            "NCT01927419",
-            "NCT01943422",
-            "NCT07543471",
-            "NCT07004075",
-            "NCT07561554"
+            "NCT02034110",
+            "NCT04017650",
+            "NCT03808441",
+            "NCT01436656",
+            "NCT02196181",
+            "NCT01909453",
+            "NCT02036086",
+            "NCT03615443",
+            "NCT01898585",
+            "NCT05768178"
           ]
         },
         "/sources/1/notices/1/kind": "variant-search",
@@ -38,29 +38,34 @@
           "V600",
           "V600X"
         ],
-        "/sources/1/notices/2/message": "Matched only by codon form V600 or V600X: NCT01927419, NCT07561554. ClinicalTrials.gov finds no spelling of V600E in them; check each trial's allele."
+        "/sources/1/notices/*/message": {
+          "includes_all_of": [
+            "1 of the 10 trials here doesn't write BRAF as a word in the returned protocol fields. The total also counts trials that ClinicalTrials.gov matches by a word it takes for BRAF, or by the class of a trial's drug.",
+            "Matched only by codon form V600 or V600X: NCT02036086, NCT01898585, NCT05768178. ClinicalTrials.gov finds no spelling of V600E in them; check each trial's allele."
+          ]
+        }
       }
     },
     {
       "follow": "page",
       "expect": {
         "/status": "complete",
-        "/page/total": 508,
+        "/page/total": 511,
         "/page/offset": 10,
         "/query/variant": "((V600E) OR \"p.V600E\" OR \"p.Val600Glu\" OR \"V600\" OR \"V600E\" OR \"V600X\" OR \"Val600Glu\" OR AREA[EligibilityCriteria](\"p.V600E\" OR \"p.Val600Glu\" OR \"V600\" OR \"V600E\" OR \"V600X\" OR \"Val600Glu\"))",
         "/query/exact_term": true,
         "/result/items/*/nct_id": {
           "equals": [
-            "NCT01531361",
-            "NCT00880321",
-            "NCT04017650",
-            "NCT03915951",
-            "NCT06262919",
-            "NCT03026517",
-            "NCT03794297",
-            "NCT03220035",
-            "NCT03088176",
-            "NCT05710406"
+            "NCT04248387",
+            "NCT02224781",
+            "NCT01262963",
+            "NCT03843775",
+            "NCT01286753",
+            "NCT01682083",
+            "NCT02082665",
+            "NCT05954546",
+            "NCT02684058",
+            "NCT03973918"
           ]
         },
         "/sources/1/notices": {
@@ -82,9 +87,9 @@
       ],
       "expect": {
         "/status": "complete",
-        "/page/total": 257,
+        "/page/total": 258,
         "/sources/1/notices": {
-          "count": 3
+          "count": 6
         }
       }
     }

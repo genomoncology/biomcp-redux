@@ -1,0 +1,668 @@
+{
+  "method": "GET",
+  "source": "ctgov",
+  "url": "https://clinicaltrials.gov/api/v2/studies?countTotal=true&fields=NCTId%2CBriefTitle%2COverallStatus%2CPhase%2CCondition%2CInterventionName%2CLastUpdatePostDate%2CHasResults%2CLeadSponsorName%2CStartDate%2CStartDateType%2CPrimaryCompletionDate%2CPrimaryCompletionDateType%2CWhyStopped%2CAcronym%2COfficialTitle%2CEligibilityCriteria%2CBriefSummary%2CDetailedDescription%2CKeyword&filter.advanced=AREA%5BBasicSearch%5D%28KRAS%29%20AND%20%28NOT%20AREA%5BLocationSearch%5D%28KRAS%29%20OR%20AREA%5BConditionSearch%5D%28KRAS%29%20OR%20AREA%5BInterventionSearch%5D%28KRAS%29%20OR%20AREA%5BOutcomeSearch%5D%28KRAS%29%20OR%20AREA%5BIdSearch%5D%28KRAS%29%20OR%20AREA%5BSponsorSearch%5D%28KRAS%29%20OR%20AREA%5BResponsiblePartySearch%5D%28KRAS%29%20OR%20AREA%5BContactSearch%5D%28KRAS%29%20OR%20AREA%5BBriefSummary%5D%28KRAS%29%20OR%20AREA%5BDetailedDescription%5D%28KRAS%29%20OR%20AREA%5BEligibilitySearch%5D%28KRAS%29%20OR%20AREA%5BBioSpecDescription%5D%28KRAS%29%20OR%20AREA%5BReferenceCitation%5D%28KRAS%29%20OR%20AREA%5BSeeAlsoLinkLabel%5D%28KRAS%29%20OR%20AREA%5BBaselineMeasureTitle%5D%28KRAS%29%20OR%20AREA%5BBaselineClassTitle%5D%28KRAS%29%20OR%20AREA%5BOutcomeClassTitle%5D%28KRAS%29%29%20AND%20AREA%5BPhase%5DPHASE3&pageSize=10&pageToken=ZVQtvJSFx_E2wRk2CJf6_LLggIrMPd8od7KrgP4enzyRuvkw&query.term=KRAS",
+  "exchanges": [
+    {
+      "fetched": 1798623097,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 200,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {
+          "studies": [
+            {
+              "protocolSection": {
+                "identificationModule": {
+                  "nctId": "NCT04342676",
+                  "briefTitle": "Lymph Node Ratio and Kras Mutation in R Colon Cancer",
+                  "officialTitle": "Lymph Node Ratio and Kras Mutation in Risk Stratification of Colon Cancer"
+                },
+                "statusModule": {
+                  "overallStatus": "COMPLETED",
+                  "startDateStruct": {
+                    "date": "2017-03-10",
+                    "type": "ACTUAL"
+                  },
+                  "primaryCompletionDateStruct": {
+                    "date": "2019-08-25",
+                    "type": "ACTUAL"
+                  },
+                  "lastUpdatePostDateStruct": {
+                    "date": "2020-04-13"
+                  }
+                },
+                "sponsorCollaboratorsModule": {
+                  "leadSponsor": {
+                    "name": "Mansoura University"
+                  }
+                },
+                "descriptionModule": {
+                  "briefSummary": "clinical impact of LN ratio with Kras expression in colon cancer",
+                  "detailedDescription": "LNR and K ras were evaluated with correlated with different clinicopathological parameters of the patients, PFS and OS."
+                },
+                "conditionsModule": {
+                  "conditions": [
+                    "Colon Cancer Stage III"
+                  ]
+                },
+                "designModule": {
+                  "phases": [
+                    "PHASE3"
+                  ]
+                },
+                "armsInterventionsModule": {
+                  "interventions": [
+                    {
+                      "name": "k ras"
+                    },
+                    {
+                      "name": "Panitumumab"
+                    }
+                  ]
+                },
+                "eligibilityModule": {
+                  "eligibilityCriteria": "Inclusion Criteria:\n\n* Stage III colon cancer\n\nExclusion Criteria:\n\n* Stage I, II, IV"
+                }
+              },
+              "hasResults": false
+            },
+            {
+              "protocolSection": {
+                "identificationModule": {
+                  "nctId": "NCT02152631",
+                  "briefTitle": "A Study of Abemaciclib (LY2835219) in Participants With Previously Treated KRAS Mutated Lung Cancer",
+                  "officialTitle": "JUNIPER: A Randomized Phase 3 Study of Abemaciclib Plus Best Supportive Care Versus Erlotinib Plus Best Supportive Care in Patients With Stage IV NSCLC With a Detectable KRAS Mutation Who Have Progressed After Platinum-Based Chemotherapy",
+                  "acronym": "JUNIPER"
+                },
+                "statusModule": {
+                  "overallStatus": "ACTIVE_NOT_RECRUITING",
+                  "startDateStruct": {
+                    "date": "2014-10-03",
+                    "type": "ACTUAL"
+                  },
+                  "primaryCompletionDateStruct": {
+                    "date": "2017-09-15",
+                    "type": "ACTUAL"
+                  },
+                  "lastUpdatePostDateStruct": {
+                    "date": "2026-02-06"
+                  }
+                },
+                "sponsorCollaboratorsModule": {
+                  "leadSponsor": {
+                    "name": "Eli Lilly and Company"
+                  }
+                },
+                "descriptionModule": {
+                  "briefSummary": "The main purpose of this study is to evaluate how safe and effective the study drug known as abemaciclib is in participants with lung cancer."
+                },
+                "conditionsModule": {
+                  "conditions": [
+                    "Non Small Cell Lung Cancer"
+                  ],
+                  "keywords": [
+                    "Therapy, Platinum, Kras +"
+                  ]
+                },
+                "designModule": {
+                  "phases": [
+                    "PHASE3"
+                  ]
+                },
+                "armsInterventionsModule": {
+                  "interventions": [
+                    {
+                      "name": "Abemaciclib"
+                    },
+                    {
+                      "name": "Erlotinib"
+                    }
+                  ]
+                },
+                "eligibilityModule": {
+                  "eligibilityCriteria": "Inclusion Criteria:\n\n* Have confirmed diagnosis of stage IV non-small cell lung cancer (NSCLC) according to the American Joint Committee on Cancer Staging Handbook.\n* Determined to have detectable mutations in codons 12 or 13 of the kirsten rat sarcoma (KRAS) oncogene by an investigational assay at the study central laboratory. A KRAS positive mutation result in codons 12 or 13 of the KRAS oncogene from tumor tissue per local laboratory will be permitted in no more than 10% of randomized participants.\n* Have progressed after platinum-based chemotherapy (with or without maintenance therapy) AND have received one additional therapy which may include an immune checkpoint inhibitor or other anti-cancer therapy for advanced and/or metastatic disease OR is judged by the physician as ineligible for further standard second-line chemotherapy. Participants who have progressed after platinum-based chemotherapy and an immune checkpoint inhibitor (immunotherapy) e.g. pembrolizumab or nivolumab alone or in combination with other agents are eligible.\n* Have measureable disease as defined by the Response Evaluation Criteria in Solid Tumors (RECIST 1.1).\n* Have a performance status (PS) of 0 to 1 on the Eastern Cooperative Oncology Group (ECOG) scale.\n* Have discontinued all previous therapies for cancer (including chemotherapy, radiotherapy, immunotherapy, and investigational therapy) for at least 21 days for myelosuppressive agents or 14 days for nonmyelosuppressive agents prior to receiving study drug.\n\nExclusion Criteria:\n\n* Have received treatment with a drug that has not received regulatory approval for any indication within 14 or 21 days of the initial dose of study drug for a nonmyelosuppressive or myelosuppressive agent, respectively.\n* Have a personal history of any of the following conditions: presyncope or syncope of either unexplained or cardiovascular etiology, ventricular arrhythmia (including but not limited to ventricular tachycardia and ventricular fibrillation), or sudden cardiac arrest.\n* Have the presence of unstable central nervous system (CNS) metastasis. History of CNS metastasis or stable CNS metastases is allowed (no longer requiring active therapy such as steroid medications). Participants with a history of CNS metastases must have a brain scan (for example, magnetic resonance imaging \\[MRI\\]) within 28 days of randomization to document stability, even if there have been no changes in symptoms.\n* Have previously completed or withdrawn from this study or any other study investigating a cyclin-dependent kinase 4 (CDK4) and cyclin-dependent kinase 6 (CDK6) inhibitors, or have received treatment with a prior CDK4 and CDK6 inhibitors."
+                }
+              },
+              "hasResults": true
+            },
+            {
+              "protocolSection": {
+                "identificationModule": {
+                  "nctId": "NCT07291037",
+                  "briefTitle": "Phase III Study of Datopotamab Deruxtecan Versus Docetaxel in Previously Treated TROP2-positive Advanced or Metastatic Non-squamous NSCLC Without Actionable Genomic Alterations",
+                  "officialTitle": "A Phase III, Randomised, Open-Label, Multicentre Study of Datopotamab Deruxtecan or Docetaxel in Previously Treated TROP2-positive Advanced or Metastatic Non-squamous Non-Small Cell Lung Cancer Without Actionable Genomic Alterations (TROPION-Lung17)",
+                  "acronym": "TROPION-Lung17"
+                },
+                "statusModule": {
+                  "overallStatus": "RECRUITING",
+                  "startDateStruct": {
+                    "date": "2025-10-31",
+                    "type": "ACTUAL"
+                  },
+                  "primaryCompletionDateStruct": {
+                    "date": "2029-01-29",
+                    "type": "ESTIMATED"
+                  },
+                  "lastUpdatePostDateStruct": {
+                    "date": "2026-12-07"
+                  }
+                },
+                "sponsorCollaboratorsModule": {
+                  "leadSponsor": {
+                    "name": "AstraZeneca"
+                  }
+                },
+                "descriptionModule": {
+                  "briefSummary": "TROPION-Lung17 will measure the efficacy and safety of datopotamab deruxtecan (Dato-DXd) compared with docetaxel in patients with trophoblast cell surface protein 2 (TROP2) positive advanced or metastatic lung cancer without actionable genomic alterations (AGA).",
+                  "detailedDescription": "TROPION-Lung17 is a phase III, 2-arm, randomised, open-label, multicentre study, assessing the efficacy and safety of Dato-DXd compared with docetaxel in participants with previously treated trophoblast cell surface protein 2 (TROP2) normalised membrane ratio (NMR) positive advanced or metastatic non-squamous non-small cell lung cancer (NSCLC) without actionable genomic alterations (AGA), and to assess the clinical performance of the investigational in vitro diagnostic (IVD) device."
+                },
+                "conditionsModule": {
+                  "conditions": [
+                    "Non-small Cell Lung Cancer (NSCLC)"
+                  ],
+                  "keywords": [
+                    "TROPION-Lung17",
+                    "Non-small cell lung cancer (NSCLC)",
+                    "Advanced non-squamous NSCLC",
+                    "Metastatic non-squamous NSCLC",
+                    "Datopotamab deruxtecan (Dato-DXd; DS-1062a)",
+                    "Docetaxel",
+                    "Trophoblast cell surface protein 2 (TROP2)",
+                    "Normalised membrane ratio (NMR)"
+                  ]
+                },
+                "designModule": {
+                  "phases": [
+                    "PHASE3"
+                  ]
+                },
+                "armsInterventionsModule": {
+                  "interventions": [
+                    {
+                      "name": "Datopotamab deruxtecan (Dato-DXd)"
+                    },
+                    {
+                      "name": "Docetaxel"
+                    }
+                  ]
+                },
+                "eligibilityModule": {
+                  "eligibilityCriteria": "Inclusion Criteria:\n\n\\- Pathologically documented Stage IIIB, IIIC, or Stage IV non-squamous non-small cell lung cancer (NSCLC) without actionable genomic alterations (AGA) at the time of randomisation and meets the criteria for NSCLC:\n\n* Participants must have documented negative test results for EGFR (eg, exon 19 deletion or exon 21 L858R, exon 21 L861Q, exon 18 G719X, or exon 20 S768I mutation), ALK, and ROS1 genomic alterations.\n\nNote: If test results for EGFR, ALK, and ROS1 are not available, participants are required to undergo prospective testing performed centrally for these genomic alterations in a Sponsor-designated central laboratory.\n\n* Has no known tumour genomic alterations in NTRK, BRAF V600, RET, MET exon 14 skipping, KRAS G12C, or HER2. Additionally, participants must not have known tumour genomic alteration of any other actionable driver oncogenes for which there are locally approved targeted first-line therapies.\n\nNote: Participants whose tumours harbour BRAF (exception V600) or KRAS (exception G12C) mutations are eligible for the study.\n\n* Prospectively assessed TROP2 NMR positive based on results from an appropriately validated investigational TROP2 RxDx device in a Sponsor- designated, regulatory compliant central laboratory.\n\n  * Documentation of radiographic disease progression while on or after receiving the most recent treatment regimen for advanced or metastatic NSCLC.\n  * Participants must have received platinum based chemotherapy (PBC) in combination with anti-programmed death-protein 1 (anti-PD-1)/anti-programmed death-ligand 1 (anti-PD-L1) monoclonal antibody (mAb) as the only prior line of therapy or received PBC and anti-PD-1/anti-PD-L1 monoclonal antibody (in either order) sequentially as the only 2 prior lines of therapy.\n  * Provision of acceptable formalin fixed and paraffin embedded (FFPE) tumour sample for assessment of TROP2.\n  * At least one lesion not previously irradiated that qualifies as a Response Evaluation Criteria in Solid Tumours, Version 1.1 (RECIST 1.1) target lesion (TL) at baseline and can be accurately measured at baseline as ≥ 10 mm in the longest diameter (except lymph nodes, which must have short axis ≥ 15 mm) with computed tomography (CT) or magnetic resonance imaging (MRI) and is suitable for accurate repeated measurements.\n  * Eastern Cooperative Oncology Group (ECOG) Performance Status (PS) of 0 or 1.\n  * Adequate bone marrow reserve and organ function within 7 days before randomisation.\n\nExclusion Criteria:\n\n* Squamous, mixed NSCLC, or small cell lung cancer (SCLC) histology.\n* NSCLC disease that is eligible for definitive local therapy alone.\n* History of another primary malignancy other than NSCLC, except for malignancy treated with curative intent with no known active disease within 3 years before randomisation and of low potential risk for recurrence.\n* Spinal cord compression or brain metastases, unless asymptomatic, stable, and not requiring treatment with corticosteroids or anticonvulsants for at least 7 days prior to randomisation.\n* Clinically significant corneal disease.\n* Has active or uncontrolled hepatitis B or C virus infection.\n* Known human immunodeficiency virus (HIV) infection that is not well controlled.\n* Uncontrolled infection requiring intravenous (IV) antibiotics, antivirals, or antifungals.\n* History of ILD/pneumonitis, including radiation pneumonitis (apart from radiation pneumonitis that did not require steroids), or drug-induced ILD/pneumonitis, or has suspected ILD/pneumonitis that cannot be ruled out by imaging at screening. Examples of suspected ILD/pneumonitis by imaging include the presence of lung parenchymal fibrosis, such as combined pulmonary fibrosis and emphysema (CPFE), and any radiographic features consistent with interstitial lung abnormalities, including but not limited to, extensive ground glass opacities, reticular opacities, traction bronchiectasis, and honeycombing.\n* Has severe pulmonary function compromise resulting from intercurrent pulmonary illnesses including, but not limited to, any underlying pulmonary disorder (eg, pulmonary emboli within 3 months of the study enrolment, severe asthma, severe COPD, restrictive lung disease, symptomatic pleural effusion, etc)."
+                }
+              },
+              "hasResults": false
+            },
+            {
+              "protocolSection": {
+                "identificationModule": {
+                  "nctId": "NCT02083211",
+                  "briefTitle": "Combination of Nimotuzumab Cisplatin-Vinorelbine in First Line Chemotherapy in Recurring-Persistent Cervical Carcinoma",
+                  "officialTitle": "Phase III Clinical Trial: \"Evaluation of the Combination of Nimotuzumab and Cisplatin-Vinorelbine in First Line Chemotherapy in the Survival of Patients With Recurring-Persistent Cervical Carcinoma\""
+                },
+                "statusModule": {
+                  "overallStatus": "COMPLETED",
+                  "startDateStruct": {
+                    "date": "2010-07"
+                  },
+                  "primaryCompletionDateStruct": {
+                    "date": "2014-05",
+                    "type": "ACTUAL"
+                  },
+                  "lastUpdatePostDateStruct": {
+                    "date": "2015-04-14"
+                  }
+                },
+                "sponsorCollaboratorsModule": {
+                  "leadSponsor": {
+                    "name": "National Institute of Cancerología"
+                  }
+                },
+                "descriptionModule": {
+                  "briefSummary": "This study evauates the global survival of patients following administration of mAb Nimotuzumab hR3 + chemotherapy in the treatment of cervical cancer in first line therapy, after relapsing from chemo-radiotherapy.\n\nIt is a Phase III, multi-centric, randomized, double blind study; 168 patients will be assigned to Nimotuzumab + Cisplatin/Vinorelbine or placebo + Cisplatin/Vinorelbine. After progression, a second line chemotherapy based on carboplatino/taxol will be administered in both groups. Concomitant administration of Nimotuzumab will be continued every 14 days until limiting toxicity or ECOCG \\>3.\n\nTumor markers such as Kras, p53, KI67, and EGFR will be identified. Cardiac toxicity will be evaluated using MRI.",
+                  "detailedDescription": "Specific Objectives\n\n1. To determine the global survival of patients treated with mAb Nimotuzumab hR3 in patients with cervical tumors of epithelial origin relapsing from first line treatment.\n2. To determine disease free survival in patients treated with mAb Nimotuzumab hR3 for cervical tumors of epithelial origin when relapsing from first line treatment.\n3. To determine the anti-tumoral response of mAb Nimotuzumab hR3 in patients with cervical tumors of epithelial origin relapsing from first line treatment.\n4. To determine progression time of patients with cervical tumors of epithelial origin relapsing from first line treatment who were treated with mAb Nimotuzumab hR3 in combination with chemotherapy.\n5. To evaluate the safety of mAb Nimotuzumab hR3 when treating patients with cervical tumors of epithelial origin relapsing from first line treatment in combination with Cisplatin/Vinorelbine chemotherapy.\n6. To evaluate the appearing of HAMA response in patients treated with mAb Nimotuzumab hR3.\n7. To evaluate the diminishing of associated symptoms in patients with cervical tumors of epithelial origin in relapse treated with mAb Nimotuzumab hR3.\n8. To evaluate the quality of life of both groups using questionnaires QLQ C-30 and QLQ CX 24 for patients with cervical cancer (See appendixes).\n9. To evaluate the toxicity using V3 Toxicity criteria.\n10. To evaluate cardiac toxicity through MUGA or cardiac USG in both groups.\n11. For feasibility purposes it will be conducted a MUGA and Rs MG only in Mexican patients to evaluate their cardiac function in order to compare both studies before and after clinical evaluation\n\nWhenever possible, researcher shall perform a pre-treatment biopsy to assess the EGF-R expression and its characteristics using immunohistochemical techniques. EGFR expression will not constitute an inclusion criterion in this trial but will be correlated retrospectively with the antitumor clinical response of those patients on whom a pre-treatment biopsy was performed.\n\nA QLQ-c30v3 test will be applied for it has the characteristic of evaluating the impact of the disease and its treatment on the patient's functioning in the physical, psychological and social areas. The QLQ Cx24 Questionnaire is a specific instrument for measuring the quality of life in patients with cervical cancer through different clinical phases.\n\nTREATMENT\n\nINDUCTION PHASE:\n\n200 mg mAb Nimotuzumab will be administered once a week (12 weeks) in combination with a Platin based chemotherapy (Cisplatin/Vinorelbine) in cycles administered every 21 days (up to 6). Both therapies will be administered endovenously. Response will be assessed after the 3rd chemotherapy + mAb vs placebo cycle through physical examination, CAR, or MRI. IF THERE IS A PARTIAL RESPONSE OR STABLE DISEASE in line with RECIST, patient shall continue planned treatment until 6th CT + mAb vs placebo cycle is completed. In case of PROGRESSION, another treatment scheme should be considered according to researcher criteria. Following 6th Chemotherapy + mAb vs placebo cycle patient should be assessed again after 28 days through physical examination, MRI and CAT to measure lesions and through RECIST criteria. 6th cycle evaluation will be based on basal target lesions measured at the beginning of study. IF STABLE DISEASE OR ANTITUMORAL RESPONSE IS ESTABLISHED patient will continue to the next planned study phase. In the event of PROGRESSION, a second line chemotherapy should be considered. During second line chemotherapy evaluation, Nimotuzumab administration every 14 days will be maintained\n\nFOLLOW-UP THERAPY:\n\nIn case of STABLE DISEASE or ANTITUMORAL RESPONSE (complete or partial), an mAb hR3 vs Placebo dose will be maintained every 14 days without chemotherapy after this concomitancy phase until patient shows progression. mAb Nimotuzumab hR3 will be administered endovenously in a 250 mL saline solution in 30 min. infusion ambulatory. Following drug administration, patient should remain in the health care institution for at least 4 hours in order to guarantee immediate adverse reactions detection and its appropriate treatment.\n\nEVALUATION OF RESPONSE\n\nSurvival of patient will be determined from the moment of inclusion until death, for two years.\n\nTherapeutic success will be considered to have occurred when the patient survives more than 10.5 months in the branch treated with mAb Nimotuzumab, or when the difference between both groups is not less than 4 months and that of the mAb group is not greater than 10.5 months.\n\nTherapeutic failure will be considered to have occurred when the patient does not survive the 6.5 months that are habitually reported in the literature, which is the median survival of patients treated only with Platinum\n\nIMAGE RESPONSE CRITERIA:\n\nAn evaluation of target lesions will be made (complete response, partial response, progressive disease, stable disease)\n\nHAMA RESPONSE WITH ELISA\n\nEGF-R EXPRESSION The EGF-R expression will be evaluated in the samples of tumors from the patients using Immunohistochemical techniques. The pre-inclusion EGFR expression will not constitute an inclusion criterion, but it will be correlated retrospectively with the antitumoral clinical response.\n\nDETERMINATION OF KRAS, KI 65, P53. Evaluation of the QLQ- 30 and Cx24 questionnaires will be done in cycles 3 and 6 of the first line of chemotherapy, and in the 3rd and 6th cycles of the second line of chemotherapy.\n\nADVERSE EVENTS All adverse events during the trial will be documented in patient's file and in the report forms of each case. Every adverse event will be reported including the strat date, termination date, severity, and possible relation with the drug studied (occurrence of and AE, description of AE, intensisity of AE, casualty relation, attitude following AE)\n\nSeverity of adverse events will be evaluated according to the following taxonomy:\n\nSerious adverse event (Grade 3): Event that threatens the life of patient. Hospitalization of patient is required with the possible interruption of the drug studied.\n\nModerate adverse event (Grade 2): Patient requires a symptomatic treatment to continue with her customary daily actvities. A more frequent evaluation is required until adverse event disappears.\n\nMild adverse event (Grade 1): Patient may continue with her daily activities and does not requiere complementary pharmacological treatment.\n\nCharacterization of Adverse Events Main researcher will evaluate each adverse event and will determine their relation with the drug being studied according to the following possible cases. He/she will record his/her evaluation in the Adverse Event Report.\n\n0.- Unrelated The adverse event cannot be related to the use of the drug studied or there is no temporal or causal relation of the identified effect (other than the use of the drug studied)\n\n1. \\- Possibly related There is a temporal association or the cause of the effect may be related with other ethiologies (probable causes). The relation with the drug studied cannot be excluded.\n2. \\- Probably related There is a temporal association although there are other possible but not probable causes\n\nReporting of Adverse Events will be made as follows:\n\n1. Report to the monitor no later than 24 hours when a patient is still being studied.\n2. Reporting of adverse event within 30 days when the patient has finished the study.\n3. A summary of the clinical history will be prepared including a detailed description of adverse events (regardless the adverse event might be associated or not to the drug or procedures of the study).\n4. All serious adverse events shall be reported to the Institutional Ethic Committee and to the Research Host Hospital\n5. A Report on Adverse Events will be made using the Health Secretariat format\n\nA report will be delivered to the monitor to perform the pertaining actions.\n\nWhy Study Cardiac Function In different toxicities, cardiac toxicity was mentioned previously as one of the side effects of treatment with chemotherapy. In other studies, in which a molecular target directed against the VEG + chemotherapy has been studied, it has demonstrated cardiac toxicity, which makes it necessary to consider it.\n\nCurrently, the evaluation of cardiac function takes place through Nuclear Medicine and has been established as a safe, effective, and low-cost method. Basal, MUGA and ECG measurements will be made prior chemotherapy in cycle 6 of first line CT. In case of second line chemotherapies, measurements will be made in cycles 3 and 6.\n\nThe importance of quality of life means: good state of mental, physical, and social health in patients that survive the cancer (Brunner et al.1995). Patients treated with radiotherapy vs. surgery or both, in local advanced cervical cancer, demonstrate that they do not achieve the same quality of life two years after the treatment compared to the control group (Klee et al. 2000, Cull et al. 1993). The EORTC developed and validated a program in order to evaluate the quality of life of patients that suffer from cancer (above all, cervical and breast cancer) before and during the treatment. The QLQ-c30v 3 (Holzner et al. 2001, Fayer et al. 2002, Aaronson 1993), has the characteristic of evaluating the impact of the disease and its treatment on the patient's functioning in the following areas: physical, psychological, and social.\n\nRecently, the QLQ Cx 24 questionnaire (Greimel et al. 2006) is a specific instrument for measuring the quality of life in patients with cervical cancer, validated by the EORTC. It has the capacity to assess quality of life in different clinical stages; it evaluates aspects of the female reproductive system, sex life, and the discomforts caused by the local treatment; it has a Cronbach Alfa coefficient of 72%-82%; the disadvantage is that this questionnaire must be self-evaluative, and the majority of our patients have to be helped due to the fact that 80% of our population has an incomplete primary school education.\n\nBasal measurements will be made prior chemotherapy in cycle 3, then in cycle 6 of first line chemotherapy. In the case of second line chemotherapies, measurements will be made at the beginning of second line chemotherapy and in cycles 3 and 6 of such chemotherapy.\n\nDuring follow-up, Questionnaires QLQ 30 and CX 24 will be preformed every 6 months during the first two years and afterwards, annually until completion of 5 years.\n\nFOLLOW-UP Post-study follow-up visits will be made every 3 months during the first 2 years; every 4 months during third year; every 6 months in the following year, and later on, annually or until progression.\n\nThe information collected during that period will be as follows:\n\nLimited clinical history and physical examination; performance status assessment including weight and tumor lesion measurements for lesions than can be measured through a physical examination or image studies: BH, QS, PFH; relapsing, progression or recurrence date.\n\nCardiac function will be assessed with MUGA every 6 months during the first year and later on, annually.\n\nEvaluation of Questionnaires QLQ- 30 and Cx24 will be performed every 6 months during the follow-up and for the first twol years, and then, annually up to 5 years.\n\nBlinding procedure and methods for code treatment opening and access. Main clinical researcher is the ultimate person responsible for the appropriate patient attention and he/she will determine if patient shall continue or not the treatment being researched in the event an adverse event appears bearing a risk to the life of patient.\n\nIn each clinical site, the researcher or pharmaceutical person responsible for the institution will be provided with sealed envelopes stating the treatment each patient is receiving. If a patient needs clinical management due to the presence of severe or unexpected adverse events related to the product being studied and for which it is required to know the treatment patient is receiving, randomization envelopes will be opened.\n\nOpening the randomization envelope will only be justified when a severe or unexpected averse event is present. In that case, the procedure followed and explanations for that procedure shall be recorded on patient's clinical history.\n\nSealed envelopes containing the treatment assigned for each patient will be prepared by the designated person at the CIM Regulatory Affairs Department and he/she will also label the vials based on the randomized list stating the treatment each patient is receiving."
+                },
+                "conditionsModule": {
+                  "conditions": [
+                    "Cervical Cancer Recurrent or Persistent",
+                    "Palliative Treatment",
+                    "Monoclonal Antibody in Cervical Cancer Treatment"
+                  ],
+                  "keywords": [
+                    "Cervical cancer",
+                    "Recurrent or persistent tumor",
+                    "Monoclonal antibody"
+                  ]
+                },
+                "designModule": {
+                  "phases": [
+                    "PHASE3"
+                  ]
+                },
+                "armsInterventionsModule": {
+                  "interventions": [
+                    {
+                      "name": "mAb Nimotuzumab"
+                    },
+                    {
+                      "name": "Placebo"
+                    }
+                  ]
+                },
+                "eligibilityModule": {
+                  "eligibilityCriteria": "Inclusion Criteria:\n\n* Patients who grant their written consent to participate in the trial;\n* With persistent or recurrent local and/or systemic cervical cancer with a measurable disease through physical examination, CAT, or MRI;\n* Diagnosed 90 days after concluding administration of chemotherapy + radotherapy to pelvis or pelvic extended fields chemo-radiotherapy;\n* Pathological report with epidermal carcinoma, adenocarcinoma, adenosquamous carcinoma and glassy cell carcinoma;\n* ECOG Performance Status ≤2;\n* Life expectancy \\>6 months;\n* LVEF \\>50 (MUGA or ecocardiogram)\n* Normal function of organs and of bone marrow defined by laboratory parameters.\n\nExclusion Criteria:\n\n* Pregnant or breastfeeding patients;\n* Small cells and/or neuroendocrine cervical cancer;\n* Receiving other oncospecific drug under research;\n* Allergy history to compounds of chemical or biological similar composition to the monoclonal antibody being evaluated or to chemotherapeutic agents;\n* Intercurrent non controlled diseases including active infections, symptomatic congestive cardiac failure, unstable angina pectoris, cardiac arrhythmia, decompensated diabetes and psychiatric disorders.\n* With a second tumor; except for those who have received appropriate treatment for skin carcinomas (basal or squamous).\n* Previous or concomitant malignancy except for non-melanoma skin carcinoma.\n* Social, family or geographic conditions that suggest a poor study compliance."
+                }
+              },
+              "hasResults": false
+            },
+            {
+              "protocolSection": {
+                "identificationModule": {
+                  "nctId": "NCT06793215",
+                  "briefTitle": "A Study Evaluating the Efficacy and Safety of Divarasib and Pembrolizumab Versus Pembrolizumab and Pemetrexed and Carboplatin or Cisplatin in Participants With Previously Untreated, KRAS G12C-Mutated, Advanced or Metastatic Non-Squamous Non-Small Cell Lung Cancer",
+                  "officialTitle": "A Phase III, Randomized, Open-Label Study Evaluating the Efficacy and Safety of Divarasib and Pembrolizumab Versus Pembrolizumab and Pemetrexed and Carboplatin or Cisplatin in Patients With Previously Untreated, KRAS G12C-Mutated, Advanced or Metastatic Non-Squamous Non-Small Cell Lung Cancer",
+                  "acronym": "Krascendo 2"
+                },
+                "statusModule": {
+                  "overallStatus": "RECRUITING",
+                  "startDateStruct": {
+                    "date": "2025-10-24",
+                    "type": "ACTUAL"
+                  },
+                  "primaryCompletionDateStruct": {
+                    "date": "2028-11-30",
+                    "type": "ESTIMATED"
+                  },
+                  "lastUpdatePostDateStruct": {
+                    "date": "2026-12-07"
+                  }
+                },
+                "sponsorCollaboratorsModule": {
+                  "leadSponsor": {
+                    "name": "Hoffmann-La Roche"
+                  }
+                },
+                "descriptionModule": {
+                  "briefSummary": "The purpose of this study is to evaluate the efficacy and safety of divarasib and pembrolizumab compared with pembrolizumab and pemetrexed and carboplatin or cisplatin, for the first-line treatment of adult participants with KRAS G12C-mutated, advanced or metastatic non squamous non-small cell lung cancer (NSCLC)."
+                },
+                "conditionsModule": {
+                  "conditions": [
+                    "Non-Small Cell Lung Cancer",
+                    "KRAS G12C Lung Cancer"
+                  ],
+                  "keywords": [
+                    "Advanced Non-Small Cell Lung Cancer",
+                    "KRAS G12 Lung Cancer",
+                    "Advanced Lung Cancer",
+                    "Metastatic lung cancer",
+                    "Divarasib",
+                    "KRAS G12C Inhibitor",
+                    "KRAS G12C Positive",
+                    "KRAS Mutation",
+                    "KRAS G12C Mutation",
+                    "Lung Cancer Mutation"
+                  ]
+                },
+                "designModule": {
+                  "phases": [
+                    "PHASE3"
+                  ]
+                },
+                "armsInterventionsModule": {
+                  "interventions": [
+                    {
+                      "name": "Divarasib"
+                    },
+                    {
+                      "name": "Pembrolizumab"
+                    },
+                    {
+                      "name": "Pemetrexed"
+                    },
+                    {
+                      "name": "Carboplatin"
+                    },
+                    {
+                      "name": "Cisplatin"
+                    }
+                  ]
+                },
+                "eligibilityModule": {
+                  "eligibilityCriteria": "Inclusion Criteria:\n\n* Eastern Cooperative Oncology Group (ECOG) performance status of 0 or 1\n* Histologically or cytologically confirmed diagnosis of advanced or metastatic non squamous NSCLC that is not eligible for curative surgery and/or definitive chemoradiotherapy\n* Measurable disease, as defined by RECIST v1.1\n* No prior systemic treatment for advanced or metastatic NSCLC\n* Documentation of the presence of a KRAS G12C mutation\n* Documentation of known PD-L1 expression status in tumor tissue\n* Availability of a representative tumor specimen\n* Adequate end-organ function\n* Eligible to receive a platinum-based chemotherapy regimen\n\nExclusion Criteria Related to NSCLC:\n\n* Known concomitant second oncogenic driver with available targeted treatment\n* Symptomatic, untreated, or actively progressing central nervous system (CNS) metastases\n* Spinal cord compression not definitively treated with surgery and/or radiation or previously diagnosed and treated spinal cord compression without evidence that disease has been clinically stable for \\>=2 weeks prior to randomization\n* History of leptomeningeal disease\n* Uncontrolled tumor-related pain\n* Uncontrolled pleural effusion, pericardial effusion, or ascites requiring recurrent drainage procedures (once a month or more frequently)\n\nExclusion Criteria Related to Current or Prior Treatments:\n\n* Any anti-cancer systemic therapy, including hormonal therapy, within 21 days prior to randomization, or is expected to require any other form of antineoplastic therapy while in the study\n* Radiation therapy including palliative RT to bone metastases within 2 weeks prior to randomization and RT to the lung \\>30Gy within 6 months prior to randomization\n* Prior treatment with KRAS G12C inhibitors or pan-KRAS/RAS inhibitors\n* Treatment with systemic immunosuppressive or immunostimulatory medications, including CD137 agonists and immune checkpoint inhibitors\n* Current treatment with medications that are well known to prolong the QT interval\n* Treatment with therapeutic oral or IV antibiotics within 2 weeks prior to randomization\n* Prior allogeneic stem cell or solid organ transplantation\n\nExclusion Criteria Related to General Health:\n\n* History of malignancy other than NSCLC within 5 years prior to screening, with the exception of malignancies with a negligible risk of metastasis or death (e.g., 5-year overall survival \\[OS\\] rate \\>90%), such as adequately treated carcinoma in situ of the cervix, non melanoma skin carcinoma, localized prostate cancer, ductal breast carcinoma in situ, or Stage I uterine cancer\n* Individuals with chronic diarrhea, short bowel syndrome or significant upper gastrointestinal surgery including gastric resection, a history of inflammatory bowel disease (e.g., Crohn's disease or ulcerative colitis) or any active bowel inflammation (including diverticulitis), malabsorption syndrome, conditions that would interfere with enteral absorption\n* History of idiopathic pulmonary fibrosis, organizing pneumonia (e.g., bronchiolitis obliterans), drug-induced pneumonitis, or idiopathic pneumonitis, or evidence of active pneumonitis on the screening chest computed tomography scan\n* Significant cardiovascular disease within 3 months prior to screening"
+                }
+              },
+              "hasResults": false
+            },
+            {
+              "protocolSection": {
+                "identificationModule": {
+                  "nctId": "NCT07601048",
+                  "briefTitle": "A Trial of HRS-7058 in Advanced or Metastatic Non-Small Cell Lung Cancer Patients Who Have Failed Standard Treatment",
+                  "officialTitle": "A Randomized, Open-Label, Multicenter Phase III Trial of HRS-7058 Versus the Investigator-Selected KRAS G12C Inhibitor in KRAS G12C-positive Advanced or Metastatic Non-Small Cell Lung Cancer Patients Who Have Failed Standard Treatment"
+                },
+                "statusModule": {
+                  "overallStatus": "NOT_YET_RECRUITING",
+                  "startDateStruct": {
+                    "date": "2026-06",
+                    "type": "ESTIMATED"
+                  },
+                  "primaryCompletionDateStruct": {
+                    "date": "2028-05",
+                    "type": "ESTIMATED"
+                  },
+                  "lastUpdatePostDateStruct": {
+                    "date": "2026-05-22"
+                  }
+                },
+                "sponsorCollaboratorsModule": {
+                  "leadSponsor": {
+                    "name": "Shandong Suncadia Medicine Co., Ltd."
+                  }
+                },
+                "descriptionModule": {
+                  "briefSummary": "The study is being conducted to evaluate the efficacy, and safety of HRS-7058 in KRAS G12C-positive Advanced or Metastatic Non-Small Cell Lung Cancer Patients Who Have Failed Standard Treatment"
+                },
+                "conditionsModule": {
+                  "conditions": [
+                    "KRAS G12C-positive Advanced or Metastatic Non-Small Cell Lung Cancer Patients Who Have Failed Standard Treatment"
+                  ]
+                },
+                "designModule": {
+                  "phases": [
+                    "PHASE3"
+                  ]
+                },
+                "armsInterventionsModule": {
+                  "interventions": [
+                    {
+                      "name": "HRS-7058"
+                    },
+                    {
+                      "name": "Fulzerasib Tablets"
+                    },
+                    {
+                      "name": "Garsorasib Tablets"
+                    },
+                    {
+                      "name": "Glecirasib Citrate Tablets"
+                    }
+                  ]
+                },
+                "eligibilityModule": {
+                  "eligibilityCriteria": "Inclusion Criteria:\n\n1. Age 18 years old to 75 years old ( including both ends ), regardless of gender ;\n2. Subjects with histologically or cytologically confirmed locally advanced or metastatic non-small cell lung cancer ;\n3. Histological specimens confirmed the presence of KRAS G12 C mutation ;\n4. Participants who have failed at least one line of systemic anti-tumor treatment in the locally advanced or metastatic stage. Previous systemic anti-tumor treatment should include : platinum-containing double-agent chemotherapy and immune checkpoint inhibitor therapy ( synchronous or sequential, except that the researchers determine that it is not suitable for immune checkpoint inhibitors or chemotherapy ) ;\n5. At least one measurable lesion conforming to the definition of RECIST v1.1 standard ;\n6. ECOG physical score 0-1 points ;\n7. Expected survival time ≥ 12 weeks ;\n8. Have adequate bone marrow and organ function\n9. Subjects were required to give informed consent to this study before the trial and voluntarily sign a written informed consent form.\n\nExclusion Criteria:\n\n1. Subjects with active central nervous system ( CNS ) metastasis ;\n2. Other malignant tumors occurred within 5 years before the first administration, except for fully treated cervical carcinoma in situ, basal cell or squamous cell skin cancer, local prostate cancer after radical resection, ductal carcinoma in situ after radical resection, and papillary thyroid carcinoma after radical resection.\n3. Having undergone major surgery or significant trauma within 4 weeks prior to the first use of the study drug ;\n4. Subjects with a history of interstitial pneumonia or suspected interstitial pneumonia by imaging examination during screening ; or other lung diseases that seriously affect lung function ;\n5. Have serious cardiovascular and cerebrovascular diseases\n6. Severe infection occurred within 4 weeks before the first administration.\n7. The first study of arterial / venous thrombosis events within 3 months before medication was conducted.\n8. Have a history of immunodeficiency, including HIV test positive ;\n9. There is active hepatitis B or hepatitis C ;\n10. Subjects with active central nervous system ( CNS ) metastasis ;"
+                }
+              },
+              "hasResults": false
+            },
+            {
+              "protocolSection": {
+                "identificationModule": {
+                  "nctId": "NCT07822542",
+                  "briefTitle": "A Study Evaluating HS-10370 Plus Platinum-based Doublet Chemotherapy With or Without Adebrelimab vs. Tislelizumab Plus Chemotherapy as First-Line Therapy in Patients With Advanced KRAS G12C-Mutant Non-small Cell Lung Cancer",
+                  "officialTitle": "A Randomized, Open-label, Controlled, Multicenter Phase 3 Trial of HS-10370 Plus Platinum-based Doublet Chemotherapy With or Without Adebrelimab vs. Tislelizumab Plus Chemotherapy as First-Line Therapy in Patients With Locally Advanced or Metastatic Non-squamous Non-small Cell Lung Cancer With KRAS G12C Mutation."
+                },
+                "statusModule": {
+                  "overallStatus": "NOT_YET_RECRUITING",
+                  "startDateStruct": {
+                    "date": "2026-10-31",
+                    "type": "ESTIMATED"
+                  },
+                  "primaryCompletionDateStruct": {
+                    "date": "2030-05-31",
+                    "type": "ESTIMATED"
+                  },
+                  "lastUpdatePostDateStruct": {
+                    "date": "2026-09-16"
+                  }
+                },
+                "sponsorCollaboratorsModule": {
+                  "leadSponsor": {
+                    "name": "Jiangsu Hansoh Pharmaceutical Co., Ltd."
+                  }
+                },
+                "descriptionModule": {
+                  "briefSummary": "This is a trial to evaluate the efficacy, safety, and tolerability of HS-10370 in combination with Platinum-based Doublet Chemotherapy With or Without Adebrelimab Versus Tislelizumab Plus Platinum-based Doublet Chemotherapy as first-line treatment in participants with previously untreated, locally advanced or metastatic NSCLC with KRAS G12C mutation"
+                },
+                "conditionsModule": {
+                  "conditions": [
+                    "Carcinoma, Non-Small-Cell Lung"
+                  ]
+                },
+                "designModule": {
+                  "phases": [
+                    "PHASE3"
+                  ]
+                },
+                "armsInterventionsModule": {
+                  "interventions": [
+                    {
+                      "name": "HS-10370"
+                    },
+                    {
+                      "name": "Adebrelimab"
+                    },
+                    {
+                      "name": "Cisplatin"
+                    },
+                    {
+                      "name": "Carboplatin"
+                    },
+                    {
+                      "name": "Pemetrexed"
+                    },
+                    {
+                      "name": "Tislelizumab"
+                    }
+                  ]
+                },
+                "eligibilityModule": {
+                  "eligibilityCriteria": "Inclusion Criteria:\n\n* Participants are able to comply with the process of the protocol.\n* Men or women greater than or equal to 18 years\n* At least one measurable lesion in accordance with RECIST 1.1\n* Must have an ECOG performance status of 0 or 1.\n* Must have adequate laboratory parameters.\n* Patients with advanced solid tumors who have failed after adequate standard treatment, are intolerant to standard treatment, or have no standard treatment available.\n* Documentation of the presence of a KRAS G12C mutation\n* Reproductive-age women agree to use adequate contraception and cannot breastfeed while participating in this study and for a period of 6 months after the last dose.Men also consent to use adequate contraceptive method within the same time limit.\n\nExclusion Criteria:\n\n* Participants with tumors known to harbor molecular alterations for which targeted therapy is locally approved, except for KRAS G12C.\n* Treatment with any of the following: Previous or current treatment with other KRAS G12C inhibitors.\n* Active brain metastases.\n* Participants with uncontrolled pleural, ascites or pericardial effusion\n* History of other primary malignancies.\n* Abnormal cardiac examination results.\n* Severe, uncontrolled or active cardiovascular disorders.\n* Uncontrolled hypertension.\n* Severe bleeding symptoms or bleeding tendencies.\n* Severe arteriovenous thrombosis occurred\n* Serious infection.\n* Continuous use of glucocorticoids\n* Active infectious diseases.\n* Refractory nausea, vomiting, or chronic gastrointestinal diseases, or inability to swallow oral medications\n* Interstitial lung disease (ILD).\n* Serious neurological or mental disorders.\n* Active autoimmune diseases."
+                }
+              },
+              "hasResults": false
+            },
+            {
+              "protocolSection": {
+                "identificationModule": {
+                  "nctId": "NCT06252649",
+                  "briefTitle": "Study of Sotorasib, Panitumumab and FOLFIRI Versus FOLFIRI With or Without Bevacizumab-awwb in Treatment-naïve Participants With Metastatic Colorectal Cancer With KRAS p.G12C Mutation",
+                  "officialTitle": "Phase 3 Multicenter, Randomized, Open-label, Active-controlled Study of Sotorasib, Panitumumab and FOLFIRI Versus FOLFIRI With or Without Bevacizumab-awwb for Treatment-naïve Subjects With Metastatic Colorectal Cancer With KRAS p.G12C Mutation (CodeBreaK 301)",
+                  "acronym": "CodeBreaK 301"
+                },
+                "statusModule": {
+                  "overallStatus": "RECRUITING",
+                  "startDateStruct": {
+                    "date": "2024-07-17",
+                    "type": "ACTUAL"
+                  },
+                  "primaryCompletionDateStruct": {
+                    "date": "2028-09-25",
+                    "type": "ESTIMATED"
+                  },
+                  "lastUpdatePostDateStruct": {
+                    "date": "2026-09-03"
+                  }
+                },
+                "sponsorCollaboratorsModule": {
+                  "leadSponsor": {
+                    "name": "Amgen"
+                  }
+                },
+                "descriptionModule": {
+                  "briefSummary": "The aim of this study is to compare progression free survival (PFS) in treatment-naïve participants with KRAS p.G12C mutated metastatic colorectal cancer (mCRC) receiving sotorasib, panitumumab and FOLFIRI vs FOLFIRI with or without bevacizumab-awwb."
+                },
+                "conditionsModule": {
+                  "conditions": [
+                    "Metastatic Colorectal Cancer"
+                  ],
+                  "keywords": [
+                    "Sotorasib",
+                    "Panitumumab",
+                    "FOLFIRI",
+                    "Bevacizumab-awwb",
+                    "Oncology"
+                  ]
+                },
+                "designModule": {
+                  "phases": [
+                    "PHASE3"
+                  ]
+                },
+                "armsInterventionsModule": {
+                  "interventions": [
+                    {
+                      "name": "FOLFIRI Regimen"
+                    },
+                    {
+                      "name": "Sotorasib"
+                    },
+                    {
+                      "name": "Panitumumab"
+                    },
+                    {
+                      "name": "Bevacizumab-awwb"
+                    }
+                  ]
+                },
+                "eligibilityModule": {
+                  "eligibilityCriteria": "Inclusion Criteria:\n\n* Pathologically documented metastatic colorectal adenocarcinoma with KRAS p.G12C mutation by a locally validated assay.\n* Central laboratory detection of KRAS p.G12C mutation.\n* Measurable metastatic disease per RECIST v1.1 criteria.\n* Eastern Cooperative Oncology Group (ECOG) Performance Status of ≤ 1.\n* Adequate organ function.\n\nExclusion Criteria:\n\n* Active, untreated brain metastases.\n* Leptomeningeal disease\n* Previous treatment with a KRAS p.G12C inhibitor\n* History of interstitial pneumonitis or pulmonary fibrosis or evidence of interstitial pneumonitis or pulmonary fibrosis on baseline CT scan"
+                }
+              },
+              "hasResults": false
+            },
+            {
+              "protocolSection": {
+                "identificationModule": {
+                  "nctId": "NCT07566052",
+                  "briefTitle": "A Study to Compare Setidegrasib (ASP3082) With Docetaxel, in People With Non-small Cell Lung Cancer With a KRAS G12D Mutation",
+                  "officialTitle": "A Randomized, Open-label, Phase 3 Study of Setidegrasib (ASP3082) Versus Docetaxel in Participants With KRAS G12D-mutated Locally Advanced (Unresectable) or Metastatic Non-small Cell Lung Cancer (NSCLC) Who Have Progressed on or After Platinum Based Chemotherapy and Checkpoint Inhibitor Therapy (CPI)"
+                },
+                "statusModule": {
+                  "overallStatus": "RECRUITING",
+                  "startDateStruct": {
+                    "date": "2026-08-19",
+                    "type": "ACTUAL"
+                  },
+                  "primaryCompletionDateStruct": {
+                    "date": "2030-06-30",
+                    "type": "ESTIMATED"
+                  },
+                  "lastUpdatePostDateStruct": {
+                    "date": "2026-12-09"
+                  }
+                },
+                "sponsorCollaboratorsModule": {
+                  "leadSponsor": {
+                    "name": "Astellas Pharma Global Development, Inc."
+                  }
+                },
+                "descriptionModule": {
+                  "briefSummary": "Non-small cell lung cancer (NSCLC) is the most common type of lung cancer. The first treatment is usually chemotherapy, given with another treatment that targets specific proteins on cancer cells. If the cancer gets worse, the next main treatment is usually a medicine called docetaxel. This treatment doesn't stop most people's cancer from getting worse for very long. Other treatments are needed to improve outcomes in people with NSCLC.\n\nGenes give your body instructions on how to make proteins. Proteins are needed to keep the body working properly. Many types of cancer are caused by changes in certain genes, making them faulty. Many people with NSCLC have a faulty KRAS gene in their tumor. One such change in the KRAS gene is called a G12D mutation. Researchers are looking for ways to stop the actions of abnormal proteins made from the KRAS G12D mutation.\n\nSetidegrasib (ASP3082) is thought to remove some of the abnormal proteins made from the faulty KRAS gene. Before setidegrasib can become available as a treatment, studies need to be done.\n\nThis study is for people with NSCLC with a faulty KRAS gene in their tumor. In this study, some people will be given setidegrasib and some people will be given docetaxel. The main aims are to learn how long people who are given setidegrasib live with cancer without it getting worse, compared to people who are given docetaxel, and if they live for longer. Other aims are to check tumor response, symptoms, how the body processes setidegrasib, and its safety, compared with docetaxel.\n\nThe main aims of study are to learn how long people who are given setidegrasib live with cancer without it getting worse, compared to people who are given docetaxel and if people who are given setidegrasib live for longer compared to people who are given docetaxel.\n\nPeople in this study will be adults with locally advanced, unresectable or metastatic non-small cell lung cancer (NSCLC) with the G12D mutation in their KRAS gene. Locally advanced means the cancer has spread to nearby tissue. Unresectable means the cancer cannot be removed by surgery. Metastatic means the cancer has spread to other parts of the body. They have had no more than 2 previous treatments for their cancer. The key reasons people cannot take part are if they have different faulty genes in their tumor which can be targeted with other treatments, have symptomatic or untreated cancers that have spread from the lung into the brain or nervous system, their cancer has spread to the thin tissue that covers the brain and spinal cord (leptomeningeal disease), or they have recently had other active cancers that required treatment.\n\nIn this study, people will either receive setidegrasib or docetaxel. Whether people receive setidegrasib or docetaxel is decided by chance, not by the study doctor. Both study treatments are given slowly through a tube into a vein (infusion). People will continue to receive study treatment until their cancer gets worse, they can't tolerate the study treatment, they start other cancer treatment, they or the doctor decides the person should stop receiving study treatment, or sadly, they pass away. Some people on docetaxel may be able to switch to setidegrasib during the study if their cancer becomes worse. There will be safety checks at each visit, and the doctors will continue to check for medical problems and people's wellbeing throughout the study. People will continue to have scans of their tumor every 6 weeks for the first year, then every 9 weeks until their cancer becomes worse. After people's cancer becomes worse, clinic staff will telephone people every 12 weeks to check on their cancer."
+                },
+                "conditionsModule": {
+                  "conditions": [
+                    "Non-small Cell Lung Cancer (NSCLC)"
+                  ],
+                  "keywords": [
+                    "Non-small cell lung cancer (NSCLC)",
+                    "ASP3082",
+                    "setidegrasib",
+                    "KRAS G12D",
+                    "Docetaxel"
+                  ]
+                },
+                "designModule": {
+                  "phases": [
+                    "PHASE3"
+                  ]
+                },
+                "armsInterventionsModule": {
+                  "interventions": [
+                    {
+                      "name": "Setidegrasib"
+                    },
+                    {
+                      "name": "Docetaxel"
+                    }
+                  ]
+                },
+                "eligibilityModule": {
+                  "eligibilityCriteria": "Inclusion Criteria:\n\n* Participant has histologically confirmed locally advanced (unresectable) or metastatic non-small cell lung cancer (NSCLC) with documented Kirsten rat sarcoma viral oncogene homolog (KRAS) G12D mutation result status, based on local or central testing.\n\n  * The participant's positive KRAS G12D mutation result (either in tumor tissue or plasma ctDNA) must be available prior to randomization.\n  * If the participant is enrolling based on a local testing result, the result may have been based on tissue or liquid (blood) testing. If the participant is enrolling via central testing, the eligibility sample must be from tissue.\n* Participant must have progressed or experienced disease recurrence on or after platinum based chemotherapy (which includes but is not limited to platinum combinations with pemetrexed, paclitaxel, etoposide or gemcitabine) in combination with anti-PD-1/PD-L1 antibody OR platinum-based chemotherapy and anti-PD-1/PD-L1 antibody (in either order) sequentially in the locally advanced (unresectable) or metastatic setting (participant who received anti PD-1/anti-PD-L1 antibody or platinum-based chemotherapy as first-line therapy in the locally advanced \\[unresectable\\] or metastatic setting may have received the combination of platinum-based chemotherapy and anti PD1/anti PD L1 antibody in the second line locally advanced \\[unresectable\\] or metastatic setting).\n\n  * No additional treatments are allowed in the locally advanced (unresectable) or metastatic setting, with the exception of: Anti-vascular endothelial growth factor (VEGF) therapy (e.g., bevacizumab), when administered in combination with platinum-based chemotherapy and/or anti-PD-1/PD-L1 as part of a standard regimen in the locally advanced (unresectable) or metastatic setting and\n  * Anti-CTLA-4 antibodies (e.g., ipilimumab, tremelimumab), when administered in combination with anti-PD-1/PD-L1 (with or without platinum-based chemotherapy) as part of a standard regimen in the locally advanced (unresectable) or metastatic setting.\n  * For the purposes of eligibility, for a participant who has received prior neoadjuvant or adjuvant therapy and has had recurrence during or within 6 months of completion of therapy, the neoadjuvant or adjuvant therapy will be counted as a line of systemic therapy in the locally advanced (unresectable) or metastatic setting (for those who received perioperative therapy, the entire course will be counted as a line of systemic therapy in the locally advanced (unresectable) or metastatic setting).\n  * For the purposes of eligibility, for a participant with a history of unresectable Stage III disease who has received prior multi-modal therapy and has had recurrence on or within 6 months of completion of therapy, the multi-modal therapy will be counted as a line of systemic therapy in the locally advanced (unresectable) or metastatic setting. If chemoradiation was followed by treatment with checkpoint inhibitor therapy (CPI) without documented progression between chemoradiation and CPI, the entire treatment course will be counted as a line of systemic therapy in the locally advanced (unresectable) or metastatic setting, for the purposes of eligibility.\n  * Maintenance therapy following platinum doublet-based chemotherapy is not considered a separate line of therapy.\n* Female participant is not pregnant and at least 1 of the following conditions apply:\n\n  * Not a woman of childbearing potential (WOCBP).\n  * WOCBP who has a negative urine or serum pregnancy test at screening (Specific to Japan: with a medical interview) and agrees to follow the contraceptive guidance from the time of informed consent through ≥ 6 months after the final setidegrasib administration or ≥ 2 months after the final docetaxel administration, as applicable.\n  * Must not be breastfeeding or lactating starting at screening and throughout the investigational period and for ≥ 6 months after the final setidegrasib administration or ≥ 2 months after the final docetaxel administration, as applicable. (Note that this is stricter than some docetaxel product information/labeling documents due to the uncertainty regarding excretion of docetaxel in human milk.)\n  * Must not donate ova starting at first administration of study intervention and throughout the investigational period and for ≥ 6 months after the final setidegrasib administration or ≥ 2 months after the final docetaxel administration, as applicable.\n* Participant consents to and provides a baseline tumor tissue and plasma specimen during prescreening and/or screening.\n* Participant has an ECOG performance status of 0 or 1 within 7 days prior to randomization.\n\nExclusion Criteria:\n\n* Participant has known untreated or symptomatic central nervous system (CNS) metastases. Participant with previously treated brain metastases may be eligible if they have stable CNS disease for ≥ 2 weeks prior to randomization, all neurologic symptoms have returned to baseline, there is no evidence of new or enlarging brain metastases on brain imaging performed within 28 days prior to randomization and they are receiving ≤ 10 mg/day of prednisone or equivalent. Participants with untreated CNS metastases, even if asymptomatic, are not eligible.\n* Participant has mixed small-cell lung cancer and NSCLC histology.\n* Participant has leptomeningeal disease as a manifestation of the current malignancy.\n* Participant has another prior malignancy active (i.e., requiring treatment, including hormonal therapies, or intervention) within the previous 2 years different from the primary malignancy for this study, except for local malignancies that have been apparently cured, such as basal or squamous cell skin cancer, superficial bladder cancer or carcinoma in situ of the cervix or breast, which are allowed.\n* Participant has known hepatitis B virus (HBV) infection (defined as hepatitis B surface antigen \\[HBsAg\\]-positive or anti HBV core antibody-positive) or known hepatitis C virus (HCV) (defined as HCV RNA \\[qualitative\\] detected) infection.\n* Participant with human immunodeficiency virus (HIV) infection may be eligible if the participant has not had an opportunistic infection within the past 12 months. Participant must be on established antiretroviral therapy for ≥ 4 weeks, have a CD4+ T cell ≥ 200 cells/µL and must have an HIV viral load \\< 400 copies/mL prior to randomization (HIV testing is not required unless mandated by the local health authority).\n* Participant has current grade ≥ 2 peripheral neuropathy.\n* Participant has uncontrolled pleural effusion, pericardial effusion or ascites requiring recurrent drainage procedures at a frequency greater than monthly. Participant with PleurX catheters in place may be considered for the study with medical monitor approval.\n* Participant has received therapeutic or palliative radiation therapy within 14 days prior to randomization (see first Exclusion Criteria for CNS metastases); participant must have recovered from all radiotherapy related toxicity to ≤ grade 1, with the exception of alopecia (any grade of alopecia allowed).\n* Participant has a known actionable mutation for which an approved targeted therapy is locally available, including, but not limited to, KRAS G12C mutation, EGFR mutation (exon 19 deletions, exon 21 L858R point mutation, T790M, exon 20 insertion), ALK or ROS1 rearrangement, NTRK fusion, NRG1 fusion, BRAF V600E mutation, MET exon 14 skipping mutation, RET rearrangement or HER2 activating mutation.\n* Participant has received prior treatment with either docetaxel or a KRAS-targeting agent (including KRAS directed inhibitors, degraders, siRNA, vaccines and cellular therapies).\n* Participant requires treatment with concomitant drugs that are strong inhibitors or inducers of cytochrome P450 (CYP)3A or CYP2D6 or strong inhibitors of organic anion transporting polypeptide 1B1 (OATP1B1) or organic anion transporting polypeptide 1B3 (OATP1B3)."
+                }
+              },
+              "hasResults": false
+            },
+            {
+              "protocolSection": {
+                "identificationModule": {
+                  "nctId": "NCT01302834",
+                  "briefTitle": "Radiation Therapy With Cisplatin or Cetuximab in Treating Patients With Oropharyngeal Cancer",
+                  "officialTitle": "Phase III Trial of Radiotherapy Plus Cetuximab Versus Chemoradiotherapy in HPV-Associated Oropharynx Cancer"
+                },
+                "statusModule": {
+                  "overallStatus": "COMPLETED",
+                  "startDateStruct": {
+                    "date": "2011-06",
+                    "type": "ACTUAL"
+                  },
+                  "primaryCompletionDateStruct": {
+                    "date": "2018-07-12",
+                    "type": "ACTUAL"
+                  },
+                  "lastUpdatePostDateStruct": {
+                    "date": "2026-07-20"
+                  }
+                },
+                "sponsorCollaboratorsModule": {
+                  "leadSponsor": {
+                    "name": "Radiation Therapy Oncology Group"
+                  }
+                },
+                "descriptionModule": {
+                  "briefSummary": "RATIONALE: Radiation therapy uses high-energy x-rays to kill tumor cells and shrink tumors. Drugs used in chemotherapy, such as cisplatin, work in different ways to stop the growth of tumor cells, either by killing the cells or by stopping them from dividing. Monoclonal antibodies, such as cetuximab, can block tumor growth in different ways. Some block the ability of tumor cells to grow and spread. Others find tumor cells and help kill them or carry tumor-killing substances to them. It is not yet known whether radiation therapy is more effective with cisplatin or cetuximab in treating oropharyngeal cancer.\n\nPURPOSE: This phase III trial is studying radiation therapy with cisplatin or cetuximab to see how well it works in treating patients with oropharyngeal cancer.",
+                  "detailedDescription": "OBJECTIVES:\n\nPrimary\n\n* To determine whether substitution of cisplatin with cetuximab will result in comparable 5-year overall survival.\n\nSecondary\n\n* To monitor and compare progression-free survival for \"safety\".\n* To compare patterns of failure (locoregional vs distant).\n* To compare acute toxicity profiles (and overall toxicity burden).\n* To compare overall quality of life (QOL) short-term (\\< 6 months) and long-term (1 year).\n* To compare QOL Swallowing Domains short-term and long-term.\n* To compare clinician-reported versus patient-reported CTCAE toxicity events.\n* To explore differences in the cost effectiveness of cetuximab as compared to cisplatin.\n* To explore differences in work status and time to return to work.\n* To compare patient-reported changes in hearing.\n* To compare CTCAE v. 4 late toxicity at 1, 2, and 5 years.\n* To evaluate the effect of tobacco exposure (and other exposures) as measured by standardized computer-assisted self interview (CASI) on overall survival and progression-free survival.\n* To pilot CASI collection of patient reported outcomes in a cooperative group setting.\n* To determine whether specific molecular profiles are associated with overall or progression-free survival.\n* To investigate associations between changes in serum biomarkers or human papilloma virus (HPV)-specific cellular immune responses measured at baseline and three months with overall or progression-free survival.\n\nOUTLINE: This is a multicenter study. Patients are stratified according to T stage (T1-2 vs T 3-4), N stage (N0-2a vs N2b-3), Zubrod performance status (0 vs 1), and smoking history (≤ 10 pack-years vs \\> 10 pack-years). Patients are randomized to 1 of 2 treatment arms.\n\nPatients may complete quality-of-life questionnaires and risk factors for head and neck cancer surveys at baseline, periodically during study, and at follow-up for 1 year.\n\nAfter completion of study therapy, patients are followed up at 1-3 months, every 3 months for 2 years, every 6 months for 3 years, and then annually thereafter."
+                },
+                "conditionsModule": {
+                  "conditions": [
+                    "Head and Neck Cancer",
+                    "Precancerous Condition"
+                  ],
+                  "keywords": [
+                    "stage III squamous cell carcinoma of the oropharynx",
+                    "stage IV squamous cell carcinoma of the oropharynx",
+                    "human papilloma virus infection"
+                  ]
+                },
+                "designModule": {
+                  "phases": [
+                    "PHASE3"
+                  ]
+                },
+                "armsInterventionsModule": {
+                  "interventions": [
+                    {
+                      "name": "cetuximab"
+                    },
+                    {
+                      "name": "cisplatin"
+                    },
+                    {
+                      "name": "IMRT"
+                    }
+                  ]
+                },
+                "eligibilityModule": {
+                  "eligibilityCriteria": "Inclusion Criteria:\n\n1. Pathologically (histologically or cytologically) proven diagnosis of squamous cell carcinoma (including the histological variants papillary squamous cell carcinoma and basaloid squamous cell carcinoma) of the oropharynx (tonsil, base of tongue, soft palate, or oropharyngeal walls).\n2. Patients must be positive for p16, determined by central review prior to randomization.\n3. Patients must have clinically or radiographically evident measurable disease at the primary site or at nodal stations. Tonsillectomy or local excision of the primary without removal of nodal disease is permitted, as is excision removing gross nodal disease but with intact primary site. Limited neck dissections retrieving ≤ 4 nodes are permitted and considered as non-therapeutic nodal excisions. Fine needle aspirations of the neck are insufficient due to limited tissue for retrospective central review. Biopsy specimens from the primary or nodes measuring at least 3-5 mm are required.\n4. Clinical stage T1-2, N2a-N3 or T3-4, any N (AJCC, 7th ed.; see Appendix III), including no distant metastases, based upon the following minimum diagnostic workup:\n\n   * General history and physical examination by a radiation oncologist and medical oncologist within 8 weeks prior to registration;\n   * Examination by an ear, nose, and throat (ENT) or head and neck surgeon, including laryngopharyngoscopy (mirror and/or fiberoptic and/or direct procedure) within 8 weeks prior to registration;\n   * One of the following combinations of imaging is required within 8 weeks prior to registration:\n\n     1. A computerized tomography (CT) scan of the neck (with contrast) and a chest CT scan (with or without contrast);\n     2. or a magnetic resonance imaging (MRI) scan of the neck (with contrast) and a chest CT scan (with or without contrast);\n     3. or a CT scan of neck (with contrast) and a positron emission tomography (PET)/CT of neck and chest (with or without contrast);\n     4. or an MRI of the neck (with contrast) and a PET/CT of neck and chest (with or without contrast).\n\n   Note: A CT scan of neck and/or a PET/CT performed for radiation planning and read by a radiologist may serve as both staging and planning tools.\n5. Zubrod Performance Status 0-1 within 2 weeks prior to registration\n6. Age ≥ 18;\n7. Complete blood count (CBC)/differential obtained within 2 weeks prior to registration on study, with adequate bone marrow function, defined as follows:\n\n   * Absolute neutrophil count (ANC) \\> 1,500 cells/mm3;\n   * Platelets \\> 100,000 cells/mm3;\n   * Hemoglobin (Hgb) \\> 8.0 g/dl; Note: The use of transfusion or other intervention to achieve Hgb \\> 8.0 g/dl is acceptable.\n8. Adequate hepatic function, defined as follows:\n\n   * Bilirubin \\< 2 mg/dl within 2 weeks prior to registration;\n   * Aspartate aminotransferase (AST) or alanine aminotransferase (ALT) \\< 3 x the upper limit of normal within 2 weeks prior to registration;\n9. Adequate renal function, defined as follows:\n\n   • Serum creatinine \\< 1.5 mg/dl within 2 weeks prior to registration or creatinine clearance (CCr) ≥ 50 ml/min within 2 weeks prior to registration determined by 24-hour collection or estimated by Cockcroft-Gault formula:\n\n   CCr male = \\[(140 - age) x (wt in kg)\\] \\[(Serum Cr mg/dl) x (72)\\] CCr female = 0.85 x (CCr male)\n10. Patients must provide their smoking history (for stratification) via the computer-assisted self interview (CASI) head and neck risk factor survey tool.\n11. Negative serum pregnancy test within 2 weeks prior to registration for women of childbearing potential;\n12. Women of childbearing potential and male participants must agree to use a medically effective means of birth control throughout their participation in the treatment phase of the study and until at least 60 days following the last study treatment.\n13. Patients who are human immunodeficiency virus (HIV) positive but have no prior acquired immune deficiency syndrome (AIDS) -defining illness and have CD4 cells of at least 350/mm3 are eligible. Patient HIV status must be known prior to registration. Patients must not be sero-positive for Hepatitis B (Hepatitis B surface antigen positive or anti-hepatitis B core antigen positive) or sero-positive for Hepatitis C (anti-Hepatitis C antibody positive). However, patients who are immune to hepatitis B (anti-Hepatitis B surface antibody positive) are eligible (e.g. patients immunized against hepatitis B). HIV-positive patients must not have multi-drug resistant HIV infection or other concurrent AIDS-defining conditions.\n14. Patient must provide study specific informed consent prior to study entry, including consent for mandatory submission of tissue for required, central p16 review and consent to participate in the computer-assisted self interview (CASI) survey questions regarding smoking history.\n\nExclusion Criteria:\n\n1. Cancers considered to be from an oral cavity site (oral tongue, floor mouth, alveolar ridge, buccal or lip), nasopharynx, hypopharynx, or larynx, even if p16 positive, are excluded. Carcinoma of the neck of unknown primary site origin (even if p16 positive) are excluded from participation.\n2. Stage T1-2, N0-1;\n3. Distant metastasis or adenopathy below the clavicles;\n4. Gross total excision of both primary and nodal disease; this includes tonsillectomy, local excision of primary site, and nodal excision that removes all clinically and radiographically evident disease.\n5. Simultaneous primaries or bilateral tumors;\n6. Prior invasive malignancy (except non-melanomatous skin cancer) unless disease free for a minimum of 3 years (For example, carcinoma in situ of the breast, oral cavity, or cervix are all permissible);\n7. Prior systemic chemotherapy for the study cancer; note that prior chemotherapy for a different cancer is allowable;\n8. Prior radiotherapy to the region of the study cancer that would result in overlap of radiation therapy fields;\n9. Severe, active co-morbidity, defined as follows:\n\n   * 9.1 Unstable angina and/or congestive heart failure requiring hospitalization within the last 6 months;\n   * 9.2 Transmural myocardial infarction within the last 6 months;\n   * 9.3 Acute bacterial or fungal infection requiring intravenous antibiotics at the time of registration;\n   * 9.4 Chronic Obstructive Pulmonary Disease exacerbation or other respiratory illness requiring hospitalization or precluding study therapy within 30 days of registration;\n   * 9.5 Hepatic insufficiency resulting in clinical jaundice and/or coagulation defects; note, however, that laboratory tests for liver function and coagulation parameters are not required for entry into this protocol.\n   * 9.6 Acquired Immune Deficiency Syndrome (AIDS) based upon current Centers for Disease Control and Prevention (CDC) definition with immune compromise greater than that noted in Section 3.1.13; note, however, that HIV testing is not required for entry into this protocol. The need to exclude patients with AIDS from this protocol is necessary because the treatments involved in this protocol may be significantly immunosuppressive. Protocol-specific requirements may also exclude immuno-compromised patients.\n10. Pregnancy or women of childbearing potential and men who are sexually active and not willing/able to use medically acceptable forms of contraception; this exclusion is necessary because the treatment involved in this study may be significantly teratogenic.\n11. Prior allergic reaction to cisplatin or cetuximab;\n12. Prior cetuximab or other anti-EGFR therapy."
+                }
+              },
+              "hasResults": true
+            }
+          ],
+          "nextPageToken": "ZVQtvJSFx_E2wRk2CJf6_LLggIrMPd8od7KrgP4TnjySsfQw"
+        }
+      }
+    }
+  ]
+}
