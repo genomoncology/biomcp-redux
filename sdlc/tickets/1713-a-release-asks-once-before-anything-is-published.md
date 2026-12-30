@@ -27,3 +27,17 @@ One way to look at first: a single publication job in the one environment that a
 - `docs/development.md` and the comment at the top of `release.yml` say what happens.
 
 For 1.1. The settings at GitHub and PyPI change only with Ian's yes.
+
+## Settled on December 30, 2026
+
+- **One job,** `publish`, in the environment `release-publication`, with the channels as steps in today's order. PyPI's trusted publisher moves to that environment.
+- Its summary says in plain words, before the approval, what one approval publishes: the five places, and `latest` too. The website isn't part of it.
+- Install checks and `publish-latest` follow in the same run without another approval, `publish-latest` only when every check is green.
+- Each step first looks whether its part is already out. The same content: it goes on. Other content: it stops. The image does this today; the other four need it.
+- **The check of a package index waits** up to ten minutes for the new version and says how long it waited. In 1.0.3 and 1.0.4 `biomcp-python` failed because PyPI's list was a minute late. A version that is there and wrong fails at once.
+- The proof that counts most is a rehearsal that stops half-way and goes on without publishing twice.
+
+## The rehearsal and the install script (was 1696)
+
+- On a dispatch with `rehearsal=true`, an install script that differs from the one biomcp.org serves is a warning in the run's summary, with both SHA-256 sums and the sentence that the website must serve this file before the tag. A site that can't be reached is told apart from a difference and warns too.
+- On a tag push nothing changes: a difference stops the release before any channel publishes. The contract test (`release/test_workflow_contracts.py`) fails if the tag path only warns.
