@@ -1,0 +1,76 @@
+{
+  "feature": "drug-label",
+  "live_check": "public",
+  "story": "A range endpoint or a row of decimals may look like the next study number.",
+  "replay": "drug/label-study-decimals",
+  "steps": [
+    {
+      "run": [
+        "get",
+        "drug",
+        "c7c71b0c-2549-4495-86b6-c2807fa54908",
+        "label",
+        "--source",
+        "openfda-label",
+        "--label-section",
+        "clinical_studies:14.3"
+      ],
+      "expect": {
+        "/status": "partial",
+        "/result/label/state": "empty",
+        "/next/0/kind": "section"
+      }
+    },
+    {
+      "run": [
+        "get",
+        "drug",
+        "acbfaaa9-503c-4691-9828-76a7146ed6de",
+        "label",
+        "--source",
+        "openfda-label",
+        "--label-section",
+        "clinical_studies:14.4"
+      ],
+      "expect": {
+        "/status": "partial",
+        "/result/label/state": "empty",
+        "/next/0/kind": "section"
+      }
+    },
+    {
+      "run": [
+        "get",
+        "drug",
+        "68e44187-997a-4642-96b3-d082ac7cd38d",
+        "label",
+        "--source",
+        "openfda-label",
+        "--label-section",
+        "clinical_studies:14.5"
+      ],
+      "expect": {
+        "/status": "partial",
+        "/result/label/state": "empty",
+        "/next/0/kind": "section"
+      }
+    },
+    {
+      "run": [
+        "get",
+        "drug",
+        "e46db299-edd1-4457-89b2-c1e2e505f1b0",
+        "label",
+        "--source",
+        "openfda-label",
+        "--label-section",
+        "clinical_studies:14.5"
+      ],
+      "expect": {
+        "/status": "partial",
+        "/result/label/state": "empty",
+        "/next/0/kind": "section"
+      }
+    }
+  ]
+}

@@ -87,22 +87,10 @@ pub(super) fn select(
     let identity = record.label_header()?;
     let mut matching = Box::default();
     let (data, subsection_hint) = if let Some(asked) = subsection {
-        subsection_text(
-            record,
-            query,
-            heading,
-            asked,
-            cx.label_bytes,
-            &identity,
-            &mut matching,
-        )?
+        subsection_text(record, query, heading, asked, cx, out, &mut matching)?
     } else {
         (record.label(heading, offset, limit, cx.label_bytes)?, None)
     };
-    if !matching.is_empty() {
-        ambiguous(out, label_source);
-        alternatives(cx, query, heading, &matching, label_source, out);
-    }
     let label = section_page(query, cx.fresh, fetched, label_source, data, out);
     let hint = if let Some(message) = subsection_hint {
         Some(
@@ -170,6 +158,29 @@ fn alternatives(
     }
 }
 
+fn whole_section(
+    cx: &Ctx<'_>,
+    query: &DrugGet,
+    heading: &str,
+    source: biomcp_types::Source,
+    out: &mut Outcome,
+) {
+    if let Some(field) = crate::next::checked(heading.parse(), source, &mut out.problems)
+        && let Some(request) = crate::next::checked(
+            query.for_label(field).and_then(|q| q.at_section_offset(0)),
+            source,
+            &mut out.problems,
+        )
+    {
+        out.next.push(crate::next::Step::run(
+            StepKind::Section,
+            &[source],
+            Request::GetDrug(request),
+            cx.fresh,
+        ));
+    }
+}
+
 /// A subsection that matches several headings is an unsettled lookup, as an ambiguous name is
 /// elsewhere: the reply is `partial` and names the listed headings as what is missing.
 fn ambiguous(out: &mut Outcome, source: biomcp_types::Source) {
@@ -179,32 +190,55 @@ fn ambiguous(out: &mut Outcome, source: biomcp_types::Source) {
     crate::status::missing(out, biodata::text!("/result/sections"), source, None);
 }
 
-/// The selected subsection's text, or the hint saying why there is none. When several
-/// subsections match, `matching` receives each of their headings as the label prints it.
+/// Return text or a hint. List the matching headings for an ambiguous selector
+/// and the available numbers for a missing selector.
 fn subsection_text(
     record: &source::Record,
     query: &DrugGet,
     heading: &str,
     asked: &str,
-    budget: usize,
-    identity: &biomcp_types::DrugHeader,
+    cx: &Ctx<'_>,
+    out: &mut Outcome,
     matching: &mut Box<[biodata::Text]>,
 ) -> Result<(Option<DrugLabelText>, Option<String>), RequestError> {
     let offset = query.section_offset().unwrap_or(0);
     let limit = fragment_limit(query);
-    let result = record.label_subsection(heading, asked, offset, limit, budget)?;
+    let result = record.label_subsection(heading, asked, offset, limit, cx.label_bytes)?;
+    let source = record.source();
     Ok(match result {
         SubsectionPage::Data(data) => (Some(*data), None),
-        SubsectionPage::Missing => (
-            None,
-            Some(format!(
-                "{} has no subsection {asked:?} in {heading}",
-                label_name(identity)
-            )),
-        ),
+        SubsectionPage::Missing(numbers) => {
+            *matching = numbers.into_iter().map(|number| number.heading).collect();
+            (
+                None,
+                Some(format!(
+                    "{} has no subsection {asked:?} in {heading}",
+                    label_name(&record.label_header()?)
+                )),
+            )
+        }
+        SubsectionPage::Unbounded => {
+            crate::status::unread(out, biodata::text!("/result/label"), source);
+            whole_section(cx, query, heading, source, out);
+            (
+                None,
+                Some(format!(
+                    "The number {asked} occurs in {heading}, but its subsection boundaries are unclear. Read the whole section with the next call."
+                )),
+            )
+        }
         SubsectionPage::Ambiguous(matches) => {
             *matching = matches.into_iter().map(|heading| heading.heading).collect();
-            (None, Some(AMBIGUOUS.to_owned()))
+            ambiguous(out, source);
+            let before = out.next.len();
+            alternatives(cx, query, heading, matching, source, out);
+            let hint = if out.next.len() == before {
+                whole_section(cx, query, heading, source, out);
+                "More than one subsection matches. Read the whole section with the next call."
+            } else {
+                AMBIGUOUS
+            };
+            (None, Some(hint.to_owned()))
         }
     })
 }

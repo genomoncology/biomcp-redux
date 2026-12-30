@@ -1,0 +1,60 @@
+{
+  "feature": "drug-label",
+  "live_check": "public",
+  "story": "Entresto has two study headings in DailyMed. A table value followed by RR = must neither open as 14.6 nor cut 14.1 short.",
+  "replay": "drug/label-study-table",
+  "steps": [
+    {
+      "run": [
+        "get",
+        "drug",
+        "000dc81d-ab91-450c-8eae-8eb74e72296f",
+        "label",
+        "--source",
+        "openfda-label",
+        "--label-section",
+        "clinical_studies:14.6"
+      ],
+      "expect": {
+        "/status": "partial",
+        "/result/label/state": "empty",
+        "/next/0/kind": "section"
+      }
+    },
+    {
+      "run": [
+        "get",
+        "drug",
+        "000dc81d-ab91-450c-8eae-8eb74e72296f",
+        "label",
+        "--source",
+        "openfda-label",
+        "--label-section",
+        "clinical_studies:14.1",
+        "--section-offset",
+        "1"
+      ],
+      "expect": {
+        "/status": "complete",
+        "/result/label/data/fragments/0/source_offset": 6349,
+        "/result/label/data/fragments/0/characters": 3551
+      }
+    },
+    {
+      "run": [
+        "get",
+        "drug",
+        "000dc81d-ab91-450c-8eae-8eb74e72296f",
+        "label",
+        "--source",
+        "openfda-label",
+        "--label-section",
+        "clinical_studies:14.2"
+      ],
+      "expect": {
+        "/status": "complete",
+        "/result/label/data/fragments/0/source_offset": 9901
+      }
+    }
+  ]
+}

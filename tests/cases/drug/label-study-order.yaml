@@ -1,0 +1,524 @@
+{
+  "feature": "drug-label",
+  "live_check": "public",
+  "story": "Keep existing study boundaries in repeated text and skip table values that duplicate headings or break the sequence. List numbers across flattened tables in other chapters without guessing their bounds.",
+  "replay": "drug/label-study-order",
+  "steps": [
+    {
+      "run": [
+        "get",
+        "drug",
+        "ac96658a-d7dc-4c7c-8928-2adcdf4318b2",
+        "label",
+        "--source",
+        "openfda-label",
+        "--label-section",
+        "clinical_studies:14.2"
+      ],
+      "expect": {
+        "/status": "complete",
+        "/result/label/data/fragments": {
+          "equals": [
+            {
+              "source_part": 0,
+              "source_offset": 8103,
+              "characters": 2455
+            }
+          ]
+        }
+      }
+    },
+    {
+      "run": [
+        "get",
+        "drug",
+        "ac96658a-d7dc-4c7c-8928-2adcdf4318b2",
+        "label",
+        "--source",
+        "openfda-label",
+        "--label-section",
+        "clinical_studies:14.3"
+      ],
+      "expect": {
+        "/status": "complete",
+        "/result/label/data/fragments": {
+          "equals": [
+            {
+              "source_part": 0,
+              "source_offset": 10559,
+              "characters": 6131
+            },
+            {
+              "source_part": 0,
+              "source_offset": 16690,
+              "characters": 238
+            }
+          ]
+        }
+      }
+    },
+    {
+      "run": [
+        "get",
+        "drug",
+        "ac96658a-d7dc-4c7c-8928-2adcdf4318b2",
+        "label",
+        "--source",
+        "openfda-label",
+        "--label-section",
+        "clinical_studies:14.5"
+      ],
+      "expect": {
+        "/status": "complete",
+        "/result/label/data/fragments": {
+          "equals": [
+            {
+              "source_part": 0,
+              "source_offset": 22359,
+              "characters": 5235
+            }
+          ]
+        }
+      }
+    },
+    {
+      "run": [
+        "get",
+        "drug",
+        "9819f033-3bbe-442e-8e92-45fec77b237d",
+        "label",
+        "--source",
+        "openfda-label",
+        "--label-section",
+        "clinical_studies:14.3"
+      ],
+      "expect": {
+        "/status": "partial",
+        "/result/label/state": "empty",
+        "/next/0/kind": "section"
+      }
+    },
+    {
+      "run": [
+        "get",
+        "drug",
+        "9c4a7aec-daef-4961-ba77-92f4b58be780",
+        "label",
+        "--source",
+        "openfda-label",
+        "--label-section",
+        "clinical_studies:14.9"
+      ],
+      "expect": {
+        "/status": "partial",
+        "/result/label/state": "empty",
+        "/next/0/kind": "section"
+      }
+    },
+    {
+      "follow": "section",
+      "expect": {
+        "/result/label/data/heading": "clinical_studies"
+      }
+    },
+    {
+      "run": [
+        "get",
+        "drug",
+        "36106b14-d410-4faf-a361-2871de8198c3",
+        "label",
+        "--source",
+        "openfda-label",
+        "--label-section",
+        "clinical_studies:14.3"
+      ],
+      "expect": {
+        "/status": "partial",
+        "/result/label/state": "empty",
+        "/next/0/kind": "section"
+      }
+    },
+    {
+      "run": [
+        "get",
+        "drug",
+        "5a9ef4ea-c76a-4d34-a604-27c5b505f5a4",
+        "label",
+        "--source",
+        "openfda-label",
+        "--label-section",
+        "clinical_studies:14.2"
+      ],
+      "expect": {
+        "/status": "partial",
+        "/result/label/state": "empty",
+        "/next/0/kind": "section"
+      }
+    },
+    {
+      "follow": "section",
+      "expect": {
+        "/result/label/data/heading": "clinical_studies"
+      }
+    },
+    {
+      "run": [
+        "get",
+        "drug",
+        "5a9ef4ea-c76a-4d34-a604-27c5b505f5a4",
+        "label",
+        "--source",
+        "openfda-label",
+        "--label-section",
+        "clinical_studies:14.4"
+      ],
+      "expect": {
+        "/status": "partial",
+        "/result/label/state": "empty",
+        "/next/0/kind": "section"
+      }
+    },
+    {
+      "run": [
+        "get",
+        "drug",
+        "5a9ef4ea-c76a-4d34-a604-27c5b505f5a4",
+        "label",
+        "--source",
+        "openfda-label",
+        "--label-section",
+        "clinical_studies:14.3"
+      ],
+      "expect": {
+        "/status": "complete",
+        "/result/label/data/fragments": {
+          "equals": [
+            {
+              "source_part": 0,
+              "source_offset": 28091,
+              "characters": 5163
+            }
+          ]
+        }
+      }
+    },
+    {
+      "run": [
+        "get",
+        "drug",
+        "7fa848ba-a59c-4144-9f52-64d090f4d828",
+        "label",
+        "--source",
+        "openfda-label",
+        "--label-section",
+        "clinical_studies:14.4"
+      ],
+      "expect": {
+        "/status": "partial",
+        "/result/label/state": "empty",
+        "/next/0/kind": "section"
+      }
+    },
+    {
+      "follow": "section",
+      "expect": {
+        "/result/label/data/heading": "clinical_studies"
+      }
+    },
+    {
+      "run": [
+        "get",
+        "drug",
+        "7fa848ba-a59c-4144-9f52-64d090f4d828",
+        "label",
+        "--source",
+        "openfda-label",
+        "--label-section",
+        "clinical_studies:14.8"
+      ],
+      "expect": {
+        "/status": "partial",
+        "/result/label/state": "empty",
+        "/next/0/kind": "section"
+      }
+    },
+    {
+      "run": [
+        "get",
+        "drug",
+        "adec4fd2-6858-4c99-91d4-531f5f2a2d79",
+        "label",
+        "--source",
+        "openfda-label",
+        "--label-section",
+        "clinical_studies:14.2"
+      ],
+      "expect": {
+        "/status": "complete",
+        "/result/label/data/fragments": {
+          "equals": [
+            {
+              "source_part": 0,
+              "source_offset": 15111,
+              "characters": 3697
+            }
+          ]
+        }
+      }
+    },
+    {
+      "run": [
+        "get",
+        "drug",
+        "adec4fd2-6858-4c99-91d4-531f5f2a2d79",
+        "label",
+        "--source",
+        "openfda-label",
+        "--label-section",
+        "clinical_studies:14.3"
+      ],
+      "expect": {
+        "/status": "complete",
+        "/result/label/data/fragments": {
+          "equals": [
+            {
+              "source_part": 2,
+              "source_offset": 0,
+              "characters": 5307
+            }
+          ]
+        }
+      }
+    },
+    {
+      "run": [
+        "get",
+        "drug",
+        "917eddf9-1d3f-4abe-8c81-d33b066e5bae",
+        "label",
+        "--source",
+        "openfda-label",
+        "--label-section",
+        "clinical_studies:14.2"
+      ],
+      "expect": {
+        "/status": "complete",
+        "/result/label/data/fragments": {
+          "equals": [
+            {
+              "source_part": 0,
+              "source_offset": 3749,
+              "characters": 3469
+            }
+          ]
+        }
+      }
+    },
+    {
+      "run": [
+        "get",
+        "drug",
+        "c77a9664-e3bb-4023-b400-127aa53bca2b",
+        "label",
+        "--source",
+        "openfda-label",
+        "--label-section",
+        "dosage_and_administration:2.99"
+      ],
+      "expect": {
+        "/status": "complete",
+        "/result/sections": {
+          "equals": [
+            "2.1",
+            "2.2",
+            "2.3",
+            "2.4",
+            "2.5",
+            "2.6",
+            "2.7",
+            "2.8"
+          ]
+        }
+      }
+    },
+    {
+      "run": [
+        "get",
+        "drug",
+        "3538b979-8cac-49ed-b8dc-50f73ce38c72",
+        "label",
+        "--source",
+        "openfda-label",
+        "--label-section",
+        "clinical_studies:14.4"
+      ],
+      "expect": {
+        "/status": "complete",
+        "/result/label/data/fragments": {
+          "equals": [
+            {
+              "source_part": 4,
+              "source_offset": 0,
+              "characters": 1538
+            }
+          ]
+        }
+      }
+    },
+    {
+      "run": [
+        "get",
+        "drug",
+        "13e15ee0-d679-4fa9-9430-e2e2170474da",
+        "label",
+        "--source",
+        "openfda-label",
+        "--label-section",
+        "clinical_studies:14.1"
+      ],
+      "expect": {
+        "/status": "complete",
+        "/result/label/data/fragments": {
+          "equals": [
+            {
+              "source_part": 0,
+              "source_offset": 20,
+              "characters": 3443
+            }
+          ]
+        }
+      }
+    },
+    {
+      "run": [
+        "get",
+        "drug",
+        "13e15ee0-d679-4fa9-9430-e2e2170474da",
+        "label",
+        "--source",
+        "openfda-label",
+        "--label-section",
+        "clinical_studies:14.9"
+      ],
+      "expect": {
+        "/status": "complete",
+        "/result/sections": {
+          "equals": [
+            "14.1",
+            "14.2",
+            "14.3"
+          ]
+        }
+      }
+    },
+    {
+      "run": [
+        "get",
+        "drug",
+        "fda754f6-d0f3-4dce-a17a-927d64f912f7",
+        "label",
+        "--source",
+        "openfda-label",
+        "--label-section",
+        "dosage_and_administration:2.99"
+      ],
+      "expect": {
+        "/status": "complete",
+        "/result/sections": {
+          "equals": [
+            "2.1",
+            "2.2",
+            "2.3",
+            "2.4",
+            "2.5",
+            "2.6",
+            "2.7"
+          ]
+        }
+      }
+    },
+    {
+      "run": [
+        "get",
+        "drug",
+        "fda754f6-d0f3-4dce-a17a-927d64f912f7",
+        "label",
+        "--source",
+        "openfda-label",
+        "--label-section",
+        "dosage_and_administration:2.2"
+      ],
+      "expect": {
+        "/status": "partial",
+        "/result/label/state": "empty",
+        "/next/0/kind": "section"
+      }
+    },
+    {
+      "run": [
+        "get",
+        "drug",
+        "adec4fd2-6858-4c99-91d4-531f5f2a2d79",
+        "label",
+        "--source",
+        "openfda-label",
+        "--label-section",
+        "clinical_pharmacology:12.99"
+      ],
+      "expect": {
+        "/status": "complete",
+        "/result/sections": {
+          "equals": [
+            "12.1",
+            "12.2",
+            "12.3",
+            "12.6"
+          ]
+        }
+      }
+    },
+    {
+      "run": [
+        "get",
+        "drug",
+        "9819f033-3bbe-442e-8e92-45fec77b237d",
+        "label",
+        "--source",
+        "openfda-label",
+        "--label-section",
+        "clinical_studies:14.99"
+      ],
+      "expect": {
+        "/status": "complete",
+        "/result/sections": {
+          "equals": [
+            "14.1",
+            "14.2",
+            "14.3",
+            "14.4"
+          ]
+        }
+      }
+    },
+    {
+      "run": [
+        "get",
+        "drug",
+        "f172e6ff-3190-41b0-b95a-58a7ef9e9e1e",
+        "label",
+        "--source",
+        "openfda-label",
+        "--label-section",
+        "clinical_studies:14.99"
+      ],
+      "expect": {
+        "/status": "complete",
+        "/result/sections": {
+          "equals": [
+            "14.1"
+          ]
+        }
+      }
+    }
+  ]
+}

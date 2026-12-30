@@ -1,10 +1,13 @@
 //! Locate dotted prescribing-information headings in native label text.
 
-#[derive(Debug)]
+mod sequence;
+
+#[derive(Debug, Clone)]
 pub(super) struct Heading<'a> {
     pub part: usize,
     pub at: usize,
-    pub section_end: Option<usize>,
+    pub section_end: Option<(usize, usize)>,
+    pub unclear: bool,
     pub number: &'a str,
     pub title: &'a str,
 }
@@ -48,7 +51,8 @@ pub(super) fn spl_headings<'a>(
                 found.push(Heading {
                     part,
                     at: span.start,
-                    section_end: Some(span.section_end),
+                    section_end: Some((part, span.section_end)),
+                    unclear: false,
                     number,
                     title: title.trim(),
                 });
@@ -58,26 +62,38 @@ pub(super) fn spl_headings<'a>(
     found
 }
 
-/// openFDA may join paragraphs with spaces. Accept a number after a sentence, closed
-/// reference, line break or flattened table, with a heading title following; ignore inline references.
-pub(super) fn headings(parts: &[String]) -> Vec<Heading<'_>> {
+/// Keep the original heading boundaries in every chapter. Only clinical studies
+/// use additional candidates for text selection. Other chapters can list them.
+pub(super) fn headings<'a>(parts: &'a [String], field: &str, listing: bool) -> Vec<Heading<'a>> {
     let mut found = Vec::new();
     for (part, text) in parts.iter().enumerate() {
         let mut previous = ' ';
         for (at, ch) in text.char_indices() {
             if ch.is_ascii_digit()
                 && previous.is_whitespace()
-                && let Some(heading) = heading_at(part, text, at)
+                && let Some(candidate) = heading_at(part, text, at, field, listing)
             {
-                found.push(heading);
+                found.push(candidate);
             }
             previous = ch;
         }
     }
-    found
+    if field == "clinical_studies" {
+        sequence::studies(&found, parts, listing)
+    } else if listing {
+        sequence::numbers(found, parts)
+    } else {
+        sequence::select(&found)
+    }
 }
 
-fn heading_at(part: usize, text: &str, at: usize) -> Option<Heading<'_>> {
+fn heading_at<'a>(
+    part: usize,
+    text: &'a str,
+    at: usize,
+    field: &str,
+    listing: bool,
+) -> Option<(Heading<'a>, bool)> {
     let (before, rest) = text.split_at(at);
     let boundary = before.trim_end_matches(|c: char| c.is_whitespace() && c != '\n' && c != '\r');
     let end = rest.find(char::is_whitespace)?;
@@ -90,22 +106,92 @@ fn heading_at(part: usize, text: &str, at: usize) -> Option<Heading<'_>> {
         return None;
     }
     let major = number.split('.').next()?;
-    if !boundary.is_empty()
-        && !boundary.ends_with(['\n', '\r', '.', ')', ']'])
-        && !after_parent(boundary, major)
-        && !after_flattened_table(boundary, major)
-    {
-        return None;
-    }
+    let studies = field == "clinical_studies";
+    let parent = text.split_whitespace().next()?.trim_end_matches('.');
+    let chapter = parent == major && biomcp_types::openfda_label_field(major) == Some(field);
     let text = rest.trim_start();
-    let title = standalone_title(text).or_else(|| title(text))?;
-    Some(Heading {
-        part,
-        at,
-        section_end: None,
-        number,
-        title,
+    let known_boundary = boundary.is_empty()
+        || boundary.ends_with(['\n', '\r', '.', ')', ']'])
+        || after_parent(boundary, major)
+        || after_flattened_table(boundary, major);
+    let known = known_boundary
+        .then(|| standalone_title(text).or_else(|| title(text, false)))
+        .flatten();
+    let title = if let Some(title) = known {
+        title
+    } else {
+        if !(studies || listing)
+            || !chapter
+            || reference(boundary)
+            || number.matches('.').count() != 1
+            || !possible_title(text)
+            || studies && numeric_row(boundary, text)
+        {
+            return None;
+        }
+        title(text, true)?
+    };
+    Some((
+        Heading {
+            part,
+            at,
+            section_end: None,
+            unclear: false,
+            number,
+            title,
+        },
+        known.is_none(),
+    ))
+}
+
+/// Either end of a range or the third value in a run of decimal cells
+/// can happen to be the next expected number.
+fn numeric_row(before: &str, text: &str) -> bool {
+    let decimal = |s: &str| s.contains('.') && s.parse::<f64>().is_ok();
+    // A real heading can also follow two cells. Reject only a continuing run.
+    if !text.split_whitespace().take(9).any(decimal) {
+        return false;
+    }
+    let mut words = before.split_whitespace().rev();
+    matches!((words.next(), words.next()), (Some(last), Some(prev))
+        if decimal(prev) && (decimal(last) || matches!(last, "-" | "–" | "—")))
+}
+
+/// Allow a word or dose after the opening word of a flattened heading.
+/// A table statistic such as "14.6 RR = 0.87" has a capitalized token too.
+fn possible_title(text: &str) -> bool {
+    text.split_whitespace().nth(1).is_some_and(|word| {
+        word.contains(char::is_alphabetic) || word.starts_with(|c: char| c.is_ascii_digit())
     })
+}
+
+fn reference(before: &str) -> bool {
+    before.ends_with(['(', '['])
+        || before.ends_with("Refer to")
+        || before.ends_with("refer to")
+        || before.ends_with("see Clinical Studies")
+        || before.split_whitespace().next_back().is_some_and(|word| {
+            ["see", "section", "sections"]
+                .iter()
+                .any(|r| word.eq_ignore_ascii_case(r))
+        })
+}
+
+/// A mention can be a cross-reference or a measurement. Neither locates a heading.
+/// Match complete numbers so 14.20 does not supply 14.2.
+pub(super) fn mentions(parts: &[String], asked: &str) -> bool {
+    asked.contains('.')
+        && asked
+            .split('.')
+            .all(|s| !s.is_empty() && s.bytes().all(|b| b.is_ascii_digit()))
+        && parts.iter().any(|part| {
+            part.match_indices(asked).any(|(at, _)| {
+                let (left, rest) = part.split_at(at);
+                let (_, right) = rest.split_at(asked.len());
+                !left.ends_with(|c: char| c.is_ascii_digit())
+                    && !right.starts_with(|c: char| c.is_ascii_digit())
+            })
+        })
 }
 
 /// A field may start with its own number and uppercase title on the same line.
@@ -143,14 +229,24 @@ fn standalone_title(text: &str) -> Option<&str> {
 
 /// Titles on flattened lines use title case. A capitalized word before lowercase
 /// prose begins the sentence, rather than extending the title.
-fn title(text: &str) -> Option<&str> {
+fn title(text: &str, weak: bool) -> Option<&str> {
     let line = text.lines().next()?;
     let mut rest = line;
     let mut end = 0;
     while let Some(word) = rest.split_whitespace().next() {
         let (_, after) = rest.trim_start().split_at(word.len());
         rest = after;
-        if !word.starts_with(char::is_uppercase) {
+        // A study title can begin with a mixed-case abbreviation such as dMMR.
+        let abbreviation = weak
+            && end == 0
+            && word.starts_with(char::is_lowercase)
+            && word
+                .chars()
+                .skip(1)
+                .filter(char::is_ascii_uppercase)
+                .count()
+                >= 2;
+        if !(word.starts_with(char::is_uppercase) || abbreviation || weak && word == "von") {
             if end > 0 && connector(word) {
                 continue;
             }
@@ -159,6 +255,18 @@ fn title(text: &str) -> Option<&str> {
         let next = rest.split_whitespace().find(|word| !connector(word));
         if end > 0 && next.is_some_and(|word| word.starts_with(char::is_lowercase)) {
             break;
+        }
+        // A genus initial or a title prefix can precede the rest of the heading.
+        if weak && end == 0 {
+            if word.ends_with(':') {
+                return Some(word);
+            }
+            if word.len() == 2 && word.ends_with('.') {
+                let species = rest.split_whitespace().next()?;
+                if species.starts_with(char::is_lowercase) {
+                    return line.get(..line.len() - rest.trim_start().len() + species.len());
+                }
+            }
         }
         if word.ends_with(['.', ':', ';', '!', '?']) {
             break;

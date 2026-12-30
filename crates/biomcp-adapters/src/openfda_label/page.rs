@@ -54,7 +54,9 @@ pub enum SubsectionPage {
     /// One complete heading, paged within its subtree.
     Data(Box<DrugLabelText>),
     /// No numbered heading matches the selector.
-    Missing,
+    Missing(Vec<biodata::DrugLabelHeading>),
+    /// The number occurs but cannot be identified as a heading.
+    Unbounded,
     /// Multiple supported headings match the selector, as the label prints them.
     Ambiguous(Vec<biodata::DrugLabelHeading>),
 }
@@ -160,52 +162,47 @@ impl super::Record {
         budget: usize,
     ) -> Result<SubsectionPage, RequestError> {
         let Some(parts) = self.0.parts(field) else {
-            return Ok(SubsectionPage::Missing);
+            return Ok(SubsectionPage::Missing(Vec::new()));
         };
         let headings = match &self.0.titles {
             Some(titles) => {
                 subsection::spl_headings(parts, titles.get(field).map_or(&[], Vec::as_slice))
             }
-            None => subsection::headings(parts),
+            None => subsection::headings(parts, field, false),
         };
         let mut matching = headings
             .iter()
             .enumerate()
             .filter(|(_, h)| h.matches(asked));
         let Some((index, heading)) = matching.next() else {
-            return Ok(SubsectionPage::Missing);
+            if subsection::mentions(parts, asked) {
+                return Ok(SubsectionPage::Unbounded);
+            }
+            let headings = if self.0.titles.is_none() {
+                subsection::headings(parts, field, true)
+            } else {
+                headings
+            };
+            let mut seen = std::collections::HashSet::new();
+            let numbers = headings
+                .iter()
+                .filter(|h| seen.insert(h.number))
+                .map(|h| label_heading(self.0.source, h.number))
+                .collect::<Result<_, _>>()?;
+            return Ok(SubsectionPage::Missing(numbers));
         };
         let others: Vec<_> = matching.map(|(_, h)| h.printed()).collect();
         if !others.is_empty() {
             let titles = std::iter::once(heading.printed())
                 .chain(others)
-                .map(|title| {
-                    biodata::Text::new(&title)
-                        .map(biodata::DrugLabelHeading::new)
-                        .map_err(|_| bad_reply(self.0.source, Some(200)))
-                })
+                .map(|title| label_heading(self.0.source, &title))
                 .collect::<Result<_, _>>()?;
             return Ok(SubsectionPage::Ambiguous(titles));
         }
-        let end = heading
-            .section_end
-            .map(|at| (heading.part, at))
-            .or_else(|| {
-                headings
-                    .iter()
-                    .skip(index + 1)
-                    .find(|h| !heading.contains(h))
-                    // A table row can repeat the next number before its heading. Reading on to
-                    // the last one may add text, but never cuts this subsection short.
-                    .and_then(|next| {
-                        headings
-                            .iter()
-                            .rev()
-                            .find(|h| h.number == next.number && next.number != heading.number)
-                            .or(Some(next))
-                    })
-                    .map(|h| (h.part, h.at))
-            });
+        if heading.unclear {
+            return Ok(SubsectionPage::Unbounded);
+        }
+        let end = heading.end(headings.iter().skip(index + 1));
         let slice = parts
             .iter()
             .enumerate()
@@ -230,6 +227,12 @@ impl super::Record {
             .label_page(&heading.printed(), slice, offset, limit, budget)
             .map(|data| SubsectionPage::Data(Box::new(data)))
     }
+}
+
+fn label_heading(source: Source, text: &str) -> Result<biodata::DrugLabelHeading, RequestError> {
+    biodata::Text::new(text)
+        .map(biodata::DrugLabelHeading::new)
+        .map_err(|_| bad_reply(source, Some(200)))
 }
 
 fn fragments<'a>(
