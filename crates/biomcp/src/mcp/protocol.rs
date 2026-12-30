@@ -35,7 +35,7 @@ pub(super) fn instructions(
         } else if mode == crate::config::ToolMode::Typed {
             r#"Guide via help {"command":"skill render"}."#
         } else {
-            r#"Guide via biomcp {"args":["help","skill","render"]}."#
+            r#"Guide: biomcp {"args":["help","skill","render"]}."#
         });
     }
     instructions

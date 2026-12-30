@@ -7,6 +7,7 @@ steps:
       "":
         includes_all_of:
           - '--mechanism-of-action "Janus kinase" --limit 3 --fields name,application_numbers,matched_sentence'
+          - 'search drug --target KRAS'
   - run: [--format, md, help, trial]
     expect:
       "":

@@ -283,6 +283,13 @@ crates/biomcp-adapters/src/nci/mod.rs::Detail | adapter-result | seeded: an adap
 crates/biomcp-adapters/src/nci/mod.rs::Page | adapter-result | seeded: an adapter result or an exposed decode row
 crates/biomcp-adapters/src/nci/mod.rs::Page.received | rows BioMCP counted on the received page before it refused malformed identities; NCI states no such number
 crates/biomcp-adapters/src/nci/mod.rs::Trial | adapter-result | seeded: an adapter result or an exposed decode row
+crates/biomcp-adapters/src/ncit/listing.rs::Listed | adapter-result | the listed drugs beside what the list leaves out and the failure of a later request
+crates/biomcp-adapters/src/ncit/listing.rs::Listed.as_typed | whether BioMCP listed the words as typed and not the gene they name
+crates/biomcp-adapters/src/ncit/listing.rs::Listed.retired | the drugs BioMCP left out because NCI retired their record: a count it computes
+crates/biomcp-adapters/src/ncit/listing.rs::Listed.shortened | the rows whose other names BioMCP cut to five: a count it computes
+crates/biomcp-adapters/src/ncit/listing.rs::Listed.unopened | NCI's names of the classes BioMCP met and did not open: shown only in the note on what the list leaves out
+crates/biomcp-adapters/src/ncit/listing.rs::Listed.unread_rows | the rows and records BioMCP asked for and did not get: a count it computes
+crates/biomcp-adapters/src/ncit/listing.rs::Listed.version | the Thesaurus version its records name
 crates/biomcp-adapters/src/ndc.rs::Listing | name-resolution | directory ingredient sets and coverage for resolving a typed name, never a published drug record
 crates/biomcp-adapters/src/ols/ancestors.rs::Ancestors | adapter-result | seeded: an adapter result or an exposed decode row
 crates/biomcp-adapters/src/ols/descendants.rs::DescendantLookup | adapter-result | seeded: an adapter result or an exposed decode row
@@ -609,6 +616,21 @@ crates/biomcp-types/src/drug/markets.rs::Fields | envelope | the private fields 
 crates/biomcp-types/src/drug/markets.rs::Fields.input | the caller's drug name, echoed as typed
 crates/biomcp-types/src/drug/name_match.rs::DrugNameMatch | match | seeded: BioMCP vocabulary (match class, state, unit, order)
 crates/biomcp-types/src/drug/name_selector.rs::DrugNameSelector | request | seeded: request, selector or research tool
+crates/biomcp-types/src/drug/ncit.rs::DrugNcitPage | section-holder | the page of one Thesaurus search
+crates/biomcp-types/src/drug/ncit.rs::DrugNcitPage.attribution | BioMCP's fixed attribution and reading notice for the source, not a publisher value
+crates/biomcp-types/src/drug/ncit.rs::NcitDrug | section-holder | a Thesaurus drug concept with the names and links BioMCP picks from its record
+crates/biomcp-types/src/drug/ncit.rs::NcitDrug.class | the names of the classes BioMCP found the drug in
+crates/biomcp-types/src/drug/ncit.rs::NcitDrug.name | NCI's preferred name of the concept
+crates/biomcp-types/src/drug/ncit.rs::NcitDrug.other_names | at most five of NCI's names, each once by BioMCP's own comparison
+crates/biomcp-types/src/drug/ncit.rs::NcitDrug.target | the names in NCI's target field, without a mutation's reference sequence
+crates/biomcp-types/src/drug/ncit.rs::NcitDrug.url | the record page link BioMCP builds from the concept code
+crates/biomcp-types/src/drug/ncit.rs::NcitDrugs | aggregate | the drugs BioMCP gathers from the Thesaurus's target links and classes
+crates/biomcp-types/src/drug/ncit.rs::NcitDrugs.left_out | BioMCP's statement of what the list leaves out
+crates/biomcp-types/src/drug/ncit.rs::NcitDrugs.page | BioMCP's statement of the page and the next call: paging
+crates/biomcp-types/src/drug/ncit.rs::NcitDrugs.version | the Thesaurus version its records name
+crates/biomcp-types/src/drug/ncit.rs::NcitTarget | aggregate | a target concept beside the number of drugs BioMCP counted for it
+crates/biomcp-types/src/drug/ncit.rs::NcitTarget.drugs | the drugs BioMCP counted that name the concept as target: an aggregate
+crates/biomcp-types/src/drug/ncit.rs::NcitTarget.name | NCI's name of the concept, without a mutation's reference sequence
 crates/biomcp-types/src/drug/purple_book.rs::DrugPurpleBookPage | section-holder | seeded: reply card, page, section or computed aggregate
 crates/biomcp-types/src/drug/purple_book_product.rs::DrugPurpleBookProducts | section-holder | seeded: reply card, page, section or computed aggregate
 crates/biomcp-types/src/drug/query.rs::BatchFields | request | checked fields of a batch drug get query

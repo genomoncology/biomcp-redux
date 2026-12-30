@@ -1,0 +1,19 @@
+# Paths whose removal leaves the adapter projection unchanged.
+/concepts/*/active
+/concepts/*/associations/*/code
+/concepts/*/conceptStatus
+/concepts/*/leaf
+/concepts/*/properties/*/code
+/concepts/*/synonyms/*/code
+/concepts/*/synonyms/*/subSource
+/concepts/*/synonyms/*/type
+/concepts/*/synonyms/*/typeCode
+/concepts/*/terminology
+/parameters
+/parameters/fromRecord
+/parameters/include
+/parameters/pageSize
+/parameters/term
+/parameters/terminology
+/parameters/type
+/timeTaken

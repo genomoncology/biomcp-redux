@@ -27,8 +27,8 @@ pub mod mydisease;
 mod native_text;
 #[cfg(test)]
 mod native_text_tests;
-/// Explicit keyed NCI native trials.
 pub mod nci;
+pub mod ncit;
 #[cfg(feature = "fetch")]
 pub mod ndc;
 pub mod ols;

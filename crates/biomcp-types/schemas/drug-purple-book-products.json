@@ -160,7 +160,7 @@
       ]
     },
     "Reply_DrugSearch": {
-      "description": "Search one drug source. Recalls take a name or firm, classification, status, reason and initiation dates; counts are recall records. WHO PQ takes a name, area or date range. Labels take indication or mechanism wording. EMA takes a name, or indication and disease area wording. Drugs@FDA takes a name, applicant or approval dates. CRLs take a name, company or application number. FDA signals take a drug or report text. Withdrawals take a drug, indication or date. Purple Book takes a name or BLA.",
+      "description": "Search one drug source. Recalls take a name or firm, classification, status, reason and initiation dates; counts are recall records. WHO PQ takes a name, area or date range. Labels take indication or mechanism wording. EMA takes a name, or indication and disease area wording. Drugs@FDA takes a name, applicant or approval dates. CRLs take a name, company or application number. FDA signals take a drug or report text. Withdrawals take a drug, indication or date. Purple Book takes a name or BLA. NCI Thesaurus takes a name or target.",
       "properties": {
         "applicant": {
           "anyOf": [
@@ -171,11 +171,11 @@
               "type": "null"
             }
           ],
-          "description": "Case-insensitive sponsor_name prefix; drug name narrows results.",
+          "description": "Sponsor name prefix, any case; drug name narrows.",
           "x-required-component": "drugsfda"
         },
         "application_type": {
-          "description": "Application type. nda,bla excludes ANDA.\nopenFDA labels lacking application numbers follow marked not-stated.",
+          "description": "Application type. nda,bla excludes ANDA.\nopenFDA labels without a number follow, marked not-stated.",
           "items": {
             "$ref": "#/$defs/Reply_LabelApplicationType"
           },
@@ -195,7 +195,7 @@
               "type": "null"
             }
           ],
-          "description": "Earliest original_approval (inclusive YYYY[-MM[-DD]]). Without name/applicant, lists all in range, newest first.",
+          "description": "First approved in or after (YYYY[-MM[-DD]]). Alone, lists all in range, newest first.",
           "x-required-component": "drugsfda"
         },
         "approved_to": {
@@ -207,7 +207,7 @@
               "type": "null"
             }
           ],
-          "description": "Latest original_approval (inclusive YYYY[-MM[-DD]]).",
+          "description": "First approved in or before (YYYY[-MM[-DD]]).",
           "x-required-component": "drugsfda"
         },
         "classification": {
@@ -243,7 +243,7 @@
               "type": "null"
             }
           ],
-          "description": "Presentation device (ignores case).",
+          "description": "Presentation device, any case.",
           "x-required-component": "purple-book"
         },
         "exact_term": {
@@ -264,7 +264,7 @@
         },
         "indication": {
           "$ref": "#/$defs/Reply_Text",
-          "description": "Exact openFDA Indications and Usage or EMA indication and disease area text. No synonyms. Names narrow results.",
+          "description": "Exact openFDA Indications and Usage or EMA indication and disease area text. No synonyms. Names narrow.",
           "x-required-component": [
             "openfda-label",
             "ema"
@@ -279,7 +279,7 @@
               "type": "null"
             }
           ],
-          "description": "Earliest recall initiation day, inclusive (YYYY-MM-DD).",
+          "description": "Initiated on or after (YYYY-MM-DD).",
           "x-required-component": "fda-drug-recall"
         },
         "initiated_to": {
@@ -291,12 +291,12 @@
               "type": "null"
             }
           ],
-          "description": "Latest recall initiation day, inclusive (YYYY-MM-DD).",
+          "description": "Initiated on or before (YYYY-MM-DD).",
           "x-required-component": "fda-drug-recall"
         },
         "limit": {
           "default": 10,
-          "description": "Rows per page (Purple Book summaries return all rows).",
+          "description": "Rows per page (Purple Book summaries: all).",
           "format": "uint32",
           "maximum": 50,
           "minimum": 1,
@@ -304,7 +304,7 @@
         },
         "mechanism_of_action": {
           "$ref": "#/$defs/Reply_Text",
-          "description": "Match exact wording, without synonyms or class inference.\n\"Janus kinase\" misses Jakafi, whose label says \"Janus Associated Kinases\".",
+          "description": "Match exact wording, no synonyms or class inference.\n\"Janus kinase\" misses Jakafi (\"Janus Associated Kinases\").",
           "x-required-component": "openfda-label"
         },
         "name_selector": {
@@ -323,6 +323,18 @@
           ],
           "description": "First-page name token. Keep filters unchanged."
         },
+        "next_page": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_Text"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Page token.",
+          "x-required-component": "ncit"
+        },
         "offset": {
           "default": 0,
           "description": "Rows to skip (Purple Book: presentation rows only).",
@@ -339,7 +351,7 @@
               "type": "null"
             }
           ],
-          "description": "Earliest prequalification (inclusive YYYY[-MM[-DD]]).",
+          "description": "Prequalified in or after (YYYY[-MM[-DD]]).",
           "x-required-component": "who-pq"
         },
         "prequalified_to": {
@@ -351,17 +363,17 @@
               "type": "null"
             }
           ],
-          "description": "Latest prequalification (inclusive YYYY[-MM[-DD]]).",
+          "description": "Prequalified in or before (YYYY[-MM[-DD]]).",
           "x-required-component": "who-pq"
         },
         "presentations": {
-          "description": "Return presentation rows, as do --strength and --device.",
+          "description": "Presentation rows, as do --strength and --device.",
           "type": "boolean",
           "x-required-component": "purple-book"
         },
         "query": {
           "$ref": "#/$defs/Reply_Text",
-          "description": "Name or text. FDA signals search reports, withdrawals search indications or dates (YYYY[-MM[-DD]]).\nOptional for safety communications or with recall, WHO, label, applicant or approval filters.\nLabels and Drugs@FDA try exact names, then words.\nText search covers the whole label and cannot be limited to the boxed warning.\nRecall aliases keep display names.\nSafety communications match titles, linked names and text.\nZero matches does not establish that FDA issued no communication about this drug.\nFDA index: https://www.fda.gov/drugs/drug-safety-and-availability/drug-safety-communications",
+          "description": "Name or text. FDA signals search reports, withdrawals search indications or dates (YYYY[-MM[-DD]]).\nOptional for safety communications or with recall, WHO, label, applicant or approval filters.\nLabels and Drugs@FDA try exact names, then words.\nLabel search covers the whole label and cannot be limited to the boxed warning.\nSafety communications match titles, linked names and text.\nZero matches does not establish that FDA issued no communication about this drug.\nFDA index: https://www.fda.gov/drugs/drug-safety-and-availability/drug-safety-communications",
           "x-positional": 0
         },
         "reason": {
@@ -385,13 +397,13 @@
               "type": "null"
             }
           ],
-          "description": "Drugs@FDA order: newest (latest submission, incl. supplements) or original-approval; recent first, undated last. Default: FDA order.",
+          "description": "Newest (latest submission, incl. supplements) or original-approval; undated last. Default: FDA order.",
           "x-required-component": "drugsfda"
         },
         "source": {
           "$ref": "#/$defs/Reply_DrugSource",
           "default": "mychem",
-          "description": "Drug source. An empty name search may retry names from other sources."
+          "description": "Drug source. Empty name searches may retry other sources' names."
         },
         "status": {
           "anyOf": [
@@ -414,12 +426,17 @@
               "type": "null"
             }
           ],
-          "description": "Presentation strength (ignores case and spaces).",
+          "description": "Presentation strength, any case or spacing.",
           "x-required-component": "purple-book"
+        },
+        "target": {
+          "$ref": "#/$defs/Reply_Text",
+          "description": "Drugs NCI ties to a gene, protein or mutation.",
+          "x-required-component": "ncit"
         },
         "therapeutic_area": {
           "$ref": "#/$defs/Reply_Text",
-          "description": "Therapeutic area, whole words ignoring case.",
+          "description": "Therapeutic area, whole words, any case.",
           "x-required-component": "who-pq"
         }
       },
@@ -444,7 +461,8 @@
         "fda-dsc",
         "fda-safety-signals",
         "fda-withdrawn-approvals",
-        "purple-book"
+        "purple-book",
+        "ncit"
       ]
     },
     "Reply_Incomplete": {

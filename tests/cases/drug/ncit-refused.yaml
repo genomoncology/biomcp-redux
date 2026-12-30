@@ -1,0 +1,30 @@
+feature: drug-ncit
+story: A target's drugs come in pages cut by size from one source, so another source, a page size, a bare offset or a name beside the target is refused with the corrected call.
+live_check: local-only refusals
+steps:
+  - run: [--format, json, search, drug, --target, KRAS, --limit, "10"]
+    offline: true
+    exit: 2
+    expect:
+      /error/option: --limit
+      /next/0/args:
+        equals: [search, drug, --source, ncit, --target, KRAS]
+  - run: [--format, json, search, drug, --target, KRAS, --limit, "50", --offset, "50"]
+    offline: true
+    exit: 2
+    expect:
+      /next/0/args:
+        equals: [search, drug, --source, ncit, --target, KRAS]
+  - run: [--format, json, search, drug, --target, KRAS, --source, chembl]
+    offline: true
+    exit: 2
+    expect:
+      /error/option: --source
+      /next/0/args:
+        equals: [search, drug, --source, ncit, --target, KRAS]
+  - run: [--format, json, search, drug, sotorasib, --target, KRAS]
+    offline: true
+    exit: 2
+    expect:
+      /next/0/args:
+        equals: [search, drug, --source, ncit, --target, KRAS]

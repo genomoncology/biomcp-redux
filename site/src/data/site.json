@@ -10,7 +10,7 @@
   "python": "3.9",
   "counts": {
     "entities": 19,
-    "sources": 70,
+    "sources": 71,
     "commands": 97,
     "mcp_tools": 2,
     "keys": 7,

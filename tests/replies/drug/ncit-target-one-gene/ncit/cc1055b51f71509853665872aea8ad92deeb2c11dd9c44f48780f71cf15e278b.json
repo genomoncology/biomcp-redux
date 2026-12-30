@@ -1,0 +1,448 @@
+{
+  "method": "GET",
+  "source": "ncit",
+  "url": "https://api-evsrest.nci.nih.gov/api/v1/concept/ncit?include=synonyms%2Cproperties%2Cassociations%2Cparents&list=C102564%2CC112004",
+  "exchanges": [
+    {
+      "fetched": 1798619437,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 2415,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": [
+          {
+            "code": "C102564",
+            "name": "Capivasertib",
+            "terminology": "ncit",
+            "version": "26.11e",
+            "conceptStatus": "DEFAULT",
+            "leaf": true,
+            "active": true,
+            "synonyms": [
+              {
+                "name": "Capivasertib",
+                "termType": "DN",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "CTRP"
+              },
+              {
+                "name": "CAPIVASERTIB",
+                "termType": "PT",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "FDA",
+                "code": "WFR23M21IE",
+                "subSource": "UNII"
+              },
+              {
+                "name": "Capivasertib",
+                "termType": "PT",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "HemOnc",
+                "code": "2"
+              },
+              {
+                "name": "AZD 5363",
+                "termType": "CN",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "NCI"
+              },
+              {
+                "name": "AZD-5363",
+                "termType": "CN",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "NCI"
+              },
+              {
+                "name": "AZD5363",
+                "termType": "CN",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "NCI"
+              },
+              {
+                "name": "Capivasertib",
+                "termType": "PT",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "NCI"
+              },
+              {
+                "name": "Truqap",
+                "termType": "BR",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "NCI"
+              },
+              {
+                "name": "Capivasertib",
+                "type": "Display_Name",
+                "typeCode": "P107"
+              },
+              {
+                "name": "Capivasertib",
+                "type": "Preferred_Name",
+                "typeCode": "P108"
+              }
+            ],
+            "properties": [
+              {
+                "code": "P302",
+                "type": "Accepted_Therapeutic_Use_For",
+                "value": "hormone receptor (HR)-positive, human epidermal growth factor receptor 2 (HER2)-negative locally advanced or metastatic breast cancer with one or more PIK3CA/AKT1/PTEN-alterations"
+              },
+              {
+                "code": "P210",
+                "type": "CAS_Registry",
+                "value": "1143532-39-1"
+              },
+              {
+                "code": "P322",
+                "type": "Contributing_Source",
+                "value": "CTRP"
+              },
+              {
+                "code": "P322",
+                "type": "Contributing_Source",
+                "value": "FDA"
+              },
+              {
+                "code": "P322",
+                "type": "Contributing_Source",
+                "value": "GDC"
+              },
+              {
+                "code": "P322",
+                "type": "Contributing_Source",
+                "value": "HemOnc"
+              },
+              {
+                "code": "P319",
+                "type": "FDA_UNII_Code",
+                "value": "WFR23M21IE"
+              },
+              {
+                "code": "P375",
+                "type": "Maps_To",
+                "value": "Capivasertib"
+              },
+              {
+                "code": "P399",
+                "type": "NCI_Drug_Dictionary_ID",
+                "value": "688304"
+              },
+              {
+                "code": "P330",
+                "type": "PDQ_Closed_Trial_Search_ID",
+                "value": "688304"
+              },
+              {
+                "code": "P329",
+                "type": "PDQ_Open_Trial_Search_ID",
+                "value": "688304"
+              },
+              {
+                "code": "P106",
+                "type": "Semantic_Type",
+                "value": "Organic Chemical"
+              },
+              {
+                "code": "P106",
+                "type": "Semantic_Type",
+                "value": "Pharmacologic Substance"
+              },
+              {
+                "code": "P207",
+                "type": "UMLS_CUI",
+                "value": "C3502775"
+              }
+            ],
+            "associations": [
+              {
+                "code": "A8",
+                "type": "Concept_In_Subset",
+                "relatedCode": "C116978",
+                "relatedName": "CTRP Agent Terminology"
+              },
+              {
+                "code": "A8",
+                "type": "Concept_In_Subset",
+                "relatedCode": "C116977",
+                "relatedName": "CTRP Terminology"
+              },
+              {
+                "code": "A8",
+                "type": "Concept_In_Subset",
+                "relatedCode": "C63923",
+                "relatedName": "FDA Established Names and Unique Ingredient Identifier Codes Terminology"
+              },
+              {
+                "code": "A8",
+                "type": "Concept_In_Subset",
+                "relatedCode": "C157711",
+                "relatedName": "GDC Terminology"
+              },
+              {
+                "code": "A8",
+                "type": "Concept_In_Subset",
+                "relatedCode": "C157712",
+                "relatedName": "GDC Therapeutic Agent Terminology"
+              },
+              {
+                "code": "A8",
+                "type": "Concept_In_Subset",
+                "relatedCode": "C177537",
+                "relatedName": "GDC Value Terminology"
+              },
+              {
+                "code": "A8",
+                "type": "Concept_In_Subset",
+                "relatedCode": "C201600",
+                "relatedName": "HemOnc Agent Terminology"
+              },
+              {
+                "code": "A8",
+                "type": "Concept_In_Subset",
+                "relatedCode": "C176424",
+                "relatedName": "NCI Drug Dictionary Terminology"
+              },
+              {
+                "code": "A8",
+                "type": "Concept_In_Subset",
+                "relatedCode": "C128784",
+                "relatedName": "NCIt Antineoplastic Agent Terminology"
+              },
+              {
+                "code": "A32",
+                "type": "Is_Value_For_GDC_Property",
+                "relatedCode": "C1909",
+                "relatedName": "Pharmacologic Substance"
+              },
+              {
+                "code": "A7",
+                "type": "Has_Target",
+                "relatedCode": "C41625",
+                "relatedName": "Protein Kinase B"
+              }
+            ]
+          },
+          {
+            "code": "C112004",
+            "name": "Rupitasertib",
+            "terminology": "ncit",
+            "version": "26.11e",
+            "conceptStatus": "DEFAULT",
+            "leaf": true,
+            "active": true,
+            "synonyms": [
+              {
+                "name": "Rupitasertib",
+                "termType": "DN",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "CTRP"
+              },
+              {
+                "name": "RUPITASERTIB",
+                "termType": "PT",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "FDA",
+                "code": "0DXG50I4WD",
+                "subSource": "UNII"
+              },
+              {
+                "name": "M-2698",
+                "termType": "CN",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "NCI"
+              },
+              {
+                "name": "MSC-2363318A",
+                "termType": "CN",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "NCI"
+              },
+              {
+                "name": "MSC2363318A",
+                "termType": "CN",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "NCI"
+              },
+              {
+                "name": "p70S6K/Akt Inhibitor M-2698",
+                "termType": "SY",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "NCI"
+              },
+              {
+                "name": "p70S6K/Akt Inhibitor MSC2363318A",
+                "termType": "SY",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "NCI"
+              },
+              {
+                "name": "Rupitasertib",
+                "termType": "PT",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "NCI"
+              },
+              {
+                "name": "Rupitasertib",
+                "type": "Display_Name",
+                "typeCode": "P107"
+              },
+              {
+                "name": "Rupitasertib",
+                "type": "Preferred_Name",
+                "typeCode": "P108"
+              }
+            ],
+            "properties": [
+              {
+                "code": "P210",
+                "type": "CAS_Registry",
+                "value": "1379545-95-5"
+              },
+              {
+                "code": "P322",
+                "type": "Contributing_Source",
+                "value": "CTRP"
+              },
+              {
+                "code": "P322",
+                "type": "Contributing_Source",
+                "value": "FDA"
+              },
+              {
+                "code": "P322",
+                "type": "Contributing_Source",
+                "value": "GDC"
+              },
+              {
+                "code": "P319",
+                "type": "FDA_UNII_Code",
+                "value": "0DXG50I4WD"
+              },
+              {
+                "code": "P375",
+                "type": "Maps_To",
+                "value": "p70S6K/Akt Inhibitor MSC2363318A"
+              },
+              {
+                "code": "P399",
+                "type": "NCI_Drug_Dictionary_ID",
+                "value": "754258"
+              },
+              {
+                "code": "P208",
+                "type": "NCI_META_CUI",
+                "value": "CL454293"
+              },
+              {
+                "code": "P330",
+                "type": "PDQ_Closed_Trial_Search_ID",
+                "value": "754258"
+              },
+              {
+                "code": "P329",
+                "type": "PDQ_Open_Trial_Search_ID",
+                "value": "754258"
+              },
+              {
+                "code": "P106",
+                "type": "Semantic_Type",
+                "value": "Organic Chemical"
+              },
+              {
+                "code": "P106",
+                "type": "Semantic_Type",
+                "value": "Pharmacologic Substance"
+              }
+            ],
+            "associations": [
+              {
+                "code": "A8",
+                "type": "Concept_In_Subset",
+                "relatedCode": "C116978",
+                "relatedName": "CTRP Agent Terminology"
+              },
+              {
+                "code": "A8",
+                "type": "Concept_In_Subset",
+                "relatedCode": "C116977",
+                "relatedName": "CTRP Terminology"
+              },
+              {
+                "code": "A8",
+                "type": "Concept_In_Subset",
+                "relatedCode": "C63923",
+                "relatedName": "FDA Established Names and Unique Ingredient Identifier Codes Terminology"
+              },
+              {
+                "code": "A8",
+                "type": "Concept_In_Subset",
+                "relatedCode": "C157711",
+                "relatedName": "GDC Terminology"
+              },
+              {
+                "code": "A8",
+                "type": "Concept_In_Subset",
+                "relatedCode": "C157712",
+                "relatedName": "GDC Therapeutic Agent Terminology"
+              },
+              {
+                "code": "A8",
+                "type": "Concept_In_Subset",
+                "relatedCode": "C177537",
+                "relatedName": "GDC Value Terminology"
+              },
+              {
+                "code": "A8",
+                "type": "Concept_In_Subset",
+                "relatedCode": "C176424",
+                "relatedName": "NCI Drug Dictionary Terminology"
+              },
+              {
+                "code": "A8",
+                "type": "Concept_In_Subset",
+                "relatedCode": "C128784",
+                "relatedName": "NCIt Antineoplastic Agent Terminology"
+              },
+              {
+                "code": "A32",
+                "type": "Is_Value_For_GDC_Property",
+                "relatedCode": "C1909",
+                "relatedName": "Pharmacologic Substance"
+              },
+              {
+                "code": "A7",
+                "type": "Has_Target",
+                "relatedCode": "C41625",
+                "relatedName": "Protein Kinase B"
+              },
+              {
+                "code": "A7",
+                "type": "Has_Target",
+                "relatedCode": "C84317",
+                "relatedName": "Ribosomal Protein S6 Kinase Beta-1"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

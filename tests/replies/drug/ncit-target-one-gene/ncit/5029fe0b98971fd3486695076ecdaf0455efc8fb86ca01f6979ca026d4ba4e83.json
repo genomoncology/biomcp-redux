@@ -1,0 +1,876 @@
+{
+  "method": "GET",
+  "source": "ncit",
+  "url": "https://api-evsrest.nci.nih.gov/api/v1/concept/ncit?include=synonyms%2Cproperties%2Cassociations%2Cparents&list=C111895%2CC1647",
+  "exchanges": [
+    {
+      "fetched": 1798619391,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 1625,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": [
+          {
+            "code": "C111895",
+            "name": "Pyrotinib",
+            "terminology": "ncit",
+            "version": "26.11e",
+            "conceptStatus": "DEFAULT",
+            "leaf": true,
+            "active": true,
+            "synonyms": [
+              {
+                "name": "Pyrotinib",
+                "termType": "DN",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "CTRP"
+              },
+              {
+                "name": "PYROTINIB",
+                "termType": "PT",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "FDA",
+                "code": "CJN36EQM0H",
+                "subSource": "UNII"
+              },
+              {
+                "name": "Pyrotinib",
+                "termType": "PT",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "HemOnc",
+                "code": "111427"
+              },
+              {
+                "name": "Pyrotinib",
+                "termType": "PT",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "NCI"
+              },
+              {
+                "name": "SHR 1258",
+                "termType": "CN",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "NCI"
+              },
+              {
+                "name": "SHR-1258",
+                "termType": "CN",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "NCI"
+              },
+              {
+                "name": "SHR1258",
+                "termType": "CN",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "NCI"
+              },
+              {
+                "name": "Pyrotinib",
+                "type": "Display_Name",
+                "typeCode": "P107"
+              },
+              {
+                "name": "Pyrotinib",
+                "type": "Preferred_Name",
+                "typeCode": "P108"
+              }
+            ],
+            "properties": [
+              {
+                "code": "P210",
+                "type": "CAS_Registry",
+                "value": "1269662-73-8"
+              },
+              {
+                "code": "P322",
+                "type": "Contributing_Source",
+                "value": "CTRP"
+              },
+              {
+                "code": "P322",
+                "type": "Contributing_Source",
+                "value": "FDA"
+              },
+              {
+                "code": "P322",
+                "type": "Contributing_Source",
+                "value": "GDC"
+              },
+              {
+                "code": "P322",
+                "type": "Contributing_Source",
+                "value": "HemOnc"
+              },
+              {
+                "code": "P319",
+                "type": "FDA_UNII_Code",
+                "value": "CJN36EQM0H"
+              },
+              {
+                "code": "P375",
+                "type": "Maps_To",
+                "value": "Pyrotinib"
+              },
+              {
+                "code": "P399",
+                "type": "NCI_Drug_Dictionary_ID",
+                "value": "753336"
+              },
+              {
+                "code": "P208",
+                "type": "NCI_META_CUI",
+                "value": "CL454228"
+              },
+              {
+                "code": "P330",
+                "type": "PDQ_Closed_Trial_Search_ID",
+                "value": "753336"
+              },
+              {
+                "code": "P329",
+                "type": "PDQ_Open_Trial_Search_ID",
+                "value": "753336"
+              },
+              {
+                "code": "P106",
+                "type": "Semantic_Type",
+                "value": "Pharmacologic Substance"
+              }
+            ],
+            "associations": [
+              {
+                "code": "A8",
+                "type": "Concept_In_Subset",
+                "relatedCode": "C116978",
+                "relatedName": "CTRP Agent Terminology"
+              },
+              {
+                "code": "A8",
+                "type": "Concept_In_Subset",
+                "relatedCode": "C116977",
+                "relatedName": "CTRP Terminology"
+              },
+              {
+                "code": "A7",
+                "type": "Has_Target",
+                "relatedCode": "C17068",
+                "relatedName": "Epidermal Growth Factor Receptor"
+              },
+              {
+                "code": "A8",
+                "type": "Concept_In_Subset",
+                "relatedCode": "C63923",
+                "relatedName": "FDA Established Names and Unique Ingredient Identifier Codes Terminology"
+              },
+              {
+                "code": "A8",
+                "type": "Concept_In_Subset",
+                "relatedCode": "C157711",
+                "relatedName": "GDC Terminology"
+              },
+              {
+                "code": "A8",
+                "type": "Concept_In_Subset",
+                "relatedCode": "C157712",
+                "relatedName": "GDC Therapeutic Agent Terminology"
+              },
+              {
+                "code": "A8",
+                "type": "Concept_In_Subset",
+                "relatedCode": "C177537",
+                "relatedName": "GDC Value Terminology"
+              },
+              {
+                "code": "A8",
+                "type": "Concept_In_Subset",
+                "relatedCode": "C201600",
+                "relatedName": "HemOnc Agent Terminology"
+              },
+              {
+                "code": "A8",
+                "type": "Concept_In_Subset",
+                "relatedCode": "C176424",
+                "relatedName": "NCI Drug Dictionary Terminology"
+              },
+              {
+                "code": "A8",
+                "type": "Concept_In_Subset",
+                "relatedCode": "C128784",
+                "relatedName": "NCIt Antineoplastic Agent Terminology"
+              },
+              {
+                "code": "A32",
+                "type": "Is_Value_For_GDC_Property",
+                "relatedCode": "C1909",
+                "relatedName": "Pharmacologic Substance"
+              },
+              {
+                "code": "A5",
+                "type": "Has_Salt_Or_Ester_Form",
+                "relatedCode": "C162554",
+                "relatedName": "Pyrotinib Dimaleate"
+              },
+              {
+                "code": "A7",
+                "type": "Has_Target",
+                "relatedCode": "C17319",
+                "relatedName": "Receptor Tyrosine-Protein Kinase erbB-2"
+              }
+            ]
+          },
+          {
+            "code": "C1647",
+            "name": "Trastuzumab",
+            "terminology": "ncit",
+            "version": "26.11e",
+            "conceptStatus": "DEFAULT",
+            "leaf": true,
+            "active": true,
+            "synonyms": [
+              {
+                "name": "Trastuzumab",
+                "termType": "DN",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "CTRP"
+              },
+              {
+                "name": "TRASTUZUMAB",
+                "termType": "PT",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "FDA",
+                "code": "P188ANX8CK",
+                "subSource": "UNII"
+              },
+              {
+                "name": "Trastuzumab",
+                "termType": "PT",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "HemOnc",
+                "code": "512"
+              },
+              {
+                "name": "Trastuzumab-anns",
+                "termType": "PT",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "HemOnc",
+                "code": "48338"
+              },
+              {
+                "name": "Trastuzumab-dkst",
+                "termType": "PT",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "HemOnc",
+                "code": "510"
+              },
+              {
+                "name": "Trastuzumab-dttb",
+                "termType": "PT",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "HemOnc",
+                "code": "48339"
+              },
+              {
+                "name": "Trastuzumab-herw",
+                "termType": "PT",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "HemOnc",
+                "code": "125978"
+              },
+              {
+                "name": "Trastuzumab-pkrb",
+                "termType": "PT",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "HemOnc",
+                "code": "511"
+              },
+              {
+                "name": "Trastuzumab-qyyp",
+                "termType": "PT",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "HemOnc",
+                "code": "48340"
+              },
+              {
+                "name": "Trastuzumab-strf",
+                "termType": "PT",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "HemOnc",
+                "code": "141495"
+              },
+              {
+                "name": "Trastuzumab-tuzn",
+                "termType": "PT",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "HemOnc",
+                "code": "165207"
+              },
+              {
+                "name": "Trastuzumab-zerc",
+                "termType": "PT",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "HemOnc",
+                "code": "125979"
+              },
+              {
+                "name": "Herceptin",
+                "termType": "PT",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "NCI-GLOSS",
+                "code": "CDR0000410745"
+              },
+              {
+                "name": "trastuzumab",
+                "termType": "PT",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "NCI-GLOSS",
+                "code": "CDR0000045439"
+              },
+              {
+                "name": "ABP 980",
+                "termType": "CN",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "NCI"
+              },
+              {
+                "name": "ALT02",
+                "termType": "CN",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "NCI"
+              },
+              {
+                "name": "Biceltis",
+                "termType": "FB",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "NCI"
+              },
+              {
+                "name": "CANMab",
+                "termType": "FB",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "NCI"
+              },
+              {
+                "name": "CT-P06",
+                "termType": "CN",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "NCI"
+              },
+              {
+                "name": "CT-P6",
+                "termType": "CN",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "NCI"
+              },
+              {
+                "name": "Herceptin",
+                "termType": "BR",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "NCI"
+              },
+              {
+                "name": "Herceptin Biosimilar PF-05280014",
+                "termType": "SY",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "NCI"
+              },
+              {
+                "name": "Herceptin Trastuzumab Biosimilar PF-05280014",
+                "termType": "SY",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "NCI"
+              },
+              {
+                "name": "Hercessi",
+                "termType": "BR",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "NCI"
+              },
+              {
+                "name": "Herclon",
+                "termType": "FB",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "NCI"
+              },
+              {
+                "name": "Hertraz",
+                "termType": "FB",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "NCI"
+              },
+              {
+                "name": "Herwenda",
+                "termType": "FB",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "NCI"
+              },
+              {
+                "name": "Herzuma",
+                "termType": "BR",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "NCI"
+              },
+              {
+                "name": "HLX 02",
+                "termType": "CN",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "NCI"
+              },
+              {
+                "name": "HLX-02",
+                "termType": "CN",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "NCI"
+              },
+              {
+                "name": "HLX02",
+                "termType": "CN",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "NCI"
+              },
+              {
+                "name": "Immunoglobulin G 1 (Human-Mouse Monoclonal RhuMab HER2gamma1-Chain Antihuman p185(Sup c-erbB2) Receptor), Disulfide with Human-Mouse Monoclonal RhuMab HER2 Light Chain, Dimer",
+                "termType": "SN",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "NCI"
+              },
+              {
+                "name": "Kanjinti",
+                "termType": "BR",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "NCI"
+              },
+              {
+                "name": "Ogivri",
+                "termType": "BR",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "NCI"
+              },
+              {
+                "name": "Ontruzant",
+                "termType": "BR",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "NCI"
+              },
+              {
+                "name": "PF 05280014",
+                "termType": "CN",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "NCI"
+              },
+              {
+                "name": "PF-05280014",
+                "termType": "CN",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "NCI"
+              },
+              {
+                "name": "PF05280014",
+                "termType": "CN",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "NCI"
+              },
+              {
+                "name": "QL 1701",
+                "termType": "CN",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "NCI"
+              },
+              {
+                "name": "QL-1701",
+                "termType": "CN",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "NCI"
+              },
+              {
+                "name": "QL1701",
+                "termType": "CN",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "NCI"
+              },
+              {
+                "name": "rhuMAb HER2",
+                "termType": "AB",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "NCI"
+              },
+              {
+                "name": "RO0452317",
+                "termType": "CN",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "NCI"
+              },
+              {
+                "name": "SB3",
+                "termType": "CN",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "NCI"
+              },
+              {
+                "name": "Trastuzumab",
+                "termType": "PT",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "NCI"
+              },
+              {
+                "name": "Trastuzumab Biosimilar ABP 980",
+                "termType": "SY",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "NCI"
+              },
+              {
+                "name": "Trastuzumab Biosimilar ALT02",
+                "termType": "SY",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "NCI"
+              },
+              {
+                "name": "Trastuzumab Biosimilar CT-P6",
+                "termType": "SY",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "NCI"
+              },
+              {
+                "name": "trastuzumab biosimilar EG12014",
+                "termType": "SY",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "NCI"
+              },
+              {
+                "name": "Trastuzumab Biosimilar HLX02",
+                "termType": "SY",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "NCI"
+              },
+              {
+                "name": "Trastuzumab Biosimilar PF-05280014",
+                "termType": "SY",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "NCI"
+              },
+              {
+                "name": "Trastuzumab Biosimilar QL1701",
+                "termType": "SY",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "NCI"
+              },
+              {
+                "name": "Trastuzumab Biosimilar SB3",
+                "termType": "SY",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "NCI"
+              },
+              {
+                "name": "Trastuzumab Biosimilar SIBP-01",
+                "termType": "SY",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "NCI"
+              },
+              {
+                "name": "Trastuzumab-anns",
+                "termType": "SY",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "NCI"
+              },
+              {
+                "name": "Trastuzumab-dkst",
+                "termType": "SY",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "NCI"
+              },
+              {
+                "name": "Trastuzumab-dttb",
+                "termType": "SY",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "NCI"
+              },
+              {
+                "name": "Trastuzumab-pkrb",
+                "termType": "SY",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "NCI"
+              },
+              {
+                "name": "Trastuzumab-qyyp",
+                "termType": "SY",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "NCI"
+              },
+              {
+                "name": "Trastuzumab-strf",
+                "termType": "SY",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "NCI"
+              },
+              {
+                "name": "Trazimera",
+                "termType": "BR",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "NCI"
+              },
+              {
+                "name": "Tuznue",
+                "termType": "FB",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "NCI"
+              },
+              {
+                "name": "Zercepac",
+                "termType": "FB",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "NCI"
+              },
+              {
+                "name": "Trastuzumab",
+                "type": "Display_Name",
+                "typeCode": "P107"
+              },
+              {
+                "name": "Trastuzumab",
+                "type": "Preferred_Name",
+                "typeCode": "P108"
+              }
+            ],
+            "properties": [
+              {
+                "code": "P302",
+                "type": "Accepted_Therapeutic_Use_For",
+                "value": "Breast cancer overexpressing HER2 protein; Pancreatic cancer overexpressing p185HER2"
+              },
+              {
+                "code": "P210",
+                "type": "CAS_Registry",
+                "value": "180288-69-1"
+              },
+              {
+                "code": "P322",
+                "type": "Contributing_Source",
+                "value": "CTRP"
+              },
+              {
+                "code": "P322",
+                "type": "Contributing_Source",
+                "value": "FDA"
+              },
+              {
+                "code": "P322",
+                "type": "Contributing_Source",
+                "value": "GDC"
+              },
+              {
+                "code": "P322",
+                "type": "Contributing_Source",
+                "value": "HemOnc"
+              },
+              {
+                "code": "P319",
+                "type": "FDA_UNII_Code",
+                "value": "P188ANX8CK"
+              },
+              {
+                "code": "P366",
+                "type": "Legacy Concept Name",
+                "value": "Trastuzumab"
+              },
+              {
+                "code": "P375",
+                "type": "Maps_To",
+                "value": "Anti-HER2 Monoclonal Antibody CT-P6"
+              },
+              {
+                "code": "P375",
+                "type": "Maps_To",
+                "value": "Trastuzumab"
+              },
+              {
+                "code": "P399",
+                "type": "NCI_Drug_Dictionary_ID",
+                "value": "42265"
+              },
+              {
+                "code": "P175",
+                "type": "NSC Number",
+                "value": "688097"
+              },
+              {
+                "code": "P330",
+                "type": "PDQ_Closed_Trial_Search_ID",
+                "value": "42265"
+              },
+              {
+                "code": "P329",
+                "type": "PDQ_Open_Trial_Search_ID",
+                "value": "42265"
+              },
+              {
+                "code": "P106",
+                "type": "Semantic_Type",
+                "value": "Amino Acid, Peptide, or Protein"
+              },
+              {
+                "code": "P106",
+                "type": "Semantic_Type",
+                "value": "Immunologic Factor"
+              },
+              {
+                "code": "P106",
+                "type": "Semantic_Type",
+                "value": "Pharmacologic Substance"
+              },
+              {
+                "code": "P207",
+                "type": "UMLS_CUI",
+                "value": "C0728747"
+              }
+            ],
+            "parents": [
+              {
+                "code": "C155711",
+                "name": "Anti-HER2 Monoclonal Antibody"
+              }
+            ],
+            "associations": [
+              {
+                "code": "A8",
+                "type": "Concept_In_Subset",
+                "relatedCode": "C116978",
+                "relatedName": "CTRP Agent Terminology"
+              },
+              {
+                "code": "A8",
+                "type": "Concept_In_Subset",
+                "relatedCode": "C116977",
+                "relatedName": "CTRP Terminology"
+              },
+              {
+                "code": "A8",
+                "type": "Concept_In_Subset",
+                "relatedCode": "C63923",
+                "relatedName": "FDA Established Names and Unique Ingredient Identifier Codes Terminology"
+              },
+              {
+                "code": "A8",
+                "type": "Concept_In_Subset",
+                "relatedCode": "C157711",
+                "relatedName": "GDC Terminology"
+              },
+              {
+                "code": "A8",
+                "type": "Concept_In_Subset",
+                "relatedCode": "C157712",
+                "relatedName": "GDC Therapeutic Agent Terminology"
+              },
+              {
+                "code": "A8",
+                "type": "Concept_In_Subset",
+                "relatedCode": "C177537",
+                "relatedName": "GDC Value Terminology"
+              },
+              {
+                "code": "A8",
+                "type": "Concept_In_Subset",
+                "relatedCode": "C201600",
+                "relatedName": "HemOnc Agent Terminology"
+              },
+              {
+                "code": "A8",
+                "type": "Concept_In_Subset",
+                "relatedCode": "C176424",
+                "relatedName": "NCI Drug Dictionary Terminology"
+              },
+              {
+                "code": "A8",
+                "type": "Concept_In_Subset",
+                "relatedCode": "C128784",
+                "relatedName": "NCIt Antineoplastic Agent Terminology"
+              },
+              {
+                "code": "A32",
+                "type": "Is_Value_For_GDC_Property",
+                "relatedCode": "C1909",
+                "relatedName": "Pharmacologic Substance"
+              },
+              {
+                "code": "A7",
+                "type": "Has_Target",
+                "relatedCode": "C17319",
+                "relatedName": "Receptor Tyrosine-Protein Kinase erbB-2"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

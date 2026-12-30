@@ -11,7 +11,9 @@ impl Reply for ResponseMeta {
     fn usage(self, mut error: UsageError) -> Self::Output {
         if matches!(
             error,
-            UsageError::TrialContinuationRejected | UsageError::TrialContinuationUnavailable
+            UsageError::TrialContinuationRejected
+                | UsageError::TrialContinuationUnavailable
+                | UsageError::DrugListChanged
         ) {
             let mut envelope = biomcp_types::ErrorEnvelope::from(error);
             envelope.next = self.next;

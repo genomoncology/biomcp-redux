@@ -1,0 +1,21 @@
+feature: drug-ncit
+story: A target whose name is also a word brings only its own drugs. MET is the hepatocyte growth factor receptor, not methionine; KIT is the receptor, not a kit.
+live_check: Real NCI Thesaurus records of version 26.11e, recorded on 2026-12-29 and cut to a few of each kind.
+replay: drug/ncit-target-words
+steps:
+  - run: [--format, json, search, drug, --target, MET]
+    expect:
+      /status: complete
+      /result/drugs/targets/*/name:
+        equals: [Hepatocyte Growth Factor Receptor]
+      /result/drugs/items/*/name:
+        equals: [Capmatinib, Tepotinib, Savolitinib]
+      /result/drugs/items/2/class:
+        equals: [c-Met Inhibitor]
+  - run: [--format, json, search, drug, --target, kit]
+    expect:
+      /status: complete
+      /result/drugs/targets/*/name:
+        equals: [Mast/Stem Cell Growth Factor Receptor Kit, KIT D816V]
+      /result/drugs/items/*/name:
+        equals: [Avapritinib, Elenestinib, Ripretinib]

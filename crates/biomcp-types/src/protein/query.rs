@@ -50,6 +50,12 @@ pub enum ProteinInput {
     /// A symbol requests candidates; no first-hit selection.
     Gene(GeneSymbol),
 }
+impl ProteinInput {
+    /// The accession that this text is, or nothing.
+    pub fn accession(text: &str) -> Option<Self> {
+        text.parse().ok().map(Self::Accession)
+    }
+}
 /// A UniProt entry name: a mnemonic, an underscore and a species code, such as EGFR_HUMAN.
 /// <https://www.uniprot.org/help/entry_name>
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -259,6 +265,16 @@ impl ProteinGet {
             section_offset: 0,
         }
         .try_into()
+    }
+
+    /// The drugs that ChEMBL ties to this protein.
+    pub fn drugs_on(input: ProteinInput) -> Self {
+        Self(GetFields {
+            input: Box::new([input]),
+            section: Box::new([ProteinSection::Chembl]),
+            section_limit: limit(),
+            section_offset: 0,
+        })
     }
 
     /// Build a paged `chembl` section request for one exact UniProt accession.

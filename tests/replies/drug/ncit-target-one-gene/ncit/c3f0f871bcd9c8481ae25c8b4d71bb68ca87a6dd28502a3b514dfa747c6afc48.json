@@ -1,0 +1,238 @@
+{
+  "method": "GET",
+  "source": "ncit",
+  "url": "https://api-evsrest.nci.nih.gov/api/v1/concept/ncit/search?term=PD-1%20Ligand%202&type=phrase&include=synonyms%2Cproperties%2Cchildren%2CinverseAssociations%2CinverseRoles&pageSize=1000",
+  "exchanges": [
+    {
+      "fetched": 1798619415,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 1412,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {
+          "total": 1,
+          "timeTaken": 1299,
+          "parameters": {
+            "term": "PD-1 Ligand 2",
+            "type": "phrase",
+            "include": "synonyms,properties,children,inverseAssociations,inverseRoles",
+            "fromRecord": 0,
+            "pageSize": 1000,
+            "terminology": [
+              "ncit"
+            ]
+          },
+          "concepts": [
+            {
+              "code": "C45438",
+              "name": "Programmed Cell Death 1 Ligand 2",
+              "terminology": "ncit",
+              "version": "26.11e",
+              "conceptStatus": "DEFAULT",
+              "leaf": true,
+              "active": true,
+              "synonyms": [
+                {
+                  "name": "Programmed Cell Death 1 Ligand 2",
+                  "termType": "DN",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "CTRP"
+                },
+                {
+                  "name": "B7 Dendritic Cell Molecule",
+                  "termType": "SY",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "B7-DC",
+                  "termType": "SY",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "B7DC",
+                  "termType": "SY",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "Butyrophilin B7-DC",
+                  "termType": "SY",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "CD273",
+                  "termType": "SY",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "CD273 Antigen",
+                  "termType": "SY",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "PD-1 Ligand 2",
+                  "termType": "SY",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "PD-1-Ligand 2",
+                  "termType": "SY",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "PD-L2",
+                  "termType": "SY",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "PD1 Ligand 2 Protein",
+                  "termType": "SY",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "PDCD1 Ligand 2",
+                  "termType": "SY",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "PDCD1 Ligand 2 Protein",
+                  "termType": "SY",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "PDCD1L2",
+                  "termType": "SY",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "PDCD1LG2",
+                  "termType": "SY",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "PDL2",
+                  "termType": "SY",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "Programmed Cell Death 1 Ligand 2",
+                  "termType": "PT",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "Programmed Death Ligand 2",
+                  "termType": "SY",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "Programmed Death Ligand 2 Protein",
+                  "termType": "SY",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "Programmed Cell Death 1 Ligand 2",
+                  "type": "Display_Name",
+                  "typeCode": "P107"
+                },
+                {
+                  "name": "Programmed Cell Death 1 Ligand 2",
+                  "type": "Preferred_Name",
+                  "typeCode": "P108"
+                }
+              ],
+              "properties": [
+                {
+                  "code": "P322",
+                  "type": "Contributing_Source",
+                  "value": "CTRP"
+                },
+                {
+                  "code": "P98",
+                  "type": "DesignNote",
+                  "value": "Widely expressed (highest in placenta, heart, pancreas, lung, and liver) by human PDCD1LG2 Gene, 273 aa 31-kDa Programmed Death Ligand 2 Protein is 70% identical to mouse Pdl2 protein and contains a signal sequence, IgV- and IgC-like domains, a transmembrane region, and a cytoplasmic region. Gamma-interferon stimulates PDCD1LG2 expression in monocytes. The IgV domain appears to bind to PDCD1, but not to CTLA4, CD28, or ICOS. Stimulation with anti-CD3 and Pdl2, or Pdl1, inhibits proliferation of mouse T cells and cytokine production. At low anti-CD3 concentrations, mouse Pdl2 preferentially co-stimulates CD4-positive (Th1) T-cell proliferation and Ifng production."
+                },
+                {
+                  "code": "P366",
+                  "type": "Legacy Concept Name",
+                  "value": "Programmed_Death_Ligand-2_Protein"
+                },
+                {
+                  "code": "P100",
+                  "type": "OMIM_Number",
+                  "value": "605723"
+                },
+                {
+                  "code": "P106",
+                  "type": "Semantic_Type",
+                  "value": "Amino Acid, Peptide, or Protein"
+                },
+                {
+                  "code": "P93",
+                  "type": "Swiss_Prot",
+                  "value": "Q9BQ51"
+                },
+                {
+                  "code": "P207",
+                  "type": "UMLS_CUI",
+                  "value": "C0965743"
+                }
+              ],
+              "inverseAssociations": [
+                {
+                  "code": "A7",
+                  "type": "Has_Target",
+                  "relatedCode": "C77857",
+                  "relatedName": "B7-DC Crosslinking Antibody rHIgM12B7"
+                },
+                {
+                  "code": "A7",
+                  "type": "Has_Target",
+                  "relatedCode": "C129594",
+                  "relatedName": "Cenopodlin"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

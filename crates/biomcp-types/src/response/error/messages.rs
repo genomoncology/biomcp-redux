@@ -150,6 +150,8 @@ singleton! {
             repaired",
         TrialContinuationRejected => "ClinicalTrials.gov rejected this continuation request; run the suggested fresh \
             first-page search, then follow its next command",
+        DrugListChanged => "this page belongs to a list that has changed since; run the suggested search, which starts \
+            again",
         TrialContinuationUnavailable => "this trial continuation cannot verify its position and search selectors; run the \
             suggested fresh first-page search, then follow its next command",
         FaersOffset => "FAERS supports --offset up to 25000; narrow the filters to retrieve more reports",
@@ -336,6 +338,7 @@ singleton! {
  PoolMismatch => "pool selectors do not match this search",
  // Published in biomcp.error/5 with "not yet supported", "deferred" or "unproven" wording that
  // contradicted usage.retired; each message below replaced the one its name starts with (1634).
+ // Published in biomcp.error/5; search drug --target answers again since 1.1 (1684).
  DrugTargetRemoved => "BioMCP 1.0 removed --target. Use get protein <ID> chembl to list drugs that act on a protein",
  DrugsRemoved => "BioMCP 1.0 removed gene drugs. Use get protein <ID> chembl to list drugs that act on a protein",
  DrugFiltersRemoved => "BioMCP 1.0 removed --type, --atc and --pharm-class. Use search drug <NAME> --source <SOURCE> \

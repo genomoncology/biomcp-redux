@@ -1,0 +1,228 @@
+{
+  "method": "GET",
+  "source": "ncit",
+  "url": "https://api-evsrest.nci.nih.gov/api/v1/concept/ncit?include=synonyms%2Cproperties%2Cassociations%2Cparents&list=C104732",
+  "exchanges": [
+    {
+      "fetched": 1798619078,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 2453,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": [
+          {
+            "code": "C104732",
+            "name": "Savolitinib",
+            "terminology": "ncit",
+            "version": "26.11e",
+            "conceptStatus": "DEFAULT",
+            "leaf": true,
+            "active": true,
+            "synonyms": [
+              {
+                "name": "SAVOLITINIB",
+                "termType": "PT",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "FDA",
+                "code": "2A2DA6857R",
+                "subSource": "UNII"
+              },
+              {
+                "name": "Savolitinib",
+                "termType": "PT",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "HemOnc",
+                "code": "164853"
+              },
+              {
+                "name": "AZD 6094",
+                "termType": "CN",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "NCI"
+              },
+              {
+                "name": "AZD-6094",
+                "termType": "CN",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "NCI"
+              },
+              {
+                "name": "AZD6094",
+                "termType": "CN",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "NCI"
+              },
+              {
+                "name": "HMPL 504",
+                "termType": "CN",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "NCI"
+              },
+              {
+                "name": "HMPL-504",
+                "termType": "CN",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "NCI"
+              },
+              {
+                "name": "HMPL504",
+                "termType": "CN",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "NCI"
+              },
+              {
+                "name": "Orpathys",
+                "termType": "FB",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "NCI"
+              },
+              {
+                "name": "Savolitinib",
+                "termType": "PT",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "NCI"
+              },
+              {
+                "name": "Volitinib",
+                "termType": "SY",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "NCI"
+              },
+              {
+                "name": "Savolitinib",
+                "type": "Preferred_Name",
+                "typeCode": "P108"
+              }
+            ],
+            "properties": [
+              {
+                "code": "P210",
+                "type": "CAS_Registry",
+                "value": "1313725-88-0"
+              },
+              {
+                "code": "P322",
+                "type": "Contributing_Source",
+                "value": "FDA"
+              },
+              {
+                "code": "P322",
+                "type": "Contributing_Source",
+                "value": "GDC"
+              },
+              {
+                "code": "P322",
+                "type": "Contributing_Source",
+                "value": "HemOnc"
+              },
+              {
+                "code": "P319",
+                "type": "FDA_UNII_Code",
+                "value": "2A2DA6857R"
+              },
+              {
+                "code": "P375",
+                "type": "Maps_To",
+                "value": "Savolitinib"
+              },
+              {
+                "code": "P399",
+                "type": "NCI_Drug_Dictionary_ID",
+                "value": "745761"
+              },
+              {
+                "code": "P330",
+                "type": "PDQ_Closed_Trial_Search_ID",
+                "value": "745761"
+              },
+              {
+                "code": "P329",
+                "type": "PDQ_Open_Trial_Search_ID",
+                "value": "745761"
+              },
+              {
+                "code": "P106",
+                "type": "Semantic_Type",
+                "value": "Pharmacologic Substance"
+              },
+              {
+                "code": "P207",
+                "type": "UMLS_CUI",
+                "value": "C3642466"
+              }
+            ],
+            "parents": [
+              {
+                "code": "C143099",
+                "name": "c-Met Inhibitor"
+              }
+            ],
+            "associations": [
+              {
+                "code": "A8",
+                "type": "Concept_In_Subset",
+                "relatedCode": "C63923",
+                "relatedName": "FDA Established Names and Unique Ingredient Identifier Codes Terminology"
+              },
+              {
+                "code": "A8",
+                "type": "Concept_In_Subset",
+                "relatedCode": "C157711",
+                "relatedName": "GDC Terminology"
+              },
+              {
+                "code": "A8",
+                "type": "Concept_In_Subset",
+                "relatedCode": "C157712",
+                "relatedName": "GDC Therapeutic Agent Terminology"
+              },
+              {
+                "code": "A8",
+                "type": "Concept_In_Subset",
+                "relatedCode": "C177537",
+                "relatedName": "GDC Value Terminology"
+              },
+              {
+                "code": "A8",
+                "type": "Concept_In_Subset",
+                "relatedCode": "C201600",
+                "relatedName": "HemOnc Agent Terminology"
+              },
+              {
+                "code": "A8",
+                "type": "Concept_In_Subset",
+                "relatedCode": "C176424",
+                "relatedName": "NCI Drug Dictionary Terminology"
+              },
+              {
+                "code": "A8",
+                "type": "Concept_In_Subset",
+                "relatedCode": "C128784",
+                "relatedName": "NCIt Antineoplastic Agent Terminology"
+              },
+              {
+                "code": "A32",
+                "type": "Is_Value_For_GDC_Property",
+                "relatedCode": "C1909",
+                "relatedName": "Pharmacologic Substance"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

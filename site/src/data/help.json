@@ -2925,7 +2925,7 @@
         },
         {
           "name": "--name-snapshot",
-          "description": "FAERS name snapshot.\nKeep the returned FAERS name resolution and filters. Value form: string; example: --name-snapshot <name-snapshot> (syntax; replace the placeholder with your retained value).",
+          "description": "FAERS name snapshot.\nKeep the returned FAERS name resolution and filters. Value form: string; example: --name-snapshot <token from next>.",
           "value_type": "string",
           "required": false
         },
@@ -3522,10 +3522,11 @@
         "search",
         "drug"
       ],
-      "description": "Search drugs and medicines by name, source label indication or mechanism of action. Sources: chembl, civic, ddinter, drugsfda, ema, fda-crl, fda-drug-recall, fda-dsc, fda-safety-signals, fda-withdrawn-approvals, mychem, openfda-label, opentargets, purple-book, who-eml, who-pq.\nListed choices accept any letter case; replies use their listed spelling.\nOptions apply to every listed source unless noted.\nPaging: --limit and --offset.",
+      "description": "Search drugs and medicines by name, source label indication or mechanism of action. Sources: chembl, civic, ddinter, drugsfda, ema, fda-crl, fda-drug-recall, fda-dsc, fda-safety-signals, fda-withdrawn-approvals, mychem, ncit, openfda-label, opentargets, purple-book, who-eml, who-pq.\nListed choices accept any letter case; replies use their listed spelling.\nOptions apply to every listed source unless noted.\nPaging: --limit and --offset.",
       "reply_schemas": [
         "biomcp.drug-crl-page/1",
         "biomcp.drug-fda-page/9",
+        "biomcp.drug-ncit-page/1",
         "biomcp.drug-page/9",
         "biomcp.drug-purple-book-page/2",
         "biomcp.drug-purple-book-products/2",
@@ -3538,13 +3539,13 @@
       "arguments": [
         {
           "name": "--applicant",
-          "description": "Case-insensitive sponsor_name prefix; drug name narrows results. Value form: string; example: 'ALNYLAM PHARMS INC'; only with --source drugsfda.",
+          "description": "Sponsor name prefix, any case; drug name narrows. Value form: string; example: 'ALNYLAM PHARMS INC'; only with --source drugsfda.",
           "value_type": "string",
           "required": false
         },
         {
           "name": "--application-type",
-          "description": "Application type. nda,bla excludes ANDA.\nopenFDA labels lacking application numbers follow marked not-stated. Value form: repeatable values (repeat the flag); example: 'nda,bla'; only with --source openfda-label or drugsfda.",
+          "description": "Application type. nda,bla excludes ANDA.\nopenFDA labels without a number follow, marked not-stated. Value form: repeatable values (repeat the flag); example: 'nda,bla'; only with --source openfda-label or drugsfda.",
           "value_type": "array",
           "required": false,
           "choices": [
@@ -3555,13 +3556,13 @@
         },
         {
           "name": "--approved-from",
-          "description": "Earliest original_approval (inclusive YYYY[-MM[-DD]]). Without name/applicant, lists all in range, newest first. Value form: string; example: 2026-11-23; only with --source drugsfda.",
+          "description": "First approved in or after (YYYY[-MM[-DD]]). Alone, lists all in range, newest first. Value form: string; example: 2026-11-23; only with --source drugsfda.",
           "value_type": "string",
           "required": false
         },
         {
           "name": "--approved-to",
-          "description": "Latest original_approval (inclusive YYYY[-MM[-DD]]). Value form: string; example: 2026-11-24; only with --source drugsfda.",
+          "description": "First approved in or before (YYYY[-MM[-DD]]). Value form: string; example: 2026-11-24; only with --source drugsfda.",
           "value_type": "string",
           "required": false
         },
@@ -3584,7 +3585,7 @@
         },
         {
           "name": "--device",
-          "description": "Presentation device (ignores case). Value form: string; example: Autoinjector; only with --source purple-book.",
+          "description": "Presentation device, any case. Value form: string; example: Autoinjector; only with --source purple-book.",
           "value_type": "string",
           "required": false
         },
@@ -3603,26 +3604,26 @@
         },
         {
           "name": "--indication",
-          "description": "Exact openFDA Indications and Usage or EMA indication and disease area text. No synonyms. Names narrow results. Value form: string; example: 'tenosynovial giant cell'; only with --source openfda-label or ema.",
+          "description": "Exact openFDA Indications and Usage or EMA indication and disease area text. No synonyms. Names narrow. Value form: string; example: 'tenosynovial giant cell'; only with --source openfda-label or ema.",
           "value_type": "string",
           "required": false
         },
         {
           "name": "--initiated-from",
-          "description": "Earliest recall initiation day, inclusive (YYYY-MM-DD). Value form: string; example: 2024-01-01; only with --source fda-drug-recall.",
+          "description": "Initiated on or after (YYYY-MM-DD). Value form: string; example: 2024-01-01; only with --source fda-drug-recall.",
           "value_type": "string",
           "required": false
         },
         {
           "name": "--initiated-to",
-          "description": "Latest recall initiation day, inclusive (YYYY-MM-DD). Value form: string; example: 2024-12-31; only with --source fda-drug-recall.",
+          "description": "Initiated on or before (YYYY-MM-DD). Value form: string; example: 2024-12-31; only with --source fda-drug-recall.",
           "value_type": "string",
           "required": false
         },
         {
           "name": "--limit",
           "default": "10",
-          "description": "Rows per page (Purple Book summaries return all rows). Value form: integer; example: 1.",
+          "description": "Rows per page (Purple Book summaries: all). Value form: integer; example: 1.",
           "value_type": "integer",
           "required": false,
           "minimum": 1,
@@ -3630,7 +3631,7 @@
         },
         {
           "name": "--mechanism-of-action",
-          "description": "Match exact wording, without synonyms or class inference.\n\"Janus kinase\" misses Jakafi, whose label says \"Janus Associated Kinases\". Value form: string; example: CD3; only with --source openfda-label.",
+          "description": "Match exact wording, no synonyms or class inference.\n\"Janus kinase\" misses Jakafi (\"Janus Associated Kinases\"). Value form: string; example: CD3; only with --source openfda-label.",
           "value_type": "string",
           "required": false
         },
@@ -3646,7 +3647,13 @@
         },
         {
           "name": "--name-snapshot",
-          "description": "First-page name token. Keep filters unchanged. Value form: string; example: <name-snapshot> (syntax; replace the placeholder with your retained value).",
+          "description": "First-page name token. Keep filters unchanged. Value form: string; example: <token from next>.",
+          "value_type": "string",
+          "required": false
+        },
+        {
+          "name": "--next-page",
+          "description": "Page token. Value form: string; example: 3-39d948e2; only with --source ncit.",
           "value_type": "string",
           "required": false
         },
@@ -3660,26 +3667,26 @@
         },
         {
           "name": "--prequalified-from",
-          "description": "Earliest prequalification (inclusive YYYY[-MM[-DD]]). Value form: string; example: 2020; only with --source who-pq.",
+          "description": "Prequalified in or after (YYYY[-MM[-DD]]). Value form: string; example: 2020; only with --source who-pq.",
           "value_type": "string",
           "required": false
         },
         {
           "name": "--prequalified-to",
-          "description": "Latest prequalification (inclusive YYYY[-MM[-DD]]). Value form: string; example: --prequalified-to 2020; only with --source who-pq.",
+          "description": "Prequalified in or before (YYYY[-MM[-DD]]). Value form: string; example: --prequalified-to 2020; only with --source who-pq.",
           "value_type": "string",
           "required": false
         },
         {
           "name": "--presentations",
           "default": "false",
-          "description": "Return presentation rows, as do --strength and --device. Value form: boolean; example: --presentations; only with --source purple-book.",
+          "description": "Presentation rows, as do --strength and --device. Value form: boolean; example: --presentations; only with --source purple-book.",
           "value_type": "boolean",
           "required": false
         },
         {
           "name": "query",
-          "description": "Name or text. FDA signals search reports, withdrawals search indications or dates (YYYY[-MM[-DD]]).\nOptional for safety communications or with recall, WHO, label, applicant or approval filters.\nLabels and Drugs@FDA try exact names, then words.\nText search covers the whole label and cannot be limited to the boxed warning.\nRecall aliases keep display names.\nSafety communications match titles, linked names and text.\nZero matches does not establish that FDA issued no communication about this drug.\nFDA index: https://www.fda.gov/drugs/drug-safety-and-availability/drug-safety-communications\nForm: search drug QUERY; not --query.",
+          "description": "Name or text. FDA signals search reports, withdrawals search indications or dates (YYYY[-MM[-DD]]).\nOptional for safety communications or with recall, WHO, label, applicant or approval filters.\nLabels and Drugs@FDA try exact names, then words.\nLabel search covers the whole label and cannot be limited to the boxed warning.\nSafety communications match titles, linked names and text.\nZero matches does not establish that FDA issued no communication about this drug.\nFDA index: https://www.fda.gov/drugs/drug-safety-and-availability/drug-safety-communications\nForm: search drug QUERY; not --query.",
           "value_type": "string",
           "required": false,
           "position": 0
@@ -3692,7 +3699,7 @@
         },
         {
           "name": "--sort",
-          "description": "Drugs@FDA order: newest (latest submission, incl. supplements) or original-approval; recent first, undated last. Default: FDA order. Value form: string; example: newest; only with --source drugsfda.",
+          "description": "Newest (latest submission, incl. supplements) or original-approval; undated last. Default: FDA order. Value form: string; example: newest; only with --source drugsfda.",
           "value_type": "string",
           "required": false,
           "choices": [
@@ -3703,7 +3710,7 @@
         {
           "name": "--source",
           "default": "mychem",
-          "description": "Drug source. An empty name search may retry names from other sources. Value form: string; example: ema.",
+          "description": "Drug source. Empty name searches may retry other sources' names. Value form: string; example: ema.",
           "value_type": "string",
           "required": false,
           "choices": [
@@ -3722,7 +3729,8 @@
             "fda-dsc",
             "fda-safety-signals",
             "fda-withdrawn-approvals",
-            "purple-book"
+            "purple-book",
+            "ncit"
           ]
         },
         {
@@ -3733,13 +3741,19 @@
         },
         {
           "name": "--strength",
-          "description": "Presentation strength (ignores case and spaces). Value form: string; example: 50MG/ML; only with --source purple-book.",
+          "description": "Presentation strength, any case or spacing. Value form: string; example: 50MG/ML; only with --source purple-book.",
+          "value_type": "string",
+          "required": false
+        },
+        {
+          "name": "--target",
+          "description": "Drugs NCI ties to a gene, protein or mutation. Value form: string; example: KRAS; only with --source ncit.",
           "value_type": "string",
           "required": false
         },
         {
           "name": "--therapeutic-area",
-          "description": "Therapeutic area, whole words ignoring case. Value form: string; example: oncology; only with --source who-pq.",
+          "description": "Therapeutic area, whole words, any case. Value form: string; example: oncology; only with --source who-pq.",
           "value_type": "string",
           "required": false
         }
@@ -7344,6 +7358,7 @@
         "biomcp.disease-sites/7",
         "biomcp.drug-crl-page/1",
         "biomcp.drug-fda-page/9",
+        "biomcp.drug-ncit-page/1",
         "biomcp.drug-page/9",
         "biomcp.drug-purple-book-page/2",
         "biomcp.drug-purple-book-products/2",

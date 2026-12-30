@@ -1,0 +1,291 @@
+{
+  "method": "GET",
+  "source": "ncit",
+  "url": "https://api-evsrest.nci.nih.gov/api/v1/concept/ncit/search?term=TACSTD2&type=phrase&include=synonyms%2Cproperties%2Cchildren%2CinverseAssociations%2CinverseRoles&pageSize=1000",
+  "exchanges": [
+    {
+      "fetched": 1798619352,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 1433,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {
+          "total": 2,
+          "timeTaken": 1317,
+          "parameters": {
+            "term": "TACSTD2",
+            "type": "phrase",
+            "include": "synonyms,properties,children,inverseAssociations,inverseRoles",
+            "fromRecord": 0,
+            "pageSize": 1000,
+            "terminology": [
+              "ncit"
+            ]
+          },
+          "concepts": [
+            {
+              "code": "C17774",
+              "name": "TACSTD2 Gene",
+              "terminology": "ncit",
+              "version": "26.11e",
+              "conceptStatus": "DEFAULT",
+              "leaf": false,
+              "active": true,
+              "synonyms": [
+                {
+                  "name": "TACSTD2 Gene",
+                  "termType": "DN",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "CTRP"
+                },
+                {
+                  "name": "TACSTD2",
+                  "termType": "PT",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "HGNC",
+                  "code": "HGNC:11530"
+                },
+                {
+                  "name": "TACSTD2",
+                  "termType": "SY",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "TACSTD2 Gene",
+                  "termType": "PT",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "Tumor Associated Calcium Signal Transducer 2 Gene",
+                  "termType": "SY",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "TACSTD2 Gene",
+                  "type": "Display_Name",
+                  "typeCode": "P107"
+                },
+                {
+                  "name": "TACSTD2 Gene",
+                  "type": "Preferred_Name",
+                  "typeCode": "P108"
+                }
+              ],
+              "inverseRoles": [
+                {
+                  "code": "R54",
+                  "type": "Gene_Product_Encoded_By_Gene",
+                  "relatedCode": "C18544",
+                  "relatedName": "Tumor-Associated Calcium Signal Transducer 2"
+                }
+              ]
+            },
+            {
+              "code": "C18544",
+              "name": "Tumor-Associated Calcium Signal Transducer 2",
+              "terminology": "ncit",
+              "version": "26.11e",
+              "conceptStatus": "DEFAULT",
+              "leaf": true,
+              "active": true,
+              "synonyms": [
+                {
+                  "name": "Tumor-Associated Calcium Signal Transducer 2",
+                  "termType": "DN",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "CTRP"
+                },
+                {
+                  "name": "40kD Glycoprotein, Identified By Monoclonal Antibody GA733",
+                  "termType": "SY",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "Cell Surface Glycoprotein TROP-2",
+                  "termType": "SY",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "Cell Surface Glycoprotein TROP2",
+                  "termType": "SY",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "Epithelial Glycoprotein-1",
+                  "termType": "SY",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "GA733-1 Antigen",
+                  "termType": "SY",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "Gastrointestinal Tumor-Associated Antigen 1",
+                  "termType": "SY",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "Gastrointestinal Tumor-Associated Antigen GA7331",
+                  "termType": "SY",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "M1S1 Protein",
+                  "termType": "SY",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "Membrane Component Chromosome 1 Surface Marker 1",
+                  "termType": "SY",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "Pancreatic Carcinoma Marker Protein GA733-1",
+                  "termType": "SY",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "Pancreatic Carcinoma Marker Protein GA7331",
+                  "termType": "SY",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "TACSTD2",
+                  "termType": "SY",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "TROP-2",
+                  "termType": "SY",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "Trophoblast Cell Surface Protein 2",
+                  "termType": "SY",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "Tumor-Associated Calcium Signal Transducer 2",
+                  "termType": "PT",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "Tumor-Associated Calcium Signal Transducer 2",
+                  "type": "Display_Name",
+                  "typeCode": "P107"
+                },
+                {
+                  "name": "Tumor-Associated Calcium Signal Transducer 2",
+                  "type": "Preferred_Name",
+                  "typeCode": "P108"
+                }
+              ],
+              "properties": [
+                {
+                  "code": "P322",
+                  "type": "Contributing_Source",
+                  "value": "CTRP"
+                },
+                {
+                  "code": "P98",
+                  "type": "DesignNote",
+                  "value": "Associated with gelatinous drop-like corneal dystrophy"
+                },
+                {
+                  "code": "P98",
+                  "type": "DesignNote",
+                  "value": "may function as a growth factor receptor"
+                },
+                {
+                  "code": "P366",
+                  "type": "Legacy Concept Name",
+                  "value": "Tumor-Associated_Calcium_Signal_Transducer-2"
+                },
+                {
+                  "type": "Logical_Definition",
+                  "value": "true"
+                },
+                {
+                  "code": "P100",
+                  "type": "OMIM_Number",
+                  "value": "137290"
+                },
+                {
+                  "code": "P106",
+                  "type": "Semantic_Type",
+                  "value": "Amino Acid, Peptide, or Protein"
+                },
+                {
+                  "code": "P93",
+                  "type": "Swiss_Prot",
+                  "value": "P09758"
+                },
+                {
+                  "code": "P207",
+                  "type": "UMLS_CUI",
+                  "value": "C0245557"
+                }
+              ],
+              "inverseAssociations": [
+                {
+                  "code": "A7",
+                  "type": "Has_Target",
+                  "relatedCode": "C118570",
+                  "relatedName": "Anti-TROP-2 Antibody-drug Conjugate PF-06664178"
+                },
+                {
+                  "code": "A7",
+                  "type": "Has_Target",
+                  "relatedCode": "C102783",
+                  "relatedName": "Sacituzumab Govitecan"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

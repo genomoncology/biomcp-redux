@@ -1,0 +1,528 @@
+{
+  "method": "GET",
+  "source": "ncit",
+  "url": "https://api-evsrest.nci.nih.gov/api/v1/concept/ncit?include=synonyms%2Cproperties%2Cassociations%2Cparents&list=C121540%2CC126799",
+  "exchanges": [
+    {
+      "fetched": 1798619409,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 1421,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": [
+          {
+            "code": "C121540",
+            "name": "Cemiplimab",
+            "terminology": "ncit",
+            "version": "26.11e",
+            "conceptStatus": "DEFAULT",
+            "leaf": true,
+            "active": true,
+            "synonyms": [
+              {
+                "name": "Cemiplimab",
+                "termType": "DN",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "CTRP"
+              },
+              {
+                "name": "CEMIPLIMAB",
+                "termType": "PT",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "FDA",
+                "code": "6QVL057INT",
+                "subSource": "UNII"
+              },
+              {
+                "name": "Cemiplimab",
+                "termType": "PT",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "HemOnc",
+                "code": "95"
+              },
+              {
+                "name": "Cemiplimab",
+                "termType": "PT",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "NCI"
+              },
+              {
+                "name": "Cemiplimab RWLC",
+                "termType": "SY",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "NCI"
+              },
+              {
+                "name": "Cemiplimab-rwlc",
+                "termType": "SY",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "NCI"
+              },
+              {
+                "name": "Immunoglobulin G4, Anti-(Human Programmed Cell Death Protein 1) (Human Monoclonal REGN2810 Heavy Chain), Disulfide with Human Monoclonal REGN2810 kappa-chain, Dimer",
+                "termType": "SN",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "NCI"
+              },
+              {
+                "name": "Libtayo",
+                "termType": "BR",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "NCI"
+              },
+              {
+                "name": "REGN 2810",
+                "termType": "CN",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "NCI"
+              },
+              {
+                "name": "REGN-2810",
+                "termType": "CN",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "NCI"
+              },
+              {
+                "name": "REGN2810",
+                "termType": "CN",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "NCI"
+              },
+              {
+                "name": "Cemiplimab",
+                "type": "Display_Name",
+                "typeCode": "P107"
+              },
+              {
+                "name": "Cemiplimab",
+                "type": "Preferred_Name",
+                "typeCode": "P108"
+              }
+            ],
+            "properties": [
+              {
+                "code": "P302",
+                "type": "Accepted_Therapeutic_Use_For",
+                "value": "metastatic cutaneous squamous cell carcinoma (CSCC) or locally advanced CSCC"
+              },
+              {
+                "code": "P210",
+                "type": "CAS_Registry",
+                "value": "1801342-60-8"
+              },
+              {
+                "code": "P322",
+                "type": "Contributing_Source",
+                "value": "CTRP"
+              },
+              {
+                "code": "P322",
+                "type": "Contributing_Source",
+                "value": "FDA"
+              },
+              {
+                "code": "P322",
+                "type": "Contributing_Source",
+                "value": "GDC"
+              },
+              {
+                "code": "P322",
+                "type": "Contributing_Source",
+                "value": "HemOnc"
+              },
+              {
+                "code": "P319",
+                "type": "FDA_UNII_Code",
+                "value": "6QVL057INT"
+              },
+              {
+                "code": "P375",
+                "type": "Maps_To",
+                "value": "Cemiplimab"
+              },
+              {
+                "code": "P399",
+                "type": "NCI_Drug_Dictionary_ID",
+                "value": "770083"
+              },
+              {
+                "code": "P330",
+                "type": "PDQ_Closed_Trial_Search_ID",
+                "value": "770083"
+              },
+              {
+                "code": "P329",
+                "type": "PDQ_Open_Trial_Search_ID",
+                "value": "770083"
+              },
+              {
+                "code": "P106",
+                "type": "Semantic_Type",
+                "value": "Amino Acid, Peptide, or Protein"
+              },
+              {
+                "code": "P106",
+                "type": "Semantic_Type",
+                "value": "Immunologic Factor"
+              },
+              {
+                "code": "P106",
+                "type": "Semantic_Type",
+                "value": "Pharmacologic Substance"
+              },
+              {
+                "code": "P207",
+                "type": "UMLS_CUI",
+                "value": "C4053601"
+              }
+            ],
+            "parents": [
+              {
+                "code": "C128037",
+                "name": "Anti-PD1 Monoclonal Antibody"
+              }
+            ],
+            "associations": [
+              {
+                "code": "A8",
+                "type": "Concept_In_Subset",
+                "relatedCode": "C116978",
+                "relatedName": "CTRP Agent Terminology"
+              },
+              {
+                "code": "A8",
+                "type": "Concept_In_Subset",
+                "relatedCode": "C116977",
+                "relatedName": "CTRP Terminology"
+              },
+              {
+                "code": "A8",
+                "type": "Concept_In_Subset",
+                "relatedCode": "C63923",
+                "relatedName": "FDA Established Names and Unique Ingredient Identifier Codes Terminology"
+              },
+              {
+                "code": "A8",
+                "type": "Concept_In_Subset",
+                "relatedCode": "C157711",
+                "relatedName": "GDC Terminology"
+              },
+              {
+                "code": "A8",
+                "type": "Concept_In_Subset",
+                "relatedCode": "C157712",
+                "relatedName": "GDC Therapeutic Agent Terminology"
+              },
+              {
+                "code": "A8",
+                "type": "Concept_In_Subset",
+                "relatedCode": "C177537",
+                "relatedName": "GDC Value Terminology"
+              },
+              {
+                "code": "A8",
+                "type": "Concept_In_Subset",
+                "relatedCode": "C201600",
+                "relatedName": "HemOnc Agent Terminology"
+              },
+              {
+                "code": "A8",
+                "type": "Concept_In_Subset",
+                "relatedCode": "C176424",
+                "relatedName": "NCI Drug Dictionary Terminology"
+              },
+              {
+                "code": "A8",
+                "type": "Concept_In_Subset",
+                "relatedCode": "C128784",
+                "relatedName": "NCIt Antineoplastic Agent Terminology"
+              },
+              {
+                "code": "A32",
+                "type": "Is_Value_For_GDC_Property",
+                "relatedCode": "C1909",
+                "relatedName": "Pharmacologic Substance"
+              },
+              {
+                "code": "A7",
+                "type": "Has_Target",
+                "relatedCode": "C94697",
+                "relatedName": "Programmed Cell Death Protein 1"
+              }
+            ]
+          },
+          {
+            "code": "C126799",
+            "name": "Dostarlimab",
+            "terminology": "ncit",
+            "version": "26.11e",
+            "conceptStatus": "DEFAULT",
+            "leaf": true,
+            "active": true,
+            "synonyms": [
+              {
+                "name": "Dostarlimab",
+                "termType": "DN",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "CTRP"
+              },
+              {
+                "name": "DOSTARLIMAB",
+                "termType": "PT",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "FDA",
+                "code": "P0GVQ9A4S5",
+                "subSource": "UNII"
+              },
+              {
+                "name": "Dostarlimab",
+                "termType": "PT",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "HemOnc",
+                "code": "34976"
+              },
+              {
+                "name": "ANB011",
+                "termType": "CN",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "NCI"
+              },
+              {
+                "name": "Dostarlimab",
+                "termType": "PT",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "NCI"
+              },
+              {
+                "name": "Dostarlimab-gxly",
+                "termType": "SY",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "NCI"
+              },
+              {
+                "name": "Immunoglobulin G4, Anti-programmed Cell Death Protein 1 (PDCD1) (Humanized Clone ABT1 Gamma4-chain), Disulfide with Humanized Clone ABT1 Kappa-chain, Dimer",
+                "termType": "SY",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "NCI"
+              },
+              {
+                "name": "Jemperli",
+                "termType": "BR",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "NCI"
+              },
+              {
+                "name": "TSR 042",
+                "termType": "CN",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "NCI"
+              },
+              {
+                "name": "TSR-042",
+                "termType": "CN",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "NCI"
+              },
+              {
+                "name": "TSR042",
+                "termType": "CN",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "NCI"
+              },
+              {
+                "name": "Dostarlimab",
+                "type": "Display_Name",
+                "typeCode": "P107"
+              },
+              {
+                "name": "Dostarlimab",
+                "type": "Preferred_Name",
+                "typeCode": "P108"
+              }
+            ],
+            "properties": [
+              {
+                "code": "P302",
+                "type": "Accepted_Therapeutic_Use_For",
+                "value": "adult patients with mismatch repair deficient (dMMR) recurrent or advanced endometrial cancer"
+              },
+              {
+                "code": "P210",
+                "type": "CAS_Registry",
+                "value": "2022215-59-2"
+              },
+              {
+                "code": "P322",
+                "type": "Contributing_Source",
+                "value": "CTRP"
+              },
+              {
+                "code": "P322",
+                "type": "Contributing_Source",
+                "value": "FDA"
+              },
+              {
+                "code": "P322",
+                "type": "Contributing_Source",
+                "value": "GDC"
+              },
+              {
+                "code": "P322",
+                "type": "Contributing_Source",
+                "value": "HemOnc"
+              },
+              {
+                "code": "P319",
+                "type": "FDA_UNII_Code",
+                "value": "P0GVQ9A4S5"
+              },
+              {
+                "code": "P375",
+                "type": "Maps_To",
+                "value": "Anti-PD-1 Monoclonal Antibody TSR-042"
+              },
+              {
+                "code": "P375",
+                "type": "Maps_To",
+                "value": "Dostarlimab"
+              },
+              {
+                "code": "P399",
+                "type": "NCI_Drug_Dictionary_ID",
+                "value": "780223"
+              },
+              {
+                "code": "P208",
+                "type": "NCI_META_CUI",
+                "value": "CL1676862"
+              },
+              {
+                "code": "P330",
+                "type": "PDQ_Closed_Trial_Search_ID",
+                "value": "780223"
+              },
+              {
+                "code": "P329",
+                "type": "PDQ_Open_Trial_Search_ID",
+                "value": "780223"
+              },
+              {
+                "code": "P106",
+                "type": "Semantic_Type",
+                "value": "Amino Acid, Peptide, or Protein"
+              },
+              {
+                "code": "P106",
+                "type": "Semantic_Type",
+                "value": "Immunologic Factor"
+              },
+              {
+                "code": "P106",
+                "type": "Semantic_Type",
+                "value": "Pharmacologic Substance"
+              }
+            ],
+            "parents": [
+              {
+                "code": "C128037",
+                "name": "Anti-PD1 Monoclonal Antibody"
+              }
+            ],
+            "associations": [
+              {
+                "code": "A8",
+                "type": "Concept_In_Subset",
+                "relatedCode": "C116978",
+                "relatedName": "CTRP Agent Terminology"
+              },
+              {
+                "code": "A8",
+                "type": "Concept_In_Subset",
+                "relatedCode": "C116977",
+                "relatedName": "CTRP Terminology"
+              },
+              {
+                "code": "A8",
+                "type": "Concept_In_Subset",
+                "relatedCode": "C63923",
+                "relatedName": "FDA Established Names and Unique Ingredient Identifier Codes Terminology"
+              },
+              {
+                "code": "A8",
+                "type": "Concept_In_Subset",
+                "relatedCode": "C157711",
+                "relatedName": "GDC Terminology"
+              },
+              {
+                "code": "A8",
+                "type": "Concept_In_Subset",
+                "relatedCode": "C157712",
+                "relatedName": "GDC Therapeutic Agent Terminology"
+              },
+              {
+                "code": "A8",
+                "type": "Concept_In_Subset",
+                "relatedCode": "C177537",
+                "relatedName": "GDC Value Terminology"
+              },
+              {
+                "code": "A8",
+                "type": "Concept_In_Subset",
+                "relatedCode": "C201600",
+                "relatedName": "HemOnc Agent Terminology"
+              },
+              {
+                "code": "A8",
+                "type": "Concept_In_Subset",
+                "relatedCode": "C176424",
+                "relatedName": "NCI Drug Dictionary Terminology"
+              },
+              {
+                "code": "A8",
+                "type": "Concept_In_Subset",
+                "relatedCode": "C128784",
+                "relatedName": "NCIt Antineoplastic Agent Terminology"
+              },
+              {
+                "code": "A32",
+                "type": "Is_Value_For_GDC_Property",
+                "relatedCode": "C1909",
+                "relatedName": "Pharmacologic Substance"
+              },
+              {
+                "code": "A7",
+                "type": "Has_Target",
+                "relatedCode": "C94697",
+                "relatedName": "Programmed Cell Death Protein 1"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

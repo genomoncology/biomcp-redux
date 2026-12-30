@@ -1,0 +1,44 @@
+{
+  "status": "complete",
+  "page": "page 1 of 1, 4 of 4 drugs; last page",
+  "drugs": [
+    {
+      "name": "Pan-KRAS Inhibitor BI 1701963",
+      "other_names": [
+        "BI-1701963"
+      ],
+      "target": [
+        "Son of Sevenless Homolog 1"
+      ],
+      "url": "https://evsexplore.nci.nih.gov/evsexplore/concept/ncit/C166138"
+    },
+    {
+      "name": "SOS1 Inhibitor KQB198",
+      "other_names": [
+        "KQB-198"
+      ],
+      "target": [
+        "Son of Sevenless Homolog 1"
+      ],
+      "url": "https://evsexplore.nci.nih.gov/evsexplore/concept/ncit/C211867"
+    },
+    {
+      "name": "SOS1 Inhibitor MRTX0902",
+      "other_names": [
+        "MRTX-0902"
+      ],
+      "target": [
+        "Son of Sevenless Homolog 1"
+      ],
+      "url": "https://evsexplore.nci.nih.gov/evsexplore/concept/ncit/C192822"
+    },
+    {
+      "name": "SOS1 Inhibitor ZG2001 Tosylate",
+      "other_names": null,
+      "target": [
+        "Son of Sevenless Homolog 1"
+      ],
+      "url": "https://evsexplore.nci.nih.gov/evsexplore/concept/ncit/C208079"
+    }
+  ]
+}

@@ -1,0 +1,61 @@
+---
+title: NCI Thesaurus (ncit)
+head:
+  - tag: title
+    content: "NCI Thesaurus: MCP server and command line access | BioMCP"
+description: "Read the NCI Thesaurus from an AI app or terminal: new drugs by
+  code name, and every drug of a target. Example, limits and terms included."
+goal: Find what BioMCP reads from NCI Thesaurus, which commands reach it, its
+  key, its terms and its limits.
+reader: A BioMCP user checking one data source
+sidebar:
+  label: ncit
+kind: reference
+verified: 2026-12-30
+---
+
+import Example from '../../../components/Example.astro';
+
+BioMCP reads drugs from the NCI Thesaurus: one drug by any of its names, or every drug that NCI ties to a target. Replies and `--disable-sources` use the name `ncit`.
+
+| Field | Value |
+| --- | --- |
+| Source name | `ncit` |
+| Use group | `attribution` |
+| Terms | NCI Thesaurus CC BY 4.0 |
+| Terms page | [https://evs.nci.nih.gov/ftp1/NCI_Thesaurus/ThesaurusTermsofUse.htm](https://evs.nci.nih.gov/ftp1/NCI_Thesaurus/ThesaurusTermsofUse.htm) |
+| Key | None. |
+
+## Example
+
+<Example id="src-ncit" />
+
+## Commands
+
+Pick this source with `--source ncit` on these commands:
+
+| Command | Description |
+| --- | --- |
+| [`biomcp search drug`](/reference/commands/search-drug/) | Finds drug records using the query and filters the selected source supports. |
+
+## Limits
+
+NCI adds drugs as it learns of them, so a drug or a target field can be missing. That is not a statement that no drug acts on the target. Many drugs are known only from their trials: `search trial --intervention TARGET --drugs` lists those.
+
+## Cautions
+
+### A target's drugs
+
+`search drug --target KRAS` lists each drug whose target field at NCI names the target, one of its mutations or one of its isoforms, with NCI's names and a link to the record. After them come drugs that only stand in one of NCI's classes against the target, such as Pan-KRAS Inhibitor. Those rows name the class, because a class can hold a drug that acts on something else: BI 1701963 stands in Pan-KRAS Inhibitor, and its target field names SOS1. Words in a definition are never used.
+
+A gene is one target under all its names: `TROP2`, `TROP-2` and `TACSTD2` give the same list. HGNC says which gene a name stands for, and NCI's own link from that gene to its proteins gives the target. Where NCI has a target of its own under the typed name, the list is for that one, and the reply says so: `AKT` is a group of proteins, and `AKT1` is one of them.
+
+The list comes in pages of at most 18,000 characters. The first words of a page say which one it is and how to read the next. If the source returns fewer records than it was asked for, the reply is `partial` and says how many are missing.
+
+## Turn it off
+
+Leave this source out of one command with `--disable-sources ncit`, or add `"ncit"` to `disable_sources` in `config.json`. Use the source name to exclude it; this terms category is not a disable group. See [keys and configuration](/getting-started/api-keys/).
+
+## Next
+
+The task guide for NCI Thesaurus is [Look up drugs, labels, safety reports and pharmacogenomics](/drugs-and-safety/). [Data sources](/sources/) lists every source.

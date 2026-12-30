@@ -1,0 +1,542 @@
+{
+  "method": "GET",
+  "source": "ncit",
+  "url": "https://api-evsrest.nci.nih.gov/api/v1/concept/ncit?include=synonyms%2Cproperties%2Cassociations%2Cparents&list=C166138%2CC188048%2CC206987%2CC221913",
+  "exchanges": [
+    {
+      "fetched": 1798619058,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 1504,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": [
+          {
+            "code": "C188048",
+            "name": "Daraxonrasib",
+            "terminology": "ncit",
+            "version": "26.11e",
+            "conceptStatus": "DEFAULT",
+            "leaf": true,
+            "active": true,
+            "synonyms": [
+              {
+                "name": "Daraxonrasib",
+                "termType": "DN",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "CTRP"
+              },
+              {
+                "name": "DARAXONRASIB",
+                "termType": "PT",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "FDA",
+                "code": "B6T47Y2UAP",
+                "subSource": "UNII"
+              },
+              {
+                "name": "Daraxonrasib",
+                "termType": "PT",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "NCI"
+              },
+              {
+                "name": "RAS Inhibitor RMC-6236",
+                "termType": "SY",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "NCI"
+              },
+              {
+                "name": "Ras-selective Tri-complex Inhibitor RMC-6236",
+                "termType": "SY",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "NCI"
+              },
+              {
+                "name": "RASMUTLI(ON) Inhibitor RMC-6236",
+                "termType": "SY",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "NCI"
+              },
+              {
+                "name": "Rasonque",
+                "termType": "BR",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "NCI"
+              },
+              {
+                "name": "RMC 6236",
+                "termType": "CN",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "NCI"
+              },
+              {
+                "name": "RMC-6236",
+                "termType": "CN",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "NCI"
+              },
+              {
+                "name": "RMC6236",
+                "termType": "CN",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "NCI"
+              },
+              {
+                "name": "Daraxonrasib",
+                "type": "Display_Name",
+                "typeCode": "P107"
+              },
+              {
+                "name": "Daraxonrasib",
+                "type": "Preferred_Name",
+                "typeCode": "P108"
+              }
+            ],
+            "properties": [
+              {
+                "code": "P302",
+                "type": "Accepted_Therapeutic_Use_For",
+                "value": "adults with metastatic pancreatic adenocarcinoma"
+              },
+              {
+                "code": "P210",
+                "type": "CAS_Registry",
+                "value": "2765081-21-6"
+              },
+              {
+                "code": "P322",
+                "type": "Contributing_Source",
+                "value": "CTRP"
+              },
+              {
+                "code": "P322",
+                "type": "Contributing_Source",
+                "value": "FDA"
+              },
+              {
+                "code": "P322",
+                "type": "Contributing_Source",
+                "value": "GDC"
+              },
+              {
+                "code": "P319",
+                "type": "FDA_UNII_Code",
+                "value": "B6T47Y2UAP"
+              },
+              {
+                "code": "P399",
+                "type": "NCI_Drug_Dictionary_ID",
+                "value": "809852"
+              },
+              {
+                "code": "P208",
+                "type": "NCI_META_CUI",
+                "value": "CL1792828"
+              },
+              {
+                "code": "P106",
+                "type": "Semantic_Type",
+                "value": "Pharmacologic Substance"
+              }
+            ],
+            "parents": [
+              {
+                "code": "C200729",
+                "name": "KRAS Inhibitor"
+              }
+            ],
+            "associations": [
+              {
+                "code": "A8",
+                "type": "Concept_In_Subset",
+                "relatedCode": "C116978",
+                "relatedName": "CTRP Agent Terminology"
+              },
+              {
+                "code": "A8",
+                "type": "Concept_In_Subset",
+                "relatedCode": "C116977",
+                "relatedName": "CTRP Terminology"
+              },
+              {
+                "code": "A8",
+                "type": "Concept_In_Subset",
+                "relatedCode": "C63923",
+                "relatedName": "FDA Established Names and Unique Ingredient Identifier Codes Terminology"
+              },
+              {
+                "code": "A8",
+                "type": "Concept_In_Subset",
+                "relatedCode": "C157711",
+                "relatedName": "GDC Terminology"
+              },
+              {
+                "code": "A8",
+                "type": "Concept_In_Subset",
+                "relatedCode": "C157712",
+                "relatedName": "GDC Therapeutic Agent Terminology"
+              },
+              {
+                "code": "A8",
+                "type": "Concept_In_Subset",
+                "relatedCode": "C176424",
+                "relatedName": "NCI Drug Dictionary Terminology"
+              },
+              {
+                "code": "A8",
+                "type": "Concept_In_Subset",
+                "relatedCode": "C128784",
+                "relatedName": "NCIt Antineoplastic Agent Terminology"
+              },
+              {
+                "code": "A7",
+                "type": "Has_Target",
+                "relatedCode": "C17061",
+                "relatedName": "RAS Family Oncogene"
+              }
+            ]
+          },
+          {
+            "code": "C206987",
+            "name": "Setidegrasib",
+            "terminology": "ncit",
+            "version": "26.11e",
+            "conceptStatus": "DEFAULT",
+            "leaf": true,
+            "active": true,
+            "synonyms": [
+              {
+                "name": "SETIDEGRASIB",
+                "termType": "PT",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "FDA",
+                "code": "3NQ4ME292X",
+                "subSource": "UNII"
+              },
+              {
+                "name": "Setidegrasib",
+                "termType": "PT",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "NCI"
+              },
+              {
+                "name": "Setidegrasib",
+                "type": "Preferred_Name",
+                "typeCode": "P108"
+              }
+            ],
+            "properties": [
+              {
+                "code": "P210",
+                "type": "CAS_Registry",
+                "value": "2821793-99-9"
+              },
+              {
+                "code": "P322",
+                "type": "Contributing_Source",
+                "value": "FDA"
+              },
+              {
+                "code": "P319",
+                "type": "FDA_UNII_Code",
+                "value": "3NQ4ME292X"
+              },
+              {
+                "code": "P208",
+                "type": "NCI_META_CUI",
+                "value": "CL1929094"
+              },
+              {
+                "code": "P106",
+                "type": "Semantic_Type",
+                "value": "Pharmacologic Substance"
+              }
+            ],
+            "parents": [
+              {
+                "code": "C207236",
+                "name": "KRAS G12D Inhibitor"
+              }
+            ],
+            "associations": [
+              {
+                "code": "A8",
+                "type": "Concept_In_Subset",
+                "relatedCode": "C63923",
+                "relatedName": "FDA Established Names and Unique Ingredient Identifier Codes Terminology"
+              }
+            ]
+          },
+          {
+            "code": "C166138",
+            "name": "Pan-KRAS Inhibitor BI 1701963",
+            "terminology": "ncit",
+            "version": "26.11e",
+            "conceptStatus": "DEFAULT",
+            "leaf": true,
+            "active": true,
+            "synonyms": [
+              {
+                "name": "Pan-KRAS Inhibitor BI 1701963",
+                "termType": "DN",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "CTRP"
+              },
+              {
+                "name": "BI 1701963",
+                "termType": "CN",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "NCI"
+              },
+              {
+                "name": "BI-1701963",
+                "termType": "CN",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "NCI"
+              },
+              {
+                "name": "BI1701963",
+                "termType": "CN",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "NCI"
+              },
+              {
+                "name": "Pan-KRAS Inhibitor BI 1701963",
+                "termType": "PT",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "NCI"
+              },
+              {
+                "name": "PPI Inhibitor BI 1701963",
+                "termType": "SY",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "NCI"
+              },
+              {
+                "name": "Protein-protein Interaction Inhibitor BI 1701963",
+                "termType": "SY",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "NCI"
+              },
+              {
+                "name": "SOS1:KRAS Interaction Inhibitor BI 1701963",
+                "termType": "SY",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "NCI"
+              },
+              {
+                "name": "Pan-KRAS Inhibitor BI 1701963",
+                "type": "Display_Name",
+                "typeCode": "P107"
+              },
+              {
+                "name": "Pan-KRAS Inhibitor BI 1701963",
+                "type": "Preferred_Name",
+                "typeCode": "P108"
+              }
+            ],
+            "properties": [
+              {
+                "code": "P322",
+                "type": "Contributing_Source",
+                "value": "CTRP"
+              },
+              {
+                "code": "P322",
+                "type": "Contributing_Source",
+                "value": "GDC"
+              },
+              {
+                "code": "P375",
+                "type": "Maps_To",
+                "value": "Pan-KRAS Inhibitor BI 1701963"
+              },
+              {
+                "code": "P399",
+                "type": "NCI_Drug_Dictionary_ID",
+                "value": "799903"
+              },
+              {
+                "code": "P208",
+                "type": "NCI_META_CUI",
+                "value": "CL979206"
+              },
+              {
+                "code": "P330",
+                "type": "PDQ_Closed_Trial_Search_ID",
+                "value": "799903"
+              },
+              {
+                "code": "P329",
+                "type": "PDQ_Open_Trial_Search_ID",
+                "value": "799903"
+              },
+              {
+                "code": "P106",
+                "type": "Semantic_Type",
+                "value": "Pharmacologic Substance"
+              }
+            ],
+            "parents": [
+              {
+                "code": "C217488",
+                "name": "Pan-KRAS Inhibitor"
+              }
+            ],
+            "associations": [
+              {
+                "code": "A8",
+                "type": "Concept_In_Subset",
+                "relatedCode": "C116978",
+                "relatedName": "CTRP Agent Terminology"
+              },
+              {
+                "code": "A8",
+                "type": "Concept_In_Subset",
+                "relatedCode": "C116977",
+                "relatedName": "CTRP Terminology"
+              },
+              {
+                "code": "A8",
+                "type": "Concept_In_Subset",
+                "relatedCode": "C157711",
+                "relatedName": "GDC Terminology"
+              },
+              {
+                "code": "A8",
+                "type": "Concept_In_Subset",
+                "relatedCode": "C157712",
+                "relatedName": "GDC Therapeutic Agent Terminology"
+              },
+              {
+                "code": "A8",
+                "type": "Concept_In_Subset",
+                "relatedCode": "C177537",
+                "relatedName": "GDC Value Terminology"
+              },
+              {
+                "code": "A8",
+                "type": "Concept_In_Subset",
+                "relatedCode": "C176424",
+                "relatedName": "NCI Drug Dictionary Terminology"
+              },
+              {
+                "code": "A8",
+                "type": "Concept_In_Subset",
+                "relatedCode": "C128784",
+                "relatedName": "NCIt Antineoplastic Agent Terminology"
+              },
+              {
+                "code": "A32",
+                "type": "Is_Value_For_GDC_Property",
+                "relatedCode": "C1909",
+                "relatedName": "Pharmacologic Substance"
+              },
+              {
+                "code": "A7",
+                "type": "Has_Target",
+                "relatedCode": "C116311",
+                "relatedName": "Son of Sevenless Homolog 1"
+              }
+            ]
+          },
+          {
+            "code": "C221913",
+            "name": "Clospirazine Hydrochloride",
+            "terminology": "ncit",
+            "version": "26.11e",
+            "conceptStatus": "DEFAULT",
+            "leaf": true,
+            "active": true,
+            "synonyms": [
+              {
+                "name": "CLOSPIRAZINE HYDROCHLORIDE",
+                "termType": "PT",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "FDA",
+                "code": "N6B142V0U0",
+                "subSource": "UNII"
+              },
+              {
+                "name": "Clospirazine Hydrochloride",
+                "termType": "PT",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "NCI"
+              },
+              {
+                "name": "Clospirazine Hydrochloride",
+                "type": "Preferred_Name",
+                "typeCode": "P108"
+              }
+            ],
+            "properties": [
+              {
+                "code": "P210",
+                "type": "CAS_Registry",
+                "value": "27007-85-8"
+              },
+              {
+                "code": "P322",
+                "type": "Contributing_Source",
+                "value": "FDA"
+              },
+              {
+                "code": "P319",
+                "type": "FDA_UNII_Code",
+                "value": "N6B142V0U0"
+              },
+              {
+                "code": "P208",
+                "type": "NCI_META_CUI",
+                "value": "CL1955009"
+              },
+              {
+                "code": "P106",
+                "type": "Semantic_Type",
+                "value": "Pharmacologic Substance"
+              }
+            ],
+            "parents": [
+              {
+                "code": "C201853",
+                "name": "KRAS G12C Inhibitor"
+              }
+            ],
+            "associations": [
+              {
+                "code": "A8",
+                "type": "Concept_In_Subset",
+                "relatedCode": "C63923",
+                "relatedName": "FDA Established Names and Unique Ingredient Identifier Codes Terminology"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

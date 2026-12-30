@@ -1,0 +1,45 @@
+{
+  "method": "GET",
+  "source": "ncit",
+  "url": "https://api-evsrest.nci.nih.gov/api/v1/concept/ncit?include=children&list=C200106",
+  "exchanges": [
+    {
+      "fetched": 1798619357,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 1506,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": [
+          {
+            "code": "C200106",
+            "name": "Anti-TROP2 Antibody-drug Conjugate",
+            "terminology": "ncit",
+            "version": "26.11e",
+            "conceptStatus": "DEFAULT",
+            "leaf": false,
+            "active": true,
+            "children": [
+              {
+                "code": "C118570",
+                "name": "Anti-TROP-2 Antibody-drug Conjugate PF-06664178",
+                "leaf": true
+              },
+              {
+                "code": "C172060",
+                "name": "Anti-TROP2 Antibody-drug Conjugate BAT8003",
+                "leaf": true
+              },
+              {
+                "code": "C102783",
+                "name": "Sacituzumab Govitecan",
+                "leaf": true
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

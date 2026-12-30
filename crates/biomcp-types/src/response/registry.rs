@@ -73,6 +73,7 @@ macro_rules! reply_types {
             drug_purple_book_page: $crate::DrugPurpleBookPage => "drug-purple-book-page",
             drug_who_page: $crate::DrugWhoPage => "drug-who-page",
             drug_who_card: $crate::DrugWhoCard => "drug-who-card",
+            drug_ncit_page: $crate::DrugNcitPage => "drug-ncit-page",
             drug_page: $crate::DrugPage => "drug-page",
             drug_fda_page: $crate::DrugFdaPage => "drug-fda-page",
             drug_xrefs: $crate::DrugXrefs => "drug-xrefs",

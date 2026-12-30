@@ -84,8 +84,8 @@ fn an_empty_page_cannot_define_an_inventory() -> Check {
 use biomcp_adapters::{
     allele_registry, cellosaurus, chembl, civic, clinpgx, complex_portal, dbsnp, drugsfda, erepo,
     europepmc, fda_510k, fda_crl, fda_device_recall, fda_drug_recall, fda_pma, gnomad, gwas, icite,
-    litvar, mychem, mydisease, myvariant, nih_reporter, ols, oncokb, openfda_label, opentargets,
-    pubmed, reactome, seer, semantic_scholar, uniprot,
+    litvar, mychem, mydisease, myvariant, ncit, nih_reporter, ols, oncokb, openfda_label,
+    opentargets, pubmed, reactome, seer, semantic_scholar, uniprot,
 };
 use biomcp_types::ArticleSort;
 
@@ -355,6 +355,11 @@ inventory_trials![
         Format::JsonRows("/hits"),
         false,
         |_fetch, leg| myvariant::population_lookup(leg, "rs35054928", biodata::Build::GRCh38)
+    ),
+    source!(
+        ncit,
+        "drug/ncit-name/ncit/cc06c20b57928cd9afe95da882f1a6dacbb654777f455f71c52dd938ffcb18b4.json",
+        |leg| ncit::drug_named(leg, "zoldonrasib")
     ),
     source!(
         nih_reporter,

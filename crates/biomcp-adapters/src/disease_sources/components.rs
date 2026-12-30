@@ -14,7 +14,7 @@ pub(crate) const DOID: Terms = Terms {
 };
 pub(crate) const NCIT: Terms = Terms {
     name: "NCI Thesaurus CC BY 4.0",
-    url: "https://evs.nci.nih.gov/ftp1/NCI_Thesaurus/ThesaurusTermsofUse.pdf",
+    url: "https://evs.nci.nih.gov/ftp1/NCI_Thesaurus/ThesaurusTermsofUse.htm",
     usage: Use::Attribution,
 };
 pub(crate) const HPO: Terms = Terms {

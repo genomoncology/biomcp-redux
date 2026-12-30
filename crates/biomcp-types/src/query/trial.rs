@@ -312,6 +312,15 @@ impl TrialSearch {
             ..Fields::default()
         }))
     }
+    /// List the drugs of the trials whose interventions name this target.
+    pub fn drugs_against(target: Text) -> Self {
+        Self(Box::new(Fields {
+            intervention: Box::new([target]),
+            drugs: true,
+            limit: default_limit(),
+            ..Fields::default()
+        }))
+    }
     /// Exact source concept, without descendant expansion.
     pub fn biomarker_code(&self) -> Option<&biodata::NcitId> {
         self.0.biomarker_code.as_ref()

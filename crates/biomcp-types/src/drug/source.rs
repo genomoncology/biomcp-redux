@@ -37,10 +37,12 @@ pub enum DrugSource {
     FdaWithdrawnApprovals,
     /// FDA Purple Book licensed biologics (search only).
     PurpleBook,
+    /// NCI Thesaurus drugs by name or target (search only).
+    Ncit,
 }
 impl DrugSource {
     /// Every retained drug source; registry bindings use these canonical values.
-    pub const ALL: [Self; 16] = [
+    pub const ALL: [Self; 17] = [
         Self::WhoPq,
         Self::FdaDrugRecall,
         Self::FdaCrl,
@@ -57,12 +59,13 @@ impl DrugSource {
         Self::FdaSafetySignals,
         Self::FdaWithdrawnApprovals,
         Self::PurpleBook,
+        Self::Ncit,
     ];
     /// Whether the public get command has a form for this source.
     pub(super) const fn supports_get(self) -> bool {
         !matches!(
             self,
-            Self::PurpleBook | Self::FdaSafetySignals | Self::FdaWithdrawnApprovals
+            Self::PurpleBook | Self::FdaSafetySignals | Self::FdaWithdrawnApprovals | Self::Ncit
         )
     }
     /// Canonical source spelling, reusing an existing source identity when present.
@@ -88,6 +91,7 @@ impl DrugSource {
             Self::FdaSafetySignals => crate::Source::FdaSafetySignals,
             Self::FdaWithdrawnApprovals => crate::Source::FdaWithdrawnApprovals,
             Self::PurpleBook => crate::Source::PurpleBook,
+            Self::Ncit => crate::Source::Ncit,
         }
     }
 }
@@ -162,7 +166,8 @@ impl DrugSource {
             | Self::FdaDsc
             | Self::FdaSafetySignals
             | Self::FdaWithdrawnApprovals
-            | Self::PurpleBook => &[],
+            | Self::PurpleBook
+            | Self::Ncit => &[],
         }
     }
 }
@@ -184,7 +189,8 @@ impl DrugSource {
             Self::WhoPq
             | Self::PurpleBook
             | Self::FdaSafetySignals
-            | Self::FdaWithdrawnApprovals => false,
+            | Self::FdaWithdrawnApprovals
+            | Self::Ncit => false,
             Self::Mychem => true,
             Self::Chembl | Self::Opentargets => id.strip_prefix("CHEMBL").is_some_and(digits),
             Self::Civic => civic_id(&id).is_some(),

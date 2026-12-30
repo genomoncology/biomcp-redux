@@ -1,0 +1,45 @@
+{
+  "method": "GET",
+  "source": "ncit",
+  "url": "https://api-evsrest.nci.nih.gov/api/v1/concept/ncit?include=children&list=C128037",
+  "exchanges": [
+    {
+      "fetched": 1798619412,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 2143,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": [
+          {
+            "code": "C128037",
+            "name": "Anti-PD1 Monoclonal Antibody",
+            "terminology": "ncit",
+            "version": "26.11e",
+            "conceptStatus": "DEFAULT",
+            "leaf": false,
+            "active": true,
+            "children": [
+              {
+                "code": "C121540",
+                "name": "Cemiplimab",
+                "leaf": true
+              },
+              {
+                "code": "C126799",
+                "name": "Dostarlimab",
+                "leaf": true
+              },
+              {
+                "code": "C175073",
+                "name": "Gilvetmab",
+                "leaf": true
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

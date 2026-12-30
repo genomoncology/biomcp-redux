@@ -1319,7 +1319,8 @@
         "fda-dsc",
         "fda-safety-signals",
         "fda-withdrawn-approvals",
-        "purple-book"
+        "purple-book",
+        "ncit"
       ]
     },
     "Reply_Incomplete": {

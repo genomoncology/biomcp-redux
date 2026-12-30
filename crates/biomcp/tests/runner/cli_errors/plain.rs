@@ -31,12 +31,6 @@ const LINES: &[(&str, &[&str], i32, &str)] = &[
         "biomcp: usage.arguments: get pgx needs --source with one of cpic, clinpgx. Try biomcp help get pgx.",
     ),
     (
-        "removed-target",
-        &["search", "drug", "--target", "BRAF"],
-        2,
-        "biomcp: usage.retired: BioMCP 1.0 removed --target. Use get protein BRAF chembl to list drugs that act on a protein. Try biomcp get protein BRAF chembl.",
-    ),
-    (
         "removed-gene-drugs",
         &["gene", "drugs", "EGFR"],
         2,

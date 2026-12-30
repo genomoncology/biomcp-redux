@@ -1,0 +1,458 @@
+{
+  "method": "GET",
+  "source": "ncit",
+  "url": "https://api-evsrest.nci.nih.gov/api/v1/concept/ncit?include=synonyms%2Cproperties%2Cassociations%2Cparents&list=C28580%2CC94207",
+  "exchanges": [
+    {
+      "fetched": 1798619132,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 1701,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": [
+          {
+            "code": "C28580",
+            "name": "Agatolimod Sodium",
+            "terminology": "ncit",
+            "version": "26.11e",
+            "conceptStatus": "DEFAULT",
+            "leaf": true,
+            "active": true,
+            "synonyms": [
+              {
+                "name": "Agatolimod Sodium",
+                "termType": "DN",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "CTRP"
+              },
+              {
+                "name": "AGATOLIMOD SODIUM",
+                "termType": "PT",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "FDA",
+                "code": "I4Z5C8FM6H",
+                "subSource": "UNII"
+              },
+              {
+                "name": "CpG 7909",
+                "termType": "PT",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "NCI-GLOSS",
+                "code": "CDR0000256549"
+              },
+              {
+                "name": "PF-3512676",
+                "termType": "PT",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "NCI-GLOSS",
+                "code": "CDR0000512985"
+              },
+              {
+                "name": "ProMune",
+                "termType": "PT",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "NCI-GLOSS",
+                "code": "CDR0000512986"
+              },
+              {
+                "name": "(3'-5')d(P-thio)(T-C-G-T-C-G-T-T-T-T-G-T-C-G-T-T-T-T-G-T-C-G-T-T) Tricosasodium Salt",
+                "termType": "SY",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "NCI"
+              },
+              {
+                "name": "Agatolimod Sodium",
+                "termType": "PT",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "NCI"
+              },
+              {
+                "name": "CpG 7909",
+                "termType": "CN",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "NCI"
+              },
+              {
+                "name": "PF 3512676",
+                "termType": "CN",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "NCI"
+              },
+              {
+                "name": "PF-3512676",
+                "termType": "CN",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "NCI"
+              },
+              {
+                "name": "PF3512676",
+                "termType": "CN",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "NCI"
+              },
+              {
+                "name": "ProMune",
+                "termType": "SY",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "NCI"
+              },
+              {
+                "name": "Agatolimod Sodium",
+                "type": "Display_Name",
+                "typeCode": "P107"
+              },
+              {
+                "name": "Agatolimod Sodium",
+                "type": "Preferred_Name",
+                "typeCode": "P108"
+              }
+            ],
+            "properties": [
+              {
+                "code": "P210",
+                "type": "CAS_Registry",
+                "value": "541547-35-7"
+              },
+              {
+                "code": "P322",
+                "type": "Contributing_Source",
+                "value": "CTRP"
+              },
+              {
+                "code": "P322",
+                "type": "Contributing_Source",
+                "value": "FDA"
+              },
+              {
+                "code": "P322",
+                "type": "Contributing_Source",
+                "value": "GDC"
+              },
+              {
+                "code": "P319",
+                "type": "FDA_UNII_Code",
+                "value": "I4Z5C8FM6H"
+              },
+              {
+                "code": "P366",
+                "type": "Legacy Concept Name",
+                "value": "CpG_7909"
+              },
+              {
+                "code": "P375",
+                "type": "Maps_To",
+                "value": "Agatolimod Sodium"
+              },
+              {
+                "code": "P399",
+                "type": "NCI_Drug_Dictionary_ID",
+                "value": "38660"
+              },
+              {
+                "code": "P175",
+                "type": "NSC Number",
+                "value": "731581"
+              },
+              {
+                "code": "P330",
+                "type": "PDQ_Closed_Trial_Search_ID",
+                "value": "38660"
+              },
+              {
+                "code": "P329",
+                "type": "PDQ_Open_Trial_Search_ID",
+                "value": "38660"
+              },
+              {
+                "code": "P106",
+                "type": "Semantic_Type",
+                "value": "Nucleic Acid, Nucleoside, or Nucleotide"
+              },
+              {
+                "code": "P106",
+                "type": "Semantic_Type",
+                "value": "Pharmacologic Substance"
+              },
+              {
+                "code": "P207",
+                "type": "UMLS_CUI",
+                "value": "C1436331"
+              }
+            ],
+            "associations": [
+              {
+                "code": "A6",
+                "type": "Has_Free_Acid_Or_Base_Form",
+                "relatedCode": "C166862",
+                "relatedName": "Agatolimod"
+              },
+              {
+                "code": "A8",
+                "type": "Concept_In_Subset",
+                "relatedCode": "C116978",
+                "relatedName": "CTRP Agent Terminology"
+              },
+              {
+                "code": "A8",
+                "type": "Concept_In_Subset",
+                "relatedCode": "C116977",
+                "relatedName": "CTRP Terminology"
+              },
+              {
+                "code": "A8",
+                "type": "Concept_In_Subset",
+                "relatedCode": "C63923",
+                "relatedName": "FDA Established Names and Unique Ingredient Identifier Codes Terminology"
+              },
+              {
+                "code": "A8",
+                "type": "Concept_In_Subset",
+                "relatedCode": "C157711",
+                "relatedName": "GDC Terminology"
+              },
+              {
+                "code": "A8",
+                "type": "Concept_In_Subset",
+                "relatedCode": "C157712",
+                "relatedName": "GDC Therapeutic Agent Terminology"
+              },
+              {
+                "code": "A8",
+                "type": "Concept_In_Subset",
+                "relatedCode": "C177537",
+                "relatedName": "GDC Value Terminology"
+              },
+              {
+                "code": "A8",
+                "type": "Concept_In_Subset",
+                "relatedCode": "C176424",
+                "relatedName": "NCI Drug Dictionary Terminology"
+              },
+              {
+                "code": "A8",
+                "type": "Concept_In_Subset",
+                "relatedCode": "C128784",
+                "relatedName": "NCIt Antineoplastic Agent Terminology"
+              },
+              {
+                "code": "A32",
+                "type": "Is_Value_For_GDC_Property",
+                "relatedCode": "C1909",
+                "relatedName": "Pharmacologic Substance"
+              },
+              {
+                "code": "A7",
+                "type": "Has_Target",
+                "relatedCode": "C96048",
+                "relatedName": "Toll-Like Receptor 9"
+              }
+            ]
+          },
+          {
+            "code": "C94207",
+            "name": "Lefitolimod",
+            "terminology": "ncit",
+            "version": "26.11e",
+            "conceptStatus": "DEFAULT",
+            "leaf": true,
+            "active": true,
+            "synonyms": [
+              {
+                "name": "Lefitolimod",
+                "termType": "DN",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "CTRP"
+              },
+              {
+                "name": "LEFITOLIMOD",
+                "termType": "PT",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "FDA",
+                "code": "6SO72A12FN",
+                "subSource": "UNII"
+              },
+              {
+                "name": "dSLIM-30L1",
+                "termType": "SY",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "NCI"
+              },
+              {
+                "name": "Lefitolimod",
+                "termType": "PT",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "NCI"
+              },
+              {
+                "name": "MGN-1703",
+                "termType": "CN",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "NCI"
+              },
+              {
+                "name": "MGN1703",
+                "termType": "CN",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "NCI"
+              },
+              {
+                "name": "Lefitolimod",
+                "type": "Display_Name",
+                "typeCode": "P107"
+              },
+              {
+                "name": "Lefitolimod",
+                "type": "Preferred_Name",
+                "typeCode": "P108"
+              }
+            ],
+            "properties": [
+              {
+                "code": "P210",
+                "type": "CAS_Registry",
+                "value": "1548439-51-5"
+              },
+              {
+                "code": "P322",
+                "type": "Contributing_Source",
+                "value": "CTRP"
+              },
+              {
+                "code": "P322",
+                "type": "Contributing_Source",
+                "value": "FDA"
+              },
+              {
+                "code": "P322",
+                "type": "Contributing_Source",
+                "value": "GDC"
+              },
+              {
+                "code": "P319",
+                "type": "FDA_UNII_Code",
+                "value": "6SO72A12FN"
+              },
+              {
+                "code": "P375",
+                "type": "Maps_To",
+                "value": "Lefitolimod"
+              },
+              {
+                "code": "P399",
+                "type": "NCI_Drug_Dictionary_ID",
+                "value": "686500"
+              },
+              {
+                "code": "P330",
+                "type": "PDQ_Closed_Trial_Search_ID",
+                "value": "686500"
+              },
+              {
+                "code": "P329",
+                "type": "PDQ_Open_Trial_Search_ID",
+                "value": "686500"
+              },
+              {
+                "code": "P106",
+                "type": "Semantic_Type",
+                "value": "Immunologic Factor"
+              },
+              {
+                "code": "P106",
+                "type": "Semantic_Type",
+                "value": "Pharmacologic Substance"
+              },
+              {
+                "code": "P207",
+                "type": "UMLS_CUI",
+                "value": "C2986392"
+              }
+            ],
+            "associations": [
+              {
+                "code": "A8",
+                "type": "Concept_In_Subset",
+                "relatedCode": "C116978",
+                "relatedName": "CTRP Agent Terminology"
+              },
+              {
+                "code": "A8",
+                "type": "Concept_In_Subset",
+                "relatedCode": "C116977",
+                "relatedName": "CTRP Terminology"
+              },
+              {
+                "code": "A8",
+                "type": "Concept_In_Subset",
+                "relatedCode": "C63923",
+                "relatedName": "FDA Established Names and Unique Ingredient Identifier Codes Terminology"
+              },
+              {
+                "code": "A8",
+                "type": "Concept_In_Subset",
+                "relatedCode": "C157711",
+                "relatedName": "GDC Terminology"
+              },
+              {
+                "code": "A8",
+                "type": "Concept_In_Subset",
+                "relatedCode": "C157712",
+                "relatedName": "GDC Therapeutic Agent Terminology"
+              },
+              {
+                "code": "A8",
+                "type": "Concept_In_Subset",
+                "relatedCode": "C177537",
+                "relatedName": "GDC Value Terminology"
+              },
+              {
+                "code": "A8",
+                "type": "Concept_In_Subset",
+                "relatedCode": "C176424",
+                "relatedName": "NCI Drug Dictionary Terminology"
+              },
+              {
+                "code": "A8",
+                "type": "Concept_In_Subset",
+                "relatedCode": "C128784",
+                "relatedName": "NCIt Antineoplastic Agent Terminology"
+              },
+              {
+                "code": "A32",
+                "type": "Is_Value_For_GDC_Property",
+                "relatedCode": "C1909",
+                "relatedName": "Pharmacologic Substance"
+              },
+              {
+                "code": "A7",
+                "type": "Has_Target",
+                "relatedCode": "C96048",
+                "relatedName": "Toll-Like Receptor 9"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

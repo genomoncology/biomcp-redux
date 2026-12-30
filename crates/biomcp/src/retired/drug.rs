@@ -7,7 +7,6 @@ pub(super) const SEARCH: &[(&str, ErrorMessage)] = &[
     ("--interactions", ErrorMessage::DrugPartnerSearch),
     ("--region", ErrorMessage::DrugRegion),
     ("--product-type", ErrorMessage::DrugProductType),
-    ("--target", ErrorMessage::DrugTargetRemoved),
     ("--type", ErrorMessage::DrugFiltersRemoved),
     ("--atc", ErrorMessage::DrugFiltersRemoved),
     ("--pharm-class", ErrorMessage::DrugFiltersRemoved),

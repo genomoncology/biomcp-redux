@@ -27,6 +27,7 @@ mod label_reason;
 pub(crate) mod markets;
 mod name_fit;
 mod name_gather;
+pub(crate) mod ncit;
 mod next;
 mod openfda_label;
 pub(crate) mod purple_book;
@@ -89,6 +90,7 @@ pub(crate) fn finish_search(selected: DrugSource, out: &mut Outcome) {
         ReplyData::DrugSafetyCommunicationPage { body, .. } => *body = None,
         ReplyData::DrugSafetySignalPage { body, .. } => *body = None,
         ReplyData::DrugWithdrawalPage { body, .. } => *body = None,
+        ReplyData::DrugNcitPage { body, .. } => *body = None,
         ReplyData::DrugWhoPage { body, .. } => *body = None,
         ReplyData::DrugPurpleBookPage { body, .. } => *body = None,
         ReplyData::DrugPurpleBookProducts { body, .. } => *body = None,

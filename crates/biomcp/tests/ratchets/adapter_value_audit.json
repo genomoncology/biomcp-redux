@@ -1113,6 +1113,14 @@
       "reason": "Neither rule, not a publisher value: This existing optional query projection keeps its established None or fallback path. The refactor preserves the owning caller and independently retained source outcome; no new source record is silently admitted."
     },
     {
+      "path": "crates/biomcp-query/src/drug/ncit.rs",
+      "site": "gene: symbol , deadline , & mut out . problems ) ) , Err ( _ ) = > None ,",
+      "maximum": 1,
+      "class": "legitimate_absence",
+      "owner": "drug",
+      "reason": "Neither rule, not a publisher value: A typed target that is not a gene symbol, such as KRAS G12D, is not looked up in HGNC; the Thesaurus is asked for it as typed (1684)."
+    },
+    {
       "path": "crates/biomcp-query/src/drug/next.rs",
       "site": "civic: as_str ( ) . parse : : < GeneSymbol > ( ) . ok ( )",
       "maximum": 1,

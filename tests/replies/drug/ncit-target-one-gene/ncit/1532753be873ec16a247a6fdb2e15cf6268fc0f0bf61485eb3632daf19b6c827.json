@@ -1,0 +1,390 @@
+{
+  "method": "GET",
+  "source": "ncit",
+  "url": "https://api-evsrest.nci.nih.gov/api/v1/concept/ncit/search?term=HER2&type=match&include=synonyms%2Cproperties%2Cchildren%2CinverseAssociations%2CinverseRoles&pageSize=1000",
+  "exchanges": [
+    {
+      "fetched": 1798619389,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 1115,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {
+          "total": 2,
+          "timeTaken": 1067,
+          "parameters": {
+            "term": "HER2",
+            "type": "match",
+            "include": "synonyms,properties,children,inverseAssociations,inverseRoles",
+            "fromRecord": 0,
+            "pageSize": 1000,
+            "terminology": [
+              "ncit"
+            ]
+          },
+          "concepts": [
+            {
+              "code": "C17319",
+              "name": "Receptor Tyrosine-Protein Kinase erbB-2",
+              "terminology": "ncit",
+              "version": "26.11e",
+              "conceptStatus": "DEFAULT",
+              "leaf": true,
+              "active": true,
+              "synonyms": [
+                {
+                  "name": "Receptor Tyrosine-Protein Kinase erbB-2",
+                  "termType": "SY",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "caDSR"
+                },
+                {
+                  "name": "Receptor Tyrosine-Protein Kinase erbB-2",
+                  "termType": "DN",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "CTRP"
+                },
+                {
+                  "name": "c-erbB-2",
+                  "termType": "PT",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI-GLOSS",
+                  "code": "CDR0000045631"
+                },
+                {
+                  "name": "HER2/neu",
+                  "termType": "PT",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI-GLOSS",
+                  "code": "CDR0000044945"
+                },
+                {
+                  "name": "human EGF receptor 2",
+                  "termType": "PT",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI-GLOSS",
+                  "code": "CDR0000633223"
+                },
+                {
+                  "name": "human epidermal growth factor receptor 2",
+                  "termType": "PT",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI-GLOSS",
+                  "code": "CDR0000044570"
+                },
+                {
+                  "name": "Antigen CD340",
+                  "termType": "SY",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "c-erbB-2",
+                  "termType": "SY",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "CD340",
+                  "termType": "SY",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "CD340 Antigen",
+                  "termType": "SY",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "EC 2.7.10.1",
+                  "termType": "SY",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "ERBB2",
+                  "termType": "SY",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "ERBB2 Receptor Protein-Tyrosine Kinase",
+                  "termType": "SY",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "HER-2",
+                  "termType": "SY",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "HER2",
+                  "termType": "SY",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "Metastatic Lymph Node Gene 19 Protein",
+                  "termType": "SY",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "MLN 19",
+                  "termType": "SY",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "NEU",
+                  "termType": "SY",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "p185erbB2",
+                  "termType": "SY",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "Proto-Oncogene c-ErbB-2",
+                  "termType": "SY",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "Proto-Oncogene Neu",
+                  "termType": "SY",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "Receptor Tyrosine-Protein Kinase erbB-2",
+                  "termType": "PT",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "Tyrosine Kinase-Type Cell Surface Receptor HER2",
+                  "termType": "SY",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "Receptor Tyrosine-Protein Kinase erbB-2",
+                  "type": "Display_Name",
+                  "typeCode": "P107"
+                },
+                {
+                  "name": "Receptor Tyrosine-Protein Kinase erbB-2",
+                  "type": "Preferred_Name",
+                  "typeCode": "P108"
+                }
+              ],
+              "properties": [
+                {
+                  "code": "P322",
+                  "type": "Contributing_Source",
+                  "value": "CTRP"
+                },
+                {
+                  "code": "P98",
+                  "type": "DesignNote",
+                  "value": "Receptor tyrosine-protein kinase erbB-2 is a ligandless receptor and only has activity after dimerization with other ErbB receptors."
+                },
+                {
+                  "code": "P366",
+                  "type": "Legacy Concept Name",
+                  "value": "ERBB2_Receptor_Protein-Tyrosine_Kinase"
+                },
+                {
+                  "type": "Logical_Definition",
+                  "value": "true"
+                },
+                {
+                  "code": "P100",
+                  "type": "OMIM_Number",
+                  "value": "164870"
+                },
+                {
+                  "code": "P106",
+                  "type": "Semantic_Type",
+                  "value": "Amino Acid, Peptide, or Protein"
+                },
+                {
+                  "code": "P106",
+                  "type": "Semantic_Type",
+                  "value": "Enzyme"
+                },
+                {
+                  "code": "P106",
+                  "type": "Semantic_Type",
+                  "value": "Receptor"
+                },
+                {
+                  "code": "P93",
+                  "type": "Swiss_Prot",
+                  "value": "P04626"
+                },
+                {
+                  "code": "P207",
+                  "type": "UMLS_CUI",
+                  "value": "C0069515"
+                }
+              ],
+              "inverseAssociations": [
+                {
+                  "code": "A7",
+                  "type": "Has_Target",
+                  "relatedCode": "C111895",
+                  "relatedName": "Pyrotinib"
+                },
+                {
+                  "code": "A7",
+                  "type": "Has_Target",
+                  "relatedCode": "C1647",
+                  "relatedName": "Trastuzumab"
+                }
+              ]
+            },
+            {
+              "code": "C17756",
+              "name": "ERBB2 Gene",
+              "terminology": "ncit",
+              "version": "26.11e",
+              "conceptStatus": "DEFAULT",
+              "leaf": false,
+              "active": true,
+              "synonyms": [
+                {
+                  "name": "ERBB2 Gene",
+                  "termType": "SY",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "caDSR"
+                },
+                {
+                  "name": "ERBB2 Gene",
+                  "termType": "DN",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "CTRP"
+                },
+                {
+                  "name": "ERBB2",
+                  "termType": "PT",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "GDC"
+                },
+                {
+                  "name": "ERBB2",
+                  "termType": "PT",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "HGNC",
+                  "code": "HGNC:3430"
+                },
+                {
+                  "name": "Erb-b2 Receptor Tyrosine Kinase 2 Gene",
+                  "termType": "SY",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "ERBB2",
+                  "termType": "SY",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "ERBB2 Gene",
+                  "termType": "PT",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "HER2",
+                  "termType": "SY",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "HER2/Neu",
+                  "termType": "SY",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "NEU",
+                  "termType": "SY",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "ERBB2 Gene",
+                  "type": "Display_Name",
+                  "typeCode": "P107"
+                },
+                {
+                  "name": "ERBB2 Gene",
+                  "type": "Preferred_Name",
+                  "typeCode": "P108"
+                }
+              ],
+              "inverseRoles": [
+                {
+                  "code": "R54",
+                  "type": "Gene_Product_Encoded_By_Gene",
+                  "relatedCode": "C17319",
+                  "relatedName": "Receptor Tyrosine-Protein Kinase erbB-2"
+                },
+                {
+                  "code": "R54",
+                  "type": "Gene_Product_Encoded_By_Gene",
+                  "relatedCode": "C17319",
+                  "relatedName": "Receptor Tyrosine-Protein Kinase erbB-2"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -78,9 +78,11 @@ pub use dsc::{
 pub use safety_signal::{DrugSafetySignal, DrugSafetySignalPage};
 pub use withdrawal::{DrugWithdrawal, DrugWithdrawalPage};
 mod eml;
+mod ncit;
 pub use eml::{
     DrugEssentialMedicineDecision, DrugEssentialMedicineListing, DrugEssentialMedicines,
 };
+pub use ncit::{DrugNcitPage, NcitDrug, NcitDrugs, NcitTarget};
 mod who;
 pub use who::{DrugWhoCard, DrugWhoGet, DrugWhoPage, DrugWhoRow, WhoDateStatus};
 #[cfg(feature = "schema")]

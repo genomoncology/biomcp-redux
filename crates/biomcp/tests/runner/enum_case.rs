@@ -57,6 +57,10 @@ fn declared_sources() -> Result<(), String> {
                 ) {
                     values.remove("gene");
                 }
+                // A target's drugs are asked for without a drug's name.
+                if matches!(key.as_str(), "target" | "next_page") && entity == "drug" {
+                    values.remove("query");
+                }
                 let sample = sample(key, property, &schema);
                 values.insert(key.into(), sample);
                 count += 1;
@@ -94,6 +98,7 @@ fn fact_context(verb: &str, entity: &str, key: &str, source: &str) -> Value {
         // Complete response letters have no sections; their dates filter the letters.
         ("drug", "decision_from" | "decision_to") if source == "fda-crl" => json!({}),
         ("drug", "decision_from" | "decision_to") => json!({"section":"approvals"}),
+        ("drug", "next_page") => json!({"target":"KRAS"}),
         ("drug", "partner") => json!({"section":"interactions"}),
         ("variant", "tumor_type") => json!({"build":"GRCh38"}),
         ("adverse-event", "sort") => json!({"text":"COVID19"}),

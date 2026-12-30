@@ -1,0 +1,189 @@
+{
+  "method": "GET",
+  "source": "ncit",
+  "url": "https://api-evsrest.nci.nih.gov/api/v1/concept/ncit/search?term=cemdisiran&type=match&include=synonyms%2Cproperties%2Cassociations&pageSize=50",
+  "exchanges": [
+    {
+      "fetched": 1798580191,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 2114,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {
+          "total": 2,
+          "timeTaken": 2019,
+          "parameters": {
+            "term": "cemdisiran",
+            "type": "match",
+            "include": "synonyms,properties,associations",
+            "fromRecord": 0,
+            "pageSize": 50,
+            "terminology": [
+              "ncit"
+            ]
+          },
+          "concepts": [
+            {
+              "code": "C120319",
+              "name": "Cemdisiran",
+              "terminology": "ncit",
+              "version": "26.11e",
+              "conceptStatus": "DEFAULT",
+              "leaf": true,
+              "active": true,
+              "synonyms": [
+                {
+                  "name": "CEMDISIRAN",
+                  "termType": "PT",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "FDA",
+                  "code": "S66Z65E10T",
+                  "subSource": "UNII"
+                },
+                {
+                  "name": "AD-62643 Free Acid",
+                  "termType": "SY",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "ALN-62643 Free Acid",
+                  "termType": "SY",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "ALN-CC5",
+                  "termType": "CN",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "Cemdisiran",
+                  "termType": "PT",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "GalNAc-siRNA Conjugate ALN-CC5",
+                  "termType": "SY",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "Cemdisiran",
+                  "type": "Preferred_Name",
+                  "typeCode": "P108"
+                }
+              ],
+              "properties": [
+                {
+                  "code": "P210",
+                  "type": "CAS_Registry",
+                  "value": "1639264-46-2"
+                },
+                {
+                  "code": "P322",
+                  "type": "Contributing_Source",
+                  "value": "FDA"
+                },
+                {
+                  "code": "P319",
+                  "type": "FDA_UNII_Code",
+                  "value": "S66Z65E10T"
+                },
+                {
+                  "code": "P399",
+                  "type": "NCI_Drug_Dictionary_ID",
+                  "value": "768987"
+                },
+                {
+                  "code": "P106",
+                  "type": "Semantic_Type",
+                  "value": "Pharmacologic Substance"
+                },
+                {
+                  "code": "P207",
+                  "type": "UMLS_CUI",
+                  "value": "C3896922"
+                }
+              ],
+              "associations": [
+                {
+                  "code": "A8",
+                  "type": "Concept_In_Subset",
+                  "relatedCode": "C63923",
+                  "relatedName": "FDA Established Names and Unique Ingredient Identifier Codes Terminology"
+                },
+                {
+                  "code": "A8",
+                  "type": "Concept_In_Subset",
+                  "relatedCode": "C176424",
+                  "relatedName": "NCI Drug Dictionary Terminology"
+                }
+              ]
+            },
+            {
+              "code": "C169836",
+              "name": "Cemdisiran",
+              "terminology": "ncit",
+              "version": "26.11e",
+              "conceptStatus": "Retired_Concept",
+              "leaf": true,
+              "active": false,
+              "synonyms": [
+                {
+                  "name": "Cemdisiran",
+                  "termType": "PT",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "Cemdisiran",
+                  "type": "Preferred_Name",
+                  "typeCode": "P108"
+                }
+              ],
+              "properties": [
+                {
+                  "code": "P310",
+                  "type": "Concept_Status",
+                  "value": "Retired_Concept"
+                },
+                {
+                  "code": "owl:deprecated",
+                  "type": "deprecated",
+                  "value": "true"
+                },
+                {
+                  "code": "P98",
+                  "type": "DesignNote",
+                  "value": "Tue Jun 15 13:53:21 EDT 2021 - See 'GalNAc-Anti-C5 siRNA ALN-CC5(C120319)'"
+                },
+                {
+                  "code": "P200",
+                  "type": "OLD_PARENT",
+                  "value": "C307"
+                },
+                {
+                  "code": "P106",
+                  "type": "Semantic_Type",
+                  "value": "Pharmacologic Substance"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

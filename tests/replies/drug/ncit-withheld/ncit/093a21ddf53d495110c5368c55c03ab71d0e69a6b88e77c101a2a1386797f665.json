@@ -1,0 +1,104 @@
+{
+  "method": "GET",
+  "source": "ncit",
+  "url": "https://api-evsrest.nci.nih.gov/api/v1/concept/ncit/search?term=CLDN18&type=phrase&include=synonyms%2Cproperties%2Cchildren%2CinverseAssociations%2CinverseRoles&pageSize=1000",
+  "exchanges": [
+    {
+      "fetched": 1798619110,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 1776,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {
+          "total": 1,
+          "timeTaken": 1684,
+          "parameters": {
+            "term": "CLDN18",
+            "type": "phrase",
+            "include": "synonyms,properties,children,inverseAssociations,inverseRoles",
+            "fromRecord": 0,
+            "pageSize": 1000,
+            "terminology": [
+              "ncit"
+            ]
+          },
+          "concepts": [
+            {
+              "code": "C150408",
+              "name": "CLDN18 Gene",
+              "terminology": "ncit",
+              "version": "26.11e",
+              "conceptStatus": "DEFAULT",
+              "leaf": false,
+              "active": true,
+              "synonyms": [
+                {
+                  "name": "CLDN18 Gene",
+                  "termType": "DN",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "CTRP"
+                },
+                {
+                  "name": "CLDN18",
+                  "termType": "PT",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "HGNC",
+                  "code": "HGNC:2039"
+                },
+                {
+                  "name": "Claudin 18 Gene",
+                  "termType": "SY",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "CLDN18",
+                  "termType": "SY",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "CLDN18 Gene",
+                  "termType": "PT",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "CLDN18 Gene",
+                  "type": "Display_Name",
+                  "typeCode": "P107"
+                },
+                {
+                  "name": "CLDN18 Gene",
+                  "type": "Preferred_Name",
+                  "typeCode": "P108"
+                }
+              ],
+              "inverseRoles": [
+                {
+                  "code": "R54",
+                  "type": "Gene_Product_Encoded_By_Gene",
+                  "relatedCode": "C150412",
+                  "relatedName": "Claudin-18 Isoform A2"
+                },
+                {
+                  "code": "R54",
+                  "type": "Gene_Product_Encoded_By_Gene",
+                  "relatedCode": "C150412",
+                  "relatedName": "Claudin-18 Isoform A2"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

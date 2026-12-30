@@ -158,6 +158,10 @@ quotas! {
     /// search; retain conservative local ceiling.
     OLS = Quota::new(SourceKey::declare("ols"), Rate::per_second(1), None, 1);
 
+    /// Checked 2026-12-28: https://api-evsrest.nci.nih.gov/ and https://evs.nci.nih.gov/ftp1/NCI_Thesaurus/ThesaurusTermsofUse.htm . No published
+    /// numeric limit found in the service documentation and terms; retain conservative local ceiling.
+    NCIT = Quota::new(SourceKey::declare("ncit"), Rate::per_second(1), None, 1);
+
     /// Checked 2026-11-01: https://api-v3.monarchinitiative.org/docs . No published numeric limit found in service documentation/terms and provider-domain
     /// policy search; retain conservative local ceiling.
     MONARCH = Quota::new(SourceKey::declare("monarch"), Rate::per_second(1), None, 1);

@@ -1,0 +1,38 @@
+feature: drug-ncit
+story: A target is found by NCI's own link from the gene to its protein when the drugs hang on an isoform (CLDN18, claudin 18.2) or when the protein doesn't carry the gene's symbol (TLR9, Toll-Like Receptor 9). A target that NCI ties to no drug says that the Thesaurus was asked, never that there is none.
+live_check: Real NCI Thesaurus records of version 26.11e, recorded on 2026-12-29 and cut to a few of each kind.
+replay: drug/ncit-target-other-names
+steps:
+  - run: [--format, json, search, drug, --target, CLDN18]
+    expect:
+      /status: complete
+      /result/drugs/targets/*/name:
+        equals: [Claudin-18 Isoform A2]
+      /result/drugs/items/*/name:
+        equals: [Zolbetuximab]
+  - run: [--format, json, search, drug, --target, TLR9]
+    expect:
+      /status: complete
+      /result/drugs/targets/*/name:
+        equals: [Toll-Like Receptor 9]
+      /result/drugs/items/*/name:
+        equals: [Agatolimod Sodium, Lefitolimod]
+  - run: [--format, json, search, drug, --target, GLP1R]
+    expect:
+      /status: complete
+      /page/total: 0
+      /result/drugs/page: no drug with this target
+      /sources/1/source: ncit
+      /sources/1/notices/*/message:
+        includes: "The NCI Thesaurus was asked and ties no drug to GLP1R. That does not say that there is none: many are known only from their trials."
+      /next/0/args:
+        equals: [search, trial, --drugs, --intervention, GLP1R]
+  # A protein's accession is no name at NCI, so the reply leads to ChEMBL's drugs of that protein.
+  - run: [--format, json, search, drug, --target, P48067]
+    expect:
+      /status: complete
+      /page/total: 0
+      /sources/2/notices/*/message:
+        includes: "The NCI Thesaurus was asked and ties no drug to P48067. That does not say that there is none: many are known only from their trials."
+      /next/1/args:
+        equals: [get, protein, P48067, chembl]

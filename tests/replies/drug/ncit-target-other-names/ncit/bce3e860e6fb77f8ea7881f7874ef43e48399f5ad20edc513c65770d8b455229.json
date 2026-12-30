@@ -1,0 +1,152 @@
+{
+  "method": "GET",
+  "source": "ncit",
+  "url": "https://api-evsrest.nci.nih.gov/api/v1/concept/ncit?include=synonyms%2Cproperties%2Cchildren%2CinverseAssociations%2CinverseRoles&list=C150412",
+  "exchanges": [
+    {
+      "fetched": 1798619112,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 1729,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": [
+          {
+            "code": "C150412",
+            "name": "Claudin-18 Isoform A2",
+            "terminology": "ncit",
+            "version": "26.11e",
+            "conceptStatus": "DEFAULT",
+            "leaf": true,
+            "active": true,
+            "synonyms": [
+              {
+                "name": "Claudin-18 Isoform A2",
+                "termType": "DN",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "CTRP"
+              },
+              {
+                "name": "Claudin 18 Isoform 2",
+                "termType": "SY",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "NCI"
+              },
+              {
+                "name": "Claudin 18 Isoform A2",
+                "termType": "SY",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "NCI"
+              },
+              {
+                "name": "Claudin 18.2",
+                "termType": "SY",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "NCI"
+              },
+              {
+                "name": "Claudin-18 Isoform 2",
+                "termType": "SY",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "NCI"
+              },
+              {
+                "name": "Claudin-18 Isoform A2",
+                "termType": "PT",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "NCI"
+              },
+              {
+                "name": "Claudin-18.2",
+                "termType": "SY",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "NCI"
+              },
+              {
+                "name": "CLDN-18.2",
+                "termType": "SY",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "NCI"
+              },
+              {
+                "name": "CLDN18.2",
+                "termType": "SY",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "NCI"
+              },
+              {
+                "name": "Claudin-18 Isoform A2",
+                "type": "Display_Name",
+                "typeCode": "P107"
+              },
+              {
+                "name": "Claudin-18 Isoform A2",
+                "type": "Preferred_Name",
+                "typeCode": "P108"
+              }
+            ],
+            "properties": [
+              {
+                "code": "P322",
+                "type": "Contributing_Source",
+                "value": "CTRP"
+              },
+              {
+                "code": "P98",
+                "type": "DesignNote",
+                "value": "Claudin-18 isoform A2 is specifically expressed in normal differentiated epithelial cells of the gastric mucosa. (Clin Cancer Res 2008;14:7624-7634)"
+              },
+              {
+                "code": "P98",
+                "type": "DesignNote",
+                "value": "The transcript encoding claudin-18 isoform A2 utilizes the start codon in exon 1b (1.2)."
+              },
+              {
+                "type": "Logical_Definition",
+                "value": "true"
+              },
+              {
+                "code": "P208",
+                "type": "NCI_META_CUI",
+                "value": "CL552140"
+              },
+              {
+                "code": "P100",
+                "type": "OMIM_Number",
+                "value": "609210"
+              },
+              {
+                "code": "P106",
+                "type": "Semantic_Type",
+                "value": "Amino Acid, Peptide, or Protein"
+              },
+              {
+                "code": "P93",
+                "type": "Swiss_Prot",
+                "value": "P56856"
+              }
+            ],
+            "inverseAssociations": [
+              {
+                "code": "A7",
+                "type": "Has_Target",
+                "relatedCode": "C85475",
+                "relatedName": "Zolbetuximab"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

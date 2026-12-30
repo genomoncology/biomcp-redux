@@ -1,0 +1,132 @@
+{
+  "method": "GET",
+  "source": "ncit",
+  "url": "https://api-evsrest.nci.nih.gov/api/v1/concept/ncit/search?term=AKT&type=match&include=synonyms%2Cproperties%2Cchildren%2CinverseAssociations%2CinverseRoles&pageSize=1000",
+  "exchanges": [
+    {
+      "fetched": 1798619433,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 1725,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {
+          "total": 1,
+          "timeTaken": 1701,
+          "parameters": {
+            "term": "AKT",
+            "type": "match",
+            "include": "synonyms,properties,children,inverseAssociations,inverseRoles",
+            "fromRecord": 0,
+            "pageSize": 1000,
+            "terminology": [
+              "ncit"
+            ]
+          },
+          "concepts": [
+            {
+              "code": "C41625",
+              "name": "Protein Kinase B",
+              "terminology": "ncit",
+              "version": "26.11e",
+              "conceptStatus": "DEFAULT",
+              "leaf": true,
+              "active": true,
+              "synonyms": [
+                {
+                  "name": "Protein Kinase B",
+                  "termType": "DN",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "CTRP"
+                },
+                {
+                  "name": "Akt",
+                  "termType": "PT",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI-GLOSS",
+                  "code": "CDR0000653105"
+                },
+                {
+                  "name": "protein kinase B",
+                  "termType": "PT",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI-GLOSS",
+                  "code": "CDR0000653106"
+                },
+                {
+                  "name": "AKT",
+                  "termType": "SY",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "Protein Kinase B",
+                  "termType": "PT",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "Protein Kinase B",
+                  "type": "Display_Name",
+                  "typeCode": "P107"
+                },
+                {
+                  "name": "Protein Kinase B",
+                  "type": "Preferred_Name",
+                  "typeCode": "P108"
+                }
+              ],
+              "properties": [
+                {
+                  "code": "P322",
+                  "type": "Contributing_Source",
+                  "value": "CTRP"
+                },
+                {
+                  "code": "P366",
+                  "type": "Legacy Concept Name",
+                  "value": "Protein_Kinase_B"
+                },
+                {
+                  "code": "P106",
+                  "type": "Semantic_Type",
+                  "value": "Amino Acid, Peptide, or Protein"
+                },
+                {
+                  "code": "P106",
+                  "type": "Semantic_Type",
+                  "value": "Enzyme"
+                },
+                {
+                  "code": "P207",
+                  "type": "UMLS_CUI",
+                  "value": "C0164786"
+                }
+              ],
+              "inverseAssociations": [
+                {
+                  "code": "A7",
+                  "type": "Has_Target",
+                  "relatedCode": "C102564",
+                  "relatedName": "Capivasertib"
+                },
+                {
+                  "code": "A7",
+                  "type": "Has_Target",
+                  "relatedCode": "C112004",
+                  "relatedName": "Rupitasertib"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

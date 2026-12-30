@@ -1,0 +1,17 @@
+{
+  "method": "GET",
+  "source": "hgnc",
+  "url": "https://storage.googleapis.com/public-download-files/hgnc/tsv/tsv/hgnc_complete_set.txt",
+  "exchanges": [
+    {
+      "status": 200,
+      "content_type": "text/tab-separated-values",
+      "delay_ms": 0,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "text",
+        "value": "hgnc_id\tsymbol\tname\tlocus_group\tlocus_type\tstatus\tlocation\talias_symbol\talias_name\tprev_symbol\tprev_name\tgene_group\tgene_group_id\tdate_approved_reserved\tdate_symbol_changed\tdate_name_changed\tdate_modified\tentrez_id\tensembl_gene_id\tvega_id\tucsc_id\tena\trefseq_accession\tccds_id\tuniprot_ids\tpubmed_id\tmgd_id\trgd_id\tlsdb\tcosmic\tomim_id\tmirbase\thomeodb\tsnornabase\tbioparadigms_slc\torphanet\tpseudogene.org\thorde_id\tmerops\timgt\tiuphar\tkznf_gene_catalog\tmamit-trnadb\tcd\tlncrnadb\tenzyme_id\tintermediate_filament_db\trna_central_id\tlncipedia\tgtrnadb\tagr\tmane_select\tgencc\nHGNC:4324\tGLP1R\tglucagon like peptide 1 receptor\tprotein-coding gene\tgene with protein product\tApproved\t6p21.2\tGLP-1R\t\t\tglucagon-like peptide 1 receptor\tGlucagon receptor family\t269\t1993-03-11\t\t2015-11-18\t2023-01-20\t2740\tENSG00000112164\tOTTHUMG00000014638\tuc003ooj.5\t\tNM_002062\tCCDS4839\tP43220\t\tMGI:99571\tRGD:2703\t\t\t138032\t\t\t\t\t\t\t\t\t\tHGNC:4324\t\t\t\t\t\t\t\t\t\tHGNC:4324\t\"ENST00000373256.5|NM_002062.5\"\t\nHGNC:15633\tTLR9\ttoll like receptor 9\tprotein-coding gene\tgene with protein product\tApproved\t3p21.2\tCD289\t\t\ttoll-like receptor 9\t\"CD molecules|Toll like receptors|My-T-BRC complex\"\t\"471|948|1632\"\t2001-04-27\t\t2016-01-21\t2023-01-20\t54106\tENSG00000239732\tOTTHUMG00000158106\tuc003dda.2\tAF259262\tNM_017442\tCCDS2848\tQ9NR96\t11022119\tMGI:1932389\tRGD:631352\t\t\t605474\t\t\t\t\t\t\t\t\t\tHGNC:15633\t\t\tCD289\t\t\t\t\t\t\tHGNC:15633\t\"ENST00000360658.3|NM_017442.4\"\t\nHGNC:2039\tCLDN18\tclaudin 18\tprotein-coding gene\tgene with protein product\tApproved\t3q22.3\t\t\tSFTPJ\tsurfactant associated protein J\tClaudins\t488\t2000-01-31\t\t\t2023-01-20\t51208\tENSG00000066405\tOTTHUMG00000159762\tuc003erp.2\t\"AF221069|AY102073\"\tNM_001002026\t\"CCDS3095|CCDS33862\"\tP56856\t\tMGI:1929209\tRGD:1359696\t\t\t609210\t\t\t\t\t\t\t\t\t\tHGNC:2039\t\t\t\t\t\t\t\t\t\tHGNC:2039\t\"ENST00000183605.10|NM_016369.4\"\t\n"
+      }
+    }
+  ]
+}

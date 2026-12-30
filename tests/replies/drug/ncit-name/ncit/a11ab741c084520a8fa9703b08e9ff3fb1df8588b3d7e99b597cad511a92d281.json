@@ -1,0 +1,176 @@
+{
+  "method": "GET",
+  "source": "ncit",
+  "url": "https://api-evsrest.nci.nih.gov/api/v1/concept/ncit/search?term=ASP3082&type=match&include=synonyms%2Cproperties%2Cassociations&pageSize=50",
+  "exchanges": [
+    {
+      "fetched": 1798580194,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 1655,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {
+          "total": 1,
+          "timeTaken": 1564,
+          "parameters": {
+            "term": "ASP3082",
+            "type": "match",
+            "include": "synonyms,properties,associations",
+            "fromRecord": 0,
+            "pageSize": 50,
+            "terminology": [
+              "ncit"
+            ]
+          },
+          "concepts": [
+            {
+              "code": "C191205",
+              "name": "KRAS G12D Degrader ASP3082",
+              "terminology": "ncit",
+              "version": "26.11e",
+              "conceptStatus": "DEFAULT",
+              "leaf": true,
+              "active": true,
+              "synonyms": [
+                {
+                  "name": "KRAS G12D Degrader ASP3082",
+                  "termType": "DN",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "CTRP"
+                },
+                {
+                  "name": "ASP 3082",
+                  "termType": "CN",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "ASP-3082",
+                  "termType": "CN",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "ASP3082",
+                  "termType": "CN",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "KRAS G12D Degrader ASP3082",
+                  "termType": "PT",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "KRAS-G12D-targeting Protac ASP3082",
+                  "termType": "SY",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "Targeted Protein Degrader ASP3082",
+                  "termType": "SY",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "TPD ASP3082",
+                  "termType": "SY",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "KRAS G12D Degrader ASP3082",
+                  "type": "Display_Name",
+                  "typeCode": "P107"
+                },
+                {
+                  "name": "KRAS G12D Degrader ASP3082",
+                  "type": "Preferred_Name",
+                  "typeCode": "P108"
+                }
+              ],
+              "properties": [
+                {
+                  "code": "P322",
+                  "type": "Contributing_Source",
+                  "value": "CTRP"
+                },
+                {
+                  "code": "P322",
+                  "type": "Contributing_Source",
+                  "value": "GDC"
+                },
+                {
+                  "code": "P208",
+                  "type": "NCI_META_CUI",
+                  "value": "CL1904905"
+                },
+                {
+                  "code": "P106",
+                  "type": "Semantic_Type",
+                  "value": "Pharmacologic Substance"
+                }
+              ],
+              "associations": [
+                {
+                  "code": "A8",
+                  "type": "Concept_In_Subset",
+                  "relatedCode": "C116978",
+                  "relatedName": "CTRP Agent Terminology"
+                },
+                {
+                  "code": "A8",
+                  "type": "Concept_In_Subset",
+                  "relatedCode": "C116977",
+                  "relatedName": "CTRP Terminology"
+                },
+                {
+                  "code": "A8",
+                  "type": "Concept_In_Subset",
+                  "relatedCode": "C157711",
+                  "relatedName": "GDC Terminology"
+                },
+                {
+                  "code": "A8",
+                  "type": "Concept_In_Subset",
+                  "relatedCode": "C157712",
+                  "relatedName": "GDC Therapeutic Agent Terminology"
+                },
+                {
+                  "code": "A7",
+                  "type": "Has_Target",
+                  "relatedCode": "C98369",
+                  "relatedName": "KRAS NP_004976.2:p.G12D"
+                },
+                {
+                  "code": "A8",
+                  "type": "Concept_In_Subset",
+                  "relatedCode": "C176424",
+                  "relatedName": "NCI Drug Dictionary Terminology"
+                },
+                {
+                  "code": "A8",
+                  "type": "Concept_In_Subset",
+                  "relatedCode": "C128784",
+                  "relatedName": "NCIt Antineoplastic Agent Terminology"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

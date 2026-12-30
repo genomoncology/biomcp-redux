@@ -1,0 +1,18 @@
+{
+  "method": "GET",
+  "source": "ncit",
+  "url": "https://api-evsrest.nci.nih.gov/api/v1/concept/ncit?include=synonyms%2Cproperties%2Cchildren%2CinverseAssociations%2CinverseRoles&list=C150412",
+  "exchanges": [
+    {
+      "fetched": 1798619112,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 1729,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": []
+      }
+    }
+  ]
+}

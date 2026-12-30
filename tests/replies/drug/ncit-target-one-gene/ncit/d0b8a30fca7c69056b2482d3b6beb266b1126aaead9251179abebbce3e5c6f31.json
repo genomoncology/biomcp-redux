@@ -1,0 +1,622 @@
+{
+  "method": "GET",
+  "source": "ncit",
+  "url": "https://api-evsrest.nci.nih.gov/api/v1/concept/ncit/search?term=PDCD1&type=phrase&include=synonyms%2Cproperties%2Cchildren%2CinverseAssociations%2CinverseRoles&pageSize=1000",
+  "exchanges": [
+    {
+      "fetched": 1798619407,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 2588,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {
+          "total": 4,
+          "timeTaken": 2420,
+          "parameters": {
+            "term": "PDCD1",
+            "type": "phrase",
+            "include": "synonyms,properties,children,inverseAssociations,inverseRoles",
+            "fromRecord": 0,
+            "pageSize": 1000,
+            "terminology": [
+              "ncit"
+            ]
+          },
+          "concepts": [
+            {
+              "code": "C94695",
+              "name": "PDCD1 Gene",
+              "terminology": "ncit",
+              "version": "26.11e",
+              "conceptStatus": "DEFAULT",
+              "leaf": false,
+              "active": true,
+              "synonyms": [
+                {
+                  "name": "PDCD1 Gene",
+                  "termType": "DN",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "CTRP"
+                },
+                {
+                  "name": "PDCD1",
+                  "termType": "PT",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "HGNC",
+                  "code": "HGNC:8760"
+                },
+                {
+                  "name": "PD-1",
+                  "termType": "SY",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "PD1",
+                  "termType": "SY",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "PDCD1",
+                  "termType": "SY",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "PDCD1 Gene",
+                  "termType": "PT",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "Programmed Cell Death 1 Gene",
+                  "termType": "SY",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "PDCD1 Gene",
+                  "type": "Display_Name",
+                  "typeCode": "P107"
+                },
+                {
+                  "name": "PDCD1 Gene",
+                  "type": "Preferred_Name",
+                  "typeCode": "P108"
+                }
+              ],
+              "inverseRoles": [
+                {
+                  "code": "R54",
+                  "type": "Gene_Product_Encoded_By_Gene",
+                  "relatedCode": "C94697",
+                  "relatedName": "Programmed Cell Death Protein 1"
+                }
+              ]
+            },
+            {
+              "code": "C94697",
+              "name": "Programmed Cell Death Protein 1",
+              "terminology": "ncit",
+              "version": "26.11e",
+              "conceptStatus": "DEFAULT",
+              "leaf": true,
+              "active": true,
+              "synonyms": [
+                {
+                  "name": "Programmed Cell Death Protein 1",
+                  "termType": "DN",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "CTRP"
+                },
+                {
+                  "name": "Antigen CD279",
+                  "termType": "SY",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "CD279",
+                  "termType": "SY",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "CD279 Antigen",
+                  "termType": "SY",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "hPD-1",
+                  "termType": "SY",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "PD-1",
+                  "termType": "SY",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "PD1",
+                  "termType": "SY",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "PDCD1",
+                  "termType": "SY",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "Programmed Cell Death Protein 1",
+                  "termType": "PT",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "Protein PD-1",
+                  "termType": "SY",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "Programmed Cell Death Protein 1",
+                  "type": "Display_Name",
+                  "typeCode": "P107"
+                },
+                {
+                  "name": "Programmed Cell Death Protein 1",
+                  "type": "Preferred_Name",
+                  "typeCode": "P108"
+                }
+              ],
+              "properties": [
+                {
+                  "code": "P322",
+                  "type": "Contributing_Source",
+                  "value": "CTRP"
+                },
+                {
+                  "type": "Logical_Definition",
+                  "value": "true"
+                },
+                {
+                  "code": "P100",
+                  "type": "OMIM_Number",
+                  "value": "600244"
+                },
+                {
+                  "code": "P106",
+                  "type": "Semantic_Type",
+                  "value": "Amino Acid, Peptide, or Protein"
+                },
+                {
+                  "code": "P93",
+                  "type": "Swiss_Prot",
+                  "value": "Q15116"
+                },
+                {
+                  "code": "P207",
+                  "type": "UMLS_CUI",
+                  "value": "C0135710"
+                }
+              ],
+              "inverseAssociations": [
+                {
+                  "code": "A7",
+                  "type": "Has_Target",
+                  "relatedCode": "C121540",
+                  "relatedName": "Cemiplimab"
+                },
+                {
+                  "code": "A7",
+                  "type": "Has_Target",
+                  "relatedCode": "C126799",
+                  "relatedName": "Dostarlimab"
+                }
+              ]
+            },
+            {
+              "code": "C45438",
+              "name": "Programmed Cell Death 1 Ligand 2",
+              "terminology": "ncit",
+              "version": "26.11e",
+              "conceptStatus": "DEFAULT",
+              "leaf": true,
+              "active": true,
+              "synonyms": [
+                {
+                  "name": "Programmed Cell Death 1 Ligand 2",
+                  "termType": "DN",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "CTRP"
+                },
+                {
+                  "name": "B7 Dendritic Cell Molecule",
+                  "termType": "SY",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "B7-DC",
+                  "termType": "SY",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "B7DC",
+                  "termType": "SY",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "Butyrophilin B7-DC",
+                  "termType": "SY",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "CD273",
+                  "termType": "SY",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "CD273 Antigen",
+                  "termType": "SY",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "PD-1 Ligand 2",
+                  "termType": "SY",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "PD-1-Ligand 2",
+                  "termType": "SY",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "PD-L2",
+                  "termType": "SY",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "PD1 Ligand 2 Protein",
+                  "termType": "SY",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "PDCD1 Ligand 2",
+                  "termType": "SY",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "PDCD1 Ligand 2 Protein",
+                  "termType": "SY",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "PDCD1L2",
+                  "termType": "SY",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "PDCD1LG2",
+                  "termType": "SY",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "PDL2",
+                  "termType": "SY",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "Programmed Cell Death 1 Ligand 2",
+                  "termType": "PT",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "Programmed Death Ligand 2",
+                  "termType": "SY",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "Programmed Death Ligand 2 Protein",
+                  "termType": "SY",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "Programmed Cell Death 1 Ligand 2",
+                  "type": "Display_Name",
+                  "typeCode": "P107"
+                },
+                {
+                  "name": "Programmed Cell Death 1 Ligand 2",
+                  "type": "Preferred_Name",
+                  "typeCode": "P108"
+                }
+              ],
+              "properties": [
+                {
+                  "code": "P322",
+                  "type": "Contributing_Source",
+                  "value": "CTRP"
+                },
+                {
+                  "code": "P98",
+                  "type": "DesignNote",
+                  "value": "Widely expressed (highest in placenta, heart, pancreas, lung, and liver) by human PDCD1LG2 Gene, 273 aa 31-kDa Programmed Death Ligand 2 Protein is 70% identical to mouse Pdl2 protein and contains a signal sequence, IgV- and IgC-like domains, a transmembrane region, and a cytoplasmic region. Gamma-interferon stimulates PDCD1LG2 expression in monocytes. The IgV domain appears to bind to PDCD1, but not to CTLA4, CD28, or ICOS. Stimulation with anti-CD3 and Pdl2, or Pdl1, inhibits proliferation of mouse T cells and cytokine production. At low anti-CD3 concentrations, mouse Pdl2 preferentially co-stimulates CD4-positive (Th1) T-cell proliferation and Ifng production."
+                },
+                {
+                  "code": "P366",
+                  "type": "Legacy Concept Name",
+                  "value": "Programmed_Death_Ligand-2_Protein"
+                },
+                {
+                  "code": "P100",
+                  "type": "OMIM_Number",
+                  "value": "605723"
+                },
+                {
+                  "code": "P106",
+                  "type": "Semantic_Type",
+                  "value": "Amino Acid, Peptide, or Protein"
+                },
+                {
+                  "code": "P93",
+                  "type": "Swiss_Prot",
+                  "value": "Q9BQ51"
+                },
+                {
+                  "code": "P207",
+                  "type": "UMLS_CUI",
+                  "value": "C0965743"
+                }
+              ]
+            },
+            {
+              "code": "C126799",
+              "name": "Dostarlimab",
+              "terminology": "ncit",
+              "version": "26.11e",
+              "conceptStatus": "DEFAULT",
+              "leaf": true,
+              "active": true,
+              "synonyms": [
+                {
+                  "name": "Dostarlimab",
+                  "termType": "DN",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "CTRP"
+                },
+                {
+                  "name": "DOSTARLIMAB",
+                  "termType": "PT",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "FDA",
+                  "code": "P0GVQ9A4S5",
+                  "subSource": "UNII"
+                },
+                {
+                  "name": "Dostarlimab",
+                  "termType": "PT",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "HemOnc",
+                  "code": "34976"
+                },
+                {
+                  "name": "ANB011",
+                  "termType": "CN",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "Dostarlimab",
+                  "termType": "PT",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "Dostarlimab-gxly",
+                  "termType": "SY",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "Immunoglobulin G4, Anti-programmed Cell Death Protein 1 (PDCD1) (Humanized Clone ABT1 Gamma4-chain), Disulfide with Humanized Clone ABT1 Kappa-chain, Dimer",
+                  "termType": "SY",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "Jemperli",
+                  "termType": "BR",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "TSR 042",
+                  "termType": "CN",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "TSR-042",
+                  "termType": "CN",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "TSR042",
+                  "termType": "CN",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "Dostarlimab",
+                  "type": "Display_Name",
+                  "typeCode": "P107"
+                },
+                {
+                  "name": "Dostarlimab",
+                  "type": "Preferred_Name",
+                  "typeCode": "P108"
+                }
+              ],
+              "properties": [
+                {
+                  "code": "P302",
+                  "type": "Accepted_Therapeutic_Use_For",
+                  "value": "adult patients with mismatch repair deficient (dMMR) recurrent or advanced endometrial cancer"
+                },
+                {
+                  "code": "P210",
+                  "type": "CAS_Registry",
+                  "value": "2022215-59-2"
+                },
+                {
+                  "code": "P322",
+                  "type": "Contributing_Source",
+                  "value": "CTRP"
+                },
+                {
+                  "code": "P322",
+                  "type": "Contributing_Source",
+                  "value": "FDA"
+                },
+                {
+                  "code": "P322",
+                  "type": "Contributing_Source",
+                  "value": "GDC"
+                },
+                {
+                  "code": "P322",
+                  "type": "Contributing_Source",
+                  "value": "HemOnc"
+                },
+                {
+                  "code": "P319",
+                  "type": "FDA_UNII_Code",
+                  "value": "P0GVQ9A4S5"
+                },
+                {
+                  "code": "P375",
+                  "type": "Maps_To",
+                  "value": "Anti-PD-1 Monoclonal Antibody TSR-042"
+                },
+                {
+                  "code": "P375",
+                  "type": "Maps_To",
+                  "value": "Dostarlimab"
+                },
+                {
+                  "code": "P399",
+                  "type": "NCI_Drug_Dictionary_ID",
+                  "value": "780223"
+                },
+                {
+                  "code": "P208",
+                  "type": "NCI_META_CUI",
+                  "value": "CL1676862"
+                },
+                {
+                  "code": "P330",
+                  "type": "PDQ_Closed_Trial_Search_ID",
+                  "value": "780223"
+                },
+                {
+                  "code": "P329",
+                  "type": "PDQ_Open_Trial_Search_ID",
+                  "value": "780223"
+                },
+                {
+                  "code": "P106",
+                  "type": "Semantic_Type",
+                  "value": "Amino Acid, Peptide, or Protein"
+                },
+                {
+                  "code": "P106",
+                  "type": "Semantic_Type",
+                  "value": "Immunologic Factor"
+                },
+                {
+                  "code": "P106",
+                  "type": "Semantic_Type",
+                  "value": "Pharmacologic Substance"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

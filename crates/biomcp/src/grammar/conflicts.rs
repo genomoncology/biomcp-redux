@@ -15,12 +15,19 @@ const NOT_WITH_DRUGS: &[&str] = &[
     "limit",
 ];
 
+/// What the drugs of a target don't take beside it.
+const NOT_WITH_TARGET: &[&str] = &["source", "query", "exact_term", "offset", "limit"];
+
 /// A page size typed for a drug list, even one that equals the default and so leaves no trace in
 /// the request itself.
 pub(super) fn drug_page_size(entity: &str, value: &Value) -> Option<QueryInvalid> {
     let fields = value.as_object()?;
-    (entity == "trial" && present(fields, "drugs") && present(fields, "limit"))
-        .then(|| QueryInvalid::new(&["limit", "drugs"]))
+    let list = match entity {
+        "trial" => "drugs",
+        "drug" => "target",
+        _ => return None,
+    };
+    (present(fields, list) && present(fields, "limit")).then(|| QueryInvalid::new(&["limit", list]))
 }
 
 pub(super) fn invalid(
@@ -97,6 +104,13 @@ fn next(
             if (cause.arguments().last()).is_some_and(|name| name.as_ref() == "drugs") =>
         {
             remove(&mut fields, NOT_WITH_DRUGS);
+            ErrorMessage::ArgumentCombination
+        }
+        ("search", "drug")
+            if (cause.arguments().last()).is_some_and(|name| name.as_ref() == "target")
+                && present(&fields, "target") =>
+        {
+            remove(&mut fields, NOT_WITH_TARGET);
             ErrorMessage::ArgumentCombination
         }
         _ => return None,

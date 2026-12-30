@@ -1,0 +1,819 @@
+{
+  "method": "GET",
+  "source": "ncit",
+  "url": "https://api-evsrest.nci.nih.gov/api/v1/concept/ncit/search?term=MET&type=phrase&include=synonyms%2Cproperties%2Cchildren%2CinverseAssociations%2CinverseRoles&pageSize=1000",
+  "exchanges": [
+    {
+      "fetched": 1798619072,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 3186,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {
+          "total": 6,
+          "timeTaken": 2953,
+          "parameters": {
+            "term": "MET",
+            "type": "phrase",
+            "include": "synonyms,properties,children,inverseAssociations,inverseRoles",
+            "fromRecord": 0,
+            "pageSize": 1000,
+            "terminology": [
+              "ncit"
+            ]
+          },
+          "concepts": [
+            {
+              "code": "C18325",
+              "name": "MET Gene",
+              "terminology": "ncit",
+              "version": "26.11e",
+              "conceptStatus": "DEFAULT",
+              "leaf": false,
+              "active": true,
+              "synonyms": [
+                {
+                  "name": "MET Gene",
+                  "termType": "SY",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "caDSR"
+                },
+                {
+                  "name": "MET",
+                  "termType": "PT",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "CCPS"
+                },
+                {
+                  "name": "MET Gene",
+                  "termType": "DN",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "CTRP"
+                },
+                {
+                  "name": "MET",
+                  "termType": "PT",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "GDC"
+                },
+                {
+                  "name": "MET",
+                  "termType": "PT",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "HGNC",
+                  "code": "HGNC:7029"
+                },
+                {
+                  "name": "MET",
+                  "termType": "SY",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "MET Gene",
+                  "termType": "PT",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "MET Proto-Oncogene, Receptor Tyrosine Kinase Gene",
+                  "termType": "SY",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "MET Gene",
+                  "type": "Display_Name",
+                  "typeCode": "P107"
+                },
+                {
+                  "name": "MET Gene",
+                  "type": "Preferred_Name",
+                  "typeCode": "P108"
+                }
+              ],
+              "inverseRoles": [
+                {
+                  "code": "R54",
+                  "type": "Gene_Product_Encoded_By_Gene",
+                  "relatedCode": "C18186",
+                  "relatedName": "Hepatocyte Growth Factor Receptor"
+                }
+              ]
+            },
+            {
+              "code": "C18186",
+              "name": "Hepatocyte Growth Factor Receptor",
+              "terminology": "ncit",
+              "version": "26.11e",
+              "conceptStatus": "DEFAULT",
+              "leaf": true,
+              "active": true,
+              "synonyms": [
+                {
+                  "name": "Hepatocyte Growth Factor Receptor",
+                  "termType": "DN",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "CTRP"
+                },
+                {
+                  "name": "C-MET",
+                  "termType": "SY",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "EC 2.7.10.1",
+                  "termType": "SY",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "Hepatocyte Growth Factor Receptor",
+                  "termType": "PT",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "HGF Receptor",
+                  "termType": "SY",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "HGF-SF Receptor",
+                  "termType": "SY",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "HGF/SF Receptor",
+                  "termType": "SY",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "HGFR",
+                  "termType": "SY",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "MET",
+                  "termType": "SY",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "MET Gene Product",
+                  "termType": "SY",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "Proto-Oncogene c-Met",
+                  "termType": "SY",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "Scatter Factor Receptor",
+                  "termType": "SY",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "SF Receptor",
+                  "termType": "SY",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "Tyrosine-Protein Kinase Met",
+                  "termType": "SY",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "Hepatocyte Growth Factor Receptor",
+                  "type": "Display_Name",
+                  "typeCode": "P107"
+                },
+                {
+                  "name": "Hepatocyte Growth Factor Receptor",
+                  "type": "Preferred_Name",
+                  "typeCode": "P108"
+                }
+              ],
+              "properties": [
+                {
+                  "code": "P322",
+                  "type": "Contributing_Source",
+                  "value": "CTRP"
+                },
+                {
+                  "code": "P98",
+                  "type": "DesignNote",
+                  "value": "In the fully processed c-MET product, the alpha subunit is extracellular, and the beta subunit has extracellular, transmembrane, and tyrosine kinase domains, as well as sites of tyrosine phosphorylation.  The beta subunit of the c-MET proto-oncogene product is the cell surface receptor for hepatocyte growth factor.  c-MET is related to the insulin receptor and ABL oncogene.  (OMIM)"
+                },
+                {
+                  "code": "P366",
+                  "type": "Legacy Concept Name",
+                  "value": "Hepatocyte_Growth_Factor_Receptor"
+                },
+                {
+                  "type": "Logical_Definition",
+                  "value": "true"
+                },
+                {
+                  "code": "P100",
+                  "type": "OMIM_Number",
+                  "value": "164860"
+                },
+                {
+                  "code": "P106",
+                  "type": "Semantic_Type",
+                  "value": "Amino Acid, Peptide, or Protein"
+                },
+                {
+                  "code": "P106",
+                  "type": "Semantic_Type",
+                  "value": "Enzyme"
+                },
+                {
+                  "code": "P106",
+                  "type": "Semantic_Type",
+                  "value": "Receptor"
+                },
+                {
+                  "code": "P93",
+                  "type": "Swiss_Prot",
+                  "value": "P08581"
+                },
+                {
+                  "code": "P207",
+                  "type": "UMLS_CUI",
+                  "value": "C1456828"
+                }
+              ],
+              "inverseAssociations": [
+                {
+                  "code": "A7",
+                  "type": "Has_Target",
+                  "relatedCode": "C90564",
+                  "relatedName": "Capmatinib"
+                },
+                {
+                  "code": "A7",
+                  "type": "Has_Target",
+                  "relatedCode": "C88314",
+                  "relatedName": "Tepotinib"
+                }
+              ]
+            },
+            {
+              "code": "C29600",
+              "name": "Methionine",
+              "terminology": "ncit",
+              "version": "26.11e",
+              "conceptStatus": "DEFAULT",
+              "leaf": true,
+              "active": true,
+              "synonyms": [
+                {
+                  "name": "(S)-2-Amino-4-(methyl-sulfanyl)butanoic acid",
+                  "termType": "SY",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "CRCH"
+                },
+                {
+                  "name": "Met",
+                  "termType": "SY",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "CRCH"
+                },
+                {
+                  "name": "Methionine",
+                  "termType": "PT",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "CRCH"
+                },
+                {
+                  "name": "Methionine",
+                  "termType": "DN",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "CTRP"
+                },
+                {
+                  "name": "L-Methionine",
+                  "termType": "PT",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "DCP",
+                  "code": "01553"
+                },
+                {
+                  "name": "Methionine",
+                  "termType": "PT",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "DIPG/DMG"
+                },
+                {
+                  "name": "METHIONINE",
+                  "termType": "PT",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "FDA",
+                  "code": "AE28F7PNPL",
+                  "subSource": "UNII"
+                },
+                {
+                  "name": "L-Methionine",
+                  "termType": "SY",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "Methionine",
+                  "termType": "PT",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "Methionine",
+                  "type": "Display_Name",
+                  "typeCode": "P107"
+                },
+                {
+                  "name": "Methionine",
+                  "type": "Preferred_Name",
+                  "typeCode": "P108"
+                }
+              ],
+              "properties": [
+                {
+                  "code": "P210",
+                  "type": "CAS_Registry",
+                  "value": "63-68-3"
+                },
+                {
+                  "code": "P368",
+                  "type": "CHEBI_ID",
+                  "value": "CHEBI:16643"
+                },
+                {
+                  "code": "P350",
+                  "type": "Chemical_Formula",
+                  "value": "C5H11NO2S"
+                },
+                {
+                  "code": "P322",
+                  "type": "Contributing_Source",
+                  "value": "CRCH"
+                },
+                {
+                  "code": "P322",
+                  "type": "Contributing_Source",
+                  "value": "CTRP"
+                },
+                {
+                  "code": "P322",
+                  "type": "Contributing_Source",
+                  "value": "DIPG/DMG"
+                },
+                {
+                  "code": "P322",
+                  "type": "Contributing_Source",
+                  "value": "FDA"
+                },
+                {
+                  "code": "P356",
+                  "type": "Essential_Amino_Acid",
+                  "value": "Y"
+                },
+                {
+                  "code": "P319",
+                  "type": "FDA_UNII_Code",
+                  "value": "AE28F7PNPL"
+                },
+                {
+                  "code": "P353",
+                  "type": "INFOODS",
+                  "value": "MET_G"
+                },
+                {
+                  "code": "P366",
+                  "type": "Legacy Concept Name",
+                  "value": "Methionine"
+                },
+                {
+                  "code": "P360",
+                  "type": "Macronutrient",
+                  "value": "Y"
+                },
+                {
+                  "code": "P175",
+                  "type": "NSC Number",
+                  "value": "22946"
+                },
+                {
+                  "code": "P358",
+                  "type": "Nutrient",
+                  "value": "Y"
+                },
+                {
+                  "code": "P106",
+                  "type": "Semantic_Type",
+                  "value": "Amino Acid, Peptide, or Protein"
+                },
+                {
+                  "code": "P207",
+                  "type": "UMLS_CUI",
+                  "value": "C0025646"
+                },
+                {
+                  "code": "P355",
+                  "type": "Unit",
+                  "value": "g"
+                },
+                {
+                  "code": "P354",
+                  "type": "USDA_ID",
+                  "value": "506"
+                }
+              ]
+            },
+            {
+              "code": "C89729",
+              "name": "Metabolic Equivalent of Task",
+              "terminology": "ncit",
+              "version": "26.11e",
+              "conceptStatus": "DEFAULT",
+              "leaf": true,
+              "active": true,
+              "synonyms": [
+                {
+                  "name": "MET",
+                  "termType": "AB",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "Metabolic Equivalent of Task",
+                  "termType": "PT",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "Metabolic Equivalent of Task (MET)",
+                  "termType": "SY",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "Metabolic Equivalent of Task",
+                  "type": "Preferred_Name",
+                  "typeCode": "P108"
+                }
+              ],
+              "properties": [
+                {
+                  "code": "P106",
+                  "type": "Semantic_Type",
+                  "value": "Quantitative Concept"
+                },
+                {
+                  "code": "P207",
+                  "type": "UMLS_CUI",
+                  "value": "C2983100"
+                }
+              ]
+            },
+            {
+              "code": "C143099",
+              "name": "c-Met Inhibitor",
+              "terminology": "ncit",
+              "version": "26.11e",
+              "conceptStatus": "DEFAULT",
+              "leaf": false,
+              "active": true,
+              "synonyms": [
+                {
+                  "name": "c-Met Inhibitor",
+                  "termType": "SY",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "caDSR"
+                },
+                {
+                  "name": "c-Met Inhibitor",
+                  "termType": "DN",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "CTRP"
+                },
+                {
+                  "name": "c-Met Inhibitor",
+                  "termType": "PT",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "Hepatocyte Growth Factor Receptor Inhibitor",
+                  "termType": "SY",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "HGFR Inhibitor",
+                  "termType": "SY",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "MET Inhibitor",
+                  "termType": "SY",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "c-Met Inhibitor",
+                  "type": "Display_Name",
+                  "typeCode": "P107"
+                },
+                {
+                  "name": "c-Met Inhibitor",
+                  "type": "Preferred_Name",
+                  "typeCode": "P108"
+                }
+              ],
+              "properties": [
+                {
+                  "code": "P322",
+                  "type": "Contributing_Source",
+                  "value": "CTRP"
+                },
+                {
+                  "code": "P208",
+                  "type": "NCI_META_CUI",
+                  "value": "CL541540"
+                },
+                {
+                  "code": "P106",
+                  "type": "Semantic_Type",
+                  "value": "Chemical Viewed Functionally"
+                }
+              ],
+              "children": [
+                {
+                  "code": "C90564",
+                  "name": "Capmatinib",
+                  "leaf": true
+                },
+                {
+                  "code": "C104732",
+                  "name": "Savolitinib",
+                  "leaf": true
+                },
+                {
+                  "code": "C88314",
+                  "name": "Tepotinib",
+                  "leaf": true
+                }
+              ]
+            },
+            {
+              "code": "C88314",
+              "name": "Tepotinib",
+              "terminology": "ncit",
+              "version": "26.11e",
+              "conceptStatus": "DEFAULT",
+              "leaf": true,
+              "active": true,
+              "synonyms": [
+                {
+                  "name": "Tepotinib",
+                  "termType": "DN",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "CTRP"
+                },
+                {
+                  "name": "TEPOTINIB",
+                  "termType": "PT",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "FDA",
+                  "code": "1IJV77EI07",
+                  "subSource": "UNII"
+                },
+                {
+                  "name": "Tepotinib",
+                  "termType": "PT",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "HemOnc",
+                  "code": "19782"
+                },
+                {
+                  "name": "Benzonitrile, 3-(1,6-Dihydro-1-((3-(5-((1-methyl-4-piperidinyl)methoxy)-2-pyrimidinyl)phenyl)methyl)-6-oxo-3-pyridazinyl)-",
+                  "termType": "SN",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "c-Met Inhibitor MSC2156119J",
+                  "termType": "SY",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "EMD 1214063",
+                  "termType": "CN",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "EMD-1214063",
+                  "termType": "CN",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "EMD1214063",
+                  "termType": "CN",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "MSC 2156119",
+                  "termType": "CN",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "MSC 2156119J",
+                  "termType": "CN",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "MSC-2156119",
+                  "termType": "CN",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "MSC-2156119J",
+                  "termType": "CN",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "MSC2156119",
+                  "termType": "CN",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "MSC2156119J",
+                  "termType": "CN",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "Tepotinib",
+                  "termType": "PT",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "Tepotinib",
+                  "type": "Display_Name",
+                  "typeCode": "P107"
+                },
+                {
+                  "name": "Tepotinib",
+                  "type": "Preferred_Name",
+                  "typeCode": "P108"
+                }
+              ],
+              "properties": [
+                {
+                  "code": "P210",
+                  "type": "CAS_Registry",
+                  "value": "1100598-32-0"
+                },
+                {
+                  "code": "P322",
+                  "type": "Contributing_Source",
+                  "value": "CTRP"
+                },
+                {
+                  "code": "P322",
+                  "type": "Contributing_Source",
+                  "value": "FDA"
+                },
+                {
+                  "code": "P322",
+                  "type": "Contributing_Source",
+                  "value": "GDC"
+                },
+                {
+                  "code": "P322",
+                  "type": "Contributing_Source",
+                  "value": "HemOnc"
+                },
+                {
+                  "code": "P319",
+                  "type": "FDA_UNII_Code",
+                  "value": "1IJV77EI07"
+                },
+                {
+                  "code": "P375",
+                  "type": "Maps_To",
+                  "value": "c-Met Inhibitor MSC2156119J"
+                },
+                {
+                  "code": "P375",
+                  "type": "Maps_To",
+                  "value": "Tepotinib"
+                },
+                {
+                  "code": "P399",
+                  "type": "NCI_Drug_Dictionary_ID",
+                  "value": "749525"
+                },
+                {
+                  "code": "P106",
+                  "type": "Semantic_Type",
+                  "value": "Organic Chemical"
+                },
+                {
+                  "code": "P106",
+                  "type": "Semantic_Type",
+                  "value": "Pharmacologic Substance"
+                },
+                {
+                  "code": "P207",
+                  "type": "UMLS_CUI",
+                  "value": "C3658472"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -38,6 +38,13 @@ pub(crate) const ROUTES: &[Route] = &[
     },
     Route {
         entity: "drug",
+        source: "ncit",
+        cli: "search drug --target KRAS",
+        typed: "Search target=KRAS.",
+        note: "Every drug that the NCI Thesaurus ties to the target, with code names. Follow next.",
+    },
+    Route {
+        entity: "drug",
         source: "purple-book",
         cli: "search drug Enbrel --source purple-book --presentations --limit 3",
         typed: r#"Search Enbrel: source=purple-book, presentations=true, limit=3."#,

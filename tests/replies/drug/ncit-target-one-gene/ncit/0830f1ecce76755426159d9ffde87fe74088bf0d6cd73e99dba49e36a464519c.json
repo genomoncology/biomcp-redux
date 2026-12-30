@@ -1,0 +1,102 @@
+{
+  "method": "GET",
+  "source": "ncit",
+  "url": "https://api-evsrest.nci.nih.gov/api/v1/concept/ncit?include=synonyms%2Cproperties%2Cassociations%2Cparents&list=C175073",
+  "exchanges": [
+    {
+      "fetched": 1798619413,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 1368,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": [
+          {
+            "code": "C175073",
+            "name": "Gilvetmab",
+            "terminology": "ncit",
+            "version": "26.11e",
+            "conceptStatus": "DEFAULT",
+            "leaf": true,
+            "active": true,
+            "synonyms": [
+              {
+                "name": "GILVETMAB",
+                "termType": "PT",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "FDA",
+                "code": "949NG8376D",
+                "subSource": "UNII"
+              },
+              {
+                "name": "Gilvetmab",
+                "termType": "PT",
+                "type": "FULL_SYN",
+                "typeCode": "P90",
+                "source": "NCI"
+              },
+              {
+                "name": "Gilvetmab",
+                "type": "Preferred_Name",
+                "typeCode": "P108"
+              }
+            ],
+            "properties": [
+              {
+                "code": "P210",
+                "type": "CAS_Registry",
+                "value": "1808081-43-7"
+              },
+              {
+                "code": "P322",
+                "type": "Contributing_Source",
+                "value": "FDA"
+              },
+              {
+                "code": "P319",
+                "type": "FDA_UNII_Code",
+                "value": "949NG8376D"
+              },
+              {
+                "code": "P208",
+                "type": "NCI_META_CUI",
+                "value": "CL1412345"
+              },
+              {
+                "code": "P106",
+                "type": "Semantic_Type",
+                "value": "Amino Acid, Peptide, or Protein"
+              },
+              {
+                "code": "P106",
+                "type": "Semantic_Type",
+                "value": "Immunologic Factor"
+              },
+              {
+                "code": "P106",
+                "type": "Semantic_Type",
+                "value": "Pharmacologic Substance"
+              }
+            ],
+            "parents": [
+              {
+                "code": "C128037",
+                "name": "Anti-PD1 Monoclonal Antibody"
+              }
+            ],
+            "associations": [
+              {
+                "code": "A8",
+                "type": "Concept_In_Subset",
+                "relatedCode": "C63923",
+                "relatedName": "FDA Established Names and Unique Ingredient Identifier Codes Terminology"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

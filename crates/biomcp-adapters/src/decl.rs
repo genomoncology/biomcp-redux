@@ -129,7 +129,7 @@ source_registry! {
     Source::Seer => &crate::seer::decl::DECL,
     Source::Mondo => &crate::ols::decl::MONDO,
     Source::Doid => &crate::ols::decl::DOID,
-    Source::Ncit => &crate::ols::decl::NCIT,
+    Source::Ncit => &crate::ncit::decl::DECL,
     Source::Hpo => &crate::hpo::decl::DECL,
     Source::Orphanet => &crate::mydisease::decl::ORPHANET,
     Source::Omim => &crate::mydisease::decl::OMIM,

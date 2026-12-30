@@ -36,6 +36,8 @@ pub enum UsageError {
     TrialContinuationRejected,
     /// A retained registry continuation cannot establish its position and selectors.
     TrialContinuationUnavailable,
+    /// A page token of a drug list that has changed since.
+    DrugListChanged,
     /// A numeric body selector exceeds the available outline.
     ArticlePartRange {
         /// Checked article identity for outline discovery.

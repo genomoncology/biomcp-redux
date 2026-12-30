@@ -1,0 +1,67 @@
+feature: drug-ncit
+story: A target is one thing under all its names. TROP2, TROP-2 and TACSTD2 give the same drugs, class rows included, and so do HER2 and ERBB2. The ligand PD-1 Ligand 2 stays apart from PD-1, and AKT, a target of its own at NCI, is not narrowed to the gene AKT1.
+live_check: Real NCI Thesaurus records of version 26.11e and HGNC rows, recorded on 2026-12-30 and cut to a few of each kind.
+replay: drug/ncit-target-one-gene
+steps:
+  - run: [--format, json, search, drug, --target, TACSTD2]
+    expect:
+      /status: complete
+      /result/drugs/items/*/name:
+        equals: [Anti-TROP-2 Antibody-drug Conjugate PF-06664178, Sacituzumab Govitecan, Anti-TROP2 Antibody-drug Conjugate BAT8003]
+      /result/drugs/items/2/class:
+        equals: [Anti-TROP2 Antibody-drug Conjugate]
+  - run: [--format, json, search, drug, --target, TROP2]
+    expect:
+      /status: complete
+      /result/drugs/items/*/name:
+        equals: [Anti-TROP-2 Antibody-drug Conjugate PF-06664178, Sacituzumab Govitecan, Anti-TROP2 Antibody-drug Conjugate BAT8003]
+      /result/drugs/items/2/class:
+        equals: [Anti-TROP2 Antibody-drug Conjugate]
+      /sources/0/source: hgnc
+      /sources/0/notices/0/message: "TROP2 is an HGNC alias of TACSTD2; this answer is for TACSTD2."
+  - run: [--format, json, search, drug, --target, TROP-2]
+    expect:
+      /status: complete
+      /result/drugs/items/*/name:
+        equals: [Anti-TROP-2 Antibody-drug Conjugate PF-06664178, Sacituzumab Govitecan, Anti-TROP2 Antibody-drug Conjugate BAT8003]
+      /result/drugs/items/2/class:
+        equals: [Anti-TROP2 Antibody-drug Conjugate]
+      /sources/0/source: hgnc
+      /sources/0/notices/0/message: "HGNC does not list TROP-2; spelled TROP2, it names TACSTD2, so this answer is for TACSTD2."
+  - run: [--format, json, search, drug, --target, ERBB2]
+    expect:
+      /status: complete
+      /result/drugs/items/*/name:
+        equals: [Pyrotinib, Trastuzumab, Runimotamab]
+      /result/drugs/items/2/class:
+        equals: [Anti-HER2 Monoclonal Antibody]
+  - run: [--format, json, search, drug, --target, HER2]
+    expect:
+      /status: complete
+      /result/drugs/items/*/name:
+        equals: [Pyrotinib, Trastuzumab, Runimotamab]
+      /result/drugs/items/2/class:
+        equals: [Anti-HER2 Monoclonal Antibody]
+  - run: [--format, json, search, drug, --target, PD-1]
+    expect:
+      /status: complete
+      /result/drugs/targets/*/name:
+        equals: [Programmed Cell Death Protein 1]
+      /result/drugs/items/*/name:
+        equals: [Cemiplimab, Dostarlimab, Gilvetmab]
+  - run: [--format, json, search, drug, --target, PD-1 Ligand 2]
+    expect:
+      /status: complete
+      /result/drugs/targets/*/name:
+        equals: [Programmed Cell Death 1 Ligand 2]
+      /result/drugs/items/*/name:
+        equals: [B7-DC Crosslinking Antibody rHIgM12B7, Cenopodlin]
+  - run: [--format, json, search, drug, --target, AKT]
+    expect:
+      /status: complete
+      /result/drugs/targets/*/name:
+        equals: [Protein Kinase B]
+      /result/drugs/items/*/name:
+        equals: [Capivasertib, Rupitasertib]
+      /sources/0/source: hgnc
+      /sources/0/notices/0/message: "NCI has AKT as a target of its own, so this answer is for AKT and not for the gene AKT1 alone."

@@ -10,7 +10,7 @@ reader: A BioMCP user or agent checking one command
 sidebar:
   label: search adverse-event
 kind: reference
-verified: 2026-12-21
+verified: 2026-12-30
 ---
 
 Search drug, device and vaccine adverse events. Sources: faers, maude, vaers.
@@ -35,7 +35,7 @@ biomcp search adverse-event [OPTIONS] [text] [section]
 | `--exact-term` | boolean | no |  |  | Search typed drug names only.<br />FAERS searches other names by default. This keeps the typed names, as MAUDE and VAERS always do. Value form: boolean; example: --exact-term. |
 | `--limit` | integer | no | min 1, max 100 |  | Report headers, reaction terms or VAERS rows; default five. Value form: integer; example: --limit 1. |
 | `--manufacturer` | string | no |  |  | MAUDE manufacturer.<br />MAUDE manufacturer phrase on device.manufacturer_d_name. A report may list several devices; filters may match different devices. Value form: string; example: --manufacturer 'Synthetic maker'. |
-| `--name-snapshot` | string | no |  |  | FAERS name snapshot.<br />Keep the returned FAERS name resolution and filters. Value form: string; example: --name-snapshot &lt;name-snapshot&gt; (syntax; replace the placeholder with your retained value). |
+| `--name-snapshot` | string | no |  |  | FAERS name snapshot.<br />Keep the returned FAERS name resolution and filters. Value form: string; example: --name-snapshot &lt;token from next&gt;. |
 | `--offset` | integer | no | min 0 |  | Report row offset; counts need zero. VAERS needs its snapshot. Value form: integer; example: --offset 0. |
 | `--problem` | string | no |  |  | MAUDE product problem.<br />MAUDE phrase on source product_problems. Value form: string; example: --problem 'Synthetic problem'. |
 | `--product-code` | array | no |  |  | MAUDE product codes; OR.<br />MAUDE exact source device.device_report_product_code; repeated codes join with OR. Value form: repeatable values (repeat the flag); example: --product-code ABC. |

@@ -1,0 +1,225 @@
+{
+  "method": "GET",
+  "source": "ncit",
+  "url": "https://api-evsrest.nci.nih.gov/api/v1/concept/ncit/search?term=zoldonrasib&type=match&include=synonyms%2Cproperties%2Cassociations&pageSize=50",
+  "exchanges": [
+    {
+      "fetched": 1798580184,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 2201,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {
+          "total": 1,
+          "timeTaken": 2059,
+          "parameters": {
+            "term": "zoldonrasib",
+            "type": "match",
+            "include": "synonyms,properties,associations",
+            "fromRecord": 0,
+            "pageSize": 50,
+            "terminology": [
+              "ncit"
+            ]
+          },
+          "concepts": [
+            {
+              "code": "C201828",
+              "name": "Zoldonrasib",
+              "terminology": "ncit",
+              "version": "26.11e",
+              "conceptStatus": "DEFAULT",
+              "leaf": true,
+              "active": true,
+              "synonyms": [
+                {
+                  "name": "Zoldonrasib",
+                  "termType": "DN",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "CTRP"
+                },
+                {
+                  "name": "ZOLDONRASIB",
+                  "termType": "PT",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "FDA",
+                  "code": "XJ52BWK3XE",
+                  "subSource": "UNII"
+                },
+                {
+                  "name": "KRAS G12D Inhibitor RMC-9805",
+                  "termType": "SY",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "KRASG12D(ON) Inhibitor RMC-9805",
+                  "termType": "SY",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "RM 036",
+                  "termType": "CN",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "RM-036",
+                  "termType": "CN",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "RM036",
+                  "termType": "CN",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "RMC 9805",
+                  "termType": "CN",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "RMC-9805",
+                  "termType": "CN",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "RMC9805",
+                  "termType": "CN",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "Zoldonrasib",
+                  "termType": "PT",
+                  "type": "FULL_SYN",
+                  "typeCode": "P90",
+                  "source": "NCI"
+                },
+                {
+                  "name": "Zoldonrasib",
+                  "type": "Display_Name",
+                  "typeCode": "P107"
+                },
+                {
+                  "name": "Zoldonrasib",
+                  "type": "Preferred_Name",
+                  "typeCode": "P108"
+                }
+              ],
+              "properties": [
+                {
+                  "code": "P210",
+                  "type": "CAS_Registry",
+                  "value": "3034802-05-3"
+                },
+                {
+                  "code": "P322",
+                  "type": "Contributing_Source",
+                  "value": "CTRP"
+                },
+                {
+                  "code": "P322",
+                  "type": "Contributing_Source",
+                  "value": "FDA"
+                },
+                {
+                  "code": "P322",
+                  "type": "Contributing_Source",
+                  "value": "GDC"
+                },
+                {
+                  "code": "P319",
+                  "type": "FDA_UNII_Code",
+                  "value": "XJ52BWK3XE"
+                },
+                {
+                  "code": "P399",
+                  "type": "NCI_Drug_Dictionary_ID",
+                  "value": "813834"
+                },
+                {
+                  "code": "P208",
+                  "type": "NCI_META_CUI",
+                  "value": "CL1920701"
+                },
+                {
+                  "code": "P106",
+                  "type": "Semantic_Type",
+                  "value": "Pharmacologic Substance"
+                }
+              ],
+              "associations": [
+                {
+                  "code": "A8",
+                  "type": "Concept_In_Subset",
+                  "relatedCode": "C116978",
+                  "relatedName": "CTRP Agent Terminology"
+                },
+                {
+                  "code": "A8",
+                  "type": "Concept_In_Subset",
+                  "relatedCode": "C116977",
+                  "relatedName": "CTRP Terminology"
+                },
+                {
+                  "code": "A8",
+                  "type": "Concept_In_Subset",
+                  "relatedCode": "C63923",
+                  "relatedName": "FDA Established Names and Unique Ingredient Identifier Codes Terminology"
+                },
+                {
+                  "code": "A8",
+                  "type": "Concept_In_Subset",
+                  "relatedCode": "C157711",
+                  "relatedName": "GDC Terminology"
+                },
+                {
+                  "code": "A8",
+                  "type": "Concept_In_Subset",
+                  "relatedCode": "C157712",
+                  "relatedName": "GDC Therapeutic Agent Terminology"
+                },
+                {
+                  "code": "A7",
+                  "type": "Has_Target",
+                  "relatedCode": "C98369",
+                  "relatedName": "KRAS NP_004976.2:p.G12D"
+                },
+                {
+                  "code": "A8",
+                  "type": "Concept_In_Subset",
+                  "relatedCode": "C176424",
+                  "relatedName": "NCI Drug Dictionary Terminology"
+                },
+                {
+                  "code": "A8",
+                  "type": "Concept_In_Subset",
+                  "relatedCode": "C128784",
+                  "relatedName": "NCIt Antineoplastic Agent Terminology"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

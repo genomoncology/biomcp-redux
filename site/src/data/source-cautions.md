@@ -475,6 +475,16 @@ NCI trial facility searches use `sites.org_name` for an exact case-insensitive o
 
 These commands return terminology. `search diagnostic --biomarker` filters diagnostic tests, and `search trial --variant` searches literal variant text. Native inclusion and exclusion values remain source assertions and do not establish patient eligibility. BioMCP asks NCI once per search and pages through that result. A broad request can come back with filters to narrow it; a failed request is never reported as zero concepts.
 
+# ncit
+
+## A target's drugs
+
+`search drug --target KRAS` lists each drug whose target field at NCI names the target, one of its mutations or one of its isoforms, with NCI's names and a link to the record. After them come drugs that only stand in one of NCI's classes against the target, such as Pan-KRAS Inhibitor. Those rows name the class, because a class can hold a drug that acts on something else: BI 1701963 stands in Pan-KRAS Inhibitor, and its target field names SOS1. Words in a definition are never used.
+
+A gene is one target under all its names: `TROP2`, `TROP-2` and `TACSTD2` give the same list. HGNC says which gene a name stands for, and NCI's own link from that gene to its proteins gives the target. Where NCI has a target of its own under the typed name, the list is for that one, and the reply says so: `AKT` is a group of proteins, and `AKT1` is one of them.
+
+The list comes in pages of at most 18,000 characters. The first words of a page say which one it is and how to read the next. If the source returns fewer records than it was asked for, the reply is `partial` and says how many are missing.
+
 # ols
 
 ## Disease names

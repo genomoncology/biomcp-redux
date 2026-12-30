@@ -1,0 +1,45 @@
+feature: drug-ncit
+story: A new drug is found by its name or any code name, with or without the hyphen, and shows what it acts on. A retired record is left out and counted, and a name NCI doesn't have says that the Thesaurus was asked.
+live_check: Real NCI Thesaurus replies of version 26.11e, recorded on 2026-12-29.
+replay: drug/ncit-name
+steps:
+  - run: [--format, json, search, drug, zoldonrasib, --source, ncit]
+    expect:
+      /status: complete
+      /result/drugs/page: 1 of 1 drugs
+      /result/drugs/items/0/other_names:
+        equals: [RM-036, RMC-9805]
+      /result/drugs/items/0/target:
+        equals: [KRAS G12D]
+  - run: [--format, json, search, drug, RMC 9805, --source, ncit]
+    expect:
+      /result/drugs/items/*/name:
+        equals: [Zoldonrasib]
+  - run: [--format, json, search, drug, daraxonrasib, --source, ncit]
+    expect:
+      /result/drugs/items/0/other_names:
+        equals: [Rasonque, RMC-6236]
+      /result/drugs/items/0/target:
+        equals: [RAS Family Oncogene]
+  - run: [--format, json, search, drug, cemdisiran, --source, ncit]
+    expect:
+      /result/drugs/items/*/id:
+        equals: [C120319]
+      /result/drugs/left_out: 'drugs whose record NCI has retired: 1'
+  - run: [--format, json, search, drug, setidegrasib, --source, ncit]
+    expect:
+      /result/drugs/items/*/id:
+        equals: [C206987]
+  - run: [--format, json, search, drug, ASP3082, --source, ncit]
+    expect:
+      /result/drugs/items/*/id:
+        equals: [C191205]
+      /result/drugs/items/0/target:
+        equals: [KRAS G12D]
+  - run: [--format, json, search, drug, nosuchdrugxyz, --source, ncit]
+    expect:
+      /status: complete
+      /page/total: 0
+      /result/drugs/page: no drug with this name
+      /sources/0/notices/*/message:
+        includes: The NCI Thesaurus was asked and has no drug named nosuchdrugxyz.

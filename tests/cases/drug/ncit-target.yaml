@@ -1,0 +1,42 @@
+feature: drug-ncit
+story: A caller names a target and reads every drug the NCI Thesaurus ties to it, each once with its names, its target field and its link. Drugs that only stand in a class against the target come last and say so. A drug whose definition only mentions the target is not there.
+live_check: Real NCI Thesaurus records of version 26.11e, recorded on 2026-12-29 and cut to a few of each kind.
+replay: drug/ncit-target
+steps:
+  - run: [search, drug, --target, KRAS]
+    expect:
+      /schema: biomcp.drug-ncit-page/1
+      /status: complete
+      /query/source: ncit
+      /result/drugs/page: 'page 1 of 1, 8 of 8 drugs; last page'
+      /result/drugs/version: 26.11e
+      /result/drugs/targets/*/name:
+        equals: [Oncogene K-Ras, KRAS G12C, KRAS G12D]
+      /result/drugs/items/*/name:
+        equals: [Adagrasib, Pan-KRAS Inhibitor AMG 410, Sotorasib, Zoldonrasib, Clospirazine Hydrochloride, Daraxonrasib, Pan-KRAS Inhibitor BI 1701963, Setidegrasib]
+      /result/drugs/items/3:
+        equals: {name: Zoldonrasib, other_names: [RM-036, RMC-9805], target: [KRAS G12D], id: C201828, url: "https://evsexplore.nci.nih.gov/evsexplore/concept/ncit/C201828"}
+      /result/drugs/items/6/target:
+        equals: [Son of Sevenless Homolog 1]
+      /result/drugs/items/6/class:
+        equals: [Pan-KRAS Inhibitor]
+      /next/0/args:
+        equals: [search, trial, --drugs, --intervention, KRAS]
+      /next/1/args:
+        equals: [get, protein, KRAS, chembl]
+  - run: [--format, md, search, drug, --target, KRAS]
+    expect:
+      '': {starts_with: 'page 1 of 1, 8 of 8 drugs; last page', includes_all_of: [Zoldonrasib, RMC-9805, C201828]}
+  - run: [search, drug, --target, KRAS, --next-page, 3-39d948e2]
+    expect:
+      /page:
+        equals: {offset: 3, returned: 5, total: 8}
+      /result/drugs/items/0/name: Zoldonrasib
+      /result/drugs/page: 'page 1 of 1, drugs 4 to 8 of 8; last page'
+  - run: [--format, json, search, drug, --target, KRAS, --next-page, 3-00000000]
+    exit: 2
+    expect:
+      /error/option: --next-page
+      /error/message: this page belongs to a list that has changed since; run the suggested search, which starts again
+      /next/0/args:
+        equals: [search, drug, --source, ncit, --target, KRAS, --fresh]

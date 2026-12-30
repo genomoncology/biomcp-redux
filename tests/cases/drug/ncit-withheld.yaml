@@ -1,0 +1,12 @@
+feature: drug-ncit
+story: A record that NCI was asked for and doesn't return is never read as none. Without the record of claudin 18.2, the target's protein, the list for CLDN18 is partial and says so.
+live_check: Real NCI Thesaurus records of version 26.11e, recorded on 2026-12-30, with C150412 withheld.
+replay: drug/ncit-withheld
+steps:
+  - run: [--format, json, search, drug, --target, CLDN18]
+    expect:
+      /status: partial
+      /page/total: 0
+      /result/drugs/left_out: 'records that NCI did not return: 1'
+      /sources/1/notices/*/message:
+        includes: "The NCI Thesaurus did not return every record: 1 missing, so drugs may be missing here. Ask again."

@@ -273,8 +273,10 @@ fn or_list(words: &[String]) -> String {
     }
 }
 fn example(argument: &HelpArgument, examples: &[Vec<String>]) -> String {
-    if argument.name == "--civic-cursor" {
-        return "--civic-cursor <cursor from next>".into();
+    match argument.name.as_str() {
+        "--civic-cursor" => return "--civic-cursor <cursor from next>".into(),
+        "--name-snapshot" => return "--name-snapshot <token from next>".into(),
+        _ => {}
     }
     for example in examples {
         for (index, word) in example.iter().enumerate() {

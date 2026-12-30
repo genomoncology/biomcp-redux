@@ -96,14 +96,9 @@ impl From<crate::UsageError> for ErrorEnvelope {
             }
             UsageError::UnsupportedAdverseEvent => {}
             UsageError::TextPositionError(option) => out.error.option = Some(option.into()),
-            UsageError::TrialContinuationRejected => {
-                out.error
-                    .trial_continuation(ErrorMessage::TrialContinuationRejected);
-            }
-            UsageError::TrialContinuationUnavailable => {
-                out.error
-                    .trial_continuation(ErrorMessage::TrialContinuationUnavailable);
-            }
+            page @ (UsageError::TrialContinuationRejected
+            | UsageError::TrialContinuationUnavailable
+            | UsageError::DrugListChanged) => out.error.continuation(&page),
             UsageError::ArticlePartRange { input, last } => out.article_part_range(input, last),
             UsageError::UnsupportedTrialFilter { source, option } => {
                 out.error.filter(source, option.as_str())
@@ -291,8 +286,20 @@ impl ErrorDetail {
         }
     }
 
-    fn trial_continuation(&mut self, message: ErrorMessage) {
-        self.source = Some(crate::Source::ClinicalTrialsGov);
+    /// A later page that can't be read; the reply's next step starts the search again.
+    fn continuation(&mut self, page: &UsageError) {
+        let (source, message) = match page {
+            UsageError::DrugListChanged => (crate::Source::Ncit, ErrorMessage::DrugListChanged),
+            UsageError::TrialContinuationRejected => (
+                crate::Source::ClinicalTrialsGov,
+                ErrorMessage::TrialContinuationRejected,
+            ),
+            _ => (
+                crate::Source::ClinicalTrialsGov,
+                ErrorMessage::TrialContinuationUnavailable,
+            ),
+        };
+        self.source = Some(source);
         self.option = Some("--next-page".into());
         self.message = message.into();
     }

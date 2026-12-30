@@ -10,6 +10,8 @@ From 1.0.1, the PyPI page for `biomcp-cli` says what BioMCP does and how to inst
 
 ## Corrections to source replies
 
+- `biomcp search drug --target KRAS` lists every drug that the NCI Thesaurus ties to a target, with its code names, its target field and a link to each record. A gene gives the same list under each of its names, such as TROP2 and TACSTD2. `biomcp search drug RMC-9805 --source ncit` finds one drug by any of its names.
+
 - For two-drug brands such as Entresto and Symbicort, an interaction check that covers only one drug says `partial`, names both drugs and gives a command to check the other, even when you specify a partner. If BioMCP cannot read the current FDA listing for a brand, it keeps the interactions it found and warns that other ingredients may be missing.
 
 - When PubTator cannot retrieve a paper, you can still read the article summary and try again for the annotations.

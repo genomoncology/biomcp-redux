@@ -300,6 +300,7 @@ fn selected(request: &Request) -> Option<(Source, &'static str)> {
                 DrugSource::FdaCrl => DrugCrlPage::SCHEMA,
                 DrugSource::Drugsfda => DrugFdaPage::SCHEMA,
                 DrugSource::WhoPq => DrugWhoPage::SCHEMA,
+                DrugSource::Ncit => biomcp_types::DrugNcitPage::SCHEMA,
                 _ => DrugPage::SCHEMA,
             };
             Some((source.source(), schema))

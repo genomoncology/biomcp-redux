@@ -366,6 +366,7 @@ fn bounded_navigation(body: &biomcp_types::ReplyData) -> Navigation<'_> {
         | ReplyData::DrugRecallPage { .. }
         | ReplyData::DrugCrlPage { .. }
         | ReplyData::DrugWithdrawalPage { .. }
+        | ReplyData::DrugNcitPage { .. }
         | ReplyData::DrugSafetySignalPage { .. }
         | ReplyData::DrugSafetyCommunicationPage { .. }
         | ReplyData::DrugFdaPage { .. }

@@ -166,6 +166,7 @@ fn drug_search(cx: &Ctx<'_>, query: &biomcp_types::DrugSearch) -> Outcome {
         DrugSource::PurpleBook => crate::drug::purple_book::search(cx, query),
         DrugSource::FdaSafetySignals => crate::drug::signals::search(cx, query),
         DrugSource::FdaWithdrawnApprovals => crate::drug::withdrawals::search(cx, query),
+        DrugSource::Ncit => crate::drug::ncit::search(cx, query),
         DrugSource::WhoPq
         | DrugSource::FdaDrugRecall
         | DrugSource::FdaCrl

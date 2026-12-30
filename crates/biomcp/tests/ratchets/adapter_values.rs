@@ -115,6 +115,11 @@ fn reviewed_absence(entry: &Site) -> bool {
             .any(|(path, site)| *path == entry.path && *site == entry.site)
 }
 const REVIEWED_ABSENCES: &[(&str, &str)] = &[
+    // 1684: a typed target that is not a gene symbol, such as "KRAS G12D", is asked for as typed.
+    (
+        "crates/biomcp-query/src/drug/ncit.rs",
+        "gene: symbol , deadline , & mut out . problems ) ) , Err ( _ ) = > None ,",
+    ),
     // 1672: an ID that is not an HP ID gets the ordinary refusal that names the accepted sources.
     (
         "crates/biomcp-query/src/prepare.rs",

@@ -1,0 +1,31 @@
+{
+  "method": "GET",
+  "source": "ncit",
+  "url": "https://api-evsrest.nci.nih.gov/api/v1/concept/ncit/search?term=nosuchdrugxyz&type=match&include=synonyms%2Cproperties%2Cassociations&pageSize=50",
+  "exchanges": [
+    {
+      "fetched": 1798580197,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 2321,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {
+          "total": 0,
+          "timeTaken": 2238,
+          "parameters": {
+            "term": "nosuchdrugxyz",
+            "type": "match",
+            "include": "synonyms,properties,associations",
+            "fromRecord": 0,
+            "pageSize": 50,
+            "terminology": [
+              "ncit"
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

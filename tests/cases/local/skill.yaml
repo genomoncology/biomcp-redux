@@ -34,6 +34,7 @@
             "--source ddinter --partner",
             "search diagnostic --source fda-510k|fda-pma|fda-device-recall",
             "search phenotype TEXT",
+            "search drug --target KRAS",
             "search disease --source hpo --phenotype HP:… --phenotype HP:…",
             "search disease --source seer",
             "get disease SITE survival|incidence --source seer --dataset CODE",

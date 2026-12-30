@@ -88,17 +88,6 @@ pub(super) fn single_and_paging() -> Result<(), String> {
             "no-target protein wrong or missing filter notice: {absent}"
         ));
     }
-
-    let refusal = call(&env, None, &["search", "drug", "--target", "CHEMBL2337"], 2)?;
-    let msg = refusal
-        .pointer("/error/message")
-        .and_then(Value::as_str)
-        .unwrap_or_default();
-    if !msg.contains("get protein") || !msg.contains("chembl") {
-        return Err(format!(
-            "search drug --target refusal did not name protein chembl route: {refusal}"
-        ));
-    }
     stub.finish()?;
     Ok(())
 }

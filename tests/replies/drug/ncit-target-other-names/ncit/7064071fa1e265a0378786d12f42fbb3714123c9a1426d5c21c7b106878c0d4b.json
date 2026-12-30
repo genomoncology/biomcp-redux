@@ -1,0 +1,18 @@
+{
+  "method": "GET",
+  "source": "ncit",
+  "url": "https://api-evsrest.nci.nih.gov/api/v1/concept/ncit/search?term=P48067&type=phrase&include=synonyms%2Cproperties%2Cchildren%2CinverseAssociations%2CinverseRoles&pageSize=1000",
+  "exchanges": [
+    {
+      "fetched": 1798633687,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 1502,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"total":0,"timeTaken":1313,"parameters":{"term":"P48067","type":"phrase","include":"synonyms,properties,children,inverseAssociations,inverseRoles","fromRecord":0,"pageSize":1000,"terminology":["ncit"]}}
+      }
+    }
+  ]
+}
