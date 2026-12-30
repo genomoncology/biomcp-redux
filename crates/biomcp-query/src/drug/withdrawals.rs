@@ -19,6 +19,7 @@ pub(crate) fn search(cx: &Ctx<'_>, q: &DrugSearch) -> Outcome {
         .fresh(cx.fresh);
     let result = fda_withdrawals::read(&leg);
     let mut report = leg.finish();
+    let mut longer = fda_list::Longer::default();
     let error = match result {
         Ok(found) => {
             out.include_refusals(found.table.refusals);
@@ -41,7 +42,7 @@ pub(crate) fn search(cx: &Ctx<'_>, q: &DrugSearch) -> Outcome {
                 };
                 by_date
                     || needle == Some(row.withdrawal_date.as_ref())
-                    || fda_list::matches(needle, &[&row.drug, &row.indication])
+                    || longer.matches(needle, &[&row.drug, &row.indication])
             });
             let items = fda_list::page(cx, q, matching, &mut out);
             out.problems.extend(problems);
@@ -59,7 +60,7 @@ pub(crate) fn search(cx: &Ctx<'_>, q: &DrugSearch) -> Outcome {
         }
         Err(error) => Some(error),
     };
-    fda_list::source(SOURCE, &mut out, report, error);
+    fda_list::source(SOURCE, &mut out, report, error, longer.notice(q));
     if let Some(source) = out.sources.last_mut() {
         source.guide("This list covers withdrawn FDA accelerated oncology approvals only.");
     }

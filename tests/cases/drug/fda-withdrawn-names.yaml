@@ -1,0 +1,15 @@
+{
+  "feature": "drug-fda-withdrawn-approvals",
+  "story": "Soma does not match liposomal. An indication word still finds its plural.",
+  "live_check": "local-only shipped snapshot",
+  "steps": [
+    {
+      "run": ["--offline", "search", "drug", "Soma", "--source", "fda-withdrawn-approvals"],
+      "expect": {"/status": "partial", "/sources/*/notices/*/message": {"includes": "1 more row has \"Soma\" only inside a longer word: liposomal."}, "/sources/0/retrieved_count": 0, "": {"omits": ["page", "result"]}}
+    },
+    {
+      "run": ["--offline", "search", "drug", "tumor", "--source", "fda-withdrawn-approvals"],
+      "expect": {"/page/total": 4}
+    }
+  ]
+}

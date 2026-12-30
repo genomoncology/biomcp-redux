@@ -1,0 +1,64 @@
+{
+  "feature": "drug-fda-safety-signals",
+  "story": "A name excludes other ingredients but keeps FDA's spellings, suffixes and word forms.",
+  "replay": "drug/fda-safety-signals",
+  "cache_acquired": 42,
+  "steps": [
+    {
+      "run": ["search", "drug", "trastuzumab emtansine", "--source", "fda-safety-signals"],
+      "expect": {"/page/total": 1, "/result/items/0/product": "Kadcyla (ado-trastuzumab emtansine)"}
+    },
+    {
+      "run": ["search", "drug", "aflibercept", "--source", "fda-safety-signals"],
+      "expect": {"/page/total": 1, "/sources/0": {"omits": ["notices"]}}
+    },
+    {
+      "run": ["search", "drug", "esketamine", "--source", "fda-safety-signals"],
+      "expect": {"/page/total": 2, "/result/items/0/product": "Spravato (esketamine)"}
+    },
+    {
+      "run": ["search", "drug", "ketamine", "--source", "fda-safety-signals"],
+      "expect": {"/status": "complete", "/page/total": 0, "/sources/0/source": "fda-safety-signals", "/sources/0/state": "ok", "/sources/0/count": 0, "/result/items": [], "/sources/0/notices/0/message": "2 more rows have \"ketamine\" only inside a longer word: esketamine."}
+    },
+    {
+      "run": ["search", "drug", "filgrastim", "--source", "fda-safety-signals"],
+      "expect": {"/status": "complete", "/page/total": 0, "/sources/0/source": "fda-safety-signals", "/sources/0/state": "ok", "/sources/0/count": 0, "/sources/0/notices/0/message": "5 more rows have \"filgrastim\" only inside a longer word: pegfilgrastim, tbo-filgrastime."}
+    },
+    {
+      "run": ["search", "drug", "pegfilgrastim", "--source", "fda-safety-signals"],
+      "expect": {"/page/total": 4, "/result/items/0/product": "Udenyca (pegfilgrastim-cbqv) Prolia (denosumab)"}
+    },
+    {
+      "run": ["search", "drug", "tbo-filgrastim", "--source", "fda-safety-signals"],
+      "expect": {"/page/total": 1, "/result/items/0/product": "Granix (tbo-filgrastime) injection for subcutaneous use"}
+    },
+    {
+      "run": ["search", "drug", "trastuzumab", "--source", "fda-safety-signals"],
+      "expect": {"/page/total": 2, "/result/items/0/product": "Kadcyla (ado-trastuzumab emtansine)", "/result/items/1/product": "Trastuzumab (Herceptin)"}
+    },
+    {
+      "run": ["search", "drug", "statin", "--source", "fda-safety-signals"],
+      "expect": {"/page/total": 4, "/sources/0/notices/0/message": "20 more rows have \"statin\" only inside a longer word: atorvastatin, rosuvastatin, simvastatin and others."}
+    },
+    {
+      "run": ["search", "drug", "statin", "--source", "fda-safety-signals", "--offset", "1", "--limit", "1"],
+      "expect": {"/page/offset": 1, "/page/returned": 1, "/page/total": 4, "/sources/0/notices/0/message": "20 more rows have \"statin\" only inside a longer word: atorvastatin, rosuvastatin, simvastatin and others."}
+    },
+    {
+      "run": ["search", "drug", "sumatriptan", "--source", "fda-safety-signals"],
+      "expect": {"/page/total": 2}
+    },
+    {
+      "run": ["search", "drug", "Fournier", "--source", "fda-safety-signals"],
+      "expect": {"/page/total": 2}
+    },
+    {
+      "run": ["search", "drug", "fluoroquinolone", "--source", "fda-safety-signals"],
+      "expect": {"/page/total": 4}
+    },
+    {
+      "run": ["search", "drug", "metformin hydrochloride", "--source", "fda-safety-signals"],
+      "expect": {"/page/total": 12}
+    }
+  ]
+}

@@ -18,6 +18,7 @@ pub(crate) fn search(cx: &Ctx<'_>, q: &DrugSearch) -> Outcome {
     let mut needs_sync = false;
     let mut has_unread = false;
     let mut archive_unchecked = None;
+    let mut longer = fda_list::Longer::default();
     let error = match result {
         Ok(found) => {
             out.include_refusals(found.refusals);
@@ -26,10 +27,16 @@ pub(crate) fn search(cx: &Ctx<'_>, q: &DrugSearch) -> Outcome {
                 .query()
                 .filter(|_| !found.quarter_only)
                 .map(|text| text.as_str().to_lowercase());
-            let matching = found
-                .items
-                .into_iter()
-                .filter(|row| matches(needle.as_deref(), row));
+            let matching = found.items.into_iter().filter(|row| {
+                longer.matches(
+                    needle.as_deref(),
+                    &[
+                        row.product.as_str(),
+                        row.signal.as_str(),
+                        &row.additional_information,
+                    ],
+                )
+            });
             let items = fda_list::page(cx, q, matching, &mut out);
             has_unread = !found.unread.is_empty();
             needs_sync = has_unread || found.index_error.is_some();
@@ -64,7 +71,7 @@ pub(crate) fn search(cx: &Ctx<'_>, q: &DrugSearch) -> Outcome {
         }
         Err(error) => Some(error),
     };
-    fda_list::source(SOURCE, &mut out, report, error);
+    fda_list::source(SOURCE, &mut out, report, error, longer.notice(q));
     guide(
         &mut out,
         unpublished,
@@ -107,15 +114,4 @@ fn guide(
             crate::next::Step::new(StepKind::Sync, &[SOURCE], Action::Sync { bundle }),
         );
     }
-}
-
-fn matches(needle: Option<&str>, row: &biomcp_types::DrugSafetySignal) -> bool {
-    fda_list::matches(
-        needle,
-        &[
-            row.product.as_str(),
-            row.signal.as_str(),
-            &row.additional_information,
-        ],
-    )
 }
