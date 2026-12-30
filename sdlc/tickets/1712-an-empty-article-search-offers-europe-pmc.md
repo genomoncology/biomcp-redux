@@ -2,8 +2,6 @@
 
 Status: OPEN.
 
-Status: OPEN.
-
 Milestone: 1.1
 
 ## Outcome
