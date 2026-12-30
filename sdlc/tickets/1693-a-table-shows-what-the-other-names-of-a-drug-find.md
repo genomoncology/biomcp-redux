@@ -1,6 +1,8 @@
 # 1693 — A table shows what the other names of a drug find
 
-Status: OPEN.
+Status: WITHDRAWN.
+
+Reason: A measurement for each release, not a building ticket: goes on the release checklist
 
 Milestone: 1.1
 
