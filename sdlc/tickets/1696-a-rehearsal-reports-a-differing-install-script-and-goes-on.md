@@ -1,6 +1,8 @@
 # 1696 — A rehearsal reports a differing install script and goes on
 
-Status: OPEN.
+Status: WITHDRAWN.
+
+Reason: Taken into 1713: the same workflow file and rehearsal
 
 Milestone: 1.0.4
 
