@@ -1,6 +1,8 @@
 # 1723 — A drug's isotope or live vaccine isn't offered as another form
 
-Status: OPEN.
+Status: WITHDRAWN.
+
+Reason: Taken into 1720: the same files, data and proof
 
 Milestone: 1.1.
 Worth: B. The replies are `partial` and name the form, but the reader is led to a level that doesn't belong to the question.
