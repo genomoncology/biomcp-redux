@@ -5,8 +5,8 @@ use biomcp_types::{
     DrugCrlCard, DrugEssentialMedicines, DrugGet, DrugIndications, DrugInteractions, DrugLabel,
     DrugLabelHistory, DrugMarkets, DrugMarketsGet, DrugPage, DrugRecallCard, DrugRegulatory,
     DrugSafetyCommunicationCard, DrugSearch, DrugTargets, DrugWhoCard, DrugWhoGet, DrugXrefs,
-    Envelope, Incomplete, PageInfo, Reason, Reply, ReplyBody, Request, SourceNotice, SourceOutcome,
-    SourceState, StepKind, UsageError,
+    Envelope, Incomplete, PageInfo, Reason, Reply, ReplyBody, Request, SourceOutcome, SourceState,
+    StepKind, UsageError,
 };
 use std::io;
 
@@ -63,7 +63,7 @@ pub(super) fn run(
         encoding,
         allow_fresh,
     };
-    let (acc, deferred, stop_reason) = match collect_items(&ctx, query, byte_budget)? {
+    let (mut acc, deferred, stop_reason) = match collect_items(&ctx, query, byte_budget)? {
         BatchRun::Ready(acc, deferred, stop_reason) => (acc, deferred, stop_reason),
         BatchRun::Usage(error) => return super::usage_envelope(error, encoding),
     };
@@ -91,7 +91,7 @@ pub(super) fn run(
             &mut envelope,
             query,
             &deferred,
-            returned,
+            &mut acc.incomplete,
             reason,
             fresh,
             globals,
@@ -177,7 +177,7 @@ fn attach_continuation(
     envelope: &mut Envelope<DrugBatch>,
     query: &DrugBatchGet,
     deferred: &[usize],
-    returned: usize,
+    incomplete: &mut Vec<Incomplete>,
     reason: StopReason,
     fresh: bool,
     globals: &crate::grammar::Globals,
@@ -208,37 +208,21 @@ fn attach_continuation(
         envelope.next.insert(0, step);
     }
 
-    let ids = remaining
-        .iter()
-        .map(biodata::Text::as_str)
-        .collect::<Vec<_>>()
-        .join(", ");
-    let noun = if remaining.len() == 1 {
-        "drug"
-    } else {
-        "drugs"
+    let cause = match reason {
+        StopReason::Budget(bytes) => format!("The {bytes}-byte batch reply limit"),
+        StopReason::Interrupted(cause) => format!("A source interruption ({cause})"),
     };
-    let message = match reason {
-        StopReason::Budget(byte_budget) => format!(
-            "Returned {returned} of {} requested drugs within the {byte_budget}-byte batch reply limit; \
-             follow the page step for the remaining {} {noun} ({ids}).",
-            query.input().len(),
-            remaining.len(),
-        ),
-        StopReason::Interrupted(cause) => format!(
-            "Stopped after {returned} of {} requested drugs ({cause}); \
-             follow the page step for the remaining {} {noun} ({ids}).",
-            query.input().len(),
-            remaining.len(),
-        ),
-    };
-    if let Some(source) = envelope.sources.first_mut() {
-        source.notices.push(SourceNotice::RequestGuidance {
-            data_date: None,
-            message: message.into(),
-            retry_after_seconds: None,
-        });
-    }
+    incomplete.extend(biomcp_query::batch_notice(
+        &mut envelope.sources,
+        "drugs",
+        envelope
+            .result
+            .iter()
+            .flat_map(|batch| batch.items.iter())
+            .map(|item| (&item.input, item.status, item.result.is_some())),
+        &remaining,
+        &cause,
+    ));
     Ok(())
 }
 

@@ -60,8 +60,16 @@ pub(crate) fn settle<B: ResponseBody>(envelope: &mut Envelope<B>, named: Vec<Inc
             found.push(item);
         }
     }
-    if found.is_empty() {
-        found = problems(&envelope.problems);
+    // A batch page explains deferred inputs separately from records refused on this page.
+    let deferred = matches!(
+        B::SCHEMA,
+        biomcp_types::TrialCards::SCHEMA | biomcp_types::DrugBatch::SCHEMA
+    ) && envelope
+        .page
+        .as_ref()
+        .is_some_and(|page| page.truncated == Some(true));
+    if found.is_empty() || deferred {
+        found.extend(problems(&envelope.problems));
     }
     // Notices can explain an otherwise unnamed gap.
     if found.is_empty() {

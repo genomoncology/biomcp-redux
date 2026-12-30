@@ -12,4 +12,13 @@ pub struct TrialPostedCard {
     /// arguments, using the canonical NCT ID from this card's `id.id`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub more_ids: Option<bool>,
+    /// Full condition count when only the first names fit on a batch section card.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub conditions_total: Option<u64>,
+    /// Full intervention count when only the first names fit on a batch section card.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub interventions_total: Option<u64>,
+    /// Fields omitted or shortened on this batch section card. Read the trial alone without a section for them.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub omitted: Vec<Box<str>>,
 }

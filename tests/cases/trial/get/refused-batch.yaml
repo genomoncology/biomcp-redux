@@ -1,0 +1,12 @@
+feature: trial-get
+story: A batch notice cannot replace the reason a document was refused.
+live_check: Replay of the NCT02296125 recording with one invalid document filename from the review.
+replay: trial/get/refused-batch
+config: {trial_batch_bytes: 4096}
+steps:
+  - run: [get, trial, NCT02296125, NCT01811710, locations, --limit, "200"]
+    expect:
+      /status: partial
+      /problems/0/code: value.unknown
+      /incomplete/*/at: {includes_all_of: [/problems/0, /sources/0/notices/0]}
+      /next/0/args: [get, trial, NCT01811710, locations, --limit, "200"]

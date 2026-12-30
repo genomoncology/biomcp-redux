@@ -36,6 +36,9 @@ pub(super) fn tool_page(
         text.push_str("\nWorked examples:\n");
         text.push_str(&examples);
     }
+    if tool == "trial" {
+        text.push_str("\nFor up to 100 trials per page, select the search columns you need. Example: biomcp search trial --condition melanoma --limit 100 --fields nct_id,title,status");
+    }
     if tool == "variant" {
         text.push_str(
             "\nGene and protein get queries default to GRCh38. COSMIC and CADD predictions use the resolved allele's GRCh37 representation.",

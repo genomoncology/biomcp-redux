@@ -163,7 +163,7 @@ fn fetch(
     }
     say_unread(query, &unread, out);
     if !deferred.is_empty() {
-        say_deferred(cx, query, items.len(), &deferred, out);
+        say_deferred(cx, query, &items, &deferred, out);
     }
     finish(query, items, source_updated, out);
     Ok(())
@@ -213,46 +213,25 @@ fn preview_item_bytes(
 fn say_deferred(
     cx: &Ctx<'_>,
     query: &TrialGet,
-    returned: usize,
+    items: &[TrialCardItem],
     remaining: &[NctId],
     out: &mut Outcome,
 ) {
     if remaining.is_empty() {
         return;
     }
-    let mut page = crate::status::page_info(0, returned as u32, query.input().len() as u64);
+    let mut page = crate::status::page_info(0, items.len() as u32, query.input().len() as u64);
     page.truncated = Some(true);
     out.page = Some(page);
-    let ids = remaining
-        .iter()
-        .map(ToString::to_string)
-        .collect::<Vec<_>>()
-        .join(", ");
-    let noun = if remaining.len() == 1 {
-        "trial"
-    } else {
-        "trials"
-    };
-    let message = format!(
-        "Returned {returned} of {} requested trials within the {}-byte batch reply limit; \
-         follow the page step for the remaining {} {noun} ({ids}).",
-        query.input().len(),
-        cx.trial_batch_bytes,
-        remaining.len()
-    );
-    if let Some(source) = out
-        .sources
-        .iter_mut()
-        .find(|source| source.source == Source::ClinicalTrialsGov)
-    {
-        source
-            .notices
-            .push(biomcp_types::SourceNotice::RequestGuidance {
-                data_date: None,
-                message: message.into(),
-                retry_after_seconds: None,
-            });
-    }
+    out.incomplete.extend(status::batch_notice(
+        &mut out.sources,
+        "trials",
+        items
+            .iter()
+            .map(|item| (&item.input, item.status, item.card.is_some())),
+        remaining,
+        &format!("The {}-byte batch reply limit", cx.trial_batch_bytes),
+    ));
     // Keep the batch continuation clear and compact by omitting unrequested per-trial section links.
     out.next.retain(|step| step.0 != StepKind::Section);
     out.next.insert(

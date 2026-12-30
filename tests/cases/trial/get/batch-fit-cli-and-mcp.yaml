@@ -34,12 +34,13 @@ steps:
       /result/items/0/card/results_first_posted: "2023-01-11"
       /result/items/0/card/updated: "2024-06-11"
       /result/items/0/card/updated_kind: ACTUAL
+      /result/items/0/card/conditions: [Obesity, Overweight]
+      /result/items/0/card/interventions: [Synthetic Agent 1, Synthetic Agent 2, Synthetic Agent 3]
+      /result/items/0/card/interventions_total: 4
       /result/items/0/card:
         omits:
           - brief_summary
           - official_title
-          - conditions
-          - interventions
           - secondary_ids
   - run:
       - get
@@ -69,7 +70,7 @@ steps:
       /page/returned: 400
       /page/total: 400
     expect:
-      /status: complete
+      /status: partial
       /page/offset: 0
       /page/total: 5
       /page/truncated: true
@@ -113,7 +114,7 @@ steps:
       /page/returned: 400
       /page/total: 400
     expect:
-      /status: complete
+      /status: partial
       /page/offset: 0
       /page/total: 5
       /page/truncated: true
@@ -131,7 +132,7 @@ steps:
       /page/returned: 400
       /page/total: 400
     expect:
-      /status: complete
+      /status: partial
       /page/offset: 0
       /page/returned: 4
       /page/total: 5
@@ -169,7 +170,7 @@ steps:
       /page/returned: 400
       /page/total: 400
     expect:
-      /status: complete
+      /status: partial
       /page/offset: 0
       /page/total: 5
       /page/truncated: true

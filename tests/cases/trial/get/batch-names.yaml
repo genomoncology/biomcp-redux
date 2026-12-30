@@ -1,0 +1,20 @@
+feature: trial-get
+story: Compact cards show the first three names and the full counts. A single trial retains every name.
+live_check: Public trial recordings from the batch of 20.
+replay: trial/get/batch-of-20
+steps:
+  - run: [get, trial, NCT07020221, NCT07644559, arms]
+    expect:
+      /status: complete
+      /result/items/0/card/conditions: [Pancreatic Ductal Adenocarcinoma, Non Small Cell Lung Cancer, Colorectal Cancer]
+      /result/items/0/card/conditions_total: 5
+      /result/items/0/card/interventions: [VS-7375, Cetuximab, Carboplatin + Pemetrexed + Pembrolizumab]
+      /result/items/0/card/interventions_total: 8
+      /result/items/0/card/omitted: {includes_all_of: [conditions, interventions]}
+      /result/items/1/card: {omits: [conditions_total, interventions_total]}
+  - run: [get, trial, NCT07020221, arms]
+    expect:
+      /status: complete
+      /result/items/0/card/conditions: {count: 5}
+      /result/items/0/card/interventions: {count: 8}
+      /result/items/0/card: {omits: [conditions_total, interventions_total, omitted]}

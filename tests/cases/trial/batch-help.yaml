@@ -1,0 +1,8 @@
+feature: trial-help
+story: The trial guide shows how to get up to 100 rows with selected columns.
+live_check: Local help.
+steps:
+  - run: [help, trial, --format, md]
+    expect:
+      "":
+        includes: "biomcp search trial --condition melanoma --limit 100 --fields nct_id,title,status"

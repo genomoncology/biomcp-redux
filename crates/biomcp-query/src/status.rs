@@ -359,13 +359,87 @@ pub fn sync_status(sources: &[SourceOutcome], refusals: biomcp_adapters::Refusal
 }
 
 /// Combine input outcomes when a batch still has deferred items on a later page.
-/// Deferred items are not missing, so a page whose returned items all missed settles to
-/// `partial` instead of `absent` (exit 1 means every requested ID is missing).
+/// A failed page still failed. Otherwise a deferred ID leaves the request unfinished.
 pub fn batch_status_deferred(items: impl Iterator<Item = Status>, deferred: bool) -> Status {
     match status(items) {
-        Status::Absent if deferred => Status::Partial,
+        Status::Complete | Status::Absent if deferred => Status::Partial,
         other => other,
     }
+}
+
+/// Put the batch gap before other guidance and point to it even when other gaps exist.
+pub fn batch_notice<'a, I: std::fmt::Display + 'a>(
+    sources: &mut [SourceOutcome],
+    entity: &str,
+    items: impl Iterator<Item = (&'a I, Status, bool)>,
+    remaining: &[I],
+    cause: &str,
+) -> Option<biomcp_types::Incomplete> {
+    let source = sources.first_mut()?;
+    let mut cards = 0;
+    let mut absent = 0;
+    let mut failed = 0;
+    let mut answered = Vec::new();
+    for (id, status, has_card) in items {
+        answered.push(id.to_string());
+        if has_card {
+            cards += 1;
+        } else if status == Status::Absent {
+            absent += 1;
+        } else {
+            failed += 1;
+        }
+    }
+    let left = remaining.len();
+    let total = answered.len() + left;
+    let verb = |n| if n == 1 { "is" } else { "are" };
+    let mut counts = Vec::new();
+    if absent > 0 {
+        let past = if absent == 1 { "was" } else { "were" };
+        counts.push(format!("{absent} {past} not found"));
+    }
+    if failed > 0 {
+        counts.push(format!("{failed} could not be read"));
+    }
+    counts.push(format!("{left} {} left", verb(left)));
+    let ids = remaining
+        .iter()
+        .map(ToString::to_string)
+        .filter(|id| !answered.iter().any(|seen| seen.eq_ignore_ascii_case(id)))
+        .collect::<Vec<_>>();
+    let repeats = left - ids.len();
+    let detail = if repeats == 0 {
+        format!("{cause} left out {}.", ids.join(", "))
+    } else {
+        let noun = if repeats == 1 { "request" } else { "requests" };
+        if ids.is_empty() {
+            format!("{cause} deferred {repeats} repeated {noun}.")
+        } else {
+            format!(
+                "{cause} left out {}. The page call also includes {repeats} repeated {noun}.",
+                ids.join(", ")
+            )
+        }
+    };
+    let message = format!(
+        "{cards} of {total} {entity} {} in this reply; {}. Send the call in next. {detail}",
+        verb(cards),
+        counts.join(", ")
+    );
+    source.notices.insert(
+        0,
+        biomcp_types::SourceNotice::RequestGuidance {
+            data_date: None,
+            message: message.into(),
+            retry_after_seconds: None,
+        },
+    );
+    Some(biomcp_types::Incomplete {
+        at: biodata::text!("/sources/0/notices/0"),
+        source: source.source,
+        reason: None,
+        code: None,
+    })
 }
 
 /// Combine input outcomes. A confirmed absence answers its input; a failed or

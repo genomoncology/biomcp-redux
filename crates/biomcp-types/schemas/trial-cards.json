@@ -3758,6 +3758,15 @@
           },
           "type": "array"
         },
+        "conditions_total": {
+          "description": "Full condition count when only the first names fit on a batch section card.",
+          "format": "uint64",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
         "enrollment": {
           "anyOf": [
             {
@@ -3787,6 +3796,15 @@
           },
           "type": "array"
         },
+        "interventions_total": {
+          "description": "Full intervention count when only the first names fit on a batch section card.",
+          "format": "uint64",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
         "more_ids": {
           "description": "Secondary IDs are on the full card. Run `biomcp get trial <NCT ID>` with no section\narguments, using the canonical NCT ID from this card's `id.id`.",
           "type": [
@@ -3800,6 +3818,13 @@
             "string",
             "null"
           ]
+        },
+        "omitted": {
+          "description": "Fields omitted or shortened on this batch section card. Read the trial alone without a section for them.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
         },
         "phases": {
           "description": "Exact phase spellings reported by the registry.",

@@ -13,6 +13,9 @@ type Check = Result<(), Box<dyn std::error::Error>>;
 pub(super) fn trials() -> Vec<Trial> {
     // The test rejoins runtime Unicode/whitespace fragments and mutates bound snapshot inputs after recording access ends.
     vec![
+        transcript_trial("trial-get/named-batch-pages", || {
+            named_pages().map_err(|e| e.to_string().into())
+        }),
         transcript_trial(crate::runner::pool_contract::TRIAL.0, || {
             continuations().map_err(|e| e.to_string().into())
         }),
@@ -21,6 +24,96 @@ pub(super) fn trials() -> Vec<Trial> {
         }),
     ]
 }
+const TRIAL_IDS: [&str; 20] = [
+    "NCT07644559",
+    "NCT07020221",
+    "NCT06040541",
+    "NCT06445062",
+    "NCT06179160",
+    "NCT07522073",
+    "NCT07259590",
+    "NCT07784374",
+    "NCT07232875",
+    "NCT07438106",
+    "NCT06770452",
+    "NCT07240766",
+    "NCT07621718",
+    "NCT07805954",
+    "NCT07023731",
+    "NCT06959615",
+    "NCT06973564",
+    "NCT07483983",
+    "NCT07689539",
+    "NCT07262567",
+];
+
+fn named_pages() -> Check {
+    let env = Environment::new()?;
+    let replay = super::launch::fixtures().join("replies/trial/get/batch-of-20");
+    let globals = env.globals(Some(&replay), false);
+    let mut ids = TRIAL_IDS;
+    for missing in [false, true] {
+        if missing {
+            ids[0] = "NCT01811710";
+        }
+        let mut remaining = ids.to_vec();
+        let mut args = vec![
+            "get".to_owned(),
+            "trial".to_owned(),
+            ids.join(","),
+            "arms".to_owned(),
+        ];
+        for page in 0..ids.len() {
+            let reply = command(&env, &args, &globals, 0)?;
+            if missing && page == 0 && reply["absent"] != json!(["NCT01811710"]) {
+                return Err("confirmed miss missing from absent".into());
+            }
+            for item in reply["result"]["items"].as_array().ok_or("no items")? {
+                let id = item["input"].as_str().ok_or("no input")?;
+                let index = remaining
+                    .iter()
+                    .position(|&v| v == id)
+                    .ok_or("unexpected or repeated ID")?;
+                remaining.remove(index);
+                if item["status"]
+                    != if id == "NCT01811710" {
+                        "absent"
+                    } else {
+                        "complete"
+                    }
+                {
+                    return Err(format!("wrong item status for {id}").into());
+                }
+            }
+            if remaining.is_empty() {
+                if page == 0 || reply["status"] != "complete" || reply["page"]["truncated"] == true
+                {
+                    return Err("expected a complete final page after a partial page".into());
+                }
+                break;
+            }
+            if reply["status"] != "partial"
+                || reply["incomplete"][0]["at"] != "/sources/0/notices/0"
+            {
+                return Err(
+                    format!("{} with {} IDs left", reply["status"], remaining.len()).into(),
+                );
+            }
+            let notice = reply["sources"][0]["notices"][0]["message"]
+                .as_str()
+                .ok_or("no notice")?;
+            if !notice.contains(&remaining.join(", ")) || notice.contains("NCT01811710") {
+                return Err(format!("wrong remaining IDs in {notice}").into());
+            }
+            args = super::action(&reply, "page")?;
+        }
+        if !remaining.is_empty() {
+            return Err("did not finish batch".into());
+        }
+    }
+    Ok(())
+}
+
 /// A batch read again over unreadable cache rows: each trial fails with a local error that
 /// carries no source reason. Returns the replay globals and the CLI reply.
 pub(super) fn local_error_batch(

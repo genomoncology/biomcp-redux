@@ -1,0 +1,14 @@
+feature: trial-get
+story: Only cards count as trials in the reply. A failed read and a miss each count separately.
+live_check: Recorded registry arms, the recorded NCT01811710 miss and the existing NCT02578680 outage.
+replay: trial/get/batch-of-20
+config: {trial_batch_bytes: 4096}
+steps:
+  - run: [get, trial, NCT07644559, NCT01811710, NCT02578680, NCT07020221, arms]
+    expect:
+      /status: partial
+      /page/returned: 3
+      /absent: [NCT01811710]
+      /result/items/*/status: [complete, absent, failed]
+      /sources/0/notices/0/message: "1 of 4 trials is in this reply; 1 was not found, 1 could not be read, 1 is left. Send the call in next. The 4096-byte batch reply limit left out NCT07020221."
+      /next/0/args: [get, trial, NCT07020221, arms]

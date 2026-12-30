@@ -21,6 +21,11 @@ pub struct TrialHeader {
     pub matched_arms: Box<[crate::TrialArm]>,
 }
 
+impl TrialHeader {
+    /// Maximum names per condition or intervention list on search rows and batch section cards.
+    pub const NAME_LIMIT: usize = 3;
+}
+
 /// Default rows always carry these; a caller's chosen fields may leave them out. A search row
 /// fills the study purpose only with --arms-for, so its description says so.
 #[cfg(feature = "schema")]

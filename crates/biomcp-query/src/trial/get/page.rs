@@ -30,7 +30,7 @@ pub(super) fn past_text(query: &TrialGet, snapshot: &Snapshot) -> Option<usize> 
 pub(super) fn render(
     query: &TrialGet,
     input: NctId,
-    mut snapshot: Snapshot,
+    snapshot: Snapshot,
     pool: Option<Text>,
     out: &mut Outcome,
     arm_projection: Option<&TrialArmProjection<'_>>,
@@ -62,7 +62,9 @@ pub(super) fn render(
     )?;
     sites::render(query, &snapshot, pool.as_ref(), &mut sections, out)?;
     publications::render(query, &snapshot, pool.as_ref(), &mut sections, out)?;
-    let more_ids = prepare_card(query, id, &mut snapshot.detail.card, out);
+    let status = crate::status::item_status(true, false, super::partial(&snapshot));
+    // Offer the full identifier list before the unrequested section links.
+    let card = prepare_card(query, id, snapshot.detail.card, out);
     for section in biomcp_types::TrialSource::Ctgov
         .sections()
         .iter()
@@ -85,15 +87,8 @@ pub(super) fn render(
     }
     Ok(TrialCardItem {
         input,
-        status: if super::partial(&snapshot) {
-            crate::status::item_status(true, false, true)
-        } else {
-            crate::status::item_status(true, false, false)
-        },
-        card: Some(biomcp_types::TrialPostedCard {
-            protocol: snapshot.detail.card,
-            more_ids: more_ids.then_some(true),
-        }),
+        status,
+        card: Some(card),
         fetched: snapshot.fetched,
         sections: (!query.sections().is_empty()).then_some(sections),
         more: biomcp_types::TrialSource::Ctgov
@@ -109,24 +104,51 @@ pub(super) fn render(
 fn prepare_card(
     query: &TrialGet,
     id: NctId,
-    card: &mut biodata::TrialProtocol,
+    protocol: biodata::TrialProtocol,
     out: &mut Outcome,
-) -> bool {
+) -> biomcp_types::TrialPostedCard {
+    let mut card = biomcp_types::TrialPostedCard {
+        protocol,
+        more_ids: None,
+        conditions_total: None,
+        interventions_total: None,
+        omitted: Vec::new(),
+    };
     let section_only =
         !query.sections().is_empty() && !query.sections().contains(&TrialSection::All);
     if !section_only {
-        return false;
+        return card;
     }
     if query.input().len() > 1 {
-        compact_card(card);
-        return false;
+        card.conditions_total = cap_names(
+            &mut card.protocol.conditions,
+            "conditions",
+            &mut card.omitted,
+        );
+        card.interventions_total = cap_names(
+            &mut card.protocol.interventions,
+            "interventions",
+            &mut card.omitted,
+        );
+        if card.protocol.summary.official_title.take().is_some() {
+            card.omitted.push("official_title".into());
+        }
+        if card.protocol.brief_summary.take().is_some() {
+            card.omitted.push("brief_summary".into());
+        }
+        if card.protocol.secondary_ids.take().is_some() {
+            card.omitted.push("secondary_ids".into());
+        }
+        return card;
     }
     let more_ids = card
+        .protocol
         .secondary_ids
         .as_ref()
         .is_some_and(|ids| !ids.is_empty());
     if more_ids {
-        card.secondary_ids = None;
+        card.protocol.secondary_ids = None;
+        card.more_ids = Some(true);
         out.next.push(crate::next::Step::run(
             StepKind::Section,
             &[query.source().source()],
@@ -134,32 +156,19 @@ fn prepare_card(
             false,
         ));
     }
-    more_ids
+    card
 }
 
-/// Keep identity, title, acronym, status, phases, sponsor, enrollment and dates in batch
-/// section cards while trimming long card prose and repeated lists.
-fn compact_card(card: &mut biodata::TrialProtocol) {
-    let mut summary = biodata::TrialProtocolSummary::default();
-    summary.title = card.summary.title.take();
-    summary.acronym = card.summary.acronym.take();
-    summary.status = card.summary.status.take();
-    summary.phases = std::mem::take(&mut card.summary.phases);
-    summary.sponsor = card.summary.sponsor.take();
-    summary.start = card.summary.start.take();
-    summary.primary_completion = card.summary.primary_completion.take();
-    summary.updated = card.summary.updated.take();
-    let enrollment = card.enrollment.take();
-    let completion = card.completion.take();
-    let updated_kind = card.updated_kind.take();
-    let updated_unlisted_kind = card.updated_unlisted_kind.take();
-    let results_first_posted = card.results_first_posted.take();
-    *card = biodata::TrialProtocol::new(card.id.clone(), summary);
-    card.enrollment = enrollment;
-    card.completion = completion;
-    card.updated_kind = updated_kind;
-    card.updated_unlisted_kind = updated_unlisted_kind;
-    card.results_first_posted = results_first_posted;
+fn cap_names(names: &mut Box<[Box<str>]>, field: &str, omitted: &mut Vec<Box<str>>) -> Option<u64> {
+    let total = names.len();
+    if total <= biomcp_types::TrialHeader::NAME_LIMIT {
+        return None;
+    }
+    let mut first = std::mem::take(names).into_vec();
+    first.truncate(biomcp_types::TrialHeader::NAME_LIMIT);
+    *names = first.into();
+    omitted.push(field.into());
+    Some(total as u64)
 }
 
 pub(in crate::trial) fn records<T: Clone>(

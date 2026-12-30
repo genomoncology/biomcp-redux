@@ -20,7 +20,9 @@ pub use context::{
     MAX_TRIAL_BATCH_BYTES, MIN_DRUG_BATCH_BYTES, MIN_TRIAL_BATCH_BYTES, TRIAL_BATCH_BYTES,
 };
 pub use run::{Action, Bundle, TrialArmProjection, run, run_drug_parts, run_with_arm_projection};
-pub use status::{Outcome, batch_status_deferred, status as batch_status, sync_status};
+pub use status::{
+    Outcome, batch_notice, batch_status_deferred, status as batch_status, sync_status,
+};
 
 mod fan_out;
 

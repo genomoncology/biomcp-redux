@@ -8,7 +8,7 @@ description: The exact values a BioMCP reply can use for its status, source
 goal: Look up the exact values of the fields every BioMCP reply carries.
 reader: A developer or agent parsing BioMCP JSON
 kind: reference
-verified: 2026-12-21
+verified: 2026-12-30
 ---
 
 Every BioMCP reply is one JSON object. Data replies carry `schema`, `status`, `query`, `result`, and `sources`. Pages can add `page`. Replies include `next` when a follow-up command is available. Errors carry `schema` `biomcp.error/5`, `status` and `error`. The values below come from the reply schemas; `biomcp schema ID` prints a full schema. [Results](/results/) explains how to read them.
@@ -32,7 +32,7 @@ Overall command outcome. Values: `complete`, `partial`, `absent`, `failed`. Erro
 
 **Nothing found.** A read that finds no record is `absent` when every source answered that it has none. It is `failed` when a lookup failed, used stale data or was still syncing, because then the miss is not confirmed. A source turned off, without a key, or out of scope does not by itself turn a miss into a failure.
 
-**Several IDs.** A `get` with several IDs lists the IDs no source found in `absent`. It is `complete` when it read the requested data for the rest, `partial` when any of them is partial or failed, `absent` (exit code 1) when every ID is missing, and `failed` when every ID failed.
+**Several IDs.** A `get` with several IDs lists confirmed misses in `absent`. It is `complete` when it answers every input and returns at least one record. If a trial or drug batch leaves IDs for another page, an otherwise complete reply is `partial`. The first source notice counts cards, misses, failed reads and pending inputs. Follow the page call in `next` for the rest. A mix of answered and failed inputs or a partial record also makes the reply `partial`. If all IDs are confirmed missing, the reply is `absent` (exit code 1). If every lookup attempted failed, it is `failed`.
 
 **The `incomplete` list.** A `partial` reply carries `incomplete`: one entry for each gap, with the `source`, a `reason` or problem `code` when one is known, and `at`, a JSON pointer to the place in the reply that holds the detail, such as `/sources/1`.
 

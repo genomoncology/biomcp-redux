@@ -1,0 +1,19 @@
+feature: trial-get
+story: Section cards keep short registry lists and distinguish omitted prose from missing source data.
+live_check: Recorded from ClinicalTrials.gov with get trial NCT05313009 NCT03600883 arms.
+replay: trial/get/arms-pair
+steps:
+  - run: [get, trial, NCT05313009, NCT03600883, arms]
+    expect:
+      /status: complete
+      /page/returned: 2
+      /result/items/0/card/conditions: [Non-Small Cell Lung Cancer]
+      /result/items/0/card/url: https://clinicaltrials.gov/study/NCT05313009
+      /result/items/0/card/why_stopped: Study drug was discontinued by manufacturer for business reasons.
+      /result/items/*/card/has_results: [true, false]
+      /result/items/1/card/interventions: [sotorasib, Anti PD-1/L1, Midazolam]
+      /result/items/1/card/study_type: INTERVENTIONAL
+      /result/items/1/card/primary_purpose: TREATMENT
+      /result/items/0/card/omitted: {includes_all_of: [brief_summary, official_title]}
+      /result/items/1/card/omitted: {includes_all_of: [brief_summary, official_title]}
+      "": {omits: [incomplete]}

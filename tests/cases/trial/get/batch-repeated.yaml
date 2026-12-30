@@ -1,0 +1,15 @@
+feature: trial-get
+story: A deferred repeat is still in the page call but its record is already here.
+live_check: Public trial recording and recorded 404.
+replay: trial/get/NCT02296125
+config: {trial_batch_bytes: 4096}
+steps:
+  - run: [get, trial, NCT02296125, nct02296125, NCT01811710, locations, --limit, "200"]
+    expect:
+      /status: partial
+      /sources/0/notices/0/message: "1 of 3 trials is in this reply; 2 are left. Send the call in next. The 4096-byte batch reply limit left out NCT01811710. The page call also includes 1 repeated request."
+      /next/0/args: [get, trial, NCT02296125, NCT01811710, locations, --limit, "200"]
+  - run: [get, trial, NCT02578680, NCT01811710, NCT02296125, locations, --limit, "200"]
+    expect:
+      /status: partial
+      /sources/0/notices/0/message: "0 of 3 trials are in this reply; 1 was not found, 1 could not be read, 1 is left. Send the call in next. The 4096-byte batch reply limit left out NCT02296125."

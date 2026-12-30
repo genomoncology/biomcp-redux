@@ -58,7 +58,7 @@ steps:
   - run: [get, trial, NCT02296125, NCT01811710, locations, --limit, "200"]
     exit: 0
     expect:
-      /status: complete
+      /status: partial
       /page/offset: 0
       /page/returned: 1
       /page/total: 2
@@ -84,7 +84,7 @@ steps:
           section: [locations]
           section_limit: 200
     expect:
-      /status: complete
+      /status: partial
       /page/offset: 0
       /page/returned: 1
       /page/total: 2

@@ -64,8 +64,6 @@
           "omits": [
             "brief_summary",
             "official_title",
-            "conditions",
-            "interventions",
             "secondary_ids"
           ]
         }
@@ -93,7 +91,7 @@
         }
       },
       "expect": {
-        "/status": "complete",
+        "/status": "partial",
         "/page/offset": 0,
         "/page/returned": 3,
         "/page/total": 7,
@@ -124,8 +122,6 @@
           "omits": [
             "brief_summary",
             "official_title",
-            "conditions",
-            "interventions",
             "secondary_ids"
           ]
         },
@@ -143,16 +139,15 @@
           "NCT05556512",
           "NCT05822830"
         ],
-        "/sources/0/notices/*/message": {
-          "includes": "Returned 3 of 7 requested trials within the 16384-byte batch reply limit; follow the page step for the remaining 4 trials (NCT04660643, NCT05412004, NCT05556512, NCT05822830)."
-        }
+        "/incomplete/0/at": "/sources/0/notices/0",
+        "/sources/0/notices/0/message": "3 of 7 trials are in this reply; 4 are left. Send the call in next. The 16384-byte batch reply limit left out NCT04660643, NCT05412004, NCT05556512, NCT05822830."
       },
       "max_bytes": 18432
     },
     {
       "follow": "page",
       "expect": {
-        "/status": "complete",
+        "/status": "partial",
         "/page/offset": 0,
         "/page/returned": 3,
         "/page/total": 4,

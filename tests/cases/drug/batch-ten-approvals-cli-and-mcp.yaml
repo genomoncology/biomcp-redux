@@ -60,7 +60,7 @@ steps:
       /page/total: 450
     expect:
       /schema: biomcp.drug-batch/1
-      /status: complete
+      /status: partial
       /page/offset: 0
       /page/total: 10
       /page/truncated: true
@@ -79,7 +79,7 @@ steps:
       /page/total: 450
     expect:
       /schema: biomcp.drug-batch/1
-      /status: complete
+      /status: partial
       /page/offset: 0
       /page/returned: 4
       /page/total: 5
@@ -123,7 +123,7 @@ steps:
       /page/total: 450
     expect:
       /schema: biomcp.drug-batch/1
-      /status: complete
+      /status: partial
       /page/offset: 0
       /page/total: 8
       /page/truncated: true

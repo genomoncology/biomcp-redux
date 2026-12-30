@@ -1424,7 +1424,10 @@ crates/biomcp-types/src/response/trial_header.rs::TrialHeader | section-holder |
 crates/biomcp-types/src/response/trial_header.rs::TrialHeader.conditions | the first registered condition names and their total: BioMCP's cap on a search row; get trial holds every name in TrialProtocol
 crates/biomcp-types/src/response/trial_header.rs::TrialHeader.interventions | the first registered intervention names and their total: BioMCP's cap on a search row; get trial holds every name in TrialProtocol
 crates/biomcp-types/src/response/trial_results.rs::TrialPostedCard | section-holder | holds BioData's trial protocol and BioMCP's pointer to the full identifier list
+crates/biomcp-types/src/response/trial_results.rs::TrialPostedCard.conditions_total | Count of registered conditions before BioMCP trims a batch card
+crates/biomcp-types/src/response/trial_results.rs::TrialPostedCard.interventions_total | Count of registered interventions before BioMCP trims a batch card
 crates/biomcp-types/src/response/trial_results.rs::TrialPostedCard.more_ids | BioMCP's hint that the full card lists more identifiers than this section request shows
+crates/biomcp-types/src/response/trial_results.rs::TrialPostedCard.omitted | BioMCP's list of fields trimmed from a batch section card
 crates/biomcp-types/src/response/usage.rs::UsageArguments | local | seeded: local store, keys, health, help, schema catalog, PDF text
 crates/biomcp-types/src/response/usage.rs::UsageError | local | seeded: local store, keys, health, help, schema catalog, PDF text
 crates/biomcp-types/src/response/variant.rs::VariantCard | section-holder | seeded: reply card, page, section or computed aggregate

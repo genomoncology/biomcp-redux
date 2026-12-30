@@ -229,7 +229,7 @@ fn typed_stdio_fresh_trial_pages() -> Result<(), String> {
     )?;
     let step = fresh_page_step(&first, "NCT04660643")?;
     let next = follow_stdio(&env, &globals, step)?;
-    expect(&next, "/status", &json!("complete"))?;
+    expect(&next, "/status", &json!("partial"))?;
     expect(&next, "/result/items/0/input", &json!("NCT04660643"))?;
 
     // Case B: stdio server launched with `--fresh` global + typed `trial` entity tool.
@@ -241,7 +241,7 @@ fn typed_stdio_fresh_trial_pages() -> Result<(), String> {
     )?;
     let step = fresh_page_step(&first, "NCT04660643")?;
     let next = follow_stdio(&env, &globals, step)?;
-    expect(&next, "/status", &json!("complete"))?;
+    expect(&next, "/status", &json!("partial"))?;
     expect(&next, "/result/items/0/input", &json!("NCT04660643"))?;
     Ok(())
 }
@@ -266,7 +266,7 @@ fn typed_stdio_fresh_drug_pages() -> Result<(), String> {
     )?;
     let step = fresh_page_step(&first, "NDA201003")?;
     let next = follow_stdio(&env, &globals, step)?;
-    expect(&next, "/status", &json!("complete"))?;
+    expect(&next, "/status", &json!("partial"))?;
     expect(&next, "/result/items/0/input", &json!("NDA201003"))?;
 
     // Case B: stdio server launched with `--fresh` global + typed `drug` entity tool.
@@ -278,7 +278,7 @@ fn typed_stdio_fresh_drug_pages() -> Result<(), String> {
     )?;
     let step = fresh_page_step(&first, "NDA201003")?;
     let next = follow_stdio(&env, &globals, step)?;
-    expect(&next, "/status", &json!("complete"))?;
+    expect(&next, "/status", &json!("partial"))?;
     expect(&next, "/result/items/0/input", &json!("NDA201003"))?;
     Ok(())
 }
@@ -326,7 +326,8 @@ fn hosted_still_refuses_fresh_pages() -> Result<(), String> {
     let normal = normal_reply
         .pointer("/result/structuredContent")
         .ok_or_else(|| format!("missing hosted batch reply: {normal_reply}"))?;
-    expect(normal, "/status", &json!("complete"))?;
+    expect(normal, "/status", &json!("partial"))?;
+    expect(normal, "/page/truncated", &json!(true))?;
     let step = normal
         .pointer("/next/0")
         .ok_or_else(|| format!("hosted batch missing page step: {normal}"))?;

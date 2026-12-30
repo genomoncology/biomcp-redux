@@ -32,7 +32,7 @@ A reply's `status` says how much of the request was answered; [reply envelope va
 
 A reply that answered is `partial` when a requested section was `skipped` or `unavailable`: its source was turned off, its key was missing, or BioMCP could not find the ID that links the record to that source. A failed, stale or syncing source also makes it `partial`. A section that does not apply, or an empty answer from a source that answered, can still come with `complete`. The `incomplete` list names each gap's source, its reason or problem code, and where in the reply to look.
 
-A get with several IDs lists the IDs no source found in `absent`. When it read the requested data for the others, it is `complete`. When every ID is missing, it is `absent` and exits 1.
+A `get` with several IDs lists confirmed misses in `absent`. It is `complete` when it answers every input and returns at least one record. If a trial or drug batch leaves IDs for another page, an otherwise complete reply is `partial`. The first source notice counts cards, misses, failed reads and pending inputs. Follow the page call in `next` for the rest. A mix of answered and failed inputs or a partial record also makes the reply `partial`. If all IDs are confirmed missing, the reply is `absent` (exit code 1). If every lookup attempted failed, it is `failed`.
 
 A read of one record that finds nothing is `failed` if a lookup failed, used stale data or was still syncing. A source that was turned off, had no key, or did not cover the request does not by itself turn a miss into a failure. When every source answered `not-found`, the read is `absent` and exits 1.
 
