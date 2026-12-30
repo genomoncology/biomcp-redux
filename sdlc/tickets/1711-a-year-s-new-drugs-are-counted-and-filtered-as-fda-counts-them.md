@@ -2,13 +2,11 @@
 
 Status: OPEN.
 
-Status: OPEN.
-
 Milestone: 1.1
 
 ## Outcome
 
-"Which new drugs did FDA approve in this year?" gets the right number and the right rows in one search, and nobody takes today's holder of a drug for the company that got the approval.
+"Which new drugs did FDA approve in this year?" gets the right number and the right rows in one search.
 
 ## Why
 
@@ -16,18 +14,16 @@ Milestone: 1.1
 
 Checked on December 29, 2026, against FDA's own list of new drugs of 1985 to 2025 (<https://www.fda.gov/drugs/drug-approvals-and-databases/compilation-cder-new-molecular-entity-nme-drug-and-new-biologic-approvals>): original approvals of class Type 1 or Type 1/4, NDAs and BLAs together, hold 1,341 of its 1,387 drugs in the right year. The yearly number is exact in 16 of 41 years and never off by more than two since 2004. The others are mostly old applications that Drugs@FDA no longer holds, such as Seldane.
 
-The company in a row is the holder of today. Veppanu shows Rigel; FDA's approval letter names Arvinas.
-
 ## Change
 
 - The sentence counts new drugs as one group: Type 1 and Type 1/4, NDAs and BLAs, with the two parts beside it. Then the other biologics, then the rest. The parts add up to the total.
 - A filter on the same search keeps only these. The reply says by which rule, in FDA's words.
 - The reply counts applications. FDA counts a drug once even if it has two applications, and the reply says so in half a sentence.
 - For years before 2004 the reply says that Drugs@FDA no longer holds some of that time's approvals.
-- The row's company says that it is today's holder. The company at approval stands in the approval letter; the `next` call to it is there if there is one.
-- The day of the publisher's data stands at the top of the reply, not only in a notice.
 
 ## Not in this ticket
+
+Two more rules, each a ticket of its own afterwards: a row's company is today's holder and not the one that got the approval (Veppanu shows Rigel; FDA's approval letter names Arvinas); the day of the publisher's data stands at the top of the reply.
 
 FDA's list as a source, a count over many years, vaccines and gene therapies (1695). The delay of the publisher.
 
