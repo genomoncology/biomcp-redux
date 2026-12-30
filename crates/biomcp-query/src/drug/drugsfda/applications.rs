@@ -35,6 +35,149 @@ struct Whole {
     kinds: Option<source::Kinds>,
 }
 
+/// Drugs@FDA no longer holds some approvals from before 2004.
+const BEFORE_2004: &str =
+    "For years before 2004, Drugs@FDA no longer holds some approvals from that period.";
+
+/// Whether the requested approval window covers years before 2004.
+fn includes_before_2004(query: &DrugSearch) -> bool {
+    match (query.approved_from(), query.approved_to()) {
+        (Some(from), _) => from.year() < 2004,
+        (None, Some(_)) => true,
+        (None, None) => false,
+    }
+}
+
+/// Application-type words added when `--novel-drugs` narrows the native openFDA selector.
+fn narrowed_scope(query: &DrugSearch) -> &'static str {
+    use biomcp_types::LabelApplicationType::{Anda, Bla, Nda};
+    if !query.novel_drugs() {
+        return "";
+    }
+    let types = query.application_type();
+    if types.is_empty() {
+        return "NDA and BLA ";
+    }
+    if !types.contains(&Anda) {
+        return "";
+    }
+    match (types.contains(&Nda), types.contains(&Bla)) {
+        (true, true) => "NDA and BLA ",
+        (true, false) => "NDA ",
+        (false, true) => "BLA ",
+        (false, false) => "",
+    }
+}
+
+/// State the `--novel-drugs` rule in FDA's own words.
+fn novel_drugs_rule(kept: u64) -> String {
+    let tail = if kept > 0 {
+        " Each id starts with its application type; original_submission gives FDA's class."
+    } else {
+        ""
+    };
+    format!(
+        "--novel-drugs keeps original NDA and BLA approvals that FDA classes as Type 1 \
+         (New Molecular Entity) or Type 1/4 (New Molecular Entity and New Combination), \
+         excluding biosimilars and other classes. Counts are applications; FDA counts a drug \
+         once even if it has more than one.{tail}"
+    )
+}
+
+/// Notice when a whole read matches more applications than BioMCP reads.
+fn too_large_notice(query: &DrugSearch, matched: u64, scope: &str) -> String {
+    if by_date(query) {
+        return format!(
+            "{matched} {scope}applications have a submission dated in the approval window, more \
+             than the {} BioMCP reads to find original approvals, so none are returned. Use a \
+             shorter window, or add a drug name, --applicant or --application-type (nda,bla \
+             leaves out generics).",
+            source::WHOLE_MOST
+        );
+    }
+    let action = if query.novel_drugs() {
+        "filter or order by original approval"
+    } else {
+        "order or window by original approval"
+    };
+    let drop = if query.novel_drugs() {
+        "--novel-drugs, --sort original-approval and the approval window"
+    } else {
+        "--sort original-approval and the approval window"
+    };
+    format!(
+        "{matched} {scope}applications match, more than the {} BioMCP reads to {action}, so \
+         none are returned. Narrow the search with a drug name or a longer --applicant, or \
+         drop {drop} to page them in openFDA's own order.",
+        source::WHOLE_MOST
+    )
+}
+
+/// Notices for an approval window without `--novel-drugs`.
+fn window_notices(
+    query: &DrugSearch,
+    read: &str,
+    kept: u64,
+    kinds: Option<source::Kinds>,
+    notices: &mut Vec<String>,
+) {
+    notices.push(format!(
+        "--approved-from/--approved-to: BioMCP read {read} and kept the {kept} whose \
+         original_approval date falls in the window, inclusive; the total counts those."
+    ));
+    if by_date(query) && kept > 0 && query.sort().is_none() {
+        notices
+            .push("Rows come newest original_approval first, ties by application number.".into());
+    }
+    if let Some(kinds) = kinds.filter(|_| kept > 0) {
+        let new_drugs = kinds.new_nda + kinds.new_biologic;
+        let other = kept - new_drugs - kinds.other_biologic;
+        notices.push(format!(
+            "Of the {kept} kept, {new_drugs} are new drugs ({} NDAs and {} BLAs, FDA classes \
+             Type 1 or Type 1/4), {} are other biologics (BLAs, biosimilars included) and \
+             {other} are other NDAs or ANDAs. Counts are applications; FDA counts a drug once \
+             even if it has more than one. Each id starts with its application type; \
+             original_submission gives FDA's class.",
+            kinds.new_nda, kinds.new_biologic, kinds.other_biologic
+        ));
+    }
+}
+
+/// Notices for a search filtered with `--novel-drugs`.
+fn novel_notices(
+    query: &DrugSearch,
+    read: &str,
+    kept: u64,
+    kinds: Option<source::Kinds>,
+    notices: &mut Vec<String>,
+) {
+    let kept_words = if kept > 0 {
+        let parts = kinds.map_or_else(String::new, |k| {
+            format!(" ({} NDAs and {} BLAs)", k.new_nda, k.new_biologic)
+        });
+        format!("the {kept} novel drug applications{parts}")
+    } else {
+        "0 novel drug applications".to_owned()
+    };
+    if query.approved_from().is_some() || query.approved_to().is_some() {
+        notices.push(format!(
+            "--approved-from/--approved-to with --novel-drugs: BioMCP read {read} and kept \
+             {kept_words} whose original_approval date falls in the window, inclusive; the \
+             total counts those."
+        ));
+        if by_date(query) && kept > 0 && query.sort().is_none() {
+            notices.push(
+                "Rows come newest original_approval first, ties by application number.".into(),
+            );
+        }
+    } else {
+        notices.push(format!(
+            "--novel-drugs: BioMCP read {read} and kept {kept_words}; the total counts those."
+        ));
+    }
+    notices.push(novel_drugs_rule(kept));
+}
+
 /// How BioMCP ordered or windowed a whole read, which openFDA cannot do itself.
 fn whole_notices(
     query: &DrugSearch,
@@ -45,36 +188,29 @@ fn whole_notices(
     }: Whole,
 ) -> Vec<String> {
     let by_date = by_date(query);
-    if by_date && matched > source::WHOLE_MOST {
-        return vec![format!(
-            "{matched} applications have a submission dated in the approval window, more than the \
-             {} BioMCP reads to find original approvals, so none are returned. Use a shorter \
-             window, or add a drug name, --applicant or --application-type (nda,bla leaves out \
-             generics).",
-            source::WHOLE_MOST
-        )];
+    let scope = narrowed_scope(query);
+    if matched > source::WHOLE_MOST {
+        return vec![too_large_notice(query, matched, scope)];
     }
     if by_date && matched == 0 {
-        return vec![
+        let mut notices = vec![
             "--approved-from/--approved-to: openFDA lists no matching application \
              with a submission dated in the window, so none was first approved in it."
                 .to_owned(),
         ];
+        if query.novel_drugs() {
+            notices.push(novel_drugs_rule(0));
+        }
+        if includes_before_2004(query) {
+            notices.push(BEFORE_2004.to_owned());
+        }
+        return notices;
     }
     let matching = if by_date {
-        "applications with a submission dated in the window"
+        format!("{scope}applications with a submission dated in the window")
     } else {
-        "matching applications"
+        format!("matching {scope}applications")
     };
-    if matched > source::WHOLE_MOST {
-        return vec![format!(
-            "{matched} applications match, more than the {} BioMCP reads to order or window \
-             by original approval, so none are returned. Narrow the search with a drug name or \
-             a longer --applicant, or drop --sort original-approval and the approval window to \
-             page them in openFDA's own order.",
-            source::WHOLE_MOST
-        )];
-    }
     let read = match read {
         Some(read) if read < matched && gap.is_some() => {
             format!("only {read} distinct applications out of {matched} reported by openFDA")
@@ -93,26 +229,14 @@ fn whole_notices(
              application number; applications without one come last."
         ));
     }
-    if query.approved_from().is_some() || query.approved_to().is_some() {
-        notices.push(format!(
-            "--approved-from/--approved-to: BioMCP read {read} and kept the {kept} whose \
-             original_approval date falls in the window, inclusive; the total counts those."
-        ));
-        if by_date && kept > 0 && query.sort().is_none() {
-            notices.push(
-                "Rows come newest original_approval first, ties by application number.".into(),
-            );
-        }
-        if let Some(kinds) = kinds.filter(|_| kept > 0) {
-            notices.push(format!(
-                "Of the {kept} kept, {} are new molecular entities (NDAs FDA classes as Type 1), \
-                 {} are biologics (BLAs, biosimilars included) and {} are other NDAs or ANDAs. \
-                 Each id starts with its application type; original_submission gives FDA's class.",
-                kinds.new_molecular,
-                kinds.biologic,
-                kept - kinds.new_molecular - kinds.biologic
-            ));
-        }
+    let window = query.approved_from().is_some() || query.approved_to().is_some();
+    if window && !query.novel_drugs() {
+        window_notices(query, &read, kept, kinds, &mut notices);
+    } else if query.novel_drugs() {
+        novel_notices(query, &read, kept, kinds, &mut notices);
+    }
+    if includes_before_2004(query) {
+        notices.push(BEFORE_2004.to_owned());
     }
     notices.extend(gap.map(str::to_owned));
     notices
@@ -234,13 +358,15 @@ fn describe(out: &mut Outcome, page: &source::Page, combined: Option<&Combinatio
     }
 }
 
-/// One page's rows; an approval window adds each row's whole original submission.
+/// One page's rows; an approval window or `--novel-drugs` adds each row's whole original
+/// submission.
 fn rows(query: &DrugSearch, page: &source::Page) -> Result<Box<[DrugFdaCandidate]>, RequestError> {
-    let window = query.approved_from().is_some() || query.approved_to().is_some();
+    let original =
+        query.approved_from().is_some() || query.approved_to().is_some() || query.novel_drugs();
     page.records
         .iter()
         .map(|row| {
-            let mut candidate = if window {
+            let mut candidate = if original {
                 row.approved_candidate()?
             } else {
                 row.candidate()
@@ -294,6 +420,7 @@ fn order(query: &DrugSearch) -> source::Order<'_> {
         approved_from: query.approved_from(),
         approved_to: query.approved_to(),
         application_types: query.application_type(),
+        novel_drugs: query.novel_drugs(),
         by_date,
     }
 }

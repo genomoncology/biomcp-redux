@@ -70,8 +70,6 @@ struct SearchFields {
     /// Labels and Drugs@FDA try exact names, then words.
     /// Label search covers the whole label and cannot be limited to the boxed warning.
     /// Safety communications match titles, linked names and text.
-    /// Zero matches does not establish that FDA issued no communication about this drug.
-    /// FDA index: https://www.fda.gov/drugs/drug-safety-and-availability/drug-safety-communications
     #[cfg_attr(feature = "schema", schemars(extend("x-positional" = 0)))]
     #[serde(
         default,
@@ -86,7 +84,7 @@ struct SearchFields {
     /// First-page name token. Keep filters unchanged.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     name_snapshot: Option<Text>,
-    /// Exact openFDA Indications and Usage or EMA indication and disease area text. No synonyms. Names narrow.
+    /// Exact openFDA Indications and Usage or EMA indication and disease area text. No synonyms.
     #[serde(
         default,
         deserialize_with = "present_query",
@@ -118,13 +116,13 @@ struct SearchFields {
     #[cfg_attr(feature = "schema", schemars(with = "Text"))]
     #[cfg_attr(feature = "schema", schemars(extend("x-required-component" = crate::Source::OpenfdaLabel)))]
     mechanism_of_action: Option<Text>,
-    /// Application type. nda,bla excludes ANDA.
+    /// Application type.
     /// openFDA labels without a number follow, marked not-stated.
     #[serde(default, skip_serializing_if = "<[_]>::is_empty")]
     #[cfg_attr(feature = "schema", schemars(extend("x-comma-separated" = true)))]
     #[cfg_attr(feature = "schema", schemars(extend("x-required-component" = [crate::Source::OpenfdaLabel, crate::Source::Drugsfda])))]
     application_type: Box<[LabelApplicationType]>,
-    /// Sponsor name prefix, any case; drug name narrows.
+    /// Sponsor name prefix, any case.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(extend("x-required-component" = crate::Source::Drugsfda)))]
     applicant: Option<Text>,
@@ -144,6 +142,10 @@ struct SearchFields {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(extend("x-required-component" = crate::Source::Drugsfda)))]
     approved_to: Option<biodata::PartialDate>,
+    /// FDA novel drugs only: NDAs and BLAs of Type 1 or Type 1/4.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    #[cfg_attr(feature = "schema", schemars(extend("x-required-component" = crate::Source::Drugsfda)))]
+    novel_drugs: bool,
     /// Exact phrase in recall firm name.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(extend("x-required-component" = crate::Source::FdaDrugRecall)))]
@@ -315,6 +317,9 @@ fn validate_source_filters(fields: &SearchFields, source: DrugSource) -> Result<
     if fields.sort.is_some() && source != DrugSource::Drugsfda {
         return Err(QueryInvalid::new(&["sort", "source"]));
     }
+    if fields.novel_drugs && source != DrugSource::Drugsfda {
+        return Err(QueryInvalid::new(&["novel_drugs", "source"]));
+    }
     Ok(())
 }
 fn validate_who(fields: &SearchFields, source: DrugSource) -> Result<bool, QueryInvalid> {
@@ -419,6 +424,7 @@ impl DrugSearch {
             sort: None,
             approved_from: None,
             approved_to: None,
+            novel_drugs: false,
             firm: None,
             classification: None,
             status: None,
@@ -592,6 +598,7 @@ impl DrugSearch {
             sort: None,
             approved_from: None,
             approved_to: None,
+            novel_drugs: false,
             firm: None,
             classification: None,
             status: None,
@@ -619,6 +626,10 @@ impl DrugSearch {
     /// Inclusive upper bound on a Drugs@FDA application's original approval date.
     pub fn approved_to(&self) -> Option<biodata::PartialDate> {
         self.0.approved_to
+    }
+    /// Keep only FDA novel drugs: original NDA and BLA approvals classed Type 1 or Type 1/4.
+    pub fn novel_drugs(&self) -> bool {
+        self.0.novel_drugs
     }
     /// Selected native recall filter.
     pub fn firm(&self) -> Option<&Text> {

@@ -119,9 +119,9 @@ fn selector(names: &[&str], applicant: Option<&Text>, order: Order<'_>, step: Na
 }
 
 fn filtered(names: Option<String>, applicant: Option<&Text>, order: Order<'_>) -> String {
-    let types = (!order.application_types.is_empty()).then(|| {
-        let types: Vec<_> = order
-            .application_types
+    let types = effective_types(order);
+    let types = (!types.is_empty()).then(|| {
+        let types: Vec<_> = types
             .iter()
             .map(|kind| format!("{}*", kind.prefix()))
             .collect();
@@ -139,6 +139,29 @@ fn filtered(names: Option<String>, applicant: Option<&Text>, order: Order<'_>) -
         Some(names) if filters.is_empty() => names,
         Some(names) => format!("({names}) AND {}", filters.join(" AND ")),
         None => filters.join(" AND "),
+    }
+}
+
+/// Application types sent to openFDA; `--novel-drugs` keeps only NDAs and BLAs, so it drops
+/// ANDAs from the native selector whenever NDA or BLA rows can match.
+fn effective_types(order: Order<'_>) -> Vec<biomcp_types::LabelApplicationType> {
+    use biomcp_types::LabelApplicationType::{Anda, Bla, Nda};
+    if !order.novel_drugs {
+        return order.application_types.to_vec();
+    }
+    if order.application_types.is_empty() {
+        return vec![Nda, Bla];
+    }
+    let narrowed: Vec<_> = order
+        .application_types
+        .iter()
+        .copied()
+        .filter(|kind| *kind != Anda)
+        .collect();
+    if narrowed.is_empty() {
+        order.application_types.to_vec()
+    } else {
+        narrowed
     }
 }
 

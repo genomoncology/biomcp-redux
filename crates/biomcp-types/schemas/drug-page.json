@@ -416,11 +416,11 @@
               "type": "null"
             }
           ],
-          "description": "Sponsor name prefix, any case; drug name narrows.",
+          "description": "Sponsor name prefix, any case.",
           "x-required-component": "drugsfda"
         },
         "application_type": {
-          "description": "Application type. nda,bla excludes ANDA.\nopenFDA labels without a number follow, marked not-stated.",
+          "description": "Application type.\nopenFDA labels without a number follow, marked not-stated.",
           "items": {
             "$ref": "#/$defs/Reply_LabelApplicationType"
           },
@@ -509,7 +509,7 @@
         },
         "indication": {
           "$ref": "#/$defs/Reply_Text",
-          "description": "Exact openFDA Indications and Usage or EMA indication and disease area text. No synonyms. Names narrow.",
+          "description": "Exact openFDA Indications and Usage or EMA indication and disease area text. No synonyms.",
           "x-required-component": [
             "openfda-label",
             "ema"
@@ -580,6 +580,11 @@
           "description": "Page token.",
           "x-required-component": "ncit"
         },
+        "novel_drugs": {
+          "description": "FDA novel drugs only: NDAs and BLAs of Type 1 or Type 1/4.",
+          "type": "boolean",
+          "x-required-component": "drugsfda"
+        },
         "offset": {
           "default": 0,
           "description": "Rows to skip (Purple Book: presentation rows only).",
@@ -618,7 +623,7 @@
         },
         "query": {
           "$ref": "#/$defs/Reply_Text",
-          "description": "Name or text. FDA signals search reports, withdrawals search indications or dates (YYYY[-MM[-DD]]).\nOptional for safety communications or with recall, WHO, label, applicant or approval filters.\nLabels and Drugs@FDA try exact names, then words.\nLabel search covers the whole label and cannot be limited to the boxed warning.\nSafety communications match titles, linked names and text.\nZero matches does not establish that FDA issued no communication about this drug.\nFDA index: https://www.fda.gov/drugs/drug-safety-and-availability/drug-safety-communications",
+          "description": "Name or text. FDA signals search reports, withdrawals search indications or dates (YYYY[-MM[-DD]]).\nOptional for safety communications or with recall, WHO, label, applicant or approval filters.\nLabels and Drugs@FDA try exact names, then words.\nLabel search covers the whole label and cannot be limited to the boxed warning.\nSafety communications match titles, linked names and text.",
           "x-positional": 0
         },
         "reason": {

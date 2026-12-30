@@ -28,8 +28,8 @@ biomcp search drug [OPTIONS] [query]
 
 | Argument | Type | Required | Limits | Choices | Description |
 | --- | --- | --- | --- | --- | --- |
-| `--applicant` | string | no |  |  | Sponsor name prefix, any case; drug name narrows. Value form: string; example: 'ALNYLAM PHARMS INC'; only with --source drugsfda. |
-| `--application-type` | array | no |  | `nda`, `anda`, `bla` | Application type. nda,bla excludes ANDA.<br />openFDA labels without a number follow, marked not-stated. Value form: repeatable values (repeat the flag); example: 'nda,bla'; only with --source openfda-label or drugsfda. |
+| `--applicant` | string | no |  |  | Sponsor name prefix, any case. Value form: string; example: 'ALNYLAM PHARMS INC'; only with --source drugsfda. |
+| `--application-type` | array | no |  | `nda`, `anda`, `bla` | Application type.<br />openFDA labels without a number follow, marked not-stated. Value form: repeatable values (repeat the flag); example: 'nda,bla'; only with --source openfda-label or drugsfda. |
 | `--approved-from` | string | no |  |  | First approved in or after (YYYY[-MM[-DD]]). Alone, lists all in range, newest first. Value form: string; example: 2026-11-23; only with --source drugsfda. |
 | `--approved-to` | string | no |  |  | First approved in or before (YYYY[-MM[-DD]]). Value form: string; example: 2026-11-24; only with --source drugsfda. |
 | `--classification` | string | no |  | `Class I`, `Class II`, `Class III` | FDA recall classification. Value form: string; example: 'Class II'; only with --source fda-drug-recall. |
@@ -37,7 +37,7 @@ biomcp search drug [OPTIONS] [query]
 | `--device` | string | no |  |  | Presentation device, any case. Value form: string; example: Autoinjector; only with --source purple-book. |
 | `--exact-term` | boolean | no |  |  | Use typed text only (no drug-name widening). Value form: boolean; example: --exact-term. |
 | `--firm` | string | no |  |  | Exact phrase in recall firm name. Value form: string; example: Apotex; only with --source fda-drug-recall. |
-| `--indication` | string | no |  |  | Exact openFDA Indications and Usage or EMA indication and disease area text. No synonyms. Names narrow. Value form: string; example: 'tenosynovial giant cell'; only with --source openfda-label or ema. |
+| `--indication` | string | no |  |  | Exact openFDA Indications and Usage or EMA indication and disease area text. No synonyms. Value form: string; example: 'tenosynovial giant cell'; only with --source openfda-label or ema. |
 | `--initiated-from` | string | no |  |  | Initiated on or after (YYYY-MM-DD). Value form: string; example: 2024-01-01; only with --source fda-drug-recall. |
 | `--initiated-to` | string | no |  |  | Initiated on or before (YYYY-MM-DD). Value form: string; example: 2024-12-31; only with --source fda-drug-recall. |
 | `--limit` | integer | no | min 1, max 50 |  | Rows per page (Purple Book summaries: all). Value form: integer; example: 1. |
@@ -45,6 +45,7 @@ biomcp search drug [OPTIONS] [query]
 | `--name-selector` | string | no |  | `preferred`, `synonym` | ChEMBL name field. Default: preferred. Value form: string; example: preferred; only with --source chembl. |
 | `--name-snapshot` | string | no |  |  | First-page name token. Keep filters unchanged. Value form: string; example: &lt;token from next&gt;. |
 | `--next-page` | string | no |  |  | Page token. Value form: string; example: 3-39d948e2; only with --source ncit. |
+| `--novel-drugs` | boolean | no |  |  | FDA novel drugs only: NDAs and BLAs of Type 1 or Type 1/4. Value form: boolean; example: --novel-drugs; only with --source drugsfda. |
 | `--offset` | integer | no | min 0 |  | Rows to skip (Purple Book: presentation rows only). Value form: integer; example: --offset 1. |
 | `--prequalified-from` | string | no |  |  | Prequalified in or after (YYYY[-MM[-DD]]). Value form: string; example: 2020; only with --source who-pq. |
 | `--prequalified-to` | string | no |  |  | Prequalified in or before (YYYY[-MM[-DD]]). Value form: string; example: --prequalified-to 2020; only with --source who-pq. |
@@ -56,7 +57,7 @@ biomcp search drug [OPTIONS] [query]
 | `--strength` | string | no |  |  | Presentation strength, any case or spacing. Value form: string; example: 50MG/ML; only with --source purple-book. |
 | `--target` | string | no |  |  | Drugs NCI ties to a gene, protein or mutation. Value form: string; example: KRAS; only with --source ncit. |
 | `--therapeutic-area` | string | no |  |  | Therapeutic area, whole words, any case. Value form: string; example: oncology; only with --source who-pq. |
-| `query` (position 1) | string | no |  |  | Name or text. FDA signals search reports, withdrawals search indications or dates (YYYY[-MM[-DD]]).<br />Optional for safety communications or with recall, WHO, label, applicant or approval filters.<br />Labels and Drugs@FDA try exact names, then words.<br />Label search covers the whole label and cannot be limited to the boxed warning.<br />Safety communications match titles, linked names and text.<br />Zero matches does not establish that FDA issued no communication about this drug.<br />FDA index: https://www.fda.gov/drugs/drug-safety-and-availability/drug-safety-communications<br />Form: search drug QUERY; not --query. |
+| `query` (position 1) | string | no |  |  | Name or text. FDA signals search reports, withdrawals search indications or dates (YYYY[-MM[-DD]]).<br />Optional for safety communications or with recall, WHO, label, applicant or approval filters.<br />Labels and Drugs@FDA try exact names, then words.<br />Label search covers the whole label and cannot be limited to the boxed warning.<br />Safety communications match titles, linked names and text.<br />Form: search drug QUERY; not --query. |
 
 ## Sources
 

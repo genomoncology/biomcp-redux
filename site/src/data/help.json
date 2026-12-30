@@ -3539,13 +3539,13 @@
       "arguments": [
         {
           "name": "--applicant",
-          "description": "Sponsor name prefix, any case; drug name narrows. Value form: string; example: 'ALNYLAM PHARMS INC'; only with --source drugsfda.",
+          "description": "Sponsor name prefix, any case. Value form: string; example: 'ALNYLAM PHARMS INC'; only with --source drugsfda.",
           "value_type": "string",
           "required": false
         },
         {
           "name": "--application-type",
-          "description": "Application type. nda,bla excludes ANDA.\nopenFDA labels without a number follow, marked not-stated. Value form: repeatable values (repeat the flag); example: 'nda,bla'; only with --source openfda-label or drugsfda.",
+          "description": "Application type.\nopenFDA labels without a number follow, marked not-stated. Value form: repeatable values (repeat the flag); example: 'nda,bla'; only with --source openfda-label or drugsfda.",
           "value_type": "array",
           "required": false,
           "choices": [
@@ -3604,7 +3604,7 @@
         },
         {
           "name": "--indication",
-          "description": "Exact openFDA Indications and Usage or EMA indication and disease area text. No synonyms. Names narrow. Value form: string; example: 'tenosynovial giant cell'; only with --source openfda-label or ema.",
+          "description": "Exact openFDA Indications and Usage or EMA indication and disease area text. No synonyms. Value form: string; example: 'tenosynovial giant cell'; only with --source openfda-label or ema.",
           "value_type": "string",
           "required": false
         },
@@ -3658,6 +3658,13 @@
           "required": false
         },
         {
+          "name": "--novel-drugs",
+          "default": "false",
+          "description": "FDA novel drugs only: NDAs and BLAs of Type 1 or Type 1/4. Value form: boolean; example: --novel-drugs; only with --source drugsfda.",
+          "value_type": "boolean",
+          "required": false
+        },
+        {
           "name": "--offset",
           "default": "0",
           "description": "Rows to skip (Purple Book: presentation rows only). Value form: integer; example: --offset 1.",
@@ -3686,7 +3693,7 @@
         },
         {
           "name": "query",
-          "description": "Name or text. FDA signals search reports, withdrawals search indications or dates (YYYY[-MM[-DD]]).\nOptional for safety communications or with recall, WHO, label, applicant or approval filters.\nLabels and Drugs@FDA try exact names, then words.\nLabel search covers the whole label and cannot be limited to the boxed warning.\nSafety communications match titles, linked names and text.\nZero matches does not establish that FDA issued no communication about this drug.\nFDA index: https://www.fda.gov/drugs/drug-safety-and-availability/drug-safety-communications\nForm: search drug QUERY; not --query.",
+          "description": "Name or text. FDA signals search reports, withdrawals search indications or dates (YYYY[-MM[-DD]]).\nOptional for safety communications or with recall, WHO, label, applicant or approval filters.\nLabels and Drugs@FDA try exact names, then words.\nLabel search covers the whole label and cannot be limited to the boxed warning.\nSafety communications match titles, linked names and text.\nForm: search drug QUERY; not --query.",
           "value_type": "string",
           "required": false,
           "position": 0

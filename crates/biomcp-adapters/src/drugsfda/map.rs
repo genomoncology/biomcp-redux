@@ -19,6 +19,26 @@ pub type Approval = (
     Option<DrugFdaOriginalApproval>,
     Box<[super::parts::SubmissionRecord]>,
 );
+/// How FDA classifies an application under its novel-drug count.
+#[cfg(feature = "fetch")]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum ApplicationKind {
+    /// Original NDA approval classed Type 1 or Type 1/4.
+    NewNda,
+    /// Original BLA approval classed Type 1 or Type 1/4.
+    NewBiologic,
+    /// Other BLA, biosimilars included.
+    OtherBiologic,
+    /// Other NDA or ANDA.
+    Other,
+}
+#[cfg(feature = "fetch")]
+impl ApplicationKind {
+    /// Whether FDA counts this application as a novel drug: Type 1 or Type 1/4, NDA or BLA.
+    pub(super) fn is_novel_drug(self) -> bool {
+        matches!(self, Self::NewNda | Self::NewBiologic)
+    }
+}
 impl RawApplication {
     /// An application endpoint establishes application identity, without choosing a brand.
     pub(super) fn header(&self) -> DrugHeader {
@@ -122,6 +142,22 @@ impl RawApplication {
             .and_then(|(_, s)| s.submission_class_code.as_ref())
             .and_then(|code| code.as_str().strip_prefix("TYPE "))
             .is_some_and(|types| types.split('/').any(|kind| kind.trim() == "1"))
+    }
+    /// Classify the application once for both the window summary and `--novel-drugs`.
+    #[cfg(feature = "fetch")]
+    pub(super) fn kind(&self) -> ApplicationKind {
+        let id = self.application_number.to_string();
+        if id.starts_with("BLA") {
+            if self.new_molecular() {
+                ApplicationKind::NewBiologic
+            } else {
+                ApplicationKind::OtherBiologic
+            }
+        } else if id.starts_with("NDA") && self.new_molecular() {
+            ApplicationKind::NewNda
+        } else {
+            ApplicationKind::Other
+        }
     }
     /// The original approval's date and submission number.
     pub(super) fn original_approval(&self) -> Option<DrugFdaOriginalApproval> {

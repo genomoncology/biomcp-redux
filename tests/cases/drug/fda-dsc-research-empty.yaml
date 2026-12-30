@@ -1,6 +1,6 @@
 {
   "feature": "drug-fda-dsc",
-  "story": "Research search reports zero omitted records when no rows matched.",
+  "story": "Research search reports zero omitted records when no rows matched, and the empty reply says what zero does not prove and where FDA's list is.",
   "live_check": "Replay only",
   "replay": "drug/fda-dsc",
   "steps": [
@@ -21,19 +21,15 @@
     },
     {
       "run": [
-        "help",
         "search",
         "drug",
-        "--format",
-        "md"
+        "syntheticonly",
+        "--source",
+        "fda-dsc",
+        "--exact-term"
       ],
       "expect": {
-        "": {
-          "includes_all_of": [
-            "Zero matches does not establish that FDA issued no communication about this drug.",
-            "https://www.fda.gov/drugs/drug-safety-and-availability/drug-safety-communications"
-          ]
-        }
+        "/result/hint": "Zero matches does not establish that FDA issued no communication about this drug. Searched the full text of 44 of 44 communications. FDA index https://www.fda.gov/drugs/drug-safety-and-availability/drug-safety-communications. FDA's index lists communications from 2020-01-14; for earlier ones FDA links an archived copy, which BioMCP does not read. A row can match its title, a drug name linked to Drugs@FDA or the page text. FDA's website content is public domain unless otherwise noted: https://www.fda.gov/about-fda/about-website/website-policies."
       }
     }
   ]

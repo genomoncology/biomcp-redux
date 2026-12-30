@@ -59,3 +59,19 @@ steps:
       /error/code: usage.arguments
       /error/option: --firm
       /error/valid_values: [fda-drug-recall]
+  - run: [search, drug, --source, drugsfda, --novel-drugs]
+    offline: true
+    exit: 2
+    is_error: true
+    expect:
+      /status: usage
+      /error/code: usage.arguments
+      /error/valid_values: [query, --applicant, --approved-from, --approved-to]
+  - run: [search, drug, --source, mychem, imatinib, --novel-drugs]
+    offline: true
+    exit: 2
+    is_error: true
+    expect:
+      /status: usage
+      /error/code: usage.arguments
+      /error/option: --novel-drugs

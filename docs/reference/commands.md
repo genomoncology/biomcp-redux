@@ -1427,12 +1427,10 @@ Arguments:
           Labels and Drugs@FDA try exact names, then words.
           Label search covers the whole label and cannot be limited to the boxed warning.
           Safety communications match titles, linked names and text.
-          Zero matches does not establish that FDA issued no communication about this drug.
-          FDA index: https://www.fda.gov/drugs/drug-safety-and-availability/drug-safety-communications
 
 Options:
       --applicant <applicant>
-          Sponsor name prefix, any case; drug name narrows.
+          Sponsor name prefix, any case.
 
       --format <format>
           Choose JSON or Markdown output; configuration can change the default.
@@ -1441,7 +1439,7 @@ Options:
           [possible values: json, md]
 
       --application-type <application_type>
-          Application type. nda,bla excludes ANDA.
+          Application type.
           openFDA labels without a number follow, marked not-stated.
 
       --disable-sources <disable-sources>
@@ -1478,7 +1476,7 @@ Options:
           Exact phrase in recall firm name.
 
       --indication <indication>
-          Exact openFDA Indications and Usage or EMA indication and disease area text. No synonyms. Names narrow.
+          Exact openFDA Indications and Usage or EMA indication and disease area text. No synonyms.
 
       --offline[=<offline>]
           Read local data without source requests.
@@ -1513,6 +1511,12 @@ Options:
 
       --next-page <next_page>
           Page token.
+
+      --novel-drugs[=<novel_drugs>]
+          FDA novel drugs only: NDAs and BLAs of Type 1 or Type 1/4.
+
+          [default: false]
+          [possible values: true, false]
 
       --offset <offset>
           Rows to skip (Purple Book: presentation rows only).
@@ -1557,8 +1561,8 @@ Listed choices accept any letter case; replies use their listed spelling.
 Options apply to every listed source unless noted.
 Paging: --limit and --offset.
 
-- `--applicant`: Sponsor name prefix, any case; drug name narrows. Value form: string; example: 'ALNYLAM PHARMS INC'; only with --source drugsfda.
-- `--application-type`: Application type. nda,bla excludes ANDA.
+- `--applicant`: Sponsor name prefix, any case. Value form: string; example: 'ALNYLAM PHARMS INC'; only with --source drugsfda.
+- `--application-type`: Application type.
 openFDA labels without a number follow, marked not-stated. Value form: repeatable values (repeat the flag); example: 'nda,bla'; only with --source openfda-label or drugsfda.
 - `--approved-from`: First approved in or after (YYYY[-MM[-DD]]). Alone, lists all in range, newest first. Value form: string; example: 2026-11-23; only with --source drugsfda.
 - `--approved-to`: First approved in or before (YYYY[-MM[-DD]]). Value form: string; example: 2026-11-24; only with --source drugsfda.
@@ -1567,7 +1571,7 @@ openFDA labels without a number follow, marked not-stated. Value form: repeatabl
 - `--device`: Presentation device, any case. Value form: string; example: Autoinjector; only with --source purple-book.
 - `--exact-term`: Use typed text only (no drug-name widening). Value form: boolean; example: --exact-term.
 - `--firm`: Exact phrase in recall firm name. Value form: string; example: Apotex; only with --source fda-drug-recall.
-- `--indication`: Exact openFDA Indications and Usage or EMA indication and disease area text. No synonyms. Names narrow. Value form: string; example: 'tenosynovial giant cell'; only with --source openfda-label or ema.
+- `--indication`: Exact openFDA Indications and Usage or EMA indication and disease area text. No synonyms. Value form: string; example: 'tenosynovial giant cell'; only with --source openfda-label or ema.
 - `--initiated-from`: Initiated on or after (YYYY-MM-DD). Value form: string; example: 2024-01-01; only with --source fda-drug-recall.
 - `--initiated-to`: Initiated on or before (YYYY-MM-DD). Value form: string; example: 2024-12-31; only with --source fda-drug-recall.
 - `--limit`: Rows per page (Purple Book summaries: all). Value form: integer; example: 1.
@@ -1576,6 +1580,7 @@ openFDA labels without a number follow, marked not-stated. Value form: repeatabl
 - `--name-selector`: ChEMBL name field. Default: preferred. Value form: string; example: preferred; only with --source chembl.
 - `--name-snapshot`: First-page name token. Keep filters unchanged. Value form: string; example: <token from next>.
 - `--next-page`: Page token. Value form: string; example: 3-39d948e2; only with --source ncit.
+- `--novel-drugs`: FDA novel drugs only: NDAs and BLAs of Type 1 or Type 1/4. Value form: boolean; example: --novel-drugs; only with --source drugsfda.
 - `--offset`: Rows to skip (Purple Book: presentation rows only). Value form: integer; example: --offset 1.
 - `--prequalified-from`: Prequalified in or after (YYYY[-MM[-DD]]). Value form: string; example: 2020; only with --source who-pq.
 - `--prequalified-to`: Prequalified in or before (YYYY[-MM[-DD]]). Value form: string; example: --prequalified-to 2020; only with --source who-pq.
@@ -1585,8 +1590,6 @@ Optional for safety communications or with recall, WHO, label, applicant or appr
 Labels and Drugs@FDA try exact names, then words.
 Label search covers the whole label and cannot be limited to the boxed warning.
 Safety communications match titles, linked names and text.
-Zero matches does not establish that FDA issued no communication about this drug.
-FDA index: https://www.fda.gov/drugs/drug-safety-and-availability/drug-safety-communications
 Form: search drug QUERY; not --query.
 - `--reason`: Recall reason phrase. Value form: string; example: 'Lack of Sterility Assurance'; only with --source fda-drug-recall.
 - `--sort`: Newest (latest submission, incl. supplements) or original-approval; undated last. Default: FDA order. Value form: string; example: newest; only with --source drugsfda.

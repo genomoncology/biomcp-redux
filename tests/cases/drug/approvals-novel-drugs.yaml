@@ -1,0 +1,155 @@
+feature: drug-approvals
+story: Drugs@FDA counts original NDA and BLA approvals classed Type 1 or Type 1/4 as one new-drugs group with its NDA and BLA parts beside it, plus other biologics and other NDAs or ANDAs summing to the total, notes that counts are applications while FDA counts a drug once, warns for years before 2004, and filters to exactly those rows via --novel-drugs (CLI) and novel_drugs (MCP) with FDA's rule stated.
+live_check: public
+verified: Native openFDA Drugs@FDA replies recorded 2026-12-30 with biomcp --record; bodies unchanged. Requests are in tests/replies/drug/approvals-novel-drugs/README.md.
+replay: drug/approvals-novel-drugs
+config:
+  mcp_tool_mode: typed
+steps:
+  - run: [search, drug, --source, drugsfda, --approved-from, "2026", --approved-to, "2026", --application-type, "nda,bla", --limit, "10"]
+    expect:
+      /status: complete
+      /page/total: 142
+      /page/returned: 10
+      /result/items/*/id: [NDA221328, NDA218328, NDA221027, NDA220573, BLA761518, BLA761479, NDA218679, BLA761461, BLA761462, BLA761471]
+      /sources/0/state: ok
+      /sources/0/notices/*/message:
+        includes: "Of the 142 kept, 62 are new drugs (49 NDAs and 13 BLAs, FDA classes Type 1 or Type 1/4), 20 are other biologics (BLAs, biosimilars included) and 60 are other NDAs or ANDAs. Counts are applications; FDA counts a drug once even if it has more than one. Each id starts with its application type; original_submission gives FDA's class."
+        excludes: "For years before 2004, Drugs@FDA no longer holds some approvals from that period."
+  - run: [search, drug, --source, drugsfda, --approved-from, "2026", --approved-to, "2026", --application-type, "nda,bla", --novel-drugs, --limit, "50"]
+    expect:
+      /status: complete
+      /query/novel_drugs: true
+      /page/total: 62
+      /page/returned: 50
+      /result/items/*/id:
+        - NDA221027
+        - NDA220573
+        - BLA761479
+        - NDA219758
+        - NDA221283
+        - NDA220905
+        - NDA221325
+        - NDA221144
+        - NDA221251
+        - NDA220936
+        - NDA220996
+        - NDA220791
+        - BLA761488
+        - NDA220414
+        - NDA221291
+        - NDA221276
+        - NDA221154
+        - NDA220963
+        - NDA220415
+        - NDA221198
+        - BLA761408
+        - NDA220425
+        - BLA761463
+        - NDA218592
+        - NDA220359
+        - NDA220210
+        - NDA220605
+        - NDA220106
+        - NDA220910
+        - BLA761508
+        - NDA220496
+        - NDA221075
+        - NDA220860
+        - BLA761320
+        - NDA218145
+        - NDA220185
+        - NDA220848
+        - NDA219908
+        - BLA761486
+        - BLA761530
+        - NDA215960
+        - NDA219627
+        - NDA220442
+        - NDA220482
+        - NDA220787
+        - BLA761460
+        - BLA761468
+        - NDA219878
+        - NDA220711
+        - NDA219835
+      /result/items/33/name: LYTENAVA
+      /result/items/33/original_submission/submission_class_code: TYPE 1/4
+      /result/items/44/name: ZAYNICH
+      /result/items/44/original_submission/submission_class_code: TYPE 1/4
+      /sources/0/notices/*/message:
+        includes_all_of:
+          - "--approved-from/--approved-to with --novel-drugs: BioMCP read all 1011 applications with a submission dated in the window and kept the 62 novel drug applications (49 NDAs and 13 BLAs) whose original_approval date falls in the window, inclusive; the total counts those."
+          - "--novel-drugs keeps original NDA and BLA approvals that FDA classes as Type 1 (New Molecular Entity) or Type 1/4 (New Molecular Entity and New Combination), excluding biosimilars and other classes. Counts are applications; FDA counts a drug once even if it has more than one. Each id starts with its application type; original_submission gives FDA's class."
+  - run: [search, drug, --source, drugsfda, --approved-from, "2026", --approved-to, "2026", --novel-drugs, --offset, "50", --limit, "50"]
+    expect:
+      /status: complete
+      /query/novel_drugs: true
+      /page/total: 62
+      /page/returned: 12
+      /result/items/*/id:
+        - NDA216964
+        - NDA220934
+        - BLA761326
+        - NDA220641
+        - BLA761485
+        - NDA220149
+        - NDA220295
+        - NDA219164
+        - BLA761211
+        - NDA220358
+        - NDA219474
+        - NDA211241
+      /result/items/0/name: IDVYNSO
+      /result/items/0/original_submission/submission_class_code: TYPE 1/4
+      /sources/0/notices/*/message:
+        includes: "--approved-from/--approved-to with --novel-drugs: BioMCP read all 1011 NDA and BLA applications with a submission dated in the window and kept the 62 novel drug applications (49 NDAs and 13 BLAs) whose original_approval date falls in the window, inclusive; the total counts those."
+  - mcp_call:
+      name: drug
+      arguments:
+        action: search
+        search:
+          source: drugsfda
+          approved_from: "2026"
+          approved_to: "2026"
+          novel_drugs: true
+          limit: 5
+    expect:
+      /status: complete
+      /query/novel_drugs: true
+      /page/total: 62
+      /result/items/*/id: [NDA221027, NDA220573, BLA761479, NDA219758, NDA221283]
+      /sources/0/notices/*/message:
+        includes: "--novel-drugs keeps original NDA and BLA approvals that FDA classes as Type 1 (New Molecular Entity) or Type 1/4 (New Molecular Entity and New Combination), excluding biosimilars and other classes. Counts are applications; FDA counts a drug once even if it has more than one. Each id starts with its application type; original_submission gives FDA's class."
+  - run: [search, drug, --source, drugsfda, --approved-from, "1985-11", --approved-to, "1985-11", --application-type, "nda,bla"]
+    expect:
+      /status: complete
+      /page/total: 4
+      /result/items/*/id: [NDA019240, NDA019478, NDA050587, NDA019194]
+      /sources/0/notices/*/message:
+        includes_all_of:
+          - "Of the 4 kept, 2 are new drugs (2 NDAs and 0 BLAs, FDA classes Type 1 or Type 1/4), 0 are other biologics (BLAs, biosimilars included) and 2 are other NDAs or ANDAs. Counts are applications; FDA counts a drug once even if it has more than one. Each id starts with its application type; original_submission gives FDA's class."
+          - "For years before 2004, Drugs@FDA no longer holds some approvals from that period."
+  - run: [search, drug, --source, drugsfda, --approved-from, "1985-11", --approved-to, "1985-11", --novel-drugs]
+    expect:
+      /status: complete
+      /page/total: 2
+      /result/items/*/id: [NDA050587, NDA019194]
+      /result/items/0/name: PRIMAXIN
+      /result/items/0/original_submission/submission_class_code: TYPE 1/4
+      /result/items/1/name: SYPRINE
+      /result/items/1/original_submission/submission_class_code: TYPE 1
+      /sources/0/notices/*/message:
+        includes: "For years before 2004, Drugs@FDA no longer holds some approvals from that period."
+  - run: [search, drug, --source, drugsfda, --applicant, INCYTE, --novel-drugs]
+    expect:
+      /status: complete
+      /query/novel_drugs: true
+      /page/total: 4
+      /result/items/*/id: [BLA761334, BLA761411, NDA202192, NDA213736]
+      /result/items/0/original_submission/submission_class_code: TYPE 1
+      /sources/0/notices/*/message:
+        includes_all_of:
+          - "--novel-drugs: BioMCP read all 6 matching NDA and BLA applications and kept the 4 novel drug applications (2 NDAs and 2 BLAs); the total counts those."
+          - "--novel-drugs keeps original NDA and BLA approvals that FDA classes as Type 1 (New Molecular Entity) or Type 1/4 (New Molecular Entity and New Combination), excluding biosimilars and other classes. Counts are applications; FDA counts a drug once even if it has more than one. Each id starts with its application type; original_submission gives FDA's class."
+        excludes: "For years before 2004, Drugs@FDA no longer holds some approvals from that period."

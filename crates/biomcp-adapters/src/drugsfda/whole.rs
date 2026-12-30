@@ -19,23 +19,26 @@ pub const MOST: u64 = READ as u64 * READS;
 const BY_NUMBER: &str = "application_number:asc";
 const REPEATED_IDS: &str = "openFDA returned repeated application IDs.";
 
-/// The kinds of application a window kept, counted over the whole window, not one page.
+/// The kinds of application a window or novel-drug filter kept, counted over the whole result,
+/// not one page.
 #[derive(Clone, Copy, Debug, Default)]
 pub struct Kinds {
-    /// NDAs whose original submission FDA classes as Type 1, a new molecular entity.
-    pub new_molecular: u64,
-    /// Biologics License Applications, whatever their class.
-    pub biologic: u64,
+    /// Original NDA approvals FDA classes as Type 1 or Type 1/4.
+    pub new_nda: u64,
+    /// Original BLA approvals FDA classes as Type 1 or Type 1/4.
+    pub new_biologic: u64,
+    /// Other Biologics License Applications, biosimilars included.
+    pub other_biologic: u64,
 }
 impl Kinds {
     fn count(rows: &[super::Application]) -> Self {
         let mut kinds = Self::default();
         for row in rows {
-            let id = row.0.application_number.to_string();
-            if id.starts_with("BLA") {
-                kinds.biologic += 1;
-            } else if id.starts_with("NDA") && row.0.new_molecular() {
-                kinds.new_molecular += 1;
+            match row.0.kind() {
+                super::map::ApplicationKind::NewNda => kinds.new_nda += 1,
+                super::map::ApplicationKind::NewBiologic => kinds.new_biologic += 1,
+                super::map::ApplicationKind::OtherBiologic => kinds.other_biologic += 1,
+                super::map::ApplicationKind::Other => {}
             }
         }
         kinds
@@ -111,7 +114,10 @@ pub(super) fn page(
     let mut kept: Vec<_> = all
         .records
         .into_iter()
-        .filter(|row| within(order, row.0.original_approval().and_then(|a| a.date.date())))
+        .filter(|row| {
+            within(order, row.0.original_approval().and_then(|a| a.date.date()))
+                && (!order.novel_drugs || row.0.kind().is_novel_drug())
+        })
         .collect();
     if order.sort == Some(DrugFdaSort::OriginalApproval) {
         // Newest first; a row without an original approval sorts as None, after every date.
@@ -128,8 +134,8 @@ pub(super) fn page(
         });
     }
     all.total = kept.len() as u64;
-    all.kinds =
-        (order.approved_from.is_some() || order.approved_to.is_some()).then(|| Kinds::count(&kept));
+    all.kinds = (order.approved_from.is_some() || order.approved_to.is_some() || order.novel_drugs)
+        .then(|| Kinds::count(&kept));
     all.matched = Some(matched);
     all.records = kept
         .into_iter()

@@ -21,7 +21,7 @@ steps:
       /result/items/2/original_submission/review_priority: PRIORITY
       /sources/0/state: ok
       /sources/0/notices/*/message:
-        includes: "Of the 4 kept, 3 are new molecular entities (NDAs FDA classes as Type 1), 0 are biologics (BLAs, biosimilars included) and 1 are other NDAs or ANDAs. Each id starts with its application type; original_submission gives FDA's class."
+        includes: "Of the 4 kept, 3 are new drugs (3 NDAs and 0 BLAs, FDA classes Type 1 or Type 1/4), 0 are other biologics (BLAs, biosimilars included) and 1 are other NDAs or ANDAs. Counts are applications; FDA counts a drug once even if it has more than one. Each id starts with its application type; original_submission gives FDA's class."
   - mcp_call:
       name: drug
       arguments:

@@ -54,6 +54,8 @@ pub struct Order<'a> {
     pub approved_to: Option<biodata::PartialDate>,
     /// Application types to keep; empty keeps every type.
     pub application_types: &'a [biomcp_types::LabelApplicationType],
+    /// Keep only FDA novel drugs: original NDA and BLA approvals classed Type 1 or Type 1/4.
+    pub novel_drugs: bool,
     /// No name or applicant selects applications, so the window's submission dates do.
     pub by_date: bool,
 }
@@ -64,6 +66,7 @@ impl Order<'_> {
         self.sort == Some(DrugFdaSort::OriginalApproval)
             || self.approved_from.is_some()
             || self.approved_to.is_some()
+            || self.novel_drugs
     }
 }
 pub(super) const APPLICATION: Endpoint = SPEC.get("").fresh(Freshness::Days(1)).json_absence();
