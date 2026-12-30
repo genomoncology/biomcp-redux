@@ -1,6 +1,8 @@
 # 1708 — A brand of two drugs never shows one drug's interactions as all
 
-Status: OPEN.
+Status: WITHDRAWN.
+
+Reason: Done: its change landed with 1697 (21436f103e); what was left of it landed with 1719.
 
 Milestone: 1.0.4
 
