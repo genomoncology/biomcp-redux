@@ -1,0 +1,18 @@
+{
+  "method": "GET",
+  "source": "drugsfda",
+  "url": "https://www.accessdata.fda.gov/drugsatfda_docs/appletter/2006/125085s074LTR.pdf",
+  "exchanges": [
+    {
+      "fetched": 1798607804,
+      "status": 200,
+      "content_type": "application/pdf",
+      "delay_ms": 0,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "sidecar",
+        "value": "9305e4d527ecd0e572f757767e220db7c529ef6acf59430a223b876836b6963b-0.bin"
+      }
+    }
+  ]
+}

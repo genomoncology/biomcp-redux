@@ -1,0 +1,29 @@
+{
+  "method": "GET",
+  "source": "drugsfda",
+  "url": "https://www.accessdata.fda.gov/drugsatfda_docs/appletter/2023/761174Orig1s003,s004ltr.pdf",
+  "exchanges": [
+    {
+      "fetched": 1798600448,
+      "status": 200,
+      "content_type": "application/pdf",
+      "delay_ms": 140,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "sidecar",
+        "value": "de7ad4fb7f23ad4cc33521263c7521b878001e20f5631634d3e8f14852aee54e-0.bin"
+      }
+    },
+    {
+      "fetched": 1798600448,
+      "status": 200,
+      "content_type": "application/pdf",
+      "delay_ms": 129,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "sidecar",
+        "value": "de7ad4fb7f23ad4cc33521263c7521b878001e20f5631634d3e8f14852aee54e-1.bin"
+      }
+    }
+  ]
+}

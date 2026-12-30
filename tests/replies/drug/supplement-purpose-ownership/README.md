@@ -1,0 +1,14 @@
+Recorded with get drug APPLICATION approvals --source drugsfda --section-limit 50. Application and letter metadata are unchanged. Synthetic PDFs generated with scripts/label_history_fixtures.py contain the original header, introduction from “Please refer” and approval passage through the review marker from the PDF reader, omitting addresses and signatures. The Tecentriq excerpt adds the greater-or-equal glyph to the fixture encoding. The 2021 Keytruda excerpt also preserves the second page header. Original PDF SHA-256 by filename.
+
+- 761174Orig1s015ltr.pdf eccdf41d27343399920c8f8320663c2976e9251969916019423a7c4416cf6932
+- 761232Orig1s018ltr.pdf 8efe75716aee003b39e56e09aee86f21a1fdea9d6c46ee953daa304f97e098eb
+- 213246Orig1s017,218160Orig1s007ltr.pdf 10213e4a5508263dedfe797455064a5f12915098c03732e6e2b30b08218dfa9a
+- 213246Orig1s018,218160Orig1s009ltr.pdf 145c634123192d09f23c92b60f75ebcba158770e11e799423410e82f515c1749
+- 208065Orig1s035,036ltr.pdf 2fc3dacc0444a34a4efcb017b651c165bcf547ba3034a0f5bd78c3e0d5e54608
+- 761139Orig1s041,s043ltr.pdf 5a89b1b2789601d4f91b30ace68221d80c5ab8870218b37377222dbdb88abd98
+- 761139Orig1s038; s042ltr.pdf 47f2c00150362c4b65ae08e89e4caae246842c9f6dd1e6581fa4dd1ebd97ec49
+- 761139Orig1s032s035ltr.pdf 7859aa4eed12b3137c936614910100faacebdfce420c420112c32295bb28322b
+- 208065Orig1s008ltr.pdf 1d74fd9a3bfe15d23778371c254ef4decdcfb2ffb8bd06a9d1086f2a3468ec62
+- 761034Orig1s018ltr.pdf a5a1731f7c8c5d4bd24f246b045e2b782bb9f06da444c70ddbe8e3323f11c414
+- 761174Orig1s003,s004ltr.pdf 1544a6802bd411e3d4fbf2e4fc649ac824f14315cbe41b8adbcc322f2bdaecbd
+- 125514Orig1s120ltr.pdf 31b2dce41beb8f9faeeb4e57cb9b612e085d3154dbfd5aee8d78e95394f30a39

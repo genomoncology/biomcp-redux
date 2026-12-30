@@ -1,0 +1,18 @@
+{
+  "method": "GET",
+  "source": "drugsfda",
+  "url": "https://www.accessdata.fda.gov/drugsatfda_docs/appletter/2019/761034Orig1s018ltr.pdf",
+  "exchanges": [
+    {
+      "fetched": 1798600494,
+      "status": 200,
+      "content_type": "application/pdf",
+      "delay_ms": 283,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "sidecar",
+        "value": "032f60c5da2e8c073c0dbb2959243985f666503594122fbe149ce956e50b8123-0.bin"
+      }
+    }
+  ]
+}

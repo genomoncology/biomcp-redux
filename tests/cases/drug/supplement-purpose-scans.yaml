@@ -1,0 +1,84 @@
+{
+  "feature": "drug-approvals",
+  "story": "Missing embedded text and a missing opening page leave the purpose unreadable.",
+  "live_check": "Recorded FDA application responses and generated PDFs from saved FDA letter readings. See replay notes.",
+  "replay": "drug/supplement-purpose-scans",
+  "steps": [
+    {
+      "run": [
+        "get",
+        "drug",
+        "BLA125085",
+        "approvals",
+        "--source",
+        "drugsfda",
+        "--document-id",
+        "31813"
+      ],
+      "expect": {
+        "/result/approvals/data/records/0/submission_number": "74",
+        "/result/approvals/data/records/0/supplement_purpose/document_id": "31813",
+        "/result/approvals/data/records/0/supplement_purpose/state": "unavailable",
+        "/result/approvals/data/records/0/supplement_purpose/reason": "unsupported",
+        "/result/approvals/data/records/0/supplement_purpose/message": "The linked FDA letter could not be read; its supplement purpose is unavailable."
+      }
+    },
+    {
+      "run": [
+        "get",
+        "drug",
+        "BLA125085",
+        "approvals",
+        "--source",
+        "drugsfda",
+        "--document-id",
+        "31814"
+      ],
+      "expect": {
+        "/result/approvals/data/records/0/submission_number": "85",
+        "/result/approvals/data/records/0/supplement_purpose/document_id": "31814",
+        "/result/approvals/data/records/0/supplement_purpose/state": "unavailable",
+        "/result/approvals/data/records/0/supplement_purpose/reason": "unsupported",
+        "/result/approvals/data/records/0/supplement_purpose/message": "The linked FDA letter could not be read; its supplement purpose is unavailable."
+      }
+    },
+    {
+      "run": [
+        "get",
+        "drug",
+        "BLA125085",
+        "approvals",
+        "--source",
+        "drugsfda",
+        "--document-id",
+        "9589"
+      ],
+      "expect": {
+        "/result/approvals/data/records/0/submission_number": "45",
+        "/result/approvals/data/records/0/supplement_purpose/document_id": "9589",
+        "/result/approvals/data/records/0/supplement_purpose/state": "unavailable",
+        "/result/approvals/data/records/0/supplement_purpose/reason": "unsupported",
+        "/result/approvals/data/records/0/supplement_purpose/message": "The linked FDA letter could not be read; its supplement purpose is unavailable."
+      }
+    },
+    {
+      "run": [
+        "get",
+        "drug",
+        "BLA125514",
+        "approvals",
+        "--source",
+        "drugsfda",
+        "--document-id",
+        "82568"
+      ],
+      "expect": {
+        "/result/approvals/data/records/0/submission_number": "180",
+        "/result/approvals/data/records/0/supplement_purpose/document_id": "82568",
+        "/result/approvals/data/records/0/supplement_purpose/state": "unavailable",
+        "/result/approvals/data/records/0/supplement_purpose/reason": "unsupported",
+        "/result/approvals/data/records/0/supplement_purpose/message": "The linked FDA letter could not be read; its supplement purpose is unavailable."
+      }
+    }
+  ]
+}

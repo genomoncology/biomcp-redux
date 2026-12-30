@@ -1,0 +1,127 @@
+{
+  "feature": "drug-approvals",
+  "story": "A single supplement keeps all indications, limitations and safety changes through the approval heading.",
+  "live_check": "Recorded FDA application responses and generated PDFs from saved FDA letter readings. See replay notes.",
+  "replay": "drug/supplement-purpose-whole",
+  "steps": [
+    {
+      "run": [
+        "get",
+        "drug",
+        "NDA202192",
+        "approvals",
+        "--source",
+        "drugsfda",
+        "--document-id",
+        "82553"
+      ],
+      "expect": {
+        "/result/approvals/data/records/0/submission_number": "23",
+        "/result/approvals/data/records/0/supplement_purpose/document_id": "82553",
+        "/result/approvals/data/records/0/supplement_purpose/text": "This Prior Approval supplemental new drug application provides for the addition of the indication of treatment of chronic graft-versus-host disease (cGVHD) after failure of one or two lines of systemic therapy in adult and pediatric patients 12 years and older, and conforming edits to several sections of the USPI. We also refer to our letter dated August 23, 2021, notifying you, under Section 505(o)(4) of the FDCA, of new safety information that we believe should be included in the labeling for the JAK inhibitor class of products. This information pertains to the risk of lymphoma and other malignancies (excluding non-melanoma skin cancer), thrombosis (including deep venous thrombosis, pulmonary embolism and arterial thrombosis) and major adverse cardiovascular events (MACE) associated with use of tofacitinib in patients with rheumatoid arthritis. This supplemental new drug application provides for revisions to the labeling for Jakafi (ruxolitinib) tablets consistent with August 23, 2021, letter. Please note that because the Safety Labeling Change (SLC) language for ruxolitinib is being approved ahead of the other members of the JAK Inhibitor class, FDA reserves the right to update the SLC language in the attached label to be consistent with the final agreed language among the class. Reference ID: 4860976 NDA 202192/S-023 Page 2 U.S. Food and Drug Administration Silver Spring, MD 20993 www.fda.gov"
+      }
+    },
+    {
+      "run": [
+        "get",
+        "drug",
+        "NDA214665",
+        "approvals",
+        "--source",
+        "drugsfda",
+        "--document-id",
+        "80871"
+      ],
+      "expect": {
+        "/result/approvals/data/records/0/submission_number": "9",
+        "/result/approvals/data/records/0/supplement_purpose/document_id": "80871",
+        "/result/approvals/data/records/0/supplement_purpose/text": "This Prior Approval supplemental new drug application adds a new indication of Lumakras, in combination with panitumumab, for the treatment of adult patients with KRAS G12C-mutated metastatic colorectal cancer as determined by an FDA approved test, who have received prior fluoropyrimidine-, oxaliplatin-, and irinotecan-based chemotherapy. This supplement also provides for updates to the U.S. Prescribing Information (USPI) Dosage and Administration sections (2.1, Patient Selection; 2.2, Recommended Dosage and Administration; 2.3, Dosage Modifications for Adverse Reactions) and to the Warning and Precautions sections (Section 5.1, Hepatotoxicity; Section 5.2, Interstitial Lung Disease [ILD]/Pneumonitis)."
+      }
+    },
+    {
+      "run": [
+        "get",
+        "drug",
+        "NDA202806",
+        "approvals",
+        "--source",
+        "drugsfda",
+        "--document-id",
+        "71432"
+      ],
+      "expect": {
+        "/result/approvals/data/records/0/submission_number": "22",
+        "/result/approvals/data/records/0/supplement_purpose/document_id": "71432",
+        "/result/approvals/data/records/0/supplement_purpose/text": "This supplemental application provides for the following new indication: TAFINLAR is indicated, in combination with trametinib, for the treatment of adult and pediatric patients 6 years of age and older with unresectable or metastatic solid tumors with BRAF V600E mutation who have progressed following prior treatment and have no satisfactory alternative treatment options. This indication is approved under accelerated approval based on overall response rate and duration of response. Continued approval for this indication may be contingent upon verification and description of clinical benefit in a confirmatory trial(s). This supplemental application also includes the following new limitation of use: TAFINLAR is not indicated for treatment of patients with colorectal cancer because of known intrinsic resistance to BRAF inhibition."
+      }
+    },
+    {
+      "run": [
+        "get",
+        "drug",
+        "NDA204114",
+        "approvals",
+        "--source",
+        "drugsfda",
+        "--document-id",
+        "71433"
+      ],
+      "expect": {
+        "/result/approvals/data/records/0/submission_number": "24",
+        "/result/approvals/data/records/0/supplement_purpose/document_id": "71433",
+        "/result/approvals/data/records/0/supplement_purpose/text": "This supplemental application provides for the following new indication: MEKINIST in combination with dabrafenib is indicated for the treatment of adult and pediatric patients 6 years of age and older with unresectable or metastatic solid tumors with BRAF V600E mutation who have progressed following prior treatment and have no satisfactory alternative treatment options. This indication is approved under accelerated approval based on overall response rate and duration of response. Continued approval for this indication may be contingent upon verification and description of clinical benefit in a confirmatory trial(s). This supplemental application also includes the following new limitation of use: MEKINIST is not indicated for treatment of patients with colorectal cancer because of known intrinsic resistance to BRAF inhibition."
+      }
+    },
+    {
+      "run": [
+        "get",
+        "drug",
+        "BLA125276",
+        "approvals",
+        "--source",
+        "drugsfda",
+        "--document-id",
+        "83089"
+      ],
+      "expect": {
+        "/result/approvals/data/records/0/submission_number": "149",
+        "/result/approvals/data/records/0/supplement_purpose/document_id": "83089",
+        "/result/approvals/data/records/0/supplement_purpose/text": "This Prior Approval supplemental biologics license application for Actemra (tocilizumab) provides for the expansion of the COVID-19 indication for the treatment of hospitalized patients aged 2 years and older with coronavirus disease 2019 (COVID-19) who are receiving systemic corticosteroids and require supplemental oxygen, non-invasive or invasive mechanical ventilation, or extracorporeal membrane oxygenation (ECMO)."
+      }
+    },
+    {
+      "run": [
+        "get",
+        "drug",
+        "BLA125320",
+        "approvals",
+        "--source",
+        "drugsfda",
+        "--document-id",
+        "77715"
+      ],
+      "expect": {
+        "/result/approvals/data/records/0/submission_number": "213",
+        "/result/approvals/data/records/0/supplement_purpose/document_id": "77715",
+        "/result/approvals/data/records/0/supplement_purpose/text": "This supplemental application provides for the following changes: • Additions to Section 8.4 (Pediatric Use) of the Prescribing Information (PI) based on terminated studies 20130173 1 and 20170534.2 • Updates to the Immunogenicity section of the PI, including moving the text from Section 6.3 to Section 12.6 as per FDA’s draft guidance for industry Immunogenicity Information in Human Prescription Therapeutic Protein and Select Drug Product Labeling.3 • Additional editorial changes were made to align with current labeling practices."
+      }
+    },
+    {
+      "run": [
+        "get",
+        "drug",
+        "BLA761055",
+        "approvals",
+        "--source",
+        "drugsfda",
+        "--document-id",
+        "63331"
+      ],
+      "expect": {
+        "/result/approvals/data/records/0/submission_number": "20",
+        "/result/approvals/data/records/0/supplement_purpose/document_id": "63331",
+        "/result/approvals/data/records/0/supplement_purpose/text": "This Prior Approval supplemental biologics application contains the final summary report for the following postmarketing requirement listed in the March 28, 2017 BLA approval letter and provides for a new patient population: patients with moderate-to-severe atopic dermatitis (AD) aged ≥ 6 to < 12 years. 3183-1 Conduct a randomized, double-blind, placebo-controlled study to investigate the efficacy and safety of dupilumab administered concomitantly with topical therapy in subjects 6 years to less than 12 years of age with severe atopic dermatitis."
+      }
+    }
+  ]
+}

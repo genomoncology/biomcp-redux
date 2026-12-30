@@ -1,0 +1,25 @@
+{
+  "feature": "drug-approvals",
+  "story": "Keep all sentences for the selected supplement and stop before the next supplement in the heading.",
+  "live_check": "Recorded FDA application responses and generated PDFs from saved FDA letter readings. See replay notes.",
+  "replay": "drug/supplement-purpose-dupixent",
+  "steps": [
+    {
+      "run": [
+        "get",
+        "drug",
+        "BLA761055",
+        "approvals",
+        "--source",
+        "drugsfda",
+        "--document-id",
+        "63635"
+      ],
+      "expect": {
+        "/result/approvals/data/records/0/submission_number": "17",
+        "/result/approvals/data/records/0/supplement_purpose/document_id": "63635",
+        "/result/approvals/data/records/0/supplement_purpose/text": "Prior Approval supplemental biologics application S-017 provides for a new 300 mg (150 mg/mL) pre-filled pen presentation."
+      }
+    }
+  ]
+}

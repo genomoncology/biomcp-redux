@@ -1,0 +1,18 @@
+{
+  "method": "GET",
+  "source": "drugsfda",
+  "url": "https://www.accessdata.fda.gov/drugsatfda_docs/appletter/2012/201280Orig1s003,s004ltr.pdf",
+  "exchanges": [
+    {
+      "fetched": 1798608814,
+      "status": 200,
+      "content_type": "application/pdf",
+      "delay_ms": 0,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "sidecar",
+        "value": "67aeac7bc45942fe65caf03be82c89507d2d32080d1a3ef3da6215e3957cba5e-0.bin"
+      }
+    }
+  ]
+}

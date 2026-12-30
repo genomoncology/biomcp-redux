@@ -1,0 +1,18 @@
+{
+  "method": "GET",
+  "source": "drugsfda",
+  "url": "https://www.accessdata.fda.gov/drugsatfda_docs/appletter/2022/204114Orig1s024ltr.pdf",
+  "exchanges": [
+    {
+      "fetched": 1798607801,
+      "status": 200,
+      "content_type": "application/pdf",
+      "delay_ms": 0,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "sidecar",
+        "value": "21dda9a0e2bdc258f4561a65248ce8146554cafaea8f66bbff1c51d4faed1d92-0.bin"
+      }
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "feature": "drug-approvals",
+  "story": "Keep all sentences for the selected supplement and stop before the next supplement in the heading.",
+  "live_check": "Recorded FDA application responses and generated PDFs from saved FDA letter readings. See replay notes.",
+  "replay": "drug/supplement-purpose-complera",
+  "steps": [
+    {
+      "run": [
+        "get",
+        "drug",
+        "NDA202123",
+        "approvals",
+        "--source",
+        "drugsfda",
+        "--document-id",
+        "9967"
+      ],
+      "expect": {
+        "/result/approvals/data/records/0/submission_number": "21",
+        "/result/approvals/data/records/0/supplement_purpose/document_id": "9967",
+        "/result/approvals/data/records/0/supplement_purpose/text": "This “Prior Approval” supplemental new drug application proposes to expand the patient population for the use of COMPLERA for the treatment of HIV-1 infection to include pediatric patients from 12 to less than 18 years of age. This supplement also updates ADVERSE REACTIONS, Laboratory Abnormalities in Adult Subjects, Adrenal Function subsection."
+      }
+    }
+  ]
+}

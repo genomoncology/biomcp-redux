@@ -1,0 +1,18 @@
+{
+  "method": "GET",
+  "source": "drugsfda",
+  "url": "https://www.accessdata.fda.gov/drugsatfda_docs/appletter/2013/200603Orig1s010,s011ltr.pdf",
+  "exchanges": [
+    {
+      "fetched": 1798607803,
+      "status": 200,
+      "content_type": "application/pdf",
+      "delay_ms": 0,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "sidecar",
+        "value": "31f4e0e03b9a20819b34d899f9f824cc1c0c69dbc9bc5b8b895aa5b3673aa915-0.bin"
+      }
+    }
+  ]
+}

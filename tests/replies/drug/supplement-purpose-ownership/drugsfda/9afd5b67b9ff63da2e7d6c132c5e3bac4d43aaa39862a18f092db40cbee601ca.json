@@ -1,0 +1,18 @@
+{
+  "method": "GET",
+  "source": "drugsfda",
+  "url": "https://www.accessdata.fda.gov/drugsatfda_docs/appletter/2021/125514Orig1s120ltr.pdf",
+  "exchanges": [
+    {
+      "fetched": 1798600465,
+      "status": 200,
+      "content_type": "application/pdf",
+      "delay_ms": 44,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "sidecar",
+        "value": "9afd5b67b9ff63da2e7d6c132c5e3bac4d43aaa39862a18f092db40cbee601ca-0.bin"
+      }
+    }
+  ]
+}

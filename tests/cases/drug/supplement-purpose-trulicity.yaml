@@ -1,0 +1,25 @@
+{
+  "feature": "drug-approvals",
+  "story": "Keep all sentences for the selected supplement and stop before the next supplement in the heading.",
+  "live_check": "Recorded FDA application responses and generated PDFs from saved FDA letter readings. See replay notes.",
+  "replay": "drug/supplement-purpose-trulicity",
+  "steps": [
+    {
+      "run": [
+        "get",
+        "drug",
+        "BLA125469",
+        "approvals",
+        "--source",
+        "drugsfda",
+        "--document-id",
+        "47051"
+      ],
+      "expect": {
+        "/result/approvals/data/records/0/submission_number": "7",
+        "/result/approvals/data/records/0/supplement_purpose/document_id": "47051",
+        "/result/approvals/data/records/0/supplement_purpose/text": "The Prior Approval supplemental biologics application S-007 provides for the following changes: • Updates to the prescribing information (PI) to add information on the use of Trulicity in patients taking basal insulin, based on the Phase 3 study H9X-MC- GBDI (AWARD 9) - A Randomized, Double- Blind Trial Comparing the Effect of Dulaglutide 1.5 mg with Placebo on Glycemic Control in Patients with Type 2 Diabetes on Basal Insulin Glargine; • Updates to Section 8 of the PI to be consistent with the Pregnancy and Lactation Labeling Rule (PLLR)."
+      }
+    }
+  ]
+}

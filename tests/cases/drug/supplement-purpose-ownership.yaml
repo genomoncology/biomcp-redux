@@ -1,0 +1,263 @@
+{
+  "feature": "drug-approvals",
+  "story": "Quote the complete FDA purpose for each named submission. Keep numbered statements separate and leave two unassigned indications unassigned.",
+  "live_check": "FDA approval letters retrieved December 29, 2026. See recording notes for PDF excerpts.",
+  "replay": "drug/supplement-purpose-ownership",
+  "steps": [
+    {
+      "run": [
+        "get",
+        "drug",
+        "BLA761174",
+        "approvals",
+        "--source",
+        "drugsfda",
+        "--document-id",
+        "87499"
+      ],
+      "expect": {
+        "/result/approvals/data/records/0/submission_number": "15",
+        "/result/approvals/data/records/0/supplement_purpose/document_id": "87499",
+        "/result/approvals/data/records/0/supplement_purpose/text": "This Prior Approval supplemental biologics license application provides a new indication for Jemperli: for the treatment of adults with Stage II/III locally advanced rectal cancer that is microsatellite-instability-high (MSI-H) or deficient mismatch repair (dMMR), as determined by an FDA authorized test for solid tumors."
+      }
+    },
+    {
+      "run": [
+        "get",
+        "drug",
+        "BLA761232",
+        "approvals",
+        "--source",
+        "drugsfda",
+        "--document-id",
+        "87047"
+      ],
+      "expect": {
+        "/result/approvals/data/records/0/submission_number": "18",
+        "/result/approvals/data/records/0/supplement_purpose/document_id": "87047",
+        "/result/approvals/data/records/0/supplement_purpose/text": "This Prior Approval sBLA provides a new indication for TEVIMBRA in combination with zanidatamab-hrii and fluoropyrimidine- and platinum-containing chemotherapy for the first line treatment of adults with HER2-positive (IHC 3+ or IHC2+/ISH+) unresectable locally advanced or metastatic gastric, gastroesophageal junction, or esophageal adenocarcinoma, as detected by an FDA-authorized test, to the United States Prescribing Information (USPI)."
+      }
+    },
+    {
+      "run": [
+        "get",
+        "drug",
+        "NDA213246",
+        "approvals",
+        "--source",
+        "drugsfda",
+        "--document-id",
+        "86574"
+      ],
+      "expect": {
+        "/result/approvals/data/records/0/submission_number": "17",
+        "/result/approvals/data/records/0/supplement_purpose/document_id": "86574",
+        "/result/approvals/data/records/0/supplement_purpose/text": "These Prior Approval sNDAs provide for conversion from accelerated approval to traditional approval of Retevmo (selpercatinib) for the treatment of adult and pediatric patients 2 years of age and older with locally advanced or metastatic solid tumors with a RET gene fusion, as detected by an FDA-approved test, that have progressed on or following prior systemic treatment or who have no satisfactory alternative treatment options."
+      }
+    },
+    {
+      "run": [
+        "get",
+        "drug",
+        "NDA218160",
+        "approvals",
+        "--source",
+        "drugsfda",
+        "--document-id",
+        "86575"
+      ],
+      "expect": {
+        "/result/approvals/data/records/0/submission_number": "7",
+        "/result/approvals/data/records/0/supplement_purpose/document_id": "86575",
+        "/result/approvals/data/records/0/supplement_purpose/text": "These Prior Approval sNDAs provide for conversion from accelerated approval to traditional approval of Retevmo (selpercatinib) for the treatment of adult and pediatric patients 2 years of age and older with locally advanced or metastatic solid tumors with a RET gene fusion, as detected by an FDA-approved test, that have progressed on or following prior systemic treatment or who have no satisfactory alternative treatment options."
+      }
+    },
+    {
+      "run": [
+        "get",
+        "drug",
+        "NDA218160",
+        "approvals",
+        "--source",
+        "drugsfda",
+        "--document-id",
+        "87723"
+      ],
+      "expect": {
+        "/result/approvals/data/records/0/submission_number": "9",
+        "/result/approvals/data/records/0/supplement_purpose/document_id": "87723",
+        "/result/approvals/data/records/0/supplement_purpose/text": "This Prior Approval supplemental new drug application provides for update to the United States Prescribing Information (USPI) to incorporate final overall survival results from Study J2G-MC-JZJB, conducted in patients with advanced or metastatic RET-mutant medullary thyroid cancer."
+      }
+    },
+    {
+      "run": [
+        "get",
+        "drug",
+        "NDA208065",
+        "approvals",
+        "--source",
+        "drugsfda",
+        "--document-id",
+        "87199"
+      ],
+      "expect": {
+        "/result/approvals/data/records/0/submission_number": "35",
+        "/result/approvals/data/records/0/supplement_purpose/document_id": "87199",
+        "/result/approvals/data/records/0/supplement_purpose/text": "This Prior Approval sNDA (S-035) provides for updates to the CLINICAL STUDIES section (14.4, Previously Untreated EGFR Mutation-Positive Locally Advanced or Metastatic NSCLC) of the Tagrisso U.S. Prescribing Information (USPI) label, by including final overall survival data from the FLAURA2 trial; and updates the ADVERSE REACTIONS section (6.2, Postmarketing Experience) by including eosinophilic pneumonia, as a type of respiratory, thoracis, and mediastinal disorder."
+      }
+    },
+    {
+      "run": [
+        "get",
+        "drug",
+        "BLA761139",
+        "approvals",
+        "--source",
+        "drugsfda",
+        "--document-id",
+        "85966"
+      ],
+      "expect": {
+        "/result/approvals/data/records/0/submission_number": "43",
+        "/result/approvals/data/records/0/supplement_purpose/document_id": "85966",
+        "/result/approvals/data/records/0/supplement_purpose/reason": "not-stated"
+      }
+    },
+    {
+      "run": [
+        "get",
+        "drug",
+        "BLA761139",
+        "approvals",
+        "--source",
+        "drugsfda",
+        "--document-id",
+        "85965"
+      ],
+      "expect": {
+        "/result/approvals/data/records/0/submission_number": "41",
+        "/result/approvals/data/records/0/supplement_purpose/document_id": "85965",
+        "/result/approvals/data/records/0/supplement_purpose/reason": "not-stated"
+      }
+    },
+    {
+      "run": [
+        "get",
+        "drug",
+        "BLA761139",
+        "approvals",
+        "--source",
+        "drugsfda",
+        "--document-id",
+        "84494"
+      ],
+      "expect": {
+        "/result/approvals/data/records/0/submission_number": "38",
+        "/result/approvals/data/records/0/supplement_purpose/document_id": "84494",
+        "/result/approvals/data/records/0/supplement_purpose/text": "Prior Approval sBLA S-038 proposes a new indication for Enhertu in combination with pertuzumab for the first-line treatment of adult patients with unresectable or metastatic HER2-positive (IHC 3+ or ISH+) breast cancer as determined by an FDA-approved test."
+      }
+    },
+    {
+      "run": [
+        "get",
+        "drug",
+        "BLA761139",
+        "approvals",
+        "--source",
+        "drugsfda",
+        "--document-id",
+        "81166"
+      ],
+      "expect": {
+        "/result/approvals/data/records/0/submission_number": "32",
+        "/result/approvals/data/records/0/supplement_purpose/document_id": "81166",
+        "/result/approvals/data/records/0/supplement_purpose/text": "Prior Approval sBLA 032 provides for adding the following new indication to the USPI: Enhertu is indicated as monotherapy for the treatment of adult patients with unresectable or metastatic hormone receptor (HR)-positive, HER2-low (IHC 1+ or IHC 2+/ISH-) or HER2-ultralow (IHC 0 with membrane staining) breast cancer, as determined by an FDA-approved test, that has progressed on one or more endocrine therapies in the metastatic setting."
+      }
+    },
+    {
+      "run": [
+        "get",
+        "drug",
+        "NDA208065",
+        "approvals",
+        "--source",
+        "drugsfda",
+        "--document-id",
+        "53772"
+      ],
+      "expect": {
+        "/result/approvals/data/records/0/submission_number": "8",
+        "/result/approvals/data/records/0/supplement_purpose/document_id": "53772",
+        "/result/approvals/data/records/0/supplement_purpose/text": "This Prior Approval supplemental drug application provides for updates to the U.S. Prescribing Information (USPI) to: • Revise the indication statement to allow for first-line treatment of patients with metastatic non-small cell lung cancer (NSCLC) whose tumors have epidermal growth factor receptor (EGFR) exon 19 deletions or exon 21 (L858R) substitution mutations, as detected by an FDA approved test. • Revise the Dosage and Administration, Patient Selection (2.1) subsection to allow for the selection of patients for first-line treatment of metastatic EGFR mutation-positive NSCLC based on the presence of an EGFR exon 19 deletions or exon 21 (L858R) substitution mutation in tumor specimens by an FDA-approved test [cobas® EGFR Mutation Test v2]. • Revise the Dosage and Administration, Dosage Modifications (2.4) subsection to remove the requirement for permanent discontinuation of Tagrisso in patients with asymptomatic left ventricular dysfunction that persists less than 4 weeks. • Revise the Adverse Reactions (6) section to include the safety data from the FLAURA study, including laboratory abnormalities, and to remove safety information from single arm studies (AURA2 and AURA extension). • Revise the Drug Interactions (7.3) Drugs that Prolong the QTc Interval subsection to include information regarding the effect of co-administration with medicinal products known to prolong the QTc interval. Reference ID: 4250584 NDA 208065/S-008 Page 2 • Revise the Clinical Studies (14) section to include a new subsection (14.1) Previously Untreated EGFR Mutation Positive Metastatic Non-Small Cell Lung Cancer subsection, to describe the data from the FLAURA study which demonstrated a statistically significant improvement in progression free survival (PFS) as compared to erlotinib or gefitinib and to remove the efficacy results from single arm studies (AURA2 and AURA Extension) supporting accelerated approval of Tagrisso for the treatment of patients with previously treated, EGFR mutation-positive, NSCLC. In addition, the Patient Information was updated to reflect updates made in the package insert."
+      }
+    },
+    {
+      "run": [
+        "get",
+        "drug",
+        "BLA761034",
+        "approvals",
+        "--source",
+        "drugsfda",
+        "--document-id",
+        "57938"
+      ],
+      "expect": {
+        "/result/approvals/data/records/0/submission_number": "18",
+        "/result/approvals/data/records/0/supplement_purpose/document_id": "57938",
+        "/result/approvals/data/records/0/supplement_purpose/text": "This Prior Approval supplemental biologics application proposes to add an indication for: Tecentriq® in combination with paclitaxel protein-bound is indicated for the treatment of adult patients with unresectable locally advanced or metastatic triple-negative breast cancer (TNBC) whose tumors express PD-L1 (PD-L1 stained tumor-infiltrating immune cells [IC] of any intensity covering ≥ 1% of the tumor area), as determined by an FDA-approved test. This and received July 13, 2018. supplement also provides for a new 840 mg/14 mL single-dose vial presentation, which is cross referenced (b) (4)"
+      }
+    },
+    {
+      "run": [
+        "get",
+        "drug",
+        "BLA761174",
+        "approvals",
+        "--source",
+        "drugsfda",
+        "--document-id",
+        "73451"
+      ],
+      "expect": {
+        "/result/approvals/data/records/0/submission_number": "3",
+        "/result/approvals/data/records/0/supplement_purpose/document_id": "73451",
+        "/result/approvals/data/records/0/supplement_purpose/text": "Prior Approval supplemental biologics license application S-003 provides for regular approval of Jemperli as monotherapy for the treatment of adult patients with recurrent or advanced mismatch repair deficient (dMMR) endometrial cancer, as determined by an FDA-approved test, that has progressed on or following prior treatment with a platinum- containing regimen."
+      }
+    },
+    {
+      "run": [
+        "get",
+        "drug",
+        "BLA761174",
+        "approvals",
+        "--source",
+        "drugsfda",
+        "--document-id",
+        "73452"
+      ],
+      "expect": {
+        "/result/approvals/data/records/0/submission_number": "4",
+        "/result/approvals/data/records/0/supplement_purpose/document_id": "73452",
+        "/result/approvals/data/records/0/supplement_purpose/text": "Prior Approval supplemental biologics license application S-004 provides for revision of the above indication to the following: Jemperli is indicated as monotherapy for the treatment of adult patients with recurrent or advanced mismatch repair deficient (dMMR) endometrial cancer, as determined by an FDA-approved test, that has progressed on or following prior treatment with a platinum-containing regimen in any setting and are not candidates for curative surgery or radiation."
+      }
+    },
+    {
+      "run": [
+        "get",
+        "drug",
+        "BLA125514",
+        "approvals",
+        "--source",
+        "drugsfda",
+        "--document-id",
+        "69714"
+      ],
+      "expect": {
+        "/result/approvals/data/records/0/submission_number": "120",
+        "/result/approvals/data/records/0/supplement_purpose/document_id": "69714",
+        "/result/approvals/data/records/0/supplement_purpose/text": "This Prior Approval supplemental biologics license application provides for updates to Section 14, CLINICAL STUDIES, Microsatellite Instability-High or Mismatch Repair Deficient Colorectal Cancer, subsection of the Keytruda Prescribing Information (PI) with data obtained from the KEYNOTE-177 Trial described in postmarketing commitment (PMC) 3892-1."
+      }
+    }
+  ]
+}

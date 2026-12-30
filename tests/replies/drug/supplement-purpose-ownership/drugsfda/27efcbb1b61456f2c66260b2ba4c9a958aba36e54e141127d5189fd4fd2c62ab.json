@@ -1,0 +1,18 @@
+{
+  "method": "GET",
+  "source": "drugsfda",
+  "url": "https://www.accessdata.fda.gov/drugsatfda_docs/appletter/2026/761232Orig1s018ltr.pdf",
+  "exchanges": [
+    {
+      "fetched": 1798600449,
+      "status": 200,
+      "content_type": "application/pdf",
+      "delay_ms": 191,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "sidecar",
+        "value": "27efcbb1b61456f2c66260b2ba4c9a958aba36e54e141127d5189fd4fd2c62ab-0.bin"
+      }
+    }
+  ]
+}

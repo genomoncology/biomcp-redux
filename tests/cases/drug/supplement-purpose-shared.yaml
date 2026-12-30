@@ -1,0 +1,229 @@
+{
+  "feature": "drug-approvals",
+  "story": "Only quote a numbered purpose or a common statement. Never distribute unassigned indications by heading order.",
+  "live_check": "Recorded FDA application responses and generated PDFs from saved FDA letter readings. See replay notes.",
+  "replay": "drug/supplement-purpose-shared",
+  "steps": [
+    {
+      "run": [
+        "get",
+        "drug",
+        "NDA200603",
+        "approvals",
+        "--source",
+        "drugsfda",
+        "--document-id",
+        "32040"
+      ],
+      "expect": {
+        "/result/approvals/data/records/0/submission_number": "10",
+        "/result/approvals/data/records/0/supplement_purpose/document_id": "32040",
+        "/result/approvals/data/records/0/supplement_purpose/reason": "not-stated"
+      }
+    },
+    {
+      "run": [
+        "get",
+        "drug",
+        "NDA200603",
+        "approvals",
+        "--source",
+        "drugsfda",
+        "--document-id",
+        "9835"
+      ],
+      "expect": {
+        "/result/approvals/data/records/0/submission_number": "11",
+        "/result/approvals/data/records/0/supplement_purpose/document_id": "9835",
+        "/result/approvals/data/records/0/supplement_purpose/reason": "not-stated"
+      }
+    },
+    {
+      "run": [
+        "get",
+        "drug",
+        "NDA020639",
+        "approvals",
+        "--source",
+        "drugsfda",
+        "--document-id",
+        "25421"
+      ],
+      "expect": {
+        "/result/approvals/data/records/0/submission_number": "45",
+        "/result/approvals/data/records/0/supplement_purpose/document_id": "25421",
+        "/result/approvals/data/records/0/supplement_purpose/reason": "not-stated"
+      }
+    },
+    {
+      "run": [
+        "get",
+        "drug",
+        "BLA125504",
+        "approvals",
+        "--source",
+        "drugsfda",
+        "--document-id",
+        "69762"
+      ],
+      "expect": {
+        "/result/approvals/data/records/0/submission_number": "50",
+        "/result/approvals/data/records/0/supplement_purpose/document_id": "69762",
+        "/result/approvals/data/records/0/supplement_purpose/text": "This Prior Approval supplemental biologics license applications provides for use of Cosentyx in active enthesitis-related arthritis (ERA) in patients 4 years of age and older (S-050), and active juvenile psoriatic arthritis (JPsA) in patients 2 years of age and older (S-051)."
+      }
+    },
+    {
+      "run": [
+        "get",
+        "drug",
+        "BLA125276",
+        "approvals",
+        "--source",
+        "drugsfda",
+        "--document-id",
+        "58326"
+      ],
+      "expect": {
+        "/result/approvals/data/records/0/submission_number": "120",
+        "/result/approvals/data/records/0/supplement_purpose/document_id": "58326",
+        "/result/approvals/data/records/0/supplement_purpose/text": "Prior Approval supplemental biologics application BLA 125276/S-120 provides for the addition of the results of the cardiovascular outcomes study (Study WA25204/ENTRACTE) to the USPI and to fulfill an FDA postmarketing requirement (PMR 2596-4)."
+      }
+    },
+    {
+      "run": [
+        "get",
+        "drug",
+        "BLA125559",
+        "approvals",
+        "--source",
+        "drugsfda",
+        "--document-id",
+        "66985"
+      ],
+      "expect": {
+        "/result/approvals/data/records/0/submission_number": "29",
+        "/result/approvals/data/records/0/supplement_purpose/document_id": "66985",
+        "/result/approvals/data/records/0/supplement_purpose/text": "This Prior Approval supplemental biologics application provides for a new indication for the treatment of adult patients with homozygous familial hypercholesterolemia (HoFH) to reduce LDL-C."
+      }
+    },
+    {
+      "run": [
+        "get",
+        "drug",
+        "NDA211616",
+        "approvals",
+        "--source",
+        "drugsfda",
+        "--document-id",
+        "77937"
+      ],
+      "expect": {
+        "/result/approvals/data/records/0/submission_number": "12",
+        "/result/approvals/data/records/0/supplement_purpose/document_id": "77937",
+        "/result/approvals/data/records/0/supplement_purpose/text": "This Prior Approval sNDA provides for addition of the following indication to the Nexletol Prescribing Information: • Nexletol is indicated to reduce the risk of myocardial infarction and coronary revascularization in adults who are unable to take recommended statin therapy (including those not taking a statin) with: • established cardiovascular disease (CVD), or • a high risk for a CVD event but without established CVD. The Patient Package Insert was revised to reflect the changes in the Prescribing Information. This sNDA was submitted to address the following postmarketing requirement (PMR) listed in the February 21, 2020, approval letter. 3797-5 Complete the ongoing randomized, double-blind, placebo-controlled, parallel group, multi-center trial in approximately 14,000 patients (randomized 1:1 to bempedoic acid and placebo) designed to assess the effects of bempedoic acid on the occurrence of major cardiovascular events. The trial will include evaluation of the effects of bempedoic acid on occurrence of tendinopathy, tendon rupture, atrial fibrillation, and renal impairment as adverse events of special interest."
+      }
+    },
+    {
+      "run": [
+        "get",
+        "drug",
+        "BLA761105",
+        "approvals",
+        "--source",
+        "drugsfda",
+        "--document-id",
+        "67185"
+      ],
+      "expect": {
+        "/result/approvals/data/records/0/submission_number": "9",
+        "/result/approvals/data/records/0/supplement_purpose/document_id": "67185",
+        "/result/approvals/data/records/0/supplement_purpose/text": "This Prior Approval supplemental biologics application provides for a change to a new 150 mg/mL formulation and product presentation (pre-filled syringe with needle stick prevention) in S-009."
+      }
+    },
+    {
+      "run": [
+        "get",
+        "drug",
+        "NDA204629",
+        "approvals",
+        "--source",
+        "drugsfda",
+        "--document-id",
+        "10367"
+      ],
+      "expect": {
+        "/result/approvals/data/records/0/submission_number": "2",
+        "/result/approvals/data/records/0/supplement_purpose/document_id": "10367",
+        "/result/approvals/data/records/0/supplement_purpose/text": "S-002 proposes to updated the Jardiance labeling with data from Study 1245.49, a randomized, double-blind, placebo-controlled study of empagliflozin (10 mg and 25 mg administered orally once daily) in patients with type 2 diabetes mellitus and insufficient glycemic control on a multiple daily injection insulin regimen alone or with metformin."
+      }
+    },
+    {
+      "run": [
+        "get",
+        "drug",
+        "NDA206321",
+        "approvals",
+        "--source",
+        "drugsfda",
+        "--document-id",
+        "65525"
+      ],
+      "expect": {
+        "/result/approvals/data/records/0/submission_number": "12",
+        "/result/approvals/data/records/0/supplement_purpose/document_id": "65525",
+        "/result/approvals/data/records/0/supplement_purpose/text": "This Prior Approval sNDA, dated and received February 6, 2020, provides for the addition of a pediatric indication for ages 12 and older based on the results from Trial NN8022-4180, entitled, “Effect of Liraglutide for Weight Management in Pubertal Adolescent Subjects with Obesity - A 56-week, double-blind, randomised, parallel- group, placebo-controlled, multi-national trial followed by a 26-week period off study- drug.”"
+      }
+    },
+    {
+      "run": [
+        "get",
+        "drug",
+        "BLA125276",
+        "approvals",
+        "--source",
+        "drugsfda",
+        "--document-id",
+        "54198"
+      ],
+      "expect": {
+        "/result/approvals/data/records/0/submission_number": "115",
+        "/result/approvals/data/records/0/supplement_purpose/document_id": "54198",
+        "/result/approvals/data/records/0/supplement_purpose/text": "Prior Approval supplemental biologics application 125276/S-115 provides data to address the following post-marketing requirement listed in the supplement approval letter dated April 15, 2011, and the pediatric written request dated November 15, 2012, and amended on June 27, 2017. 2357-1 A pharmacokinetic and safety study of tocilizumab (TCZ) in patients less than 2 years old with active systemic juvenile idiopathic arthritis (sJIA)"
+      }
+    },
+    {
+      "run": [
+        "get",
+        "drug",
+        "NDA201280",
+        "approvals",
+        "--source",
+        "drugsfda",
+        "--document-id",
+        "32094"
+      ],
+      "expect": {
+        "/result/approvals/data/records/0/submission_number": "3",
+        "/result/approvals/data/records/0/supplement_purpose/document_id": "32094",
+        "/result/approvals/data/records/0/supplement_purpose/text": "This “Prior Approval” supplemental new drug application provides for modifications to the Patient Package Insert (PPI), changes to the RECENT MAJOR CHANGES, INDICATIONS AND USAGE, and ADVERSE REACTIONS sections of the Highlights of Prescribing Information and changes to the INDICATIONS AND USAGE, DOSAGE AND ADMINISTRATION, WARNINGS AND PRECAUTIONS, ADVERSE REACTIONS, AND CLINICAL STUDIES sections of the Full Prescribing Information of the Tradjenta package insert (PI). The changes for S-003 are based on the safety and efficacy results from trial 1218.43, entitled “A phase 3, randomised, double-blind, placebo-controlled, parallel group, safety and efficacy study of BI 1356 (5 mg), compared to placebo as add on to pre-existing antidiabetic therapy (insulin or any combination with insulin; sulphonylurea or glinides as monotherapy; pioglitazone or any other antidiabetics, excluding only DPP-4 inhibitors other than BI 1356) over 52 weeks in type 2 diabetic patients with severe chronic renal impairment.”"
+      }
+    },
+    {
+      "run": [
+        "get",
+        "drug",
+        "NDA022334",
+        "approvals",
+        "--source",
+        "drugsfda",
+        "--document-id",
+        "7252"
+      ],
+      "expect": {
+        "/result/approvals/data/records/0/submission_number": "9",
+        "/result/approvals/data/records/0/supplement_purpose/document_id": "7252",
+        "/result/approvals/data/records/0/supplement_purpose/text": "“Prior Approval” supplemental new drug application S-009 provides for a new indication in patients with progressive neuroendocrine tumors of pancreatic origin (PNET) that are unresectable, locally advanced, or metastatic."
+      }
+    }
+  ]
+}

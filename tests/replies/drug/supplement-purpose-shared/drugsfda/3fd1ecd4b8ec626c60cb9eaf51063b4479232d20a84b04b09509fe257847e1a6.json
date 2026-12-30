@@ -1,0 +1,18 @@
+{
+  "method": "GET",
+  "source": "drugsfda",
+  "url": "https://www.accessdata.fda.gov/drugsatfda_docs/appletter/2011/022334s009,s010ltr.pdf",
+  "exchanges": [
+    {
+      "fetched": 1798609105,
+      "status": 200,
+      "content_type": "application/pdf",
+      "delay_ms": 0,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "sidecar",
+        "value": "3fd1ecd4b8ec626c60cb9eaf51063b4479232d20a84b04b09509fe257847e1a6-0.bin"
+      }
+    }
+  ]
+}
