@@ -1,6 +1,8 @@
 # 1721 — A plain drug name learns of a Major interaction filed under one route
 
-Status: OPEN.
+Status: WITHDRAWN.
+
+Reason: Taken into 1720: the same files, data and proof
 
 Milestone: 1.1.
 
