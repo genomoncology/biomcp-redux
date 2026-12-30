@@ -1,0 +1,11 @@
+feature: article-get
+story: An open abstract remains readable in restricted use.
+live_check: Hosted PubMed and PMC CC BY record for PMC7573235.
+replay: article/get/open-abstract
+steps:
+  - mcp: [get, article, PMC7573235]
+    hosted: true
+    expect:
+      /status: complete
+      /result/items/0/answer/card: {omits: [text_withheld]}
+      /result/items/0/answer/card/abstract_parts: {count: 1}

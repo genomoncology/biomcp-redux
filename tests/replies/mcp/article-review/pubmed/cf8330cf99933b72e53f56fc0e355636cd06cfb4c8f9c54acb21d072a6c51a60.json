@@ -1,0 +1,33 @@
+{
+  "method": "POST",
+  "source": "pubmed",
+  "url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi",
+  "post": {
+    "request_content_type": "application/x-www-form-urlencoded",
+    "request_body_sha256": "6e74f19b8203da84bf8c0cd45d79518982748b3dd1b0326826c8768ea3cfbd5e"
+  },
+  "exchanges": [
+    {
+      "fetched": 1798633940,
+      "status": 200,
+      "content_type": "application/json; charset=UTF-8",
+      "delay_ms": 145,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"header":{"type":"esummary","version":"0.3"},"result":{"uids":["41461999"],"41461999":{"uid":"41461999","pubdate":"2026 Feb","epubdate":"2025 Dec 29","source":"Adv Ther","authors":[{"name":"Jackson DJ","authtype":"Author","clusterid":""},{"name":"Bourdin A","authtype":"Author","clusterid":""},{"name":"Blackorby A","authtype":"Author","clusterid":""},{"name":"Leslie A","authtype":"Author","clusterid":""},{"name":"Vichiendilokkul A","authtype":"Author","clusterid":""},{"name":"Howarth P","authtype":"Author","clusterid":""},{"name":"Karkoszka N","authtype":"Author","clusterid":""},{"name":"Fujieda S","authtype":"Author","clusterid":""},{"name":"Cornet M","authtype":"Author","clusterid":""}],"lastauthor":"Cornet M","title":"Safety and Tolerability of Twice-Yearly Depemokimab in Patients with Asthma and Chronic Rhinosinusitis with Nasal Polyps: Pooled Results from SWIFT-1/-2 and ANCHOR-1/-2.","sorttitle":"safety and tolerability of twice yearly depemokimab in patients with asthma and chronic rhinosinusitis with nasal polyps pooled results from swift 1 2 and anchor 1 2","volume":"43","issue":"2","pages":"880-897","lang":["eng"],"nlmuniqueid":"8611864","issn":"0741-238X","essn":"1865-8652","pubtype":["Journal Article","Clinical Trial, Phase III","Randomized Controlled Trial","Research Support, Non-U.S. Gov't"],"recordstatus":"PubMed - indexed for MEDLINE","pubstatus":"256","articleids":[{"idtype":"pubmed","idtypen":1,"value":"41461999"},{"idtype":"pmc","idtypen":8,"value":"PMC12909322"},{"idtype":"pmcid","idtypen":5,"value":"pmc-id: PMC12909322;"},{"idtype":"doi","idtypen":3,"value":"10.1007/s12325-025-03457-4"},{"idtype":"pii","idtypen":4,"value":"10.1007/s12325-025-03457-4"}],"history":[{"pubstatus":"received","date":"2025/10/23 00:00"},{"pubstatus":"accepted","date":"2025/11/26 00:00"},{"pubstatus":"medline","date":"2026/02/16 12:30"},{"pubstatus":"pubmed","date":"2025/12/30 07:40"},{"pubstatus":"entrez","date":"2025/12/30 00:17"},{"pubstatus":"pmc-release","date":"2025/12/29 00:00"}],"references":[],"attributes":["Has Abstract"],"pmcrefcount":38,"fulljournalname":"Advances in therapy","elocationid":"doi: 10.1007/s12325-025-03457-4","doctype":"citation","srccontriblist":[],"booktitle":"","medium":"","edition":"","publisherlocation":"","publishername":"","srcdate":"","reportnumber":"","availablefromurl":"","locationlabel":"","doccontriblist":[],"docdate":"","bookname":"","chapter":"","sortpubdate":"2026/02/01 00:00","sortfirstauthor":"Jackson DJ","vernaculartitle":""}}}
+      }
+    },
+    {
+      "fetched": 1798633953,
+      "status": 200,
+      "content_type": "application/json; charset=UTF-8",
+      "delay_ms": 203,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"header":{"type":"esummary","version":"0.3"},"result":{"uids":["41461999"],"41461999":{"uid":"41461999","pubdate":"2026 Feb","epubdate":"2025 Dec 29","source":"Adv Ther","authors":[{"name":"Jackson DJ","authtype":"Author","clusterid":""},{"name":"Bourdin A","authtype":"Author","clusterid":""},{"name":"Blackorby A","authtype":"Author","clusterid":""},{"name":"Leslie A","authtype":"Author","clusterid":""},{"name":"Vichiendilokkul A","authtype":"Author","clusterid":""},{"name":"Howarth P","authtype":"Author","clusterid":""},{"name":"Karkoszka N","authtype":"Author","clusterid":""},{"name":"Fujieda S","authtype":"Author","clusterid":""},{"name":"Cornet M","authtype":"Author","clusterid":""}],"lastauthor":"Cornet M","title":"Safety and Tolerability of Twice-Yearly Depemokimab in Patients with Asthma and Chronic Rhinosinusitis with Nasal Polyps: Pooled Results from SWIFT-1/-2 and ANCHOR-1/-2.","sorttitle":"safety and tolerability of twice yearly depemokimab in patients with asthma and chronic rhinosinusitis with nasal polyps pooled results from swift 1 2 and anchor 1 2","volume":"43","issue":"2","pages":"880-897","lang":["eng"],"nlmuniqueid":"8611864","issn":"0741-238X","essn":"1865-8652","pubtype":["Journal Article","Clinical Trial, Phase III","Randomized Controlled Trial","Research Support, Non-U.S. Gov't"],"recordstatus":"PubMed - indexed for MEDLINE","pubstatus":"256","articleids":[{"idtype":"pubmed","idtypen":1,"value":"41461999"},{"idtype":"pmc","idtypen":8,"value":"PMC12909322"},{"idtype":"pmcid","idtypen":5,"value":"pmc-id: PMC12909322;"},{"idtype":"doi","idtypen":3,"value":"10.1007/s12325-025-03457-4"},{"idtype":"pii","idtypen":4,"value":"10.1007/s12325-025-03457-4"}],"history":[{"pubstatus":"received","date":"2025/10/23 00:00"},{"pubstatus":"accepted","date":"2025/11/26 00:00"},{"pubstatus":"medline","date":"2026/02/16 12:30"},{"pubstatus":"pubmed","date":"2025/12/30 07:40"},{"pubstatus":"entrez","date":"2025/12/30 00:17"},{"pubstatus":"pmc-release","date":"2025/12/29 00:00"}],"references":[],"attributes":["Has Abstract"],"pmcrefcount":38,"fulljournalname":"Advances in therapy","elocationid":"doi: 10.1007/s12325-025-03457-4","doctype":"citation","srccontriblist":[],"booktitle":"","medium":"","edition":"","publisherlocation":"","publishername":"","srcdate":"","reportnumber":"","availablefromurl":"","locationlabel":"","doccontriblist":[],"docdate":"","bookname":"","chapter":"","sortpubdate":"2026/02/01 00:00","sortfirstauthor":"Jackson DJ","vernaculartitle":""}}}
+      }
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "method": "GET",
+  "source": "pmc-oa",
+  "url": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13192332.1/PMC13192332.1.json",
+  "exchanges": [
+    {
+      "fetched": 1798633955,
+      "status": 200,
+      "content_type": "binary/octet-stream",
+      "delay_ms": 44,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"pmcid": "PMC13192332", "version": 1, "pmid": 41512237, "doi": "10.1200/JCO-25-00203", "mid": "NIHMS2120961", "title": "Nivolumab-AVD Is Superior to Brentuximab Vedotin-AVD with 3-Year Follow-Up of S1826 in Adolescent Advanced-Stage Classic Hodgkin Lymphoma", "citation": "J Clin Oncol. Author manuscript; Available in PMC 2026 May 21.", "is_pmc_openaccess": false, "is_manuscript": true, "is_historical_ocr": false, "is_retracted": false, "license_code": "TDM", "text_url": "s3://pmc-oa-opendata/PMC13192332.1/PMC13192332.1.txt?md5=6487b585fc1a4bd7c996a8c094d5f9c8", "xml_url": "s3://pmc-oa-opendata/PMC13192332.1/PMC13192332.1.xml?md5=1a30fd565451cd46d40509e258442077"}
+      }
+    },
+    {
+      "fetched": 1798633956,
+      "status": 200,
+      "content_type": "binary/octet-stream",
+      "delay_ms": 47,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"pmcid": "PMC13192332", "version": 1, "pmid": 41512237, "doi": "10.1200/JCO-25-00203", "mid": "NIHMS2120961", "title": "Nivolumab-AVD Is Superior to Brentuximab Vedotin-AVD with 3-Year Follow-Up of S1826 in Adolescent Advanced-Stage Classic Hodgkin Lymphoma", "citation": "J Clin Oncol. Author manuscript; Available in PMC 2026 May 21.", "is_pmc_openaccess": false, "is_manuscript": true, "is_historical_ocr": false, "is_retracted": false, "license_code": "TDM", "text_url": "s3://pmc-oa-opendata/PMC13192332.1/PMC13192332.1.txt?md5=6487b585fc1a4bd7c996a8c094d5f9c8", "xml_url": "s3://pmc-oa-opendata/PMC13192332.1/PMC13192332.1.xml?md5=1a30fd565451cd46d40509e258442077"}
+      }
+    },
+    {
+      "fetched": 1798633957,
+      "status": 200,
+      "content_type": "binary/octet-stream",
+      "delay_ms": 59,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"pmcid": "PMC13192332", "version": 1, "pmid": 41512237, "doi": "10.1200/JCO-25-00203", "mid": "NIHMS2120961", "title": "Nivolumab-AVD Is Superior to Brentuximab Vedotin-AVD with 3-Year Follow-Up of S1826 in Adolescent Advanced-Stage Classic Hodgkin Lymphoma", "citation": "J Clin Oncol. Author manuscript; Available in PMC 2026 May 21.", "is_pmc_openaccess": false, "is_manuscript": true, "is_historical_ocr": false, "is_retracted": false, "license_code": "TDM", "text_url": "s3://pmc-oa-opendata/PMC13192332.1/PMC13192332.1.txt?md5=6487b585fc1a4bd7c996a8c094d5f9c8", "xml_url": "s3://pmc-oa-opendata/PMC13192332.1/PMC13192332.1.xml?md5=1a30fd565451cd46d40509e258442077"}
+      }
+    },
+    {
+      "fetched": 1798633958,
+      "status": 200,
+      "content_type": "binary/octet-stream",
+      "delay_ms": 48,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"pmcid": "PMC13192332", "version": 1, "pmid": 41512237, "doi": "10.1200/JCO-25-00203", "mid": "NIHMS2120961", "title": "Nivolumab-AVD Is Superior to Brentuximab Vedotin-AVD with 3-Year Follow-Up of S1826 in Adolescent Advanced-Stage Classic Hodgkin Lymphoma", "citation": "J Clin Oncol. Author manuscript; Available in PMC 2026 May 21.", "is_pmc_openaccess": false, "is_manuscript": true, "is_historical_ocr": false, "is_retracted": false, "license_code": "TDM", "text_url": "s3://pmc-oa-opendata/PMC13192332.1/PMC13192332.1.txt?md5=6487b585fc1a4bd7c996a8c094d5f9c8", "xml_url": "s3://pmc-oa-opendata/PMC13192332.1/PMC13192332.1.xml?md5=1a30fd565451cd46d40509e258442077"}
+      }
+    },
+    {
+      "fetched": 1798633958,
+      "status": 200,
+      "content_type": "binary/octet-stream",
+      "delay_ms": 49,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"pmcid": "PMC13192332", "version": 1, "pmid": 41512237, "doi": "10.1200/JCO-25-00203", "mid": "NIHMS2120961", "title": "Nivolumab-AVD Is Superior to Brentuximab Vedotin-AVD with 3-Year Follow-Up of S1826 in Adolescent Advanced-Stage Classic Hodgkin Lymphoma", "citation": "J Clin Oncol. Author manuscript; Available in PMC 2026 May 21.", "is_pmc_openaccess": false, "is_manuscript": true, "is_historical_ocr": false, "is_retracted": false, "license_code": "TDM", "text_url": "s3://pmc-oa-opendata/PMC13192332.1/PMC13192332.1.txt?md5=6487b585fc1a4bd7c996a8c094d5f9c8", "xml_url": "s3://pmc-oa-opendata/PMC13192332.1/PMC13192332.1.xml?md5=1a30fd565451cd46d40509e258442077"}
+      }
+    }
+  ]
+}

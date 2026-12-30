@@ -33,6 +33,7 @@ struct Record {
     first_publication_date: Option<Field<crate::source_date::InputDate>>,
     author_list: Option<Field<Authors>>,
     abstract_text: Option<Field<String>>,
+    biomcp_abstract_removed: Option<Field<bool>>,
     pub_type_list: Option<Field<Types>>,
     license: Option<Field<String>>,
     book_or_report_details: Option<Field<Publisher>>,
@@ -103,6 +104,18 @@ pub fn core(
     article(leg, "PPR", &id.to_string(), Some(id.clone()))
 }
 
+fn abstract_part(p: &mut Problems, text: Option<Field<String>>) -> Option<AbstractPart> {
+    p.field("abstract_parts", text)
+        .filter(|s| !s.trim().is_empty())
+        .and_then(|xml| {
+            p.optional(
+                "abstract_parts",
+                Some(fragment(&xml).and_then(|xml| jats::markdown(&xml))),
+            )
+        })
+        .map(AbstractPart::new)
+}
+
 pub(super) fn article(
     leg: &Leg<'_>,
     source: &str,
@@ -115,18 +128,7 @@ pub(super) fn article(
         record: provenance(id),
         list: Vec::new(),
     };
-    let abstract_parts = p
-        .field("abstract_parts", raw.abstract_text)
-        .filter(|s| !s.trim().is_empty())
-        .and_then(|xml| {
-            p.optional(
-                "abstract_parts",
-                Some(fragment(&xml).and_then(|xml| jats::markdown(&xml))),
-            )
-        })
-        .map(AbstractPart::new)
-        .into_iter()
-        .collect();
+    let part = abstract_part(&mut p, raw.abstract_text);
     let authors = p
         .field("authors", raw.author_list)
         .map(|a| a.author)
@@ -154,7 +156,15 @@ pub(super) fn article(
         .and_then(|journal| p.source_field("journal", journal.title))
         .or(publisher);
     let doi = p.field("doi", raw.doi);
-    let text_withheld = withheld(leg, raw.license.as_ref(), preprint.as_ref(), doi.as_ref());
+    let license = raw
+        .license
+        .as_ref()
+        .and_then(Field::as_ref)
+        .map(|code| pmc_oa::license(code));
+    let text_withheld = withheld(leg, license, preprint.as_ref(), doi.as_ref());
+    let removed_abstract = license.filter(|_| {
+        text_withheld.is_some() && matches!(raw.biomcp_abstract_removed, Some(Field::Value(true)))
+    });
     let identity = biodata::ArticleIdentity::new(
         preprint,
         p.field("pmid", raw.pmid),
@@ -170,7 +180,7 @@ pub(super) fn article(
         record.date = p.field("date", raw.first_publication_date).map(Into::into);
         record.types = types;
 
-        record.abstract_parts = abstract_parts;
+        record.abstract_parts = part.into_iter().collect();
 
         record
     };
@@ -178,6 +188,9 @@ pub(super) fn article(
         Mapped {
             refusals: crate::Refusal::None,
             value: Article {
+                removed_abstract: removed_abstract
+                    .map(|license| (biomcp_types::Source::EuropePmc, license)),
+                registered_trial: None,
                 text_withheld,
                 record,
             },
@@ -188,14 +201,11 @@ pub(super) fn article(
 }
 fn withheld(
     leg: &Leg<'_>,
-    license: Option<&Field<String>>,
+    license: Option<biodata::License>,
     preprint: Option<&EuropePmcId>,
     doi: Option<&Doi>,
 ) -> Option<biomcp_types::WithheldArticleText> {
     use biomcp_types::ArticleInput;
-    let license = license
-        .and_then(Field::as_ref)
-        .map(|code| pmc_oa::license(code));
     if !leg.disabled_use(biomcp_types::Use::PerRecord)
         || crate::article_rights::permitted(license, true)
     {

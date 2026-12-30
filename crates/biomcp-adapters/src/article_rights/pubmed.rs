@@ -47,7 +47,8 @@ pub(crate) fn filter(leg: &Leg<'_>, body: &[u8], licenses: &Licenses) -> Result<
             .value(&["MedlineCitation", "PMID"])?
             .as_deref()
             .and_then(super::policy::parse_pmid);
-        let permitted = super::permitted(id.and_then(|id| licenses.get(id)), true);
+        let license = id.and_then(|id| licenses.get(id));
+        let permitted = super::permitted(license, true);
         let unchecked = id.is_some_and(|id| licenses.unchecked(id));
         if permitted && !unchecked {
             continue;
@@ -59,6 +60,18 @@ pub(crate) fn filter(leg: &Leg<'_>, body: &[u8], licenses: &Licenses) -> Result<
                     replacement = replacement.replace(text.0, "");
                 }
             }
+        }
+        // A restricted citation need not have an abstract. Keep evidence of removal
+        // alongside the existing policy marker, even when replaying filtered XML.
+        if replacement != article.0
+            && let Some(license) = license
+            && article.child("BioMcpAbstractRemoved")?.is_none()
+        {
+            let closing = replacement.rfind("</PubmedArticle").ok_or(BadReply)?;
+            replacement.insert_str(
+                closing,
+                &format!("<BioMcpAbstractRemoved>{license}</BioMcpAbstractRemoved>"),
+            );
         }
         // A refusal already on a cached record stands; repeat reads add nothing.
         if article.child("BioMcpTextWithheld")?.is_none() {

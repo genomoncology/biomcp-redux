@@ -1,0 +1,29 @@
+{
+  "method": "GET",
+  "source": "pmc-oa",
+  "url": "https://pmc-oa-opendata.s3.amazonaws.com/PMC12107328.1/PMC12107328.1.json",
+  "exchanges": [
+    {
+      "fetched": 1798633941,
+      "status": 200,
+      "content_type": "binary/octet-stream",
+      "delay_ms": 49,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"pmcid": "PMC12107328", "version": 1, "pmid": 42040035, "doi": "10.31661/gmj.v13iSP1.3555", "mid": null, "title": "Examining The Effects of Silver Diamine Fluoride Treatment on the Surface Morphological Properties and Binding Strength of Demineralized Dentin to Glass Ionomer with and without Potassium Iodide and Glutathione: Examining The Effects of Silver Diamine Fluoride Treatment on the Surface Morphological Properties", "citation": "Galen Med J. 2024 Dec 31;13(SP1):e3555. doi: 10.31661/gmj.v13iSP1.3555", "is_pmc_openaccess": true, "is_manuscript": false, "is_historical_ocr": false, "is_retracted": false, "license_code": "CC BY", "text_url": "s3://pmc-oa-opendata/PMC12107328.1/PMC12107328.1.txt?md5=848b7bf9ed9a1e4854d27fc75795e870", "pdf_url": "s3://pmc-oa-opendata/PMC12107328.1/PMC12107328.1.pdf?md5=809b798c3785bfc675f2d7cbb87516d7", "xml_url": "s3://pmc-oa-opendata/PMC12107328.1/PMC12107328.1.xml?md5=c53dbd372e0f8c20278b6eacbce532cd", "media_urls": ["s3://pmc-oa-opendata/PMC12107328.1/GMJ-13-e3555-g1.jpg?md5=2218f4c156e42d94374d1eda70c7941d"]}
+      }
+    },
+    {
+      "fetched": 1798633942,
+      "status": 200,
+      "content_type": "binary/octet-stream",
+      "delay_ms": 47,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"pmcid": "PMC12107328", "version": 1, "pmid": 42040035, "doi": "10.31661/gmj.v13iSP1.3555", "mid": null, "title": "Examining The Effects of Silver Diamine Fluoride Treatment on the Surface Morphological Properties and Binding Strength of Demineralized Dentin to Glass Ionomer with and without Potassium Iodide and Glutathione: Examining The Effects of Silver Diamine Fluoride Treatment on the Surface Morphological Properties", "citation": "Galen Med J. 2024 Dec 31;13(SP1):e3555. doi: 10.31661/gmj.v13iSP1.3555", "is_pmc_openaccess": true, "is_manuscript": false, "is_historical_ocr": false, "is_retracted": false, "license_code": "CC BY", "text_url": "s3://pmc-oa-opendata/PMC12107328.1/PMC12107328.1.txt?md5=848b7bf9ed9a1e4854d27fc75795e870", "pdf_url": "s3://pmc-oa-opendata/PMC12107328.1/PMC12107328.1.pdf?md5=809b798c3785bfc675f2d7cbb87516d7", "xml_url": "s3://pmc-oa-opendata/PMC12107328.1/PMC12107328.1.xml?md5=c53dbd372e0f8c20278b6eacbce532cd", "media_urls": ["s3://pmc-oa-opendata/PMC12107328.1/GMJ-13-e3555-g1.jpg?md5=2218f4c156e42d94374d1eda70c7941d"]}
+      }
+    }
+  ]
+}

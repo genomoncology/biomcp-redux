@@ -103,7 +103,15 @@ pub(super) fn run<'a>(
         }
     }
     *deadline = deadline.after_stage(started.saturating_sub(leg.remaining()));
-    let source = status::source(Source::PmcOa, leg.finish(), error);
+    let mut source = status::source(Source::PmcOa, leg.finish(), error);
+    if fulltext
+        && !cx.fetch.disabled(Source::PmcOa)
+        && loaded
+            .iter()
+            .any(|(_, data)| matches!(data, Err(Reason::Disabled)))
+    {
+        super::super::text::license_notice(&mut source);
+    }
     if let Some(source) = observe(source, &loaded, &mut cards.items, fulltext) {
         out.sources.push(source);
     }

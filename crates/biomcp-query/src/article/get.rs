@@ -23,6 +23,7 @@ pub(crate) fn get(cx: &Ctx<'_>, query: &ArticleGet) -> Outcome {
         }
     }
     super::next::get(query, &mut out);
+    withheld(&mut out);
     command.finish(deadline.remaining());
     out
 }
@@ -134,6 +135,7 @@ pub(super) fn closed_card(query: &ArticleGet, card: Outcome, reader: Outcome) ->
     status::item(&mut out, true, false, partial);
     if resolved {
         super::next::get(query, &mut out);
+        withheld(&mut out);
     }
     out
 }
@@ -331,7 +333,11 @@ fn append(
                 input,
                 if stale
                     || card.refusals == biomcp_adapters::Refusal::Refused
-                    || unchecked(&card.article)
+                    || card
+                        .article
+                        .text_withheld
+                        .as_ref()
+                        .is_some_and(|n| n.reason == biomcp_types::Reason::Unavailable)
                 {
                     crate::status::item_status(true, false, true)
                 } else {
@@ -363,18 +369,91 @@ fn append(
     }
 }
 
-/// A card whose license lookup did not finish is not a whole answer.
-fn unchecked(article: &Article) -> bool {
-    article
-        .text_withheld
-        .as_ref()
-        .is_some_and(|notice| notice.reason == biomcp_types::Reason::Unavailable)
+/// Classify the missing abstracts after building the original navigation. A license
+/// restriction alone neither proves that an abstract existed nor calls for a retry.
+fn withheld(out: &mut Outcome) {
+    use biodata::License;
+    let ReplyData::ArticleCards {
+        body: Some(cards), ..
+    } = &mut out.body
+    else {
+        return;
+    };
+    let mut trial = None;
+    let mut groups: Vec<(Source, bool, Vec<String>)> = Vec::new();
+    for (index, item) in cards.items.iter_mut().enumerate() {
+        let Some(ArticleResolution::Resolved { card, .. }) = &item.answer else {
+            continue;
+        };
+        let Some((source, license)) = card.removed_abstract else {
+            continue;
+        };
+        item.status = status::item_status(true, false, true);
+        trial = trial.or(card.registered_trial);
+        let id = if let Some(id) = card.identity.europepmc_id() {
+            id.to_string()
+        } else {
+            card.identity
+                .pmid()
+                .map_or_else(|| item.input.to_string(), |id| id.to_string())
+        };
+        let mining = license == License::Tdm;
+        if let Some((_, _, ids)) = groups
+            .iter_mut()
+            .find(|(s, m, _)| *s == source && *m == mining)
+        {
+            if !ids.contains(&id) {
+                ids.push(id);
+            }
+        } else {
+            groups.push((source, mining, vec![id]));
+        }
+        // The item status survives --fields.
+        out.incomplete.push(biomcp_types::Incomplete {
+            at: biodata::Text::new(&format!("/result/items/{index}/status"))
+                .unwrap_or_else(|_| biodata::text!("/result/items")),
+            source,
+            reason: Some(biomcp_types::Reason::Disabled),
+            code: None,
+        });
+    }
+    if groups.is_empty() {
+        return;
+    }
+    for (source, mining, ids) in groups {
+        if let Some(row) = out.sources.iter_mut().find(|row| row.source == source) {
+            let plural = if ids.len() > 1 { "s" } else { "" };
+            let prefix = if source == Source::PubMed {
+                format!("PMID{plural} ")
+            } else {
+                String::new()
+            };
+            let papers = ids.join(", ");
+            row.guide(if mining {
+                format!("{prefix}{papers} — PMC allows text mining and fair use, but BioMCP lacks permission to redistribute the abstract{plural} here.")
+            } else {
+                format!("{prefix}{papers} — BioMCP cannot show the abstract{plural} here because the license permits only noncommercial use.")
+            });
+        }
+    }
+    status::item(out, true, false, true);
+    if let Some(id) = trial {
+        super::next::trial_results(id, &mut out.next);
+    }
 }
 
 fn sources(
     query: &ArticleGet,
     mut source: biomcp_types::SourceOutcome,
 ) -> Vec<biomcp_types::SourceOutcome> {
+    let unchecked = biomcp_adapters::article_rights::unchecked_notice();
+    if let Some(notice) = source.notices.iter_mut().find(|n| **n == unchecked) {
+        *notice = biomcp_types::SourceNotice::RequestGuidance {
+            data_date: None,
+            message: "BioMCP could not check the licenses of papers marked `unavailable`. PubMed abstracts are shown under PubMed's terms. Text from the full articles was left out and this reply was not stored. Try again.".into(),
+            retry_after_seconds: None,
+        };
+    }
     if query
         .input()
         .iter()

@@ -1,0 +1,15 @@
+feature: article-get
+story: A withheld paper without a trial accession offers no registry or drug guess.
+live_check: Hosted PubMed citation and PMC metadata for PMC13192331.
+replay: mcp/withheld-negative
+steps:
+  - mcp: [get, article, PMC13192331]
+    hosted: true
+    expect:
+      /status: partial
+      /incomplete/0/at: /result/items/0/status
+      /incomplete/0/reason: disabled
+      /result/items/0/answer/card/text_withheld/reason: disabled
+      /result/items/0/answer/card/text_withheld/url: https://pubmed.ncbi.nlm.nih.gov/41186920/
+      /next: {count: 1}
+      /next/0/args: [article, citations, '41186920']

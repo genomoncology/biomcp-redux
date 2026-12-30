@@ -1,0 +1,62 @@
+{
+  "method": "GET",
+  "source": "pmc-oa",
+  "url": "https://pmc-oa-opendata.s3.amazonaws.com/PMC12909322.1/PMC12909322.1.json",
+  "exchanges": [
+    {
+      "fetched": 1798633940,
+      "status": 200,
+      "content_type": "binary/octet-stream",
+      "delay_ms": 47,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"pmcid": "PMC12909322", "version": 1, "pmid": 41461999, "doi": "10.1007/s12325-025-03457-4", "mid": null, "title": "Safety and Tolerability of Twice-Yearly Depemokimab in Patients with Asthma and Chronic Rhinosinusitis with Nasal Polyps: Pooled Results from SWIFT-1/-2 and ANCHOR-1/-2", "citation": "Adv Ther. 2025 Dec 29;43(2):880\u201397. doi: 10.1007/s12325-025-03457-4", "is_pmc_openaccess": true, "is_manuscript": false, "is_historical_ocr": false, "is_retracted": false, "license_code": "CC BY-NC", "pdf_url": "s3://pmc-oa-opendata/PMC12909322.1/PMC12909322.1.pdf?md5=4066dffad15da79cf2a1a439f3f18c1b", "text_url": "s3://pmc-oa-opendata/PMC12909322.1/PMC12909322.1.txt?md5=e621dcdff6082c3e987237a2b85f424e", "xml_url": "s3://pmc-oa-opendata/PMC12909322.1/PMC12909322.1.xml?md5=ea1202753fbbbbf6eadc022a63c8bba5", "media_urls": ["s3://pmc-oa-opendata/PMC12909322.1/12325_2025_3457_Fig1_HTML.jpg?md5=bdcebaa26ba08a2710f52ff3b85d0ae4", "s3://pmc-oa-opendata/PMC12909322.1/12325_2025_3457_Fig2_HTML.jpg?md5=9dec3b98fac863a715b9f15f7f0d65b9", "s3://pmc-oa-opendata/PMC12909322.1/12325_2025_3457_Figa_HTML.jpg?md5=865a85bd9b77db73f9d9d5d3e2b14e91", "s3://pmc-oa-opendata/PMC12909322.1/12325_2025_3457_MOESM1_ESM.pdf?md5=67a680996ae5600c4794828b812f0da4"]}
+      }
+    },
+    {
+      "fetched": 1798633941,
+      "status": 200,
+      "content_type": "binary/octet-stream",
+      "delay_ms": 39,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"pmcid": "PMC12909322", "version": 1, "pmid": 41461999, "doi": "10.1007/s12325-025-03457-4", "mid": null, "title": "Safety and Tolerability of Twice-Yearly Depemokimab in Patients with Asthma and Chronic Rhinosinusitis with Nasal Polyps: Pooled Results from SWIFT-1/-2 and ANCHOR-1/-2", "citation": "Adv Ther. 2025 Dec 29;43(2):880\u201397. doi: 10.1007/s12325-025-03457-4", "is_pmc_openaccess": true, "is_manuscript": false, "is_historical_ocr": false, "is_retracted": false, "license_code": "CC BY-NC", "pdf_url": "s3://pmc-oa-opendata/PMC12909322.1/PMC12909322.1.pdf?md5=4066dffad15da79cf2a1a439f3f18c1b", "text_url": "s3://pmc-oa-opendata/PMC12909322.1/PMC12909322.1.txt?md5=e621dcdff6082c3e987237a2b85f424e", "xml_url": "s3://pmc-oa-opendata/PMC12909322.1/PMC12909322.1.xml?md5=ea1202753fbbbbf6eadc022a63c8bba5", "media_urls": ["s3://pmc-oa-opendata/PMC12909322.1/12325_2025_3457_Fig1_HTML.jpg?md5=bdcebaa26ba08a2710f52ff3b85d0ae4", "s3://pmc-oa-opendata/PMC12909322.1/12325_2025_3457_Fig2_HTML.jpg?md5=9dec3b98fac863a715b9f15f7f0d65b9", "s3://pmc-oa-opendata/PMC12909322.1/12325_2025_3457_Figa_HTML.jpg?md5=865a85bd9b77db73f9d9d5d3e2b14e91", "s3://pmc-oa-opendata/PMC12909322.1/12325_2025_3457_MOESM1_ESM.pdf?md5=67a680996ae5600c4794828b812f0da4"]}
+      }
+    },
+    {
+      "fetched": 1798633942,
+      "status": 200,
+      "content_type": "binary/octet-stream",
+      "delay_ms": 46,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"pmcid": "PMC12909322", "version": 1, "pmid": 41461999, "doi": "10.1007/s12325-025-03457-4", "mid": null, "title": "Safety and Tolerability of Twice-Yearly Depemokimab in Patients with Asthma and Chronic Rhinosinusitis with Nasal Polyps: Pooled Results from SWIFT-1/-2 and ANCHOR-1/-2", "citation": "Adv Ther. 2025 Dec 29;43(2):880\u201397. doi: 10.1007/s12325-025-03457-4", "is_pmc_openaccess": true, "is_manuscript": false, "is_historical_ocr": false, "is_retracted": false, "license_code": "CC BY-NC", "pdf_url": "s3://pmc-oa-opendata/PMC12909322.1/PMC12909322.1.pdf?md5=4066dffad15da79cf2a1a439f3f18c1b", "text_url": "s3://pmc-oa-opendata/PMC12909322.1/PMC12909322.1.txt?md5=e621dcdff6082c3e987237a2b85f424e", "xml_url": "s3://pmc-oa-opendata/PMC12909322.1/PMC12909322.1.xml?md5=ea1202753fbbbbf6eadc022a63c8bba5", "media_urls": ["s3://pmc-oa-opendata/PMC12909322.1/12325_2025_3457_Fig1_HTML.jpg?md5=bdcebaa26ba08a2710f52ff3b85d0ae4", "s3://pmc-oa-opendata/PMC12909322.1/12325_2025_3457_Fig2_HTML.jpg?md5=9dec3b98fac863a715b9f15f7f0d65b9", "s3://pmc-oa-opendata/PMC12909322.1/12325_2025_3457_Figa_HTML.jpg?md5=865a85bd9b77db73f9d9d5d3e2b14e91", "s3://pmc-oa-opendata/PMC12909322.1/12325_2025_3457_MOESM1_ESM.pdf?md5=67a680996ae5600c4794828b812f0da4"]}
+      }
+    },
+    {
+      "fetched": 1798633952,
+      "status": 200,
+      "content_type": "binary/octet-stream",
+      "delay_ms": 45,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"pmcid": "PMC12909322", "version": 1, "pmid": 41461999, "doi": "10.1007/s12325-025-03457-4", "mid": null, "title": "Safety and Tolerability of Twice-Yearly Depemokimab in Patients with Asthma and Chronic Rhinosinusitis with Nasal Polyps: Pooled Results from SWIFT-1/-2 and ANCHOR-1/-2", "citation": "Adv Ther. 2025 Dec 29;43(2):880\u201397. doi: 10.1007/s12325-025-03457-4", "is_pmc_openaccess": true, "is_manuscript": false, "is_historical_ocr": false, "is_retracted": false, "license_code": "CC BY-NC", "pdf_url": "s3://pmc-oa-opendata/PMC12909322.1/PMC12909322.1.pdf?md5=4066dffad15da79cf2a1a439f3f18c1b", "text_url": "s3://pmc-oa-opendata/PMC12909322.1/PMC12909322.1.txt?md5=e621dcdff6082c3e987237a2b85f424e", "xml_url": "s3://pmc-oa-opendata/PMC12909322.1/PMC12909322.1.xml?md5=ea1202753fbbbbf6eadc022a63c8bba5", "media_urls": ["s3://pmc-oa-opendata/PMC12909322.1/12325_2025_3457_Fig1_HTML.jpg?md5=bdcebaa26ba08a2710f52ff3b85d0ae4", "s3://pmc-oa-opendata/PMC12909322.1/12325_2025_3457_Fig2_HTML.jpg?md5=9dec3b98fac863a715b9f15f7f0d65b9", "s3://pmc-oa-opendata/PMC12909322.1/12325_2025_3457_Figa_HTML.jpg?md5=865a85bd9b77db73f9d9d5d3e2b14e91", "s3://pmc-oa-opendata/PMC12909322.1/12325_2025_3457_MOESM1_ESM.pdf?md5=67a680996ae5600c4794828b812f0da4"]}
+      }
+    },
+    {
+      "fetched": 1798633954,
+      "status": 200,
+      "content_type": "binary/octet-stream",
+      "delay_ms": 47,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"pmcid": "PMC12909322", "version": 1, "pmid": 41461999, "doi": "10.1007/s12325-025-03457-4", "mid": null, "title": "Safety and Tolerability of Twice-Yearly Depemokimab in Patients with Asthma and Chronic Rhinosinusitis with Nasal Polyps: Pooled Results from SWIFT-1/-2 and ANCHOR-1/-2", "citation": "Adv Ther. 2025 Dec 29;43(2):880\u201397. doi: 10.1007/s12325-025-03457-4", "is_pmc_openaccess": true, "is_manuscript": false, "is_historical_ocr": false, "is_retracted": false, "license_code": "CC BY-NC", "pdf_url": "s3://pmc-oa-opendata/PMC12909322.1/PMC12909322.1.pdf?md5=4066dffad15da79cf2a1a439f3f18c1b", "text_url": "s3://pmc-oa-opendata/PMC12909322.1/PMC12909322.1.txt?md5=e621dcdff6082c3e987237a2b85f424e", "xml_url": "s3://pmc-oa-opendata/PMC12909322.1/PMC12909322.1.xml?md5=ea1202753fbbbbf6eadc022a63c8bba5", "media_urls": ["s3://pmc-oa-opendata/PMC12909322.1/12325_2025_3457_Fig1_HTML.jpg?md5=bdcebaa26ba08a2710f52ff3b85d0ae4", "s3://pmc-oa-opendata/PMC12909322.1/12325_2025_3457_Fig2_HTML.jpg?md5=9dec3b98fac863a715b9f15f7f0d65b9", "s3://pmc-oa-opendata/PMC12909322.1/12325_2025_3457_Figa_HTML.jpg?md5=865a85bd9b77db73f9d9d5d3e2b14e91", "s3://pmc-oa-opendata/PMC12909322.1/12325_2025_3457_MOESM1_ESM.pdf?md5=67a680996ae5600c4794828b812f0da4"]}
+      }
+    }
+  ]
+}

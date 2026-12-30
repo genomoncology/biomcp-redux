@@ -1,0 +1,79 @@
+feature: article-get
+story: Withheld text explains the restriction and a citation offers its registered trial.
+live_check: Hosted PubMed citations and PMC license metadata, without restricted prose.
+replay: mcp/withheld-papers
+steps:
+  - mcp: [get, article, '41512237']
+    hosted: true
+    expect:
+      /status: partial
+      /result/items/0/status: partial
+      /result/items/0/answer/card: {omits: [abstract_parts]}
+      /result/items/0/answer/card/text_withheld/reason: disabled
+      /result/items/0/answer/card/text_withheld/url: https://pubmed.ncbi.nlm.nih.gov/41512237/
+      /sources/0/notices/*/message: {includes: "PMID 41512237 — PMC allows text mining and fair use, but BioMCP lacks permission to redistribute the abstract here."}
+      /next/1/args: [get, trial, NCT03907488, results]
+  - mcp: [article, text, '41512237']
+    hosted: true
+    expect:
+      /status: partial
+      /result/text_withheld/reason: disabled
+      /result/text_withheld/url: https://pmc.ncbi.nlm.nih.gov/articles/PMC13192332/
+      /sources/1/notices/*/message: {includes: "BioMCP can show full text here only when the license allows commercial reuse."}
+      /next/0/args: [get, article, '41512237']
+  - mcp: [article, text, '41512237', --find, survival]
+    hosted: true
+    expect:
+      /status: partial
+      /result/text_withheld/reason: disabled
+      /result/text_withheld/url: https://pmc.ncbi.nlm.nih.gov/articles/PMC13192332/
+      /sources/1/notices/*/message: {includes: "BioMCP can show full text here only when the license allows commercial reuse."}
+      /next/0/args: [get, article, '41512237']
+  - mcp: [get, article, '41512237', fulltext]
+    hosted: true
+    expect:
+      /status: partial
+      /result/items/0/status: partial
+      /result/items/0/answer/card: {omits: [abstract_parts]}
+      /result/items/0/answer/card/text_withheld/reason: disabled
+      /result/items/0/answer/card/text_withheld/url: https://pubmed.ncbi.nlm.nih.gov/41512237/
+      /sources/0/notices/*/message: {includes: "PMID 41512237 — PMC allows text mining and fair use, but BioMCP lacks permission to redistribute the abstract here."}
+      /next/1/args: [get, trial, NCT03907488, results]
+  - mcp: [get, article, 'PMC13375530']
+    hosted: true
+    expect:
+      /status: partial
+      /result/items/0/status: partial
+      /result/items/0/answer/card: {omits: [abstract_parts]}
+      /result/items/0/answer/card/text_withheld/reason: disabled
+      /result/items/0/answer/card/text_withheld/url: https://pubmed.ncbi.nlm.nih.gov/42260101/
+      /sources/0/notices/*/message: {includes: "PMID 42260101 — BioMCP cannot show the abstract here because the license permits only noncommercial use."}
+      /next/1/args: [get, trial, NCT04457297, results]
+  - mcp: [article, text, 'PMC13375530']
+    hosted: true
+    expect:
+      /status: partial
+      /result/items/0/status: partial
+      /result/items/0/answer/card: {omits: [abstract_parts]}
+      /result/items/0/answer/card/text_withheld/reason: disabled
+      /result/items/0/answer/card/text_withheld/url: https://pubmed.ncbi.nlm.nih.gov/42260101/
+      /sources/0/notices/*/message: {includes: "PMID 42260101 — BioMCP cannot show the abstract here because the license permits only noncommercial use."}
+      /next/1/args: [get, trial, NCT04457297, results]
+  - mcp: [article, text, 'PMC13375530', --find, survival]
+    hosted: true
+    expect:
+      /status: partial
+      /result/text_withheld/reason: disabled
+      /result/text_withheld/url: https://pmc.ncbi.nlm.nih.gov/articles/PMC13375530/
+      /sources/0/notices/*/message: {includes: "BioMCP can show full text here only when the license allows commercial reuse."}
+      /next/0/args: [get, article, 'PMC13375530']
+  - mcp: [get, article, 'PMC13375530', fulltext]
+    hosted: true
+    expect:
+      /status: partial
+      /result/items/0/status: partial
+      /result/items/0/answer/card: {omits: [abstract_parts]}
+      /result/items/0/answer/card/text_withheld/reason: disabled
+      /result/items/0/answer/card/text_withheld/url: https://pubmed.ncbi.nlm.nih.gov/42260101/
+      /sources/0/notices/*/message: {includes: "PMID 42260101 — BioMCP cannot show the abstract here because the license permits only noncommercial use."}
+      /next/1/args: [get, trial, NCT04457297, results]

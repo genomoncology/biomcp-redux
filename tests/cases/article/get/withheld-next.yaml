@@ -1,0 +1,30 @@
+feature: article-get
+story: A trial adds a follow-up without taking another paper's reading link or the citation call.
+live_check: Restricted hosted PubMed and PMC, with an open CC BY article.
+config: {hosted_max_use: restricted}
+replay: mcp/article-review
+steps:
+  - mcp: [get, article, '41461999']
+    hosted: true
+    expect:
+      /status: partial
+      /next/0/args: [article, citations, '41461999']
+      /next/1/args: [get, trial, NCT04719832, results]
+  - mcp: [get, article, '42040035', '41461999', '42153327', fulltext]
+    hosted: true
+    expect:
+      /status: partial
+      /next/0/args: [article, text, PMC12107328, --find, '<text>']
+      /next/1/args: [article, citations, '42040035']
+      /sources/1/notices/0/message: BioMCP can show full text here only when the license allows commercial reuse.
+  - mcp: [get, article, '41461999', '41512237', '41461999', '42260101']
+    hosted: true
+    expect:
+      /sources/0/notices: {count: 2}
+      /sources/0/notices/0/message: "PMIDs 41461999, 42260101 — BioMCP cannot show the abstracts here because the license permits only noncommercial use."
+      /sources/0/notices/1/message: "PMID 41512237 — PMC allows text mining and fair use, but BioMCP lacks permission to redistribute the abstract here."
+  - mcp: [get, article, '41461999', --fields, answer.card.title]
+    hosted: true
+    expect:
+      /status: partial
+      /result/items/0/answer/card: {omits: [abstract_parts, text_withheld]}

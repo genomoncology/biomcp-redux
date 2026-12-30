@@ -1,0 +1,18 @@
+{
+  "method": "GET",
+  "source": "pmc-oa",
+  "url": "https://pmc-oa-opendata.s3.amazonaws.com/?list-type=2&prefix=PMC12874784.",
+  "exchanges": [
+    {
+      "fetched": 1798633938,
+      "status": 200,
+      "content_type": "application/xml",
+      "delay_ms": 91,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "text",
+        "value": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<ListBucketResult xmlns=\"http://s3.amazonaws.com/doc/2006-03-01/\"><Name>pmc-oa-opendata</Name><Prefix>PMC12874784.</Prefix><KeyCount>4</KeyCount><MaxKeys>1000</MaxKeys><IsTruncated>false</IsTruncated><Contents><Key>PMC12874784.1/PMC12874784.1.json</Key><LastModified>2026-06-27T20:41:05.000Z</LastModified><ETag>&quot;ebf834fe4bef61102f77e5dcad7044d8&quot;</ETag><ChecksumAlgorithm>CRC32</ChecksumAlgorithm><ChecksumType>FULL_OBJECT</ChecksumType><Size>720</Size><StorageClass>STANDARD</StorageClass></Contents><Contents><Key>PMC12874784.1/PMC12874784.1.pdf</Key><LastModified>2026-02-23T23:38:04.000Z</LastModified><ETag>&quot;1e8819b5cb6532fe70738f76a27e5cec&quot;</ETag><ChecksumAlgorithm>CRC32</ChecksumAlgorithm><ChecksumType>FULL_OBJECT</ChecksumType><Size>492702</Size><StorageClass>STANDARD</StorageClass></Contents><Contents><Key>PMC12874784.1/PMC12874784.1.txt</Key><LastModified>2026-06-27T20:41:05.000Z</LastModified><ETag>&quot;c6bc760c8a3c101b56a2e5096ee68c5d&quot;</ETag><ChecksumAlgorithm>CRC32</ChecksumAlgorithm><ChecksumType>FULL_OBJECT</ChecksumType><Size>12132</Size><StorageClass>STANDARD</StorageClass></Contents><Contents><Key>PMC12874784.1/PMC12874784.1.xml</Key><LastModified>2026-06-27T20:41:05.000Z</LastModified><ETag>&quot;007e3d1691cf72981ab4d6d6f4acad89&quot;</ETag><ChecksumAlgorithm>CRC32</ChecksumAlgorithm><ChecksumType>FULL_OBJECT</ChecksumType><Size>23137</Size><StorageClass>STANDARD</StorageClass></Contents></ListBucketResult>"
+      }
+    }
+  ]
+}

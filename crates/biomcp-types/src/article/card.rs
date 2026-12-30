@@ -5,6 +5,12 @@ use serde::{Deserialize, Serialize};
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 pub struct Article<A = Box<[Text]>> {
+    /// Source and license when the filter actually removed an abstract.
+    #[serde(skip)]
+    pub removed_abstract: Option<(crate::Source, biodata::License)>,
+    /// First registry accession on that citation, for a follow-up only.
+    #[serde(skip)]
+    pub registered_trial: Option<biodata::NctId>,
     /// Text access notice for this reply.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub text_withheld: Option<WithheldArticleText>,
@@ -25,6 +31,8 @@ impl Article {
     /// Disclose the first ten authors and retain the whole count.
     pub fn card(self) -> Article<Capped<Text>> {
         Article {
+            removed_abstract: self.removed_abstract,
+            registered_trial: self.registered_trial,
             text_withheld: self.text_withheld,
             record: self.record.map_authors(|authors| Capped {
                 total: authors.len() as u64,

@@ -1,0 +1,18 @@
+{
+  "method": "GET",
+  "source": "pmc-oa",
+  "url": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13192331.1/PMC13192331.1.json",
+  "exchanges": [
+    {
+      "fetched": 1798633965,
+      "status": 200,
+      "content_type": "binary/octet-stream",
+      "delay_ms": 70,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"pmcid": "PMC13192331", "version": 1, "pmid": 41186920, "doi": "10.1002/cpz1.70245", "mid": "NIHMS2170974", "title": "Efficient Workflows for Quantifying Tumor Growth on H&E-Stained Digital Sections in Mouse Models of Lung Cancer", "citation": "Curr Protoc. Author manuscript; Available in PMC 2026 May 21.", "is_pmc_openaccess": false, "is_manuscript": true, "is_historical_ocr": false, "is_retracted": false, "license_code": "TDM", "xml_url": "s3://pmc-oa-opendata/PMC13192331.1/PMC13192331.1.xml?md5=a42b869518f7f57abd5c391c783a7421", "text_url": "s3://pmc-oa-opendata/PMC13192331.1/PMC13192331.1.txt?md5=0513e4746a6ac8b5a6d76275fee91b61"}
+      }
+    }
+  ]
+}

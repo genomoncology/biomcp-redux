@@ -1,0 +1,18 @@
+{
+  "method": "GET",
+  "source": "europepmc",
+  "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/article/PPR/PPR619670?format=json&resultType=core",
+  "exchanges": [
+    {
+      "fetched": 1798633939,
+      "status": 200,
+      "content_type": "application/json;charset=UTF-8",
+      "delay_ms": 511,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"version":"6.9","hitCount":1,"request":{"id":"PPR619670","source":"PPR","resultType":"CORE"},"result":{"id":"PPR619670","source":"PPR","doi":"10.21467/preprints.47","title":"COVID-19: A Compendium of SARS-CoV-2 Invasion and Host Defense","authorString":"Ketkar M, Sarkar D, Dutt S.","authorList":{"author":[{"fullName":"Ketkar M","lastName":"Ketkar","firstName":"Madhura","initials":"M","authorId":{"type":"ORCID","value":"0000-0003-4412-5086"}},{"fullName":"Sarkar D","lastName":"Sarkar","firstName":"Debashmita","initials":"D"},{"fullName":"Dutt S","lastName":"Dutt","firstName":"Shilpee","initials":"S"}]},"authorIdList":{"authorId":[{"type":"ORCID","value":"0000-0003-4412-5086"}]},"pubYear":"2020","pubTypeList":{"pubType":["Preprint"]},"bookOrReportDetails":{"publisher":"AIJR Preprints","yearOfPublication":2020},"fullTextUrlList":{"fullTextUrl":[{"availability":"Open access","availabilityCode":"OA","documentStyle":"doi","site":"Unpaywall","url":"https://doi.org/10.21467/preprints.47"},{"availability":"Free","availabilityCode":"F","documentStyle":"doi","site":"DOI","url":"https://doi.org/10.21467/preprints.47"}]},"isOpenAccess":"N","inEPMC":"N","inPMC":"N","citedByCount":0,"hasReferences":"N","hasTextMinedTerms":"N","hasDbCrossReferences":"N","hasPDF":"N","hasBook":"N","hasSuppl":"N","hasLabsLinks":"N","hasData":"N","license":"cc by-nc","authMan":"N","epmcAuthMan":"N","nihAuthMan":"N","hasTMAccessionNumbers":"N","dateOfCreation":"2023-02-23","firstPublicationDate":"2020-05-02","firstIndexDate":"2023-02-23","hasEvaluations":"N"}}
+      }
+    }
+  ]
+}

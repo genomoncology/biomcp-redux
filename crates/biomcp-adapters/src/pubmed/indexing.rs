@@ -85,3 +85,29 @@ fn major(node: Element<'_>) -> Result<bool, BadReply> {
         _ => Err(BadReply),
     }
 }
+
+/// Follow only a checked accession from the citation's own registry bank.
+pub(super) fn trial(row: Element<'_>, problems: &mut Problems) -> Option<biodata::NctId> {
+    let trial = registered_trial(row, problems);
+    problems.optional("trials", Some(trial)).flatten()
+}
+
+fn registered_trial(
+    row: Element<'_>,
+    problems: &mut Problems,
+) -> Result<Option<biodata::NctId>, BadReply> {
+    if let Some(banks) = row.child("DataBankList")? {
+        for bank in banks.children("DataBank")? {
+            if bank.value(&["DataBankName"])?.as_deref() == Some("ClinicalTrials.gov")
+                && let Some(list) = bank.child("AccessionNumberList")?
+            {
+                for number in list.children("AccessionNumber")? {
+                    if let Some(id) = problems.optional("trials", Some(number.text()?.parse())) {
+                        return Ok(Some(id));
+                    }
+                }
+            }
+        }
+    }
+    Ok(None)
+}

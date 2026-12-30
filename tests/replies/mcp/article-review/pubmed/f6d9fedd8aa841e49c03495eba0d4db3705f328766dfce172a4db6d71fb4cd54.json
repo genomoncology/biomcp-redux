@@ -1,0 +1,22 @@
+{
+  "method": "POST",
+  "source": "pubmed",
+  "url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi",
+  "post": {
+    "request_content_type": "application/x-www-form-urlencoded",
+    "request_body_sha256": "ed6ec376985a2b2de047502d076341ec020cb04838434947abdc76aaa863fdae"
+  },
+  "exchanges": [
+    {
+      "fetched": 1798633937,
+      "status": 200,
+      "content_type": "application/json; charset=UTF-8",
+      "delay_ms": 170,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"header":{"type":"esummary","version":"0.3"},"result":{"uids":["41658236"],"41658236":{"uid":"41658236","pubdate":"2026 Feb","epubdate":"2025 Dec 31","source":"JHLT Open","authors":[{"name":"Eiskjaer H","authtype":"Author","clusterid":""},{"name":"Andersen MJ","authtype":"Author","clusterid":""},{"name":"Clemmensen TS","authtype":"Author","clusterid":""}],"lastauthor":"Clemmensen TS","title":"Time to let go of the biopsy? A new era in cardiac rejection monitoring?","sorttitle":"time to let go of the biopsy a new era in cardiac rejection monitoring","volume":"11","issue":"","pages":"100478","lang":["eng"],"nlmuniqueid":"9918716187806676","issn":"","essn":"2950-1334","pubtype":["Editorial"],"recordstatus":"PubMed","pubstatus":"258","articleids":[{"idtype":"pubmed","idtypen":1,"value":"41658236"},{"idtype":"pmc","idtypen":8,"value":"PMC12874784"},{"idtype":"pmcid","idtypen":5,"value":"pmc-id: PMC12874784;"},{"idtype":"doi","idtypen":3,"value":"10.1016/j.jhlto.2025.100478"},{"idtype":"pii","idtypen":4,"value":"S2950-1334(25)00277-0"}],"history":[{"pubstatus":"medline","date":"2026/02/09 12:54"},{"pubstatus":"pubmed","date":"2026/02/09 12:53"},{"pubstatus":"entrez","date":"2026/02/09 06:43"},{"pubstatus":"pmc-release","date":"2025/12/31 00:00"}],"references":[],"attributes":[],"pmcrefcount":9,"fulljournalname":"JHLT open","elocationid":"doi: 10.1016/j.jhlto.2025.100478","doctype":"citation","srccontriblist":[],"booktitle":"","medium":"","edition":"","publisherlocation":"","publishername":"","srcdate":"","reportnumber":"","availablefromurl":"","locationlabel":"","doccontriblist":[],"docdate":"","bookname":"","chapter":"","sortpubdate":"2025/12/31 00:00","sortfirstauthor":"Eiskjaer H","vernaculartitle":""}}}
+      }
+    }
+  ]
+}

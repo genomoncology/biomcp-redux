@@ -148,8 +148,8 @@ fn assert_withheld_fulltext(fetch: &Fetch) {
     );
     assert_eq!(
         fulltext.status(),
-        biomcp_types::Status::Complete,
-        "identity and refusal are a complete response: {fulltext:?}"
+        biomcp_types::Status::Partial,
+        "a refused part must leave the reader partial: {fulltext:?}"
     );
     let ReplyData::ArticleTextResult {
         body: Some(body), ..

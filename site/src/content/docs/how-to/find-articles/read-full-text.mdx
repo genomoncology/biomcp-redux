@@ -42,6 +42,10 @@ The reply pages 12 hits at a time; its `next` command reads the rest.
 
 The fulltext section reports `source: pmc-oa` with a license, and `--find` returns hits with part numbers.
 
+## When text is withheld
+
+When BioMCP removes an abstract under the paper’s license, the reply is `partial`. A paper without an abstract can still have a license marker. If the license check fails, PubMed abstracts remain visible under PubMed’s terms. Check the source notices for the explanation and open `text_withheld.url` to read the paper at its source. When the reader offers the article card, open it to see the citation. For a withheld abstract with a ClinicalTrials.gov accession, look for a results call in `next`. A batch with no room for that call keeps the existing links. Open the paper on its own to get its trial link. The registry can tell you whether results have been posted.
+
 ## Limits
 
 Full-text availability depends on what PubMed Central or Europe PMC makes available. Each article keeps its own license, and BioMCP grants no reuse rights.

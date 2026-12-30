@@ -1,0 +1,25 @@
+feature: article-get
+story: A license marker alone does not mean an abstract was removed.
+live_check: Restricted hosted PubMed and Europe PMC cards.
+config: {hosted_max_use: restricted}
+replay: mcp/article-review
+steps:
+  - mcp: [get, article, '41476027']
+    hosted: true
+    expect: &absent
+      /status: complete
+      /result/items/0/status: complete
+      /result/items/0/answer/card/text_withheld/reason: disabled
+      /result/items/0/answer/card: {omits: [abstract_parts]}
+      /sources/0: {omits: [notices]}
+  - mcp: [get, article, '41658236']
+    hosted: true
+    expect: *absent
+  - mcp: [get, article, PPR619670]
+    hosted: true
+    expect: *absent
+  - mcp: [get, article, PPR961556]
+    hosted: true
+    expect:
+      /status: partial
+      /sources/0/notices/0/message: "PPR961556 — BioMCP cannot show the abstract here because the license permits only noncommercial use."

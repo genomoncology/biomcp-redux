@@ -187,6 +187,26 @@ fn execute<'a>(
     read_pmc(cx, query, selection, id, deadline, out, save)
 }
 
+pub(super) fn license_notice(row: &mut biomcp_types::SourceOutcome) {
+    row.notices
+        .push(biomcp_types::SourceNotice::RequestGuidance {
+            message:
+                "BioMCP can show full text here only when the license allows commercial reuse."
+                    .into(),
+            data_date: None,
+            retry_after_seconds: None,
+        });
+}
+
+fn withheld(cx: &Ctx<'_>, out: &mut Outcome, source: Source) {
+    if !cx.fetch.disabled(source)
+        && let Some(row) = out.sources.iter_mut().find(|row| row.source == source)
+    {
+        license_notice(row);
+    }
+    crate::status::item(out, true, false, true);
+}
+
 fn read_pmc<'a>(
     cx: &Ctx<'a>,
     query: &ArticleText,
@@ -218,7 +238,7 @@ fn read_pmc<'a>(
             content: Section::unavailable(Source::PmcOa, Reason::Disabled),
         })
         .with_query(query.clone());
-        crate::status::item(out, true, false, false);
+        withheld(cx, out, Source::PmcOa);
         return Ok(());
     }
     let content = match result? {
@@ -562,7 +582,7 @@ fn preprint<'a>(
             content: Section::unavailable(Source::EuropePmc, Reason::Disabled),
         })
         .with_query(query.clone());
-        crate::status::item(out, true, false, false);
+        withheld(cx, out, Source::EuropePmc);
         return Ok(());
     }
     let mapped = result?;

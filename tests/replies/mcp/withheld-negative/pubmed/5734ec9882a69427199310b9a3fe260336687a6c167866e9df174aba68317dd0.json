@@ -1,0 +1,22 @@
+{
+  "method": "POST",
+  "source": "pubmed",
+  "url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi",
+  "post": {
+    "request_content_type": "application/x-www-form-urlencoded",
+    "request_body_sha256": "740d574b75335efe32a093748930dd7695a6a96e38e93330a6b115d8d88bb8d7"
+  },
+  "exchanges": [
+    {
+      "fetched": 1798633965,
+      "status": 200,
+      "content_type": "application/json; charset=UTF-8",
+      "delay_ms": 209,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"header":{"type":"esummary","version":"0.3"},"result":{"uids":["41186920"],"41186920":{"uid":"41186920","pubdate":"2025 Nov","epubdate":"","source":"Curr Protoc","authors":[{"name":"Tanaka A","authtype":"Author","clusterid":""},{"name":"Zeng L","authtype":"Author","clusterid":""},{"name":"Malakoutikhah Z","authtype":"Author","clusterid":""},{"name":"Lin GY","authtype":"Author","clusterid":""},{"name":"Zhao M","authtype":"Author","clusterid":""},{"name":"Raz E","authtype":"Author","clusterid":""},{"name":"Bertin S","authtype":"Author","clusterid":""}],"lastauthor":"Bertin S","title":"Efficient Workflows for Quantifying Tumor Growth on H&E-Stained Digital Sections in Mouse Models of Lung Cancer.","sorttitle":"efficient workflows for quantifying tumor growth on h e stained digital sections in mouse models of lung cancer","volume":"5","issue":"11","pages":"e70245","lang":["eng"],"nlmuniqueid":"101773894","issn":"","essn":"2691-1299","pubtype":["Journal Article"],"recordstatus":"PubMed - indexed for MEDLINE","pubstatus":"4","articleids":[{"idtype":"pubmed","idtypen":1,"value":"41186920"},{"idtype":"mid","idtypen":8,"value":"NIHMS2170974"},{"idtype":"pmc","idtypen":8,"value":"PMC13192331"},{"idtype":"pmcid","idtypen":5,"value":"pmc-id: PMC13192331;manuscript-id: NIHMS2170974;"},{"idtype":"doi","idtypen":3,"value":"10.1002/cpz1.70245"}],"history":[{"pubstatus":"medline","date":"2025/11/04 12:28"},{"pubstatus":"pubmed","date":"2025/11/04 12:27"},{"pubstatus":"entrez","date":"2025/11/04 11:23"},{"pubstatus":"pmc-release","date":"2026/05/21 00:00"}],"references":[],"attributes":["Has Abstract"],"pmcrefcount":14,"fulljournalname":"Current protocols","elocationid":"doi: 10.1002/cpz1.70245","doctype":"citation","srccontriblist":[],"booktitle":"","medium":"","edition":"","publisherlocation":"","publishername":"","srcdate":"","reportnumber":"","availablefromurl":"","locationlabel":"","doccontriblist":[],"docdate":"","bookname":"","chapter":"","sortpubdate":"2025/11/01 00:00","sortfirstauthor":"Tanaka A","vernaculartitle":""}}}
+      }
+    }
+  ]
+}

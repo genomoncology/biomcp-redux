@@ -264,17 +264,15 @@ pub(crate) fn europepmc(leg: &Leg<'_>, body: &[u8]) -> Result<Vec<u8>, BadReply>
     if !leg.disabled_use(Use::PerRecord) {
         return Ok(body.to_vec());
     }
-    europepmc_body(body)
-}
-#[cfg(feature = "fetch")]
-fn europepmc_body(body: &[u8]) -> Result<Vec<u8>, BadReply> {
     let mut root: Value = serde_json::from_slice(body).map_err(|_| BadReply)?;
     let record = root.get_mut("result").ok_or(BadReply)?;
     let license = record["license"].as_str().map(crate::pmc_oa::license);
     if !permitted(license, true)
         && let Some(record) = record.as_object_mut()
+        && let Some(Value::String(text)) = record.remove("abstractText")
+        && !text.trim().is_empty()
     {
-        record.remove("abstractText");
+        record.insert("biomcpAbstractRemoved".into(), Value::Bool(true));
     }
     serde_json::to_vec(&root).map_err(|_| BadReply)
 }

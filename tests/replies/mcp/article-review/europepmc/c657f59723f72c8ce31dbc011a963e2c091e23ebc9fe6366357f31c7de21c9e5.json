@@ -1,0 +1,18 @@
+{
+  "method": "GET",
+  "source": "europepmc",
+  "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/article/PPR/PPR961556?format=json&resultType=core",
+  "exchanges": [
+    {
+      "fetched": 1798633951,
+      "status": 200,
+      "content_type": "application/json;charset=UTF-8",
+      "delay_ms": 7872,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"version":"6.9","hitCount":1,"request":{"id":"PPR961556","source":"PPR","resultType":"CORE"},"result":{"id":"PPR961556","source":"PPR","doi":"10.1101/2024.12.30.630830","title":"Disrupted Maternal Behavior in Morphine-Dependent Pregnant Rats and Anhedonia in their Offspring","authorString":"Searles CT, Vogt ME, Adedokun I, Murphy AZ.","authorList":{"author":[{"fullName":"Searles CT","lastName":"Searles","firstName":"Christopher","initials":"CT"},{"fullName":"Vogt ME","lastName":"Vogt","firstName":"Meghan","initials":"ME"},{"fullName":"Adedokun I","lastName":"Adedokun","firstName":"Iyanuoluwa","initials":"I"},{"fullName":"Murphy AZ","lastName":"Murphy","firstName":"Anne","initials":"AZ"}]},"pubYear":"2024","hasEvaluations":"N","pubTypeList":{"pubType":["Preprint"]},"bookOrReportDetails":{"publisher":"bioRxiv","yearOfPublication":2024},"fullTextUrlList":{"fullTextUrl":[{"availability":"Free","availabilityCode":"F","documentStyle":"doi","site":"DOI","url":"https://doi.org/10.1101/2024.12.30.630830"}]},"commentCorrectionList":{"commentCorrection":[{"source":"MED","id":"39971232","reference":"Neuropharmacology. 2025 Jun;270:110372","type":"Preprint of","note":"CrossRef Pre-print loader","orderIn":10001}]},"isOpenAccess":"N","inEPMC":"N","inPMC":"N","citedByCount":0,"hasReferences":"Y","hasTextMinedTerms":"Y","hasDbCrossReferences":"N","hasPDF":"N","hasBook":"N","hasSuppl":"N","hasLabsLinks":"N","hasData":"N","license":"cc by-nc-nd","authMan":"N","epmcAuthMan":"N","nihAuthMan":"N","hasTMAccessionNumbers":"N","dateOfCreation":"2025-01-03","firstPublicationDate":"2024-12-31","firstIndexDate":"2025-01-03","biomcpAbstractRemoved":true}}
+      }
+    }
+  ]
+}

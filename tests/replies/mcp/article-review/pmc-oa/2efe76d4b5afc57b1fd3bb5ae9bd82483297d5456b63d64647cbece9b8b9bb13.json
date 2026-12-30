@@ -1,0 +1,18 @@
+{
+  "method": "GET",
+  "source": "pmc-oa",
+  "url": "https://pmc-oa-opendata.s3.amazonaws.com/PMC12758636.2/PMC12758636.2.json",
+  "exchanges": [
+    {
+      "fetched": 1798633936,
+      "status": 200,
+      "content_type": "binary/octet-stream",
+      "delay_ms": 35,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"pmcid": "PMC12758636", "version": 2, "pmid": 41476027, "doi": "10.1111/all.70201", "mid": null, "title": "Polymeric \u03b1\u2010Hairpinin Allergens Induce a Functional Response via a Single Antibody", "citation": "Allergy. 2025 Dec 31;81(10):3725\u20137. doi: 10.1111/all.70201", "is_pmc_openaccess": true, "is_manuscript": false, "is_historical_ocr": false, "is_retracted": false, "license_code": "CC BY-NC", "pdf_url": "s3://pmc-oa-opendata/PMC12758636.2/PMC12758636.2.pdf?md5=8474179dde1a9a7b00da1b6921e5dd77", "xml_url": "s3://pmc-oa-opendata/PMC12758636.2/PMC12758636.2.xml?md5=13333564fd557a3a6e1a15667a4cd5ab", "text_url": "s3://pmc-oa-opendata/PMC12758636.2/PMC12758636.2.txt?md5=20a1eaacd8773833674cc4662046cb96", "media_urls": ["s3://pmc-oa-opendata/PMC12758636.2/ALL-81-3725-g001.webp?md5=22692d9be549c50de4a4726a159cae12", "s3://pmc-oa-opendata/PMC12758636.2/ALL-81-3725-g002.webp?md5=1a071be9f1d2e877985afbbe124ac2a4", "s3://pmc-oa-opendata/PMC12758636.2/ALL-81-3725-s001.docx?md5=5aedd4850ad671351352dd0fdd21237f", "s3://pmc-oa-opendata/PMC12758636.2/ALL-81-3725-s002.pdf?md5=c89f19a05f636259356c867b7098894d"]}
+      }
+    }
+  ]
+}

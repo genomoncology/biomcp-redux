@@ -173,11 +173,21 @@ fn article(root: Element<'_>) -> Result<FetchedArticle, BadReply> {
     let indexing = super::indexing::parse(citation, row, &mut problems, &mut refusals)?;
     let identity =
         biodata::ArticleIdentity::new(None, Some(pmid), doi, pmcid, None).map_err(|_| BadReply)?;
+    let text_withheld = crate::article_rights::pubmed::notice(&root, pmid)?;
+    let removed_abstract = problems.optional(
+        "abstract_parts",
+        root.value(&["BioMcpAbstractRemoved"])?
+            .map(|value| value.parse()),
+    );
+    let registered_trial =
+        removed_abstract.and_then(|_| super::indexing::trial(row, &mut problems));
     Ok(FetchedArticle {
         refusals,
         indexing,
         article: Article {
-            text_withheld: crate::article_rights::pubmed::notice(&root, pmid)?,
+            removed_abstract: removed_abstract.map(|license| (Source::PubMed, license)),
+            registered_trial,
+            text_withheld,
             record: {
                 let mut record =
                     biodata::Article::new(identity, authors(row, &mut problems)?.into());

@@ -46,6 +46,8 @@ pub(super) fn chapter(root: Element<'_>) -> Result<Option<FetchedArticle>, BadRe
         refusals,
         indexing,
         article: Article {
+            removed_abstract: None,
+            registered_trial: None,
             text_withheld: Some(crate::article_rights::withheld(pmid)),
             record: {
                 let mut record =

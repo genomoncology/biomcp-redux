@@ -82,6 +82,17 @@ pub(super) fn get(query: &ArticleGet, out: &mut Outcome) {
         );
     }
 }
+/// The common finish step filters disabled providers before applying the five-call limit.
+pub(super) fn trial_results(id: biodata::NctId, next: &mut Vec<crate::next::Step>) {
+    use biomcp_types::{TrialGet, TrialSection};
+    next.push(crate::next::Step::run(
+        StepKind::Section,
+        &[Source::ClinicalTrialsGov],
+        Request::GetTrial(TrialGet::single(id, Some(TrialSection::Results), 10)),
+        false,
+    ));
+}
+
 fn missing_license_outline(item: &biomcp_types::ArticleCardItem) -> bool {
     item.sections.as_ref().is_some_and(|sections| {
         matches!(

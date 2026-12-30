@@ -1,0 +1,13 @@
+feature: article-get
+story: A failed license check keeps the PubMed abstract under source terms.
+live_check: Hosted CC BY PubMed paper with PMC license lookup disabled.
+config: {hosted_max_use: restricted, disable_sources: [pmc-oa]}
+replay: mcp/article-unchecked
+steps:
+  - mcp: [get, article, '33123537']
+    hosted: true
+    expect:
+      /status: partial
+      /result/items/0/answer/card/text_withheld/reason: unavailable
+      /result/items/0/answer/card/abstract_parts: {count: 1}
+      /sources/0/notices/0/message: "BioMCP could not check the licenses of papers marked `unavailable`. PubMed abstracts are shown under PubMed's terms. Text from the full articles was left out and this reply was not stored. Try again."

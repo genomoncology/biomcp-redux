@@ -1,0 +1,29 @@
+{
+  "method": "GET",
+  "source": "pmc-oa",
+  "url": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13519320.1/PMC13519320.1.json",
+  "exchanges": [
+    {
+      "fetched": 1798633941,
+      "status": 200,
+      "content_type": "binary/octet-stream",
+      "delay_ms": 51,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"pmcid": "PMC13519320", "version": 1, "pmid": 42153327, "doi": "10.1093/ajrccm/aamag227", "mid": null, "title": "Dupilumab in chronic obstructive pulmonary disease: a pooled analysis of emergency department visits, hospital admissions, and systemic corticosteroid use", "citation": "Am J Respir Crit Care Med. 2026 May 18;212(9):2011\u201321. doi: 10.1093/ajrccm/aamag227", "is_pmc_openaccess": true, "is_manuscript": false, "is_historical_ocr": false, "is_retracted": false, "license_code": "CC BY-NC", "xml_url": "s3://pmc-oa-opendata/PMC13519320.1/PMC13519320.1.xml?md5=cd146361c1f93de074c8c0b3d7bf7063", "pdf_url": "s3://pmc-oa-opendata/PMC13519320.1/PMC13519320.1.pdf?md5=778d24ba0a4306705f1a340da81a1818", "text_url": "s3://pmc-oa-opendata/PMC13519320.1/PMC13519320.1.txt?md5=a64d91bc6e0a354981370b872ade483d", "media_urls": ["s3://pmc-oa-opendata/PMC13519320.1/aamag227_supplementary_data.zip?md5=5e4f803576549dfec8d58f56614f91f8", "s3://pmc-oa-opendata/PMC13519320.1/aamag227f1.webp?md5=9aa5c601f33992df57932d8474702ec0", "s3://pmc-oa-opendata/PMC13519320.1/aamag227f2.webp?md5=4aeb2e5217878e3de735e12f6c89d69a", "s3://pmc-oa-opendata/PMC13519320.1/aamag227f3.webp?md5=2c5c013c6c723880218d81bec9c7fd8e"]}
+      }
+    },
+    {
+      "fetched": 1798633942,
+      "status": 200,
+      "content_type": "binary/octet-stream",
+      "delay_ms": 53,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"pmcid": "PMC13519320", "version": 1, "pmid": 42153327, "doi": "10.1093/ajrccm/aamag227", "mid": null, "title": "Dupilumab in chronic obstructive pulmonary disease: a pooled analysis of emergency department visits, hospital admissions, and systemic corticosteroid use", "citation": "Am J Respir Crit Care Med. 2026 May 18;212(9):2011\u201321. doi: 10.1093/ajrccm/aamag227", "is_pmc_openaccess": true, "is_manuscript": false, "is_historical_ocr": false, "is_retracted": false, "license_code": "CC BY-NC", "xml_url": "s3://pmc-oa-opendata/PMC13519320.1/PMC13519320.1.xml?md5=cd146361c1f93de074c8c0b3d7bf7063", "pdf_url": "s3://pmc-oa-opendata/PMC13519320.1/PMC13519320.1.pdf?md5=778d24ba0a4306705f1a340da81a1818", "text_url": "s3://pmc-oa-opendata/PMC13519320.1/PMC13519320.1.txt?md5=a64d91bc6e0a354981370b872ade483d", "media_urls": ["s3://pmc-oa-opendata/PMC13519320.1/aamag227_supplementary_data.zip?md5=5e4f803576549dfec8d58f56614f91f8", "s3://pmc-oa-opendata/PMC13519320.1/aamag227f1.webp?md5=9aa5c601f33992df57932d8474702ec0", "s3://pmc-oa-opendata/PMC13519320.1/aamag227f2.webp?md5=4aeb2e5217878e3de735e12f6c89d69a", "s3://pmc-oa-opendata/PMC13519320.1/aamag227f3.webp?md5=2c5c013c6c723880218d81bec9c7fd8e"]}
+      }
+    }
+  ]
+}

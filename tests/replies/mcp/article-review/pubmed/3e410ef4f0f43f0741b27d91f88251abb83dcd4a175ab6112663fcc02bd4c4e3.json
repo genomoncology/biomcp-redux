@@ -1,0 +1,22 @@
+{
+  "method": "POST",
+  "source": "pubmed",
+  "url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi",
+  "post": {
+    "request_content_type": "application/x-www-form-urlencoded",
+    "request_body_sha256": "95ca785df50f10e4094684f7db677bdf874dc26dcc7f89e28654bba25e7ddf88"
+  },
+  "exchanges": [
+    {
+      "fetched": 1798633936,
+      "status": 200,
+      "content_type": "application/json; charset=UTF-8",
+      "delay_ms": 177,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"header":{"type":"esummary","version":"0.3"},"result":{"uids":["41476027"],"41476027":{"uid":"41476027","pubdate":"2026 Oct","epubdate":"2025 Dec 31","source":"Allergy","authors":[{"name":"Leighton GO","authtype":"Author","clusterid":""},{"name":"Cosey TM","authtype":"Author","clusterid":""},{"name":"De Diavoukana ER","authtype":"Author","clusterid":""},{"name":"Lytle IR","authtype":"Author","clusterid":""},{"name":"Foo ACY","authtype":"Author","clusterid":""},{"name":"Pedersen LC","authtype":"Author","clusterid":""},{"name":"Gabel SA","authtype":"Author","clusterid":""},{"name":"Petrovich RM","authtype":"Author","clusterid":""},{"name":"Shi M","authtype":"Author","clusterid":""},{"name":"Aruva V","authtype":"Author","clusterid":""},{"name":"Creeks P","authtype":"Author","clusterid":""},{"name":"Wong JJW","authtype":"Author","clusterid":""},{"name":"Zhang J","authtype":"Author","clusterid":""},{"name":"Peebles RS Jr","authtype":"Author","clusterid":""},{"name":"Croote D","authtype":"Author","clusterid":""},{"name":"Smith SA","authtype":"Author","clusterid":""},{"name":"Mueller GA","authtype":"Author","clusterid":""}],"lastauthor":"Mueller GA","title":"Polymeric α-Hairpinin Allergens Induce a Functional Response via a Single Antibody.","sorttitle":"polymeric hairpinin allergens induce a functional response via a single antibody","volume":"81","issue":"10","pages":"3725-3727","lang":["eng"],"nlmuniqueid":"7804028","issn":"0105-4538","essn":"1398-9995","pubtype":["Letter"],"recordstatus":"PubMed - in process","pubstatus":"256","articleids":[{"idtype":"pubmed","idtypen":1,"value":"41476027"},{"idtype":"mid","idtypen":8,"value":"NIHMS2129657"},{"idtype":"pmc","idtypen":8,"value":"PMC12758636"},{"idtype":"pmcid","idtypen":5,"value":"pmc-id: PMC12758636;manuscript-id: NIHMS2129657;"},{"idtype":"doi","idtypen":3,"value":"10.1111/all.70201"}],"history":[{"pubstatus":"revised","date":"2025/11/21 00:00"},{"pubstatus":"received","date":"2025/08/20 00:00"},{"pubstatus":"accepted","date":"2025/12/09 00:00"},{"pubstatus":"pubmed","date":"2026/01/01 00:35"},{"pubstatus":"medline","date":"2026/01/01 00:35"},{"pubstatus":"entrez","date":"2025/12/31 22:43"},{"pubstatus":"pmc-release","date":"2026/10/08 00:00"}],"references":[],"attributes":[],"pmcrefcount":6,"fulljournalname":"Allergy","elocationid":"doi: 10.1111/all.70201","doctype":"citation","srccontriblist":[],"booktitle":"","medium":"","edition":"","publisherlocation":"","publishername":"","srcdate":"","reportnumber":"","availablefromurl":"","locationlabel":"","doccontriblist":[],"docdate":"","bookname":"","chapter":"","sortpubdate":"2026/10/01 00:00","sortfirstauthor":"Leighton GO","vernaculartitle":""}}}
+      }
+    }
+  ]
+}

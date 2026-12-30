@@ -1,0 +1,18 @@
+{
+  "method": "GET",
+  "source": "pmc-oa",
+  "url": "https://pmc-oa-opendata.s3.amazonaws.com/PMC12874784.1/PMC12874784.1.json",
+  "exchanges": [
+    {
+      "fetched": 1798633938,
+      "status": 200,
+      "content_type": "binary/octet-stream",
+      "delay_ms": 48,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"pmcid": "PMC12874784", "version": 1, "pmid": 41658236, "doi": "10.1016/j.jhlto.2025.100478", "mid": null, "title": "Time to let go of the biopsy? A new era in cardiac rejection monitoring?", "citation": "JHLT Open. 2025 Dec 31;11:100478. doi: 10.1016/j.jhlto.2025.100478", "is_pmc_openaccess": true, "is_manuscript": false, "is_historical_ocr": false, "is_retracted": false, "license_code": "CC BY-NC-ND", "xml_url": "s3://pmc-oa-opendata/PMC12874784.1/PMC12874784.1.xml?md5=007e3d1691cf72981ab4d6d6f4acad89", "text_url": "s3://pmc-oa-opendata/PMC12874784.1/PMC12874784.1.txt?md5=c6bc760c8a3c101b56a2e5096ee68c5d", "pdf_url": "s3://pmc-oa-opendata/PMC12874784.1/PMC12874784.1.pdf?md5=1e8819b5cb6532fe70738f76a27e5cec"}
+      }
+    }
+  ]
+}

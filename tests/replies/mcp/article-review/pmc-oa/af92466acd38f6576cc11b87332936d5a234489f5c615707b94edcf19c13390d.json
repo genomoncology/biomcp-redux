@@ -1,0 +1,18 @@
+{
+  "method": "GET",
+  "source": "pmc-oa",
+  "url": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13375530.1/PMC13375530.1.json",
+  "exchanges": [
+    {
+      "fetched": 1798633952,
+      "status": 200,
+      "content_type": "binary/octet-stream",
+      "delay_ms": 51,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"pmcid": "PMC13375530", "version": 1, "pmid": 42260101, "doi": "10.1038/s41591-026-04428-0", "mid": null, "title": "Post-adjuvant chemotherapy in ctDNA-positive patients with resected colorectal cancer: a randomized phase 3 trial", "citation": "Nat Med. 2026 Jun 8;32(7):2473\u201380. doi: 10.1038/s41591-026-04428-0", "is_pmc_openaccess": true, "is_manuscript": false, "is_historical_ocr": false, "is_retracted": false, "license_code": "CC BY-NC-ND", "pdf_url": "s3://pmc-oa-opendata/PMC13375530.1/PMC13375530.1.pdf?md5=a50c524974c98258cf1cdf096e346a3f", "xml_url": "s3://pmc-oa-opendata/PMC13375530.1/PMC13375530.1.xml?md5=58855a8bd2b5ec56ace051628d259521", "text_url": "s3://pmc-oa-opendata/PMC13375530.1/PMC13375530.1.txt?md5=df5753861e10502346aebb6a96800576", "media_urls": ["s3://pmc-oa-opendata/PMC13375530.1/41591_2026_4428_Fig1_HTML.jpg?md5=1cfb732bf6e28cb28c1227736fb01e92", "s3://pmc-oa-opendata/PMC13375530.1/41591_2026_4428_Fig2_HTML.jpg?md5=673ca0f22f65d158423c68882d127b11", "s3://pmc-oa-opendata/PMC13375530.1/41591_2026_4428_Fig3_HTML.jpg?md5=696675d00bb591c2ac3b1c2ce6f05d0d", "s3://pmc-oa-opendata/PMC13375530.1/41591_2026_4428_Fig4_ESM.jpg?md5=c8165246bb13d2503bd76a7be5351c90", "s3://pmc-oa-opendata/PMC13375530.1/41591_2026_4428_Fig5_ESM.jpg?md5=73832489bd95a5f9bfa2bcc5d76f3a0c", "s3://pmc-oa-opendata/PMC13375530.1/41591_2026_4428_Fig6_ESM.jpg?md5=c81aabc272589578720999cf21e0db27", "s3://pmc-oa-opendata/PMC13375530.1/41591_2026_4428_Fig7_ESM.jpg?md5=52e3d655916b9843586108299a83f99b", "s3://pmc-oa-opendata/PMC13375530.1/41591_2026_4428_Fig8_ESM.jpg?md5=0c50797633350eab4cf4bdd7a8a656cd", "s3://pmc-oa-opendata/PMC13375530.1/41591_2026_4428_Fig9_ESM.jpg?md5=d69123edd9632c7a12faa570e425a892", "s3://pmc-oa-opendata/PMC13375530.1/41591_2026_4428_MOESM1_ESM.pdf?md5=431890984cc98372592d015666a27b29", "s3://pmc-oa-opendata/PMC13375530.1/41591_2026_4428_MOESM2_ESM.pdf?md5=748c841dba18514e01b7f2e6ec7a04e1", "s3://pmc-oa-opendata/PMC13375530.1/41591_2026_4428_MOESM3_ESM.pdf?md5=8fa521c40716508c14055726e4c19e7f", "s3://pmc-oa-opendata/PMC13375530.1/41591_2026_4428_MOESM4_ESM.xlsx?md5=65da8fa83554ddc7f79c8e53f50a4c96", "s3://pmc-oa-opendata/PMC13375530.1/41591_2026_4428_MOESM5_ESM.xlsx?md5=c3cec47956ce660529fd570f74d50441", "s3://pmc-oa-opendata/PMC13375530.1/41591_2026_4428_MOESM6_ESM.xlsx?md5=77ee4091a33d5e56de9f16f7582124f6", "s3://pmc-oa-opendata/PMC13375530.1/41591_2026_4428_MOESM7_ESM.csv?md5=1db30b265c2451d5b0b2c72d1a821186"]}
+      }
+    }
+  ]
+}
