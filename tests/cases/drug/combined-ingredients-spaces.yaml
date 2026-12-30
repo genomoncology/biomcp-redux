@@ -1,0 +1,81 @@
+{
+  "feature": "drug-approvals",
+  "story": "After the whole name misses, separate ingredient names find the FDA applications.",
+  "replay": "drug/combined-ingredients",
+  "live_check": "public",
+  "verified": "Public FDA counts checked independently with one ingredient clause per name on 2026-12-30.",
+  "steps": [
+    {
+      "run": [
+        "search",
+        "drug",
+        "nirmatrelvir ritonavir",
+        "--source",
+        "drugsfda",
+        "--limit",
+        "1"
+      ],
+      "expect": {
+        "/status": "complete",
+        "/page/total": 1,
+        "/sources/0/notices/*/message": {
+          "includes": "Searched for all ingredients together: nirmatrelvir and ritonavir. The total may include products with additional ingredients."
+        }
+      }
+    },
+    {
+      "run": [
+        "search",
+        "drug",
+        "sulfamethoxazole trimethoprim",
+        "--source",
+        "drugsfda",
+        "--limit",
+        "1"
+      ],
+      "expect": {
+        "/status": "complete",
+        "/page/total": 67,
+        "/sources/0/notices/*/message": {
+          "includes": "Searched for all ingredients together: sulfamethoxazole and trimethoprim. The total may include products with additional ingredients."
+        }
+      }
+    },
+    {
+      "run": [
+        "search",
+        "drug",
+        "lisinopril hydrochlorothiazide",
+        "--source",
+        "drugsfda",
+        "--limit",
+        "1"
+      ],
+      "expect": {
+        "/status": "complete",
+        "/page/total": 15,
+        "/sources/0/notices/*/message": {
+          "includes": "Searched for all ingredients together: hydrochlorothiazide and lisinopril. The total may include products with additional ingredients."
+        }
+      }
+    },
+    {
+      "run": [
+        "search",
+        "drug",
+        "levodopa carbidopa",
+        "--source",
+        "drugsfda",
+        "--limit",
+        "1"
+      ],
+      "expect": {
+        "/status": "complete",
+        "/page/total": 51,
+        "/sources/0/notices/*/message": {
+          "includes": "Searched for all ingredients together: carbidopa and levodopa. The total may include products with additional ingredients."
+        }
+      }
+    }
+  ]
+}

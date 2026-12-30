@@ -1,0 +1,18 @@
+{
+  "method": "GET",
+  "source": "openfda-label",
+  "url": "https://api.fda.gov/drug/label.json?search=openfda.brand_name.exact%3A%22NAUSEA%20AND%20VOMITING%22%20OR%20openfda.generic_name.exact%3A%22NAUSEA%20AND%20VOMITING%22%20OR%20openfda.brand_name.exact%3A%22Nausea%20And%20Vomiting%22%20OR%20openfda.generic_name.exact%3A%22Nausea%20And%20Vomiting%22%20OR%20openfda.brand_name.exact%3A%22Nausea%20and%20vomiting%22%20OR%20openfda.generic_name.exact%3A%22Nausea%20and%20vomiting%22%20OR%20openfda.brand_name.exact%3A%22nausea%20and%20vomiting%22%20OR%20openfda.generic_name.exact%3A%22nausea%20and%20vomiting%22&limit=1&sort=effective_time%3Adesc",
+  "exchanges": [
+    {
+      "fetched": 1798624980,
+      "status": 404,
+      "content_type": "application/json; charset=utf-8",
+      "delay_ms": 356,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"error":{"code":"NOT_FOUND","message":"No matches found!"}}
+      }
+    }
+  ]
+}

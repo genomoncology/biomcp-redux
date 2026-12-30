@@ -8,6 +8,7 @@ mod aliases;
 pub(crate) use aliases::gate::{Name, finish_names};
 mod cber;
 mod civic;
+mod combined;
 mod common_words;
 mod crl;
 mod ddinter;

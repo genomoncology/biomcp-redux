@@ -1,0 +1,18 @@
+{
+  "method": "GET",
+  "source": "openfda-label",
+  "url": "https://dailymed.nlm.nih.gov/dailymed/services/v2/spls.json?setid=00dd9b78-dd90-414b-b241-7619aa9d1ed2",
+  "exchanges": [
+    {
+      "fetched": 1798624982,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 89,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"data": [{"spl_version": 9, "published_date": "Nov 05, 2026", "title": "NORGESTIMATE AND ETHINYL ESTRADIOL KIT [PD-RX PHARMACEUTICALS, INC.]", "setid": "00dd9b78-dd90-414b-b241-7619aa9d1ed2"}], "metadata": {"db_published_date": "Dec 29, 2026 08:04:19PM EST", "elements_per_page": 100, "current_url": "https://dailymed.nlm.nih.gov/dailymed/services/v2/spls.json?setid=00dd9b78-dd90-414b-b241-7619aa9d1ed2", "next_page_url": "null", "total_elements": 1, "total_pages": 1, "current_page": 1, "previous_page": "null", "previous_page_url": "null", "next_page": "null"}}
+      }
+    }
+  ]
+}

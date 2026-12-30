@@ -149,7 +149,10 @@ pub(in crate::drug) fn unjoined(parts: Vec<String>, records: &[String]) -> Vec<S
 }
 
 /// The record names a run of words spells end to end, longest first, when they use every word.
-fn run_of_names(words: &[&str], own: &impl Fn(&str) -> bool) -> Option<Vec<String>> {
+pub(in crate::drug) fn run_of_names(
+    words: &[&str],
+    own: &impl Fn(&str) -> bool,
+) -> Option<Vec<String>> {
     if words.is_empty() {
         return Some(Vec::new());
     }

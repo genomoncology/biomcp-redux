@@ -1,0 +1,56 @@
+{
+  "feature": "drug-who-medicines",
+  "story": "Both ingredients must occur in the same prequalified product, in either order.",
+  "replay": "drug/name-coverage",
+  "live_check": "Replay only with synthetic WHO prequalification rows.",
+  "verified": "Reuse the synthetic export described in drug/name-coverage.",
+  "steps": [
+    {
+      "run": [
+        "sync",
+        "who-pq"
+      ],
+      "expect": {
+        "/status": "complete"
+      }
+    },
+    {
+      "run": [
+        "search",
+        "drug",
+        "tenofovir disoproxil fumarate/emtricitabine",
+        "--source",
+        "who-pq",
+        "--limit",
+        "1"
+      ],
+      "expect": {
+        "/status": "complete",
+        "/page/total": 1,
+        "/sources/0/notices/*/message": {
+          "includes": "Searched for all ingredients together: emtricitabine and tenofovir disoproxil fumarate. The total may include products with additional ingredients."
+        }
+      }
+    },
+    {
+      "run": [
+        "--disable-sources",
+        "mychem,openfda-label",
+        "search",
+        "drug",
+        "tenofovir disoproxil fumarate",
+        "--source",
+        "who-pq",
+        "--limit",
+        "1"
+      ],
+      "expect": {
+        "/status": "partial",
+        "/page/total": 1,
+        "/sources/0/notices/*/message": {
+          "excludes": "Could not match the ingredients together. Searched the text as typed."
+        }
+      }
+    }
+  ]
+}

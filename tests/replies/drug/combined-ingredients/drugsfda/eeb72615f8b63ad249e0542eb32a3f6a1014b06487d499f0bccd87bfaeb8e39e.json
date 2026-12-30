@@ -1,0 +1,18 @@
+{
+  "method": "GET",
+  "source": "drugsfda",
+  "url": "https://api.fda.gov/drug/drugsfda.json?search=products.brand_name.exact%3A%22insulin%20glargine%22%20OR%20products.active_ingredients.name.exact%3A%22insulin%20glargine%22%20OR%20products.brand_name.exact%3A%22HOE901%22%20OR%20products.active_ingredients.name.exact%3A%22HOE901%22%20OR%20products.brand_name.exact%3A%22lantus%22%20OR%20products.active_ingredients.name.exact%3A%22lantus%22%20OR%20products.brand_name.exact%3A%22toujeo%22%20OR%20products.active_ingredients.name.exact%3A%22toujeo%22%20OR%20products.brand_name.exact%3A%22HOE-901%22%20OR%20products.active_ingredients.name.exact%3A%22HOE-901%22%20OR%20products.brand_name.exact%3A%22soliqua%22%20OR%20products.active_ingredients.name.exact%3A%22soliqua%22%20OR%20products.brand_name.exact%3A%22lantus%20solostar%22%20OR%20products.active_ingredients.name.exact%3A%22lantus%20solostar%22%20OR%20products.brand_name.exact%3A%22Insulina%20glargina%22%20OR%20products.active_ingredients.name.exact%3A%22Insulina%20glargina%22%20OR%20products.brand_name.exact%3A%22insulin%20glargine-yfgn%22%20OR%20products.active_ingredients.name.exact%3A%22insulin%20glargine-yfgn%22%20OR%20products.brand_name.exact%3A%22Insulin%20glargine%20recombinant%22%20OR%20products.active_ingredients.name.exact%3A%22Insulin%20glargine%20recombinant%22&limit=1",
+  "exchanges": [
+    {
+      "fetched": 1798631412,
+      "status": 404,
+      "content_type": "application/json; charset=utf-8",
+      "delay_ms": 194,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"error":{"code":"NOT_FOUND","message":"No matches found!"}}
+      }
+    }
+  ]
+}

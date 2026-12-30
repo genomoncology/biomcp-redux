@@ -1,4 +1,5 @@
 //! Read-only local WHO prequalification records; no authorization joins or aliases.
+use super::combined::Combination;
 use super::{empty, markets};
 use crate::{Action, Bundle, Ctx, Outcome, status};
 use biodata::Text;
@@ -9,6 +10,82 @@ use biomcp_types::{
     DrugMarket, DrugMarketState, DrugSearch, DrugSource, DrugWhoGet, DrugWhoPage, DrugWhoRow,
     PageInfo, Request, Source, SourceState, StepKind,
 };
+
+fn ingredients(row: &DrugWhoRow) -> Vec<String> {
+    let cell = row.inn_dosage_form_strength.as_ref();
+    let names = cell
+        .split_once(row.dosage_form.as_ref())
+        .map_or(cell, |(names, _)| names);
+    let text = names
+        .split_whitespace()
+        .take_while(|word| !word.chars().any(|c| c.is_ascii_digit()))
+        .collect::<Vec<_>>()
+        .join(" ");
+    super::combined::split(&text)
+}
+
+fn matching(
+    leg: &biomcp_fetch::Leg<'_>,
+    query: &DrugSearch,
+    combined: &mut Option<Combination>,
+    fallback: &mut bool,
+) -> Result<Vec<DrugWhoRow>, biomcp_fetch::RequestError> {
+    let whole = who_pq::search(leg, query)?;
+    let Some(c) = Combination::candidate(query) else {
+        return Ok(whole);
+    };
+    let known = |names: &[String]| {
+        c.confirmed(|part| {
+            names
+                .iter()
+                .any(|name| super::aliases::gate::who_ingredient(name, part))
+        })
+    };
+    let words = c.words();
+    let mut rows = who_pq::search_name(leg, query, words.first().map(String::as_str))?;
+    rows.retain(|row| {
+        let names = ingredients(row);
+        if names.len() < 2 {
+            return false;
+        }
+        if let Some(found) = known(&names) {
+            *combined = Some(found);
+            true
+        } else {
+            false
+        }
+    });
+    if rows.is_empty()
+        || !whole
+            .iter()
+            .all(|r| rows.iter().any(|row| row.reference == r.reference))
+    {
+        *combined = None;
+        *fallback = super::combined::explicit(query)
+            || (rows.is_empty() && {
+                let all = who_pq::search_name(leg, query, None)?;
+                let names = all.iter().flat_map(ingredients).collect::<Vec<_>>();
+                known(&names).is_some()
+            });
+        return Ok(whole);
+    }
+    Ok(rows)
+}
+
+fn describe(out: &mut Outcome, query: &DrugSearch, items: &[DrugWhoRow], c: &Combination) {
+    if let Some(report) = out.sources.first_mut() {
+        let extra = items
+            .iter()
+            .filter(|row| ingredients(row).len() > c.parts.len())
+            .map(|row| row.reference.to_string())
+            .collect::<Vec<_>>();
+        c.guide(report, &extra);
+        if let Some(input) = query.query() {
+            out.drug_names.push(super::Name::own(input));
+        }
+    }
+}
+
 pub(super) fn search(cx: &Ctx<'_>, query: &DrugSearch) -> Outcome {
     let mut out = empty(
         (DrugWhoPage {
@@ -20,7 +97,9 @@ pub(super) fn search(cx: &Ctx<'_>, query: &DrugSearch) -> Outcome {
     let command = cx.fetch.command_deadline(cx.budget);
     let deadline = command.deadline();
     let leg = cx.fetch.leg(&who_pq::SPEC, deadline).fresh(cx.fresh);
-    let result = who_pq::search(&leg, query);
+    let mut combination = None;
+    let mut fallback = false;
+    let result = matching(&leg, query, &mut combination, &mut fallback);
     let error = result.as_ref().err().copied();
     out.local = error.and_then(status::local);
     out.sources
@@ -32,6 +111,11 @@ pub(super) fn search(cx: &Ctx<'_>, query: &DrugSearch) -> Outcome {
             .skip(query.offset() as usize)
             .take(query.limit() as usize)
             .collect();
+        if let Some(c) = combination {
+            describe(&mut out, query, &items, &c);
+        } else if fallback && let Some(report) = out.sources.first_mut() {
+            super::combined::fallback(report);
+        }
         let returned = items.len() as u32;
         crate::status::item(&mut out, !items.is_empty(), false, false);
         out.page = Some(PageInfo {

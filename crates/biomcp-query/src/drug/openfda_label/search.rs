@@ -1,5 +1,6 @@
 //! Search current SPL labels by name or indication.
 use super::{SOURCE, currency, names, search_page};
+use crate::drug::combined::{Attempt, Combination};
 use crate::{Ctx, Outcome, status};
 use biomcp_adapters::openfda_label as source;
 use biomcp_types::{DrugPage, DrugSearch, ReplyBody};
@@ -49,8 +50,10 @@ fn run(cx: &Ctx<'_>, query: &DrugSearch, read_single: bool) -> Outcome {
     );
     let command = cx.fetch.command_deadline(cx.budget);
     let mut deadline = command.deadline();
-    // A name too long for one bounded request is searched as typed, as it always was.
-    let mut expanded = if query.widens_drug_names()
+    let leg = cx.fetch.leg(&source::SPEC, deadline).fresh(cx.fresh);
+    let mut attempt = combination(&leg, query, read_single);
+    let mut expanded = if attempt.page.is_none()
+        && query.widens_drug_names()
         && (query.name_snapshot().is_some() || !cx.fetch.disabled(SOURCE))
         && names::typed(query).is_some()
     {
@@ -68,24 +71,33 @@ fn run(cx: &Ctx<'_>, query: &DrugSearch, read_single: bool) -> Outcome {
     } else {
         None
     };
-    let leg = cx.fetch.leg(&source::SPEC, deadline).fresh(cx.fresh);
-    let Some(discovery) = discover_page(&leg, query, expanded.as_mut()) else {
+    let Some(discovery) = attempt
+        .page
+        .take()
+        .or_else(|| discover_page(&leg, query, expanded.as_mut()))
+    else {
         return super::super::unsupported(query.source(), out);
     };
-    let confirmed_rows = discovery.confirmed_rows;
     let application_types = discovery.application_types;
-    let result = discovery.page.and_then(|page| {
-        out.problems.extend(page.problems);
-        let items = search_page::headers(&page.window.rows, confirmed_rows, query)?;
-        Ok(page.window.with_rows(items))
-    });
-    let (window, error) = match result {
+    let free_text = discovery.free_text.clone();
+    let mut extra = Vec::new();
+    let (window, error) = match headers(
+        discovery,
+        query,
+        attempt.combined.as_ref(),
+        &mut out,
+        &mut extra,
+    ) {
         Ok(window) => (Some(window), None),
         Err(error) => (None, Some(error)),
     };
-    out.local = error.and_then(status::local);
-    out.sources
-        .push(status::source(SOURCE, leg.finish(), error));
+    out.local = error.or(attempt.error).and_then(status::local);
+    let mut report = status::source(SOURCE, attempt.finish(leg), error);
+    if let Some(c) = &attempt.combined {
+        c.guide(&mut report, &extra);
+        report.guide("Labels without an ingredient list may be missing.");
+    }
+    out.sources.push(report);
     let sent = super::super::widen::retain(
         cx,
         query,
@@ -95,12 +107,43 @@ fn run(cx: &Ctx<'_>, query: &DrugSearch, read_single: bool) -> Outcome {
         &mut out,
     );
     search_page::mechanism(query, &mut out);
-    disclosure(&mut out, discovery.free_text);
+    disclosure(&mut out, free_text);
     if let Some(window) = window {
         search_page::apply(cx, &sent, window, application_types, read_single, &mut out);
     }
     status::search(&mut out);
     names::finish(query, expanded, &mut out);
+    attempt.explain(&mut out);
+    check_currency(cx, deadline, read_single, &mut out);
+    command.finish(deadline.remaining());
+    out
+}
+
+fn combination(
+    leg: &biomcp_fetch::Leg<'_>,
+    query: &DrugSearch,
+    read_single: bool,
+) -> Attempt<source::Search> {
+    if read_single {
+        Attempt::ordinary()
+    } else {
+        Attempt::search(leg, query, |terms| {
+            let result = together(leg, query, terms);
+            let empty = result
+                .page
+                .as_ref()
+                .is_ok_and(|p| p.window.total() == Some(0));
+            (result, empty)
+        })
+    }
+}
+
+fn check_currency(
+    cx: &Ctx<'_>,
+    deadline: biomcp_fetch::Deadline<'_>,
+    read_single: bool,
+    out: &mut Outcome,
+) {
     let will_read = read_single
         && out.page.as_ref().is_some_and(|page| page.total == 1)
         && !out.dropped
@@ -109,11 +152,51 @@ fn run(cx: &Ctx<'_>, query: &DrugSearch, read_single: bool) -> Outcome {
             .iter()
             .all(|source| source.state == biomcp_types::SourceState::Ok);
     if !will_read {
-        currency::search(cx, deadline, &mut out);
+        currency::search(cx, deadline, out);
     }
-    command.finish(deadline.remaining());
-    out
 }
+
+fn headers(
+    discovery: source::Search,
+    query: &DrugSearch,
+    combined: Option<&Combination>,
+    out: &mut Outcome,
+    extra: &mut Vec<String>,
+) -> Result<biomcp_adapters::NativeWindow<biomcp_types::DrugHeader>, biomcp_fetch::RequestError> {
+    let page = discovery.page?;
+    out.problems.extend(page.problems);
+    let items = search_page::headers(&page.window.rows, discovery.confirmed_rows, query)?;
+    if let Some(c) = combined {
+        extra.extend(
+            page.window
+                .rows
+                .iter()
+                .zip(&items)
+                .filter(|(row, _)| {
+                    row.substances()
+                        .chain(row.generic_names())
+                        .any(|cell| c.has_extra(cell))
+                })
+                .map(|(_, item)| item.id.to_string()),
+        );
+    }
+    Ok(page.window.with_rows(items))
+}
+
+fn together(leg: &biomcp_fetch::Leg<'_>, query: &DrugSearch, terms: String) -> source::Search {
+    let scoped = |scope: String| format!("({terms}) AND {scope}");
+    let scope = source::scope(query).map_or_else(|| terms.clone(), scoped);
+    let untagged = source::untagged_scope(query).map(scoped);
+    source::search_scoped(
+        leg,
+        &scope,
+        untagged.as_deref(),
+        None,
+        query.limit(),
+        query.offset(),
+    )
+}
+
 fn discover_page(
     leg: &biomcp_fetch::Leg<'_>,
     query: &DrugSearch,

@@ -115,6 +115,10 @@ fn selector(names: &[&str], applicant: Option<&Text>, order: Order<'_>, step: Na
             .collect::<Vec<_>>()
             .join(" OR ")
     });
+    filtered(names, applicant, order)
+}
+
+fn filtered(names: Option<String>, applicant: Option<&Text>, order: Order<'_>) -> String {
     let types = (!order.application_types.is_empty()).then(|| {
         let types: Vec<_> = order
             .application_types
@@ -136,6 +140,19 @@ fn selector(names: &[&str], applicant: Option<&Text>, order: Order<'_>, step: Na
         Some(names) => format!("({names}) AND {}", filters.join(" AND ")),
         None => filters.join(" AND "),
     }
+}
+
+/// Ask openFDA for its application count across all the ingredients at once.
+pub fn search_ingredients(
+    leg: &Leg<'_>,
+    terms: String,
+    applicant: Option<&Text>,
+    limit: u32,
+    offset: u32,
+    order: Order<'_>,
+) -> Result<Page, RequestError> {
+    let selector = filtered(Some(terms), applicant, order);
+    with_empty_date(leg, page(leg, &selector, order, limit, offset, None))
 }
 
 /// Whether one request can carry this name group.

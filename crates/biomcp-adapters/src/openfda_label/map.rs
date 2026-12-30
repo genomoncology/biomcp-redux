@@ -148,6 +148,24 @@ impl Record {
     pub fn source(&self) -> biomcp_types::Source {
         self.0.source
     }
+    /// A kit may state all its ingredients in the generic name alone.
+    pub fn generic_names(&self) -> impl Iterator<Item = &str> {
+        self.0
+            .openfda
+            .generic_name
+            .iter()
+            .flatten()
+            .map(|n| n.as_str())
+    }
+    /// Distinct substances as listed by openFDA for this label.
+    pub fn substances(&self) -> impl Iterator<Item = &str> {
+        self.0
+            .openfda
+            .substance_name
+            .iter()
+            .flatten()
+            .map(|n| n.as_str())
+    }
     /// Rejected nonidentity fields recorded when admitting this SPL record.
     pub fn problems(&self) -> &[biomcp_types::Problem] {
         &self.0.problems

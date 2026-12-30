@@ -1,0 +1,153 @@
+{
+  "feature": "drug-approvals",
+  "story": "The total counts all applications and the two with elexacaftor are identified separately.",
+  "replay": "drug/combined-ingredients",
+  "live_check": "public",
+  "verified": "Public FDA counts checked independently with one ingredient clause per name on 2026-12-30.",
+  "steps": [
+    {
+      "run": [
+        "search",
+        "drug",
+        "tezacaftor/ivacaftor",
+        "--source",
+        "drugsfda",
+        "--limit",
+        "3"
+      ],
+      "expect": {
+        "/status": "complete",
+        "/page/total": 3,
+        "/sources/0/notices/*/message": {
+          "includes": "Searched for all ingredients together: ivacaftor and tezacaftor. 2 of the rows shown here have additional ingredients (NDA212273, NDA217660)."
+        }
+      }
+    },
+    {
+      "run": [
+        "search",
+        "drug",
+        "sofosbuvir/velpatasvir",
+        "--source",
+        "drugsfda",
+        "--limit",
+        "1"
+      ],
+      "expect": {
+        "/status": "complete",
+        "/page/total": 3,
+        "/sources/0/notices/*/message": {
+          "includes": "Searched for all ingredients together: sofosbuvir and velpatasvir. The total may include products with additional ingredients."
+        }
+      }
+    },
+    {
+      "run": [
+        "search",
+        "drug",
+        "amlodipine/valsartan",
+        "--source",
+        "drugsfda",
+        "--limit",
+        "1"
+      ],
+      "expect": {
+        "/status": "complete",
+        "/page/total": 19,
+        "/sources/0/notices/*/message": {
+          "includes": "Searched for all ingredients together: amlodipine and valsartan. The total may include products with additional ingredients."
+        }
+      }
+    },
+    {
+      "run": [
+        "search",
+        "drug",
+        "emtricitabine/rilpivirine",
+        "--source",
+        "drugsfda",
+        "--limit",
+        "1"
+      ],
+      "expect": {
+        "/status": "complete",
+        "/page/total": 6,
+        "/sources/0/notices/*/message": {
+          "includes": "Searched for all ingredients together: emtricitabine and rilpivirine. 1 of the rows shown here has additional ingredients (NDA202123)."
+        }
+      }
+    },
+    {
+      "run": [
+        "search",
+        "drug",
+        "budesonide/formoterol",
+        "--source",
+        "drugsfda",
+        "--limit",
+        "1"
+      ],
+      "expect": {
+        "/status": "complete",
+        "/page/total": 6,
+        "/sources/0/notices/*/message": {
+          "includes": "Searched for all ingredients together: budesonide and formoterol. The total may include products with additional ingredients."
+        }
+      }
+    },
+    {
+      "run": [
+        "search",
+        "drug",
+        "acetaminophen/ibuprofen",
+        "--source",
+        "drugsfda",
+        "--limit",
+        "1"
+      ],
+      "expect": {
+        "/status": "complete",
+        "/page/total": 13,
+        "/sources/0/notices/*/message": {
+          "includes": "Searched for all ingredients together: acetaminophen and ibuprofen. The total may include products with additional ingredients."
+        }
+      }
+    },
+    {
+      "run": [
+        "search",
+        "drug",
+        "dolutegravir/lamivudine",
+        "--source",
+        "drugsfda",
+        "--limit",
+        "1"
+      ],
+      "expect": {
+        "/status": "complete",
+        "/page/total": 21,
+        "/sources/0/notices/*/message": {
+          "includes": "Searched for all ingredients together: dolutegravir and lamivudine. 1 of the rows shown here has additional ingredients (NDA211868)."
+        }
+      }
+    },
+    {
+      "run": [
+        "search",
+        "drug",
+        "ezetimibe/simvastatin",
+        "--source",
+        "drugsfda",
+        "--limit",
+        "1"
+      ],
+      "expect": {
+        "/status": "complete",
+        "/page/total": 10,
+        "/sources/0/notices/*/message": {
+          "includes": "Searched for all ingredients together: ezetimibe and simvastatin. The total may include products with additional ingredients."
+        }
+      }
+    }
+  ]
+}

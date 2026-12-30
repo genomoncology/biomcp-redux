@@ -1,0 +1,87 @@
+{
+  "feature": "drug-label",
+  "story": "The label names both substances, even when free text mentions just one.",
+  "replay": "drug/combined-ingredients",
+  "live_check": "public",
+  "verified": "Public FDA counts checked independently with one ingredient clause per name on 2026-12-30.",
+  "steps": [
+    {
+      "run": [
+        "search",
+        "drug",
+        "lisinopril hydrochlorothiazide",
+        "--source",
+        "openfda-label",
+        "--limit",
+        "1"
+      ],
+      "expect": {
+        "/status": "complete",
+        "/page/total": 71
+      }
+    },
+    {
+      "run": [
+        "search",
+        "drug",
+        "ledipasvir sofosbuvir",
+        "--source",
+        "openfda-label",
+        "--limit",
+        "1"
+      ],
+      "expect": {
+        "/status": "complete",
+        "/page/total": 2
+      }
+    },
+    {
+      "run": [
+        "search",
+        "drug",
+        "sacubitril/valsartan",
+        "--source",
+        "openfda-label",
+        "--limit",
+        "1"
+      ],
+      "expect": {
+        "/status": "complete",
+        "/page/total": 45,
+        "/sources/0/notices/*/message": {
+          "includes": "Searched for all ingredients together: sacubitril and valsartan. The total may include products with additional ingredients."
+        }
+      }
+    },
+    {
+      "run": [
+        "search",
+        "drug",
+        "homosalate, octocrylene, octisalate, avobenzone",
+        "--source",
+        "openfda-label",
+        "--limit",
+        "1"
+      ],
+      "expect": {
+        "/status": "complete",
+        "/page/total": 1627
+      }
+    },
+    {
+      "run": [
+        "search",
+        "drug",
+        "avobenzone, homosalate, octisalate",
+        "--source",
+        "openfda-label",
+        "--limit",
+        "1"
+      ],
+      "expect": {
+        "/status": "complete",
+        "/page/total": 1912
+      }
+    }
+  ]
+}

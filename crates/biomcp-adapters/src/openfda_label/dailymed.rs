@@ -37,6 +37,7 @@ impl Record {
                 application_number: non_empty(spl.application_numbers),
                 brand_name: non_empty(spl.brand_names),
                 generic_name: non_empty(spl.generic_names),
+                substance_name: None,
                 spl_set_id: Some(vec![spl.set_id]),
                 is_original_packager: Some(vec![is_original]),
                 original_packager_product_ndc: non_empty(spl.original_packager_ndcs),

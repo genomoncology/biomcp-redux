@@ -1,0 +1,152 @@
+{
+  "feature": "drug-purple-book",
+  "story": "The proper name states both ingredients and adds a biologic suffix.",
+  "steps": [
+    {
+      "run": [
+        "search",
+        "drug",
+        "trastuzumab and hyaluronidase",
+        "--source",
+        "purple-book",
+        "--limit",
+        "1",
+        "--offline"
+      ],
+      "expect": {
+        "/status": "complete",
+        "/page/total": 2,
+        "/sources/0/notices/*/message": {
+          "includes": "Searched for all ingredients together: hyaluronidase and trastuzumab. 1 of the rows shown here has additional ingredients (BLA761170)."
+        }
+      }
+    },
+    {
+      "run": [
+        "search",
+        "drug",
+        "hyaluronidase/trastuzumab",
+        "--source",
+        "purple-book",
+        "--limit",
+        "1",
+        "--offline"
+      ],
+      "expect": {
+        "/status": "complete",
+        "/page/total": 2,
+        "/sources/0/notices/*/message": {
+          "includes": "Searched for all ingredients together: hyaluronidase and trastuzumab. 1 of the rows shown here has additional ingredients (BLA761170)."
+        }
+      }
+    },
+    {
+      "run": [
+        "search",
+        "drug",
+        "nivolumab/relatlimab",
+        "--source",
+        "purple-book",
+        "--limit",
+        "1",
+        "--offline"
+      ],
+      "expect": {
+        "/status": "complete",
+        "/page/total": 1,
+        "/sources/0/notices/*/message": {
+          "includes": "Searched for all ingredients together: nivolumab and relatlimab. The total may include products with additional ingredients."
+        }
+      }
+    },
+    {
+      "run": [
+        "search",
+        "drug",
+        "relatlimab nivolumab",
+        "--source",
+        "purple-book",
+        "--limit",
+        "1",
+        "--offline"
+      ],
+      "expect": {
+        "/status": "complete",
+        "/page/total": 1,
+        "/sources/0/notices/*/message": {
+          "includes": "Searched for all ingredients together: nivolumab and relatlimab. The total may include products with additional ingredients."
+        }
+      }
+    },
+    {
+      "run": [
+        "search",
+        "drug",
+        "insulin glargine",
+        "--source",
+        "purple-book",
+        "--offline"
+      ],
+      "expect": {
+        "/status": "complete",
+        "/page/total": 6,
+        "/sources/0/notices/*/message": {
+          "excludes": "Could not match the ingredients together. Searched the text as typed."
+        }
+      }
+    },
+    {
+      "run": [
+        "search",
+        "drug",
+        "nivolumab and trastuzumab",
+        "--source",
+        "purple-book",
+        "--offline"
+      ],
+      "expect": {
+        "/status": "complete",
+        "/page/total": 0,
+        "/sources/0/notices/*/message": {
+          "includes": "Could not match the ingredients together. Searched the text as typed."
+        }
+      }
+    },
+    {
+      "run": [
+        "search",
+        "drug",
+        "nivolumab/tylenol",
+        "--source",
+        "purple-book",
+        "--offline"
+      ],
+      "expect": {
+        "/status": "complete",
+        "/page/total": 0,
+        "/sources/0/notices/*/message": {
+          "includes": "Could not match the ingredients together. Searched the text as typed."
+        }
+      }
+    },
+    {
+      "run": [
+        "search",
+        "drug",
+        "rituximab/hyaluronidase",
+        "--source",
+        "purple-book",
+        "--limit",
+        "1",
+        "--offline"
+      ],
+      "expect": {
+        "/status": "complete",
+        "/page/total": 1,
+        "/sources/0/notices/*/message": {
+          "includes": "Searched for all ingredients together: hyaluronidase and rituximab. The total may include products with additional ingredients."
+        }
+      }
+    }
+  ]
+}

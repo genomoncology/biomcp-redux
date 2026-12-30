@@ -89,12 +89,23 @@ pub struct SnapshotSearch {
     pub release_month: biodata::SourceReleaseDate,
     /// Matching licensed presentations in the snapshot.
     pub rows: Vec<PurpleBookPresentation>,
+    /// The roster names each requested ingredient, possibly on separate licenses.
+    pub ingredients_known: bool,
     /// Snapshot age and, for an empty result, its coverage and import instructions.
     pub notice: SourceNotice,
 }
 
 /// Search the roster of a named reference and any other license the query names directly.
 pub fn search(leg: &Leg<'_>, query: &DrugSearch) -> Result<SnapshotSearch, RequestError> {
+    search_with_ingredients(leg, query, |_| false)
+}
+
+/// Also match all the given ingredients in a single proper name.
+pub fn search_with_ingredients(
+    leg: &Leg<'_>,
+    query: &DrugSearch,
+    together: impl Fn(&dyn Fn(&str) -> bool) -> bool,
+) -> Result<SnapshotSearch, RequestError> {
     let input = query.query().map_or("", biodata::Text::as_str);
     let upper = input.to_ascii_uppercase();
     let number = upper.strip_prefix("BLA").unwrap_or(&upper).trim();
@@ -104,6 +115,8 @@ pub fn search(leg: &Leg<'_>, query: &DrugSearch) -> Result<SnapshotSearch, Reque
         upper
     };
     let snapshot = snapshot(leg)?;
+    let ingredients_known =
+        together(&|part| snapshot.rows.iter().any(|row| names_ingredient(row, part)));
     let named = |row: &Stored| row.matches_reference(&key) || row.matches_product(&key);
     let unprefixed = !snapshot.rows.iter().any(named);
     // A named reference appears once, as the roster's reference, not as one of its items.
@@ -136,7 +149,8 @@ pub fn search(leg: &Leg<'_>, query: &DrugSearch) -> Result<SnapshotSearch, Reque
     let (found, others): (Vec<_>, Vec<_>) = snapshot.rows.into_iter().partition(|stored| {
         (stored.matches_reference(&key)
             || (stored.matches_product(&key) && !references.contains(&stored.row.bla))
-            || (unprefixed && stored.matches_unprefixed(&key)))
+            || (unprefixed && stored.matches_unprefixed(&key))
+            || together(&|part| combined(stored, part)))
             && fits(&stored.row)
     });
     let rows: Vec<_> = found.into_iter().map(|stored| stored.row).collect();
@@ -151,7 +165,9 @@ pub fn search(leg: &Leg<'_>, query: &DrugSearch) -> Result<SnapshotSearch, Reque
     let beside = notice::Beside {
         unlinked: rows.iter().filter(|row| is_unlinked(row)).collect(),
         unlinked_omitted: omitted(&|stored| shares_name(stored, &names)),
-        combined_omitted: omitted(&|stored| stored.combines(&key)),
+        combined_omitted: omitted(&|stored| {
+            stored.combines(|name| name.eq_ignore_ascii_case(&key))
+        }),
         asked: input,
     };
     let release_month = snapshot.month.label();
@@ -166,8 +182,21 @@ pub fn search(leg: &Leg<'_>, query: &DrugSearch) -> Result<SnapshotSearch, Reque
     Ok(SnapshotSearch {
         release_month: release_month.into(),
         rows,
+        ingredients_known,
         notice,
     })
+}
+
+fn combined(row: &Stored, part: &str) -> bool {
+    row.combines(|name| crate::openfda_ingredients::begins(name, part))
+}
+
+fn names_ingredient(row: &Stored, part: &str) -> bool {
+    let name = &row.row.proper_name;
+    combined(row, part)
+        || name.eq_ignore_ascii_case(part)
+        || biomcp_types::biologic_suffix_base(name)
+            .is_some_and(|base| base.eq_ignore_ascii_case(part))
 }
 
 /// Whether FDA names no reference product for a biosimilar that shares one of these proper names.

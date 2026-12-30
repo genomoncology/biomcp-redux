@@ -17,6 +17,8 @@ impl From<wire::Record> for Record {
                     .optional_fields("openfda.application_number", v.application_number),
                 brand_name: p.optional_fields("openfda.brand_name", v.brand_name),
                 generic_name: p.optional_fields("openfda.generic_name", v.generic_name),
+                #[cfg(feature = "fetch")]
+                substance_name: p.optional_fields("openfda.substance_name", v.substance_name),
                 spl_set_id: p.optional_fields("openfda.spl_set_id", v.spl_set_id),
                 #[cfg(feature = "fetch")]
                 is_original_packager: p
@@ -33,6 +35,8 @@ impl From<wire::Record> for Record {
                 application_number: None,
                 brand_name: None,
                 generic_name: None,
+                #[cfg(feature = "fetch")]
+                substance_name: None,
                 spl_set_id: None,
                 #[cfg(feature = "fetch")]
                 is_original_packager: None,

@@ -51,9 +51,16 @@ pub fn search(
     leg: &Leg<'_>,
     query: &biomcp_types::DrugSearch,
 ) -> Result<Vec<DrugWhoRow>, RequestError> {
-    let find = query.query().map_or(Find::Prefix(KeyKind::Id, ""), |name| {
-        Find::Words(name.as_str())
-    });
+    search_name(leg, query, query.query().map(biodata::Text::as_str))
+}
+
+/// Read candidates for one name with the original date and area filters.
+pub fn search_name(
+    leg: &Leg<'_>,
+    query: &biomcp_types::DrugSearch,
+    name: Option<&str>,
+) -> Result<Vec<DrugWhoRow>, RequestError> {
+    let find = name.map_or(Find::Prefix(KeyKind::Id, ""), Find::Words);
     let (rows, _) = leg.stored_set_rows(&SET, find)?;
     let from = query.prequalified_from();
     let to = query.prequalified_to();
@@ -61,9 +68,7 @@ pub fn search(
         .into_iter()
         .filter_map(|row| {
             let row = row.value;
-            if query
-                .query()
-                .is_some_and(|name| !row.matches(name.as_str()))
+            if name.is_some_and(|name| !row.matches(name))
                 || query
                     .therapeutic_area()
                     .is_some_and(|area| !row.in_area(area.as_str()))

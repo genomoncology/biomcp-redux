@@ -18,7 +18,12 @@ pub(crate) fn search(cx: &Ctx<'_>, query: &DrugSearch) -> Outcome {
     let command = cx.fetch.command_deadline(cx.budget);
     let deadline = command.deadline();
     let leg = cx.fetch.leg(&purple_book::SPEC, deadline).fresh(cx.fresh);
-    let result = purple_book::search(&leg, query);
+    let candidate = super::combined::Combination::candidate(query);
+    let result = purple_book::search_with_ingredients(&leg, query, |own| {
+        candidate
+            .as_ref()
+            .is_some_and(|c| c.confirmed(own).is_some())
+    });
     let error = result.as_ref().err().copied();
     out.local = error.and_then(status::local);
     let mut source = status::source(SOURCE, leg.finish(), error);
@@ -26,9 +31,13 @@ pub(crate) fn search(cx: &Ctx<'_>, query: &DrugSearch) -> Outcome {
         Ok(purple_book::SnapshotSearch {
             release_month,
             rows,
+            ingredients_known,
             notice,
         }) => {
             source.notices.push(notice);
+            if let Some(candidate) = candidate {
+                describe(query, &rows, &candidate, ingredients_known, &mut source);
+            }
             if details {
                 presentations(&mut out, query, cx.fresh, release_month, rows);
             } else {
@@ -45,6 +54,51 @@ pub(crate) fn search(cx: &Ctx<'_>, query: &DrugSearch) -> Outcome {
     status::search(&mut out);
     command.finish(deadline.remaining());
     out
+}
+
+fn describe(
+    query: &DrugSearch,
+    rows: &[PurpleBookPresentation],
+    candidate: &super::combined::Combination,
+    ingredients_known: bool,
+    source: &mut biomcp_types::SourceOutcome,
+) {
+    let names = |row: &PurpleBookPresentation| {
+        let proper =
+            biomcp_types::biologic_suffix_base(&row.proper_name).unwrap_or(&row.proper_name);
+        super::combined::split(proper)
+    };
+    let Some(c) = rows.iter().find_map(|row| {
+        let parts = names(row);
+        candidate.confirmed(|name| {
+            parts
+                .iter()
+                .any(|part| biomcp_adapters::openfda_ingredients::begins(part, name))
+        })
+    }) else {
+        if ingredients_known || super::combined::explicit(query) {
+            super::combined::fallback(source);
+        }
+        return;
+    };
+    let extra = |row: &&PurpleBookPresentation| names(row).len() > c.parts.len();
+    let id = |row: &PurpleBookPresentation| row.bla.to_string();
+    let extra = if query.purple_book_presentations() {
+        rows.iter()
+            .skip(query.offset() as usize)
+            .take(query.limit() as usize)
+            .filter(extra)
+            .map(id)
+            .collect()
+    } else {
+        rows.iter()
+            .filter(extra)
+            .map(id)
+            .collect::<std::collections::BTreeSet<_>>()
+            .into_iter()
+            .collect::<Vec<_>>()
+    };
+    c.guide(source, &extra);
 }
 
 fn presentations(

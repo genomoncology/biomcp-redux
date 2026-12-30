@@ -265,6 +265,7 @@ fetch! {
     #[cfg(test)]
     mod native_window_tests;
     mod openfda_key;
+    pub mod openfda_ingredients;
     /// Shared pharmacogenomics publisher policy.
     pub mod pgx_sources;
     /// WHO export publisher policy.

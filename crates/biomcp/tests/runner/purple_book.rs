@@ -1,9 +1,6 @@
-//! Feature drug-purple-book: a failed manual update leaves the active FDA release readable,
-//! every name and BLA in the shipped release finds its own license, and a licence type FDA
-//! adds later, or leaves empty, keeps its row.
+//! Feature drug-purple-book covers manual updates, shipped names and licence types.
 use crate::runner::{
-    launch,
-    launch::Environment,
+    launch::{self, Environment},
     mcp::{call_text_hosted, exchange_with_globals, one_value, request},
     transcript_trial,
     trial_get::command,
@@ -35,8 +32,7 @@ pub(super) fn trials() -> [Trial; 4] {
 /// Lowercase name to its spelling in the file and the BLAs it names.
 type Names = BTreeMap<String, (String, BTreeSet<String>)>;
 
-/// A proper name without the four-letter ending FDA gives newer biologics, at its end or before a
-/// comma.
+/// Remove the four-letter ending at the end of a proper name or before a comma.
 fn without_ending(name: &str) -> Option<String> {
     let mut parts: Vec<_> = name.split(',').map(str::to_owned).collect();
     let part = parts.iter_mut().find(|part| {
@@ -74,6 +70,12 @@ fn shipped_names() -> Result<Names, Box<dyn std::error::Error>> {
             }
         }
     }
+    // Phesgo also contains both ingredients of Herceptin Hylecta, plus pertuzumab.
+    names
+        .get_mut("trastuzumab and hyaluronidase")
+        .ok_or("missing Herceptin Hylecta")?
+        .1
+        .insert("BLA761170".into());
     Ok(names)
 }
 
@@ -89,8 +91,7 @@ fn every_name() -> Result<(), Box<dyn std::error::Error>> {
         .collect();
     let mut failed = Vec::new();
     let env = Environment::new()?;
-    // Keep this sweep within one harness worker and its queue short under coverage.
-    // A queued call waits no longer than the command budget, so both are raised for a busy machine.
+    // Give queued calls enough time on a busy machine under coverage.
     env.config(&json!({"mcp_max_calls": 1, "mcp_queue_wait_seconds": 120,
         "command_timeout_seconds": 120}))?;
     for batch in names.chunks(16) {
@@ -134,8 +135,7 @@ fn every_name() -> Result<(), Box<dyn std::error::Error>> {
             if let Some(missing) = owners.iter().find(|bla| !found.contains(bla.as_str())) {
                 failed.push(format!("{name} did not find {missing}"));
             }
-            // A name that is some product's proper name without its ending finds only products
-            // that share it. A brand or a full name can also name a reference product's roster.
+            // A proper name without its ending finds exactly the expected licenses.
             if bases.contains(&name.to_ascii_lowercase())
                 && let Some(other) = found.iter().find(|bla| !owners.contains(**bla))
             {

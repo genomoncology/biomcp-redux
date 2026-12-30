@@ -1,0 +1,18 @@
+{
+  "method": "GET",
+  "source": "openfda-label",
+  "url": "https://dailymed.nlm.nih.gov/dailymed/services/v2/spls.json?setid=54549d19-6311-4dbb-8622-fd3e5440551a",
+  "exchanges": [
+    {
+      "fetched": 1798631414,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 129,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"data": [{"spl_version": 104, "published_date": "Dec 28, 2026", "title": "DOXAZOSIN TABLET [BRYANT RANCH PREPACK]", "setid": "54549d19-6311-4dbb-8622-fd3e5440551a"}], "metadata": {"db_published_date": "Dec 29, 2026 08:04:19PM EST", "elements_per_page": 100, "current_url": "https://dailymed.nlm.nih.gov/dailymed/services/v2/spls.json?setid=54549d19-6311-4dbb-8622-fd3e5440551a", "next_page_url": "null", "total_elements": 1, "total_pages": 1, "current_page": 1, "previous_page": "null", "previous_page_url": "null", "next_page": "null"}}
+      }
+    }
+  ]
+}

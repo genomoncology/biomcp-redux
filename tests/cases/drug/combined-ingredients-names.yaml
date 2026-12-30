@@ -1,0 +1,163 @@
+{
+  "feature": "drug-approvals",
+  "story": "Every ingredient must occur in the same FDA application.",
+  "replay": "drug/combined-ingredients",
+  "live_check": "public",
+  "verified": "Public FDA counts checked independently with one ingredient clause per name on 2026-12-30.",
+  "steps": [
+    {
+      "run": [
+        "search",
+        "drug",
+        "estradiol/norethindrone",
+        "--source",
+        "drugsfda",
+        "--limit",
+        "1"
+      ],
+      "expect": {
+        "/status": "complete",
+        "/page/total": 15
+      }
+    },
+    {
+      "run": [
+        "search",
+        "drug",
+        "norethindrone, estradiol",
+        "--source",
+        "drugsfda",
+        "--limit",
+        "1"
+      ],
+      "expect": {
+        "/status": "complete",
+        "/page/total": 15
+      }
+    },
+    {
+      "run": [
+        "search",
+        "drug",
+        "fluticasone salmeterol",
+        "--source",
+        "drugsfda",
+        "--limit",
+        "1"
+      ],
+      "expect": {
+        "/status": "complete",
+        "/page/total": 8
+      }
+    },
+    {
+      "run": [
+        "search",
+        "drug",
+        "sacubitril/valsartan",
+        "--source",
+        "drugsfda",
+        "--limit",
+        "1"
+      ],
+      "expect": {
+        "/status": "complete",
+        "/page/total": 18,
+        "/sources/0/notices/*/message": {
+          "includes": "Searched for all ingredients together: sacubitril and valsartan. The total may include products with additional ingredients."
+        }
+      }
+    },
+    {
+      "run": [
+        "search",
+        "drug",
+        "ledipasvir/sofosbuvir",
+        "--source",
+        "drugsfda",
+        "--limit",
+        "1"
+      ],
+      "expect": {
+        "/status": "complete",
+        "/page/total": 2,
+        "/sources/0/notices/*/message": {
+          "includes": "Searched for all ingredients together: ledipasvir and sofosbuvir. The total may include products with additional ingredients."
+        }
+      }
+    },
+    {
+      "run": [
+        "search",
+        "drug",
+        "elexacaftor/tezacaftor/ivacaftor",
+        "--source",
+        "drugsfda",
+        "--limit",
+        "1"
+      ],
+      "expect": {
+        "/status": "complete",
+        "/page/total": 2,
+        "/sources/0/notices/*/message": {
+          "includes": "Searched for all ingredients together: elexacaftor, ivacaftor and tezacaftor. The total may include products with additional ingredients."
+        }
+      }
+    },
+    {
+      "run": [
+        "search",
+        "drug",
+        "valsartan+sacubitril",
+        "--source",
+        "drugsfda",
+        "--limit",
+        "1"
+      ],
+      "expect": {
+        "/status": "complete",
+        "/page/total": 18,
+        "/sources/0/notices/*/message": {
+          "includes": "Searched for all ingredients together: sacubitril and valsartan. The total may include products with additional ingredients."
+        }
+      }
+    },
+    {
+      "run": [
+        "search",
+        "drug",
+        "sofosbuvir and ledipasvir",
+        "--source",
+        "drugsfda",
+        "--limit",
+        "1"
+      ],
+      "expect": {
+        "/status": "complete",
+        "/page/total": 2,
+        "/sources/0/notices/*/message": {
+          "includes": "Searched for all ingredients together: ledipasvir and sofosbuvir. The total may include products with additional ingredients."
+        }
+      }
+    },
+    {
+      "run": [
+        "search",
+        "drug",
+        "estradiol/dienogest",
+        "--source",
+        "drugsfda",
+        "--limit",
+        "1"
+      ],
+      "expect": {
+        "/status": "complete",
+        "/page/total": 3,
+        "/result/items/0/id": "NDA022252",
+        "/sources/0/notices/*/message": {
+          "includes": "Searched for all ingredients together: dienogest and estradiol. The total may include products with additional ingredients."
+        }
+      }
+    }
+  ]
+}

@@ -103,18 +103,14 @@ impl Stored {
             .any(|rest| rest.eq_ignore_ascii_case(query))
     }
 
-    /// Whether the proper name lists `query`, with or without an ending, beside another
+    /// Whether the proper name lists a matching name, with or without an ending, beside another
     /// ingredient, as `pembrolizumab` in `pembrolizumab and berahyaluronidase alfa-pmph`.
-    pub(super) fn combines(&self, query: &str) -> bool {
+    pub(super) fn combines(&self, matches: impl Fn(&str) -> bool) -> bool {
         let name = self.row.proper_name.as_ref();
         [Some(Cow::Borrowed(name)), without_ending(name)]
             .into_iter()
             .flatten()
-            .any(|name| {
-                ingredients(&name)
-                    .iter()
-                    .any(|part| part.eq_ignore_ascii_case(query))
-            })
+            .any(|name| ingredients(&name).iter().any(|part| matches(part)))
     }
 
     /// The shared proper name of a biosimilar whose reference product FDA left blank, such as

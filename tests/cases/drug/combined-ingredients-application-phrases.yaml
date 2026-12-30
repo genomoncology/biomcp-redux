@@ -1,0 +1,189 @@
+{
+  "feature": "drug-approvals",
+  "story": "Keep the original application search when the words are not separate ingredients.",
+  "replay": "drug/combined-ingredients",
+  "live_check": "public",
+  "verified": "Recorded the original searches with 1.0.3 and checked the exact ingredient counts at openFDA.",
+  "steps": [
+    {
+      "run": [
+        "search",
+        "drug",
+        "aspirin and extended-release dipyridamole",
+        "--source",
+        "drugsfda",
+        "--limit",
+        "1"
+      ],
+      "expect": {
+        "/status": "complete",
+        "/page/total": 3,
+        "/sources/0/notices/*/message": {
+          "excludes": "Could not match the ingredients together. Searched the text as typed."
+        }
+      }
+    },
+    {
+      "run": [
+        "search",
+        "drug",
+        "polyethylene glycol 3350 and electrolytes",
+        "--source",
+        "drugsfda",
+        "--limit",
+        "1"
+      ],
+      "expect": {
+        "/status": "complete",
+        "/page/total": 2,
+        "/sources/0/notices/*/message": {
+          "excludes": "Could not match the ingredients together. Searched the text as typed."
+        }
+      }
+    },
+    {
+      "run": [
+        "search",
+        "drug",
+        "insulin glargine",
+        "--source",
+        "drugsfda",
+        "--limit",
+        "1"
+      ],
+      "expect": {
+        "/status": "complete",
+        "/page/total": 8,
+        "/sources/0/notices/*/message": {
+          "excludes": "Could not match the ingredients together. Searched the text as typed."
+        }
+      }
+    },
+    {
+      "run": [
+        "search",
+        "drug",
+        "conjugated estrogens",
+        "--source",
+        "drugsfda",
+        "--limit",
+        "1"
+      ],
+      "expect": {
+        "/status": "complete",
+        "/page/total": 16
+      }
+    },
+    {
+      "run": [
+        "search",
+        "drug",
+        "dibasic sodium phosphate",
+        "--source",
+        "drugsfda",
+        "--limit",
+        "1"
+      ],
+      "expect": {
+        "/status": "partial",
+        "/page/total": 39
+      }
+    },
+    {
+      "run": [
+        "search",
+        "drug",
+        "emtricitabine/tenofovir",
+        "--source",
+        "drugsfda",
+        "--limit",
+        "1"
+      ],
+      "expect": {
+        "/status": "complete",
+        "/page/total": 52
+      }
+    },
+    {
+      "run": [
+        "search",
+        "drug",
+        "tenofovir emtricitabine",
+        "--source",
+        "drugsfda",
+        "--limit",
+        "1"
+      ],
+      "expect": {
+        "/status": "complete",
+        "/page/total": 52
+      }
+    },
+    {
+      "run": [
+        "search",
+        "drug",
+        "bismuth/metronidazole/tetracycline",
+        "--source",
+        "drugsfda",
+        "--limit",
+        "1"
+      ],
+      "expect": {
+        "/status": "complete",
+        "/page/total": 5
+      }
+    },
+    {
+      "run": [
+        "search",
+        "drug",
+        "codeine/chlorpheniramine",
+        "--source",
+        "drugsfda",
+        "--limit",
+        "1"
+      ],
+      "expect": {
+        "/status": "complete",
+        "/page/total": 4
+      }
+    },
+    {
+      "run": [
+        "search",
+        "drug",
+        "conjugated estrogens/medroxyprogesterone",
+        "--source",
+        "drugsfda",
+        "--limit",
+        "1"
+      ],
+      "expect": {
+        "/status": "complete",
+        "/page/total": 3,
+        "/sources/0/notices/*/message": {
+          "includes": "Searched for all ingredients together: conjugated estrogens and medroxyprogesterone. The total may include products with additional ingredients."
+        }
+      }
+    },
+    {
+      "run": [
+        "search",
+        "drug",
+        "medroxyprogesterone conjugated estrogens",
+        "--source",
+        "drugsfda",
+        "--limit",
+        "1"
+      ],
+      "expect": {
+        "/status": "complete",
+        "/page/total": 3,
+        "/sources/0/notices/*/message": {
+          "includes": "Searched for all ingredients together: conjugated estrogens and medroxyprogesterone. The total may include products with additional ingredients."
+        }
+      }
+    }
+  ]
+}

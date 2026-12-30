@@ -1,0 +1,162 @@
+{
+  "feature": "drug-label",
+  "story": "Keep the original label search when the words are not separate ingredients.",
+  "replay": "drug/combined-ingredients",
+  "live_check": "public",
+  "verified": "Recorded the original searches with 1.0.3 and checked the exact ingredient counts at openFDA.",
+  "steps": [
+    {
+      "run": [
+        "search",
+        "drug",
+        "head and neck cancer",
+        "--source",
+        "openfda-label",
+        "--limit",
+        "1"
+      ],
+      "expect": {
+        "/status": "complete",
+        "/page/total": 72,
+        "/sources/0/notices/*/message": {
+          "excludes": "Could not match the ingredients together. Searched the text as typed."
+        }
+      }
+    },
+    {
+      "run": [
+        "search",
+        "drug",
+        "nausea and vomiting",
+        "--source",
+        "openfda-label",
+        "--limit",
+        "1"
+      ],
+      "expect": {
+        "/status": "complete",
+        "/page/total": 1863,
+        "/sources/0/notices/*/message": {
+          "excludes": "Could not match the ingredients together. Searched the text as typed."
+        }
+      }
+    },
+    {
+      "run": [
+        "search",
+        "drug",
+        "norgestimate and ethinyl estradiol",
+        "--source",
+        "openfda-label",
+        "--limit",
+        "1"
+      ],
+      "expect": {
+        "/status": "complete",
+        "/page/total": 47,
+        "/sources/0/notices/*/message": {
+          "excludes": "Could not match the ingredients together. Searched the text as typed."
+        }
+      }
+    },
+    {
+      "run": [
+        "search",
+        "drug",
+        "heart failure",
+        "--source",
+        "openfda-label",
+        "--limit",
+        "1"
+      ],
+      "expect": {
+        "/status": "complete",
+        "/page/total": 7624,
+        "/sources/0/notices/*/message": {
+          "excludes": "Could not match the ingredients together. Searched the text as typed."
+        }
+      }
+    },
+    {
+      "run": [
+        "search",
+        "drug",
+        "warfarin aspirin",
+        "--source",
+        "openfda-label",
+        "--limit",
+        "1"
+      ],
+      "expect": {
+        "/status": "complete",
+        "/page/total": 1652,
+        "/sources/0/notices/*/message": {
+          "includes": "Could not match the ingredients together. Searched the text as typed."
+        }
+      }
+    },
+    {
+      "run": [
+        "search",
+        "drug",
+        "levonorgestrel and ethinyl estradiol",
+        "--source",
+        "openfda-label",
+        "--limit",
+        "1"
+      ],
+      "expect": {
+        "/status": "complete",
+        "/page/total": 64,
+        "/sources/0/notices/*/message": {
+          "includes": "Labels without an ingredient list may be missing."
+        }
+      }
+    },
+    {
+      "run": [
+        "search",
+        "drug",
+        "norethindrone acetate and ethinyl estradiol",
+        "--source",
+        "openfda-label",
+        "--limit",
+        "1"
+      ],
+      "expect": {
+        "/status": "complete",
+        "/page/total": 69
+      }
+    },
+    {
+      "run": [
+        "search",
+        "drug",
+        "drospirenone and ethinyl estradiol",
+        "--source",
+        "openfda-label",
+        "--limit",
+        "1"
+      ],
+      "expect": {
+        "/status": "complete",
+        "/page/total": 31
+      }
+    },
+    {
+      "run": [
+        "search",
+        "drug",
+        "fluticasone/salmeterol",
+        "--source",
+        "openfda-label",
+        "--limit",
+        "1"
+      ],
+      "expect": {
+        "/status": "complete",
+        "/page/total": 33
+      }
+    }
+  ]
+}

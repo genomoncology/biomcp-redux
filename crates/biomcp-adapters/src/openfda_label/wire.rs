@@ -20,6 +20,8 @@ pub(super) struct Record {
 pub(super) struct Names {
     pub brand_name: Option<Field<Vec<Field<NativeText>>>>,
     pub generic_name: Option<Field<Vec<Field<NativeText>>>>,
+    #[cfg(feature = "fetch")]
+    pub substance_name: Option<Field<Vec<Field<NativeText>>>>,
     pub spl_set_id: Option<Field<Vec<Field<DrugId>>>>,
     pub application_number: Option<Field<Vec<Field<NativeText>>>>,
     #[cfg(feature = "fetch")]

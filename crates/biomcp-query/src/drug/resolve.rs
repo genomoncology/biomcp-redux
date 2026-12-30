@@ -9,8 +9,8 @@ mod products;
 mod rules_tests;
 pub(super) use combination::brand;
 pub(super) use combination::{
-    adds_ingredient, as_records_name, lined, listed, molecules, named_parts, split, unbracketed,
-    unjoined,
+    adds_ingredient, as_records_name, lined, listed, molecules, named_parts, run_of_names, split,
+    unbracketed, unjoined,
 };
 pub(super) use header::{header_mut, header_name_resolution};
 pub(super) use named::{

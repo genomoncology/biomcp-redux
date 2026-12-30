@@ -47,6 +47,8 @@ pub(super) struct Names {
     pub application_number: Option<Vec<NativeText>>,
     pub brand_name: Option<Vec<NativeText>>,
     pub generic_name: Option<Vec<NativeText>>,
+    #[cfg(feature = "fetch")]
+    pub substance_name: Option<Vec<NativeText>>,
     pub spl_set_id: Option<Vec<DrugId>>,
     /// `[true]` on a label filed by its product's original packager; openFDA omits it on a
     /// repackager's copy, which instead names the original product NDC.

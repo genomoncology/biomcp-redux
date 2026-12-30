@@ -13,4 +13,4 @@ pub use record::to_presentations;
 mod stored;
 pub use notice::unavailable_notice;
 pub use read::SPEC;
-pub use read::{SnapshotSearch, reference_products, search, sync_file};
+pub use read::{SnapshotSearch, reference_products, search, search_with_ingredients, sync_file};

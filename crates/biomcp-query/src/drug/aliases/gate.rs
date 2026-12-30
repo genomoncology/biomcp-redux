@@ -640,3 +640,13 @@ fn apply_notice(out: &mut Outcome, selected: DrugSource, text: String, partial: 
         status::item(out, true, false, true);
     }
 }
+
+/// WHO appends the dosage form and strength to the last ingredient.
+pub(in crate::drug) fn who_ingredient(cell: &str, part: &str) -> bool {
+    let record = Record {
+        id: None,
+        name: cell.to_owned(),
+        others: Vec::new(),
+    };
+    shown(DrugSource::WhoPq, &[record], part, None).is_some()
+}

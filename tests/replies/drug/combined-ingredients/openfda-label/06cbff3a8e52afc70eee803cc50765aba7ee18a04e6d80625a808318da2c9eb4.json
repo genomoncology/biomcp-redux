@@ -1,0 +1,18 @@
+{
+  "method": "GET",
+  "source": "openfda-label",
+  "url": "https://dailymed.nlm.nih.gov/dailymed/services/v2/spls.json?setid=3538b979-8cac-49ed-b8dc-50f73ce38c72",
+  "exchanges": [
+    {
+      "fetched": 1798624979,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 96,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"data": [{"spl_version": 13, "published_date": "Oct 21, 2026", "title": "BEIZRAY (DOCETAXEL) INJECTION, SOLUTION [ZHUHAI BEIHAI BIOTECH CO., LTD.]", "setid": "3538b979-8cac-49ed-b8dc-50f73ce38c72"}], "metadata": {"db_published_date": "Dec 29, 2026 08:04:19PM EST", "elements_per_page": 100, "current_url": "https://dailymed.nlm.nih.gov/dailymed/services/v2/spls.json?setid=3538b979-8cac-49ed-b8dc-50f73ce38c72", "next_page_url": "null", "total_elements": 1, "total_pages": 1, "current_page": 1, "previous_page": "null", "previous_page_url": "null", "next_page": "null"}}
+      }
+    }
+  ]
+}

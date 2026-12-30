@@ -9,8 +9,14 @@ use super::super::{
 use serde_json::{Value, json};
 use std::fs;
 
-pub(super) fn trials() -> [libtest_mimic::Trial; 5] {
+pub(super) fn trials() -> [libtest_mimic::Trial; 7] {
     [
+        trial("drug-name-search/ingredient-count-error", || {
+            failed_count(false).map_err(Into::into)
+        }),
+        trial("drug-name-search/ingredient-count-delay", || {
+            failed_count(true).map_err(Into::into)
+        }),
         trial("drug-name-search/empty-label-scope", || {
             empty_labels().map_err(Into::into)
         }),
@@ -213,9 +219,19 @@ fn empty_labels() -> Result<(), String> {
         .iter()
         .filter(|(_, r)| r.contains("/drug/label.json?"))
         .collect();
+    // After an empty joint count, check whether both words name ingredients separately.
+    let (counts, labels): (Vec<_>, Vec<_>) = labels
+        .into_iter()
+        .partition(|(_, r)| r.contains("count=openfda."));
     // Two unscoped label reads resolve valproate. Only the four group steps
     // and one scope-only probe can carry the user's indication.
-    if labels.len() != 7
+    if counts.len() != 3
+        || !counts
+            .iter()
+            .any(|(_, r)| r.contains("count=openfda.generic_name.exact"))
+        || !counts.iter().any(|(_, r)| r.contains("%20AND%20"))
+        || !counts.iter().any(|(_, r)| r.contains("%20OR%20"))
+        || labels.len() != 7
         || labels
             .iter()
             .filter(|(_, r)| r.contains("metamizole"))
@@ -230,4 +246,46 @@ fn empty_labels() -> Result<(), String> {
         return Err(format!("unexpected label requests: {reply} {labels:?}"));
     }
     Ok(())
+}
+
+fn failed_count(slow: bool) -> Result<(), String> {
+    super::super::response_cases::checked_case(
+        "drug/combined-ingredients",
+        &[
+            "search",
+            "drug",
+            "heart failure",
+            "--source",
+            "openfda-label",
+            "--limit",
+            "1",
+        ],
+        |_, record| {
+            if record
+                .get("url")
+                .and_then(Value::as_str)
+                .is_some_and(|url| {
+                    url.contains("failure")
+                        && url.contains("%20AND%20")
+                        && url.contains("count=openfda.substance_name.exact")
+                })
+                && let Some(exchange) = record.pointer_mut("/exchanges/0")
+            {
+                if slow {
+                    exchange["delay_ms"] = json!(20_000);
+                } else {
+                    exchange["status"] = json!(500);
+                    record["exchanges"] = json!([exchange, exchange, exchange]);
+                }
+            }
+        },
+        json!({
+            "/status":"partial", "/page/total":7624, "/page/returned":1,
+            "/sources/0/notices/*/message":{"includes":
+                "Could not check the ingredients together. Searched the text as typed."}
+        }),
+        0,
+    )
+    .map(|_| ())
+    .map_err(|e| e.to_string())
 }

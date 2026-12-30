@@ -35,7 +35,9 @@ use biomcp_types::{DrugFdaSort, DrugSource};
 pub use map::{Application, Approval};
 pub use rank::SALT_OR_ESTER_RANK;
 pub(crate) use raw::date;
-pub use search::{NameStep, names_fit, search, search_openfda_names, search_widened};
+pub use search::{
+    NameStep, names_fit, search, search_ingredients, search_openfda_names, search_widened,
+};
 pub use whole::{Kinds, MOST as WHOLE_MOST, NamePages};
 /// The native sort that orders applications by their latest submission status date. The source
 /// sorts a many-valued field by its largest value; the application number breaks ties so pages

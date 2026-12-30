@@ -1,5 +1,8 @@
 //! Search Drugs@FDA applications by name, sponsor and submission order.
-use super::super::{empty, search_names, searched, widen};
+use super::super::{
+    combined::{Attempt, Combination},
+    empty, search_names, searched, widen,
+};
 use crate::{Ctx, Outcome, status};
 use biomcp_adapters::drugsfda as source;
 use biomcp_fetch::RequestError;
@@ -129,34 +132,51 @@ pub(in crate::drug) fn search(cx: &Ctx<'_>, query: &DrugSearch) -> Outcome {
     let fits = |names: &[biomcp_types::SearchName]| {
         source::names_fit(names, query.applicant(), order(query))
     };
-    let mut widened = match widen::begin(cx, query, &mut deadline, fits, &mut out) {
-        widen::Start::Typed => None,
-        widen::Start::Widened(saved) => Some(saved),
-        widen::Start::Answered => return out,
-    };
     let leg = cx.fetch.leg(&source::SPEC, deadline).fresh(cx.fresh);
-    // Without a widened group the typed name, if any, is sent as typed.
-    let typed = query.query().map(crate::drug::search_names::as_typed);
-    let result = match (widened.as_mut(), query.query()) {
-        (Some(saved), Some(_)) => widened_page(&leg, query, saved),
-        _ => source::search(
+    let mut attempt = Attempt::search(&leg, query, |terms| {
+        let page = source::search_ingredients(
             &leg,
-            typed.as_ref(),
+            terms,
             query.applicant(),
             query.limit(),
             query.offset(),
             order(query),
-        ),
+        );
+        let empty = page
+            .as_ref()
+            .is_ok_and(|p| p.matched.unwrap_or(p.total) == 0);
+        (page, empty)
+    });
+    let mut widened = None;
+    let result = match attempt.page.take() {
+        Some(result) => result,
+        None => match widen::begin(cx, query, &mut deadline, fits, &mut out) {
+            widen::Start::Typed => source::search(
+                &leg,
+                query.query().map(search_names::as_typed).as_ref(),
+                query.applicant(),
+                query.limit(),
+                query.offset(),
+                order(query),
+            ),
+            widen::Start::Widened(mut saved) => {
+                let result = widened_page(&leg, query, &mut saved);
+                widened = Some(saved);
+                result
+            }
+            widen::Start::Answered => return out,
+        },
     };
     let (page, error) = match result.and_then(|page| Ok((rows(query, &page)?, page))) {
         Ok(page) => (Some(page), None),
         Err(error) => (None, Some(error)),
     };
     let (mut total, mut whole) = (None, Whole::default());
-    out.local = error.and_then(status::local);
+    out.local = error.or(attempt.error).and_then(status::local);
     out.sources
-        .push(status::source(Source::Drugsfda, leg.finish(), error));
+        .push(status::source(Source::Drugsfda, attempt.finish(leg), error));
     if let Some((items, page)) = page {
+        describe(&mut out, &page, attempt.combined.as_ref());
         out.include_refusals(page.refusals);
         total = Some(page.total);
         whole = Whole {
@@ -165,22 +185,6 @@ pub(in crate::drug) fn search(cx: &Ctx<'_>, query: &DrugSearch) -> Outcome {
             gap: page.read_gap,
             kinds: page.kinds,
         };
-        if page
-            .read
-            .zip(page.matched)
-            .is_some_and(|(read, matched)| read < matched)
-        {
-            status::unread(&mut out, biodata::text!("/page"), Source::Drugsfda);
-        }
-        // Too many matches to order: the source answered, but this search has no rows.
-        if page.matched.is_some_and(|n| n > source::WHOLE_MOST)
-            && let Some(report) = out
-                .sources
-                .iter_mut()
-                .find(|s| s.source == Source::Drugsfda)
-        {
-            report.set_status(SourceStatus::Failed(Some(biomcp_types::Reason::TooLarge)));
-        }
         // Later pages keep this page's names, so the snapshot is kept only for an answer.
         let sent = widen::retain(cx, query, widened.as_ref(), deadline, true, &mut out);
         reply_page(&sent, cx.fresh, page, items, &mut out);
@@ -189,8 +193,45 @@ pub(in crate::drug) fn search(cx: &Ctx<'_>, query: &DrugSearch) -> Outcome {
     if let Some(saved) = widened {
         widen::finish(query, saved, SEARCHED, &mut out);
     }
+    attempt.explain(&mut out);
     command.finish(deadline.remaining());
     out
+}
+
+fn describe(out: &mut Outcome, page: &source::Page, combined: Option<&Combination>) {
+    if let Some(c) = combined
+        && let Some(report) = out.sources.first_mut()
+    {
+        let extra = page
+            .records
+            .iter()
+            .filter(|row| {
+                row.products()
+                    .iter()
+                    .flat_map(|p| p.active_ingredients.iter())
+                    .filter_map(|a| a.name.as_ref())
+                    .any(|name| c.has_extra(name.as_str()))
+            })
+            .map(|row| row.header().id.to_string())
+            .collect::<Vec<_>>();
+        c.guide(report, &extra);
+    }
+    if page
+        .read
+        .zip(page.matched)
+        .is_some_and(|(read, matched)| read < matched)
+    {
+        status::unread(out, biodata::text!("/page"), Source::Drugsfda);
+    }
+    // Too many matches to order: the source answered, but this search has no rows.
+    if page.matched.is_some_and(|n| n > source::WHOLE_MOST)
+        && let Some(report) = out
+            .sources
+            .iter_mut()
+            .find(|s| s.source == Source::Drugsfda)
+    {
+        report.set_status(SourceStatus::Failed(Some(biomcp_types::Reason::TooLarge)));
+    }
 }
 
 /// One page's rows; an approval window adds each row's whole original submission.
