@@ -281,6 +281,8 @@ pub use site_count::{SiteCounts, site_count};
 mod drug_words;
 mod drugs;
 pub use drugs::{Drugs, drugs};
+mod stages;
+pub use stages::{DrugInput, DrugStages, NciNames, UnreadGroup, drug_stages};
 mod skip;
 
 /// Complete source policy and command declaration.

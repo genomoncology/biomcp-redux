@@ -1,5 +1,5 @@
 //! The drugs of every matched trial, each name once, exactly as the registry writes it.
-mod arm;
+pub(super) mod arm;
 
 use super::drug_words::{Named, Read, Targets};
 use arm::ArmGroup;
@@ -13,7 +13,7 @@ const FIELDS: &str = "NCTId,BriefTitle,OfficialTitle,BriefSummary,InterventionTy
     InterventionName,InterventionOtherName,InterventionDescription,ArmGroupType,\
     ArmGroupInterventionName";
 /// The registry's intervention types that hold drugs. A cell or gene therapy is often GENETIC.
-const DRUG_TYPES: [&str; 5] = [
+pub(super) const DRUG_TYPES: [&str; 5] = [
     "DRUG",
     "BIOLOGICAL",
     "GENETIC",

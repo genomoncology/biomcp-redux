@@ -1,0 +1,88 @@
+feature: trial-search
+story: --drug-stages takes up to 20 drugs with caller-known aliases in one call and returns one row per drug with highest tested phase, trial, link, status, registered sponsor, conditions, trial counts, open trial when highest is closed, and any higher-phase unsettled trial. Background and comparator trials never stand as a drug's own.
+live_check: Recorded from live ClinicalTrials.gov and NCI Thesaurus replies on 2026-12-31.
+replay: trial/drug-stages
+steps:
+  - run:
+      - --format
+      - json
+      - search
+      - trial
+      - --drug-stages
+      - Adagrasib | MRTX849 | BMS-986503 | Krazati
+      - Sotorasib | AMG 510 | Lumakras | Lumykras
+      - Calderasib | MK-1084
+      - Divarasib | GDC-6036 | RG6330 | RO7435846
+      - Garsorasib | D-1553
+      - Glecirasib | JAB-21822 | Goleirex
+      - HRS-7058
+      - HS-10370
+      - Olomorasib | LY3537982
+      - Opnurasib | JDQ443 | NVP-JDQ-443
+      - Sosimerasib | JMKX001899 | HBI-2438 | JMKX1899
+      - Elironrasib | RMC-6291
+      - Elisrasib | D3S-001
+      - FMC-376
+      - Fulzerasib | GFH925 | IBI351
+      - HYP-2090PTSA
+      - SY-5933
+      - BBO-8520
+      - BI 1823911
+      - DN022150
+    expect:
+      /status: complete
+      /page/total: 20
+      /page/returned: 20
+      /result: {omits: [items, drugs, site_counts]}
+      /result/drug_stages/items: {count: 20}
+      /result/drug_stages/items/*/name:
+        equals:
+          - Adagrasib
+          - Sotorasib
+          - Calderasib
+          - Divarasib
+          - Garsorasib
+          - Glecirasib
+          - HRS-7058
+          - HS-10370
+          - Olomorasib
+          - Opnurasib
+          - Sosimerasib
+          - Elironrasib
+          - Elisrasib
+          - FMC-376
+          - Fulzerasib
+          - HYP-2090PTSA
+          - SY-5933
+          - BBO-8520
+          - BI 1823911
+          - DN022150
+      /result/drug_stages/items/0/highest_phase: Phase 3
+      /result/drug_stages/items/1/highest_phase: Phase 4
+      /result/drug_stages/items/1/trial: NCT06314763
+      /result/drug_stages/items/1/open_trial/phase: Phase 3
+      /result/drug_stages/items/6/highest_phase: Phase 3
+      /result/drug_stages/items/6/trial: NCT07601048
+      /result/drug_stages/items/7/highest_phase: Phase 1/2
+      /result/drug_stages/items/7/unsettled_higher_phase/trial: NCT07822542
+      /result/drug_stages/items/7/unsettled_higher_phase/phase: Phase 3
+      /result/drug_stages/items/9/highest_phase: Phase 3
+      /result/drug_stages/items/9/trial: NCT05132075
+      /result/drug_stages/items/9/open_trial/trial: NCT05714891
+      /result/drug_stages/items/14/highest_phase: Phase 2
+      /result/drug_stages/items/14/trial: NCT07492342
+      /result/drug_stages/items/14/registered_sponsor: Jianxing He
+      /result/drug_stages/items/18/trials: 0
+      /result/drug_stages/items/18/unsettled_higher_phase/trial: NCT04973163
+      /result/drug_stages/items/18/unsettled_higher_phase/phase: Phase 1
+      /result/drug_stages/items/19/highest_phase: Phase 3
+  - run:
+      - --format
+      - md
+      - search
+      - trial
+      - --drug-stages
+      - HRS-7058
+      - Fulzerasib | GFH925 | IBI351
+    expect:
+      '': {starts_with: 'page 1 of 1, 2 of 2 drugs; last page'}

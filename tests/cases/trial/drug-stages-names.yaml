@@ -1,0 +1,78 @@
+feature: trial-search
+story: A drug's names are those that NCI or FDA gives its one NCI concept, with its salts. A product that NCI keeps apart, such as Onivyde, never takes the trials of the plain drug, a drug NCI doesn't have is searched by the caller's names and says so, and a drug's row is the same alone and beside others.
+live_check: Recorded from live ClinicalTrials.gov and NCI Thesaurus replies on 2026-12-31.
+replay: trial/drug-stages-names
+steps:
+  - run: [--format, json, search, trial, --id, NCT02401971, --drug-stages, Onivyde, irinotecan]
+    expect:
+      /status: complete
+      /result/drug_stages/items/0/trials: 0
+      /result/drug_stages/items/0: {omits: [highest_phase, trial, unsettled_higher_phase]}
+      /result/drug_stages/items/0/names_searched: {includes: MM-398, excludes: Irinotecan}
+      /result/drug_stages/items/1/trial: NCT02401971
+  - run: [--format, json, search, trial, --id, NCT01772472, --drug-stages, trastuzumab emtansine, ado-trastuzumab, trastuzumab]
+    expect:
+      /status: complete
+      /result/drug_stages/items/0/highest_phase: Phase 3
+      /result/drug_stages/items/0/trial: NCT01772472
+      /result/drug_stages/items/0: {omits: [note]}
+      /result/drug_stages/items/2/trials: 0
+      /result/drug_stages/items/2/note: 'Matched only as background or comparator (comparator: 1); no trial tests this drug.'
+  - run: [--format, json, search, trial, --drug-stages, olezarsen]
+    expect:
+      /status: complete
+      /result/drug_stages/items/0/highest_phase: Phase 3
+      /result/drug_stages/items/0/trial: NCT07727538
+      /result/drug_stages/items/0/trials: 10
+  - run: [--format, json, search, trial, --drug-stages, olezarsen, olpasiran, givosiran]
+    expect:
+      /status: complete
+      /result/drug_stages/items/0/highest_phase: Phase 3
+      /result/drug_stages/items/0/trial: NCT07727538
+      /result/drug_stages/items/0/trials: 10
+      /result/drug_stages/items/1/highest_phase: Phase 3
+      /result/drug_stages/items/1/trial: NCT07293260
+      /result/drug_stages/items/2/highest_phase: Phase 3
+      /result/drug_stages/items/2/trial: NCT03338816
+  - run: [--format, json, search, trial, --id, NCT07950007, --drug-stages, trastuzumab deruxtecan]
+    expect:
+      /status: complete
+      /result/drug_stages/items/0/highest_phase: Phase 2
+      /result/drug_stages/items/0/trial: NCT07950007
+  - run: [--format, json, search, trial, --id, NCT07950007, --drug-stages, trastuzumab deruxtecan|TDXd]
+    expect:
+      /status: complete
+      /result/drug_stages/items/0/trial: NCT07950007
+      /result/drug_stages/items/0/names_searched: {includes_all_of: [TDXd, T-DXd]}
+  - run: [--format, json, search, trial, --id, NCT04301375, --drug-stages, trastuzumab emtansine, trastuzumab]
+    expect:
+      /status: complete
+      /result/drug_stages/items/0/trial: NCT04301375
+      /result/drug_stages/items/1/names_searched: {count: 8}
+      /result/drug_stages/items/1/more_names_searched: 32
+  - run: [--format, json, search, trial, --id, NCT05743946, --drug-stages, Trikafta, 'Trikafta|elexacaftor/tezacaftor/ivacaftor']
+    expect:
+      /status: complete
+      /result/drug_stages/items/0/highest_phase: Phase 4
+      /result/drug_stages/items/0/trial: NCT05743946
+      /result/drug_stages/items/0: {omits: [names_searched]}
+      /result/drug_stages/items/0/note: 'NCI Thesaurus has no single entry for this name, so only the names you gave were searched. For a brand, add its generic name: name|generic name.'
+      /result/drug_stages/items/1/names_searched:
+        equals: [elexacaftor/tezacaftor/ivacaftor]
+  - run: [--format, json, search, trial, --id, NCT01742299, --drug-stages, imatinib, Gleevec, aspirin]
+    expect:
+      /status: complete
+      /result/drug_stages/items/0/highest_phase: Phase 4
+      /result/drug_stages/items/0/trial: NCT01742299
+      /result/drug_stages/items/0/names_searched: {includes_all_of: [Imatinib Mesylate, Gleevec, STI-571]}
+      /result/drug_stages/items/1/highest_phase: Phase 4
+      /result/drug_stages/items/1/trial: NCT01742299
+      /result/drug_stages/items/1/names_searched: {includes_all_of: [Imatinib, Imatinib Mesylate, STI-571]}
+      /result/drug_stages/items/2/trials: 0
+      /result/drug_stages/items/2: {omits: [unsettled_higher_phase]}
+  - run: [--format, json, search, trial, --drug-stages, nadofaragene]
+    expect:
+      /status: complete
+      /result/drug_stages/items/0/trials: 0
+      /result/drug_stages/items/0/unsettled_higher_phase/trial: NCT06929286
+      /result/drug_stages/items/0/note: 'No trial settled as testing this drug; see unsettled_higher_phase. NCI Thesaurus has no single entry for this name, so only the names you gave were searched. For a brand, add its generic name: name|generic name.'

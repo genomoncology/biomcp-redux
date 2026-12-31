@@ -1,0 +1,68 @@
+{
+  "method": "GET",
+  "source": "ctgov",
+  "url": "https://clinicaltrials.gov/api/v2/studies?countTotal=true&fields=NCTId%2CBriefTitle%2COfficialTitle%2COverallStatus%2CPhase%2CCondition%2CLeadSponsorName%2CInterventionType%2CInterventionName%2CInterventionOtherName%2CInterventionArmGroupLabel%2CArmGroupLabel%2CArmGroupType%2CArmGroupInterventionName&pageSize=1000&query.intr=%22SPLIT-A%22",
+  "exchanges": [
+    {
+      "fetched": 1798680100,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 0,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {
+          "totalCount": 1,
+          "studies": [
+            {
+              "protocolSection": {
+                "identificationModule": {
+                  "nctId": "NCT05100001",
+                  "briefTitle": "Study of SPLIT-A"
+                },
+                "statusModule": {
+                  "overallStatus": "RECRUITING"
+                },
+                "designModule": {
+                  "phases": [
+                    "PHASE2"
+                  ]
+                },
+                "sponsorCollaboratorsModule": {
+                  "leadSponsor": {
+                    "name": "Alpha Therapeutics"
+                  }
+                },
+                "conditionsModule": {
+                  "conditions": [
+                    "Solid Tumor"
+                  ]
+                },
+                "armsInterventionsModule": {
+                  "armGroups": [
+                    {
+                      "label": "SPLIT-A Arm",
+                      "type": "EXPERIMENTAL",
+                      "interventionNames": [
+                        "Drug: SPLIT-A 10 mg/kg"
+                      ]
+                    }
+                  ],
+                  "interventions": [
+                    {
+                      "type": "DRUG",
+                      "name": "SPLIT-A 10 mg/kg",
+                      "armGroupLabels": [
+                        "SPLIT-A Arm"
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

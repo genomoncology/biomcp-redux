@@ -15,7 +15,8 @@ impl TryFrom<Fields> for TrialSearch {
             f.id = Some(id);
             f.query = None;
         }
-        // First, so that any clash with the drug list is answered with the corrected list.
+        // First, so that any clash with the drug list or drug stages is answered with the corrected call.
+        validate_drug_stages(&f)?;
         validate_drugs(&f)?;
         if let Some(id) = &mut f.condition_id {
             *id = crate::canonical_disease_id(id.as_str())
@@ -83,6 +84,38 @@ fn validate_counts(f: &Fields) -> Result<(), QueryInvalid> {
         return Err(QueryInvalid::new(&["why_stopped"]));
     }
     Ok(())
+}
+
+/// Drug stages read every page of grouped registry searches and cut their own pages.
+fn validate_drug_stages(f: &Fields) -> Result<(), QueryInvalid> {
+    if f.drug_stages.is_empty() {
+        return Ok(());
+    }
+    if f.drug_stages.len() > super::MAX_DRUG_STAGES {
+        return Err(QueryInvalid::new(&["drug_stages"]));
+    }
+    if f.drug_stages
+        .iter()
+        .any(|entry| entry.as_str().split('|').all(|part| part.trim().is_empty()))
+    {
+        return Err(QueryInvalid::new(&["drug_stages"]));
+    }
+    let other = [
+        (f.source != TrialSource::Ctgov, "source"),
+        (f.drugs, "drugs"),
+        (f.count_only, "count_only"),
+        (f.site_count, "site_count"),
+        (f.arms_for.is_some(), "arms_for"),
+        (!f.intervention.is_empty(), "intervention"),
+        (f.offset > 0, "offset"),
+        (f.limit != super::default_limit(), "limit"),
+    ]
+    .into_iter()
+    .find_map(|(given, name)| given.then_some(name));
+    match other {
+        Some(other) => Err(QueryInvalid::new(&[other, "drug_stages"])),
+        None => Ok(()),
+    }
 }
 
 /// The drug list reads every page of the registry itself and cuts its own pages. Only their token

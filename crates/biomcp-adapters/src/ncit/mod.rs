@@ -1,6 +1,7 @@
 //! The NCI Thesaurus, asked through NCI's own EVS service: a drug by any of its names, and the
 //! drugs of a target.
 #![cfg(feature = "fetch")]
+mod batch;
 mod class;
 pub(crate) mod decl;
 mod drug;
@@ -8,6 +9,7 @@ mod listing;
 mod names;
 mod raw;
 mod target;
+pub use batch::drug_names_batch;
 pub use listing::Listed;
 pub use names::drug_named;
 pub use target::drugs_of;
@@ -55,7 +57,7 @@ fn search(
 
 /// A name's letters and digits, however they are joined: "RMC-9805", "RMC 9805" and "RMC9805"
 /// are one code name.
-pub(super) fn joined_name(name: &str) -> String {
+pub(crate) fn joined_name(name: &str) -> String {
     name.chars()
         .filter(|c| c.is_alphanumeric())
         .flat_map(char::to_lowercase)

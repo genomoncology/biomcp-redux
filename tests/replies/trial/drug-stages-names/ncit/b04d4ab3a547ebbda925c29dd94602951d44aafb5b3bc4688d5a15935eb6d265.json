@@ -1,0 +1,22 @@
+{
+  "method": "POST",
+  "source": "ncit",
+  "url": "https://api-evsrest.nci.nih.gov/api/v1/concept/ncit/search?include=synonyms&pageSize=1000",
+  "post": {
+    "request_content_type": "text/plain",
+    "request_body_sha256": "a3c8088cd605b6f345705bc3714e167f6f8e328f1cc54e7af571aad101503207"
+  },
+  "exchanges": [
+    {
+      "fetched": 1798706496,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 2423,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"total":2,"timeTaken":2050,"parameters":{"type":"contains","include":"synonyms","fromRecord":0,"pageSize":1000,"codeList":["C180652","C180653"],"terminology":["ncit"],"sparql":"SELECT DISTINCT ?code WHERE { ?c :P106 \"Pharmacologic Substance\" ; :NHC0 ?code ; :P108 ?n . BIND(LCASE(REPLACE(STR(?n), \"( (acetate|adipate|anhydrous|arginine|aspartate|benzathine|besilate|besylate|bisulfate|bitartrate|bromide|calcium|camsylate|carbonate|chloride|citrate|dihydrate|dihydrochloride|dimaleate|dimeglumine|dimesylate|diolamine|dipotassium|disodium|ditosylate|edisylate|epolamine|erbumine|esylate|fumarate|gluconate|hemifumarate|hemihydrate|hippurate|hyclate|hydrobromide|hydrochloride|iodide|isethionate|lactate|lactobionate|lysine|magnesium|malate|maleate|meglumine|mesilate|mesylate|methylsulfate|monohydrate|napsylate|nitrate|olamine|oxalate|pamoate|phosphate|potassium|s-malate|saccharate|sesquihydrate|sodium|succinate|sulfate|tannate|tartrate|tetrahydrate|tosylate|trifenatate|trihydrate|trisodium|tromethamine|xinafoate))+$\", \"\", \"i\")) AS ?k) VALUES ?k { \"olezarsen\" } }"},"concepts":[{"code":"C180652","name":"Olezarsen","terminology":"ncit","version":"26.11e","conceptStatus":"DEFAULT","leaf":true,"active":true,"synonyms":[{"name":"OLEZARSEN","termType":"PT","type":"FULL_SYN","typeCode":"P90","source":"FDA","code":"S3RS2SA30L","subSource":"UNII"},{"name":"Olezarsen","termType":"PT","type":"FULL_SYN","typeCode":"P90","source":"NCI"},{"name":"Olezarsen","type":"Preferred_Name","typeCode":"P108"}]},{"code":"C180653","name":"Olezarsen Sodium","terminology":"ncit","version":"26.11e","conceptStatus":"DEFAULT","leaf":true,"active":true,"synonyms":[{"name":"OLEZARSEN SODIUM","termType":"PT","type":"FULL_SYN","typeCode":"P90","source":"FDA","code":"NSY2BY6PSB","subSource":"UNII"},{"name":"Olezarsen Sodium","termType":"PT","type":"FULL_SYN","typeCode":"P90","source":"NCI"},{"name":"Olezarsen Sodium","type":"Preferred_Name","typeCode":"P108"}]}]}
+      }
+    }
+  ]
+}

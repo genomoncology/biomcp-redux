@@ -147,6 +147,34 @@ impl DrugNameMatch {
             .any(|word| Self::same_identity(suffix, word))
             .then_some(base)
     }
+    /// Ions a mineral salt is named for, such as potassium in potassium chloride. Left alone
+    /// after its salt word is stripped, such a word names every salt of that ion, not one drug.
+    pub const MINERAL_WORDS: [&'static str; 11] = [
+        "aluminum", "ammonium", "barium", "copper", "cupric", "ferric", "ferrous", "iron",
+        "lithium", "silver", "zinc",
+    ];
+    /// A salt or hydrate form's base molecule name, stripping one or more trailing
+    /// [`Self::SALT_OR_ESTER_WORDS`] words (`IMATINIB MESYLATE` -> `IMATINIB`), never reducing a
+    /// mineral salt (`potassium chloride`) to a bare ion.
+    pub fn salt_base(name: &str) -> Option<&str> {
+        let mut base = name.trim();
+        let mut stripped = false;
+        while let Some((head, last)) = base.rsplit_once(' ') {
+            if !Self::SALT_OR_ESTER_WORDS
+                .iter()
+                .any(|salt| salt.eq_ignore_ascii_case(last))
+            {
+                break;
+            }
+            base = head.trim_end();
+            stripped = true;
+        }
+        let mineral = Self::SALT_OR_ESTER_WORDS
+            .iter()
+            .chain(Self::MINERAL_WORDS.iter())
+            .any(|word| word.eq_ignore_ascii_case(base));
+        (stripped && !base.is_empty() && !mineral).then_some(base)
+    }
 }
 
 /// Strip a trailing FDA 4-letter lowercase biologic suffix (`-[a-z]{4}`), e.g.

@@ -1,0 +1,20 @@
+{
+  "method": "GET",
+  "source": "ctgov",
+  "url": "https://clinicaltrials.gov/api/v2/studies?countTotal=true&fields=NCTId%2CBriefTitle%2COfficialTitle%2COverallStatus%2CPhase%2CCondition%2CLeadSponsorName%2CInterventionType%2CInterventionName%2CInterventionOtherName%2CInterventionArmGroupLabel%2CArmGroupLabel%2CArmGroupType%2CArmGroupInterventionName&filter.advanced=AREA%5BNCTId%5DNCT01829399&pageSize=1000&query.intr=%22bupivacaine%22",
+  "exchanges": [
+    {
+      "fetched": 1798706615,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 129,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"totalCount":1,"studies":[
+{"protocolSection":{"identificationModule":{"nctId":"NCT01829399","briefTitle":"Control of Tourniquet Pain With an Axillary Ring of Subcutaneous Local Anesthetic","officialTitle":"Control of Tourniquet Pain With an Axillary Ring of Subcutaneous Local Anesthetic"},"statusModule":{"overallStatus":"COMPLETED"},"sponsorCollaboratorsModule":{"leadSponsor":{"name":"University of North Carolina, Chapel Hill"}},"conditionsModule":{"conditions":["Application Site Discomfort","Medical Device Discomfort"]},"designModule":{"phases":["PHASE4"]},"armsInterventionsModule":{"armGroups":[{"label":"Injected with Bupivacaine","type":"EXPERIMENTAL","interventionNames":["Drug: Bupivacaine with Epinephrine"]},{"label":"Injected with saline","type":"SHAM_COMPARATOR","interventionNames":["Drug: Normal Saline"]}],"interventions":[{"type":"DRUG","name":"Bupivacaine with Epinephrine","armGroupLabels":["Injected with Bupivacaine"],"otherNames":["Marcaine, Exparel, Sensorcaine"]},{"type":"DRUG","name":"Normal Saline","armGroupLabels":["Injected with saline"],"otherNames":["Placebo"]}]}}}
+]}
+      }
+    }
+  ]
+}

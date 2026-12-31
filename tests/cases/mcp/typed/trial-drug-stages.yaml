@@ -1,0 +1,20 @@
+feature: trial-search
+story: The typed trial tool reports drug stages for a list of drugs with aliases and offers a runnable correction when combined with an unsupported source.
+live_check: retained replay; no source requests
+replay: trial/drug-stages-arms
+config: {mcp_tool_mode: typed, mcp_typed_output_schema: true}
+steps:
+  - mcp_call: {name: trial, arguments: {action: search, search: {id: NCT06252649, exact_term: true, drug_stages: ['sotorasib | AMG 510']}}}
+    expect:
+      /status: complete
+      /result/drug_stages/items/0/highest_phase: Phase 3
+      /result/drug_stages/items/0/trial: NCT06252649
+      /result/drug_stages/items/0/added_with:
+        equals: [Panitumumab]
+  - mcp_call: {name: trial, arguments: {action: search, search: {source: nci, drug_stages: [sotorasib]}}}
+    is_error: true
+    expect:
+      /next/0/name: trial
+      /next/0/kind: configure
+      /next/0/arguments:
+        equals: {action: search, search: {drug_stages: [sotorasib]}}

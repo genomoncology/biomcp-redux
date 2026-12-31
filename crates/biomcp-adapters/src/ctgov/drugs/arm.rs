@@ -17,11 +17,20 @@ pub(super) fn studied(arms: &[ArmGroup], drug: &str) -> bool {
     giving.peek().is_none() || giving.any(|arm| !arm.compares())
 }
 
+/// Whether an arm type is a comparator or blank control (`*_COMPARATOR` or `NO_INTERVENTION`).
+pub(crate) fn is_comparator_kind(kind: Option<&str>) -> bool {
+    kind.is_some_and(|kind| kind.ends_with("COMPARATOR") || kind == "NO_INTERVENTION")
+}
+
+/// Strip ClinicalTrials.gov's leading intervention-type prefix (`"Drug: Sotorasib"` -> `"Sotorasib"`).
+pub(crate) fn strip_type_prefix(name: &str) -> &str {
+    name.split_once(": ")
+        .map_or(name, |(_, bare)| bare)
+}
+
 impl ArmGroup {
     fn compares(&self) -> bool {
-        self.kind
-            .as_deref()
-            .is_some_and(|kind| kind.ends_with("COMPARATOR") || kind == "NO_INTERVENTION")
+        is_comparator_kind(self.kind.as_deref())
     }
 
     fn gives(&self, drug: &str) -> bool {

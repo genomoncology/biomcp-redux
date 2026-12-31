@@ -1,0 +1,20 @@
+feature: trial-search
+story: When a ClinicalTrials.gov page cannot be read during a grouped --drug-stages search, the reply is partial, names the affected drugs, and never claims an unread drug has no trials.
+live_check: Synthetic two-page match whose second page answers 403, following tests/replies/trial/drugs.
+replay: trial/drug-stages-unread
+steps:
+  - run: [--format, json, search, trial, --exact-term, --drug-stages, ST-1, ST-2]
+    expect:
+      /status: partial
+      /result/drug_stages/trials_matched: 2
+      /result/drug_stages/trials_read: 1
+      /result/drug_stages/unread_drugs:
+        equals: [ST-1, ST-2]
+      /result/drug_stages/items/0/highest_phase: Phase 2
+      /result/drug_stages/items/0/trial: NCT05000001
+      /result/drug_stages/items/0/note: 'ClinicalTrials.gov page could not be read; trials for this drug may be missing.'
+      /result/drug_stages/items/1: {omits: [highest_phase, trial]}
+      /result/drug_stages/items/1/note: 'ClinicalTrials.gov page could not be read; trials for this drug may be missing.'
+      /sources/0/state: failed
+      /incomplete/*/source: {includes: ctgov}
+      /next/0/kind: restart

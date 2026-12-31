@@ -1,0 +1,22 @@
+{
+  "method": "POST",
+  "source": "ncit",
+  "url": "https://api-evsrest.nci.nih.gov/api/v1/concept/ncit/search?include=synonyms&pageSize=1000",
+  "post": {
+    "request_content_type": "text/plain",
+    "request_body_sha256": "f52d37db26608f44e4915caa17b99a838b520737eaec746d704b8e38ccf26b97"
+  },
+  "exchanges": [
+    {
+      "fetched": 1798706528,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 580,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"total":0,"parameters":{"type":"contains","include":"synonyms","fromRecord":0,"pageSize":1000,"terminology":["ncit"],"sparql":"SELECT DISTINCT ?code WHERE { ?c :P106 \"Pharmacologic Substance\" ; :NHC0 ?code ; :P90 ?s . BIND(REPLACE(LCASE(STR(?s)), \"[ -]\", \"\") AS ?k) VALUES ?k { \"elexacaftor/tezacaftor/ivacaftor\" \"trikafta\" } }"}}
+      }
+    }
+  ]
+}

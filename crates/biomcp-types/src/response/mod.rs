@@ -104,10 +104,12 @@ pub use variant::{
 pub use variant_normalize::{NormalizationMessage, NormalizationResult, VariantNormalization};
 mod trial;
 mod trial_condition;
+mod trial_stages;
 pub use trial::{
     TrialDrug, TrialDrugs, TrialPage, TrialParameter, TrialSiteCount, TrialSiteCounts,
 };
 pub use trial_condition::TrialConditionResolution;
+pub use trial_stages::{TrialDrugStage, TrialDrugStages, TrialStageRef};
 
 mod trial_get;
 pub use trial_get::{

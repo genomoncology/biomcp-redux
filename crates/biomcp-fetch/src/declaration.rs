@@ -91,6 +91,13 @@ impl SourceSpec {
         endpoint.idempotent = false;
         endpoint
     }
+    /// Declare a plain-text POST endpoint. Retries require explicit idempotence.
+    pub const fn post_text(&'static self, path: &'static str) -> Endpoint {
+        let mut endpoint = self.get(path);
+        endpoint.method = Method::Text;
+        endpoint.idempotent = false;
+        endpoint
+    }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -99,6 +106,7 @@ pub(crate) enum Method {
     Head,
     Form,
     Json,
+    Text,
 }
 
 /// A declared endpoint, always attached to its source.

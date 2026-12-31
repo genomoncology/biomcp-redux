@@ -144,7 +144,8 @@ pub use response::{
     TrialRemainingOutcome, TrialRemainingOutcomes, TrialResultsPage, TrialSections, TrialSite,
 };
 pub use response::{
-    TrialConditionResolution, TrialDrug, TrialDrugs, TrialPage, TrialSiteCount, TrialSiteCounts,
+    TrialConditionResolution, TrialDrug, TrialDrugStage, TrialDrugStages, TrialDrugs, TrialPage,
+    TrialSiteCount, TrialSiteCounts, TrialStageRef,
 };
 pub use response::{
     TrialDocumentHit, TrialDocumentReadResult, TrialDocumentResult, TrialDocumentSaved,

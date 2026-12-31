@@ -1,0 +1,93 @@
+//! What one registered intervention gives, read once a trial.
+use super::super::drugs::DRUG_TYPES;
+use super::names::{candidate_keys, is_non_drug_piece, is_placebo, single_keys, strip_affixes};
+use super::split::split_combo;
+use crate::ncit::joined_name;
+use std::collections::BTreeSet;
+
+pub(super) struct InterventionInput<'a> {
+    pub(super) kind: Option<&'a str>,
+    pub(super) name: Option<&'a str>,
+    pub(super) other_names: &'a [Box<str>],
+    pub(super) arm_labels: &'a [Box<str>],
+    /// Every spelling that the name and the other names give, placebo aside.
+    pub(super) keys: BTreeSet<String>,
+    pub(super) comps: Vec<ActiveComp>,
+    /// Letters and digits of the name; empty for placebo.
+    pub(super) joined: String,
+}
+
+impl<'a> InterventionInput<'a> {
+    pub(super) fn new(
+        kind: Option<&'a str>,
+        name: Option<&'a str>,
+        other_names: &'a [Box<str>],
+        arm_labels: &'a [Box<str>],
+    ) -> Self {
+        let active = name.filter(|name| !is_placebo(name));
+        let others = other_names.iter().map(AsRef::as_ref);
+        let names = active
+            .into_iter()
+            .chain(others.filter(|other| active.is_some() && !is_placebo(other)));
+        Self {
+            kind,
+            name,
+            other_names,
+            arm_labels,
+            keys: names.flat_map(candidate_keys).collect(),
+            comps: active
+                .filter(|_| can_be_added_with(kind))
+                .map(|name| active_components(name.trim(), other_names))
+                .unwrap_or_default(),
+            joined: active.map(joined_name).unwrap_or_default(),
+        }
+    }
+}
+
+/// One drug that an intervention gives.
+pub(super) struct ActiveComp {
+    pub(super) display: Box<str>,
+    pub(super) key: String,
+    pub(super) keys: BTreeSet<String>,
+}
+
+/// Intervention types that can carry a drug (`OTHER` holds drugs and questionnaires alike).
+pub(super) fn can_match_drug(kind: Option<&str>) -> bool {
+    kind.is_some_and(|k| DRUG_TYPES.contains(&k) || k == "OTHER")
+}
+
+/// Only true drug-like types are listed in `added_with`; `OTHER` never appears there.
+fn can_be_added_with(kind: Option<&str>) -> bool {
+    kind.is_some_and(|k| DRUG_TYPES.contains(&k))
+}
+
+fn active_components(name: &str, other_names: &[Box<str>]) -> Vec<ActiveComp> {
+    let pieces: Vec<String> = split_combo(name)
+        .into_iter()
+        .filter(|p| !is_placebo(p) && !is_non_drug_piece(p))
+        .collect();
+    let others: Vec<_> = other_names
+        .iter()
+        .filter(|other| !is_placebo(other))
+        .map(|other| split_combo(other))
+        .collect();
+    let unsplit = pieces.len() == 1;
+    let count = pieces.len();
+    let comp = |(at, piece): (usize, String)| {
+        let mut keys = single_keys(&piece);
+        for parts in &others {
+            // Another name of a combination counts part by part, if it has as many.
+            let same = parts
+                .iter()
+                .enumerate()
+                .filter(|(part, _)| unsplit || (parts.len() == count && *part == at));
+            keys.extend(same.flat_map(|(_, part)| single_keys(part)));
+        }
+        ActiveComp {
+            key: joined_name(&strip_affixes(&piece)),
+            display: piece.into(),
+            keys,
+        }
+    };
+    pieces.into_iter().enumerate().map(comp).collect()
+}

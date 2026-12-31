@@ -1,0 +1,20 @@
+{
+  "method": "GET",
+  "source": "ctgov",
+  "url": "https://clinicaltrials.gov/api/v2/studies?countTotal=true&fields=NCTId%2CBriefTitle%2COfficialTitle%2COverallStatus%2CPhase%2CCondition%2CLeadSponsorName%2CInterventionType%2CInterventionName%2CInterventionOtherName%2CInterventionArmGroupLabel%2CArmGroupLabel%2CArmGroupType%2CArmGroupInterventionName&filter.advanced=AREA%5BNCTId%5DNCT03628053&pageSize=1000&query.intr=%22Kymriah%22%20OR%20%22Tisagenlecleucel%22%20OR%20%22CTL-019%22%20OR%20%22Tisa-cel%22%20OR%20%22Tisagenlecleucel-T%22",
+  "exchanges": [
+    {
+      "fetched": 1798706566,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 130,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"totalCount":1,"studies":[
+{"protocolSection":{"identificationModule":{"nctId":"NCT03628053","briefTitle":"Tisagenlecleucel vs Blinatumomab or Inotuzumab for Patients With Relapsed/Refractory B-cell Precursor Acute Lymphoblastic Leukemia","officialTitle":"Tisagenlecleucel Versus Blinatumomab or Inotuzumab for Adult Patients With Relapsed/Refractory B-cell Precursor Acute Lymphoblastic Leukemia: A Randomized Open Label, Multicenter, Phase III Trial"},"statusModule":{"overallStatus":"WITHDRAWN"},"sponsorCollaboratorsModule":{"leadSponsor":{"name":"Novartis Pharmaceuticals"}},"conditionsModule":{"conditions":["Acute Lymphoblastic Leukemia"]},"designModule":{"phases":["PHASE3"]},"armsInterventionsModule":{"armGroups":[{"label":"Tisagenlecleucel arm","type":"EXPERIMENTAL","interventionNames":["Biological: Tisagenlecleucel"]},{"label":"Control arm","type":"ACTIVE_COMPARATOR","interventionNames":["Drug: Blinatumomab","Drug: Inotuzumab"]}],"interventions":[{"type":"BIOLOGICAL","name":"Tisagenlecleucel","armGroupLabels":["Tisagenlecleucel arm"],"otherNames":["CTL019","KYMRIAH"]},{"type":"DRUG","name":"Blinatumomab","armGroupLabels":["Control arm"],"otherNames":["BLINCYTO"]},{"type":"DRUG","name":"Inotuzumab","armGroupLabels":["Control arm"],"otherNames":["BESPONSA","Inotuzumab ozogamicin"]}]}}}
+]}
+      }
+    }
+  ]
+}

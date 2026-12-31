@@ -1,0 +1,45 @@
+feature: trial-search
+story: When a group of common drugs runs out of time mid-search, finished groups keep their rows whole and next offers smaller split calls covering only the unfinished drugs.
+live_check: Synthetic two-group search where group 1 completes and group 2 times out after page 1 of 22,541 matched trials.
+replay: trial/drug-stages-timeout
+config:
+  command_timeout_seconds: 2
+steps:
+  - run:
+      - --format
+      - json
+      - search
+      - trial
+      - --exact-term
+      - --drug-stages
+      - DONE-1 | D1A | D1B | D1C | D1D | D1E
+      - DONE-2 | D2A | D2B | D2C | D2D | D2E
+      - DONE-3 | D3A | D3B | D3C | D3D | D3E
+      - DONE-4 | D4A | D4B | D4C | D4D | D4E
+      - DONE-5 | D5A | D5B | D5C | D5D | D5E
+      - DONE-6 | D6A | D6B | D6C | D6D | D6E
+      - DONE-7 | D7A | D7B | D7C | D7D | D7E
+      - DONE-8 | D8A | D8B | D8C | D8D | D8E
+      - DONE-9 | D9A | D9B | D9C | D9D | D9E
+      - DONE-10 | D10A | D10B | D10C | D10D | D10E
+      - CM-1
+      - CM-2
+      - CM-3
+      - CM-4
+      - CM-5
+      - CM-6
+    max_bytes: 18000
+    expect:
+      /status: partial
+      /result/drug_stages/unread_drugs:
+        equals: [CM-1, CM-2, CM-3, CM-4, CM-5, CM-6]
+      /result/drug_stages/items/0/name: DONE-1
+      /result/drug_stages/items/0/highest_phase: Phase 3
+      /result/drug_stages/items/0/trial: NCT05200001
+      /result/drug_stages/items/0: {omits: [note]}
+      /next: {count: 5}
+      /next/0/kind: restart
+      /next/0/args:
+        equals: [search, trial, --drug-stages, CM-1, CM-2, --exact-term]
+      /next/4/args:
+        equals: [search, trial, --drug-stages, CM-6, --exact-term]

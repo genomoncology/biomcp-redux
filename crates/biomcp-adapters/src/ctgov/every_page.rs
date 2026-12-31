@@ -97,10 +97,10 @@ pub(super) fn gather<S: Study, T: Default>(
 
 /// Read page by page. Only the first page can refuse the search. A part that can't state how many
 /// trials it leaves out is a bad reply, not an answer.
-fn read_pages<S: Study, T: Default>(
+pub(super) fn read_pages<S: Study, T: Default>(
     leg: &Leg<'_>,
     mut params: BTreeMap<String, String>,
-    add: impl Fn(&mut T, S),
+    mut add: impl FnMut(&mut T, S),
 ) -> Result<Pages<T>, RequestError> {
     let mut found = T::default();
     let mut matched = None;

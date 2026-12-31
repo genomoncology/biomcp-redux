@@ -14,6 +14,8 @@ pub use filters::{PhaseFilter, SponsorRole, SponsorType, TrialPhaseFilter, Trial
 pub use registry_filter::{is_registry_expression, registry_filter};
 use serde::{Deserialize, Serialize};
 const MAX_ALTERNATIVES: usize = 5;
+/// Most drugs accepted in one `--drug-stages` call.
+const MAX_DRUG_STAGES: usize = 20;
 /// Search ClinicalTrials.gov or keyed NCI with native counts. NCI --facility matches exact organization names; a listed site is not necessarily enrolling.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(try_from = "Fields")]
@@ -282,6 +284,11 @@ registry each time; --next-page goes deeper and keeps pages consistent."]
         then by trial count. Put the target in intervention, sent as typed. --next-page pages; no --limit."]
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     drugs: bool,
+    #[doc = "Trial stage for 1–20 drugs.\nClinicalTrials.gov only: highest tested phase, trial, sponsor and counts per drug; \
+        separate aliases with |. Example: --drug-stages 'sotorasib | AMG 510'."]
+    #[serde(default, skip_serializing_if = "<[ _ ]>::is_empty")]
+    #[cfg_attr(feature = "schema", schemars(length(max = MAX_DRUG_STAGES)))]
+    drug_stages: Box<[Text]>,
     #[doc = "Posted results.\nClinicalTrials.gov only: require posted source results. Each row carries has_results."]
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     has_results: bool,
@@ -510,6 +517,13 @@ impl TrialSearch {
     pub fn drugs(&self) -> bool {
         self.0.drugs
     }
+    /// Up to 20 drugs (each optionally carrying `|`-separated aliases) whose highest tested phase
+    /// and backing trial are reported in one call.
+    pub fn drug_stages(&self) -> &[Text] {
+        &self.0.drug_stages
+    }
+    /// Maximum drugs accepted in one `--drug-stages` call.
+    pub const MAX_DRUG_STAGES: usize = MAX_DRUG_STAGES;
     /// Project arms for this registered intervention name or alias.
     pub fn arms_for(&self) -> Option<&Text> {
         self.0.arms_for.as_ref()
@@ -546,6 +560,14 @@ impl TrialSearch {
         let mut next = self.clone();
         next.0.next_page = Some(token);
         next.0.offset = offset;
+        next
+    }
+    /// Same filters on a smaller subset of `--drug-stages` entries, starting at page one.
+    pub fn with_drug_stages(&self, drugs: Box<[Text]>) -> Self {
+        let mut next = self.clone();
+        next.0.drug_stages = drugs;
+        next.0.next_page = None;
+        next.0.offset = 0;
         next
     }
 }

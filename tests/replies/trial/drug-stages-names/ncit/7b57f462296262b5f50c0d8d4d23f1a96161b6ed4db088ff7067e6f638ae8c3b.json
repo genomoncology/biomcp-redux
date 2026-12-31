@@ -1,0 +1,22 @@
+{
+  "method": "POST",
+  "source": "ncit",
+  "url": "https://api-evsrest.nci.nih.gov/api/v1/concept/ncit/search?include=synonyms&pageSize=1000",
+  "post": {
+    "request_content_type": "text/plain",
+    "request_body_sha256": "f7762272848a1261ef042253fa1c85df6c6101efa234920cbd78e6923cc6ad9f"
+  },
+  "exchanges": [
+    {
+      "fetched": 1798706536,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 639,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"total":0,"parameters":{"type":"contains","include":"synonyms","fromRecord":0,"pageSize":1000,"terminology":["ncit"],"sparql":"SELECT DISTINCT ?code WHERE { ?c :P106 \"Pharmacologic Substance\" ; :NHC0 ?code ; :P90 ?s . BIND(REPLACE(LCASE(STR(?s)), \"[ -]\", \"\") AS ?k) VALUES ?k { \"nadofaragene\" } }"}}
+      }
+    }
+  ]
+}

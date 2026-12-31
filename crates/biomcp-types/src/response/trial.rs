@@ -6,6 +6,9 @@ pub struct TrialPage {
     /// With --drugs, in place of rows: the drugs of the matched trials, one page of them.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub drugs: Option<TrialDrugs>,
+    /// With --drug-stages, in place of rows: how far each asked drug is in trials.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub drug_stages: Option<super::TrialDrugStages>,
     /// Native study headers in registry order.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(with = "Box<[crate::TrialHeader]>", extend("default" = [])))]

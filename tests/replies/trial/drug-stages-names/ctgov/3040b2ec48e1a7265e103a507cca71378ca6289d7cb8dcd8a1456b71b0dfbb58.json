@@ -1,0 +1,20 @@
+{
+  "method": "GET",
+  "source": "ctgov",
+  "url": "https://clinicaltrials.gov/api/v2/studies?countTotal=true&fields=NCTId%2CBriefTitle%2COfficialTitle%2COverallStatus%2CPhase%2CCondition%2CLeadSponsorName%2CInterventionType%2CInterventionName%2CInterventionOtherName%2CInterventionArmGroupLabel%2CArmGroupLabel%2CArmGroupType%2CArmGroupInterventionName&filter.advanced=AREA%5BNCTId%5DNCT07950007&pageSize=1000&query.intr=%22trastuzumab%20deruxtecan%22%20OR%20%22TDXd%22%20OR%20%22DS-8201%22%20OR%20%22DS-8201a%22%20OR%20%22Enhertu%22%20OR%20%22Fam-trastuzumab%20Deruxtecan-nxki%22%20OR%20%22T-DXd%22%20OR%20%22WHO%2010516%22",
+  "exchanges": [
+    {
+      "fetched": 1798706518,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 143,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"totalCount":1,"studies":[
+{"protocolSection":{"identificationModule":{"nctId":"NCT07950007","briefTitle":"ctDNA-Guided Neoadjuvant Therapy in HER2+ Breast Cancer","officialTitle":"Individualized Neoadjuvant De-Escalation of T-DXd in HER2+ Breast Cancer (INDEX-HER2)"},"statusModule":{"overallStatus":"NOT_YET_RECRUITING"},"sponsorCollaboratorsModule":{"leadSponsor":{"name":"Jin Sun Bitar"}},"conditionsModule":{"conditions":["HER2 + Breast Cancer"]},"designModule":{"phases":["PHASE2"]},"armsInterventionsModule":{"armGroups":[{"label":"Single Arm","type":"EXPERIMENTAL","interventionNames":["Drug: T-DXd","Device: ctDNA Testing Blood Test"]}],"interventions":[{"type":"DRUG","name":"T-DXd","armGroupLabels":["Single Arm"]},{"type":"DEVICE","name":"ctDNA Testing Blood Test","armGroupLabels":["Single Arm"]}]}}}
+]}
+      }
+    }
+  ]
+}

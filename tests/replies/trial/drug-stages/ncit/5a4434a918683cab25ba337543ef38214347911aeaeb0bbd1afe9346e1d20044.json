@@ -1,0 +1,22 @@
+{
+  "method": "POST",
+  "source": "ncit",
+  "url": "https://api-evsrest.nci.nih.gov/api/v1/concept/ncit/search?include=synonyms&pageSize=1000",
+  "post": {
+    "request_content_type": "text/plain",
+    "request_body_sha256": "37f516fc8537f6490fb9d254a1247e784382815a209a54b10a2610a756e057ec"
+  },
+  "exchanges": [
+    {
+      "fetched": 1798706684,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 2773,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"total":1,"timeTaken":2151,"parameters":{"type":"contains","include":"synonyms","fromRecord":0,"pageSize":1000,"codeList":["C199055"],"terminology":["ncit"],"sparql":"SELECT DISTINCT ?code WHERE { ?c :P106 \"Pharmacologic Substance\" ; :NHC0 ?code ; :P90 ?s . BIND(REPLACE(LCASE(STR(?s)), \"[ -]\", \"\") AS ?k) VALUES ?k { \"fulzerasib\" \"gfh925\" \"hrs7058\" \"ibi351\" } }"},"concepts":[{"code":"C199055","name":"Fulzerasib","terminology":"ncit","version":"26.11e","conceptStatus":"DEFAULT","leaf":true,"active":true,"synonyms":[{"name":"FULZERASIB","termType":"PT","type":"FULL_SYN","typeCode":"P90","source":"FDA","code":"6D5B7F245W","subSource":"UNII"},{"name":"Fulzerasib","termType":"PT","type":"FULL_SYN","typeCode":"P90","source":"NCI"},{"name":"GFH 925","termType":"CN","type":"FULL_SYN","typeCode":"P90","source":"NCI"},{"name":"GFH-925","termType":"CN","type":"FULL_SYN","typeCode":"P90","source":"NCI"},{"name":"GFH925","termType":"CN","type":"FULL_SYN","typeCode":"P90","source":"NCI"},{"name":"IBI 351","termType":"CN","type":"FULL_SYN","typeCode":"P90","source":"NCI"},{"name":"IBI-351","termType":"CN","type":"FULL_SYN","typeCode":"P90","source":"NCI"},{"name":"IBI351","termType":"CN","type":"FULL_SYN","typeCode":"P90","source":"NCI"},{"name":"KRAS G12C Inhibitor GFH925","termType":"SY","type":"FULL_SYN","typeCode":"P90","source":"NCI"},{"name":"KRAS G12C Inhibitor IBI351","termType":"SY","type":"FULL_SYN","typeCode":"P90","source":"NCI"},{"name":"Fulzerasib","type":"Preferred_Name","typeCode":"P108"}]}]}
+      }
+    }
+  ]
+}

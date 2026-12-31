@@ -1,0 +1,118 @@
+feature: trial-search
+story: A failing name source blames itself rather than ClinicalTrials.gov, an HTTP 414 group refusal splits automatically and succeeds, and a stage list longer than 18,000 characters pages cleanly across --next-page.
+live_check: Synthetic NCIt 503 failure, CTGov 414 refusal with adaptive split, and 20-drug multi-page reply.
+replay: trial/drug-stages-errors
+steps:
+  - run: [--format, json, search, trial, --id, NCT00075218, --drug-stages, sunitinib]
+    expect:
+      /status: partial
+      /result/drug_stages/items/0/trials: 0
+      /result/drug_stages/items/0/note: 'ClinicalTrials.gov returned no trial for this drug. NCI Thesaurus could not be read, so only the names you gave were searched; trials under other names may be missing.'
+      /incomplete/*/source:
+        includes: ncit
+        excludes: ctgov
+  - run: [--format, json, search, trial, --exact-term, --drug-stages, SPLIT-A, SPLIT-B]
+    expect:
+      /status: complete
+      /result/drug_stages/items/0/highest_phase: Phase 2
+      /result/drug_stages/items/0/trial: NCT05100001
+      /result/drug_stages/items/0: {omits: [added_with]}
+      /result/drug_stages/items/1/highest_phase: Phase 3
+      /result/drug_stages/items/1/trial: NCT05100002
+  - run:
+      - --format
+      - json
+      - search
+      - trial
+      - --exact-term
+      - --drug-stages
+      - PGDRUG-01
+      - PGDRUG-02
+      - PGDRUG-03
+      - PGDRUG-04
+      - PGDRUG-05
+      - PGDRUG-06
+      - PGDRUG-07
+      - PGDRUG-08
+      - PGDRUG-09
+      - PGDRUG-10
+      - PGDRUG-11
+      - PGDRUG-12
+      - PGDRUG-13
+      - PGDRUG-14
+      - PGDRUG-15
+      - PGDRUG-16
+      - PGDRUG-17
+      - PGDRUG-18
+      - PGDRUG-19
+      - PGDRUG-20
+    max_bytes: 18000
+    expect:
+      /status: complete
+      /page/total: 20
+      /page/returned: 9
+      /next/0/kind: page
+      /next/0/args:
+        equals:
+          - search
+          - trial
+          - --drug-stages
+          - PGDRUG-01
+          - PGDRUG-02
+          - PGDRUG-03
+          - PGDRUG-04
+          - PGDRUG-05
+          - PGDRUG-06
+          - PGDRUG-07
+          - PGDRUG-08
+          - PGDRUG-09
+          - PGDRUG-10
+          - PGDRUG-11
+          - PGDRUG-12
+          - PGDRUG-13
+          - PGDRUG-14
+          - PGDRUG-15
+          - PGDRUG-16
+          - PGDRUG-17
+          - PGDRUG-18
+          - PGDRUG-19
+          - PGDRUG-20
+          - --exact-term
+          - --next-page
+          - 9-c75e1755
+  - run:
+      - --format
+      - json
+      - search
+      - trial
+      - --exact-term
+      - --next-page
+      - 9-c75e1755
+      - --drug-stages
+      - PGDRUG-01
+      - PGDRUG-02
+      - PGDRUG-03
+      - PGDRUG-04
+      - PGDRUG-05
+      - PGDRUG-06
+      - PGDRUG-07
+      - PGDRUG-08
+      - PGDRUG-09
+      - PGDRUG-10
+      - PGDRUG-11
+      - PGDRUG-12
+      - PGDRUG-13
+      - PGDRUG-14
+      - PGDRUG-15
+      - PGDRUG-16
+      - PGDRUG-17
+      - PGDRUG-18
+      - PGDRUG-19
+      - PGDRUG-20
+    max_bytes: 18000
+    expect:
+      /status: complete
+      /page/offset: 9
+      /page/total: 20
+      /result/drug_stages/items/0/name: PGDRUG-10
+      /next/0/kind: page

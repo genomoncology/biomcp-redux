@@ -109,7 +109,10 @@ fn write(value: &Value, form: Form) -> io::Result<Vec<u8>> {
 /// it, after a result that can run to pages (1665). A page of a trial search's drugs says first
 /// how much is left to read.
 fn opened(reply: &Value, form: Form, out: &mut String) {
-    if let Some(page) = reply.pointer("/result/drugs/page") {
+    if let Some(page) = reply
+        .pointer("/result/drugs/page")
+        .or_else(|| reply.pointer("/result/drug_stages/page"))
+    {
         out.push_str(&form.block(&plain(page)));
         out.push_str("\n\n");
     }

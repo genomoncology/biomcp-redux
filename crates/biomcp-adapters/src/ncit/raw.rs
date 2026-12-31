@@ -33,6 +33,9 @@ impl Search {
             None => &[],
         }
     }
+    pub(super) fn into_concepts(self) -> impl Iterator<Item = Concept> {
+        self.concepts.into_iter().flatten()
+    }
     /// Rows that match and are not in this reply.
     pub(super) fn missing(&self) -> u64 {
         self.total - self.concepts().len() as u64
@@ -132,6 +135,13 @@ impl Concept {
             .iter()
             .flatten()
             .filter(|name| name.source.as_deref() == Some("NCI"))
+    }
+    /// Whether NCI or FDA itself calls the concept so; case, spaces and hyphens aside.
+    pub(super) fn gives(&self, name: &str) -> bool {
+        self.synonyms.iter().flatten().any(|own| {
+            matches!(own.source.as_deref(), Some("NCI" | "FDA"))
+                && biomcp_types::DrugNameMatch::same_identity(&own.name, name)
+        })
     }
     /// The drugs whose target field names this concept.
     pub(super) fn targeted_by(&self) -> impl Iterator<Item = &Link> {

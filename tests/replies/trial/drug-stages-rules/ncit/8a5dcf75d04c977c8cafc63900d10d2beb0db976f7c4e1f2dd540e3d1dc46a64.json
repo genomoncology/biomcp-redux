@@ -1,0 +1,22 @@
+{
+  "method": "POST",
+  "source": "ncit",
+  "url": "https://api-evsrest.nci.nih.gov/api/v1/concept/ncit/search?include=synonyms&pageSize=1000",
+  "post": {
+    "request_content_type": "text/plain",
+    "request_body_sha256": "f14adf3914505dfc2070670ed70807512ce1e9d3f060079e955783ff6d3d3173"
+  },
+  "exchanges": [
+    {
+      "fetched": 1798706604,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 3492,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"total":2,"timeTaken":2753,"parameters":{"type":"contains","include":"synonyms","fromRecord":0,"pageSize":1000,"codeList":["C182119","C188303"],"terminology":["ncit"],"sparql":"SELECT DISTINCT ?code WHERE { ?c :P106 \"Pharmacologic Substance\" ; :NHC0 ?code ; :P90 ?s . BIND(REPLACE(LCASE(STR(?s)), \"[ -]\", \"\") AS ?k) VALUES ?k { \"nirmatrelvir\" \"paxlovid\" } }"},"concepts":[{"code":"C182119","name":"Nirmatrelvir","terminology":"ncit","version":"26.11e","conceptStatus":"DEFAULT","leaf":true,"active":true,"synonyms":[{"name":"NIRMATRELVIR","termType":"PT","type":"FULL_SYN","typeCode":"P90","source":"FDA","code":"7R9A5P7H32","subSource":"UNII"},{"name":"Nirmatrelvir","termType":"PT","type":"FULL_SYN","typeCode":"P90","source":"NCI"},{"name":"PF 07321332","termType":"CN","type":"FULL_SYN","typeCode":"P90","source":"NCI"},{"name":"PF-07321332","termType":"CN","type":"FULL_SYN","typeCode":"P90","source":"NCI"},{"name":"PF07321332","termType":"CN","type":"FULL_SYN","typeCode":"P90","source":"NCI"},{"name":"SARS-CoV-2 3CLpro Inhibitor PF-07321332","termType":"SY","type":"FULL_SYN","typeCode":"P90","source":"NCI"},{"name":"SARS-CoV-2-3CL Protease Inhibitor PF-07321332","termType":"SY","type":"FULL_SYN","typeCode":"P90","source":"NCI"},{"name":"Nirmatrelvir","type":"Preferred_Name","typeCode":"P108"}]},{"code":"C188303","name":"Nirmatrelvir/Ritonavir","terminology":"ncit","version":"26.11e","conceptStatus":"DEFAULT","leaf":true,"active":true,"synonyms":[{"name":"SARS-CoV-2 protease inhibitors: nirmatrelvir/ritonavir","termType":"PT","type":"FULL_SYN","typeCode":"P90","source":"ACC/AHA","code":"VAR","subSource":"SARS2"},{"name":"Nirmatrelvir/Ritonavir","termType":"PT","type":"FULL_SYN","typeCode":"P90","source":"NCI"},{"name":"Paxlovid","termType":"BR","type":"FULL_SYN","typeCode":"P90","source":"NCI"},{"name":"Ritonavir/Nirmatrelvir","termType":"SY","type":"FULL_SYN","typeCode":"P90","source":"NCI"},{"name":"Nirmatrelvir/Ritonavir","type":"Preferred_Name","typeCode":"P108"}]}]}
+      }
+    }
+  ]
+}

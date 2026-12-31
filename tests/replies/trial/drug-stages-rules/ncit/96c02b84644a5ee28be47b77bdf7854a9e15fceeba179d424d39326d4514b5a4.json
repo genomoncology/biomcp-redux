@@ -1,0 +1,22 @@
+{
+  "method": "POST",
+  "source": "ncit",
+  "url": "https://api-evsrest.nci.nih.gov/api/v1/concept/ncit/search?include=synonyms&pageSize=1000",
+  "post": {
+    "request_content_type": "text/plain",
+    "request_body_sha256": "495d8744d7ef1974871ab47f5371d1da41f4ae5db3e46e2abf2dbe56f1f55a33"
+  },
+  "exchanges": [
+    {
+      "fetched": 1798706540,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 2491,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"total":3,"timeTaken":1884,"parameters":{"type":"contains","include":"synonyms","fromRecord":0,"pageSize":1000,"codeList":["C102554","C152646","C905"],"terminology":["ncit"],"sparql":"SELECT DISTINCT ?code WHERE { ?c :P106 \"Pharmacologic Substance\" ; :NHC0 ?code ; :P90 ?s . BIND(REPLACE(LCASE(STR(?s)), \"[ -]\", \"\") AS ?k) VALUES ?k { \"lonsurf\" \"tipiracil\" \"trifluridine\" } }"},"concepts":[{"code":"C152646","name":"Tipiracil","terminology":"ncit","version":"26.11e","conceptStatus":"DEFAULT","leaf":true,"active":true,"synonyms":[{"name":"TIPIRACIL","termType":"PT","type":"FULL_SYN","typeCode":"P90","source":"FDA","code":"NGO10K751P","subSource":"UNII"},{"name":"Tipiracil","termType":"PT","type":"FULL_SYN","typeCode":"P90","source":"NCI"},{"name":"Tipiracil","type":"Preferred_Name","typeCode":"P108"}]},{"code":"C905","name":"Trifluridine","terminology":"ncit","version":"26.11e","conceptStatus":"DEFAULT","leaf":true,"active":true,"synonyms":[{"name":"Trifluridine","termType":"DN","type":"FULL_SYN","typeCode":"P90","source":"CTRP"},{"name":"TRIFLURIDINE","termType":"PT","type":"FULL_SYN","typeCode":"P90","source":"FDA","code":"RMW9V5RW38","subSource":"UNII"},{"name":"2'-Deoxy-5-trifluoromethyluridine","termType":"SN","type":"FULL_SYN","typeCode":"P90","source":"NCI"},{"name":"F3TdR","termType":"AB","type":"FULL_SYN","typeCode":"P90","source":"NCI"},{"name":"Triflorothymidine","termType":"SY","type":"FULL_SYN","typeCode":"P90","source":"NCI"},{"name":"Trifluridine","termType":"PT","type":"FULL_SYN","typeCode":"P90","source":"NCI"},{"name":"Trifluridine","type":"Display_Name","typeCode":"P107"},{"name":"Trifluridine","type":"Preferred_Name","typeCode":"P108"}]},{"code":"C102554","name":"Trifluridine and Tipiracil Hydrochloride","terminology":"ncit","version":"26.11e","conceptStatus":"DEFAULT","leaf":true,"active":true,"synonyms":[{"name":"Trifluridine and Tipiracil Hydrochloride","termType":"DN","type":"FULL_SYN","typeCode":"P90","source":"CTRP"},{"name":"Trifluridine and tipiracil","termType":"PT","type":"FULL_SYN","typeCode":"P90","source":"HemOnc","code":"516"},{"name":"FTD-TPI","termType":"AB","type":"FULL_SYN","typeCode":"P90","source":"NCI"},{"name":"Lonsurf","termType":"BR","type":"FULL_SYN","typeCode":"P90","source":"NCI"},{"name":"TAS 102","termType":"CN","type":"FULL_SYN","typeCode":"P90","source":"NCI"},{"name":"TAS-102","termType":"CN","type":"FULL_SYN","typeCode":"P90","source":"NCI"},{"name":"TAS102","termType":"CN","type":"FULL_SYN","typeCode":"P90","source":"NCI"},{"name":"Thymidine, Alpha,alpha,alpha-trifluoro-, Mixt. with 5-Chloro-6-((2-imino-1-pyrrolidinyl)methyl)-2,4(1H,3H)-pyrimidinedione Monohydrochloride","termType":"SN","type":"FULL_SYN","typeCode":"P90","source":"NCI"},{"name":"Tipiracil Hydrochloride Mixture with Trifluridine","termType":"SY","type":"FULL_SYN","typeCode":"P90","source":"NCI"},{"name":"Trifluridine and Tipiracil","termType":"SY","type":"FULL_SYN","typeCode":"P90","source":"NCI"},{"name":"Trifluridine and Tipiracil Hydrochloride","termType":"PT","type":"FULL_SYN","typeCode":"P90","source":"NCI"},{"name":"Trifluridine/Tipiracil","termType":"SY","type":"FULL_SYN","typeCode":"P90","source":"NCI"},{"name":"Trifluridine/Tipiracil Hydrochloride Combination Agent TAS-102","termType":"SY","type":"FULL_SYN","typeCode":"P90","source":"NCI"},{"name":"Trifluridine and Tipiracil Hydrochloride","type":"Display_Name","typeCode":"P107"},{"name":"Trifluridine and Tipiracil Hydrochloride","type":"Preferred_Name","typeCode":"P108"}]}]}
+      }
+    }
+  ]
+}

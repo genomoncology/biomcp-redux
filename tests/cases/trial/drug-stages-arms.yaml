@@ -1,0 +1,109 @@
+feature: trial-search
+story: The arm rule settles each trial named in ticket 1706 from its recorded ClinicalTrials.gov reply — background, comparator (with formulation suffix), experimental alone or added with others, sole active drug against placebo regardless of arm type, combination intervention name, unsettled OTHER arms, a drug that every arm gives and nothing else differs, and a drug with no trial.
+live_check: Recorded from live ClinicalTrials.gov and NCI Thesaurus replies on 2026-12-31.
+replay: trial/drug-stages-arms
+steps:
+  - run: [--format, json, search, trial, --id, NCT07777822, --exact-term, --drug-stages, pembrolizumab, zoldonrasib]
+    expect:
+      /status: complete
+      /result/drug_stages/items/0/name: pembrolizumab
+      /result/drug_stages/items/0/trials: 0
+      /result/drug_stages/items/0: {omits: [highest_phase, trial, url]}
+      /result/drug_stages/items/0/note: 'Matched only as background or comparator (background: 1); no trial tests this drug.'
+      /result/drug_stages/items/1/name: zoldonrasib
+      /result/drug_stages/items/1/highest_phase: Phase 3
+      /result/drug_stages/items/1/trial: NCT07777822
+      /result/drug_stages/items/1/url: 'https://clinicaltrials.gov/study/NCT07777822'
+      /result/drug_stages/items/1/registered_sponsor: 'Revolution Medicines, Inc.'
+      /result/drug_stages/items/1: {omits: [added_with]}
+      /result/drug_stages/items/1/trials: 1
+      /result/drug_stages/items/1/open_trials: 1
+  - run: [--format, json, search, trial, --id, NCT07601048, --exact-term, --drug-stages, fulzerasib, garsorasib, glecirasib, HRS-7058]
+    expect:
+      /status: complete
+      /result/drug_stages/items/0/name: fulzerasib
+      /result/drug_stages/items/0/trials: 0
+      /result/drug_stages/items/0: {omits: [highest_phase, trial]}
+      /result/drug_stages/items/0/note: 'Matched only as background or comparator (comparator: 1); no trial tests this drug.'
+      /result/drug_stages/items/1/name: garsorasib
+      /result/drug_stages/items/1/trials: 0
+      /result/drug_stages/items/1/note: 'Matched only as background or comparator (comparator: 1); no trial tests this drug.'
+      /result/drug_stages/items/2/name: glecirasib
+      /result/drug_stages/items/2/trials: 0
+      /result/drug_stages/items/2/note: 'Matched only as background or comparator (comparator: 1); no trial tests this drug.'
+      /result/drug_stages/items/3/name: HRS-7058
+      /result/drug_stages/items/3/highest_phase: Phase 3
+      /result/drug_stages/items/3/trial: NCT07601048
+      /result/drug_stages/items/3/trials: 1
+  - run: [--format, json, search, trial, --id, NCT06252649, --exact-term, --drug-stages, sotorasib]
+    expect:
+      /status: complete
+      /result/drug_stages/items/0/highest_phase: Phase 3
+      /result/drug_stages/items/0/trial: NCT06252649
+      /result/drug_stages/items/0/added_with:
+        equals: [Panitumumab]
+      /result/drug_stages/items/0/trials: 1
+  - run: [--format, json, search, trial, --id, NCT03353753, --exact-term, --drug-stages, ripretinib]
+    expect:
+      /status: complete
+      /result/drug_stages/items/0/highest_phase: Phase 3
+      /result/drug_stages/items/0/trial: NCT03353753
+      /result/drug_stages/items/0/status: COMPLETED
+      /result/drug_stages/items/0/trials: 1
+      /result/drug_stages/items/0/open_trials: 0
+  - run: [--format, json, search, trial, --id, NCT00075218, --drug-stages, sunitinib]
+    expect:
+      /status: complete
+      /result/drug_stages/items/0/highest_phase: Phase 3
+      /result/drug_stages/items/0/trial: NCT00075218
+      /result/drug_stages/items/0/registered_sponsor: Pfizer
+      /result/drug_stages/items/0/trials: 1
+  - run: [--format, json, search, trial, --id, NCT07145450, --exact-term, --drug-stages, ANOC-001]
+    expect:
+      /status: complete
+      /result/drug_stages/items/0/trials: 0
+      /result/drug_stages/items/0: {omits: [highest_phase, trial]}
+      /result/drug_stages/items/0/unsettled_higher_phase/trial: NCT07145450
+      /result/drug_stages/items/0/unsettled_higher_phase/phase: Phase 1/2
+      /result/drug_stages/items/0/unsettled_higher_phase/registered_sponsor: Anocca AB
+  - run: [--format, json, search, trial, --id, NCT07900789, --exact-term, --drug-stages, HRS-4642, gemcitabine]
+    expect:
+      /status: complete
+      /result/drug_stages/items/0/name: HRS-4642
+      /result/drug_stages/items/0/highest_phase: Phase 3
+      /result/drug_stages/items/0/trial: NCT07900789
+      /result/drug_stages/items/0/trials: 1
+      /result/drug_stages/items/1/name: gemcitabine
+      /result/drug_stages/items/1/trials: 0
+      /result/drug_stages/items/1/note: 'Matched only as background or comparator (background: 1); no trial tests this drug.'
+  - run: [--format, json, search, trial, --id, NCT03338816, --exact-term, --drug-stages, givosiran]
+    expect:
+      /status: complete
+      /result/drug_stages/items/0/highest_phase: Phase 3
+      /result/drug_stages/items/0/trial: NCT03338816
+      /result/drug_stages/items/0: {omits: [added_with, note]}
+  - run: [--format, json, search, trial, --id, NCT07429266, --exact-term, --drug-stages, sapablursen]
+    expect:
+      /status: complete
+      /result/drug_stages/items/0/highest_phase: Phase 3
+      /result/drug_stages/items/0/trial: NCT07429266
+      /result/drug_stages/items/0: {omits: [added_with, note]}
+  - run: [--format, json, search, trial, --id, NCT07160634, --exact-term, --drug-stages, SGT-003]
+    expect:
+      /status: complete
+      /result/drug_stages/items/0/highest_phase: Phase 3
+      /result/drug_stages/items/0/trial: NCT07160634
+  - run: [--format, json, search, trial, --id, NCT04092283, --exact-term, --drug-stages, durvalumab]
+    expect:
+      /status: complete
+      /result/drug_stages/items/0/trials: 0
+      /result/drug_stages/items/0/unsettled_higher_phase/trial: NCT04092283
+      /result/drug_stages/items/0/unsettled_higher_phase/phase: Phase 3
+  - run: [--format, json, search, trial, --exact-term, --drug-stages, ZZZNOTADRUG999]
+    expect:
+      /status: complete
+      /result/drug_stages/items/0/name: ZZZNOTADRUG999
+      /result/drug_stages/items/0/trials: 0
+      /result/drug_stages/items/0/open_trials: 0
+      /result/drug_stages/items/0: {omits: [highest_phase, trial]}
+      /result/drug_stages/items/0/note: 'ClinicalTrials.gov returned no trial for this drug.'

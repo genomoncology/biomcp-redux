@@ -1,0 +1,22 @@
+{
+  "method": "POST",
+  "source": "ncit",
+  "url": "https://api-evsrest.nci.nih.gov/api/v1/concept/ncit/search?include=synonyms&pageSize=1000",
+  "post": {
+    "request_content_type": "text/plain",
+    "request_body_sha256": "24393f6f785af23091ebe7e1f3ade6b0c33a626901dfaf74a1ae28b4456cc09d"
+  },
+  "exchanges": [
+    {
+      "fetched": 1798706508,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 2748,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"total":2,"timeTaken":2106,"parameters":{"type":"contains","include":"synonyms","fromRecord":0,"pageSize":1000,"codeList":["C128799","C152716"],"terminology":["ncit"],"sparql":"SELECT DISTINCT ?code WHERE { ?c :P106 \"Pharmacologic Substance\" ; :NHC0 ?code ; :P90 ?s . BIND(REPLACE(LCASE(STR(?s)), \"[ -]\", \"\") AS ?k) VALUES ?k { \"trastuzumabderuxtecan\" } }"},"concepts":[{"code":"C128799","name":"Trastuzumab Deruxtecan","terminology":"ncit","version":"26.11e","conceptStatus":"DEFAULT","leaf":true,"active":true,"synonyms":[{"name":"Trastuzumab Deruxtecan","termType":"DN","type":"FULL_SYN","typeCode":"P90","source":"CTRP"},{"name":"TRASTUZUMAB DERUXTECAN","termType":"PT","type":"FULL_SYN","typeCode":"P90","source":"FDA","code":"5384HK7574","subSource":"UNII"},{"name":"Trastuzumab deruxtecan","termType":"PT","type":"FULL_SYN","typeCode":"P90","source":"HemOnc","code":"3590"},{"name":"DS-8201","termType":"CN","type":"FULL_SYN","typeCode":"P90","source":"NCI"},{"name":"DS-8201a","termType":"CN","type":"FULL_SYN","typeCode":"P90","source":"NCI"},{"name":"Enhertu","termType":"BR","type":"FULL_SYN","typeCode":"P90","source":"NCI"},{"name":"Fam-trastuzumab Deruxtecan-nxki","termType":"SY","type":"FULL_SYN","typeCode":"P90","source":"NCI"},{"name":"T-DXd","termType":"SY","type":"FULL_SYN","typeCode":"P90","source":"NCI"},{"name":"Trastuzumab Deruxtecan","termType":"PT","type":"FULL_SYN","typeCode":"P90","source":"NCI"},{"name":"WHO 10516","termType":"SY","type":"FULL_SYN","typeCode":"P90","source":"NCI"},{"name":"Trastuzumab Deruxtecan","type":"Display_Name","typeCode":"P107"},{"name":"Trastuzumab Deruxtecan","type":"Preferred_Name","typeCode":"P108"}]},{"code":"C152716","name":"Trastuzumab Deruxtecan","terminology":"ncit","version":"26.11e","conceptStatus":"Retired_Concept","leaf":true,"active":false,"synonyms":[{"name":"Trastuzumab Deruxtecan","termType":"PT","type":"FULL_SYN","typeCode":"P90","source":"NCI"},{"name":"Trastuzumab Deruxtecan","type":"Preferred_Name","typeCode":"P108"}]}]}
+      }
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "method": "GET",
+  "source": "ctgov",
+  "url": "https://clinicaltrials.gov/api/v2/studies?countTotal=true&fields=NCTId%2CBriefTitle%2COfficialTitle%2COverallStatus%2CPhase%2CCondition%2CLeadSponsorName%2CInterventionType%2CInterventionName%2CInterventionOtherName%2CInterventionArmGroupLabel%2CArmGroupLabel%2CArmGroupType%2CArmGroupInterventionName&filter.advanced=AREA%5BNCTId%5DNCT05073133&pageSize=1000&query.intr=%22Zolgensma%22",
+  "exchanges": [
+    {
+      "fetched": 1798706557,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 129,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"totalCount":1,"studies":[
+{"protocolSection":{"identificationModule":{"nctId":"NCT05073133","briefTitle":"Safety and Efficacy of Intravenous OAV101 (AVXS-101) in Pediatric Patients With Spinal Muscular Atrophy (SMA) (OFELIA)","officialTitle":"A Phase IV Open-label, Single-arm, Single-dose, Multicenter Study to Evaluate the saFEty, toLerability and effIcacy of Gene Replacement Therapy With intravenousOAV101(AVXS101) in Pediatric Patients From Latin America With Spinal Muscular Atrophy (SMA) - OFELIA"},"statusModule":{"overallStatus":"COMPLETED"},"sponsorCollaboratorsModule":{"leadSponsor":{"name":"Novartis Pharmaceuticals"}},"conditionsModule":{"conditions":["Muscular Atrophy, Spinal"]},"designModule":{"phases":["PHASE4"]},"armsInterventionsModule":{"armGroups":[{"label":"OAV101","type":"EXPERIMENTAL","interventionNames":["Genetic: OAV101"]}],"interventions":[{"type":"GENETIC","name":"OAV101","armGroupLabels":["OAV101"],"otherNames":["AVXS-101, Zolgensma"]}]}}}
+]}
+      }
+    }
+  ]
+}

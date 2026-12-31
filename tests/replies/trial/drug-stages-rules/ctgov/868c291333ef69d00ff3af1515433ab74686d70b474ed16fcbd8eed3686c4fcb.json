@@ -1,0 +1,20 @@
+{
+  "method": "GET",
+  "source": "ctgov",
+  "url": "https://clinicaltrials.gov/api/v2/studies?countTotal=true&fields=NCTId%2CBriefTitle%2COfficialTitle%2COverallStatus%2CPhase%2CCondition%2CLeadSponsorName%2CInterventionType%2CInterventionName%2CInterventionOtherName%2CInterventionArmGroupLabel%2CArmGroupLabel%2CArmGroupType%2CArmGroupInterventionName&filter.advanced=AREA%5BNCTId%5DNCT04602468&pageSize=1000&query.intr=%22Trikafta%22%20OR%20%22elexacaftor%2Ftezacaftor%2Fivacaftor%22%20OR%20%28%22elexacaftor%22%20AND%20%22tezacaftor%22%20AND%20%22ivacaftor%22%29%20OR%20%22elexacaftor%22",
+  "exchanges": [
+    {
+      "fetched": 1798706556,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 134,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"totalCount":1,"studies":[
+{"protocolSection":{"identificationModule":{"nctId":"NCT04602468","briefTitle":"Real World Clinical Outcomes With Novel Modulator Therapy Combinations in People With CF (RECOVER)","officialTitle":"Real World Clinical Outcomes With Novel Modulator Therapy Combinations in People With CF (RECOVER)"},"statusModule":{"overallStatus":"ACTIVE_NOT_RECRUITING"},"sponsorCollaboratorsModule":{"leadSponsor":{"name":"Royal College of Surgeons, Ireland"}},"conditionsModule":{"conditions":["Cystic Fibrosis","Cystic Fibrosis Liver Disease","Cystic Fibrosis in Children","Adherence, Medication","Cystic Fibrosis Gastrointestinal Disease"]},"designModule":{"phases":["PHASE4"]},"armsInterventionsModule":{"armGroups":[{"label":"Standard group","type":"OTHER","interventionNames":["Drug: Elexacaftor/Tezacaftor/Ivacaftor"]},{"label":"Advanced group","type":"OTHER","interventionNames":["Drug: Elexacaftor/Tezacaftor/Ivacaftor"]}],"interventions":[{"type":"DRUG","name":"Elexacaftor/Tezacaftor/Ivacaftor","armGroupLabels":["Advanced group","Standard group"]}]}}}
+]}
+      }
+    }
+  ]
+}

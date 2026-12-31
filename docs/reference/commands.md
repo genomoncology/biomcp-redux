@@ -1973,6 +1973,10 @@ Options:
           [default: false]
           [possible values: true, false]
 
+      --drug-stages <drug_stages>...
+          Trial stage for 1–20 drugs.
+          ClinicalTrials.gov only: highest tested phase, trial, sponsor and counts per drug; separate aliases with |. Example: --drug-stages 'sotorasib | AMG 510'.
+
       --drugs[=<drugs>]
           Drugs of the matched trials, each once, instead of the trials.
           ClinicalTrials.gov only: read over every page; drugs tied to the target by trial words or name first, then by trial count. Put the target in intervention, sent as typed. --next-page pages; no --limit.
@@ -2129,6 +2133,8 @@ Exact ClinicalTrials.gov country label; repeat for OR. Trials must list a site i
 ClinicalTrials.gov only: search registry eligibility text with other variant spellings; no eligibility judgment. Value form: string; example: --criteria 'exact criteria'.
 - `--distance`: Radius.
 ClinicalTrials.gov only: supply units (mi or km). Value form: string; example: --distance 50mi.
+- `--drug-stages`: Trial stage for 1–20 drugs.
+ClinicalTrials.gov only: highest tested phase, trial, sponsor and counts per drug; separate aliases with |. Value form: repeatable values (repeat the flag); example: --drug-stages 'sotorasib | AMG 510'.
 - `--drugs`: Drugs of the matched trials, each once, instead of the trials.
 ClinicalTrials.gov only: read over every page; drugs tied to the target by trial words or name first, then by trial count. Put the target in intervention, sent as typed. --next-page pages; no --limit. Value form: boolean; example: --drugs.
 - `--exact-condition`: Exact condition.

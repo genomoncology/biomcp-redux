@@ -1,0 +1,20 @@
+{
+  "method": "GET",
+  "source": "ctgov",
+  "url": "https://clinicaltrials.gov/api/v2/studies?countTotal=true&fields=NCTId%2CBriefTitle%2COfficialTitle%2COverallStatus%2CPhase%2CCondition%2CLeadSponsorName%2CInterventionType%2CInterventionName%2CInterventionOtherName%2CInterventionArmGroupLabel%2CArmGroupLabel%2CArmGroupType%2CArmGroupInterventionName&filter.advanced=AREA%5BNCTId%5DNCT05274269&pageSize=1000&query.intr=%22Trikafta%22%20OR%20%22elexacaftor%2Ftezacaftor%2Fivacaftor%22%20OR%20%28%22elexacaftor%22%20AND%20%22tezacaftor%22%20AND%20%22ivacaftor%22%29%20OR%20%22elexacaftor%22",
+  "exchanges": [
+    {
+      "fetched": 1798706550,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 156,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"totalCount":1,"studies":[
+{"protocolSection":{"identificationModule":{"nctId":"NCT05274269","briefTitle":"Evaluation of Efficacy and Safety of Elexacaftor/Tezacaftor/Ivacaftor (ELX/TEZ/IVA) in Cystic Fibrosis Subjects Without an F508del Mutation","officialTitle":"A Phase 3 Double-blind, Randomized, Placebo-controlled Study Evaluating the Efficacy and Safety of ELX/TEZ/IVA in Cystic Fibrosis Subjects 6 Years of Age and Older With a Non-F508del ELX/TEZ/IVA-responsive CFTR Mutation"},"statusModule":{"overallStatus":"COMPLETED"},"sponsorCollaboratorsModule":{"leadSponsor":{"name":"Vertex Pharmaceuticals Incorporated"}},"conditionsModule":{"conditions":["Cystic Fibrosis"]},"designModule":{"phases":["PHASE3"]},"armsInterventionsModule":{"armGroups":[{"label":"Placebo","type":"PLACEBO_COMPARATOR","interventionNames":["Other: Placebo (matched to ELX/TEZ/IVA)","Other: Placebo (matched to IVA)"]},{"label":"ELX/TEZ/IVA","type":"EXPERIMENTAL","interventionNames":["Drug: ELX/TEZ/IVA","Drug: IVA"]}],"interventions":[{"type":"DRUG","name":"ELX/TEZ/IVA","armGroupLabels":["ELX/TEZ/IVA"],"otherNames":["VX-445/VX-661/VX-770","elexacaftor/tezacaftor/ivacaftor"]},{"type":"DRUG","name":"IVA","armGroupLabels":["ELX/TEZ/IVA"],"otherNames":["VX-770","ivacaftor"]},{"type":"OTHER","name":"Placebo (matched to ELX/TEZ/IVA)","armGroupLabels":["Placebo"]},{"type":"OTHER","name":"Placebo (matched to IVA)","armGroupLabels":["Placebo"]}]}}}
+]}
+      }
+    }
+  ]
+}

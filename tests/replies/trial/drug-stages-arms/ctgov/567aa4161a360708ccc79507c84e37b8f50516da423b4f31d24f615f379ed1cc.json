@@ -1,0 +1,20 @@
+{
+  "method": "GET",
+  "source": "ctgov",
+  "url": "https://clinicaltrials.gov/api/v2/studies?countTotal=true&fields=NCTId%2CBriefTitle%2COfficialTitle%2COverallStatus%2CPhase%2CCondition%2CLeadSponsorName%2CInterventionType%2CInterventionName%2CInterventionOtherName%2CInterventionArmGroupLabel%2CArmGroupLabel%2CArmGroupType%2CArmGroupInterventionName&filter.advanced=AREA%5BNCTId%5DNCT07900789&pageSize=1000&query.intr=%22HRS-4642%22%20OR%20%22gemcitabine%22",
+  "exchanges": [
+    {
+      "fetched": 1798706667,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 129,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"totalCount":1,"studies":[
+{"protocolSection":{"identificationModule":{"nctId":"NCT07900789","briefTitle":"HRS-4642 Combined With Antitumor Agents for the Treatment of Perioperative Pancreatic Cancer","officialTitle":"A Randomized, Controlled, Open-Label, Multicenter Phase III Clinical Study of HRS-4642 in Combination With Other Antitumor Agents Versus Standard Therapy in the Perioperative Treatment of Pancreatic Cancer"},"statusModule":{"overallStatus":"RECRUITING"},"sponsorCollaboratorsModule":{"leadSponsor":{"name":"Shanghai Hengrui Pharmaceutical Co., Ltd."}},"conditionsModule":{"conditions":["Systemic Treatment-naïve Pancreatic Cancer"]},"designModule":{"phases":["PHASE3"]},"armsInterventionsModule":{"armGroups":[{"label":"Experimental group 1: HRS -4642 + SHR-1316+ Gemcitabine Hydrochloride for Injection+Paclitaxel for I","type":"EXPERIMENTAL","interventionNames":["Drug: HRS -4642 + SHR-1316+ Gemcitabine Hydrochloride for Injection+Paclitaxel for Injection"]},{"label":"Experimental group 2: HRS -4642+ Gemcitabine Hydrochloride for Injection+Paclitaxel for Injection","type":"EXPERIMENTAL","interventionNames":["Drug: HRS -4642 + Gemcitabine Hydrochloride for Injection+Paclitaxel for Injection"]},{"label":"Comparator group: Gemcitabine Hydrochloride for Injection+Paclitaxel for Injection","type":"ACTIVE_COMPARATOR","interventionNames":["Drug: Gemcitabine Hydrochloride for Injection+Paclitaxel for Injection"]}],"interventions":[{"type":"DRUG","name":"HRS -4642 + SHR-1316+ Gemcitabine Hydrochloride for Injection+Paclitaxel for Injection","armGroupLabels":["Experimental group 1: HRS -4642 + SHR-1316+ Gemcitabine Hydrochloride for Injection+Paclitaxel for I"]},{"type":"DRUG","name":"HRS -4642 + Gemcitabine Hydrochloride for Injection+Paclitaxel for Injection","armGroupLabels":["Experimental group 2: HRS -4642+ Gemcitabine Hydrochloride for Injection+Paclitaxel for Injection"]},{"type":"DRUG","name":"Gemcitabine Hydrochloride for Injection+Paclitaxel for Injection","armGroupLabels":["Comparator group: Gemcitabine Hydrochloride for Injection+Paclitaxel for Injection"]}]}}}
+]}
+      }
+    }
+  ]
+}

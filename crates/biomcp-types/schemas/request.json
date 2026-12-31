@@ -5784,6 +5784,14 @@
           "$ref": "#/$defs/Text",
           "description": "Radius.\nClinicalTrials.gov only: supply units (mi or km)."
         },
+        "drug_stages": {
+          "description": "Trial stage for 1–20 drugs.\nClinicalTrials.gov only: highest tested phase, trial, sponsor and counts per drug; separate aliases with |. Example: --drug-stages 'sotorasib | AMG 510'.",
+          "items": {
+            "$ref": "#/$defs/Text"
+          },
+          "maxItems": 20,
+          "type": "array"
+        },
         "drugs": {
           "description": "Drugs of the matched trials, each once, instead of the trials.\nClinicalTrials.gov only: read over every page; drugs tied to the target by trial words or name first, then by trial count. Put the target in intervention, sent as typed. --next-page pages; no --limit.",
           "type": "boolean"

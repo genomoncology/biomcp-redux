@@ -6,7 +6,7 @@ use biomcp_types::NcitDrug;
 const OTHER_NAMES: usize = 5;
 /// Preferred names, code names and brands. A synonym is mostly a description, such as "RAS
 /// Inhibitor RMC-6236", and an abbreviation has other meanings.
-const SHOWN: [&str; 4] = ["PT", "CN", "BR", "FB"];
+pub(super) const SHOWN: [&str; 4] = ["PT", "CN", "BR", "FB"];
 
 impl Concept {
     /// The drug's names by NCI, its preferred name first.
@@ -16,7 +16,7 @@ impl Concept {
         spelled(names)
     }
 
-    fn named(&self, kinds: &[&str]) -> impl IntoIterator<Item = &str> {
+    pub(super) fn named(&self, kinds: &[&str]) -> impl IntoIterator<Item = &str> {
         self.own_names()
             .filter(|name| {
                 let kind = name.term_type.as_deref();
@@ -54,7 +54,7 @@ impl Concept {
 
 /// Each name once. Of its spellings the one without a space wins: the trial registry finds
 /// "MK-1084" and "MK1084" by either, but neither by "MK 1084".
-fn spelled<'a>(names: impl IntoIterator<Item = &'a str>) -> Vec<&'a str> {
+pub(super) fn spelled<'a>(names: impl IntoIterator<Item = &'a str>) -> Vec<&'a str> {
     let mut kept: Vec<&str> = Vec::new();
     for name in names {
         match kept

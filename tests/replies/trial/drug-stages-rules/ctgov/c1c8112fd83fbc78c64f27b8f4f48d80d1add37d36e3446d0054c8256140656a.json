@@ -1,0 +1,20 @@
+{
+  "method": "GET",
+  "source": "ctgov",
+  "url": "https://clinicaltrials.gov/api/v2/studies?countTotal=true&fields=NCTId%2CBriefTitle%2COfficialTitle%2COverallStatus%2CPhase%2CCondition%2CLeadSponsorName%2CInterventionType%2CInterventionName%2CInterventionOtherName%2CInterventionArmGroupLabel%2CArmGroupLabel%2CArmGroupType%2CArmGroupInterventionName&filter.advanced=AREA%5BNCTId%5DNCT00128778&pageSize=1000&query.intr=%22doxorubicin%22%20OR%20%22Doxorubicin%20Hydrochloride%22%20OR%20%22FI-106%22%20OR%20%22Adriamycin%22%20OR%20%22Rubex%22%20OR%20%22Adriacin%22%20OR%20%22Adriblastina%22%20OR%20%22Adriblastine%22%20OR%20%22Adrimedac%22%20OR%20%22DOXO-CELL%22%20OR%20%22Doxolem%22%20OR%20%22Doxorubin%22%20OR%20%22Farmiblastina%22%20OR%20%22Adriablastin%22%20OR%20%22Hydroxydaunomycin%22%20OR%20%22Hydroxyldaunorubicin%22%20OR%20%22Adriamycin%20Hydrochloride%22%20OR%20%22Adriamycine%22%20OR%20%22Chloridrato%20de%20Doxorrubicina%22%20OR%20%22Doxorubicin%20HCl%22%20OR%20%22doxorubicin%20liposomal%22%20OR%20%22Pegylated%20Liposomal%20Doxorubicin%20Hydrochloride%22%20OR%20%22ATI-0918%22%20OR%20%22TLC%20D-99%22%20OR%20%22DOX-SL%22%20OR%20%22Doxil%22%20OR%20%22Evacet%22%20OR%20%22LipoDox%22%20OR%20%22Lipodox%2050%22%20OR%20%22Caelyx%22%20OR%20%22Doxilen%22%20OR%20%22Duomeisu%22%20OR%20%22Doxorubicin%20HCl%20Liposomal%22%20OR%20%22Doxorubicin%20HCl%20Liposome%22%20OR%20%22Doxorubicin%20Hydrochloride%20Liposome%22%20OR%20%22Liposomal%20Adriamycin%22%20OR%20%22Liposomal%20Doxorubicin%20Hydrochloride%22%20OR%20%22Liposomal-Encapsulated%20Doxorubicin%22%20OR%20%22Pegylated%20Doxorubicin%20HCl%20Liposome%22%20OR%20%22Pegylated%20Liposomal%20Doxorubicin%22%20OR%20%22S-Liposomal%20Doxorubicin%22%20OR%20%22Stealth%20Liposomal%20Doxorubicin%22",
+  "exchanges": [
+    {
+      "fetched": 1798706598,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 196,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"totalCount":1,"studies":[
+{"protocolSection":{"identificationModule":{"nctId":"NCT00128778","briefTitle":"Maintenance Treatment With Liposomal Doxorubicin (Caelyx) in Metastatic Breast Cancer Patients","officialTitle":"Phase IV.III Clinical Trial to Evaluate Maintenance Treatment With Caelyx vs. Observation After Administration of Induction Chemotherapy in Metastatic Breast Cancer Patients"},"statusModule":{"overallStatus":"COMPLETED"},"sponsorCollaboratorsModule":{"leadSponsor":{"name":"Spanish Breast Cancer Research Group"}},"conditionsModule":{"conditions":["Breast Neoplasms"]},"designModule":{"phases":["PHASE4"]},"armsInterventionsModule":{"armGroups":[{"label":"Arm A: PLD","type":"EXPERIMENTAL","interventionNames":["Drug: Pegylated liposomal doxorubicin"]},{"label":"Arm B: Observation","type":"NO_INTERVENTION"}],"interventions":[{"type":"DRUG","name":"Pegylated liposomal doxorubicin","armGroupLabels":["Arm A: PLD"],"otherNames":["Caelyx"]}]}}}
+]}
+      }
+    }
+  ]
+}

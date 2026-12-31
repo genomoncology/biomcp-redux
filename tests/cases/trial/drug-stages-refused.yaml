@@ -1,0 +1,85 @@
+feature: trial-search
+story: --drug-stages reads ClinicalTrials.gov across every page and cuts its own pages, so conflicting sources, views, intervention filters, page sizes, offsets or more than 20 drugs are refused with a runnable corrected call.
+live_check: local-only refusals
+steps:
+  - run: [--format, json, search, trial, --drug-stages, sotorasib, --source, nci]
+    offline: true
+    exit: 2
+    expect:
+      /error/option: --source
+      /next/0/args:
+        equals: [search, trial, --drug-stages, sotorasib]
+  - run: [--format, json, search, trial, --drug-stages, sotorasib, --limit, '10']
+    offline: true
+    exit: 2
+    expect:
+      /error/option: --limit
+      /next/0/args:
+        equals: [search, trial, --drug-stages, sotorasib]
+  - run: [--format, json, search, trial, --drug-stages, sotorasib, --offset, '5']
+    offline: true
+    exit: 2
+    expect:
+      /error/option: --offset
+      /next/0/args:
+        equals: [search, trial, --drug-stages, sotorasib]
+  - run: [--format, json, search, trial, --drug-stages, sotorasib, --drugs]
+    offline: true
+    exit: 2
+    expect:
+      /error/option: --drugs
+      /next/0/args:
+        equals: [search, trial, --drug-stages, sotorasib]
+  - run: [--format, json, search, trial, --drug-stages, sotorasib, --site-count]
+    offline: true
+    exit: 2
+    expect:
+      /error/option: --site-count
+      /next/0/args:
+        equals: [search, trial, --drug-stages, sotorasib]
+  - run: [--format, json, search, trial, --drug-stages, sotorasib, --count-only]
+    offline: true
+    exit: 2
+    expect:
+      /error/option: --count-only
+      /next/0/args:
+        equals: [search, trial, --drug-stages, sotorasib]
+  - run: [--format, json, search, trial, --drug-stages, sotorasib, --intervention, KRAS]
+    offline: true
+    exit: 2
+    expect:
+      /error/option: --intervention
+      /next/0/args:
+        equals: [search, trial, --drug-stages, sotorasib]
+  - run:
+      - --format
+      - json
+      - search
+      - trial
+      - --drug-stages
+      - D1
+      - D2
+      - D3
+      - D4
+      - D5
+      - D6
+      - D7
+      - D8
+      - D9
+      - D10
+      - D11
+      - D12
+      - D13
+      - D14
+      - D15
+      - D16
+      - D17
+      - D18
+      - D19
+      - D20
+      - D21
+    offline: true
+    exit: 2
+    expect:
+      /error/option: --drug-stages
+      /next/0/args: {count: 23}

@@ -15,6 +15,18 @@ const NOT_WITH_DRUGS: &[&str] = &[
     "limit",
 ];
 
+/// What drug stages don't take beside the search's filters.
+const NOT_WITH_DRUG_STAGES: &[&str] = &[
+    "source",
+    "drugs",
+    "count_only",
+    "site_count",
+    "arms_for",
+    "intervention",
+    "offset",
+    "limit",
+];
+
 /// What the drugs of a target don't take beside it.
 const NOT_WITH_TARGET: &[&str] = &["source", "query", "exact_term", "offset", "limit"];
 
@@ -22,12 +34,16 @@ const NOT_WITH_TARGET: &[&str] = &["source", "query", "exact_term", "offset", "l
 /// the request itself.
 pub(super) fn drug_page_size(entity: &str, value: &Value) -> Option<QueryInvalid> {
     let fields = value.as_object()?;
+    if !present(fields, "limit") {
+        return None;
+    }
     let list = match entity {
-        "trial" => "drugs",
-        "drug" => "target",
+        "trial" if present(fields, "drug_stages") => "drug_stages",
+        "trial" if present(fields, "drugs") => "drugs",
+        "drug" if present(fields, "target") => "target",
         _ => return None,
     };
-    (present(fields, list) && present(fields, "limit")).then(|| QueryInvalid::new(&["limit", list]))
+    Some(QueryInvalid::new(&["limit", list]))
 }
 
 pub(super) fn invalid(
@@ -98,6 +114,24 @@ fn next(
         {
             fields.insert("source".into(), json!(VariantSearchSource::Clinvar));
             ErrorMessage::VariantReviewStatusSource
+        }
+        // Drug stages keep every filter; conflicting views, intervention, source and paging go,
+        // and lists longer than 20 truncate to the first 20 so the next call runs immediately.
+        ("search", "trial")
+            if (cause.arguments().last()).is_some_and(|name| name.as_ref() == "drug_stages") =>
+        {
+            if exact(cause, &["drug_stages"]) {
+                let items = fields.get_mut("drug_stages")?.as_array_mut()?;
+                if items.len() <= biomcp_types::TrialSearch::MAX_DRUG_STAGES {
+                    return None;
+                }
+                items.truncate(biomcp_types::TrialSearch::MAX_DRUG_STAGES);
+                remove(&mut fields, NOT_WITH_DRUG_STAGES);
+                ErrorMessage::ArgumentRefused
+            } else {
+                remove(&mut fields, NOT_WITH_DRUG_STAGES);
+                ErrorMessage::ArgumentCombination
+            }
         }
         // The drug list keeps every filter; every other view, source and page size goes at once.
         ("search", "trial")

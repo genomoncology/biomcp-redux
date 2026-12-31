@@ -37,6 +37,7 @@ impl TrialSearch {
         probe.0.count_only = false;
         probe.0.site_count = false;
         probe.0.drugs = false;
+        probe.0.drug_stages = Box::default();
         probe.0.limit = CASE_PROBE_ROWS;
         Self::try_from(*probe.0).ok()
     }

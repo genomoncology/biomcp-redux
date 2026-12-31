@@ -94,9 +94,7 @@ impl Matched {
             .is_some_and(|label| self.labels.contains(label))
             || arm.intervention_names.iter().any(|name| {
                 // The registry prefixes an arm's intervention names with their intervention type.
-                let bare = name
-                    .split_once(": ")
-                    .map_or(name.as_ref(), |(_, bare)| bare);
+                let bare = super::super::drugs::arm::strip_type_prefix(name);
                 biomcp_types::DrugNameMatch::same_identity(name, term.as_str())
                     || biomcp_types::DrugNameMatch::same_identity(bare, term.as_str())
                     || self.names.iter().any(|matched| {

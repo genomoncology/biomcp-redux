@@ -1,0 +1,22 @@
+{
+  "method": "POST",
+  "source": "ncit",
+  "url": "https://api-evsrest.nci.nih.gov/api/v1/concept/ncit/search?include=synonyms&pageSize=1000",
+  "post": {
+    "request_content_type": "text/plain",
+    "request_body_sha256": "4a17bd70f1bab754ae16537283c7f587edd9870651d98e0a3de29392ca2b187e"
+  },
+  "exchanges": [
+    {
+      "fetched": 1798706493,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 2775,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"total":1,"timeTaken":2160,"parameters":{"type":"contains","include":"synonyms","fromRecord":0,"pageSize":1000,"codeList":["C180652"],"terminology":["ncit"],"sparql":"SELECT DISTINCT ?code WHERE { ?c :P106 \"Pharmacologic Substance\" ; :NHC0 ?code ; :P90 ?s . BIND(REPLACE(LCASE(STR(?s)), \"[ -]\", \"\") AS ?k) VALUES ?k { \"olezarsen\" } }"},"concepts":[{"code":"C180652","name":"Olezarsen","terminology":"ncit","version":"26.11e","conceptStatus":"DEFAULT","leaf":true,"active":true,"synonyms":[{"name":"OLEZARSEN","termType":"PT","type":"FULL_SYN","typeCode":"P90","source":"FDA","code":"S3RS2SA30L","subSource":"UNII"},{"name":"Olezarsen","termType":"PT","type":"FULL_SYN","typeCode":"P90","source":"NCI"},{"name":"Olezarsen","type":"Preferred_Name","typeCode":"P108"}]}]}
+      }
+    }
+  ]
+}

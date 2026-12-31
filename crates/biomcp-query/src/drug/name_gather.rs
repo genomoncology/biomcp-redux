@@ -142,38 +142,15 @@ fn molecule_names<'a>(
     more
 }
 
-/// The one salt and ester word list (1420), which Drugs@FDA and label generic-name matching
-/// also read.
-const SALT_WORDS: &[&str] = &biomcp_types::DrugNameMatch::SALT_OR_ESTER_WORDS;
-
-/// Ions a mineral salt is named for, as potassium in potassium chloride. Left alone after its
-/// salt word is stripped, such a word names every salt of that ion, not one molecule.
-pub(super) const MINERAL_WORDS: &[&str] = &[
-    "aluminum", "ammonium", "barium", "copper", "cupric", "ferric", "ferrous", "iron", "lithium",
-    "silver", "zinc",
-];
+/// Ions a mineral salt is named for, shared from `biomcp-types`.
+#[cfg(test)]
+pub(super) const MINERAL_WORDS: &[&str] = &biomcp_types::DrugNameMatch::MINERAL_WORDS;
 
 /// A salt form's molecule name, as imatinib for IMATINIB MESYLATE; `None` for a name with no
 /// salt word after its molecule, or a mineral salt such as potassium chloride, whose base
 /// potassium would also search potassium nitrate and every other potassium product.
 pub(crate) fn salt_base(name: &str) -> Option<&str> {
-    let mut base = name.trim();
-    let mut stripped = false;
-    while let Some((head, last)) = base.rsplit_once(' ') {
-        if !SALT_WORDS
-            .iter()
-            .any(|salt| salt.eq_ignore_ascii_case(last))
-        {
-            break;
-        }
-        base = head.trim_end();
-        stripped = true;
-    }
-    let mineral = SALT_WORDS
-        .iter()
-        .chain(MINERAL_WORDS)
-        .any(|word| word.eq_ignore_ascii_case(base));
-    (stripped && !base.is_empty() && !mineral).then_some(base)
+    biomcp_types::DrugNameMatch::salt_base(name)
 }
 
 /// Whether a lookup's caller reads a salt form's molecule itself. Label, Drugs@FDA, recall,

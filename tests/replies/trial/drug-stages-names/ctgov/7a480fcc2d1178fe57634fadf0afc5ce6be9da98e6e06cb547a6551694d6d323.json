@@ -1,0 +1,20 @@
+{
+  "method": "GET",
+  "source": "ctgov",
+  "url": "https://clinicaltrials.gov/api/v2/studies?countTotal=true&fields=NCTId%2CBriefTitle%2COfficialTitle%2COverallStatus%2CPhase%2CCondition%2CLeadSponsorName%2CInterventionType%2CInterventionName%2CInterventionOtherName%2CInterventionArmGroupLabel%2CArmGroupLabel%2CArmGroupType%2CArmGroupInterventionName&filter.advanced=AREA%5BNCTId%5DNCT01772472&pageSize=1000&query.intr=%22trastuzumab%20emtansine%22%20OR%20%22PRO-132365%22%20OR%20%22RO5304020%22%20OR%20%22Kadcyla%22%20OR%20%22Ado%20Trastuzumab%20Emtansine%22%20OR%20%22TDM1%22%20OR%20%22Trastuzumab-DM1%22%20OR%20%22Trastuzumab-MCC-DM1%22%20OR%20%22ado-trastuzumab%22%20OR%20%22trastuzumab%22%20OR%20%22ABP%20980%22%20OR%20%22ALT02%22%20OR%20%22CT-P06%22%20OR%20%22CT-P6%22%20OR%20%22HLX-02%22%20OR%20%22PF-05280014%22%20OR%20%22QL-1701%22%20OR%20%22RO0452317%22%20OR%20%22SB3%22%20OR%20%22Herceptin%22%20OR%20%22Hercessi%22%20OR%20%22Herzuma%22%20OR%20%22Kanjinti%22%20OR%20%22Ogivri%22%20OR%20%22Ontruzant%22%20OR%20%22Trazimera%22%20OR%20%22Biceltis%22%20OR%20%22CANMab%22%20OR%20%22Herclon%22%20OR%20%22Hertraz%22%20OR%20%22Herwenda%22%20OR%20%22Tuznue%22%20OR%20%22Zercepac%22%20OR%20%22Herceptin%20Biosimilar%20PF-05280014%22%20OR%20%22Herceptin%20Trastuzumab%20Biosimilar%20PF-05280014%22%20OR%20%22Trastuzumab%20Biosimilar%20ABP%20980%22%20OR%20%22Trastuzumab%20Biosimilar%20ALT02%22%20OR%20%22Trastuzumab%20Biosimilar%20CT-P6%22%20OR%20%22trastuzumab%20biosimilar%20EG12014%22%20OR%20%22Trastuzumab%20Biosimilar%20HLX02%22%20OR%20%22Trastuzumab%20Biosimilar%20PF-05280014%22%20OR%20%22Trastuzumab%20Biosimilar%20QL1701%22%20OR%20%22Trastuzumab%20Biosimilar%20SB3%22%20OR%20%22Trastuzumab%20Biosimilar%20SIBP-01%22%20OR%20%22Trastuzumab-anns%22%20OR%20%22Trastuzumab-dkst%22%20OR%20%22Trastuzumab-dttb%22%20OR%20%22Trastuzumab-pkrb%22%20OR%20%22Trastuzumab-qyyp%22%20OR%20%22Trastuzumab-strf%22",
+  "exchanges": [
+    {
+      "fetched": 1798706489,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 149,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"totalCount":1,"studies":[
+{"protocolSection":{"identificationModule":{"nctId":"NCT01772472","briefTitle":"A Study of Trastuzumab Emtansine Versus Trastuzumab as Adjuvant Therapy in Patients With HER2-Positive Breast Cancer Who Have Residual Tumor in the Breast or Axillary Lymph Nodes Following Preoperative Therapy (KATHERINE)","officialTitle":"A Randomized, Multicenter, Open-Label Phase III Study to Evaluate the Efficacy and Safety of Trastuzumab Emtansine Versus Trastuzumab as Adjuvant Therapy for Patients With HER2-Positive Primary Breast Cancer Who Have Residual Tumor Present Pathologically in the Breast or Axillary Lymph Nodes Following Preoperative Therapy"},"statusModule":{"overallStatus":"COMPLETED"},"sponsorCollaboratorsModule":{"leadSponsor":{"name":"Hoffmann-La Roche"}},"conditionsModule":{"conditions":["Breast Cancer"]},"designModule":{"phases":["PHASE3"]},"armsInterventionsModule":{"armGroups":[{"label":"Trastuzumab","type":"ACTIVE_COMPARATOR","interventionNames":["Drug: trastuzumab"]},{"label":"Trastuzumab emtansine","type":"EXPERIMENTAL","interventionNames":["Drug: trastuzumab emtansine"]}],"interventions":[{"type":"DRUG","name":"trastuzumab","armGroupLabels":["Trastuzumab"]},{"type":"DRUG","name":"trastuzumab emtansine","armGroupLabels":["Trastuzumab emtansine"]}]}}}
+]}
+      }
+    }
+  ]
+}

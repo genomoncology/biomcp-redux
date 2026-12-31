@@ -31,6 +31,7 @@ pub(super) fn expand<'a>(
     };
     if query.exact_term()
         || query.drugs()
+        || !query.drug_stages().is_empty()
         || query.next_page().is_some()
         || cx.fetch.disabled(query.source().source())
     {

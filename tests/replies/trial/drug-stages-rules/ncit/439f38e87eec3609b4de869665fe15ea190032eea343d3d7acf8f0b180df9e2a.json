@@ -1,0 +1,22 @@
+{
+  "method": "POST",
+  "source": "ncit",
+  "url": "https://api-evsrest.nci.nih.gov/api/v1/concept/ncit/search?include=synonyms&pageSize=1000",
+  "post": {
+    "request_content_type": "text/plain",
+    "request_body_sha256": "063a0cabb6d19858f06bba5a1e9827e1f8eaea5527a8e83d5c07b2c0a45bf041"
+  },
+  "exchanges": [
+    {
+      "fetched": 1798706606,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 2738,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"total":2,"timeTaken":2396,"parameters":{"type":"contains","include":"synonyms","fromRecord":0,"pageSize":1000,"codeList":["C182119","C188303"],"terminology":["ncit"],"sparql":"SELECT DISTINCT ?code WHERE { ?c :P106 \"Pharmacologic Substance\" ; :NHC0 ?code ; :P108 ?n . BIND(LCASE(REPLACE(STR(?n), \"( (acetate|adipate|anhydrous|arginine|aspartate|benzathine|besilate|besylate|bisulfate|bitartrate|bromide|calcium|camsylate|carbonate|chloride|citrate|dihydrate|dihydrochloride|dimaleate|dimeglumine|dimesylate|diolamine|dipotassium|disodium|ditosylate|edisylate|epolamine|erbumine|esylate|fumarate|gluconate|hemifumarate|hemihydrate|hippurate|hyclate|hydrobromide|hydrochloride|iodide|isethionate|lactate|lactobionate|lysine|magnesium|malate|maleate|meglumine|mesilate|mesylate|methylsulfate|monohydrate|napsylate|nitrate|olamine|oxalate|pamoate|phosphate|potassium|s-malate|saccharate|sesquihydrate|sodium|succinate|sulfate|tannate|tartrate|tetrahydrate|tosylate|trifenatate|trihydrate|trisodium|tromethamine|xinafoate))+$\", \"\", \"i\")) AS ?k) VALUES ?k { \"nirmatrelvir\" \"nirmatrelvir/ritonavir\" } }"},"concepts":[{"code":"C182119","name":"Nirmatrelvir","terminology":"ncit","version":"26.11e","conceptStatus":"DEFAULT","leaf":true,"active":true,"synonyms":[{"name":"NIRMATRELVIR","termType":"PT","type":"FULL_SYN","typeCode":"P90","source":"FDA","code":"7R9A5P7H32","subSource":"UNII"},{"name":"Nirmatrelvir","termType":"PT","type":"FULL_SYN","typeCode":"P90","source":"NCI"},{"name":"PF 07321332","termType":"CN","type":"FULL_SYN","typeCode":"P90","source":"NCI"},{"name":"PF-07321332","termType":"CN","type":"FULL_SYN","typeCode":"P90","source":"NCI"},{"name":"PF07321332","termType":"CN","type":"FULL_SYN","typeCode":"P90","source":"NCI"},{"name":"SARS-CoV-2 3CLpro Inhibitor PF-07321332","termType":"SY","type":"FULL_SYN","typeCode":"P90","source":"NCI"},{"name":"SARS-CoV-2-3CL Protease Inhibitor PF-07321332","termType":"SY","type":"FULL_SYN","typeCode":"P90","source":"NCI"},{"name":"Nirmatrelvir","type":"Preferred_Name","typeCode":"P108"}]},{"code":"C188303","name":"Nirmatrelvir/Ritonavir","terminology":"ncit","version":"26.11e","conceptStatus":"DEFAULT","leaf":true,"active":true,"synonyms":[{"name":"SARS-CoV-2 protease inhibitors: nirmatrelvir/ritonavir","termType":"PT","type":"FULL_SYN","typeCode":"P90","source":"ACC/AHA","code":"VAR","subSource":"SARS2"},{"name":"Nirmatrelvir/Ritonavir","termType":"PT","type":"FULL_SYN","typeCode":"P90","source":"NCI"},{"name":"Paxlovid","termType":"BR","type":"FULL_SYN","typeCode":"P90","source":"NCI"},{"name":"Ritonavir/Nirmatrelvir","termType":"SY","type":"FULL_SYN","typeCode":"P90","source":"NCI"},{"name":"Nirmatrelvir/Ritonavir","type":"Preferred_Name","typeCode":"P108"}]}]}
+      }
+    }
+  ]
+}
