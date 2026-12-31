@@ -1,6 +1,7 @@
 # 1738 — A list kept by hand needs a source, a date and a check
 
-Status: OPEN.
+Status: COMPLETE.
+Landed: 5b212a7c481d60b3a34a38ffebb7f5dd4a35d4cd
 
 Milestone: 1.1
 Reader: no, because it checks our own code and changes no reply.
@@ -25,3 +26,12 @@ A new list kept by hand can't come into the program without its source, its date
 
 - A planted list of drug words fails; the same list in the register passes; a publisher's vocabulary passes.
 - The register holds every entry of the inventory that is still in the program.
+
+## Where this stands
+
+- Built: `ratchets/word_lists.rs` finds the lists and `ratchets/word_lists.txt` names them. It has three parts: 7 kept lists with source, date, age and reply; 112 lines that leave, each with its ticket or "after 1.1"; 68 that aren't such lists, each with the reason. No list and no answer changed.
+- Proof: all 128 entries of the inventory are still in the program and stand in the register. The check finds 79 of them by itself; most of the rest are rules that hold no list. It flags 138 places, and 56 of these aren't such lists.
+- It can't see: a list of fewer than four words, a chain of comparisons, a rule that reads text, words added to a list that already has its line, a second list in a function that has one, or anything in the `biomcp` crate, which holds commands and help. That crate also has a table of US states by hand.
+- It adds about 2 seconds to a structure check of 27. `make ratchets` and its planted cases pass.
+- The number over the leaving part must match its lines. That it never rises is up to the reviewer: the check reads files and doesn't compare with an earlier commit.
+- For the Purple Book the day is when its November list came into the program; the day of the download was never written down.

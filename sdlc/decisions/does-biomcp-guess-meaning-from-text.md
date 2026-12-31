@@ -20,4 +20,6 @@ Some searches run more than the typed words. The reply names every such retry.
 | Trial sponsor or facility | The registry's broader search, after zero matches | PM, October 30 |
 | Unknown gene name | Once without hyphens, spaces or a leading "c", which no source states | Jarvis, December 21: it stays until 1.1 |
 
+**What holds this:** `crates/biomcp/tests/ratchets/word_lists.rs`, a check that every landing runs. It finds lists of words and shipped copies of a source and fails on one that has no line in `word_lists.txt` beside it. The lists that broke this rule on December 31, 2026 stand there as leaving, each with its ticket or "after 1.1". The check doesn't see a rule that holds no list, a list of fewer than four words, or the `biomcp` crate; a reviewer looks for those.
+
 **Why:** Ian, October 24, 2026, after an audit found about 45 text hacks in BioMCP 0.9. Sources can state what 0.9 guessed.

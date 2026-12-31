@@ -43,6 +43,8 @@ mod test_programs;
 mod transport_sources;
 #[path = "ratchets/unread_replies.rs"]
 mod unread_replies;
+#[path = "ratchets/word_lists.rs"]
+mod word_lists;
 
 #[path = "ratchets/required.rs"]
 mod required;
@@ -63,6 +65,7 @@ fn check(root: &Path) -> Check {
         noncommercial_replies::ids(root),
         openfda_owner::check(root),
         unread_replies::check(root),
+        word_lists::check(root),
     ])
 }
 
@@ -293,6 +296,18 @@ fn required_surface_has_asserted_calls() -> Check {
 #[ignore = "ratchet self-proof"]
 fn required_coverage_rejects_planted_gaps() -> Check {
     required::controls()
+}
+
+#[test]
+#[ignore = "ratchet self-proof"]
+fn a_list_kept_by_hand_fails_until_its_line_says_where_it_comes_from() -> Check {
+    word_lists::proof::a_list_needs_its_line()
+}
+
+#[test]
+#[ignore = "ratchet self-proof"]
+fn a_list_kept_by_hand_is_seen_in_its_usual_shapes() -> Check {
+    word_lists::proof::the_usual_shapes_are_seen()
 }
 
 #[path = "../build/front_map.rs"]
