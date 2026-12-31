@@ -20,7 +20,8 @@
       "expect": {
         "/status": "complete",
         "/page/offset": 10,
-        "/page/total": 95
+        "/page/total": 95,
+        "/next/*/kind": ["page"]
       }
     },
     {
@@ -44,7 +45,8 @@
       "run": ["search", "trial", "--gene", "KRAS", "--id", "NCT00700102", "--count-only"],
       "expect": {
         "/status": "complete",
-        "/page/total": 1
+        "/page/total": 1,
+        "/next/*/kind": ["disambiguate"]
       }
     },
     {
@@ -54,7 +56,8 @@
         "/result/items/0/official_title": "A Prospective Observational Study of 1st and 2nd Line Vectibix® Use in KRAS/NRAS-wt mCRC Patients to Evaluate Pattern of Use and Overall Response Rates",
         "/sources/1/notices/*/message": [
           "Separate registry release check reported 2026-10-23T09:00:04Z.",
-          "ClinicalTrials.gov general text (query.term=\"KRAS\"). The total counts this search's matches. Trials that match KRAS only by a site's place are left out. Use --acronym or --official-title to search those fields."
+          "ClinicalTrials.gov general text (query.term=\"KRAS\"). The total counts this search's matches. Trials that match KRAS only by a site's place are left out. Use --acronym or --official-title to search those fields.",
+          "Trials that name only a drug against KRAS, not the gene, can be missing here; search drug --target KRAS lists such drugs."
         ]
       }
     },

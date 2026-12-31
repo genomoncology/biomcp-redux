@@ -156,6 +156,7 @@ fn search<'a>(
             .notices
             .extend(ctgov::text_search_notice(searched, gene.as_deref()));
         gene_notice::offer_gene(query, cx.fresh, &mut source, &mut outcome);
+        gene_notice::offer_drugs(cx, query, gene.as_deref(), &mut source, &mut outcome);
     }
     finish_search(
         query,

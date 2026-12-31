@@ -44,12 +44,13 @@ pub(crate) fn search(cx: &Ctx<'_>, query: &DrugSearch) -> Outcome {
     out.local = error.and_then(status::local);
     let mut source = status::source(Source::Ncit, leg.finish(), error);
     let mut as_typed = false;
+    let mut stages = None;
     match result {
         Ok(listed) => {
             // A list with a part missing is still what NCI answered.
             let missing = listed.unread_rows > 0;
             as_typed = listed.as_typed && !listed.rows.is_empty();
-            answer(cx, query, listed, source, &mut out);
+            stages = answer(cx, query, listed, source, &mut out);
             status::item(&mut out, true, false, missing);
         }
         Err(_) => {
@@ -71,6 +72,7 @@ pub(crate) fn search(cx: &Ctx<'_>, query: &DrugSearch) -> Outcome {
             settle(named, as_typed, target, &mut out);
         }
         elsewhere(cx, target, protein, &mut out);
+        out.next.extend(stages);
     }
     command.finish(deadline.remaining());
     out
@@ -114,7 +116,8 @@ fn answer(
     listed: Listed,
     mut source: SourceOutcome,
     out: &mut Outcome,
-) {
+) -> Option<Step> {
+    let mut stages = None;
     let total = listed.rows.len() as u64;
     source.count = Some(total);
     if let Some(guide) = guide(query, &listed) {
@@ -141,7 +144,10 @@ fn answer(
         out.sources.push(source);
     } else {
         let first = query.at_token(None);
-        let frame = characters(&source) + characters(&drugs) + 2 * characters(&first);
+        let frame = characters(&source)
+            + characters(&drugs)
+            + 2 * characters(&first)
+            + stages_room(&listed.rows);
         let Some(page) = crate::sized_page::cut(
             listed.rows,
             |row: &NcitDrug| Some(row.id.as_str()),
@@ -153,8 +159,24 @@ fn answer(
             let first = Request::SearchDrug(first);
             out.next
                 .push(Step::run(StepKind::Configure, &[Source::Ncit], first, true));
-            return;
+            return None;
         };
+        if !cx.fetch.disabled(Source::ClinicalTrialsGov)
+            && let Some((names, message)) = stages_call(&page.rows)
+            && let Some(names) = crate::next::checked(
+                names.iter().map(|name| Text::new(name)).collect(),
+                Source::Ncit,
+                &mut out.problems,
+            )
+        {
+            source.guide(message);
+            stages = Some(Step::run(
+                StepKind::Pivot,
+                &[Source::ClinicalTrialsGov],
+                Request::SearchTrial(TrialSearch::stages_of(names)),
+                cx.fresh,
+            ));
+        }
         drugs.items = page.rows;
         drugs.page = page.place;
         source.retrieved_count = Some(page.info.returned);
@@ -171,6 +193,49 @@ fn answer(
         attribution: ATTRIBUTION.into(),
     }
     .with_query(query.clone());
+    stages
+}
+
+/// The page's first drugs by the names that trials use, as many as one call takes, and what the
+/// call with them says. Nothing when NCI only describes the page's drugs.
+pub(super) fn stages_call(rows: &[NcitDrug]) -> Option<(Box<[&str]>, String)> {
+    let mut names = rows.iter().filter_map(ncit::trial_name);
+    let first: Box<[_]> = names.by_ref().take(TrialSearch::MAX_DRUG_STAGES).collect();
+    let most = TrialSearch::MAX_DRUG_STAGES;
+    let says = match (first.len(), names.next()) {
+        (0, _) => return None,
+        (_, Some(_)) => format!(
+            "the first {most} drugs here are in trials. For all of them, use --limit {most}: each \
+             page then has its own call."
+        ),
+        (_, None) => format!("the drugs here are in trials; one call takes up to {most}."),
+    };
+    let described = if rows.iter().any(|row| ncit::trial_name(row).is_none()) {
+        " The call leaves out drugs that NCI only describes."
+    } else {
+        ""
+    };
+    let message = format!("The call with --drug-stages says how far {says}{described}");
+    Some((first, message))
+}
+
+/// Characters that `stages_call` adds to a page, at most: the longest names of the whole list
+/// stand for those of any page.
+fn stages_room(rows: &[NcitDrug]) -> usize {
+    const CALL_AND_MESSAGE: usize = 350;
+    let names = rows.iter().filter_map(ncit::trial_name);
+    let mut lengths: Vec<_> = names.map(|name| characters(&name) + 1).collect();
+    lengths.sort_unstable_by(|one, other| other.cmp(one));
+    match lengths.len() {
+        0 => 0,
+        _ => {
+            CALL_AND_MESSAGE
+                + lengths
+                    .iter()
+                    .take(TrialSearch::MAX_DRUG_STAGES)
+                    .sum::<usize>()
+        }
+    }
 }
 
 /// What an empty or a short list means.

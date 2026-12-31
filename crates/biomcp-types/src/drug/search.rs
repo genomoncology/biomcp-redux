@@ -546,6 +546,14 @@ impl DrugSearch {
     pub fn mechanism_of_action(&self) -> Option<&Text> {
         self.0.mechanism_of_action.as_ref()
     }
+    /// List the drugs that the NCI Thesaurus ties to this target.
+    pub fn against(target: Text) -> Result<Self, QueryInvalid> {
+        let mut fields = Self::named(target.clone(), DrugSource::Ncit, 10)?.0;
+        fields.limit = PageLimit::default();
+        fields.query = None;
+        fields.target = Some(target);
+        fields.try_into()
+    }
     /// The target whose drugs are listed.
     pub fn target(&self) -> Option<&Text> {
         self.0.target.as_ref()

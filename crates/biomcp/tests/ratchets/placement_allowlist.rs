@@ -546,6 +546,10 @@ pub(super) const ALLOWED: &[(&str, &str)] = &[
         "Keep authorized generics and one OTC monograph's labels apart in the private label rule, which no one recorded name reaches.",
     ),
     (
+        "crates/biomcp-query/src/drug/ncit_tests.rs",
+        "Take the first twenty of a longer page and leave out a drug that NCI only describes; the recorded target lists are cut to eight drugs.",
+    ),
+    (
         "crates/biomcp-query/src/drug/resolve/rules_tests.rs",
         "Stop a MyChem read cut off mid-body, name an abbreviated part and keep a name of several words whole, at the private drug name rules.",
     ),

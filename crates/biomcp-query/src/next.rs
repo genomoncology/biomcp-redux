@@ -174,7 +174,7 @@ enum Navigation<'a> {
     Bounded,
     Selectable,
     Nested(&'a biomcp_types::PgxPageInfo),
-    // PMA cards retain section-first order even when they contain a pivot.
+    // The order of the reply is kept even when it contains a pivot.
     BoundedPma,
 }
 
@@ -186,7 +186,8 @@ fn navigation(body: &biomcp_types::ReplyData) -> Navigation<'_> {
         | ReplyData::AuthorPage { .. }
         | ReplyData::CellLinePage { .. }
         | ReplyData::CellLineFilteredPage { .. } => Navigation::NativeOrder,
-        ReplyData::AuthorCards { .. } => Navigation::BoundedPma,
+        // A gene's trials keep their next page first, before the drugs of the gene.
+        ReplyData::AuthorCards { .. } | ReplyData::TrialPage { .. } => Navigation::BoundedPma,
         ReplyData::CellLineChembl { .. } | ReplyData::CellLineAssayCount { .. } => {
             Navigation::BoundedPma
         }

@@ -9,7 +9,7 @@ mod listing;
 mod names;
 mod raw;
 mod target;
-pub use batch::drug_names_batch;
+pub use batch::{drug_names_batch, trial_name};
 pub use listing::Listed;
 pub use names::drug_named;
 pub use target::drugs_of;

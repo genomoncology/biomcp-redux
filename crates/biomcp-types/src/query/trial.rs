@@ -324,6 +324,13 @@ impl TrialSearch {
             ..Fields::default()
         }))
     }
+    /// Say how far each of these drugs is in trials.
+    pub fn stages_of(drugs: Box<[Text]>) -> Self {
+        Self(Box::new(Fields {
+            drug_stages: drugs,
+            ..Fields::default()
+        }))
+    }
     /// Exact source concept, without descendant expansion.
     pub fn biomarker_code(&self) -> Option<&biodata::NcitId> {
         self.0.biomarker_code.as_ref()

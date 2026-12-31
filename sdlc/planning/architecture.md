@@ -297,6 +297,7 @@ The runner tool proof `schema-discovery/capture-retains-replay-owner` drops the 
 | `crates/biomcp-query/src/diagnostic/summary_tests.rs` | Find every match in synthetic long extracted lines at the private PMA summary passage cut, which a recorded document cannot shape on demand. |
 | `crates/biomcp-query/src/drug/abbreviations_tests.rs` | Decide the unmeasured, other-drug and any-spelling branches of the private short drug name rule; each needs its own recorded drug record. |
 | `crates/biomcp-query/src/drug/label_choice_tests.rs` | Keep authorized generics and one OTC monograph's labels apart in the private label rule, which no one recorded name reaches. |
+| `crates/biomcp-query/src/drug/ncit_tests.rs` | Take the first twenty of a longer page and leave out a drug that NCI only describes; the recorded target lists are cut to eight drugs. |
 | `crates/biomcp-query/src/drug/resolve/rules_tests.rs` | Stop a MyChem read cut off mid-body, name an abbreviated part and keep a name of several words whole, at the private drug name rules. |
 | `crates/biomcp-query/src/drug/search_names_tests.rs` | Keep a quote in a drug name inside its phrase in the private Boolean name group, which no recorded drug synonym can reach. |
 | `crates/biomcp-query/tests/gene_resolution.rs` | Mutate isolated cache freshness and preserve a local bundle failure under an API-only short command deadline. |

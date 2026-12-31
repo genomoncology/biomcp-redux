@@ -8,5 +8,5 @@ steps:
     expect:
       /status: complete
       /result/drugs/items: {count: 5}
-      /next/2:
+      /next/3:
         equals: {name: drug, arguments: {action: search, search: {target: KRAS, source: ncit, limit: 5, next_page: 5-39d948e2}}, kind: page}

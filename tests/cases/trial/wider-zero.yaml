@@ -55,10 +55,21 @@
               "--variant",
               "L576P"
             ]
+          },
+          {
+            "kind": "pivot",
+            "args": [
+              "search",
+              "drug",
+              "--source",
+              "ncit",
+              "--target",
+              "KIT"
+            ]
           }
         ]
       },
-      "max_bytes": 1541
+      "max_bytes": 1679
     },
     {
       "run": [
@@ -203,6 +214,17 @@
               "KIT",
               "--limit",
               "100"
+            ]
+          },
+          {
+            "kind": "pivot",
+            "args": [
+              "search",
+              "drug",
+              "--source",
+              "ncit",
+              "--target",
+              "KIT"
             ]
           }
         ]

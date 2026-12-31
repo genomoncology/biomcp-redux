@@ -1,0 +1,13 @@
+feature: trial-search
+story: Without the NCI Thesaurus, a gene's trials don't point to its list of drugs.
+live_check: Real replies recorded on 2026-12-31.
+replay: drug/ncit-target
+config: {disable_sources: [ncit]}
+steps:
+  - run: [search, trial, --gene, KRAS, --id, NCT07491445]
+    expect:
+      /status: complete
+      /sources/1/notices/*/message:
+        excludes: Trials that name only a drug against KRAS, not the gene, can be missing here; search drug --target KRAS lists such drugs.
+      /next/*/kind:
+        equals: [disambiguate]

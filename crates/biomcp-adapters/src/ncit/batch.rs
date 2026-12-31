@@ -6,7 +6,7 @@ use super::{
     raw::{Concept, Search},
 };
 use biomcp_fetch::{Arg, Endpoint, Freshness, Input, Leg, Read, RequestError};
-use biomcp_types::{DrugNameMatch, biologic_suffix_base};
+use biomcp_types::{DrugNameMatch, NcitDrug, biologic_suffix_base};
 use std::collections::BTreeSet;
 
 const QUERY: Endpoint = super::SPEC
@@ -110,6 +110,15 @@ fn concept_base(concept: &Concept) -> String {
     DrugNameMatch::salt_base(name)
         .unwrap_or(name)
         .to_lowercase()
+}
+
+/// NCI's first name of a listed drug that a trial may call it by, and that the registry can search.
+/// A drug with a description alone, such as "Autologous mDC3/8-KRAS Vaccine", has none.
+pub fn trial_name(drug: &NcitDrug) -> Option<&str> {
+    std::iter::once(&drug.name)
+        .chain(&drug.other_names)
+        .map(AsRef::as_ref)
+        .find(|name| usable(name) && crate::ctgov::name_fits(name))
 }
 
 /// Whether a name is one that a trial would call the drug by. A description such as "KRAS G12D

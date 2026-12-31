@@ -1,0 +1,31 @@
+feature: trial-search
+story: A trial can name only a drug against a gene and not the gene. So a gene's trials lead to the target's drugs, and those to their stages in trials, each by a call that answers as it stands.
+live_check: Real replies of ClinicalTrials.gov and the NCI Thesaurus, recorded on 2026-12-31; the target's list is cut to eight drugs.
+replay: drug/ncit-target
+steps:
+  - run: [search, trial, --gene, KRAS, --id, NCT07491445]
+    mcp: [search, trial, --gene, KRAS, --id, NCT07491445]
+    expect:
+      /status: complete
+      /sources/1/notices/*/message:
+        includes: Trials that name only a drug against KRAS, not the gene, can be missing here; search drug --target KRAS lists such drugs.
+      /next/*/kind:
+        equals: [disambiguate, pivot]
+      /next/1/args:
+        equals: [search, drug, --source, ncit, --target, KRAS]
+  - follow: pivot
+    expect:
+      /schema: biomcp.drug-ncit-page/1
+      /status: complete
+      /sources/1/notices/*/message:
+        includes: The call with --drug-stages says how far the drugs here are in trials; one call takes up to 20.
+      /next/2/kind: pivot
+      /next/2/args:
+        equals: [search, trial, --drug-stages, Adagrasib, AMG-410, Sotorasib, Zoldonrasib, Clospirazine Hydrochloride, Daraxonrasib, BI-1701963, Setidegrasib]
+  - run: [search, trial, --drug-stages, Adagrasib, AMG-410, Sotorasib, Zoldonrasib, Clospirazine Hydrochloride, Daraxonrasib, BI-1701963, Setidegrasib]
+    expect:
+      /status: complete
+      /page/total: 8
+      /result/drug_stages/items/3/name: Zoldonrasib
+      /result/drug_stages/items/3/highest_phase: Phase 3
+      /result/drug_stages/items/3/trial: NCT07777822
