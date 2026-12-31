@@ -30,8 +30,9 @@ A new drug whose control group may switch to it later has the same fields: CT-P5
 
 ## Change
 
-- An experimental arm that gets the drug alone settles the trial as tested only when no other arm lists the drug together with something else. A placebo isn't something else.
-- When another arm lists the drug with something else of any type, the trial is not settled. It counts in `trials_unsettled` and can be the `unsettled_higher_phase`, as such trials are today.
+- An experimental arm gets the drug alone and no other arm gets it with something else: tested. A placebo isn't something else.
+- Another arm gets it with something else: tested when all such arms are experimental and at least one arm doesn't get the drug at all, as in KEYNOTE-048 (NCT02358031), CheckMate 227 (NCT02477826) and HIMALAYA (NCT03298451).
+- Otherwise, when a comparator arm combines it or every arm gets it, the trial is not settled. It counts in `trials_unsettled` and can be the `unsettled_higher_phase`, as such trials are today.
 - An intervention of the type RADIATION matches a drug by its own name only, never by its other names. When it doesn't match, it counts as something else that the arm gets.
 - No text of a label or description is read, and no word list is added.
 
