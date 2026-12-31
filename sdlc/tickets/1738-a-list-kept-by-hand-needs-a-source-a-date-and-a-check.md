@@ -18,6 +18,7 @@ A new list kept by hand can't come into the program without its source, its date
 - What isn't in the register fails the check. The lists that are there today and will go stay in the register as "goes with TICKET", and that part of the file may only get shorter.
 - A publisher's own vocabulary (ClinVar's review statuses, the registry's intervention types), our commands, file headers, months and amino acids aren't lists of this kind. The check tells them apart by where they are used or by a word in the register, not by a second list of exceptions without reasons.
 - The decision page names the check.
+- `AGENTS.md` gets one short rule: no list kept by hand without the four things above, and the file that enforces it. The later tickets of this work add theirs to it in the same landing: the place that decides a drug name, the way from a target to its drugs, the join by licence number. No old path stays named there.
 
 ## Proof
 
