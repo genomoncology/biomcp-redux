@@ -8,6 +8,13 @@ import shutil
 import subprocess
 import sys
 
+if __package__:
+    from .published import compare, on_pypi, registry_record, sha256, staged_wheels, wait_for_pypi
+    from .workflow import PLATFORMS
+else:
+    from published import compare, on_pypi, registry_record, sha256, staged_wheels, wait_for_pypi
+    from workflow import PLATFORMS
+
 REPOSITORY = 'genomoncology/biomcp'
 IMAGE = 'ghcr.io/' + REPOSITORY
 
@@ -29,13 +36,42 @@ def identity(staged):
     return version
 
 
+def say(message):
+    # Standard output carries step outputs.
+    print(message, file=sys.stderr)
+
+
+def releases():
+    # Paginate rather than trusting publication time order or GitHub's current latest.
+    pages = json.loads(run(['gh', 'api', '--paginate', '--slurp',
+                            'repos/' + REPOSITORY + '/releases?per_page=100']))
+    return [release for page in pages for release in page]
+
+
 def github(staged, version):
     # Upload only the staged public assets; the saved container images go to GHCR.
-    assets = [str(path) for path in sorted(staged.iterdir())
+    assets = [path for path in sorted(staged.iterdir())
               if path.name != 'RELEASE-NOTES.md' and not path.name.startswith('biomcp-container-')]
-    run(['gh', 'release', 'create', 'v' + version, '--repo', REPOSITORY,
-         '--verify-tag', '--title', 'BioMCP ' + version, '--notes-file', str(staged / 'RELEASE-NOTES.md'),
-         '--latest=false', *assets])
+    title, notes = 'BioMCP ' + version, staged / 'RELEASE-NOTES.md'
+    found = [release for release in releases() if release['tag_name'] == 'v' + version]
+    if not found:
+        run(['gh', 'release', 'create', 'v' + version, '--repo', REPOSITORY,
+             '--verify-tag', '--title', title, '--notes-file', str(notes),
+             '--latest=false', *map(str, assets)])
+        return
+    if len(found) > 1 or found[0]['draft'] or found[0]['prerelease']:
+        raise ValueError('GitHub holds a draft or prerelease of v' + version + '; remove it, then repeat this job')
+    # GitHub publishes a release once every asset is up, so a missing asset is other content too.
+    release, = found
+    if not all(asset.get('digest') for asset in release['assets']):
+        raise ValueError('GitHub gives no checksum for an asset of v' + version + ', so it cannot be compared')
+    missing = compare('The GitHub release',
+                      {asset['name']: asset['digest'].removeprefix('sha256:') for asset in release['assets']},
+                      {path.name: sha256(path) for path in assets})
+    if missing or (release['name'], release['body']) != (title, notes.read_text()):
+        raise ValueError('The GitHub release v' + version + ' is already published with other content: '
+                         + (', '.join(missing) or 'title or notes'))
+    say('The GitHub release is already out with the same content')
 
 
 def registry(reference, *options):
@@ -43,7 +79,8 @@ def registry(reference, *options):
     result = subprocess.run(['docker', 'buildx', 'imagetools', 'inspect', reference, *options],
                             capture_output=True, text=True)
     if result.returncode:
-        if 'not found' in result.stderr.lower():
+        # Only the registry's own answer about this tag; a missing helper or host is 'not found' too.
+        if result.stderr.strip().endswith(reference + ': not found'):
             return None
         raise ValueError('cannot read ' + reference + ' from the registry: ' + result.stderr.strip())
     return json.loads(result.stdout)
@@ -99,49 +136,69 @@ def ghcr(staged, version):
 
 
 def wheels(staged, version):
-    if __package__:
-        from .workflow import PLATFORMS
-    else:
-        from workflow import PLATFORMS
     native = {f"biomcp_cli-{version}-py3-none-{row['platform']}.whl" for row in PLATFORMS}
     compatibility = f'biomcp_python-{version}-py3-none-any.whl'
     if {path.name for path in staged.glob('*.whl')} != native | {compatibility}:
         raise ValueError('publication requires all five CLI wheels and matching biomcp-python')
-    for output, names in [(Path('pypi'), native), (Path('pypi-python'), [compatibility])]:
-        output.mkdir(exist_ok=False)
-        for name in names:
-            shutil.copy2(staged / name, output / name)
+    # Read both projects before the first upload, so a refusal leaves both unchanged.
+    missing = {package: compare('PyPI', on_pypi(package, version), staged_wheels(staged, package, version))
+               for package in ('biomcp-cli', 'biomcp-python')}
+    for output, package in [('pypi', 'biomcp-cli'), ('pypi-python', 'biomcp-python')]:
+        Path(output).mkdir(exist_ok=False)
+        for name in missing[package]:
+            shutil.copy2(staged / name, Path(output) / name)
+        say(f'PyPI lacks {len(missing[package])} files of {package} {version}')
+        print(output + '=' + str(bool(missing[package])).lower())
 
 
-def commit_payload(checkout, source, target, version, branch):
-    target = checkout / target
-    target.parent.mkdir(parents=True, exist_ok=True)
-    shutil.copy2(source, target)
-    run(['git', '-C', str(checkout), 'add', '--', str(target.relative_to(checkout))])
-    if not run(['git', '-C', str(checkout), 'diff', '--cached', '--name-only']).strip():
+def homebrew(staged, version, checkout):
+    target, source = checkout / 'Formula/biomcp.rb', staged / 'biomcp.rb'
+    if target.read_bytes() == source.read_bytes():
+        say('The Homebrew formula is already out with the same content')
         return
+    published = re.findall(r'(?m)^  version "(\d+)\.(\d+)\.(\d+)"$', target.read_text())
+    if len(published) != 1:
+        raise ValueError('cannot read the version of the published Homebrew formula')
+    published, candidate = tuple(map(int, published[0])), tuple(map(int, version.split('.')))
+    if published == candidate:
+        raise ValueError('The Homebrew formula is already published with other content for ' + version)
+    if published > candidate:
+        say('The Homebrew formula names a newer version; it stays unchanged')
+        return
+    shutil.copy2(source, target)
+    run(['git', '-C', str(checkout), 'add', '--', 'Formula/biomcp.rb'])
     run(['git', '-C', str(checkout), '-c', 'user.name=github-actions[bot]',
          '-c', 'user.email=41898282+github-actions[bot]@users.noreply.github.com',
          'commit', '-m', 'Publish BioMCP ' + version])
-    run(['git', '-C', str(checkout), 'push', 'origin', 'HEAD:' + branch])
+    run(['git', '-C', str(checkout), 'push', 'origin', 'HEAD:main'])
+
+
+def mcp_registry(staged, version):
+    record = registry_record(version)
+    if record is not None:
+        if record != json.loads((staged / 'server.json').read_text()):
+            raise ValueError('The MCP Registry already holds another record of ' + version)
+        say('The MCP Registry record is already out with the same content')
+        return
+    # The registry reads the package from PyPI before it accepts the record.
+    wait_for_pypi('biomcp-cli', version, staged)
+    subprocess.run(['mcp-publisher', 'login', 'github-oidc'], cwd=staged, check=True)
+    subprocess.run(['mcp-publisher', 'publish'], cwd=staged, check=True)
 
 
 def promote(staged, version, digest):
     if digest is None or not re.fullmatch(r'sha256:[0-9a-f]{64}', digest):
         raise ValueError('promotion requires the attested container manifest digest')
-    # Paginate rather than trusting publication time order or GitHub's current latest.
-    pages = json.loads(run(['gh', 'api', '--paginate', '--slurp',
-                            'repos/' + REPOSITORY + '/releases?per_page=100']))
     stable = re.compile(r'v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)')
     candidate = stable.fullmatch('v' + version)
     if candidate is None:
         raise ValueError('latest promotion requires a stable version without a suffix')
-    releases = [release for page in pages for release in page
-                if release['draft'] is False and release['prerelease'] is False]
-    if not any(release['tag_name'] == 'v' + version for release in releases):
+    published = [release for release in releases()
+                 if release['draft'] is False and release['prerelease'] is False]
+    if not any(release['tag_name'] == 'v' + version for release in published):
         raise ValueError('latest promotion requires the candidate to be a published stable release')
     candidate_version = tuple(map(int, candidate.groups()))
-    for release in releases:
+    for release in published:
         match = stable.fullmatch(release['tag_name'])
         if match and release['tag_name'] != 'v' + version and tuple(map(int, match.groups())) >= candidate_version:
             print('A newer stable release exists; latest pointers stay unchanged')
@@ -166,12 +223,11 @@ def main():
     elif args.channel == 'promote':
         promote(args.staged, version, args.digest)
     elif args.channel == 'registry':
-        subprocess.run(['mcp-publisher', 'login', 'github-oidc'], cwd=args.staged, check=True)
-        subprocess.run(['mcp-publisher', 'publish'], cwd=args.staged, check=True)
+        mcp_registry(args.staged, version)
     else:
         if args.checkout is None:
             raise ValueError('publication requires the destination checkout')
-        commit_payload(args.checkout, args.staged / 'biomcp.rb', Path('Formula/biomcp.rb'), version, 'main')
+        homebrew(args.staged, version, args.checkout)
 
 
 if __name__ == '__main__':

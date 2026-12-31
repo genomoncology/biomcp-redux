@@ -43,6 +43,67 @@ def fetch(url):
             time.sleep(10)
 
 
+def compare(place, out, wanted):
+    """Names in wanted that the place lacks. Anything else it holds for this version stops the release."""
+    other = sorted(name for name in out if out[name] != wanted.get(name))
+    if other:
+        raise ValueError(place + ' already holds other content for this version: ' + ', '.join(other))
+    return sorted(set(wanted) - set(out))
+
+
+def sha256(path):
+    with path.open('rb') as source:
+        return hashlib.file_digest(source, 'sha256').hexdigest()
+
+
+def staged_wheels(staged, package, version):
+    return {path.name: sha256(path)
+            for path in staged.glob(package.replace('-', '_') + '-' + version + '-*.whl')}
+
+
+def on_pypi(package, version):
+    """The files PyPI lists for this version, each with its SHA-256.
+
+    The project's page lists every version, so a missing version is read from a page that was read:
+    a page that fails or lists nothing at all is an error, never 'not there yet'."""
+    page = json.loads(fetch(urllib.request.Request(
+        'https://pypi.org/simple/' + package + '/', headers={'Accept': 'application/vnd.pypi.simple.v1+json'})))
+    if not page['files']:
+        raise ValueError('PyPI lists no file of ' + package + ' at all, not even an older version')
+    of_version = re.compile(re.escape(package).replace(r'\-', '[-_.]') + '-' + re.escape(version) + r'(?:-|\.tar|\.zip)')
+    return {file['filename']: file['hashes']['sha256'] for file in page['files'] if of_version.match(file['filename'])}
+
+
+def wait_for_pypi(package, version, staged):
+    """Wait up to ten minutes until PyPI lists the staged files; other content fails at once."""
+    wanted = staged_wheels(staged, package, version)
+    if not wanted:
+        raise ValueError('no staged wheel of ' + package + ' ' + version)
+    started = time.monotonic()
+    while True:
+        try:
+            missing = compare('PyPI', on_pypi(package, version), wanted)
+            state = 'PyPI does not list ' + ', '.join(missing)
+        except OSError as error:
+            missing, state = True, 'PyPI could not be read: ' + str(error)
+        waited = round(time.monotonic() - started)
+        if not missing:
+            print(f'PyPI lists {package} {version}; waited {waited} seconds', file=sys.stderr)
+            return
+        if waited >= 600:
+            raise ValueError(f'waited {waited} seconds for {package} {version}: {state}')
+        time.sleep(15)
+
+
+def registry_record(version):
+    """The MCP Registry's record of this version, or None when its list of versions lacks it."""
+    url = 'https://registry.modelcontextprotocol.io/v0.1/servers/' + urllib.parse.quote(SERVER, safe='') + '/versions'
+    page = json.loads(fetch(url))
+    if not page['servers'] or page['metadata'].get('nextCursor'):
+        raise ValueError('cannot read the whole list of versions from the MCP Registry')
+    return next((row['server'] for row in page['servers'] if row['server']['version'] == version), None)
+
+
 def check_version(output, version):
     if output != 'biomcp ' + version + '\n':
         raise ValueError('published installation returned a different version')
@@ -230,6 +291,13 @@ def main():
             installer_bytes(base + '/install.sh', args.artifacts)
         print('installer-bytes: served installer matches the staged install.sh')
         return
+    # The registry declares biomcp-cli, and biomcp-python depends on it.
+    packages = {'pypi': ['biomcp-cli'], 'registry': ['biomcp-cli'],
+                'biomcp-python': ['biomcp-cli', 'biomcp-python']}.get(args.channel, [])
+    if packages and not args.artifacts:
+        parser.error(args.channel + ' requires --artifacts with the staged wheels')
+    for package in packages:
+        wait_for_pypi(package, args.version, args.artifacts)
     with tempfile.TemporaryDirectory() as directory:
         root = Path(directory)
         if args.channel == 'plugin':

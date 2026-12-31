@@ -16,6 +16,86 @@ from release.test_wait import machine_wait
 from release.workflow import PLATFORMS
 
 ROOT = Path(__file__).resolve().parents[1]
+RELEASE = Path('.github/workflows/release.yml')
+
+# Commands and actions that put something out or log in to a place that takes it.
+PUBLISHES = re.compile(
+    r'release/publication\.py|gh-action-pypi-publish|docker/login-action|push-to-registry: true'
+    r'|mcp-publisher (?:login|publish)|\btwine upload|\bgh release (?:create|edit|upload|delete)'
+    r'|\bdocker (?:push|login|manifest push|buildx imagetools create)|\bgit\b[^\n]* push\b')
+
+
+def jobs(workflow):
+    """Each job's text by name, without comments."""
+    text = '\n'.join(line for line in workflow.splitlines() if not line.lstrip().startswith('#')) + '\n'
+    parts = re.split(r'(?m)^  ([A-Za-z_][\w-]*):\n', text.split('\njobs:\n', 1)[1])
+    return dict(zip(parts[1::2], parts[2::2]))
+
+
+def writes(text):
+    return set(re.findall(r'(?m)^ +([a-z-]+): write$', text)) | set(re.findall(r'permissions: (write-all)', text))
+
+
+def secrets(text):
+    """Secrets other than the run's own token, whose rights `writes` reads."""
+    return {expression.strip() for expression in re.findall(r'\$\{\{(.*?)\}\}', text)
+            if re.search(r'\bsecrets\b(?!\.GITHUB_TOKEN\b)', expression)} | set(re.findall(r'secrets: inherit', text))
+
+
+def only_moves_latest_after_the_approved_job(job):
+    needs = re.search(r'(?m)^    needs: \[(.*)\]$', job)
+    condition = re.search(r'(?m)^    if: (.*)$', job)
+    return bool(needs and {'publish', 'post-publish'} <= set(needs[1].split(', '))
+                and condition and condition[1].startswith('success() && ')
+                and not re.search(r'always\(|failure\(|cancelled\(', job)
+                and re.findall(r'release/publication\.py (\S+)', job) == ['promote']
+                and writes(job) == {'contents', 'packages'} and not secrets(job))
+
+
+def reachable_without_approval(workflow):
+    """Jobs that hold a publishing step or a credential that can publish, outside the one job that asks."""
+    found = [('workflow', sorted(writes(workflow.split('\njobs:\n', 1)[0])))]
+    for name, job in jobs(workflow).items():
+        if name == 'publish' and re.search(r'(?m)^    environment: release-publication$', job):
+            continue
+        if name == 'publish-latest' and only_moves_latest_after_the_approved_job(job):
+            continue
+        found.append((name, sorted(writes(job) | secrets(job) | set(PUBLISHES.findall(job)))))
+    return {name: reasons for name, reasons in found if reasons}
+
+
+class OneApproval(unittest.TestCase):
+    def test_nothing_that_can_publish_is_reachable_outside_the_one_job_that_asks(self):
+        for path in sorted(RELEASE.parent.glob('*.yml')):
+            with self.subTest(workflow=path.name):
+                self.assertEqual(reachable_without_approval(path.read_text()), {})
+        release = jobs(RELEASE.read_text())
+        self.assertEqual({name for name, job in release.items() if re.search(r'(?m)^    environment:', job)}, {'publish'})
+
+    def test_the_homebrew_key_is_gone_before_the_registrys_program_runs(self):
+        steps = jobs(RELEASE.read_text())['publish'].split('\n      - ')
+        key, removed, registry = (
+            [number for number, step in enumerate(steps) if text in step]
+            for text in ('secrets.HOMEBREW_TAP_TOKEN', 'run: rm -r tap', 'publication.py registry'))
+        self.assertEqual([len(key), len(removed), len(registry)], [1, 1, 1])
+        self.assertEqual([removed[0], registry[0]], [key[0] + 2, key[0] + 3])
+
+    def test_a_planted_way_around_the_approval_is_found(self):
+        workflow = RELEASE.read_text()
+        stage = '\n  stage:\n'
+        self.assertIn(stage, workflow)
+        planted = {
+            'publish': ('    environment: release-publication\n', ''),
+            'stage': (stage, stage + '    env:\n      KEY: ${{ secrets.HOMEBREW_TAP_TOKEN }}\n'),
+            'workflow': ('\npermissions: {}\n', '\npermissions:\n  contents: write\n'),
+            'publish-latest': ('needs: [publish, post-publish]', 'needs: [stage]'),
+            'extra': (stage, '\n  extra:\n    steps:\n      - run: gh release create v1' + stage),
+            'signer': (stage, '\n  signer:\n    permissions:\n      id-token: write' + stage),
+        }
+        for name, (old, new) in planted.items():
+            with self.subTest(job=name):
+                self.assertIn(old, workflow)
+                self.assertEqual(set(reachable_without_approval(workflow.replace(old, new, 1))), {name})
 
 
 class HostedWorkflow(unittest.TestCase):
@@ -88,15 +168,25 @@ class HostedWorkflow(unittest.TestCase):
 
     def test_staged_wheels_and_installer_are_checked_before_any_channel(self):
         workflow = Path('.github/workflows/release.yml').read_text()
-        job = workflow.split('\n  staged-payload:\n')[1].split('\n  publish-github:\n')[0]
+        job = workflow.split('\n  staged-payload:\n')[1].split('\n  publish:\n')[0]
         self.assertIn('python -m twine check --strict staged/*.whl', job)
         self.assertIn('python release/check_pypi.py staged', job)
         self.assertIn('published.py installer-bytes', job)
         # Third-party install steps stay out of the job that can sign.
         self.assertNotIn('id-token', job)
-        for name in ['github', 'ghcr', 'pypi', 'homebrew', 'registry']:
-            job = workflow.split('\n  publish-' + name + ':\n', 1)[1]
-            self.assertIn('staged-payload', re.search(r'^    needs: (.*)$', job, re.M)[1])
+        publish = workflow.split('\n  publish:\n', 1)[1]
+        self.assertIn('staged-payload', re.search(r'^    needs: (.*)$', publish, re.M)[1])
+
+    def test_only_a_rehearsal_may_go_on_with_another_public_installer(self):
+        steps = {re.search(r'(?m)^        run: (.*)$', step)[1]: re.search(r'(?m)^        if: (.*)$', step)[1]
+                 for step in jobs(RELEASE.read_text())['staged-payload'].split('\n      - ')
+                 if 'release/check_installer.py' in step}
+        self.assertEqual(steps, {
+            'python release/check_installer.py staged/install.sh':
+                "github.event_name != 'workflow_dispatch' || inputs.rehearsal != true",
+            'python release/check_installer.py staged/install.sh --rehearsal':
+                "github.event_name == 'workflow_dispatch' && inputs.rehearsal == true"})
+        self.assertNotIn('continue-on-error', RELEASE.read_text())
 
     def test_security_checks_install_pinned_cargo_deny_first(self):
         workflow = Path('.github/workflows/release.yml').read_text()

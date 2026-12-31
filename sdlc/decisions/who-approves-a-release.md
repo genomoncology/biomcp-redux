@@ -1,6 +1,6 @@
 # Who approves a release, and where?
 
-**Answer:** Ian, before it starts. Nobody pushes a release tag, updates the public repository or publishes a package without his explicit yes. The workflow itself has no pause: once the tag is pushed it checks, publishes, installs from every channel and promotes by itself. "Latest" moves only to the newest stable release, after every install passes. There is no deadline.
+**Answer:** Ian, before it starts. Nobody pushes a release tag, updates the public repository or publishes a package without his explicit yes. Once the tag is pushed, the workflow checks and stages the release and then asks once more, on the job `publish`. After that approval it publishes to every channel, installs from each and promotes by itself. "Latest" moves only to the newest stable release, after every install passes. There is no deadline.
 
 **Hosting goes first.** Once the candidate has passed its checks and Ian says yes, in one session:
 
@@ -11,4 +11,4 @@
 
 Private or working branches publish nothing.
 
-**Why:** Ian, November 1, 2026, wanted no approval step inside the workflow. On timing, December 20, 2026: "Software when done." The tag's workflow stops before publishing if biomcp.org serves a different installer, so tagging first can't publish (review finding, December 12, 2026).
+**Why:** Ian, November 1, 2026, wanted no approval step inside the workflow. Since December 29, 2026 the environments that publish name a required reviewer, so that a tag alone can't publish. That asked three to five times per release; since 1.1 it asks once. On timing, December 20, 2026: "Software when done." The tag's workflow stops before publishing if biomcp.org serves a different installer, so tagging first can't publish (review finding, December 12, 2026).

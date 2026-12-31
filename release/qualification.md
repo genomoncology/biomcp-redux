@@ -154,7 +154,7 @@ The rehearsal runs the staged sections again in `release.yml`, on the bytes the 
 | Staged artifact scan | `stage`, `ubuntu-24.04` | The staged artifact secret scan command in section 4 |
 | Staged wheel metadata | `staged-payload`, `ubuntu-24.04` | The staged wheel metadata and PyPI page commands in section 4 |
 | Staged installer bytes | `staged-payload`, `ubuntu-24.04` | The staged installer bytes command in section 4 |
-| Attestation | `stage`, `ubuntu-24.04`, from the subject inventory | Signing needs the workflow's identity, so it has no local command and reruns with this rehearsal. The inventory runs alone in section 4 and `gh attestation verify` below checks each file |
+| Attestation | `publish`, `ubuntu-24.04`, from the subject inventory | Signing needs the workflow's identity, so it has no local command and reruns with this rehearsal. The inventory runs alone in section 4 and `gh attestation verify` below checks each file |
 | Staged Homebrew | `staged-homebrew`, `macos-15` and `macos-15-intel` | The staged Homebrew formula command in section 4 on Apple Silicon. Intel reruns with this rehearsal |
 
 ```sh
@@ -169,9 +169,9 @@ For each downloaded staged subject, first compare the file with the retained sub
 gh attestation verify "$ARTIFACT" --repo genomoncology/biomcp-release-rehearsal --signer-workflow genomoncology/biomcp-release-rehearsal/.github/workflows/release.yml --source-ref "$REHEARSAL_SOURCE_REF" --source-digest "$MAIN_REVISION"
 ```
 
-Use the actual full source ref and require the certified run to match the retained run. Every staged regular file must appear exactly once in the subject inventory. Checksums alone do not establish signed provenance. If screening stops staging before signing, subjects and downstream jobs are not run; native successes alone do not make the rehearsal pass.
+Use the actual full source ref and require the certified run to match the retained run. Every staged regular file must appear exactly once in the subject inventory. Checksums alone do not establish signed provenance. If screening stops staging, signing and downstream jobs are not run; native successes alone do not make the rehearsal pass.
 
-The six downstream channel jobs cover GitHub assets, GHCR, PyPI, Homebrew, the installer site and MCP Registry. Dispatch skips their authentication and publication steps. The six post-publication install jobs are also no-ops, and latest-pointer promotion stays unchanged. Record these boundaries: their summaries do not prove real public-channel installation, registry acceptance or promotion. Publication still needs Ian's approval.
+The job `publish` holds a step for each of GitHub assets, GHCR, PyPI, Homebrew and MCP Registry. Dispatch signs the staged files there and skips every channel's authentication and publication steps. The six post-publication install jobs are also no-ops, and latest-pointer promotion stays unchanged. Record these boundaries: their summaries do not prove real public-channel installation, registry acceptance or promotion. Publication still needs Ian's approval.
 
 ### 6. The local append merge, in the release session
 

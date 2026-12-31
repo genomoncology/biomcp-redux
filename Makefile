@@ -278,6 +278,7 @@ RELEASE_TEST_SUITES = release.test_linux release.test_artifacts.ReleaseCommands 
 		release.test_checks.SmokeSchema release.test_checks.OptimizedSmoke release.test_docs \
 		release.test_gate \
 		release.test_installer release.test_licenses release.test_mutations release.test_promotion release.test_publication \
+		release.test_publish_rehearsal \
 		release.test_section release.test_source_revision release.test_toolchain release.test_tools release.test_windows \
 		release.test_workflow release.test_workflow_contracts
 

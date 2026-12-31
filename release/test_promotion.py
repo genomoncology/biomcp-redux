@@ -15,10 +15,10 @@ class Promotion(unittest.TestCase):
         job = text.split('\n  publish-latest:\n')[1]
         self.assertIn('post-publish]', job)
         self.assertIn('if: success() &&', job)
-        self.assertIn('environment: release-publication', job)
+        self.assertNotIn('environment:', job, 'latest follows the one approval without a second question')
         self.assertIn('group: release-latest', job)
         self.assertIn('cancel-in-progress: false', job)
-        self.assertIn('DIGEST: ${{ needs.publish-ghcr.outputs.digest }}', job)
+        self.assertIn('DIGEST: ${{ needs.publish.outputs.digest }}', job)
         self.assertIn('publication.py promote', job)
         self.assertNotIn('always()', job)
 

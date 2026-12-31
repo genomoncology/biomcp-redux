@@ -41,32 +41,42 @@ class Staging(unittest.TestCase):
                         with self.assertRaisesRegex(ValueError, "date-released"):
                             release_date(root, "1.0.0")
 
-    def test_workflow_attests_all_subjects_before_candidate_upload(self):
+    def test_workflow_attests_all_subjects_before_the_first_channel(self):
         workflow = Path(".github/workflows/release.yml").read_text()
         stage = workflow.split("\n  stage:\n", 1)[1].split("\n  staged-homebrew:\n", 1)[0]
-        self.assertIn("subject-checksums: ${{ runner.temp }}/subjects.sha256", stage)
-        self.assertIn("create-storage-record: false", stage)
-        self.assertIn("push-to-registry: false", stage)
-        attest = re.search(r"      - name: Attest every staged artifact\n(.*?)(?=      - )", stage, re.S)
+        publish = workflow.split("\n  publish:\n", 1)[1].split("\n  post-publish:\n", 1)[0]
+        attest = re.search(r"      - name: Attest every staged artifact\n(.*?)(?=      - )", publish, re.S)
         self.assertIsNotNone(attest)
         self.assertRegex(attest[1], r"uses: actions/attest@[0-9a-f]{40}")
-        self.assertIn("if: github.event_name != 'workflow_dispatch' || inputs.rehearsal != true || github.event.repository.private != true", attest[1])
-        self.assertNotIn('continue-on-error', attest[1])
+        self.assertIn("if: github.event_name != 'workflow_dispatch' || github.event.repository.private != true\n", attest[1])
+        self.assertIn("subject-checksums: ${{ runner.temp }}/subjects.sha256", attest[1])
+        self.assertIn("create-storage-record: false", attest[1])
+        self.assertIn("push-to-registry: false", attest[1])
+        self.assertNotIn('continue-on-error', publish)
+        subjects = 'release/workflow.py subjects --artifacts staged --output "$RUNNER_TEMP/subjects.sha256"'
+        self.assertLess(publish.index(subjects), attest.start())
+        self.assertLess(attest.end(), publish.index('release/publication.py'))
+        self.assertIn("SIGNED: ${{ steps.provenance.outcome == 'success' }}", publish)
+        self.assertIn('Unsigned private rehearsal:', publish)
         checksum = re.search(r"      - name: Retain every staged artifact checksum\n(.*?)(?=      - )", stage, re.S)
         self.assertIsNotNone(checksum)
         self.assertIn('name: release-subject-checksums', checksum[1])
         self.assertIn('path: ${{ runner.temp }}/subjects.sha256', checksum[1])
         self.assertIn('if-no-files-found: error', checksum[1])
         self.assertNotIn('if:', checksum[1])
-        self.assertIn("SIGNED: ${{ steps.provenance.outcome == 'success' }}", stage)
-        self.assertIn('Unsigned private rehearsal:', stage)
-        self.assertLess(stage.index("release/secrets.py artifacts"), attest.start())
-        self.assertLess(attest.end(), stage.index("name: release-candidate"))
-        # Artifact signing remains isolated from channel publication credentials.
-        self.assertIn('      id-token: write', stage)
-        self.assertIn('      attestations: write', stage)
-        self.assertNotIn('      packages: write', stage)
-        self.assertNotIn('      contents: write', stage)
+        self.assertIn(subjects, stage)
+        self.assertLess(stage.index("release/secrets.py artifacts"), stage.index("name: release-candidate"))
+        # Nothing before the approval can sign or publish.
+        self.assertNotIn(': write', stage)
+
+    def test_the_run_says_before_the_approval_what_it_publishes(self):
+        workflow = Path(".github/workflows/release.yml").read_text()
+        stage = workflow.split("\n  stage:\n", 1)[1].split("\n  staged-homebrew:\n", 1)[0]
+        summary = stage.split("      - name: Say what one approval publishes\n")[1]
+        self.assertIn('GITHUB_STEP_SUMMARY', summary)
+        for words in ['GitHub release', 'ghcr.io', 'biomcp-cli, then biomcp-python', 'Homebrew', 'MCP Registry',
+                      'as latest on GitHub and ghcr.io', 'website is not part', 'rejection publishes nothing']:
+            self.assertIn(words, summary)
 
     def test_tag_builds_skip_cache_restore(self):
         workflow = Path('.github/workflows/release.yml').read_text()

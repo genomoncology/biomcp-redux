@@ -1,7 +1,10 @@
 name: Release
 
 # Dispatch rehearses the checked-out revision without publication.
-# A tag qualifies, publishes, checks installs and promotes without a manual pause.
+# A tag qualifies and stages the candidate, then asks once: the job `publish` waits for the
+# reviewer of the environment `release-publication`, and nothing is published before that.
+# One approval publishes to all five places. The run then installs from each of them and,
+# when every check is green, moves `latest` without asking again.
 on:
   push:
     tags: ['v*']
@@ -231,8 +234,6 @@ jobs:
     timeout-minutes: 15
     permissions:
       contents: read
-      id-token: write
-      attestations: write
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
@@ -252,17 +253,6 @@ jobs:
         run: python3 release/secrets.py artifacts staged
       - name: Enumerate every staged artifact for attestation
         run: python3 release/workflow.py subjects --artifacts staged --output "$RUNNER_TEMP/subjects.sha256"
-      # https://github.com/actions/attest/tree/v4.2.2
-      # No registry push or storage record needs additional write permissions.
-      # Private no-op rehearsals cannot sign on GitHub Team. Release tags always sign.
-      - name: Attest every staged artifact
-        id: provenance
-        if: github.event_name != 'workflow_dispatch' || inputs.rehearsal != true || github.event.repository.private != true
-        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
-        with:
-          subject-checksums: ${{ runner.temp }}/subjects.sha256
-          create-storage-record: false
-          push-to-registry: false
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: release-candidate
@@ -274,18 +264,26 @@ jobs:
           name: release-subject-checksums
           path: ${{ runner.temp }}/subjects.sha256
           if-no-files-found: error
-      - name: State the rehearsal boundary
+      - name: Say what one approval publishes
         env:
-          SIGNED: ${{ steps.provenance.outcome == 'success' }}
+          VERSION: ${{ needs.candidate.outputs.version }}
         run: |
           {
-            echo 'All five native install gates, both Linux container gates and publication payload checks passed.'
-            echo 'No channel was published. Authentication, uploads, directory acceptance, site delivery and latest pointer movement remain unexercised.'
-            if [ "$SIGNED" = true ]; then
-              echo 'Every staged file has signed build provenance. Verify downloaded files against this repository, workflow and source commit.'
-            else
-              echo 'Unsigned private rehearsal: GitHub Team cannot attest private artifacts. Retained checksums and candidate source commit bind the outputs but do not provide signed provenance.'
-            fi
+            echo "## What one approval publishes: BioMCP $VERSION"
+            echo
+            echo 'All five native install gates, both Linux container gates and publication payload checks passed. Nothing is published yet.'
+            echo
+            echo 'On a release tag, this run asks once, for the job publish. That one approval publishes to five places, in this order:'
+            echo
+            echo '1. the GitHub release'
+            echo '2. the container at ghcr.io'
+            echo '3. PyPI: biomcp-cli, then biomcp-python'
+            echo '4. the Homebrew formula'
+            echo '5. the MCP Registry'
+            echo
+            echo 'The run then installs from every place. When all those checks are green, it marks this version as latest on GitHub and ghcr.io without asking again. A rejection publishes nothing.'
+            echo
+            echo 'The website is not part of it. A dispatched run publishes nothing.'
           } >> "$GITHUB_STEP_SUMMARY"
 
   staged-homebrew:
@@ -360,16 +358,28 @@ jobs:
           VERSION: ${{ needs.candidate.outputs.version }}
         run: python release/published.py installer-bytes --version "$VERSION" --served release --artifacts staged
       - name: Compare the public installer with the staged bytes
+        if: github.event_name != 'workflow_dispatch' || inputs.rehearsal != true
         run: python release/check_installer.py staged/install.sh
+      - name: Warn a rehearsal when the public installer differs
+        if: github.event_name == 'workflow_dispatch' && inputs.rehearsal == true
+        run: python release/check_installer.py staged/install.sh --rehearsal
 
-  publish-github:
+  # The one job that asks. Everything that can publish lies here: the rights to write, the
+  # identity token and the Homebrew key. Each channel first reads what is already out, so
+  # rerunning the failed job goes on where it stopped; the rerun asks again.
+  publish:
     needs: [candidate, stage, staged-homebrew, staged-payload]
     if: (github.event_name == 'push' && github.repository == 'genomoncology/biomcp') || inputs.rehearsal
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 75
     environment: release-publication
     permissions:
       contents: write
+      packages: write
+      id-token: write
+      attestations: write
+    outputs:
+      digest: ${{ steps.image.outputs.digest }}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -378,36 +388,50 @@ jobs:
         with:
           name: release-candidate
           path: staged
+      - name: Enumerate every staged artifact for attestation
+        run: python3 release/workflow.py subjects --artifacts staged --output "$RUNNER_TEMP/subjects.sha256"
+      # https://github.com/actions/attest/tree/v4.2.2
+      # No registry push or storage record needs additional write permissions.
+      # Private no-op rehearsals cannot sign on GitHub Team. Release tags always sign.
+      - name: Attest every staged artifact
+        id: provenance
+        if: github.event_name != 'workflow_dispatch' || github.event.repository.private != true
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-checksums: ${{ runner.temp }}/subjects.sha256
+          create-storage-record: false
+          push-to-registry: false
+      - name: Report the rehearsal boundary
+        if: inputs.rehearsal
+        env:
+          SIGNED: ${{ steps.provenance.outcome == 'success' }}
+        run: |
+          {
+            echo 'Rehearsal reached; no channel authentication or publication attempted.'
+            if [ "$SIGNED" = true ]; then
+              echo 'Every staged file has signed build provenance. Verify downloaded files against this repository, workflow and source commit.'
+            else
+              echo 'Unsigned private rehearsal: GitHub Team cannot attest private artifacts. Retained checksums and candidate source commit bind the outputs but do not provide signed provenance.'
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+      # The registry's tool comes first, so a failed download stops the job before any channel.
+      - name: Read publisher tool pins
+        if: github.event_name == 'push' && github.repository == 'genomoncology/biomcp'
+        id: tools
+        run: python3 release/toolchain.py outputs >> "$GITHUB_OUTPUT"
+      - name: Install the pinned Sigstore verifier
+        if: github.event_name == 'push' && github.repository == 'genomoncology/biomcp'
+        uses: sigstore/cosign-installer@6f9f17788090df1f26f669e9d70d6ae9567deba6
+        with:
+          cosign-release: ${{ steps.tools.outputs.cosign }}
+      - name: Install the pinned MCP Registry publisher
+        if: github.event_name == 'push' && github.repository == 'genomoncology/biomcp'
+        run: python3 release/toolchain.py install-mcp-publisher
       - name: Publish checked archives, desktop bundles and plugin assets
         if: github.event_name == 'push' && github.repository == 'genomoncology/biomcp'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python3 release/publication.py github --staged staged
-      - name: Report the rehearsal boundary
-        if: inputs.rehearsal
-        run: echo 'Rehearsal reached; no channel authentication or publication attempted.' >> "$GITHUB_STEP_SUMMARY"
-
-  publish-ghcr:
-    outputs:
-      digest: ${{ steps.image.outputs.digest }}
-    needs: [candidate, stage, staged-homebrew, staged-payload]
-    if: (github.event_name == 'push' && github.repository == 'genomoncology/biomcp') || inputs.rehearsal
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    environment: release-publication
-    permissions:
-      contents: read
-      packages: write
-      id-token: write
-      attestations: write
-    steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-        with:
-          persist-credentials: false
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
-        with:
-          name: release-candidate
-          path: staged
       - name: Log in to GHCR
         if: github.event_name == 'push' && github.repository == 'genomoncology/biomcp'
         uses: docker/login-action@9780b0c442fbb1117ed29e0efdff1e18412f7567
@@ -427,63 +451,24 @@ jobs:
           subject-digest: ${{ steps.image.outputs.digest }}
           push-to-registry: true
           create-storage-record: false
-      - name: Report the rehearsal boundary
-        if: inputs.rehearsal
-        run: echo 'Rehearsal reached; no channel authentication or publication attempted.' >> "$GITHUB_STEP_SUMMARY"
-
-  publish-pypi:
-    needs: [candidate, stage, staged-homebrew, staged-payload, publish-ghcr, publish-github]
-    if: (github.event_name == 'push' && github.repository == 'genomoncology/biomcp') || inputs.rehearsal
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    environment: pypi
-    permissions:
-      contents: read
-      id-token: write
-    steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-        with:
-          persist-credentials: false
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
-        with:
-          name: release-candidate
-          path: staged
-      - name: Select wheels for the Trusted Publisher
+      # PyPI follows the container and the GitHub release, because its versions cannot be replaced.
+      - name: Select the wheels that PyPI lacks
         if: github.event_name == 'push' && github.repository == 'genomoncology/biomcp'
-        run: python3 release/publication.py wheels --staged staged
+        id: wheels
+        run: python3 release/publication.py wheels --staged staged >> "$GITHUB_OUTPUT"
       # https://docs.pypi.org/trusted-publishers/using-a-publisher/
       - name: Publish biomcp-cli wheels with Trusted Publishing and attestations
-        if: github.event_name == 'push' && github.repository == 'genomoncology/biomcp'
+        if: github.event_name == 'push' && github.repository == 'genomoncology/biomcp' && steps.wheels.outputs.pypi == 'true'
         uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086
         with:
           packages-dir: pypi/
           attestations: true
       - name: Publish biomcp-python after biomcp-cli with Trusted Publishing and attestations
-        if: github.event_name == 'push' && github.repository == 'genomoncology/biomcp'
+        if: github.event_name == 'push' && github.repository == 'genomoncology/biomcp' && steps.wheels.outputs.pypi-python == 'true'
         uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086
         with:
           packages-dir: pypi-python/
           attestations: true
-      - name: Report the rehearsal boundary
-        if: inputs.rehearsal
-        run: echo 'Rehearsal reached; no channel authentication or publication attempted.' >> "$GITHUB_STEP_SUMMARY"
-
-  publish-homebrew:
-    needs: [candidate, stage, staged-homebrew, staged-payload, publish-github]
-    if: (github.event_name == 'push' && github.repository == 'genomoncology/biomcp') || inputs.rehearsal
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    environment: release-publication
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-        with:
-          persist-credentials: false
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
-        with:
-          name: release-candidate
-          path: staged
       - name: Check out the public Homebrew tap
         if: github.event_name == 'push' && github.repository == 'genomoncology/biomcp'
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
@@ -495,49 +480,17 @@ jobs:
       - name: Publish the staged two-architecture formula
         if: github.event_name == 'push' && github.repository == 'genomoncology/biomcp'
         run: python3 release/publication.py homebrew --staged staged --checkout tap
-      - name: Report the rehearsal boundary
-        if: inputs.rehearsal
-        run: echo 'Rehearsal reached; no channel authentication or publication attempted.' >> "$GITHUB_STEP_SUMMARY"
-
-  publish-registry:
-    needs: [candidate, stage, staged-homebrew, staged-payload, publish-pypi]
-    if: (github.event_name == 'push' && github.repository == 'genomoncology/biomcp') || inputs.rehearsal
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    environment: release-publication
-    permissions:
-      contents: read
-      id-token: write
-    steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-        with:
-          persist-credentials: false
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
-        with:
-          name: release-candidate
-          path: staged
-      - name: Read publisher tool pins
+      # Its Git settings hold the Homebrew key, which the registry's program must not find.
+      - name: Remove the tap and the key in it
         if: github.event_name == 'push' && github.repository == 'genomoncology/biomcp'
-        id: tools
-        run: python3 release/toolchain.py outputs >> "$GITHUB_OUTPUT"
-      - name: Install the pinned Sigstore verifier
-        if: github.event_name == 'push' && github.repository == 'genomoncology/biomcp'
-        uses: sigstore/cosign-installer@6f9f17788090df1f26f669e9d70d6ae9567deba6
-        with:
-          cosign-release: ${{ steps.tools.outputs.cosign }}
-      - name: Install the pinned MCP Registry publisher
-        if: github.event_name == 'push' && github.repository == 'genomoncology/biomcp'
-        run: python3 release/toolchain.py install-mcp-publisher
+        run: rm -r tap
       # https://github.com/modelcontextprotocol/registry/blob/main/docs/modelcontextprotocol-io/github-actions.mdx
       - name: Publish the staged MCP Registry record using GitHub OIDC
         if: github.event_name == 'push' && github.repository == 'genomoncology/biomcp'
         run: python3 release/publication.py registry --staged staged
-      - name: Report the rehearsal boundary
-        if: inputs.rehearsal
-        run: echo 'Rehearsal reached; no channel authentication or publication attempted.' >> "$GITHUB_STEP_SUMMARY"
 
   post-publish:
-    needs: [candidate, publish-github, publish-ghcr, publish-pypi, publish-homebrew, publish-registry]
+    needs: [candidate, publish]
     if: (github.event_name == 'push' && github.repository == 'genomoncology/biomcp') || inputs.rehearsal
     strategy:
       fail-fast: false
@@ -556,7 +509,8 @@ jobs:
           - channel: registry
             os: ubuntu-24.04
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 15
+    # A package index may take ten minutes to list a new version.
+    timeout-minutes: 25
     permissions:
       contents: read
       attestations: read
@@ -565,8 +519,8 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
-      - name: Read the staged installer for the published byte comparison
-        if: matrix.channel == 'installer' && github.event_name == 'push' && github.repository == 'genomoncology/biomcp'
+      - name: Read the staged files that the published ones must equal
+        if: github.event_name == 'push' && github.repository == 'genomoncology/biomcp'
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         with:
           name: release-candidate
@@ -582,12 +536,12 @@ jobs:
         if: inputs.rehearsal
         run: echo 'Dispatch skips public channel installs; promotion follows these no-op jobs.' >> "$GITHUB_STEP_SUMMARY"
 
+  # Follows the approved job without a second question, once every install check is green.
   publish-latest:
-    needs: [candidate, stage, publish-ghcr, post-publish]
+    needs: [publish, post-publish]
     if: success() && ((github.event_name == 'push' && github.repository == 'genomoncology/biomcp') || inputs.rehearsal)
     runs-on: ubuntu-24.04
     timeout-minutes: 10
-    environment: release-publication
     concurrency:
       group: release-latest
       cancel-in-progress: false
@@ -613,7 +567,7 @@ jobs:
         if: github.event_name == 'push' && github.repository == 'genomoncology/biomcp'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          DIGEST: ${{ needs.publish-ghcr.outputs.digest }}
+          DIGEST: ${{ needs.publish.outputs.digest }}
         run: python3 release/publication.py promote --staged staged --digest "$DIGEST"
       - name: Report the rehearsal boundary
         if: inputs.rehearsal
