@@ -25,7 +25,7 @@ The search looks for the gene's symbol anywhere in a line's variation text. Read
 | TBXT, CELP | 11,780 and 22,027: "lists the gene as T", "as CELL", their earlier symbols | 0 |
 | `GeneID: 3845` | 0, `complete` | KRAS, as `get gene "GeneID: 3845"` reads it |
 
-Over all 45,633 approved genes and all 37,677 lines with variants, read on December 31, 2026: 1,622 genes have lines of their own by HGNC's number, and none is missing one today. 32 genes show lines that aren't theirs in 1.0.4: 9 by their symbol, the others by an earlier or another symbol, and 28 of the 32 have no line at all.
+Over all 45,633 approved genes and all 37,677 lines with variants, read on December 31, 2026: 1,622 genes have lines of their own by HGNC's number, and none is missing one today. 32 genes show lines that aren't theirs in 1.0.4, 14 by their symbol and 18 by an earlier one, and 28 of the 32 have no line at all.
 
 ## Change
 
