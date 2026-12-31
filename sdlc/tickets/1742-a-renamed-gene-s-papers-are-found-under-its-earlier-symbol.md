@@ -10,7 +10,7 @@ Files: `crates/biomcp-query/src/article/{named,sources,term}.rs`, `gene/number.r
 
 ## Outcome
 
-An article search for a renamed gene says which earlier symbol its papers use, and never stands at 0 while they are there.
+An article search for a renamed gene says which earlier symbol its papers use, and its 0 never stands alone while HGNC lists an earlier symbol.
 
 ## Problem
 
@@ -27,12 +27,12 @@ A second thing: `6418` is searched as the word SET, which finds 5.9 million pape
 
 ## Change
 
-- Where the approved symbol finds nothing, the word sources are asked for the symbol HGNC lists as the previous one, by the rule that cell lines, pathways and GWAS have (`gene::run_named`), with its sentence. Several previous symbols: each is offered as a call, none is chosen.
-- Where it finds something and HGNC lists a previous symbol, the reply names it and offers the call.
+- HGNC's previous symbols stand in the reply of a word source, each with its call ready to send, whether the approved symbol found something or not. With 0, the reply says that papers may stand under them.
+- They are offered, never searched as the gene's own: TBXT was T, CFD was DF, SPARC was ON, and those words find other papers. A person or an agent can tell from the titles.
 - The sentence that says which symbol was searched adds that the source matches the word, and offers the search that goes by the gene's number (PubTator), for every gene alike.
 
 ## Proof
 
 - The rows above and five more of the renamed genes, recorded: red before the change.
 - KRAS, TP53 and 20 genes that kept their name: the same papers as before, one sentence more at most.
-- A previous symbol that is another gene's symbol today is not searched as this gene's.
+- A previous symbol that is another gene's symbol today isn't offered as this gene's.

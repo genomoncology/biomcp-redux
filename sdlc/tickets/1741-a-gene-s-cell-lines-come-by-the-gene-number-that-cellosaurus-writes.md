@@ -6,7 +6,7 @@ Milestone: 1.1
 Reader: yes, because a gene could show another gene's cell lines, or none where there are some.
 
 Worth: A, a wrong answer; its first two rows are worse on main than in 1.0.4.
-Files: `cellosaurus/mod.rs`, `crates/biomcp-query/src/cell_line/mod.rs`, their cases. After 1735, which changes how a gene's name is resolved.
+Files: `cellosaurus/mod.rs`, `crates/biomcp-query/src/cell_line/mod.rs`, their cases.
 
 ## Outcome
 
@@ -22,7 +22,10 @@ The search looks for the gene's symbol anywhere in a line's variation text. Read
 | `HGNC:4065` (GAA) | 188 (1.0.4: 87) | 87; the others are Friedreich ataxia lines with a GAA repeat |
 | `GAA`, typed | 188 | 87 human and 1 animal line |
 | INS, GC, CA9 | 8, 10, 3 | 1, 0, 0 |
+| TBXT, CELP | 11,780 and 22,027: "lists the gene as T", "as CELL", their earlier symbols | 0 |
 | `GeneID: 3845` | 0, `complete` | KRAS, as `get gene "GeneID: 3845"` reads it |
+
+Over all 45,633 approved genes and all 37,677 lines with variants, read on December 31, 2026: 1,622 genes have lines of their own by HGNC's number, and none is missing one today. 32 genes show lines that aren't theirs in 1.0.4: 9 by their symbol, the others by an earlier or another symbol, and 28 of the 32 have no line at all.
 
 ## Change
 
