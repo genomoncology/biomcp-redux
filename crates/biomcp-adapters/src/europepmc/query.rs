@@ -16,32 +16,14 @@ pub fn search_query(
     String,
     Vec<biomcp_types::SourceNotice>,
 ) {
-    let substituted = match (query.gene(), gene_symbol) {
-        (Some(gene), Some(symbol)) if !matches!(gene, biomcp_types::GeneInput::Text(_)) => {
-            Some((gene, symbol))
-        }
-        _ => None,
-    };
     let raw_words = query.words();
     let (words, quoted) = match biomcp_types::europepmc_hyphen_phrase(&raw_words) {
         Some((rewritten, tokens)) => (rewritten, tokens),
         None => (raw_words, Vec::new()),
     };
-    let term = term(query, substituted.map(|(_, symbol)| symbol), words);
+    let term = term(query, gene_symbol, words);
     let result = super::search(leg, &term, query.sort());
     let mut notices = Vec::new();
-    if let Some((gene, symbol)) = substituted
-        && result.is_ok()
-    {
-        notices.push(biomcp_types::SourceNotice::RequestGuidance {
-            data_date: None,
-            message: format!(
-                "BioMCP searched Europe PMC for {symbol}, the HGNC approved symbol for {gene}."
-            )
-            .into(),
-            retry_after_seconds: None,
-        });
-    }
     if !quoted.is_empty() && result.is_ok() {
         let forms = quoted
             .iter()
@@ -61,8 +43,8 @@ pub fn search_query(
 }
 fn term(query: &ArticleSearch, gene_symbol: Option<&str>, words: String) -> String {
     let mut parts = Vec::new();
-    if let Some(gene) = query.gene() {
-        parts.push(gene_symbol.map_or_else(|| gene.to_string(), str::to_owned));
+    if let Some(gene) = query.word_gene(gene_symbol) {
+        parts.push(gene.into_owned());
     }
     if !words.is_empty() {
         parts.push(words);

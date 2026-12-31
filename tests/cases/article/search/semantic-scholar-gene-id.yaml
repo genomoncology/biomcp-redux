@@ -1,0 +1,201 @@
+feature: article-search
+story: "At Semantic Scholar, a gene given by its number (HGNC, Ensembl or Entrez ID) is looked up through HGNC and searched by its approved symbol with one sentence naming the symbol, while a gene given as a word (KRAS, HER2, ERBB2) is searched as typed without an HGNC lookup. Nonexistent or withdrawn gene numbers are refused as absent, and a disabled HGNC lookup skips Semantic Scholar and says so."
+live_check: "Recorded HGNC replies with synthetic Semantic Scholar paper identities replacing noncommercial data. See the recording notes."
+verified: "HGNC recorded live on 2026-12-31 (trimmed to KRAS, ERBB2 and withdrawn HGNC:18617). Live probe on 2026-12-30/31 confirmed before 1727 Semantic Scholar sent 3845, HGNC:6407 and ENSG00000133703 verbatim without an HGNC lookup (3845 matched 723 unrelated papers vs 54,386 for KRAS; HER2 matched 105,181 as typed). Synthetic Semantic Scholar paper identities preserve noncommercial terms."
+replay: article/search/semantic-scholar-gene-id
+config:
+  mcp_tool_mode: typed
+  mcp_typed_output_schema: true
+steps:
+  # Baseline: KRAS as a word needs no HGNC lookup.
+  - run: [search, article, --gene, KRAS, --source, semantic-scholar, --limit, "3"]
+    expect:
+      /status: complete
+      /page/total: 54386
+      /sources/0/source: semantic-scholar
+      /sources/0/term: KRAS
+      /sources/*/source:
+        excludes: hgnc
+      /result/items/*/key/semantic_scholar_id:
+        - "0000000000000000000000000000000000000001"
+        - "0000000000000000000000000000000000000002"
+        - "0000000000000000000000000000000000000003"
+  # The three numbers of KRAS find what KRAS finds, with one sentence naming KRAS.
+  - run: [search, article, --gene, "HGNC:6407", --source, semantic-scholar, --limit, "3"]
+    expect:
+      /status: complete
+      /page/total: 54386
+      /sources/0/source: hgnc
+      /sources/0: {omits: [notices]}
+      /sources/1/source: semantic-scholar
+      /sources/1/term: KRAS
+      /sources/1/notices/0:
+        equals:
+          kind: request-guidance
+          message: "BioMCP searched Semantic Scholar for KRAS, the HGNC approved symbol for HGNC:6407."
+      /result/items/*/key/semantic_scholar_id:
+        - "0000000000000000000000000000000000000001"
+        - "0000000000000000000000000000000000000002"
+        - "0000000000000000000000000000000000000003"
+  - run: [search, article, --gene, ENSG00000133703, --source, semantic-scholar, --limit, "3"]
+    expect:
+      /status: complete
+      /page/total: 54386
+      /sources/0/source: hgnc
+      /sources/0: {omits: [notices]}
+      /sources/1/source: semantic-scholar
+      /sources/1/term: KRAS
+      /sources/1/notices/0:
+        equals:
+          kind: request-guidance
+          message: "BioMCP searched Semantic Scholar for KRAS, the HGNC approved symbol for ENSG00000133703."
+      /result/items/*/key/semantic_scholar_id:
+        - "0000000000000000000000000000000000000001"
+        - "0000000000000000000000000000000000000002"
+        - "0000000000000000000000000000000000000003"
+  - run: [search, article, --gene, "3845", --source, semantic-scholar, --limit, "3"]
+    expect:
+      /status: complete
+      /page/total: 54386
+      /sources/0/source: hgnc
+      /sources/0: {omits: [notices]}
+      /sources/1/source: semantic-scholar
+      /sources/1/term: KRAS
+      /sources/1/notices/0:
+        equals:
+          kind: request-guidance
+          message: "BioMCP searched Semantic Scholar for KRAS, the HGNC approved symbol for 3845."
+      /result/items/*/key/semantic_scholar_id:
+        - "0000000000000000000000000000000000000001"
+        - "0000000000000000000000000000000000000002"
+        - "0000000000000000000000000000000000000003"
+  - run: [search, article, --gene, "NCBIGene:3845", --source, semantic-scholar, --limit, "3"]
+    expect:
+      /status: complete
+      /page/total: 54386
+      /sources/0/source: hgnc
+      /sources/1/source: semantic-scholar
+      /sources/1/term: KRAS
+      /sources/1/notices/0:
+        equals:
+          kind: request-guidance
+          message: "BioMCP searched Semantic Scholar for KRAS, the HGNC approved symbol for 3845."
+  - run: [search, article, --gene, "ENSG00000133703.13", --source, semantic-scholar, --limit, "3"]
+    expect:
+      /status: complete
+      /page/total: 54386
+      /sources/0/source: hgnc
+      /sources/1/source: semantic-scholar
+      /sources/1/term: KRAS
+      /sources/1/notices/0:
+        equals:
+          kind: request-guidance
+          message: "BioMCP searched Semantic Scholar for KRAS, the HGNC approved symbol for ENSG00000133703.13."
+  # Words (HER2, ERBB2) send the exact typed words and need no HGNC lookup.
+  - run: [search, article, --gene, HER2, --source, semantic-scholar, --limit, "3"]
+    expect:
+      /status: complete
+      /page/total: 105181
+      /sources/0/source: semantic-scholar
+      /sources/0/term: HER2
+      /sources/*/source:
+        excludes: hgnc
+      /result/items/*/key/semantic_scholar_id:
+        - "000000000000000000000000000000000000000b"
+        - "000000000000000000000000000000000000000c"
+        - "000000000000000000000000000000000000000d"
+  - run: [search, article, --gene, ERBB2, --source, semantic-scholar, --limit, "3"]
+    expect:
+      /status: complete
+      /page/total: 41200
+      /sources/0/source: semantic-scholar
+      /sources/0/term: ERBB2
+      /sources/*/source:
+        excludes: hgnc
+      /result/items/*/key/semantic_scholar_id:
+        - "0000000000000000000000000000000000000015"
+        - "0000000000000000000000000000000000000016"
+        - "0000000000000000000000000000000000000017"
+  - run: [search, article, --gene, HER2, --source, semantic-scholar, --disable-sources, hgnc, --limit, "3"]
+    expect:
+      /status: complete
+      /page/total: 105181
+      /sources/0/source: semantic-scholar
+      /sources/0/term: HER2
+      /sources/*/source:
+        excludes: hgnc
+  # Nonexistent and withdrawn numbers: absent, never 0 with complete, and Semantic Scholar says it wasn't searched.
+  - run: [search, article, --gene, "HGNC:9999999", --source, semantic-scholar, --limit, "3"]
+    exit: 1
+    expect:
+      /status: absent
+      "": {omits: [page]}
+      /sources/0/source: hgnc
+      /sources/0/state: ok
+      /sources/1/source: semantic-scholar
+      /sources/1/state: skipped
+      /sources/1/reason: not-found
+      /sources/1/notices/0/message: "HGNC has no current gene for HGNC:9999999, so Semantic Scholar was not searched."
+  - run: [search, article, --gene, ENSG99999999999, --source, semantic-scholar, --limit, "3"]
+    exit: 1
+    expect:
+      /status: absent
+      "": {omits: [page]}
+      /sources/0/source: hgnc
+      /sources/0/state: ok
+      /sources/1/source: semantic-scholar
+      /sources/1/state: skipped
+      /sources/1/reason: not-found
+      /sources/1/notices/0/message: "HGNC has no current gene for ENSG99999999999, so Semantic Scholar was not searched."
+  - run: [search, article, --gene, "999999999", --source, semantic-scholar, --limit, "3"]
+    exit: 1
+    expect:
+      /status: absent
+      "": {omits: [page]}
+      /sources/0/source: hgnc
+      /sources/0/state: ok
+      /sources/1/source: semantic-scholar
+      /sources/1/state: skipped
+      /sources/1/reason: not-found
+      /sources/1/notices/0/message: "HGNC has no current gene for 999999999, so Semantic Scholar was not searched."
+  - run: [search, article, --gene, "HGNC:18617", --source, semantic-scholar, --limit, "3"]
+    exit: 1
+    expect:
+      /status: absent
+      "": {omits: [page]}
+      /sources/0/source: hgnc
+      /sources/0/state: ok
+      /sources/1/source: semantic-scholar
+      /sources/1/state: skipped
+      /sources/1/reason: no-join-id
+      /sources/1/notices/0/message: "HGNC has no current gene for HGNC:18617, so Semantic Scholar was not searched."
+  # Gene can't be looked up (HGNC disabled): failed, never 0 with complete, and Semantic Scholar says it wasn't searched.
+  - run: [search, article, --gene, "3845", --source, semantic-scholar, --disable-sources, hgnc, --limit, "3"]
+    exit: 4
+    expect:
+      /status: failed
+      "": {omits: [page]}
+      /sources/0/source: hgnc
+      /sources/0/state: skipped
+      /sources/0/reason: disabled
+      /sources/1/source: semantic-scholar
+      /sources/1/state: skipped
+      /sources/1/reason: no-join-id
+      /sources/1/notices/0/message: "HGNC is disabled, so 3845 could not be looked up and Semantic Scholar was not searched."
+  # Typed MCP: direct gene-number call.
+  - mcp_call:
+      name: article
+      arguments:
+        action: search
+        search: {gene: "3845", source: [semantic-scholar], limit: 3}
+    expect:
+      /status: complete
+      /page/total: 54386
+      /sources/0/source: hgnc
+      /sources/1/source: semantic-scholar
+      /sources/1/term: KRAS
+      /sources/1/notices/0/message: "BioMCP searched Semantic Scholar for KRAS, the HGNC approved symbol for 3845."
+      /result/items/*/key/semantic_scholar_id:
+        - "0000000000000000000000000000000000000001"
+        - "0000000000000000000000000000000000000002"
+        - "0000000000000000000000000000000000000003"

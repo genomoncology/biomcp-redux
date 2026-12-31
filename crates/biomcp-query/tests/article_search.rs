@@ -618,3 +618,198 @@ fn europepmc_gene_number_skips_source_when_hgnc_row_is_unreadable() {
                 == "HGNC could not look up 3845, so Europe PMC was not searched."
     )));
 }
+
+fn word_gene_number_requests(
+    gene: &str,
+) -> Result<[(Request, biomcp_types::Source, &'static str); 3], serde_json::Error> {
+    Ok([
+        (
+            Request::SearchArticle(serde_json::from_str(&format!(
+                r#"{{"gene":"{gene}","source":["litsense"],"limit":3}}"#
+            ))?),
+            biomcp_types::Source::LitSense,
+            "LitSense",
+        ),
+        (
+            Request::SearchArticle(serde_json::from_str(&format!(
+                r#"{{"gene":"{gene}","source":["semantic-scholar"],"limit":3}}"#
+            ))?),
+            biomcp_types::Source::SemanticScholar,
+            "Semantic Scholar",
+        ),
+        (
+            Request::SearchCellLine(serde_json::from_str(&format!(
+                r#"{{"gene":"{gene}","limit":3}}"#
+            ))?),
+            biomcp_types::Source::Cellosaurus,
+            "Cellosaurus",
+        ),
+    ])
+}
+
+fn assert_word_gene_number_skipped(
+    fetch: &Fetch,
+    request: &Request,
+    expected_status: Status,
+    expected_source: biomcp_types::Source,
+    expected_message: &str,
+) {
+    let out = biomcp_query::run(
+        &Ctx {
+            fetch,
+            budget: machine_wait(Duration::from_secs(20)),
+            fresh: false,
+            ncbi_email: None,
+            drug_name_limit: biomcp_query::DRUG_NAME_LIMIT,
+            drug_name_lookup: biomcp_query::DRUG_NAME_LOOKUP,
+            label_bytes: biomcp_query::LABEL_BYTES,
+            trial_batch_bytes: biomcp_query::TRIAL_BATCH_BYTES,
+            fit_deadline: biomcp_query::FIT_DEADLINE,
+        },
+        request,
+    );
+    assert_eq!(out.status(), expected_status, "{expected_message}");
+    assert!(out.page.is_none(), "{expected_message}");
+    assert_eq!(out.sources.len(), 2, "{:?}", out.sources);
+    assert_eq!(
+        out.sources.first().map(|s| s.source),
+        Some(biomcp_types::Source::Hgnc),
+        "{expected_message}"
+    );
+    let target = out.sources.get(1);
+    assert_eq!(
+        target.map(|s| s.source),
+        Some(expected_source),
+        "{expected_message}"
+    );
+    assert_eq!(
+        target.map(|s| s.state),
+        Some(biomcp_types::SourceState::Skipped),
+        "{expected_message}"
+    );
+    assert_eq!(
+        target.and_then(|s| s.reason),
+        Some(biomcp_types::Reason::NoJoinId),
+        "{expected_message}"
+    );
+    assert!(
+        target.is_some_and(|s| s.notices.iter().any(|notice| matches!(
+            notice,
+            biomcp_types::SourceNotice::RequestGuidance { message, .. }
+                if message.as_ref() == expected_message
+        ))),
+        "expected {expected_message:?}, got {:?}",
+        target.map(|s| &s.notices)
+    );
+}
+
+#[test]
+fn word_gene_number_searches_skip_source_when_hgnc_cannot_be_read() {
+    for (request, expected_source, expected_name) in word_gene_number_requests("HGNC:6407").unwrap()
+    {
+        let cache = ReplayCache::temporary().unwrap();
+        let fetch = Fetch::open(FetchConfig {
+            mode: Mode::Offline,
+            replay_cache: Some(cache),
+            cache_owners: vec![biomcp_query::store::OWNER],
+            ..FetchConfig::default()
+        })
+        .unwrap();
+        let message =
+            format!("HGNC could not look up HGNC:6407, so {expected_name} was not searched.");
+        assert_word_gene_number_skipped(
+            &fetch,
+            &request,
+            Status::Failed,
+            expected_source,
+            &message,
+        );
+    }
+}
+
+#[test]
+fn word_gene_number_searches_skip_source_when_hgnc_row_is_unreadable() {
+    let directory = tempfile::tempdir().unwrap();
+    let recordings = directory.path().join("recordings");
+    recording_support::copy_capture(
+        &self::recordings("europepmc-gene-id"),
+        &recordings,
+        |_, record| {
+            if record["url"]
+                .as_str()
+                .is_some_and(|url| url.contains("hgnc_complete_set"))
+            {
+                for exchange in record["exchanges"].as_array_mut().unwrap() {
+                    let text = exchange["body"]["value"].as_str().unwrap();
+                    exchange["body"]["value"] = text.replace("HGNC:6407\t", "HGNC:unread\t").into();
+                }
+            }
+        },
+    )
+    .unwrap();
+    for (request, expected_source, expected_name) in word_gene_number_requests("3845").unwrap() {
+        let cache = ReplayCache::temporary().unwrap();
+        let fetch = Fetch::open(FetchConfig {
+            mode: Mode::Replay {
+                dir: recordings.clone(),
+            },
+            replay_cache: Some(cache),
+            cache_owners: vec![biomcp_query::store::OWNER],
+            ..FetchConfig::default()
+        })
+        .unwrap();
+        let message = format!("HGNC could not look up 3845, so {expected_name} was not searched.");
+        assert_word_gene_number_skipped(
+            &fetch,
+            &request,
+            Status::Partial,
+            expected_source,
+            &message,
+        );
+    }
+}
+
+#[test]
+fn ensembl_id_in_named_gene_search_says_ensembl_gene_id_not_letter_case() {
+    let cache = ReplayCache::temporary().unwrap();
+    let fetch = Fetch::open(FetchConfig {
+        mode: Mode::Replay {
+            dir: recordings("europepmc-gene-id"),
+        },
+        replay_cache: Some(cache),
+        cache_owners: vec![biomcp_query::store::OWNER],
+        ..FetchConfig::default()
+    })
+    .unwrap();
+    let request =
+        Request::SearchGwas(serde_json::from_str(r#"{"gene":"ENSG00000133703"}"#).unwrap());
+    let out = biomcp_query::run(
+        &Ctx {
+            fetch: &fetch,
+            budget: machine_wait(Duration::from_secs(20)),
+            fresh: false,
+            ncbi_email: None,
+            drug_name_limit: biomcp_query::DRUG_NAME_LIMIT,
+            drug_name_lookup: biomcp_query::DRUG_NAME_LOOKUP,
+            label_bytes: biomcp_query::LABEL_BYTES,
+            trial_batch_bytes: biomcp_query::TRIAL_BATCH_BYTES,
+            fit_deadline: biomcp_query::FIT_DEADLINE,
+        },
+        &request,
+    );
+    let hgnc = out
+        .sources
+        .iter()
+        .find(|s| s.source == biomcp_types::Source::Hgnc)
+        .expect("HGNC source row");
+    assert!(
+        hgnc.notices.iter().any(|notice| matches!(
+            notice,
+            biomcp_types::SourceNotice::RequestGuidance { message, .. }
+                if message.as_ref()
+                    == "ENSG00000133703 is the Ensembl gene ID of KRAS; this answer is for KRAS."
+        )),
+        "unexpected HGNC notices: {:?}",
+        hgnc.notices
+    );
+}

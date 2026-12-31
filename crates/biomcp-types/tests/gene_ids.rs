@@ -178,5 +178,39 @@ fn gene_inputs_classify_explicit_identifiers_and_keep_alias_text() -> Check {
     ] {
         assert!(text.parse::<GeneInput>().is_err());
     }
+    for (raw, expected) in [
+        ("HGNC:6407", "HGNC:6407"),
+        ("hgnc:6407", "HGNC:6407"),
+        ("ENSG00000133703", "ENSG00000133703"),
+        ("ENSG00000133703.13", "ENSG00000133703.13"),
+        ("ensg00000133703", "ENSG00000133703"),
+        ("3845", "3845"),
+        ("NCBIGene:3845", "3845"),
+    ] {
+        let parsed = GeneInput::parse_number(raw).ok_or("expected gene number")?;
+        assert!(parsed.is_number(), "parsed number must report is_number");
+        assert_eq!(parsed.to_string(), expected, "canonical number spelling");
+    }
+    for text in [
+        "",
+        "KRAS",
+        "HER2",
+        "GBA",
+        "MGI:96680",
+        "HGNC:0",
+        "HGNC:x",
+        "ENSGwrong",
+        "0",
+        "01",
+    ] {
+        assert!(
+            GeneInput::parse_number(text).is_none(),
+            "non-number text {text:?} must not parse as a gene number"
+        );
+    }
+    assert!(
+        !"KRAS".parse::<GeneInput>()?.is_number(),
+        "gene symbol text must not report is_number"
+    );
     Ok(())
 }

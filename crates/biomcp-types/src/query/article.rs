@@ -431,6 +431,20 @@ impl ArticleSearch {
     pub fn gene(&self) -> Option<&GeneInput> {
         self.0.gene.as_ref()
     }
+    /// Gene token sent to word-based article sources: the resolved HGNC approved symbol for a
+    /// gene number, or the gene selector as typed.
+    pub fn word_gene<'a>(
+        &'a self,
+        gene_symbol: Option<&'a str>,
+    ) -> Option<std::borrow::Cow<'a, str>> {
+        let gene = self.gene()?;
+        if gene.is_number()
+            && let Some(symbol) = gene_symbol
+        {
+            return Some(std::borrow::Cow::Borrowed(symbol));
+        }
+        Some(std::borrow::Cow::Owned(gene.to_string()))
+    }
     /// Replace only the checked gene selector.
     pub fn with_gene(&self, gene: GeneInput) -> Self {
         let mut v = self.clone();

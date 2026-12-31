@@ -68,6 +68,7 @@ mod evidence;
 mod faers_get;
 mod fda_signals_fallback;
 mod gene_names;
+mod gene_number_sweep;
 mod held_proxy;
 mod help_contract;
 mod help_examples;
@@ -354,6 +355,7 @@ pub(super) fn protocol_trials() -> Vec<Trial> {
     trials.extend(pathway_sections::trials());
     trials.extend(oncokb::trials());
     trials.extend(gene_names::trials());
+    trials.extend(gene_number_sweep::trials());
     trials.extend(drug_label::trials());
     trials.extend(study_catalog::trials());
     trials.extend(pathway_commands::trials());

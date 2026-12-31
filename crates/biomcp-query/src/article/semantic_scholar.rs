@@ -8,6 +8,7 @@ use biomcp_types::{ArticleItem, ArticleSearch, ArticleSource, ResolvedSearch, So
 pub(super) fn search<'a>(
     cx: &Ctx<'a>,
     query: &ResolvedSearch<ArticleSearch>,
+    gene_symbol: Option<&str>,
     deadline: Deadline<'a>,
 ) -> super::sources::ResultLeg {
     let leg = cx
@@ -15,7 +16,7 @@ pub(super) fn search<'a>(
         .leg(&semantic_scholar::SPEC, deadline)
         .fresh(cx.fresh);
     let start = leg.remaining();
-    let (result, term) = semantic_scholar::search_query(&leg, query);
+    let (result, term) = semantic_scholar::search_query(&leg, query, gene_symbol);
     let elapsed = start.saturating_sub(leg.remaining());
     let error = result.as_ref().err().copied();
     let mut outcome = status::source(Source::SemanticScholar, leg.finish(), error);

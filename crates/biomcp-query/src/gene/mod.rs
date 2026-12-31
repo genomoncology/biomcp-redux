@@ -11,6 +11,7 @@ pub(crate) use resolve::{
 
 pub(crate) mod get;
 mod next;
+pub(crate) mod number;
 pub(crate) mod search;
 mod spans;
 

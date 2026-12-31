@@ -1,0 +1,18 @@
+{
+  "method": "GET",
+  "source": "cellosaurus",
+  "url": "https://api.cellosaurus.org/search/cell-line?q=var%3A%22KRAS%22&format=txt&fields=ac&rows=0",
+  "exchanges": [
+    {
+      "fetched": 1798695607,
+      "status": 200,
+      "content_type": "text/plain; charset=utf-8",
+      "delay_ms": 131,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "sidecar",
+        "value": "a29a705df8ee60087c210a3125546cc0d007a87658066a082b5ddac65fc45295-0.bin"
+      }
+    }
+  ]
+}

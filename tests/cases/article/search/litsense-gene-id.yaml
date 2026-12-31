@@ -1,0 +1,228 @@
+feature: article-search
+story: "At LitSense, a gene given by its number (HGNC, Ensembl or Entrez ID) is looked up through HGNC and searched by its approved symbol with one sentence naming the symbol, while a gene given as a word (KRAS, HER2, ERBB2) is searched as typed without an HGNC lookup. Nonexistent or withdrawn gene numbers are refused as absent, a disabled HGNC lookup skips LitSense and says so, and combined PubMed + LitSense keeps PubMed unchanged."
+live_check: "Replays replies recorded live on 2026-12-31 from HGNC (trimmed to KRAS, ERBB2 and withdrawn HGNC:18617), LitSense (recorded PMIDs in provider order with publisher sentence text omitted) and PubMed."
+verified: "Recorded live on 2026-12-31. For search article --source litsense --gene ... --limit 3: KRAS finds 85 (20712532, 21163920, 21163770); before 1727, HGNC:6407 found 93 unrelated papers (34369256, 21103049, 35871236), ENSG00000133703 found 7 (26252375, 29755673, 29561830), and 3845 found 100 (26004014, 24586565, 34495337), all with status complete. HER2 finds 73 (27842890, 20503416, 20530441) and ERBB2 finds 54 (29221448, 32535812, 34156519) with no HGNC lookup. Combined pubmed,litsense finds 10,038 for KRAS/HGNC:6407 (PubMed 34,079, LitSense 85) and 10,059 for HER2 (PubMed 27,164 as ERBB2, LitSense 73 as HER2)."
+replay: article/search/litsense-gene-id
+config:
+  mcp_tool_mode: typed
+  mcp_typed_output_schema: true
+steps:
+  # Baseline: KRAS as a word needs no HGNC lookup.
+  - run: [search, article, --gene, KRAS, --source, litsense, --limit, "3"]
+    expect:
+      /status: complete
+      /page/total: 85
+      /sources/0/source: litsense
+      /sources/0/term: KRAS
+      /sources/0/notices:
+        equals:
+          - kind: request-guidance
+            message: "LitSense returned its top 100 sentences. The page total counts distinct articles in that window. More articles may match."
+      /sources/*/source:
+        excludes: hgnc
+      /result/items/*/key/pmid: ["20712532", "21163920", "21163770"]
+  # The three numbers of KRAS find what KRAS finds, with one sentence naming KRAS.
+  - run: [search, article, --gene, "HGNC:6407", --source, litsense, --limit, "3"]
+    expect:
+      /status: complete
+      /page/total: 85
+      /sources/0/source: hgnc
+      /sources/0: {omits: [notices]}
+      /sources/1/source: litsense
+      /sources/1/term: KRAS
+      /sources/1/notices/0:
+        equals:
+          kind: request-guidance
+          message: "BioMCP searched LitSense for KRAS, the HGNC approved symbol for HGNC:6407."
+      /result/items/*/key/pmid: ["20712532", "21163920", "21163770"]
+  - run: [search, article, --gene, ENSG00000133703, --source, litsense, --limit, "3"]
+    expect:
+      /status: complete
+      /page/total: 85
+      /sources/0/source: hgnc
+      /sources/0: {omits: [notices]}
+      /sources/1/source: litsense
+      /sources/1/term: KRAS
+      /sources/1/notices/0:
+        equals:
+          kind: request-guidance
+          message: "BioMCP searched LitSense for KRAS, the HGNC approved symbol for ENSG00000133703."
+      /result/items/*/key/pmid: ["20712532", "21163920", "21163770"]
+  - run: [search, article, --gene, "3845", --source, litsense, --limit, "3"]
+    expect:
+      /status: complete
+      /page/total: 85
+      /sources/0/source: hgnc
+      /sources/0: {omits: [notices]}
+      /sources/1/source: litsense
+      /sources/1/term: KRAS
+      /sources/1/notices/0:
+        equals:
+          kind: request-guidance
+          message: "BioMCP searched LitSense for KRAS, the HGNC approved symbol for 3845."
+      /result/items/*/key/pmid: ["20712532", "21163920", "21163770"]
+  - run: [search, article, --gene, "NCBIGene:3845", --source, litsense, --limit, "3"]
+    expect:
+      /status: complete
+      /page/total: 85
+      /sources/0/source: hgnc
+      /sources/1/source: litsense
+      /sources/1/term: KRAS
+      /sources/1/notices/0:
+        equals:
+          kind: request-guidance
+          message: "BioMCP searched LitSense for KRAS, the HGNC approved symbol for 3845."
+      /result/items/*/key/pmid: ["20712532", "21163920", "21163770"]
+  - run: [search, article, --gene, "ENSG00000133703.13", --source, litsense, --limit, "3"]
+    expect:
+      /status: complete
+      /page/total: 85
+      /sources/0/source: hgnc
+      /sources/1/source: litsense
+      /sources/1/term: KRAS
+      /sources/1/notices/0:
+        equals:
+          kind: request-guidance
+          message: "BioMCP searched LitSense for KRAS, the HGNC approved symbol for ENSG00000133703.13."
+      /result/items/*/key/pmid: ["20712532", "21163920", "21163770"]
+  # Words (HER2, ERBB2) send the exact typed words and need no HGNC lookup.
+  - run: [search, article, --gene, HER2, --source, litsense, --limit, "3"]
+    expect:
+      /status: complete
+      /page/total: 73
+      /sources/0/source: litsense
+      /sources/0/term: HER2
+      /sources/0/notices:
+        equals:
+          - kind: request-guidance
+            message: "LitSense returned its top 100 sentences. The page total counts distinct articles in that window. More articles may match."
+      /sources/*/source:
+        excludes: hgnc
+      /result/items/*/key/pmid: ["27842890", "20503416", "20530441"]
+  - run: [search, article, --gene, ERBB2, --source, litsense, --limit, "3"]
+    expect:
+      /status: complete
+      /page/total: 54
+      /sources/0/source: litsense
+      /sources/0/term: ERBB2
+      /sources/0/notices:
+        equals:
+          - kind: request-guidance
+            message: "LitSense returned its top 100 sentences. The page total counts distinct articles in that window. More articles may match."
+      /sources/*/source:
+        excludes: hgnc
+      /result/items/*/key/pmid: ["29221448", "32535812", "34156519"]
+  - run: [search, article, --gene, HER2, --source, litsense, --disable-sources, hgnc, --limit, "3"]
+    expect:
+      /status: complete
+      /page/total: 73
+      /sources/0/source: litsense
+      /sources/0/term: HER2
+      /sources/*/source:
+        excludes: hgnc
+  # Combined PubMed + LitSense: gene number uses KRAS on both; word HER2 keeps ERBB2 on PubMed and HER2 on LitSense.
+  - run: [search, article, --gene, "HGNC:6407", --source, "pubmed,litsense", --limit, "3"]
+    expect:
+      /status: complete
+      /page/total: 10038
+      /sources/0/source: hgnc
+      /sources/0: {omits: [notices]}
+      /sources/1/source: pubmed
+      /sources/1/term: KRAS
+      /sources/1/count: 34079
+      /sources/1: {omits: [notices]}
+      /sources/2/source: litsense
+      /sources/2/term: KRAS
+      /sources/2/notices/0:
+        equals:
+          kind: request-guidance
+          message: "BioMCP searched LitSense for KRAS, the HGNC approved symbol for HGNC:6407."
+      /result/items/*/key/pmid: ["38686056", "20712532", "33676749"]
+  - run: [search, article, --gene, HER2, --source, "pubmed,litsense", --limit, "3"]
+    expect:
+      /status: complete
+      /page/total: 10059
+      /sources/0/source: hgnc
+      /sources/0/notices/0/message: '"HER2" was searched as ERBB2, its HGNC approved symbol.'
+      /sources/1/source: pubmed
+      /sources/1/term: ERBB2
+      /sources/1/count: 27164
+      /sources/2/source: litsense
+      /sources/2/term: HER2
+      /sources/2/notices:
+        equals:
+          - kind: request-guidance
+            message: "LitSense returned its top 100 sentences. The page total counts distinct articles in that window. More articles may match."
+      /result/items/*/key/pmid: ["29967253", "27842890", "38719422"]
+  # Nonexistent and withdrawn numbers: absent, never 0 with complete, and LitSense says it wasn't searched.
+  - run: [search, article, --gene, "HGNC:9999999", --source, litsense, --limit, "3"]
+    exit: 1
+    expect:
+      /status: absent
+      "": {omits: [page]}
+      /sources/0/source: hgnc
+      /sources/0/state: ok
+      /sources/1/source: litsense
+      /sources/1/state: skipped
+      /sources/1/reason: not-found
+      /sources/1/notices/0/message: "HGNC has no current gene for HGNC:9999999, so LitSense was not searched."
+  - run: [search, article, --gene, ENSG99999999999, --source, litsense, --limit, "3"]
+    exit: 1
+    expect:
+      /status: absent
+      "": {omits: [page]}
+      /sources/0/source: hgnc
+      /sources/0/state: ok
+      /sources/1/source: litsense
+      /sources/1/state: skipped
+      /sources/1/reason: not-found
+      /sources/1/notices/0/message: "HGNC has no current gene for ENSG99999999999, so LitSense was not searched."
+  - run: [search, article, --gene, "999999999", --source, litsense, --limit, "3"]
+    exit: 1
+    expect:
+      /status: absent
+      "": {omits: [page]}
+      /sources/0/source: hgnc
+      /sources/0/state: ok
+      /sources/1/source: litsense
+      /sources/1/state: skipped
+      /sources/1/reason: not-found
+      /sources/1/notices/0/message: "HGNC has no current gene for 999999999, so LitSense was not searched."
+  - run: [search, article, --gene, "HGNC:18617", --source, litsense, --limit, "3"]
+    exit: 1
+    expect:
+      /status: absent
+      "": {omits: [page]}
+      /sources/0/source: hgnc
+      /sources/0/state: ok
+      /sources/1/source: litsense
+      /sources/1/state: skipped
+      /sources/1/reason: no-join-id
+      /sources/1/notices/0/message: "HGNC has no current gene for HGNC:18617, so LitSense was not searched."
+  # Gene can't be looked up (HGNC disabled): failed, never 0 with complete, and LitSense says it wasn't searched.
+  - run: [search, article, --gene, "HGNC:6407", --source, litsense, --disable-sources, hgnc, --limit, "3"]
+    exit: 4
+    expect:
+      /status: failed
+      "": {omits: [page]}
+      /sources/0/source: hgnc
+      /sources/0/state: skipped
+      /sources/0/reason: disabled
+      /sources/1/source: litsense
+      /sources/1/state: skipped
+      /sources/1/reason: no-join-id
+      /sources/1/notices/0/message: "HGNC is disabled, so HGNC:6407 could not be looked up and LitSense was not searched."
+  # Typed MCP: direct gene-number call.
+  - mcp_call:
+      name: article
+      arguments:
+        action: search
+        search: {gene: "HGNC:6407", source: [litsense], limit: 3}
+    expect:
+      /status: complete
+      /page/total: 85
+      /sources/0/source: hgnc
+      /sources/1/source: litsense
+      /sources/1/term: KRAS
+      /sources/1/notices/0/message: "BioMCP searched LitSense for KRAS, the HGNC approved symbol for HGNC:6407."
+      /result/items/*/key/pmid: ["20712532", "21163920", "21163770"]
