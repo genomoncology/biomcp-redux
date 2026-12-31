@@ -1,6 +1,6 @@
 # One answer to which drug a typed name means
 
-Status: approved for 1.1 by Ian on December 31, 2026: "This release." The design is being checked; no code yet.
+Status: approved for 1.1 by Ian on December 31, 2026: "This release." A fresh reader broke the first design the same day; this is the mended one, tried on the reader's own examples.
 
 **What:** BioMCP carries one table of drug names, built by a script from public files and joined by the publishers' own numbers. Every command that takes a drug name asks it. Today about 9,900 lines in 99 files work that out anew for each source, with word lists that nobody keeps current.
 
@@ -8,73 +8,80 @@ Status: approved for 1.1 by Ian on December 31, 2026: "This release." The design
 
 | File | What it states | License |
 |---|---|---|
-| FDA substances (openFDA, UNII) | every name with its kind (official, common, code, brand), a substance's active part, and the numbers other publishers give it (NCI, RxNorm, ChEMBL) | CC0 |
-| FDA products now sold (NDC) and approved products (Drugs@FDA) | which active ingredients a brand holds, also for brands no longer sold | CC0 |
-| RxNorm, the part free to use | which substances are ingredients of their own and which are only forms of one | no license needed |
-| NCI Thesaurus | more names and codes, with FDA's number on the entry | CC BY 4.0, named |
+| FDA substances (openFDA) | names with their kind, the salt's parent, the active part, WHO's numbers (INN, ATC) and the numbers of NCI, RxNorm and ChEMBL | CC0 |
+| FDA products now sold (NDC) and approved (Drugs@FDA) | the ingredients of a brand | CC0 |
+| EMA's list of medicines | the ingredients of European brands | free to reproduce, also commercially, if every copy names EMA ([legal notice](https://www.ema.europa.eu/en/about-us/about-website/legal-notice)) |
+| RxNorm, the part free to use | which substances are ingredients of their own, which are forms, and the ingredients of 4,160 brands, vaccines and mixes included; it carries FDA's number | no license needed |
+| NCI Thesaurus | more names and codes, with FDA's number, and groups such as insulin or ACE inhibitor | CC BY 4.0, named |
 
-ChEMBL is asked live, as today, when the table lacks a name. Its license (CC BY-SA) would bind the whole table, so none of it goes in. MeSH and full RxNorm stay out.
+Names that FDA's file has only from a licensed book (WHO's drug dictionary, the Merck Index, Martindale) stay out: 8,697. ChEMBL is asked live, because its license (CC BY-SA) would bind the whole table.
 
-FDA's substance file also names the target of 7,481 drugs, most with the target's UniProt number, which leads to the gene. It has what the NCI Thesaurus lacks outside cancer: 21 drugs at PCSK9, afimkibart and duvakitug at TL1A, suzetrigine at NaV1.8, erenumab at the CGRP receptor. `search drug --target` and the drugs of a target's trials get their targets from both.
+The table and the notices shipped with the program carry the credit: "Source: European Medicines Agency, list of medicines, [date]", and NCI's beside it.
 
 ## Which substances are the same drug
 
-The first rule that applies decides. None reads a word of the name.
+A substance RxNorm lists as an ingredient is a drug of its own. Any other form joins its drug when one of these says so, asked in this order: FDA's link from salt to parent, RxNorm's link from form to ingredient, FDA's link from hydrate to dry substance, FDA's active part. **A join is refused when another source speaks against it:**
 
-1. RxNorm lists the substance as an ingredient: it is a drug of its own. Potassium citrate, tenofovir alafenamide.
-2. FDA says that the substance is its own active part: it is a drug of its own, with or without water. Enfortumab vedotin, fluticasone furoate.
-3. RxNorm lists it as a form of an ingredient: it is that ingredient. Enalapril maleate, clobetasol propionate.
-4. FDA names one active part that isn't a bare ion: it is that part. Haloperidol decanoate.
-5. Otherwise it stands alone.
+- FDA names another active part for the form than for the drug (isosorbide mononitrate isn't isosorbide), or RxNorm names another parent.
+- The two hold different isotopes. Radioactive iodide isn't iodide.
+- WHO numbers them apart and RxNorm doesn't join them. Heroin isn't morphine, tegafur isn't fluorouracil.
+- The parent is a single element, or a part without a number of its own at WHO, USAN or RxNorm.
 
-A reply names the form that was asked for beside the drug.
+Refused means that the form stands as a drug under its own name. A wrong join does more harm than a missing one, so where the sources don't settle it there are two drugs and both are shown. None of these rules reads a word of the name.
+
+**The form stays visible.** The table says which drug a name means and which form was asked for. `get drug` opens the record of that form where the source has one, as today, so testosterone cypionate and hydrocortisone acetate keep their cards and IDs. Searches use the drug, and the reply names the form: penicillin G benzathine, Doxil and Dysport must never read as if they were interchangeable with their relatives.
 
 ## What a name means
 
-- FDA's official name comes first, then a product sold under exactly that name, then other names and codes, then products whose brand begins with it.
-- A brand means the set of its ingredients. A brand of several products with different ingredients (Robitussin) means several, and the reply lists them.
-- A biosimilar's brand means its substance (Mvasi: bevacizumab); the reply names the brand's own product.
-- A code or name that two drugs share means both. CM-101 is nebokitug at FDA and ZD0101 at NCI. The reply shows both and offers the call for each. Nothing is guessed.
-- A drug name counts the same without regard to capitals, hyphens and spaces. No letters are dropped and no spelling is corrected.
+- FDA's official name comes first. Otherwise every source is heard, and where they disagree the reply shows all: MMF is monomethyl fumarate and mycophenolate mofetil, CM-101 is nebokitug and ZD0101.
+- A brand means the set of its ingredients as a product list states them; FDA's brand entry on a single substance doesn't count. Two products of one name with different ingredients give both. Homeopathic mixes don't count as a brand's contents. When a source gives the contents only in part, as EMA does for HyQvia, the reply says so; the brand doesn't pass for a single drug.
+- A longer brand (Cabenuva Kit) answers for the shorter name only when RxNorm or NCI knows the short one.
+- A name counts as a drug when it has a product, an INN, a USAN or a RxNorm number, or when NCI files it under pharmacologic substances. A target such as KRAS isn't one: the reply says that it is a protein and offers `--target`. A group such as insulin is called a group, with its members.
+- Capitals, hyphens and spaces don't count. No other letter is dropped and no spelling is corrected; a plus sign is kept.
 
 ## When a name isn't there
 
-ChEMBL is asked live, through MyChem as today, then NCI, because new codes come in every week and ChEMBL knows more brands from outside the US. If neither has the name, the reply says that no drug list knows it, with the table's day, and the source is searched for the words as typed. A code that no public list ties to its drug stays unknown: TQC2731 for bosakitug, AK102 for ebronucimab.
+One function asks the table, then ChEMBL (through MyChem), then NCI, **for every command alike**: `get drug`, `--drug-stages`, `--drugs`, `--target`, interactions, labels. A name found in the table costs no request; one that isn't costs at most the two that `get drug` makes today. If nobody has it, the reply says that no drug list knows it, with the table's day, and the source is searched for the words as typed.
+
+## Targets
+
+FDA's substance file names a target for 7,481 drugs. It stands beside NCI's and is shown as "listed in FDA's substance file" with the kind of action, never as FDA's finding. The build checks each UniProt number against UniProt's name and leaves out one that doesn't fit: the file gives glucagon's number for the GLP-1 receptor.
 
 ## Size and refresh
 
-27,425 drugs with 235,000 names, 46,000 products and 16,700 NCI entries that have no FDA number. That is 2.5 MB compressed and 11 MB as plain text, so it ships inside the program. Nothing has to be downloaded first, and a lookup makes no request.
-
-A script builds the table from the four files and writes their dates into it. It runs before each release, prints what changed, and a release stops when a file is older than two months. Replies that lean on the table give its day.
+24,579 drugs with 172,000 names, 8,000 NCI entries without an FDA number and 42,800 products: 1.9 MB compressed, inside the program. A script builds the table before each release, writes each file's date into it and prints what changed; a release stops when a file is older than two months.
 
 ## Measured on December 31, 2026
 
-A trial of the table, against today's program:
+| Names | Table |
+|---|---|
+| The reader's wrong answers, 24 names asked again | none leads to a wrong drug now |
+| 2,245 brands on EMA's list, 1,540 human brands on Health Canada's that the table knows | 92% and 92% agree by program; the rest, read one by one for EMA, are other wordings, not other drugs. Health Canada's list isn't a source, so it is the fair test. A few brands hold something else there than in the US: Unisom is doxylamine here, diphenhydramine there |
+| 435 of our recorded names | 410 right, 4 missing, 17 the same drug under another record. Four differ: insulin becomes a group, divalproex a drug apart from valproic acid (RxNorm), glucose apart from dextrose, epoetin alfa falls under FDA's broader epoetin. Since the card keeps its record, no ID may change |
+| 200 at random from ChEMBL | 162 right, 35 missing (ChEMBL is asked live then), 3 where FDA is more precise |
+| 120 as sponsors write them in ClinicalTrials.gov | finds 10 that today's program doesn't, misses 2 that it finds |
+| 1,132 gene names | 31 also name a drug, such as EPO and DDC; KRAS, MET and RET don't |
 
-| Names | Table | Today |
-|---|---|---|
-| 435 of our recorded names with a known answer | 407 right, 3 missing. The other 25 lead to another record of the same drug, except fluoride and Prestalia | the answers were recorded from it |
-| 200 drawn at random from ChEMBL: every class of medicine, and 60 drugs in development | 173 right, 24 missing, 3 where FDA is more precise, such as KO-947 = edaxeterkib | 194 right, 3 not found, 3 differ. It reads ChEMBL itself, so this draw favors it |
-| 120 as sponsors write them in ClinicalTrials.gov, 24 fields of medicine | finds 8 that today's program doesn't, such as BHV-7000 = opakalim | finds 2 that the table doesn't |
-
-In the last group both agree on 48 and never name different drugs. Neither knows the other 61: free text such as "Metformin Pill", or codes that no list has.
-
-So the table doesn't make `get drug` better at single names, which it does well today. It gives every other command the same answer, joins salts and codes by number, names both drugs of a shared code, and takes the place of the lists.
+**Known gaps:** an ingredient that nobody numbers, as in many vaccines, is shown in the list's own words; 5,066 of Health Canada's brands are missing, mostly a maker's name before the substance ("Auro-pravastatin"); HyQvia lacks its hyaluronidase, because EMA lists only the immunoglobulin; RxNorm says "radium" for Xofigo, so both show.
 
 ## What goes
 
 Everything in the four slices of the [earlier design](../designs/1608-drug-names.md), and since then `purple_book/stored.rs`, `ctgov/stages/names.rs` but for the registry's free text, the 72 and the 22 salt words, the 107 words of `ingredients.rs`, `abbreviations.rs` as far as FDA or NCI list the short name, and `common_words.rs`.
 
-What stays: choosing the record of a source (the reference label before a repackager's), the limits on requests, and the reading of the registry's free text such as "drug A 10 mg tablet", which now asks the table for each part.
+What stays: choosing the record of a source, the limits on requests, and the reading of the registry's free text such as "drug A 10 mg tablet", which now asks the table for each part.
 
 ## Order of building
 
-Done when every recorded name gives its answer or a better one that is listed, the old paths are gone, no lookup makes more requests than before, and the lines of code are counted before and after.
+Done when every recorded name keeps its answer and ID or gets a better one that is listed, the old paths are gone, and the lines of code are counted before and after.
 
-1. The table, its script, its check, and one function: name in, drugs and reasons out. No command changes.
+1. The table, its script, its check, and one function: name in; drugs, form and reasons out. The names in the table above become its test. No command changes.
 2. `--drug-stages`, `--drugs`, `--target`: new in 1.1, nobody depends on them.
 3. `get drug` and `search drug`.
 4. Interactions, labels, approvals, companion tests, WHO.
 5. Safety reports, articles, trials, gene-drug pairs.
 
-Each step deletes what it replaces in the same landing, keeps commands and fields, and keeps the recorded names green. A reply that changes is listed with the old and the new answer.
+**Between steps 1 and 2** a second fresh reader, who hasn't seen these tests, checks the built table with names of their own: WHO's drug classes one by one, salts, esters, isotopes, isomers, combinations, European and US brands, and names that aren't drugs.
+
+**The bar for each command:** on both readers' cases and the recorded names, no wrong drug where today's program is right. One such case, and the command stays on its old path until the rule is mended, never by a word or an exception for one drug.
+
+Each step deletes what it replaces in the same landing, keeps commands and fields, and keeps the recorded names green.
