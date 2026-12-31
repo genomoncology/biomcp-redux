@@ -8,7 +8,7 @@ pub struct Substance {
 }
 
 pub(super) fn number(cell: &str) -> Option<Substance> {
-    cell.parse().ok().map(|row| Substance::at(row))
+    cell.parse().ok().map(Substance::at)
 }
 
 impl Substance {

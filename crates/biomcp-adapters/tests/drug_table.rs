@@ -74,7 +74,9 @@ fn a_form_says_who_joined_it_or_kept_it_apart() -> Check {
     assert_eq!(abl.map(|(_, action)| *action), Some("inhibitor"), "ABL1");
     let insulin = substance("insulin").ok_or("no insulin")?;
     assert!(
-        insulin.members().any(|drug| drug.name() == "INSULIN GLARGINE"),
+        insulin
+            .members()
+            .any(|drug| drug.name() == "INSULIN GLARGINE"),
         "insulin glargine is an insulin"
     );
     Ok(())
@@ -109,6 +111,10 @@ fn recorded_names_mean_the_drug_of_their_recorded_answer() -> Check {
     Ok(())
 }
 
+fn first_word(text: &str) -> &str {
+    text.split(' ').next().unwrap_or_default()
+}
+
 /// The script writes the names and the program reads them, so both must spell a name alike.
 #[test]
 fn every_name_in_the_table_is_found() -> Check {
@@ -119,10 +125,27 @@ fn every_name_in_the_table_is_found() -> Check {
         .by_index(0)?
         .read_to_string(&mut text)?;
     let sections: Vec<_> = text.split("\n\u{c}\n").collect();
-    let [_, alone, others] = sections[..] else {
+    let [substances, alone, others] = sections[..] else {
         return Err("the table has three sections".into());
     };
-    let alone = alone.split(['\n', '\t']).flat_map(|cell| cell.split(' ').skip(1));
+    // A cell that points to another line is empty or names one that exists.
+    let count = substances.lines().count();
+    for line in substances.lines() {
+        for (column, cell) in line.split('\t').enumerate() {
+            let rows: Vec<_> = match column {
+                2 | 4 => vec![cell],
+                7 => cell.split('|').map(first_word).collect(),
+                8 => cell.split(',').collect(),
+                _ => continue,
+            };
+            for row in rows.into_iter().filter(|_| !cell.is_empty()) {
+                assert!(row.parse::<usize>()? < count, "{line}");
+            }
+        }
+    }
+    let alone = alone
+        .split(['\n', '\t'])
+        .flat_map(|cell| cell.split(' ').skip(1));
     let others = others.lines().filter_map(|line| line.split('\t').next());
     let mut missing = Vec::new();
     for name in alone.chain(others) {
@@ -139,7 +162,10 @@ fn every_name_in_the_table_is_found() -> Check {
 #[test]
 fn the_table_carries_its_credits() -> Check {
     let credits: Vec<_> = sources().collect();
-    for credit in ["European Medicines Agency, list of medicines", "NCI Thesaurus"] {
+    for credit in [
+        "European Medicines Agency, list of medicines",
+        "NCI Thesaurus",
+    ] {
         let source = credits.iter().find(|source| source.credit.contains(credit));
         let source = source.ok_or_else(|| format!("no credit for {credit}"))?;
         assert_eq!(source.date.len(), 10, "{credit} is dated");

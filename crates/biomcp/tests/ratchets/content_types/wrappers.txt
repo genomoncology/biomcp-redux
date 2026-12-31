@@ -138,6 +138,20 @@ crates/biomcp-adapters/src/decl/probe.rs::Probe.Get.1 | the fixed parameters Bio
 crates/biomcp-adapters/src/decl/probe.rs::Probe.GraphQl.0 | the read-only query BioMCP's health probe sends: its own declaration
 crates/biomcp-adapters/src/device_search.rs::Page | adapter-result | seeded: an adapter result or an exposed decode row
 crates/biomcp-adapters/src/device_search.rs::Page.consumed | native records the page read, skipped and declined ones included, so the next page starts after them: paging
+crates/biomcp-adapters/src/drug_table/mod.rs::Kind | name-resolution | whether a typed name means drugs, a group or a protein
+crates/biomcp-adapters/src/drug_table/mod.rs::Part | name-resolution | one drug that a typed name means
+crates/biomcp-adapters/src/drug_table/mod.rs::Part.forms | the names of the forms a typed name asks for, from the table BioMCP builds to resolve names
+crates/biomcp-adapters/src/drug_table/mod.rs::Part.name | the drug's name in the table BioMCP builds to resolve names
+crates/biomcp-adapters/src/drug_table/mod.rs::Reading | name-resolution | one meaning of a typed name
+crates/biomcp-adapters/src/drug_table/mod.rs::Reading.longer_brand | whether BioMCP matched the typed name only to longer brands that begin with it
+crates/biomcp-adapters/src/drug_table/mod.rs::Reading.partial | whether BioMCP judged the brand's contents incomplete
+crates/biomcp-adapters/src/drug_table/mod.rs::Said | name-resolution | which source and kind of name gave a reading
+crates/biomcp-adapters/src/drug_table/mod.rs::SourceFile | source-identity | a file the shipped table was built from
+crates/biomcp-adapters/src/drug_table/mod.rs::SourceFile.credit | the credit line BioMCP carries for the file
+crates/biomcp-adapters/src/drug_table/mod.rs::SourceFile.date | the day of the file the table was built from
+crates/biomcp-adapters/src/drug_table/mod.rs::Unreadable | adapter-result | the shipped table can't be unpacked
+crates/biomcp-adapters/src/drug_table/substance.rs::Substance | name-resolution | a line of the table BioMCP builds to resolve names
+crates/biomcp-adapters/src/drug_table/substance.rs::Substance.row | the line's number
 crates/biomcp-adapters/src/drugsfda/map.rs::Application | adapter-result | seeded: an adapter result or an exposed decode row
 crates/biomcp-adapters/src/drugsfda/mod.rs::Order | adapter-result | seeded: an adapter result or an exposed decode row
 crates/biomcp-adapters/src/drugsfda/mod.rs::Order.by_date | whether the approval window alone, with no name or applicant, selects the applications BioMCP asks for

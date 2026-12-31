@@ -115,6 +115,11 @@ fn reviewed_absence(entry: &Site) -> bool {
             .any(|(path, site)| *path == entry.path && *site == entry.site)
 }
 const REVIEWED_ABSENCES: &[(&str, &str)] = &[
+    // 1739: an empty cell of the shipped drug table is a link that the substance doesn't have.
+    (
+        "crates/biomcp-adapters/src/drug_table/substance.rs",
+        "number: - > Option < Substance > { cell . parse ( ) . ok ( )",
+    ),
     // 1684: a typed target that is not a gene symbol, such as "KRAS G12D", is asked for as typed.
     (
         "crates/biomcp-query/src/drug/ncit.rs",

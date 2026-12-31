@@ -2031,6 +2031,14 @@
       "class": "migrated",
       "owner": "hgnc",
       "reason": "Rule 2, identity: The received metadata parse result feeds Fields::required or optional and reports its field without refusing the gene identity"
+    },
+    {
+      "path": "crates/biomcp-adapters/src/drug_table/substance.rs",
+      "site": "number: - > Option < Substance > { cell . parse ( ) . ok ( )",
+      "maximum": 1,
+      "class": "legitimate_absence",
+      "owner": "drug_table",
+      "reason": "Neither rule, not a publisher value: The table that ships with the program leaves a cell empty where a substance has no such link; a test of the shipped table parses every filled cell (1739)."
     }
   ],
   "fields": [

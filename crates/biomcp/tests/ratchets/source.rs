@@ -13,6 +13,10 @@ const GENERATED_PROTO: &str = "crates/biomcp-adapters/src/alphagenome/proto.rs";
 // New exceptions require a reviewed path and reason here.
 const EXCEPTIONS: &[(&str, &str)] = &[
     (
+        "crates/biomcp-adapters/src/drug_table/mod.rs",
+        "Unpack the shipped drug table once per process, at the first name asked (1739)",
+    ),
+    (
         "crates/biomcp-query/src/pgx/names.rs",
         "Send drug names the drug resolver stated, the one place each command builds its source query (1420)",
     ),

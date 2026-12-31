@@ -10,6 +10,7 @@ import zipfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import drug_table
+import drug_table_sources
 
 RECORDS = json.loads(Path(__file__).with_suffix(".json").read_text(encoding="utf-8"))
 DAY = (2026, 12, 25, 0, 0, 0)
@@ -86,9 +87,9 @@ class DrugTable(unittest.TestCase):
         self.assertFalse(drug_table.fits(names, glucagon))
 
     def test_a_name_only_a_licensed_book_gives_stays_out(self):
-        kept = {drug_table.norm(drug_table.clean(name["name"])) for record in RECORDS["substances"]
-                for name in record["names"] if not name["name"].endswith(tuple(f"[{book}]" for book in drug_table.LICENSED))}
-        booked = {drug_table.norm(drug_table.clean(name["name"])) for record in RECORDS["substances"]
+        kept = {drug_table.norm(drug_table_sources.clean(name["name"])) for record in RECORDS["substances"]
+                for name in record["names"] if not name["name"].endswith(tuple(f"[{book}]" for book in drug_table_sources.LICENSED))}
+        booked = {drug_table.norm(drug_table_sources.clean(name["name"])) for record in RECORDS["substances"]
                   for name in record["names"]} - kept
         self.assertTrue(booked, "the records hold such a name")
         self.assertFalse({name for name in booked if any(kind != "n" for _, kind in self.sources.names.get(name, ()))})

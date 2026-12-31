@@ -229,6 +229,10 @@ pub(super) const ALLOWED: &[(&str, &str)] = &[
         "Exercise literal indexed lookup inputs outside command validation and empty/oversized batches or chunks beyond command limits.",
     ),
     (
+        "crates/biomcp-adapters/tests/drug_table.rs",
+        "Hold the shipped drug table to the names it must answer; no command reads the table yet (1739).",
+    ),
+    (
         "crates/biomcp-adapters/tests/ctgov_refusals.rs",
         "Inspect registry refusal facts, legacy snapshot defaults and native continuation fields omitted from command JSON.",
     ),

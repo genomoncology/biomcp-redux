@@ -128,7 +128,6 @@ pub mod disease_sources;
 #[cfg(feature = "fetch")]
 /// Drug publisher declarations and independently labeled aggregator fields.
 pub mod drug_sources;
-/// Which drug a name means, from the table that ships with the program.
 pub mod drug_table;
 #[cfg(feature = "fetch")]
 pub mod drugsfda;
@@ -209,8 +208,6 @@ mod received;
 pub mod seer;
 pub mod semantic_scholar;
 #[cfg(feature = "fetch")]
-pub mod sheet;
-#[cfg(feature = "fetch")]
 pub mod variantvalidator;
 pub use received::received_date;
 #[cfg(feature = "fetch")]
@@ -267,6 +264,7 @@ fetch! {
     #[cfg(test)]
     mod native_window_tests;
     mod openfda_key;
+    pub mod sheet;
     pub mod openfda_ingredients;
     /// Shared pharmacogenomics publisher policy.
     pub mod pgx_sources;

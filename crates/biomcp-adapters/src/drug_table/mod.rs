@@ -1,7 +1,7 @@
 //! Which drug a name means, from the table that ships with the program.
 //! `scripts/drug_table.py` holds every rule and builds `table.zip`; this module only looks up.
 mod substance;
-use std::{collections::HashMap, io::Read as _, sync::OnceLock};
+use std::{collections::HashMap, io::Read as _};
 pub use substance::Substance;
 use substance::number;
 
@@ -105,33 +105,39 @@ enum Named {
 }
 
 fn table() -> Result<&'static Table, Unreadable> {
-    static TABLE: OnceLock<Option<Table>> = OnceLock::new();
-    TABLE.get_or_init(load).as_ref().ok_or(Unreadable)
+    #[expect(
+        clippy::disallowed_types,
+        reason = "Unpack the shipped table once, at the first name asked"
+    )]
+    static TABLE: std::sync::LazyLock<Result<Table, Unreadable>> =
+        std::sync::LazyLock::new(|| load().map_err(|_| Unreadable));
+    TABLE.as_ref().map_err(|unreadable| *unreadable)
 }
 
-fn load() -> Option<Table> {
+fn load() -> Result<Table, Box<dyn std::error::Error>> {
     let file = std::io::Cursor::new(include_bytes!("table.zip"));
     let mut text = String::new();
-    let mut archive = zip::ZipArchive::new(file).ok()?;
-    archive.by_index(0).ok()?.read_to_string(&mut text).ok()?;
+    let mut archive = zip::ZipArchive::new(file)?;
+    archive.by_index(0)?.read_to_string(&mut text)?;
     let text: &'static str = text.leak();
     let mut sections = text.split("\n\u{c}\n");
-    let substances = sections.next()?.split('\n').collect();
+    let mut section = || sections.next().ok_or(Unreadable);
+    let substances = section()?.split('\n').collect();
     let mut names = HashMap::new();
-    for (row, line) in sections.next()?.split('\n').enumerate() {
+    for (row, line) in section()?.split('\n').enumerate() {
         for cell in line.split('\t') {
             let (how, keys) = cell.split_once(' ').unwrap_or_default();
             let named = Named::Alone(how, Substance::at(row));
             names.extend(keys.split(' ').map(|key| (key, named)));
         }
     }
-    let others = sections.next()?.split('\n');
+    let others = section()?.split('\n');
     names.extend(others.filter_map(|line| {
         let (key, readings) = line.split_once('\t')?;
         Some((key, Named::Others(readings)))
     }));
     names.remove("");
-    Some(Table { substances, names })
+    Ok(Table { substances, names })
 }
 
 /// The files behind the table, with their dates and credits.
