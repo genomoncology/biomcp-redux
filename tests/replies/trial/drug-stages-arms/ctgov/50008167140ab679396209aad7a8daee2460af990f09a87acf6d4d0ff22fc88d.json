@@ -1,0 +1,20 @@
+{
+  "method": "GET",
+  "source": "ctgov",
+  "url": "https://clinicaltrials.gov/api/v2/studies?countTotal=true&fields=NCTId%2CBriefTitle%2COfficialTitle%2COverallStatus%2CPhase%2CCondition%2CLeadSponsorName%2CCollaboratorName%2CInterventionType%2CInterventionName%2CInterventionOtherName%2CInterventionArmGroupLabel%2CArmGroupLabel%2CArmGroupType%2CArmGroupInterventionName&filter.advanced=AREA%5BNCTId%5DNCT07777822&pageSize=1000&query.intr=%22pembrolizumab%22%20OR%20%22zoldonrasib%22",
+  "exchanges": [
+    {
+      "fetched": 1798720559,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 128,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"totalCount":1,"studies":[
+{"protocolSection":{"identificationModule":{"nctId":"NCT07777822","briefTitle":"Study of Pembrolizumab + Pemetrexed + Platinum Chemotherapy With or Without Zoldonrasib as First Line Treatment in Metastatic Non-squamous RAS G12D-Mutated NSCLC","officialTitle":"A Randomized, Double-blind, Phase 3 Study of Pembrolizumab + Pemetrexed + Platinum Chemotherapy With or Without Zoldonrasib (RMC-9805) as First Line Treatment in Patients With Metastatic Non-squamous RAS G12D-Mutated Non-small Cell Lung Cancer (RASolve 308)"},"statusModule":{"overallStatus":"RECRUITING"},"sponsorCollaboratorsModule":{"leadSponsor":{"name":"Revolution Medicines, Inc."}},"conditionsModule":{"conditions":["NSCLC","Non-small Cell Lung Cancer","Non-Small Cell Lung Cancer NSCLC","Non-Squamous Non Small Cell Lung Cancer","Lung Cancer (NSCLC)","Metastatic NSCLC - Non-Small Cell Lung Cancer","Metastatic Non-Squamous Non-Small Cell Lung Cancer"]},"designModule":{"phases":["PHASE3"]},"armsInterventionsModule":{"armGroups":[{"label":"Arm A: zoldonrasib + pembrolizumab + chemotherapy doublet","type":"EXPERIMENTAL","interventionNames":["Drug: zoldonrasib","Drug: pembrolizumab","Drug: pemetrexed + cisplatin /carboplatin"]},{"label":"Arm B: placebo + pembrolizumab + chemotherapy doublet","type":"PLACEBO_COMPARATOR","interventionNames":["Drug: Placebo","Drug: pembrolizumab","Drug: pemetrexed + cisplatin /carboplatin"]}],"interventions":[{"type":"DRUG","name":"zoldonrasib","armGroupLabels":["Arm A: zoldonrasib + pembrolizumab + chemotherapy doublet"]},{"type":"DRUG","name":"Placebo","armGroupLabels":["Arm B: placebo + pembrolizumab + chemotherapy doublet"]},{"type":"DRUG","name":"pembrolizumab","armGroupLabels":["Arm A: zoldonrasib + pembrolizumab + chemotherapy doublet","Arm B: placebo + pembrolizumab + chemotherapy doublet"]},{"type":"DRUG","name":"pemetrexed + cisplatin /carboplatin","armGroupLabels":["Arm A: zoldonrasib + pembrolizumab + chemotherapy doublet","Arm B: placebo + pembrolizumab + chemotherapy doublet"],"otherNames":["Platinum-based chemotherapy doublet"]}]}}}
+]}
+      }
+    }
+  ]
+}

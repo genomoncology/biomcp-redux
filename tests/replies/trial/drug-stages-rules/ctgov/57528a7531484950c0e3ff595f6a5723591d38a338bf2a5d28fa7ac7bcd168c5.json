@@ -1,0 +1,20 @@
+{
+  "method": "GET",
+  "source": "ctgov",
+  "url": "https://clinicaltrials.gov/api/v2/studies?countTotal=true&fields=NCTId%2CBriefTitle%2COfficialTitle%2COverallStatus%2CPhase%2CCondition%2CLeadSponsorName%2CCollaboratorName%2CInterventionType%2CInterventionName%2CInterventionOtherName%2CInterventionArmGroupLabel%2CArmGroupLabel%2CArmGroupType%2CArmGroupInterventionName&filter.advanced=AREA%5BNCTId%5DNCT05376878&pageSize=1000&query.intr=%22trastuzumab-dkst%22%20OR%20%22trastuzumab%20deruxtecan%22%20OR%20%22DS-8201%22%20OR%20%22DS-8201a%22%20OR%20%22Enhertu%22%20OR%20%22Fam-trastuzumab%20Deruxtecan-nxki%22%20OR%20%22T-DXd%22%20OR%20%22WHO%2010516%22",
+  "exchanges": [
+    {
+      "fetched": 1798720697,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 134,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"totalCount":1,"studies":[
+{"protocolSection":{"identificationModule":{"nctId":"NCT05376878","briefTitle":"An Investigational Scan (64Cu-DOTA-Trastuzumab PET/MRI) in Imaging Patients With HER2+ Breast Cancer With Brain Metastasis","officialTitle":"Pilot Study to Evaluate 64Cu-DOTA-Trastuzumab Imaging in Patients With HER2+ Breast Cancer With Brain Metastatsis Treated With Fam-Trastuzumab Deruxtecan"},"statusModule":{"overallStatus":"RECRUITING"},"sponsorCollaboratorsModule":{"leadSponsor":{"name":"City of Hope Medical Center"},"collaborators":[{"name":"National Cancer Institute (NCI)"}]},"conditionsModule":{"conditions":["Anatomic Stage IV Breast Cancer AJCC v8","Metastatic Breast Carcinoma","Metastatic Malignant Neoplasm in the Brain"]},"designModule":{"phases":["PHASE4"]},"armsInterventionsModule":{"armGroups":[{"label":"Treatment ( 64Cu-DOTA-trastuzumab PET/MRI)","type":"EXPERIMENTAL","interventionNames":["Other: Copper Cu 64-DOTA-Trastuzumab","Procedure: Magnetic Resonance Imaging","Device: Positron Emission Tomography","Biological: Trastuzumab","Biological: Trastuzumab Deruxtecan"]}],"interventions":[{"type":"OTHER","name":"Copper Cu 64-DOTA-Trastuzumab","armGroupLabels":["Treatment ( 64Cu-DOTA-trastuzumab PET/MRI)"],"otherNames":["64Cu-DOTA-Trastuzumab"]},{"type":"PROCEDURE","name":"Magnetic Resonance Imaging","armGroupLabels":["Treatment ( 64Cu-DOTA-trastuzumab PET/MRI)"],"otherNames":["Magnetic Resonance Imaging Scan","Medical Imaging, Magnetic Resonance / Nuclear Magnetic Resonance","MR","MR Imaging","MRI","MRI Scan","NMR Imaging","NMRI","Nuclear Magnetic Resonance Imaging"]},{"type":"DEVICE","name":"Positron Emission Tomography","armGroupLabels":["Treatment ( 64Cu-DOTA-trastuzumab PET/MRI)"],"otherNames":["Medical Imaging, Positron Emission Tomography","PET","PET Scan","Positron Emission Tomography Scan","Positron-Emission Tomography","proton magnetic resonance spectroscopic imaging"]},{"type":"BIOLOGICAL","name":"Trastuzumab","armGroupLabels":["Treatment ( 64Cu-DOTA-trastuzumab PET/MRI)"],"otherNames":["ABP 980","ALT02","Anti-c-ERB-2","Anti-c-erbB2 Monoclonal Antibody","Anti-ERB-2","Anti-erbB-2","Anti-erbB2 Monoclonal Antibody","Anti-HER2/c-erbB2 Monoclonal Antibody","Anti-p185-HER2","c-erb-2 Monoclonal Antibody","HER2 Monoclonal Antibody","Herceptin","Herceptin Biosimilar PF-05280014","Herceptin Trastuzumab Biosimilar PF-05280014","Herzuma","Kanjinti","MoAb HER2","Monoclonal Antibody c-erb-2","Monoclonal Antibody HER2","Ogivri","Ontruzant","PF-05280014","rhuMAb HER2","RO0452317","SB3","Trastuzumab Biosimilar ABP 980","Trastuzumab Biosimilar ALT02","trastuzumab biosimilar EG12014","Trastuzumab Biosimilar HLX02","Trastuzumab Biosimilar PF-05280014","Trastuzumab Biosimilar SB3","Trastuzumab Biosimilar SIBP-01","Trastuzumab-anns","Trastuzumab-dkst","Trastuzumab-dttb","Trastuzumab-pkrb","Trastuzumab-qyyp","Trazimera"]},{"type":"BIOLOGICAL","name":"Trastuzumab Deruxtecan","armGroupLabels":["Treatment ( 64Cu-DOTA-trastuzumab PET/MRI)"],"otherNames":["DS-8201","DS-8201a","Enhertu","Fam-trastuzumab Deruxtecan-nxki","WHO 10516"]}]}}}
+]}
+      }
+    }
+  ]
+}

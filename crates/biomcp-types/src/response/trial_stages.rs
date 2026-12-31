@@ -15,6 +15,9 @@ pub struct TrialDrugStages {
     /// Drugs touched by a registry page that could not be read; absent when complete.
     #[serde(default, skip_serializing_if = "<[_]>::is_empty")]
     pub unread_drugs: Box<[Box<str>]>,
+    /// What it means that only a code names a drug; there when a row on this page says so.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub codes_note: Option<Box<str>>,
     /// One row per asked drug, in the caller's order.
     #[cfg_attr(feature = "schema", schemars(extend("default" = [])))]
     pub items: Box<[TrialDrugStage]>,
@@ -55,8 +58,20 @@ pub struct TrialDrugStage {
     /// experimental arm tests it alone against background or control.
     #[serde(default, skip_serializing_if = "<[_]>::is_empty")]
     pub added_with: Box<[Box<str>]>,
+    /// The codes by which this row's trials name the drug, when none names the drug itself. A code
+    /// can stand for another drug.
+    #[serde(default, skip_serializing_if = "<[_]>::is_empty")]
+    pub named_only_by: Box<[Box<str>]>,
     /// Trials read whose arms settle that this drug is tested.
     pub trials: u64,
+    /// How many trials were left out because they name the drug only by a code, and none of their
+    /// sponsors has a trial that names the drug itself. They test the drug, or may do so, if the
+    /// code is its own. Withdrawn ones aren't counted, as in `trials`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub trials_only_by_code: Option<u64>,
+    /// The codes that those trials give.
+    #[serde(default, skip_serializing_if = "<[_]>::is_empty")]
+    pub left_out_codes: Box<[Box<str>]>,
     /// Open trials among `trials`.
     pub open_trials: u64,
     /// Highest-phase open trial testing this drug, shown when `open_trials > 0` and `trial` is

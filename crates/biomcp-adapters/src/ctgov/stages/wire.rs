@@ -1,7 +1,7 @@
 //! Projected ClinicalTrials.gov study fields for grouped stage classification.
 use super::arms::ArmInput;
 use super::interventions::InterventionInput;
-use super::rank::TrialMeta;
+use super::pick::TrialMeta;
 use biodata::NctId;
 use serde::Deserialize;
 
@@ -39,10 +39,11 @@ struct Design {
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
 struct Sponsor {
-    lead_sponsor: Option<LeadSponsor>,
+    lead_sponsor: Option<Organization>,
+    collaborators: Option<Vec<Organization>>,
 }
 #[derive(Deserialize)]
-struct LeadSponsor {
+struct Organization {
     name: Option<Box<str>>,
 }
 #[derive(Deserialize)]
@@ -93,10 +94,13 @@ impl Study {
         let id = p.identification_module;
         let status = p.status_module.and_then(|s| s.overall_status);
         let phases = p.design_module.and_then(|d| d.phases).unwrap_or_default();
-        let sponsor = p
+        let (sponsor, collaborators) = p
             .sponsor_collaborators_module
-            .and_then(|s| s.lead_sponsor)
-            .and_then(|l| l.name);
+            .map(|s| (s.lead_sponsor, s.collaborators.unwrap_or_default()))
+            .unwrap_or_default();
+        let sponsor = sponsor.and_then(|lead| lead.name);
+        let collaborators = collaborators.into_iter().filter_map(|other| other.name);
+        let sponsors = sponsor.iter().cloned().chain(collaborators).collect();
         let conditions = p
             .conditions_module
             .and_then(|c| c.conditions)
@@ -110,7 +114,10 @@ impl Study {
                 )
             })
             .unwrap_or_default();
-        let meta = TrialMeta::from_raw(id.nct_id, &phases, status, sponsor, conditions);
+        let meta = TrialMeta {
+            sponsors,
+            ..TrialMeta::from_raw(id.nct_id, &phases, status, sponsor, conditions)
+        };
         StudyParts {
             meta,
             brief_title: id.brief_title,
@@ -154,6 +161,8 @@ pub(super) struct AskedNames {
     /// The caller's names, then NCI's.
     pub(super) names: Vec<Box<str>>,
     pub(super) by_caller: usize,
+    /// Those of NCI's names that are codes.
+    pub(super) codes: Vec<Box<str>>,
     pub(super) parts: Vec<Box<str>>,
 }
 

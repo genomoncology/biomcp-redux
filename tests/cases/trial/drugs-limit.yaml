@@ -26,7 +26,7 @@ steps:
   - run: [--format, json, search, trial, --intervention, KRAS, --drugs, --limit, "100"]
     expect:
       /result/drugs/page: 'page 1 of 1, 7 of 7 drugs; last page'
-      '': {omits: [next]}
+      /next/*/kind: {equals: [pivot]}
   - run: [--format, json, search, trial, --intervention, KRAS, --drugs, --limit, "0"]
     offline: true
     exit: 2

@@ -1,0 +1,20 @@
+{
+  "method": "GET",
+  "source": "ctgov",
+  "url": "https://clinicaltrials.gov/api/v2/studies?countTotal=true&fields=NCTId%2CBriefTitle%2COfficialTitle%2CBriefSummary%2CInterventionType%2CInterventionName%2CInterventionOtherName%2CInterventionDescription%2CArmGroupType%2CArmGroupInterventionName&filter.advanced=AREA%5BNCTId%5DNCT05867563&pageSize=1000&query.intr=%28CLDN18.2%29",
+  "exchanges": [
+    {
+      "fetched": 1798724152,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 125,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"totalCount":1,"studies":[
+{"protocolSection":{"identificationModule":{"nctId":"NCT05867563","briefTitle":"Clinical Trial Evaluating the Safety of the TQB2103 for Injection","officialTitle":"A Phase I Clinical Trial Evaluating Tolerance, Safety, Pharmacokinetics, and Initial Effectiveness of TQB2103 for Injection in Patients With Advanced Cancers."},"descriptionModule":{"briefSummary":"TQB2103 injection is an antibody-drug conjugate (ADC) targeting claudin (CLDN) 18.2. This study aimed to evaluate the safety and tolerability, pharmacokinetic characteristics and immunogenicity of TQB2103 injection in patients with advanced malignant tumors as well as its initial effectiveness."},"armsInterventionsModule":{"armGroups":[{"type":"EXPERIMENTAL","interventionNames":["Drug: TQB2103 for injection"]}],"interventions":[{"type":"DRUG","name":"TQB2103 for injection","description":"TQB2103 for injection is an antibody-drug conjugate targeting CLDN18.2. The drug structure mainly includes anti-humanized CLDN 18.2 antibody, linker and cytotoxic DDDXD, with Drug antibody Ratio (DAR) of 8."}]}}}
+]}
+      }
+    }
+  ]
+}

@@ -43,32 +43,60 @@ pub(super) fn offer_drugs(
     else {
         return;
     };
-    if cx.fetch.disabled(Source::Ncit) {
-        return;
-    }
-    let target = crate::next::checked(
-        biodata::Text::new(gene),
-        Source::Ncit,
-        &mut outcome.problems,
-    );
-    if let Some(target) = target
-        && let Some(drugs) = crate::next::checked(
-            DrugSearch::against(target),
-            Source::Ncit,
-            &mut outcome.problems,
-        )
-    {
+    if drugs_against(cx, gene, outcome) {
         source.guide(format!(
             "Trials that name only a drug against {gene}, not the gene, can be missing here; \
              search drug --target {gene} lists such drugs."
         ));
-        outcome.next.push(crate::next::Step::run(
-            StepKind::Pivot,
-            &[Source::Ncit],
-            Request::SearchDrug(drugs),
-            cx.fresh,
-        ));
     }
+}
+
+/// Say on every page of a target's drugs which ones the list can't hold, and offer the search
+/// that knows a drug's target without its trials (1734).
+pub(super) fn offer_unnamed(
+    cx: &crate::Ctx<'_>,
+    query: &TrialSearch,
+    source: &mut SourceOutcome,
+    outcome: &mut crate::Outcome,
+) {
+    if !query.drugs() || query.intervention().is_empty() {
+        return;
+    }
+    let mut offered = false;
+    // The registry's own syntax names fields, not targets.
+    let typed = (query.intervention().iter().map(biodata::Text::as_str))
+        .filter(|text| !biomcp_types::is_registry_expression(text));
+    for target in typed.flat_map(|text| text.split(" OR ")) {
+        offered |= drugs_against(cx, target, outcome);
+    }
+    source.guide(if offered {
+        "Drugs whose trials don't name the target can be missing here; search drug --target asks \
+         the NCI Thesaurus for such drugs."
+    } else {
+        "Drugs whose trials don't name the target can be missing here."
+    });
+}
+
+/// Offer the drugs that the NCI Thesaurus ties to a target. Whether it could.
+fn drugs_against(cx: &crate::Ctx<'_>, target: &str, outcome: &mut crate::Outcome) -> bool {
+    if cx.fetch.disabled(Source::Ncit) {
+        return false;
+    }
+    let problems = &mut outcome.problems;
+    let Some(drugs) = crate::next::checked(biodata::Text::new(target), Source::Ncit, problems)
+        .and_then(|target| {
+            crate::next::checked(DrugSearch::against(target), Source::Ncit, problems)
+        })
+    else {
+        return false;
+    };
+    outcome.next.push(crate::next::Step::run(
+        StepKind::Pivot,
+        &[Source::Ncit],
+        Request::SearchDrug(drugs),
+        cx.fresh,
+    ));
+    true
 }
 
 /// Say once how far the total can be trusted, then what each row says.

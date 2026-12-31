@@ -1,0 +1,20 @@
+feature: trial-search
+story: A dot in a target's name belongs to the name. A trial that says its drug targets CLDN18.2 or inhibits NaV1.8 gives the drug's row those words, as for KRAS G12C. Two targets with OR between them get a call each.
+live_check: Real replies of ClinicalTrials.gov, recorded on 2026-12-31.
+replay: trial/drugs-target
+steps:
+  - run: [--format, json, search, trial, --intervention, CLDN18.2, --id, NCT05867563, --drugs]
+    expect:
+      /result/drugs/items/0/name: TQB2103 for injection
+      /result/drugs/items/0/words: TQB2103 for injection is an antibody-drug conjugate targeting CLDN18.2
+  - run: [--format, json, search, trial, --intervention, NaV1.8, --id, NCT07915947, --drugs]
+    expect:
+      /result/drugs/items/*/name:
+        equals: [LTG-321, Itraconazole (200 mg)]
+      /result/drugs/items/0/words: LTG-321 is a novel, orally bioavailable, small molecule NaV1.8 inhibitor
+      /result/drugs/items/1: {omits: [words]}
+  - run: [--format, json, search, trial, --intervention, NaV1.8 OR CLDN18.2, --id, NCT07915947, --drugs]
+    expect:
+      /result/drugs/items/0/words: LTG-321 is a novel, orally bioavailable, small molecule NaV1.8 inhibitor
+      /next/*/args:
+        equals: [[search, drug, --source, ncit, --target, NaV1.8], [search, drug, --source, ncit, --target, CLDN18.2]]

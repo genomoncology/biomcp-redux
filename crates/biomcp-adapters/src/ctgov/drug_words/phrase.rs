@@ -178,7 +178,10 @@ impl Read<'_> {
         let mut raw = String::new();
         for at in start..self.tokens.len() {
             let gap = if at > start { self.after(at - 1) } else { "" };
-            if !(joined(gap) || (target.spaced && matches!(gap, " " | "(" | " ("))) {
+            if !(joined(gap)
+                || (target.spaced && matches!(gap, " " | "(" | " ("))
+                || (target.dotted && gap == "."))
+            {
                 return None;
             }
             raw.push_str(self.word(at));

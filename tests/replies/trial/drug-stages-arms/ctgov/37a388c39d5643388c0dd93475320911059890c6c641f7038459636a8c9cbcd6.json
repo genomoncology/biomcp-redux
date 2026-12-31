@@ -1,0 +1,20 @@
+{
+  "method": "GET",
+  "source": "ctgov",
+  "url": "https://clinicaltrials.gov/api/v2/studies?countTotal=true&fields=NCTId%2CBriefTitle%2COfficialTitle%2COverallStatus%2CPhase%2CCondition%2CLeadSponsorName%2CCollaboratorName%2CInterventionType%2CInterventionName%2CInterventionOtherName%2CInterventionArmGroupLabel%2CArmGroupLabel%2CArmGroupType%2CArmGroupInterventionName&filter.advanced=AREA%5BNCTId%5DNCT07160634&pageSize=1000&query.intr=%22SGT-003%22",
+  "exchanges": [
+    {
+      "fetched": 1798720575,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 136,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"totalCount":1,"studies":[
+{"protocolSection":{"identificationModule":{"nctId":"NCT07160634","briefTitle":"A Study of SGT-003 Gene Therapy in Ambulant Males With Duchenne Muscular Dystrophy (IMPACT DUCHENNE)","officialTitle":"A Phase 3, Multicenter, Randomized, Double-Blind, Placebo-Controlled Study to Investigate the Efficacy of a Single Intravenous Dose of SGT-003 in Ambulant Males With Duchenne Muscular Dystrophy"},"statusModule":{"overallStatus":"RECRUITING"},"sponsorCollaboratorsModule":{"leadSponsor":{"name":"Solid Biosciences Inc."}},"conditionsModule":{"conditions":["Duchenne Muscular Dystrophy"]},"designModule":{"phases":["PHASE3"]},"armsInterventionsModule":{"armGroups":[{"label":"SGT-003 in Part 1, Placebo in Part 2","type":"EXPERIMENTAL","interventionNames":["Drug: SGT-003","Drug: Placebo"]},{"label":"Placebo in Part 1, SGT-003 in Part 2","type":"EXPERIMENTAL","interventionNames":["Drug: SGT-003","Drug: Placebo"]}],"interventions":[{"type":"DRUG","name":"SGT-003","armGroupLabels":["Placebo in Part 1, SGT-003 in Part 2","SGT-003 in Part 1, Placebo in Part 2"]},{"type":"DRUG","name":"Placebo","armGroupLabels":["Placebo in Part 1, SGT-003 in Part 2","SGT-003 in Part 1, Placebo in Part 2"]}]}}}
+]}
+      }
+    }
+  ]
+}

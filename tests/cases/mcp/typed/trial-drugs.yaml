@@ -7,12 +7,12 @@ steps:
   - mcp_call: {name: trial, arguments: {action: search, search: {intervention: EGFR, drugs: true}}}
     expect:
       /status: complete
-      /result/drugs/page: 'page 1 of 3, 109 of 250 drugs; next call: the same with next_page 109-44c9b087'
+      /result/drugs/page: 'page 1 of 3, 107 of 250 drugs; next call: the same with next_page 107-44c9b087'
       /next/0:
-        equals: {name: trial, arguments: {action: search, search: {intervention: [EGFR], next_page: 109-44c9b087, drugs: true}}, kind: page}
-  - mcp_call: {name: trial, arguments: {action: search, search: {intervention: [EGFR], next_page: 109-44c9b087, drugs: true}}}
+        equals: {name: trial, arguments: {action: search, search: {intervention: [EGFR], next_page: 107-44c9b087, drugs: true}}, kind: page}
+  - mcp_call: {name: trial, arguments: {action: search, search: {intervention: [EGFR], next_page: 107-44c9b087, drugs: true}}}
     expect:
-      /result/drugs/items/0/name: Example compound number 109
+      /result/drugs/items/0/name: Example compound number 107
   - mcp_call: {name: trial, arguments: {action: search, search: {intervention: EGFR, drugs: true, limit: 10}}}
     expect:
       /result/drugs/items: {count: 10}

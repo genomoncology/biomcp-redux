@@ -14,13 +14,22 @@ const QUERY: Endpoint = super::SPEC
     .idempotent()
     .fresh(Freshness::Days(1));
 
+/// One of NCI's names of a drug.
+#[derive(Debug, Clone)]
+pub struct DrugName {
+    /// The name as NCI writes it.
+    pub name: Box<str>,
+    /// Whether NCI types it as a code name, in any spelling: two companies can give the same code.
+    pub code: bool,
+}
+
 /// NCI's names of each asked drug and its salts: preferred names, codes, brands, then synonyms.
 /// `None` where NCI has no single concept for it. A drug is asked by one or more names, and the
 /// first one that NCI has decides.
 pub fn drug_names_batch(
     leg: &Leg<'_>,
     asked: &[Vec<Box<str>>],
-) -> Result<Vec<Option<Vec<Box<str>>>>, RequestError> {
+) -> Result<Vec<Option<Vec<DrugName>>>, RequestError> {
     let keys = asked.iter().flatten();
     let keys = keys.map(|name| DrugNameMatch::identity_key(name)).collect();
     let mut concepts = concepts(
@@ -52,7 +61,12 @@ pub fn drug_names_batch(
             names.into_iter().filter(|name| usable(name))
         };
         let names = spelled(SHOWN.into_iter().chain(["SY"]).flat_map(kind));
-        names.into_iter().map(Into::into).collect()
+        let codes: BTreeSet<_> = kind("CN").map(joined_name).collect();
+        let named = |name: &str| DrugName {
+            name: name.into(),
+            code: codes.contains(&joined_name(name)),
+        };
+        names.into_iter().map(named).collect()
     };
     Ok(bases.into_iter().map(|base| base.map(names)).collect())
 }

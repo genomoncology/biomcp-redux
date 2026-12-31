@@ -1,0 +1,20 @@
+{
+  "method": "GET",
+  "source": "ctgov",
+  "url": "https://clinicaltrials.gov/api/v2/studies?countTotal=true&fields=NCTId%2CBriefTitle%2COfficialTitle%2CBriefSummary%2CInterventionType%2CInterventionName%2CInterventionOtherName%2CInterventionDescription%2CArmGroupType%2CArmGroupInterventionName&filter.advanced=AREA%5BNCTId%5DNCT07915947&pageSize=1000&query.intr=%28NaV1.8%20OR%20CLDN18.2%29",
+  "exchanges": [
+    {
+      "fetched": 1798726099,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 135,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"totalCount":1,"studies":[
+{"protocolSection":{"identificationModule":{"nctId":"NCT07915947","briefTitle":"LTG-321 - Itraconazole Drug-drug Interaction (DDI) Study","officialTitle":"A Phase 1, Open-Label Study to Evaluate the Effect of Strong CYP3A Inhibition on the Pharmacokinetics of LTG-321 in Healthy Participants"},"descriptionModule":{"briefSummary":"This Phase 1, single-center, open-label, randomized, parallel-group study will evaluate the effect of itraconazole on the PK of LTG-321 and its metabolite(s), and the safety and tolerability of LTG-321 administered alone and in combination with itraconazole, in healthy participants."},"armsInterventionsModule":{"armGroups":[{"type":"EXPERIMENTAL","interventionNames":["Drug: LTG-321"]},{"type":"EXPERIMENTAL","interventionNames":["Drug: LTG-321","Drug: Itraconazole (200 mg)"]}],"interventions":[{"type":"DRUG","name":"LTG-321","description":"LTG-321 is a novel, orally bioavailable, small molecule NaV1.8 inhibitor being developed as a non-opioid analgesic product"},{"type":"DRUG","name":"Itraconazole (200 mg)","description":"Itraconazole is a known strong CYP3A inhibitor"}]}}}
+]}
+      }
+    }
+  ]
+}

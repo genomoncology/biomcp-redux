@@ -9,6 +9,11 @@ use biomcp_types::{
 const ATTRIBUTION: &str = "ClinicalTrials.gov; stages from registered trial arms; \
     registered sponsor may differ from drug owner";
 
+const CODES_NOTE: &str = "A code can stand for two drugs. A row with named_only_by rests only on \
+    trials that give its code, so check that they test your drug. trials_only_by_code counts \
+    trials left out: they give only the code, and none of their sponsors has a trial that names the \
+    drug.";
+
 /// Attach the whole stage list and split retry steps before `page` cuts under 18,000 characters.
 pub(super) fn apply(
     found: DrugStages,
@@ -41,6 +46,7 @@ pub(super) fn apply(
             trials_matched: found.matched,
             trials_read: found.read,
             unread_drugs: found.unread_drugs.into(),
+            codes_note: None,
             items: found.rows.into(),
         });
         body.attribution = ATTRIBUTION.into();
@@ -158,7 +164,7 @@ pub(super) fn page(query: &TrialSearch, outcome: &mut Outcome) {
     let Some(stages) = &mut body.drug_stages else {
         return;
     };
-    let frame = frame + characters(&stages.unread_drugs);
+    let frame = frame + characters(&stages.unread_drugs) + characters(&codes_note(&stages.items));
     let rows = std::mem::take(&mut stages.items).into_vec();
     let missing = stages.trials_matched.saturating_sub(stages.trials_read);
     let partial = missing > 0 || !stages.unread_drugs.is_empty();
@@ -174,6 +180,7 @@ pub(super) fn page(query: &TrialSearch, outcome: &mut Outcome) {
     ) else {
         return super::continuation::unavailable(query, outcome);
     };
+    stages.codes_note = codes_note(&page.rows);
     stages.items = page.rows;
     let first = query.first_page();
     let next = if partial {
@@ -206,6 +213,13 @@ pub(super) fn page(query: &TrialSearch, outcome: &mut Outcome) {
         let step = Step::run(kind, &sources, Request::SearchTrial(next), false);
         outcome.next.insert(0, step);
     }
+}
+
+/// The sentence on codes, if one of these rows needs it.
+fn codes_note(rows: &[TrialDrugStage]) -> Option<Box<str>> {
+    let rests =
+        |row: &TrialDrugStage| !row.named_only_by.is_empty() || row.trials_only_by_code.is_some();
+    rows.iter().any(rests).then(|| CODES_NOTE.into())
 }
 
 fn grouped(count: u64) -> String {

@@ -8,14 +8,14 @@
   },
   "exchanges": [
     {
-      "fetched": 1798706554,
+      "fetched": 1798720650,
       "status": 200,
       "content_type": "application/json",
-      "delay_ms": 2929,
+      "delay_ms": 2449,
       "retry_after_ms": null,
       "body": {
         "kind": "json",
-        "value": {"total":1,"timeTaken":2339,"parameters":{"type":"contains","include":"synonyms","fromRecord":0,"pageSize":1000,"codeList":["C169935"],"terminology":["ncit"],"sparql":"SELECT DISTINCT ?code WHERE { ?c :P106 \"Pharmacologic Substance\" ; :NHC0 ?code ; :P90 ?s . BIND(REPLACE(LCASE(STR(?s)), \"[ -]\", \"\") AS ?k) VALUES ?k { \"elexacaftor\" \"elexacaftor/tezacaftor/ivacaftor\" \"trikafta\" } }"},"concepts":[{"code":"C169935","name":"Elexacaftor","terminology":"ncit","version":"26.11e","conceptStatus":"DEFAULT","leaf":true,"active":true,"synonyms":[{"name":"ELEXACAFTOR","termType":"PT","type":"FULL_SYN","typeCode":"P90","source":"FDA","code":"RRN67GMB0V","subSource":"UNII"},{"name":"Elexacaftor","termType":"PT","type":"FULL_SYN","typeCode":"P90","source":"NCI"},{"name":"Elexacaftor","type":"Preferred_Name","typeCode":"P108"}]}]}
+        "value": {"total":1,"timeTaken":1817,"parameters":{"type":"contains","include":"synonyms","fromRecord":0,"pageSize":1000,"codeList":["C169935"],"terminology":["ncit"],"sparql":"SELECT DISTINCT ?code WHERE { ?c :P106 \"Pharmacologic Substance\" ; :NHC0 ?code ; :P90 ?s . BIND(REPLACE(LCASE(STR(?s)), \"[ -]\", \"\") AS ?k) VALUES ?k { \"elexacaftor\" \"elexacaftor/tezacaftor/ivacaftor\" \"trikafta\" } }"},"concepts":[{"code":"C169935","name":"Elexacaftor","terminology":"ncit","version":"26.11e","conceptStatus":"DEFAULT","leaf":true,"active":true,"synonyms":[{"name":"ELEXACAFTOR","termType":"PT","type":"FULL_SYN","typeCode":"P90","source":"FDA","code":"RRN67GMB0V","subSource":"UNII"},{"name":"Elexacaftor","termType":"PT","type":"FULL_SYN","typeCode":"P90","source":"NCI"},{"name":"Elexacaftor","type":"Preferred_Name","typeCode":"P108"}]}]}
       }
     }
   ]

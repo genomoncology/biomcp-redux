@@ -1,0 +1,20 @@
+{
+  "method": "GET",
+  "source": "ctgov",
+  "url": "https://clinicaltrials.gov/api/v2/studies?countTotal=true&fields=NCTId%2CBriefTitle%2COfficialTitle%2COverallStatus%2CPhase%2CCondition%2CLeadSponsorName%2CCollaboratorName%2CInterventionType%2CInterventionName%2CInterventionOtherName%2CInterventionArmGroupLabel%2CArmGroupLabel%2CArmGroupType%2CArmGroupInterventionName&filter.advanced=AREA%5BNCTId%5DNCT07429266&pageSize=1000&query.intr=%22sapablursen%22",
+  "exchanges": [
+    {
+      "fetched": 1798720573,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 138,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"totalCount":1,"studies":[
+{"protocolSection":{"identificationModule":{"nctId":"NCT07429266","briefTitle":"INTREPID: A Study of Sapablursen Evaluating the Safety and Efficacy in Participants With Polycythemia Vera (PV)","officialTitle":"A Phase 3 Randomized, Double-blind, Placebo-controlled Global Study of Sapablursen in Polycythemia Vera"},"statusModule":{"overallStatus":"RECRUITING"},"sponsorCollaboratorsModule":{"leadSponsor":{"name":"Ono Pharmaceutical Co., Ltd."},"collaborators":[{"name":"Deciphera Pharmaceuticals, LLC"}]},"conditionsModule":{"conditions":["Polycythemia Vera"]},"designModule":{"phases":["PHASE3"]},"armsInterventionsModule":{"armGroups":[{"label":"Sapablursen","type":"EXPERIMENTAL","interventionNames":["Drug: Sapablursen"]},{"label":"Placebo","type":"EXPERIMENTAL","interventionNames":["Drug: Sapablursen","Drug: Placebo"]}],"interventions":[{"type":"DRUG","name":"Sapablursen","armGroupLabels":["Placebo","Sapablursen"],"otherNames":["ONO-0530","ISIS 702843"]},{"type":"DRUG","name":"Placebo","armGroupLabels":["Placebo"]}]}}}
+]}
+      }
+    }
+  ]
+}

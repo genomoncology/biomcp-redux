@@ -1,111 +1,16 @@
 //! Streamed per-drug accumulator: keeps only counts and winning trials in memory.
 use super::NciNames;
 use super::arms::ArmRole;
+use super::codes::CodeTrials;
+use super::interventions::InterventionInput;
 use super::matcher::DrugMatcher;
-use super::note::{NoteCtx, build_note, is_open_status, phase_info, status_order};
-use biodata::NctId;
-use biomcp_types::{TrialDrugStage, TrialStageRef};
+use super::note::{NoteCtx, build_note};
+use super::pick::{TrialMeta, TrialPick, update_best};
+use super::wire::AskedNames;
+use biomcp_types::TrialDrugStage;
 
-/// Most conditions carried on each stage row, matching `TrialHeader::NAME_LIMIT`.
-const CONDITION_LIMIT: usize = 3;
 /// Most other names carried on each stage row; all are searched.
 const NAME_LIMIT: usize = 8;
-
-/// One trial snapshot extracted while streaming a study.
-pub(super) struct TrialMeta {
-    pub(super) nct_id: NctId,
-    pub(super) phase_rank: u8,
-    pub(super) phase_label: Box<str>,
-    pub(super) status: Option<Box<str>>,
-    pub(super) status_rank: u8,
-    pub(super) open: bool,
-    pub(super) withdrawn: bool,
-    pub(super) sponsor: Option<Box<str>>,
-    pub(super) conditions: Box<[Box<str>]>,
-}
-
-impl TrialMeta {
-    pub(super) fn from_raw(
-        nct_id: NctId,
-        phases: &[Box<str>],
-        status: Option<Box<str>>,
-        sponsor: Option<Box<str>>,
-        conditions: Vec<Box<str>>,
-    ) -> Self {
-        let (phase_rank, phase_label) = phase_info(phases);
-        let open = status.as_deref().is_some_and(is_open_status);
-        let withdrawn = status.as_deref() == Some("WITHDRAWN");
-        let status_rank = status_order(status.as_deref());
-        let conditions = conditions.into_iter().take(CONDITION_LIMIT).collect();
-        Self {
-            nct_id,
-            phase_rank,
-            phase_label,
-            status,
-            status_rank,
-            open,
-            withdrawn,
-            sponsor,
-            conditions,
-        }
-    }
-}
-
-#[derive(Clone)]
-struct TrialPick {
-    nct_id: NctId,
-    phase_rank: u8,
-    phase_label: Box<str>,
-    status: Option<Box<str>>,
-    status_rank: u8,
-    open: bool,
-    sponsor: Option<Box<str>>,
-    conditions: Box<[Box<str>]>,
-    added_with: Vec<Box<str>>,
-}
-
-impl TrialPick {
-    fn from_meta(meta: &TrialMeta, added_with: Vec<Box<str>>) -> Self {
-        Self {
-            nct_id: meta.nct_id,
-            phase_rank: meta.phase_rank,
-            phase_label: meta.phase_label.clone(),
-            status: meta.status.clone(),
-            status_rank: meta.status_rank,
-            open: meta.open,
-            sponsor: meta.sponsor.clone(),
-            conditions: meta.conditions.clone(),
-            added_with,
-        }
-    }
-
-    /// At the same phase, monotherapy beats combinations, and only then status and NCT ID.
-    fn rank_key(&self) -> (u8, bool, u8, NctId) {
-        (
-            self.phase_rank,
-            self.added_with.is_empty(),
-            self.status_rank,
-            self.nct_id,
-        )
-    }
-
-    fn url(&self) -> Box<str> {
-        format!("https://clinicaltrials.gov/study/{}", self.nct_id).into()
-    }
-
-    fn into_ref(self) -> TrialStageRef {
-        let url = self.url();
-        TrialStageRef {
-            phase: Some(self.phase_label),
-            trial: self.nct_id,
-            url,
-            status: self.status,
-            registered_sponsor: self.sponsor,
-            conditions: self.conditions,
-            added_with: self.added_with.into(),
-        }
-    }
-}
 
 /// Bounded state kept per asked drug while registry pages stream past.
 pub(super) struct DrugAcc {
@@ -114,6 +19,7 @@ pub(super) struct DrugAcc {
     more_names_searched: Option<u64>,
     nci: NciNames,
     pub(super) matcher: DrugMatcher,
+    codes: CodeTrials,
     pub(super) unread: bool,
     pub(super) group_matched: u64,
     trials: u64,
@@ -129,8 +35,8 @@ pub(super) struct DrugAcc {
 }
 
 impl DrugAcc {
-    /// `names` are those searched, the one asked for first.
-    pub(super) fn new(names: &[Box<str>], nci: NciNames, matcher: DrugMatcher) -> Self {
+    pub(super) fn new(asked: &AskedNames, nci: NciNames, matcher: DrugMatcher) -> Self {
+        let names = &asked.names;
         Self {
             name: names.first().cloned().unwrap_or_default(),
             names_searched: names.iter().skip(1).take(NAME_LIMIT).cloned().collect(),
@@ -140,6 +46,7 @@ impl DrugAcc {
                 .filter(|more| *more > 0)
                 .map(|more| more as u64),
             nci,
+            codes: CodeTrials::new(names, &asked.codes, &matcher),
             matcher,
             unread: false,
             group_matched: 0,
@@ -156,7 +63,19 @@ impl DrugAcc {
         }
     }
 
-    pub(super) fn record(&mut self, meta: &TrialMeta, role: ArmRole) {
+    pub(super) fn record(
+        &mut self,
+        meta: &TrialMeta,
+        role: ArmRole,
+        texts: &[Vec<String>],
+        interventions: &[InterventionInput<'_>],
+    ) {
+        if let Some(role) = self.codes.pass(meta, role, texts, interventions) {
+            self.count(meta, role);
+        }
+    }
+
+    fn count(&mut self, meta: &TrialMeta, role: ArmRole) {
         if meta.withdrawn {
             match role {
                 ArmRole::Tested { added_with } => {
@@ -198,7 +117,20 @@ impl DrugAcc {
         }
     }
 
-    pub(super) fn into_row(self) -> TrialDrugStage {
+    pub(super) fn into_row(mut self) -> TrialDrugStage {
+        let settled = self.codes.settle();
+        for (meta, role) in settled.counted {
+            self.count(&meta, role);
+        }
+        TrialDrugStage {
+            named_only_by: settled.named_only_by,
+            trials_only_by_code: settled.trials_only_by_code,
+            left_out_codes: settled.left_out_codes,
+            ..self.counted_row(settled.trials_only_by_code.is_some())
+        }
+    }
+
+    fn counted_row(self, left_out: bool) -> TrialDrugStage {
         let tested_rank = self.best_tested.as_ref().map(|pick| pick.phase_rank);
         let enrolled_unsettled = self.best_unsettled.is_some();
         let unsettled_higher_phase = self
@@ -235,54 +167,40 @@ impl DrugAcc {
             background: self.background,
             comparator: self.comparator,
             group_matched: self.group_matched,
+            left_out,
         });
-        match shown {
-            Some(best) => {
-                let url = best.url();
-                TrialDrugStage {
-                    name: self.name,
-                    names_searched: self.names_searched,
-                    more_names_searched: self.more_names_searched,
-                    highest_phase: Some(best.phase_label),
-                    trial: Some(best.nct_id),
-                    url: Some(url),
-                    status: best.status,
-                    registered_sponsor: best.sponsor,
-                    conditions: best.conditions,
-                    added_with: best.added_with.into(),
-                    trials: self.trials,
-                    open_trials: self.open_trials,
-                    open_trial,
-                    unsettled_higher_phase,
-                    note,
-                }
-            }
-            None => TrialDrugStage {
-                name: self.name,
-                names_searched: self.names_searched,
-                more_names_searched: self.more_names_searched,
-                highest_phase: None,
-                trial: None,
-                url: None,
-                status: None,
-                registered_sponsor: None,
-                conditions: Box::default(),
-                added_with: Box::default(),
-                trials: 0,
-                open_trials: 0,
-                open_trial: None,
-                unsettled_higher_phase,
-                note,
-            },
+        let row = TrialDrugStage {
+            name: self.name,
+            names_searched: self.names_searched,
+            more_names_searched: self.more_names_searched,
+            highest_phase: None,
+            trial: None,
+            url: None,
+            status: None,
+            registered_sponsor: None,
+            conditions: Box::default(),
+            added_with: Box::default(),
+            named_only_by: Box::default(),
+            trials: self.trials,
+            trials_only_by_code: None,
+            left_out_codes: Box::default(),
+            open_trials: self.open_trials,
+            open_trial,
+            unsettled_higher_phase,
+            note,
+        };
+        let Some(best) = shown else {
+            return row;
+        };
+        TrialDrugStage {
+            url: Some(best.url()),
+            highest_phase: Some(best.phase_label),
+            trial: Some(best.nct_id),
+            status: best.status,
+            registered_sponsor: best.sponsor,
+            conditions: best.conditions,
+            added_with: best.added_with.into(),
+            ..row
         }
-    }
-}
-
-fn update_best(slot: &mut Option<TrialPick>, candidate: TrialPick) {
-    if slot
-        .as_ref()
-        .is_none_or(|current| candidate.rank_key() > current.rank_key())
-    {
-        *slot = Some(candidate);
     }
 }

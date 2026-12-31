@@ -2332,6 +2332,13 @@
             "null"
           ]
         },
+        "left_out_codes": {
+          "description": "The codes that those trials give.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
         "more_names_searched": {
           "description": "How many more names were searched than `names_searched` lists; absent when it lists all.",
           "format": "uint64",
@@ -2344,6 +2351,13 @@
         "name": {
           "description": "Drug name as asked (the first name before any `|`).",
           "type": "string"
+        },
+        "named_only_by": {
+          "description": "The codes by which this row's trials name the drug, when none names the drug itself. A code\ncan stand for another drug.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
         },
         "names_searched": {
           "description": "Other names searched for this drug: the caller's and the NCI Thesaurus's, without `name`.\nAt most eight are listed.",
@@ -2407,6 +2421,15 @@
           "minimum": 0,
           "type": "integer"
         },
+        "trials_only_by_code": {
+          "description": "How many trials were left out because they name the drug only by a code, and none of their\nsponsors has a trial that names the drug itself. They test the drug, or may do so, if the\ncode is its own. Withdrawn ones aren't counted, as in `trials`.",
+          "format": "uint64",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
         "unsettled_higher_phase": {
           "anyOf": [
             {
@@ -2436,6 +2459,13 @@
     "Reply_TrialDrugStages": {
       "description": "How far each asked drug is in ClinicalTrials.gov trials, streamed page by page.",
       "properties": {
+        "codes_note": {
+          "description": "What it means that only a code names a drug; there when a row on this page says so.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
         "items": {
           "default": [],
           "description": "One row per asked drug, in the caller's order.",

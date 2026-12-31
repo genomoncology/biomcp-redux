@@ -1,0 +1,15 @@
+feature: trial-search
+story: A trial can test a drug and not name what it acts on, so a target's drug list can't hold that drug. Duvakitug and afimkibart, both against TL1A, are missing from TL1A's list. The list says so and offers the call that asks the NCI Thesaurus.
+live_check: Real replies of ClinicalTrials.gov, recorded on 2026-12-31.
+replay: trial/drugs-target
+steps:
+  - run: [--format, json, search, trial, --intervention, TL1A, --drugs]
+    mcp: [--format, json, search, trial, --intervention, TL1A, --drugs]
+    max_bytes: 18000
+    expect:
+      /status: complete
+      /result/drugs/page: 'page 1 of 1, 20 of 20 drugs; last page'
+      /sources/0/notices/*/message:
+        includes: Drugs whose trials don't name the target can be missing here; search drug --target asks the NCI Thesaurus for such drugs.
+      /next:
+        equals: [{kind: pivot, args: [search, drug, --source, ncit, --target, TL1A]}]

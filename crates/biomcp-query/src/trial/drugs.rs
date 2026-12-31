@@ -7,6 +7,9 @@ use biomcp_types::{
 
 const ATTRIBUTION: &str = "ClinicalTrials.gov; drug names as registered; a row does not say that \
     the drug acts on the target";
+/// Characters of the call for a target's drugs, without the target.
+const TARGET_CALL: usize = 100;
+
 /// The whole list, before `page` cuts it. Search notices and completeness belong to every view.
 pub(super) fn apply(
     found: Drugs,
@@ -57,10 +60,12 @@ pub(super) fn apply(
 
 /// Cut the page that the caller's token opens, and say in its first words where it stands.
 pub(super) fn page(query: &TrialSearch, outcome: &mut Outcome) {
-    // The sources and the query take room in every page alike.
+    // The sources, the query and the calls for its targets take room in every page alike.
     let frame = characters(&outcome.sources)
         + characters(&outcome.problems)
-        + 2 * characters(&query.first_page());
+        + 2 * characters(&query.first_page())
+        + outcome.next.len() * TARGET_CALL
+        + characters(&query.intervention());
     let ReplyData::TrialPage {
         body: Some(body), ..
     } = &mut outcome.body
@@ -84,6 +89,8 @@ pub(super) fn page(query: &TrialSearch, outcome: &mut Outcome) {
         ),
         (query.source().source(), &mut outcome.problems),
     ) else {
+        // A refusal offers only the search that starts again.
+        outcome.next.clear();
         return super::continuation::unavailable(query, outcome);
     };
     drugs.items = page.rows;

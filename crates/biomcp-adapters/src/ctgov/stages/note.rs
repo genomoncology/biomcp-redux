@@ -15,6 +15,8 @@ pub(super) struct NoteCtx<'a> {
     pub(super) background: u64,
     pub(super) comparator: u64,
     pub(super) group_matched: u64,
+    /// Trials that name the drug only by a code were left out.
+    pub(super) left_out: bool,
 }
 
 pub(super) fn build_note(ctx: &NoteCtx<'_>) -> Option<Box<str>> {
@@ -29,8 +31,11 @@ pub(super) fn build_note(ctx: &NoteCtx<'_>) -> Option<Box<str>> {
              searched. For a brand, add its generic name: name|generic name.",
         ),
     };
+    let left_out = (ctx.left_out && ctx.trials == 0)
+        .then_some("Trials that give only its code were left out; see trials_only_by_code.");
     let said: Vec<_> = trials_note(ctx)
         .into_iter()
+        .chain(left_out.map(Into::into))
         .chain(names.map(Into::into))
         .collect();
     (!said.is_empty()).then(|| said.join(" ").into())

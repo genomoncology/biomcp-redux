@@ -1,0 +1,20 @@
+{
+  "method": "GET",
+  "source": "ctgov",
+  "url": "https://clinicaltrials.gov/api/v2/studies?countTotal=true&fields=NCTId%2CBriefTitle%2COfficialTitle%2COverallStatus%2CPhase%2CCondition%2CLeadSponsorName%2CCollaboratorName%2CInterventionType%2CInterventionName%2CInterventionOtherName%2CInterventionArmGroupLabel%2CArmGroupLabel%2CArmGroupType%2CArmGroupInterventionName&filter.advanced=AREA%5BNCTId%5DNCT07252739&pageSize=1000&query.intr=%22pembrolizumab%22%20OR%20%22MK-1084%22%20OR%20%22cetuximab%22",
+  "exchanges": [
+    {
+      "fetched": 1798720709,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 127,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"totalCount":1,"studies":[
+{"protocolSection":{"identificationModule":{"nctId":"NCT07252739","briefTitle":"KEYMAKER-U01 Substudy 01J: A Study of Pembrolizumab Plus MK-1084 in Participants With Non-Small Cell Lung Cancer (NSCLC) With Kirsten Rat Sarcoma Viral Oncogene Homolog (KRAS) G12C Mutations (MK-3475-01J/KEYMAKER-U01J)","officialTitle":"KEYMAKER-U01 Substudy 01J: A Randomized Phase 2 Umbrella Study With Rolling Arms of Investigational Agents for First-line Treatment of Participants With Advanced or Metastatic Nonsquamous Non-small Cell Lung Cancer (NSCLC) With KRAS G12C Mutations"},"statusModule":{"overallStatus":"RECRUITING"},"sponsorCollaboratorsModule":{"leadSponsor":{"name":"Merck Sharp & Dohme LLC"}},"conditionsModule":{"conditions":["Malignant Neoplasm"]},"designModule":{"phases":["PHASE2"]},"armsInterventionsModule":{"armGroups":[{"label":"Arm A- Pembrolizumab + MK-1084","type":"EXPERIMENTAL","interventionNames":["Drug: MK-1084","Biological: Pembrolizumab"]},{"label":"Arm B- Pembrolizumab + MK-1084 + Cetuximab","type":"EXPERIMENTAL","interventionNames":["Drug: MK-1084","Biological: Pembrolizumab","Biological: Cetuximab"]},{"label":"Arm C- Pembrolizumab + MK-1084 + sacituzumab tirumotecan (sac-TMT)","type":"EXPERIMENTAL","interventionNames":["Drug: MK-1084","Biological: Pembrolizumab","Biological: Sacituzumab tirumotecan (sac-TMT)","Drug: Rescue medication"]}],"interventions":[{"type":"DRUG","name":"MK-1084","armGroupLabels":["Arm A- Pembrolizumab + MK-1084","Arm B- Pembrolizumab + MK-1084 + Cetuximab","Arm C- Pembrolizumab + MK-1084 + sacituzumab tirumotecan (sac-TMT)"]},{"type":"BIOLOGICAL","name":"Pembrolizumab","armGroupLabels":["Arm A- Pembrolizumab + MK-1084","Arm B- Pembrolizumab + MK-1084 + Cetuximab","Arm C- Pembrolizumab + MK-1084 + sacituzumab tirumotecan (sac-TMT)"],"otherNames":["Keytruda","MK-3475"]},{"type":"BIOLOGICAL","name":"Cetuximab","armGroupLabels":["Arm B- Pembrolizumab + MK-1084 + Cetuximab"]},{"type":"BIOLOGICAL","name":"Sacituzumab tirumotecan (sac-TMT)","armGroupLabels":["Arm C- Pembrolizumab + MK-1084 + sacituzumab tirumotecan (sac-TMT)"],"otherNames":["MK-2870","SKB264"]},{"type":"DRUG","name":"Rescue medication","armGroupLabels":["Arm C- Pembrolizumab + MK-1084 + sacituzumab tirumotecan (sac-TMT)"]}]}}}
+]}
+      }
+    }
+  ]
+}

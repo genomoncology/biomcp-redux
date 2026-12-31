@@ -1,0 +1,12 @@
+feature: trial-search
+story: Without the NCI Thesaurus, a target's drug list still says which drugs can be missing, and offers no call.
+live_check: Real replies recorded on 2026-12-31.
+replay: drug/ncit-target
+config: {disable_sources: [ncit]}
+steps:
+  - run: [--format, json, search, trial, --intervention, KRAS, --id, NCT07491445, --drugs]
+    expect:
+      /status: complete
+      /sources/0/notices/*/message:
+        includes: Drugs whose trials don't name the target can be missing here.
+      '': {omits: [next]}

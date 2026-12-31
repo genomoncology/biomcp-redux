@@ -57,6 +57,27 @@ impl DrugMatcher {
         }
     }
 
+    /// The same drug by only these of its names, its product forms being those of all of them.
+    pub(super) fn only(&self, names: &[&str]) -> Self {
+        Self {
+            product_forms: self.product_forms.clone(),
+            ..Self::new(names)
+        }
+    }
+
+    /// Whether a trial names the drug anywhere: in an intervention, a title or an arm's label.
+    pub(super) fn names_drug(
+        &self,
+        texts: &[Vec<String>],
+        interventions: &[InterventionInput<'_>],
+    ) -> bool {
+        interventions
+            .iter()
+            .any(|intr| self.matches_intervention(intr))
+            || self.holds_parts(&interventions.iter().collect::<Vec<_>>())
+            || self.named_in(texts)
+    }
+
     /// Whether one intervention is the drug, or holds every part of a combination.
     pub(super) fn matches_intervention(&self, intr: &InterventionInput<'_>) -> bool {
         can_match_drug(intr.kind)

@@ -1,0 +1,482 @@
+{
+  "method": "GET",
+  "source": "ctgov",
+  "url": "https://clinicaltrials.gov/api/v2/studies?countTotal=true&fields=NCTId%2CBriefTitle%2COfficialTitle%2COverallStatus%2CPhase%2CCondition%2CLeadSponsorName%2CCollaboratorName%2CInterventionType%2CInterventionName%2CInterventionOtherName%2CInterventionArmGroupLabel%2CArmGroupLabel%2CArmGroupType%2CArmGroupInterventionName&pageSize=1000&query.intr=%22DONE-1%22%20OR%20%22D1A%22%20OR%20%22D1B%22%20OR%20%22D1C%22%20OR%20%22D1D%22%20OR%20%22D1E%22%20OR%20%22DONE-2%22%20OR%20%22D2A%22%20OR%20%22D2B%22%20OR%20%22D2C%22%20OR%20%22D2D%22%20OR%20%22D2E%22%20OR%20%22DONE-3%22%20OR%20%22D3A%22%20OR%20%22D3B%22%20OR%20%22D3C%22%20OR%20%22D3D%22%20OR%20%22D3E%22%20OR%20%22DONE-4%22%20OR%20%22D4A%22%20OR%20%22D4B%22%20OR%20%22D4C%22%20OR%20%22D4D%22%20OR%20%22D4E%22%20OR%20%22DONE-5%22%20OR%20%22D5A%22%20OR%20%22D5B%22%20OR%20%22D5C%22%20OR%20%22D5D%22%20OR%20%22D5E%22%20OR%20%22DONE-6%22%20OR%20%22D6A%22%20OR%20%22D6B%22%20OR%20%22D6C%22%20OR%20%22D6D%22%20OR%20%22D6E%22%20OR%20%22DONE-7%22%20OR%20%22D7A%22%20OR%20%22D7B%22%20OR%20%22D7C%22%20OR%20%22D7D%22%20OR%20%22D7E%22%20OR%20%22DONE-8%22%20OR%20%22D8A%22%20OR%20%22D8B%22%20OR%20%22D8C%22%20OR%20%22D8D%22%20OR%20%22D8E%22%20OR%20%22DONE-9%22%20OR%20%22D9A%22%20OR%20%22D9B%22%20OR%20%22D9C%22%20OR%20%22D9D%22%20OR%20%22D9E%22%20OR%20%22DONE-10%22%20OR%20%22D10A%22%20OR%20%22D10B%22%20OR%20%22D10C%22%20OR%20%22D10D%22%20OR%20%22D10E%22",
+  "exchanges": [
+    {
+      "fetched": 1798680100,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 0,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {
+          "totalCount": 10,
+          "studies": [
+            {
+              "protocolSection": {
+                "identificationModule": {
+                  "nctId": "NCT05200001",
+                  "briefTitle": "Study of DONE-1"
+                },
+                "statusModule": {
+                  "overallStatus": "RECRUITING"
+                },
+                "designModule": {
+                  "phases": [
+                    "PHASE3"
+                  ]
+                },
+                "sponsorCollaboratorsModule": {
+                  "leadSponsor": {
+                    "name": "Finished Group Sponsor"
+                  }
+                },
+                "conditionsModule": {
+                  "conditions": [
+                    "Solid Tumor"
+                  ]
+                },
+                "armsInterventionsModule": {
+                  "armGroups": [
+                    {
+                      "label": "DONE-1 Arm",
+                      "type": "EXPERIMENTAL",
+                      "interventionNames": [
+                        "Drug: DONE-1"
+                      ]
+                    }
+                  ],
+                  "interventions": [
+                    {
+                      "type": "DRUG",
+                      "name": "DONE-1",
+                      "armGroupLabels": [
+                        "DONE-1 Arm"
+                      ]
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "protocolSection": {
+                "identificationModule": {
+                  "nctId": "NCT05200002",
+                  "briefTitle": "Study of DONE-2"
+                },
+                "statusModule": {
+                  "overallStatus": "RECRUITING"
+                },
+                "designModule": {
+                  "phases": [
+                    "PHASE3"
+                  ]
+                },
+                "sponsorCollaboratorsModule": {
+                  "leadSponsor": {
+                    "name": "Finished Group Sponsor"
+                  }
+                },
+                "conditionsModule": {
+                  "conditions": [
+                    "Solid Tumor"
+                  ]
+                },
+                "armsInterventionsModule": {
+                  "armGroups": [
+                    {
+                      "label": "DONE-2 Arm",
+                      "type": "EXPERIMENTAL",
+                      "interventionNames": [
+                        "Drug: DONE-2"
+                      ]
+                    }
+                  ],
+                  "interventions": [
+                    {
+                      "type": "DRUG",
+                      "name": "DONE-2",
+                      "armGroupLabels": [
+                        "DONE-2 Arm"
+                      ]
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "protocolSection": {
+                "identificationModule": {
+                  "nctId": "NCT05200003",
+                  "briefTitle": "Study of DONE-3"
+                },
+                "statusModule": {
+                  "overallStatus": "RECRUITING"
+                },
+                "designModule": {
+                  "phases": [
+                    "PHASE3"
+                  ]
+                },
+                "sponsorCollaboratorsModule": {
+                  "leadSponsor": {
+                    "name": "Finished Group Sponsor"
+                  }
+                },
+                "conditionsModule": {
+                  "conditions": [
+                    "Solid Tumor"
+                  ]
+                },
+                "armsInterventionsModule": {
+                  "armGroups": [
+                    {
+                      "label": "DONE-3 Arm",
+                      "type": "EXPERIMENTAL",
+                      "interventionNames": [
+                        "Drug: DONE-3"
+                      ]
+                    }
+                  ],
+                  "interventions": [
+                    {
+                      "type": "DRUG",
+                      "name": "DONE-3",
+                      "armGroupLabels": [
+                        "DONE-3 Arm"
+                      ]
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "protocolSection": {
+                "identificationModule": {
+                  "nctId": "NCT05200004",
+                  "briefTitle": "Study of DONE-4"
+                },
+                "statusModule": {
+                  "overallStatus": "RECRUITING"
+                },
+                "designModule": {
+                  "phases": [
+                    "PHASE3"
+                  ]
+                },
+                "sponsorCollaboratorsModule": {
+                  "leadSponsor": {
+                    "name": "Finished Group Sponsor"
+                  }
+                },
+                "conditionsModule": {
+                  "conditions": [
+                    "Solid Tumor"
+                  ]
+                },
+                "armsInterventionsModule": {
+                  "armGroups": [
+                    {
+                      "label": "DONE-4 Arm",
+                      "type": "EXPERIMENTAL",
+                      "interventionNames": [
+                        "Drug: DONE-4"
+                      ]
+                    }
+                  ],
+                  "interventions": [
+                    {
+                      "type": "DRUG",
+                      "name": "DONE-4",
+                      "armGroupLabels": [
+                        "DONE-4 Arm"
+                      ]
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "protocolSection": {
+                "identificationModule": {
+                  "nctId": "NCT05200005",
+                  "briefTitle": "Study of DONE-5"
+                },
+                "statusModule": {
+                  "overallStatus": "RECRUITING"
+                },
+                "designModule": {
+                  "phases": [
+                    "PHASE3"
+                  ]
+                },
+                "sponsorCollaboratorsModule": {
+                  "leadSponsor": {
+                    "name": "Finished Group Sponsor"
+                  }
+                },
+                "conditionsModule": {
+                  "conditions": [
+                    "Solid Tumor"
+                  ]
+                },
+                "armsInterventionsModule": {
+                  "armGroups": [
+                    {
+                      "label": "DONE-5 Arm",
+                      "type": "EXPERIMENTAL",
+                      "interventionNames": [
+                        "Drug: DONE-5"
+                      ]
+                    }
+                  ],
+                  "interventions": [
+                    {
+                      "type": "DRUG",
+                      "name": "DONE-5",
+                      "armGroupLabels": [
+                        "DONE-5 Arm"
+                      ]
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "protocolSection": {
+                "identificationModule": {
+                  "nctId": "NCT05200006",
+                  "briefTitle": "Study of DONE-6"
+                },
+                "statusModule": {
+                  "overallStatus": "RECRUITING"
+                },
+                "designModule": {
+                  "phases": [
+                    "PHASE3"
+                  ]
+                },
+                "sponsorCollaboratorsModule": {
+                  "leadSponsor": {
+                    "name": "Finished Group Sponsor"
+                  }
+                },
+                "conditionsModule": {
+                  "conditions": [
+                    "Solid Tumor"
+                  ]
+                },
+                "armsInterventionsModule": {
+                  "armGroups": [
+                    {
+                      "label": "DONE-6 Arm",
+                      "type": "EXPERIMENTAL",
+                      "interventionNames": [
+                        "Drug: DONE-6"
+                      ]
+                    }
+                  ],
+                  "interventions": [
+                    {
+                      "type": "DRUG",
+                      "name": "DONE-6",
+                      "armGroupLabels": [
+                        "DONE-6 Arm"
+                      ]
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "protocolSection": {
+                "identificationModule": {
+                  "nctId": "NCT05200007",
+                  "briefTitle": "Study of DONE-7"
+                },
+                "statusModule": {
+                  "overallStatus": "RECRUITING"
+                },
+                "designModule": {
+                  "phases": [
+                    "PHASE3"
+                  ]
+                },
+                "sponsorCollaboratorsModule": {
+                  "leadSponsor": {
+                    "name": "Finished Group Sponsor"
+                  }
+                },
+                "conditionsModule": {
+                  "conditions": [
+                    "Solid Tumor"
+                  ]
+                },
+                "armsInterventionsModule": {
+                  "armGroups": [
+                    {
+                      "label": "DONE-7 Arm",
+                      "type": "EXPERIMENTAL",
+                      "interventionNames": [
+                        "Drug: DONE-7"
+                      ]
+                    }
+                  ],
+                  "interventions": [
+                    {
+                      "type": "DRUG",
+                      "name": "DONE-7",
+                      "armGroupLabels": [
+                        "DONE-7 Arm"
+                      ]
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "protocolSection": {
+                "identificationModule": {
+                  "nctId": "NCT05200008",
+                  "briefTitle": "Study of DONE-8"
+                },
+                "statusModule": {
+                  "overallStatus": "RECRUITING"
+                },
+                "designModule": {
+                  "phases": [
+                    "PHASE3"
+                  ]
+                },
+                "sponsorCollaboratorsModule": {
+                  "leadSponsor": {
+                    "name": "Finished Group Sponsor"
+                  }
+                },
+                "conditionsModule": {
+                  "conditions": [
+                    "Solid Tumor"
+                  ]
+                },
+                "armsInterventionsModule": {
+                  "armGroups": [
+                    {
+                      "label": "DONE-8 Arm",
+                      "type": "EXPERIMENTAL",
+                      "interventionNames": [
+                        "Drug: DONE-8"
+                      ]
+                    }
+                  ],
+                  "interventions": [
+                    {
+                      "type": "DRUG",
+                      "name": "DONE-8",
+                      "armGroupLabels": [
+                        "DONE-8 Arm"
+                      ]
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "protocolSection": {
+                "identificationModule": {
+                  "nctId": "NCT05200009",
+                  "briefTitle": "Study of DONE-9"
+                },
+                "statusModule": {
+                  "overallStatus": "RECRUITING"
+                },
+                "designModule": {
+                  "phases": [
+                    "PHASE3"
+                  ]
+                },
+                "sponsorCollaboratorsModule": {
+                  "leadSponsor": {
+                    "name": "Finished Group Sponsor"
+                  }
+                },
+                "conditionsModule": {
+                  "conditions": [
+                    "Solid Tumor"
+                  ]
+                },
+                "armsInterventionsModule": {
+                  "armGroups": [
+                    {
+                      "label": "DONE-9 Arm",
+                      "type": "EXPERIMENTAL",
+                      "interventionNames": [
+                        "Drug: DONE-9"
+                      ]
+                    }
+                  ],
+                  "interventions": [
+                    {
+                      "type": "DRUG",
+                      "name": "DONE-9",
+                      "armGroupLabels": [
+                        "DONE-9 Arm"
+                      ]
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "protocolSection": {
+                "identificationModule": {
+                  "nctId": "NCT05200010",
+                  "briefTitle": "Study of DONE-10"
+                },
+                "statusModule": {
+                  "overallStatus": "RECRUITING"
+                },
+                "designModule": {
+                  "phases": [
+                    "PHASE3"
+                  ]
+                },
+                "sponsorCollaboratorsModule": {
+                  "leadSponsor": {
+                    "name": "Finished Group Sponsor"
+                  }
+                },
+                "conditionsModule": {
+                  "conditions": [
+                    "Solid Tumor"
+                  ]
+                },
+                "armsInterventionsModule": {
+                  "armGroups": [
+                    {
+                      "label": "DONE-10 Arm",
+                      "type": "EXPERIMENTAL",
+                      "interventionNames": [
+                        "Drug: DONE-10"
+                      ]
+                    }
+                  ],
+                  "interventions": [
+                    {
+                      "type": "DRUG",
+                      "name": "DONE-10",
+                      "armGroupLabels": [
+                        "DONE-10 Arm"
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

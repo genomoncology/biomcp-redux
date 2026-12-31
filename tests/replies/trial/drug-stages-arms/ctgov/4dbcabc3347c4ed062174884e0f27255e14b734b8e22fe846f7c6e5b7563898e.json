@@ -1,0 +1,20 @@
+{
+  "method": "GET",
+  "source": "ctgov",
+  "url": "https://clinicaltrials.gov/api/v2/studies?countTotal=true&fields=NCTId%2CBriefTitle%2COfficialTitle%2COverallStatus%2CPhase%2CCondition%2CLeadSponsorName%2CCollaboratorName%2CInterventionType%2CInterventionName%2CInterventionOtherName%2CInterventionArmGroupLabel%2CArmGroupLabel%2CArmGroupType%2CArmGroupInterventionName&pageSize=1000&query.intr=%22ZZZNOTADRUG999%22",
+  "exchanges": [
+    {
+      "fetched": 1798720577,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 126,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"totalCount":0,"studies":[
+
+]}
+      }
+    }
+  ]
+}

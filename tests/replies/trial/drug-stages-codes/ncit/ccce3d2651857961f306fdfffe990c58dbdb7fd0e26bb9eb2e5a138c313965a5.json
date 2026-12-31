@@ -1,0 +1,22 @@
+{
+  "method": "POST",
+  "source": "ncit",
+  "url": "https://api-evsrest.nci.nih.gov/api/v1/concept/ncit/search?include=synonyms&pageSize=1000",
+  "post": {
+    "request_content_type": "text/plain",
+    "request_body_sha256": "c46cbc779e16b96f2081a13991bca49add5332732b95167f34e3bb2d7750d018"
+  },
+  "exchanges": [
+    {
+      "fetched": 1798720747,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 670,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"total":0,"parameters":{"type":"contains","include":"synonyms","fromRecord":0,"pageSize":1000,"terminology":["ncit"],"sparql":"SELECT DISTINCT ?code WHERE { ?c :P106 \"Pharmacologic Substance\" ; :NHC0 ?code ; :P90 ?s . BIND(REPLACE(LCASE(STR(?s)), \"[ -]\", \"\") AS ?k) VALUES ?k { \"jnj77242113\" } }"}}
+      }
+    }
+  ]
+}

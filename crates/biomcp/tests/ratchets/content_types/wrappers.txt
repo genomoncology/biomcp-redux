@@ -100,7 +100,6 @@ crates/biomcp-adapters/src/ctgov/stages/mod.rs::DrugStages.matched | the registr
 crates/biomcp-adapters/src/ctgov/stages/mod.rs::DrugStages.read | the trial records BioMCP read: a count it computes
 crates/biomcp-adapters/src/ctgov/stages/mod.rs::DrugStages.unread_drugs | caller drug names touched by an unread registry page: reply status
 crates/biomcp-adapters/src/ctgov/stages/mod.rs::NciNames | adapter-result | whether NCI has names for one asked drug, and those names
-crates/biomcp-adapters/src/ctgov/stages/mod.rs::NciNames.Found.0 | drug names NCI states on the drug's concept, sent to ClinicalTrials.gov: the request
 crates/biomcp-adapters/src/ctgov/stages/mod.rs::UnreadGroup | adapter-result | one unfinished grouped ClinicalTrials.gov request with its known counts for split retry steps
 crates/biomcp-adapters/src/ctgov/stages/mod.rs::UnreadGroup.drug_indices | caller drug indices belonging to this unfinished registry group: reply status
 crates/biomcp-adapters/src/ctgov/stages/mod.rs::UnreadGroup.matched | registry match total for this unfinished group: paging
@@ -298,6 +297,9 @@ crates/biomcp-adapters/src/nci/mod.rs::Detail | adapter-result | seeded: an adap
 crates/biomcp-adapters/src/nci/mod.rs::Page | adapter-result | seeded: an adapter result or an exposed decode row
 crates/biomcp-adapters/src/nci/mod.rs::Page.received | rows BioMCP counted on the received page before it refused malformed identities; NCI states no such number
 crates/biomcp-adapters/src/nci/mod.rs::Trial | adapter-result | seeded: an adapter result or an exposed decode row
+crates/biomcp-adapters/src/ncit/batch.rs::DrugName | match | one of NCI's names of an asked drug, as the trial search compares it
+crates/biomcp-adapters/src/ncit/batch.rs::DrugName.code | whether NCI types the name as a code name, by BioMCP's own comparison of spellings
+crates/biomcp-adapters/src/ncit/batch.rs::DrugName.name | the name as NCI writes it
 crates/biomcp-adapters/src/ncit/listing.rs::Listed | adapter-result | the listed drugs beside what the list leaves out and the failure of a later request
 crates/biomcp-adapters/src/ncit/listing.rs::Listed.as_typed | whether BioMCP listed the words as typed and not the gene they name
 crates/biomcp-adapters/src/ncit/listing.rs::Listed.retired | the drugs BioMCP left out because NCI retired their record: a count it computes
@@ -1471,16 +1473,20 @@ crates/biomcp-types/src/response/trial_stages.rs::TrialDrugStage | aggregate | h
 crates/biomcp-types/src/response/trial_stages.rs::TrialDrugStage.added_with | other active drugs added alongside this drug in the trial's experimental arm: arm analysis
 crates/biomcp-types/src/response/trial_stages.rs::TrialDrugStage.conditions | up to three registered conditions of the winning trial
 crates/biomcp-types/src/response/trial_stages.rs::TrialDrugStage.highest_phase | highest registered phase among trials that test this drug: an aggregate
+crates/biomcp-types/src/response/trial_stages.rs::TrialDrugStage.left_out_codes | NCI's codes of the drug that the trials BioMCP left out give
 crates/biomcp-types/src/response/trial_stages.rs::TrialDrugStage.more_names_searched | how many more names were searched than the row lists: an aggregate
 crates/biomcp-types/src/response/trial_stages.rs::TrialDrugStage.name | the drug name as asked by the caller
+crates/biomcp-types/src/response/trial_stages.rs::TrialDrugStage.named_only_by | NCI's codes of the drug by which alone the row's trials name it: trial analysis
 crates/biomcp-types/src/response/trial_stages.rs::TrialDrugStage.names_searched | other names BioMCP searched for this drug beside the asked name: the request
 crates/biomcp-types/src/response/trial_stages.rs::TrialDrugStage.note | BioMCP's note when no trial tests the drug or a registry page could not be read
 crates/biomcp-types/src/response/trial_stages.rs::TrialDrugStage.open_trials | open trials BioMCP counted among trials testing this drug: an aggregate
 crates/biomcp-types/src/response/trial_stages.rs::TrialDrugStage.registered_sponsor | lead sponsor registered on the winning trial
 crates/biomcp-types/src/response/trial_stages.rs::TrialDrugStage.status | registered overall status of the winning trial
 crates/biomcp-types/src/response/trial_stages.rs::TrialDrugStage.trials | trials BioMCP counted whose arms settle that this drug is tested: an aggregate
+crates/biomcp-types/src/response/trial_stages.rs::TrialDrugStage.trials_only_by_code | trials BioMCP counted and left out because only a code names the drug: an aggregate
 crates/biomcp-types/src/response/trial_stages.rs::TrialDrugStage.url | the record page link BioMCP builds from the trial ID
 crates/biomcp-types/src/response/trial_stages.rs::TrialDrugStages | aggregate | per-drug trial stages BioMCP computes across grouped registry pages
+crates/biomcp-types/src/response/trial_stages.rs::TrialDrugStages.codes_note | BioMCP's statement of what it means that only a code names a drug
 crates/biomcp-types/src/response/trial_stages.rs::TrialDrugStages.page | BioMCP's statement of the page and the next call: paging
 crates/biomcp-types/src/response/trial_stages.rs::TrialDrugStages.trials_matched | the registry's match total across grouped requests: paging
 crates/biomcp-types/src/response/trial_stages.rs::TrialDrugStages.trials_read | the trial records BioMCP read: a count it computes

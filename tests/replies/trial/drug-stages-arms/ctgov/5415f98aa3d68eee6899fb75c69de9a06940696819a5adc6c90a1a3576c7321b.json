@@ -1,0 +1,20 @@
+{
+  "method": "GET",
+  "source": "ctgov",
+  "url": "https://clinicaltrials.gov/api/v2/studies?countTotal=true&fields=NCTId%2CBriefTitle%2COfficialTitle%2COverallStatus%2CPhase%2CCondition%2CLeadSponsorName%2CCollaboratorName%2CInterventionType%2CInterventionName%2CInterventionOtherName%2CInterventionArmGroupLabel%2CArmGroupLabel%2CArmGroupType%2CArmGroupInterventionName&filter.advanced=AREA%5BNCTId%5DNCT03338816&pageSize=1000&query.intr=%22givosiran%22",
+  "exchanges": [
+    {
+      "fetched": 1798720572,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 137,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"totalCount":1,"studies":[
+{"protocolSection":{"identificationModule":{"nctId":"NCT03338816","briefTitle":"ENVISION: A Study to Evaluate the Efficacy and Safety of Givosiran (ALN-AS1) in Patients With Acute Hepatic Porphyrias (AHP)","officialTitle":"ENVISION: A Phase 3 Randomized, Double-blind, Placebo-Controlled Multicenter Study With an Open-label Extension to Evaluate the Efficacy and Safety of Givosiran in Patients With Acute Hepatic Porphyrias"},"statusModule":{"overallStatus":"COMPLETED"},"sponsorCollaboratorsModule":{"leadSponsor":{"name":"Alnylam Pharmaceuticals"}},"conditionsModule":{"conditions":["Acute Hepatic Porphyria","Acute Intermittent Porphyria","Porphyria, Acute Intermittent","Acute Porphyria","Hereditary Coproporphyria (HCP)","Variegate Porphyria (VP)","ALA Dehydratase Deficient Porphyria (ADP)"]},"designModule":{"phases":["PHASE3"]},"armsInterventionsModule":{"armGroups":[{"label":"Givosiran/Givosiran","type":"EXPERIMENTAL","interventionNames":["Drug: Givosiran","Drug: Placebo"]},{"label":"Placebo/Givosiran","type":"PLACEBO_COMPARATOR","interventionNames":["Drug: Givosiran","Drug: Placebo"]}],"interventions":[{"type":"DRUG","name":"Givosiran","armGroupLabels":["Givosiran/Givosiran","Placebo/Givosiran"],"otherNames":["ALN-AS1","GIVLAARI"]},{"type":"DRUG","name":"Placebo","armGroupLabels":["Givosiran/Givosiran","Placebo/Givosiran"]}]}}}
+]}
+      }
+    }
+  ]
+}

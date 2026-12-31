@@ -1,0 +1,47 @@
+feature: trial-search
+story: A code such as CTX001 can stand for the drugs of two companies. A trial that names a drug only by a code counts when one of its sponsors has a trial that names the drug itself; the others are counted apart, with the code. When no trial names the drug itself, the row says that only the code does.
+live_check: Recorded from live ClinicalTrials.gov and NCI Thesaurus replies on 2026-12-31.
+replay: trial/drug-stages-codes
+steps:
+  - run: [--format, json, search, trial, --drug-stages, ZD0101, Casgevy, tamrintamab pamozirine]
+    expect:
+      /status: complete
+      /result/drug_stages/codes_note: 'A code can stand for two drugs. A row with named_only_by rests only on trials that give its code, so check that they test your drug. trials_only_by_code counts trials left out: they give only the code, and none of their sponsors has a trial that names the drug.'
+      /result/drug_stages/items/0/highest_phase: Phase 2
+      /result/drug_stages/items/0/trial: NCT04595825
+      /result/drug_stages/items/0/named_only_by:
+        equals: [CM 101]
+      /result/drug_stages/items/0: {omits: [trials_only_by_code]}
+      /result/drug_stages/items/1/highest_phase: Phase 3
+      /result/drug_stages/items/1/trial: NCT05477563
+      /result/drug_stages/items/1/trials: 6
+      /result/drug_stages/items/1/trials_only_by_code: 3
+      /result/drug_stages/items/1/left_out_codes:
+        equals: [CTX-001]
+      /result/drug_stages/items/1: {omits: [named_only_by]}
+      /result/drug_stages/items/2/highest_phase: Phase 1
+      /result/drug_stages/items/2/trial: NCT02539719
+      /result/drug_stages/items/2/named_only_by: {includes: SC-003}
+  - run: [--format, json, search, trial, --drug-stages, garsorasib, zoldonrasib, timdarpacept, rusfertide]
+    expect:
+      /status: complete
+      /result/drug_stages/items/0/highest_phase: Phase 3
+      /result/drug_stages/items/0/trial: NCT06300177
+      /result/drug_stages/items/0/trials: 3
+      /result/drug_stages/items/0/trials_only_by_code: 9
+      /result/drug_stages/items/1/highest_phase: Phase 3
+      /result/drug_stages/items/1/trial: NCT07777822
+      /result/drug_stages/items/1/trials: 9
+      /result/drug_stages/items/2/highest_phase: Phase 3
+      /result/drug_stages/items/2/trial: NCT06647862
+      /result/drug_stages/items/2/trials: 6
+      /result/drug_stages/items/3/highest_phase: Phase 3
+      /result/drug_stages/items/3/trial: NCT05210790
+      /result/drug_stages/items/3/trials: 9
+  - run: [--format, json, search, trial, --drug-stages, JNJ-77242113]
+    expect:
+      /status: complete
+      /result/drug_stages: {omits: [codes_note]}
+      /result/drug_stages/items/0/highest_phase: Phase 3
+      /result/drug_stages/items/0/trials: 12
+      /result/drug_stages/items/0: {omits: [named_only_by, trials_only_by_code]}

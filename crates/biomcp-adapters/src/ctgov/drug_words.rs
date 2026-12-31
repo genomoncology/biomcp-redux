@@ -26,6 +26,8 @@ struct Target {
     letters: String,
     /// The typed text has several words, so its spelling may have spaces: "KRAS p.G12C".
     spaced: bool,
+    /// The typed name holds a dot, so its spelling does too: "CLDN18.2".
+    dotted: bool,
 }
 
 /// The targets a search's interventions name. "KRAS inhibitor" asks for KRAS.
@@ -49,6 +51,7 @@ impl Targets {
                     let letters = letters(&words.concat());
                     (letters.chars().count() > 1).then(|| Target {
                         spaced: words.len() > 1 && text.trim().contains(char::is_whitespace),
+                        dotted: text.contains('.'),
                         letters,
                     })
                 })

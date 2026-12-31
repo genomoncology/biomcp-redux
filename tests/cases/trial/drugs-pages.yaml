@@ -9,34 +9,39 @@ steps:
       /status: complete
       /page/total: 250
       /result/drugs/trials_read: 250
-      /result/drugs/page: 'page 1 of 3, 109 of 250 drugs; next call: the same with next_page 109-44c9b087'
+      /result/drugs/page: 'page 1 of 3, 107 of 250 drugs; next call: the same with next_page 107-44c9b087'
       /result/drugs/items/0/name: Example compound number 250
       /result/drugs/items/0/words: EGFR inhibitor
       /result/drugs/items/1/name: Example compound number 001
       /next/0/kind: page
       /next/0/args:
-        equals: [search, trial, --drugs, --intervention, EGFR, --next-page, 109-44c9b087]
-  - run: [--format, json, search, trial, --intervention, EGFR, --next-page, 109-44c9b087, --drugs]
+        equals: [search, trial, --drugs, --intervention, EGFR, --next-page, 107-44c9b087]
+  - run: [--format, json, search, trial, --intervention, EGFR, --next-page, 107-44c9b087, --drugs]
     max_bytes: 18000
     expect:
-      /page/offset: 109
-      /result/drugs/page: 'page 2 of 3, drugs 110 to 218 of 250; next call: the same with next_page 218-44c9b087'
-      /result/drugs/items/0/name: Example compound number 109
-  - run: [--format, json, search, trial, --intervention, EGFR, --next-page, 218-44c9b087, --drugs]
+      /page/offset: 107
+      /result/drugs/page: 'page 2 of 3, drugs 108 to 214 of 250; next call: the same with next_page 214-44c9b087'
+      /result/drugs/items/0/name: Example compound number 107
+  - run: [--format, json, search, trial, --intervention, EGFR, --next-page, 214-44c9b087, --drugs]
     max_bytes: 18000
     expect:
-      /result/drugs/page: 'page 3 of 3, drugs 219 to 250 of 250; last page'
-      /result/drugs/items/31/name: Example compound number 249
-      '': {omits: [next]}
-  - run: [--format, json, search, trial, --intervention, EGFR, --next-page, 109-00000000, --drugs]
+      /result/drugs/page: 'page 3 of 3, drugs 215 to 250 of 250; last page'
+      /result/drugs/items/35/name: Example compound number 249
+      /sources/0/notices/*/message:
+        includes: Drugs whose trials don't name the target can be missing here; search drug --target asks the NCI Thesaurus for such drugs.
+      /next:
+        equals: [{kind: pivot, args: [search, drug, --source, ncit, --target, EGFR]}]
+  - run: [--format, json, search, trial, --intervention, EGFR, --next-page, 107-00000000, --drugs]
     exit: 2
     expect:
       /error/option: --next-page
+      /next/*/kind: {equals: [configure]}
       /next/0/args:
         equals: [search, trial, --drugs, --intervention, EGFR, --fresh]
   - run: [--format, json, search, trial, --intervention, EGFR, --next-page, 900-44c9b087, --drugs]
     exit: 2
     expect:
       /error/option: --next-page
+      /next/*/kind: {equals: [configure]}
       /next/0/args:
         equals: [search, trial, --drugs, --intervention, EGFR, --fresh]

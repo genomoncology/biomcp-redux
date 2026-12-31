@@ -1,0 +1,18 @@
+feature: trial-search
+story: A target's drug list leads to the drugs that the NCI Thesaurus ties to the target, by a call that answers as it stands.
+live_check: Real replies recorded on 2026-12-31; the target's list is cut to eight drugs.
+replay: drug/ncit-target
+steps:
+  - run: [--format, json, search, trial, --intervention, KRAS, --id, NCT07491445, --drugs]
+    expect:
+      /result/drugs/items/*/name:
+        equals: [daraxonrasib, gemcitabine, nab-paclitaxel]
+      /sources/0/notices/*/message:
+        includes: Drugs whose trials don't name the target can be missing here; search drug --target asks the NCI Thesaurus for such drugs.
+      /next:
+        equals: [{kind: pivot, args: [search, drug, --source, ncit, --target, KRAS]}]
+  - follow: pivot
+    expect:
+      /schema: biomcp.drug-ncit-page/1
+      /status: complete
+      /result/drugs/page: 'page 1 of 1, 8 of 8 drugs; last page'

@@ -1,0 +1,20 @@
+{
+  "method": "GET",
+  "source": "ctgov",
+  "url": "https://clinicaltrials.gov/api/v2/studies?countTotal=true&fields=NCTId%2CBriefTitle%2COfficialTitle%2COverallStatus%2CPhase%2CCondition%2CLeadSponsorName%2CCollaboratorName%2CInterventionType%2CInterventionName%2CInterventionOtherName%2CInterventionArmGroupLabel%2CArmGroupLabel%2CArmGroupType%2CArmGroupInterventionName&filter.advanced=AREA%5BNCTId%5DNCT02665273&pageSize=1000&query.intr=%22bupivacaine%22",
+  "exchanges": [
+    {
+      "fetched": 1798720728,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 196,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"totalCount":1,"studies":[
+{"protocolSection":{"identificationModule":{"nctId":"NCT02665273","briefTitle":"Greater Occipital Nerve Block With Bupivacaine for Acute Migraine","officialTitle":"A Randomized, Sham-controlled Trial of Greater Occipital Nerve Block as Second Line Therapy for ED Patients With Acute Migraine"},"statusModule":{"overallStatus":"COMPLETED"},"sponsorCollaboratorsModule":{"leadSponsor":{"name":"Montefiore Medical Center"}},"conditionsModule":{"conditions":["Migraine"]},"designModule":{"phases":["PHASE3"]},"armsInterventionsModule":{"armGroups":[{"label":"Greater occipital nerve block","type":"EXPERIMENTAL","interventionNames":["Procedure: Greater occipital nerve block"]},{"label":"Sham","type":"SHAM_COMPARATOR","interventionNames":["Drug: Bupivacaine"]}],"interventions":[{"type":"PROCEDURE","name":"Greater occipital nerve block","armGroupLabels":["Greater occipital nerve block"]},{"type":"DRUG","name":"Bupivacaine","armGroupLabels":["Sham"]}]}}}
+]}
+      }
+    }
+  ]
+}

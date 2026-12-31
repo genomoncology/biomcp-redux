@@ -1,0 +1,20 @@
+{
+  "method": "GET",
+  "source": "ctgov",
+  "url": "https://clinicaltrials.gov/api/v2/studies?countTotal=true&fields=NCTId%2CBriefTitle%2COfficialTitle%2COverallStatus%2CPhase%2CCondition%2CLeadSponsorName%2CCollaboratorName%2CInterventionType%2CInterventionName%2CInterventionOtherName%2CInterventionArmGroupLabel%2CArmGroupLabel%2CArmGroupType%2CArmGroupInterventionName&filter.advanced=AREA%5BNCTId%5DNCT02401971&pageSize=1000&query.intr=%22Onivyde%22%20OR%20%22Irinotecan%20Sucrosofate%22%20OR%20%22MM-398%22%20OR%20%22PEP-02%22%20OR%20%22inotecan%20Hydrochloride%20as%20Sucrosulfate%20Salt%20Form%20Liposomal%20Formulation%22%20OR%20%22Irinotecan%20Liposome%22%20OR%20%22Irinotecan%20Sucrosofate%20Liposome%22%20OR%20%22Irinotecan%20Sucrosofate-containing%20Pegylated%20Liposomal%20Formulation%22%20OR%20%22nal-IRI%22%20OR%20%22Nanoliposomal%20Irinotecan%22%20OR%20%22Nanoliposomal%20Irinotecan%20as%20Sucrosofate%22%20OR%20%22Nanoparticle%20Liposome%20Formulation%20of%20Irinotecan%22%20OR%20%22irinotecan%22%20OR%20%22Irinotecan%20Hydrochloride%22%20OR%20%22Irinotecan%20Hydrochloride%20Anhydrous%22%20OR%20%22CPT-11%22%20OR%20%22U-101440E%22%20OR%20%22Camptosar%22%20OR%20%22Campto%22%20OR%20%22Irinomedac%22%20OR%20%22Camptothecin-11%22%20OR%20%22Irinotecan%20Hydrochloride%20Trihydrate%22%20OR%20%22Irinotecan%20Monohydrochloride%20Trihydrate%22",
+  "exchanges": [
+    {
+      "fetched": 1798720586,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 157,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"totalCount":1,"studies":[
+{"protocolSection":{"identificationModule":{"nctId":"NCT02401971","briefTitle":"Irinotecan Plus Thalidomide in Second Line Advanced Gastric Cancer","officialTitle":"Irinotecan Plus Thalidomide in Second Line Advanced Gastric Cancer : A Multicenter, Randomized, Controlled and Prospective Trial"},"statusModule":{"overallStatus":"UNKNOWN"},"sponsorCollaboratorsModule":{"leadSponsor":{"name":"Wang Jufeng"},"collaborators":[{"name":"The First Affiliated Hospital of Zhengzhou University"},{"name":"Henan Provincial People's Hospital"},{"name":"Second Affiliated Hospital of Zhengzhou University"},{"name":"The First Affiliated Hospital of Henan University of Science and Technology"}]},"conditionsModule":{"conditions":["Gastric Cancer"]},"designModule":{"phases":["PHASE4"]},"armsInterventionsModule":{"armGroups":[{"label":"Arm A (thalidomide+CPT-11)","type":"EXPERIMENTAL","interventionNames":["Drug: Thalidomide","Drug: CPT-11"]},{"label":"Arm B (CPT-11)","type":"EXPERIMENTAL","interventionNames":["Drug: CPT-11"]}],"interventions":[{"type":"DRUG","name":"Thalidomide","armGroupLabels":["Arm A (thalidomide+CPT-11)"],"otherNames":["Kevadon","Synovir","THAL","Thalomid"]},{"type":"DRUG","name":"CPT-11","armGroupLabels":["Arm A (thalidomide+CPT-11)","Arm B (CPT-11)"],"otherNames":["Irinotecan hydrochloride","Campto","Camptosar","irinotecan","U-101440E"]}]}}}
+]}
+      }
+    }
+  ]
+}

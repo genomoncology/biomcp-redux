@@ -8,14 +8,14 @@
   },
   "exchanges": [
     {
-      "fetched": 1798706556,
+      "fetched": 1798720653,
       "status": 200,
       "content_type": "application/json",
-      "delay_ms": 2154,
+      "delay_ms": 3334,
       "retry_after_ms": null,
       "body": {
         "kind": "json",
-        "value": {"total":1,"timeTaken":1815,"parameters":{"type":"contains","include":"synonyms","fromRecord":0,"pageSize":1000,"codeList":["C169935"],"terminology":["ncit"],"sparql":"SELECT DISTINCT ?code WHERE { ?c :P106 \"Pharmacologic Substance\" ; :NHC0 ?code ; :P108 ?n . BIND(LCASE(REPLACE(STR(?n), \"( (acetate|adipate|anhydrous|arginine|aspartate|benzathine|besilate|besylate|bisulfate|bitartrate|bromide|calcium|camsylate|carbonate|chloride|citrate|dihydrate|dihydrochloride|dimaleate|dimeglumine|dimesylate|diolamine|dipotassium|disodium|ditosylate|edisylate|epolamine|erbumine|esylate|fumarate|gluconate|hemifumarate|hemihydrate|hippurate|hyclate|hydrobromide|hydrochloride|iodide|isethionate|lactate|lactobionate|lysine|magnesium|malate|maleate|meglumine|mesilate|mesylate|methylsulfate|monohydrate|napsylate|nitrate|olamine|oxalate|pamoate|phosphate|potassium|s-malate|saccharate|sesquihydrate|sodium|succinate|sulfate|tannate|tartrate|tetrahydrate|tosylate|trifenatate|trihydrate|trisodium|tromethamine|xinafoate))+$\", \"\", \"i\")) AS ?k) VALUES ?k { \"elexacaftor\" } }"},"concepts":[{"code":"C169935","name":"Elexacaftor","terminology":"ncit","version":"26.11e","conceptStatus":"DEFAULT","leaf":true,"active":true,"synonyms":[{"name":"ELEXACAFTOR","termType":"PT","type":"FULL_SYN","typeCode":"P90","source":"FDA","code":"RRN67GMB0V","subSource":"UNII"},{"name":"Elexacaftor","termType":"PT","type":"FULL_SYN","typeCode":"P90","source":"NCI"},{"name":"Elexacaftor","type":"Preferred_Name","typeCode":"P108"}]}]}
+        "value": {"total":1,"timeTaken":3000,"parameters":{"type":"contains","include":"synonyms","fromRecord":0,"pageSize":1000,"codeList":["C169935"],"terminology":["ncit"],"sparql":"SELECT DISTINCT ?code WHERE { ?c :P106 \"Pharmacologic Substance\" ; :NHC0 ?code ; :P108 ?n . BIND(LCASE(REPLACE(STR(?n), \"( (acetate|adipate|anhydrous|arginine|aspartate|benzathine|besilate|besylate|bisulfate|bitartrate|bromide|calcium|camsylate|carbonate|chloride|citrate|dihydrate|dihydrochloride|dimaleate|dimeglumine|dimesylate|diolamine|dipotassium|disodium|ditosylate|edisylate|epolamine|erbumine|esylate|fumarate|gluconate|hemifumarate|hemihydrate|hippurate|hyclate|hydrobromide|hydrochloride|iodide|isethionate|lactate|lactobionate|lysine|magnesium|malate|maleate|meglumine|mesilate|mesylate|methylsulfate|monohydrate|napsylate|nitrate|olamine|oxalate|pamoate|phosphate|potassium|s-malate|saccharate|sesquihydrate|sodium|succinate|sulfate|tannate|tartrate|tetrahydrate|tosylate|trifenatate|trihydrate|trisodium|tromethamine|xinafoate))+$\", \"\", \"i\")) AS ?k) VALUES ?k { \"elexacaftor\" } }"},"concepts":[{"code":"C169935","name":"Elexacaftor","terminology":"ncit","version":"26.11e","conceptStatus":"DEFAULT","leaf":true,"active":true,"synonyms":[{"name":"ELEXACAFTOR","termType":"PT","type":"FULL_SYN","typeCode":"P90","source":"FDA","code":"RRN67GMB0V","subSource":"UNII"},{"name":"Elexacaftor","termType":"PT","type":"FULL_SYN","typeCode":"P90","source":"NCI"},{"name":"Elexacaftor","type":"Preferred_Name","typeCode":"P108"}]}]}
       }
     }
   ]

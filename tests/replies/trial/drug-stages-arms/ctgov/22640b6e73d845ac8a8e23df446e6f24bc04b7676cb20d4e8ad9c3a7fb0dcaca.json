@@ -1,0 +1,20 @@
+{
+  "method": "GET",
+  "source": "ctgov",
+  "url": "https://clinicaltrials.gov/api/v2/studies?countTotal=true&fields=NCTId%2CBriefTitle%2COfficialTitle%2COverallStatus%2CPhase%2CCondition%2CLeadSponsorName%2CCollaboratorName%2CInterventionType%2CInterventionName%2CInterventionOtherName%2CInterventionArmGroupLabel%2CArmGroupLabel%2CArmGroupType%2CArmGroupInterventionName&filter.advanced=AREA%5BNCTId%5DNCT07601048&pageSize=1000&query.intr=%22fulzerasib%22%20OR%20%22garsorasib%22%20OR%20%22glecirasib%22%20OR%20%22HRS-7058%22",
+  "exchanges": [
+    {
+      "fetched": 1798720560,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 122,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"totalCount":1,"studies":[
+{"protocolSection":{"identificationModule":{"nctId":"NCT07601048","briefTitle":"A Trial of HRS-7058 in Advanced or Metastatic Non-Small Cell Lung Cancer Patients Who Have Failed Standard Treatment","officialTitle":"A Randomized, Open-Label, Multicenter Phase III Trial of HRS-7058 Versus the Investigator-Selected KRAS G12C Inhibitor in KRAS G12C-positive Advanced or Metastatic Non-Small Cell Lung Cancer Patients Who Have Failed Standard Treatment"},"statusModule":{"overallStatus":"NOT_YET_RECRUITING"},"sponsorCollaboratorsModule":{"leadSponsor":{"name":"Shandong Suncadia Medicine Co., Ltd."}},"conditionsModule":{"conditions":["KRAS G12C-positive Advanced or Metastatic Non-Small Cell Lung Cancer Patients Who Have Failed Standard Treatment"]},"designModule":{"phases":["PHASE3"]},"armsInterventionsModule":{"armGroups":[{"label":"Treatment group A: HRS-7058","type":"EXPERIMENTAL","interventionNames":["Drug: HRS-7058"]},{"label":"Treatment group B: Fulzerasib Tablets","type":"ACTIVE_COMPARATOR","interventionNames":["Drug: Fulzerasib Tablets"]},{"label":"Treatment group C: Garsorasib Tablets","type":"ACTIVE_COMPARATOR","interventionNames":["Drug: Garsorasib Tablets"]},{"label":"Treatment group D: Glecirasib Citrate Tablets","type":"ACTIVE_COMPARATOR","interventionNames":["Drug: Glecirasib Citrate Tablets"]}],"interventions":[{"type":"DRUG","name":"HRS-7058","armGroupLabels":["Treatment group A: HRS-7058"]},{"type":"DRUG","name":"Fulzerasib Tablets","armGroupLabels":["Treatment group B: Fulzerasib Tablets"]},{"type":"DRUG","name":"Garsorasib Tablets","armGroupLabels":["Treatment group C: Garsorasib Tablets"]},{"type":"DRUG","name":"Glecirasib Citrate Tablets","armGroupLabels":["Treatment group D: Glecirasib Citrate Tablets"]}]}}}
+]}
+      }
+    }
+  ]
+}

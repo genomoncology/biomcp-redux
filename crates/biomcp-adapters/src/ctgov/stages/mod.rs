@@ -1,13 +1,16 @@
 //! Grouped ClinicalTrials.gov stage lookup for up to 20 drugs, streamed page by page.
 mod arms;
+mod codes;
 mod interventions;
 mod matcher;
 mod names;
 mod note;
+mod pick;
 mod rank;
 mod split;
 mod wire;
 
+use crate::ncit::DrugName;
 use biodata::Text;
 use biomcp_fetch::{Leg, RequestError};
 use biomcp_types::{Reason, ResolvedSearch, TrialDrugStage, TrialSearch};
@@ -17,7 +20,7 @@ use std::collections::BTreeMap;
 use wire::{AskedNames, Study, arm_inputs, caller_expr, group_expr, intr_inputs, pack_groups};
 
 const FIELDS: &str = "NCTId,BriefTitle,OfficialTitle,OverallStatus,Phase,Condition,\
-    LeadSponsorName,InterventionType,InterventionName,InterventionOtherName,\
+    LeadSponsorName,CollaboratorName,InterventionType,InterventionName,InterventionOtherName,\
     InterventionArmGroupLabel,ArmGroupLabel,ArmGroupType,ArmGroupInterventionName";
 const PAGE_SIZE: &str = "1000";
 
@@ -40,7 +43,7 @@ pub enum NciNames {
     /// NCI has no single concept for the name.
     NoEntry,
     /// The names of the drug's concept.
-    Found(Vec<Box<str>>),
+    Found(Vec<DrugName>),
 }
 
 /// One grouped ClinicalTrials.gov request that did not finish every page.
@@ -115,23 +118,26 @@ pub fn drug_stages(
 
 fn prepared(input: &DrugInput) -> (DrugAcc, AskedNames) {
     let mut names = input.names.clone();
+    let mut codes = Vec::new();
     if let NciNames::Found(found) = &input.nci {
         // One name that the registry can't search would fail the whole request. It reads a
         // caller's TDXd as another word than NCI's T-DXd, so both spellings stay.
-        for name in found.iter().filter(|name| super::name_fits(name)) {
+        for DrugName { name, code } in found.iter().filter(|found| super::name_fits(&found.name)) {
             if !names.iter().any(|own| own.eq_ignore_ascii_case(name)) {
                 names.push(name.clone());
+                codes.extend(code.then(|| name.clone()));
             }
         }
     }
     let matcher = DrugMatcher::new(&names.iter().map(AsRef::as_ref).collect::<Vec<_>>());
     let terms = AskedNames {
         by_caller: input.names.len(),
+        codes,
         parts: matcher.parts.clone(),
         names,
     };
     (
-        DrugAcc::new(&terms.names, input.nci.clone(), matcher),
+        DrugAcc::new(&terms, input.nci.clone(), matcher),
         terms,
     )
 }
@@ -244,7 +250,7 @@ fn stream_into(
             if let Some(acc) = accs.get_mut(idx)
                 && let Some(role) = arms::classify(&text_tokens, &arm_in, &intr_in, &acc.matcher)
             {
-                acc.record(&parts.meta, role);
+                acc.record(&parts.meta, role, &text_tokens, &intr_in);
             }
         }
     })?;
