@@ -15,20 +15,27 @@ use biomcp_types::{
 };
 /// A typed gene is looked up in HGNC before Cellosaurus is asked, by the one rule every
 /// gene-taking command shares (1427): HER2 is matched as ERBB2 and the reply says so; an alias
-/// of several genes, or a failed lookup, leaves the answer `partial`.
+/// of several genes, or a failed lookup, leaves the answer `partial`. A gene given by its number
+/// uses the shared word-search rule (1726, 1727).
 pub(crate) fn search_gene(cx: &Ctx<'_>, query: &CellLineSearchCommand) -> Outcome {
+    if let Some(input) = query
+        .gene()
+        .and_then(|gene| biomcp_types::GeneInput::parse_number(gene.as_str()))
+    {
+        return search_gene_number(cx, query, &input);
+    }
     let Some(typed) = query
         .gene()
         .and_then(|gene| gene.as_str().parse::<biodata::GeneSymbol>().ok())
     else {
-        return search(cx, query);
+        return run_search(cx, query);
     };
     crate::gene::run_named(
         cx,
         &typed,
         biodata::text!("/query/gene"),
         crate::gene::found,
-        |symbol| search(cx, &query.with_gene(symbol)),
+        |symbol| run_search(cx, &query.with_gene(symbol)),
         |gene| {
             crate::next::Step::run(
                 StepKind::Disambiguate,
@@ -40,10 +47,138 @@ pub(crate) fn search_gene(cx: &Ctx<'_>, query: &CellLineSearchCommand) -> Outcom
     )
 }
 
+fn search_gene_number(
+    cx: &Ctx<'_>,
+    query: &CellLineSearchCommand,
+    input: &biomcp_types::GeneInput,
+) -> Outcome {
+    if cx.fetch.disabled(Source::Cellosaurus) {
+        return run_search(cx, query);
+    }
+    let command = cx.fetch.command_deadline(cx.budget);
+    let mut deadline = command.deadline();
+    let mut out = empty(search_body(
+        CellLinePage {
+            items: Box::default(),
+            variation_match: None,
+            release: None,
+            fetched: None,
+        },
+        query,
+    ));
+    let resolved = match crate::gene::number::lookup_identity(
+        cx,
+        input,
+        &[Source::Cellosaurus],
+        &mut deadline,
+        &mut out,
+    ) {
+        Ok(Some(resolved)) => resolved,
+        Ok(None) => {
+            command.finish(deadline.remaining());
+            return out;
+        }
+        Err(error) => {
+            out.local = status::local(error);
+            status::item(&mut out, false, true, false);
+            command.finish(deadline.remaining());
+            return out;
+        }
+    };
+    let reply = match resolved {
+        biomcp_types::GeneResolution::Resolved { gene, .. } => {
+            finish_gene_number(cx, query, input, &gene.symbol, deadline, out)
+        }
+        biomcp_types::GeneResolution::Ambiguous { candidates } => {
+            for candidate in candidates.iter().take(5) {
+                let checked = query.restart().with_gene(&candidate.gene.symbol);
+                out.next.push(crate::next::Step::run(
+                    StepKind::Disambiguate,
+                    &[Source::Cellosaurus],
+                    Request::SearchCellLine(checked),
+                    cx.fresh,
+                ));
+            }
+            crate::gene::number::skip_ambiguous(&mut out, &[Source::Cellosaurus], input);
+            status::missing(&mut out, biodata::text!("/query/gene"), Source::Hgnc, None);
+            out
+        }
+        other => {
+            crate::gene::number::skip_absent(&mut out, &[Source::Cellosaurus], input, &other);
+            status::item(&mut out, false, false, false);
+            out
+        }
+    };
+    command.finish(deadline.remaining());
+    reply
+}
+
+fn finish_gene_number(
+    cx: &Ctx<'_>,
+    query: &CellLineSearchCommand,
+    input: &biomcp_types::GeneInput,
+    symbol: &biodata::GeneSymbol,
+    deadline: biomcp_fetch::Deadline<'_>,
+    hgnc: Outcome,
+) -> Outcome {
+    let searched = query.with_gene(symbol);
+    let mut reply = search(cx, &searched, deadline);
+    if let Some(source) = reply
+        .sources
+        .iter_mut()
+        .find(|s| s.source == Source::Cellosaurus)
+        && matches!(
+            source.state,
+            biomcp_types::SourceState::Ok | biomcp_types::SourceState::Stale
+        )
+    {
+        source.notices.insert(
+            0,
+            crate::gene::number::searched_notice(Source::Cellosaurus, input, symbol.as_str()),
+        );
+    }
+    let hgnc_stale = hgnc
+        .sources
+        .iter()
+        .any(|s| s.state == biomcp_types::SourceState::Stale);
+    reply.sources.splice(0..0, hgnc.sources);
+    status::append(&mut reply.problems, hgnc.problems);
+    if hgnc_stale {
+        if reply.status() == Status::Complete {
+            status::item(&mut reply, true, false, true);
+            status::missing(
+                &mut reply,
+                biodata::text!("/query/gene"),
+                Source::Hgnc,
+                None,
+            );
+        }
+        if !reply.next.iter().any(|step| step.0 == StepKind::Fresh) {
+            reply.next.push(crate::next::Step::run(
+                StepKind::Fresh,
+                &[Source::Hgnc, Source::Cellosaurus],
+                Request::SearchCellLine(query.clone()),
+                true,
+            ));
+        }
+    }
+    reply
+}
+
 /// One native window; a full or past-the-end one also reads Cellosaurus's own count.
-fn search(cx: &Ctx<'_>, query: &CellLineSearchCommand) -> Outcome {
+fn run_search(cx: &Ctx<'_>, query: &CellLineSearchCommand) -> Outcome {
     let command = cx.fetch.command_deadline(cx.budget);
     let deadline = command.deadline();
+    let out = search(cx, query, deadline);
+    command.finish(deadline.remaining());
+    out
+}
+
+fn search(
+    cx: &Ctx<'_>,
+    query: &CellLineSearchCommand,
+    deadline: biomcp_fetch::Deadline<'_>,
+) -> Outcome {
     let leg = cx.fetch.leg(&cellosaurus::SPEC, deadline).fresh(cx.fresh);
     let reply = cellosaurus::search(&leg, query);
     let error = reply.as_ref().err().copied();
@@ -107,7 +242,6 @@ fn search(cx: &Ctx<'_>, query: &CellLineSearchCommand) -> Outcome {
         provenance::attach(cx, deadline, &mut out);
     }
     recovery(&mut out, Request::SearchCellLine(query.clone()));
-    command.finish(deadline.remaining());
     out
 }
 /// Cellosaurus matches `din` as a phrase in NCIt disease names or one NCIt ID, with no narrower diseases.

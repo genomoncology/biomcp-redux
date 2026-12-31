@@ -5,15 +5,16 @@ use biodata::{NcbiGeneId, Text};
 use biomcp_adapters::{litsense, pubtator};
 use biomcp_fetch::Deadline;
 use biomcp_types::{ArticleItem, ArticleSearch, ArticleSource, ResolvedSearch, Source};
-/// Literal gene input and words remain separate from HGNC's resolved entity join.
+/// Literal gene words stay as typed; gene numbers search their HGNC approved symbol.
 pub(super) fn litsense<'a>(
     cx: &Ctx<'a>,
     query: &ResolvedSearch<ArticleSearch>,
+    gene_symbol: Option<&str>,
     deadline: Deadline<'a>,
 ) -> ResultLeg {
     let leg = cx.fetch.leg(&litsense::SPEC, deadline).fresh(cx.fresh);
     let start = leg.remaining();
-    let (result, term) = litsense::search_query(&leg, query);
+    let (result, term) = litsense::search_query(&leg, query, gene_symbol);
     let elapsed = start.saturating_sub(leg.remaining());
     let error = result.as_ref().err().copied();
     let mut outcome = status::source(Source::LitSense, leg.finish(), error);

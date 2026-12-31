@@ -56,6 +56,20 @@ impl GeneInput {
         Text::new(value).map(Self::Text)
     }
 
+    /// Whether this input names a gene by an explicit identifier rather than a word or alias.
+    pub fn is_number(&self) -> bool {
+        !matches!(self, Self::Text(_))
+    }
+
+    /// An explicit gene identifier (HGNC, Ensembl or NCBI Gene ID), or `None` for symbols,
+    /// aliases and other text. A command that takes its gene as text has not corrected its letter
+    /// case, so either case is read here.
+    pub fn parse_number(value: &str) -> Option<Self> {
+        Self::new(&value.to_ascii_uppercase())
+            .ok()
+            .filter(Self::is_number)
+    }
+
     /// Recognize free text that can be used as a gene search's cytogenetic band.
     pub fn cytoband(&self) -> Option<Cytoband> {
         match self {

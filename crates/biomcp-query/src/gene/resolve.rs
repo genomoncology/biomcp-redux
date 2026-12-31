@@ -275,6 +275,9 @@ pub(super) fn name_fact(text: &str, gene: &Gene, matched: &GeneMatch) -> String 
     let kind = match matched.kind {
         MatchKind::Alias => "an HGNC alias of",
         MatchKind::PreviousSymbol => "a previous HGNC symbol of",
+        MatchKind::HgncId => "the HGNC ID of",
+        MatchKind::EnsemblId => "the Ensembl gene ID of",
+        MatchKind::EntrezId => "the NCBI Gene ID of",
         _ => "another letter case of the HGNC symbol",
     };
     format!("{text} is {kind} {}", gene.symbol)

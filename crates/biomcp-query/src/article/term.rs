@@ -1,7 +1,7 @@
 use crate::{Ctx, Outcome, gene};
 
 use biomcp_fetch::{Deadline, RequestError};
-use biomcp_types::{ArticleSearch, Reason, Request, Source, SourceStatus, StepKind};
+use biomcp_types::{ArticleSearch, ArticleSource, Request, Source, StepKind};
 use biomcp_types::{GeneInput, GeneResolution};
 pub(super) struct Resolved {
     pub names: Vec<String>,
@@ -9,23 +9,26 @@ pub(super) struct Resolved {
     pub entrez: Option<biodata::NcbiGeneId>,
 }
 
-fn gene_number(input: &GeneInput) -> bool {
-    !matches!(input, GeneInput::Text(_))
+fn word_source(source: ArticleSource) -> Option<Source> {
+    match source {
+        ArticleSource::Europepmc => Some(Source::EuropePmc),
+        ArticleSource::Litsense => Some(Source::LitSense),
+        ArticleSource::SemanticScholar => Some(Source::SemanticScholar),
+        ArticleSource::Pubmed | ArticleSource::Litvar | ArticleSource::Pubtator => None,
+    }
 }
 
-fn europepmc_needs_lookup(cx: &Ctx<'_>, query: &ArticleSearch) -> bool {
+fn word_sources(cx: &Ctx<'_>, query: &ArticleSearch) -> Vec<Source> {
+    if !query.gene().is_some_and(GeneInput::is_number) {
+        return Vec::new();
+    }
     query
         .sources()
-        .contains(&biomcp_types::ArticleSource::Europepmc)
-        && !cx.fetch.disabled(Source::EuropePmc)
-        && query.gene().is_some_and(gene_number)
-}
-
-fn skip_europepmc(out: &mut Outcome, reason: Reason, message: String) {
-    let mut source =
-        biomcp_adapters::registry::outcome(Source::EuropePmc, SourceStatus::Skipped(Some(reason)));
-    source.guide(message);
-    out.sources.push(source);
+        .iter()
+        .copied()
+        .filter_map(word_source)
+        .filter(|source| !cx.fetch.disabled(*source))
+        .collect()
 }
 
 /// Resolve gene identity only for search providers that consume the checked join.
@@ -35,17 +38,11 @@ pub(super) fn search<'a>(
     deadline: &mut Deadline<'a>,
     out: &mut Outcome,
 ) -> Result<Option<Resolved>, RequestError> {
-    if query
-        .sources()
-        .contains(&biomcp_types::ArticleSource::Pubmed)
-        || query
-            .sources()
-            .contains(&biomcp_types::ArticleSource::Litvar)
-        || query
-            .sources()
-            .contains(&biomcp_types::ArticleSource::Pubtator)
-            && !cx.fetch.disabled(biomcp_types::Source::PubTator)
-        || europepmc_needs_lookup(cx, query)
+    if query.sources().contains(&ArticleSource::Pubmed)
+        || query.sources().contains(&ArticleSource::Litvar)
+        || query.sources().contains(&ArticleSource::Pubtator)
+            && !cx.fetch.disabled(Source::PubTator)
+        || !word_sources(cx, query).is_empty()
     {
         return resolve(cx, query, deadline, out);
     }
@@ -55,71 +52,22 @@ pub(super) fn search<'a>(
         entrez: None,
     }))
 }
-fn lookup_identity<'a>(
-    cx: &Ctx<'a>,
-    input: &GeneInput,
-    europepmc: bool,
-    deadline: &mut Deadline<'a>,
-    out: &mut Outcome,
-) -> Result<Option<GeneResolution>, RequestError> {
-    match gene::get::search_identity(cx, input, deadline, out) {
-        Ok(Some(resolved)) => Ok(Some(resolved)),
-        Ok(None) => {
-            if europepmc {
-                skip_europepmc(
-                    out,
-                    Reason::NoJoinId,
-                    format!("HGNC could not look up {input}, so Europe PMC was not searched."),
-                );
-            }
-            Ok(None)
-        }
-        Err(error) => {
-            if europepmc {
-                let message = if crate::status::reason(error) == Some(Reason::Disabled) {
-                    format!(
-                        "HGNC is disabled, so {input} could not be looked up and Europe PMC was not searched."
-                    )
-                } else {
-                    format!("HGNC could not look up {input}, so Europe PMC was not searched.")
-                };
-                skip_europepmc(out, Reason::NoJoinId, message);
-            }
-            Err(error)
-        }
-    }
-}
 
 fn finish_absent(
     cx: &Ctx<'_>,
     query: &ArticleSearch,
     input: &GeneInput,
-    europepmc: bool,
+    words: &[Source],
     resolved: &GeneResolution,
     out: &mut Outcome,
 ) {
-    if query
-        .sources()
-        .contains(&biomcp_types::ArticleSource::Pubtator)
-        && !cx.fetch.disabled(Source::PubTator)
-    {
+    if query.sources().contains(&ArticleSource::Pubtator) && !cx.fetch.disabled(Source::PubTator) {
         let mut source =
             biomcp_adapters::registry::outcome(Source::PubTator, biomcp_types::SourceStatus::Ok);
         biomcp_adapters::pubtator::gene_scope(&mut source);
         out.sources.push(source);
     }
-    if europepmc {
-        let reason = if matches!(resolved, GeneResolution::NotFound {}) {
-            Reason::NotFound
-        } else {
-            Reason::NoJoinId
-        };
-        skip_europepmc(
-            out,
-            reason,
-            format!("HGNC has no current gene for {input}, so Europe PMC was not searched."),
-        );
-    }
+    gene::number::skip_absent(out, words, input, resolved);
     crate::status::item(out, false, false, false);
 }
 
@@ -136,8 +84,8 @@ pub(super) fn resolve<'a>(
             entrez: None,
         }));
     };
-    let europepmc = europepmc_needs_lookup(cx, query);
-    let Some(resolved) = lookup_identity(cx, input, europepmc, deadline, out)? else {
+    let words = word_sources(cx, query);
+    let Some(resolved) = gene::number::lookup_identity(cx, input, &words, deadline, out)? else {
         return Ok(None);
     };
     match resolved {
@@ -171,20 +119,11 @@ pub(super) fn resolve<'a>(
                     cx.fresh,
                 ));
             }
-            if europepmc {
-                skip_europepmc(
-                    out,
-                    Reason::NoJoinId,
-                    format!(
-                        "HGNC matched more than one gene for {input}, so Europe PMC was not searched."
-                    ),
-                );
-                crate::status::item(out, true, false, true);
-            }
+            gene::number::skip_ambiguous(out, &words, input);
             Ok(None)
         }
         other => {
-            finish_absent(cx, query, input, europepmc, &other, out);
+            finish_absent(cx, query, input, &words, &other, out);
             Ok(None)
         }
     }

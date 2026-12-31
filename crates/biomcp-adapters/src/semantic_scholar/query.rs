@@ -5,9 +5,10 @@ use biomcp_fetch::{Leg, RequestError};
 pub fn search_query(
     leg: &Leg<'_>,
     query: &biomcp_types::ResolvedSearch<biomcp_types::ArticleSearch>,
+    gene_symbol: Option<&str>,
 ) -> (Result<Search, RequestError>, String) {
     let term = query
-        .gene()
+        .word_gene(gene_symbol)
         .map_or_else(|| query.words(), |gene| format!("{gene} {}", query.words()))
         .trim()
         .to_owned();

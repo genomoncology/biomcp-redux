@@ -1,0 +1,34 @@
+{
+  "method": "GET",
+  "source": "semantic-scholar",
+  "url": "https://api.semanticscholar.org/graph/v1/paper/search?query=HER2&limit=100&fields=externalIds%2Ctitle%2Cvenue%2Cyear%2CpublicationDate%2Cauthors",
+  "exchanges": [
+    {
+      "fetched": 1798695000,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 0,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {
+          "total": 105181,
+          "data": [
+            {
+              "paperId": "000000000000000000000000000000000000000b",
+              "title": "Synthetic HER2 article 1"
+            },
+            {
+              "paperId": "000000000000000000000000000000000000000c",
+              "title": "Synthetic HER2 article 2"
+            },
+            {
+              "paperId": "000000000000000000000000000000000000000d",
+              "title": "Synthetic HER2 article 3"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -240,10 +240,11 @@ fetch! {
 pub fn search_query(
     leg: &Leg<'_>,
     query: &biomcp_types::ResolvedSearch<biomcp_types::ArticleSearch>,
+    gene_symbol: Option<&str>,
 ) -> (Result<Search, RequestError>, String) {
     let term = query
-        .gene()
-        .map(ToString::to_string)
+        .word_gene(gene_symbol)
+        .map(std::borrow::Cow::into_owned)
         .into_iter()
         .chain([query.words()])
         .filter(|s| !s.is_empty())

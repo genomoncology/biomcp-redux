@@ -1,0 +1,18 @@
+{
+  "method": "GET",
+  "source": "cellosaurus",
+  "url": "https://api.cellosaurus.org/search/cell-line?q=var%3A%22MGI%3A96680%22&format=txt&fields=ac&rows=0",
+  "exchanges": [
+    {
+      "fetched": 1798695622,
+      "status": 200,
+      "content_type": "text/plain; charset=utf-8",
+      "delay_ms": 125,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "sidecar",
+        "value": "d3f60381d6f7c0f97cff29165269766e7d100f9b363e32a88a6584455d4715bf-0.bin"
+      }
+    }
+  ]
+}

@@ -72,6 +72,7 @@ pub(super) fn search<'a>(
         .filter_map(|r| r.error)
         .find(|e| status::local(*e).is_some());
     append_results(out, &results);
+    note_gene_number(query, resolved, out);
     note_request_limit(query, drug_names, out);
     if let Some(error) = error {
         return Err(error);
@@ -176,15 +177,15 @@ fn fetch_batch<'a>(
                 ArticleSource::Europepmc => {
                     Box::new(move || europe_search(cx, query, resolved.symbol.as_deref(), start))
                 }
-                ArticleSource::Litsense => {
-                    Box::new(move || super::named::litsense(cx, query, start))
-                }
+                ArticleSource::Litsense => Box::new(move || {
+                    super::named::litsense(cx, query, resolved.symbol.as_deref(), start)
+                }),
                 ArticleSource::Pubtator => {
                     Box::new(move || super::named::pubtator(cx, query, resolved.entrez, start))
                 }
-                ArticleSource::SemanticScholar => {
-                    Box::new(move || super::semantic_scholar::search(cx, query, start))
-                }
+                ArticleSource::SemanticScholar => Box::new(move || {
+                    super::semantic_scholar::search(cx, query, resolved.symbol.as_deref(), start)
+                }),
                 ArticleSource::Litvar => {
                     let prepared = prepared.take()?;
                     Box::new(move || litvar_search(prepared))
@@ -220,6 +221,26 @@ fn append_results(out: &mut Outcome, results: &[ResultLeg]) {
         status::append(&mut out.problems, result.problems.clone());
     }
     note_overlapping_counts(out, results);
+}
+
+fn note_gene_number(query: &ArticleSearch, resolved: &super::term::Resolved, out: &mut Outcome) {
+    let Some(input) = query.gene().filter(|gene| gene.is_number()) else {
+        return;
+    };
+    let Some(symbol) = resolved.symbol.as_deref() else {
+        return;
+    };
+    for source in out.sources.iter_mut().filter(|s| {
+        matches!(
+            s.source,
+            Source::EuropePmc | Source::LitSense | Source::SemanticScholar
+        ) && matches!(s.state, SourceState::Ok | SourceState::Stale)
+    }) {
+        source.notices.insert(
+            0,
+            crate::gene::number::searched_notice(source.source, input, symbol),
+        );
+    }
 }
 pub(super) const NAME_WINDOW: &str =
     "Some drug names matched more articles than BioMCP read. Narrow the search to reach them.";

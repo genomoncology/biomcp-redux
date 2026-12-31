@@ -1,0 +1,34 @@
+{
+  "method": "GET",
+  "source": "semantic-scholar",
+  "url": "https://api.semanticscholar.org/graph/v1/paper/search?query=ERBB2&limit=100&fields=externalIds%2Ctitle%2Cvenue%2Cyear%2CpublicationDate%2Cauthors",
+  "exchanges": [
+    {
+      "fetched": 1798695000,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 0,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {
+          "total": 41200,
+          "data": [
+            {
+              "paperId": "0000000000000000000000000000000000000015",
+              "title": "Synthetic ERBB2 article 1"
+            },
+            {
+              "paperId": "0000000000000000000000000000000000000016",
+              "title": "Synthetic ERBB2 article 2"
+            },
+            {
+              "paperId": "0000000000000000000000000000000000000017",
+              "title": "Synthetic ERBB2 article 3"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
