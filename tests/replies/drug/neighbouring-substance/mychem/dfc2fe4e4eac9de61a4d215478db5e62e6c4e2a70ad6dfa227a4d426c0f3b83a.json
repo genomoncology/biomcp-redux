@@ -1,0 +1,18 @@
+{
+  "method": "GET",
+  "source": "mychem",
+  "url": "https://mychem.info/v1/query?q=Somatotropin&size=50&from=50&fields=drugbank.name%2Cdrugbank.synonyms%2Cchembl.pref_name%2Cchembl.molecule_type%2Cchembl.molecule_synonyms%2Cdrugcentral.synonyms%2Cgtopdb.name%2Cgtopdb.type%2Cgtopdb.synonyms%2Cunii.display_name%2Cunii.ingredient_type%2Cndc.producttypename%2Cndc.nonproprietaryname%2Cndc.proprietaryname%2Copenfda.generic_name%2Copenfda.brand_name%2Cchembl.molecule_chembl_id%2Cunii.unii",
+  "exchanges": [
+    {
+      "fetched": 1798676981,
+      "status": 200,
+      "content_type": "application/json; charset=UTF-8",
+      "delay_ms": 81,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"took":6,"total":76,"max_score":20.271147,"hits":[{"_id":"C0629580","_score":14.715893},{"_id":"C0648600","_score":14.715893},{"_id":"C0651674","_score":14.715893},{"_id":"C0650703","_score":14.715893},{"_id":"C0074861","_score":14.715893},{"_id":"C0661972","_score":14.715893},{"_id":"C0253382","_score":14.628725},{"_id":"C0165491","_score":14.628725},{"_id":"C0251727","_score":14.628725},{"_id":"C0622079","_score":14.628725},{"_id":"C0616690","_score":14.628725},{"_id":"C0636208","_score":14.628725},{"_id":"C0634110","_score":14.628725},{"_id":"C0637741","_score":14.628725},{"_id":"C0651696","_score":14.628725},{"_id":"C0074863","_score":14.628725},{"_id":"C0074865","_score":14.628725},{"_id":"C0074869","_score":14.628725},{"_id":"C0074870","_score":14.628725},{"_id":"C0074873","_score":14.628725},{"_id":"C0074878","_score":14.628725},{"_id":"C0074884","_score":14.628725},{"_id":"C0074896","_score":14.628725},{"_id":"C0655405","_score":14.628725},{"_id":"C0255308","_score":14.628725},{"_id":"C0293011","_score":14.628725}]}
+      }
+    }
+  ]
+}

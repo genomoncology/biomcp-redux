@@ -1,0 +1,18 @@
+{
+  "method": "GET",
+  "source": "mychem",
+  "url": "https://mychem.info/v1/chem/CHEMBL2108265?fields=drugbank.id%2Cdrugbank.name%2Cchembl.molecule_chembl_id%2Cchembl.pref_name%2Cchembl.molecule_type%2Cgtopdb.ligand_id%2Cgtopdb.name%2Cgtopdb.type%2Cunii.unii%2Cunii.display_name%2Cunii.ingredient_type%2Cndc.product_id%2Cndc.productndc%2Cndc.producttypename%2Cndc.nonproprietaryname%2Cndc.proprietaryname%2Cdrugbank.synonyms%2Cchembl.atc_classifications%2Cchembl.molecule_hierarchy%2Cchembl.molecule_synonyms%2Cdrugcentral.id%2Cdrugcentral.synonyms%2Cdrugcentral.xrefs%2Cgtopdb.synonyms%2Cgtopdb.chembl_id%2Cgtopdb.xrefs%2Cunii.rxcui%2Cunii.ncit%2Cndc.applicationnumber%2Cndc.dosageformname%2Cndc.package%2Copenfda.generic_name%2Copenfda.brand_name%2Copenfda.spl_set_id%2Copenfda.application_number",
+  "exchanges": [
+    {
+      "fetched": 1798676961,
+      "status": 200,
+      "content_type": "application/json; charset=UTF-8",
+      "delay_ms": 88,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"_id":"CHEMBL2108265","_version":1,"chembl":{"_license":"http://bit.ly/2KAUCAm","atc_classifications":["A06AB07","A06AB57"],"molecule_chembl_id":"CHEMBL2108265","molecule_hierarchy":{"active_chembl_id":"CHEMBL2108265","molecule_chembl_id":"CHEMBL2108265","parent_chembl_id":"CHEMBL2108265"},"molecule_synonyms":[{"molecule_synonym":"B2340","syn_type":"RESEARCH_CODE","synonyms":"B2340"},{"molecule_synonym":"Bearberry bark","syn_type":"OTHER","synonyms":"BEARBERRY BARK"},{"molecule_synonym":"Cascara","syn_type":"ATC","synonyms":"CASCARA"},{"molecule_synonym":"Cascara","syn_type":"BNF","synonyms":"CASCARA"},{"molecule_synonym":"Cascara buckthorn bark","syn_type":"OTHER","synonyms":"CASCARA BUCKTHORN BARK"},{"molecule_synonym":"Cascara buckthorn whole","syn_type":"OTHER","synonyms":"CASCARA BUCKTHORN WHOLE"},{"molecule_synonym":"Cascara sagrada","syn_type":"MERCK_INDEX","synonyms":"CASCARA SAGRADA"},{"molecule_synonym":"Cascara sagrada bark","syn_type":"OTHER","synonyms":"CASCARA SAGRADA BARK"},{"molecule_synonym":"Cascara sagrada, ext.","syn_type":"OTHER","synonyms":"CASCARA SAGRADA, EXT."},{"molecule_synonym":"Cascara sagrada, ext., debittered","syn_type":"OTHER","synonyms":"CASCARA SAGRADA, EXT., DEBITTERED"},{"molecule_synonym":"Casc liq","syn_type":"TRADE_NAME","synonyms":"CASC LIQ"},{"molecule_synonym":"Chittambark","syn_type":"OTHER","synonyms":"CHITTAMBARK"},{"molecule_synonym":"Chittem bark","syn_type":"OTHER","synonyms":"CHITTEM BARK"},{"molecule_synonym":"FEMA NO. 2253","syn_type":"RESEARCH_CODE","synonyms":"FEMA NO. 2253"},{"molecule_synonym":"Frangula purshiana","syn_type":"OTHER","synonyms":"FRANGULA PURSHIANA"},{"molecule_synonym":"Frangula purshiana bark","syn_type":"OTHER","synonyms":"FRANGULA PURSHIANA BARK"},{"molecule_synonym":"Frangula purshiana whole","syn_type":"OTHER","synonyms":"FRANGULA PURSHIANA WHOLE"},{"molecule_synonym":"Pursh's buckthorn bark","syn_type":"OTHER","synonyms":"PURSH'S BUCKTHORN BARK"},{"molecule_synonym":"Pursh's buckthorn whole","syn_type":"OTHER","synonyms":"PURSH'S BUCKTHORN WHOLE"},{"molecule_synonym":"Rhamni purshianae cortex","syn_type":"OTHER","synonyms":"RHAMNI PURSHIANAE CORTEX"},{"molecule_synonym":"Rhamnus purshiana bark","syn_type":"OTHER","synonyms":"RHAMNUS PURSHIANA BARK"},{"molecule_synonym":"Rhamnus purshiana stem bark","syn_type":"OTHER","synonyms":"RHAMNUS PURSHIANA STEM BARK"},{"molecule_synonym":"Sacred bark","syn_type":"OTHER","synonyms":"SACRED BARK"}],"molecule_type":"Unknown","pref_name":"CASCARA SAGRADA"}}
+      }
+    }
+  ]
+}

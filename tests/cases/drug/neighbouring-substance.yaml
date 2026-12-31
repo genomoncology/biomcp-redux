@@ -1,0 +1,565 @@
+{
+  "feature": "drug-ddinter",
+  "story": "A neighbouring substance's record is never given as complete for the asked one: a second name leading back to the same ChEMBL record opens as complete, another substance is offered as a call, an unchecked alias is offered without claiming it differs, another salt of the same active part or a mineral's single ordinary salt stays shown as partial with that said at the top, and other bare metals list the records DDInter holds.",
+  "verified": "December 30 live reads, verbatim public MyChem, ChEMBL-copy and openFDA replies, and synthetic DDInter partitions. See tests/replies/drug/neighbouring-substance/README.md.",
+  "replay": "drug/neighbouring-substance",
+  "steps": [
+    {
+      "run": [
+        "sync",
+        "ddinter"
+      ],
+      "expect": {
+        "/status": "complete"
+      }
+    },
+    {
+      "run": [
+        "get",
+        "drug",
+        "salicylic acid",
+        "interactions"
+      ],
+      "expect": {
+        "/status": "partial",
+        "": {
+          "omits": [
+            "result"
+          ]
+        },
+        "/sources/0/notices/*/message": {
+          "includes": "Could not tell which DDInter record covers salicylic acid. Choose from Salicylic acid (sodium) and Salicylic acid (topical)."
+        },
+        "/next/0/args": [
+          "get",
+          "drug",
+          "salicylic acid (sodium)",
+          "interactions",
+          "--source",
+          "ddinter"
+        ],
+        "/next/1/args": [
+          "get",
+          "drug",
+          "salicylic acid (topical)",
+          "interactions",
+          "--source",
+          "ddinter"
+        ]
+      }
+    },
+    {
+      "run": [
+        "get",
+        "drug",
+        "ferric oxyhydroxide",
+        "interactions"
+      ],
+      "expect": {
+        "/status": "partial",
+        "": {
+          "omits": [
+            "result"
+          ]
+        },
+        "/sources/0/notices/*/message": {
+          "includes": "DDInter has no record for ferric oxyhydroxide. ChEMBL lists Iron Dextran under this name, but it is a substance of its own."
+        },
+        "/next/0/args": [
+          "get",
+          "drug",
+          "iron dextran",
+          "interactions",
+          "--source",
+          "ddinter"
+        ]
+      }
+    },
+    {
+      "run": [
+        "get",
+        "drug",
+        "lithium citrate",
+        "interactions"
+      ],
+      "expect": {
+        "/status": "partial",
+        "/result/identity/id": "DDInter9605",
+        "/result/identity/name": "Lithium carbonate",
+        "/result/identity/name_resolution/input": "lithium citrate",
+        "/result/identity/name_resolution/reason": "DDInter has no record for lithium citrate; showing Lithium carbonate, another salt of lithium.",
+        "/page/total": 1,
+        "/sources/0/notices/*/message": {
+          "includes": "DDInter has no record for lithium citrate; showing Lithium carbonate, another salt of lithium."
+        }
+      }
+    },
+    {
+      "run": [
+        "get",
+        "drug",
+        "warfarin",
+        "interactions",
+        "--partner",
+        "lithium citrate"
+      ],
+      "expect": {
+        "/status": "partial",
+        "/result/partners/0/id": "DDInter9605",
+        "/result/partners/0/name": "Lithium carbonate",
+        "/page/total": 1,
+        "/sources/0/notices/*/message": {
+          "includes": "DDInter has no record for lithium citrate; showing Lithium carbonate, another salt of lithium."
+        }
+      }
+    },
+    {
+      "run": [
+        "get",
+        "drug",
+        "SODIUM PHOSPHATE, DIBASIC, ANHYDROUS",
+        "interactions"
+      ],
+      "expect": {
+        "/status": "partial",
+        "": {
+          "omits": [
+            "result"
+          ]
+        },
+        "/sources/0/notices/*/message": {
+          "includes": "DDInter has no record for SODIUM PHOSPHATE, DIBASIC, ANHYDROUS. MyChem lists Sodium phosphate, monobasic under this name, but it is a substance of its own."
+        },
+        "/next/0/args": [
+          "get",
+          "drug",
+          "DDInter9617",
+          "interactions",
+          "--source",
+          "ddinter"
+        ]
+      }
+    },
+    {
+      "run": [
+        "get",
+        "drug",
+        "warfarin",
+        "interactions",
+        "--partner",
+        "SODIUM PHOSPHATE, DIBASIC, ANHYDROUS"
+      ],
+      "expect": {
+        "/status": "partial",
+        "/result": {
+          "omits": [
+            "partners"
+          ]
+        },
+        "/sources/0/notices/*/message": {
+          "includes": "DDInter has no record for SODIUM PHOSPHATE, DIBASIC, ANHYDROUS. MyChem lists Sodium phosphate, monobasic under this name, but it is a substance of its own."
+        },
+        "/next/0/args": [
+          "get",
+          "drug",
+          "warfarin",
+          "interactions",
+          "--partner",
+          "DDInter9617",
+          "--source",
+          "ddinter"
+        ]
+      }
+    },
+    {
+      "run": [
+        "get",
+        "drug",
+        "cascara sagrada",
+        "interactions"
+      ],
+      "expect": {
+        "/status": "complete",
+        "/result/identity/id": "DDInter9632",
+        "/result/identity/name": "Frangula purshiana bark",
+        "/page/total": 1,
+        "/sources/0/notices/*/message": {
+          "includes": "The source did not resolve \"cascara sagrada\". mychem record CHEMBL2108265 supplies the name \"Frangula purshiana bark\"; tried resolving that name in the selected source. Only that source can supply its own record."
+        }
+      }
+    },
+    {
+      "run": [
+        "get",
+        "drug",
+        "eptacog alfa",
+        "interactions"
+      ],
+      "expect": {
+        "/status": "complete",
+        "/result/identity/id": "DDInter9633",
+        "/result/identity/name": "Coagulation factor VIIa Recombinant Human",
+        "/page/total": 1,
+        "/sources/0/notices/*/message": {
+          "includes": "The source did not resolve \"eptacog alfa\". chembl record CHEMBL2108334 supplies the name \"Coagulation factor viia recombinant human\"; tried resolving that name in the selected source. Only that source can supply its own record."
+        }
+      }
+    },
+    {
+      "run": [
+        "get",
+        "drug",
+        "somatropin",
+        "interactions"
+      ],
+      "expect": {
+        "/status": "complete",
+        "/result/identity/id": "DDInter9634",
+        "/result/identity/name": "Somatotropin",
+        "/page/total": 1
+      }
+    },
+    {
+      "run": [
+        "get",
+        "drug",
+        "LIPOIC ACID, ALPHA",
+        "interactions"
+      ],
+      "expect": {
+        "/status": "partial",
+        "": {
+          "omits": [
+            "result"
+          ]
+        },
+        "/sources/0/notices/*/message": {
+          "includes": "DDInter has no record for LIPOIC ACID, ALPHA. MyChem lists Lipoic acid as another name for it; whether it is the same substance could not be checked."
+        },
+        "/next/0/args": [
+          "get",
+          "drug",
+          "lipoic acid",
+          "interactions",
+          "--source",
+          "ddinter"
+        ]
+      }
+    },
+    {
+      "run": [
+        "get",
+        "drug",
+        "calcium",
+        "interactions"
+      ],
+      "expect": {
+        "/status": "partial",
+        "": {
+          "omits": [
+            "result"
+          ]
+        },
+        "/sources/0/notices/*/message": {
+          "includes": "DDInter has no record named just calcium; it holds Calcium acetate, Calcium carbonate and Calcium gluconate."
+        },
+        "/next/0/args": [
+          "get",
+          "drug",
+          "calcium acetate",
+          "interactions",
+          "--source",
+          "ddinter"
+        ],
+        "/next/1/args": [
+          "get",
+          "drug",
+          "calcium carbonate",
+          "interactions",
+          "--source",
+          "ddinter"
+        ],
+        "/next/2/args": [
+          "get",
+          "drug",
+          "calcium gluconate",
+          "interactions",
+          "--source",
+          "ddinter"
+        ]
+      }
+    },
+    {
+      "run": [
+        "get",
+        "drug",
+        "zinc",
+        "interactions"
+      ],
+      "expect": {
+        "/status": "partial",
+        "": {
+          "omits": [
+            "result"
+          ]
+        },
+        "/sources/0/notices/*/message": {
+          "includes": "DDInter has no record named just zinc; it holds Zinc acetate, Zinc chloride, Zinc gluconate and Zinc sulfate."
+        },
+        "/next/0/args": [
+          "get",
+          "drug",
+          "zinc acetate",
+          "interactions",
+          "--source",
+          "ddinter"
+        ],
+        "/next/3/args": [
+          "get",
+          "drug",
+          "zinc sulfate",
+          "interactions",
+          "--source",
+          "ddinter"
+        ]
+      }
+    },
+    {
+      "run": [
+        "get",
+        "drug",
+        "copper",
+        "interactions"
+      ],
+      "expect": {
+        "/status": "partial",
+        "": {
+          "omits": [
+            "result"
+          ]
+        },
+        "/sources/0/notices/*/message": {
+          "includes": "DDInter has no record named just copper; it holds Copper gluconate and Copper oxodotreotide Cu-64."
+        },
+        "/next/0/args": [
+          "get",
+          "drug",
+          "copper gluconate",
+          "interactions",
+          "--source",
+          "ddinter"
+        ],
+        "/next/1/args": [
+          "get",
+          "drug",
+          "copper oxodotreotide cu-64",
+          "interactions",
+          "--source",
+          "ddinter"
+        ]
+      }
+    },
+    {
+      "run": [
+        "get",
+        "drug",
+        "magnesium",
+        "interactions"
+      ],
+      "expect": {
+        "/status": "partial",
+        "": {
+          "omits": [
+            "result"
+          ]
+        },
+        "/sources/0/notices/*/message": {
+          "includes": "DDInter has no record named just magnesium; it holds Magnesium carbonate, Magnesium hydroxide and Magnesium sulfate."
+        },
+        "/next/0/args": [
+          "get",
+          "drug",
+          "magnesium carbonate",
+          "interactions",
+          "--source",
+          "ddinter"
+        ],
+        "/next/2/args": [
+          "get",
+          "drug",
+          "magnesium sulfate",
+          "interactions",
+          "--source",
+          "ddinter"
+        ]
+      }
+    },
+    {
+      "run": [
+        "get",
+        "drug",
+        "silver",
+        "interactions"
+      ],
+      "expect": {
+        "/status": "partial",
+        "": {
+          "omits": [
+            "result"
+          ]
+        },
+        "/sources/0/notices/*/message": {
+          "includes": "DDInter has no record named just silver; it holds Silver (topical), Silver nitrate (ophthalmic), Silver nitrate (topical) and Silver sulfadiazine (topical)."
+        },
+        "/next/0/args": [
+          "get",
+          "drug",
+          "silver (topical)",
+          "interactions",
+          "--source",
+          "ddinter"
+        ],
+        "/next/3/args": [
+          "get",
+          "drug",
+          "silver sulfadiazine (topical)",
+          "interactions",
+          "--source",
+          "ddinter"
+        ]
+      }
+    },
+    {
+      "run": [
+        "get",
+        "drug",
+        "lithium",
+        "interactions"
+      ],
+      "expect": {
+        "/status": "partial",
+        "/result/identity/id": "DDInter9605",
+        "/result/identity/name": "Lithium carbonate",
+        "/result/identity/name_resolution/input": "lithium",
+        "/result/identity/name_resolution/reason": "DDInter has no record named just lithium; showing Lithium carbonate, the only lithium salt it holds.",
+        "/page/total": 1,
+        "/sources/0/notices/*/message": {
+          "includes": "DDInter has no record named just lithium; showing Lithium carbonate, the only lithium salt it holds."
+        }
+      }
+    },
+    {
+      "run": [
+        "get",
+        "drug",
+        "warfarin",
+        "interactions",
+        "--partner",
+        "lithium"
+      ],
+      "expect": {
+        "/status": "partial",
+        "/result/partners/0/id": "DDInter9605",
+        "/result/partners/0/name": "Lithium carbonate",
+        "/page/total": 1,
+        "/sources/0/notices/*/message": {
+          "includes": "DDInter has no record named just lithium; showing Lithium carbonate, the only lithium salt it holds."
+        }
+      }
+    },
+    {
+      "run": [
+        "get",
+        "drug",
+        "lanthanum",
+        "interactions"
+      ],
+      "expect": {
+        "/status": "complete",
+        "/result/identity/id": "DDInter9640",
+        "/result/identity/name": "Lanthanum carbonate",
+        "/page/total": 1
+      }
+    },
+    {
+      "run": [
+        "get",
+        "drug",
+        "warfarin",
+        "interactions",
+        "--partner",
+        "calcium"
+      ],
+      "expect": {
+        "/status": "partial",
+        "/result": {
+          "omits": [
+            "partners"
+          ]
+        },
+        "/sources/0/notices/*/message": {
+          "includes": "DDInter has no record named just calcium; it holds Calcium acetate, Calcium carbonate and Calcium gluconate."
+        },
+        "/next/0/args": [
+          "get",
+          "drug",
+          "warfarin",
+          "interactions",
+          "--partner",
+          "calcium acetate",
+          "--source",
+          "ddinter"
+        ]
+      }
+    },
+    {
+      "run": [
+        "get",
+        "drug",
+        "iron",
+        "interactions"
+      ],
+      "expect": {
+        "/status": "complete",
+        "/result/identity/name": "Iron"
+      }
+    },
+    {
+      "run": [
+        "get",
+        "drug",
+        "ferrous sulfate",
+        "interactions"
+      ],
+      "expect": {
+        "/status": "complete",
+        "/result/identity/name": "Ferrous sulfate anhydrous"
+      }
+    },
+    {
+      "run": [
+        "get",
+        "drug",
+        "edetate calcium disodium",
+        "interactions"
+      ],
+      "expect": {
+        "/status": "complete",
+        "/result/identity/name": "Edetate calcium disodium anhydrous"
+      }
+    },
+    {
+      "run": [
+        "get",
+        "drug",
+        "lithium carbonate",
+        "interactions"
+      ],
+      "expect": {
+        "/status": "complete",
+        "/result/identity/name": "Lithium carbonate"
+      }
+    }
+  ],
+  "live_check": "Synthetic DDInter rows for local replay only."
+}

@@ -2,6 +2,7 @@
 mod identity;
 mod pairs;
 use identity::candidates;
+pub use identity::{is_mineral, matches_name};
 mod bundle;
 mod parts;
 mod raw;

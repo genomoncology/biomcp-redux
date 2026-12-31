@@ -1,0 +1,18 @@
+{
+  "method": "GET",
+  "source": "mychem",
+  "url": "https://mychem.info/v1/query?q=chembl.pref_name%3A%22Coagulation%20factor%20viia%20recombinant%20human%22%20OR%20chembl.molecule_synonyms.molecule_synonym%3A%22Coagulation%20factor%20viia%20recombinant%20human%22&size=50&fields=chembl.molecule_chembl_id%2Cchembl.pref_name%2Cchembl.molecule_synonyms",
+  "exchanges": [
+    {
+      "fetched": 1798676980,
+      "status": 200,
+      "content_type": "application/json; charset=UTF-8",
+      "delay_ms": 85,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"took":1,"total":1,"max_score":16.02454,"hits":[{"_id":"CHEMBL2108334","_score":16.02454,"chembl":{"_license":"http://bit.ly/2KAUCAm","molecule_chembl_id":"CHEMBL2108334","molecule_synonyms":[{"molecule_synonym":"Activated recombinant human factor vii","syn_type":"OTHER","synonyms":"ACTIVATED RECOMBINANT HUMAN FACTOR VII"},{"molecule_synonym":"Coagulation factor viia (recombinant)","syn_type":"OTHER","synonyms":"COAGULATION FACTOR VIIA (RECOMBINANT)"},{"molecule_synonym":"Coagulation factor viia recombinant human","syn_type":"OTHER","synonyms":"COAGULATION FACTOR VIIA RECOMBINANT HUMAN"},{"molecule_synonym":"Eptacog alfa","syn_type":"INN","synonyms":"EPTACOG ALFA"},{"molecule_synonym":"Eptacog alfa (activado)","syn_type":"INN_SPANISH","synonyms":"EPTACOG ALFA (ACTIVADO)"},{"molecule_synonym":"Eptacog alfa (activated)","syn_type":"BAN","synonyms":"EPTACOG ALFA (ACTIVATED)"},{"molecule_synonym":"Eptacog alfa (activated)","syn_type":"EMA","synonyms":"EPTACOG ALFA (ACTIVATED)"},{"molecule_synonym":"Eptacog alfa (activated)","syn_type":"INN","synonyms":"EPTACOG ALFA (ACTIVATED)"},{"molecule_synonym":"Eptacog alfa (activated)","syn_type":"OTHER","synonyms":"EPTACOG ALFA (ACTIVATED)"},{"molecule_synonym":"Eptacog alfa (active)","syn_type":"INN_FRENCH","synonyms":"EPTACOG ALFA (ACTIVE)"},{"molecule_synonym":"Novoseven","syn_type":"TRADE_NAME","synonyms":"NOVOSEVEN"},{"molecule_synonym":"Recombinant activated factor vii","syn_type":"OTHER","synonyms":"RECOMBINANT ACTIVATED FACTOR VII"}],"pref_name":"EPTACOG ALFA (ACTIVATED)"}}]}
+      }
+    }
+  ]
+}

@@ -365,3 +365,82 @@ mod coverage {
         }
     }
 }
+
+#[test]
+fn chembl_reciprocal_selection_prefers_own_name_and_refuses_ambiguity() {
+    use crate::drug::aliases::gate::identity::{select_chembl_id, shared_salt_base};
+    let s = |list: &[&str]| -> Vec<String> { list.iter().map(|n| (*n).to_owned()).collect() };
+
+    let iron_dextran_pref = s(&["IRON DEXTRAN"]);
+    let ferric_pref = s(&["FERRIC OXYHYDROXIDE"]);
+    let empty: Vec<String> = Vec::new();
+    assert_eq!(
+        select_chembl_id(
+            &[
+                ("CHEMBL1201544", &iron_dextran_pref, &empty),
+                ("CHEMBL4802224", &ferric_pref, &empty),
+            ],
+            "Iron dextran"
+        ),
+        Some("CHEMBL1201544")
+    );
+
+    let thyroid_pref = s(&["THYROID"]);
+    assert_eq!(
+        select_chembl_id(
+            &[("CHEMBL2108878", &thyroid_pref, &empty)],
+            "Thyroid, porcine"
+        ),
+        Some("CHEMBL2108878")
+    );
+
+    let dibasic_pref = s(&["CALCIUM PHOSPHATE, DIBASIC"]);
+    let tribasic_pref = s(&["CALCIUM PHOSPHATE, TRIBASIC"]);
+    let official_cp = s(&["Calcium phosphate"]);
+    assert_eq!(
+        select_chembl_id(
+            &[
+                ("CHEMBL2107567", &dibasic_pref, &official_cp),
+                ("CHEMBL2106566", &tribasic_pref, &empty),
+            ],
+            "Calcium phosphate"
+        ),
+        Some("CHEMBL2107567")
+    );
+
+    // Two synonym-only hits without a single own-name match cannot settle identity.
+    assert_eq!(
+        select_chembl_id(
+            &[
+                ("CHEMBL1", &dibasic_pref, &empty),
+                ("CHEMBL2", &tribasic_pref, &empty),
+            ],
+            "ambiguous synonym"
+        ),
+        None
+    );
+    assert_eq!(select_chembl_id(&[], "lipoic acid"), None);
+
+    assert_eq!(
+        shared_salt_base("lithium citrate", "Lithium carbonate").as_deref(),
+        Some("lithium")
+    );
+    assert_eq!(shared_salt_base("sodium citrate", "Sodium chloride"), None);
+    assert_eq!(
+        shared_salt_base(
+            "SODIUM PHOSPHATE, DIBASIC, ANHYDROUS",
+            "Sodium phosphate, monobasic"
+        ),
+        None
+    );
+}
+
+#[test]
+fn single_ordinary_mineral_salt_matches_only_shared_salt_words() {
+    use crate::drug::aliases::gate::identity::is_ordinary_salt;
+    assert!(is_ordinary_salt("lithium", "Lithium carbonate"));
+    // Lanthanum, chromium and strontium aren't in the shared list; the table of drug names is to settle them.
+    assert!(!is_ordinary_salt("lanthanum", "Lanthanum carbonate"));
+    assert!(!is_ordinary_salt("silver", "Silver (topical)"));
+    assert!(!is_ordinary_salt("aluminum", "Aluminum hydroxide"));
+}

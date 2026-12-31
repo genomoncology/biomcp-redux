@@ -1,0 +1,18 @@
+{
+  "method": "GET",
+  "source": "ddinter",
+  "url": "https://ddinter.scbdd.com/static/media/download/ddinter_downloads_code_B.csv",
+  "exchanges": [
+    {
+      "fetched": 1792886400,
+      "status": 200,
+      "content_type": "text/csv",
+      "delay_ms": 0,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "text",
+        "value": "DDInterID_A,Drug_A,DDInterID_B,Drug_B,Level\r\nDDInter9003,Synthetic Anchor Three,DDInter9004,Synthetic PartnerFour,Major\r\nDDInter9601,Salicylic acid (sodium),DDInter9004,Synthetic PartnerFour,Major\r\nDDInter9602,Salicylic acid (topical),DDInter9004,Synthetic PartnerFour,Minor\r\nDDInter9603,Choline salicylate,DDInter9004,Synthetic PartnerFour,Moderate\r\nDDInter9604,Iron Dextran,DDInter9004,Synthetic PartnerFour,Minor\r\nDDInter9605,Lithium carbonate,DDInter9630,Warfarin,Moderate\r\nDDInter9606,Calcium acetate,DDInter9004,Synthetic PartnerFour,Minor\r\nDDInter9607,Calcium carbonate,DDInter9004,Synthetic PartnerFour,Minor\r\nDDInter9608,Calcium gluconate,DDInter9004,Synthetic PartnerFour,Minor\r\nDDInter9609,Zinc acetate,DDInter9004,Synthetic PartnerFour,Minor\r\nDDInter9610,Zinc chloride,DDInter9004,Synthetic PartnerFour,Minor\r\nDDInter9611,Zinc gluconate,DDInter9004,Synthetic PartnerFour,Minor\r\nDDInter9612,Zinc sulfate,DDInter9004,Synthetic PartnerFour,Minor\r\nDDInter9613,Copper gluconate,DDInter9004,Synthetic PartnerFour,Minor\r\nDDInter9614,Magnesium carbonate,DDInter9004,Synthetic PartnerFour,Minor\r\nDDInter9615,Magnesium hydroxide,DDInter9004,Synthetic PartnerFour,Minor\r\nDDInter9616,Magnesium sulfate,DDInter9004,Synthetic PartnerFour,Minor\r\nDDInter9617,\"Sodium phosphate, monobasic\",DDInter9630,Warfarin,Minor\r\nDDInter9618,Iron,DDInter9004,Synthetic PartnerFour,Minor\r\nDDInter9619,Ferrous sulfate anhydrous,DDInter9004,Synthetic PartnerFour,Minor\r\nDDInter9620,Edetate calcium disodium anhydrous,DDInter9004,Synthetic PartnerFour,Minor\r\nDDInter9606,Warfarin,DDInter9631,Copper oxodotreotide Cu-64,Minor\nDDInter9606,Warfarin,DDInter9632,Frangula purshiana bark,Moderate\nDDInter9606,Warfarin,DDInter9633,Coagulation factor VIIa Recombinant Human,Major\nDDInter9606,Warfarin,DDInter9634,Somatotropin,Moderate\nDDInter9606,Warfarin,DDInter9635,Lipoic acid,Minor\nDDInter9606,Warfarin,DDInter9636,Silver (topical),Minor\nDDInter9606,Warfarin,DDInter9637,Silver nitrate (ophthalmic),Minor\nDDInter9606,Warfarin,DDInter9638,Silver nitrate (topical),Minor\nDDInter9606,Warfarin,DDInter9639,Silver sulfadiazine (topical),Moderate\nDDInter9606,Warfarin,DDInter9640,Lanthanum carbonate,Moderate\nDDInter9606,Warfarin,DDInter9641,Strontium chloride Sr-89,Major\n"
+      }
+    }
+  ]
+}

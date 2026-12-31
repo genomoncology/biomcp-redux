@@ -117,6 +117,134 @@ pub(super) fn with_aliases<T>(
     (found, stated, evidence)
 }
 
+struct AliasState {
+    tried: std::collections::BTreeSet<String>,
+    ema_names: Option<std::collections::HashSet<String>>,
+    evidence: Evidence,
+}
+
+fn interaction_alias<T>(
+    cx: &Ctx<'_>,
+    deadline: biomcp_fetch::Deadline<'_>,
+    (input, selected): (&Text, DrugSource),
+    stated: &Stated,
+    state: &mut AliasState,
+    attempt: &mut impl FnMut(Option<&Stated>, &Text, &mut Evidence) -> Option<T>,
+) -> Option<T> {
+    let mut own = stated.own.clone();
+    own.push(input.to_string());
+    match gate::identity::local(cx, input.as_str(), &[own]) {
+        gate::identity::Identity::Found(record) => {
+            let exact = stated
+                .names
+                .iter()
+                .filter(|name| name.as_str().eq_ignore_ascii_case(&record.name));
+            let matched = stated.names.iter().filter(|name| {
+                !name.as_str().eq_ignore_ascii_case(&record.name)
+                    && biomcp_adapters::ddinter::matches_name(&record.name, name.as_str())
+            });
+            for name in exact.chain(matched) {
+                let key = name.as_str().to_lowercase();
+                if !state.tried.insert(key) {
+                    continue;
+                }
+                if deadline.remaining().is_zero() {
+                    state.evidence.deadline(selected.source());
+                    return None;
+                }
+                if let Some(found) = attempt(Some(stated), name, &mut state.evidence) {
+                    return Some(found);
+                }
+            }
+            None
+        }
+        gate::identity::Identity::Choices(_) | gate::identity::Identity::Unknown => None,
+        gate::identity::Identity::Missing => {
+            for name in &stated.names {
+                let key = name.as_str().to_lowercase();
+                if !state.tried.insert(key) {
+                    continue;
+                }
+                if deadline.remaining().is_zero() {
+                    state.evidence.deadline(selected.source());
+                    break;
+                }
+                match gate::identity::classify_alias(
+                    cx,
+                    input.as_str(),
+                    name.as_str(),
+                    stated,
+                    &mut state.evidence,
+                ) {
+                    gate::identity::AliasOutcome::Same => {
+                        if let Some(found) = attempt(Some(stated), name, &mut state.evidence) {
+                            return Some(found);
+                        }
+                    }
+                    gate::identity::AliasOutcome::Neighbour(candidate) => {
+                        record_neighbour(&mut state.evidence, candidate);
+                    }
+                    gate::identity::AliasOutcome::None => {}
+                }
+            }
+            None
+        }
+    }
+}
+
+fn record_neighbour(evidence: &mut Evidence, candidate: gate::identity::Neighbour) {
+    let rank = |n: &gate::identity::Neighbour| match n {
+        gate::identity::Neighbour::OtherSalt { .. }
+        | gate::identity::Neighbour::OnlySalt { .. } => 3,
+        gate::identity::Neighbour::OtherSubstance { .. } => 2,
+        gate::identity::Neighbour::Unchecked { .. } => 1,
+    };
+    if evidence
+        .neighbour
+        .as_ref()
+        .is_none_or(|current| rank(&candidate) > rank(current))
+    {
+        evidence.neighbour = Some(candidate);
+    }
+}
+
+fn plain_aliases<T>(
+    cx: &Ctx<'_>,
+    deadline: biomcp_fetch::Deadline<'_>,
+    (selected, retry): (DrugSource, Retry<'_>),
+    stated: &Stated,
+    state: &mut AliasState,
+    attempt: &mut impl FnMut(Option<&Stated>, &Text, &mut Evidence) -> Option<T>,
+) -> Option<T> {
+    for name in &stated.names {
+        // A later record may state a short synonym as its own preferred name.
+        let key = name.as_str().to_lowercase();
+        if state.tried.contains(&key) || !retry.eligible(selected, stated, name) {
+            continue;
+        }
+        state.tried.insert(key);
+        if deadline.remaining().is_zero() {
+            state.evidence.deadline(selected.source());
+            break;
+        }
+        if selected == DrugSource::Ema {
+            let leg = cx.fetch.leg(&ema::SPEC, deadline).fresh(cx.fresh);
+            let words = matches!(retry, Retry::Exact(_));
+            // On a read error the ordinary retry reports the failure.
+            if matches!(
+                ema::alias_may_match(&leg, name.as_str(), words, &mut state.ema_names),
+                Ok(false)
+            ) {
+                continue;
+            }
+        }
+        if let Some(found) = attempt(Some(stated), name, &mut state.evidence) {
+            return Some(found);
+        }
+    }
+    None
+}
+
 /// The original record lookup. Its choice is independent of any product
 /// listing, including when the spelling occurs on several different products.
 pub(super) fn stated_aliases<T>(
@@ -127,10 +255,12 @@ pub(super) fn stated_aliases<T>(
     mut attempt: impl FnMut(Option<&Stated>, &Text, &mut Evidence) -> Option<T>,
 ) -> (Option<T>, Option<Stated>, Evidence) {
     let deadline = lookup_deadline(cx);
-    let mut evidence = Evidence::default();
     let mut alternatives = None;
-    let mut ema_names = None;
-    let mut tried = std::collections::BTreeSet::from([input.as_str().to_lowercase()]);
+    let mut state = AliasState {
+        tried: std::collections::BTreeSet::from([input.as_str().to_lowercase()]),
+        ema_names: None,
+        evidence: Evidence::default(),
+    };
     for source in [
         DrugSource::Mychem,
         DrugSource::OpenfdaLabel,
@@ -146,56 +276,51 @@ pub(super) fn stated_aliases<T>(
                 source
             };
             if !cx.fetch.disabled(source.source()) && !cx.fetch.disabled(provider.source()) {
-                evidence.deadline(provider.source());
+                state.evidence.deadline(provider.source());
             }
             continue;
         }
         let lookup = within(cx, deadline.remaining());
         let found = if source == DrugSource::Chembl {
-            chembl(&lookup, input, &mut evidence)
+            chembl(&lookup, input, &mut state.evidence)
         } else {
-            card(&lookup, input, source, &mut evidence)
+            card(&lookup, input, source, &mut state.evidence)
         };
         let Some(stated) = found else {
             continue;
         };
         if selected == DrugSource::Ddinter && source == DrugSource::Chembl {
-            evidence.vocabulary.push(stated.own.clone());
+            state.evidence.vocabulary.push(stated.own.clone());
         }
-        evidence.substance |= stated.substance(input);
+        state.evidence.substance |= stated.substance(input);
         let exact = !stated.ambiguous && stated.literal(input);
-        evidence.veterinary |= exact && stated.veterinary();
-        if exact {
-            for name in &stated.names {
-                // A later record may state a short synonym as its own preferred name.
-                let key = name.as_str().to_lowercase();
-                if tried.contains(&key) || !retry.eligible(selected, &stated, name) {
-                    continue;
-                }
-                tried.insert(key);
-                if deadline.remaining().is_zero() {
-                    evidence.deadline(selected.source());
-                    break;
-                }
-                if selected == DrugSource::Ema {
-                    let leg = cx.fetch.leg(&ema::SPEC, deadline).fresh(cx.fresh);
-                    let words = matches!(retry, Retry::Exact(_));
-                    // On a read error the ordinary retry reports the failure.
-                    if matches!(
-                        ema::alias_may_match(&leg, name.as_str(), words, &mut ema_names),
-                        Ok(false)
-                    ) {
-                        continue;
-                    }
-                }
-                if let Some(found) = attempt(Some(&stated), name, &mut evidence) {
-                    return (Some(found), None, evidence);
-                }
+        state.evidence.veterinary |= exact && stated.veterinary();
+        if exact && matches!(retry, Retry::Interaction) {
+            if let Some(found) = interaction_alias(
+                cx,
+                deadline,
+                (input, selected),
+                &stated,
+                &mut state,
+                &mut attempt,
+            ) {
+                return (Some(found), None, state.evidence);
             }
+        } else if exact
+            && let Some(found) = plain_aliases(
+                cx,
+                deadline,
+                (selected, retry),
+                &stated,
+                &mut state,
+                &mut attempt,
+            )
+        {
+            return (Some(found), None, state.evidence);
         }
         // The eEML gets one search under the preferred name, even on a miss.
         if exact && matches!(retry, Retry::Preferred) {
-            return (None, Some(stated), evidence);
+            return (None, Some(stated), state.evidence);
         }
         if alternatives.as_ref().is_none_or(|previous: &Stated| {
             exact && (previous.ambiguous || !previous.literal(input))
@@ -203,7 +328,7 @@ pub(super) fn stated_aliases<T>(
             alternatives = Some(stated);
         }
     }
-    (None, alternatives, evidence)
+    (None, alternatives, state.evidence)
 }
 
 /// The MyChem record for a name without product-line or Drugs@FDA combination fallbacks.

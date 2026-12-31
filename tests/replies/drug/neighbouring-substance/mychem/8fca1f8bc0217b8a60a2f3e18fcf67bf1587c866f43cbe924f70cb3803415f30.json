@@ -1,0 +1,18 @@
+{
+  "method": "GET",
+  "source": "mychem",
+  "url": "https://mychem.info/v1/query?q=chembl.pref_name%3A%22sodium%20phosphate%2C%20monobasic%22%20OR%20chembl.molecule_synonyms.molecule_synonym%3A%22sodium%20phosphate%2C%20monobasic%22&size=50&fields=chembl.molecule_chembl_id%2Cchembl.pref_name%2Cchembl.molecule_synonyms",
+  "exchanges": [
+    {
+      "fetched": 1798676991,
+      "status": 200,
+      "content_type": "application/json; charset=UTF-8",
+      "delay_ms": 69,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"took":2,"total":1,"max_score":38.62028,"hits":[{"_id":"AJPJDKMHJJGVTQ-UHFFFAOYSA-M","_ignored":["name.raw"],"_score":38.62028,"chembl":{"_license":"http://bit.ly/2KAUCAm","molecule_chembl_id":"CHEMBL1368","molecule_synonyms":[{"molecule_synonym":"E339","syn_type":"E_NUMBER","synonyms":"E339"},{"molecule_synonym":"E-339(I)","syn_type":"RESEARCH_CODE","synonyms":"E-339(I)"},{"molecule_synonym":"INS-339(I)","syn_type":"RESEARCH_CODE","synonyms":"INS-339(I)"},{"molecule_synonym":"INS NO.339(I)","syn_type":"RESEARCH_CODE","synonyms":"INS NO.339(I)"},{"molecule_synonym":"Ionosol b","syn_type":"TRADE_NAME","synonyms":"Ionosol B"},{"molecule_synonym":"Ionosol mb","syn_type":"TRADE_NAME","synonyms":"Ionosol MB"},{"molecule_synonym":"Ionosol t","syn_type":"TRADE_NAME","synonyms":"Ionosol T"},{"molecule_synonym":"Monobasic sodium phosphate","syn_type":"USP","synonyms":"MONOBASIC SODIUM PHOSPHATE"},{"molecule_synonym":"Monosodium phosphate","syn_type":"OTHER","synonyms":"MONOSODIUM PHOSPHATE"},{"molecule_synonym":"Monosodium phosphate, anhydrous","syn_type":"OTHER","synonyms":"MONOSODIUM PHOSPHATE, ANHYDROUS"},{"molecule_synonym":"Sodium acid phosphate","syn_type":"OTHER","synonyms":"SODIUM ACID PHOSPHATE"},{"molecule_synonym":"Sodium biphosphate","syn_type":"OTHER","synonyms":"SODIUM BIPHOSPHATE"},{"molecule_synonym":"Sodium biphosphate, anhydrous","syn_type":"OTHER","synonyms":"SODIUM BIPHOSPHATE, ANHYDROUS"},{"molecule_synonym":"Sodium dihydrogen phosphate","syn_type":"OTHER","synonyms":"SODIUM DIHYDROGEN PHOSPHATE"},{"molecule_synonym":"Sodium orthophosphate monobasic","syn_type":"OTHER","synonyms":"SODIUM ORTHOPHOSPHATE MONOBASIC"},{"molecule_synonym":"Sodium phosphate monobasic","syn_type":"OTHER","synonyms":"SODIUM PHOSPHATE MONOBASIC"},{"molecule_synonym":"Sodium phosphate, monobasic","syn_type":"MERCK_INDEX","synonyms":"SODIUM PHOSPHATE, MONOBASIC"},{"molecule_synonym":"Sodium phosphate, monobasic","syn_type":"OTHER","synonyms":"SODIUM PHOSPHATE, MONOBASIC"},{"molecule_synonym":"Sodium phosphate,monobasic","syn_type":"OTHER","synonyms":"SODIUM PHOSPHATE,MONOBASIC"},{"molecule_synonym":"Sodium phosphate monobasic (anhydrous)","syn_type":"OTHER","synonyms":"SODIUM PHOSPHATE MONOBASIC (ANHYDROUS)"},{"molecule_synonym":"Sodium phosphate, monobasic anhydrous","syn_type":"FDA","synonyms":"SODIUM PHOSPHATE, MONOBASIC ANHYDROUS"},{"molecule_synonym":"Sodium phosphate, monobasic, anhydrous","syn_type":"FDA","synonyms":"SODIUM PHOSPHATE, MONOBASIC, ANHYDROUS"},{"molecule_synonym":"Sodium phosphate, monobasic, monohydrate","syn_type":"FDA","synonyms":"SODIUM PHOSPHATE, MONOBASIC, MONOHYDRATE"},{"molecule_synonym":"Sodium phosphate, monobasic, monohydrate component of osmoprep","syn_type":"TRADE_NAME","synonyms":"SODIUM PHOSPHATE, MONOBASIC, MONOHYDRATE COMPONENT OF OSMOPREP"},{"molecule_synonym":"Sodium phosphate, monobasic, monohydrate component of visicol","syn_type":"TRADE_NAME","synonyms":"SODIUM PHOSPHATE, MONOBASIC, MONOHYDRATE COMPONENT OF VISICOL"},{"molecule_synonym":"Sodium primary phosphate","syn_type":"OTHER","synonyms":"SODIUM PRIMARY PHOSPHATE"}],"pref_name":"SODIUM PHOSPHATE, MONOBASIC"}}]}
+      }
+    }
+  ]
+}

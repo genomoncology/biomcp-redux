@@ -1,0 +1,18 @@
+{
+  "method": "GET",
+  "source": "mychem",
+  "url": "https://mychem.info/v1/query?q=eptacog%20alfa&size=50&from=0&fields=drugbank.name%2Cdrugbank.synonyms%2Cchembl.pref_name%2Cchembl.molecule_type%2Cchembl.molecule_synonyms%2Cdrugcentral.synonyms%2Cgtopdb.name%2Cgtopdb.type%2Cgtopdb.synonyms%2Cunii.display_name%2Cunii.ingredient_type%2Cndc.producttypename%2Cndc.nonproprietaryname%2Cndc.proprietaryname%2Copenfda.generic_name%2Copenfda.brand_name%2Cchembl.molecule_chembl_id%2Cunii.unii",
+  "exchanges": [
+    {
+      "fetched": 1798676962,
+      "status": 200,
+      "content_type": "application/json; charset=UTF-8",
+      "delay_ms": 662,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"took":2,"total":6,"max_score":29.701283,"hits":[{"_id":"CHEBI:753315","_score":29.701283},{"_id":"CHEMBL2108334","_score":29.701283,"chembl":{"_license":"http://bit.ly/2KAUCAm","molecule_chembl_id":"CHEMBL2108334","molecule_synonyms":[{"molecule_synonym":"Activated recombinant human factor vii","syn_type":"OTHER","synonyms":"ACTIVATED RECOMBINANT HUMAN FACTOR VII"},{"molecule_synonym":"Coagulation factor viia (recombinant)","syn_type":"OTHER","synonyms":"COAGULATION FACTOR VIIA (RECOMBINANT)"},{"molecule_synonym":"Coagulation factor viia recombinant human","syn_type":"OTHER","synonyms":"COAGULATION FACTOR VIIA RECOMBINANT HUMAN"},{"molecule_synonym":"Eptacog alfa","syn_type":"INN","synonyms":"EPTACOG ALFA"},{"molecule_synonym":"Eptacog alfa (activado)","syn_type":"INN_SPANISH","synonyms":"EPTACOG ALFA (ACTIVADO)"},{"molecule_synonym":"Eptacog alfa (activated)","syn_type":"BAN","synonyms":"EPTACOG ALFA (ACTIVATED)"},{"molecule_synonym":"Eptacog alfa (activated)","syn_type":"EMA","synonyms":"EPTACOG ALFA (ACTIVATED)"},{"molecule_synonym":"Eptacog alfa (activated)","syn_type":"INN","synonyms":"EPTACOG ALFA (ACTIVATED)"},{"molecule_synonym":"Eptacog alfa (activated)","syn_type":"OTHER","synonyms":"EPTACOG ALFA (ACTIVATED)"},{"molecule_synonym":"Eptacog alfa (active)","syn_type":"INN_FRENCH","synonyms":"EPTACOG ALFA (ACTIVE)"},{"molecule_synonym":"Novoseven","syn_type":"TRADE_NAME","synonyms":"NOVOSEVEN"},{"molecule_synonym":"Recombinant activated factor vii","syn_type":"OTHER","synonyms":"RECOMBINANT ACTIVATED FACTOR VII"}],"molecule_type":"Protein","pref_name":"EPTACOG ALFA (ACTIVATED)"}},{"_id":"CHEMBL2108292","_score":29.423658,"chembl":{"_license":"http://bit.ly/2KAUCAm","molecule_chembl_id":"CHEMBL2108292","molecule_synonyms":[{"molecule_synonym":"Activated recombinant human factor vii, long acting","syn_type":"OTHER","synonyms":"ACTIVATED RECOMBINANT HUMAN FACTOR VII, LONG ACTING"},{"molecule_synonym":"Eptacog alfa pegol (activado)","syn_type":"INN_SPANISH","synonyms":"EPTACOG ALFA PEGOL (ACTIVADO)"},{"molecule_synonym":"Eptacog alfa pegol (activated)","syn_type":"INN","synonyms":"EPTACOG ALFA PEGOL (ACTIVATED)"},{"molecule_synonym":"Eptacog alfa pegol (activated)","syn_type":"OTHER","synonyms":"EPTACOG ALFA PEGOL (ACTIVATED)"},{"molecule_synonym":"Eptacog alfa pegol (active)","syn_type":"INN_FRENCH","synonyms":"EPTACOG ALFA PEGOL (ACTIVE)"}],"molecule_type":"Unknown","pref_name":"EPTACOG ALFA PEGOL (ACTIVATED)"}},{"_id":"CHEBI:753283","_score":29.423658},{"_id":"253149","_score":29.417206,"drugcentral":{"_license":"http://bit.ly/2SeEhUy","synonyms":["eptacog alfa (activated)","eptacog alfa"]}},{"_id":"DB00036","_score":29.417206}]}
+      }
+    }
+  ]
+}
