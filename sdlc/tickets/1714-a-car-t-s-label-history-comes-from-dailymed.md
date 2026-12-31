@@ -1,6 +1,7 @@
 # 1714 — A CAR-T's label history comes from DailyMed
 
-Status: OPEN.
+Status: COMPLETE.
+Landed: b14365f6d63a95bc7373f782449c9f62f50e8469
 
 Milestone: 1.1
 
