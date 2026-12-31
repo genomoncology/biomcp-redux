@@ -3,6 +3,7 @@
 Status: OPEN.
 
 Milestone: after 1.1
+Reader: yes, because a companion test left out would read as none.
 
 ## Outcome
 

@@ -3,6 +3,7 @@
 Status: OPEN.
 
 Milestone: 1.1
+Reader: yes, because a biologic could lose its companion test or its licence.
 
 ## Outcome
 

@@ -3,6 +3,7 @@
 Status: OPEN.
 
 Milestone: after 1.1
+Reader: yes, because a link that doesn't show the fact would lend it a false source.
 
 ## Outcome
 

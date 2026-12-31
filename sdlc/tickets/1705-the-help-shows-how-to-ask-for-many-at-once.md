@@ -3,6 +3,7 @@
 Status: OPEN.
 
 Milestone: 1.1, last, because it describes the others
+Reader: no, because it changes help texts; the examples run in docs-check.
 
 ## Outcome
 

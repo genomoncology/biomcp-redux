@@ -3,6 +3,7 @@
 Status: OPEN.
 
 Milestone: 1.1
+Reader: yes, because a shared code can give a drug another drug's trials.
 
 ## Problem
 

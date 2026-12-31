@@ -3,6 +3,7 @@
 Status: OPEN.
 
 Milestone: after 1.1
+Reader: yes, because a change left out would read as no change.
 
 ## Outcome
 

@@ -3,6 +3,7 @@
 Status: OPEN.
 
 Milestone: 1.1
+Reader: yes, because one salt's stage could be given for another's.
 
 ## Outcome
 

@@ -3,6 +3,7 @@
 Status: OPEN.
 
 Milestone: 1.1
+Reader: no, because it checks our own code and changes no reply.
 
 ## Outcome
 
