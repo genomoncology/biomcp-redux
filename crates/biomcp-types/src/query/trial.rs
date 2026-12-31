@@ -6,6 +6,7 @@ mod country;
 mod drug_terms;
 mod filters;
 mod registry_filter;
+use super::page_limit::PageLimit;
 use crate::{CtgovStudyType, CtgovTrialStatus, GeneInput, NctId, PartialDate, Text, TrialSex};
 pub use biomarker::NciBiomarkerUse;
 pub use capability::TrialFilter;
@@ -281,7 +282,7 @@ registry each time; --next-page goes deeper and keeps pages consistent."]
     site_count: bool,
     #[doc = "Drugs of the matched trials, each once, instead of the trials.\nClinicalTrials.gov only: \
         read over every page; drugs tied to the target by trial words or name first, \
-        then by trial count. Put the target in intervention, sent as typed. --next-page pages; no --limit."]
+        then by trial count. Put the target in intervention, sent as typed. --next-page pages."]
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     drugs: bool,
     #[doc = "Trial stage for 1–20 drugs.\nClinicalTrials.gov only: highest tested phase, trial, sponsor and counts per drug; \
@@ -300,13 +301,10 @@ registry each time; --next-page goes deeper and keeps pages consistent."]
     )]
     #[cfg_attr(feature = "schema", schemars(with = "Text"))]
     why_stopped: Option<Text>,
-    #[doc = "Page size.\nHeaders per page; NCI applies its own lower publisher limit."]
-    #[serde(default = "default_limit")]
-    #[cfg_attr(feature = "schema", schemars(range(min = 1, max = 100)))]
-    limit: u32,
-}
-fn default_limit() -> u32 {
-    10
+    #[doc = "Page size.\nHeaders or drugs per page; NCI applies its own lower publisher limit."]
+    #[serde(default)]
+    #[cfg_attr(feature = "schema", schemars(with = "u32", range(min = 1, max = 100), extend("default" = 10)))]
+    limit: PageLimit,
 }
 crate::query::validation::checked_query!(TrialSearch, Fields);
 impl TrialSearch {
@@ -315,7 +313,6 @@ impl TrialSearch {
         Self(Box::new(Fields {
             source: TrialSource::Nci,
             biomarker_code: Some(code),
-            limit: default_limit(),
             ..Fields::default()
         }))
     }
@@ -324,7 +321,6 @@ impl TrialSearch {
         Self(Box::new(Fields {
             intervention: Box::new([target]),
             drugs: true,
-            limit: default_limit(),
             ..Fields::default()
         }))
     }
@@ -341,7 +337,6 @@ impl TrialSearch {
         Self(Box::new(Fields {
             source: TrialSource::Nci,
             facility: Some(name),
-            limit: default_limit(),
             ..Fields::default()
         }))
     }
@@ -530,7 +525,13 @@ impl TrialSearch {
     }
     /// Bounded page size.
     pub fn limit(&self) -> u32 {
-        self.0.limit
+        self.0.limit.effective()
+    }
+    /// Most drugs a page of a drug list, when the caller said so.
+    pub fn drug_list_limit(&self) -> Option<u32> {
+        (self.drugs() || !self.drug_stages().is_empty())
+            .then(|| self.0.limit.stated())
+            .flatten()
     }
     /// Explicit alternatives in order: remove variant, then move the resolved gene
     /// to eligibility text. Existing eligibility text and continuation remain intact.

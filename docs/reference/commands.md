@@ -1979,7 +1979,7 @@ Options:
 
       --drugs[=<drugs>]
           Drugs of the matched trials, each once, instead of the trials.
-          ClinicalTrials.gov only: read over every page; drugs tied to the target by trial words or name first, then by trial count. Put the target in intervention, sent as typed. --next-page pages; no --limit.
+          ClinicalTrials.gov only: read over every page; drugs tied to the target by trial words or name first, then by trial count. Put the target in intervention, sent as typed. --next-page pages.
 
           [default: false]
           [possible values: true, false]
@@ -2031,7 +2031,7 @@ Options:
 
       --limit <limit>
           Page size.
-          Headers per page; NCI applies its own lower publisher limit.
+          Headers or drugs per page; NCI applies its own lower publisher limit.
 
       --lon <lon>
           Longitude.
@@ -2136,7 +2136,7 @@ ClinicalTrials.gov only: supply units (mi or km). Value form: string; example: -
 - `--drug-stages`: Trial stage for 1–20 drugs.
 ClinicalTrials.gov only: highest tested phase, trial, sponsor and counts per drug; separate aliases with |. Value form: repeatable values (repeat the flag); example: --drug-stages 'sotorasib | AMG 510'.
 - `--drugs`: Drugs of the matched trials, each once, instead of the trials.
-ClinicalTrials.gov only: read over every page; drugs tied to the target by trial words or name first, then by trial count. Put the target in intervention, sent as typed. --next-page pages; no --limit. Value form: boolean; example: --drugs.
+ClinicalTrials.gov only: read over every page; drugs tied to the target by trial words or name first, then by trial count. Put the target in intervention, sent as typed. --next-page pages. Value form: boolean; example: --drugs.
 - `--exact-condition`: Exact condition.
 Registry match is case-sensitive; BioMCP also searches other letter cases and names them. Support is partial. Value form: boolean; example: --exact-condition.
 - `--exact-term`: Exact terms.
@@ -2156,7 +2156,7 @@ Repeat for ClinicalTrials.gov general text alternatives joined with OR; differen
 - `--lat`: Latitude.
 ClinicalTrials.gov only: radius center latitude in degrees. Value form: string; example: --lat 42.3601.
 - `--limit`: Page size.
-Headers per page; NCI applies its own lower publisher limit. Value form: integer; example: --limit 1.
+Headers or drugs per page; NCI applies its own lower publisher limit. Value form: integer; example: --limit 1.
 - `--lon`: Longitude.
 ClinicalTrials.gov only: radius center longitude in degrees. Value form: string; example: --lon -71.0589.
 - `--next-page`: Page token.

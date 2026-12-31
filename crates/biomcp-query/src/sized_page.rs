@@ -11,6 +11,13 @@ const REPLY: usize = 18_000;
 /// Characters kept for what the page itself adds: its place, the next call and field names.
 const FRAME: usize = 1_200;
 
+/// The most that a page holds.
+#[derive(Clone, Copy)]
+struct Room {
+    characters: usize,
+    rows: usize,
+}
+
 /// The page that a token opens.
 pub(crate) struct SizedPage<R> {
     pub rows: Box<[R]>,
@@ -22,16 +29,21 @@ pub(crate) struct SizedPage<R> {
 }
 
 /// Cut the page that `token` opens, or the first. A token of a list that has changed since opens
-/// none. `frame` is what the reply holds beside the rows, in characters.
+/// none. `frame` is what the reply holds beside the rows, in characters, and `limit` the most rows that
+/// the caller wants.
 pub(crate) fn cut<R: Serialize>(
     rows: Vec<R>,
     name: impl Fn(&R) -> Option<&str>,
     (frame, none): (usize, &str),
-    token: Option<&Text>,
+    (limit, token): (Option<u32>, Option<&Text>),
     (source, problems): (Source, &mut Vec<Problem>),
 ) -> Option<SizedPage<R>> {
     let sizes: Vec<_> = rows.iter().map(|row| characters(row) + 1).collect();
-    let (room, total) = (REPLY.saturating_sub(FRAME + frame), rows.len());
+    let total = rows.len();
+    let room = Room {
+        characters: REPLY.saturating_sub(FRAME + frame),
+        rows: limit.map_or(usize::MAX, |limit| limit as usize),
+    };
     let mark = mark(rows.iter().filter_map(name));
     let from = match token {
         Some(token) => (0..total).find(|from| token.as_str() == opens(*from, &mark))?,
@@ -88,20 +100,21 @@ fn opens(from: usize, mark: &str) -> String {
 }
 
 /// Where the pages from here on start.
-fn starts(sizes: &[usize], from: usize, room: usize) -> impl Iterator<Item = usize> {
+fn starts(sizes: &[usize], from: usize, room: Room) -> impl Iterator<Item = usize> {
     std::iter::successors(Some(from), move |at| Some(at + fitting(sizes, *at, room)))
         .take_while(|at| *at < sizes.len())
 }
 
 /// How many rows from here fit; a page always holds one.
-fn fitting(sizes: &[usize], from: usize, room: usize) -> usize {
+fn fitting(sizes: &[usize], from: usize, room: Room) -> usize {
     let mut used = 0;
     let fit = sizes
         .iter()
         .skip(from)
+        .take(room.rows)
         .take_while(|size| {
             used += **size;
-            used <= room
+            used <= room.characters
         })
         .count();
     fit.max(usize::from(from < sizes.len()))

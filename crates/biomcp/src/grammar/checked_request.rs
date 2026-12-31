@@ -35,10 +35,7 @@ pub(super) fn request(
     let (normalized, malformed) = batch
         .as_ref()
         .map_or((&value, false), |(v, empty)| (v, *empty));
-    let request = conflicts::drug_page_size(entity, normalized).map_or_else(
-        || rewrite::request(command.via, verb, entity, normalized.clone()),
-        Err,
-    );
+    let request = rewrite::request(command.via, verb, entity, normalized.clone());
     if malformed {
         return Err(batch_ids::refusal(verb, entity, request, fields));
     }

@@ -1,11 +1,9 @@
 use super::DrugSource;
 use crate::QueryInvalid;
+use crate::query::page_limit::PageLimit;
 use biodata::Text;
 use serde::{Deserialize, Serialize};
 
-fn default_limit() -> u32 {
-    10
-}
 /// Drugs@FDA application order; omitted keeps the source's own order.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
@@ -215,9 +213,9 @@ struct SearchFields {
     #[cfg_attr(feature = "schema", schemars(extend("x-required-component" = crate::Source::Chembl)))]
     name_selector: Option<super::DrugNameSelector>,
     /// Rows per page (Purple Book summaries: all).
-    #[serde(default = "default_limit")]
-    #[cfg_attr(feature = "schema", schemars(range(min = 1, max = 50)))]
-    limit: u32,
+    #[serde(default)]
+    #[cfg_attr(feature = "schema", schemars(with = "u32", range(min = 1, max = 50), extend("default" = 10)))]
+    limit: PageLimit,
     /// Rows to skip (Purple Book: presentation rows only).
     #[serde(default)]
     offset: u32,
@@ -267,7 +265,7 @@ impl TryFrom<SearchFields> for DrugSearch {
         Ok(query)
     }
 }
-/// A target's drugs come in pages cut by size, so neither a page size nor a bare offset fits them.
+/// A target's drugs come in pages cut by size, so a bare offset doesn't fit them.
 fn validate_target(fields: &SearchFields, source: DrugSource) -> Result<(), QueryInvalid> {
     if source == DrugSource::Ncit && fields.query.is_none() && fields.target.is_none() {
         return Err(QueryInvalid::new(&["query", "target"]));
@@ -283,14 +281,13 @@ fn validate_target(fields: &SearchFields, source: DrugSource) -> Result<(), Quer
         (fields.query.is_some(), "query"),
         (fields.exact_term, "exact_term"),
         (fields.offset > 0, "offset"),
-        (fields.limit != default_limit(), "limit"),
     ]
     .into_iter()
     .find_map(|(given, name)| given.then_some(name));
     other.map_or(Ok(()), |name| Err(QueryInvalid::new(&[name, "target"])))
 }
 fn validate_source_filters(fields: &SearchFields, source: DrugSource) -> Result<(), QueryInvalid> {
-    if !(1..=50).contains(&fields.limit) {
+    if !(1..=50).contains(&fields.limit.effective()) {
         return Err(QueryInvalid::new(&["limit"]));
     }
     if fields.indication.is_some() && !matches!(source, DrugSource::OpenfdaLabel | DrugSource::Ema)
@@ -417,7 +414,7 @@ impl DrugSearch {
             next_page: None,
             application_type: Box::default(),
             source: SearchSource(Some(source)),
-            limit,
+            limit: PageLimit::of(limit),
             offset: 0,
             applicant: None,
             company: None,
@@ -591,7 +588,7 @@ impl DrugSearch {
             next_page: None,
             application_type: Box::default(),
             source: SearchSource(Some(source)),
-            limit,
+            limit: PageLimit::of(limit),
             offset: 0,
             applicant: None,
             company: Some(company),
@@ -666,7 +663,11 @@ impl DrugSearch {
     }
     /// Native page bound.
     pub fn limit(&self) -> u32 {
-        self.0.limit
+        self.0.limit.effective()
+    }
+    /// Most drugs a page of a target's drugs, when the caller said so.
+    pub fn drug_list_limit(&self) -> Option<u32> {
+        self.target().and_then(|_| self.0.limit.stated())
     }
     /// Native page offset.
     pub fn offset(&self) -> u32 {

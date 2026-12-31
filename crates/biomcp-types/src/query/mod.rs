@@ -111,6 +111,7 @@ mod grant;
 pub use grant::GrantSearch;
 
 mod organization;
+pub(crate) mod page_limit;
 pub use organization::{OrganizationSearch, OrganizationSource};
 
 pub(crate) mod validation;

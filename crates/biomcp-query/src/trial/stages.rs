@@ -166,7 +166,10 @@ pub(super) fn page(query: &TrialSearch, outcome: &mut Outcome) {
         rows,
         |row: &TrialDrugStage| Some(row.name.as_ref()),
         (frame, "no drugs requested"),
-        query.next_page().filter(|_| !partial),
+        (
+            query.drug_list_limit(),
+            query.next_page().filter(|_| !partial),
+        ),
         (query.source().source(), &mut outcome.problems),
     ) else {
         return super::continuation::unavailable(query, outcome);

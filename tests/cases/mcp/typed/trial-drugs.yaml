@@ -13,6 +13,11 @@ steps:
   - mcp_call: {name: trial, arguments: {action: search, search: {intervention: [EGFR], next_page: 109-44c9b087, drugs: true}}}
     expect:
       /result/drugs/items/0/name: Example compound number 109
+  - mcp_call: {name: trial, arguments: {action: search, search: {intervention: EGFR, drugs: true, limit: 10}}}
+    expect:
+      /result/drugs/items: {count: 10}
+      /next/0:
+        equals: {name: trial, arguments: {action: search, search: {intervention: [EGFR], limit: 10, next_page: 10-44c9b087, drugs: true}}, kind: page}
   - mcp_call: {name: trial, arguments: {action: search, search: {source: nci, intervention: KRAS, drugs: true}}}
     is_error: true
     expect:

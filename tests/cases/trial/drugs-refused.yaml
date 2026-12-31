@@ -1,5 +1,5 @@
 feature: trial-search
-story: --drugs reads every page of ClinicalTrials.gov and cuts its own pages by size, so another source, another view, a page size or a bare offset is refused, with the corrected call.
+story: --drugs reads every page of ClinicalTrials.gov and cuts its own pages by size, so another source, another view or a bare offset is refused, with the corrected call.
 live_check: local-only refusals
 steps:
   - run: [--format, json, search, trial, --intervention, SOS1, --drugs, --source, nci, --limit, "20"]
@@ -7,14 +7,7 @@ steps:
     exit: 2
     expect:
       /next/0/args:
-        equals: [search, trial, --drugs, --intervention, SOS1]
-  - run: [--format, json, search, trial, --intervention, KRAS, --drugs, --limit, "10"]
-    offline: true
-    exit: 2
-    expect:
-      /error/option: --limit
-      /next/0/args:
-        equals: [search, trial, --drugs, --intervention, KRAS]
+        equals: [search, trial, --drugs, --intervention, SOS1, --limit, "20"]
   - run: [--format, json, search, trial, --intervention, KRAS, --drugs, --offset, "109"]
     offline: true
     exit: 2
@@ -27,13 +20,6 @@ steps:
     exit: 2
     expect:
       /error/option: --source
-      /next/0/args:
-        equals: [search, trial, --drugs, --intervention, KRAS]
-  - run: [--format, json, search, trial, --intervention, KRAS, --drugs, --limit, "50"]
-    offline: true
-    exit: 2
-    expect:
-      /error/option: --limit
       /next/0/args:
         equals: [search, trial, --drugs, --intervention, KRAS]
   - run: [--format, json, search, trial, --intervention, KRAS, --drugs, --count-only]

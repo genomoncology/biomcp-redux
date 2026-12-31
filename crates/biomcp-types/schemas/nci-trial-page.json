@@ -2181,7 +2181,7 @@
           "type": "array"
         },
         "drugs": {
-          "description": "Drugs of the matched trials, each once, instead of the trials.\nClinicalTrials.gov only: read over every page; drugs tied to the target by trial words or name first, then by trial count. Put the target in intervention, sent as typed. --next-page pages; no --limit.",
+          "description": "Drugs of the matched trials, each once, instead of the trials.\nClinicalTrials.gov only: read over every page; drugs tied to the target by trial words or name first, then by trial count. Put the target in intervention, sent as typed. --next-page pages.",
           "type": "boolean"
         },
         "exact_condition": {
@@ -2230,7 +2230,7 @@
         },
         "limit": {
           "default": 10,
-          "description": "Page size.\nHeaders per page; NCI applies its own lower publisher limit.",
+          "description": "Page size.\nHeaders or drugs per page; NCI applies its own lower publisher limit.",
           "format": "uint32",
           "maximum": 100,
           "minimum": 1,

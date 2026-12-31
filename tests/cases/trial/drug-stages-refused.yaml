@@ -1,5 +1,5 @@
 feature: trial-search
-story: --drug-stages reads ClinicalTrials.gov across every page and cuts its own pages, so conflicting sources, views, intervention filters, page sizes, offsets or more than 20 drugs are refused with a runnable corrected call.
+story: --drug-stages reads ClinicalTrials.gov across every page and cuts its own pages, so conflicting sources, views, intervention filters, offsets or more than 20 drugs are refused with a runnable corrected call.
 live_check: local-only refusals
 steps:
   - run: [--format, json, search, trial, --drug-stages, sotorasib, --source, nci]
@@ -7,13 +7,6 @@ steps:
     exit: 2
     expect:
       /error/option: --source
-      /next/0/args:
-        equals: [search, trial, --drug-stages, sotorasib]
-  - run: [--format, json, search, trial, --drug-stages, sotorasib, --limit, '10']
-    offline: true
-    exit: 2
-    expect:
-      /error/option: --limit
       /next/0/args:
         equals: [search, trial, --drug-stages, sotorasib]
   - run: [--format, json, search, trial, --drug-stages, sotorasib, --offset, '5']

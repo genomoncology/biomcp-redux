@@ -483,7 +483,7 @@ These commands return terminology. `search diagnostic --biomarker` filters diagn
 
 A gene is one target under all its names: `TROP2`, `TROP-2` and `TACSTD2` give the same list. HGNC says which gene a name stands for, and NCI's own link from that gene to its proteins gives the target. Where NCI has a target of its own under the typed name, the list is for that one, and the reply says so: `AKT` is a group of proteins, and `AKT1` is one of them.
 
-The list comes in pages of at most 18,000 characters. The first words of a page say which one it is and how to read the next. If the source returns fewer records than it was asked for, the reply is `partial` and says how many are missing.
+The list comes in pages of at most 18,000 characters, and with `--limit 20` of at most 20 drugs. The first words of a page say which one it is and how to read the next. If the source returns fewer records than it was asked for, the reply is `partial` and says how many are missing.
 
 # ols
 

@@ -39,7 +39,7 @@ impl TryFrom<Fields> for TrialSearch {
         super::country::validate(&mut f.country)?;
         validate_exact_condition(&f)?;
         super::continuation::validate(&f)?;
-        if !(1..=100).contains(&f.limit) {
+        if !(1..=100).contains(&f.limit.effective()) {
             return Err(QueryInvalid::new(&["limit"]));
         }
         if f.age.is_some_and(|v| v > 150) {
@@ -108,7 +108,6 @@ fn validate_drug_stages(f: &Fields) -> Result<(), QueryInvalid> {
         (f.arms_for.is_some(), "arms_for"),
         (!f.intervention.is_empty(), "intervention"),
         (f.offset > 0, "offset"),
-        (f.limit != super::default_limit(), "limit"),
     ]
     .into_iter()
     .find_map(|(given, name)| given.then_some(name));
@@ -120,8 +119,7 @@ fn validate_drug_stages(f: &Fields) -> Result<(), QueryInvalid> {
 
 /// The drug list reads every page of the registry itself and cuts its own pages. Only their token
 /// opens a later one, because it knows its list. The refusal names the other option first, so that
-/// the corrected call keeps the list. A typed page size of ten looks like the default here, so the
-/// command line and MCP refuse that one themselves.
+/// the corrected call keeps the list.
 fn validate_drugs(f: &Fields) -> Result<(), QueryInvalid> {
     let other = [
         (f.source != TrialSource::Ctgov, "source"),
@@ -129,7 +127,6 @@ fn validate_drugs(f: &Fields) -> Result<(), QueryInvalid> {
         (f.site_count, "site_count"),
         (f.arms_for.is_some(), "arms_for"),
         (f.offset > 0, "offset"),
-        (f.limit != super::default_limit(), "limit"),
     ]
     .into_iter()
     .find_map(|(given, name)| given.then_some(name));

@@ -78,7 +78,10 @@ pub(super) fn page(query: &TrialSearch, outcome: &mut Outcome) {
         |row: &TrialDrug| row.drug.name.as_deref(),
         (frame, "no drugs in the matched trials"),
         // Rows still move while trials are missing, so a part always stands at its start.
-        query.next_page().filter(|_| missing == 0),
+        (
+            query.drug_list_limit(),
+            query.next_page().filter(|_| missing == 0),
+        ),
         (query.source().source(), &mut outcome.problems),
     ) else {
         return super::continuation::unavailable(query, outcome);

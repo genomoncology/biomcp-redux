@@ -1,0 +1,18 @@
+feature: trial-search
+story: With --drug-stages, --limit gives at most that many drugs a page, and the next call carries it.
+live_check: Recorded from live ClinicalTrials.gov and NCI Thesaurus replies on 2026-12-31.
+replay: trial/drug-stages-names
+steps:
+  - run: [--format, json, search, trial, --drug-stages, olezarsen, olpasiran, givosiran, --limit, "2"]
+    expect:
+      /status: complete
+      /result/drug_stages/page: 'page 1 of 2, 2 of 3 drugs; next call: the same with next_page 2-a007fb5d'
+      /result/drug_stages/items/*/name:
+        equals: [olezarsen, olpasiran]
+      /next/0/args:
+        equals: [search, trial, --drug-stages, olezarsen, olpasiran, givosiran, --limit, "2", --next-page, 2-a007fb5d]
+  - run: [--format, json, search, trial, --drug-stages, olezarsen, olpasiran, givosiran, --limit, "2", --next-page, 2-a007fb5d]
+    expect:
+      /result/drug_stages/page: 'page 2 of 2, drugs 3 to 3 of 3; last page'
+      /result/drug_stages/items/*/name:
+        equals: [givosiran]

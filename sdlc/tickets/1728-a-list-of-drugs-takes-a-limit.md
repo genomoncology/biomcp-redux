@@ -1,6 +1,7 @@
 # 1728 — A list of drugs takes a limit
 
-Status: OPEN.
+Status: COMPLETE.
+Landed: 8e1f52942b138991276de6ae867cb187cbfcef54
 
 Milestone: 1.1
 
@@ -30,3 +31,13 @@ One rule: **on a list of drugs, `--limit N` gives at most N drugs a page.**
 - `--limit 5` gives five drugs, and its next page gives the sixth to the tenth.
 - `--limit 100` for KRAS's 92 drugs gives today's first page.
 - Today's cases of the three lists pass unchanged.
+
+## Where this stands
+
+Built and reviewed on December 31, 2026. In the review the pages of a target's drugs and of a trial search's drugs followed on without a gap or a repeat, live, also for `--keyword` and a plain word.
+
+- The function that cuts the pages of the three lists also stops at the limit, and the next call carries it. A given limit of 10 counts too, though other searches use 10 without one.
+- The refusal of `--limit` is gone from the three lists. Another refused option, such as `--offset`, still gives a corrected call, which now keeps the limit.
+- `search drug` takes at most 50, so `search drug --target KRAS --limit 100` is refused as in other drug searches and offers 50. The first page of KRAS's 92 drugs holds 87.
+- Three existing cases held the refusal this ticket ends; those steps are gone or now expect the kept limit. The others pass unchanged.
+- Not proved: a page where fewer drugs fit than the limit asks for. No recorded reply has one.

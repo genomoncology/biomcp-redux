@@ -1,0 +1,12 @@
+feature: drug-ncit
+story: The typed drug tool takes a limit for a target's drugs, and the call for the next page carries it.
+live_check: retained replay; no source requests
+replay: drug/ncit-target
+config: {mcp_tool_mode: typed, mcp_typed_output_schema: true}
+steps:
+  - mcp_call: {name: drug, arguments: {action: search, search: {target: KRAS, limit: 5}}}
+    expect:
+      /status: complete
+      /result/drugs/items: {count: 5}
+      /next/2:
+        equals: {name: drug, arguments: {action: search, search: {target: KRAS, source: ncit, limit: 5, next_page: 5-39d948e2}}, kind: page}

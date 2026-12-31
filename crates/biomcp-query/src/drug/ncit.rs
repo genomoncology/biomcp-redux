@@ -146,7 +146,7 @@ fn answer(
             listed.rows,
             |row: &NcitDrug| Some(row.id.as_str()),
             (frame, "no drug with this target"),
-            query.next_page(),
+            (query.drug_list_limit(), query.next_page()),
             (Source::Ncit, &mut out.problems),
         ) else {
             out.body = ReplyData::Usage(UsageError::DrugListChanged);

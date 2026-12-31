@@ -1,0 +1,39 @@
+feature: trial-search
+story: On a list of drugs, --limit gives at most that many drugs a page, also when it is ten, the number other searches use without one. The next call carries it. The page of 18,000 characters stays the upper bound, and a limit of 0 or above 100 is refused as for trials.
+live_check: Synthetic match of 250 trials with one drug each over two registry pages.
+replay: trial/drugs
+steps:
+  - run: [--format, json, search, trial, --intervention, EGFR, --drugs, --limit, "5"]
+    expect:
+      /status: complete
+      /query/limit: 5
+      /page:
+        equals: {offset: 0, returned: 5, total: 250}
+      /result/drugs/page: 'page 1 of 50, 5 of 250 drugs; next call: the same with next_page 5-44c9b087'
+      /result/drugs/items: {count: 5}
+      /next/0/args:
+        equals: [search, trial, --drugs, --intervention, EGFR, --limit, "5", --next-page, 5-44c9b087]
+  - run: [--format, json, search, trial, --drugs, --intervention, EGFR, --limit, "5", --next-page, 5-44c9b087]
+    expect:
+      /result/drugs/page: 'page 2 of 50, drugs 6 to 10 of 250; next call: the same with next_page 10-44c9b087'
+      /result/drugs/items/*/name:
+        equals: [Example compound number 005, Example compound number 006, Example compound number 007, Example compound number 008, Example compound number 009]
+  - run: [--format, json, search, trial, --intervention, EGFR, --drugs, --limit, "10"]
+    expect:
+      /result/drugs/items: {count: 10}
+      /next/0/args:
+        equals: [search, trial, --drugs, --intervention, EGFR, --limit, "10", --next-page, 10-44c9b087]
+  - run: [--format, json, search, trial, --intervention, KRAS, --drugs, --limit, "100"]
+    expect:
+      /result/drugs/page: 'page 1 of 1, 7 of 7 drugs; last page'
+      '': {omits: [next]}
+  - run: [--format, json, search, trial, --intervention, KRAS, --drugs, --limit, "0"]
+    offline: true
+    exit: 2
+    expect:
+      /error/option: --limit
+  - run: [--format, json, search, trial, --intervention, KRAS, --drugs, --limit, "101"]
+    offline: true
+    exit: 2
+    expect:
+      /error/option: --limit

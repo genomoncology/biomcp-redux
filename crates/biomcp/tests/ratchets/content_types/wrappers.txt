@@ -968,6 +968,7 @@ crates/biomcp-types/src/query/grant.rs::GrantSearch | request | seeded: request,
 crates/biomcp-types/src/query/organization.rs::Fields | request | seeded, not in the classification: request, selector or research tool
 crates/biomcp-types/src/query/organization.rs::OrganizationSearch | request | seeded: request, selector or research tool
 crates/biomcp-types/src/query/organization.rs::OrganizationSource | request | seeded: request, selector or research tool
+crates/biomcp-types/src/query/page_limit.rs::PageLimit | request | the page size that the caller asked for, or none
 crates/biomcp-types/src/query/pathway/get.rs::GetFields | request | seeded: request, selector or research tool
 crates/biomcp-types/src/query/pathway/get.rs::PathwayGet | request | seeded: request, selector or research tool
 crates/biomcp-types/src/query/pathway/mod.rs::PathwaySection | request | seeded: request, selector or research tool

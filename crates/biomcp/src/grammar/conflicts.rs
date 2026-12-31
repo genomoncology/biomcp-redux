@@ -6,14 +6,7 @@ use biomcp_types::{
 use serde_json::{Map, Value, json};
 
 /// What a list of drugs doesn't take beside the search's filters.
-const NOT_WITH_DRUGS: &[&str] = &[
-    "source",
-    "count_only",
-    "site_count",
-    "arms_for",
-    "offset",
-    "limit",
-];
+const NOT_WITH_DRUGS: &[&str] = &["source", "count_only", "site_count", "arms_for", "offset"];
 
 /// What drug stages don't take beside the search's filters.
 const NOT_WITH_DRUG_STAGES: &[&str] = &[
@@ -24,27 +17,10 @@ const NOT_WITH_DRUG_STAGES: &[&str] = &[
     "arms_for",
     "intervention",
     "offset",
-    "limit",
 ];
 
 /// What the drugs of a target don't take beside it.
-const NOT_WITH_TARGET: &[&str] = &["source", "query", "exact_term", "offset", "limit"];
-
-/// A page size typed for a drug list, even one that equals the default and so leaves no trace in
-/// the request itself.
-pub(super) fn drug_page_size(entity: &str, value: &Value) -> Option<QueryInvalid> {
-    let fields = value.as_object()?;
-    if !present(fields, "limit") {
-        return None;
-    }
-    let list = match entity {
-        "trial" if present(fields, "drug_stages") => "drug_stages",
-        "trial" if present(fields, "drugs") => "drugs",
-        "drug" if present(fields, "target") => "target",
-        _ => return None,
-    };
-    Some(QueryInvalid::new(&["limit", list]))
-}
+const NOT_WITH_TARGET: &[&str] = &["source", "query", "exact_term", "offset"];
 
 pub(super) fn invalid(
     via: Rewrite,
@@ -115,7 +91,7 @@ fn next(
             fields.insert("source".into(), json!(VariantSearchSource::Clinvar));
             ErrorMessage::VariantReviewStatusSource
         }
-        // Drug stages keep every filter; conflicting views, intervention, source and paging go,
+        // Drug stages keep every filter; conflicting views, intervention, source and offset go,
         // and lists longer than 20 truncate to the first 20 so the next call runs immediately.
         ("search", "trial")
             if (cause.arguments().last()).is_some_and(|name| name.as_ref() == "drug_stages") =>
@@ -133,7 +109,7 @@ fn next(
                 ErrorMessage::ArgumentCombination
             }
         }
-        // The drug list keeps every filter; every other view, source and page size goes at once.
+        // The drug list keeps every filter; every other view, source and offset goes at once.
         ("search", "trial")
             if (cause.arguments().last()).is_some_and(|name| name.as_ref() == "drugs") =>
         {

@@ -66,9 +66,18 @@ pub(crate) fn action_args(action: &Action) -> Result<Vec<String>, serde_json::Er
     }
 }
 fn request_args(request: &Request) -> Result<Vec<String>, serde_json::Error> {
-    let schema: Value = serde_json::from_str(
+    let mut schema: Value = serde_json::from_str(
         crate::schema::find(crate::grammar::query_schema(request)).unwrap_or("{}"),
     )?;
+    // A list of drugs has no page size of its own, so one that the caller gave is always spelled.
+    let stated = matches!(request, Request::SearchTrial(query) if query.drug_list_limit().is_some())
+        || matches!(request, Request::SearchDrug(query) if query.drug_list_limit().is_some());
+    if stated
+        && let Some(limit) = schema.pointer_mut("/properties/limit")
+        && let Some(limit) = limit.as_object_mut()
+    {
+        limit.remove("default");
+    }
     let query = crate::grammar::rewrite::query_value(request)?;
     let mut args = command_words(request);
     let positional = fields(&schema, &query, &mut args);

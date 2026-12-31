@@ -1,0 +1,29 @@
+feature: drug-ncit
+story: On a target's drugs, --limit gives at most that many drugs a page, and the next call carries it. A limit above the drugs there are changes nothing, and one above 50 is refused as in other drug searches.
+live_check: Real NCI Thesaurus records of version 26.11e, recorded on 2026-12-29 and cut to a few of each kind.
+replay: drug/ncit-target
+steps:
+  - run: [--format, json, search, drug, --target, KRAS, --limit, "5"]
+    expect:
+      /status: complete
+      /query/limit: 5
+      /result/drugs/page: 'page 1 of 2, 5 of 8 drugs; next call: the same with next_page 5-39d948e2'
+      /result/drugs/items/*/name:
+        equals: [Adagrasib, Pan-KRAS Inhibitor AMG 410, Sotorasib, Zoldonrasib, Clospirazine Hydrochloride]
+      /next/2/args:
+        equals: [search, drug, --limit, "5", --next-page, 5-39d948e2, --source, ncit, --target, KRAS]
+  - run: [--format, json, search, drug, --target, KRAS, --limit, "5", --next-page, 5-39d948e2]
+    expect:
+      /result/drugs/page: 'page 2 of 2, drugs 6 to 8 of 8; last page'
+      /result/drugs/items/*/name:
+        equals: [Daraxonrasib, Pan-KRAS Inhibitor BI 1701963, Setidegrasib]
+  - run: [--format, json, search, drug, --target, KRAS, --limit, "50"]
+    expect:
+      /result/drugs/page: 'page 1 of 1, 8 of 8 drugs; last page'
+  - run: [--format, json, search, drug, --target, KRAS, --limit, "51"]
+    offline: true
+    exit: 2
+    expect:
+      /error/option: --limit
+      /next/0/args:
+        equals: [search, drug, --limit, "50", --source, ncit, --target, KRAS]

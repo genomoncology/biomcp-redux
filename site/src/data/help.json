@@ -5403,7 +5403,7 @@
         {
           "name": "--drugs",
           "default": "false",
-          "description": "Drugs of the matched trials, each once, instead of the trials.\nClinicalTrials.gov only: read over every page; drugs tied to the target by trial words or name first, then by trial count. Put the target in intervention, sent as typed. --next-page pages; no --limit. Value form: boolean; example: --drugs.",
+          "description": "Drugs of the matched trials, each once, instead of the trials.\nClinicalTrials.gov only: read over every page; drugs tied to the target by trial words or name first, then by trial count. Put the target in intervention, sent as typed. --next-page pages. Value form: boolean; example: --drugs.",
           "value_type": "boolean",
           "required": false
         },
@@ -5469,7 +5469,7 @@
         {
           "name": "--limit",
           "default": "10",
-          "description": "Page size.\nHeaders per page; NCI applies its own lower publisher limit. Value form: integer; example: --limit 1.",
+          "description": "Page size.\nHeaders or drugs per page; NCI applies its own lower publisher limit. Value form: integer; example: --limit 1.",
           "value_type": "integer",
           "required": false,
           "minimum": 1,
