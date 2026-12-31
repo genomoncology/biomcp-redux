@@ -1,0 +1,20 @@
+{
+  "method": "GET",
+  "source": "ctgov",
+  "url": "https://clinicaltrials.gov/api/v2/studies?countTotal=true&fields=NCTId%2CBriefTitle%2COfficialTitle%2COverallStatus%2CPhase%2CCondition%2CLeadSponsorName%2CCollaboratorName%2CInterventionType%2CInterventionName%2CInterventionOtherName%2CInterventionArmGroupLabel%2CArmGroupLabel%2CArmGroupType%2CArmGroupInterventionName&filter.advanced=AREA%5BNCTId%5DNCT06136377&pageSize=1000&query.intr=%22177Lu-PSMA-617%22",
+  "exchanges": [
+    {
+      "fetched": 1798732204,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 132,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"totalCount":1,"studies":[
+{"protocolSection":{"identificationModule":{"nctId":"NCT06136377","briefTitle":"Evaluation of the Concordance Between Pre-therapy Dosimetry Performed From 68Ga-PSMA-11 Dynamic PET and Post-treatment Dosimetry of 177Lu-PSMA-617 Vectorized Internal Radiotherapy in Patients With Metastatic Prostate Cancer Resistant to Hormonal Castration.","officialTitle":"Evaluation of the Concordance Between Pre-therapy Dosimetry Performed From 68Ga-PSMA-11 Dynamic PET and Post-treatment Dosimetry of 177Lu-PSMA-617 Vectorized Internal Radiotherapy in Patients With Metastatic Prostate Cancer Resistant to Hormonal Castration."},"statusModule":{"overallStatus":"NOT_YET_RECRUITING"},"sponsorCollaboratorsModule":{"leadSponsor":{"name":"Centre Georges Francois Leclerc"}},"conditionsModule":{"conditions":["Patients With Metastatic Castration-resistant Prostate Cancer"]},"designModule":{"phases":["NA"]},"armsInterventionsModule":{"armGroups":[{"label":"RIV treatment with 177Lu-PSMA-617.","type":"EXPERIMENTAL","interventionNames":["Radiation: 177Lu-PSMA-617 PET scan"]}],"interventions":[{"type":"RADIATION","name":"177Lu-PSMA-617 PET scan","armGroupLabels":["RIV treatment with 177Lu-PSMA-617."]}]}}}
+]}
+      }
+    }
+  ]
+}

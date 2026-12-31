@@ -2,7 +2,7 @@
 use super::super::drugs::arm::{is_comparator_kind, strip_type_prefix};
 use super::interventions::{ActiveComp, InterventionInput};
 use super::matcher::DrugMatcher;
-use super::names::is_placebo;
+use super::names::{is_placebo, single_keys};
 use crate::ncit::joined_name;
 use std::collections::BTreeSet;
 
@@ -25,9 +25,12 @@ struct ArmSummary<'a> {
     kind: Option<&'a str>,
     has_drug: bool,
     has_placebo: bool,
+    /// What the registry files as a drug.
     comps: Vec<&'a ActiveComp>,
     /// What else the arm gives, of any type, placebo and the drug itself aside.
     others: BTreeSet<&'a str>,
+    /// An experimental arm that gets the drug and nothing else.
+    tested_alone: bool,
 }
 
 /// Classify one drug in one study from its pre-tokenized titles/arm-labels, arms and interventions.
@@ -52,11 +55,17 @@ pub(super) fn classify(
         // Parts that no arm gives together are not the combination.
         return (named || matcher.named_in(text_tokens)).then_some(ArmRole::NotSettled);
     }
+    // 1. Alone in an experimental arm, even if the comparator arm may switch to it later.
+    if summaries.iter().any(|arm| arm.tested_alone) {
+        return Some(ArmRole::Tested {
+            added_with: Vec::new(),
+        });
+    }
     let has_comparator = summaries
         .iter()
         .any(|a| is_comparator_kind(a.kind) || a.has_placebo);
 
-    // 1. In every arm of a multi-arm trial.
+    // 2. In every arm of a multi-arm trial.
     if summaries.len() >= 2 && with_drug.len() == summaries.len() {
         return Some(every_arm_role(
             &summaries,
@@ -65,13 +74,13 @@ pub(super) fn classify(
             matcher,
         ));
     }
-    // 2. Only active drug against placebo, sham or no intervention, whatever the arm is called.
+    // 3. Only active drug against placebo, sham or no intervention, whatever the arm is called.
     if sole_active_against_blank(&summaries, matcher) {
         return Some(ArmRole::Tested {
             added_with: Vec::new(),
         });
     }
-    // 3. Only in comparator arms (when an experimental arm exists).
+    // 4. Only in comparator arms (when an experimental arm exists).
     if with_drug.iter().all(|a| is_comparator_kind(a.kind)) {
         return Some(
             if summaries.iter().any(|a| a.kind == Some("EXPERIMENTAL")) {
@@ -81,7 +90,7 @@ pub(super) fn classify(
             },
         );
     }
-    // 4. Only in experimental arms.
+    // 5. Only in experimental arms.
     if with_drug.iter().all(|a| a.kind == Some("EXPERIMENTAL")) {
         let bg = background_keys(&summaries);
         return Some(ArmRole::Tested {
@@ -132,22 +141,40 @@ fn summarize_arm<'a>(
 ) -> ArmSummary<'a> {
     let linked = linked_interventions(arm, interventions);
     let is_drug = |intr: &InterventionInput<'_>| matcher.matches_intervention(intr);
-    let comps: Vec<_> = linked.iter().flat_map(|intr| &intr.comps).collect();
-    let drugs = comps.iter().filter(|comp| !matcher.is_own(&comp.keys));
-    let rest = linked
-        .iter()
-        .filter(|intr| intr.comps.is_empty() && !is_drug(intr));
+    // "SBRT + osimertinib" of the type RADIATION gives osimertinib and something else.
+    let (in_parts, whole): (Vec<_>, Vec<_>) = linked.iter().copied().partition(|intr| {
+        !intr.comps.is_empty() && (intr.is_filed_as_drug() || is_drug(intr))
+    });
+    let parts = in_parts.iter().flat_map(|intr| &intr.comps);
+    let rest = whole.iter().filter(|intr| !is_drug(intr));
+    let has_drug = linked.iter().any(|intr| is_drug(intr)) || matcher.holds_parts(&linked);
     ArmSummary {
         kind: arm.kind,
-        has_drug: linked.iter().any(|intr| is_drug(intr)) || matcher.holds_parts(&linked),
+        has_drug,
+        tested_alone: arm.kind == Some("EXPERIMENTAL")
+            && has_drug
+            && linked.iter().all(|intr| is_only_drug(intr, matcher)),
         has_placebo: linked.iter().any(|intr| intr.name.is_some_and(is_placebo)),
-        others: drugs
+        others: parts
+            .filter(|comp| !matcher.is_own(&comp.keys))
             .map(|comp| comp.key.as_str())
             .chain(rest.map(|intr| intr.joined.as_str()))
             .filter(|key| !key.is_empty())
             .collect(),
-        comps,
+        comps: linked
+            .iter()
+            .filter(|intr| intr.is_filed_as_drug())
+            .flat_map(|intr| &intr.comps)
+            .collect(),
     }
+}
+
+/// Whether an intervention's own name is the drug's. Its other names don't settle that: a drug
+/// class lists its drugs there, and a combination its parts. Nor is a placebo nothing, since one
+/// for an added drug marks the control arm of that drug.
+fn is_only_drug(intr: &InterventionInput<'_>, matcher: &DrugMatcher) -> bool {
+    let named = |comp: &ActiveComp| matcher.is_own(&single_keys(&comp.display));
+    !intr.comps.is_empty() && intr.comps.iter().all(named)
 }
 
 fn linked_interventions<'a>(

@@ -1,0 +1,20 @@
+{
+  "method": "GET",
+  "source": "ctgov",
+  "url": "https://clinicaltrials.gov/api/v2/studies?countTotal=true&fields=NCTId%2CBriefTitle%2COfficialTitle%2COverallStatus%2CPhase%2CCondition%2CLeadSponsorName%2CCollaboratorName%2CInterventionType%2CInterventionName%2CInterventionOtherName%2CInterventionArmGroupLabel%2CArmGroupLabel%2CArmGroupType%2CArmGroupInterventionName&filter.advanced=AREA%5BNCTId%5DNCT03737240&pageSize=1000&query.intr=%22insulin%20degludec%22%20OR%20%22IDegLira%22",
+  "exchanges": [
+    {
+      "fetched": 1798733677,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 125,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"totalCount":1,"studies":[
+{"protocolSection":{"identificationModule":{"nctId":"NCT03737240","briefTitle":"IDegLira HIGH Trial","officialTitle":"A Randomized Controlled Trial Comparing the Safety and Efficacy of IDegLira Versus Basal Bolus in Patients With Poorly Controlled Type 2 Diabetes"},"statusModule":{"overallStatus":"COMPLETED"},"sponsorCollaboratorsModule":{"leadSponsor":{"name":"Emory University"},"collaborators":[{"name":"Novo Nordisk A/S"}]},"conditionsModule":{"conditions":["Diabetes Mellitus"]},"designModule":{"phases":["PHASE3"]},"armsInterventionsModule":{"armGroups":[{"label":"IDegLira","type":"EXPERIMENTAL","interventionNames":["Drug: IDegLira"]},{"label":"Basal-Bolus Insulin","type":"ACTIVE_COMPARATOR","interventionNames":["Drug: Insulin Degludec (U-100)","Drug: Insulin Aspart"]}],"interventions":[{"type":"DRUG","name":"IDegLira","armGroupLabels":["IDegLira"],"otherNames":["Xultophy 100/3.6","insulin degludec","liraglutide"]},{"type":"DRUG","name":"Insulin Degludec (U-100)","armGroupLabels":["Basal-Bolus Insulin"],"otherNames":["Tresiba FlexTouch"]},{"type":"DRUG","name":"Insulin Aspart","armGroupLabels":["Basal-Bolus Insulin"],"otherNames":["NovoLog"]}]}}}
+]}
+      }
+    }
+  ]
+}

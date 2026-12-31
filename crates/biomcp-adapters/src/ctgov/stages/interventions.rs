@@ -12,6 +12,7 @@ pub(super) struct InterventionInput<'a> {
     pub(super) arm_labels: &'a [Box<str>],
     /// Every spelling that the name and the other names give, placebo aside.
     pub(super) keys: BTreeSet<String>,
+    /// What the name gives, part by part, whatever the type.
     pub(super) comps: Vec<ActiveComp>,
     /// Letters and digits of the name; empty for placebo.
     pub(super) joined: String,
@@ -36,11 +37,16 @@ impl<'a> InterventionInput<'a> {
             arm_labels,
             keys: names.flat_map(candidate_keys).collect(),
             comps: active
-                .filter(|_| can_be_added_with(kind))
+                .filter(|_| can_match_drug(kind))
                 .map(|name| active_components(name.trim(), other_names))
                 .unwrap_or_default(),
             joined: active.map(joined_name).unwrap_or_default(),
         }
+    }
+
+    /// Whether the registry files it as a drug; only such ones are listed in `added_with`.
+    pub(super) fn is_filed_as_drug(&self) -> bool {
+        self.kind.is_some_and(|kind| DRUG_TYPES.contains(&kind))
     }
 }
 
@@ -51,14 +57,10 @@ pub(super) struct ActiveComp {
     pub(super) keys: BTreeSet<String>,
 }
 
-/// Intervention types that can carry a drug (`OTHER` holds drugs and questionnaires alike).
+/// Intervention types that can carry a drug. `OTHER` holds drugs and questionnaires alike, and
+/// `RADIATION` radioactive drugs and external beams.
 pub(super) fn can_match_drug(kind: Option<&str>) -> bool {
-    kind.is_some_and(|k| DRUG_TYPES.contains(&k) || k == "OTHER")
-}
-
-/// Only true drug-like types are listed in `added_with`; `OTHER` never appears there.
-fn can_be_added_with(kind: Option<&str>) -> bool {
-    kind.is_some_and(|k| DRUG_TYPES.contains(&k))
+    kind.is_some_and(|k| DRUG_TYPES.contains(&k) || matches!(k, "OTHER" | "RADIATION"))
 }
 
 fn active_components(name: &str, other_names: &[Box<str>]) -> Vec<ActiveComp> {

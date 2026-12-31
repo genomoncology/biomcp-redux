@@ -1,0 +1,20 @@
+{
+  "method": "GET",
+  "source": "ctgov",
+  "url": "https://clinicaltrials.gov/api/v2/studies?countTotal=true&fields=NCTId%2CBriefTitle%2COfficialTitle%2COverallStatus%2CPhase%2CCondition%2CLeadSponsorName%2CCollaboratorName%2CInterventionType%2CInterventionName%2CInterventionOtherName%2CInterventionArmGroupLabel%2CArmGroupLabel%2CArmGroupType%2CArmGroupInterventionName&filter.advanced=AREA%5BNCTId%5DNCT00533949&pageSize=1000&query.intr=%22cetuximab%22%20OR%20%22carboplatin%22",
+  "exchanges": [
+    {
+      "fetched": 1798732205,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 135,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"totalCount":1,"studies":[
+{"protocolSection":{"identificationModule":{"nctId":"NCT00533949","briefTitle":"High-Dose or Standard-Dose Radiation Therapy and Chemotherapy With or Without Cetuximab in Treating Patients With Newly Diagnosed Stage III Non-Small Cell Lung Cancer That Cannot Be Removed by Surgery","officialTitle":"A Randomized Phase III Comparison of Standard-Dose (60 Gy) Versus High-Dose (74 Gy) Conformal Radiotherapy With Concurrent and Consolidation Carboplatin/Paclitaxel +/- Cetuximab (IND #103444) in Patients With Stage IIIA/IIIB Non-Small Cell Lung Cancer"},"statusModule":{"overallStatus":"COMPLETED"},"sponsorCollaboratorsModule":{"leadSponsor":{"name":"Radiation Therapy Oncology Group"},"collaborators":[{"name":"National Cancer Institute (NCI)"},{"name":"North Central Cancer Treatment Group"},{"name":"Cancer and Leukemia Group B"},{"name":"NRG Oncology"}]},"conditionsModule":{"conditions":["Lung Cancer","Radiation Toxicity"]},"designModule":{"phases":["PHASE3"]},"armsInterventionsModule":{"armGroups":[{"label":"60 Gy RT","type":"ACTIVE_COMPARATOR","interventionNames":["Drug: Carboplatin","Drug: Paclitaxel","Radiation: 60 Gy RT"]},{"label":"74 Gy RT","type":"EXPERIMENTAL","interventionNames":["Drug: Carboplatin","Drug: Paclitaxel","Radiation: 74 Gy RT"]},{"label":"60 Gy RT + Cetuximab","type":"EXPERIMENTAL","interventionNames":["Biological: Cetuximab","Drug: Carboplatin","Drug: Paclitaxel","Radiation: 60 Gy RT"]},{"label":"74 Gy RT + Cetuximab","type":"EXPERIMENTAL","interventionNames":["Biological: Cetuximab","Drug: Carboplatin","Drug: Paclitaxel","Radiation: 74 Gy RT"]}],"interventions":[{"type":"BIOLOGICAL","name":"Cetuximab","armGroupLabels":["60 Gy RT + Cetuximab","74 Gy RT + Cetuximab"],"otherNames":["Erbitux"]},{"type":"DRUG","name":"Carboplatin","armGroupLabels":["60 Gy RT","60 Gy RT + Cetuximab","74 Gy RT","74 Gy RT + Cetuximab"],"otherNames":["Paraplatin"]},{"type":"DRUG","name":"Paclitaxel","armGroupLabels":["60 Gy RT","60 Gy RT + Cetuximab","74 Gy RT","74 Gy RT + Cetuximab"],"otherNames":["Taxol","Abraxane"]},{"type":"RADIATION","name":"60 Gy RT","armGroupLabels":["60 Gy RT","60 Gy RT + Cetuximab"],"otherNames":["RT"]},{"type":"RADIATION","name":"74 Gy RT","armGroupLabels":["74 Gy RT","74 Gy RT + Cetuximab"]}]}}}
+]}
+      }
+    }
+  ]
+}

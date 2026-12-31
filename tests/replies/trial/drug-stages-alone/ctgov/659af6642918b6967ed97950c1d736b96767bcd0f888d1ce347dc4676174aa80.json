@@ -1,0 +1,20 @@
+{
+  "method": "GET",
+  "source": "ctgov",
+  "url": "https://clinicaltrials.gov/api/v2/studies?countTotal=true&fields=NCTId%2CBriefTitle%2COfficialTitle%2COverallStatus%2CPhase%2CCondition%2CLeadSponsorName%2CCollaboratorName%2CInterventionType%2CInterventionName%2CInterventionOtherName%2CInterventionArmGroupLabel%2CArmGroupLabel%2CArmGroupType%2CArmGroupInterventionName&filter.advanced=AREA%5BNCTId%5DNCT01528254&pageSize=1000&query.intr=%22metformin%22",
+  "exchanges": [
+    {
+      "fetched": 1798732198,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 162,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"totalCount":1,"studies":[
+{"protocolSection":{"identificationModule":{"nctId":"NCT01528254","briefTitle":"VERIFY:A Study to Compare Combination Regimen With Vildagliptin & Metformin Versus Metformin in Treatment-naïve Patients With Type 2 Diabetes Mellitus","officialTitle":"A 5-year Study to Compare the Durability of Glycemic Control of a Combination Regimen With Vildagliptin & Metformin Versus Standard-of-care Monotherapy With Metformin, Initiated in Treatment-naïve Patients With Type 2 Diabetes Mellitus"},"statusModule":{"overallStatus":"COMPLETED"},"sponsorCollaboratorsModule":{"leadSponsor":{"name":"Novartis Pharmaceuticals"}},"conditionsModule":{"conditions":["Type 2 Diabetes Mellitus"]},"designModule":{"phases":["PHASE4"]},"armsInterventionsModule":{"armGroups":[{"label":"Vilda 50mg bid + metformin","type":"ACTIVE_COMPARATOR","interventionNames":["Drug: vildagliptin","Drug: Metformin"]},{"label":"Placebo + metformin","type":"EXPERIMENTAL","interventionNames":["Drug: Placebo of vildagliptin","Drug: Metformin"]}],"interventions":[{"type":"DRUG","name":"Placebo of vildagliptin","armGroupLabels":["Placebo + metformin"],"otherNames":["Placebo"]},{"type":"DRUG","name":"vildagliptin","armGroupLabels":["Vilda 50mg bid + metformin"],"otherNames":["LAF237"]},{"type":"DRUG","name":"Metformin","armGroupLabels":["Placebo + metformin","Vilda 50mg bid + metformin"]}]}}}
+]}
+      }
+    }
+  ]
+}

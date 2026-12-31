@@ -1,0 +1,20 @@
+{
+  "method": "GET",
+  "source": "ctgov",
+  "url": "https://clinicaltrials.gov/api/v2/studies?countTotal=true&fields=NCTId%2CBriefTitle%2COfficialTitle%2COverallStatus%2CPhase%2CCondition%2CLeadSponsorName%2CCollaboratorName%2CInterventionType%2CInterventionName%2CInterventionOtherName%2CInterventionArmGroupLabel%2CArmGroupLabel%2CArmGroupType%2CArmGroupInterventionName&filter.advanced=AREA%5BNCTId%5DNCT05583409&pageSize=1000&query.intr=%22osimertinib%22",
+  "exchanges": [
+    {
+      "fetched": 1798732203,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 148,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"totalCount":1,"studies":[
+{"protocolSection":{"identificationModule":{"nctId":"NCT05583409","briefTitle":"SBRT Combined With Osimertinib Compared With Osimertinib for Stage IV NSCLC","officialTitle":"Effect of SBRT Combined With Osimertinib Compared With Osimertinib Alone for Stage IV Non-small Cell Lung Cancer"},"statusModule":{"overallStatus":"UNKNOWN"},"sponsorCollaboratorsModule":{"leadSponsor":{"name":"Li Zhang"},"collaborators":[{"name":"Hubei Cancer Hospital"}]},"conditionsModule":{"conditions":["Stage IV Non-small Cell Lung Cancer"]},"designModule":{"phases":["NA"]},"armsInterventionsModule":{"armGroups":[{"label":"Osimertinib plus SBRT","type":"EXPERIMENTAL","interventionNames":["Radiation: SBRT+Osimertinib"]},{"label":"Osimertinib","type":"ACTIVE_COMPARATOR","interventionNames":["Drug: Osimertinib 80 MG"]}],"interventions":[{"type":"RADIATION","name":"SBRT+Osimertinib","armGroupLabels":["Osimertinib plus SBRT"]},{"type":"DRUG","name":"Osimertinib 80 MG","armGroupLabels":["Osimertinib"]}]}}}
+]}
+      }
+    }
+  ]
+}

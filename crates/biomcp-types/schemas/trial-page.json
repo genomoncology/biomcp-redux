@@ -2421,8 +2421,35 @@
           "minimum": 0,
           "type": "integer"
         },
+        "trials_as_background": {
+          "description": "How many trials were read but not counted in `trials`, because the drug is only background\nin them: comparator arms get it too, and what else the arms get differs. Withdrawn ones\naren't counted, as in `trials`.",
+          "format": "uint64",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "trials_as_comparator": {
+          "description": "How many were not counted in `trials` because only comparator arms get the drug.",
+          "format": "uint64",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
         "trials_only_by_code": {
           "description": "How many trials were left out because they name the drug only by a code, and none of their\nsponsors has a trial that names the drug itself. They test the drug, or may do so, if the\ncode is its own. Withdrawn ones aren't counted, as in `trials`.",
+          "format": "uint64",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "trials_unsettled": {
+          "description": "How many were not counted in `trials` because their arms don't settle the drug's role.",
           "format": "uint64",
           "minimum": 0,
           "type": [

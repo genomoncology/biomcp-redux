@@ -1,0 +1,20 @@
+{
+  "method": "GET",
+  "source": "ctgov",
+  "url": "https://clinicaltrials.gov/api/v2/studies?countTotal=true&fields=NCTId%2CBriefTitle%2COfficialTitle%2COverallStatus%2CPhase%2CCondition%2CLeadSponsorName%2CCollaboratorName%2CInterventionType%2CInterventionName%2CInterventionOtherName%2CInterventionArmGroupLabel%2CArmGroupLabel%2CArmGroupType%2CArmGroupInterventionName&filter.advanced=AREA%5BNCTId%5DNCT02200146&pageSize=1000&query.intr=%22prednisone%22%20OR%20%22hydroxychloroquine%22",
+  "exchanges": [
+    {
+      "fetched": 1798732200,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 150,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"totalCount":1,"studies":[
+{"protocolSection":{"identificationModule":{"nctId":"NCT02200146","briefTitle":"Hydroxychloroquine as Steroid-Sparing Agent in Pulmonary Sarcoidosis (HySSAS).","officialTitle":"Hydroxychloroquine as Steroid-Sparing Agent in Pulmonary Sarcoidosis (HySSAS). A Multicenter, Prospective, Controlled, Randomized Trial."},"statusModule":{"overallStatus":"COMPLETED"},"sponsorCollaboratorsModule":{"leadSponsor":{"name":"University of Milano Bicocca"},"collaborators":[{"name":"Agenzia Italiana del Farmaco"}]},"conditionsModule":{"conditions":["Pulmonary Sarcoidosis"]},"designModule":{"phases":["PHASE3"]},"armsInterventionsModule":{"armGroups":[{"label":"Prednisone","type":"ACTIVE_COMPARATOR","interventionNames":["Drug: Prednisone"]},{"label":"Hydroxychloroquine + Prednisone","type":"EXPERIMENTAL","interventionNames":["Drug: Hydroxychloroquine + Prednisone"]}],"interventions":[{"type":"DRUG","name":"Prednisone","armGroupLabels":["Prednisone"]},{"type":"DRUG","name":"Hydroxychloroquine + Prednisone","armGroupLabels":["Hydroxychloroquine + Prednisone"]}]}}}
+]}
+      }
+    }
+  ]
+}

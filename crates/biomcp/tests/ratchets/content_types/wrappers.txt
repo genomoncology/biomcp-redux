@@ -1483,7 +1483,10 @@ crates/biomcp-types/src/response/trial_stages.rs::TrialDrugStage.open_trials | o
 crates/biomcp-types/src/response/trial_stages.rs::TrialDrugStage.registered_sponsor | lead sponsor registered on the winning trial
 crates/biomcp-types/src/response/trial_stages.rs::TrialDrugStage.status | registered overall status of the winning trial
 crates/biomcp-types/src/response/trial_stages.rs::TrialDrugStage.trials | trials BioMCP counted whose arms settle that this drug is tested: an aggregate
+crates/biomcp-types/src/response/trial_stages.rs::TrialDrugStage.trials_as_background | trials BioMCP read and set aside because the drug is background in them: an aggregate
+crates/biomcp-types/src/response/trial_stages.rs::TrialDrugStage.trials_as_comparator | trials BioMCP read and set aside because only comparator arms get the drug: an aggregate
 crates/biomcp-types/src/response/trial_stages.rs::TrialDrugStage.trials_only_by_code | trials BioMCP counted and left out because only a code names the drug: an aggregate
+crates/biomcp-types/src/response/trial_stages.rs::TrialDrugStage.trials_unsettled | trials BioMCP read and set aside because their arms don't settle the drug's role: an aggregate
 crates/biomcp-types/src/response/trial_stages.rs::TrialDrugStage.url | the record page link BioMCP builds from the trial ID
 crates/biomcp-types/src/response/trial_stages.rs::TrialDrugStages | aggregate | per-drug trial stages BioMCP computes across grouped registry pages
 crates/biomcp-types/src/response/trial_stages.rs::TrialDrugStages.codes_note | BioMCP's statement of what it means that only a code names a drug
