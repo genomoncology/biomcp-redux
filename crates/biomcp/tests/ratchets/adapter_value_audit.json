@@ -1105,6 +1105,14 @@
       "reason": "Neither rule, not a publisher value: This existing success or checked-selector branch retains its established failure or absence path in the owning function; it does not admit a source record by ignoring an identity error."
     },
     {
+      "path": "crates/biomcp-query/src/drug/cber.rs",
+      "site": "product: ( ) ) ; command . finish ( remaining ) ; found . ok ( )",
+      "maximum": 1,
+      "class": "legitimate_absence",
+      "owner": "drug",
+      "reason": "Neither rule, not a publisher value: Only the Purple Book shipped in the program can fail here, since an import that cannot be read falls back to it; the reply then makes no statement about CBER and keeps the outcome of the source it asked"
+    },
+    {
       "path": "crates/biomcp-query/src/drug/native/sections.rs",
       "site": "page: . input ( ) . to_string ( ) . parse ( ) . ok ( )",
       "maximum": 1,

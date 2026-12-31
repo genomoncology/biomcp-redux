@@ -23,7 +23,7 @@ use std::collections::BTreeMap;
 pub(super) fn for_cber(
     cx: &Ctx<'_>,
     query: &DrugGet,
-    product: CberProduct,
+    product: &CberProduct,
     mut discovery: Outcome,
 ) -> Outcome {
     let command = cx.fetch.command_deadline(cx.budget);

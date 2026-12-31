@@ -102,7 +102,7 @@ fn fda(cx: &Ctx<'_>, name: &Text, out: &mut Outcome) -> DrugMarket {
         {
             row.state = DrugMarketState::NotCovered;
             row.url = text(&product.url(), Source::PurpleBook, "url", out);
-            cber::disclose(cx, product, false, out);
+            cber::disclose(cx, &product, false, out);
             return row;
         }
         for step in &sub.next {

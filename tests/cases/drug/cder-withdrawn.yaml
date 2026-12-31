@@ -1,0 +1,12 @@
+feature: drug-approvals
+story: Drugs@FDA lacks Zenapax, a withdrawn product, and the Purple Book lists it under CDER, so the reply doesn't say that Drugs@FDA excludes it as a CBER product.
+verified: FDA's November 2026 Purple Book lists BLA103749 (Zenapax, daclizumab) under Center CDER, licensure voluntarily revoked. It is one of 17 such licences that Drugs@FDA's data of 2026-12-29 lacks; all 385 CBER licences are missing there too.
+replay: drug/cder-withdrawn
+config:
+  disable_sources: [mychem, chembl, openfda-label]
+steps:
+  - run: [search, drug, Zenapax, --source, drugsfda]
+    expect:
+      /sources/0/source: drugsfda
+      /sources/0/state: ok
+      /sources/*/source: {excludes: purple-book}

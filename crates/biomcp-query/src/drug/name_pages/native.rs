@@ -139,7 +139,7 @@ pub(in crate::drug::resolve) fn label(
     cx: &Ctx<'_>,
     get: &DrugGet,
     query: &DrugSearch,
-    product: Option<CberProduct>,
+    product: Option<&CberProduct>,
 ) -> (Outcome, Vec<(Rank, DrugHeader)>) {
     let (out, mut candidates) = native_names(
         cx,

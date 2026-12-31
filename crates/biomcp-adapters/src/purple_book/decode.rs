@@ -56,8 +56,9 @@ pub(super) fn decode(bytes: &[u8]) -> Result<Release, BadReply> {
     let stored_date = format!("{date}{FULL_ROSTER_SUFFIX}");
     let rows = rows
         .into_iter()
-        .map(|row| Stored {
+        .map(|(row, center)| Stored {
             date: stored_date.as_str().into(),
+            center,
             row,
         })
         .collect();
@@ -114,20 +115,23 @@ struct Native {
     interchangeability_date: Option<Box<str>>,
     #[serde(rename = "First Interchangeable Exclusivity Exp. Date")]
     first_interchangeable_exclusivity_expiration: Option<Box<str>>,
+    #[serde(rename = "Center")]
+    center: Option<Box<str>>,
 }
 
 /// Standalone applications by their proprietary and proper names, the reference products a
 /// biosimilar or interchangeable row names.
 type References = BTreeMap<(String, String), BTreeMap<Box<str>, DrugId>>;
 
+/// A presentation and the FDA center that regulates it, where the report states one.
+type Listed = (PurpleBookPresentation, Option<Box<str>>);
+
 /// The release's year and month and every presentation of its full roster, the rows after the
 /// repeated header, in BLA and product number order. A licence type FDA adds later is kept as
 /// printed. A report whose title names no month, whose roster repeats a presentation or lacks a
 /// product number or proper name, or that lists no standalone or only standalone licences, is
 /// not a complete monthly report.
-pub(super) fn release(
-    bytes: &[u8],
-) -> Result<((u16, usize), Vec<PurpleBookPresentation>), BadReply> {
+pub(super) fn release(bytes: &[u8]) -> Result<((u16, usize), Vec<Listed>), BadReply> {
     let mut reader = ReaderBuilder::new()
         .has_headers(false)
         .trim(Trim::All)
@@ -172,10 +176,11 @@ pub(super) fn release(
     }
     let rows = rows
         .into_iter()
-        .map(|(bla, row)| {
+        .map(|(bla, mut row)| {
+            let center = row.center.take().filter(|text| !text.is_empty());
             let candidates =
                 references.get(&name_key(&row.reference_name, &row.reference_proper_name));
-            presentation(bla, row, candidates)
+            Ok((presentation(bla, row, candidates)?, center))
         })
         .collect::<Result<Vec<_>, BadReply>>()?;
     Ok((month, rows))

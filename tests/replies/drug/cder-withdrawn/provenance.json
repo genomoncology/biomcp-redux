@@ -1,0 +1,13 @@
+{
+  "recorded_on_utc": "2026-12-31",
+  "source": "Keyless BioMCP 1.1.0 CLI --record calls to public openFDA Drugs@FDA endpoints. The recorder files are kept unchanged.",
+  "commands": [
+    "search drug Zenapax --source drugsfda"
+  ],
+  "recording_sha256": {
+    "drugsfda/0f1d7da406bc1861b674df5e9732f4eca06e5db9e5edd84eabd955e475432ac4.json": "3deaf4ff23356b39ae61e77c5b4e3eb13369d391431ba30155036e617485169d",
+    "drugsfda/1b88c471d822e3f47447504ccf288a96d5f1cfa4f35a7cdf03be86ce9fbb19b2.json": "3d4e43230c81510a5642950e793298cf0ec10d1890c732e9932fc74f303b63a7",
+    "drugsfda/aee98060a1adf18196469d29ab0670864246d03d7d46bcf99680d865c502afd8.json": "80b63a3f0b01fcb1b5d481fe88bed6256450d6da2568c2959942b152f4a56f83",
+    "drugsfda/b4cfc2272089d10aec77ebc1895aef25026fe4705ab4d0322073bd63328ea7fa.json": "0979866c2172969e5701485312373f40b98a9fafebb27dc5c7a33563f4599f0e"
+  }
+}

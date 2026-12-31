@@ -364,7 +364,7 @@ fn recover_dailymed(
             if let Some(product) = crate::drug::cber::for_query(cx, query) {
                 let copy = fork(out, DrugCard::into_reply(query.clone(), None));
                 return DailyMedOutcome::Return(vec![crate::drug::cber::no_label(
-                    cx, query, product, copy, None,
+                    cx, query, &product, copy, None,
                 )]);
             }
             DailyMedOutcome::Continue(None)
@@ -375,7 +375,7 @@ fn recover_dailymed(
                 return DailyMedOutcome::Return(vec![crate::drug::cber::no_label(
                     cx,
                     query,
-                    product,
+                    &product,
                     copy,
                     Some((dailymed, local)),
                 )]);

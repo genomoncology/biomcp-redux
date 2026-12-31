@@ -12,5 +12,5 @@ pub fn to_presentations(
     file: &[u8],
 ) -> Result<Vec<biodata::PurpleBookPresentation>, crate::ConvertError> {
     let (_, presentations) = super::decode::release(file)?;
-    Ok(presentations)
+    Ok(presentations.into_iter().map(|(row, _)| row).collect())
 }

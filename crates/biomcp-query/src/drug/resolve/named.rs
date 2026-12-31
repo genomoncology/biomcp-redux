@@ -227,7 +227,7 @@ fn resolve_named(
         Discovery::Normal | Discovery::Direct => search,
     };
     let (mut discovery, mut candidates, mychem) =
-        discover(cx, (query, queries), &search, product, unsettled);
+        discover(cx, (query, queries), &search, product.as_ref(), unsettled);
     if matches!(mode, Discovery::Normal)
         && let Some(names) = &mychem
     {
@@ -257,7 +257,7 @@ fn resolve_named(
     };
     distinct(&mut candidates);
     let Some((_, selected)) = candidates.first() else {
-        return no_candidates(cx, queries, product, discovery);
+        return no_candidates(cx, queries, product.as_ref(), discovery);
     };
     let wait = candidates.len() > 1 && label_elsewhere::asks(queries);
     let (mut parts, skipped, wait) = match recovered.map_or_else(
@@ -285,7 +285,7 @@ fn resolve_named(
         candidates,
         discovery: &discovery,
         choice: choice.as_ref(),
-        product,
+        product: product.as_ref(),
         skipped,
         unsettled: *unsettled,
     };
@@ -301,7 +301,7 @@ struct Chosen<'a> {
     candidates: &'a [(Rank, DrugHeader)],
     discovery: &'a Outcome,
     choice: Option<&'a name_pages::Choice>,
-    product: Option<CberProduct>,
+    product: Option<&'a CberProduct>,
     skipped: usize,
     unsettled: bool,
 }
@@ -338,7 +338,7 @@ impl Chosen<'_> {
 fn no_candidates(
     cx: &Ctx<'_>,
     queries: &[DrugGet],
-    product: Option<CberProduct>,
+    product: Option<&CberProduct>,
     discovery: Outcome,
 ) -> Vec<Outcome> {
     let Some(first) = queries.first() else {
@@ -361,7 +361,7 @@ fn no_candidates(
     }
 }
 
-fn cber_miss(cx: &Ctx<'_>, query: &DrugGet, product: CberProduct, discovery: Outcome) -> Outcome {
+fn cber_miss(cx: &Ctx<'_>, query: &DrugGet, product: &CberProduct, discovery: Outcome) -> Outcome {
     if query.sections() == [DrugSection::LabelHistory] {
         crate::drug::dailymed_history::for_cber(cx, query, product, discovery)
     } else {
@@ -382,7 +382,7 @@ fn input_usage() -> Outcome {
 fn disclose_name_source(
     cx: &Ctx<'_>,
     query: &DrugGet,
-    product: Option<CberProduct>,
+    product: Option<&CberProduct>,
     out: &mut Outcome,
 ) {
     if query.source() == DrugSource::OpenfdaLabel
@@ -401,7 +401,7 @@ fn discover(
     cx: &Ctx<'_>,
     (query, queries): (&DrugGet, &[DrugGet]),
     search: &DrugSearch,
-    product: Option<CberProduct>,
+    product: Option<&CberProduct>,
     unsettled: &mut bool,
 ) -> (
     Outcome,

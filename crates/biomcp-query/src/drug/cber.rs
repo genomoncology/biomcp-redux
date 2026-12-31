@@ -3,8 +3,8 @@ use crate::{Ctx, Outcome};
 use biodata::Text;
 use biomcp_adapters::purple_book::{self, CberProduct};
 use biomcp_types::{
-    CopyReceipt, DrugApprovals, DrugGet, DrugLabel, DrugLabelHistory, DrugSearch, DrugSection,
-    DrugSource, ReplyBody, Request, Source, SourceNotice, SourceStatus, StepKind,
+    DrugApprovals, DrugGet, DrugLabel, DrugLabelHistory, DrugSearch, DrugSection, DrugSource,
+    ReplyBody, Request, Source, SourceNotice, StepKind,
 };
 
 const SOURCE: Source = Source::PurpleBook;
@@ -13,7 +13,13 @@ pub(super) fn product(cx: &Ctx<'_>, name: &Text) -> Option<CberProduct> {
     if cx.fetch.disabled(SOURCE) {
         return None;
     }
-    purple_book::cber_product(name.as_str())
+    let command = cx.fetch.command_deadline(cx.budget);
+    let leg = cx.fetch.leg(&purple_book::SPEC, command.deadline());
+    let found = purple_book::cber_product(&leg, name.as_str());
+    let remaining = leg.command_remaining();
+    drop(leg.finish());
+    command.finish(remaining);
+    found.ok().flatten()
 }
 
 pub(super) fn for_query(cx: &Ctx<'_>, query: &DrugGet) -> Option<CberProduct> {
@@ -44,14 +50,14 @@ pub(super) fn search_miss(
     let Some(product) = product(cx, name) else {
         return false;
     };
-    missing(cx, product, false, out);
+    missing(cx, &product, false, out);
     true
 }
 
 pub(super) fn unresolved(
     cx: &Ctx<'_>,
     query: &DrugGet,
-    product: CberProduct,
+    product: &CberProduct,
     mut discovery: Outcome,
 ) -> Outcome {
     let label = query.source() == DrugSource::OpenfdaLabel;
@@ -71,7 +77,7 @@ pub(super) fn unresolved(
 pub(super) fn no_label(
     cx: &Ctx<'_>,
     query: &DrugGet,
-    product: CberProduct,
+    product: &CberProduct,
     mut discovery: Outcome,
     dailymed_failure: Option<(
         biomcp_types::SourceOutcome,
@@ -110,26 +116,18 @@ pub(super) fn no_label(
     discovery
 }
 
-fn missing(cx: &Ctx<'_>, product: CberProduct, label: bool, out: &mut Outcome) {
+fn missing(cx: &Ctx<'_>, product: &CberProduct, label: bool, out: &mut Outcome) {
     disclose(cx, product, label, out);
     crate::status::item(out, true, false, true);
 }
 
-pub(super) fn disclose(cx: &Ctx<'_>, product: CberProduct, label_missing: bool, out: &mut Outcome) {
-    let mut source = biomcp_adapters::registry::outcome(SOURCE, SourceStatus::Ok);
-    let captured = match purple_book::cber_capture_date() {
-        Ok(date) => Some(date),
-        Err(_) => {
-            out.problems.push(biomcp_types::Problem {
-                source: SOURCE,
-                record: None,
-                field: "capture_date".into(),
-                code: biomcp_types::ProblemCode::ValueUnknown,
-            });
-            None
-        }
-    };
-    source.copies.push(CopyReceipt::bundled(captured));
+pub(super) fn disclose(
+    cx: &Ctx<'_>,
+    product: &CberProduct,
+    label_missing: bool,
+    out: &mut Outcome,
+) {
+    let mut source = product.cited();
     let mut message = format!(
         "Drugs@FDA excludes CBER-regulated products. Purple Book record: {}",
         product.url()

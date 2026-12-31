@@ -244,7 +244,7 @@ pub(super) fn set_header(
 pub(super) fn failed_cber(
     cx: &Ctx<'_>,
     query: &DrugGet,
-    product: CberProduct,
+    product: &CberProduct,
     mut discovery: Outcome,
     dm_source: SourceOutcome,
     local: Option<RequestError>,

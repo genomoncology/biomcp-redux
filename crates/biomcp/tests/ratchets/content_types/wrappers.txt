@@ -361,7 +361,7 @@ crates/biomcp-adapters/src/pubtator/search.rs::Search | adapter-result | seeded:
 crates/biomcp-adapters/src/pubtator/search.rs::Search.short | whether PubTator returned fewer identifiers than it counted: paging
 crates/biomcp-adapters/src/pubtator/search.rs::Term | adapter-result | seeded: an adapter result or an exposed decode row
 crates/biomcp-adapters/src/pubtator/search.rs::Term.0 | the query term BioMCP built from the caller's words: a request
-crates/biomcp-adapters/src/purple_book/cber.rs::CberProduct | adapter-result | a copyable handle on one row of the Purple Book licence list BioMCP ships, which the drug-name resolver passes by value; record() gives BioData's PurpleBookLicensedProduct
+crates/biomcp-adapters/src/purple_book/licence.rs::CberProduct | adapter-result | one licence of the Purple Book under CBER, held as BioData's PurpleBookLicensedProduct, with the copy that lists it
 crates/biomcp-adapters/src/purple_book/read.rs::SnapshotSearch | adapter-result | seeded: an adapter result or an exposed decode row
 crates/biomcp-adapters/src/purple_book/read.rs::SnapshotSearch.ingredients_known | BioMCP checks whether the roster names each ingredient separately to explain a missing combination
 crates/biomcp-adapters/src/quota_policy.rs::SourcePolicy | adapter-result | seeded: an adapter result or an exposed decode row

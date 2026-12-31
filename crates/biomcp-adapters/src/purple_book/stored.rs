@@ -71,6 +71,8 @@ pub(super) fn is_unlinked(row: &PurpleBookPresentation) -> bool {
 #[derive(Debug, Deserialize, Serialize)]
 pub(super) struct Stored {
     pub(super) date: Box<str>,
+    /// The FDA center the release names; absent in a list imported by an older version.
+    pub(super) center: Option<Box<str>>,
     pub(super) row: PurpleBookPresentation,
 }
 impl Stored {
@@ -86,10 +88,32 @@ impl Stored {
             .chain(without_ending(&row.proper_name))
     }
 
+    /// The proprietary name; FDA prints N/A for a product without one.
+    pub(super) fn brand(&self) -> &str {
+        Some(self.row.name.as_ref())
+            .filter(|name| *name != "N/A")
+            .unwrap_or_default()
+    }
+
+    /// The proprietary name and the proper name, with and without its ending.
+    pub(super) fn names(&self) -> impl Iterator<Item = Cow<'_, str>> {
+        [self.brand(), self.row.proper_name.as_ref()]
+            .into_iter()
+            .filter(|name| !name.is_empty())
+            .map(Cow::Borrowed)
+            .chain(without_ending(&self.row.proper_name))
+    }
+
     /// Whether `query` is the proper name, with or without its ending, but lacks FDA's prefix, as
     /// `trastuzumab deruxtecan` for `fam-trastuzumab deruxtecan-nxki`. It can also be another
     /// product's name, as `filgrastim` for `tbo-filgrastim`: check those first.
     pub(super) fn matches_unprefixed(&self, query: &str) -> bool {
+        self.unprefixed()
+            .any(|rest| rest.eq_ignore_ascii_case(query))
+    }
+
+    /// The proper name without FDA's prefix, with and without its ending.
+    pub(super) fn unprefixed(&self) -> impl Iterator<Item = Cow<'_, str>> {
         let name = &self.row.proper_name;
         PREFIXES
             .iter()
@@ -100,7 +124,6 @@ impl Stored {
             })
             .flat_map(|rest| [Some(Cow::Borrowed(rest)), without_ending(rest)])
             .flatten()
-            .any(|rest| rest.eq_ignore_ascii_case(query))
     }
 
     /// Whether the proper name lists a matching name, with or without an ending, beside another

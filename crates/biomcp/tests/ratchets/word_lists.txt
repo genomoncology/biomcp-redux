@@ -16,7 +16,7 @@ biomcp-adapters/src/purple_book/seed.csv | licensed biologics | https://purplebo
 # These stood here on December 31, 2026 and lack one of those things. This part only gets shorter: a
 # line leaves with its list, or moves up when it has all of them, and the number falls with it.
 # file and name | what it decides | the ticket its list goes with, or after 1.1
-[leaving: 112]
+[leaving: 110]
 biomcp-adapters/src/ctgov/drug_words/by_name.rs AIMED | specific, targeted | goes with ticket 1739
 biomcp-adapters/src/ctgov/drug_words/by_name.rs AIMED_AT | cell, therapy | goes with ticket 1739
 biomcp-adapters/src/ctgov/drug_words/by_name.rs FORMS | forms after a comma: tablet | goes with ticket 1739
@@ -61,8 +61,7 @@ biomcp-adapters/src/ddinter/pairs.rs is_route | words in brackets that are a rou
 biomcp-adapters/src/ema/smpc/qrd.rs QRD_SECTIONS | headings of European labels; template version not named | after 1.1
 biomcp-adapters/src/fda_cdx/biomarker.rs SHORTHANDS | other spellings of a marker: MSI-H = MSI-High | after 1.1
 biomcp-adapters/src/fda_cdx/biomarker.rs whole | "NOT" before a marker negates it | after 1.1
-biomcp-adapters/src/fda_cdx/row.rs DRUG_SPELLINGS | spellings of six biologics in FDA's companion list | goes with ticket 1736
-biomcp-adapters/src/fda_cdx/row.rs biologic_name | fam- is dropped from one drug | goes with ticket 1736
+biomcp-adapters/src/fda_cdx/row.rs biologic_name | fam- is dropped from one drug | goes with ticket 1739
 biomcp-adapters/src/fda_cdx/row.rs partner_in | words that name the partner drug: in combination with | after 1.1
 biomcp-adapters/src/mychem/names.rs product_ingredient | words that join the ingredients of a product | goes with ticket 1739
 biomcp-adapters/src/ncit/batch.rs DESCRIPTIONS | names that describe and do not name: KRAS inhibitor | goes with ticket 1739
@@ -76,7 +75,6 @@ biomcp-adapters/src/openfda_label/subsection.rs headings | finds "5.1 Title" in 
 biomcp-adapters/src/openfda_label/subsection/sequence.rs caption | words that begin a caption: table, figure | after 1.1
 biomcp-adapters/src/openfda_label/text_name.rs text_name | name of a label without openFDA names, from its package text | after 1.1
 biomcp-adapters/src/pdf/garbled.rs COMMON | common English words tell text from gibberish | after 1.1
-biomcp-adapters/src/purple_book/cber.tsv | biologics that Drugs@FDA does not hold | goes with ticket 1736
 biomcp-adapters/src/purple_book/stored.rs NO_INGREDIENTS | words of a name that lists no ingredients: vaccine | goes with ticket 1739
 biomcp-adapters/src/purple_book/stored.rs PREFIXES | FDA's prefixes before a proper name: ado- | goes with ticket 1739
 biomcp-adapters/src/purple_book/stored.rs ingredients | "and" and "with" split a name into ingredients | goes with ticket 1739
