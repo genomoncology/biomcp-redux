@@ -261,7 +261,7 @@ A client cancels a call by closing its connection: a waiting call leaves the que
 
 A front end must keep its connection to BioMCP open in both directions until the reply arrives, and should close it when its client leaves. A connection whose write side is shut down counts as a client that left. Server shutdown cancels every running call.
 
-In hosted `restricted` mode, [cBioPortal study flags](cbioportal-study-terms.md) also withhold studies with noncommercial terms or a reviewed purpose limit when reading the existing catalog, saved study pages and recurrence observations.
+In hosted `restricted` mode, [cBioPortal study flags](cbioportal-study-terms.md) also withhold studies with noncommercial terms or a reviewed purpose limit, and studies whose terms nobody has read yet, when reading the existing catalog, saved study pages and recurrence observations.
 
 `GET /health` checks that the local cache/store opens with compatible metadata within two seconds. It makes no upstream requests, does not verify every stored table or row, and does not promise that sources are available or a query will succeed. Incompatible metadata or an unreadable store returns 503. A missing or damaged payload table can still return 200; this endpoint does not repair it.
 

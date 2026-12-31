@@ -5,7 +5,7 @@ fetch! {
 use biomcp_fetch::{Input, Read};
 mod commercial;
 mod raw;
-pub use commercial::commercial_restriction;
+pub use commercial::{commercial_read, commercial_restriction};
 mod scope;
 use biodata::NcbiGeneId;
 use biomcp_fetch::{Arg, BadReply, Freshness, KeyUse, Leg, PathSegment, RequestError, SourceSpec};

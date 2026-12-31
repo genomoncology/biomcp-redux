@@ -40,6 +40,7 @@ This release finds the drugs against a target and says how far each one is in tr
 ### Hosted servers
 
 - **A withheld abstract comes with its reason.** When the license doesn't let a hosted server show an abstract, the reply was `complete` with a mark. It is now `partial`, says why and, if the paper names a registered trial, offers that trial's results. The link to the paper stays.
+- **A cBioPortal study nobody has read is left out of restricted use.** cBioPortal can add a study that commercial use may not see. In restricted mode, a study is now left out until its terms have been read. The reply says so and links to the study. On December 31, 2026 all 556 studies had been read. Other uses are unchanged.
 
 ### What to check in a program
 

@@ -91,9 +91,22 @@ fn get_spelled(cx: &Ctx<'_>, q: &StudyGet) -> Outcome {
     again
 }
 
-/// Exact case-sensitive catalog card or one bounded independent metadata collection.
+/// An answer means that the study exists, so one that nobody has read is held back here. An
+/// unknown ID stays absent.
 fn get_once(cx: &Ctx<'_>, q: &StudyGet) -> Outcome {
-    let mut out = empty(match q.section() {
+    let out = read(cx, q);
+    if !super::unread(cx, q.id().as_str())
+        || !matches!(out.status(), Status::Complete | Status::Partial)
+    {
+        return out;
+    }
+    let mut held = unanswered(q);
+    super::withhold(q.id().as_str(), &mut held);
+    held
+}
+
+fn unanswered(q: &StudyGet) -> Outcome {
+    empty(match q.section() {
         Some(StudySection::Profiles) => biomcp_types::StudyProfiles::into_reply(q.clone(), None),
         Some(StudySection::SampleLists) => {
             biomcp_types::StudySampleLists::into_reply(q.clone(), None)
@@ -106,7 +119,12 @@ fn get_once(cx: &Ctx<'_>, q: &StudyGet) -> Outcome {
         Some(StudySection::Files) => biomcp_types::StudyFiles::into_reply(q.clone(), None),
         Some(StudySection::Cna) => biomcp_types::StudyCopyNumber::into_reply(q.clone(), None),
         _ => biomcp_types::StudyCard::into_reply(q.clone(), None),
-    });
+    })
+}
+
+/// Exact case-sensitive catalog card or one bounded independent metadata collection.
+fn read(cx: &Ctx<'_>, q: &StudyGet) -> Outcome {
+    let mut out = unanswered(q);
     if let Some(id) = q.gwas_accession() {
         crate::status::item(&mut out, false, false, false);
         out.next.push(crate::next::Step::run(

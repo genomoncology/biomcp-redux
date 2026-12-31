@@ -76,6 +76,12 @@ fn execute<'a>(
         result.as_ref().err().copied(),
     ));
     let (cohort, rows) = result?;
+    // The source has the study, but nobody has read its terms.
+    if crate::study::unread(cx, query.study().as_str()) {
+        *out = crate::status::empty((empty()).with_query(query.clone()));
+        crate::study::withhold(query.study().as_str(), out);
+        return Ok(());
+    }
     out.problems.extend(rows.problems);
     let window = rows.window;
     out.include_refusals(window.refusals());

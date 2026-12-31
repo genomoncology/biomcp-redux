@@ -271,7 +271,8 @@ script-tests:
 		scripts/test_linux_fixture_cache.py \
 		scripts/test_weekly_reach_census.py \
 		scripts/test_same_question_compare.py \
-		scripts/test_civic_reach.py
+		scripts/test_civic_reach.py \
+		scripts/test_cbioportal_studies.py
 
 # Release fixtures use local files, stubs and loopback servers.
 RELEASE_TEST_SUITES = release.test_linux release.test_artifacts.ReleaseCommands \
