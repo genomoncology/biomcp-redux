@@ -41,6 +41,51 @@ class Staging(unittest.TestCase):
                         with self.assertRaisesRegex(ValueError, "date-released"):
                             release_date(root, "1.0.0")
 
+    def identify(self, root, tags, sections, event="workflow_dispatch"):
+        """Run the release's identity step on a changelog, against a stand-in for the public repository."""
+        public, tools = root / "public", root / "tools"
+        environment = {**os.environ, "GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_SYSTEM": os.devnull,
+                       "GIT_CONFIG_COUNT": "1", "GIT_CONFIG_KEY_0": f"url.file://{public}.insteadOf",
+                       "GIT_CONFIG_VALUE_0": "https://github.com/genomoncology/biomcp.git",
+                       "PATH": f"{tools}{os.pathsep}{os.environ['PATH']}"}
+        if tags is not None:
+            subprocess.run(["git", "init", "--quiet", str(public)], check=True, env=environment)
+            subprocess.run(["git", "-C", str(public), "-c", "user.name=t", "-c", "user.email=t@example.org",
+                            "commit", "--quiet", "--allow-empty", "-m", "Release"], check=True, env=environment)
+            for tag in tags:
+                subprocess.run(["git", "-C", str(public), "tag", tag], check=True, env=environment)
+        tools.mkdir()
+        cargo = tools / "cargo"
+        cargo.write_text("""#!/bin/sh\necho '{"packages":[{"name":"biomcp","version":"1.1.0"}]}'\n""")
+        cargo.chmod(0o755)
+        (root / "CHANGELOG.md").write_text("# Changelog\n\n" + "".join(f"## {name}\n\n- A change.\n\n" for name in sections))
+        (root / "CITATION.cff").write_text("version: 1.1.0\ndate-released: '2027-01-05'\n")
+        return subprocess.run([sys.executable, str(Path("release/workflow.py").resolve()), "identity", "--event", event,
+                               "--revision", "a" * 40, "--tag", "v1.1.0"],
+                              cwd=root, env=environment, capture_output=True, text=True, check=False)
+
+    def test_a_release_stops_when_a_released_version_has_no_section(self):
+        released = ["v0.9.3", "v1.0.3", "v1.0.4", "attempt/1.0.9"]
+        latest, fourth, third = "1.1.0 (2027-01-05)", "1.0.4 (2026-12-30)", "1.0.3 (2026-12-26)"
+        for name, tags, sections, event, refusal in [
+            ("every section, rehearsal", released, ["1.1.0", fourth, third], "workflow_dispatch", None),
+            ("every section, tag", released + ["v1.1.0"], [latest, fourth, third], "push", None),
+            ("1.0.4 missing, rehearsal", released, ["1.1.0", third], "workflow_dispatch", "no dated section for 1.0.4$"),
+            ("1.0.4 missing, tag", released + ["v1.1.0"], [latest, third], "push", "no dated section for 1.0.4$"),
+            ("1.0.4 undated", released, ["1.1.0", "1.0.4", third], "workflow_dispatch", "no dated section for 1.0.4$"),
+            ("no release tag read", ["v0.9.3"], ["1.1.0", fourth, third], "workflow_dispatch", "no release tags"),
+            ("repository unreadable", None, ["1.1.0", fourth, third], "workflow_dispatch", "ls-remote"),
+        ]:
+            with self.subTest(name), tempfile.TemporaryDirectory() as temporary:
+                result = self.identify(Path(temporary), tags, sections, event)
+                if refusal is None:
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    self.assertIn("version=1.1.0\n", result.stdout)
+                else:
+                    self.assertNotEqual(result.returncode, 0)
+                    self.assertRegex(result.stderr.strip(), refusal)
+                    self.assertEqual(result.stdout, "")
+
     def test_workflow_attests_all_subjects_before_the_first_channel(self):
         workflow = Path(".github/workflows/release.yml").read_text()
         stage = workflow.split("\n  stage:\n", 1)[1].split("\n  staged-homebrew:\n", 1)[0]

@@ -2,9 +2,86 @@
 
 ## 1.1.0
 
-- **One call lists the drugs in the trials of a target.** `search trial --intervention KRAS --drugs` reads every matched trial on ClinicalTrials.gov and lists each drug once, with its other names, its number of trials and a link to one of them. When a trial says directly that the drug acts on the target, such as "KRAS G12C inhibitor", its words stand in the row, and those drugs come first. Drugs whose own name says it, such as "KRAS peptide vaccine", follow. Words about the patients' mutation or earlier treatment are left out. A long list comes in pages of at most 18,000 characters that say first how to go on, and `--limit 20` gives at most 20 drugs a page. BioMCP doesn't decide which drug acts on the target. A trial can name only a drug and not the gene, so `search trial --gene KRAS` now offers `search drug --target KRAS`, and that list offers a call for the stages of its drugs in trials.
-- **A gene search for trials no longer matches the city of a site.** ClinicalTrials.gov reads KRAS as the city of Graz, so `search trial --gene KRAS --phase 3` counted 1,023 trials, 928 of them only for a site there. It now counts 95. The same holds for the gene in `--variant "KRAS G12C"`, and for hospitals, states, countries and postcodes. A trial that names the gene anywhere else in its record stays, also in a publication or a posted result. The reply says once how many of its trials don't write the gene. Trial text and `--keyword` search as before; when the whole text is one word such as KRAS, the reply offers the search with `--gene`. A page call from an earlier version goes on with its own list to the end; `biomcp saved changed` lists the trials that a saved gene search lost; above 500 trials it gives only the two totals.
-- **Trial text with OR no longer gets past a variant.** `search trial 'heart OR lung' --variant 'KRAS G12C' --phase 3 --exact-term` found every heart trial, since the registry read the variant as a part of the second half. A text with OR, AND or NOT now stands in brackets of its own beside a gene or variant.
+This release finds the drugs against a target and says how far each one is in trials. Several searches count differently than in 1.0.4, because they matched records they shouldn't have or missed some. It removes no command, option or JSON field. The last part lists what to check in a program that reads the replies.
+
+### From a target to its drugs
+
+- **List the drugs against a gene, protein or mutation.** `search drug --target KRAS` lists the 92 drugs that the NCI Thesaurus ties to KRAS, each with its other names and a link to its record. `target` is what NCI says the drug acts on. `class` alone means that NCI only files the drug in a class such as KRAS G12C Inhibitor. A gene's other names work too: TROP2 and TACSTD2 give the same 25 drugs. If NCI ties no drug to the target, the reply says so and offers the search in trials.
+- **Find a new drug by its code name.** `search drug RMC-9805 --source ncit` finds zoldonrasib, its other names and its target, KRAS G12D. `ncit` is a new source, the NCI Thesaurus. It needs no key.
+- **List the drugs in the trials of a target.** `search trial --intervention KRAS --drugs` reads all matched trials on ClinicalTrials.gov and lists each drug name once, with its number of trials and a link to one of them. BioMCP doesn't decide which of them act on the target. A trial can test a drug without naming its target, so each page says that such drugs can be missing and offers `search drug --target KRAS`.
+- **See how far up to 20 drugs are in trials.** `search trial --drug-stages sotorasib adagrasib divarasib` gives, for each drug, the highest phase of a trial that tests it, that trial with its status and sponsor, and how many of its trials are open. BioMCP adds the names NCI has for a drug. Add another name with a bar, as in `'sotorasib|AMG 510'`. Two companies can give two drugs the same code. A trial that gives only the code counts when one of its sponsors also has a trial that names the drug. `trials_only_by_code` counts the others, and `named_only_by` says when nothing but a code names the trials.
+- **These three lists come in pages.** A page holds at most 18,000 characters, because some apps cut longer replies, and says first which part of the list it holds. `--limit 20` gives at most 20 drugs a page, and `--next-page` takes the value that the reply gives for the next one.
+- **A gene's trials lead to its drugs.** A trial can name only a drug and not the gene. `search trial --gene KRAS` now offers the list of drugs against KRAS, and that list offers the call for their stages in trials.
+
+### Trials
+
+- **A gene search no longer matches the city of a site.** ClinicalTrials.gov reads KRAS as the city of Graz, so `search trial --gene KRAS --phase 3` counted 1,023 trials, 928 of them only for a site there. It now counts 95. Hospitals, states, countries and postcodes no longer count either. The same holds beside a variant: `--gene KRAS --variant "exon 2"` finds 48 trials, where 1.0.4 found 51. A trial that names the gene anywhere else in its record stays, also in a publication or a posted result. The reply says how many of the trials it shows don't write the gene. Trial text and `--keyword` search as before; when the whole text is one word such as KRAS, the reply offers the search with `--gene`.
+- **Trial text with OR no longer gets past a variant.** `search trial 'heart OR lung' --variant 'KRAS G12C' --phase 3 --exact-term` found 6,559 trials, because the registry read the variant as part of the second half. It now finds 25. A text with OR, AND or NOT stands in brackets of its own beside a gene or variant.
+- **A reply that leaves out some of the trials or drugs you asked for says so first.** When `get trial` with many IDs didn't fit into one reply, it was `complete` and named the rest further down. It is now `partial`, its first notice says "13 of 20 trials are in this reply; 7 are left", and it offers the call for the rest. The same holds for `get drug` with several drugs.
+- **Trials read together keep more of each card.** `get trial NCT05313009 NCT03600883 arms` now shows for each trial its link, why it was stopped, whether it has results, its study type and purpose, and its first three conditions and interventions. `omitted` names what is left out.
+
+### Drugs
+
+- **Count and list the new drugs of a year as FDA does.** `search drug --source drugsfda --approved-from 2026 --approved-to 2026 --novel-drugs` keeps new drugs and new biologics together and leaves out biosimilars: 62 applications on December 31, 2026. Without the option, the reply counts them as one group too. In 1.0.4 it counted 49 new drugs and hid the other 13 among the biologics. The numbers count applications; FDA counts a drug once even if it has two. For years before 2004, Drugs@FDA lacks some approvals, and the reply says so.
+- **A product of two or more drugs is found however you write it.** `search drug sacubitril/valsartan --source drugsfda` found nothing and now finds 18 applications, also with "and", a plus sign or a space, and in the other order. The same works for labels, the Purple Book and WHO's prequalified medicines. The label search finds 45 labels. It found 990, with other drugs such as captopril among the first ten. The total can include products with a further ingredient.
+- **A numbered part of a label is found.** `get drug Jemperli label --source openfda-label --label-section clinical_studies:14.2` said that the label has no part 14.2, though it does. The reply now gives its text. If BioMCP can't tell where a part begins or ends, the reply is `partial` and offers the whole section. If the number isn't there, it lists the ones that are.
+- **FDA's reason for an approval is read from more letters.** `get drug Jemperli approvals` now quotes why FDA approved the change in four of its supplements; 1.0.4 read one. When a letter is a scan that BioMCP can't read, the reply now says so.
+- **Another substance's interactions no longer pass for the asked one's.** `get drug "salicylic acid" interactions` gave the 218 interactions of choline salicylate as `complete`, and ferric oxyhydroxide those of iron dextran. The reply is now `partial` and offers the other record as a call of its own. Another salt is still shown, with a notice: for lithium citrate you see lithium carbonate. `calcium` or `zinc` alone lists the salts that DDInter holds. It gave the first one.
+- **A CAR-T or a vaccine has a label history.** `get drug Yescarta label-history` found nothing, because Drugs@FDA leaves out the products of FDA's biologics center. The reply now lists the 21 label versions on DailyMed, and `--find` searches their text. If DailyMed has several labels under a name, such as Fluzone, the reply offers each one.
+- **A safety signal search no longer returns another drug whose name contains yours.** `search drug ketamine --source fda-safety-signals` showed two reports about esketamine. It now finds none and says that two rows have the name only inside a longer word. The same holds for `--source fda-withdrawn-approvals`.
+
+### Articles and genes given by number
+
+- **An empty PubMed search offers Europe PMC.** PubMed finds nothing for `search article '"HRS-7058"'`. The reply now offers the same search at Europe PMC, which also reads the full text of open articles and finds two.
+- **A gene given by its number is searched by its symbol.** KRAS is also `HGNC:6407` and `3845`. Europe PMC, LitSense and Semantic Scholar searched for such a number as a word. `search cell-line --gene 3845` found nothing. It now finds the same 5,688 cell lines as `--gene KRAS`, and the reply names the symbol. If the number can't be looked up, that source isn't searched and the reply says so.
+- **The next page after `--exclude-retracted` works.** The call that 1.0.4 offered was refused.
+- A PubMed search with a bracketed tracer name such as `[18F]FDG` that finds nothing now says so. It used to fail.
+
+### Hosted servers
+
+- **A withheld abstract comes with its reason.** When the license doesn't let a hosted server show an abstract, the reply was `complete` with a mark. It is now `partial`, says why and, if the paper names a registered trial, offers that trial's results. The link to the paper stays.
+
+### What to check in a program
+
+- **Status.** `get trial` and `get drug` with several IDs are `partial` while some IDs are left for the next call. `get drug NAME interactions` is `partial` when DDInter has only another substance or another salt. Withheld abstracts on hosted servers and unclear label parts are `partial` too. All of these were `complete`. The exit code stays 0.
+- **Batches of trials.** Because each card says more, one reply can hold fewer trials: 13 of 20 in our example, where 1.0.4 gave 16. Follow `next` until it offers no further page of IDs.
+- **Totals.** Saved numbers for trial searches with `--gene` or `--variant`, for safety signals and for products of several drugs can change, for the reasons above. A page call for a gene search that 1.0.4 gave goes on with its old list to the end.
+- **Drug lists.** With `--drugs` and `--drug-stages`, the reply has `drugs` or `drug_stages` where a trial search has `items`. A list of drugs from the NCI Thesaurus has a schema of its own, `biomcp.drug-ncit-page/1`. These lists refuse `--offset`.
+- **`search drug --target`.** 1.0.4 refused it with exit code 2 and pointed to `get protein KRAS chembl`. It now answers, and still offers that call for the drugs ChEMBL lists.
+
+## 1.0.4 (2026-12-30)
+
+This release is about answers that said less than the source holds, or "none" where there was something. It removes no command, option or JSON field.
+
+### Drugs
+
+- **A brand with several ingredients no longer passes one of them off as the whole.** In 1.0.3, `get drug Entresto interactions --partner "Potassium chloride"` said there was no interaction. It had looked at sacubitril alone; valsartan, the other ingredient, has a major one. The reply now says which ingredient it covers, names the others, is `partial` while one is missing, and offers the calls for them. For a brand name sold as several products, such as Tylenol, it lists up to five ingredients and counts any others. The same holds when the brand is the partner, and for searches: `search drug Truvada --source who-pq` found nothing, and now shows 24 records for emtricitabine and offers tenofovir disoproxil fumarate.
+- **More brands lead to their drug.** `get drug Coumadin interactions` and `get drug Synthroid interactions` found nothing. They now answer for warfarin and levothyroxine, and the reply says how the name was read.
+- **A drug is found under its other name, and its other forms are named.** `get drug Ecotrin interactions` and `get drug "olmesartan medoxomil" interactions` found nothing, because DDInter lists acetylsalicylic acid and olmesartan. Both now answer, and the reply says how the name was read. When another form of a drug has a stronger interaction, the reply says so: `get drug lidocaine interactions --partner Exparel` said there was none. It is now `partial` and names liposomal bupivacaine, which DDInter lists as Major.
+- **A brand says when BioMCP couldn't check its ingredients.** If FDA's product list can't be read, an answer for a brand is `partial` and says so. A plain substance name, such as `imatinib mesylate`, isn't affected.
+- **A biologic is found without FDA's four-letter ending.** `search drug teclistamab --source purple-book` answered 0, because FDA lists it as teclistamab-cqyv. 169 such names found nothing. Products that combine the drug with another, such as Keytruda Qlex, are named in a notice.
+- **Companion tests are found by the names people use.** At `--source fda-cdx`, `--name "trastuzumab deruxtecan"` and `--biomarker` with `MSI-H`, `BRCA` or `CLDN18.2` found no test. When a marker is searched in FDA's spelling, the reply says so.
+- **Every row of a Drugs@FDA search links to FDA's page for that application.**
+
+### Variants
+
+- **An insertion or deletion asked by its rs number gets its ClinVar record.** `get variant rs113993960 clinvar` (CFTR F508del) and `rs80357906` (BRCA1) came back without one.
+- **A ClinVar record belongs to the change you asked about.** For rs334, rs429358 and other rs numbers, 1.0.3 showed a record of another change, or of several changes together. BioMCP now compares the change itself with ClinVar's description. If ClinVar can't be reached, the reply says that it could not check.
+
+### Trials, articles and safety reports
+
+- **Naming the gene twice no longer hides trials.** `search trial --gene BRAF --variant "BRAF V600E"` finds 511 trials, the same as with `V600E`. It found 317.
+- **A safety search says how far FDA's data reach.** A period after the newest report was answered with 0 and `complete`. The reply is now `partial`, gives the date of the newest report, and leaves out months that aren't there yet. If none of the months are, `received_counts` is left out.
+- When a drug's names match more articles than BioMCP read, the reply says so. A source you switched off is no longer said to have been searched. A DailyMed version in a label's history links to that version. When PubTator reports that it couldn't retrieve a paper, the reply says that the annotations couldn't be read and offers to ask again. It used to say that PubTator's index lacks the paper.
+- A trial search written in the registry's own syntax, such as `AREA[InterventionSearch](KRAS OR BRAF) AND AREA[Phase]PHASE3`, no longer claims that a drug name was looked up.
+
+### Proteins
+
+- **Protein domains answer when InterPro is slow or busy.** BioMCP asks once more if InterPro wants a short wait. Otherwise it answers within seconds with its saved copy and that copy's date, or says that InterPro refused the request or couldn't be reached.
+
+### Agents that connect over MCP
+
+- **A call that can mean only one thing is answered.** `{"search":{"condition":"melanoma"}}` was refused because `action` was missing. A trial search also takes `drug`, several statuses, and a `city` or US `state`. The reply says in `read_as` how the call was read. A call that could mean two things is still refused, with both calls ready to send.
 
 ## 1.0.3 (2026-12-26)
 

@@ -1,6 +1,30 @@
-# BioMCP 1.0
+# BioMCP 1.1
 
-BioMCP 1.0 retrieves source records for cancer care and human health research through the CLI and MCP. Upgrade existing `biomcp-cli` installations with their package manager.
+BioMCP retrieves source records for cancer care and human health research through the CLI and MCP. Upgrade existing `biomcp-cli` installations with their package manager.
+
+## What you can do in 1.1
+
+- `biomcp search drug --target KRAS` lists the drugs that the NCI Thesaurus ties to a gene, protein or mutation.
+- `biomcp search drug RMC-9805 --source ncit` finds a new drug by its code name.
+- `biomcp search trial --intervention KRAS --drugs` lists each drug name in the trials of a target once.
+- `biomcp search trial --drug-stages sotorasib adagrasib divarasib` says how far each of up to 20 drugs is in trials, with the trial that shows it.
+- `biomcp search drug --source drugsfda --approved-from 2026 --approved-to 2026 --novel-drugs` lists the new drugs that FDA approved in a year.
+- `biomcp search drug sacubitril/valsartan --source drugsfda` finds products of two or more drugs, in any order of the names.
+
+Lists of drugs take `--limit`, and `--next-page` goes on from there.
+
+## What answers differently in 1.1
+
+- `search trial --gene` no longer counts trials that match only by the place of a site. Phase 3 trials for KRAS went from 1,023 to 95.
+- `search trial` with OR in its text and `--variant` keeps to the variant in the whole text.
+- A search of FDA's safety signals or withdrawn approvals no longer returns a drug whose longer name contains yours, such as esketamine for ketamine.
+- `get trial` and `get drug` with several IDs are `partial`, not `complete`, while some IDs are left for the next call. One reply can hold fewer trials than in 1.0.4.
+- On hosted servers, a withheld abstract makes the reply `partial` and comes with its reason.
+- `search drug --target` answers. 1.0 refused it with exit code 2.
+
+1.1 removes no command, option or JSON field. The [change notes](../CHANGELOG.md) describe each change, with what to check in a program, and hold every release since 1.0.0. The rest of this page covers 1.0 and moving from 0.9.
+
+## Links and installation in 1.0
 
 Drugs@FDA search rows and approvals now link to FDA’s application overview in `identity.url`. The application card carries the same link in `header.url`. Include `identity.url` in `--fields` or the MCP `fields` list to select the link in a search.
 
@@ -9,8 +33,6 @@ From 1.0.1, when the install folder is not on your `PATH`, the Mac and Linux ins
 From 1.0.1, the PyPI page for `biomcp-cli` says what BioMCP does and how to install it, and the MCP registry entry also lists the hosted server, https://biomcp.org/mcp.
 
 ## Corrections to source replies
-
-- `biomcp search drug --target KRAS` lists every drug that the NCI Thesaurus ties to a target, with its code names, its target field and a link to each record. A gene gives the same list under each of its names, such as TROP2 and TACSTD2. `biomcp search drug RMC-9805 --source ncit` finds one drug by any of its names.
 
 - For two-drug brands such as Entresto and Symbicort, an interaction check that covers only one drug says `partial`, names both drugs and gives a command to check the other, even when you specify a partner. If BioMCP cannot read the current FDA listing for a brand, it keeps the interactions it found and warns that other ingredients may be missing.
 
@@ -58,7 +80,7 @@ The [upgrade table](../docs/upgrade.md#commands) maps 0.9 commands, options and 
 - Use `get ENTITY` with repeated IDs instead of batch wrappers. Use trailing section words instead of batch `--sections`.
 - Use `sync SOURCE` for stored bundles and `store clean` for expired replies and collections. `cache clean --dry-run`, `--max-age` and `--max-size` have no maintenance-policy replacement.
 - Use returned `--next-page` and `--pool` commands for continuation. Keep the returned argument arrays and policy settings together. Trial `--offset` can read a page directly from ClinicalTrials.gov. Follow the returned `--next-page` for consistent paging and to go beyond the registry’s offset limit. Hidden sessions do not identify the new collections.
-- Use explicit entity search and get commands. Discover, chart generation, local study analysis, self-update and automatic text-based classification or identity merging retire. Patient reading moves to 1.1.
+- Use explicit entity search and get commands. Discover, chart generation, local study analysis, self-update and automatic text-based classification or identity merging retire. Patient reading has no replacement yet.
 - Trial discovery's `--variant` and `--criteria` search other spellings of a protein change, or only the typed text with `--exact-term`; mutation and biomarker aliases and semantic therapy-line filters retire. Discovery never determines eligibility.
 - Article downloads use exact file selections and `--save PATH`. Text readers, PDFs and supplements have separate commands. HTTP MCP refuses file saves. Plain `serve --http` refuses `article pdf` and `trial document --save` before asking a source. Trial documents can be read in parts or searched for a phrase with its PDF page.
 - Variant normalization uses `--source`, `--hgvs` and explicit builds. Variant source assertions, population and recurrence use their named commands. No source score becomes a clinical classification.
@@ -89,7 +111,7 @@ Purple Book keeps its publisher date cells in the existing text fields. FDA with
 
 CLI and MCP error replies use `biomcp.error/5`. Update validators that pin the earlier schema ID. The schema lists the error messages that BioMCP can emit.
 
-From 1.0.1, the error line on a terminal and the `--format md` error view say what to type: they fill in the option and its accepted values instead of naming the reply's fields. Messages for most options and commands that 1.0 removed say so, and `search drug --target` and `gene drugs` offer the `get protein ID chembl` call in `next`. When every source a command needs is turned off, the line names them and how to turn them back on. `biomcp saved` lists its commands. The new wording changes no error code, exit code or JSON field, and the schema still accepts every earlier message.
+From 1.0.1, the error line on a terminal and the `--format md` error view say what to type: they fill in the option and its accepted values instead of naming the reply's fields. Messages for most options and commands that 1.0 removed say so, and `gene drugs` offers the `get protein ID chembl` call in `next`. `search drug --target` did the same until 1.1, where it answers. When every source a command needs is turned off, the line names them and how to turn them back on. `biomcp saved` lists its commands. The new wording changes no error code, exit code or JSON field, and the schema still accepts every earlier message.
 
 ## Drug indications, UniProt features and GTR relations
 
@@ -315,7 +337,7 @@ Drugs and regulators:
 - Filtering openFDA label searches with `--application-type` no longer hides matching labels whose openFDA record states no application numbers: they follow the confirmed rows marked `application_type_status: "not-stated"` with names from their own product data when marked (including `® NDC` / `™ NDC` display panels) and no inferred application numbers, counted separately in `application_type_matched` and `application_type_not_stated`.
 - Protein domains and complexes, alone or as card sections, add `total`, the rows in the whole selected set, like every other section. `native_total` keeps its meaning: InterPro's count before `--type` selection, or Complex Portal's text-search count before exact participant admission. Report `total`.
 - `get protein ID interactions` lists STRING's interaction partners at medium confidence (combined score 0.4 or above), strongest first, each with its combined score and the evidence channels that scored above zero, such as experiments, databases and text mining. `total` counts every partner STRING lists; the card shows the first `--section-limit` rows.
-- `get protein ID... chembl` states its `Homo sapiens` `SINGLE PROTEIN` target filter and lists ChEMBL's curated drug mechanisms (total count, then drug name, ChEMBL molecule ID, target ID, action type, mechanism wording and highest phase where ChEMBL states it), paged with `--section-limit` and `--section-offset`; a target with no curated mechanism reports zero distinct from a failed read, and `search drug --target` names this route in its refusal.
+- `get protein ID... chembl` states its `Homo sapiens` `SINGLE PROTEIN` target filter and lists ChEMBL's curated drug mechanisms (total count, then drug name, ChEMBL molecule ID, target ID, action type, mechanism wording and highest phase where ChEMBL states it), paged with `--section-limit` and `--section-offset`; a target with no curated mechanism reports zero distinct from a failed read, and `search drug --target` offers this route in `next`.
 - Study sections (profiles, sample lists, files, samples, mutations), pathway gene and event sections, cell-line names, xrefs, variants and ChEMBL sections, and the protein function section add a top-level `total`, the rows in the whole set, equal to the nested `page.total` or `items.total`, which stay. Read `total`.
 - Variant card sections for assertions (including the `variant assertions` reply), CIViC, hotspots, OncoKB and GWAS add a top-level `total`, the rows in the whole section, equal to the nested `page.total`, which stays. Read `total`.
 - `get drug NAME label-history` without `--find` lists Drugs@FDA label documents and DailyMed SPL versions newest first (date, supplement or version, stated FDA change, and document ID) without opening label PDFs, and offers a worked search inside a section; `--label-section` alone lists versions and notes that `--find` searches the wording; `--find` alone searches every supported section within the per-call PDF limit, while calls giving both options keep their existing replies.

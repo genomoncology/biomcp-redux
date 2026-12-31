@@ -29,6 +29,7 @@ else:
     from notices import payloads
 
 
+PUBLIC_REPOSITORY = "https://github.com/genomoncology/biomcp.git"
 PLATFORMS = [
     {"os": "ubuntu-24.04", "platform": "manylinux_2_28_x86_64", "arch": "amd64", "image": manifest()["images"]["manylinux-x86_64"], "installed_scope": "full"},
     {"os": "ubuntu-24.04-arm", "platform": "manylinux_2_28_aarch64", "arch": "arm64", "image": manifest()["images"]["manylinux-aarch64"], "installed_scope": "full"},
@@ -57,6 +58,18 @@ def release_date(root, version):
     return dated[1]
 
 
+def noted_releases(root):
+    """Every release since 1.0.0 has a dated section in the changelog. The public version tags are the list."""
+    tags = subprocess.check_output(["git", "ls-remote", "--tags", "--refs", PUBLIC_REPOSITORY, "v*"], text=True)
+    released = re.findall(r"(?m)\trefs/tags/v([1-9]\d*\.\d+\.\d+)$", tags)
+    if not released:
+        raise ValueError(f"no release tags read from {PUBLIC_REPOSITORY}")
+    sections = re.findall(r"(?m)^## (\S+) \(\d{4}-\d{2}-\d{2}\)$", (root / "CHANGELOG.md").read_text())
+    missing = [version for version in released if version not in sections]
+    if missing:
+        raise ValueError("CHANGELOG.md has no dated section for " + ", ".join(missing))
+
+
 def identity(args):
     metadata = json.loads(subprocess.check_output(["cargo", "metadata", "--locked", "--no-deps", "--format-version", "1"], text=True))
     version = next(package["version"] for package in metadata["packages"] if package["name"] == "biomcp")
@@ -66,6 +79,7 @@ def identity(args):
         raise ValueError("release tag must match the committed Cargo version")
     if args.event == "push":
         release_date(Path("."), version)
+    noted_releases(Path("."))
     print("version=" + version)
     print("matrix=" + json.dumps({"include": PLATFORMS}, separators=(",", ":")))
 
