@@ -635,3 +635,416 @@ fn walk(command: &clap::Command, path: &mut Vec<String>, paths: &mut BTreeSet<Ve
         path.pop();
     }
 }
+
+/// Every option of every command round-trips from the next-call writer back through the
+/// command-line reader as the same request (1725).
+#[test]
+fn every_spelled_option_reads_back_as_the_same_request() -> Result<(), String> {
+    let parser = super::root().map_err(|_| "command grammar unavailable")?;
+    let bases = harvested_requests(&parser)?;
+    let mut failures = Vec::new();
+    let mut checked = 0usize;
+    for (verb, entity, schema_id) in super::command_paths() {
+        let schema: serde_json::Value = serde_json::from_str(
+            crate::schema::find(schema_id).ok_or_else(|| format!("missing schema {schema_id}"))?,
+        )
+        .map_err(|error| error.to_string())?;
+        let via = biomcp_types::COMMANDS
+            .iter()
+            .find(|command| (command.verb, command.entity) == (verb, entity))
+            .ok_or_else(|| format!("missing command spec {verb} {entity}"))?
+            .via;
+        let command_bases = bases.get(&(verb, entity)).map(Vec::as_slice).unwrap_or(&[]);
+        check_command_options(
+            &parser,
+            via,
+            (verb, entity),
+            &schema,
+            command_bases,
+            &mut checked,
+            &mut failures,
+        );
+    }
+    assert!(
+        checked > 400,
+        "only {checked} command options checked for writer/reader round-trip"
+    );
+    if failures.is_empty() {
+        Ok(())
+    } else {
+        Err(format!(
+            "{} option round-trip failures (of {checked}):\n{}",
+            failures.len(),
+            failures.join("\n")
+        ))
+    }
+}
+
+fn check_command_options(
+    parser: &Command,
+    via: biomcp_types::Rewrite,
+    path: (&str, &str),
+    schema: &serde_json::Value,
+    command_bases: &[biomcp_types::Request],
+    checked: &mut usize,
+    failures: &mut Vec<String>,
+) {
+    let (verb, entity) = path;
+    let Some(properties) = schema
+        .get("properties")
+        .and_then(serde_json::Value::as_object)
+    else {
+        return;
+    };
+    for (name, property) in properties {
+        if let Some(flags) = property
+            .get("x-cli-flags")
+            .and_then(serde_json::Value::as_object)
+        {
+            for (flag, target) in flags {
+                *checked += 1;
+                let label = format!("{verb} {entity} --{flag} ({name}={target})");
+                if property.get("default") != Some(target) {
+                    let mut spelled = Vec::new();
+                    crate::spell::fields(
+                        schema,
+                        &serde_json::json!({ name: target }),
+                        &mut spelled,
+                    );
+                    if spelled != [format!("--{flag}")] {
+                        failures.push(format!(
+                            "{label}: writer spelled {spelled:?} instead of [\"--{flag}\"]"
+                        ));
+                    }
+                }
+                match build_option_request(via, path, schema, command_bases, name, target) {
+                    Some(request) => {
+                        if let Err(error) = round_trip(parser, &request) {
+                            failures.push(format!("{label}: {error}"));
+                        }
+                    }
+                    None => failures.push(format!("{label}: no valid request built")),
+                }
+            }
+            continue;
+        }
+        *checked += 1;
+        let samples = option_samples(schema, property);
+        let request = samples
+            .iter()
+            .filter_map(|sample| {
+                build_option_request(via, path, schema, command_bases, name, sample)
+            })
+            .find(|request| carries_non_default(request, name, property))
+            .or_else(|| {
+                command_bases
+                    .iter()
+                    .find(|base| carries_non_default(base, name, property))
+                    .cloned()
+            })
+            .or_else(|| {
+                samples.iter().find_map(|sample| {
+                    build_option_request(via, path, schema, command_bases, name, sample)
+                })
+            });
+        match request {
+            Some(request) => {
+                if let Err(error) = round_trip(parser, &request) {
+                    failures.push(format!("{verb} {entity} {name}: {error}"));
+                }
+            }
+            None => failures.push(format!("{verb} {entity} {name}: no valid request built")),
+        }
+    }
+}
+
+fn round_trip(parser: &Command, request: &biomcp_types::Request) -> Result<(), String> {
+    let action = biomcp_query::Action::Run {
+        request: request.clone(),
+        fresh: false,
+    };
+    let words = crate::spell::action_args(&action).map_err(|error| error.to_string())?;
+    let args: Vec<std::ffi::OsString> = words.iter().map(std::ffi::OsString::from).collect();
+    let parsed = super::parse(parser, &args)
+        .map_err(|error| format!("reader refused {words:?}: {:?}", error.usage))?;
+    let Some(biomcp_query::Action::Run {
+        request: read_back, ..
+    }) = parsed.action
+    else {
+        return Err(format!("wrote {words:?}, read back {:?}", parsed.action));
+    };
+    let expected = super::rewrite::query_value(request).map_err(|error| error.to_string())?;
+    let actual = super::rewrite::query_value(&read_back).map_err(|error| error.to_string())?;
+    if std::mem::discriminant(&read_back) != std::mem::discriminant(request) || actual != expected {
+        return Err(format!(
+            "wrote {words:?}, read back {actual} instead of {expected}"
+        ));
+    }
+    Ok(())
+}
+
+type CommandRequests =
+    std::collections::BTreeMap<(&'static str, &'static str), Vec<biomcp_types::Request>>;
+
+fn harvested_requests(parser: &crate::grammar::Root) -> Result<CommandRequests, String> {
+    let mut files = Vec::new();
+    collect_yaml(&root().join("tests/cases"), &mut files).map_err(|error| error.to_string())?;
+    files.sort();
+    let mut commands = Vec::new();
+    for help in crate::help::commands(parser).map_err(|error| error.to_string())? {
+        commands.extend(help.examples);
+    }
+    for file in files {
+        let text = fs::read_to_string(&file).map_err(|error| error.to_string())?;
+        let Ok(case) = serde_saphyr::from_str::<serde_json::Value>(&text) else {
+            continue;
+        };
+        for step in case
+            .get("steps")
+            .and_then(serde_json::Value::as_array)
+            .into_iter()
+            .flatten()
+        {
+            for key in ["run", "mcp"] {
+                if let Some(words) = step.get(key).and_then(serde_json::Value::as_array) {
+                    let words: Vec<String> = words
+                        .iter()
+                        .filter_map(|word| word.as_str().map(str::to_owned))
+                        .collect();
+                    if !words.is_empty() {
+                        commands.push(words);
+                    }
+                }
+            }
+        }
+    }
+    let mut grouped: CommandRequests = std::collections::BTreeMap::new();
+    let mut shapes = BTreeSet::new();
+    for words in commands {
+        let shape = command_shape(&words);
+        if shapes.contains(&shape) {
+            continue;
+        }
+        let args: Vec<std::ffi::OsString> = words.iter().map(std::ffi::OsString::from).collect();
+        if let Ok(parsed) = super::parse(parser, &args)
+            && let Some(biomcp_query::Action::Run { request, .. }) = parsed.action
+        {
+            shapes.insert(shape);
+            let entry = grouped.entry(request.path()).or_default();
+            if !entry.contains(&request) {
+                entry.push(request);
+            }
+        }
+    }
+    for requests in grouped.values_mut() {
+        requests.sort_by_key(|request| {
+            super::rewrite::query_value(request)
+                .ok()
+                .and_then(|value| value.as_object().map(serde_json::Map::len))
+                .unwrap_or(usize::MAX)
+        });
+    }
+    Ok(grouped)
+}
+
+fn command_shape(words: &[String]) -> (String, String, Vec<String>) {
+    let verb = words.first().cloned().unwrap_or_default();
+    let entity = words.get(1).cloned().unwrap_or_default();
+    let mut flags: Vec<String> = words
+        .iter()
+        .skip(2)
+        .take_while(|word| word.as_str() != "--")
+        .filter(|word| word.starts_with('-'))
+        .map(|word| word.split('=').next().unwrap_or(word).to_owned())
+        .collect();
+    flags.sort();
+    flags.dedup();
+    (verb, entity, flags)
+}
+
+fn collect_yaml(folder: &std::path::Path, files: &mut Vec<PathBuf>) -> std::io::Result<()> {
+    for entry in fs::read_dir(folder)? {
+        let path = entry?.path();
+        if path.is_dir() {
+            collect_yaml(&path, files)?;
+        } else if path
+            .extension()
+            .is_some_and(|ext| ext == "yaml" || ext == "yml")
+        {
+            files.push(path);
+        }
+    }
+    Ok(())
+}
+
+fn carries_non_default(
+    request: &biomcp_types::Request,
+    name: &str,
+    property: &serde_json::Value,
+) -> bool {
+    let Ok(value) = super::rewrite::query_value(request) else {
+        return false;
+    };
+    match value.get(name) {
+        None | Some(serde_json::Value::Null) => false,
+        Some(serde_json::Value::Bool(false)) => {
+            property.get("default") == Some(&serde_json::json!(true))
+        }
+        Some(serde_json::Value::Array(items)) if items.is_empty() => false,
+        Some(val) => property.get("default") != Some(val),
+    }
+}
+
+fn option_samples(
+    schema: &serde_json::Value,
+    property: &serde_json::Value,
+) -> Vec<serde_json::Value> {
+    use serde_json::{Value, json};
+    let resolved = super::validation::resolve(schema, property);
+    let array = super::property_type(property) == Some("array");
+    let default = property.get("default");
+    let mut scalars: Vec<Value> =
+        if let Some(choices) = resolved.get("enum").and_then(Value::as_array) {
+            choices.clone()
+        } else {
+            match super::property_type(resolved) {
+                Some("boolean") => vec![json!(true), json!(false)],
+                Some("integer") => {
+                    let min = resolved.get("minimum").and_then(Value::as_u64).unwrap_or(0);
+                    let max = resolved
+                        .get("maximum")
+                        .and_then(Value::as_u64)
+                        .unwrap_or(u64::MAX);
+                    let def = default.and_then(Value::as_u64).unwrap_or(0);
+                    let mut nums = Vec::new();
+                    for n in [
+                        min.max(1),
+                        def.saturating_add(1),
+                        min.saturating_add(1),
+                        2,
+                        1,
+                        min,
+                    ] {
+                        if (min..=max).contains(&n) && !nums.contains(&n) {
+                            nums.push(n);
+                        }
+                    }
+                    nums.into_iter().map(Value::from).collect()
+                }
+                Some("number") => vec![json!(0.5), json!(1.0)],
+                Some("string") => [
+                    "x",
+                    "2024-01-01",
+                    "PA1",
+                    "1",
+                    "BRCA1",
+                    "NDA000001",
+                    "P000001",
+                ]
+                .into_iter()
+                .map(Value::from)
+                .collect(),
+                _ => Vec::new(),
+            }
+        };
+    if array {
+        scalars = scalars.into_iter().map(|v| Value::Array(vec![v])).collect();
+    }
+    scalars.sort_by_key(|v| usize::from(default == Some(v)));
+    scalars
+}
+
+fn build_option_request(
+    via: biomcp_types::Rewrite,
+    path: (&str, &str),
+    schema: &serde_json::Value,
+    bases: &[biomcp_types::Request],
+    name: &str,
+    target: &serde_json::Value,
+) -> Option<biomcp_types::Request> {
+    for base in bases {
+        let Ok(mut candidate) = super::rewrite::query_value(base) else {
+            continue;
+        };
+        if let Some(fields) = candidate.as_object_mut() {
+            fields.insert(name.to_owned(), target.clone());
+        }
+        if let Some(request) = try_with_repair(via, path, schema, candidate, name) {
+            return Some(request);
+        }
+    }
+    let required: Vec<&str> = schema
+        .get("required")
+        .and_then(serde_json::Value::as_array)
+        .into_iter()
+        .flatten()
+        .filter_map(serde_json::Value::as_str)
+        .collect();
+    for base in bases {
+        let Ok(base_value) = super::rewrite::query_value(base) else {
+            continue;
+        };
+        let mut fields = serde_json::Map::new();
+        for req in &required {
+            if let Some(val) = base_value.get(*req) {
+                fields.insert((*req).to_owned(), val.clone());
+            }
+        }
+        fields.insert(name.to_owned(), target.clone());
+        if let Some(request) =
+            try_with_repair(via, path, schema, serde_json::Value::Object(fields), name)
+        {
+            return Some(request);
+        }
+    }
+    None
+}
+
+fn try_with_repair(
+    via: biomcp_types::Rewrite,
+    path: (&str, &str),
+    schema: &serde_json::Value,
+    candidate: serde_json::Value,
+    name: &str,
+) -> Option<biomcp_types::Request> {
+    let cause = match super::rewrite::request(via, path.0, path.1, candidate.clone()) {
+        Ok(request) => return Some(request),
+        Err(cause) => cause,
+    };
+    let others: Vec<&str> = cause
+        .arguments()
+        .iter()
+        .map(AsRef::as_ref)
+        .filter(|arg| *arg != name)
+        .collect();
+    if others.is_empty() {
+        return None;
+    }
+    let mut trimmed = candidate.clone();
+    if let Some(fields) = trimmed.as_object_mut() {
+        for other in &others {
+            fields.remove(*other);
+        }
+    }
+    if let Ok(request) = super::rewrite::request(via, path.0, path.1, trimmed.clone()) {
+        return Some(request);
+    }
+    let properties = schema
+        .get("properties")
+        .and_then(serde_json::Value::as_object)?;
+    for other in &others {
+        let Some(prop) = properties.get(*other) else {
+            continue;
+        };
+        for sample in option_samples(schema, prop) {
+            let mut filled = trimmed.clone();
+            if let Some(fields) = filled.as_object_mut() {
+                fields.insert((*other).to_owned(), sample);
+            }
+            if let Ok(request) = super::rewrite::request(via, path.0, path.1, filled) {
+                return Some(request);
+            }
+        }
+    }
+    None
+}

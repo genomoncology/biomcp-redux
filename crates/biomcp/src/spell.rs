@@ -108,7 +108,7 @@ pub(crate) fn command_entity(request: &Request) -> &'static str {
     request.path().1
 }
 
-fn fields(schema: &Value, query: &Value, args: &mut Vec<String>) -> Vec<String> {
+pub(crate) fn fields(schema: &Value, query: &Value, args: &mut Vec<String>) -> Vec<String> {
     let mut positional = Vec::new();
     let mut trailing = Vec::new();
     if let Some(properties) = schema.get("properties").and_then(Value::as_object) {
@@ -126,6 +126,12 @@ fn fields(schema: &Value, query: &Value, args: &mut Vec<String>) -> Vec<String> 
             else {
                 continue;
             };
+            if let Some(flags) = property.get("x-cli-flags").and_then(Value::as_object) {
+                if let Some((flag, _)) = flags.iter().find(|(_, selected)| *selected == value) {
+                    args.push(format!("--{flag}"));
+                }
+                continue;
+            }
             if value.is_boolean() {
                 if value == &Value::Bool(true) {
                     args.push(format!("--{}", name.replace('_', "-")));

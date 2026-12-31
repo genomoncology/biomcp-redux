@@ -1,0 +1,128 @@
+feature: article-filters
+live_check: public
+story: Next page and citation-sort steps after --exclude-retracted run as they stand in CLI and MCP.
+replay: article/filters/exclude-retracted
+config:
+  mcp_tool_mode: typed
+steps:
+  - run:
+      - search
+      - article
+      - KRAS G12D pancreatic
+      - --exclude-retracted
+      - --limit
+      - "3"
+    expect:
+      /status: complete
+      /sources/0/term: "KRAS G12D pancreatic NOT retracted publication[pt]"
+      /page/total: 1272
+      /page/returned: 3
+      /query/retracted: exclude
+      /result/items/*/pmid:
+        equals:
+          - "38686056"
+          - "38975874"
+          - "37625401"
+      /next/0/kind: page
+      /next/0/args:
+        includes: "--exclude-retracted"
+        excludes: "--retracted"
+      /next/2/kind: sort
+      /next/2/args:
+        equals:
+          - search
+          - article
+          - KRAS G12D pancreatic
+          - --limit
+          - "3"
+          - --exclude-retracted
+          - --sort
+          - citations
+  - follow: page
+    expect:
+      /status: complete
+      /page/total: 1272
+      /page/offset: 3
+      /page/returned: 3
+      /query/retracted: exclude
+      /result/items/*/pmid:
+        equals:
+          - "38955401"
+          - "36216931"
+          - "41423807"
+      /next/0/kind: page
+      /next/0/args:
+        includes: "--exclude-retracted"
+        excludes: "--retracted"
+  - follow: sort
+    expect:
+      /status: complete
+      /page/total: 1272
+      /page/returned: 3
+      /query/sort: citations
+      /query/retracted: exclude
+      /result/items/*/pmid:
+        equals:
+          - "15894267"
+          - "28607485"
+          - "14706336"
+      /next/0/kind: page
+      /next/0/args:
+        includes: "--exclude-retracted"
+        excludes: "--retracted"
+  - mcp_call:
+      name: article
+      arguments:
+        action: search
+        search:
+          query: KRAS G12D pancreatic
+          exclude-retracted: true
+          limit: 3
+    expect:
+      /status: complete
+      /page/total: 1272
+      /page/returned: 3
+      /query/retracted: exclude
+      /result/items/*/pmid:
+        equals:
+          - "38686056"
+          - "38975874"
+          - "37625401"
+      /next/*/kind:
+        includes_all_of:
+          - page
+          - sort
+      /next/0/kind: page
+      /next/0/arguments/search/exclude-retracted: true
+      /next/2/kind: sort
+      /next/2/arguments/search/exclude-retracted: true
+  - follow: page
+    expect:
+      /status: complete
+      /page/total: 1272
+      /page/offset: 3
+      /page/returned: 3
+      /query/retracted: exclude
+      /result/items/*/pmid:
+        equals:
+          - "38955401"
+          - "36216931"
+          - "41423807"
+      /next/*/kind:
+        includes_all_of:
+          - page
+          - sort
+  - follow: sort
+    expect:
+      /status: complete
+      /page/total: 1272
+      /page/returned: 3
+      /query/sort: citations
+      /query/retracted: exclude
+      /result/items/*/pmid:
+        equals:
+          - "15894267"
+          - "28607485"
+          - "14706336"
+      /next/0/kind: page
+      /next/0/arguments/search/exclude-retracted: true
