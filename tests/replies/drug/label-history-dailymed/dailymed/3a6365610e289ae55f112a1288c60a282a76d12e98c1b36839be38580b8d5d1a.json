@@ -1,0 +1,18 @@
+{
+  "method": "GET",
+  "source": "dailymed",
+  "url": "https://dailymed.nlm.nih.gov/dailymed/getFile.cfm?setid=9b70606e-b99c-4272-a0f1-b5523cce0c59&type=zip&version=15",
+  "exchanges": [
+    {
+      "fetched": 1798663322,
+      "status": 200,
+      "content_type": "application/zip",
+      "delay_ms": 114,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "sidecar",
+        "value": "3a6365610e289ae55f112a1288c60a282a76d12e98c1b36839be38580b8d5d1a-0.bin"
+      }
+    }
+  ]
+}

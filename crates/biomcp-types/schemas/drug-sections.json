@@ -5404,7 +5404,7 @@
       "type": "string"
     },
     "Reply_LabelVersion": {
-      "description": "One label version: the supplement whose approval it came with, and what reading it found.",
+      "description": "One label version: the supplement or SPL version it came from, and what reading it found.",
       "properties": {
         "approved": {
           "anyOf": [
@@ -5440,6 +5440,28 @@
           ],
           "description": "Web address of the approval letter archived for the supplement.",
           "format": "uri"
+        },
+        "published": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_PublisherDate"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Date DailyMed published this SPL version, when read from DailyMed history."
+        },
+        "revised": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_PublisherDate"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Revision date stated inside the label itself (SPL `effectiveTime`), when the label was read."
         },
         "state": {
           "$ref": "#/$defs/Reply_LabelVersionState",
@@ -5515,6 +5537,28 @@
         "private_use": {
           "description": "True when the section's text holds private-use characters, which stand for symbols,\ndigits or letters the PDF's fonts do not name; a searched text with them may be missed.",
           "type": "boolean"
+        },
+        "published": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_PublisherDate"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Date DailyMed published this SPL version, when read from DailyMed history."
+        },
+        "revised": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_PublisherDate"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Revision date stated inside the label itself (SPL `effectiveTime`), when the label was read."
         },
         "section": {
           "anyOf": [

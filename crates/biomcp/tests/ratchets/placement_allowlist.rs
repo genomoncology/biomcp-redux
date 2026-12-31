@@ -542,6 +542,10 @@ pub(super) const ALLOWED: &[(&str, &str)] = &[
         "Decide the unmeasured, other-drug and any-spelling branches of the private short drug name rule; each needs its own recorded drug record.",
     ),
     (
+        "crates/biomcp-query/src/drug/drugsfda/history_search_tests.rs",
+        "Check removed-text newest-back (DailyMed) and oldest-forward (Drugs@FDA) walk orders through the private HistorySearch trait without archived zip or PDF downloads.",
+    ),
+    (
         "crates/biomcp-query/src/drug/label_choice_tests.rs",
         "Keep authorized generics and one OTC monograph's labels apart in the private label rule, which no one recorded name reaches.",
     ),

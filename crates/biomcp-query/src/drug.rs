@@ -11,6 +11,7 @@ mod civic;
 mod combined;
 mod common_words;
 mod crl;
+mod dailymed_history;
 mod ddinter;
 mod drugsfda;
 mod dsc;
@@ -246,8 +247,18 @@ pub(crate) fn get(cx: &Ctx<'_>, query: &DrugGet) -> Outcome {
         get_parts(cx, &native)
             .pop()
             .unwrap_or_else(|| empty(biomcp_types::DrugCard::into_reply(query.clone(), None)))
+    } else if let Some(set_id) = dailymed_history::spl_set_id(query) {
+        dailymed_history::for_set(cx, query, &set_id)
     } else if query.is_name() {
-        aliases::get(cx, query)
+        let out = aliases::get(cx, query);
+        if query.source() == DrugSource::Drugsfda
+            && query.sections() == [biomcp_types::DrugSection::LabelHistory]
+            && out.status() == biomcp_types::Status::Absent
+        {
+            dailymed_history::after_drugsfda_miss(cx, query, out)
+        } else {
+            out
+        }
     } else {
         let parts = std::slice::from_ref(query);
         let native = vec![selected_get(cx, query, true)];
@@ -286,8 +297,38 @@ pub(crate) fn get_parts(cx: &Ctx<'_>, parts: &[DrugGet]) -> Vec<Outcome> {
         label_application::get_parts(cx, parts)
     } else if let Some(native) = spaced_application(parts) {
         return get_parts(cx, &native);
+    } else if parts
+        .first()
+        .and_then(dailymed_history::spl_set_id)
+        .is_some()
+    {
+        parts
+            .iter()
+            .map(|part| match dailymed_history::spl_set_id(part) {
+                Some(set_id) => dailymed_history::for_set(cx, part, &set_id),
+                None => aliases::get(cx, part),
+            })
+            .collect()
     } else if parts.first().is_some_and(DrugGet::is_name) {
-        aliases::get_parts(cx, parts)
+        let outcomes = aliases::get_parts(cx, parts);
+        if outcomes.len() == parts.len() {
+            outcomes
+                .into_iter()
+                .zip(parts)
+                .map(|(out, part)| {
+                    if part.source() == DrugSource::Drugsfda
+                        && part.sections() == [biomcp_types::DrugSection::LabelHistory]
+                        && out.status() == biomcp_types::Status::Absent
+                    {
+                        dailymed_history::after_drugsfda_miss(cx, part, out)
+                    } else {
+                        out
+                    }
+                })
+                .collect()
+        } else {
+            outcomes
+        }
     } else {
         let native = native_parts(cx, parts, true);
         aliases::chembl_richer(cx, parts, &native)

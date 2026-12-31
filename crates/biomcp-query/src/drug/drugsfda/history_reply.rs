@@ -69,7 +69,12 @@ pub(super) fn reply(
     if consistent {
         let page = match path {
             Path::Every(from) if search.windowed || from != 0 || body.not_opened != 0 => {
-                Some(page_scope(search, from))
+                Some(page_scope(
+                    search.versions.len(),
+                    search.windowed,
+                    from,
+                    search.opened.keys().next_back().copied(),
+                ))
             }
             _ => None,
         };
@@ -105,6 +110,8 @@ fn version(search: &Search<'_, '_>, at: usize, link: bool) -> Option<LabelVersio
             };
             record
         },
+        published: None,
+        revised: None,
         state,
         unread_sections: opened.unread_sections.clone().into(),
     })
@@ -120,29 +127,57 @@ fn matched(search: &Search<'_, '_>, at: usize) -> Result<Option<LabelVersionMatc
     };
     let mut version = version;
     version.record.letter = found.letter.clone();
-    Ok(Some(LabelVersionMatch {
+    build_match(
         version,
-        section: opened.matched_section,
-        heading: {
-            let mut record = biodata::DrugLabelPassage::default();
-            record.heading = opened.heading.as_deref().map(text).transpose()?;
-            record
-        },
-        sentences: opened
-            .sentences
-            .iter()
-            .map(|s| text(s))
-            .collect::<Result<_, _>>()?,
-        private_use: opened.private_use,
-    }))
+        opened.matched_section,
+        opened.heading.as_deref(),
+        &opened.sentences,
+        opened.private_use,
+        text,
+    )
+    .map(Some)
 }
 
-/// A version's submission and its date.
-fn named(v: &LabelVersion) -> String {
-    match v.approved.as_ref().and_then(biodata::PublisherDate::date) {
-        Some(date) => format!("{}, approved {date}", v.submission.as_str()),
-        None => v.submission.as_str().to_owned(),
+/// Construct one matched label version with its optional heading and matching sentences.
+pub(in crate::drug) fn build_match(
+    version: LabelVersion,
+    section: Option<LabelHistorySection>,
+    heading: Option<&str>,
+    sentences: &[String],
+    private_use: bool,
+    make_text: impl Fn(&str) -> Result<biodata::Text, RequestError>,
+) -> Result<LabelVersionMatch, RequestError> {
+    Ok(LabelVersionMatch {
+        version,
+        section,
+        heading: {
+            let mut record = biodata::DrugLabelPassage::default();
+            record.heading = heading.map(&make_text).transpose()?;
+            record
+        },
+        sentences: sentences
+            .iter()
+            .map(|s| make_text(s))
+            .collect::<Result<_, _>>()?,
+        private_use,
+    })
+}
+
+/// A version's submission and its date(s), shared by Drugs@FDA and DailyMed replies.
+pub(in crate::drug) fn named(v: &LabelVersion) -> String {
+    if let Some(date) = v.approved.as_ref().and_then(biodata::PublisherDate::date) {
+        return format!("{}, approved {date}", v.submission.as_str());
     }
+    if let Some(published) = v.published.as_ref().and_then(biodata::PublisherDate::date) {
+        let revised = v
+            .revised
+            .as_ref()
+            .and_then(biodata::PublisherDate::date)
+            .map(|d| format!(" (label dated {d})"))
+            .unwrap_or_default();
+        return format!("{}, published {published}{revised}", v.submission.as_str());
+    }
+    v.submission.as_str().to_owned()
 }
 
 fn join_sections(sections: &[LabelHistorySection]) -> String {
@@ -227,12 +262,24 @@ fn summarize_sections(
     }
 }
 
-fn scope_phrase(sections: &[LabelHistorySection]) -> String {
+pub(in crate::drug) fn scope_phrase(sections: &[LabelHistorySection]) -> String {
     if sections.len() == LabelHistorySection::ALL.len() {
         format!("any of the {} supported sections", sections.len())
     } else {
         join_sections(sections)
     }
+}
+
+/// Counts derived from `body.read` for a no-match answer: `(total, read, unread, usable)`.
+pub(in crate::drug) fn no_match_counts(body: &DrugLabelHistory) -> (usize, usize, usize, bool) {
+    let count = body.versions as usize;
+    let read = body.read.iter().filter(|v| v.state.read()).count();
+    let unread = count - read;
+    let usable = body
+        .read
+        .iter()
+        .any(|v| matches!(v.state, State::NoMatch | State::SectionAbsent));
+    (count, read, unread, usable)
 }
 
 fn partial_no_match(
@@ -277,13 +324,7 @@ fn partial_no_match(
 }
 
 fn no_match_answer(search: &Search<'_, '_>, body: &DrugLabelHistory) -> String {
-    let count = body.versions as usize;
-    let read = body.read.iter().filter(|v| v.state.read()).count();
-    let unread = count - read;
-    let usable = body
-        .read
-        .iter()
-        .any(|v| matches!(v.state, State::NoMatch | State::SectionAbsent));
+    let (count, read, unread, usable) = no_match_counts(body);
     let coverage_gap = search.coverage_gap;
     match body.section {
         Some(section) => {
@@ -368,6 +409,12 @@ fn answer(
     } else {
         format!("First found in the {section} section of {name}.")
     };
+    append_removed(&mut said, body, path);
+    said
+}
+
+/// Append a removal note when the latest confirmed readable label lacks text found earlier.
+pub(in crate::drug) fn append_removed(said: &mut String, body: &DrugLabelHistory, path: Path) {
     let latest = if matches!(path, Path::Every(_)) {
         "The latest label read on this page"
     } else {
@@ -388,7 +435,6 @@ fn answer(
             named(last_match)
         ));
     }
-    said
 }
 
 /// Every older label was read, but BioMCP could not tell where the section starts and ends in
@@ -461,22 +507,31 @@ fn unbounded(
     }
 }
 
-fn page_scope(search: &Search<'_, '_>, from: usize) -> String {
-    let count = search.versions.len();
-    let window = if search.windowed {
+pub(in crate::drug) fn page_scope(
+    count: usize,
+    windowed: bool,
+    from: usize,
+    last_opened: Option<usize>,
+) -> String {
+    let window = if windowed {
         " in the decision window"
     } else {
         ""
     };
     let first = from + 1;
-    match search.opened.keys().next_back() {
-        Some(&last) if last == from => format!("version {first} of {count}{window}"),
-        Some(&last) => format!("versions {first}–{} of {count}{window}", last + 1),
+    match last_opened {
+        Some(last) if last == from => format!("version {first} of {count}{window}"),
+        Some(last) => format!("versions {first}–{} of {count}{window}", last + 1),
         None => format!("no versions opened from version {first} of {count}{window}"),
     }
 }
 
-fn page_answer(search: &Search<'_, '_>, body: &DrugLabelHistory, scope: &str) -> String {
+/// Standard ordered-page answer shared by Drugs@FDA and DailyMed.
+pub(in crate::drug) fn standard_page_answer(
+    body: &DrugLabelHistory,
+    sections: &[LabelHistorySection],
+    scope: &str,
+) -> String {
     if let Some(first) = &body.first {
         let name = named(&first.version);
         let section = body
@@ -492,34 +547,12 @@ fn page_answer(search: &Search<'_, '_>, body: &DrugLabelHistory, scope: &str) ->
         .iter()
         .filter(|version| !version.state.read())
         .count();
-    if body.section.is_none() && unread > 0 {
-        let summary = summarize_sections(search, search.opened.keys().copied());
-        if summary.versions_partial > 0 {
-            let read_list = join_sections(if !summary.read_all.is_empty() {
-                &summary.read_all
-            } else {
-                &summary.read_any
-            });
-            let unread_list = join_sections(&summary.unread);
-            let mut said = format!(
-                "On this page ({scope}), no matching text was found in {read_list}. Could not read \
-                 {unread_list}."
-            );
-            if summary.versions_whole_unread > 0 {
-                said.push_str(&format!(
-                    " Unread versions: {}.",
-                    summary.versions_whole_unread
-                ));
-            }
-            return said;
-        }
-    }
     let area = body.section.map_or_else(
         || {
-            if search.sections.len() == LabelHistorySection::ALL.len() {
+            if sections.len() == LabelHistorySection::ALL.len() {
                 "any supported section".to_owned()
             } else {
-                join_sections(search.sections)
+                join_sections(sections)
             }
         },
         |s| s.to_string(),
@@ -531,6 +564,55 @@ fn page_answer(search: &Search<'_, '_>, body: &DrugLabelHistory, scope: &str) ->
             "On this page ({scope}), no matching {area} text was confirmed. Unread versions: {unread}."
         )
     }
+}
+
+fn page_answer(search: &Search<'_, '_>, body: &DrugLabelHistory, scope: &str) -> String {
+    if body.first.is_none() && body.section.is_none() {
+        let unread = body
+            .read
+            .iter()
+            .filter(|version| !version.state.read())
+            .count();
+        if unread > 0 {
+            let summary = summarize_sections(search, search.opened.keys().copied());
+            if summary.versions_partial > 0 {
+                let read_list = join_sections(if !summary.read_all.is_empty() {
+                    &summary.read_all
+                } else {
+                    &summary.read_any
+                });
+                let unread_list = join_sections(&summary.unread);
+                let mut said = format!(
+                    "On this page ({scope}), no matching text was found in {read_list}. Could not read \
+                     {unread_list}."
+                );
+                if summary.versions_whole_unread > 0 {
+                    said.push_str(&format!(
+                        " Unread versions: {}.",
+                        summary.versions_whole_unread
+                    ));
+                }
+                return said;
+            }
+        }
+    }
+    standard_page_answer(body, search.sections, scope)
+}
+
+/// Format a label-history method sentence with its opened count, limit and halving assumption.
+pub(in crate::drug) fn method_line(
+    strategy: &str,
+    read: usize,
+    count: usize,
+    limit: usize,
+    path: Path,
+) -> String {
+    let assumption = if matches!(path, Path::Halved(_) | Path::Returned) {
+        " Halving assumes text stays once added."
+    } else {
+        ""
+    };
+    format!("{strategy} {read}/{count} opened (limit {limit}).{assumption}")
 }
 
 fn method(path: Path, search: &Search<'_, '_>) -> String {
@@ -547,14 +629,16 @@ fn method(path: Path, search: &Search<'_, '_>) -> String {
             "Read from both ends, sampled between them and halved toward a match.".to_owned()
         }
         Path::Removed => "Read from both ends, then in order.".to_owned(),
-        Path::Every(from) => format!("Read in order: {}.", page_scope(search, from)),
+        Path::Every(from) => format!(
+            "Read in order: {}.",
+            page_scope(
+                count,
+                search.windowed,
+                from,
+                search.opened.keys().next_back().copied(),
+            )
+        ),
         Path::Unreadable => "Looked for readable labels.".to_owned(),
     };
-    let assumption = if matches!(path, Path::Halved(_) | Path::Returned) {
-        " Halving assumes text stays once added."
-    } else {
-        ""
-    };
-    let limit = search.limit;
-    format!("{strategy} {read}/{count} opened (limit {limit}).{assumption}")
+    method_line(&strategy, read, count, search.limit, path)
 }

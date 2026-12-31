@@ -49,4 +49,52 @@ impl Record {
         raw.check()?;
         Ok(Self(raw))
     }
+
+    /// Revision date stated inside the label itself (SPL `effectiveTime`), when present.
+    pub fn effective_time(&self) -> Option<&PublisherDate> {
+        self.0.effective_time.as_ref()
+    }
+
+    /// Native text parts for one openFDA label heading, when present.
+    pub fn section_parts(&self, heading: &str) -> Option<&[String]> {
+        self.0.parts(heading)
+    }
+
+    /// Whether this SPL record carries at least one prescribing-information section.
+    pub fn has_prescribing_sections(&self) -> bool {
+        const CLINICAL: [&str; 15] = [
+            "boxed_warning",
+            "indications_and_usage",
+            "dosage_and_administration",
+            "dosage_forms_and_strengths",
+            "contraindications",
+            "warnings_and_cautions",
+            "warnings",
+            "precautions",
+            "adverse_reactions",
+            "drug_interactions",
+            "use_in_specific_populations",
+            "description",
+            "clinical_pharmacology",
+            "clinical_studies",
+            "how_supplied",
+        ];
+        CLINICAL.iter().any(|field| self.0.parts(field).is_some())
+    }
+
+    /// Numbered SPL subsection heading enclosing `byte_offset` in `part` of `heading`, when parsed.
+    pub fn subheading_at(&self, heading: &str, part: usize, byte_offset: usize) -> Option<String> {
+        let parts = self.0.parts(heading)?;
+        let titles = self.0.titles.as_ref()?.get(heading)?;
+        super::subsection::spl_headings(parts, titles)
+            .into_iter()
+            .filter(|h| {
+                h.part == part
+                    && h.at <= byte_offset
+                    && h.section_end
+                        .is_none_or(|(end_part, end)| end_part == part && byte_offset <= end)
+            })
+            .max_by_key(|h| h.at)
+            .map(|h| h.printed())
+    }
 }

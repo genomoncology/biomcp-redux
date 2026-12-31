@@ -157,14 +157,19 @@ steps:
       /sources/0/notices/*/message:
         includes: "Decision window (on or after 2026-12-03) left out 1 of 2 label versions: ORIG 1 (2024-05-15)."
 
-  # 6. CBER product Altuviiio points to the Purple Book as approvals does (CLI + MCP)
+  # 6. CBER product Altuviiio gets DailyMed label history and still points to the Purple Book (1596, 1714)
   - run: [get, drug, Altuviiio, label-history]
     expect:
-      /status: partial
+      /status: complete
+      /result/identity/id: "01411972-df40-4ccf-88f0-d3220e5abda9"
+      /result/versions: 10
+      /result/history/0/version: "SPL v11"
+      /result/history/9/version: "SPL v2"
       /sources/0/source: drugsfda
-      /sources/1/source: purple-book
-      /sources/1/notices/0/message: "Drugs@FDA excludes CBER-regulated products. Purple Book record: https://purplebooksearch.fda.gov/index.cfm?blaNo=125771&event=productdetails"
-      /next/0/args: [search, drug, BLA125771, --limit, "1", --source, purple-book]
+      /sources/1/source: dailymed
+      /sources/2/source: purple-book
+      /sources/2/notices/0/message: "Drugs@FDA excludes CBER-regulated products. Purple Book record: https://purplebooksearch.fda.gov/index.cfm?blaNo=125771&event=productdetails"
+      /next/1/args: [search, drug, BLA125771, --limit, "1", --source, purple-book]
       /sources/*/source:
         excludes: mychem
   - mcp_call:
@@ -175,11 +180,14 @@ steps:
           id: Altuviiio
           section: label-history
     expect:
-      /status: partial
+      /status: complete
+      /result/identity/id: "01411972-df40-4ccf-88f0-d3220e5abda9"
+      /result/versions: 10
       /sources/0/source: drugsfda
-      /sources/1/source: purple-book
-      /sources/1/notices/0/message: "Drugs@FDA excludes CBER-regulated products. Purple Book record: https://purplebooksearch.fda.gov/index.cfm?blaNo=125771&event=productdetails"
-      /next/0/arguments/search/query: BLA125771
-      /next/0/arguments/search/source: purple-book
+      /sources/1/source: dailymed
+      /sources/2/source: purple-book
+      /sources/2/notices/0/message: "Drugs@FDA excludes CBER-regulated products. Purple Book record: https://purplebooksearch.fda.gov/index.cfm?blaNo=125771&event=productdetails"
+      /next/1/arguments/search/query: BLA125771
+      /next/1/arguments/search/source: purple-book
       /sources/*/source:
         excludes: mychem

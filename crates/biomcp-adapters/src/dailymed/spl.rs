@@ -74,7 +74,7 @@ pub(super) struct SplDocument {
 }
 
 impl SplDocument {
-    fn matches(&self, set: &DrugId) -> Result<(), BadReply> {
+    pub(super) fn matches(&self, set: &DrugId) -> Result<(), BadReply> {
         let Some(set_id) = &self.set_id else {
             return Err(BadReply);
         };
@@ -90,7 +90,18 @@ impl SplDocument {
         Ok(())
     }
 
-    fn into_record(self) -> Result<openfda_label::Record, BadReply> {
+    pub(super) fn matches_version(&self, set: &DrugId, expected: u32) -> Result<(), BadReply> {
+        self.matches(set)?;
+        if let Some(version) = &self.version {
+            match version.trim().parse::<u32>() {
+                Ok(actual) if actual == expected => {}
+                _ => return Err(BadReply),
+            }
+        }
+        Ok(())
+    }
+
+    pub(super) fn into_record(self) -> Result<openfda_label::Record, BadReply> {
         let id = self.id.ok_or(BadReply)?;
         let set_id = self.set_id.ok_or(BadReply)?;
         let mut p = crate::mapped::Problems {

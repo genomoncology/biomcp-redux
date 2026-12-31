@@ -257,7 +257,7 @@ fn resolve_named(
     };
     distinct(&mut candidates);
     let Some((_, selected)) = candidates.first() else {
-        return vec![no_candidate(cx, query, product, discovery)];
+        return no_candidates(cx, queries, product, discovery);
     };
     let wait = candidates.len() > 1 && label_elsewhere::asks(queries);
     let (mut parts, skipped, wait) = match recovered.map_or_else(
@@ -335,17 +335,37 @@ impl Chosen<'_> {
     }
 }
 
-fn no_candidate(
+fn no_candidates(
     cx: &Ctx<'_>,
-    query: &DrugGet,
+    queries: &[DrugGet],
     product: Option<CberProduct>,
     discovery: Outcome,
-) -> Outcome {
+) -> Vec<Outcome> {
+    let Some(first) = queries.first() else {
+        return Vec::new();
+    };
     match product {
-        Some(product) if query.source() == DrugSource::Drugsfda => {
-            cber::unresolved(cx, query, product, discovery)
+        Some(product) if first.source() == DrugSource::Drugsfda => {
+            if queries.len() == 1 {
+                return vec![cber_miss(cx, first, product, discovery)];
+            }
+            queries
+                .iter()
+                .map(|part| {
+                    let copy = fork(&discovery, DrugCard::into_reply(part.clone(), None));
+                    cber_miss(cx, part, product, copy)
+                })
+                .collect()
         }
-        _ => unresolved(query, discovery),
+        _ => vec![unresolved(first, discovery)],
+    }
+}
+
+fn cber_miss(cx: &Ctx<'_>, query: &DrugGet, product: CberProduct, discovery: Outcome) -> Outcome {
+    if query.sections() == [DrugSection::LabelHistory] {
+        crate::drug::dailymed_history::for_cber(cx, query, product, discovery)
+    } else {
+        cber::unresolved(cx, query, product, discovery)
     }
 }
 

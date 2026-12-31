@@ -36,3 +36,20 @@ pub fn title_lists_brand(title: &str, brand: &str) -> bool {
     }
     false
 }
+
+/// Whether a DailyMed listing title's leading brand segment begins with `phrase` as whole words.
+pub fn title_starts_with_words(title: &str, phrase: &str) -> bool {
+    let words = |text: &str| -> Vec<String> {
+        text.split(|c: char| !c.is_alphanumeric())
+            .filter(|word| !word.is_empty())
+            .map(str::to_lowercase)
+            .collect()
+    };
+    let asked = words(phrase);
+    if asked.is_empty() {
+        return false;
+    }
+    let body = title.rsplit_once(" [").map_or(title, |(head, _)| head);
+    let primary = body.split_once(" (").map_or(body, |(head, _)| head).trim();
+    words(primary).starts_with(&asked)
+}

@@ -46,7 +46,16 @@ pub(crate) fn settle<B: ResponseBody>(envelope: &mut Envelope<B>, named: Vec<Inc
         .as_ref()
         .and_then(|result| serde_json::to_value(result).ok())
     {
-        let fallback = envelope.sources.first().map(|row| row.source);
+        let fallback = if B::SCHEMA == biomcp_types::DrugLabelHistory::SCHEMA
+            && envelope
+                .sources
+                .iter()
+                .any(|row| row.source == Source::Dailymed)
+        {
+            Some(Source::Dailymed)
+        } else {
+            envelope.sources.first().map(|row| row.source)
+        };
         walk(&result, "/result".into(), fallback, &mut marks);
     }
     if envelope.status == Status::Complete && (!found.is_empty() || marks.unread) {

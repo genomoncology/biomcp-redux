@@ -13,13 +13,39 @@ pub(crate) const MOST_READS: usize = biomcp_types::DrugLabelHistory::MAX_READS;
 
 /// Why a call stopped opening labels before its search finished.
 #[derive(Clone, Copy, PartialEq, Eq)]
-pub(super) enum Stop {
-    /// The per-call bound on label PDFs, or the caller's lower limit.
+pub(in crate::drug) enum Stop {
+    /// The per-call bound on label opens, or the caller's lower limit.
     Reads,
     /// Under a second of the call's time was left.
     Time,
     /// The hosted PDF reader was busy.
     Busy,
+}
+
+/// Check the shared per-call version limit and one-second remaining-time floor before opening a
+/// label document.
+pub(in crate::drug) fn check_budget(
+    opened: usize,
+    limit: usize,
+    remaining: std::time::Duration,
+) -> Option<Stop> {
+    if opened >= limit {
+        Some(Stop::Reads)
+    } else if remaining < std::time::Duration::from_secs(1) {
+        Some(Stop::Time)
+    } else {
+        None
+    }
+}
+
+/// Whether a read state can decide presence or absence of searched wording.
+pub(in crate::drug) fn is_usable(state: State) -> bool {
+    matches!(state, State::Match | State::NoMatch | State::SectionAbsent)
+}
+
+/// Whether a read state represents an unread gap that could hide a change.
+pub(in crate::drug) fn is_gap(state: State) -> bool {
+    !state.read()
 }
 
 /// What reading one version found.
@@ -34,16 +60,9 @@ pub(super) struct Opened {
 }
 
 impl Opened {
-    /// Read well enough to say whether the section holds the text.
-    pub(super) fn usable(&self) -> bool {
-        matches!(
-            self.state,
-            State::Match | State::NoMatch | State::SectionAbsent
-        )
-    }
     /// Unread, so it may hide the change: not usable and not a document that is not a label.
     pub(super) fn gap(&self) -> bool {
-        !self.state.read()
+        is_gap(self.state)
     }
 }
 
@@ -77,13 +96,7 @@ impl Search<'_, '_> {
             return false;
         };
         // A read needs time to fetch and parse; with under a second left, stop and say so.
-        let spent = if self.opened.len() >= self.limit {
-            Some(Stop::Reads)
-        } else if self.leg.remaining() < std::time::Duration::from_secs(1) {
-            Some(Stop::Time)
-        } else {
-            None
-        };
+        let spent = check_budget(self.opened.len(), self.limit, self.leg.remaining());
         if spent.is_some() {
             self.stopped = true;
             self.why = self.why.or(spent);
@@ -241,6 +254,58 @@ impl Search<'_, '_> {
 
     pub(super) fn get(&self, at: usize) -> Option<&Opened> {
         self.opened.get(&at)
+    }
+}
+
+impl super::history_search::HistorySearch for Search<'_, '_> {
+    fn len(&self) -> usize {
+        self.versions.len()
+    }
+
+    fn limit(&self) -> usize {
+        self.limit
+    }
+
+    fn opened_count(&self) -> usize {
+        self.opened.len()
+    }
+
+    fn open(&mut self, at: usize) -> bool {
+        Self::open(self, at)
+    }
+
+    fn state(&self, at: usize) -> Option<State> {
+        self.opened.get(&at).map(|o| o.state)
+    }
+}
+
+impl super::history_settle::SettleTimeline for Search<'_, '_> {
+    fn len(&self) -> usize {
+        self.versions.len()
+    }
+
+    fn state(&self, at: usize) -> Option<State> {
+        self.opened.get(&at).map(|o| o.state)
+    }
+
+    fn has_date(&self, at: usize) -> bool {
+        self.versions
+            .get(at)
+            .is_some_and(|version| version.approved.is_some())
+    }
+
+    fn label_url(&self, at: usize) -> Option<&biodata::Text> {
+        self.versions
+            .get(at)
+            .and_then(|version| version.label.as_ref())
+    }
+
+    fn has_coverage_gap(&self) -> bool {
+        self.coverage_gap
+    }
+
+    fn omitted_earlier(&self) -> bool {
+        self.omitted_earlier
     }
 }
 

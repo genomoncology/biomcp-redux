@@ -251,15 +251,21 @@ fn is_zero(value: &u32) -> bool {
     *value == 0
 }
 
-/// One label version: the supplement whose approval it came with, and what reading it found.
+/// One label version: the supplement or SPL version it came from, and what reading it found.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 pub struct LabelVersion {
-    /// The supplement's Drugs@FDA submission status date, type and number, and its label PDF
+    /// The supplement's Drugs@FDA submission status date, type and number, and its label link
     /// (given on `first`, on `before` and on unread versions in `read`) and FDA letter (given on
     /// `first`, when Drugs@FDA lists one).
     #[serde(flatten)]
     pub record: DrugLabelVersion,
+    /// Date DailyMed published this SPL version, when read from DailyMed history.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub published: Option<biodata::PublisherDate>,
+    /// Revision date stated inside the label itself (SPL `effectiveTime`), when the label was read.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub revised: Option<biodata::PublisherDate>,
     /// What reading this version found.
     pub state: LabelVersionState,
     /// Sections that could not be read in this version when other searched sections were read.

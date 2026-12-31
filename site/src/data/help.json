@@ -3957,7 +3957,7 @@
         },
         {
           "name": "--section",
-          "description": "Source sections. Value form: repeatable values (repeat the flag); example: --section xrefs.",
+          "description": "Source sections. Value form: repeatable values (repeat the flag); example: --section label-history.",
           "value_type": "array",
           "required": false,
           "choices": [

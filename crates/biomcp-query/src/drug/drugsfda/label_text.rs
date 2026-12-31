@@ -89,8 +89,31 @@ fn fold(text: &str) -> Vec<char> {
 }
 
 /// Character positions in `section` where any of `finds` starts, in order.
-pub(super) fn hits(section: &str, finds: &[biodata::Text]) -> Vec<usize> {
-    let hay = fold(section);
+pub(in crate::drug) fn hits(section: &str, finds: &[biodata::Text]) -> Vec<usize> {
+    hits_with(section, finds, fold)
+}
+
+/// Fold SPL section text for matching, treating block line breaks as spaces while preserving
+/// 1-to-1 character indices.
+fn fold_spl(text: &str) -> Vec<char> {
+    text.chars()
+        .map(|c| match c {
+            '\n' | '\r' | '\t' => ' ',
+            '\u{2019}' | '\u{2018}' => '\'',
+            '\u{201c}' | '\u{201d}' => '"',
+            '\u{2010}' | '\u{2011}' => '-',
+            c => c.to_ascii_lowercase(),
+        })
+        .collect()
+}
+
+/// Character positions in an SPL section where any of `finds` starts, in order.
+pub(in crate::drug) fn spl_hits(section: &str, finds: &[biodata::Text]) -> Vec<usize> {
+    hits_with(section, finds, fold_spl)
+}
+
+fn hits_with(section: &str, finds: &[biodata::Text], folder: fn(&str) -> Vec<char>) -> Vec<usize> {
+    let hay = folder(section);
     let mut found = Vec::new();
     for find in finds {
         let needle = fold(
@@ -115,21 +138,52 @@ pub(super) fn hits(section: &str, finds: &[biodata::Text]) -> Vec<usize> {
 
 /// At most two distinct sentences holding a hit, each cut to 300 characters.
 pub(super) fn sentences(section: &str, hits: &[usize]) -> Vec<String> {
+    sentences_with(section, hits, false)
+}
+
+/// At most two distinct SPL sentences holding a hit, treating line breaks as block boundaries,
+/// each cut to 300 characters.
+pub(in crate::drug) fn spl_sentences(section: &str, hits: &[usize]) -> Vec<String> {
+    sentences_with(section, hits, true)
+}
+
+fn sentences_with(section: &str, hits: &[usize], break_lines: bool) -> Vec<String> {
     let chars: Vec<char> = section.chars().collect();
     let mut out: Vec<String> = Vec::new();
     for &at in hits {
         let start = (0..at)
             .rev()
-            .find(|i| matches!(chars.get(*i..*i + 2), Some(['.', ' '] | ['•', ' '])))
-            .map_or(0, |i| i + 2);
+            .find_map(|i| {
+                if break_lines && chars.get(i) == Some(&'\n') {
+                    Some(i + 1)
+                } else if matches!(chars.get(i..i + 2), Some(['.', ' '] | ['•', ' '])) {
+                    Some(i + 2)
+                } else {
+                    None
+                }
+            })
+            .unwrap_or(0);
         let end = (at..chars.len())
-            .find(|i| chars.get(*i..*i + 2) == Some(&['.', ' ']))
-            .map_or(chars.len(), |i| i + 1);
-        let mut sentence: String = chars.get(start..end).unwrap_or_default().iter().collect();
+            .find_map(|i| {
+                if break_lines && chars.get(i) == Some(&'\n') {
+                    Some(i)
+                } else if chars.get(i..i + 2) == Some(&['.', ' ']) {
+                    Some(i + 1)
+                } else {
+                    None
+                }
+            })
+            .unwrap_or(chars.len());
+        let raw: String = chars.get(start..end).unwrap_or_default().iter().collect();
+        let mut sentence = if break_lines {
+            raw.split_whitespace().collect::<Vec<_>>().join(" ")
+        } else {
+            raw
+        };
         if sentence.chars().count() > 300 {
             sentence = sentence.chars().take(299).collect::<String>() + "…";
         }
-        if !out.contains(&sentence) {
+        if (!break_lines || !sentence.is_empty()) && !out.contains(&sentence) {
             out.push(sentence);
         }
         if out.len() == 2 {

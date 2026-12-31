@@ -1,0 +1,25 @@
+feature: drug-label-history
+story: When a DailyMed archived SPL version zip cannot be read, label-history --find answers partial, marks the match on_or_before, names each unreadable version with its link and state, and attributes the gap to dailymed (1714).
+live_check: synthetic
+replay: drug/label-history-dailymed-unread
+steps:
+  - run: [get, drug, yescarta, --section, label-history, --label-section, boxed_warning, --find, "T cell malignancies"]
+    expect:
+      /status: partial
+      /result/section: boxed_warning
+      /result/first/submission: "SPL v15"
+      /result/first/published: "2024-04-26"
+      /result/first/revised: "2024-04-19"
+      /result/before/submission: "SPL v12"
+      /result/before/published: "2022-11-16"
+      /result/on_or_before: true
+      /result/answer: "Text in boxed_warning on or before SPL v15, published 2024-04-26 (label dated 2024-04-19); could not read SPL v7, published 2021-03-31 (not-fetched), SPL v13, published 2024-01-05 (not-fetched), SPL v14, published 2024-03-18 (damaged); SPL v12, published 2022-11-16 (label dated 2022-11-09) lacks it, and older versions remain unchecked. DailyMed history reaches back to SPL v1 (published 2017-11-06), which is not FDA's first approval."
+      /result/read/5/submission: "SPL v13"
+      /result/read/5/state: not-fetched
+      /result/read/5/label: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=9b70606e-b99c-4272-a0f1-b5523cce0c59&version=13"
+      /result/read/6/submission: "SPL v14"
+      /result/read/6/state: damaged
+      /result/read/6/label: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=9b70606e-b99c-4272-a0f1-b5523cce0c59&version=14"
+      /incomplete/*/source: {includes: dailymed}
+    max_bytes: 4500
+verified: Yescarta recorded replies from label-history-dailymed with SPL v14 zip truncated to 300 bytes so it reads as damaged; halving then probes SPL v13 which is absent from the recording and reads as not-fetched.

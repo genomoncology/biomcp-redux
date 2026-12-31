@@ -2,15 +2,19 @@
 mod brand;
 mod history;
 mod loinc;
+mod packaging;
 mod spl;
 mod spl_parse;
 mod spl_text;
+mod zip;
 use biodata::{DrugId, PartialDate, Text};
 use biomcp_fetch::{Arg, BadReply, Freshness, Input, Leg, Read, Reply, RequestError, SourceSpec};
-pub use brand::title_lists_brand;
-pub use history::{HistoryVersion, history};
+pub use brand::{title_lists_brand, title_starts_with_words};
+pub use history::{HistoryVersion, history, history_label};
+pub use packaging::{packaged_by, product_names, product_names_label};
 use serde::Deserialize;
 pub use spl::{SplLabel, spl};
+pub use zip::spl_version;
 
 /// Credential-free NLM lookup for a current Structured Product Label.
 pub static SPEC: SourceSpec = SourceSpec {
@@ -71,9 +75,10 @@ const CURRENT: biomcp_fetch::Endpoint = SPEC
     .fresh(Freshness::Days(1))
     .bytes(128 * 1024);
 
-/// One set's packaging record; live replies of 2026-12-18 are 4 to 6 KB.
-const PACKAGING: biomcp_fetch::Endpoint =
-    SPEC.get("/").fresh(Freshness::Days(1)).bytes(1024 * 1024);
+const CURRENT_LABEL: biomcp_fetch::Endpoint = LABEL_SPEC
+    .get("/dailymed/services/v2/spls.json")
+    .fresh(Freshness::Days(1))
+    .bytes(128 * 1024);
 
 /// A publisher filter for the current DailyMed SPL catalog.
 #[derive(Clone, Copy, Debug)]
@@ -153,9 +158,26 @@ impl Reply for Listing {
     }
 }
 
-/// Fetch one bounded page. A truncated listing cannot establish which label to choose.
+/// Fetch one bounded page under openFDA's auxiliary DailyMed spec. A truncated listing cannot
+/// establish which label to choose.
 pub fn current(
     leg: &Leg<'_>,
+    filter: Filter<'_>,
+) -> Result<Option<Vec<CurrentLabel>>, RequestError> {
+    current_with(leg, &CURRENT, filter)
+}
+
+/// Fetch one bounded page under DailyMed's own source spec.
+pub fn current_label(
+    leg: &Leg<'_>,
+    filter: Filter<'_>,
+) -> Result<Option<Vec<CurrentLabel>>, RequestError> {
+    current_with(leg, &CURRENT_LABEL, filter)
+}
+
+fn current_with(
+    leg: &Leg<'_>,
+    endpoint: &biomcp_fetch::Endpoint,
     filter: Filter<'_>,
 ) -> Result<Option<Vec<CurrentLabel>>, RequestError> {
     let native;
@@ -171,98 +193,13 @@ pub fn current(
         }
     };
     let args = [(key, Arg::Text(value))];
-    let response = leg.call(&CURRENT, Input::Params(&args), Read::<Listing>::json())?;
+    let response = leg.call(endpoint, Input::Params(&args), Read::<Listing>::json())?;
     let listing = response.value;
     if let Filter::Set(id) = filter
         && (listing.metadata.total_elements > 1
             || listing.data.iter().any(|row| row.0.setid != *id))
     {
-        return Err(biomcp_fetch::bad_reply(SPEC.source, Some(200)));
+        return Err(biomcp_fetch::bad_reply(leg.spec().source, Some(200)));
     }
     Ok((listing.metadata.total_elements == listing.data.len()).then_some(listing.data))
-}
-
-#[derive(Debug, Deserialize)]
-struct Packaging {
-    data: PackagedSet,
-}
-#[derive(Debug, Deserialize)]
-struct PackagedSet {
-    setid: DrugId,
-    products: Vec<Product>,
-}
-#[derive(Debug, Deserialize)]
-struct Product {
-    product_name: Option<Text>,
-    product_code: Option<Text>,
-}
-impl Reply for Packaging {
-    fn check(&self) -> Result<(), BadReply> {
-        Ok(())
-    }
-}
-
-fn packaging(leg: &Leg<'_>, set: &DrugId) -> Result<PackagedSet, RequestError> {
-    let endpoint = PACKAGING
-        .clone()
-        .with_path(format!("/dailymed/services/v2/spls/{set}/packaging.json"))
-        .map_err(|_| biomcp_fetch::bad_reply(SPEC.source, None))?;
-    let found = leg
-        .call(&endpoint, Input::Params(&[]), Read::<Packaging>::json())?
-        .value
-        .data;
-    if found.setid != *set {
-        return Err(biomcp_fetch::bad_reply(SPEC.source, Some(200)));
-    }
-    Ok(found)
-}
-
-fn distinct_names(products: &[Product]) -> Vec<Text> {
-    let mut seen: Vec<String> = Vec::new();
-    let mut names = Vec::new();
-    for name in products
-        .iter()
-        .filter_map(|product| product.product_name.as_ref())
-    {
-        let key = biomcp_types::DrugNameMatch::identity_key(name.as_str());
-        if !key.is_empty() && !seen.contains(&key) {
-            seen.push(key);
-            names.push(name.clone());
-        }
-    }
-    names
-}
-
-/// The distinct product names DailyMed publishes for one set, in publisher order.
-pub fn product_names(leg: &Leg<'_>, set: &DrugId) -> Result<Vec<Text>, RequestError> {
-    let found = packaging(leg, set)?;
-    Ok(distinct_names(&found.products))
-}
-
-/// The set's distinct published product names when they include the brand under the labeler code
-/// of one of the product NDCs given. FDA assigns the code, the part of an NDC before its first
-/// hyphen, to one firm, so a match says the set is that firm's own label of the brand.
-pub fn packaged_by(
-    leg: &Leg<'_>,
-    set: &DrugId,
-    brand: &Text,
-    ndcs: &[String],
-) -> Result<Option<Vec<Text>>, RequestError> {
-    let found = packaging(leg, set)?;
-    let labeler = |ndc: &str| {
-        ndc.split_once('-')
-            .map(|(code, _)| code.to_owned())
-            .filter(|code| !code.is_empty())
-    };
-    let makers: Vec<String> = ndcs.iter().filter_map(|ndc| labeler(ndc)).collect();
-    let matched = found.products.iter().any(|product| {
-        product.product_name.as_ref().is_some_and(|name| {
-            biomcp_types::DrugNameMatch::same_identity(name.as_str(), brand.as_str())
-        }) && product
-            .product_code
-            .as_ref()
-            .and_then(|ndc| labeler(ndc.as_str()))
-            .is_some_and(|code| makers.contains(&code))
-    });
-    Ok(matched.then(|| distinct_names(&found.products)))
 }

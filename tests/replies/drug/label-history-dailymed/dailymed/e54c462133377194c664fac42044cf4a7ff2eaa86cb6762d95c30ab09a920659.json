@@ -1,0 +1,18 @@
+{
+  "method": "GET",
+  "source": "dailymed",
+  "url": "https://dailymed.nlm.nih.gov/dailymed/services/v2/spls.json?application_number=BLA125400",
+  "exchanges": [
+    {
+      "fetched": 1798663340,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 86,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"data": [{"spl_version": 2, "published_date": "Apr 18, 2012", "title": "GINTUIT (ALLOGENEIC CULTURED KERATINOCYTES AND FIBROBLASTS IN BOVINE COLLAGEN) CELLULAR SHEET [ORGANOGENESIS, INC]", "setid": "2dedbdf1-ba02-476c-94b5-80ee314d9c9f"}], "metadata": {"db_published_date": "Dec 29, 2026 08:04:19PM EST", "elements_per_page": 100, "current_url": "https://dailymed.nlm.nih.gov/dailymed/services/v2/spls.json?application_number=BLA125400", "next_page_url": "null", "total_elements": 1, "total_pages": 1, "current_page": 1, "previous_page": "null", "previous_page_url": "null", "next_page": "null"}}
+      }
+    }
+  ]
+}

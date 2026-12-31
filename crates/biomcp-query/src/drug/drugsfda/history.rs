@@ -1,7 +1,7 @@
 //! Run one bounded Drugs@FDA label-history query and offer a continuation when needed.
 use super::history_read::{MOST_READS, Opened, Search, Stop};
 use super::history_reply::reply;
-use super::history_search::{Path, search};
+use super::history_search::{HistorySearch, Path, in_order, resume, search};
 use super::history_timeline::timeline;
 use crate::{Ctx, Outcome, status};
 use biomcp_adapters::drugsfda as source;
@@ -57,7 +57,7 @@ pub(super) fn select(
     // A limit alone bounds the same search (1434).
     let path = if every || query.section_offset().is_some() || found.windowed {
         let from = query.section_offset().unwrap_or(0) as usize;
-        found.in_order(from);
+        in_order(&mut found, from);
         Path::Every(from)
     } else {
         search(&mut found)
@@ -76,17 +76,23 @@ pub(super) fn select(
     let resume = (!found.pdf_busy && !meta.unbounded_older)
         .then(|| resume(&found, path))
         .flatten();
-    let mut bounds = bounds(query.asked_section_limit(), &found, body.not_opened);
+    let mut notices = bound_notices(
+        query.asked_section_limit(),
+        &found,
+        body.not_opened,
+        found.why,
+        "label PDFs",
+    );
     if let Some(notice) = window_omission_notice(window, &omitted, total_before_window) {
-        bounds.push(notice);
+        notices.push(notice);
     }
     drop(found);
-    merge(leg, out, bounds);
+    merge(leg, out, notices);
     if open && body.not_opened > 0 {
         status::missing(out, text("/result/not_opened")?, Source::Drugsfda, None);
     }
     if let Some(from) = resume.filter(|from| open && *from < versions.len()) {
-        push_page_step(cx, query, from, out);
+        push_page_step(cx, query, from, Source::Drugsfda, out);
     }
     if meta.unbounded_older && single == Some(LabelHistorySection::BoxedWarning) {
         warnings_step(cx, query, out)?;
@@ -107,12 +113,18 @@ fn mark_pdf_busy(body: &mut DrugLabelHistory) -> Result<(), RequestError> {
     Ok(())
 }
 
-fn push_page_step(cx: &Ctx<'_>, query: &DrugGet, from: usize, out: &mut Outcome) {
+pub(in crate::drug) fn push_page_step(
+    cx: &Ctx<'_>,
+    query: &DrugGet,
+    from: usize,
+    source: Source,
+    out: &mut Outcome,
+) {
     let request = query.every_version_from(from as u32);
-    if let Some(request) = crate::next::checked(request, Source::Drugsfda, &mut out.problems) {
+    if let Some(request) = crate::next::checked(request, source, &mut out.problems) {
         out.next.push(crate::next::Step::run(
             StepKind::Page,
-            &[Source::Drugsfda],
+            &[source],
             Request::GetDrug(request),
             cx.fresh,
         ));
@@ -150,7 +162,7 @@ fn omitted_label(version: &super::history_timeline::Version) -> String {
 }
 
 /// Name the label versions excluded by a caller-requested decision window.
-pub(super) fn window_omission_notice(
+pub(in crate::drug) fn window_omission_notice(
     (from, to): (Option<biodata::PartialDate>, Option<biodata::PartialDate>),
     omitted: &[String],
     total: usize,
@@ -202,8 +214,8 @@ fn warnings_step(cx: &Ctx<'_>, query: &DrugGet, out: &mut Outcome) -> Result<(),
     Ok(())
 }
 
-/// The label PDFs this call may open: the caller's limit, never over the per-call bound.
-fn reads(query: &DrugGet) -> usize {
+/// The label versions this call may open: the caller's limit, never over the per-call bound.
+pub(in crate::drug) fn reads(query: &DrugGet) -> usize {
     query
         .section_limit()
         .map_or(MOST_READS, |limit| (limit as usize).min(MOST_READS))
@@ -211,38 +223,33 @@ fn reads(query: &DrugGet) -> usize {
 
 /// Say when the caller's limit was reduced and why the call stopped before its search finished,
 /// so a short page is not read as the whole history (1434).
-fn bounds(asked: Option<u32>, search: &Search<'_, '_>, not_opened: u32) -> Vec<String> {
+pub(in crate::drug) fn bound_notices<S: HistorySearch>(
+    asked: Option<u32>,
+    search: &S,
+    not_opened: u32,
+    why: Option<Stop>,
+    noun: &str,
+) -> Vec<String> {
     let mut said = Vec::new();
     if let Some(asked) = asked.filter(|asked| *asked as usize > MOST_READS) {
         said.push(format!(
-            "--section-limit {asked} was reduced to {MOST_READS}, the most label PDFs one call opens."
+            "--section-limit {asked} was reduced to {MOST_READS}, the most {noun} one call opens."
         ));
     }
-    let left = format!(
-        "{not_opened} of {} versions not opened",
-        search.versions.len()
-    );
-    match search.why {
+    let left = format!("{not_opened} of {} versions not opened", search.len());
+    match why {
         Some(Stop::Reads) => said.push(format!(
-            "Stopped at this call's limit of {} label PDFs; {left}.",
-            search.limit
+            "Stopped at this call's limit of {} {noun}; {left}.",
+            search.limit()
         )),
         Some(Stop::Time) => said.push(format!(
-            "Stopped at this call's time limit after {} label PDFs; {left}.",
-            search.opened.len()
+            "Stopped at this call's time limit after {} {noun}; {left}.",
+            search.opened_count()
         )),
         // The answer already says the PDF reader was busy.
         Some(Stop::Busy) | None => {}
     }
     said
-}
-
-/// An ordered page continues after its last read. A search resumes at the oldest unopened label.
-fn resume(search: &Search<'_, '_>, path: Path) -> Option<usize> {
-    match path {
-        Path::Every(_) => search.opened.keys().next_back().map(|at| at + 1),
-        _ => (0..search.versions.len()).find(|at| search.get(*at).is_none()),
-    }
 }
 
 pub(super) fn text(value: &str) -> Result<biodata::Text, RequestError> {

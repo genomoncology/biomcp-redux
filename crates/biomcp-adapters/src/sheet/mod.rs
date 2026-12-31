@@ -64,6 +64,16 @@ const LIMITS: Limits = Limits {
     text: 1024 * 1024,
     cells: 1000000,
 };
+/// Validate ZIP central directory and local headers under custom entry and directory bounds.
+pub(crate) fn check_zip(
+    bytes: &[u8],
+    end: &LocalDeadline,
+    max_entries: usize,
+    max_directory: usize,
+) -> Result<(), Reason> {
+    preflight::check_zip_with(bytes, end, max_entries, max_directory)
+}
+
 /// Parse checked bytes under the command's remaining local deadline.
 pub fn read(
     bytes: &[u8],

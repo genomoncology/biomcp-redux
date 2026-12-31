@@ -19,6 +19,14 @@ fn signature(bytes: &[u8], at: usize, expected: &[u8]) -> bool {
     bytes.get(at..at + expected.len()) == Some(expected)
 }
 pub(super) fn check_zip(bytes: &[u8], end: &LocalDeadline) -> Result<(), Reason> {
+    check_zip_with(bytes, end, LIMITS.entries, LIMITS.directory)
+}
+pub(super) fn check_zip_with(
+    bytes: &[u8],
+    end: &LocalDeadline,
+    max_entries: usize,
+    max_directory: usize,
+) -> Result<(), Reason> {
     let eocd = (bytes.len().saturating_sub(65557)..bytes.len().saturating_sub(21))
         .rev()
         .find(|at| {
@@ -35,7 +43,7 @@ pub(super) fn check_zip(bytes: &[u8], end: &LocalDeadline) -> Result<(), Reason>
     if count == 65535 || size == u32::MAX as usize || offset == u32::MAX as usize {
         return Err(Reason::Unsupported);
     }
-    if count > LIMITS.entries || size > LIMITS.directory {
+    if count > max_entries || size > max_directory {
         return Err(Reason::TooLarge);
     }
     if count != number(bytes, eocd + 8, 2)? || offset.checked_add(size) != Some(eocd) {

@@ -1,11 +1,17 @@
 //! DailyMed SPL version history endpoint and date parsing.
-use super::{Metadata, SPEC};
+use super::{LABEL_SPEC, Metadata, SPEC};
 use biodata::{DrugId, Text};
 use biomcp_fetch::{BadReply, Freshness, Input, Leg, Read, Reply, RequestError};
 use serde::Deserialize;
 
 /// One set's version history; live replies of 2026-12-18 are 1 to 10 KB.
 const HISTORY: biomcp_fetch::Endpoint = SPEC.get("/").fresh(Freshness::Days(1)).bytes(256 * 1024);
+
+/// Same history endpoint under DailyMed's own source spec for CBER/non-Drugs@FDA label history.
+const HISTORY_LABEL: biomcp_fetch::Endpoint = LABEL_SPEC
+    .get("/")
+    .fresh(Freshness::Days(1))
+    .bytes(256 * 1024);
 
 #[derive(Debug, Deserialize)]
 struct HistoryEnvelope {
@@ -68,12 +74,28 @@ impl Reply for HistoryEnvelope {
 }
 
 /// Fetch one set's DailyMed SPL version history and whether DailyMed lists more versions beyond
-/// this page.
+/// this page, under openFDA's auxiliary DailyMed spec.
 pub fn history(leg: &Leg<'_>, set: &DrugId) -> Result<(Vec<HistoryVersion>, bool), RequestError> {
-    let endpoint = HISTORY
+    history_with(leg, &HISTORY, set)
+}
+
+/// Fetch one set's DailyMed SPL version history under DailyMed's own source spec.
+pub fn history_label(
+    leg: &Leg<'_>,
+    set: &DrugId,
+) -> Result<(Vec<HistoryVersion>, bool), RequestError> {
+    history_with(leg, &HISTORY_LABEL, set)
+}
+
+fn history_with(
+    leg: &Leg<'_>,
+    base: &biomcp_fetch::Endpoint,
+    set: &DrugId,
+) -> Result<(Vec<HistoryVersion>, bool), RequestError> {
+    let endpoint = base
         .clone()
         .with_path(format!("/dailymed/services/v2/spls/{set}/history.json"))
-        .map_err(|_| biomcp_fetch::bad_reply(SPEC.source, None))?;
+        .map_err(|_| biomcp_fetch::bad_reply(leg.spec().source, None))?;
     let envelope = leg
         .call(
             &endpoint,
@@ -82,7 +104,7 @@ pub fn history(leg: &Leg<'_>, set: &DrugId) -> Result<(Vec<HistoryVersion>, bool
         )?
         .value;
     if envelope.data.spl.setid != *set {
-        return Err(biomcp_fetch::bad_reply(SPEC.source, Some(200)));
+        return Err(biomcp_fetch::bad_reply(leg.spec().source, Some(200)));
     }
     let truncated = envelope.metadata.total_elements > envelope.data.history.len();
     Ok((envelope.data.history, truncated))
