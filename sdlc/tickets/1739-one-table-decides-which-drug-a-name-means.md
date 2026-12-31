@@ -58,5 +58,5 @@ The release check covers the age of the sources. The UniProt numbers are checked
 Of 475 recorded names with an answer, 411 give that drug and 40 record no comparable ID. The other 24:
 
 - Same drug, another record of it: Lexapro, Akynzeo, insulin glargine, Lantus, semaglutide, Ozempic, Wegovy, enoxaparin, enoxaparin sodium, liraglutide, tirzepatide, troglitazone, zinc oxide, zinc sulfate, epoetin alfa (FDA's broader epoetin).
-- Another answer: insulin is a group; divalproex sodium is a drug apart from valproic acid (RxNorm); glucose is apart from dextrose; sacubitril/valsartan is FDA's complex, where the record shows sacubitril alone; Prestalia holds perindopril arginine, which no source joins to perindopril.
+- Another answer: insulin is a group; divalproex sodium is a drug apart from valproic acid (WHO numbers them apart); glucose is apart from dextrose; sacubitril/valsartan is FDA's complex, where the record shows sacubitril alone; Prestalia holds perindopril arginine, which FDA calls an active part of its own, not perindopril.
 - Not in the table: Robitussin (only longer brands, and neither RxNorm nor NCI lists the short one), sacubitril with valsartan, and two that aren't names (DPT0O3T46P, NDA 021588).
