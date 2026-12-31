@@ -128,6 +128,8 @@ pub mod disease_sources;
 #[cfg(feature = "fetch")]
 /// Drug publisher declarations and independently labeled aggregator fields.
 pub mod drug_sources;
+/// Which drug a name means, from the table that ships with the program.
+pub mod drug_table;
 #[cfg(feature = "fetch")]
 pub mod drugsfda;
 /// Without the fetch layer, Drugs@FDA holds only the approvals conversion.

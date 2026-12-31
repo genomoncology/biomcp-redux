@@ -46,9 +46,9 @@
       "checks": ["ratchets", "docs-tests"]
     },
     {
-      "why": "Release inputs in narrowed folders: the release gate copies the page and the seed into its fixtures, and the notices quote the word list's license",
+      "why": "Release inputs in narrowed folders: the release gate copies the page and the seed into its fixtures, and the notices quote the word list's license and the drug table's credits",
       "paths": ["sdlc/planning/slices/gene.md", "crates/biomcp-adapters/src/purple_book/seed.csv",
-                "crates/biomcp-query/src/drug/common_words.rs"],
+                "crates/biomcp-query/src/drug/common_words.rs", "crates/biomcp-adapters/src/drug_table/sources.tsv"],
       "checks": ["release-tests"]
     },
     {

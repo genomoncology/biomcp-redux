@@ -9,6 +9,8 @@ mod ctgov_refusals;
 mod custom_refusals;
 #[path = "deferred_keys_tests.rs"]
 mod deferred_keys_tests;
+#[path = "drug_table.rs"]
+mod drug_table;
 #[path = "fda_crl_text.rs"]
 mod fda_crl_text;
 #[path = "pdf_maps.rs"]

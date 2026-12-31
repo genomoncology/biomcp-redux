@@ -16,6 +16,7 @@ NAMES = ('LICENSE', 'THIRD-PARTY-NOTICES.txt')
 MARKER = '<!-- mcp-name: io.github.genomoncology/biomcp -->'
 PROTO_NOTICE = 'AlphaGenome protocol messages, Copyright 2024 Google LLC (Apache-2.0)'
 WORDS = 'crates/biomcp-query/src/drug/common_words.rs'
+DRUG_SOURCES = 'crates/biomcp-adapters/src/drug_table/sources.tsv'
 
 
 def payloads(directory):
@@ -45,6 +46,12 @@ def word_list_notice():
     if 'Kevin Atkinson' not in notice:
         raise ValueError('the common-word list must keep its SCOWL notice')
     return notice
+
+
+def drug_table_credits():
+    """Each source of the drug table with its file's date, as EMA and NCI ask of every copy (1739)."""
+    rows = [line.split('\t') for line in (ROOT / DRUG_SOURCES).read_text(encoding='utf-8').splitlines()]
+    return '\n'.join(credit + ', ' + date for _, date, credit in rows)
 
 
 def metadata(value):
@@ -94,6 +101,7 @@ def generate(output):
     lines += [PROTO_NOTICE, 'crates/biomcp-fetch/proto/alphagenome, crates/biomcp-adapters/src/alphagenome/generated',
               (ROOT / 'crates/biomcp-fetch/proto/LICENSE').read_text(), '']
     lines += ['SCOWL word list, size 10 (copied word list)', WORDS, word_list_notice(), '']
+    lines += ['Drug names (compiled table)', DRUG_SOURCES, drug_table_credits(), '']
     (output / 'LICENSE').write_bytes((ROOT / 'LICENSE').read_bytes())
     (output / NAMES[1]).write_bytes('\n'.join(lines).encode('utf-8'))
     return payloads(output)

@@ -102,6 +102,8 @@ class Licensing(unittest.TestCase):
             self.assertIn('Copyright 2000-2018 by Kevin Atkinson', notices)
             self.assertIn('Copyright 1993, Geoff Kuenning', notices)
             self.assertNotIn('//!', notices)
+            self.assertRegex(notices, r'Source: European Medicines Agency, list of medicines, 20\d\d-\d\d-\d\d\n')
+            self.assertRegex(notices, r'NCI Thesaurus, National Cancer Institute, CC BY 4.0, 20\d\d-\d\d-\d\d\n')
             self.assertEqual((root / 'LICENSE').read_bytes(), LICENSE)
 
     def test_inspection_requires_license_notices_and_registry_metadata(self):

@@ -1,0 +1,1695 @@
+{
+ "substances": [
+  {
+   "unii": "76I7G6D29C",
+   "substance_class": "chemical",
+   "names": [
+    {
+     "name": "Morphine",
+     "type": "cn",
+     "display_name": true
+    },
+    {
+     "name": "ANHYDROUS MORPHINE",
+     "type": "cn",
+     "display_name": false
+    },
+    {
+     "name": "APOMORPHINE HYDROCHLORIDE HEMIHYDRATE IMPURITY B [EP IMPURITY]",
+     "type": "cn",
+     "display_name": false
+    },
+    {
+     "name": "CODEINE HYDROCHLORIDE DIHYDRATE IMPURITY B [EP IMPURITY]",
+     "type": "cn",
+     "display_name": false
+    },
+    {
+     "name": "CODEINE MONOHYDRATE IMPURITY B [EP IMPURITY]",
+     "type": "cn",
+     "display_name": false
+    },
+    {
+     "name": "CODEINE PHOSPHATE HEMIHYDRATE IMPURITY B [EP IMPURITY]",
+     "type": "cn",
+     "display_name": false
+    },
+    {
+     "name": "CODEINE PHOSPHATE SESQUIHYDRATE IMPURITY B [EP IMPURITY]",
+     "type": "cn",
+     "display_name": false
+    },
+    {
+     "name": "DIHYDROCODEINE HYDROGEN TARTRATE IMPURITY B [EP IMPURITY]",
+     "type": "cn",
+     "display_name": false
+    },
+    {
+     "name": "DUROMORPH",
+     "type": "cn",
+     "display_name": false
+    }
+   ],
+   "codes": [
+    {
+     "code": "C62051",
+     "type": "PRIMARY",
+     "code_system": "NCI_THESAURUS"
+    },
+    {
+     "code": "N02AA51",
+     "type": "PRIMARY",
+     "code_system": "WHO-ATC"
+    },
+    {
+     "code": "N02AG01",
+     "type": "PRIMARY",
+     "code_system": "WHO-ATC"
+    },
+    {
+     "code": "A07DA52",
+     "type": "PRIMARY",
+     "code_system": "WHO-ATC"
+    },
+    {
+     "code": "7052",
+     "type": "PRIMARY",
+     "code_system": "RXCUI"
+    },
+    {
+     "code": "R05DA05",
+     "type": "PRIMARY",
+     "code_system": "WHO-ATC"
+    },
+    {
+     "code": "N02AA01",
+     "type": "PRIMARY",
+     "code_system": "WHO-ATC"
+    },
+    {
+     "code": "C1657",
+     "type": "CONCEPT",
+     "code_system": "NCI_THESAURUS"
+    }
+   ],
+   "relationships": [
+    {
+     "type": "ACTIVE MOIETY",
+     "related_substance": {
+      "unii": "76I7G6D29C"
+     }
+    }
+   ],
+   "structure": {
+    "smiles": "CN1CC[C@@]23[C@@]4([H])C=C[C@@H]([C@]2([H])Oc5c(ccc(C[C@]41[H])c53)O)O"
+   }
+  },
+  {
+   "unii": "70D95007SX",
+   "substance_class": "chemical",
+   "names": [
+    {
+     "name": "DIAMORPHINE",
+     "type": "cn",
+     "display_name": true
+    },
+    {
+     "name": "(5.ALPHA.,6.ALPHA.)-7,8-DIDEHYDRO-4,5-EPOXY-17-METHYLMORPHINAN-3,6-DIOL DIACETATE (ESTER)",
+     "type": "cn",
+     "display_name": false
+    },
+    {
+     "name": "ACETOMORPHINE",
+     "type": "cn",
+     "display_name": false
+    },
+    {
+     "name": "CHINA WHITE",
+     "type": "cn",
+     "display_name": false
+    },
+    {
+     "name": "DIACETYLMORPHINE",
+     "type": "cn",
+     "display_name": false
+    },
+    {
+     "name": "DIACETYLMORPHINE [MI]",
+     "type": "cn",
+     "display_name": false
+    },
+    {
+     "name": "DIAMORPHINE-",
+     "type": "cn",
+     "display_name": false
+    },
+    {
+     "name": "DIAPHORM",
+     "type": "cn",
+     "display_name": false
+    },
+    {
+     "name": "Diamorphine [WHO-DD]",
+     "type": "cn",
+     "display_name": false
+    }
+   ],
+   "codes": [
+    {
+     "code": "N02AA09",
+     "type": "SUPERSEDED",
+     "code_system": "WHO-ATC"
+    },
+    {
+     "code": "C424",
+     "type": "PRIMARY",
+     "code_system": "NCI_THESAURUS"
+    },
+    {
+     "code": "N07BC06",
+     "type": "PRIMARY",
+     "code_system": "WHO-ATC"
+    },
+    {
+     "code": "3304",
+     "type": "PRIMARY",
+     "code_system": "RXCUI"
+    },
+    {
+     "code": "C1657",
+     "type": "CONCEPT",
+     "code_system": "NCI_THESAURUS"
+    }
+   ],
+   "relationships": [
+    {
+     "type": "ACTIVE MOIETY",
+     "related_substance": {
+      "unii": "76I7G6D29C"
+     }
+    }
+   ],
+   "structure": {
+    "smiles": "CC(=O)Oc1ccc2C[C@]3([H])[C@]4([H])C=C[C@@H]([C@@]5([H])[C@]4(CCN3C)c2c1O5)OC(=O)C"
+   }
+  },
+  {
+   "unii": "FO2303MNI2",
+   "substance_class": "chemical",
+   "names": [
+    {
+     "name": "DIMETHYL FUMARATE",
+     "type": "of",
+     "display_name": true
+    },
+    {
+     "name": "2-BUTENEDIOIC ACID, (2E)-, DIMETHYL ESTER",
+     "type": "cn",
+     "display_name": false
+    },
+    {
+     "name": "AZL O 211089",
+     "type": "cd",
+     "display_name": false
+    },
+    {
+     "name": "AZL-0211089",
+     "type": "cd",
+     "display_name": false
+    },
+    {
+     "name": "AZL-O-211089",
+     "type": "cd",
+     "display_name": false
+    },
+    {
+     "name": "BG 00012",
+     "type": "cd",
+     "display_name": false
+    },
+    {
+     "name": "BG 12",
+     "type": "cd",
+     "display_name": false
+    },
+    {
+     "name": "BG-00012",
+     "type": "cd",
+     "display_name": false
+    },
+    {
+     "name": "BG-12",
+     "type": "cd",
+     "display_name": false
+    }
+   ],
+   "codes": [
+    {
+     "code": "C63670",
+     "type": "PRIMARY",
+     "code_system": "NCI_THESAURUS"
+    },
+    {
+     "code": "N07XX09",
+     "type": "PRIMARY",
+     "code_system": "WHO-ATC"
+    },
+    {
+     "code": "1373478",
+     "type": "PRIMARY",
+     "code_system": "RXCUI"
+    },
+    {
+     "code": "C798",
+     "type": "CONCEPT",
+     "code_system": "NCI_THESAURUS"
+    },
+    {
+     "code": "C29708",
+     "type": "CONCEPT",
+     "code_system": "NCI_THESAURUS"
+    },
+    {
+     "code": "L04AX07",
+     "type": "PRIMARY",
+     "code_system": "WHO-ATC"
+    },
+    {
+     "code": "QQ-86",
+     "type": "PRIMARY",
+     "code_system": "USAN"
+    }
+   ],
+   "relationships": [
+    {
+     "type": "ACTIVE MOIETY",
+     "related_substance": {
+      "unii": "45IUB1PX8R"
+     }
+    }
+   ],
+   "structure": {
+    "smiles": "COC(=O)/C=C/C(=O)OC"
+   }
+  },
+  {
+   "unii": "Y5GMK36KGY",
+   "substance_class": "chemical",
+   "names": [
+    {
+     "name": "Perindopril",
+     "type": "of",
+     "display_name": true
+    },
+    {
+     "name": "(2S,3aS,7aS)-1-[(S)-N-[(S)-1-Carboxybutyl]alanyl]hexahydro-2-indolinecarboxylic acid, 1-ethyl ester",
+     "type": "cn",
+     "display_name": false
+    },
+    {
+     "name": "1H-INDOLE-2-CARBOXYLIC ACID, 1-(2-((1-(ETHOXYCARBONYL)BUTYL)AMINO)-1-OXOPROPYL)OCTAHYDRO-, (2S-(1(R*(R*)),2.ALPHA.,3A.BETA.,7A.BETA.))-",
+     "type": "cn",
+     "display_name": false
+    },
+    {
+     "name": "MCN-A-2833",
+     "type": "cd",
+     "display_name": false
+    },
+    {
+     "name": "PERINDOPRIL [MART.]",
+     "type": "cn",
+     "display_name": false
+    },
+    {
+     "name": "PERINDOPRIL [MI]",
+     "type": "cn",
+     "display_name": false
+    },
+    {
+     "name": "PERINDOPRIL [USAN]",
+     "type": "cn",
+     "display_name": false
+    },
+    {
+     "name": "PERINDOPRIL [VANDF]",
+     "type": "cn",
+     "display_name": false
+    },
+    {
+     "name": "Perindopril [WHO-DD]",
+     "type": "cn",
+     "display_name": false
+    }
+   ],
+   "codes": [
+    {
+     "code": "C09AA04",
+     "type": "PRIMARY",
+     "code_system": "WHO-ATC"
+    },
+    {
+     "code": "C72910",
+     "type": "PRIMARY",
+     "code_system": "NCI_THESAURUS"
+    },
+    {
+     "code": "C09BA04",
+     "type": "PRIMARY",
+     "code_system": "WHO-ATC"
+    },
+    {
+     "code": "C09BB04",
+     "type": "PRIMARY",
+     "code_system": "WHO-ATC"
+    },
+    {
+     "code": "C09BX01",
+     "type": "PRIMARY",
+     "code_system": "WHO-ATC"
+    },
+    {
+     "code": "5754",
+     "type": "PRIMARY",
+     "code_system": "INN"
+    },
+    {
+     "code": "54552",
+     "type": "PRIMARY",
+     "code_system": "RXCUI"
+    },
+    {
+     "code": "C09BX02",
+     "type": "PRIMARY",
+     "code_system": "WHO-ATC"
+    },
+    {
+     "code": "C10BX11",
+     "type": "PRIMARY",
+     "code_system": "WHO-ATC"
+    },
+    {
+     "code": "C10BX14",
+     "type": "PRIMARY",
+     "code_system": "WHO-ATC"
+    },
+    {
+     "code": "C10BX12",
+     "type": "PRIMARY",
+     "code_system": "WHO-ATC"
+    },
+    {
+     "code": "C10BX15",
+     "type": "PRIMARY",
+     "code_system": "WHO-ATC"
+    },
+    {
+     "code": "C247",
+     "type": "CONCEPT",
+     "code_system": "NCI_THESAURUS"
+    },
+    {
+     "code": "C10BX13",
+     "type": "PRIMARY",
+     "code_system": "WHO-ATC"
+    },
+    {
+     "code": "AA-1",
+     "type": "PRIMARY",
+     "code_system": "USAN"
+    }
+   ],
+   "relationships": [],
+   "structure": {
+    "smiles": "CCC[C@@H](C(=O)OCC)N[C@@H](C)C(=O)N1[C@@]2([H])CCCC[C@@]2([H])C[C@H]1C(=O)O"
+   }
+  },
+  {
+   "unii": "31C4KY9ESH",
+   "substance_class": "chemical",
+   "names": [
+    {
+     "name": "Nitric Oxide",
+     "type": "of",
+     "display_name": true
+    },
+    {
+     "name": "NITRIC OXIDE TRIMER",
+     "type": "cn",
+     "display_name": false
+    },
+    {
+     "name": "NITRIC OXIDE [EMA EPAR]",
+     "type": "cn",
+     "display_name": false
+    },
+    {
+     "name": "NITRIC OXIDE [EP MONOGRAPH]",
+     "type": "cn",
+     "display_name": false
+    },
+    {
+     "name": "NITRIC OXIDE [HSDB]",
+     "type": "cn",
+     "display_name": false
+    },
+    {
+     "name": "NITRIC OXIDE [JAN]",
+     "type": "cn",
+     "display_name": false
+    },
+    {
+     "name": "NITRIC OXIDE [MART.]",
+     "type": "cn",
+     "display_name": false
+    },
+    {
+     "name": "NITRIC OXIDE [MI]",
+     "type": "cn",
+     "display_name": false
+    },
+    {
+     "name": "NITRIC OXIDE [ORANGE BOOK]",
+     "type": "cn",
+     "display_name": false
+    }
+   ],
+   "codes": [
+    {
+     "code": "R07AX01",
+     "type": "PRIMARY",
+     "code_system": "WHO-ATC"
+    },
+    {
+     "code": "C695",
+     "type": "PRIMARY",
+     "code_system": "NCI_THESAURUS"
+    },
+    {
+     "code": "7442",
+     "type": "PRIMARY",
+     "code_system": "RXCUI"
+    },
+    {
+     "code": "C687",
+     "type": "CONCEPT",
+     "code_system": "NCI_THESAURUS"
+    },
+    {
+     "code": "KK-93",
+     "type": "PRIMARY",
+     "code_system": "USAN"
+    }
+   ],
+   "relationships": [
+    {
+     "type": "ACTIVE MOIETY",
+     "related_substance": {
+      "unii": "31C4KY9ESH"
+     }
+    },
+    {
+     "type": "ACTIVATOR OF RELEASE->TARGET",
+     "related_substance": {
+      "unii": "L9NG7US8GE"
+     }
+    }
+   ],
+   "structure": {
+    "smiles": "[N]=O"
+   }
+  },
+  {
+   "unii": "WXR179L51S",
+   "substance_class": "chemical",
+   "names": [
+    {
+     "name": "ISOSORBIDE",
+     "type": "of",
+     "display_name": true
+    },
+    {
+     "name": "1,4:3,6-DIANHYDRO-D-GLUCITOL",
+     "type": "cn",
+     "display_name": false
+    },
+    {
+     "name": "AT-101",
+     "type": "cd",
+     "display_name": false
+    },
+    {
+     "name": "D-GLUCITOL, 1,4:3,6-DIANHYDRO-",
+     "type": "cn",
+     "display_name": false
+    },
+    {
+     "name": "ISOSORBIDE [HSDB]",
+     "type": "cn",
+     "display_name": false
+    },
+    {
+     "name": "ISOSORBIDE [JAN]",
+     "type": "cn",
+     "display_name": false
+    },
+    {
+     "name": "ISOSORBIDE [MART.]",
+     "type": "cn",
+     "display_name": false
+    },
+    {
+     "name": "ISOSORBIDE [MI]",
+     "type": "cn",
+     "display_name": false
+    },
+    {
+     "name": "ISOSORBIDE [ORANGE BOOK]",
+     "type": "cn",
+     "display_name": false
+    }
+   ],
+   "codes": [
+    {
+     "code": "C60773",
+     "type": "PRIMARY",
+     "code_system": "NCI_THESAURUS"
+    },
+    {
+     "code": "6433",
+     "type": "PRIMARY",
+     "code_system": "INN"
+    },
+    {
+     "code": "6057",
+     "type": "PRIMARY",
+     "code_system": "RXCUI"
+    },
+    {
+     "code": "C29707",
+     "type": "CONCEPT",
+     "code_system": "NCI_THESAURUS"
+    }
+   ],
+   "relationships": [
+    {
+     "type": "ACTIVE MOIETY",
+     "related_substance": {
+      "unii": "WXR179L51S"
+     }
+    }
+   ],
+   "structure": {
+    "smiles": "C1[C@H]([C@]2([H])[C@@]([H])([C@H](CO2)O)O1)O"
+   }
+  },
+  {
+   "unii": "45IUB1PX8R",
+   "substance_class": "chemical",
+   "names": [
+    {
+     "name": "Monomethyl Fumarate",
+     "type": "of",
+     "display_name": true
+    },
+    {
+     "name": "MMF",
+     "type": "cn",
+     "display_name": false
+    },
+    {
+     "name": "FUMARIC ACID MONOMETHYL ESTER [MI]",
+     "type": "cn",
+     "display_name": false
+    },
+    {
+     "name": "MONOMETHYL FUMARATE [ORANGE BOOK]",
+     "type": "cn",
+     "display_name": false
+    },
+    {
+     "name": "MONOMETHYL FUMARATE [USAN]",
+     "type": "cn",
+     "display_name": false
+    },
+    {
+     "name": "Monomethyl fumarate [WHO-DD]",
+     "type": "cn",
+     "display_name": false
+    },
+    {
+     "name": "NSC-523835",
+     "type": "cd",
+     "display_name": false
+    },
+    {
+     "name": "monomethyl fumarate [INN]",
+     "type": "cn",
+     "display_name": false
+    }
+   ],
+   "codes": [
+    {
+     "code": "1546433",
+     "type": "PRIMARY",
+     "code_system": "RXCUI"
+    },
+    {
+     "code": "11163",
+     "type": "PRIMARY",
+     "code_system": "INN"
+    },
+    {
+     "code": "C166722",
+     "type": "PRIMARY",
+     "code_system": "NCI_THESAURUS"
+    },
+    {
+     "code": "FG-183",
+     "type": "PRIMARY",
+     "code_system": "USAN"
+    }
+   ],
+   "relationships": [
+    {
+     "type": "ACTIVE MOIETY",
+     "related_substance": {
+      "unii": "45IUB1PX8R"
+     }
+    }
+   ],
+   "structure": {
+    "smiles": "COC(=O)/C=C/C(=O)O"
+   }
+  },
+  {
+   "unii": "5384HK7574",
+   "substance_class": "protein",
+   "names": [
+    {
+     "name": "TRASTUZUMAB DERUXTECAN",
+     "type": "of",
+     "display_name": true
+    },
+    {
+     "name": "DS-8201",
+     "type": "cd",
+     "display_name": false
+    },
+    {
+     "name": "TRASTUZUMAB DERUXTECAN [JAN]",
+     "type": "cn",
+     "display_name": false
+    },
+    {
+     "name": "TRASTUZUMAB DERUXTECAN [USAN]",
+     "type": "cn",
+     "display_name": false
+    },
+    {
+     "name": "Trastuzumab deruxtecan [MI]",
+     "type": "cn",
+     "display_name": false
+    },
+    {
+     "name": "Trastuzumab deruxtecan [WHO-DD]",
+     "type": "cn",
+     "display_name": false
+    },
+    {
+     "name": "trastuzumab deruxtecan [INN]",
+     "type": "cn",
+     "display_name": false
+    }
+   ],
+   "codes": [
+    {
+     "code": "10516",
+     "type": "PRIMARY",
+     "code_system": "INN"
+    },
+    {
+     "code": "C1512",
+     "type": "CONCEPT",
+     "code_system": "NCI_THESAURUS"
+    },
+    {
+     "code": "C129823",
+     "type": "CONCEPT",
+     "code_system": "NCI_THESAURUS"
+    },
+    {
+     "code": "2267582",
+     "type": "PRIMARY",
+     "code_system": "RXCUI"
+    },
+    {
+     "code": "C128799",
+     "type": "PRIMARY",
+     "code_system": "NCI_THESAURUS"
+    },
+    {
+     "code": "C152716",
+     "type": "NO STRUCTURE GIVEN",
+     "code_system": "NCI_THESAURUS"
+    },
+    {
+     "code": "GH-79",
+     "type": "PRIMARY",
+     "code_system": "USAN"
+    }
+   ],
+   "relationships": [
+    {
+     "type": "ACTIVE MOIETY",
+     "related_substance": {
+      "unii": "5384HK7574"
+     }
+    }
+   ]
+  },
+  {
+   "unii": "66Y330CJHS",
+   "substance_class": "structurallyDiverse",
+   "names": [
+    {
+     "name": "HUMAN IMMUNOGLOBULIN G",
+     "type": "cn",
+     "display_name": true
+    },
+    {
+     "name": "BT-295",
+     "type": "cn",
+     "display_name": false
+    },
+    {
+     "name": "CSL-787",
+     "type": "cd",
+     "display_name": false
+    },
+    {
+     "name": "CSL787",
+     "type": "cd",
+     "display_name": false
+    },
+    {
+     "name": "CSL787 NEBULIZED IG",
+     "type": "cd",
+     "display_name": false
+    },
+    {
+     "name": "HUMAN GAMMAGLOBULIN",
+     "type": "cn",
+     "display_name": false
+    },
+    {
+     "name": "HUMAN IGG",
+     "type": "cn",
+     "display_name": false
+    },
+    {
+     "name": "HUMAN NORMAL IMMUNOGLOBULIN",
+     "type": "cn",
+     "display_name": false
+    },
+    {
+     "name": "HUMAN NORMAL IMMUNOGLOBULIN (IVIG)",
+     "type": "cn",
+     "display_name": false
+    }
+   ],
+   "codes": [
+    {
+     "code": "C80829",
+     "type": "PRIMARY",
+     "code_system": "NCI_THESAURUS"
+    },
+    {
+     "code": "J06BA02",
+     "type": "PRIMARY",
+     "code_system": "WHO-ATC"
+    },
+    {
+     "code": "1426680",
+     "type": "PRIMARY",
+     "code_system": "RXCUI"
+    },
+    {
+     "code": "J06BA01",
+     "type": "PRIMARY",
+     "code_system": "WHO-ATC"
+    },
+    {
+     "code": "C307",
+     "type": "CONCEPT",
+     "code_system": "NCI_THESAURUS"
+    }
+   ],
+   "relationships": [
+    {
+     "type": "ACTIVE MOIETY",
+     "related_substance": {
+      "unii": "66Y330CJHS"
+     }
+    }
+   ]
+  },
+  {
+   "unii": "LX1OH63030",
+   "substance_class": "chemical",
+   "names": [
+    {
+     "name": "ISOSORBIDE MONONITRATE",
+     "type": "of",
+     "display_name": true
+    },
+    {
+     "name": "AHR-4698",
+     "type": "cd",
+     "display_name": false
+    },
+    {
+     "name": "BM 22.145",
+     "type": "cd",
+     "display_name": false
+    },
+    {
+     "name": "BM 22.145IS 5-MNAHR-4698",
+     "type": "cd",
+     "display_name": false
+    },
+    {
+     "name": "BM-22-145",
+     "type": "cd",
+     "display_name": false
+    },
+    {
+     "name": "BM-22.145",
+     "type": "cd",
+     "display_name": false
+    },
+    {
+     "name": "BM-22145",
+     "type": "cd",
+     "display_name": false
+    },
+    {
+     "name": "DILUTED ISOSORBIDE MONONITRATE",
+     "type": "cn",
+     "display_name": false
+    },
+    {
+     "name": "DILUTED ISOSORBIDE MONONITRATE [USP MONOGRAPH]",
+     "type": "cn",
+     "display_name": false
+    }
+   ],
+   "codes": [
+    {
+     "code": "C01DA14",
+     "type": "PRIMARY",
+     "code_system": "WHO-ATC"
+    },
+    {
+     "code": "C47575",
+     "type": "PRIMARY",
+     "code_system": "NCI_THESAURUS"
+    },
+    {
+     "code": "5177",
+     "type": "PRIMARY",
+     "code_system": "INN"
+    },
+    {
+     "code": "28004",
+     "type": "PRIMARY",
+     "code_system": "RXCUI"
+    },
+    {
+     "code": "C29707",
+     "type": "CONCEPT",
+     "code_system": "NCI_THESAURUS"
+    },
+    {
+     "code": "Z-57",
+     "type": "PRIMARY",
+     "code_system": "USAN"
+    }
+   ],
+   "relationships": [
+    {
+     "type": "ACTIVE MOIETY",
+     "related_substance": {
+      "unii": "31C4KY9ESH"
+     }
+    }
+   ],
+   "structure": {
+    "smiles": "C1[C@@H]([C@]2([H])[C@@]([H])([C@@H](CO2)O[N+](=O)[O-])O1)O"
+   }
+  },
+  {
+   "unii": "F5WR8N145C",
+   "substance_class": "chemical",
+   "names": [
+    {
+     "name": "Sodium iodide",
+     "type": "of",
+     "display_name": true
+    },
+    {
+     "name": "FDY-5301",
+     "type": "cn",
+     "display_name": false
+    },
+    {
+     "name": "IODIDE (AS SODIUM IODIDE)",
+     "type": "cn",
+     "display_name": false
+    },
+    {
+     "name": "IODIDE (AS SODIUM IODIDE) [VANDF]",
+     "type": "cn",
+     "display_name": false
+    },
+    {
+     "name": "NSC-77388",
+     "type": "cd",
+     "display_name": false
+    },
+    {
+     "name": "SODIUM IODIDE [EP MONOGRAPH]",
+     "type": "cn",
+     "display_name": false
+    },
+    {
+     "name": "SODIUM IODIDE [HSDB]",
+     "type": "cn",
+     "display_name": false
+    },
+    {
+     "name": "SODIUM IODIDE [II]",
+     "type": "cn",
+     "display_name": false
+    },
+    {
+     "name": "SODIUM IODIDE [JAN]",
+     "type": "cn",
+     "display_name": false
+    }
+   ],
+   "codes": [
+    {
+     "code": "C80943",
+     "type": "PRIMARY",
+     "code_system": "NCI_THESAURUS"
+    },
+    {
+     "code": "9884",
+     "type": "PRIMARY",
+     "code_system": "RXCUI"
+    },
+    {
+     "code": "C45678",
+     "type": "CONCEPT",
+     "code_system": "NCI_THESAURUS"
+    }
+   ],
+   "relationships": [],
+   "structure": {
+    "smiles": "[I-].[Na+]"
+   }
+  },
+  {
+   "unii": "29VCO8ACHH",
+   "substance_class": "chemical",
+   "names": [
+    {
+     "name": "SODIUM IODIDE I-131",
+     "type": "cn",
+     "display_name": true
+    },
+    {
+     "name": "IODINE (131I) SODIUM",
+     "type": "cn",
+     "display_name": false
+    },
+    {
+     "name": "SODIUM IODIDE (131 I)",
+     "type": "cn",
+     "display_name": false
+    },
+    {
+     "name": "SODIUM IODIDE (131I)",
+     "type": "of",
+     "display_name": false
+    },
+    {
+     "name": "SODIUM IODIDE I 131",
+     "type": "of",
+     "display_name": false
+    },
+    {
+     "name": "SODIUM IODIDE I 131 [HSDB]",
+     "type": "cn",
+     "display_name": false
+    },
+    {
+     "name": "SODIUM IODIDE I 131 [MI]",
+     "type": "cn",
+     "display_name": false
+    },
+    {
+     "name": "SODIUM IODIDE I 131 [USAN]",
+     "type": "cn",
+     "display_name": false
+    },
+    {
+     "name": "SODIUM IODIDE I 131 [USP IMPURITY]",
+     "type": "cn",
+     "display_name": false
+    }
+   ],
+   "codes": [
+    {
+     "code": "C47725",
+     "type": "PRIMARY",
+     "code_system": "NCI_THESAURUS"
+    },
+    {
+     "code": "V09FX03",
+     "type": "PRIMARY",
+     "code_system": "WHO-ATC"
+    },
+    {
+     "code": "V10XA01",
+     "type": "PRIMARY",
+     "code_system": "WHO-ATC"
+    },
+    {
+     "code": "279",
+     "type": "PRIMARY",
+     "code_system": "INN"
+    },
+    {
+     "code": "91535",
+     "type": "PRIMARY",
+     "code_system": "RXCUI"
+    },
+    {
+     "code": "C2125",
+     "type": "CONCEPT",
+     "code_system": "NCI_THESAURUS"
+    }
+   ],
+   "relationships": [],
+   "structure": {
+    "smiles": "[131I-].[Na+]"
+   }
+  },
+  {
+   "unii": "9242ECW6R0",
+   "substance_class": "chemical",
+   "names": [
+    {
+     "name": "Mycophenolate Mofetil",
+     "type": "of",
+     "display_name": true
+    },
+    {
+     "name": "2-(4-MORPHOLINO)ETHYL (E)-6-(1,3-DIHYDRO-4-HYDROXY-6-METHOXY-7-METHYL)-3-OXO-5-ISOBENZOFURANYL)-4-METHYL-4-HEXENOATE",
+     "type": "cn",
+     "display_name": false
+    },
+    {
+     "name": "4-HEXENOIC ACID, 6-(1,3-DIHYDRO-4-HYDROXY-6-METHOXY-7-METHYL-3-OXO-5-ISOBENZOFURANYL)-4-METHYL-, 2-(4-MORPHOLINYL)ETHYL ESTER, (E)-",
+     "type": "cn",
+     "display_name": false
+    },
+    {
+     "name": "MYCOPHENOLATE MOFETIL [EMA EPAR]",
+     "type": "cn",
+     "display_name": false
+    },
+    {
+     "name": "MYCOPHENOLATE MOFETIL [EP MONOGRAPH]",
+     "type": "cn",
+     "display_name": false
+    },
+    {
+     "name": "MYCOPHENOLATE MOFETIL [HSDB]",
+     "type": "cn",
+     "display_name": false
+    },
+    {
+     "name": "MYCOPHENOLATE MOFETIL [JAN]",
+     "type": "cn",
+     "display_name": false
+    },
+    {
+     "name": "MYCOPHENOLATE MOFETIL [MART.]",
+     "type": "cn",
+     "display_name": false
+    },
+    {
+     "name": "MYCOPHENOLATE MOFETIL [ORANGE BOOK]",
+     "type": "cn",
+     "display_name": false
+    }
+   ],
+   "codes": [
+    {
+     "code": "C1468",
+     "type": "PRIMARY",
+     "code_system": "NCI_THESAURUS"
+    },
+    {
+     "code": "68149",
+     "type": "PRIMARY",
+     "code_system": "RXCUI"
+    },
+    {
+     "code": "C2087",
+     "type": "CONCEPT",
+     "code_system": "NCI_THESAURUS"
+    },
+    {
+     "code": "C574",
+     "type": "CONCEPT",
+     "code_system": "NCI_THESAURUS"
+    },
+    {
+     "code": "CC-26",
+     "type": "PRIMARY",
+     "code_system": "USAN"
+    }
+   ],
+   "relationships": [],
+   "structure": {
+    "smiles": "C/C(=C\\Cc1c(c2c(COC2=O)c(C)c1OC)O)/CCC(=O)OCCN3CCOCC3"
+   }
+  },
+  {
+   "unii": "EF38T7N5MI",
+   "substance_class": "protein",
+   "names": [
+    {
+     "name": "GLUCAGON-LIKE PEPTIDE 1 RECEPTOR",
+     "type": "cn",
+     "display_name": true
+    },
+    {
+     "name": "GLP-1 RECEPTOR",
+     "type": "cn",
+     "display_name": false
+    },
+    {
+     "name": "GLP-1R",
+     "type": "cn",
+     "display_name": false
+    }
+   ],
+   "codes": [
+    {
+     "code": "P01275",
+     "type": "PRIMARY",
+     "code_system": "UNIPROT"
+    }
+   ],
+   "relationships": [
+    {
+     "type": "AGONIST->TARGET",
+     "related_substance": {
+      "unii": "9P1872D4OL"
+     }
+    },
+    {
+     "type": "AGONIST->TARGET",
+     "related_substance": {
+      "unii": "839I73S42A"
+     }
+    }
+   ]
+  },
+  {
+   "unii": "Q250P2D9Y8",
+   "substance_class": "protein",
+   "names": [
+    {
+     "name": "GTPASE KRAS",
+     "type": "cn",
+     "display_name": true
+    },
+    {
+     "name": "KRAS",
+     "type": "cn",
+     "display_name": false
+    },
+    {
+     "name": "C-K-RAS",
+     "type": "cn",
+     "display_name": false
+    },
+    {
+     "name": "C-KI-RAS",
+     "type": "cn",
+     "display_name": false
+    },
+    {
+     "name": "K-RAS 2",
+     "type": "cn",
+     "display_name": false
+    },
+    {
+     "name": "KI-RAS",
+     "type": "cn",
+     "display_name": false
+    },
+    {
+     "name": "KRAS2",
+     "type": "cn",
+     "display_name": false
+    },
+    {
+     "name": "RASK2",
+     "type": "cn",
+     "display_name": false
+    }
+   ],
+   "codes": [
+    {
+     "code": "P01116",
+     "type": "PRIMARY",
+     "code_system": "UNIPROT"
+    }
+   ],
+   "relationships": [
+    {
+     "type": "INHIBITOR OF EXPRESSION->TARGET",
+     "related_substance": {
+      "unii": "D43WWD6RDZ"
+     }
+    },
+    {
+     "type": "INHIBITOR->TARGET",
+     "related_substance": {
+      "unii": "TNM7KA4LB3"
+     }
+    }
+   ]
+  },
+  {
+   "unii": "P188ANX8CK",
+   "substance_class": "protein",
+   "names": [
+    {
+     "name": "TRASTUZUMAB",
+     "type": "of",
+     "display_name": true
+    },
+    {
+     "name": "4D5V8",
+     "type": "cd",
+     "display_name": false
+    },
+    {
+     "name": "IMMUNOGLOBULIN G 1 (HUMAN-MOUSE MONOCLONAL RHUMAB HER2(SUB .GAMMA.1)-CHAIN ANTIHUMAN P185(SUP C-ERBB2) RECEPTOR), DISULFIDE WITH HUMAN-MOUSE MONOCLONAL RHUMAB HER2 LIGHT CHAIN, DIMER",
+     "type": "cn",
+     "display_name": false
+    },
+    {
+     "name": "IMMUNOGLOBULIN G 1 (HUMAN-MOUSE MONOCLONAL RHUMAB HER2(SUB .GAMMA.1)-CHAIN ANTIHUMAN P185(SUP C-ERBB2) RECEPTOR), DISULPHIDE WITH HUMAN-MOUSE MONOCLONAL RHUMAB HER2 LIGHT CHAIN, DIMER",
+     "type": "cn",
+     "display_name": false
+    },
+    {
+     "name": "IMMUNOGLOBULIN G1 (HUMAN-MOUSE MONOCLONAL RHUMAB HER2(SUB .GAMMA.1)-CHAIN ANTIHUMAN P185(SUP C-ERBB2) RECEPTOR), DISULFIDE WITH HUMAN-MOUSE MONOCLONAL RHUMAB HER2 LIGHT CHAIN, DIMER",
+     "type": "cn",
+     "display_name": false
+    },
+    {
+     "name": "IMMUNOGLOBULIN G1 (HUMAN-MOUSE MONOCLONAL RHUMAB HER2(SUB .GAMMA.1)-CHAIN ANTIHUMAN P185(SUP C-ERBB2) RECEPTOR), DISULPHIDE WITH HUMAN-MOUSE MONOCLONAL RHUMAB HER2 LIGHT CHAIN, DIMER",
+     "type": "cn",
+     "display_name": false
+    },
+    {
+     "name": "R-597",
+     "type": "cd",
+     "display_name": false
+    },
+    {
+     "name": "RHUMAB HER2",
+     "type": "cd",
+     "display_name": false
+    },
+    {
+     "name": "RHUMABHER2",
+     "type": "cd",
+     "display_name": false
+    }
+   ],
+   "codes": [
+    {
+     "code": "L01XC03",
+     "type": "PRIMARY",
+     "code_system": "WHO-ATC"
+    },
+    {
+     "code": "C1647",
+     "type": "PRIMARY",
+     "code_system": "NCI_THESAURUS"
+    },
+    {
+     "code": "7637",
+     "type": "PRIMARY",
+     "code_system": "INN"
+    },
+    {
+     "code": "224905",
+     "type": "PRIMARY",
+     "code_system": "RXCUI"
+    },
+    {
+     "code": "C155711",
+     "type": "CONCEPT",
+     "code_system": "NCI_THESAURUS"
+    },
+    {
+     "code": "2174802",
+     "type": "ALTERNATIVE",
+     "code_system": "RXCUI"
+    },
+    {
+     "code": "2103478",
+     "type": "ALTERNATIVE",
+     "code_system": "RXCUI"
+    },
+    {
+     "code": "2289225",
+     "type": "ALTERNATIVE",
+     "code_system": "RXCUI"
+    },
+    {
+     "code": "2107051",
+     "type": "ALTERNATIVE",
+     "code_system": "RXCUI"
+    },
+    {
+     "code": "2280730",
+     "type": "ALTERNATIVE",
+     "code_system": "RXCUI"
+    },
+    {
+     "code": "II-48",
+     "type": "PRIMARY",
+     "code_system": "USAN"
+    }
+   ],
+   "relationships": [
+    {
+     "type": "ACTIVE MOIETY",
+     "related_substance": {
+      "unii": "P188ANX8CK"
+     }
+    }
+   ]
+  },
+  {
+   "unii": "1964X464OJ",
+   "substance_class": "chemical",
+   "names": [
+    {
+     "name": "Perindopril erbumine",
+     "type": "of",
+     "display_name": true
+    },
+    {
+     "name": "(2S,3aS,7aS)-1-[(S)-N-[(S)-1-Carboxybutyl]alanyl]hexahydro-2-indolinecarboxylic acid, 1-ethyl ester, compound with tert-butylamine (1:1)",
+     "type": "cn",
+     "display_name": false
+    },
+    {
+     "name": "AMLESSA COMPONENT PERINDOPRIL ERBUMINE",
+     "type": "cn",
+     "display_name": false
+    },
+    {
+     "name": "MCN-A-2833-109",
+     "type": "cd",
+     "display_name": false
+    },
+    {
+     "name": "NSC-758929",
+     "type": "cd",
+     "display_name": false
+    },
+    {
+     "name": "PERINDOPRIL ERBUMINE [JAN]",
+     "type": "cn",
+     "display_name": false
+    },
+    {
+     "name": "PERINDOPRIL ERBUMINE [MART.]",
+     "type": "cn",
+     "display_name": false
+    },
+    {
+     "name": "PERINDOPRIL ERBUMINE [ORANGE BOOK]",
+     "type": "cn",
+     "display_name": false
+    },
+    {
+     "name": "PERINDOPRIL ERBUMINE [USAN]",
+     "type": "cn",
+     "display_name": false
+    }
+   ],
+   "codes": [
+    {
+     "code": "C47666",
+     "type": "PRIMARY",
+     "code_system": "NCI_THESAURUS"
+    },
+    {
+     "code": "72260",
+     "type": "PRIMARY",
+     "code_system": "RXCUI"
+    },
+    {
+     "code": "C247",
+     "type": "CONCEPT",
+     "code_system": "NCI_THESAURUS"
+    },
+    {
+     "code": "AA-67",
+     "type": "PRIMARY",
+     "code_system": "USAN"
+    }
+   ],
+   "relationships": [
+    {
+     "type": "PARENT->SALT/SOLVATE",
+     "related_substance": {
+      "unii": "Y5GMK36KGY"
+     }
+    }
+   ],
+   "structure": {
+    "smiles": "CCC[C@@H](C(=O)OCC)N[C@@H](C)C(=O)N1[C@@]2([H])CCCC[C@@]2([H])C[C@H]1C(=O)O.CC(C)(C)N"
+   }
+  }
+ ],
+ "ndc": [
+  {
+   "brand_name": "HYQVIA",
+   "product_type": "PLASMA DERIVATIVE",
+   "marketing_category": "BLA"
+  },
+  {
+   "brand_name": "Enhertu",
+   "product_type": "HUMAN PRESCRIPTION DRUG",
+   "marketing_category": "BLA",
+   "active_ingredients": [
+    {
+     "name": "TRASTUZUMAB DERUXTECAN",
+     "strength": "100 mg/5mL"
+    }
+   ]
+  },
+  {
+   "brand_name": "BAFIERTAM",
+   "product_type": "HUMAN PRESCRIPTION DRUG",
+   "marketing_category": "NDA",
+   "active_ingredients": [
+    {
+     "name": "MONOMETHYL FUMARATE",
+     "strength": "95 mg/1"
+    }
+   ]
+  }
+ ],
+ "drugsfda": [
+  {
+   "products": [
+    {
+     "brand_name": "BAFIERTAM",
+     "active_ingredients": [
+      {
+       "name": "MONOMETHYL FUMARATE",
+       "strength": "95MG"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "products": [
+    {
+     "brand_name": "ENHERTU",
+     "active_ingredients": [
+      {
+       "name": "FAM-TRASTUZUMAB DERUXTECAN-NXKI",
+       "strength": "100MG"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "ema": [
+  {
+   "category": "Human",
+   "name_of_medicine": "HyQvia",
+   "international_non_proprietary_name_common_name": "human normal immunoglobulin",
+   "active_substance": "human normal immunoglobulin"
+  },
+  {
+   "category": "Human",
+   "name_of_medicine": "Enhertu",
+   "international_non_proprietary_name_common_name": "trastuzumab deruxtecan",
+   "active_substance": "trastuzumab deruxtecan"
+  }
+ ],
+ "rxnorm": {
+  "RXNCONSO": [
+   "6057|ENG||||||12252152|12252152|6057||RXNORM|IN|6057|isosorbide||N|4096|",
+   "6057|ENG||||||6395534|6395534|6057||MTHSPL|SU|WXR179L51S|ISOSORBIDE||N|4096|",
+   "7052|ENG||||||12253334|12253334|7052||RXNORM|IN|7052|morphine||N|4096|",
+   "7052|ENG||||||3279383|3279383|7052||MTHSPL|SU|76I7G6D29C|Morphine||N|4096|",
+   "7442|ENG||||||12252185|12252185|7442||RXNORM|IN|7442|nitric oxide||N|4096|",
+   "7442|ENG||||||5531153|5531153|7442||MTHSPL|SU|31C4KY9ESH|NITRIC OXIDE||N|4096|",
+   "9884|ENG||||||12252799|12252799|9884||RXNORM|IN|9884|sodium iodide||N|4096|",
+   "9884|ENG||||||3864505|3864505|9884||MTHSPL|SU|F5WR8N145C|Sodium Iodide||N|4096|",
+   "28004|ENG||||||12256083|12256083|28004||RXNORM|PIN|28004|isosorbide mononitrate||N|4096|",
+   "28004|ENG||||||13049996|13049996|28004||MTHSPL|SU|LX1OH63030|Isosorbide Mononitrate||N|4096|",
+   "54552|ENG||||||12252261|12252261|54552||RXNORM|IN|54552|perindopril||N|4096|",
+   "54552|ENG||||||6395756|6395756|54552||MTHSPL|SU|Y5GMK36KGY|PERINDOPRIL||N|4096|",
+   "68149|ENG||||||2996644|2996644|68149||MTHSPL|SU|9242ECW6R0|MYCOPHENOLATE MOFETIL||N|4096|",
+   "68149|ENG||||||605300|605300|68149||RXNORM|IN|68149|mycophenolate mofetil||N|4096|",
+   "72260|ENG||||||12256526|12256526|72260||RXNORM|PIN|72260|perindopril erbumine||N|4096|",
+   "72260|ENG||||||3027052|3027052|72260||MTHSPL|SU|1964X464OJ|PERINDOPRIL ERBUMINE||N|4096|",
+   "91535|ENG||||||12256331|12256331|91535||RXNORM|PIN|91535|sodium iodide I131||N|4096|",
+   "91535|ENG||||||3805396|3805396|91535||MTHSPL|SU|29VCO8ACHH|SODIUM IODIDE I-131||N|4096|",
+   "224905|ENG||||||11845787|11845787|224905||MTHSPL|SU|P188ANX8CK|trastuzumab||N|4096|",
+   "224905|ENG||||||1189974|1189974|224905||RXNORM|IN|224905|trastuzumab||N|4096|",
+   "1373478|ENG||||||12425665|12425665|1373478||MTHSPL|SU|FO2303MNI2|DIMETHYL FUMARATE||N|4096|",
+   "1373478|ENG||||||5082806|5082806|1373478||RXNORM|IN|1373478|dimethyl fumarate||N|4096|",
+   "1546433|ENG||||||12425712|12425712|1546433||MTHSPL|SU|45IUB1PX8R|MONOMETHYL FUMARATE||N|4096|",
+   "1546433|ENG||||||6397632|6397632|1546433||RXNORM|IN|1546433|monomethyl fumarate||N|4096|",
+   "2267574|ENG||||||11811562|11811562|2267574||RXNORM|PIN|2267574|fam-trastuzumab deruxtecan-nxki||N|4096|",
+   "2267575|ENG||||||11811563|11811563|2267575||RXNORM|SCDC|2267575|fam-trastuzumab deruxtecan-nxki 100 MG||N|4096|",
+   "2267576|ENG||||||11811564|11811564|2267576||RXNORM|SCD|2267576|fam-trastuzumab deruxtecan-nxki 100 MG Injection||N|4096|",
+   "2267577|ENG||||||11811565|11811565|2267577||RXNORM|BN|2267577|Enhertu||N|4096|",
+   "2267578|ENG||||||11811566|11811566|2267578||RXNORM|SBDC|2267578|fam-trastuzumab deruxtecan-nxki 100 MG [Enhertu]||N|4096|",
+   "2267581|ENG||||||11811569|11811569|2267581||RXNORM|SBD|2267581|fam-trastuzumab deruxtecan-nxki 100 MG Injection [Enhertu]||N|4096|",
+   "2267581|ENG||||||12711136|12711136|2267581||MTHSPL|DP|65597-406|TRASTUZUMAB DERUXTECAN 100 mg in 5 mL INTRAVENOUS INJECTION, POWDER, LYOPHILIZED, FOR SOLUTION [Enhertu]||N|4096|",
+   "2267582|ENG||||||11811573|11811573|2267582||RXNORM|PIN|2267582|trastuzumab deruxtecan||N|4096|",
+   "2267582|ENG||||||12711135|12711135|2267582||MTHSPL|SU|5384HK7574|TRASTUZUMAB DERUXTECAN||N|4096|"
+  ],
+  "RXNREL": [
+   "|12711135|AUI|RO||12711136|AUI|has_active_ingredient|162015648||MTHSPL|||||4096|",
+   "6057||CUI|RN|28004||CUI|form_of|4071397||RXNORM|||||4096|",
+   "9884||CUI|RN|91535||CUI|form_of|148727668||RXNORM|||||4096|",
+   "54552||CUI|RN|72260||CUI|form_of|4002954||RXNORM|||||4096|",
+   "224905||CUI|RN|2267574||CUI|form_of|154207353||RXNORM|||||4096|",
+   "224905||CUI|RO|2267575||CUI|has_ingredient|154207356||RXNORM|||||4096|",
+   "224905||CUI|RN|2267577||CUI|tradename_of|154207368||RXNORM|||||4096|",
+   "224905||CUI|RN|2267582||CUI|form_of|154207403||RXNORM|||||4096|",
+   "2267574||CUI|RO|2267575||CUI|has_precise_ingredient|154207358||RXNORM|||||4096|",
+   "2267574||CUI|RN|2267577||CUI|has_precise_ingredient|154207370||RXNORM|||||4096|",
+   "2267575||CUI|RO|224905||CUI|ingredient_of|154207355||RXNORM|||||4096|",
+   "2267575||CUI|RO|2267576||CUI|consists_of|154207360||RXNORM|||||4096|",
+   "2267575||CUI|RN|2267578||CUI|tradename_of|154207372||RXNORM|||||4096|",
+   "2267575||CUI|RO|2267581||CUI|consists_of|154207398||RXNORM|||||4096|",
+   "2267576||CUI|RN|2267581||CUI|tradename_of|154207402||RXNORM|||||4096|",
+   "2267577||CUI|RO|2267578||CUI|has_ingredient|154207374||RXNORM|||||4096|",
+   "2267577||CUI|RO|2267581||CUI|has_ingredient|154207392||RXNORM|||||4096|",
+   "2267578||CUI|RO|2267577||CUI|ingredient_of|154207373||RXNORM|||||4096|",
+   "2267578||CUI|RO|2267581||CUI|consists_of|154207396||RXNORM|||||4096|",
+   "2267581||CUI|RO|2267577||CUI|ingredient_of|154207391||RXNORM|||||4096|"
+  ]
+ },
+ "ncit": [
+  "C128799\t<http://ncicb.nci.nih.gov/xml/owl/EVS/Thesaurus.owl#C128799>\tC228013|C155712\tTrastuzumab Deruxtecan|DS-8201|DS-8201a|Enhertu|Fam-trastuzumab Deruxtecan-nxki|T-DXd|TRASTUZUMAB DERUXTECAN|Trastuzumab deruxtecan|WHO 10516\t\tTrastuzumab Deruxtecan\t\tAmino Acid, Peptide, or Protein|Pharmacologic Substance\tCTRP Agent Terminology|CTRP Terminology|FDA Established Names and Unique Ingredient Identifier Codes Terminology|GDC Terminology|GDC Therapeutic Agent Terminology|GDC Value Terminology|HemOnc Agent Terminology|NCI Drug Dictionary Terminology|NCIt Antineoplastic Agent Terminology",
+  "C1468\t<http://ncicb.nci.nih.gov/xml/owl/EVS/Thesaurus.owl#C1468>\tC574|C2087\tMycophenolate Mofetil|CellCept|Cellcept|Cellcept|MMF|MYCOPHENOLATE MOFETIL|Mycophenolate mofetil|Myhibbin|mycophenolate mofetil\t\tMycophenolate Mofetil\t\tOrganic Chemical|Pharmacologic Substance\tCTRP Agent Terminology|CTRP Terminology|FDA Established Names and Unique Ingredient Identifier Codes Terminology|HemOnc Agent Terminology|NCI Drug Dictionary Terminology",
+  "C147908\t<http://ncicb.nci.nih.gov/xml/owl/EVS/Thesaurus.owl#C147908>\tC1909\tHormone Therapy Agent|Hormonal Therapy Agent|Hormone Therapy|Hormone Therapy Drug\t\tHormone Therapy Agent\t\tChemical Viewed Functionally\tCTRP Agent Terminology|CTRP Terminology|Operational Ontology for Radiation Oncology Prostate Cancer Terminology",
+  "C1647\t<http://ncicb.nci.nih.gov/xml/owl/EVS/Thesaurus.owl#C1647>\tC155711\tTrastuzumab|ABP 980|ALT02|Biceltis|CANMab|CT-P06|CT-P6|HLX 02|HLX-02|HLX02|Herceptin|Herceptin|Herceptin Biosimilar PF-05280014|Herceptin Trastuzumab Biosimilar PF-05280014|Hercessi|Herclon|Hertraz|Herwenda|Herzuma|Immunoglobulin G 1 (Human-Mouse Monoclonal RhuMab HER2gamma1-Chain Antihuman p185(Sup c-erbB2) Receptor), Disulfide with Human-Mouse Monoclonal RhuMab HER2 Light Chain, Dimer|Kanjinti|Ogivri|Ontruzant|PF 05280014|PF-05280014|PF05280014|QL 1701|QL-1701|QL1701|RO0452317|SB3|TRASTUZUMAB|Trastuzumab Biosimilar ABP 980|Trastuzumab Biosimilar ALT02|Trastuzumab Biosimilar CT-P6|Trastuzumab Biosimilar HLX02|Trastuzumab Biosimilar PF-05280014|Trastuzumab Biosimilar QL1701|Trastuzumab Biosimilar SB3|Trastuzumab Biosimilar SIBP-01|Trastuzumab-anns|Trastuzumab-anns|Trastuzumab-dkst|Trastuzumab-dkst|Trastuzumab-dttb|Trastuzumab-dttb|Trastuzumab-herw|Trastuzumab-pkrb|Trastuzumab-pkrb|Trastuzumab-qyyp|Trastuzumab-qyyp|Trastuzumab-strf|Trastuzumab-strf|Trastuzumab-tuzn|Trastuzumab-zerc|Trazimera|Tuznue|Zercepac|rhuMAb HER2|trastuzumab|trastuzumab biosimilar EG12014\t\tTrastuzumab\t\tAmino Acid, Peptide, or Protein|Immunologic Factor|Pharmacologic Substance\tCTRP Agent Terminology|CTRP Terminology|FDA Established Names and Unique Ingredient Identifier Codes Terminology|GDC Terminology|GDC Therapeutic Agent Terminology|GDC Value Terminology|HemOnc Agent Terminology|NCI Drug Dictionary Terminology|NCIt Antineoplastic Agent Terminology",
+  "C166722\t<http://ncicb.nci.nih.gov/xml/owl/EVS/Thesaurus.owl#C166722>\tC1509\tMonomethyl Fumarate|MONOMETHYL FUMARATE\t\t\t\tPharmacologic Substance\tFDA Established Names and Unique Ingredient Identifier Codes Terminology",
+  "C17383\t<http://ncicb.nci.nih.gov/xml/owl/EVS/Thesaurus.owl#C17383>\tC17388\tGTPase KRas|K-Ras 2|K-Ras 2A|K-Ras p21 Protein|K-Ras-2 Protein|K-Ras-2 p21|KRAS|KRAS2|Ki-Ras|c-K-Ras|c-K-Ras Protein|c-Ki-ras|p21 K-Ras Protein\t\tGTPase KRas\t\tAmino Acid, Peptide, or Protein|Enzyme\tCTRP Biomarker Terminology|CTRP Molecular Genetic Biomarker Terminology|CTRP Terminology",
+  "C1909\t<http://ncicb.nci.nih.gov/xml/owl/EVS/Thesaurus.owl#C1909>\tC1908\tPharmacologic Substance|Agent|DRUG|Drug|Drug|Drug|Drug|Drug|Drug Substance|Pharmaceutical Agent|Pharmaceuticals|Pharmacologic Agent|Pharmacological Substance|Therapeutic Agent|drug|drug|therapeutic agents|therapeutic_agents\t\t\t\tChemical Viewed Functionally\tBRIDG Class Terminology|BRIDG Terminology|CDISC Glossary Terminology|CDISC SDTM Intervention Type Terminology|CDISC SDTM Terminology|Clinical Data Interchange Standards Consortium Terminology|CRF4 Treatment Chemotherapy Table|CRF4 Treatment Steroids during Radiation Table|CRF4 Treatment Steroids during Re-Irradiation Table|GDC Property Terminology|GDC Terminology|ICH M11 Intervention Type Value Set Terminology|ICH M11 Terminology|International Council for Harmonisation of Technical Requirements for Pharmaceuticals for Human Use Terminology|NICHD Terminology|Pediatric Immunization Terminology",
+  "C191844\t<http://ncicb.nci.nih.gov/xml/owl/EVS/Thesaurus.owl#C191844>\tC18968|C18239\tGlucagon-Like Peptide 1 Receptor|GLP-1 Receptor|GLP-1-R|GLP-1R|GLP1 Receptor|GLP1R|Glucagon Like Peptide 1 Receptor\t\tGlucagon-Like Peptide 1 Receptor\t\tAmino Acid, Peptide, or Protein|Receptor\tCTRP Biomarker Terminology|CTRP Molecular Genetic Biomarker Terminology|CTRP Terminology",
+  "C47564\t<http://ncicb.nci.nih.gov/xml/owl/EVS/Thesaurus.owl#C47564>\tC581\tInsulin Glargine|INSULIN GLARGINE|Insulin Glargine Recombinant|Lantus|Lantus|insulin glargine|insulin glargine recombinant\t\tInsulin Glargine\t\tPharmacologic Substance\tCTRP Agent Terminology|CTRP Terminology|FDA Established Names and Unique Ingredient Identifier Codes Terminology|NCI Drug Dictionary Terminology",
+  "C47575\t<http://ncicb.nci.nih.gov/xml/owl/EVS/Thesaurus.owl#C47575>\tC29707\tIsosorbide Mononitrate|1,4:3,6-Dianhydro-D-glucitol 5-nitrate|ISMO|ISOSORBIDE MONONITRATE|Imdur|Monoket|Monosordil\t\tIsosorbide Mononitrate\t\tPharmacologic Substance\tCTRP Agent Terminology|CTRP Terminology|FDA Established Names and Unique Ingredient Identifier Codes Terminology",
+  "C47666\t<http://ncicb.nci.nih.gov/xml/owl/EVS/Thesaurus.owl#C47666>\tC247\tPerindopril Erbumine|1H-Indole-2-carboxylic Acid, 1-(2-((1-(ethoxycarbonyl)butyl)amino)-1-oxopropyl)octahydro-,(2S-(1(R*(R*))2alpha,3abeta,7abeta))-, compound with 2-Methyl-2-propanamine(1:1)|Aceon|Coversyl|MCN-A-2833-109|PERINDOPRIL ERBUMINE|Perindopril Tert-butylamine|S-9490-3\t\t\t\tPharmacologic Substance\tFDA Established Names and Unique Ingredient Identifier Codes Terminology|NCI Drug Dictionary Terminology",
+  "C47725\t<http://ncicb.nci.nih.gov/xml/owl/EVS/Thesaurus.owl#C47725>\tC2125\tSodium Iodide I-131|(131-I)Sodium Iodide|HICON|I 131 Mini|Iodotope I-131|Natrium Radio-iodatum(131 I)|Oriodide|Radiocaps-131|SODIUM IODIDE I-131|Sodium Iodide (131I)\t\tSodium Iodide I-131\t\tPharmacologic Substance\tCTRP Agent Terminology|CTRP Terminology|FDA Established Names and Unique Ingredient Identifier Codes Terminology|GDC Terminology|GDC Therapeutic Agent Terminology|GDC Value Terminology|NCI Drug Dictionary Terminology|NCIt Antineoplastic Agent Terminology",
+  "C548\t<http://ncicb.nci.nih.gov/xml/owl/EVS/Thesaurus.owl#C548>\tC147908\tTherapeutic Hormone|Synthetic Hormone\t\tTherapeutic Hormone\t\tChemical Viewed Functionally\tCTRP Agent Terminology|CTRP Terminology",
+  "C581\t<http://ncicb.nci.nih.gov/xml/owl/EVS/Thesaurus.owl#C581>\tC548\tTherapeutic Insulin|INSULIN|Insulin|Insulin|Insulin|Recombinant Insulin\t\tTherapeutic Insulin\t\tChemical Viewed Functionally\tCDISC SDTM Diabetes Therapy Terminology|CDISC SDTM Terminology|Clinical Data Interchange Standards Consortium Terminology|CTRP Agent Terminology|CTRP Terminology|GDC Terminology|GDC Value Terminology|NCI Drug Dictionary Terminology",
+  "C60773\t<http://ncicb.nci.nih.gov/xml/owl/EVS/Thesaurus.owl#C60773>\tC29707\tIsosorbide|ISOSORBIDE|Ismotic\t\t\t\tPharmacologic Substance\tFDA Established Names and Unique Ingredient Identifier Codes Terminology",
+  "C62051\t<http://ncicb.nci.nih.gov/xml/owl/EVS/Thesaurus.owl#C62051>\tC1657\tMorphine|MORPHINE|MORPHINE\t\tMorphine\t\tOrganic Chemical|Pharmacologic Substance\tCTRP Agent Terminology|CTRP Terminology|FDA Established Names and Unique Ingredient Identifier Codes Terminology|HL Authorized Value Terminology|HL Concomitant Medication Table",
+  "C63670\t<http://ncicb.nci.nih.gov/xml/owl/EVS/Thesaurus.owl#C63670>\tC798|C29708\tDimethyl Fumarate|(E)-2-Butenedioic Acid, Dimethyl Ester|BG-00012|BG00012|DIMETHYL FUMARATE|DMF|Dimethyl (E)-Butenedioate|Fumaric Acid, Dimethyl Ester|Tecfidera\t\tDimethyl Fumarate\t\tPharmacologic Substance\tCTRP Agent Terminology|CTRP Terminology|FDA Established Names and Unique Ingredient Identifier Codes Terminology|NCI Drug Dictionary Terminology",
+  "C695\t<http://ncicb.nci.nih.gov/xml/owl/EVS/Thesaurus.owl#C695>\tC687\tNitric Oxide|EDRF|Endothelium-Derived Relaxing Factor|Inomax|Mononitrogen Monoxide|NITRIC OXIDE|NO|Nitrogen Monoxide|Nitrogen Oxide\t\tNitric Oxide\t\tBiologically Active Substance|Inorganic Chemical\tCTRP Biomarker Terminology|CTRP Terminology|FDA Established Names and Unique Ingredient Identifier Codes Terminology",
+  "C72910\t<http://ncicb.nci.nih.gov/xml/owl/EVS/Thesaurus.owl#C72910>\tC247\tPerindopril|(2S,3aS,7aS)-1-((S)-N-((S)-1-Carboxybutyl)alanyl)hexahydro-2-indolinecarboxylic Acid, 1-ethyl Ester|PERINDOPRIL|S-9490\t\t\t\tPharmacologic Substance\tFDA Established Names and Unique Ingredient Identifier Codes Terminology",
+  "C80829\t<http://ncicb.nci.nih.gov/xml/owl/EVS/Thesaurus.owl#C80829>\tC2701\tHuman Immunoglobulin G|Flebogamma DIF|Gammagard|Gamunex-C|HUMAN IMMUNOGLOBULIN G|Hizentra|Human IgG|Octagam|Privigen\t\tHuman Immunoglobulin G\t\tPharmacologic Substance\tCTRP Agent Terminology|CTRP Terminology|FDA Established Names and Unique Ingredient Identifier Codes Terminology|NCI Drug Dictionary Terminology|NCIt COVID-19 Agent Terminology|NCIt COVID-19 Terminology",
+  "C80943\t<http://ncicb.nci.nih.gov/xml/owl/EVS/Thesaurus.owl#C80943>\tC45678\tSodium Iodide|SODIUM IODIDE\t\t\t\tIndicator, Reagent, or Diagnostic Aid|Inorganic Chemical|Pharmacologic Substance\tFDA Established Names and Unique Ingredient Identifier Codes Terminology",
+  "C152716\t<http://ncicb.nci.nih.gov/xml/owl/EVS/Thesaurus.owl#C152716>\tC176957\tTrastuzumab Deruxtecan\t\t\tRetired_Concept\tAmino Acid, Peptide, or Protein|Pharmacologic Substance\t"
+ ],
+ "uniprot": {
+  "P01116": {
+   "genes": [
+    "KRAS",
+    "KRAS2",
+    "RASK2"
+   ],
+   "names": [
+    "GTPase KRas",
+    "K-Ras 2",
+    "Ki-Ras",
+    "c-K-ras",
+    "c-Ki-ras",
+    "GTPase KRas, N-terminally processed"
+   ]
+  },
+  "P01275": {
+   "genes": [
+    "GCG"
+   ],
+   "names": [
+    "Pro-glucagon",
+    "Glicentin",
+    "Glicentin-related polypeptide",
+    "GRPP",
+    "Oxyntomodulin",
+    "OXM",
+    "Glucagon",
+    "GLP-1",
+    "Incretin hormone",
+    "Glucagon-like peptide 1(7-37)",
+    "GLP-1(7-37)",
+    "Glucagon-like peptide 1(7-36)",
+    "GLP-1(7-36)",
+    "Glucagon-like peptide 2",
+    "GLP-2"
+   ]
+  }
+ }
+}
