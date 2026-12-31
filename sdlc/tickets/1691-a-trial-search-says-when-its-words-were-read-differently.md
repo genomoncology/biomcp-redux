@@ -26,6 +26,7 @@ A search without such a mark sends the same words and gives the same reply, byte
 
 ## Proof
 
+- A whole source: every biomarker name in NCI's thesaurus that holds a plus, a minus or a hyphen, sent before and after. Each one read differently from how it is written is looked at.
 - The two searches above and one with three markers, recorded: red before the change.
 - For `HR+/HER2- breast cancer`, twenty rows read against their eligibility rules: how many are about HER2-negative disease before and after.
 - Every name with a hyphen or plus listed above, unchanged.

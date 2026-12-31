@@ -27,5 +27,6 @@ Read on December 31, 2026:
 
 ## Proof
 
+- A whole source: every field tag that PubMed's own list of search fields holds, once in a query. None is rewritten into another.
 - The three rows, recorded: red before. Every offered call of the article cases is sent once more and answers.
 - 40 plain searches keep their offers.

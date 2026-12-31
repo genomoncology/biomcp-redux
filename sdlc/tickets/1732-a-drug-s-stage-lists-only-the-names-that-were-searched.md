@@ -22,6 +22,7 @@ A caller's own name that the registry can't take ends worse. `sotorasib|` follow
 
 ## Proof
 
+- A whole source: every drug with more than one name in the recorded name list, with the name sources answering and refusing in turn: each name shown was sent.
 - A recorded or served refusal of the full names: the row's names are the caller's, the reply says what is missing.
 - The example above names the alias and offers the call for `sotorasib`, which answers.
 - Every existing drug-stages case unchanged.

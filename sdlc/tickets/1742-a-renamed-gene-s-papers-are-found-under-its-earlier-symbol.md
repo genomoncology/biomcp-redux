@@ -33,6 +33,7 @@ A second thing: `6418` is searched as the word SET, which finds 5.9 million pape
 
 ## Proof
 
+- A whole source: every gene that HGNC lists with a previous symbol. Each reply names it, unless it is another gene's symbol today.
 - The rows above and five more of the renamed genes, recorded: red before the change.
 - KRAS, TP53 and 20 genes that kept their name: the same papers as before, one sentence more at most.
 - A previous symbol that is another gene's symbol today isn't offered as this gene's.
