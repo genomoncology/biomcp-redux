@@ -58,10 +58,7 @@ fn a_reading_names_its_source() -> Check {
 
 #[test]
 fn a_form_says_who_joined_it_or_kept_it_apart() -> Check {
-    let substance = |name: &str| {
-        let part = lookup(name).ok()?.first()?.parts.first()?.drug;
-        part
-    };
+    let substance = |name: &str| lookup(name).ok()?.first()?.parts.first()?.drug;
     let (parent, why) = substance("isosorbide mononitrate")
         .and_then(|drug| drug.kept_apart())
         .ok_or("no refusal")?;

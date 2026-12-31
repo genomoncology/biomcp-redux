@@ -42,7 +42,7 @@ The table adds at most 3 MB to the program, and a lookup makes no request and ta
 
 ## Where this stands
 
-Built. `scripts/drug_table.py` holds every rule; `crates/biomcp-adapters/src/drug_table/` ships the table (2.5 MB) and looks names up. Nothing is deleted and no command changed. The names above, the first reader's wrong answers and the recorded names are one test of the shipped table; the joins and refusals have a test on records cut from the publishers' files.
+Built. `scripts/drug_table.py` holds every rule and `scripts/drug_table_sources.py` reads the files (a script may have 600 lines); `crates/biomcp-adapters/src/drug_table/` ships the table (2.5 MB) and looks names up. Nothing is deleted and no command changed. In an unoptimised build the first name takes under half a second and each later one about 0.01 ms. The names above, the first reader's wrong answers and the recorded names are one test of the shipped table; the joins and refusals have a test on records cut from the publishers' files.
 
 What the data asked for beyond the design's words, each from a publisher's number or field:
 

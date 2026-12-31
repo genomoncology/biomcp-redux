@@ -218,6 +218,7 @@ The runner tool proof `schema-discovery/capture-retains-replay-owner` drops the 
 | `crates/biomcp-types/tests/value_conventions.rs` | Exercise checked values and schema contracts through the public library API. |
 | `crates/biomcp-adapters/tests/alphagenome_registration.rs` | Exercise restricted source registration and required-key admission before a product section exists. |
 | `crates/biomcp-adapters/tests/batch_bounds.rs` | Exercise literal indexed lookup inputs outside command validation and empty/oversized batches or chunks beyond command limits. |
+| `crates/biomcp-adapters/tests/drug_table.rs` | Hold the shipped drug table to the names it must answer; no command reads the table yet (1739). |
 | `crates/biomcp-adapters/tests/ctgov_refusals.rs` | Inspect registry refusal facts, legacy snapshot defaults and native continuation fields omitted from command JSON. |
 | `crates/biomcp-adapters/tests/custom_refusals.rs` | Inspect adapter refusal facts and legacy snapshot codecs omitted from command JSON. |
 | `crates/biomcp-adapters/tests/custom_refusals/collections.rs` | Inspect retained native member refusal facts, snapshot round trips and consumed counts omitted from command JSON. |
