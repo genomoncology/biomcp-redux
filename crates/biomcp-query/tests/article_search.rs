@@ -539,3 +539,82 @@ fn litsense_preserves_hits_as_partial_when_pubmed_hydration_times_out() {
     assert_eq!(hydrated_page.returned, 7);
     assert!(hydrated_body.items.iter().all(|item| item.header.is_some()));
 }
+
+#[test]
+fn europepmc_gene_number_skips_source_when_hgnc_cannot_be_read() {
+    let cache = ReplayCache::temporary().unwrap();
+    let fetch = Fetch::open(FetchConfig {
+        mode: Mode::Offline,
+        replay_cache: Some(cache),
+        cache_owners: vec![biomcp_query::store::OWNER],
+        ..FetchConfig::default()
+    })
+    .unwrap();
+    let query: ArticleSearch = serde_json::from_str(
+        r#"{"text":"resistance","gene":"HGNC:6407","since":"2026-12","source":["europepmc"],"limit":3}"#,
+    )
+    .unwrap();
+    let out = run(&fetch, query, false);
+    assert_eq!(out.status(), Status::Failed);
+    assert!(out.page.is_none());
+    assert_eq!(out.sources.len(), 2);
+    assert_eq!(out.sources[0].source, biomcp_types::Source::Hgnc);
+    assert_eq!(out.sources[0].state, biomcp_types::SourceState::Failed);
+    assert_eq!(out.sources[1].source, biomcp_types::Source::EuropePmc);
+    assert_eq!(out.sources[1].state, biomcp_types::SourceState::Skipped);
+    assert_eq!(out.sources[1].reason, Some(biomcp_types::Reason::NoJoinId));
+    assert!(out.sources[1].notices.iter().any(|notice| matches!(
+        notice,
+        biomcp_types::SourceNotice::RequestGuidance { message, .. }
+            if message.as_ref()
+                == "HGNC could not look up HGNC:6407, so Europe PMC was not searched."
+    )));
+}
+
+#[test]
+fn europepmc_gene_number_skips_source_when_hgnc_row_is_unreadable() {
+    let directory = tempfile::tempdir().unwrap();
+    let recordings = directory.path().join("recordings");
+    recording_support::copy_capture(
+        &self::recordings("europepmc-gene-id"),
+        &recordings,
+        |_, record| {
+            if record["url"]
+                .as_str()
+                .is_some_and(|url| url.contains("hgnc_complete_set"))
+            {
+                for exchange in record["exchanges"].as_array_mut().unwrap() {
+                    let text = exchange["body"]["value"].as_str().unwrap();
+                    exchange["body"]["value"] = text.replace("HGNC:6407\t", "HGNC:unread\t").into();
+                }
+            }
+        },
+    )
+    .unwrap();
+    let cache = ReplayCache::temporary().unwrap();
+    let fetch = Fetch::open(FetchConfig {
+        mode: Mode::Replay { dir: recordings },
+        replay_cache: Some(cache),
+        cache_owners: vec![biomcp_query::store::OWNER],
+        ..FetchConfig::default()
+    })
+    .unwrap();
+    let query: ArticleSearch = serde_json::from_str(
+        r#"{"text":"resistance","gene":"3845","since":"2026-12","source":["europepmc"],"limit":3}"#,
+    )
+    .unwrap();
+    let out = run(&fetch, query, false);
+    assert_eq!(out.status(), Status::Partial);
+    assert!(out.page.is_none());
+    assert_eq!(out.sources.len(), 2);
+    assert_eq!(out.sources[0].source, biomcp_types::Source::Hgnc);
+    assert_eq!(out.sources[1].source, biomcp_types::Source::EuropePmc);
+    assert_eq!(out.sources[1].state, biomcp_types::SourceState::Skipped);
+    assert_eq!(out.sources[1].reason, Some(biomcp_types::Reason::NoJoinId));
+    assert!(out.sources[1].notices.iter().any(|notice| matches!(
+        notice,
+        biomcp_types::SourceNotice::RequestGuidance { message, .. }
+            if message.as_ref()
+                == "HGNC could not look up 3845, so Europe PMC was not searched."
+    )));
+}

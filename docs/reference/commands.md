@@ -1842,7 +1842,7 @@ Available for command sources except LitVar. Value form: string; example: --dise
 Available for command sources except LitVar. Value form: string; example: --drug 'drug words'.
 - `--exact-term`: Search the typed drug term without resolving its other names. Value form: boolean; example: --exact-term.
 - `--gene`: Gene symbol or ID.
-Gene input; PubMed resolves it through HGNC. Value form: string; example: --gene EGFR.
+Gene input; PubMed resolves it through HGNC. Value form: string; example: --gene KRAS.
 - `--journal`: PubMed/Europe PMC journal words.
 PubMed and Europe PMC only: journal words sent to the source's journal field. Value form: string; example: --journal 'journal words'.
 - `--license-lookup`: Read licences from Europe PMC.

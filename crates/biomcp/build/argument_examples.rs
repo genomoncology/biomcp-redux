@@ -35,6 +35,8 @@ fn collect(
     directory: &Path,
     runs: &mut Vec<(u8, Vec<String>)>,
 ) -> Result<(), Box<dyn Error>> {
+    // A new case file changes only its folder, and may give an option its example.
+    println!("cargo:rerun-if-changed={}", directory.display());
     let mut paths = fs::read_dir(directory)?
         .map(|entry| entry.map(|entry| entry.path()))
         .collect::<Result<Vec<_>, _>>()?;

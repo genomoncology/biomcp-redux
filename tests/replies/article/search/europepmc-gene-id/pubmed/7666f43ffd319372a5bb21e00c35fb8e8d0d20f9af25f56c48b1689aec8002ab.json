@@ -1,0 +1,18 @@
+{
+  "method": "GET",
+  "source": "pubmed",
+  "url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=ERBB2%20AND%20resistance%20AND%202026%2F12%3A3000%5Bdp%5D&sort=relevance&retmax=9999&retmode=json&tool=biomcp",
+  "exchanges": [
+    {
+      "fetched": 1798685317,
+      "status": 200,
+      "content_type": "application/json; charset=UTF-8",
+      "delay_ms": 275,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"header":{"type":"esearch","version":"0.3"},"esearchresult":{"count":"34","retmax":"34","retstart":"0","idlist":["42635598","42860555","43198042","41496551","42375141","41700896","42820828","42924615","43149490","43063936","42982016","42268566","42880094","43072083","42816529","42962412","43203356","43148317","43035167","43225291","43228454","43117616","42708797","43123218","43125166","42312677","42586176","42231816","42667756","42815653","43077863","43253701","43209128","43141778"],"translationset":[{"from":"ERBB2","to":"\"erbb2's\"[All Fields] OR \"herstatin\"[Supplementary Concept] OR \"herstatin\"[All Fields] OR \"erbb2\"[All Fields] OR \"erbb2 protein, human\"[Supplementary Concept] OR \"erbb2 protein, human\"[All Fields]"},{"from":"resistance","to":"\"resist\"[All Fields] OR \"resistance\"[All Fields] OR \"resistances\"[All Fields] OR \"resistant\"[All Fields] OR \"resistants\"[All Fields] OR \"resisted\"[All Fields] OR \"resistence\"[All Fields] OR \"resistences\"[All Fields] OR \"resistent\"[All Fields] OR \"resistibility\"[All Fields] OR \"resisting\"[All Fields] OR \"resistive\"[All Fields] OR \"resistively\"[All Fields] OR \"resistivities\"[All Fields] OR \"resistivity\"[All Fields] OR \"resists\"[All Fields]"}],"querytranslation":"(\"herstatin\"[Supplementary Concept] OR \"herstatin\"[All Fields] OR \"erbb2\"[All Fields] OR \"erbb2 protein human\"[Supplementary Concept] OR \"erbb2 protein human\"[All Fields]) AND (\"resist\"[All Fields] OR \"resistance\"[All Fields] OR \"resistances\"[All Fields] OR \"resistant\"[All Fields] OR \"resistants\"[All Fields] OR \"resisted\"[All Fields] OR \"resistence\"[All Fields] OR \"resistences\"[All Fields] OR \"resistent\"[All Fields] OR \"resistibility\"[All Fields] OR \"resisting\"[All Fields] OR \"resistive\"[All Fields] OR \"resistively\"[All Fields] OR \"resistivities\"[All Fields] OR \"resistivity\"[All Fields] OR \"resists\"[All Fields]) AND 2026/12/01:3000/12/31[Date - Publication]"}}
+      }
+    }
+  ]
+}

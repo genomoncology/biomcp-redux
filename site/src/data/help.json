@@ -4336,7 +4336,7 @@
         },
         {
           "name": "--gene",
-          "description": "Gene symbol or ID.\nGene input; PubMed resolves it through HGNC. Value form: string; example: --gene EGFR.",
+          "description": "Gene symbol or ID.\nGene input; PubMed resolves it through HGNC. Value form: string; example: --gene KRAS.",
           "value_type": "string",
           "required": false
         },
