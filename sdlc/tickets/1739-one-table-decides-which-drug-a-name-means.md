@@ -39,3 +39,24 @@ These names give these answers, from the table alone:
 - The recorded names in `crates/biomcp/tests/runner/drug_names.jsonl` give the drug of the recorded answer; the ones that don't are listed with the reason.
 
 The table adds at most 3 MB to the program, and a lookup makes no request and takes less than a millisecond after the first. `AGENTS.md` says in two lines where a drug name is decided and how the table is refreshed.
+
+## Where this stands
+
+Built. `scripts/drug_table.py` holds every rule; `crates/biomcp-adapters/src/drug_table/` ships the table (2.5 MB) and looks names up. Nothing is deleted and no command changed. The names above, the first reader's wrong answers and the recorded names are one test of the shipped table; the joins and refusals have a test on records cut from the publishers' files.
+
+What the data asked for beyond the design's words, each from a publisher's number or field:
+
+- RxNorm files a conjugate as a form of its antibody, so Kadcyla and Enhertu also read as trastuzumab. A brand's contents now come from RxNorm's precise ingredient. A form without FDA's number takes the one on its products' labels, which RxNorm carries, if RxNorm ties that substance to the same ingredient; otherwise its ingredient's, unless another form of that ingredient is a drug of its own.
+- Two substances join by number only. Matching them by name made phenylbutyrate the ester phenyl butyrate.
+- "Hyphens and spaces don't count" also joins cyclosporine to cyclosporin E. FDA's official name, typed with its own spaces, decides.
+- A brand's contents are in part when FDA's directory calls it a kit without contents and only EMA names any.
+- NCI's retired entries are left out. An NCI combination is read as its ingredients when the table knows each one.
+- A UniProt number fits when UniProt's name holds FDA's, or FDA's name holds the gene.
+
+The release check covers the age of the sources. The UniProt numbers are checked while the table is built, and the names by the adapter tests, which a release runs too.
+
+Of 475 recorded names with an answer, 411 give that drug and 40 record no comparable ID. The other 24:
+
+- Same drug, another record of it: Lexapro, Akynzeo, insulin glargine, Lantus, semaglutide, Ozempic, Wegovy, enoxaparin, enoxaparin sodium, liraglutide, tirzepatide, troglitazone, zinc oxide, zinc sulfate, epoetin alfa (FDA's broader epoetin).
+- Another answer: insulin is a group; divalproex sodium is a drug apart from valproic acid (RxNorm); glucose is apart from dextrose; sacubitril/valsartan is FDA's complex, where the record shows sacubitril alone; Prestalia holds perindopril arginine, which no source joins to perindopril.
+- Not in the table: Robitussin (only longer brands, and neither RxNorm nor NCI lists the short one), sacubitril with valsartan, and two that aren't names (DPT0O3T46P, NDA 021588).

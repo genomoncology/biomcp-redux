@@ -503,29 +503,22 @@ class Names:
         good = {drugs: heard for drugs, heard in out.items() if not any(d.startswith("=") for d in drugs)}
         return good or out
 
-    def spellings(self, key):
-        """Official names of different drugs that differ only in a space, such as cyclosporin E."""
-        spelled = self.s.official.get(key, {})
-        drugs = [frozenset(map(self.j.drug, uniis)) for uniis in spelled.values()]
-        return {} if len(set(drugs)) < 2 else spelled
-
-    def readings(self, key, spelled=None):
+    def readings(self, key, official=()):
+        """What the name means to every source, or, spelled as FDA's official name, what FDA says."""
         s, j = self.s, self.j
-        known = spelled or self.official.get(key) or self.common.get(key, set())
+        known = official or self.official.get(key) or self.common.get(key, set())
         own = {u for u in known if j.is_drug(j.drug(u)) or j.is_drug(u)}
-        official = key in self.official
-        out = {} if official and own else self.product(key)
+        kind, first = "o" if key in self.official else "c", official and own
+        out = {} if kind == "o" and own else self.product(key)
         for unii in sorted(own):
-            self.hear(out, {(unii, "")}, "o" if official else "c")
-        if spelled and out:
-            return out
+            self.hear(out, {(unii, "")}, kind)
 
         def add(parts, how):
             """A further source's reading, unless it is a relative of one that stands."""
             for drug in sorted({drug for item, _ in parts if j.is_drug(drug := j.drug(item))}):
                 if frozenset([drug]) in out:
                     out[frozenset([drug])][0].add(how)
-                elif not any(drug in drugs or any(j.related(drug, d) for d in drugs) for drugs in out):
+                elif not first and not any(drug in drugs or any(j.related(drug, d) for d in drugs) for drugs in out):
                     self.hear(out, {part for part in parts if j.drug(part[0]) == drug}, how)
 
         found = sorted(s.names.get(key, ()))
@@ -560,11 +553,11 @@ class Names:
                 del out[drugs]
         return out
 
-    def rows(self, key, spelled=None):
+    def rows(self, key, official=()):
         """The readings as the table holds them: (how each source says it, the parts)."""
         # "!": FDA calls the brand a kit without naming its contents, and only EMA names any.
         out = [("".join(sorted(said)) + "!" * (said == {"E"} and key in self.s.kits), parts)
-               for said, parts in self.readings(key, spelled).values()]
+               for said, parts in self.readings(key, official).values()]
         if all(self.members(item) for _, parts in out for item, _ in parts):
             out += [("t", {(item, "")}) for item, _ in self.s.names.get(key, ()) if item in self.j.targets()
                     and self.s.substances[item]["class"] == "protein"]
@@ -602,9 +595,12 @@ def text(sources, joins, names):
     sources.dates["uniprot"] = proteins["date"]
     answers = {}
     for key in names.keys():
-        answers[key] = names.rows(key)
-        for words, uniis in names.spellings(key).items():
-            answers[words] = names.rows(key, uniis) or answers[key]
+        spelled = sources.official.get(key, {})
+        answers[key] = names.rows(key, spelled.get(key, ()))
+        # Phenyl butyrate isn't phenylbutyrate: an official name with spaces has a line where that matters.
+        for words, uniis in spelled.items():
+            if words != key and (own := names.rows(key, uniis)) != answers[key]:
+                answers[words] = own
     known = sources.substances
     used, waiting = set(), {item for rows in answers.values() for _, parts in rows for item, _ in parts if item}
     while waiting:
