@@ -1,0 +1,18 @@
+{
+  "method": "GET",
+  "source": "pubmed",
+  "url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=KRAS%20AND%20resistance%20AND%202026%2F12%3A3000%5Bdp%5D&sort=relevance&retmax=9999&retmode=json&tool=biomcp",
+  "exchanges": [
+    {
+      "fetched": 1798684970,
+      "status": 200,
+      "content_type": "application/json; charset=UTF-8",
+      "delay_ms": 231,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"header":{"type":"esearch","version":"0.3"},"esearchresult":{"count":"78","retmax":"78","retstart":"0","idlist":["42557936","42825474","43063568","43234741","42152476","41797299","42605754","42635442","42685539","43017344","42750542","42345610","43153047","42924896","43038728","43009614","43171787","43126309","43176340","43172535","43238198","43023238","41987491","42975967","43073256","43211997","43166588","43210331","42800113","42885229","42971499","43210965","43132470","43035157","42913138","42777841","42946799","43068601","43146916","43168958","43257760","42913055","43139028","43154308","43172738","43195547","42815589","43233227","43149502","42829295","43241046","43248269","43204528","43085592","43132541","43122176","43225273","43232953","43150827","43178977","42357822","43239384","42992548","43206528","43203356","43149548","43250451","43223885","43178352","43139700","43131093","43142701","42442343","43152881","43251286","43153741","43160190","42340652"],"translationset":[{"from":"KRAS","to":"\"kras protein, human\"[Supplementary Concept] OR \"kras protein, human\"[All Fields] OR \"kras\"[All Fields]"},{"from":"resistance","to":"\"resist\"[All Fields] OR \"resistance\"[All Fields] OR \"resistances\"[All Fields] OR \"resistant\"[All Fields] OR \"resistants\"[All Fields] OR \"resisted\"[All Fields] OR \"resistence\"[All Fields] OR \"resistences\"[All Fields] OR \"resistent\"[All Fields] OR \"resistibility\"[All Fields] OR \"resisting\"[All Fields] OR \"resistive\"[All Fields] OR \"resistively\"[All Fields] OR \"resistivities\"[All Fields] OR \"resistivity\"[All Fields] OR \"resists\"[All Fields]"}],"querytranslation":"(\"kras protein human\"[Supplementary Concept] OR \"kras protein human\"[All Fields] OR \"kras\"[All Fields]) AND (\"resist\"[All Fields] OR \"resistance\"[All Fields] OR \"resistances\"[All Fields] OR \"resistant\"[All Fields] OR \"resistants\"[All Fields] OR \"resisted\"[All Fields] OR \"resistence\"[All Fields] OR \"resistences\"[All Fields] OR \"resistent\"[All Fields] OR \"resistibility\"[All Fields] OR \"resisting\"[All Fields] OR \"resistive\"[All Fields] OR \"resistively\"[All Fields] OR \"resistivities\"[All Fields] OR \"resistivity\"[All Fields] OR \"resists\"[All Fields]) AND 2026/12/01:3000/12/31[Date - Publication]"}}
+      }
+    }
+  ]
+}

@@ -10,7 +10,7 @@ reader: A BioMCP user or agent checking one command
 sidebar:
   label: search article
 kind: reference
-verified: 2026-12-21
+verified: 2026-12-31
 ---
 
 Search research articles and biomedical papers. Sources: europepmc, litsense, litvar, pubmed, pubtator, semantic-scholar.
@@ -34,7 +34,7 @@ biomcp search article [OPTIONS] [text]
 | `--drug` | string | no |  |  | Drug words.<br />Available for command sources except LitVar. Value form: string; example: --drug 'drug words'. |
 | `--exact-term` | boolean | no |  |  | Search the typed drug term without resolving its other names. Value form: boolean; example: --exact-term. |
 | `--exclude-retracted` | boolean | no |  |  | Retraction filter.<br />Include retracted papers by default. Exclusion is supported only by PubMed and Europe PMC. Value form: boolean; example: --exclude-retracted. |
-| `--gene` | string | no |  |  | Gene symbol or ID.<br />Gene input; PubMed resolves it through HGNC. Value form: string; example: --gene EGFR. |
+| `--gene` | string | no |  |  | Gene symbol or ID.<br />Gene input; PubMed resolves it through HGNC. Value form: string; example: --gene KRAS. |
 | `--include-retracted` | boolean | no |  |  | Same field as --exclude-retracted; sets it to include. Value form: boolean; example: --include-retracted. |
 | `--journal` | string | no |  |  | PubMed/Europe PMC journal words.<br />PubMed and Europe PMC only: journal words sent to the source's journal field. Value form: string; example: --journal 'journal words'. |
 | `--license-lookup` | boolean | no |  |  | Read licences from Europe PMC.<br />Also ask Europe PMC for each row's licence and open-access flag; slow, often several seconds. Value form: boolean; example: --license-lookup. |

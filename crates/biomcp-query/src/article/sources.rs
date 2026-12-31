@@ -173,7 +173,9 @@ fn fetch_batch<'a>(
                 ArticleSource::Pubmed => {
                     Box::new(move || pubmed_search(cx, query, &resolved.names, start))
                 }
-                ArticleSource::Europepmc => Box::new(move || europe_search(cx, query, start)),
+                ArticleSource::Europepmc => {
+                    Box::new(move || europe_search(cx, query, resolved.symbol.as_deref(), start))
+                }
                 ArticleSource::Litsense => {
                     Box::new(move || super::named::litsense(cx, query, start))
                 }
@@ -420,11 +422,12 @@ fn pubmed_search<'a>(
 fn europe_search<'a>(
     cx: &Ctx<'a>,
     query: &ResolvedSearch<ArticleSearch>,
+    gene_symbol: Option<&str>,
     deadline: Deadline<'a>,
 ) -> ResultLeg {
     let leg = cx.fetch.leg(&europepmc::SPEC, deadline).fresh(cx.fresh);
     let start = leg.remaining();
-    let (result, term, notices) = europepmc::search_query(&leg, query);
+    let (result, term, notices) = europepmc::search_query(&leg, query, gene_symbol);
     let elapsed = start.saturating_sub(leg.remaining());
     let error = result.as_ref().err().copied();
     let mut outcome = status::source(Source::EuropePmc, leg.finish(), error);

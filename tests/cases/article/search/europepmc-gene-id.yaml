@@ -1,0 +1,274 @@
+feature: article-search
+story: "At Europe PMC, a gene given by its number (HGNC, Ensembl or Entrez ID) is looked up through HGNC and searched by its approved symbol with one sentence naming the symbol, while a gene given as a word (KRAS, HER2, ERBB2) is searched as typed without an HGNC lookup. Nonexistent or withdrawn gene numbers are refused as absent, a failed or disabled HGNC lookup skips Europe PMC and says so, PubMed stays unchanged, and following the Europe PMC next call offered by an empty PubMed search works with a gene number."
+live_check: "Replays replies recorded live on 2026-12-30 from HGNC (trimmed to KRAS, ERBB2 and withdrawn HGNC:18617), Europe PMC, PubMed, MyChem and openFDA."
+verified: "Recorded live on 2026-12-30. For search article resistance --gene ... --since 2026-12 --source europepmc --limit 3: KRAS finds 320 (43153047, 43234741, 43149502); before 1726, HGNC:6407 found 0, ENSG00000133703 found 0, and 3845 found 3 unrelated papers (43174175, 43251530, 42531366), all with status complete. HER2 finds 387 and ERBB2 finds 106 with no HGNC lookup. Combined pubmed,europepmc finds 135 for KRAS/HGNC:6407 (PubMed 78, Europe PMC 320) and 123 for HER2 (PubMed 34 as ERBB2, Europe PMC 387 as HER2). Empty PubMed search HRS-7058 --gene HGNC:6407 offers Europe PMC, which finds 2 papers (42712971, 42453876)."
+replay: article/search/europepmc-gene-id
+config:
+  mcp_tool_mode: typed
+  mcp_typed_output_schema: true
+steps:
+  # Baseline: KRAS as a word needs no HGNC lookup.
+  - run: [search, article, resistance, --gene, KRAS, --since, "2026-12", --source, europepmc, --limit, "3"]
+    expect:
+      /status: complete
+      /page/total: 320
+      /sources/0/source: europepmc
+      /sources/0/term: "KRAS AND resistance AND FIRST_PDATE:[2026-12 TO 3000]"
+      /sources/0: {omits: [notices]}
+      /sources/*/source:
+        excludes: hgnc
+      /result/items/*/key/pmid: ["43153047", "43234741", "43149502"]
+  # The three numbers of KRAS find what KRAS finds, with one sentence naming KRAS.
+  - run: [search, article, resistance, --gene, "HGNC:6407", --since, "2026-12", --source, europepmc, --limit, "3"]
+    expect:
+      /status: complete
+      /page/total: 320
+      /sources/0/source: hgnc
+      /sources/0: {omits: [notices]}
+      /sources/1/source: europepmc
+      /sources/1/term: "KRAS AND resistance AND FIRST_PDATE:[2026-12 TO 3000]"
+      /sources/1/notices:
+        equals:
+          - kind: request-guidance
+            message: "BioMCP searched Europe PMC for KRAS, the HGNC approved symbol for HGNC:6407."
+      /result/items/*/key/pmid: ["43153047", "43234741", "43149502"]
+  - run: [search, article, resistance, --gene, ENSG00000133703, --since, "2026-12", --source, europepmc, --limit, "3"]
+    expect:
+      /status: complete
+      /page/total: 320
+      /sources/0/source: hgnc
+      /sources/0: {omits: [notices]}
+      /sources/1/source: europepmc
+      /sources/1/term: "KRAS AND resistance AND FIRST_PDATE:[2026-12 TO 3000]"
+      /sources/1/notices:
+        equals:
+          - kind: request-guidance
+            message: "BioMCP searched Europe PMC for KRAS, the HGNC approved symbol for ENSG00000133703."
+      /result/items/*/key/pmid: ["43153047", "43234741", "43149502"]
+  - run: [search, article, resistance, --gene, "3845", --since, "2026-12", --source, europepmc, --limit, "3"]
+    expect:
+      /status: complete
+      /page/total: 320
+      /sources/0/source: hgnc
+      /sources/0: {omits: [notices]}
+      /sources/1/source: europepmc
+      /sources/1/term: "KRAS AND resistance AND FIRST_PDATE:[2026-12 TO 3000]"
+      /sources/1/notices:
+        equals:
+          - kind: request-guidance
+            message: "BioMCP searched Europe PMC for KRAS, the HGNC approved symbol for 3845."
+      /result/items/*/key/pmid: ["43153047", "43234741", "43149502"]
+  - run: [search, article, resistance, --gene, "NCBIGene:3845", --since, "2026-12", --source, europepmc, --limit, "3"]
+    expect:
+      /status: complete
+      /page/total: 320
+      /sources/0/source: hgnc
+      /sources/1/source: europepmc
+      /sources/1/term: "KRAS AND resistance AND FIRST_PDATE:[2026-12 TO 3000]"
+      /sources/1/notices:
+        equals:
+          - kind: request-guidance
+            message: "BioMCP searched Europe PMC for KRAS, the HGNC approved symbol for 3845."
+      /result/items/*/key/pmid: ["43153047", "43234741", "43149502"]
+  - run: [search, article, resistance, --gene, "ENSG00000133703.13", --since, "2026-12", --source, europepmc, --limit, "3"]
+    expect:
+      /status: complete
+      /page/total: 320
+      /sources/0/source: hgnc
+      /sources/1/source: europepmc
+      /sources/1/term: "KRAS AND resistance AND FIRST_PDATE:[2026-12 TO 3000]"
+      /sources/1/notices:
+        equals:
+          - kind: request-guidance
+            message: "BioMCP searched Europe PMC for KRAS, the HGNC approved symbol for ENSG00000133703.13."
+      /result/items/*/key/pmid: ["43153047", "43234741", "43149502"]
+  # Words (HER2, ERBB2) send the exact typed words and need no HGNC lookup.
+  - run: [search, article, resistance, --gene, HER2, --since, "2026-12", --source, europepmc, --limit, "3"]
+    expect:
+      /status: complete
+      /page/total: 387
+      /sources/0/source: europepmc
+      /sources/0/term: "HER2 AND resistance AND FIRST_PDATE:[2026-12 TO 3000]"
+      /sources/0: {omits: [notices]}
+      /sources/*/source:
+        excludes: hgnc
+      /result/items/0/key/pmcid: PMC13844708
+  - run: [search, article, resistance, --gene, ERBB2, --since, "2026-12", --source, europepmc, --limit, "3"]
+    expect:
+      /status: complete
+      /page/total: 106
+      /sources/0/source: europepmc
+      /sources/0/term: "ERBB2 AND resistance AND FIRST_PDATE:[2026-12 TO 3000]"
+      /sources/0: {omits: [notices]}
+      /sources/*/source:
+        excludes: hgnc
+      /result/items/0/key/pmcid: PMC13890096
+  - run: [search, article, resistance, --gene, HER2, --since, "2026-12", --source, europepmc, --disable-sources, hgnc, --limit, "3"]
+    expect:
+      /status: complete
+      /page/total: 387
+      /sources/0/source: europepmc
+      /sources/0/term: "HER2 AND resistance AND FIRST_PDATE:[2026-12 TO 3000]"
+      /sources/*/source:
+        excludes: hgnc
+  # PubMed alone is unchanged to the letter.
+  - run: [search, article, resistance, --gene, "HGNC:6407", --since, "2026-12", --limit, "3"]
+    expect:
+      /status: complete
+      /page/total: 78
+      /sources/0/source: hgnc
+      /sources/0: {omits: [notices]}
+      /sources/1/source: pubmed
+      /sources/1/term: "KRAS AND resistance AND 2026/12:3000[dp]"
+      /sources/1: {omits: [notices]}
+      /result/items/*/key/pmid: ["42557936", "42825474", "43063568"]
+  # Combined PubMed + Europe PMC: gene number uses KRAS on both; word HER2 keeps ERBB2 on PubMed and HER2 on Europe PMC.
+  - run: [search, article, resistance, --gene, "HGNC:6407", --since, "2026-12", --source, "pubmed,europepmc", --limit, "3"]
+    expect:
+      /status: complete
+      /page/total: 135
+      /sources/0/source: hgnc
+      /sources/0: {omits: [notices]}
+      /sources/1/source: pubmed
+      /sources/1/term: "KRAS AND resistance AND 2026/12:3000[dp]"
+      /sources/1/count: 78
+      /sources/2/source: europepmc
+      /sources/2/term: "KRAS AND resistance AND FIRST_PDATE:[2026-12 TO 3000]"
+      /sources/2/count: 320
+      /sources/2/notices:
+        equals:
+          - kind: request-guidance
+            message: "BioMCP searched Europe PMC for KRAS, the HGNC approved symbol for HGNC:6407."
+      /result/items/*/key/pmid: ["42557936", "43153047", "42825474"]
+  - run: [search, article, resistance, --gene, HER2, --since, "2026-12", --source, "pubmed,europepmc", --limit, "3"]
+    expect:
+      /status: complete
+      /page/total: 123
+      /sources/0/source: hgnc
+      /sources/0/notices/0/message: '"HER2" was searched as ERBB2, its HGNC approved symbol.'
+      /sources/1/source: pubmed
+      /sources/1/term: "ERBB2 AND resistance AND 2026/12:3000[dp]"
+      /sources/1/count: 34
+      /sources/2/source: europepmc
+      /sources/2/term: "HER2 AND resistance AND FIRST_PDATE:[2026-12 TO 3000]"
+      /sources/2/count: 387
+      /sources/2: {omits: [notices]}
+  # Nonexistent and withdrawn numbers: absent as at PubMed, never 0 with complete, and Europe PMC says it wasn't searched.
+  - run: [search, article, resistance, --gene, "HGNC:9999999", --since, "2026-12", --source, europepmc, --limit, "3"]
+    exit: 1
+    expect:
+      /status: absent
+      "": {omits: [page]}
+      /sources/0/source: hgnc
+      /sources/0/state: ok
+      /sources/1/source: europepmc
+      /sources/1/state: skipped
+      /sources/1/reason: not-found
+      /sources/1/notices/0/message: "HGNC has no current gene for HGNC:9999999, so Europe PMC was not searched."
+  - run: [search, article, resistance, --gene, ENSG99999999999, --since, "2026-12", --source, europepmc, --limit, "3"]
+    exit: 1
+    expect:
+      /status: absent
+      "": {omits: [page]}
+      /sources/0/source: hgnc
+      /sources/0/state: ok
+      /sources/1/source: europepmc
+      /sources/1/state: skipped
+      /sources/1/reason: not-found
+      /sources/1/notices/0/message: "HGNC has no current gene for ENSG99999999999, so Europe PMC was not searched."
+  - run: [search, article, resistance, --gene, "999999999", --since, "2026-12", --source, europepmc, --limit, "3"]
+    exit: 1
+    expect:
+      /status: absent
+      "": {omits: [page]}
+      /sources/0/source: hgnc
+      /sources/0/state: ok
+      /sources/1/source: europepmc
+      /sources/1/state: skipped
+      /sources/1/reason: not-found
+      /sources/1/notices/0/message: "HGNC has no current gene for 999999999, so Europe PMC was not searched."
+  - run: [search, article, resistance, --gene, "HGNC:18617", --since, "2026-12", --source, europepmc, --limit, "3"]
+    exit: 1
+    expect:
+      /status: absent
+      "": {omits: [page]}
+      /sources/0/source: hgnc
+      /sources/0/state: ok
+      /sources/1/source: europepmc
+      /sources/1/state: skipped
+      /sources/1/reason: no-join-id
+      /sources/1/notices/0/message: "HGNC has no current gene for HGNC:18617, so Europe PMC was not searched."
+  # Gene can't be looked up (HGNC disabled): failed, never 0 with complete, and Europe PMC says it wasn't searched.
+  - run: [search, article, resistance, --gene, "HGNC:6407", --since, "2026-12", --source, europepmc, --disable-sources, hgnc, --limit, "3"]
+    exit: 4
+    expect:
+      /status: failed
+      "": {omits: [page]}
+      /sources/0/source: hgnc
+      /sources/0/state: skipped
+      /sources/0/reason: disabled
+      /sources/1/source: europepmc
+      /sources/1/state: skipped
+      /sources/1/reason: no-join-id
+      /sources/1/notices/0/message: "HGNC is disabled, so HGNC:6407 could not be looked up and Europe PMC was not searched."
+  # 1712 empty PubMed search offers Europe PMC; following it with a gene number works (CLI).
+  - run: [search, article, HRS-7058, --gene, "HGNC:6407", --limit, "3"]
+    expect:
+      /status: complete
+      /page/total: 0
+      /sources/0/source: hgnc
+      /sources/1/source: pubmed
+      /sources/1/count: 0
+      /next/0/kind: disambiguate
+      /next/0/args: [search, article, HRS-7058, --gene, "HGNC:6407", --limit, "3", --source, europepmc]
+  - follow: disambiguate
+    expect:
+      /status: complete
+      /page/total: 2
+      /sources/0/source: hgnc
+      /sources/1/source: europepmc
+      /sources/1/term: 'KRAS AND ("HRS-7058")'
+      /sources/1/notices/*/message:
+        includes: "BioMCP searched Europe PMC for KRAS, the HGNC approved symbol for HGNC:6407."
+      /result/items/*/key/pmid:
+        includes_all_of: ["42712971", "42453876"]
+  # Typed MCP: direct gene-number call and following the 1712 Europe PMC next call.
+  - mcp_call:
+      name: article
+      arguments:
+        action: search
+        search: {query: resistance, gene: "HGNC:6407", since: "2026-12", source: [europepmc], limit: 3}
+    expect:
+      /status: complete
+      /page/total: 320
+      /sources/0/source: hgnc
+      /sources/1/source: europepmc
+      /sources/1/term: "KRAS AND resistance AND FIRST_PDATE:[2026-12 TO 3000]"
+      /sources/1/notices/0/message: "BioMCP searched Europe PMC for KRAS, the HGNC approved symbol for HGNC:6407."
+      /result/items/*/key/pmid: ["43153047", "43234741", "43149502"]
+  - mcp_call:
+      name: article
+      arguments:
+        action: search
+        search: {query: HRS-7058, gene: "HGNC:6407", limit: 3}
+    expect:
+      /status: complete
+      /page/total: 0
+      /next/0:
+        equals:
+          kind: disambiguate
+          name: article
+          arguments:
+            action: search
+            search: {query: HRS-7058, gene: "HGNC:6407", limit: 3, source: [europepmc]}
+  - follow: disambiguate
+    expect:
+      /status: complete
+      /page/total: 2
+      /sources/0/source: hgnc
+      /sources/1/source: europepmc
+      /sources/1/term: 'KRAS AND ("HRS-7058")'
+      /sources/1/notices/*/message:
+        includes: "BioMCP searched Europe PMC for KRAS, the HGNC approved symbol for HGNC:6407."
+      /result/items/*/key/pmid:
+        includes_all_of: ["42712971", "42453876"]
