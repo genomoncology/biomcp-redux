@@ -2,6 +2,8 @@
 
 Status: OPEN.
 
+Milestone: 1.1
+
 ## Problem
 
 `get drug yescarta --section label-history` answers `partial` with no versions. The history is built from Drugs@FDA's submissions, and Drugs@FDA leaves out what FDA's biologics center (CBER) approves: CAR-T, gene and cell therapies, vaccines, blood products. So nobody can ask BioMCP when Yescarta's boxed warning on T cell malignancies came. A reader named exactly that case in public.

@@ -2,6 +2,8 @@
 
 Status: OPEN.
 
+Milestone: after 1.1
+
 ## Outcome
 
 A search of FDA's companion diagnostics finds a test that FDA's list ties to the drug or marker, wherever in the row FDA says it, and the reply names the column.

@@ -2,6 +2,8 @@
 
 Status: OPEN.
 
+Milestone: 1.1
+
 For 1.1. Cut on December 30, 2026 to its first rule. Two rules follow as tickets of their own once this has landed: other marks that the registry drops, such as the brackets in `RAS(ON)`, and gene symbols that are also words, such as `KIT`.
 
 ## Problem

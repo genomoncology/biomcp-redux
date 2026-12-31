@@ -23,7 +23,7 @@ Drugs@FDA holds what CDER approves; gene and cell therapies and vaccines are app
 
 70 new medicines, checked against FDA's pages. What was hard or wrong and belongs here:
 
-- No filter for the submission class, so Type 1 had to be sorted out of 140 rows by the agent. The summary counted 48 new molecular entities and 33 biologics, and 13 stand in both: the number of new drugs was 61.
+- The filter for new drugs and their right count came with 1711 (`--novel-drugs`); this ticket adds only the second list.
 - The company is today's holder: Rigel for Veppanu, where the letter says Arvinas. The reply doesn't say so.
 - An application without a name in the publisher's data (NDA220415, Juvmo): the letter has it.
 - The publisher lags FDA's page by days (Lohypto, December 18). The day of the data is in the reply; it belongs at the top.

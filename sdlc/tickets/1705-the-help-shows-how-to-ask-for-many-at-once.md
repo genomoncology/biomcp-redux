@@ -2,7 +2,7 @@
 
 Status: OPEN.
 
-Milestone: 1.0.4
+Milestone: 1.1, last, because it describes the others
 
 ## Outcome
 
@@ -34,6 +34,8 @@ The tool descriptions, the help and the skill say, each in the place where an ag
 - For lists, ask for the fewest `fields`: some apps cut a reply over about 20,000 characters in the middle (1687).
 
 Short: the tool descriptions don't grow by more than 5 percent together. What it replaces goes.
+
+**Since this was written** two calls came that do most of it: `search drug --target KRAS` gives the drugs of a target with all their names from NCI's Thesaurus (1684), and `search trial --intervention KRAS --drugs` the drugs of the trials found (1687); 1706 adds how far each is. So the first lines an agent reads name these, in this order, and the searches by hand above come after them. Measured on December 30, 2026, with the first two in the program: a smaller model called both, saw 92 drugs, and still listed 3 to 13 with a source, because it then asked for each drug by itself.
 
 ## Proof
 

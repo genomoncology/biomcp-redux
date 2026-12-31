@@ -2,6 +2,8 @@
 
 Status: OPEN.
 
+Milestone: 1.1
+
 ## Problem
 
 Since December 29, 2026 the environments `pypi` and `release-publication` of `genomoncology/biomcp` name Ian as required reviewer. The publication jobs of `release.yml` start in stages and each stage asks: GitHub and the container, then PyPI and Homebrew, then the MCP Registry, then the `latest` marks. That is three to five approvals within about ten minutes, and between the first and the last a release is half out.
