@@ -1,12 +1,11 @@
 //! Cellosaurus's own match count for a search, read from its txt header.
 use super::{Arg, Freshness, Input, Leg, Read, RequestError, SPEC, Source};
 use biomcp_decode::BadReply;
-use biomcp_types::CellLineSearchCommand;
 /// Cellosaurus's own match count for the same query. Its JSON search reply states none, but
 /// the txt format's header states `response.numFound`, so one `rows=0` request reads it
 /// (0980, pm job j41467: 373 bytes in about 0.35 s, against 0.46 s for a 10-row JSON page).
-pub fn count(leg: &Leg<'_>, q: &CellLineSearchCommand) -> Result<u64, RequestError> {
-    query_count(leg, &super::search_query(q))
+pub fn count(leg: &Leg<'_>, page: &super::Page) -> Result<u64, RequestError> {
+    query_count(leg, &page.query)
 }
 
 pub(super) fn query_count(leg: &Leg<'_>, query: &str) -> Result<u64, RequestError> {

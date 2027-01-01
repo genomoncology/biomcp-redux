@@ -1,0 +1,255 @@
+{
+  "method": "GET",
+  "source": "cellosaurus",
+  "url": "https://api.cellosaurus.org/search/cell-line?q=var%3A%22CA9%22%20AND%20NOT%20var%3A%22HGNC%3A1383%22&format=json&fields=ac%2Cid%2Csy%2Cox%2Cdi%2Cca%2Cvar&rows=200&start=0",
+  "exchanges": [
+    {
+      "fetched": 1798767092,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 358,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {
+  "Cellosaurus": {
+    "cell-line-list": [
+      {
+        "accession-list": [
+          {
+            "type": "primary",
+            "value": "CVCL_D6RS"
+          }
+        ],
+        "category": "Induced pluripotent stem cell",
+        "name-list": [
+          {
+            "type": "identifier",
+            "value": "BIONi010-C-70"
+          },
+          {
+            "type": "synonym",
+            "value": "APOE2Ch"
+          }
+        ],
+        "sequence-variation-list": [
+          {
+            "mutation-description": "p.Arg154Ser (c.460C>A) (R136S)",
+            "mutation-type": "Simple_edited",
+            "source-list": [
+              {
+                "reference": {
+                  "resource-internal-ref": "PubMed=38703665"
+                }
+              }
+            ],
+            "variation-note": "By CRISPR/Ca9. Christchurch allele",
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "HGNC:613",
+                "category": "Organism-specific databases",
+                "database": "HGNC",
+                "label": "APOE",
+                "url": "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:613"
+              },
+              {
+                "accession": "VCV000017850",
+                "category": "Polymorphism and mutation databases",
+                "database": "ClinVar",
+                "url": "https://www.ncbi.nlm.nih.gov/clinvar/variation/VCV000017850"
+              }
+            ],
+            "zygosity-type": "Homozygous"
+          }
+        ],
+        "species-list": [
+          {
+            "accession": "9606",
+            "category": "Taxonomy",
+            "database": "NCBI_TaxID",
+            "iri": "http://purl.obolibrary.org/obo/NCBITaxon_9606",
+            "label": "Homo sapiens (Human)",
+            "url": "https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?mode=Info&id=9606&lvl=3"
+          }
+        ]
+      },
+      {
+        "accession-list": [
+          {
+            "type": "primary",
+            "value": "CVCL_D6RT"
+          }
+        ],
+        "category": "Induced pluripotent stem cell",
+        "name-list": [
+          {
+            "type": "identifier",
+            "value": "BIONi010-C-71"
+          },
+          {
+            "type": "synonym",
+            "value": "APOE3Ch"
+          }
+        ],
+        "sequence-variation-list": [
+          {
+            "mutation-description": "p.Arg130Cys (c.388C>T)",
+            "mutation-type": "Simple_edited",
+            "source-list": [
+              {
+                "reference": {
+                  "resource-internal-ref": "PubMed=38703665"
+                }
+              }
+            ],
+            "variation-note": "By CRISPR/Cas9. ApoE3 allele",
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "HGNC:613",
+                "category": "Organism-specific databases",
+                "database": "HGNC",
+                "label": "APOE",
+                "url": "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:613"
+              }
+            ],
+            "zygosity-type": "Homozygous"
+          },
+          {
+            "mutation-description": "p.Arg154Ser (c.460C>A) (R136S)",
+            "mutation-type": "Simple_edited",
+            "source-list": [
+              {
+                "reference": {
+                  "resource-internal-ref": "PubMed=38703665"
+                }
+              }
+            ],
+            "variation-note": "By CRISPR/Ca9. Christchurch allele",
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "HGNC:613",
+                "category": "Organism-specific databases",
+                "database": "HGNC",
+                "label": "APOE",
+                "url": "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:613"
+              },
+              {
+                "accession": "VCV000017850",
+                "category": "Polymorphism and mutation databases",
+                "database": "ClinVar",
+                "url": "https://www.ncbi.nlm.nih.gov/clinvar/variation/VCV000017850"
+              }
+            ],
+            "zygosity-type": "Homozygous"
+          }
+        ],
+        "species-list": [
+          {
+            "accession": "9606",
+            "category": "Taxonomy",
+            "database": "NCBI_TaxID",
+            "iri": "http://purl.obolibrary.org/obo/NCBITaxon_9606",
+            "label": "Homo sapiens (Human)",
+            "url": "https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?mode=Info&id=9606&lvl=3"
+          }
+        ]
+      },
+      {
+        "accession-list": [
+          {
+            "type": "primary",
+            "value": "CVCL_D6RU"
+          }
+        ],
+        "category": "Induced pluripotent stem cell",
+        "name-list": [
+          {
+            "type": "identifier",
+            "value": "BIONi010-C-72"
+          },
+          {
+            "type": "synonym",
+            "value": "APOE4Ch"
+          }
+        ],
+        "sequence-variation-list": [
+          {
+            "mutation-description": "p.Cys130Arg (c.388T>C)",
+            "mutation-type": "Simple_edited",
+            "source-list": [
+              {
+                "reference": {
+                  "resource-internal-ref": "PubMed=38703665"
+                }
+              }
+            ],
+            "variation-note": "By CRISPR/Cas9. ApoE4 allele",
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "HGNC:613",
+                "category": "Organism-specific databases",
+                "database": "HGNC",
+                "label": "APOE",
+                "url": "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:613"
+              },
+              {
+                "accession": "VCV000017864",
+                "category": "Polymorphism and mutation databases",
+                "database": "ClinVar",
+                "url": "https://www.ncbi.nlm.nih.gov/clinvar/variation/VCV000017864"
+              }
+            ],
+            "zygosity-type": "Homozygous"
+          },
+          {
+            "mutation-description": "p.Arg154Ser (c.460C>A) (R136S)",
+            "mutation-type": "Simple_edited",
+            "source-list": [
+              {
+                "reference": {
+                  "resource-internal-ref": "PubMed=38703665"
+                }
+              }
+            ],
+            "variation-note": "By CRISPR/Ca9. Christchurch allele",
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "HGNC:613",
+                "category": "Organism-specific databases",
+                "database": "HGNC",
+                "label": "APOE",
+                "url": "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:613"
+              },
+              {
+                "accession": "VCV000017850",
+                "category": "Polymorphism and mutation databases",
+                "database": "ClinVar",
+                "url": "https://www.ncbi.nlm.nih.gov/clinvar/variation/VCV000017850"
+              }
+            ],
+            "zygosity-type": "Homozygous"
+          }
+        ],
+        "species-list": [
+          {
+            "accession": "9606",
+            "category": "Taxonomy",
+            "database": "NCBI_TaxID",
+            "iri": "http://purl.obolibrary.org/obo/NCBITaxon_9606",
+            "label": "Homo sapiens (Human)",
+            "url": "https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?mode=Info&id=9606&lvl=3"
+          }
+        ]
+      }
+    ]
+  }
+}
+      }
+    }
+  ]
+}

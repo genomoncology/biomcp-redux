@@ -1,0 +1,18 @@
+{
+  "method": "GET",
+  "source": "cellosaurus",
+  "url": "https://api.cellosaurus.org/search/cell-line?q=%28var%3A%22HGNC%3A3430%22%20OR%20%28var%3A%22ERBB2%22%20AND%20NOT%20var%3A%22HGNC%3A3430%22%29%29&format=txt&fields=ac&rows=0",
+  "exchanges": [
+    {
+      "fetched": 1798769578,
+      "status": 200,
+      "content_type": "text/plain; charset=utf-8",
+      "delay_ms": 120,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "sidecar",
+        "value": "5ed7cee76d789168258f457b737147a6e955739813b41ca422625211edb96f53-0.bin"
+      }
+    }
+  ]
+}

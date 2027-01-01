@@ -1,0 +1,100 @@
+{
+  "method": "GET",
+  "source": "cellosaurus",
+  "url": "https://api.cellosaurus.org/search/cell-line?q=%28var%3A%22HGNC%3A6081%22%20OR%20%28var%3A%22INS%22%20AND%20NOT%20var%3A%22HGNC%3A6081%22%29%29%20AND%20NOT%20ac%3A%22CVCL_B7M7%22%20AND%20NOT%20ac%3A%22CVCL_7002%22%20AND%20NOT%20ac%3A%22CVCL_JL78%22%20AND%20NOT%20ac%3A%22CVCL_A4GV%22%20AND%20NOT%20ac%3A%22CVCL_C9HU%22%20AND%20NOT%20ac%3A%22CVCL_ZV52%22%20AND%20NOT%20ac%3A%22CVCL_AA01%22&format=json&fields=ac%2Cid%2Csy%2Cox%2Cdi%2Cca%2Cvar&rows=2",
+  "exchanges": [
+    {
+      "fetched": 1798767053,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 121,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {
+  "Cellosaurus": {
+    "cell-line-list": [
+      {
+        "accession-list": [
+          {
+            "type": "primary",
+            "value": "CVCL_A9YK"
+          }
+        ],
+        "category": "Induced pluripotent stem cell",
+        "disease-list": [
+          {
+            "accession": "C114902",
+            "category": "Medical resources",
+            "database": "NCIt",
+            "iri": "http://purl.obolibrary.org/obo/NCIT_C114902",
+            "label": "Permanent neonatal diabetes mellitus",
+            "url": "https://evsexplore.semantics.cancer.gov/evsexplore/concept/ncit/C114902"
+          },
+          {
+            "accession": "Orphanet_99885",
+            "category": "Medical resources",
+            "database": "ORDO",
+            "iri": "http://www.orpha.net/ORDO/Orphanet_99885",
+            "label": "Permanent neonatal diabetes mellitus",
+            "url": "https://www.ebi.ac.uk/ols4/ontologies/ordo/classes/http%253A%252F%252Fwww.orpha.net%252FORDO%252FOrphanet_99885"
+          }
+        ],
+        "name-list": [
+          {
+            "type": "identifier",
+            "value": "MNDINSi001-A"
+          },
+          {
+            "type": "synonym",
+            "value": "hiPSC-ins8"
+          }
+        ],
+        "sequence-variation-list": [
+          {
+            "mutation-description": "c.188-31G>A",
+            "mutation-type": "Simple",
+            "source-list": [
+              {
+                "reference": {
+                  "resource-internal-ref": "PubMed=32739878"
+                }
+              }
+            ],
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "HGNC:6081",
+                "category": "Organism-specific databases",
+                "database": "HGNC",
+                "label": "INS",
+                "url": "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:6081"
+              },
+              {
+                "accession": "VCV000211186",
+                "category": "Polymorphism and mutation databases",
+                "database": "ClinVar",
+                "url": "https://www.ncbi.nlm.nih.gov/clinvar/variation/VCV000211186"
+              }
+            ],
+            "zygosity-type": "Heterozygous"
+          }
+        ],
+        "species-list": [
+          {
+            "accession": "9606",
+            "category": "Taxonomy",
+            "database": "NCBI_TaxID",
+            "iri": "http://purl.obolibrary.org/obo/NCBITaxon_9606",
+            "label": "Homo sapiens (Human)",
+            "url": "https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?mode=Info&id=9606&lvl=3"
+          }
+        ]
+      }
+    ]
+  }
+}
+      }
+    }
+  ]
+}

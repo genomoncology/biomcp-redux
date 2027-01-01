@@ -424,7 +424,7 @@ Options:
           [possible values: true, false]
 
       --gene <gene>
-          Gene symbol, alias or previous symbol (for example KRAS); looked up in HGNC first and matched under the approved symbol.
+          Gene name or ID. Match by HGNC ID. Names also match variants without an HGNC ID by approved symbol.
 
   -l, --limit <limit>
           Source page size.
@@ -467,7 +467,7 @@ Paging: --limit and --offset.
 
 - `--disease`: Cellosaurus disease: NCIt name or ID, such as Melanoma or C3224 (melanoma); a name matches as a phrase, without narrower NCIt diseases. Value form: string; example: --disease Melanoma.
 - `--exclude-derived`: Leave out lines derived from a parent line; needs another search term. Value form: boolean; example: --exclude-derived.
-- `--gene`: Gene symbol, alias or previous symbol (for example KRAS); looked up in HGNC first and matched under the approved symbol. Value form: string; example: --gene KRAS.
+- `--gene`: Gene name or ID. Match by HGNC ID. Names also match variants without an HGNC ID by approved symbol. Value form: string; example: --gene KRAS.
 - `--limit`: Source page size. Value form: integer; example: --limit 25.
 - `--mutation`: Cellosaurus variation text, as the source writes it (for example p.Gly12Asp). Value form: string; example: --mutation p.Gly12Asp.
 - `--offset`: Source start offset. Value form: integer; example: --offset 0.

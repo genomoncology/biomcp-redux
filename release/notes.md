@@ -1,6 +1,32 @@
 # BioMCP 1.0
 
 BioMCP 1.0 retrieves source records for cancer care and human health research through the CLI and MCP. Upgrade existing `biomcp-cli` installations with their package manager.
+BioMCP retrieves source records for cancer care and human health research through the CLI and MCP. Upgrade existing `biomcp-cli` installations with their package manager.
+
+## What you can do in 1.1
+
+- `biomcp search drug --target KRAS` lists the drugs that the NCI Thesaurus ties to a gene, protein or mutation.
+- `biomcp search drug RMC-9805 --source ncit` finds a new drug by its code name.
+- `biomcp search trial --intervention KRAS --drugs` lists each drug name in the trials of a target once.
+- `biomcp search trial --drug-stages sotorasib adagrasib divarasib` says how far each of up to 20 drugs is in trials, with the trial that shows it.
+- `biomcp search drug --source drugsfda --approved-from 2026 --approved-to 2026 --novel-drugs` lists the new drugs that FDA approved in a year.
+- `biomcp search drug sacubitril/valsartan --source drugsfda` finds products of two or more drugs, in any order of the names.
+
+Lists of drugs take `--limit`, and `--next-page` goes on from there.
+
+## What answers differently in 1.1
+
+- `search cell-line --gene` matches variants by HGNC ID, even under earlier symbols. A name such as `GAA` also matches variants without an HGNC ID by their gene label, in any species. A disabled HGNC lookup or an unrecognized name with no matches leaves the search partial.
+- `search trial --gene` no longer counts trials that match only by the place of a site. Phase 3 trials for KRAS went from 1,023 to 95.
+- `search trial` with OR in its text and `--variant` keeps to the variant in the whole text.
+- A search of FDA's safety signals or withdrawn approvals no longer returns a drug whose longer name contains yours, such as esketamine for ketamine.
+- `get trial` and `get drug` with several IDs are `partial`, not `complete`, while some IDs are left for the next call. One reply can hold fewer trials than in 1.0.4.
+- On hosted servers, a withheld abstract makes the reply `partial` and comes with its reason.
+- `search drug --target` answers. 1.0 refused it with exit code 2.
+
+1.1 removes no command, option or JSON field. The [change notes](../CHANGELOG.md) describe each change, with what to check in a program, and hold every release since 1.0.0. The rest of this page covers 1.0 and moving from 0.9.
+
+## Links and installation in 1.0
 
 Drugs@FDA search rows and approvals now link to FDA’s application overview in `identity.url`. The application card carries the same link in `header.url`. Include `identity.url` in `--fields` or the MCP `fields` list to select the link in a search.
 

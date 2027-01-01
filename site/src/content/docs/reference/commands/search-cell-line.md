@@ -10,7 +10,7 @@ reader: A BioMCP user or agent checking one command
 sidebar:
   label: search cell-line
 kind: reference
-verified: 2026-12-21
+verified: 2027-01-01
 ---
 
 Search cell lines by name or identifier. Sources: cellosaurus.
@@ -29,7 +29,7 @@ biomcp search cell-line [OPTIONS] [query]
 | --- | --- | --- | --- | --- | --- |
 | `--disease` | string | no |  |  | Cellosaurus disease: NCIt name or ID, such as Melanoma or C3224 (melanoma); a name matches as a phrase, without narrower NCIt diseases. Value form: string; example: --disease Melanoma. |
 | `--exclude-derived` | boolean | no |  |  | Leave out lines derived from a parent line; needs another search term. Value form: boolean; example: --exclude-derived. |
-| `--gene` | string | no |  |  | Gene symbol, alias or previous symbol (for example KRAS); looked up in HGNC first and matched under the approved symbol. Value form: string; example: --gene KRAS. |
+| `--gene` | string | no |  |  | Gene name or ID. Match by HGNC ID. Names also match variants without an HGNC ID by approved symbol. Value form: string; example: --gene KRAS. |
 | `--limit` | integer | no | min 1, max 25 |  | Source page size. Value form: integer; example: --limit 25. |
 | `--mutation` | string | no |  |  | Cellosaurus variation text, as the source writes it (for example p.Gly12Asp). Value form: string; example: --mutation p.Gly12Asp. |
 | `--offset` | integer | no | min 0 |  | Source start offset. Value form: integer; example: --offset 0. |

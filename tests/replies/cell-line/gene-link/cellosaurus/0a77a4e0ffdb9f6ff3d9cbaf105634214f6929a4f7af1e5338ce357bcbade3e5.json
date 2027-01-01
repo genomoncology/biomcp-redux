@@ -1,0 +1,22 @@
+{
+  "method": "GET",
+  "source": "cellosaurus",
+  "url": "https://api.cellosaurus.org/search/cell-line?q=%28var%3A%22HGNC%3A11515%22%20OR%20%28var%3A%22TBXT%22%20AND%20NOT%20var%3A%22HGNC%3A11515%22%29%29&format=json&fields=ac%2Cid%2Csy%2Cox%2Cdi%2Cca%2Cvar&rows=1",
+  "exchanges": [
+    {
+      "fetched": 1798767112,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 119,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {
+  "Cellosaurus": {
+    "cell-line-list": []
+  }
+}
+      }
+    }
+  ]
+}

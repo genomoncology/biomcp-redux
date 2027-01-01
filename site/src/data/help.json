@@ -534,7 +534,7 @@
         },
         {
           "name": "--gene",
-          "description": "Gene symbol, alias or previous symbol (for example KRAS); looked up in HGNC first and matched under the approved symbol. Value form: string; example: --gene KRAS.",
+          "description": "Gene name or ID. Match by HGNC ID. Names also match variants without an HGNC ID by approved symbol. Value form: string; example: --gene KRAS.",
           "value_type": "string",
           "required": false
         },

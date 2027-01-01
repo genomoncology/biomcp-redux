@@ -1,0 +1,265 @@
+{
+  "method": "GET",
+  "source": "cellosaurus",
+  "url": "https://api.cellosaurus.org/search/cell-line?q=var%3A%22HGNC%3A6407%22&format=json&fields=ac%2Cid%2Csy%2Cox%2Cdi%2Cca%2Cvar&rows=3",
+  "exchanges": [
+    {
+      "fetched": 1798754565,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 411,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {
+  "Cellosaurus": {
+    "cell-line-list": [
+      {
+        "accession-list": [
+          {
+            "type": "primary",
+            "value": "CVCL_6914"
+          }
+        ],
+        "category": "Cancer cell line",
+        "disease-list": [
+          {
+            "accession": "C9120",
+            "category": "Medical resources",
+            "database": "NCIt",
+            "iri": "http://purl.obolibrary.org/obo/NCIT_C9120",
+            "label": "Pancreatic ductal adenocarcinoma",
+            "url": "https://evsexplore.semantics.cancer.gov/evsexplore/concept/ncit/C9120"
+          }
+        ],
+        "name-list": [
+          {
+            "type": "identifier",
+            "value": "HPC-Y11"
+          }
+        ],
+        "sequence-variation-list": [
+          {
+            "mutation-description": "p.Gly12Cys (c.34G>T)",
+            "mutation-type": "Simple",
+            "source-list": [
+              {
+                "reference": {
+                  "resource-internal-ref": "PubMed=7961102"
+                }
+              }
+            ],
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "HGNC:6407",
+                "category": "Organism-specific databases",
+                "database": "HGNC",
+                "label": "KRAS",
+                "url": "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:6407"
+              },
+              {
+                "accession": "VCV000012578",
+                "category": "Polymorphism and mutation databases",
+                "database": "ClinVar",
+                "url": "https://www.ncbi.nlm.nih.gov/clinvar/variation/VCV000012578"
+              }
+            ],
+            "zygosity-type": "Heterozygous"
+          },
+          {
+            "mutation-description": "p.Gly12Val (c.35G>T)",
+            "mutation-type": "Simple",
+            "source-list": [
+              {
+                "reference": {
+                  "resource-internal-ref": "PubMed=7961102"
+                }
+              }
+            ],
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "HGNC:6407",
+                "category": "Organism-specific databases",
+                "database": "HGNC",
+                "label": "KRAS",
+                "url": "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:6407"
+              },
+              {
+                "accession": "VCV000012583",
+                "category": "Polymorphism and mutation databases",
+                "database": "ClinVar",
+                "url": "https://www.ncbi.nlm.nih.gov/clinvar/variation/VCV000012583"
+              }
+            ],
+            "zygosity-type": "Heterozygous"
+          }
+        ],
+        "species-list": [
+          {
+            "accession": "9606",
+            "category": "Taxonomy",
+            "database": "NCBI_TaxID",
+            "iri": "http://purl.obolibrary.org/obo/NCBITaxon_9606",
+            "label": "Homo sapiens (Human)",
+            "url": "https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?mode=Info&id=9606&lvl=3"
+          }
+        ]
+      },
+      {
+        "accession-list": [
+          {
+            "type": "primary",
+            "value": "CVCL_D0ES"
+          }
+        ],
+        "category": "Induced pluripotent stem cell",
+        "disease-list": [
+          {
+            "accession": "C35114",
+            "category": "Medical resources",
+            "database": "NCIt",
+            "iri": "http://purl.obolibrary.org/obo/NCIT_C35114",
+            "label": "Varicose vein",
+            "url": "https://evsexplore.semantics.cancer.gov/evsexplore/concept/ncit/C35114"
+          }
+        ],
+        "name-list": [
+          {
+            "type": "identifier",
+            "value": "DVSi001-A"
+          },
+          {
+            "type": "synonym",
+            "value": "KRAS-Q70L-iPSC"
+          }
+        ],
+        "sequence-variation-list": [
+          {
+            "mutation-description": "p.Gln70Leu (c.209A>T)",
+            "mutation-type": "Simple",
+            "source-list": [
+              {
+                "reference": {
+                  "resource-internal-ref": "PubMed=39106598"
+                }
+              }
+            ],
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "HGNC:6407",
+                "category": "Organism-specific databases",
+                "database": "HGNC",
+                "label": "KRAS",
+                "url": "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:6407"
+              }
+            ],
+            "zygosity-type": "Heterozygous"
+          }
+        ],
+        "species-list": [
+          {
+            "accession": "9606",
+            "category": "Taxonomy",
+            "database": "NCBI_TaxID",
+            "iri": "http://purl.obolibrary.org/obo/NCBITaxon_9606",
+            "label": "Homo sapiens (Human)",
+            "url": "https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?mode=Info&id=9606&lvl=3"
+          }
+        ]
+      },
+      {
+        "accession-list": [
+          {
+            "type": "primary",
+            "value": "CVCL_1433"
+          }
+        ],
+        "category": "Cancer cell line",
+        "disease-list": [
+          {
+            "accession": "C82426",
+            "category": "Medical resources",
+            "database": "NCIt",
+            "iri": "http://purl.obolibrary.org/obo/NCIT_C82426",
+            "label": "Acute myeloid leukemia with inv(3) (q21.3;q26.2) or t(3;3) (q21.3;q26.2) GATA2, MECOM",
+            "url": "https://evsexplore.semantics.cancer.gov/evsexplore/concept/ncit/C82426"
+          },
+          {
+            "accession": "Orphanet_402020",
+            "category": "Medical resources",
+            "database": "ORDO",
+            "iri": "http://www.orpha.net/ORDO/Orphanet_402020",
+            "label": "Acute myeloid leukemia with inv3(q21;q26.2) or t(3;3)(q21;q26.2)",
+            "url": "https://www.ebi.ac.uk/ols4/ontologies/ordo/classes/http%253A%252F%252Fwww.orpha.net%252FORDO%252FOrphanet_402020"
+          }
+        ],
+        "name-list": [
+          {
+            "type": "identifier",
+            "value": "MUTZ-3"
+          },
+          {
+            "type": "synonym",
+            "value": "Mutz-3"
+          },
+          {
+            "type": "synonym",
+            "value": "MUTZ3"
+          },
+          {
+            "type": "synonym",
+            "value": "Mutz3"
+          },
+          {
+            "type": "synonym",
+            "value": "Menschliche Und Tierische Zellkulture-3"
+          }
+        ],
+        "sequence-variation-list": [
+          {
+            "mutation-description": "p.Gly10_Ala11insGly (c.31_32insGAG)",
+            "mutation-type": "Simple",
+            "source-list": [
+              {
+                "xref": {
+                  "accession": "ACH-000084",
+                  "category": "Cell line databases/resources",
+                  "database": "DepMap",
+                  "url": "https://depmap.org/portal/cell_line/ACH-000084"
+                }
+              }
+            ],
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "HGNC:6407",
+                "category": "Organism-specific databases",
+                "database": "HGNC",
+                "label": "KRAS",
+                "url": "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:6407"
+              }
+            ],
+            "zygosity-type": "Unspecified"
+          }
+        ],
+        "species-list": [
+          {
+            "accession": "9606",
+            "category": "Taxonomy",
+            "database": "NCBI_TaxID",
+            "iri": "http://purl.obolibrary.org/obo/NCBITaxon_9606",
+            "label": "Homo sapiens (Human)",
+            "url": "https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?mode=Info&id=9606&lvl=3"
+          }
+        ]
+      }
+    ]
+  }
+}
+      }
+    }
+  ]
+}

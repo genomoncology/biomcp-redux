@@ -1,7 +1,7 @@
 feature: cell-line-identity
-story: "In cell-line search, a gene given by its number (HGNC, Ensembl or Entrez ID) is looked up through HGNC and matched at Cellosaurus under its approved symbol with one sentence naming the symbol, never calling an Ensembl ID another letter case. Nonexistent or withdrawn gene numbers are refused as absent, a disabled HGNC lookup skips Cellosaurus and says so, while symbols, aliases, previous symbols and cell-line words such as MGI:96680 keep their exact answers."
-live_check: "Replays replies recorded live on 2026-12-31 from HGNC (trimmed to KRAS, ERBB2, GBA1 and withdrawn HGNC:18617) and Cellosaurus (CC BY 4.0; cite Bairoch 2018)."
-verified: "Recorded live on 2026-12-31. For search cell-line --gene ... --limit 3: KRAS finds 5,688 (CVCL_A9KU, CVCL_6914, CVCL_F4KR); before 1727, 3845 found 0 with status complete, HGNC:6407 found 5,591 (CVCL_6914, CVCL_D0ES, CVCL_1433) without HGNC, and ENSG00000133703 found 5,688 but said 'ENSG00000133703 is another letter case of the HGNC symbol KRAS; this answer is for KRAS.'. Unchanged words: HER2 and ERBB2 find 26 (CVCL_A2CN, CVCL_WH05, CVCL_A8QP), previous symbol GBA finds 261 as GBA1 (CVCL_0R27, CVCL_F0Y7, CVCL_F0Y8), and mouse gene ID MGI:96680 finds 82 (CVCL_A9KU, CVCL_F4KR, CVCL_A9KQ)."
+story: "A name finds variants by HGNC ID and variants without one by gene label. HGNC, Ensembl and NCBI numbers identify only the human gene. Missing, withdrawn and disabled lookups stay distinct."
+live_check: "Recorded live from HGNC (trimmed to KRAS, ERBB2, GBA1 and withdrawn HGNC:18617) and Cellosaurus (CC BY 4.0, cite Bairoch 2018)."
+verified: "Cellosaurus 57.0 lists 5,591 lines under HGNC:6407 and 97 other lines with a KRAS label, including CVCL_C1GL under VGNC:42508. Before 1741 the number searched for KRAS as text and returned 5,688."
 replay: cell-line/gene-id
 config:
   mcp_tool_mode: typed
@@ -15,83 +15,85 @@ steps:
       /sources/0/source: hgnc
       /sources/0: {omits: [notices]}
       /sources/1/source: cellosaurus
-      /result/variation_match/terms: ["KRAS"]
-      /result/items/*/accession: ["CVCL_A9KU", "CVCL_6914", "CVCL_F4KR"]
-  # The three numbers of KRAS (plus namespace, versioned and lower-case prefix) find what KRAS finds.
+      /result/variation_match/terms: ["HGNC:6407", "KRAS"]
+      /result/items/*/accession: ["CVCL_6914", "CVCL_A9KU", "CVCL_F4KR"]
+      /result/items/0/variations/items/0/genes/0/hgnc: "HGNC:6407"
+      /result/items/1/variations/items/0/references/0/id: "MGI:96680"
+  # Numbers include only lines linked to the human gene, also on subsequent pages.
   - run: [search, cell-line, --gene, "HGNC:6407", --limit, "3"]
     expect:
       /status: complete
-      /page/total: 5688
+      /page/total: 5591
       /sources/0/source: hgnc
       /sources/0: {omits: [notices]}
       /sources/1/source: cellosaurus
       /sources/1/notices/0:
         equals:
           kind: request-guidance
-          message: "BioMCP searched Cellosaurus for KRAS, the HGNC approved symbol for HGNC:6407."
-      /result/variation_match/terms: ["KRAS"]
-      /result/items/*/accession: ["CVCL_A9KU", "CVCL_6914", "CVCL_F4KR"]
+          message: "BioMCP searched Cellosaurus for HGNC:6407 (KRAS), the human gene identified by HGNC:6407."
+      /result/variation_match/terms: ["HGNC:6407"]
+      /result/items/*/accession: ["CVCL_6914", "CVCL_D0ES", "CVCL_1433"]
   - run: [search, cell-line, --gene, ENSG00000133703, --limit, "3"]
     expect:
       /status: complete
-      /page/total: 5688
+      /page/total: 5591
       /sources/0/source: hgnc
       /sources/0: {omits: [notices]}
       /sources/1/source: cellosaurus
       /sources/1/notices/0:
         equals:
           kind: request-guidance
-          message: "BioMCP searched Cellosaurus for KRAS, the HGNC approved symbol for ENSG00000133703."
-      /result/variation_match/terms: ["KRAS"]
-      /result/items/*/accession: ["CVCL_A9KU", "CVCL_6914", "CVCL_F4KR"]
+          message: "BioMCP searched Cellosaurus for HGNC:6407 (KRAS), the human gene identified by ENSG00000133703."
+      /result/variation_match/terms: ["HGNC:6407"]
+      /result/items/*/accession: ["CVCL_6914", "CVCL_D0ES", "CVCL_1433"]
   - run: [search, cell-line, --gene, "3845", --limit, "3"]
     expect:
       /status: complete
-      /page/total: 5688
+      /page/total: 5591
       /sources/0/source: hgnc
       /sources/0: {omits: [notices]}
       /sources/1/source: cellosaurus
       /sources/1/notices/0:
         equals:
           kind: request-guidance
-          message: "BioMCP searched Cellosaurus for KRAS, the HGNC approved symbol for 3845."
-      /result/variation_match/terms: ["KRAS"]
-      /result/items/*/accession: ["CVCL_A9KU", "CVCL_6914", "CVCL_F4KR"]
+          message: "BioMCP searched Cellosaurus for HGNC:6407 (KRAS), the human gene identified by 3845."
+      /result/variation_match/terms: ["HGNC:6407"]
+      /result/items/*/accession: ["CVCL_6914", "CVCL_D0ES", "CVCL_1433"]
   - run: [search, cell-line, --gene, "NCBIGene:3845", --limit, "3"]
     expect:
       /status: complete
-      /page/total: 5688
+      /page/total: 5591
       /sources/0/source: hgnc
       /sources/1/source: cellosaurus
       /sources/1/notices/0:
         equals:
           kind: request-guidance
-          message: "BioMCP searched Cellosaurus for KRAS, the HGNC approved symbol for 3845."
-      /result/items/*/accession: ["CVCL_A9KU", "CVCL_6914", "CVCL_F4KR"]
+          message: "BioMCP searched Cellosaurus for HGNC:6407 (KRAS), the human gene identified by 3845."
+      /result/items/*/accession: ["CVCL_6914", "CVCL_D0ES", "CVCL_1433"]
   - run: [search, cell-line, --gene, "ENSG00000133703.13", --limit, "3"]
     expect:
       /status: complete
-      /page/total: 5688
+      /page/total: 5591
       /sources/0/source: hgnc
       /sources/0: {omits: [notices]}
       /sources/1/source: cellosaurus
       /sources/1/notices/0:
         equals:
           kind: request-guidance
-          message: "BioMCP searched Cellosaurus for KRAS, the HGNC approved symbol for ENSG00000133703.13."
-      /result/items/*/accession: ["CVCL_A9KU", "CVCL_6914", "CVCL_F4KR"]
+          message: "BioMCP searched Cellosaurus for HGNC:6407 (KRAS), the human gene identified by ENSG00000133703.13."
+      /result/items/*/accession: ["CVCL_6914", "CVCL_D0ES", "CVCL_1433"]
   - run: [search, cell-line, --gene, "hgnc:6407", --limit, "3"]
     expect:
       /status: complete
-      /page/total: 5688
+      /page/total: 5591
       /sources/0/source: hgnc
       /sources/1/source: cellosaurus
       /sources/1/notices/0:
         equals:
           kind: request-guidance
-          message: "BioMCP searched Cellosaurus for KRAS, the HGNC approved symbol for HGNC:6407."
-      /result/items/*/accession: ["CVCL_A9KU", "CVCL_6914", "CVCL_F4KR"]
-  # Words unchanged to the letter: alias HER2, symbol ERBB2, previous symbol GBA and cell-line word MGI:96680.
+          message: "BioMCP searched Cellosaurus for HGNC:6407 (KRAS), the human gene identified by HGNC:6407."
+      /result/items/*/accession: ["CVCL_6914", "CVCL_D0ES", "CVCL_1433"]
+  # Names and other identifiers: alias HER2, symbol ERBB2, previous symbol GBA and cell-line word MGI:96680.
   - run: [search, cell-line, --gene, HER2, --limit, "3"]
     expect:
       /status: complete
@@ -182,6 +184,14 @@ steps:
       /sources/1/state: skipped
       /sources/1/reason: no-join-id
       /sources/1/notices/0/message: "HGNC is disabled, so HGNC:6407 could not be looked up and Cellosaurus was not searched."
+  - run: [search, cell-line, --gene, KRAS, --disable-sources, hgnc, --limit, "3"]
+    expect:
+      /status: partial
+      /page/total: 5688
+      /incomplete/0: {equals: {at: "/query/gene", source: hgnc, reason: disabled}}
+      /sources/0/source: cellosaurus
+      /sources/0/notices/0/message: "HGNC is disabled. Cellosaurus searched the variation text as typed."
+      /result/variation_match/terms: ["KRAS"]
   # Typed MCP: direct gene-number calls.
   - mcp_call:
       name: cell_line
@@ -190,11 +200,11 @@ steps:
         search: {gene: "HGNC:6407", limit: 3}
     expect:
       /status: complete
-      /page/total: 5688
+      /page/total: 5591
       /sources/0/source: hgnc
       /sources/1/source: cellosaurus
-      /sources/1/notices/0/message: "BioMCP searched Cellosaurus for KRAS, the HGNC approved symbol for HGNC:6407."
-      /result/items/*/accession: ["CVCL_A9KU", "CVCL_6914", "CVCL_F4KR"]
+      /sources/1/notices/0/message: "BioMCP searched Cellosaurus for HGNC:6407 (KRAS), the human gene identified by HGNC:6407."
+      /result/items/*/accession: ["CVCL_6914", "CVCL_D0ES", "CVCL_1433"]
   - mcp_call:
       name: cell_line
       arguments:
@@ -202,9 +212,9 @@ steps:
         search: {gene: ENSG00000133703, limit: 3}
     expect:
       /status: complete
-      /page/total: 5688
+      /page/total: 5591
       /sources/0/source: hgnc
       /sources/0: {omits: [notices]}
       /sources/1/source: cellosaurus
-      /sources/1/notices/0/message: "BioMCP searched Cellosaurus for KRAS, the HGNC approved symbol for ENSG00000133703."
-      /result/items/*/accession: ["CVCL_A9KU", "CVCL_6914", "CVCL_F4KR"]
+      /sources/1/notices/0/message: "BioMCP searched Cellosaurus for HGNC:6407 (KRAS), the human gene identified by ENSG00000133703."
+      /result/items/*/accession: ["CVCL_6914", "CVCL_D0ES", "CVCL_1433"]
