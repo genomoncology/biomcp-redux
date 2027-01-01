@@ -319,18 +319,25 @@ pub(crate) fn get_parts(cx: &Ctx<'_>, parts: &[DrugGet]) -> Vec<Outcome> {
     }
     outcomes
 }
-/// Ask DailyMed by the name itself once no source led a label or its history anywhere.
+/// Ask DailyMed by the name itself once no source led a label or its history anywhere, or openFDA
+/// led to a CBER label that is no longer current.
 fn after_miss(cx: &Ctx<'_>, parts: &[DrugGet], outcomes: Vec<Outcome>) -> Vec<Outcome> {
     use biomcp_types::{DrugSection, Status};
     let absent = |out: &Outcome| out.status() == Status::Absent;
     if parts.iter().all(|part| {
         part.source() == DrugSource::OpenfdaLabel && part.sections() == [DrugSection::Label]
     }) {
-        if outcomes.iter().all(absent)
-            && let Some(asked) = parts.first().map(DrugGet::input)
-            && cber::products(cx, asked).is_empty()
-        {
+        let Some(asked) = parts.first().map(DrugGet::input) else {
+            return outcomes;
+        };
+        if outcomes.iter().all(absent) && cber::products(cx, asked).is_empty() {
             return openfda_label::after_miss(cx, parts, asked, outcomes);
+        }
+        if outcomes.iter().any(openfda_label::is_archived)
+            && let Some(product) = cber::product(cx, asked)
+            && let Some(current) = openfda_label::current_of(cx, parts, &product)
+        {
+            return current;
         }
         return outcomes;
     }

@@ -8,12 +8,13 @@ use biomcp_types::{
     Source, SourceStatus, StepKind,
 };
 
-/// Offer the sets to choose from; `guide` says what they are.
+/// Offer the sets to choose from; `guide` says what they are. Sets that can be another product's
+/// go by their whole title.
 pub(super) fn multiple_sets(
     cx: &Ctx<'_>,
     query: &DrugGet,
     app_number: Option<&Text>,
-    rows: &[CurrentLabel],
+    (rows, whole_title): (&[CurrentLabel], bool),
     guide: &str,
     discovery: &Outcome,
 ) -> Outcome {
@@ -40,7 +41,8 @@ pub(super) fn multiple_sets(
     out.sources.push(dm);
     let mut items = Vec::with_capacity(rows.len());
     for row in rows {
-        items.push(set_header(row, app_number, None, &mut out.problems));
+        let name = whole_title.then(|| row.title().clone());
+        items.push(set_header(row, app_number, name, &mut out.problems));
         if let Some(set_text) = crate::next::checked(
             Text::new(&row.setid().to_string()),
             Source::Dailymed,

@@ -11,8 +11,10 @@ mod untagged;
 
 use biomcp_types::Source::OpenfdaLabel as SOURCE;
 pub(crate) use boxed_warning::others_unchecked;
-pub(super) use currency::{check_current, current, unchecked};
+pub(super) use currency::{check_current, current, is_archived, unchecked};
 pub(super) use read::get;
-pub(super) use recovery::{Recovery, after_miss, recover, recover_licence, recover_name};
+pub(super) use recovery::{
+    Recovery, after_miss, current_of, recover, recover_licence, recover_name,
+};
 pub(super) use search::{application, empty_scope, search};
 pub(super) use untagged::{Copies, find as find_untagged};

@@ -224,14 +224,11 @@ fn get_named_parts(cx: &Ctx<'_>, queries: &[DrugGet]) -> Vec<Outcome> {
         return outcomes;
     }
     let input = query.input();
-    let dailymed_failure = if query.source() == DrugSource::OpenfdaLabel {
+    let dailymed_failure =
         match recover_dailymed(&within(cx, deadline.remaining()), queries, query, out) {
             DailyMedOutcome::Return(found) => return found,
             DailyMedOutcome::Continue(failure) => failure,
-        }
-    } else {
-        None
-    };
+        };
     let (found, stated, generic, evidence) = if query.source() == DrugSource::OpenfdaLabel {
         let resolved = label_fallback::resolve(&within(cx, deadline.remaining()), queries);
         (
@@ -357,6 +354,14 @@ fn recover_dailymed(
         cber,
         openfda_label::{Recovery, recover, recover_licence, recover_name},
     };
+    if query.source() != DrugSource::OpenfdaLabel {
+        let shared = (queries.len() == 1)
+            .then(|| crate::drug::dailymed_history::of_shared_name(cx, query, out))
+            .flatten();
+        return shared.map_or(DailyMedOutcome::Continue(None), |found| {
+            DailyMedOutcome::Return(vec![found])
+        });
+    }
     let deadline = lookup_deadline(cx);
     let product = cber::for_query(cx, query);
     let products = match &product {

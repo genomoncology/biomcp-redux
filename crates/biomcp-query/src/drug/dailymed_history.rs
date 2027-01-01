@@ -22,7 +22,9 @@ use biomcp_types::{
 use read::{SetHistory, Version};
 use std::collections::BTreeMap;
 
-const NOT_HELD: &str = "Drugs@FDA does not hold this product.";
+const NOT_HELD: &str = "Drugs@FDA does not hold this product";
+/// Drugs@FDA can hold longer names, as PLASMA-LYTE A for Plasma-Lyte.
+const NOT_NAMED: &str = "Drugs@FDA lists no application by exactly this name";
 const NONE_LISTED: &str = "DailyMed was checked and lists no matching label set for this product.";
 
 /// Answer `label-history` for a CBER product absent from Drugs@FDA.
@@ -43,13 +45,13 @@ pub(super) fn for_cber(
         &mut discovery.problems,
     );
     let offer = |rows: &[CurrentLabel], app: Option<&Text>, says: String, partial: bool| {
-        let guide = format!("{NOT_HELD} {says}");
-        let mut out = find::multiple_sets(cx, query, app, rows, &guide, &discovery);
+        let guide = format!("{NOT_HELD}. {says}");
+        let mut out = find::multiple_sets(cx, query, app, (rows, partial), &guide, &discovery);
         cber::disclose(cx, product, false, &mut out);
         status::item(&mut out, true, false, partial);
         out
     };
-    let out = match listings(cx, deadline).of_product(product, &bla) {
+    let out = match listings(cx, deadline).of_product(query.input(), product, &bla) {
         Ok(Sets::One(current)) => {
             // FDA's cell of several brands names no one label; the label's own title does.
             let brand = (!product.several_brands() && !product.brand().is_empty())
@@ -67,6 +69,7 @@ pub(super) fn for_cber(
             out
         }
         Ok(Sets::Many(rows)) => offer(&rows, app.as_ref(), label_sets::choice(rows.len()), false),
+        Ok(Sets::Generic(rows)) => offer(&rows, None, label_sets::choice(rows.len()), false),
         Ok(Sets::OtherNames(rows)) => {
             let says = label_sets::other_names(product, rows.len());
             offer(&rows, app.as_ref(), says, true)
@@ -119,8 +122,9 @@ pub(super) fn for_application(
                     true
                 }
                 Sets::Many(rows) => {
-                    let guide = format!("{NOT_HELD} {}", label_sets::choice(rows.len()));
-                    *out = find::multiple_sets(cx, query, app.as_ref(), &rows, &guide, out);
+                    let guide = format!("{NOT_HELD}. {}", label_sets::choice(rows.len()));
+                    *out =
+                        find::multiple_sets(cx, query, app.as_ref(), (&rows, false), &guide, out);
                     true
                 }
                 _ => {
@@ -202,6 +206,22 @@ pub(super) fn after_drugsfda_miss(cx: &Ctx<'_>, query: &DrugGet, absent_out: Out
     }
 }
 
+/// The proper name of several CBER licences: no other source is asked which one it means.
+pub(super) fn of_shared_name(cx: &Ctx<'_>, query: &DrugGet, missed: &Outcome) -> Option<Outcome> {
+    if query.source() != DrugSource::Drugsfda
+        || query.sections() != [DrugSection::LabelHistory]
+        || cber::products(cx, query.input()).is_empty()
+    {
+        return None;
+    }
+    let base = || {
+        let mut out = status::empty(DrugLabelHistory::into_reply(query.clone(), None));
+        out.sources.clone_from(&missed.sources);
+        out
+    };
+    of_name(cx, query, base()).unwrap_or_else(|unread| Some(failed_name(query, base(), unread)))
+}
+
 /// A name that another source led to one CBER brand can be the generic name of several. What
 /// DailyMed lists under the asked name itself comes first; `None` when it lists nothing.
 pub(super) fn under_asked_name(cx: &Ctx<'_>, query: &DrugGet, found: &Outcome) -> Option<Outcome> {
@@ -230,17 +250,21 @@ fn of_name(cx: &Ctx<'_>, query: &DrugGet, base: Outcome) -> Result<Option<Outcom
     let deadline = command.deadline();
     let products = cber::products(cx, query.input());
     let sets = listings(cx, deadline).of_name(query.input(), &products)?;
-    let held = if products.is_empty() {
-        // Drugs@FDA can hold longer names, as PLASMA-LYTE A for Plasma-Lyte.
-        "Drugs@FDA lists no application by exactly this name."
-    } else {
-        NOT_HELD
-    };
     let out = match sets {
         Sets::One(current) => Some(run_set(cx, query, &current, (None, None), deadline, base)),
-        Sets::Many(rows) | Sets::OtherNames(rows) | Sets::OtherLicences(rows) => {
-            let guide = format!("{held} {}", label_sets::choice(rows.len()));
-            Some(find::multiple_sets(cx, query, None, &rows, &guide, &base))
+        Sets::Many(rows)
+        | Sets::Generic(rows)
+        | Sets::OtherNames(rows)
+        | Sets::OtherLicences(rows) => {
+            let guide = format!("{NOT_NAMED}. {}", label_sets::choice(rows.len()));
+            Some(find::multiple_sets(
+                cx,
+                query,
+                None,
+                (&rows, false),
+                &guide,
+                &base,
+            ))
         }
         Sets::None => None,
     };
@@ -339,7 +363,12 @@ fn run_set(
         .iter_mut()
         .find(|row| row.source == Source::Drugsfda)
     {
-        fda.guide("Drugs@FDA does not hold this product; read label history from DailyMed.");
+        let why = if app_number.is_some() {
+            NOT_HELD
+        } else {
+            NOT_NAMED
+        };
+        fda.guide(format!("{why}; read label history from DailyMed."));
     }
     dm_source.count = Some(raw_versions.len() as u64);
     dm_source.retrieved_count = Some(raw_versions.len() as u32);

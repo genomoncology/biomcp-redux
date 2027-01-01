@@ -118,6 +118,7 @@ struct LabelRow {
     /// The version DailyMed currently lists.
     spl_version: u32,
     /// The publisher's full title, which typically starts with the brand and ingredient.
+    #[serde(deserialize_with = "crate::native_text::deserialize")]
     title: Text,
     /// The publication date DailyMed lists for this revision, when present.
     published_date: Option<PublishedDate>,

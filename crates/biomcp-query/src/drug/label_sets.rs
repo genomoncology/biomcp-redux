@@ -19,6 +19,8 @@ pub(super) enum Sets {
     One(CurrentLabel),
     /// The sets to choose from.
     Many(Vec<CurrentLabel>),
+    /// The sets of a generic name, some of them under other licences.
+    Generic(Vec<CurrentLabel>),
     /// The sets of the product's licence, in none of which DailyMed lists a product by its name.
     OtherNames(Vec<CurrentLabel>),
     /// Sets that DailyMed finds by the product's name, none of them under its licence.
@@ -100,14 +102,27 @@ impl Listings<'_> {
         held
     }
 
-    /// The sets of a CBER product: by its licence, else by its names.
-    pub(super) fn of_product(&self, product: &CberProduct, bla: &DrugId) -> Result<Sets, Unread> {
+    /// The sets of a CBER product: by its licence, else by its names. Asked by its proper name,
+    /// those of every other product that DailyMed lists under that name too.
+    pub(super) fn of_product(
+        &self,
+        asked: &Text,
+        product: &CberProduct,
+        bla: &DrugId,
+    ) -> Result<Sets, Unread> {
         let names: Vec<Text> = product
             .label_names()
             .into_iter()
             .filter_map(|name| Text::new(name).ok())
             .collect();
-        let licensed = self.list(Filter::Application(bla))?;
+        let mut licensed = self.list(Filter::Application(bla))?;
+        if product.asked_brand().is_none() && !licensed.is_empty() {
+            let own = licensed.len();
+            add(&mut licensed, self.list(Filter::Name(asked))?);
+            if licensed.len() > own {
+                return Ok(Sets::Generic(licensed));
+            }
+        }
         for name in &names {
             let filter = if licensed.is_empty() {
                 Filter::Name(name)
@@ -144,11 +159,7 @@ impl Listings<'_> {
             let Some(bla) = cber::application(product, &mut Vec::new()) else {
                 continue;
             };
-            for row in self.list(Filter::Application(&bla))? {
-                if !rows.iter().any(|known| known.setid() == row.setid()) {
-                    rows.push(row);
-                }
-            }
+            add(&mut rows, self.list(Filter::Application(&bla))?);
         }
         Ok(match one_or_many(rows) {
             Sets::One(only) if !self.holds(only.setid(), asked) => Sets::Many(vec![only]),
@@ -170,6 +181,15 @@ impl Listings<'_> {
             rows.retain(titled);
         }
         Ok((rows, count > 0))
+    }
+}
+
+/// Add the sets not yet among the rows.
+fn add(rows: &mut Vec<CurrentLabel>, found: Vec<CurrentLabel>) {
+    for row in found {
+        if !rows.iter().any(|known| known.setid() == row.setid()) {
+            rows.push(row);
+        }
     }
 }
 

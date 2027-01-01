@@ -90,34 +90,41 @@ pub(in crate::drug) fn recover_licence(
     product: &CberProduct,
     discovery: &mut Outcome,
 ) -> Recovery {
-    let Some(bla) = cber::application(product, &mut discovery.problems) else {
+    let (Some(bla), Some(asked)) = (
+        cber::application(product, &mut discovery.problems),
+        queries.first().map(DrugGet::input),
+    ) else {
         return Recovery::Absent;
     };
     let command = cx.fetch.command_deadline(cx.budget);
     let deadline = command.deadline();
-    let (application, rows, says, partial) = match listings(cx, deadline).of_product(product, &bla)
-    {
-        Err(unread) => return unread.into(),
-        Ok(Sets::None) => return Recovery::Absent,
-        Ok(Sets::One(current)) => {
-            let asked = (Filter::Application(&bla), product.asked_brand(), true);
-            let read = open(cx, queries, asked, &current, deadline, discovery);
-            command.finish(deadline.remaining());
-            return read;
-        }
-        Ok(Sets::Many(rows)) => {
-            let says = label_sets::choice(rows.len());
-            (Some(&bla), rows, says, false)
-        }
-        Ok(Sets::OtherNames(rows)) => {
-            let says = label_sets::other_names(product, rows.len());
-            (Some(&bla), rows, says, true)
-        }
-        Ok(Sets::OtherLicences(rows)) => {
-            let says = label_sets::other_licences(product, rows.len());
-            (None, rows, says, true)
-        }
-    };
+    let (application, rows, says, partial) =
+        match listings(cx, deadline).of_product(asked, product, &bla) {
+            Err(unread) => return unread.into(),
+            Ok(Sets::None) => return Recovery::Absent,
+            Ok(Sets::One(current)) => {
+                let asked = (Filter::Application(&bla), product.asked_brand(), true);
+                let read = open(cx, queries, asked, &current, deadline, discovery);
+                command.finish(deadline.remaining());
+                return read;
+            }
+            Ok(Sets::Many(rows)) => {
+                let says = label_sets::choice(rows.len());
+                (Some(&bla), rows, says, false)
+            }
+            Ok(Sets::Generic(rows)) => {
+                let says = label_sets::choice(rows.len());
+                (None, rows, says, false)
+            }
+            Ok(Sets::OtherNames(rows)) => {
+                let says = label_sets::other_names(product, rows.len());
+                (Some(&bla), rows, says, true)
+            }
+            Ok(Sets::OtherLicences(rows)) => {
+                let says = label_sets::other_licences(product, rows.len());
+                (None, rows, says, true)
+            }
+        };
     command.finish(deadline.remaining());
     let mut out = multiple_sets(cx, queries, application, &rows, &says, discovery);
     if partial {
@@ -125,6 +132,29 @@ pub(in crate::drug) fn recover_licence(
         status::item(&mut out, true, false, true);
     }
     Recovery::Answered(vec![out])
+}
+
+/// The product's own current sets, when DailyMed lists some under its licence and name.
+pub(in crate::drug) fn current_of(
+    cx: &Ctx<'_>,
+    queries: &[DrugGet],
+    product: &CberProduct,
+) -> Option<Vec<Outcome>> {
+    let mut discovery = status::empty(biomcp_types::ReplyData::Usage(
+        biomcp_types::UsageError::argument("input".into()),
+    ));
+    match recover_licence(cx, queries, product, &mut discovery) {
+        Recovery::Answered(found)
+            if found.iter().all(|out| {
+                !matches!(out.status(), Status::Failed | Status::Absent)
+                    && (out.status() == Status::Complete
+                        || !matches!(out.body, biomcp_types::ReplyData::DrugPage { .. }))
+            }) =>
+        {
+            Some(found)
+        }
+        _ => None,
+    }
 }
 
 /// Recover what DailyMed lists under a name that no one licence or openFDA label owns, as
@@ -147,7 +177,12 @@ pub(in crate::drug) fn recover_name(
             let set = (Filter::Set(current.setid()), Some(asked.as_str()), true);
             open(cx, queries, set, &current, deadline, &mut discovery)
         }
-        Ok(Sets::Many(rows) | Sets::OtherNames(rows) | Sets::OtherLicences(rows)) => {
+        Ok(
+            Sets::Many(rows)
+            | Sets::Generic(rows)
+            | Sets::OtherNames(rows)
+            | Sets::OtherLicences(rows),
+        ) => {
             let says = label_sets::choice(rows.len());
             Recovery::Answered(vec![multiple_sets(
                 cx, queries, None, &rows, &says, &discovery,
