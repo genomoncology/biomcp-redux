@@ -45,20 +45,19 @@ A fresh reader asked for about 290 biologics on December 31, 2026 and got 30 wro
 
 ## Where this stands
 
-Built on January 1, 2027, on the ticket branch. DailyMed's search by licence and name together says whether a set holds a product of that name; its list of products says it for a set found by name alone. `label` and `label-history` share that choice (`crates/biomcp-query/src/drug/label_sets.rs`, new).
+Built on January 1, 2027, on the ticket branch. The proper name of a licence in FDA's Purple Book says whose product a label set is. A typed name means the licences with that name, with or without the four-letter ending, else those whose proper name has it as whole words, beginning before the first comma or parenthesis. One set of one such licence opens, several are offered. A name that the Purple Book lacks goes to DailyMed's search, which also finds the beginnings of words; those finds are left out. `label` and `label-history` share the choice (`crates/biomcp-query/src/drug/label_sets.rs`, new) and both show DailyMed's whole title.
 
-Already right before the change: Prolastin, Prolastin-C, Kogenate FS, Helixate FS, Monoclate-P, Fluzone High-Dose, HyperRAB.
-
-The whole source, 683 names of 387 CBER products, before and after:
+The whole source, 683 names of 387 CBER products, against `main` before this ticket:
 
 | | label-history | label |
 |---|---|---|
 | "none" while DailyMed lists some | 47 → 0 | 52 → 0 |
-| one brand opened for a name that several licences share | 11 → 2 | 11 → 2 |
 | could not answer | 8 → 0 | 9 → 0 |
 
-The two left are right: DailyMed has one set for Factor IX Complex and one for BCG Vaccine. Both commands agree on 670 names. The other 13 are five products whose labels openFDA still holds and DailyMed no longer lists, such as Roctavian. The seven CAR-Ts and 30 products whose history comes from Drugs@FDA answer as before.
+The first round showed 237 sets of another proper name as matching, under 37 names, such as Kcentra and Tretten for factor X. Now it is 11, all labels that openFDA still holds and DailyMed no longer lists (five products, such as Roctavian). Where the licence has no label set, as for Gamimune, the sets that DailyMed finds by the name are still offered, `partial`, with the sentence that each can be another product's.
+
+Already right before the change: Prolastin, Prolastin-C, Kogenate FS, Helixate FS, Monoclate-P, Fluzone High-Dose, HyperRAB. The seven CAR-Ts and 30 products whose history comes from Drugs@FDA answer as before.
 
 Changed beyond the ticket's list: `label` itself (`drug/openfda_label/recovery.rs`, `drug.rs`, `drug/aliases/named_get.rs`), and in the adapters `dailymed.rs`, `dailymed/brand.rs`, `dailymed/packaging.rs` and `purple_book/licence.rs`.
 
-Not proved: a proper name that is also part of another product's contents offers both, so Coagulation Factor X (Human) offers Coagadex and Kcentra.
+Left as it is: Winrho SD's only label says WinRho SDF, so it is offered and not opened. A name of more than 40 licences, such as "vaccine", gets DailyMed's own list. A full name takes its own licences alone, so Hepatitis A Vaccine offers Havrix and not Vaqta, whose proper name is Hepatitis A Vaccine Inactivated.
