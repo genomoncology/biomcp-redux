@@ -1,0 +1,18 @@
+{
+  "method": "GET",
+  "source": "myvariant",
+  "url": "https://myvariant.info/v1/query?q=snpeff.ann.genename%3AABCC1%20AND%20snpeff.ann.hgvs_p%3A%28%22G671V%22%20OR%20%22Gly671Val%22%20OR%20%22p.G671V%22%20OR%20%22p.Gly671Val%22%29&size=10&from=0&fields=_id%2Cdbsnp.rsid%2Cdbsnp.gene.symbol%2Cclinvar.variant_id%2Cchrom%2Chg19%2Chg38%2Csnpeff.ann&assembly=hg38",
+  "exchanges": [
+    {
+      "fetched": 1798796470,
+      "status": 200,
+      "content_type": "application/json; charset=UTF-8",
+      "delay_ms": 271,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"took":5,"total":1,"max_score":29.339188,"hits":[{"_id":"chr16:g.16079375G>T","_score":29.339188,"chrom":"16","clinvar":{"_license":"http://bit.ly/2SQdcI0","variant_id":1687048},"dbsnp":{"_license":"http://bit.ly/2AqoLOc","gene":{"symbol":"ABCC1"},"rsid":"rs45511401"},"hg38":{"end":16079375,"start":16079375},"snpeff":{"_license":"http://bit.ly/2suyRKt","ann":[{"effect":"structural_interaction_variant","feature_id":"2CBZ:A_671-A_821:NM_004996.3","feature_type":"interaction","gene_id":"ABCC1","genename":"ABCC1","hgvs_c":"c.2012G>T","putative_impact":"HIGH","rank":"16","total":"31","transcript_biotype":"protein_coding"},{"effect":"structural_interaction_variant","feature_id":"2CBZ:A_671-A_822:NM_004996.3","feature_type":"interaction","gene_id":"ABCC1","genename":"ABCC1","hgvs_c":"c.2012G>T","putative_impact":"HIGH","rank":"16","total":"31","transcript_biotype":"protein_coding"},{"effect":"structural_interaction_variant","feature_id":"4C3Z:A_671-A_822:NM_004996.3","feature_type":"interaction","gene_id":"ABCC1","genename":"ABCC1","hgvs_c":"c.2012G>T","putative_impact":"HIGH","rank":"16","total":"31","transcript_biotype":"protein_coding"},{"cdna":{"length":"6563","position":"2187"},"cds":{"length":"4596","position":"2012"},"effect":"missense_variant","feature_id":"NM_004996.3","feature_type":"transcript","gene_id":"ABCC1","genename":"ABCC1","hgvs_c":"c.2012G>T","hgvs_p":"p.Gly671Val","protein":{"length":"1531","position":"671"},"putative_impact":"MODERATE","rank":"16","total":"31","transcript_biotype":"protein_coding"}]}}]}
+      }
+    }
+  ]
+}

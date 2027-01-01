@@ -29,8 +29,8 @@ pub(crate) const GUESSED: &str = "name lookup ran out of time";
 pub(crate) struct Resolved {
     /// Names to search, most wanted first; one name means the term stays as typed.
     pub names: Vec<SearchName>,
-    /// The resolved record's own name, before official names and synonyms are ranked.
-    pub(super) preferred: Option<String>,
+    /// The main names that sources give the resolved record, its own name first.
+    pub(super) main: Vec<String>,
     /// A lookup failed and none gave names, so the search may be missing names.
     pub failed: bool,
     /// Why the term stayed as typed, as a short phrase, when a lookup did not settle it.
@@ -44,6 +44,8 @@ pub(crate) struct Resolved {
 pub(super) struct FoundNames {
     pub(super) names: Vec<Text>,
     pub(super) preferred: Vec<String>,
+    /// Main names that other sources give the same record, beside `preferred`.
+    pub(super) main: Vec<String>,
     pub(super) official: Vec<String>,
     pub(super) record: String,
     pub(super) evidence: Vec<SourceOutcome>,
@@ -216,6 +218,7 @@ fn resolved_names(
     let FoundNames {
         names,
         preferred,
+        main,
         official,
         record,
         evidence,
@@ -235,8 +238,8 @@ fn resolved_names(
     out.problems.extend(problems);
     Resolved {
         left_out: kept.left_out(),
+        main: preferred.into_iter().chain(main).collect(),
         names: stated(kept.names),
-        preferred: preferred.into_iter().next(),
         failed: guessed.is_some(),
         unsettled: guessed,
         scope,
@@ -269,7 +272,7 @@ fn resolved_combination(
     Resolved {
         left_out: kept.left_out(),
         names: stated(kept.names),
-        preferred: None,
+        main: Vec::new(),
         failed: false,
         unsettled: None,
         scope: IngredientScope::Combination(ingredients),
@@ -296,7 +299,7 @@ fn resolved_multiple_sets(
     retain_unfinished(out, failed);
     Resolved {
         names: stated(typed),
-        preferred: None,
+        main: Vec::new(),
         failed: false,
         unsettled: Some("multiple products with different active ingredients"),
         left_out: Vec::new(),
@@ -561,6 +564,7 @@ pub(super) fn with_other_names(
     Found::Names(FoundNames {
         names,
         preferred,
+        main: Vec::new(),
         official,
         record,
         evidence,

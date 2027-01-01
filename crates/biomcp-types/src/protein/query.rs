@@ -267,6 +267,14 @@ impl ProteinGet {
         .try_into()
     }
 
+    /// The same request for the protein of one gene, from the first row.
+    pub fn for_gene(&self, gene: GeneSymbol) -> Self {
+        let mut query = self.clone();
+        query.0.input = Box::new([ProteinInput::Gene(gene)]);
+        query.0.section_offset = 0;
+        query
+    }
+
     /// The drugs that ChEMBL ties to this protein.
     pub fn drugs_on(input: ProteinInput) -> Self {
         Self(GetFields {

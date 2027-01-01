@@ -1,0 +1,22 @@
+{
+  "method": "POST",
+  "source": "mygene",
+  "url": "https://mygene.info/v3/gene",
+  "post": {
+    "request_content_type": "application/x-www-form-urlencoded",
+    "request_body_sha256": "cb61b2808fd61bc45a8ee0c6005a737bb33f246952e9b95a2091527a8b049fbf"
+  },
+  "exchanges": [
+    {
+      "fetched": 1798776538,
+      "status": 200,
+      "content_type": "application/json; charset=UTF-8",
+      "delay_ms": 252,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": [{"query":"2516","HGNC":"7983","_id":"2516","_version":2,"entrezgene":"2516","genomic_pos":{"chr":"9","end":124507456,"ensemblgene":"ENSG00000136931","start":124481231,"strand":-1},"genomic_pos_hg19":{"chr":"9","end":127269709,"start":127243516,"strand":-1},"summary":"The protein encoded by this gene is a transcriptional activator involved in sex determination. The encoded protein binds DNA as a monomer. Defects in this gene are a cause of XY sex reversal with or without adrenal failure as well as adrenocortical insufficiency without ovarian defect. [provided by RefSeq, Jul 2008]."}]
+      }
+    }
+  ]
+}

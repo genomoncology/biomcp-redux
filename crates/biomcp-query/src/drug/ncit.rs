@@ -69,7 +69,14 @@ pub(crate) fn search(cx: &Ctx<'_>, query: &DrugSearch) -> Outcome {
         if let Some(named) = named
             && !matches!(out.body, ReplyData::Usage(_))
         {
-            settle(named, as_typed, target, &mut out);
+            settle(named, as_typed, target, &mut out, |_, gene| {
+                Step::run(
+                    StepKind::Disambiguate,
+                    &[Source::Ncit],
+                    Request::SearchDrug(query.with_target(gene)),
+                    cx.fresh,
+                )
+            });
         }
         elsewhere(cx, target, protein, &mut out);
         out.next.extend(stages);
@@ -94,14 +101,21 @@ fn gene<'a>(
 
 /// Add how the target's name was read. Where NCI has a target of its own under the typed name,
 /// that is the answer, whichever genes carry the name too.
-fn settle(mut named: NamedGene, as_typed: bool, target: &Text, out: &mut Outcome) {
+fn settle(
+    mut named: NamedGene,
+    as_typed: bool,
+    target: &Text,
+    out: &mut Outcome,
+    offer: impl Fn(&GeneSymbol, Text) -> Step,
+) {
     // NCI's row for the drugs speaks for a lookup of the name that has nothing to say.
     named.synonyms.retain(|row| {
         let said = !row.notices.is_empty() || row.state != biomcp_types::SourceState::Ok;
         row.source != Source::Ncit || said
     });
     if !as_typed || matches!(named.name, GeneName::Failed) {
-        return named.settle(out, biodata::text!("/query/target"));
+        let at = biodata::text!("/query/target");
+        return named.settle(out, at, crate::gene::found, offer);
     }
     if let (GeneName::One(gene), Some(row)) = (&named.name, &mut named.source) {
         row.notices.clear();

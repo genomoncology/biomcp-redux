@@ -1,0 +1,18 @@
+{
+  "method": "GET",
+  "source": "drugsfda",
+  "url": "https://api.fda.gov/drug/drugsfda.json?search=products.brand_name%3A%22Estrogens%2C%20Conjugated%22%20OR%20products.active_ingredients.name%3A%22Estrogens%2C%20Conjugated%22%20OR%20products.brand_name%3A%22conjugated%20estrogens%22%20OR%20products.active_ingredients.name%3A%22conjugated%20estrogens%22%20OR%20products.brand_name.exact%3A%28%22premarin%22%20OR%20%22PREMARIN%22%20OR%20%22estrogen%20conjugated%22%20OR%20%22ESTROGEN%20CONJUGATED%22%20OR%20%22estrogens%20conjugated%22%20OR%20%22ESTROGENS%20CONJUGATED%22%20OR%20%22Estrogens%2Cconjugated%22%20OR%20%22ESTROGENS%2CCONJUGATED%22%20OR%20%22conjugated%20oestrogens%22%20OR%20%22CONJUGATED%20OESTROGENS%22%20OR%20%22oestrogens%20conjugated%22%20OR%20%22OESTROGENS%20CONJUGATED%22%20OR%20%22Conjugated%20equine%20estrogens%22%20OR%20%22CONJUGATED%20EQUINE%20ESTROGENS%22%20OR%20%22estrogenic%20substances%2C%20conjugated%22%20OR%20%22ESTROGENIC%20SUBSTANCES%2C%20CONJUGATED%22%29%20OR%20products.active_ingredients.name.exact%3A%28%22premarin%22%20OR%20%22PREMARIN%22%20OR%20%22estrogen%20conjugated%22%20OR%20%22ESTROGEN%20CONJUGATED%22%20OR%20%22estrogens%20conjugated%22%20OR%20%22ESTROGENS%20CONJUGATED%22%20OR%20%22Estrogens%2Cconjugated%22%20OR%20%22ESTROGENS%2CCONJUGATED%22%20OR%20%22conjugated%20oestrogens%22%20OR%20%22CONJUGATED%20OESTROGENS%22%20OR%20%22oestrogens%20conjugated%22%20OR%20%22OESTROGENS%20CONJUGATED%22%20OR%20%22Conjugated%20equine%20estrogens%22%20OR%20%22CONJUGATED%20EQUINE%20ESTROGENS%22%20OR%20%22estrogenic%20substances%2C%20conjugated%22%20OR%20%22ESTROGENIC%20SUBSTANCES%2C%20CONJUGATED%22%29&limit=1",
+  "exchanges": [
+    {
+      "fetched": 1798804270,
+      "status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "delay_ms": 141,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"meta":{"disclaimer":"Do not rely on openFDA to make decisions regarding medical care. While we make every effort to ensure that data is accurate, you should assume all results are unvalidated. We may limit or otherwise restrict your access to the API in line with our Terms of Service.","terms":"https://open.fda.gov/terms/","license":"https://open.fda.gov/license/","last_updated":"2026-12-29","results":{"skip":0,"limit":1,"total":16}},"results":[{"submissions":[{"submission_type":"ORIG","submission_number":"1","submission_status":"AP","submission_status_date":"20081128","review_priority":"STANDARD","submission_class_code":"TYPE 3","submission_class_code_description":"Type 3 - New Dosage Form","application_docs":[{"id":"42310","url":"http://www.accessdata.fda.gov/drugsatfda_docs/nda/2008/021788_synthetic_conjugated_estrogens_toc.html","date":"20090422","type":"Review"},{"id":"16372","url":"http://www.accessdata.fda.gov/drugsatfda_docs/label/2008/021788lbl.pdf","date":"20081203","type":"Label"},{"id":"28605","url":"http://www.accessdata.fda.gov/drugsatfda_docs/appletter/2008/021788s000ltr.pdf","date":"20081202","type":"Letter"}]}],"application_number":"NDA021788","sponsor_name":"TEVA WOMENS","products":[{"product_number":"001","reference_drug":"No","brand_name":"SYNTHETIC CONJUGATED ESTROGENS A","active_ingredients":[{"name":"ESTROGENS, CONJUGATED SYNTHETIC A","strength":"0.625MG/GM"}],"reference_standard":"No","dosage_form":"CREAM","route":"VAGINAL","marketing_status":"Discontinued"}]}]}
+      }
+    }
+  ]
+}

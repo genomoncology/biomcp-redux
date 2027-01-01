@@ -1,0 +1,22 @@
+{
+  "method": "GET",
+  "source": "cellosaurus",
+  "url": "https://api.cellosaurus.org/search/cell-line?q=var%3A%22CCL26%22%20AND%20NOT%20var%3A%22HGNC%3A10625%22&format=json&fields=ac%2Cid%2Csy%2Cox%2Cdi%2Cca%2Cvar&rows=200&start=0",
+  "exchanges": [
+    {
+      "fetched": 1798796420,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 347,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {
+  "Cellosaurus": {
+    "cell-line-list": []
+  }
+}
+      }
+    }
+  ]
+}

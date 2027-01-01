@@ -1,0 +1,22 @@
+{
+  "method": "GET",
+  "source": "uniprot",
+  "url": "https://rest.uniprot.org/uniprotkb/search?query=%28gene_exact%3A%22COX-2%22%20OR%20protein_name%3A%22COX-2%22%29%20AND%20%28organism_id%3A9606%29%20AND%20%28reviewed%3Atrue%29&format=json&size=5&fields=accession%2Cid%2Cprotein_name%2Cgene_names%2Corganism_id%2Creviewed%2Clength",
+  "exchanges": [
+    {
+      "fetched": 1798776646,
+      "status": 200,
+      "content_type": "application/json",
+      "pagination": {
+        "total": 1,
+        "next": null
+      },
+      "delay_ms": 463,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"results":[{"entryType":"UniProtKB reviewed (Swiss-Prot)","primaryAccession":"P35354","uniProtkbId":"PGH2_HUMAN","organism":{"taxonId":9606},"proteinDescription":{"recommendedName":{"fullName":{"evidences":[{"evidenceCode":"ECO:0000305"}],"value":"Prostaglandin G/H synthase 2"},"ecNumbers":[{"evidences":[{"evidenceCode":"ECO:0000269","source":"PubMed","id":"16373578"},{"evidenceCode":"ECO:0000269","source":"PubMed","id":"26859324"},{"evidenceCode":"ECO:0000269","source":"PubMed","id":"27226593"}],"value":"1.14.99.1"}]},"alternativeNames":[{"fullName":{"evidences":[{"evidenceCode":"ECO:0000303","source":"PubMed","id":"17113084"}],"value":"Cyclooxygenase-2"},"shortNames":[{"evidences":[{"evidenceCode":"ECO:0000303","source":"PubMed","id":"17113084"}],"value":"COX-2"}]},{"fullName":{"value":"PHS II"}},{"fullName":{"value":"Prostaglandin H2 synthase 2"},"shortNames":[{"value":"PGH synthase 2"},{"value":"PGHS-2"}]},{"fullName":{"value":"Prostaglandin-endoperoxide synthase 2"}}],"flag":"Precursor"},"genes":[{"geneName":{"evidences":[{"evidenceCode":"ECO:0000312","source":"HGNC","id":"HGNC:9605"}],"value":"PTGS2"},"synonyms":[{"evidences":[{"evidenceCode":"ECO:0000303","source":"PubMed","id":"17113084"}],"value":"COX2"}]}],"sequence":{"length":604},"extraAttributes":{"uniParcId":"UPI000000D926"}}]}
+      }
+    }
+  ]
+}

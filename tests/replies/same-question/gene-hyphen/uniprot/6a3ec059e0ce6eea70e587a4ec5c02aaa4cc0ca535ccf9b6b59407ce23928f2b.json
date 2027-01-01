@@ -1,0 +1,22 @@
+{
+  "method": "GET",
+  "source": "uniprot",
+  "url": "https://rest.uniprot.org/uniprotkb/search?query=%28gene_exact%3A%22SF-1%22%20OR%20protein_name%3A%22SF-1%22%29%20AND%20%28organism_id%3A9606%29%20AND%20%28reviewed%3Atrue%29&format=json&size=5&fields=accession%2Cid%2Cprotein_name%2Cgene_names%2Corganism_id%2Creviewed%2Clength",
+  "exchanges": [
+    {
+      "fetched": 1798776533,
+      "status": 200,
+      "content_type": "application/json",
+      "pagination": {
+        "total": 1,
+        "next": null
+      },
+      "delay_ms": 101,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"results":[{"entryType":"UniProtKB reviewed (Swiss-Prot)","primaryAccession":"Q13285","uniProtkbId":"STF1_HUMAN","organism":{"taxonId":9606},"proteinDescription":{"recommendedName":{"fullName":{"value":"Steroidogenic factor 1"},"shortNames":[{"value":"SF-1"},{"value":"STF-1"},{"evidences":[{"evidenceCode":"ECO:0000303","source":"PubMed","id":"8938589"}],"value":"hSF-1"}]},"alternativeNames":[{"fullName":{"value":"Adrenal 4-binding protein"}},{"fullName":{"value":"Fushi tarazu factor homolog 1"}},{"fullName":{"value":"Nuclear receptor subfamily 5 group A member 1"}},{"fullName":{"value":"Steroid hormone receptor Ad4BP"}}]},"genes":[{"geneName":{"value":"NR5A1"},"synonyms":[{"value":"AD4BP"},{"value":"FTZF1"},{"value":"SF1"}]}],"sequence":{"length":461},"extraAttributes":{"uniParcId":"UPI00001360E5"}}]}
+      }
+    }
+  ]
+}

@@ -360,6 +360,14 @@ impl DrugSearch {
         query.0.query = Some(name);
         query
     }
+    /// The same search for another target, from the first page.
+    pub fn with_target(&self, target: Text) -> Self {
+        let mut query = self.clone();
+        query.0.target = Some(target);
+        query.0.next_page = None;
+        query.0.offset = 0;
+        query
+    }
     /// Search a remaining alias on its own, without the original name group's continuation.
     pub fn with_exact_name(&self, name: Text) -> Self {
         let mut query = self.with_name(name);

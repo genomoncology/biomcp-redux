@@ -1,0 +1,18 @@
+{
+  "method": "GET",
+  "source": "myvariant",
+  "url": "https://myvariant.info/v1/query?q=snpeff.ann.genename%3ATSC1%20AND%20snpeff.ann.hgvs_p%3A%28%22R692%5C%2A%22%20OR%20%22Arg692Ter%22%20OR%20%22p.R692%5C%2A%22%20OR%20%22p.Arg692Ter%22%20OR%20%22Arg692%5C%2A%22%20OR%20%22p.Arg692%5C%2A%22%29&size=10&from=0&fields=_id%2Cdbsnp.rsid%2Cdbsnp.gene.symbol%2Cclinvar.variant_id%2Cchrom%2Chg19%2Chg38%2Csnpeff.ann&assembly=hg38",
+  "exchanges": [
+    {
+      "fetched": 1798776348,
+      "status": 200,
+      "content_type": "application/json; charset=UTF-8",
+      "delay_ms": 196,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"took":6,"total":1,"max_score":26.895435,"hits":[{"_id":"chr9:g.132903785G>A","_score":26.895435,"chrom":"9","clinvar":{"_license":"http://bit.ly/2SQdcI0","variant_id":48885},"dbsnp":{"_license":"http://bit.ly/2AqoLOc","gene":{"symbol":"TSC1"},"rsid":"rs118203631"},"hg38":{"end":132903785,"start":132903785},"snpeff":{"_license":"http://bit.ly/2suyRKt","ann":[{"cdna":{"length":"8616","position":"2308"},"cds":{"length":"3495","position":"2074"},"effect":"stop_gained","feature_id":"NM_000368.4","feature_type":"transcript","gene_id":"TSC1","genename":"TSC1","hgvs_c":"c.2074C>T","hgvs_p":"p.Arg692*","protein":{"length":"1164","position":"692"},"putative_impact":"HIGH","rank":"17","total":"23","transcript_biotype":"protein_coding"},{"cdna":{"length":"8613","position":"2305"},"cds":{"length":"3492","position":"2071"},"effect":"stop_gained","feature_id":"NM_001162426.1","feature_type":"transcript","gene_id":"TSC1","genename":"TSC1","hgvs_c":"c.2071C>T","hgvs_p":"p.Arg691*","protein":{"length":"1163","position":"691"},"putative_impact":"HIGH","rank":"17","total":"23","transcript_biotype":"protein_coding"},{"cdna":{"length":"8463","position":"2155"},"cds":{"length":"3342","position":"1921"},"effect":"stop_gained","feature_id":"NM_001162427.1","feature_type":"transcript","gene_id":"TSC1","genename":"TSC1","hgvs_c":"c.1921C>T","hgvs_p":"p.Arg641*","protein":{"length":"1113","position":"641"},"putative_impact":"HIGH","rank":"16","total":"22","transcript_biotype":"protein_coding"}]}}]}
+      }
+    }
+  ]
+}

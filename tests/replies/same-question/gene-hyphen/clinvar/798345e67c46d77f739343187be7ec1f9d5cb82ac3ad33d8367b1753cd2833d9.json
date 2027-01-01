@@ -1,0 +1,18 @@
+{
+  "method": "GET",
+  "source": "clinvar",
+  "url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=clinvar&term=RNF2%5Bgene%5D%20AND%20%22V600E%22%5BVRNM%5D&retmode=json&retmax=50&tool=biomcp",
+  "exchanges": [
+    {
+      "fetched": 1798796328,
+      "status": 200,
+      "content_type": "application/json; charset=UTF-8",
+      "delay_ms": 126,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"header":{"type":"esearch","version":"0.3"},"esearchresult":{"count":"0","retmax":"0","retstart":"0","idlist":[],"translationset":[],"translationstack":[{"term":"RNF2[gene]","field":"gene","count":"82","explode":"N"},{"term":"\"V600E\"[VRNM]","field":"VRNM","count":"6","explode":"N"},"AND"],"querytranslation":"RNF2[gene] AND \"V600E\"[VRNM]"}}
+      }
+    }
+  ]
+}

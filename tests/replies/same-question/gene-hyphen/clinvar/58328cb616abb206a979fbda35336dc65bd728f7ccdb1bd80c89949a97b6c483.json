@@ -1,0 +1,18 @@
+{
+  "method": "GET",
+  "source": "clinvar",
+  "url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=clinvar&term=MSH3%5Bgene%5D%20AND%20%22G671V%22%5BVRNM%5D&retmode=json&retmax=50&tool=biomcp",
+  "exchanges": [
+    {
+      "fetched": 1798796500,
+      "status": 200,
+      "content_type": "application/json; charset=UTF-8",
+      "delay_ms": 98,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"header":{"type":"esearch","version":"0.3"},"esearchresult":{"count":"0","retmax":"0","retstart":"0","idlist":[],"translationset":[],"translationstack":[{"term":"MSH3[gene]","field":"gene","count":"5666","explode":"N"},{"term":"\"G671V\"[VRNM]","field":"VRNM","count":"23","explode":"N"},"AND"],"querytranslation":"MSH3[gene] AND \"G671V\"[VRNM]"}}
+      }
+    }
+  ]
+}

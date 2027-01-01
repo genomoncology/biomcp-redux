@@ -1,0 +1,18 @@
+{
+  "method": "GET",
+  "source": "clinvar",
+  "url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi?db=clinvar&id=5026279&retmode=json&tool=biomcp",
+  "exchanges": [
+    {
+      "fetched": 1798776668,
+      "status": 200,
+      "content_type": "application/json; charset=UTF-8",
+      "delay_ms": 48,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"header":{"type":"esummary","version":"0.3"},"result":{"uids":["5026279"],"5026279":{"uid":"5026279","obj_type":"single nucleotide variant","accession":"VCV005026279","accession_version":"VCV005026279.1","title":"NM_001618.4(PARP1):c.2252T>C (p.Leu751Pro)","variation_set":[{"measure_id":"5136593","variation_xrefs":[],"variation_name":"NM_001618.4(PARP1):c.2252T>C (p.Leu751Pro)","cdna_change":"c.2252T>C","aliases":[],"variation_loc":[{"status":"current","assembly_name":"GRCh38","chr":"1","band":"1q42.12","start":"226368224","stop":"226368224","inner_start":"","inner_stop":"","outer_start":"","outer_stop":"","display_start":"226368224","display_stop":"226368224","assembly_acc_ver":"GCF_000001405.38","annotation_release":"","alt":"","ref":""},{"status":"previous","assembly_name":"GRCh37","chr":"1","band":"1q42.12","start":"226555925","stop":"226555925","inner_start":"","inner_stop":"","outer_start":"","outer_stop":"","display_start":"226555925","display_stop":"226555925","assembly_acc_ver":"GCF_000001405.25","annotation_release":"","alt":"","ref":""}],"allele_freq_set":[],"variant_type":"single nucleotide variant","canonical_spdi":"NC_000001.11:226368223:A:G","common_name":""}],"supporting_submissions":{"scv":["SCV008110066"],"rcv":["RCV007099256"]},"germline_classification":{"description":"Uncertain significance","last_evaluated":"2026/08/14 00:00","review_status":"criteria provided, single submitter","fda_recognized_database":"","trait_set":[{"trait_xrefs":[{"db_source":"MedGen","db_id":"CN169374"}],"trait_name":"not specified"}]},"clinical_impact_classification":{"description":"","last_evaluated":"1/01/01 00:00","review_status":"","fda_recognized_database":"","trait_set":[]},"oncogenicity_classification":{"description":"","last_evaluated":"1/01/01 00:00","review_status":"","fda_recognized_database":"","trait_set":[]},"record_status":"","gene_sort":"PARP1","chr_sort":"01","location_sort":"00000000000226368224","variation_set_name":"","variation_set_id":"","genes":[{"symbol":"PARP1","geneid":"142","strand":"-","source":"submitted"}],"molecular_consequence_list":["missense variant"],"protein_change":"L751P","fda_recognized_database":""}}}
+      }
+    }
+  ]
+}

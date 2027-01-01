@@ -96,10 +96,23 @@ pub(crate) fn get(cx: &Ctx<'_>, q: &ProteinGet) -> Outcome {
     out.next.splice(0..0, domains);
     let steps = next::unread(cx, q, &unread, &mut out.problems);
     out.next.extend(steps);
+    offer_others(cx, q, &mut out);
     recovery(q, &mut out);
     out.body = card(q, items);
     command.finish(deadline.remaining());
     out
+}
+
+/// Offer the proteins of the other genes that a name with a hyphen may mean (1746).
+fn offer_others(cx: &Ctx<'_>, q: &ProteinGet, out: &mut Outcome) {
+    crate::gene::offer_others(out, biodata::text!("/result/items"), true, |gene, _| {
+        crate::next::Step::run(
+            StepKind::Disambiguate,
+            &[Source::Hgnc, Source::UniProt],
+            Request::GetProtein(q.for_gene(gene.clone())),
+            cx.fresh,
+        )
+    });
 }
 
 /// A name of several genes offers each gene's protein; none is the answer (1421). A name that
@@ -356,10 +369,12 @@ fn genes<'a>(
         crate::gene::lookup_name(legs.hgnc, text).map_err(|e| (Source::Hgnc, e))?;
     status::append(&mut out.problems, named.problems);
     let mut genes = named.value;
-    if missing && UniProtIsoform::new(text.to_ascii_uppercase()).is_none() {
+    let doubt = crate::gene::doubted(legs.hgnc, text, &genes);
+    let doubted = doubt.is_some();
+    if doubted || missing && UniProtIsoform::new(text.to_ascii_uppercase()).is_none() {
         protein.asked = true;
         let usage = crate::gene::NameUse::Gene;
-        let mut found = crate::gene::unlisted(legs.hgnc, legs.uniprot, text, usage);
+        let mut found = crate::gene::other_sources(legs.hgnc, legs.uniprot, (text, doubt), usage);
         if found.unknown {
             // One leg for all inputs, so that many unknown names wait no longer than one.
             let ncit = protein
@@ -369,7 +384,12 @@ fn genes<'a>(
         }
         protein.gap = found.gap();
         status::append(&mut out.problems, found.problems);
-        if let Some(note) = found.note {
+        let others = found.others.iter().map(|(gene, _)| gene.symbol.clone());
+        out.other_genes.extend(others);
+        if let Some(note) = found.note.or_else(|| {
+            let named = doubted.then_some(&found.genes)?;
+            crate::gene::named_note(text, named)
+        }) {
             protein.notice(note);
         }
         for (source, why) in found.unsettled {
