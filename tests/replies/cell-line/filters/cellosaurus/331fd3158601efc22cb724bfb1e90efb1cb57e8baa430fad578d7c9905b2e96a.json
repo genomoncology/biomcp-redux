@@ -1,13 +1,13 @@
 {
   "method": "GET",
   "source": "cellosaurus",
-  "url": "https://api.cellosaurus.org/search/cell-line?q=ox%3A%229606%22%20AND%20%28var%3A%22HGNC%3A6407%22%20OR%20%28var%3A%22KRAS%22%20AND%20NOT%20var%3A%22HGNC%3A6407%22%29%29%20AND%20var%3A%22p.Gly12Asp%22%20AND%20NOT%20hi%3A%2A&format=json&fields=ac%2Cid%2Csy%2Cox%2Cdi%2Cca%2Cvar&rows=5&start=5",
+  "url": "https://api.cellosaurus.org/search/cell-line?q=ox%3A%229606%22%20AND%20%28var%3A%22HGNC%3A6407%22%20OR%20%28var%3A%22KRAS%22%20AND%20NOT%20var%3A%22HGNC%3A6407%22%29%29%20AND%20%28var%3A%22p.G12D%22%20OR%20var%3A%22p.Gly12Asp%22%29%20AND%20NOT%20hi%3A%2A&format=json&fields=ac%2Cid%2Csy%2Cox%2Cdi%2Cca%2Cvar&rows=5",
   "exchanges": [
     {
-      "fetched": 1798769660,
+      "fetched": 1798797095,
       "status": 200,
       "content_type": "application/json",
-      "delay_ms": 128,
+      "delay_ms": 124,
       "retry_after_ms": null,
       "body": {
         "kind": "json",
@@ -18,52 +18,93 @@
         "accession-list": [
           {
             "type": "primary",
-            "value": "CVCL_4573"
+            "value": "CVCL_F4D7"
           }
         ],
         "category": "Cancer cell line",
         "disease-list": [
           {
-            "accession": "C4349",
+            "accession": "C8294",
             "category": "Medical resources",
             "database": "NCIt",
-            "iri": "http://purl.obolibrary.org/obo/NCIT_C4349",
-            "label": "Colon adenocarcinoma",
-            "url": "https://evsexplore.semantics.cancer.gov/evsexplore/concept/ncit/C4349"
+            "iri": "http://purl.obolibrary.org/obo/NCIT_C8294",
+            "label": "Pancreatic Adenocarcinoma",
+            "url": "https://evsexplore.semantics.cancer.gov/evsexplore/concept/ncit/C8294"
           }
         ],
         "name-list": [
           {
             "type": "identifier",
-            "value": "COLO 94H"
-          },
-          {
-            "type": "synonym",
-            "value": "COLO-94H"
-          },
-          {
-            "type": "synonym",
-            "value": "Colo-94H"
-          },
-          {
-            "type": "synonym",
-            "value": "COLO94H"
+            "value": "242566-281-R-J2-PDC"
           }
         ],
         "sequence-variation-list": [
           {
-            "mutation-description": "p.Gly12Asp (c.35G>A)",
+            "mutation-description": "p.R1722* (c.5164C>T)",
             "mutation-type": "Simple",
             "source-list": [
               {
                 "xref": {
-                  "accession": "300161",
+                  "accession": "8367",
                   "category": "Cell line collections (Providers)",
-                  "database": "CLS",
-                  "url": "https://www.cytion.com/300161"
+                  "database": "NCI-PDMR",
+                  "url": "https://pdmdb.cancer.gov/web/apex/f?p=101:7::::7:P7_SAMPLESEQNBR:8367"
                 }
               }
             ],
+            "variation-note": "Likely Oncogenic, variant allele frequency: 0.4848",
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "HGNC:11110",
+                "category": "Organism-specific databases",
+                "database": "HGNC",
+                "label": "ARID1A",
+                "url": "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:11110"
+              }
+            ],
+            "zygosity-type": "Heterozygous"
+          },
+          {
+            "mutation-description": "p.T96S (c.286A>T)",
+            "mutation-type": "Simple",
+            "source-list": [
+              {
+                "xref": {
+                  "accession": "8367",
+                  "category": "Cell line collections (Providers)",
+                  "database": "NCI-PDMR",
+                  "url": "https://pdmdb.cancer.gov/web/apex/f?p=101:7::::7:P7_SAMPLESEQNBR:8367"
+                }
+              }
+            ],
+            "variation-note": "Likely Oncogenic, variant allele frequency: 0.1923",
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "HGNC:4390",
+                "category": "Organism-specific databases",
+                "database": "HGNC",
+                "label": "GNAQ",
+                "url": "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:4390"
+              }
+            ],
+            "zygosity-type": "Unspecified"
+          },
+          {
+            "mutation-description": "p.G12D (c.35G>A)",
+            "mutation-type": "Simple",
+            "source-list": [
+              {
+                "xref": {
+                  "accession": "8367",
+                  "category": "Cell line collections (Providers)",
+                  "database": "NCI-PDMR",
+                  "url": "https://pdmdb.cancer.gov/web/apex/f?p=101:7::::7:P7_SAMPLESEQNBR:8367"
+                }
+              }
+            ],
+            "variation-note": "Oncogenic, variant allele frequency: 0.4791",
             "variation-type": "Mutation",
             "xref-list": [
               {
@@ -72,15 +113,35 @@
                 "database": "HGNC",
                 "label": "KRAS",
                 "url": "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:6407"
-              },
-              {
-                "accession": "VCV000012582",
-                "category": "Polymorphism and mutation databases",
-                "database": "ClinVar",
-                "url": "https://www.ncbi.nlm.nih.gov/clinvar/variation/VCV000012582"
               }
             ],
-            "zygosity-type": "Unspecified"
+            "zygosity-type": "Heterozygous"
+          },
+          {
+            "mutation-description": "p.R213* (c.637C>T)",
+            "mutation-type": "Simple",
+            "source-list": [
+              {
+                "xref": {
+                  "accession": "8367",
+                  "category": "Cell line collections (Providers)",
+                  "database": "NCI-PDMR",
+                  "url": "https://pdmdb.cancer.gov/web/apex/f?p=101:7::::7:P7_SAMPLESEQNBR:8367"
+                }
+              }
+            ],
+            "variation-note": "Likely Oncogenic, variant allele frequency: 0.9936",
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "HGNC:11998",
+                "category": "Organism-specific databases",
+                "database": "HGNC",
+                "label": "TP53",
+                "url": "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:11998"
+              }
+            ],
+            "zygosity-type": "Homozygous"
           }
         ],
         "species-list": [
@@ -98,40 +159,32 @@
         "accession-list": [
           {
             "type": "primary",
-            "value": "CVCL_8131"
+            "value": "CVCL_W927"
           }
         ],
         "category": "Cancer cell line",
         "disease-list": [
           {
-            "accession": "C4044",
+            "accession": "C6650",
             "category": "Medical resources",
             "database": "NCIt",
-            "iri": "http://purl.obolibrary.org/obo/NCIT_C4044",
-            "label": "Laryngeal squamous cell carcinoma",
-            "url": "https://evsexplore.semantics.cancer.gov/evsexplore/concept/ncit/C4044"
+            "iri": "http://purl.obolibrary.org/obo/NCIT_C6650",
+            "label": "Ampulla of Vater adenocarcinoma",
+            "url": "https://evsexplore.semantics.cancer.gov/evsexplore/concept/ncit/C6650"
           },
           {
-            "accession": "Orphanet_494550",
+            "accession": "Orphanet_300557",
             "category": "Medical resources",
             "database": "ORDO",
-            "iri": "http://www.orpha.net/ORDO/Orphanet_494550",
-            "label": "Squamous cell carcinoma of the larynx",
-            "url": "https://www.ebi.ac.uk/ols4/ontologies/ordo/classes/http%253A%252F%252Fwww.orpha.net%252FORDO%252FOrphanet_494550"
+            "iri": "http://www.orpha.net/ORDO/Orphanet_300557",
+            "label": "Carcinoma of the ampulla of Vater",
+            "url": "https://www.ebi.ac.uk/ols4/ontologies/ordo/classes/http%253A%252F%252Fwww.orpha.net%252FORDO%252FOrphanet_300557"
           }
         ],
         "name-list": [
           {
             "type": "identifier",
-            "value": "HN-8"
-          },
-          {
-            "type": "synonym",
-            "value": "HN8"
-          },
-          {
-            "type": "synonym",
-            "value": "LICR-LON-HN8"
+            "value": "AVC1"
           }
         ],
         "sequence-variation-list": [
@@ -141,7 +194,7 @@
             "source-list": [
               {
                 "reference": {
-                  "resource-internal-ref": "PubMed=2183872"
+                  "resource-internal-ref": "PubMed=14677066"
                 }
               }
             ],
@@ -179,24 +232,24 @@
         "accession-list": [
           {
             "type": "primary",
-            "value": "CVCL_A068"
+            "value": "CVCL_8471"
           }
         ],
         "category": "Cancer cell line",
         "disease-list": [
           {
-            "accession": "C9120",
+            "accession": "C7712",
             "category": "Medical resources",
             "database": "NCIt",
-            "iri": "http://purl.obolibrary.org/obo/NCIT_C9120",
-            "label": "Pancreatic ductal adenocarcinoma",
-            "url": "https://evsexplore.semantics.cancer.gov/evsexplore/concept/ncit/C9120"
+            "iri": "http://purl.obolibrary.org/obo/NCIT_C7712",
+            "label": "Uveal melanoma",
+            "url": "https://evsexplore.semantics.cancer.gov/evsexplore/concept/ncit/C7712"
           }
         ],
         "name-list": [
           {
             "type": "identifier",
-            "value": "HPC-Y23"
+            "value": "C918"
           }
         ],
         "sequence-variation-list": [
@@ -206,7 +259,7 @@
             "source-list": [
               {
                 "reference": {
-                  "resource-internal-ref": "PubMed=7961102"
+                  "resource-internal-ref": "PubMed=22383533"
                 }
               }
             ],
@@ -244,24 +297,28 @@
         "accession-list": [
           {
             "type": "primary",
-            "value": "CVCL_6917"
+            "value": "CVCL_J322"
           }
         ],
         "category": "Cancer cell line",
         "disease-list": [
           {
-            "accession": "C9120",
+            "accession": "C2955",
             "category": "Medical resources",
             "database": "NCIt",
-            "iri": "http://purl.obolibrary.org/obo/NCIT_C9120",
-            "label": "Pancreatic ductal adenocarcinoma",
-            "url": "https://evsexplore.semantics.cancer.gov/evsexplore/concept/ncit/C9120"
+            "iri": "http://purl.obolibrary.org/obo/NCIT_C2955",
+            "label": "Colorectal carcinoma",
+            "url": "https://evsexplore.semantics.cancer.gov/evsexplore/concept/ncit/C2955"
           }
         ],
         "name-list": [
           {
             "type": "identifier",
-            "value": "HPC-Y25"
+            "value": "CCCL-11"
+          },
+          {
+            "type": "synonym",
+            "value": "CCCL11"
           }
         ],
         "sequence-variation-list": [
@@ -271,7 +328,7 @@
             "source-list": [
               {
                 "reference": {
-                  "resource-internal-ref": "PubMed=7961102"
+                  "resource-internal-ref": "PubMed=20570890"
                 }
               }
             ],
@@ -291,7 +348,7 @@
                 "url": "https://www.ncbi.nlm.nih.gov/clinvar/variation/VCV000012582"
               }
             ],
-            "zygosity-type": "Heterozygous"
+            "zygosity-type": "Unspecified"
           }
         ],
         "species-list": [
@@ -309,24 +366,28 @@
         "accession-list": [
           {
             "type": "primary",
-            "value": "CVCL_A066"
+            "value": "CVCL_J341"
           }
         ],
         "category": "Cancer cell line",
         "disease-list": [
           {
-            "accession": "C9120",
+            "accession": "C2955",
             "category": "Medical resources",
             "database": "NCIt",
-            "iri": "http://purl.obolibrary.org/obo/NCIT_C9120",
-            "label": "Pancreatic ductal adenocarcinoma",
-            "url": "https://evsexplore.semantics.cancer.gov/evsexplore/concept/ncit/C9120"
+            "iri": "http://purl.obolibrary.org/obo/NCIT_C2955",
+            "label": "Colorectal carcinoma",
+            "url": "https://evsexplore.semantics.cancer.gov/evsexplore/concept/ncit/C2955"
           }
         ],
         "name-list": [
           {
             "type": "identifier",
-            "value": "HPC-Y3"
+            "value": "CCCL-13"
+          },
+          {
+            "type": "synonym",
+            "value": "CCCL13"
           }
         ],
         "sequence-variation-list": [
@@ -336,7 +397,7 @@
             "source-list": [
               {
                 "reference": {
-                  "resource-internal-ref": "PubMed=7961102"
+                  "resource-internal-ref": "PubMed=20570890"
                 }
               }
             ],
@@ -356,7 +417,7 @@
                 "url": "https://www.ncbi.nlm.nih.gov/clinvar/variation/VCV000012582"
               }
             ],
-            "zygosity-type": "Heterozygous"
+            "zygosity-type": "Unspecified"
           }
         ],
         "species-list": [

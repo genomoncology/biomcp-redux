@@ -1,0 +1,120 @@
+{
+  "method": "GET",
+  "source": "cellosaurus",
+  "url": "https://api.cellosaurus.org/search/cell-line?q=%28var%3A%22p.Arg213Ter%22%20OR%20var%3A%22p.R213%2A%22%29&format=json&fields=ac%2Cid%2Csy%2Cox%2Cdi%2Cca%2Cvar&rows=1",
+  "exchanges": [
+    {
+      "fetched": 1798797048,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 348,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {
+  "Cellosaurus": {
+    "cell-line-list": [
+      {
+        "accession-list": [
+          {
+            "type": "primary",
+            "value": "CVCL_IU53"
+          }
+        ],
+        "category": "Cancer cell line",
+        "disease-list": [
+          {
+            "accession": "C27694",
+            "category": "Medical resources",
+            "database": "NCIt",
+            "iri": "http://purl.obolibrary.org/obo/NCIT_C27694",
+            "label": "EBV-related Burkitt lymphoma",
+            "url": "https://evsexplore.semantics.cancer.gov/evsexplore/concept/ncit/C27694"
+          },
+          {
+            "accession": "Orphanet_543",
+            "category": "Medical resources",
+            "database": "ORDO",
+            "iri": "http://www.orpha.net/ORDO/Orphanet_543",
+            "label": "Burkitt lymphoma",
+            "url": "https://www.ebi.ac.uk/ols4/ontologies/ordo/classes/http%253A%252F%252Fwww.orpha.net%252FORDO%252FOrphanet_543"
+          }
+        ],
+        "name-list": [
+          {
+            "type": "identifier",
+            "value": "BL-99"
+          },
+          {
+            "type": "synonym",
+            "value": "BL99"
+          },
+          {
+            "type": "synonym",
+            "value": "BL 99"
+          },
+          {
+            "type": "synonym",
+            "value": "IARC/BL99"
+          },
+          {
+            "type": "synonym",
+            "value": "IARC-BL99"
+          },
+          {
+            "type": "synonym",
+            "value": "IARC BL99"
+          },
+          {
+            "type": "synonym",
+            "value": "IARC BL 99"
+          }
+        ],
+        "sequence-variation-list": [
+          {
+            "mutation-description": "p.Arg213Ter (c.637C>T)",
+            "mutation-type": "Simple",
+            "source-list": [
+              {
+                "reference": {
+                  "resource-internal-ref": "PubMed=2052620"
+                }
+              }
+            ],
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "HGNC:11998",
+                "category": "Organism-specific databases",
+                "database": "HGNC",
+                "label": "TP53",
+                "url": "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:11998"
+              },
+              {
+                "accession": "VCV000043590",
+                "category": "Polymorphism and mutation databases",
+                "database": "ClinVar",
+                "url": "https://www.ncbi.nlm.nih.gov/clinvar/variation/VCV000043590"
+              }
+            ],
+            "zygosity-type": "Unspecified"
+          }
+        ],
+        "species-list": [
+          {
+            "accession": "9606",
+            "category": "Taxonomy",
+            "database": "NCBI_TaxID",
+            "iri": "http://purl.obolibrary.org/obo/NCBITaxon_9606",
+            "label": "Homo sapiens (Human)",
+            "url": "https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?mode=Info&id=9606&lvl=3"
+          }
+        ]
+      }
+    ]
+  }
+}
+      }
+    }
+  ]
+}

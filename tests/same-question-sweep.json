@@ -427,6 +427,7 @@
  "cell.search.mutation": {"agree": "total", "ways": [
   ["search", "cell-line", "--gene", "KRAS", "--protein", "G12D", "--limit", "5"],
   ["search", "cell-line", "--gene", "KRAS", "--mutation", "p.Gly12Asp", "--limit", "5"],
+  ["search", "cell-line", "--gene", "KRAS", "--mutation", "G12D", "--limit", "5"],
   ["search", "cell-line", "--gene", "KRAS", "--protein", "p.G12D", "--limit", "5"]
  ]},
  "cell.search.species": {"agree": "total", "ways": [

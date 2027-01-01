@@ -1,0 +1,18 @@
+{
+  "method": "GET",
+  "source": "cellosaurus",
+  "url": "https://api.cellosaurus.org/search/cell-line?q=%28var%3A%22HGNC%3A6407%22%20OR%20%28var%3A%22KRAS%22%20AND%20NOT%20var%3A%22HGNC%3A6407%22%29%29%20AND%20%28var%3A%22p.G12C%22%20OR%20var%3A%22p.Gly12Cys%22%29&format=txt&fields=ac&rows=0",
+  "exchanges": [
+    {
+      "fetched": 1798792638,
+      "status": 200,
+      "content_type": "text/plain; charset=utf-8",
+      "delay_ms": 122,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "sidecar",
+        "value": "a68f81f763a3cb700df9eba79827084399efdfa04b6ad8620a8570f58a9d1aa1-0.bin"
+      }
+    }
+  ]
+}

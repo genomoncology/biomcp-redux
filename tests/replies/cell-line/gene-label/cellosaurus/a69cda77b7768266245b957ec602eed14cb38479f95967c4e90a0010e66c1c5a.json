@@ -1,13 +1,13 @@
 {
   "method": "GET",
   "source": "cellosaurus",
-  "url": "https://api.cellosaurus.org/search/cell-line?q=%28var%3A%22HGNC%3A12637%22%20OR%20%28var%3A%22KDM6A%22%20AND%20NOT%20var%3A%22HGNC%3A12637%22%29%29%20AND%20var%3A%22p.Ala746Thr%22&format=json&fields=ac%2Cid%2Csy%2Cox%2Cdi%2Cca%2Cvar&rows=8",
+  "url": "https://api.cellosaurus.org/search/cell-line?q=%28var%3A%22HGNC%3A12637%22%20OR%20%28var%3A%22KDM6A%22%20AND%20NOT%20var%3A%22HGNC%3A12637%22%29%29%20AND%20%28var%3A%22p.A746T%22%20OR%20var%3A%22p.Ala746Thr%22%29&format=json&fields=ac%2Cid%2Csy%2Cox%2Cdi%2Cca%2Cvar&rows=8",
   "exchanges": [
     {
-      "fetched": 1798769474,
+      "fetched": 1798792668,
       "status": 200,
       "content_type": "application/json",
-      "delay_ms": 250,
+      "delay_ms": 129,
       "retry_after_ms": null,
       "body": {
         "kind": "json",

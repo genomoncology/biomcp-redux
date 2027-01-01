@@ -31,7 +31,7 @@ biomcp search cell-line [OPTIONS] [query]
 | `--exclude-derived` | boolean | no |  |  | Leave out lines derived from a parent line; needs another search term. Value form: boolean; example: --exclude-derived. |
 | `--gene` | string | no |  |  | Gene name or ID. Match by HGNC ID. Names also match variants without an HGNC ID by approved symbol. Value form: string; example: --gene KRAS. |
 | `--limit` | integer | no | min 1, max 25 |  | Source page size. Value form: integer; example: --limit 25. |
-| `--mutation` | string | no |  |  | Cellosaurus variation text, as the source writes it (for example p.Gly12Asp). Value form: string; example: --mutation p.Gly12Asp. |
+| `--mutation` | string | no |  |  | Protein change in one- or three-letter code (V600E, p.Phe508del), or other variation text as Cellosaurus writes it (Ex19del). Value form: string; example: --mutation p.Gly12Asp. |
 | `--offset` | integer | no | min 0 |  | Source start offset. Value form: integer; example: --offset 0. |
 | `--protein` | string | no |  |  | Protein change, sent in the source's spelling (G12D is sent as p.Gly12Asp). Value form: string; example: --protein G12D. |
 | `--species` | string | no |  |  | Cellosaurus species: NCBI Taxonomy name or ID (for example Homo sapiens or 9606). Value form: string; example: --species 'Homo sapiens'. |

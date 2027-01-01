@@ -1,0 +1,18 @@
+{
+  "method": "GET",
+  "source": "cellosaurus",
+  "url": "https://api.cellosaurus.org/search/cell-line?q=%28var%3A%22HGNC%3A1097%22%20OR%20%28var%3A%22BRAF%22%20AND%20NOT%20var%3A%22HGNC%3A1097%22%29%29%20AND%20%28var%3A%22V600E%22%20OR%20var%3A%22p.V600E%22%20OR%20var%3A%22p.Val600Glu%22%29&format=txt&fields=ac&rows=0",
+  "exchanges": [
+    {
+      "fetched": 1798783938,
+      "status": 200,
+      "content_type": "text/plain; charset=utf-8",
+      "delay_ms": 122,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "sidecar",
+        "value": "c280db081a51afcda99ca418dc2a41bd0803c1111cbb9ad48d3ae75112f3764b-0.bin"
+      }
+    }
+  ]
+}
