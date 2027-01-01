@@ -1,0 +1,18 @@
+{
+  "method": "GET",
+  "source": "mychem",
+  "url": "https://mychem.info/v1/chem/XTTZERNUQAFMOF-QMMMGPOBSA-N?fields=drugbank.id%2Cdrugbank.name%2Cchembl.molecule_chembl_id%2Cchembl.pref_name%2Cchembl.molecule_type%2Cgtopdb.ligand_id%2Cgtopdb.name%2Cgtopdb.type%2Cunii.unii%2Cunii.display_name%2Cunii.ingredient_type%2Cndc.product_id%2Cndc.productndc%2Cndc.producttypename%2Cndc.nonproprietaryname%2Cndc.proprietaryname%2Cdrugbank.synonyms%2Cchembl.atc_classifications%2Cchembl.molecule_hierarchy%2Cchembl.molecule_synonyms%2Cdrugcentral.id%2Cdrugcentral.synonyms%2Cdrugcentral.xrefs%2Cgtopdb.synonyms%2Cgtopdb.chembl_id%2Cgtopdb.xrefs%2Cunii.rxcui%2Cunii.ncit%2Cndc.applicationnumber%2Cndc.dosageformname%2Cndc.package%2Copenfda.generic_name%2Copenfda.brand_name%2Copenfda.spl_set_id%2Copenfda.application_number",
+  "exchanges": [
+    {
+      "fetched": 1798794237,
+      "status": 200,
+      "content_type": "application/json; charset=UTF-8",
+      "delay_ms": 100,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"_id":"XTTZERNUQAFMOF-QMMMGPOBSA-N","_version":1,"chembl":{"_license":"http://bit.ly/2KAUCAm","atc_classifications":"A08AA11","molecule_chembl_id":"CHEMBL360328","molecule_hierarchy":{"active_chembl_id":"CHEMBL360328","molecule_chembl_id":"CHEMBL360328","parent_chembl_id":"CHEMBL360328"},"molecule_synonyms":[{"molecule_synonym":"ADP-356","syn_type":"RESEARCH_CODE","synonyms":"ADP-356"},{"molecule_synonym":"ADP356","syn_type":"RESEARCH_CODE","synonyms":"ADP356"},{"molecule_synonym":"Lorcaserin","syn_type":"ATC","synonyms":"LORCASERIN"},{"molecule_synonym":"Lorcaserin","syn_type":"INN","synonyms":"LORCASERIN"},{"molecule_synonym":"Lorcaserin","syn_type":"MERCK_INDEX","synonyms":"LORCASERIN"},{"molecule_synonym":"Lorcaserin","syn_type":"OTHER","synonyms":"LORCASERIN"},{"molecule_synonym":"Lorcaserina","syn_type":"INN_SPANISH","synonyms":"LORCASERINA"},{"molecule_synonym":"Lorcaserine","syn_type":"INN_FRENCH","synonyms":"LORCASERINE"}],"molecule_type":"Small molecule","pref_name":"LORCASERIN"},"drugbank":{"_license":"https://bit.ly/3Hikpvm","id":"DB04871","name":"Lorcaserin","synonyms":["Lorcaserin","Lorqess"]},"drugcentral":{"_license":"http://bit.ly/2SeEhUy","id":"4374","synonyms":["lorcaserin hydrochloride hemihydrate","lorcaserin hydrochloride","belviq","lorcaserin","lorcaserin HCl","APD356","APD 356","APD-356"],"xrefs":{"chebi":"CHEBI:65353","chembl_id":["CHEMBL360328","CHEMBL2095211"],"drugbank_id":"DB04871","inn_id":"8765","inxight drugs":"637E494O0Z","iuphar_ligand_id":"2941","kegg_drug":"D06613","mesh_supplemental_record_ui":"C506658","mmsl":["191544","244047","28610","d07875"],"nddf":["015054","015055"],"nui":"N0000187068","pdb_chem_id":" T4U","pubchem_cid":"11658860","rxnorm":"1300700","secondary_cas_rn":"856681-05-5","snomedct_us":["716226007","716227003"],"umlscui":"C2350948","unii":"637E494O0Z","vandf":["4032466","4032467"],"vuid":"4032466"}},"gtopdb":{"_license":"https://www.guidetopharmacology.org/download.jsp","chembl_id":"CHEMBL360328","ligand_id":"2941","name":"lorcaserin","synonyms":"APD-356|Belviq&reg;","type":"synthetic organic","xrefs":{"cas":"616202-92-7","pubchem_cid":"11658860","pubchem_sid":"135650530"}},"unii":{"_license":"http://bit.ly/2Pg8Oo9","display_name":"LORCASERIN","ingredient_type":"INGREDIENT SUBSTANCE","ncit":"C76102","rxcui":"1300701","unii":"637E494O0Z"}}
+      }
+    }
+  ]
+}

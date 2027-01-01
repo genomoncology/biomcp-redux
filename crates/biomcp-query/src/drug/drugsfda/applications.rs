@@ -39,6 +39,12 @@ struct Whole {
 const BEFORE_2004: &str =
     "For years before 2004, Drugs@FDA no longer holds some approvals from that period.";
 
+/// Some drugs on FDA's own list of novel drugs have no application in openFDA's file, no original
+/// submission there, or another class.
+const NOVEL_LEFT_OUT: &str = "Drugs@FDA leaves out some drugs that FDA approved as novel, or \
+     doesn't mark them as novel, many of them withdrawn since, so a drug that is missing here may \
+     still have been approved as a novel drug.";
+
 /// Whether the requested approval window covers years before 2004.
 fn includes_before_2004(query: &DrugSearch) -> bool {
     match (query.approved_from(), query.approved_to()) {
@@ -175,7 +181,7 @@ fn novel_notices(
             "--novel-drugs: BioMCP read {read} and kept {kept_words}; the total counts those."
         ));
     }
-    notices.push(novel_drugs_rule(kept));
+    notices.extend([novel_drugs_rule(kept), NOVEL_LEFT_OUT.to_owned()]);
 }
 
 /// How BioMCP ordered or windowed a whole read, which openFDA cannot do itself.
@@ -199,7 +205,7 @@ fn whole_notices(
                 .to_owned(),
         ];
         if query.novel_drugs() {
-            notices.push(novel_drugs_rule(0));
+            notices.extend([novel_drugs_rule(0), NOVEL_LEFT_OUT.to_owned()]);
         }
         if includes_before_2004(query) {
             notices.push(BEFORE_2004.to_owned());
