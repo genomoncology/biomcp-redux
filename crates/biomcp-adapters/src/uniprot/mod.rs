@@ -11,7 +11,7 @@ use biodata::UniProtAcc;
 use biomcp_fetch::{Arg, Endpoint, Freshness, KeyUse, Leg, RequestError, SourceSpec};
 use biomcp_types::{Protein, Source};
 pub use entry::{Entry, Lookup, Scope, lookup};
-pub use gene_name::{GeneNameRead, NamedGene, gene_name};
+pub use gene_name::{GeneNameRead, NamedGene, gene_name, gene_or_protein_name};
 pub use search::{SearchPage, entry_name, gene_candidates, search};
 pub use sequence::sequence;
 use std::time::Duration;

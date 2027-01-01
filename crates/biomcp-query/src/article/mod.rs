@@ -44,6 +44,7 @@ pub(crate) fn search(cx: &Ctx<'_>, query: &ArticleSearch) -> Outcome {
     let command = cx.fetch.command_deadline(cx.budget);
     let mut deadline = command.deadline();
     let result = execute(cx, query, &mut deadline, &mut out);
+    term::offer_others(cx, query, &mut deadline, &mut out);
     command.finish(deadline.remaining());
     if let Err(error) = result {
         out.local = status::local(error);

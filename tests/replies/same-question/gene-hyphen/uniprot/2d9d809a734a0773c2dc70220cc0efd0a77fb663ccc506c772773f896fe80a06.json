@@ -1,0 +1,22 @@
+{
+  "method": "GET",
+  "source": "uniprot",
+  "url": "https://rest.uniprot.org/uniprotkb/search?query=%28gene_exact%3A%22P-gp%22%20OR%20protein_name%3A%22P-gp%22%29%20AND%20%28organism_id%3A9606%29%20AND%20%28reviewed%3Atrue%29&format=json&size=5&fields=accession%2Cid%2Cprotein_name%2Cgene_names%2Corganism_id%2Creviewed%2Clength",
+  "exchanges": [
+    {
+      "fetched": 1798776516,
+      "status": 200,
+      "content_type": "application/json",
+      "pagination": {
+        "total": 1,
+        "next": null
+      },
+      "delay_ms": 305,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"results":[{"entryType":"UniProtKB reviewed (Swiss-Prot)","primaryAccession":"Q2M3G0","uniProtkbId":"ABCB5_HUMAN","organism":{"taxonId":9606},"proteinDescription":{"recommendedName":{"fullName":{"evidences":[{"evidenceCode":"ECO:0000305"}],"value":"ATP-binding cassette sub-family B member 5"}},"alternativeNames":[{"fullName":{"value":"ABCB5 P-gp"}},{"fullName":{"value":"P-glycoprotein ABCB5"},"ecNumbers":[{"evidences":[{"evidenceCode":"ECO:0000269","source":"PubMed","id":"22306008"}],"value":"7.6.2.2"}]}]},"genes":[{"geneName":{"evidences":[{"evidenceCode":"ECO:0000312","source":"HGNC","id":"HGNC:46"}],"value":"ABCB5"}}],"sequence":{"length":1257},"extraAttributes":{"uniParcId":"UPI000173A253"}}]}
+      }
+    }
+  ]
+}

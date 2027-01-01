@@ -1,5 +1,6 @@
 //! Candidate discovery for a gene/protein phrase on the established variant-card surface.
 use crate::{Action, Ctx, Outcome, next::Step, status};
+use biomcp_adapters::clinvar::Statement;
 use biomcp_fetch::Deadline;
 use biomcp_types::{
     Paged, ReplyData, Request, Source, Status, StepKind, VariantCard, VariantGet,
@@ -20,6 +21,7 @@ pub(super) fn get<'a>(
         return out;
     };
     let several_genes = several_genes(&out.next);
+    out.stated = stated(&body.items);
     let mut actions = followups(cx, query, &body.items, body.build, &mut out);
     let mut resolution = if several_genes {
         VariantResolution::Candidates
@@ -91,6 +93,16 @@ pub(super) fn get<'a>(
         body.build,
     );
     out
+}
+
+/// A transcript of the asked gene states the change.
+fn stated(rows: &[biomcp_types::VariantHeader]) -> Statement {
+    let mut transcripts = rows.iter().flat_map(|row| &row.transcripts);
+    if transcripts.any(|transcript| transcript.matched) {
+        Statement::Change
+    } else {
+        Statement::None
+    }
 }
 
 /// An alias HGNC gives to several genes leaves one candidate request per gene, none chosen.
@@ -267,6 +279,9 @@ fn attach<'a>(
         && card.candidates.len() == 1
     {
         merge_sources(&mut exact.sources, std::mem::take(&mut discovery.sources));
+        exact.other_genes = std::mem::take(&mut discovery.other_genes);
+        exact.same_letters = std::mem::take(&mut discovery.same_letters);
+        exact.stated = discovery.stated;
         status::append(&mut exact.problems, std::mem::take(&mut discovery.problems));
         exact.body = super::reply(query, card, &exact.sources, None);
         return Some(exact);
@@ -299,7 +314,7 @@ fn preserve(
     (request, vec![source])
 }
 
-fn merge_sources(
+pub(super) fn merge_sources(
     sources: &mut Vec<biomcp_types::SourceOutcome>,
     other: Vec<biomcp_types::SourceOutcome>,
 ) {

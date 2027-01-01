@@ -1,0 +1,18 @@
+{
+  "method": "GET",
+  "source": "clinvar",
+  "url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=clinvar&term=RNF2%5Bgene%5D%20AND%20%22R60%2A%22%5BVRNM%5D&retmode=json&retmax=50&tool=biomcp",
+  "exchanges": [
+    {
+      "fetched": 1798776392,
+      "status": 200,
+      "content_type": "application/json; charset=UTF-8",
+      "delay_ms": 140,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"header":{"type":"esearch","version":"0.3"},"esearchresult":{"count":"0","retmax":"0","retstart":"0","idlist":[],"translationset":[],"translationstack":[{"term":"RNF2[gene]","field":"gene","count":"82","explode":"N"},{"term":"\"R60*\"[VRNM]","field":"VRNM","count":"857","explode":"N"},"AND"],"querytranslation":"RNF2[gene] AND \"R60*\"[VRNM]"}}
+      }
+    }
+  ]
+}

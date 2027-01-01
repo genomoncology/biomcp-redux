@@ -41,11 +41,16 @@ pub(in crate::uniprot) struct Organism {
 #[serde(rename_all = "camelCase")]
 pub(in crate::uniprot) struct Description {
     pub recommended_name: Option<Field<Name>>,
+    pub alternative_names: Option<Field<Vec<Field<Name>>>>,
+    /// The parts that the protein is cut into, and the ones that it holds.
+    pub contains: Option<Field<Vec<Field<Description>>>>,
+    pub includes: Option<Field<Vec<Field<Description>>>>,
 }
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub(in crate::uniprot) struct Name {
     pub full_name: Option<Field<Value>>,
+    pub short_names: Option<Field<Vec<Field<Value>>>>,
 }
 #[derive(Debug, Deserialize)]
 pub(in crate::uniprot) struct Value {

@@ -1,0 +1,18 @@
+{
+  "method": "GET",
+  "source": "myvariant",
+  "url": "https://myvariant.info/v1/query?q=snpeff.ann.genename%3ABAP1%20AND%20snpeff.ann.hgvs_p%3A%28%22R60%5C%2A%22%20OR%20%22Arg60Ter%22%20OR%20%22p.R60%5C%2A%22%20OR%20%22p.Arg60Ter%22%20OR%20%22Arg60%5C%2A%22%20OR%20%22p.Arg60%5C%2A%22%29&size=10&from=0&fields=_id%2Cdbsnp.rsid%2Cdbsnp.gene.symbol%2Cclinvar.variant_id%2Cchrom%2Chg19%2Chg38%2Csnpeff.ann&assembly=hg38",
+  "exchanges": [
+    {
+      "fetched": 1798776406,
+      "status": 200,
+      "content_type": "application/json; charset=UTF-8",
+      "delay_ms": 190,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"took":6,"total":1,"max_score":22.428694,"hits":[{"_id":"chr3:g.52408551G>A","_score":22.428694,"chrom":"3","clinvar":{"_license":"http://bit.ly/2SQdcI0","variant_id":580226},"dbsnp":{"_license":"http://bit.ly/2AqoLOc","gene":{"symbol":"BAP1"},"rsid":"rs1253151209"},"hg38":{"end":52408551,"start":52408551},"snpeff":{"_license":"http://bit.ly/2suyRKt","ann":[{"cdna":{"length":"3701","position":"405"},"cds":{"length":"2190","position":"178"},"effect":"stop_gained","feature_id":"NM_004656.3","feature_type":"transcript","gene_id":"BAP1","genename":"BAP1","hgvs_c":"c.178C>T","hgvs_p":"p.Arg60*","protein":{"length":"729","position":"60"},"putative_impact":"HIGH","rank":"4","total":"17","transcript_biotype":"protein_coding"},{"distance_to_feature":"1957","effect":"upstream_gene_variant","feature_id":"NM_001321126.1","feature_type":"transcript","gene_id":"PHF7","genename":"PHF7","hgvs_c":"c.-4329G>A","putative_impact":"MODIFIER","transcript_biotype":"protein_coding"},{"distance_to_feature":"1957","effect":"upstream_gene_variant","feature_id":"NM_001278221.2","feature_type":"transcript","gene_id":"PHF7","genename":"PHF7","hgvs_c":"c.-4329G>A","putative_impact":"MODIFIER","transcript_biotype":"protein_coding"},{"distance_to_feature":"1957","effect":"upstream_gene_variant","feature_id":"NM_001321127.1","feature_type":"transcript","gene_id":"PHF7","genename":"PHF7","hgvs_c":"c.-4329G>A","putative_impact":"MODIFIER","transcript_biotype":"protein_coding"},{"distance_to_feature":"1957","effect":"upstream_gene_variant","feature_id":"NM_016483.6","feature_type":"transcript","gene_id":"PHF7","genename":"PHF7","hgvs_c":"c.-4329G>A","putative_impact":"MODIFIER","transcript_biotype":"protein_coding"}]}}]}
+      }
+    }
+  ]
+}

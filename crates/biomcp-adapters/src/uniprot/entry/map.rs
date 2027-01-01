@@ -12,6 +12,26 @@ pub(in crate::uniprot) fn description(
     let value = p.field("protein_name", name.full_name)?;
     p.source_field("protein_name", value.value)
 }
+/// Every name that UniProt gives the protein and its parts, full and short.
+pub(in crate::uniprot) fn protein_names(raw: raw::Description, p: &mut Problems) -> Vec<Text> {
+    const FIELD: &str = "protein_name";
+    let mut listed = p.fields(FIELD, raw.alternative_names).into_vec();
+    listed.extend(p.field(FIELD, raw.recommended_name));
+    let mut names = Vec::new();
+    for name in listed {
+        let mut values = p.fields(FIELD, name.short_names).into_vec();
+        values.extend(p.field(FIELD, name.full_name));
+        for value in values {
+            names.extend(p.required_source_field(FIELD, value.value));
+        }
+    }
+    for parts in [raw.contains, raw.includes] {
+        for part in p.fields(FIELD, parts) {
+            names.extend(protein_names(part, p));
+        }
+    }
+    names
+}
 pub(in crate::uniprot) fn length(raw: &raw::Sequence, p: &mut Problems) -> Option<u32> {
     p.optional(
         "length",

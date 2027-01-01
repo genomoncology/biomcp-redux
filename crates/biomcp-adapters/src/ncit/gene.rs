@@ -22,6 +22,8 @@ pub struct NamedGene {
     pub hgnc: Option<Box<str>>,
     /// NCBI's gene number.
     pub ncbi: Option<Box<str>>,
+    /// Whether NCI writes the name as asked, letter case aside: TSC-1, not TSC1.
+    pub spelled: bool,
 }
 
 /// For each name, the genes whose record or protein has it in NCI, hyphens, spaces and letter case
@@ -41,35 +43,44 @@ pub fn genes_named(
         literals(&keys.iter().cloned().collect())
     );
     let (concepts, stale) = asked(leg, &query, "synonyms,properties,roles")?;
-    let named = keys.iter().map(|key| genes_of(&concepts, key)).collect();
+    let named = names.iter().map(|name| genes_of(&concepts, name));
+    let named = named.collect();
     Ok((named, stale))
 }
 
-fn genes_of(concepts: &[Concept], key: &str) -> Vec<NamedGene> {
-    let has = |concept: &&Concept| {
-        let mut names = concept.own_names();
-        names.any(|own| crate::hgnc::unmarked(&own.name) == key)
-    };
+fn genes_of(concepts: &[Concept], name: &str) -> Vec<NamedGene> {
+    let key = crate::hgnc::unmarked(name);
+    let spelled: BTreeSet<_> = carriers(concepts, |own| own.eq_ignore_ascii_case(name))
+        .map(|concept| &concept.code)
+        .collect();
+    carriers(concepts, |own| crate::hgnc::unmarked(own) == key)
+        .map(|concept| stated(concept, spelled.contains(&concept.code)))
+        .collect()
+}
+
+/// The genes that have a name themselves or by their protein.
+fn carriers(concepts: &[Concept], same: impl Fn(&str) -> bool) -> impl Iterator<Item = &Concept> {
+    let has = move |concept: &&Concept| concept.own_names().any(|own| same(&own.name));
     // A family, such as "Kinase Family Gene", states no number.
     let numbered = |concept: &&Concept| concept.property(HGNC).next().is_some();
     let encoded: BTreeSet<_> = concepts
         .iter()
-        .filter(has)
+        .filter(&has)
         .flat_map(Concept::encoded_by)
         .collect();
-    let genes = concepts.iter().filter(|concept| {
+    concepts.iter().filter(move |concept| {
         has(concept) && concept.is_gene_record()
             || numbered(concept) && encoded.contains(&concept.code)
-    });
-    genes.map(stated).collect()
+    })
 }
 
 const HGNC: &str = "HGNC_ID";
 
-fn stated(concept: &Concept) -> NamedGene {
+fn stated(concept: &Concept, spelled: bool) -> NamedGene {
     NamedGene {
         code: concept.code.clone(),
         hgnc: concept.property(HGNC).next().map(Into::into),
         ncbi: concept.property("EntrezGene_ID").next().map(Into::into),
+        spelled,
     }
 }

@@ -30,28 +30,46 @@ pub struct GeneNameRead {
 /// Read every reviewed human entry UniProt finds by an exact gene name, synonyms included, for a
 /// gene name HGNC does not list (1421), and keep the genes that carry it themselves (1675).
 pub fn gene_name(leg: &Leg<'_>, name: &str) -> GeneNameRead {
+    let selector = match name.parse::<GeneSymbol>() {
+        Ok(symbol) => search::gene_selector(&symbol),
+        // Text outside the symbol alphabet, such as "c MYC", is one name only in quotes.
+        Err(_) => format!("gene_exact:{}", quoted(name)),
+    };
+    read(leg, name, &selector, false)
+}
+
+/// The same for a name that HGNC lists, with the names of the gene's protein, such as COX-2 and
+/// PARP-1, which UniProt files there alone (1746).
+pub fn gene_or_protein_name(leg: &Leg<'_>, name: &str) -> GeneNameRead {
+    let name_text = quoted(name);
+    let selector = format!("gene_exact:{name_text} OR protein_name:{name_text}");
+    read(leg, name, &selector, true)
+}
+
+fn quoted(name: &str) -> String {
+    format!("\"{}\"", name.replace('\\', "\\\\").replace('"', "\\\""))
+}
+
+fn read(leg: &Leg<'_>, name: &str, selector: &str, proteins: bool) -> GeneNameRead {
     let mut read = GeneNameRead::default();
-    if let Err(error) = gene_name_pages(leg, name, &mut read) {
+    if let Err(error) = pages(leg, name, (selector, proteins), &mut read) {
         read.gap = Some(error);
     }
     read
 }
 
-fn gene_name_pages(leg: &Leg<'_>, name: &str, read: &mut GeneNameRead) -> Result<(), RequestError> {
+fn pages(
+    leg: &Leg<'_>,
+    name: &str,
+    (selector, proteins): (&str, bool),
+    read: &mut GeneNameRead,
+) -> Result<(), RequestError> {
     let bad = || biomcp_fetch::bad_reply(Source::UniProt, Some(200));
-    let selector = match name.parse::<GeneSymbol>() {
-        Ok(symbol) => search::gene_selector(&symbol),
-        // Text outside the symbol alphabet, such as "c MYC", is one name only in quotes.
-        Err(_) => format!(
-            "gene_exact:\"{}\"",
-            name.replace('\\', "\\\\").replace('"', "\\\"")
-        ),
-    };
     let (mut seen, mut unread) = (Vec::new(), false);
     let mut cursor = None;
     let mut total = None;
     loop {
-        let page = search::page(leg, &selector, cursor.as_ref())?;
+        let page = search::page(leg, selector, cursor.as_ref())?;
         read.stale |= page.stale;
         let received = seen.len() + page.rows.results.len();
         if total.is_some_and(|total| total != page.total) || received as u64 > page.total {
@@ -63,7 +81,7 @@ fn gene_name_pages(leg: &Leg<'_>, name: &str, read: &mut GeneNameRead) -> Result
             if record.is_some() && seen.contains(&record) {
                 return Err(bad());
             }
-            unread |= !carriers(row, name, read);
+            unread |= !carriers(row, name, proteins, read);
             seen.push(record);
         }
         if received as u64 == page.total {
@@ -82,10 +100,12 @@ fn gene_name_pages(leg: &Leg<'_>, name: &str, read: &mut GeneNameRead) -> Result
 }
 
 /// Add the row's genes that carry the name. False when the row's names could not be fully read,
-/// or when it shows no gene with the name UniProt found it by.
+/// or when it shows no gene with the name UniProt found it by. UniProt finds a protein's name by
+/// its words, so there a row without the whole name is only passed over.
 fn carriers(
     row: crate::raw::Field<entry::raw::Entry>,
     name: &str,
+    proteins: bool,
     read: &mut GeneNameRead,
 ) -> bool {
     let Some(row) = row.value() else {
@@ -99,9 +119,14 @@ fn carriers(
     };
     let mut found = false;
     if row.human_reviewed() {
+        let same = |listed: &Text| listed.as_str().eq_ignore_ascii_case(name);
+        let protein = proteins
+            .then(|| p.field("protein_name", row.protein_description))
+            .flatten()
+            .is_some_and(|raw| entry::map::protein_names(raw, &mut p).iter().any(same));
         for gene in entry::map::genes(row.genes, &mut p) {
             let mut names = gene.symbol.iter().chain(&gene.others);
-            if names.any(|listed| listed.as_str().eq_ignore_ascii_case(name)) {
+            if protein || names.any(same) {
                 found = true;
                 read.genes.push(NamedGene {
                     record: row.primary_accession.clone(),
@@ -109,7 +134,7 @@ fn carriers(
                 });
             }
         }
-        if !found && p.list.is_empty() {
+        if !found && !proteins && p.list.is_empty() {
             p.required::<()>("genes", None);
         }
     } else {

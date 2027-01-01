@@ -266,7 +266,8 @@ fn resolve_items<'a>(
             });
         }
     }
-    synonyms.also = also(leg, &items, &mut synonyms.notes, hgnc_error);
+    let also = also(leg, &items, &mut synonyms.notes, hgnc_error);
+    synonyms.also.extend(also);
     (items, synonyms)
 }
 
@@ -287,8 +288,10 @@ struct Synonyms<'a> {
     several: Option<Source>,
     /// The answers those gaps leave open.
     unsettled: Vec<Incomplete>,
-    /// Other genes a typed symbol is also an alias or previous symbol of, to offer (1430).
+    /// Other genes a typed symbol is also an alias or previous symbol of (1430), or that a name
+    /// with a hyphen may mean (1746), to offer.
     also: Vec<HgncId>,
+    others: Vec<biodata::GeneSymbol>,
 }
 
 impl<'a> Synonyms<'a> {
@@ -308,11 +311,12 @@ impl<'a> Synonyms<'a> {
             several: None,
             unsettled: Vec::new(),
             also: Vec::new(),
+            others: Vec::new(),
         }
     }
 
-    /// Read the names HGNC does not list as typed, all that go to the NCI Thesaurus in one
-    /// request, and answer their items. Return what each item leaves open.
+    /// Read the names HGNC does not list as typed, or that may be another gene's, all that go to
+    /// the NCI Thesaurus in one request, and answer their items. Return what each item leaves open.
     fn resolve(
         &mut self,
         cx: &Ctx<'a>,
@@ -325,15 +329,15 @@ impl<'a> Synonyms<'a> {
         let mut found: Vec<_> = items
             .iter()
             .map(|item| {
-                let text = missed(item)?;
-                Some(super::unlisted(hgnc_leg, &self.uniprot, text, usage))
+                let asked = unsure(hgnc_leg, item)?;
+                Some(super::other_sources(hgnc_leg, &self.uniprot, asked, usage))
             })
             .collect();
         let mut unknown: Vec<_> = items
             .iter()
             .zip(&mut found)
             .filter(|(item, _)| item.input.cytoband().is_none())
-            .filter_map(|(item, found)| Some((missed(item)?, found.as_mut()?)))
+            .filter_map(|(item, found)| Some((typed(item)?, found.as_mut()?)))
             .filter(|(_, found)| found.unknown)
             .collect();
         self.spent = started.saturating_sub(self.uniprot.remaining());
@@ -384,6 +388,10 @@ impl<'a> Synonyms<'a> {
         self.notes.extend(found.note);
         self.notes.extend(found.unchecked);
         self.gaps.extend(found.unsettled);
+        for (other, _) in found.others {
+            self.also.push(other.hgnc_id);
+            self.others.push(other.symbol);
+        }
         let answer = match found.genes.as_slice() {
             [] => None,
             [(gene, matched)] if !found.open => Some(GeneResolution::Resolved {
@@ -441,13 +449,28 @@ impl<'a> Synonyms<'a> {
     }
 }
 
-/// The text of an item that HGNC does not list as typed.
-fn missed(item: &GeneItem) -> Option<&str> {
-    match (&item.input, &item.answer) {
-        (biomcp_types::GeneInput::Text(text), Some(GeneResolution::NotFound {}))
-            if item.status != Status::Partial =>
-        {
-            Some(text.as_str())
+fn typed(item: &GeneItem) -> Option<&str> {
+    match &item.input {
+        biomcp_types::GeneInput::Text(text) => Some(text.as_str()),
+        _ => None,
+    }
+}
+
+/// The text of an item that HGNC does not list as typed, or that it gives to a gene while it may
+/// be another's, with that doubt.
+fn unsure<'i>(
+    hgnc_leg: &biomcp_fetch::Leg<'_>,
+    item: &'i GeneItem,
+) -> Option<(&'i str, Option<super::Doubt>)> {
+    let text = typed(item)?;
+    if item.status == Status::Partial {
+        return None;
+    }
+    match &item.answer {
+        Some(GeneResolution::NotFound {}) => Some((text, None)),
+        Some(GeneResolution::Resolved { gene, r#match }) => {
+            let listed = [(gene.as_ref().clone(), r#match.clone())];
+            Some((text, Some(super::doubted(hgnc_leg, text, &listed)?)))
         }
         _ => None,
     }
@@ -480,6 +503,7 @@ pub(crate) fn search_identity<'a>(
     let mut hgnc = status::source(Source::Hgnc, leg.finish(), error);
     let failed = synonyms.errors.first().map(|(_, failed)| *failed).or(error);
     let several = synonyms.several;
+    out.other_genes = std::mem::take(&mut synonyms.others);
     let (rows, _, _) = synonyms.finish(&mut hgnc);
     out.sources.push(hgnc);
     if several.is_some() || gap.is_some() {

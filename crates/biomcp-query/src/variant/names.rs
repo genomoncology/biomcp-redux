@@ -27,7 +27,7 @@ pub(super) fn by_gene<'a>(
     let symbol = named.symbol(gene).clone();
     let mut out = get(cx, query, &symbol, name, deadline);
     status::append(&mut out.problems, problems);
-    named.settle(&mut out, biodata::text!("/query/input"));
+    named.settle_only(&mut out, biodata::text!("/query/input"));
     out
 }
 
@@ -68,6 +68,7 @@ fn get<'a>(
         } else {
             offered(&mut exact);
         }
+        exact.stated = found.stated;
         return exact;
     }
     if ids.is_empty() {
@@ -97,6 +98,7 @@ fn get<'a>(
     status::append(&mut out.problems, found.rows.problems);
     out.problems.extend(unbuilt);
     out.next = steps;
+    out.stated = found.stated;
     let few = super::each::few(query, rows.len(), ids.len() as u64);
     if few {
         let exact = |row: &VariantHeader| candidate(query, variation(row)?, &mut Vec::new());
@@ -209,15 +211,15 @@ pub(super) fn after_absent<'a>(
     if named.status() == Status::Absent || named.status() == Status::Failed {
         // ClinVar adds nothing: the protein reading's absence stands, with ClinVar's report.
         let mut absent = absent;
-        // HGNC was read for the protein reading too; its row is kept once.
+        // The gene's name was read for the protein reading too; its rows are kept once.
         let fresh: Vec<_> = named
             .sources
             .into_iter()
-            .filter(|n| {
-                n.source != Source::Hgnc || absent.sources.iter().all(|s| s.source != n.source)
-            })
+            .filter(|n| absent.sources.iter().all(|s| s.source != n.source))
             .collect();
         absent.sources.extend(fresh);
+        absent.other_genes = named.other_genes;
+        absent.same_letters = named.same_letters;
         absent.local = absent.local.or(named.local);
         return absent;
     }

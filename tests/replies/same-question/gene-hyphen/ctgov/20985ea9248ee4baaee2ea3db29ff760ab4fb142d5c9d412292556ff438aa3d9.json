@@ -1,0 +1,20 @@
+{
+  "method": "GET",
+  "source": "ctgov",
+  "url": "https://clinicaltrials.gov/api/v2/studies?countTotal=true&fields=NCTId&filter.advanced=%28AREA%5BNCTId%5DNCT01898585%20OR%20AREA%5BNCTId%5DNCT03340506%20OR%20AREA%5BNCTId%5DNCT06195228%20OR%20AREA%5BNCTId%5DNCT01739764%29&pageSize=4&query.term=%28%22V600E%22%20OR%20%22Val600Glu%22%20OR%20%22p.V600E%22%20OR%20%22p.Val600Glu%22%20OR%20AREA%5BEligibilityCriteria%5D%28%22V600E%22%20OR%20%22Val600Glu%22%20OR%20%22p.V600E%22%20OR%20%22p.Val600Glu%22%29%29",
+  "exchanges": [
+    {
+      "fetched": 1798777987,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 56,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"totalCount":1,"studies":[
+{"protocolSection":{"identificationModule":{"nctId":"NCT06195228"}}}
+]}
+      }
+    }
+  ]
+}

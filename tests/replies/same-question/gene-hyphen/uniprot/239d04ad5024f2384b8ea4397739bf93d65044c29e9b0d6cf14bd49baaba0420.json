@@ -1,0 +1,23 @@
+{
+  "method": "GET",
+  "source": "uniprot",
+  "url": "https://rest.uniprot.org/uniprotkb/search?query=%28gene_exact%3A%22BAP-1%22%20OR%20protein_name%3A%22BAP-1%22%29%20AND%20%28organism_id%3A9606%29%20AND%20%28reviewed%3Atrue%29&format=json&size=5&fields=accession%2Cid%2Cprotein_name%2Cgene_names%2Corganism_id%2Creviewed%2Clength",
+  "exchanges": [
+    {
+      "fetched": 1798776363,
+      "status": 200,
+      "content_type": "application/json",
+      "pagination": {
+        "total": 2,
+        "next": null
+      },
+      "delay_ms": 440,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"results":[{"entryType":"UniProtKB reviewed (Swiss-Prot)","primaryAccession":"Q99496","uniProtkbId":"RING2_HUMAN","organism":{"taxonId":9606},"proteinDescription":{"recommendedName":{"fullName":{"value":"E3 ubiquitin-protein ligase RING2"},"ecNumbers":[{"evidences":[{"evidenceCode":"ECO:0000269","source":"PubMed","id":"15386022"},{"evidenceCode":"ECO:0000269","source":"PubMed","id":"21772249"},{"evidenceCode":"ECO:0000269","source":"PubMed","id":"26151332"}],"value":"2.3.2.27"}]},"alternativeNames":[{"fullName":{"value":"Huntingtin-interacting protein 2-interacting protein 3"},"shortNames":[{"value":"HIP2-interacting protein 3"}]},{"fullName":{"value":"Protein DinG"}},{"fullName":{"value":"RING finger protein 1B"},"shortNames":[{"value":"RING1b"}]},{"fullName":{"value":"RING finger protein 2"}},{"fullName":{"value":"RING finger protein BAP-1"}},{"fullName":{"evidences":[{"evidenceCode":"ECO:0000305"}],"value":"RING-type E3 ubiquitin transferase RING2"}}]},"genes":[{"geneName":{"value":"RNF2"},"synonyms":[{"value":"BAP1"},{"value":"DING"},{"value":"HIPI3"},{"value":"RING1B"}]}],"sequence":{"length":336},"extraAttributes":{"uniParcId":"UPI000007131D"}},
+{"entryType":"UniProtKB reviewed (Swiss-Prot)","primaryAccession":"Q96QZ7","uniProtkbId":"MAGI1_HUMAN","organism":{"taxonId":9606},"proteinDescription":{"recommendedName":{"fullName":{"value":"Membrane-associated guanylate kinase, WW and PDZ domain-containing protein 1"}},"alternativeNames":[{"fullName":{"value":"Atrophin-1-interacting protein 3"},"shortNames":[{"value":"AIP-3"}]},{"fullName":{"value":"BAI1-associated protein 1"},"shortNames":[{"value":"BAP-1"}]},{"fullName":{"value":"Membrane-associated guanylate kinase inverted 1"},"shortNames":[{"value":"MAGI-1"}]},{"fullName":{"value":"Trinucleotide repeat-containing gene 19 protein"}},{"fullName":{"value":"WW domain-containing protein 3"},"shortNames":[{"value":"WWP3"}]}]},"genes":[{"geneName":{"value":"MAGI1"},"synonyms":[{"value":"AIP3"},{"value":"BAIAP1"},{"value":"BAP1"},{"value":"TNRC19"}]}],"sequence":{"length":1491},"extraAttributes":{"uniParcId":"UPI0000D61B26"}}]}
+      }
+    }
+  ]
+}

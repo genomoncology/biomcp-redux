@@ -16,6 +16,7 @@ Some searches run more than the typed words. The reply names every such retry.
 |---|---|---|
 | Drug name | The other names drug sources give that exact name | Ian, November 6, 2026 |
 | Gene name | HGNC's symbols, previous symbols and aliases, then UniProt's synonyms, then HGNC's names without hyphens and spaces, its approved names last, then the NCI Thesaurus, which opens a gene only by a name that is one letter in front of its symbol or of an alias that is its alone, else offers it | PM, December 8 and 31 |
+| Gene name with a hyphen or a point that HGNC gives to one gene, while its letters are another gene's in HGNC | UniProt's and the NCI Thesaurus's exact names. For another gene's symbol they open one candidate when they agree, else every candidate is offered. For another gene's alias HGNC's gene stays, unless both name the other gene. A change that only one of the genes has decides | PM, December 31 |
 | Protein change in trials | Its other spellings, unless `--exact-term` | PM, November 12 |
 | Trial sponsor or facility | The registry's broader search, after zero matches | PM, October 30 |
 

@@ -1,0 +1,22 @@
+{
+  "method": "POST",
+  "source": "pubmed",
+  "url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi",
+  "post": {
+    "request_content_type": "application/x-www-form-urlencoded",
+    "request_body_sha256": "f5b188a92e5cd3591142d4cfe739ed5a4eef91cd516ec6677e0580000e485b93"
+  },
+  "exchanges": [
+    {
+      "fetched": 1798776652,
+      "status": 200,
+      "content_type": "application/json; charset=UTF-8",
+      "delay_ms": 178,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"header":{"type":"esummary","version":"0.3"},"result":{"uids":["37705740"],"37705740":{"uid":"37705740","pubdate":"2023","epubdate":"2023 Aug 6","source":"Int J Biol Sci","authors":[{"name":"Martín-Vázquez E","authtype":"Author","clusterid":""},{"name":"Cobo-Vuilleumier N","authtype":"Author","clusterid":""},{"name":"López-Noriega L","authtype":"Author","clusterid":""},{"name":"Lorenzo PI","authtype":"Author","clusterid":""},{"name":"Gauthier BR","authtype":"Author","clusterid":""}],"lastauthor":"Gauthier BR","title":"The PTGS2/COX2-PGE(2) signaling cascade in inflammation: Pro or anti? A case study with type 1 diabetes mellitus.","sorttitle":"ptgs2 cox2 pge 2 signaling cascade in inflammation pro or anti a case study with type 1 diabetes mellitus","volume":"19","issue":"13","pages":"4157-4165","lang":["eng"],"nlmuniqueid":"101235568","issn":"","essn":"1449-2288","pubtype":["Journal Article","Review","Research Support, Non-U.S. Gov't"],"recordstatus":"PubMed - indexed for MEDLINE","pubstatus":"258","articleids":[{"idtype":"pubmed","idtypen":1,"value":"37705740"},{"idtype":"pmc","idtypen":8,"value":"PMC10496497"},{"idtype":"pmcid","idtypen":5,"value":"pmc-id: PMC10496497;"},{"idtype":"doi","idtypen":3,"value":"10.7150/ijbs.86492"},{"idtype":"pii","idtypen":4,"value":"ijbsv19p4157"}],"history":[{"pubstatus":"received","date":"2023/05/24 00:00"},{"pubstatus":"accepted","date":"2023/07/24 00:00"},{"pubstatus":"medline","date":"2023/09/15 06:43"},{"pubstatus":"pubmed","date":"2023/09/14 06:42"},{"pubstatus":"entrez","date":"2023/09/14 04:06"},{"pubstatus":"pmc-release","date":"2023/01/01 00:00"}],"references":[],"attributes":["Has Abstract"],"pmcrefcount":63,"fulljournalname":"International journal of biological sciences","elocationid":"doi: 10.7150/ijbs.86492","doctype":"citation","srccontriblist":[],"booktitle":"","medium":"","edition":"","publisherlocation":"","publishername":"","srcdate":"","reportnumber":"","availablefromurl":"","locationlabel":"","doccontriblist":[],"docdate":"","bookname":"","chapter":"","sortpubdate":"2023/08/06 00:00","sortfirstauthor":"Martín-Vázquez E","vernaculartitle":""}}}
+      }
+    }
+  ]
+}

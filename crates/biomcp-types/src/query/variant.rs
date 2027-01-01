@@ -424,9 +424,12 @@ impl VariantGet {
     /// The same gene-and-change lookup under another gene, such as one HGNC candidate for an
     /// alias that names several genes (1413).
     pub fn with_shorthand_gene(&self, gene: &crate::GeneSymbol) -> Option<Self> {
-        let (_, protein) = self.input().protein()?;
+        let change = match self.input().protein() {
+            Some((_, protein)) => protein.to_string(),
+            None => self.input().named_gene()?.1.to_string(),
+        };
         let mut fields = self.0.clone();
-        fields.input = VariantInput::lookup(&format!("{} {protein}", gene.as_str())).ok()?;
+        fields.input = VariantInput::lookup(&format!("{gene} {change}")).ok()?;
         fields.offset = 0;
         fields.try_into().ok()
     }

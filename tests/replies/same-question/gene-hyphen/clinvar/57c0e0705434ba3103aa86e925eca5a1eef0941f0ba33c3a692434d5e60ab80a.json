@@ -1,0 +1,18 @@
+{
+  "method": "GET",
+  "source": "clinvar",
+  "url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=clinvar&term=BAP1%5Bgene%5D%20AND%20%22V600E%22%5BALL%5D%20AND%20%22single%20gene%22%5Bprop%5D&retmode=json&retmax=50&tool=biomcp",
+  "exchanges": [
+    {
+      "fetched": 1798796365,
+      "status": 200,
+      "content_type": "application/json; charset=UTF-8",
+      "delay_ms": 94,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"header":{"type":"esearch","version":"0.3"},"esearchresult":{"count":"2","retmax":"2","retstart":"0","idlist":["30300","30299"],"translationset":[],"translationstack":[{"term":"BAP1[gene]","field":"gene","count":"3718","explode":"N"},{"term":"\"V600E\"[ALL]","field":"ALL","count":"27","explode":"N"},"AND",{"term":"\"single gene\"[prop]","field":"prop","count":"4165382","explode":"N"},"AND"],"querytranslation":"BAP1[gene] AND \"V600E\"[ALL] AND \"single gene\"[prop]"}}
+      }
+    }
+  ]
+}

@@ -14,6 +14,12 @@ pub struct Outcome {
     pub(crate) publish_error: Option<biomcp_fetch::CacheError>,
     /// At least one requested native member was refused or left unread.
     pub(crate) dropped: bool,
+    /// The other genes that the typed gene name may mean, until the command offers them (1746).
+    pub(crate) other_genes: Vec<biodata::GeneSymbol>,
+    /// The genes that only share the name's letters, for a change to be looked for in them too.
+    pub(crate) same_letters: Vec<biodata::GeneSymbol>,
+    /// Whether a record states the change that a variant lookup asked for.
+    pub(crate) stated: biomcp_adapters::clinvar::Statement,
     /// Typed response body.
     pub body: ReplyData,
     /// Search counts.
@@ -48,6 +54,9 @@ pub(crate) fn finish(items: impl IntoIterator<Item = Status>, parts: Parts) -> O
         publish_error: None,
         drug_line: false,
         drug_names: Vec::new(),
+        other_genes: Vec::new(),
+        same_letters: Vec::new(),
+        stated: biomcp_adapters::clinvar::Statement::None,
         body: parts.body,
         page: parts.page,
         sources: parts.sources,
@@ -198,6 +207,10 @@ pub(crate) fn lookup_unread(source: &SourceOutcome) -> bool {
 /// Settle a record read after its fallback reads have had a chance to recover the record.
 /// A search keeps its own rule, where providers that return nothing still answered.
 pub(crate) fn settle_get(out: &mut Outcome, request: &Request) {
+    debug_assert!(
+        out.other_genes.is_empty(),
+        "a command that names another gene of a name offers the call for it"
+    );
     if request.path().0 == "search" {
         return;
     }
@@ -245,6 +258,9 @@ pub(crate) fn search_for(out: &mut Outcome, providers: &[Source]) {
 /// Start an unanswered query with one body and no source observations.
 pub(crate) fn empty(body: ReplyData) -> Outcome {
     Outcome {
+        other_genes: Vec::new(),
+        same_letters: Vec::new(),
+        stated: biomcp_adapters::clinvar::Statement::None,
         publish_error: None,
         drug_line: false,
         drug_names: Vec::new(),

@@ -26,7 +26,7 @@ mod gene_reply;
 mod gene_review;
 pub use gene::gene_counts;
 mod names;
-pub use names::{NameMatch, Names, names};
+pub use names::{NameMatch, Names, Statement, names};
 mod reference;
 pub(crate) use reference::reference_agrees;
 pub use reference::reference_window;
