@@ -94,6 +94,31 @@ steps:
     expect:
       /status: complete
       /result/items/0/header/protein/accession: P09874
+  # HGNC lists neither BRCA-1 nor COS. BRCA1 is a symbol; OS is a name of MID1, and COS a cell line.
+  - run: [search, trial, --gene, BRCA-1, --phase, early_phase1, --status, terminated, --limit, '2']
+    expect:
+      /status: complete
+      /page/total: 1
+      /sources/0/notices/0/message: &brca1 HGNC does not list BRCA-1; spelled BRCA1, it names BRCA1, so this answer is for BRCA1.
+  - run: [search, article, --gene, BRCA-1, --source, pubmed, --since, '2026-12-28', --until, '2026-12-28', --limit, '1']
+    expect:
+      /status: complete
+      /sources/0/notices/0/message: *brca1
+  # HGNC lists PTEN1 as another name of PTEN, not as a symbol, and the reply says so.
+  - run: [search, article, --gene, PTEN-1, --source, pubmed, --since, '2026-12-28', --until, '2026-12-28', --limit, '1']
+    expect:
+      /status: complete
+      /sources/0/notices/0/message: HGNC does not list PTEN-1; spelled PTEN1, it is an HGNC alias of PTEN, so this answer is for PTEN.
+  - run: [search, article, --gene, COS, --source, pubmed, --limit, '1']
+    exit: 1
+    expect:
+      /status: absent
+      /sources/0/notices/0/message: HGNC names no current gene COS, so nothing was searched for it.
+  - run: [search, trial, --gene, NOTAGENE-1, --count-only]
+    expect:
+      /status: partial
+      /result/gene_resolution/resolution: not-found
+      /sources/0/notices/0/message: HGNC names no current gene NOTAGENE-1, so nothing was searched for it.
   - run: [search, article, --gene, COX-2, --limit, '1']
     expect:
       /status: complete

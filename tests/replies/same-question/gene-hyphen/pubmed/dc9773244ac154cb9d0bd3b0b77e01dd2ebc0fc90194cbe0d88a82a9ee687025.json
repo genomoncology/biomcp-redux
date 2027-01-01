@@ -1,0 +1,22 @@
+{
+  "method": "POST",
+  "source": "pubmed",
+  "url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi",
+  "post": {
+    "request_content_type": "application/x-www-form-urlencoded",
+    "request_body_sha256": "a4e2ffebfeb4b74fee4d4ca14f2f5f6d86b807369a8fdc9a113e89fc9a7c1ed1"
+  },
+  "exchanges": [
+    {
+      "fetched": 1798862574,
+      "status": 200,
+      "content_type": "application/json; charset=UTF-8",
+      "delay_ms": 457,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"header":{"type":"esummary","version":"0.3"},"result":{"uids":["43250286"],"43250286":{"uid":"43250286","pubdate":"2026 Dec 28","epubdate":"2026 Dec 28","source":"Am J Dermatopathol","authors":[{"name":"Castro-Martín J","authtype":"Author","clusterid":""},{"name":"Cañueto-Álvarez J","authtype":"Author","clusterid":""},{"name":"Gutiérrez NC","authtype":"Author","clusterid":""},{"name":"Chinchilla-Tábora LM","authtype":"Author","clusterid":""},{"name":"Blanco Muñez Ó","authtype":"Author","clusterid":""},{"name":"Sarasquete ME","authtype":"Author","clusterid":""},{"name":"Santos-Briz Á","authtype":"Author","clusterid":""}],"lastauthor":"Santos-Briz Á","title":"Systemic Histiocytic Sarcoma With Cutaneous Involvement Following Nodal Marginal Zone Lymphoma: Evidence of Transdifferentiation and Divergent Clonal Evolution.","sorttitle":"systemic histiocytic sarcoma with cutaneous involvement following nodal marginal zone lymphoma evidence of transdifferentiation and divergent clonal evolution","volume":"","issue":"","pages":"","lang":["eng"],"nlmuniqueid":"7911005","issn":"0193-1091","essn":"1533-0311","pubtype":["Journal Article"],"recordstatus":"PubMed - as supplied by publisher","pubstatus":"10","articleids":[{"idtype":"pubmed","idtypen":1,"value":"43250286"},{"idtype":"doi","idtypen":3,"value":"10.1097/DAD.0000000000003518"},{"idtype":"pii","idtypen":4,"value":"00000372-990000000-00892"}],"history":[{"pubstatus":"medline","date":"2026/12/29 12:00"},{"pubstatus":"pubmed","date":"2026/12/29 12:00"},{"pubstatus":"entrez","date":"2026/12/28 17:12"}],"references":[],"attributes":["Has Abstract"],"pmcrefcount":"","fulljournalname":"The American Journal of dermatopathology","elocationid":"doi: 10.1097/DAD.0000000000003518","doctype":"citation","srccontriblist":[],"booktitle":"","medium":"","edition":"","publisherlocation":"","publishername":"","srcdate":"","reportnumber":"","availablefromurl":"","locationlabel":"","doccontriblist":[],"docdate":"","bookname":"","chapter":"","sortpubdate":"2026/12/28 00:00","sortfirstauthor":"Castro-Martín J","vernaculartitle":""}}}
+      }
+    }
+  ]
+}

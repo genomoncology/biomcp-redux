@@ -1,0 +1,22 @@
+{
+  "method": "POST",
+  "source": "pubmed",
+  "url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi",
+  "post": {
+    "request_content_type": "application/x-www-form-urlencoded",
+    "request_body_sha256": "3b8038e4abb0c375b8e37671016c1aed70a9a4fdc03fc11700bddfbd51802009"
+  },
+  "exchanges": [
+    {
+      "fetched": 1798825474,
+      "status": 200,
+      "content_type": "application/json; charset=UTF-8",
+      "delay_ms": 179,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"header":{"type":"esummary","version":"0.3"},"result":{"uids":["43244413"],"43244413":{"uid":"43244413","pubdate":"2026 Dec 28","epubdate":"2026 Dec 28","source":"Eur J Breast Health","authors":[{"name":"Saraswathiamma D","authtype":"Author","clusterid":""},{"name":"Albawardi A","authtype":"Author","clusterid":""}],"lastauthor":"Albawardi A","title":"Genetic Susceptibility in Breast Cancer Management: From Risk Stratification, Prevention to Clinical Translation.","sorttitle":"genetic susceptibility in breast cancer management from risk stratification prevention to clinical translation","volume":"23","issue":"1","pages":"17-25","lang":["eng"],"nlmuniqueid":"101709357","issn":"2587-0831","essn":"2587-0831","pubtype":["Journal Article"],"recordstatus":"PubMed","pubstatus":"3","articleids":[{"idtype":"pubmed","idtypen":1,"value":"43244413"},{"idtype":"pmc","idtypen":8,"value":"PMC13915988"},{"idtype":"pmcid","idtypen":5,"value":"pmc-id: PMC13915988;"},{"idtype":"doi","idtypen":3,"value":"10.4274/ejbh.galenos.2026.2026-9-5"}],"history":[{"pubstatus":"received","date":"2026/09/15 00:00"},{"pubstatus":"accepted","date":"2026/11/27 00:00"},{"pubstatus":"medline","date":"2026/12/28 05:33"},{"pubstatus":"pubmed","date":"2026/12/28 05:32"},{"pubstatus":"entrez","date":"2026/12/28 02:39"},{"pubstatus":"pmc-release","date":"2026/12/28 00:00"}],"references":[],"attributes":["Has Abstract"],"pmcrefcount":50,"fulljournalname":"European journal of breast health","elocationid":"doi: 10.4274/ejbh.galenos.2026.2026-9-5","doctype":"citation","srccontriblist":[],"booktitle":"","medium":"","edition":"","publisherlocation":"","publishername":"","srcdate":"","reportnumber":"","availablefromurl":"","locationlabel":"","doccontriblist":[],"docdate":"","bookname":"","chapter":"","sortpubdate":"2026/12/28 00:00","sortfirstauthor":"Saraswathiamma D","vernaculartitle":""}}}
+      }
+    }
+  ]
+}
