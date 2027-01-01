@@ -1,0 +1,71 @@
+{
+  "method": "GET",
+  "source": "ctgov",
+  "url": "https://clinicaltrials.gov/api/v2/studies?countTotal=true&fields=NCTId%2CBriefTitle%2COverallStatus%2CPhase%2CCondition%2CInterventionName%2CLastUpdatePostDate%2CHasResults%2CLeadSponsorName%2CStartDate%2CStartDateType%2CPrimaryCompletionDate%2CPrimaryCompletionDateType%2CWhyStopped%2CAcronym%2COfficialTitle&filter.advanced=AREA%5BNCTId%5DNCT02272998&pageSize=1&query.term=%28%28%28K650E%29%20OR%20%22K650%22%20OR%20%22K650E%22%20OR%20%22K650X%22%20OR%20%22Lys650Glu%22%20OR%20%22p.K650E%22%20OR%20%22p.Lys650Glu%22%20OR%20AREA%5BEligibilityCriteria%5D%28%22K650%22%20OR%20%22K650E%22%20OR%20%22K650X%22%20OR%20%22Lys650Glu%22%20OR%20%22p.K650E%22%20OR%20%22p.Lys650Glu%22%29%29%20OR%20%28%28FGFR3-K650E%29%20OR%20%22FGFR3-K650E%22%20OR%20AREA%5BEligibilityCriteria%5D%28%22FGFR3-K650E%22%29%29%29%20AND%20FGFR3",
+  "exchanges": [
+    {
+      "fetched": 1798760674,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 167,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {
+          "totalCount": 1,
+          "studies": [
+            {
+              "protocolSection": {
+                "identificationModule": {
+                  "nctId": "NCT02272998",
+                  "briefTitle": "Ponatinib for Patients Whose Advanced Solid Tumor Cancer Has Activating Mutations Involving the Following Genes: FGFR1, FGFR2, FGFR3, FGFR4, RET, KIT.",
+                  "officialTitle": "Phase II Study of Ponatinib for Advanced Cancers With Genomic Alterations in Fibroblastic Growth Factor Receptor (FGFR) and Other Genomic Targets (KIT, PDGFRá, RET FLT3, ABL1)"
+                },
+                "statusModule": {
+                  "overallStatus": "COMPLETED",
+                  "startDateStruct": {
+                    "date": "2015-02-24",
+                    "type": "ACTUAL"
+                  },
+                  "primaryCompletionDateStruct": {
+                    "date": "2022-11-17",
+                    "type": "ACTUAL"
+                  },
+                  "lastUpdatePostDateStruct": {
+                    "date": "2025-03-24"
+                  }
+                },
+                "sponsorCollaboratorsModule": {
+                  "leadSponsor": {
+                    "name": "Sameek Roychowdhury"
+                  }
+                },
+                "conditionsModule": {
+                  "conditions": [
+                    "Malignant Neoplasm"
+                  ]
+                },
+                "designModule": {
+                  "phases": [
+                    "PHASE2"
+                  ]
+                },
+                "armsInterventionsModule": {
+                  "interventions": [
+                    {
+                      "name": "ponatinib hydrochloride"
+                    },
+                    {
+                      "name": "laboratory biomarker analysis"
+                    }
+                  ]
+                }
+              },
+              "hasResults": true
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

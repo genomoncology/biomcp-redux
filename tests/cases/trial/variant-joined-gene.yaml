@@ -1,0 +1,68 @@
+feature: trial-search
+story: A repeated HGNC symbol or alias searches both the change and the typed phrase, while a fusion keeps both names.
+live_check: public
+verified: ClinicalTrials.gov totals for the union of the bare change and the original phrase, recorded in both registry query formats without unused page cursors. HGNC lists HER2 under ERBB2. K650E alone missed NCT02272998.
+replay: trial/variant-joined-gene
+steps:
+  - run: [search, trial, --gene, BRAF, --variant, BRAF-V600E, --count-only]
+    expect:
+      /status: complete
+      /sources/1/notices/1/input: BRAF-V600E
+      /page/total: 511
+      /sources/1/notices/1/codon: [V600, V600X]
+  - run: [search, trial, --gene, BRAF, --variant, 'braf v600e', --count-only]
+    expect:
+      /status: complete
+      /page/total: 511
+      /sources/1/notices/1/codon: [V600, V600X]
+  - run: [search, trial, --gene, BRAF, --variant, BRAF/V600E, --count-only]
+    expect:
+      /status: complete
+      /page/total: 511
+      /sources/1/notices/1/codon: [V600, V600X]
+  - run: [search, trial, --gene, KRAS, --variant, KRAS-G12C, --count-only]
+    expect:
+      /status: complete
+      /sources/1/notices/1/codon: [G12, G12X]
+      /page/total: 268
+  - run: [search, trial, --gene, KRAS, --variant, 'kras g12c', --count-only]
+    expect:
+      /status: complete
+      /sources/1/notices/1/codon: [G12, G12X]
+      /page/total: 268
+  - run: [search, trial, --gene, EGFR, --variant, 'EGFR:L858R', --count-only]
+    expect:
+      /status: complete
+      /sources/1/notices/1/codon: [L858, L858X]
+      /page/total: 634
+  - run: [search, trial, --gene, ERBB2, --variant, HER2-V777L, --count-only]
+    expect:
+      /status: complete
+      /sources/1/notices/1/input: HER2-V777L
+      /sources/1/notices/1/codon: [V777, V777X]
+      /page/total: 7
+  - run: [search, trial, --gene, EML4, --variant, EML4-ALK, --count-only]
+    expect:
+      /status: complete
+      /sources/1/notices/1/spellings: [EML4-ALK]
+      /page/total: 24
+      /sources/1/notices/1: {omits: [codon]}
+  - run: [search, trial, --gene, CFTR, --variant, 'CFTR:F508del', --count-only]
+    expect:
+      /status: complete
+      /page/total: 95
+      /sources/1/notices/1/spellings: [F508del, 'CFTR:F508del']
+  - run: [search, trial, --gene, EGFR, --variant, 'EGFR D770_N771insNPG', --count-only]
+    expect:
+      /status: complete
+      /page/total: 3
+      /sources/1/notices/1/spellings: [D770_N771insNPG, 'EGFR D770_N771insNPG']
+  - run: [search, trial, --gene, FGFR3, --variant, FGFR3-K650E, --count-only]
+    expect:
+      /status: complete
+      /page/total: 3
+      /sources/1/notices/1/spellings: {includes: FGFR3-K650E}
+  - run: [search, trial, --gene, FGFR3, --variant, FGFR3-K650E, --id, NCT02272998, --count-only]
+    expect:
+      /status: complete
+      /page/total: 1

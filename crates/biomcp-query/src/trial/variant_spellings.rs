@@ -1,7 +1,8 @@
 //! Search a typed variant's other spellings, and its general text with its eligibility criteria.
 use biodata::Text;
 use biomcp_types::{
-    ResolvedSearch, SourceNotice, SourceOutcome, TrialSearch, VariantSpellings, variant_terms,
+    ResolvedSearch, SourceNotice, SourceOutcome, TrialSearch, VariantSearch, VariantSpellings,
+    variant_terms,
 };
 
 /// The registry request, and one notice per widened term.
@@ -10,8 +11,79 @@ pub(super) struct Widened {
     pub notices: Vec<SourceNotice>,
 }
 
+/// A repeated gene can be an alias of several genes, so check its HGNC ID.
+pub(super) fn repeated<'a>(
+    cx: &crate::Ctx<'a>,
+    query: &TrialSearch,
+    gene: &biodata::Gene,
+    out: &mut crate::Outcome,
+    deadline: &mut biomcp_fetch::Deadline<'a>,
+) -> Option<String> {
+    if query.exact_term() || query.next_page().is_some() {
+        return None;
+    }
+    // Match the complete HGNC name first. Both it and the change can contain separators.
+    let term = query.variant()?.as_str().trim();
+    let (prefix, change) = std::iter::once(gene.symbol.as_str())
+        .chain(gene.aliases.iter().map(|v| v.as_str()))
+        .chain(gene.previous_symbols.iter().map(|v| v.as_str()))
+        .filter_map(|name| {
+            let (prefix, rest) = term.split_at_checked(name.len())?;
+            let change = rest.strip_prefix([' ', '-', ':', '/'])?.trim_start();
+            prefix
+                .eq_ignore_ascii_case(name)
+                .then_some((prefix, change))
+        })
+        .max_by_key(|(name, _)| name.len())?;
+    let phrase = format!("{} {}", gene.symbol, residue_case(change));
+    let protein = VariantSearch::shorthand_fields(&phrase);
+    if protein.is_none() && !VariantSpellings::is_change(gene.symbol.as_str(), change) {
+        return None;
+    }
+    // Restore residue case only to recover the usual alternative spellings.
+    let change = protein
+        .map(|(_, value)| value)
+        .filter(|value| VariantSpellings::of(value, true).is_some())
+        .unwrap_or(change);
+    if gene.symbol.as_str().eq_ignore_ascii_case(prefix) {
+        return Some(change.to_owned());
+    }
+    let leg = cx.fetch.leg(&biomcp_adapters::hgnc::SPEC, *deadline);
+    let started = leg.remaining();
+    let names = crate::gene::named_genes(&leg, prefix);
+    *deadline = deadline.after_stage(started.saturating_sub(leg.remaining()));
+    match names {
+        Ok(names) => matches!(names.value.as_slice(), [(only, _)] if only.hgnc_id == gene.hgnc_id)
+            .then(|| change.to_owned()),
+        Err(error) => {
+            let read = crate::status::source(biomcp_types::Source::Hgnc, leg.finish(), Some(error));
+            if let Some(row) = out.sources.iter_mut().find(|s| s.source == read.source) {
+                crate::status::retain_source_state(row, &read);
+            }
+            None
+        }
+    }
+}
+
+/// HGVS writes the first letter of each residue in capitals, with an optional lowercase p.
+fn residue_case(change: &str) -> String {
+    let mut text = change.to_ascii_lowercase();
+    let start = if text.starts_with("p.") { 2 } else { 0 };
+    let mut initial = true;
+    for (i, c) in change.char_indices().skip(start) {
+        if initial && let Some(letter) = text.get_mut(i..=i) {
+            letter.make_ascii_uppercase();
+        }
+        initial = !c.is_ascii_alphabetic();
+    }
+    text
+}
+
 /// A page token already belongs to one registry query, so continuing never widens again.
-pub(super) fn widen(query: &ResolvedSearch<TrialSearch>, gene: Option<&str>) -> Widened {
+pub(super) fn widen(
+    query: &ResolvedSearch<TrialSearch>,
+    gene: Option<&super::TrialGene>,
+) -> Widened {
     let mut notices = Vec::new();
     if query.exact_term() || query.next_page().is_some() {
         return Widened {
@@ -19,24 +91,31 @@ pub(super) fn widen(query: &ResolvedSearch<TrialSearch>, gene: Option<&str>) -> 
             notices,
         };
     }
+    let change = gene.and_then(|gene| gene.change.as_deref());
     let variant = query.variant().map(|typed| {
         let term = typed.as_str().trim();
-        let (term, spellings, advice) = if let Some((symbol, change)) =
-            biomcp_types::VariantSearch::shorthand_fields(term)
+        let bare = change.unwrap_or(term);
+        let (mut spellings, advice) = if gene.is_none()
+            && let Some((symbol, change)) = VariantSearch::shorthand_fields(term)
             && let Some(forms) = VariantSpellings::of(change, true)
             && !forms.codon.is_empty()
         {
-            // Without a separate gene, keep the original registry expression. The
-            // alternative spellings are advice, not terms sent in this search.
-            match gene {
-                None => (term, None, Some(phrase_notice(typed, symbol, &forms))),
-                Some(filter) if filter.eq_ignore_ascii_case(symbol) => (change, Some(forms), None),
-                Some(_) => (term, None, None),
-            }
+            (None, Some(phrase_notice(typed, symbol, &forms)))
         } else {
-            (term, VariantSpellings::of(term, gene.is_some()), None)
+            (VariantSpellings::of(bare, gene.is_some()), None)
         };
-        match Text::new(&variant_terms(term, spellings.as_ref())) {
+        let mut expression = variant_terms(bare, spellings.as_ref());
+        if change.is_some() {
+            let original = variant_terms(term, None);
+            expression = format!("({expression} OR {original})");
+            let forms = spellings.get_or_insert_with(|| VariantSpellings {
+                spellings: vec![bare.to_owned()],
+                codon: Vec::new(),
+                codon_without_gene: Vec::new(),
+            });
+            forms.spellings.push(term.to_owned());
+        }
+        match Text::new(&expression) {
             Ok(terms) => {
                 notices.push(advice.unwrap_or_else(|| notice(typed, spellings.as_ref(), true)));
                 terms

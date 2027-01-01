@@ -1,0 +1,56 @@
+{
+  "method": "GET",
+  "source": "ctgov",
+  "url": "https://clinicaltrials.gov/api/v2/studies?countTotal=true&fields=NCTId%2CBriefTitle%2COverallStatus%2CPhase%2CCondition%2CInterventionName%2CLastUpdatePostDate%2CHasResults%2CLeadSponsorName%2CStartDate%2CStartDateType%2CPrimaryCompletionDate%2CPrimaryCompletionDateType%2CWhyStopped%2CAcronym%2COfficialTitle&pageSize=1&query.term=%28%28EML4-ALK%29%20OR%20%22EML4-ALK%22%20OR%20AREA%5BEligibilityCriteria%5D%28%22EML4-ALK%22%29%29%20AND%20EML4",
+  "exchanges": [
+    {
+      "fetched": 1798753324,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 207,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {
+          "totalCount": 24,
+          "studies": [
+            {
+              "protocolSection": {
+                "identificationModule": {
+                  "nctId": "NCT01100840",
+                  "briefTitle": "A Retrospective Study of Biomarkers in Non-Small Cell Lung Cancer",
+                  "officialTitle": "A Retrospective Study of Biomarkers in Non-small Cell Lung Cancer"
+                },
+                "statusModule": {
+                  "overallStatus": "UNKNOWN",
+                  "startDateStruct": {
+                    "date": "2009-04"
+                  },
+                  "primaryCompletionDateStruct": {
+                    "date": "2014-04",
+                    "type": "ESTIMATED"
+                  },
+                  "lastUpdatePostDateStruct": {
+                    "date": "2013-12-11"
+                  }
+                },
+                "sponsorCollaboratorsModule": {
+                  "leadSponsor": {
+                    "name": "National University Hospital, Singapore"
+                  }
+                },
+                "conditionsModule": {
+                  "conditions": [
+                    "Non Small Cell Lung Cancer"
+                  ]
+                },
+                "designModule": {}
+              },
+              "hasResults": false
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
