@@ -134,6 +134,12 @@ class Joins:
         dry = self.dry(unii)
         return {code for u in {unii, dry} | self.wet.get(dry, set()) for code in self.s.substances[u]["codes"]["INN"]}
 
+    def own_inn(self, unii):
+        """A form with an INN that the drug behind it, another structure, doesn't have: azilsartan medoxomil."""
+        mine, own = self.inn(unii), self.parts(unii, False)
+        return bool(mine) and any(not mine & self.inn(behind) and self.parts(behind, False) not in (own, frozenset())
+                                  for behind, _ in self.candidates(unii))
+
     def refusal(self, unii, parent, by):
         """The publisher's fact that speaks against the join, or None."""
         form, drug = self.s.substances[unii], self.s.substances[parent]
@@ -157,7 +163,8 @@ class Joins:
                 return "FDA active part"
         # FDA may not number RxNorm's ingredient; then a shared number or its name tells: valproate, sofpironium.
         its = rx_its | {p for p in rx_ingredients if norm(self.s.rx_name.get(p, "")) in map(norm, drug["all_names"])}
-        if rx_ingredients and self.dry(parent) not in rx_parents and (rx_parents or not rx_ingredients & its):
+        split = rx_parents and not self.own_inn(parent) or not rx_ingredients & its
+        if rx_ingredients and self.dry(parent) not in rx_parents and split:
             return "RxNorm parent"  # edetate calcium isn't edetic acid
         mine, its = set(form["codes"]["INN"]), self.inn(parent)
         if mine and its and not mine & its:
@@ -177,7 +184,9 @@ class Joins:
             return (dry, "FDA hydrate") if dry != unii and self.rxcuis(dry) & self.rxcuis(unii) else None
         self.apart.pop(unii, None)
         blocked = False
-        for parent, by in self.candidates(unii):
+        # A salt of a form with an INN of its own follows that form.
+        for parent, by in sorted(
+                self.candidates(unii), key=lambda link: link[1] == "FDA active part" or not self.own_inn(link[0])):
             why = self.refusal(unii, parent, by)
             if not why and blocked and not self.parts(parent, False) & self.parts(unii, False):
                 why = "structure: not a part"
