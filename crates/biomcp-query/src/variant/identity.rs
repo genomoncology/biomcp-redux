@@ -14,6 +14,10 @@ pub(super) struct Identity {
     pub rows: Vec<VariantHeader>,
     /// MyVariant records whose proposed ClinVar number was disproved.
     pub rejected: Vec<biodata::Text>,
+    /// A protein lookup can resolve internally to a genomic coordinate.
+    pub by_name: bool,
+    /// Separate calls for the other side of a ClinVar allele pair.
+    pub references: Vec<crate::next::Step>,
     pub sources: Vec<SourceOutcome>,
     pub problems: Vec<Problem>,
     pub local: Option<RequestError>,

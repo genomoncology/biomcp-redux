@@ -1,0 +1,35 @@
+feature: variant-identity
+live_check: public
+story: ClinVar's changed base can be the reference on the requested build. Show its record only on the matching pair of bases, ahead of any unchecked number.
+verified: Recorded from MyVariant and ClinVar on 2026-12-31 and 2027-01-01. ClinVar gives GRCh37 T>C for 226710 and 226007, both C/C on GRCh38. ClinVar archives were projected to allele locations, SPDI, HGVS and aggregate classifications. Summaries omit allele frequencies. The archives give T/T, C/C, G/G and A/A on GRCh37 and C/T, T/C, A/G and G/A on GRCh38. Record 598267 gives no position.
+replay: variant/rs-build-reference
+steps:
+  - run: [get, variant, rs6025, clinvar, --build, GRCh37]
+    expect:
+      /result/candidates/0/record/id: chr1:g.169519049T>C
+      /result/candidates/0/sections/clinvar/data/assertions/0/record: VCV000000642
+      /result/candidates/1/sections/clinvar/reason: no-join-id
+      /result/candidates/2/sections/clinvar/reason: no-join-id
+      /sources/2/notices/0/message: "ClinVar record 642 describes T, the GRCh37 reference base in chr1:g.169519049T>C."
+      /next/0/args: [variant, assertions, "clinvar:226007", --source, clinvar]
+  - run: [get, variant, rs776746, clinvar, --build, GRCh37]
+    expect:
+      /result/candidates/2/sections/clinvar/data/assertions/0/record: VCV000005066
+  - run: [get, variant, rs1801265, clinvar, --build, GRCh37]
+    expect:
+      /result/candidates/2/sections/clinvar/data/assertions/0/record: VCV000000435
+  - run: [get, variant, rs16947, clinvar, --build, GRCh37]
+    expect:
+      /result/candidates/2/sections/clinvar/data/assertions/0/record: VCV000242771
+  - run: [get, variant, rs16947, clinvar, --build, GRCh38]
+    expect:
+      /result/candidates/2/identity/ids: [rs16947, CA039022, "clinvar:242771"]
+      /result/candidates/2/sections/clinvar/data/assertions/0/record: VCV000242771
+  - run: [get, variant, "chr19:g.11221454T>C", clinvar, --build, GRCh37]
+    expect:
+      /result/candidates/0/sections/clinvar/data/assertions/0/record: VCV000226710
+  - run: [get, variant, "chr1:g.169519049T>C", clinvar, --build, GRCh37]
+    expect:
+      /result/candidates/0/sections/clinvar/data/assertions/0/record: VCV000226007
+      /sources/2/notices/0/message: "ClinVar record 642 describes T, which GRCh37 itself carries. The requested change chr1:g.169519049T>C is to the other base."
+      /next/0/args: [variant, assertions, "clinvar:642", --source, clinvar]

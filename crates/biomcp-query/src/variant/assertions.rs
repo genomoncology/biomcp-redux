@@ -12,7 +12,8 @@ use std::collections::BTreeSet;
 pub(crate) fn get(cx: &Ctx<'_>, query: &VariantAssertionsGet) -> Outcome {
     let command = cx.fetch.command_deadline(cx.budget);
     let deadline = command.deadline();
-    let result = resolved(cx, query, deadline);
+    let mut references = Vec::new();
+    let result = resolved(cx, query, deadline, &mut references);
     command.finish(deadline.remaining());
     let (section, sources, mut problems, local, dropped) = match result {
         Ok(value) => value,
@@ -47,6 +48,7 @@ pub(crate) fn get(cx: &Ctx<'_>, query: &VariantAssertionsGet) -> Outcome {
             )
         })
         .into_iter()
+        .chain(references)
         .chain(conversion)
         .collect();
     crate::status::finish(
@@ -200,6 +202,7 @@ fn resolved(
     cx: &Ctx<'_>,
     query: &VariantAssertionsGet,
     deadline: Deadline<'_>,
+    references: &mut Vec<crate::next::Step>,
 ) -> Result<super::sections::Result<VariantAssertions>, AmbiguousClinvar> {
     let native = query
         .input()
@@ -223,6 +226,7 @@ fn resolved(
         && matches!(select(query.source(), &found.rows), Selection::Found(_));
     if !selected && !independent {
         let failure = super::stated::join(cx, &identity, Some(query), deadline, &mut found);
+        references.append(&mut found.references);
         if query.source() == AssertionSource::Clinvar
             && let Some(section) = checked_section(query, &mut found, failure)
         {

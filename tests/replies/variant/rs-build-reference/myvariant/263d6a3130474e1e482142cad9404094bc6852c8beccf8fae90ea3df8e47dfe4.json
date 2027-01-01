@@ -1,0 +1,18 @@
+{
+  "method": "GET",
+  "source": "myvariant",
+  "url": "https://myvariant.info/v1/variant/chr19%3Ag.11221454T%3EC?fields=_id%2Cdbsnp.rsid%2Cdbsnp.gene.symbol%2Cclinvar.variant_id%2Csnpeff.ann%2Cchrom%2Chg19%2Chg38%2Cclingen.caid&assembly=hg19",
+  "exchanges": [
+    {
+      "fetched": 1798764309,
+      "status": 200,
+      "content_type": "application/json; charset=UTF-8",
+      "delay_ms": 315,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"_id":"chr19:g.11221454T>C","_version":1,"chrom":"19","dbsnp":{"_license":"http://bit.ly/2AqoLOc","gene":{"symbol":"LDLR"},"rsid":"rs2738442"},"hg19":{"end":11221454,"start":11221454},"snpeff":{"_license":"http://bit.ly/2suyRKt","ann":[{"effect":"splice_region_variant&intron_variant","feature_id":"NM_000527.4","feature_type":"transcript","gene_id":"LDLR","genename":"LDLR","hgvs_c":"c.1060+7T>C","putative_impact":"LOW","rank":"7","total":"17","transcript_biotype":"protein_coding"},{"effect":"splice_region_variant&intron_variant","feature_id":"NM_001195798.1","feature_type":"transcript","gene_id":"LDLR","genename":"LDLR","hgvs_c":"c.1060+7T>C","putative_impact":"LOW","rank":"7","total":"17","transcript_biotype":"protein_coding"},{"effect":"splice_region_variant&intron_variant","feature_id":"NM_001195799.1","feature_type":"transcript","gene_id":"LDLR","genename":"LDLR","hgvs_c":"c.937+7T>C","putative_impact":"LOW","rank":"6","total":"16","transcript_biotype":"protein_coding"},{"effect":"splice_region_variant&intron_variant","feature_id":"NM_001195800.1","feature_type":"transcript","gene_id":"LDLR","genename":"LDLR","hgvs_c":"c.556+7T>C","putative_impact":"LOW","rank":"5","total":"15","transcript_biotype":"protein_coding"},{"effect":"splice_region_variant&intron_variant","feature_id":"NM_001195803.1","feature_type":"transcript","gene_id":"LDLR","genename":"LDLR","hgvs_c":"c.679+7T>C","putative_impact":"LOW","rank":"6","total":"15","transcript_biotype":"protein_coding"},{"effect":"sequence_feature","feature_id":"NM_000527.4","feature_type":"domain:EGF-like_2","gene_id":"LDLR","genename":"LDLR","hgvs_c":"c.1060+7T>C","putative_impact":"LOW","rank":"7","total":"17","transcript_biotype":"protein_coding"},{"effect":"sequence_feature","feature_id":"NM_001195798.1","feature_type":"domain:EGF-like_2","gene_id":"LDLR","genename":"LDLR","hgvs_c":"c.1060+7T>C","putative_impact":"LOW","rank":"7","total":"17","transcript_biotype":"protein_coding"},{"effect":"sequence_feature","feature_id":"NM_001195799.1","feature_type":"domain:EGF-like_2","gene_id":"LDLR","genename":"LDLR","hgvs_c":"c.937+7T>C","putative_impact":"LOW","rank":"6","total":"16","transcript_biotype":"protein_coding"},{"effect":"sequence_feature","feature_id":"NM_001195800.1","feature_type":"domain:EGF-like_2","gene_id":"LDLR","genename":"LDLR","hgvs_c":"c.556+7T>C","putative_impact":"LOW","rank":"5","total":"15","transcript_biotype":"protein_coding"},{"effect":"sequence_feature","feature_id":"NM_001195803.1","feature_type":"domain:EGF-like_2","gene_id":"LDLR","genename":"LDLR","hgvs_c":"c.679+7T>C","putative_impact":"LOW","rank":"6","total":"15","transcript_biotype":"protein_coding"},{"distance_to_feature":"2696","effect":"upstream_gene_variant","feature_id":"NR_106946.1","feature_type":"transcript","gene_id":"MIR6886","genename":"MIR6886","hgvs_c":"n.-2696T>C","putative_impact":"MODIFIER","transcript_biotype":"pseudogene"}]}}
+      }
+    }
+  ]
+}

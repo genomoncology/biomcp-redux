@@ -105,8 +105,9 @@ pub(super) const ARCHIVE: &str = "efetch.fcgi?db=clinvar&id=13961&rettype=vcv";
 
 pub(super) fn body(request: &str) -> Result<String, String> {
     if request.contains(ARCHIVE) {
+        // The identity check needs the allele locations as well as the classifications.
         let record: Value = serde_json::from_str(&super::launch::fixture_text(
-            "replies/variant/assertions/domains/clinvar/6a9b3417762c8df2c211a1274e35df0d0b977ecdeb574ebf4d16d85fd90a2def.json",
+            "replies/variant/search/shorthand/clinvar/6a9b3417762c8df2c211a1274e35df0d0b977ecdeb574ebf4d16d85fd90a2def.json",
         )?).map_err(|e| e.to_string())?;
         let xml = record
             .pointer("/exchanges/0/body/value")

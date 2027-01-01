@@ -44,7 +44,7 @@ pub(crate) fn lookup(cx: &Ctx<'_>, query: &VariantGet) -> Outcome {
         }
         (None, Some((gene, name))) => names::by_gene(cx, query, gene, name.as_str(), &mut deadline),
         (None, None) => {
-            let out = get(cx, query, &mut deadline);
+            let out = get(cx, query, &mut deadline, false);
             names::after_merge(cx, query, out, &mut deadline)
         }
     };
@@ -52,7 +52,12 @@ pub(crate) fn lookup(cx: &Ctx<'_>, query: &VariantGet) -> Outcome {
     out
 }
 
-fn get<'a>(cx: &Ctx<'a>, query: &VariantGet, deadline: &mut biomcp_fetch::Deadline<'a>) -> Outcome {
+fn get<'a>(
+    cx: &Ctx<'a>,
+    query: &VariantGet,
+    deadline: &mut biomcp_fetch::Deadline<'a>,
+    by_name: bool,
+) -> Outcome {
     if query.input().clinvar_archive_lookup() {
         return clinvar::get(cx, query, deadline);
     }
@@ -60,6 +65,7 @@ fn get<'a>(cx: &Ctx<'a>, query: &VariantGet, deadline: &mut biomcp_fetch::Deadli
         return direct::get(cx, query, source, *deadline);
     }
     let mut found = identity::for_get(cx, query, *deadline);
+    found.by_name = by_name;
     if found.rows.is_empty() && !query.sections().is_empty() {
         stated::join(cx, query, None, *deadline, &mut found);
     }
@@ -114,7 +120,8 @@ fn finish_get<'a>(
     sources.extend(section_sources);
     problems.extend(section_problems);
     let local = found.local.or(section_error);
-    let next = steps(
+    let mut next = found.references;
+    next.extend(steps(
         cx,
         query,
         resolution,
@@ -122,7 +129,7 @@ fn finish_get<'a>(
         (found.myvariant_build, &found.rejected),
         &mut sources,
         &mut problems,
-    );
+    ));
     crate::status::finish(
         [overall(resolution, found.dropped || incomplete, &sources)],
         crate::status::Parts {

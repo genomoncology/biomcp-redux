@@ -1,5 +1,5 @@
 //! Check MyVariant's ClinVar numbers against the archive itself. A missing or wrong
-//! number opens one search for the rs number, shared by the candidates on this page.
+//! number or an unchecked substitution opens one search shared by the page's candidates.
 use super::identity::Identity;
 use crate::{Ctx, status};
 use biodata::{ClinVarVariationId, VariantId};
@@ -43,7 +43,23 @@ impl Lookup<'_> {
         row: &mut VariantHeader,
         id: ClinVarVariationId,
         archive: clinvar::Assertions,
+        candidate: Option<VariantHeader>,
     ) {
+        if let Some(candidate) = candidate {
+            let mut ids = std::mem::take(&mut row.identity.ids).into_vec();
+            ids.push(VariantId::ClinVarVariation(id));
+            if (self.assertions.is_some() || !self.query.sections().is_empty())
+                && !ids.iter().any(|id| matches!(id, VariantId::Ca(_)))
+            {
+                let offered = candidate.identity.ids.into_vec();
+                ids.extend(
+                    offered
+                        .into_iter()
+                        .filter(|id| matches!(id, VariantId::Ca(_))),
+                );
+            }
+            row.identity.ids = ids.into();
+        }
         if !self.display() {
             return;
         }
@@ -164,14 +180,20 @@ fn check(
     found: &mut Identity,
 ) -> Result<(), Reason> {
     let (rs, known) = identifiers(lookup.query, &found.rows);
+    let mut pending = Pending::default();
     for &id in &known {
         let read = archive(cx, deadline.after_stage(found.elapsed), id);
         found.elapsed += read.elapsed;
-        associate(lookup, found, id, read, None)?;
+        associate(lookup, found, id, read, None, &mut pending)?;
         refreshed(found)?;
     }
     let Some(rs) = rs else { return Ok(()) };
-    if !found.rows.is_empty() && found.rows.iter().all(|row| number(row).is_some()) {
+    // Confirmed rs candidates need no further search. A typed change can
+    // still need a separate call for the reference allele.
+    if !found.rows.is_empty()
+        && pending.resolved(found)
+        && (pending.paired.is_empty() || lookup.query.input().namespace() == VariantNamespace::Rs)
+    {
         return Ok(());
     }
     let read = find(cx, deadline.after_stage(found.elapsed), &rs, &known);
@@ -187,15 +209,59 @@ fn check(
         let Some(id) = number(&candidate) else {
             continue;
         };
-        if known.contains(&id) || found.rows.iter().all(|row| number(row).is_some()) {
+        if known.contains(&id) || (pending.paired.is_empty() && pending.resolved(found)) {
             continue;
         }
         let read = archive(cx, deadline.after_stage(found.elapsed), id);
         found.elapsed += read.elapsed;
-        associate(lookup, found, id, read, Some(candidate))?;
+        associate(lookup, found, id, read, Some(candidate), &mut pending)?;
         refreshed(found)?;
     }
     Ok(())
+}
+
+/// A record for one side of a reversed pair does not rule out a record for the other.
+#[derive(Default)]
+struct Pending {
+    unchecked: Vec<biodata::Text>,
+    paired: Vec<biodata::Text>,
+}
+
+impl Pending {
+    fn unverified(&mut self, key: &biodata::Text) {
+        if matches!(
+            super::scope::nucleotide_edit(key.as_str()),
+            Some((biodata::hgvs::NaEdit::Substitution { .. }, _))
+        ) {
+            self.unchecked.push(key.clone());
+        }
+    }
+
+    fn resolved(&self, found: &Identity) -> bool {
+        self.unchecked.is_empty() && found.rows.iter().all(|row| number(row).is_some())
+    }
+}
+
+fn record_call(
+    id: ClinVarVariationId,
+    problems: &mut Vec<biomcp_types::Problem>,
+) -> Option<crate::next::Step> {
+    let input = crate::next::checked(
+        biomcp_types::VariantInput::from_identity(VariantId::ClinVarVariation(id)),
+        Source::ClinVar,
+        problems,
+    )?;
+    let query = crate::next::checked(
+        VariantAssertionsGet::new(input, AssertionSource::Clinvar),
+        Source::ClinVar,
+        problems,
+    )?;
+    Some(crate::next::Step::run(
+        biomcp_types::StepKind::Pivot,
+        &[Source::ClinVar],
+        biomcp_types::Request::VariantAssertions(query),
+        false,
+    ))
 }
 
 /// An expired copy can still answer, but the refresh failed. Stop here too.
@@ -208,30 +274,90 @@ fn refreshed(found: &Identity) -> Result<(), Reason> {
     Ok(())
 }
 
-/// Only a proven mismatch removes a supplied number. Only a proven match adds one.
+fn guidance(
+    comparison: Comparison,
+    typed: bool,
+    eligible: bool,
+    build: biodata::Build,
+    id: ClinVarVariationId,
+    key: &biodata::Text,
+) -> Option<String> {
+    match comparison {
+        Comparison::Reference(base) if typed => Some(format!(
+            "ClinVar record {} describes {base}, which {build} itself carries. The requested change {key} is to the other base.",
+            id.get()
+        )),
+        Comparison::Reference(base) => Some(format!(
+            "ClinVar record {} describes {base}, the {build} reference base in {key}.",
+            id.get()
+        )),
+        Comparison::Paired if !eligible => Some(format!(
+            "ClinVar record {} describes the change {key} on {build}.",
+            id.get()
+        )),
+        _ => None,
+    }
+}
+
+/// Keep an unchecked number until an archive confirms the substitution.
 fn associate(
     lookup: &Lookup<'_>,
     found: &mut Identity,
     id: ClinVarVariationId,
     read: Archive,
     candidate: Option<VariantHeader>,
+    pending: &mut Pending,
 ) -> Result<(), Reason> {
     let supplied = candidate.is_none();
     let mut matched = None;
     let mapped = read.keep(found)?;
-    let mut unchecked = false;
-    let original = supplied.then_some(id);
-    for row in found.rows.iter_mut().filter(|row| number(row) == original) {
-        match mapped.value.compare(row, lookup.query.myvariant_build()) {
+    let mut unverified = false;
+    let build = lookup.query.myvariant_build();
+    let typed = !found.by_name && lookup.query.input().namespace() == VariantNamespace::Chromosome;
+    for row in &mut found.rows {
+        let eligible = if supplied {
+            number(row) == Some(id)
+        } else {
+            number(row).is_none() || pending.unchecked.contains(&row.record.entry.id)
+        };
+        let key = &row.record.entry.id;
+        if !eligible && (supplied || !pending.paired.contains(key)) {
+            continue;
+        }
+        let mut comparison = mapped.value.compare(row, build);
+        if let Some(message) = guidance(comparison, typed, eligible, build, id, key) {
+            if let Some(source) = found.sources.last_mut() {
+                source.guide(message);
+            }
+            if typed || !eligible {
+                found
+                    .references
+                    .extend(record_call(id, &mut found.problems));
+                pending.paired.retain(|paired| paired != key);
+                comparison = Comparison::Other;
+            }
+        }
+        if !eligible {
+            continue;
+        }
+        match comparison {
             Comparison::Other if supplied => {
                 found.rejected.push(row.record.entry.id.clone());
                 remove_number(row);
             }
             Comparison::Unknown if supplied => {
-                unchecked = true;
+                unverified = true;
+                pending.unverified(key);
                 matched = Some(row);
             }
-            Comparison::Same => {
+            comparison @ (Comparison::Same | Comparison::Paired | Comparison::Reference(_)) => {
+                if comparison != Comparison::Same {
+                    pending.paired.push(key.clone());
+                }
+                if !supplied && number(row).is_some() {
+                    pending.unchecked.retain(|key| key != &row.record.entry.id);
+                    remove_number(row);
+                }
                 matched = Some(row);
                 if !supplied {
                     break;
@@ -240,7 +366,7 @@ fn associate(
             Comparison::Unknown | Comparison::Other => {}
         }
     }
-    if unchecked && let Some(source) = found.sources.last_mut() {
+    if unverified && let Some(source) = found.sources.last_mut() {
         source.guide(format!(
             "BioMCP could not check the MyVariant number clinvar:{} against ClinVar's description of the change.",
             id.get()
@@ -249,22 +375,7 @@ fn associate(
     found.dropped |= mapped.refusals == Refusal::Refused;
     status::append(&mut found.problems, mapped.problems);
     let Some(row) = matched else { return Ok(()) };
-    if let Some(candidate) = candidate {
-        let mut ids = std::mem::take(&mut row.identity.ids).into_vec();
-        ids.push(VariantId::ClinVarVariation(id));
-        if (lookup.assertions.is_some() || !lookup.query.sections().is_empty())
-            && !ids.iter().any(|id| matches!(id, VariantId::Ca(_)))
-        {
-            let offered = candidate.identity.ids.into_vec();
-            ids.extend(
-                offered
-                    .into_iter()
-                    .filter(|id| matches!(id, VariantId::Ca(_))),
-            );
-        }
-        row.identity.ids = ids.into();
-    }
-    lookup.attach(row, id, mapped.value);
+    lookup.attach(row, id, mapped.value, candidate);
     Ok(())
 }
 
