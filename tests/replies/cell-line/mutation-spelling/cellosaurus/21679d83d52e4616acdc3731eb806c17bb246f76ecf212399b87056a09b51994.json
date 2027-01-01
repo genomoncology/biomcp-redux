@@ -1,0 +1,4357 @@
+{
+  "method": "GET",
+  "source": "cellosaurus",
+  "url": "https://api.cellosaurus.org/search/cell-line?q=var%3A%22BRAF%22%20AND%20NOT%20var%3A%22HGNC%3A1097%22&format=json&fields=ac%2Cid%2Csy%2Cox%2Cdi%2Cca%2Cvar&rows=200&start=0",
+  "exchanges": [
+    {
+      "fetched": 1798783937,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 711,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {
+  "Cellosaurus": {
+    "cell-line-list": [
+      {
+        "accession-list": [
+          {
+            "type": "primary",
+            "value": "CVCL_0C75"
+          }
+        ],
+        "category": "Cancer cell line",
+        "disease-list": [
+          {
+            "accession": "C185639",
+            "category": "Medical resources",
+            "database": "NCIt",
+            "iri": "http://purl.obolibrary.org/obo/NCIT_C185639",
+            "label": "Canine oral melanoma",
+            "url": "https://evsexplore.semantics.cancer.gov/evsexplore/concept/ncit/C185639"
+          }
+        ],
+        "name-list": [
+          {
+            "type": "identifier",
+            "value": "CMM1"
+          },
+          {
+            "type": "synonym",
+            "value": "CMM-1"
+          },
+          {
+            "type": "synonym",
+            "value": "Pu"
+          },
+          {
+            "type": "synonym",
+            "value": "Canine Malignant Melanoma 1"
+          }
+        ],
+        "sequence-variation-list": [
+          {
+            "mutation-description": "-",
+            "mutation-type": "None_reported",
+            "source-list": [
+              {
+                "reference": {
+                  "resource-internal-ref": "PubMed=24035468"
+                }
+              }
+            ],
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "VGNC:38514",
+                "category": "Organism-specific databases",
+                "database": "VGNC",
+                "label": "BRAF",
+                "url": "https://vertebrate.genenames.org/data/gene-symbol-report/#!/vgnc_id/VGNC:38514"
+              }
+            ],
+            "zygosity-type": "-"
+          }
+        ],
+        "species-list": [
+          {
+            "accession": "9615",
+            "category": "Taxonomy",
+            "database": "NCBI_TaxID",
+            "iri": "http://purl.obolibrary.org/obo/NCBITaxon_9615",
+            "label": "Canis lupus familiaris (Dog)",
+            "url": "https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?mode=Info&id=9615&lvl=3"
+          }
+        ]
+      },
+      {
+        "accession-list": [
+          {
+            "type": "primary",
+            "value": "CVCL_0C76"
+          }
+        ],
+        "category": "Cancer cell line",
+        "disease-list": [
+          {
+            "accession": "C185639",
+            "category": "Medical resources",
+            "database": "NCIt",
+            "iri": "http://purl.obolibrary.org/obo/NCIT_C185639",
+            "label": "Canine oral melanoma",
+            "url": "https://evsexplore.semantics.cancer.gov/evsexplore/concept/ncit/C185639"
+          }
+        ],
+        "name-list": [
+          {
+            "type": "identifier",
+            "value": "CMM2"
+          },
+          {
+            "type": "synonym",
+            "value": "CMM-2"
+          },
+          {
+            "type": "synonym",
+            "value": "Mi"
+          },
+          {
+            "type": "synonym",
+            "value": "Canine Malignant Melanoma 2"
+          }
+        ],
+        "sequence-variation-list": [
+          {
+            "mutation-description": "-",
+            "mutation-type": "None_reported",
+            "source-list": [
+              {
+                "reference": {
+                  "resource-internal-ref": "PubMed=24035468"
+                }
+              }
+            ],
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "VGNC:38514",
+                "category": "Organism-specific databases",
+                "database": "VGNC",
+                "label": "BRAF",
+                "url": "https://vertebrate.genenames.org/data/gene-symbol-report/#!/vgnc_id/VGNC:38514"
+              }
+            ],
+            "zygosity-type": "-"
+          }
+        ],
+        "species-list": [
+          {
+            "accession": "9615",
+            "category": "Taxonomy",
+            "database": "NCBI_TaxID",
+            "iri": "http://purl.obolibrary.org/obo/NCBITaxon_9615",
+            "label": "Canis lupus familiaris (Dog)",
+            "url": "https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?mode=Info&id=9615&lvl=3"
+          }
+        ]
+      },
+      {
+        "accession-list": [
+          {
+            "type": "primary",
+            "value": "CVCL_L360"
+          }
+        ],
+        "category": "Cancer cell line",
+        "disease-list": [
+          {
+            "accession": "C185639",
+            "category": "Medical resources",
+            "database": "NCIt",
+            "iri": "http://purl.obolibrary.org/obo/NCIT_C185639",
+            "label": "Canine oral melanoma",
+            "url": "https://evsexplore.semantics.cancer.gov/evsexplore/concept/ncit/C185639"
+          }
+        ],
+        "name-list": [
+          {
+            "type": "identifier",
+            "value": "KMeC"
+          }
+        ],
+        "sequence-variation-list": [
+          {
+            "mutation-description": "-",
+            "mutation-type": "None_reported",
+            "source-list": [
+              {
+                "reference": {
+                  "resource-internal-ref": "PubMed=24035468"
+                }
+              }
+            ],
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "VGNC:38514",
+                "category": "Organism-specific databases",
+                "database": "VGNC",
+                "label": "BRAF",
+                "url": "https://vertebrate.genenames.org/data/gene-symbol-report/#!/vgnc_id/VGNC:38514"
+              }
+            ],
+            "zygosity-type": "-"
+          }
+        ],
+        "species-list": [
+          {
+            "accession": "9615",
+            "category": "Taxonomy",
+            "database": "NCBI_TaxID",
+            "iri": "http://purl.obolibrary.org/obo/NCBITaxon_9615",
+            "label": "Canis lupus familiaris (Dog)",
+            "url": "https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?mode=Info&id=9615&lvl=3"
+          }
+        ]
+      },
+      {
+        "accession-list": [
+          {
+            "type": "primary",
+            "value": "CVCL_L361"
+          }
+        ],
+        "category": "Cancer cell line",
+        "disease-list": [
+          {
+            "accession": "C185639",
+            "category": "Medical resources",
+            "database": "NCIt",
+            "iri": "http://purl.obolibrary.org/obo/NCIT_C185639",
+            "label": "Canine oral melanoma",
+            "url": "https://evsexplore.semantics.cancer.gov/evsexplore/concept/ncit/C185639"
+          }
+        ],
+        "name-list": [
+          {
+            "type": "identifier",
+            "value": "LMeC"
+          }
+        ],
+        "sequence-variation-list": [
+          {
+            "mutation-description": "-",
+            "mutation-type": "None_reported",
+            "source-list": [
+              {
+                "reference": {
+                  "resource-internal-ref": "PubMed=24035468"
+                }
+              }
+            ],
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "VGNC:38514",
+                "category": "Organism-specific databases",
+                "database": "VGNC",
+                "label": "BRAF",
+                "url": "https://vertebrate.genenames.org/data/gene-symbol-report/#!/vgnc_id/VGNC:38514"
+              }
+            ],
+            "zygosity-type": "-"
+          }
+        ],
+        "species-list": [
+          {
+            "accession": "9615",
+            "category": "Taxonomy",
+            "database": "NCBI_TaxID",
+            "iri": "http://purl.obolibrary.org/obo/NCBITaxon_9615",
+            "label": "Canis lupus familiaris (Dog)",
+            "url": "https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?mode=Info&id=9615&lvl=3"
+          }
+        ]
+      },
+      {
+        "accession-list": [
+          {
+            "type": "primary",
+            "value": "CVCL_WH38"
+          }
+        ],
+        "category": "Cancer cell line",
+        "disease-list": [
+          {
+            "accession": "C120298",
+            "category": "Medical resources",
+            "database": "NCIt",
+            "iri": "http://purl.obolibrary.org/obo/NCIT_C120298",
+            "label": "Canine melanoma",
+            "url": "https://evsexplore.semantics.cancer.gov/evsexplore/concept/ncit/C120298"
+          }
+        ],
+        "name-list": [
+          {
+            "type": "identifier",
+            "value": "NML"
+          }
+        ],
+        "sequence-variation-list": [
+          {
+            "mutation-description": "-",
+            "mutation-type": "None_reported",
+            "source-list": [
+              {
+                "reference": {
+                  "resource-internal-ref": "PubMed=24035468"
+                }
+              }
+            ],
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "VGNC:38514",
+                "category": "Organism-specific databases",
+                "database": "VGNC",
+                "label": "BRAF",
+                "url": "https://vertebrate.genenames.org/data/gene-symbol-report/#!/vgnc_id/VGNC:38514"
+              }
+            ],
+            "zygosity-type": "-"
+          }
+        ],
+        "species-list": [
+          {
+            "accession": "9615",
+            "category": "Taxonomy",
+            "database": "NCBI_TaxID",
+            "iri": "http://purl.obolibrary.org/obo/NCBITaxon_9615",
+            "label": "Canis lupus familiaris (Dog)",
+            "url": "https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?mode=Info&id=9615&lvl=3"
+          }
+        ]
+      },
+      {
+        "accession-list": [
+          {
+            "type": "primary",
+            "value": "CVCL_WH39"
+          }
+        ],
+        "category": "Cancer cell line",
+        "disease-list": [
+          {
+            "accession": "C185639",
+            "category": "Medical resources",
+            "database": "NCIt",
+            "iri": "http://purl.obolibrary.org/obo/NCIT_C185639",
+            "label": "Canine oral melanoma",
+            "url": "https://evsexplore.semantics.cancer.gov/evsexplore/concept/ncit/C185639"
+          }
+        ],
+        "name-list": [
+          {
+            "type": "identifier",
+            "value": "OMJ"
+          }
+        ],
+        "sequence-variation-list": [
+          {
+            "mutation-description": "-",
+            "mutation-type": "None_reported",
+            "source-list": [
+              {
+                "reference": {
+                  "resource-internal-ref": "PubMed=24035468"
+                }
+              }
+            ],
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "VGNC:38514",
+                "category": "Organism-specific databases",
+                "database": "VGNC",
+                "label": "BRAF",
+                "url": "https://vertebrate.genenames.org/data/gene-symbol-report/#!/vgnc_id/VGNC:38514"
+              }
+            ],
+            "zygosity-type": "-"
+          }
+        ],
+        "species-list": [
+          {
+            "accession": "9615",
+            "category": "Taxonomy",
+            "database": "NCBI_TaxID",
+            "iri": "http://purl.obolibrary.org/obo/NCBITaxon_9615",
+            "label": "Canis lupus familiaris (Dog)",
+            "url": "https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?mode=Info&id=9615&lvl=3"
+          }
+        ]
+      },
+      {
+        "accession-list": [
+          {
+            "type": "primary",
+            "value": "CVCL_WH40"
+          }
+        ],
+        "category": "Cancer cell line",
+        "disease-list": [
+          {
+            "accession": "C185639",
+            "category": "Medical resources",
+            "database": "NCIt",
+            "iri": "http://purl.obolibrary.org/obo/NCIT_C185639",
+            "label": "Canine oral melanoma",
+            "url": "https://evsexplore.semantics.cancer.gov/evsexplore/concept/ncit/C185639"
+          }
+        ],
+        "name-list": [
+          {
+            "type": "identifier",
+            "value": "OMK"
+          }
+        ],
+        "sequence-variation-list": [
+          {
+            "mutation-description": "-",
+            "mutation-type": "None_reported",
+            "source-list": [
+              {
+                "reference": {
+                  "resource-internal-ref": "PubMed=24035468"
+                }
+              }
+            ],
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "VGNC:38514",
+                "category": "Organism-specific databases",
+                "database": "VGNC",
+                "label": "BRAF",
+                "url": "https://vertebrate.genenames.org/data/gene-symbol-report/#!/vgnc_id/VGNC:38514"
+              }
+            ],
+            "zygosity-type": "-"
+          }
+        ],
+        "species-list": [
+          {
+            "accession": "9615",
+            "category": "Taxonomy",
+            "database": "NCBI_TaxID",
+            "iri": "http://purl.obolibrary.org/obo/NCBITaxon_9615",
+            "label": "Canis lupus familiaris (Dog)",
+            "url": "https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?mode=Info&id=9615&lvl=3"
+          }
+        ]
+      },
+      {
+        "accession-list": [
+          {
+            "type": "primary",
+            "value": "CVCL_WH41"
+          }
+        ],
+        "category": "Cancer cell line",
+        "disease-list": [
+          {
+            "accession": "C185639",
+            "category": "Medical resources",
+            "database": "NCIt",
+            "iri": "http://purl.obolibrary.org/obo/NCIT_C185639",
+            "label": "Canine oral melanoma",
+            "url": "https://evsexplore.semantics.cancer.gov/evsexplore/concept/ncit/C185639"
+          }
+        ],
+        "name-list": [
+          {
+            "type": "identifier",
+            "value": "OMS"
+          }
+        ],
+        "sequence-variation-list": [
+          {
+            "mutation-description": "-",
+            "mutation-type": "None_reported",
+            "source-list": [
+              {
+                "reference": {
+                  "resource-internal-ref": "PubMed=24035468"
+                }
+              }
+            ],
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "VGNC:38514",
+                "category": "Organism-specific databases",
+                "database": "VGNC",
+                "label": "BRAF",
+                "url": "https://vertebrate.genenames.org/data/gene-symbol-report/#!/vgnc_id/VGNC:38514"
+              }
+            ],
+            "zygosity-type": "-"
+          }
+        ],
+        "species-list": [
+          {
+            "accession": "9615",
+            "category": "Taxonomy",
+            "database": "NCBI_TaxID",
+            "iri": "http://purl.obolibrary.org/obo/NCBITaxon_9615",
+            "label": "Canis lupus familiaris (Dog)",
+            "url": "https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?mode=Info&id=9615&lvl=3"
+          }
+        ]
+      },
+      {
+        "accession-list": [
+          {
+            "type": "primary",
+            "value": "CVCL_0P27"
+          }
+        ],
+        "category": "Cancer cell line",
+        "disease-list": [
+          {
+            "accession": "C21790",
+            "category": "Medical resources",
+            "database": "NCIt",
+            "iri": "http://purl.obolibrary.org/obo/NCIT_C21790",
+            "label": "Mouse melanoma",
+            "url": "https://evsexplore.semantics.cancer.gov/evsexplore/concept/ncit/C21790"
+          }
+        ],
+        "name-list": [
+          {
+            "type": "identifier",
+            "value": "D4M-3A"
+          },
+          {
+            "type": "synonym",
+            "value": "Dartmouth murine mutant malignant melanoma-3A"
+          }
+        ],
+        "sequence-variation-list": [
+          {
+            "mutation-description": "p.Val637Glu (c.1910T>A)",
+            "mutation-type": "Simple",
+            "source-list": [
+              {
+                "reference": {
+                  "resource-internal-ref": "PubMed=24460976"
+                }
+              }
+            ],
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "MGI:88190",
+                "category": "Organism-specific databases",
+                "database": "MGI",
+                "label": "Braf",
+                "url": "http://www.informatics.jax.org/marker/MGI:88190"
+              }
+            ],
+            "zygosity-type": "Heterozygous"
+          }
+        ],
+        "species-list": [
+          {
+            "accession": "10090",
+            "category": "Taxonomy",
+            "database": "NCBI_TaxID",
+            "iri": "http://purl.obolibrary.org/obo/NCBITaxon_10090",
+            "label": "Mus musculus (Mouse)",
+            "url": "https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?mode=Info&id=10090&lvl=3"
+          }
+        ]
+      },
+      {
+        "accession-list": [
+          {
+            "type": "primary",
+            "value": "CVCL_0P28"
+          }
+        ],
+        "category": "Cancer cell line",
+        "disease-list": [
+          {
+            "accession": "C21790",
+            "category": "Medical resources",
+            "database": "NCIt",
+            "iri": "http://purl.obolibrary.org/obo/NCIT_C21790",
+            "label": "Mouse melanoma",
+            "url": "https://evsexplore.semantics.cancer.gov/evsexplore/concept/ncit/C21790"
+          }
+        ],
+        "name-list": [
+          {
+            "type": "identifier",
+            "value": "D4M-5A"
+          },
+          {
+            "type": "synonym",
+            "value": "Dartmouth murine mutant malignant melanoma-5A"
+          }
+        ],
+        "sequence-variation-list": [
+          {
+            "mutation-description": "p.Val637Glu (c.1910T>A)",
+            "mutation-type": "Simple",
+            "source-list": [
+              {
+                "reference": {
+                  "resource-internal-ref": "PubMed=24460976"
+                }
+              }
+            ],
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "MGI:88190",
+                "category": "Organism-specific databases",
+                "database": "MGI",
+                "label": "Braf",
+                "url": "http://www.informatics.jax.org/marker/MGI:88190"
+              }
+            ],
+            "zygosity-type": "Heterozygous"
+          }
+        ],
+        "species-list": [
+          {
+            "accession": "10090",
+            "category": "Taxonomy",
+            "database": "NCBI_TaxID",
+            "iri": "http://purl.obolibrary.org/obo/NCBITaxon_10090",
+            "label": "Mus musculus (Mouse)",
+            "url": "https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?mode=Info&id=10090&lvl=3"
+          }
+        ]
+      },
+      {
+        "accession-list": [
+          {
+            "type": "primary",
+            "value": "CVCL_0P29"
+          }
+        ],
+        "category": "Cancer cell line",
+        "disease-list": [
+          {
+            "accession": "C21790",
+            "category": "Medical resources",
+            "database": "NCIt",
+            "iri": "http://purl.obolibrary.org/obo/NCIT_C21790",
+            "label": "Mouse melanoma",
+            "url": "https://evsexplore.semantics.cancer.gov/evsexplore/concept/ncit/C21790"
+          }
+        ],
+        "name-list": [
+          {
+            "type": "identifier",
+            "value": "D4M-7A"
+          },
+          {
+            "type": "synonym",
+            "value": "Dartmouth murine mutant malignant melanoma-7A"
+          }
+        ],
+        "sequence-variation-list": [
+          {
+            "mutation-description": "p.Val637Glu (c.1910T>A)",
+            "mutation-type": "Simple",
+            "source-list": [
+              {
+                "reference": {
+                  "resource-internal-ref": "PubMed=24460976"
+                }
+              }
+            ],
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "MGI:88190",
+                "category": "Organism-specific databases",
+                "database": "MGI",
+                "label": "Braf",
+                "url": "http://www.informatics.jax.org/marker/MGI:88190"
+              }
+            ],
+            "zygosity-type": "Heterozygous"
+          }
+        ],
+        "species-list": [
+          {
+            "accession": "10090",
+            "category": "Taxonomy",
+            "database": "NCBI_TaxID",
+            "iri": "http://purl.obolibrary.org/obo/NCBITaxon_10090",
+            "label": "Mus musculus (Mouse)",
+            "url": "https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?mode=Info&id=10090&lvl=3"
+          }
+        ]
+      },
+      {
+        "accession-list": [
+          {
+            "type": "primary",
+            "value": "CVCL_E9CI"
+          }
+        ],
+        "category": "Cancer cell line",
+        "disease-list": [
+          {
+            "accession": "C21790",
+            "category": "Medical resources",
+            "database": "NCIt",
+            "iri": "http://purl.obolibrary.org/obo/NCIT_C21790",
+            "label": "Mouse melanoma",
+            "url": "https://evsexplore.semantics.cancer.gov/evsexplore/concept/ncit/C21790"
+          }
+        ],
+        "name-list": [
+          {
+            "type": "identifier",
+            "value": "4434"
+          }
+        ],
+        "sequence-variation-list": [
+          {
+            "mutation-description": "p.Val637Glu (c.1910T>A)",
+            "mutation-type": "Simple",
+            "source-list": [
+              {
+                "reference": {
+                  "resource-internal-ref": "PubMed=25873177"
+                }
+              }
+            ],
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "MGI:88190",
+                "category": "Organism-specific databases",
+                "database": "MGI",
+                "label": "Braf",
+                "url": "http://www.informatics.jax.org/marker/MGI:88190"
+              }
+            ],
+            "zygosity-type": "Heterozygous"
+          }
+        ],
+        "species-list": [
+          {
+            "accession": "10090",
+            "category": "Taxonomy",
+            "database": "NCBI_TaxID",
+            "iri": "http://purl.obolibrary.org/obo/NCBITaxon_10090",
+            "label": "Mus musculus (Mouse)",
+            "url": "https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?mode=Info&id=10090&lvl=3"
+          }
+        ]
+      },
+      {
+        "accession-list": [
+          {
+            "type": "primary",
+            "value": "CVCL_E9CL"
+          }
+        ],
+        "category": "Cancer cell line",
+        "disease-list": [
+          {
+            "accession": "C21790",
+            "category": "Medical resources",
+            "database": "NCIt",
+            "iri": "http://purl.obolibrary.org/obo/NCIT_C21790",
+            "label": "Mouse melanoma",
+            "url": "https://evsexplore.semantics.cancer.gov/evsexplore/concept/ncit/C21790"
+          }
+        ],
+        "name-list": [
+          {
+            "type": "identifier",
+            "value": "4434-EKAREV-NLS"
+          }
+        ],
+        "sequence-variation-list": [
+          {
+            "mutation-description": "p.Val637Glu (c.1910T>A)",
+            "mutation-type": "Simple",
+            "source-list": [
+              {
+                "reference": {
+                  "resource-internal-ref": "PubMed=25873177"
+                }
+              }
+            ],
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "MGI:88190",
+                "category": "Organism-specific databases",
+                "database": "MGI",
+                "label": "Braf",
+                "url": "http://www.informatics.jax.org/marker/MGI:88190"
+              }
+            ],
+            "zygosity-type": "Heterozygous"
+          }
+        ],
+        "species-list": [
+          {
+            "accession": "10090",
+            "category": "Taxonomy",
+            "database": "NCBI_TaxID",
+            "iri": "http://purl.obolibrary.org/obo/NCBITaxon_10090",
+            "label": "Mus musculus (Mouse)",
+            "url": "https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?mode=Info&id=10090&lvl=3"
+          }
+        ]
+      },
+      {
+        "accession-list": [
+          {
+            "type": "primary",
+            "value": "CVCL_E9CJ"
+          }
+        ],
+        "category": "Cancer cell line",
+        "disease-list": [
+          {
+            "accession": "C21790",
+            "category": "Medical resources",
+            "database": "NCIt",
+            "iri": "http://purl.obolibrary.org/obo/NCIT_C21790",
+            "label": "Mouse melanoma",
+            "url": "https://evsexplore.semantics.cancer.gov/evsexplore/concept/ncit/C21790"
+          }
+        ],
+        "name-list": [
+          {
+            "type": "identifier",
+            "value": "5555"
+          }
+        ],
+        "sequence-variation-list": [
+          {
+            "mutation-description": "p.Val637Glu (c.1910T>A)",
+            "mutation-type": "Simple",
+            "source-list": [
+              {
+                "reference": {
+                  "resource-internal-ref": "PubMed=25873177"
+                }
+              }
+            ],
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "MGI:88190",
+                "category": "Organism-specific databases",
+                "database": "MGI",
+                "label": "Braf",
+                "url": "http://www.informatics.jax.org/marker/MGI:88190"
+              }
+            ],
+            "zygosity-type": "Heterozygous"
+          }
+        ],
+        "species-list": [
+          {
+            "accession": "10090",
+            "category": "Taxonomy",
+            "database": "NCBI_TaxID",
+            "iri": "http://purl.obolibrary.org/obo/NCBITaxon_10090",
+            "label": "Mus musculus (Mouse)",
+            "url": "https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?mode=Info&id=10090&lvl=3"
+          }
+        ]
+      },
+      {
+        "accession-list": [
+          {
+            "type": "primary",
+            "value": "CVCL_E9CK"
+          }
+        ],
+        "category": "Cancer cell line",
+        "disease-list": [
+          {
+            "accession": "C21790",
+            "category": "Medical resources",
+            "database": "NCIt",
+            "iri": "http://purl.obolibrary.org/obo/NCIT_C21790",
+            "label": "Mouse melanoma",
+            "url": "https://evsexplore.semantics.cancer.gov/evsexplore/concept/ncit/C21790"
+          }
+        ],
+        "name-list": [
+          {
+            "type": "identifier",
+            "value": "5555-EKAREV-NLS"
+          }
+        ],
+        "sequence-variation-list": [
+          {
+            "mutation-description": "p.Val637Glu (c.1910T>A)",
+            "mutation-type": "Simple",
+            "source-list": [
+              {
+                "reference": {
+                  "resource-internal-ref": "PubMed=25873177"
+                }
+              }
+            ],
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "MGI:88190",
+                "category": "Organism-specific databases",
+                "database": "MGI",
+                "label": "Braf",
+                "url": "http://www.informatics.jax.org/marker/MGI:88190"
+              }
+            ],
+            "zygosity-type": "Heterozygous"
+          }
+        ],
+        "species-list": [
+          {
+            "accession": "10090",
+            "category": "Taxonomy",
+            "database": "NCBI_TaxID",
+            "iri": "http://purl.obolibrary.org/obo/NCBITaxon_10090",
+            "label": "Mus musculus (Mouse)",
+            "url": "https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?mode=Info&id=10090&lvl=3"
+          }
+        ]
+      },
+      {
+        "accession-list": [
+          {
+            "type": "primary",
+            "value": "CVCL_E5T0"
+          }
+        ],
+        "category": "Cancer cell line",
+        "disease-list": [
+          {
+            "accession": "C128126",
+            "category": "Medical resources",
+            "database": "NCIt",
+            "iri": "http://purl.obolibrary.org/obo/NCIT_C128126",
+            "label": "Canine transitional cell carcinoma",
+            "url": "https://evsexplore.semantics.cancer.gov/evsexplore/concept/ncit/C128126"
+          }
+        ],
+        "name-list": [
+          {
+            "type": "identifier",
+            "value": "KU-CTCC-001"
+          },
+          {
+            "type": "synonym",
+            "value": "Konkuk University-Canine Transitional Cell Carcinoma-001"
+          }
+        ],
+        "sequence-variation-list": [
+          {
+            "mutation-description": "p.Val588Glu (c.1763T>A)",
+            "mutation-type": "Simple",
+            "source-list": [
+              {
+                "reference": {
+                  "resource-internal-ref": "PubMed=34502061"
+                }
+              }
+            ],
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "VGNC:38514",
+                "category": "Organism-specific databases",
+                "database": "VGNC",
+                "label": "BRAF",
+                "url": "https://vertebrate.genenames.org/data/gene-symbol-report/#!/vgnc_id/VGNC:38514"
+              }
+            ],
+            "zygosity-type": "Unspecified"
+          }
+        ],
+        "species-list": [
+          {
+            "accession": "9615",
+            "category": "Taxonomy",
+            "database": "NCBI_TaxID",
+            "iri": "http://purl.obolibrary.org/obo/NCBITaxon_9615",
+            "label": "Canis lupus familiaris (Dog)",
+            "url": "https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?mode=Info&id=9615&lvl=3"
+          }
+        ]
+      },
+      {
+        "accession-list": [
+          {
+            "type": "primary",
+            "value": "CVCL_E5T1"
+          }
+        ],
+        "category": "Cancer cell line",
+        "disease-list": [
+          {
+            "accession": "C128126",
+            "category": "Medical resources",
+            "database": "NCIt",
+            "iri": "http://purl.obolibrary.org/obo/NCIT_C128126",
+            "label": "Canine transitional cell carcinoma",
+            "url": "https://evsexplore.semantics.cancer.gov/evsexplore/concept/ncit/C128126"
+          }
+        ],
+        "name-list": [
+          {
+            "type": "identifier",
+            "value": "KU-CTCC-001-LM3"
+          },
+          {
+            "type": "synonym",
+            "value": "Konkuk University-Canine Transitional Cell Carcinoma-001-LM3"
+          }
+        ],
+        "sequence-variation-list": [
+          {
+            "mutation-description": "p.Val588Glu (c.1763T>A)",
+            "mutation-type": "Simple",
+            "source-list": [
+              {
+                "reference": {
+                  "resource-internal-ref": "PubMed=34502061"
+                }
+              }
+            ],
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "VGNC:38514",
+                "category": "Organism-specific databases",
+                "database": "VGNC",
+                "label": "BRAF",
+                "url": "https://vertebrate.genenames.org/data/gene-symbol-report/#!/vgnc_id/VGNC:38514"
+              }
+            ],
+            "zygosity-type": "Unspecified"
+          }
+        ],
+        "species-list": [
+          {
+            "accession": "9615",
+            "category": "Taxonomy",
+            "database": "NCBI_TaxID",
+            "iri": "http://purl.obolibrary.org/obo/NCBITaxon_9615",
+            "label": "Canis lupus familiaris (Dog)",
+            "url": "https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?mode=Info&id=9615&lvl=3"
+          }
+        ]
+      },
+      {
+        "accession-list": [
+          {
+            "type": "primary",
+            "value": "CVCL_E5T2"
+          }
+        ],
+        "category": "Cancer cell line",
+        "disease-list": [
+          {
+            "accession": "C128126",
+            "category": "Medical resources",
+            "database": "NCIt",
+            "iri": "http://purl.obolibrary.org/obo/NCIT_C128126",
+            "label": "Canine transitional cell carcinoma",
+            "url": "https://evsexplore.semantics.cancer.gov/evsexplore/concept/ncit/C128126"
+          }
+        ],
+        "name-list": [
+          {
+            "type": "identifier",
+            "value": "KU-CTCC-002"
+          },
+          {
+            "type": "synonym",
+            "value": "Konkuk University-Canine Transitional Cell Carcinoma-002"
+          }
+        ],
+        "sequence-variation-list": [
+          {
+            "mutation-description": "p.Val588Glu (c.1763T>A)",
+            "mutation-type": "Simple",
+            "source-list": [
+              {
+                "reference": {
+                  "resource-internal-ref": "PubMed=34502061"
+                }
+              }
+            ],
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "VGNC:38514",
+                "category": "Organism-specific databases",
+                "database": "VGNC",
+                "label": "BRAF",
+                "url": "https://vertebrate.genenames.org/data/gene-symbol-report/#!/vgnc_id/VGNC:38514"
+              }
+            ],
+            "zygosity-type": "Unspecified"
+          }
+        ],
+        "species-list": [
+          {
+            "accession": "9615",
+            "category": "Taxonomy",
+            "database": "NCBI_TaxID",
+            "iri": "http://purl.obolibrary.org/obo/NCBITaxon_9615",
+            "label": "Canis lupus familiaris (Dog)",
+            "url": "https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?mode=Info&id=9615&lvl=3"
+          }
+        ]
+      },
+      {
+        "accession-list": [
+          {
+            "type": "primary",
+            "value": "CVCL_JK10"
+          }
+        ],
+        "category": "Cancer cell line",
+        "disease-list": [
+          {
+            "accession": "C21790",
+            "category": "Medical resources",
+            "database": "NCIt",
+            "iri": "http://purl.obolibrary.org/obo/NCIT_C21790",
+            "label": "Mouse melanoma",
+            "url": "https://evsexplore.semantics.cancer.gov/evsexplore/concept/ncit/C21790"
+          }
+        ],
+        "name-list": [
+          {
+            "type": "identifier",
+            "value": "YUMM1.1"
+          },
+          {
+            "type": "synonym",
+            "value": "Yale University Mouse Melanoma 1.1"
+          }
+        ],
+        "sequence-variation-list": [
+          {
+            "mutation-description": "p.Val637Glu (c.1910T>A)",
+            "mutation-type": "Simple",
+            "source-list": [
+              {
+                "reference": {
+                  "resource-internal-ref": "PubMed=27287723"
+                }
+              }
+            ],
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "MGI:88190",
+                "category": "Organism-specific databases",
+                "database": "MGI",
+                "label": "Braf",
+                "url": "http://www.informatics.jax.org/marker/MGI:88190"
+              }
+            ],
+            "zygosity-type": "Heterozygous"
+          }
+        ],
+        "species-list": [
+          {
+            "accession": "10090",
+            "category": "Taxonomy",
+            "database": "NCBI_TaxID",
+            "iri": "http://purl.obolibrary.org/obo/NCBITaxon_10090",
+            "label": "Mus musculus (Mouse)",
+            "url": "https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?mode=Info&id=10090&lvl=3"
+          }
+        ]
+      },
+      {
+        "accession-list": [
+          {
+            "type": "primary",
+            "value": "CVCL_JK19"
+          }
+        ],
+        "category": "Cancer cell line",
+        "disease-list": [
+          {
+            "accession": "C21790",
+            "category": "Medical resources",
+            "database": "NCIt",
+            "iri": "http://purl.obolibrary.org/obo/NCIT_C21790",
+            "label": "Mouse melanoma",
+            "url": "https://evsexplore.semantics.cancer.gov/evsexplore/concept/ncit/C21790"
+          }
+        ],
+        "name-list": [
+          {
+            "type": "identifier",
+            "value": "YUMM1.10"
+          },
+          {
+            "type": "synonym",
+            "value": "Yale University Mouse Melanoma 1.10"
+          }
+        ],
+        "sequence-variation-list": [
+          {
+            "mutation-description": "p.Val637Glu (c.1910T>A)",
+            "mutation-type": "Simple",
+            "source-list": [
+              {
+                "reference": {
+                  "resource-internal-ref": "PubMed=27287723"
+                }
+              }
+            ],
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "MGI:88190",
+                "category": "Organism-specific databases",
+                "database": "MGI",
+                "label": "Braf",
+                "url": "http://www.informatics.jax.org/marker/MGI:88190"
+              }
+            ],
+            "zygosity-type": "Heterozygous"
+          }
+        ],
+        "species-list": [
+          {
+            "accession": "10090",
+            "category": "Taxonomy",
+            "database": "NCBI_TaxID",
+            "iri": "http://purl.obolibrary.org/obo/NCBITaxon_10090",
+            "label": "Mus musculus (Mouse)",
+            "url": "https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?mode=Info&id=10090&lvl=3"
+          }
+        ]
+      },
+      {
+        "accession-list": [
+          {
+            "type": "primary",
+            "value": "CVCL_JK20"
+          }
+        ],
+        "category": "Cancer cell line",
+        "disease-list": [
+          {
+            "accession": "C21790",
+            "category": "Medical resources",
+            "database": "NCIt",
+            "iri": "http://purl.obolibrary.org/obo/NCIT_C21790",
+            "label": "Mouse melanoma",
+            "url": "https://evsexplore.semantics.cancer.gov/evsexplore/concept/ncit/C21790"
+          }
+        ],
+        "name-list": [
+          {
+            "type": "identifier",
+            "value": "YUMM1.11"
+          },
+          {
+            "type": "synonym",
+            "value": "Yale University Mouse Melanoma 1.11"
+          }
+        ],
+        "sequence-variation-list": [
+          {
+            "mutation-description": "p.Val637Glu (c.1910T>A)",
+            "mutation-type": "Simple",
+            "source-list": [
+              {
+                "reference": {
+                  "resource-internal-ref": "PubMed=27287723"
+                }
+              }
+            ],
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "MGI:88190",
+                "category": "Organism-specific databases",
+                "database": "MGI",
+                "label": "Braf",
+                "url": "http://www.informatics.jax.org/marker/MGI:88190"
+              }
+            ],
+            "zygosity-type": "Heterozygous"
+          }
+        ],
+        "species-list": [
+          {
+            "accession": "10090",
+            "category": "Taxonomy",
+            "database": "NCBI_TaxID",
+            "iri": "http://purl.obolibrary.org/obo/NCBITaxon_10090",
+            "label": "Mus musculus (Mouse)",
+            "url": "https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?mode=Info&id=10090&lvl=3"
+          }
+        ]
+      },
+      {
+        "accession-list": [
+          {
+            "type": "primary",
+            "value": "CVCL_JK21"
+          }
+        ],
+        "category": "Cancer cell line",
+        "disease-list": [
+          {
+            "accession": "C21790",
+            "category": "Medical resources",
+            "database": "NCIt",
+            "iri": "http://purl.obolibrary.org/obo/NCIT_C21790",
+            "label": "Mouse melanoma",
+            "url": "https://evsexplore.semantics.cancer.gov/evsexplore/concept/ncit/C21790"
+          }
+        ],
+        "name-list": [
+          {
+            "type": "identifier",
+            "value": "YUMM1.12"
+          },
+          {
+            "type": "synonym",
+            "value": "Yale University Mouse Melanoma 1.12"
+          }
+        ],
+        "sequence-variation-list": [
+          {
+            "mutation-description": "p.Val637Glu (c.1910T>A)",
+            "mutation-type": "Simple",
+            "source-list": [
+              {
+                "reference": {
+                  "resource-internal-ref": "PubMed=27287723"
+                }
+              }
+            ],
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "MGI:88190",
+                "category": "Organism-specific databases",
+                "database": "MGI",
+                "label": "Braf",
+                "url": "http://www.informatics.jax.org/marker/MGI:88190"
+              }
+            ],
+            "zygosity-type": "Heterozygous"
+          }
+        ],
+        "species-list": [
+          {
+            "accession": "10090",
+            "category": "Taxonomy",
+            "database": "NCBI_TaxID",
+            "iri": "http://purl.obolibrary.org/obo/NCBITaxon_10090",
+            "label": "Mus musculus (Mouse)",
+            "url": "https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?mode=Info&id=10090&lvl=3"
+          }
+        ]
+      },
+      {
+        "accession-list": [
+          {
+            "type": "primary",
+            "value": "CVCL_JK22"
+          }
+        ],
+        "category": "Cancer cell line",
+        "disease-list": [
+          {
+            "accession": "C21790",
+            "category": "Medical resources",
+            "database": "NCIt",
+            "iri": "http://purl.obolibrary.org/obo/NCIT_C21790",
+            "label": "Mouse melanoma",
+            "url": "https://evsexplore.semantics.cancer.gov/evsexplore/concept/ncit/C21790"
+          }
+        ],
+        "name-list": [
+          {
+            "type": "identifier",
+            "value": "YUMM1.13"
+          },
+          {
+            "type": "synonym",
+            "value": "Yale University Mouse Melanoma 1.13"
+          }
+        ],
+        "sequence-variation-list": [
+          {
+            "mutation-description": "p.Val637Glu (c.1910T>A)",
+            "mutation-type": "Simple",
+            "source-list": [
+              {
+                "reference": {
+                  "resource-internal-ref": "PubMed=27287723"
+                }
+              }
+            ],
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "MGI:88190",
+                "category": "Organism-specific databases",
+                "database": "MGI",
+                "label": "Braf",
+                "url": "http://www.informatics.jax.org/marker/MGI:88190"
+              }
+            ],
+            "zygosity-type": "Heterozygous"
+          }
+        ],
+        "species-list": [
+          {
+            "accession": "10090",
+            "category": "Taxonomy",
+            "database": "NCBI_TaxID",
+            "iri": "http://purl.obolibrary.org/obo/NCBITaxon_10090",
+            "label": "Mus musculus (Mouse)",
+            "url": "https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?mode=Info&id=10090&lvl=3"
+          }
+        ]
+      },
+      {
+        "accession-list": [
+          {
+            "type": "primary",
+            "value": "CVCL_JK23"
+          }
+        ],
+        "category": "Cancer cell line",
+        "disease-list": [
+          {
+            "accession": "C21790",
+            "category": "Medical resources",
+            "database": "NCIt",
+            "iri": "http://purl.obolibrary.org/obo/NCIT_C21790",
+            "label": "Mouse melanoma",
+            "url": "https://evsexplore.semantics.cancer.gov/evsexplore/concept/ncit/C21790"
+          }
+        ],
+        "name-list": [
+          {
+            "type": "identifier",
+            "value": "YUMM1.14"
+          },
+          {
+            "type": "synonym",
+            "value": "Yale University Mouse Melanoma 1.14"
+          }
+        ],
+        "sequence-variation-list": [
+          {
+            "mutation-description": "p.Val637Glu (c.1910T>A)",
+            "mutation-type": "Simple",
+            "source-list": [
+              {
+                "reference": {
+                  "resource-internal-ref": "PubMed=27287723"
+                }
+              }
+            ],
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "MGI:88190",
+                "category": "Organism-specific databases",
+                "database": "MGI",
+                "label": "Braf",
+                "url": "http://www.informatics.jax.org/marker/MGI:88190"
+              }
+            ],
+            "zygosity-type": "Heterozygous"
+          }
+        ],
+        "species-list": [
+          {
+            "accession": "10090",
+            "category": "Taxonomy",
+            "database": "NCBI_TaxID",
+            "iri": "http://purl.obolibrary.org/obo/NCBITaxon_10090",
+            "label": "Mus musculus (Mouse)",
+            "url": "https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?mode=Info&id=10090&lvl=3"
+          }
+        ]
+      },
+      {
+        "accession-list": [
+          {
+            "type": "primary",
+            "value": "CVCL_JK24"
+          }
+        ],
+        "category": "Cancer cell line",
+        "disease-list": [
+          {
+            "accession": "C21790",
+            "category": "Medical resources",
+            "database": "NCIt",
+            "iri": "http://purl.obolibrary.org/obo/NCIT_C21790",
+            "label": "Mouse melanoma",
+            "url": "https://evsexplore.semantics.cancer.gov/evsexplore/concept/ncit/C21790"
+          }
+        ],
+        "name-list": [
+          {
+            "type": "identifier",
+            "value": "YUMM1.15"
+          },
+          {
+            "type": "synonym",
+            "value": "Yale University Mouse Melanoma 1.15"
+          }
+        ],
+        "sequence-variation-list": [
+          {
+            "mutation-description": "p.Val637Glu (c.1910T>A)",
+            "mutation-type": "Simple",
+            "source-list": [
+              {
+                "reference": {
+                  "resource-internal-ref": "PubMed=27287723"
+                }
+              }
+            ],
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "MGI:88190",
+                "category": "Organism-specific databases",
+                "database": "MGI",
+                "label": "Braf",
+                "url": "http://www.informatics.jax.org/marker/MGI:88190"
+              }
+            ],
+            "zygosity-type": "Heterozygous"
+          }
+        ],
+        "species-list": [
+          {
+            "accession": "10090",
+            "category": "Taxonomy",
+            "database": "NCBI_TaxID",
+            "iri": "http://purl.obolibrary.org/obo/NCBITaxon_10090",
+            "label": "Mus musculus (Mouse)",
+            "url": "https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?mode=Info&id=10090&lvl=3"
+          }
+        ]
+      },
+      {
+        "accession-list": [
+          {
+            "type": "primary",
+            "value": "CVCL_JK11"
+          }
+        ],
+        "category": "Cancer cell line",
+        "disease-list": [
+          {
+            "accession": "C21790",
+            "category": "Medical resources",
+            "database": "NCIt",
+            "iri": "http://purl.obolibrary.org/obo/NCIT_C21790",
+            "label": "Mouse melanoma",
+            "url": "https://evsexplore.semantics.cancer.gov/evsexplore/concept/ncit/C21790"
+          }
+        ],
+        "name-list": [
+          {
+            "type": "identifier",
+            "value": "YUMM1.2"
+          },
+          {
+            "type": "synonym",
+            "value": "Yale University Mouse Melanoma 1.2"
+          }
+        ],
+        "sequence-variation-list": [
+          {
+            "mutation-description": "p.Val637Glu (c.1910T>A)",
+            "mutation-type": "Simple",
+            "source-list": [
+              {
+                "reference": {
+                  "resource-internal-ref": "PubMed=27287723"
+                }
+              }
+            ],
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "MGI:88190",
+                "category": "Organism-specific databases",
+                "database": "MGI",
+                "label": "Braf",
+                "url": "http://www.informatics.jax.org/marker/MGI:88190"
+              }
+            ],
+            "zygosity-type": "Heterozygous"
+          }
+        ],
+        "species-list": [
+          {
+            "accession": "10090",
+            "category": "Taxonomy",
+            "database": "NCBI_TaxID",
+            "iri": "http://purl.obolibrary.org/obo/NCBITaxon_10090",
+            "label": "Mus musculus (Mouse)",
+            "url": "https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?mode=Info&id=10090&lvl=3"
+          }
+        ]
+      },
+      {
+        "accession-list": [
+          {
+            "type": "primary",
+            "value": "CVCL_JK12"
+          }
+        ],
+        "category": "Cancer cell line",
+        "disease-list": [
+          {
+            "accession": "C21790",
+            "category": "Medical resources",
+            "database": "NCIt",
+            "iri": "http://purl.obolibrary.org/obo/NCIT_C21790",
+            "label": "Mouse melanoma",
+            "url": "https://evsexplore.semantics.cancer.gov/evsexplore/concept/ncit/C21790"
+          }
+        ],
+        "name-list": [
+          {
+            "type": "identifier",
+            "value": "YUMM1.3"
+          },
+          {
+            "type": "synonym",
+            "value": "Yale University Mouse Melanoma 1.3"
+          }
+        ],
+        "sequence-variation-list": [
+          {
+            "mutation-description": "p.Val637Glu (c.1910T>A)",
+            "mutation-type": "Simple",
+            "source-list": [
+              {
+                "reference": {
+                  "resource-internal-ref": "PubMed=27287723"
+                }
+              }
+            ],
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "MGI:88190",
+                "category": "Organism-specific databases",
+                "database": "MGI",
+                "label": "Braf",
+                "url": "http://www.informatics.jax.org/marker/MGI:88190"
+              }
+            ],
+            "zygosity-type": "Heterozygous"
+          }
+        ],
+        "species-list": [
+          {
+            "accession": "10090",
+            "category": "Taxonomy",
+            "database": "NCBI_TaxID",
+            "iri": "http://purl.obolibrary.org/obo/NCBITaxon_10090",
+            "label": "Mus musculus (Mouse)",
+            "url": "https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?mode=Info&id=10090&lvl=3"
+          }
+        ]
+      },
+      {
+        "accession-list": [
+          {
+            "type": "primary",
+            "value": "CVCL_JK13"
+          }
+        ],
+        "category": "Cancer cell line",
+        "disease-list": [
+          {
+            "accession": "C21790",
+            "category": "Medical resources",
+            "database": "NCIt",
+            "iri": "http://purl.obolibrary.org/obo/NCIT_C21790",
+            "label": "Mouse melanoma",
+            "url": "https://evsexplore.semantics.cancer.gov/evsexplore/concept/ncit/C21790"
+          }
+        ],
+        "name-list": [
+          {
+            "type": "identifier",
+            "value": "YUMM1.4"
+          },
+          {
+            "type": "synonym",
+            "value": "Yale University Mouse Melanoma 1.4"
+          }
+        ],
+        "sequence-variation-list": [
+          {
+            "mutation-description": "p.Val637Glu (c.1910T>A)",
+            "mutation-type": "Simple",
+            "source-list": [
+              {
+                "reference": {
+                  "resource-internal-ref": "PubMed=27287723"
+                }
+              }
+            ],
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "MGI:88190",
+                "category": "Organism-specific databases",
+                "database": "MGI",
+                "label": "Braf",
+                "url": "http://www.informatics.jax.org/marker/MGI:88190"
+              }
+            ],
+            "zygosity-type": "Heterozygous"
+          }
+        ],
+        "species-list": [
+          {
+            "accession": "10090",
+            "category": "Taxonomy",
+            "database": "NCBI_TaxID",
+            "iri": "http://purl.obolibrary.org/obo/NCBITaxon_10090",
+            "label": "Mus musculus (Mouse)",
+            "url": "https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?mode=Info&id=10090&lvl=3"
+          }
+        ]
+      },
+      {
+        "accession-list": [
+          {
+            "type": "primary",
+            "value": "CVCL_JK14"
+          }
+        ],
+        "category": "Cancer cell line",
+        "disease-list": [
+          {
+            "accession": "C21790",
+            "category": "Medical resources",
+            "database": "NCIt",
+            "iri": "http://purl.obolibrary.org/obo/NCIT_C21790",
+            "label": "Mouse melanoma",
+            "url": "https://evsexplore.semantics.cancer.gov/evsexplore/concept/ncit/C21790"
+          }
+        ],
+        "name-list": [
+          {
+            "type": "identifier",
+            "value": "YUMM1.5"
+          },
+          {
+            "type": "synonym",
+            "value": "Yale University Mouse Melanoma 1.5"
+          }
+        ],
+        "sequence-variation-list": [
+          {
+            "mutation-description": "p.Val637Glu (c.1910T>A)",
+            "mutation-type": "Simple",
+            "source-list": [
+              {
+                "reference": {
+                  "resource-internal-ref": "PubMed=27287723"
+                }
+              }
+            ],
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "MGI:88190",
+                "category": "Organism-specific databases",
+                "database": "MGI",
+                "label": "Braf",
+                "url": "http://www.informatics.jax.org/marker/MGI:88190"
+              }
+            ],
+            "zygosity-type": "Heterozygous"
+          }
+        ],
+        "species-list": [
+          {
+            "accession": "10090",
+            "category": "Taxonomy",
+            "database": "NCBI_TaxID",
+            "iri": "http://purl.obolibrary.org/obo/NCBITaxon_10090",
+            "label": "Mus musculus (Mouse)",
+            "url": "https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?mode=Info&id=10090&lvl=3"
+          }
+        ]
+      },
+      {
+        "accession-list": [
+          {
+            "type": "primary",
+            "value": "CVCL_JK15"
+          }
+        ],
+        "category": "Cancer cell line",
+        "disease-list": [
+          {
+            "accession": "C21790",
+            "category": "Medical resources",
+            "database": "NCIt",
+            "iri": "http://purl.obolibrary.org/obo/NCIT_C21790",
+            "label": "Mouse melanoma",
+            "url": "https://evsexplore.semantics.cancer.gov/evsexplore/concept/ncit/C21790"
+          }
+        ],
+        "name-list": [
+          {
+            "type": "identifier",
+            "value": "YUMM1.6"
+          },
+          {
+            "type": "synonym",
+            "value": "Yale University Mouse Melanoma 1.6"
+          }
+        ],
+        "sequence-variation-list": [
+          {
+            "mutation-description": "p.Val637Glu (c.1910T>A)",
+            "mutation-type": "Simple",
+            "source-list": [
+              {
+                "reference": {
+                  "resource-internal-ref": "PubMed=27287723"
+                }
+              }
+            ],
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "MGI:88190",
+                "category": "Organism-specific databases",
+                "database": "MGI",
+                "label": "Braf",
+                "url": "http://www.informatics.jax.org/marker/MGI:88190"
+              }
+            ],
+            "zygosity-type": "Heterozygous"
+          }
+        ],
+        "species-list": [
+          {
+            "accession": "10090",
+            "category": "Taxonomy",
+            "database": "NCBI_TaxID",
+            "iri": "http://purl.obolibrary.org/obo/NCBITaxon_10090",
+            "label": "Mus musculus (Mouse)",
+            "url": "https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?mode=Info&id=10090&lvl=3"
+          }
+        ]
+      },
+      {
+        "accession-list": [
+          {
+            "type": "primary",
+            "value": "CVCL_JK16"
+          }
+        ],
+        "category": "Cancer cell line",
+        "disease-list": [
+          {
+            "accession": "C21790",
+            "category": "Medical resources",
+            "database": "NCIt",
+            "iri": "http://purl.obolibrary.org/obo/NCIT_C21790",
+            "label": "Mouse melanoma",
+            "url": "https://evsexplore.semantics.cancer.gov/evsexplore/concept/ncit/C21790"
+          }
+        ],
+        "name-list": [
+          {
+            "type": "identifier",
+            "value": "YUMM1.7"
+          },
+          {
+            "type": "synonym",
+            "value": "Yale University Mouse Melanoma 1.7"
+          }
+        ],
+        "sequence-variation-list": [
+          {
+            "mutation-description": "p.Val637Glu (c.1910T>A)",
+            "mutation-type": "Simple",
+            "source-list": [
+              {
+                "reference": {
+                  "resource-internal-ref": "PubMed=27287723"
+                }
+              }
+            ],
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "MGI:88190",
+                "category": "Organism-specific databases",
+                "database": "MGI",
+                "label": "Braf",
+                "url": "http://www.informatics.jax.org/marker/MGI:88190"
+              }
+            ],
+            "zygosity-type": "Heterozygous"
+          }
+        ],
+        "species-list": [
+          {
+            "accession": "10090",
+            "category": "Taxonomy",
+            "database": "NCBI_TaxID",
+            "iri": "http://purl.obolibrary.org/obo/NCBITaxon_10090",
+            "label": "Mus musculus (Mouse)",
+            "url": "https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?mode=Info&id=10090&lvl=3"
+          }
+        ]
+      },
+      {
+        "accession-list": [
+          {
+            "type": "primary",
+            "value": "CVCL_JK17"
+          }
+        ],
+        "category": "Cancer cell line",
+        "disease-list": [
+          {
+            "accession": "C21790",
+            "category": "Medical resources",
+            "database": "NCIt",
+            "iri": "http://purl.obolibrary.org/obo/NCIT_C21790",
+            "label": "Mouse melanoma",
+            "url": "https://evsexplore.semantics.cancer.gov/evsexplore/concept/ncit/C21790"
+          }
+        ],
+        "name-list": [
+          {
+            "type": "identifier",
+            "value": "YUMM1.8"
+          },
+          {
+            "type": "synonym",
+            "value": "Yale University Mouse Melanoma 1.8"
+          }
+        ],
+        "sequence-variation-list": [
+          {
+            "mutation-description": "p.Val637Glu (c.1910T>A)",
+            "mutation-type": "Simple",
+            "source-list": [
+              {
+                "reference": {
+                  "resource-internal-ref": "PubMed=27287723"
+                }
+              }
+            ],
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "MGI:88190",
+                "category": "Organism-specific databases",
+                "database": "MGI",
+                "label": "Braf",
+                "url": "http://www.informatics.jax.org/marker/MGI:88190"
+              }
+            ],
+            "zygosity-type": "Heterozygous"
+          }
+        ],
+        "species-list": [
+          {
+            "accession": "10090",
+            "category": "Taxonomy",
+            "database": "NCBI_TaxID",
+            "iri": "http://purl.obolibrary.org/obo/NCBITaxon_10090",
+            "label": "Mus musculus (Mouse)",
+            "url": "https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?mode=Info&id=10090&lvl=3"
+          }
+        ]
+      },
+      {
+        "accession-list": [
+          {
+            "type": "primary",
+            "value": "CVCL_JK18"
+          }
+        ],
+        "category": "Cancer cell line",
+        "disease-list": [
+          {
+            "accession": "C21790",
+            "category": "Medical resources",
+            "database": "NCIt",
+            "iri": "http://purl.obolibrary.org/obo/NCIT_C21790",
+            "label": "Mouse melanoma",
+            "url": "https://evsexplore.semantics.cancer.gov/evsexplore/concept/ncit/C21790"
+          }
+        ],
+        "name-list": [
+          {
+            "type": "identifier",
+            "value": "YUMM1.9"
+          },
+          {
+            "type": "synonym",
+            "value": "Yale University Mouse Melanoma 1.9"
+          }
+        ],
+        "sequence-variation-list": [
+          {
+            "mutation-description": "p.Val637Glu (c.1910T>A)",
+            "mutation-type": "Simple",
+            "source-list": [
+              {
+                "reference": {
+                  "resource-internal-ref": "PubMed=27287723"
+                }
+              }
+            ],
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "MGI:88190",
+                "category": "Organism-specific databases",
+                "database": "MGI",
+                "label": "Braf",
+                "url": "http://www.informatics.jax.org/marker/MGI:88190"
+              }
+            ],
+            "zygosity-type": "Heterozygous"
+          }
+        ],
+        "species-list": [
+          {
+            "accession": "10090",
+            "category": "Taxonomy",
+            "database": "NCBI_TaxID",
+            "iri": "http://purl.obolibrary.org/obo/NCBITaxon_10090",
+            "label": "Mus musculus (Mouse)",
+            "url": "https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?mode=Info&id=10090&lvl=3"
+          }
+        ]
+      },
+      {
+        "accession-list": [
+          {
+            "type": "primary",
+            "value": "CVCL_JK25"
+          }
+        ],
+        "category": "Cancer cell line",
+        "disease-list": [
+          {
+            "accession": "C21790",
+            "category": "Medical resources",
+            "database": "NCIt",
+            "iri": "http://purl.obolibrary.org/obo/NCIT_C21790",
+            "label": "Mouse melanoma",
+            "url": "https://evsexplore.semantics.cancer.gov/evsexplore/concept/ncit/C21790"
+          }
+        ],
+        "name-list": [
+          {
+            "type": "identifier",
+            "value": "YUMM1.G1"
+          },
+          {
+            "type": "synonym",
+            "value": "YUMM1.G"
+          },
+          {
+            "type": "synonym",
+            "value": "Yale University Mouse Melanoma 1.G1"
+          }
+        ],
+        "sequence-variation-list": [
+          {
+            "mutation-description": "p.Val637Glu (c.1910T>A)",
+            "mutation-type": "Simple",
+            "source-list": [
+              {
+                "reference": {
+                  "resource-internal-ref": "PubMed=27287723"
+                }
+              }
+            ],
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "MGI:88190",
+                "category": "Organism-specific databases",
+                "database": "MGI",
+                "label": "Braf",
+                "url": "http://www.informatics.jax.org/marker/MGI:88190"
+              }
+            ],
+            "zygosity-type": "Heterozygous"
+          }
+        ],
+        "species-list": [
+          {
+            "accession": "10090",
+            "category": "Taxonomy",
+            "database": "NCBI_TaxID",
+            "iri": "http://purl.obolibrary.org/obo/NCBITaxon_10090",
+            "label": "Mus musculus (Mouse)",
+            "url": "https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?mode=Info&id=10090&lvl=3"
+          }
+        ]
+      },
+      {
+        "accession-list": [
+          {
+            "type": "primary",
+            "value": "CVCL_JK26"
+          }
+        ],
+        "category": "Cancer cell line",
+        "disease-list": [
+          {
+            "accession": "C21790",
+            "category": "Medical resources",
+            "database": "NCIt",
+            "iri": "http://purl.obolibrary.org/obo/NCIT_C21790",
+            "label": "Mouse melanoma",
+            "url": "https://evsexplore.semantics.cancer.gov/evsexplore/concept/ncit/C21790"
+          }
+        ],
+        "name-list": [
+          {
+            "type": "identifier",
+            "value": "YUMM1.G2"
+          },
+          {
+            "type": "synonym",
+            "value": "Yale University Mouse Melanoma 1.G2"
+          }
+        ],
+        "sequence-variation-list": [
+          {
+            "mutation-description": "p.Val637Glu (c.1910T>A)",
+            "mutation-type": "Simple",
+            "source-list": [
+              {
+                "reference": {
+                  "resource-internal-ref": "PubMed=27287723"
+                }
+              }
+            ],
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "MGI:88190",
+                "category": "Organism-specific databases",
+                "database": "MGI",
+                "label": "Braf",
+                "url": "http://www.informatics.jax.org/marker/MGI:88190"
+              }
+            ],
+            "zygosity-type": "Heterozygous"
+          }
+        ],
+        "species-list": [
+          {
+            "accession": "10090",
+            "category": "Taxonomy",
+            "database": "NCBI_TaxID",
+            "iri": "http://purl.obolibrary.org/obo/NCBITaxon_10090",
+            "label": "Mus musculus (Mouse)",
+            "url": "https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?mode=Info&id=10090&lvl=3"
+          }
+        ]
+      },
+      {
+        "accession-list": [
+          {
+            "type": "primary",
+            "value": "CVCL_JK27"
+          }
+        ],
+        "category": "Cancer cell line",
+        "disease-list": [
+          {
+            "accession": "C21790",
+            "category": "Medical resources",
+            "database": "NCIt",
+            "iri": "http://purl.obolibrary.org/obo/NCIT_C21790",
+            "label": "Mouse melanoma",
+            "url": "https://evsexplore.semantics.cancer.gov/evsexplore/concept/ncit/C21790"
+          }
+        ],
+        "name-list": [
+          {
+            "type": "identifier",
+            "value": "YUMM1.G3"
+          },
+          {
+            "type": "synonym",
+            "value": "Yale University Mouse Melanoma 1.G3"
+          }
+        ],
+        "sequence-variation-list": [
+          {
+            "mutation-description": "p.Val637Glu (c.1910T>A)",
+            "mutation-type": "Simple",
+            "source-list": [
+              {
+                "reference": {
+                  "resource-internal-ref": "PubMed=27287723"
+                }
+              }
+            ],
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "MGI:88190",
+                "category": "Organism-specific databases",
+                "database": "MGI",
+                "label": "Braf",
+                "url": "http://www.informatics.jax.org/marker/MGI:88190"
+              }
+            ],
+            "zygosity-type": "Heterozygous"
+          }
+        ],
+        "species-list": [
+          {
+            "accession": "10090",
+            "category": "Taxonomy",
+            "database": "NCBI_TaxID",
+            "iri": "http://purl.obolibrary.org/obo/NCBITaxon_10090",
+            "label": "Mus musculus (Mouse)",
+            "url": "https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?mode=Info&id=10090&lvl=3"
+          }
+        ]
+      },
+      {
+        "accession-list": [
+          {
+            "type": "primary",
+            "value": "CVCL_JK28"
+          }
+        ],
+        "category": "Cancer cell line",
+        "disease-list": [
+          {
+            "accession": "C21790",
+            "category": "Medical resources",
+            "database": "NCIt",
+            "iri": "http://purl.obolibrary.org/obo/NCIT_C21790",
+            "label": "Mouse melanoma",
+            "url": "https://evsexplore.semantics.cancer.gov/evsexplore/concept/ncit/C21790"
+          }
+        ],
+        "name-list": [
+          {
+            "type": "identifier",
+            "value": "YUMM1.G4"
+          },
+          {
+            "type": "synonym",
+            "value": "Yale University Mouse Melanoma 1.G4"
+          }
+        ],
+        "sequence-variation-list": [
+          {
+            "mutation-description": "p.Val637Glu (c.1910T>A)",
+            "mutation-type": "Simple",
+            "source-list": [
+              {
+                "reference": {
+                  "resource-internal-ref": "PubMed=27287723"
+                }
+              }
+            ],
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "MGI:88190",
+                "category": "Organism-specific databases",
+                "database": "MGI",
+                "label": "Braf",
+                "url": "http://www.informatics.jax.org/marker/MGI:88190"
+              }
+            ],
+            "zygosity-type": "Heterozygous"
+          }
+        ],
+        "species-list": [
+          {
+            "accession": "10090",
+            "category": "Taxonomy",
+            "database": "NCBI_TaxID",
+            "iri": "http://purl.obolibrary.org/obo/NCBITaxon_10090",
+            "label": "Mus musculus (Mouse)",
+            "url": "https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?mode=Info&id=10090&lvl=3"
+          }
+        ]
+      },
+      {
+        "accession-list": [
+          {
+            "type": "primary",
+            "value": "CVCL_JK29"
+          }
+        ],
+        "category": "Cancer cell line",
+        "disease-list": [
+          {
+            "accession": "C21790",
+            "category": "Medical resources",
+            "database": "NCIt",
+            "iri": "http://purl.obolibrary.org/obo/NCIT_C21790",
+            "label": "Mouse melanoma",
+            "url": "https://evsexplore.semantics.cancer.gov/evsexplore/concept/ncit/C21790"
+          }
+        ],
+        "name-list": [
+          {
+            "type": "identifier",
+            "value": "YUMM1.G5"
+          },
+          {
+            "type": "synonym",
+            "value": "Yale University Mouse Melanoma 1.G5"
+          }
+        ],
+        "sequence-variation-list": [
+          {
+            "mutation-description": "p.Val637Glu (c.1910T>A)",
+            "mutation-type": "Simple",
+            "source-list": [
+              {
+                "reference": {
+                  "resource-internal-ref": "PubMed=27287723"
+                }
+              }
+            ],
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "MGI:88190",
+                "category": "Organism-specific databases",
+                "database": "MGI",
+                "label": "Braf",
+                "url": "http://www.informatics.jax.org/marker/MGI:88190"
+              }
+            ],
+            "zygosity-type": "Heterozygous"
+          }
+        ],
+        "species-list": [
+          {
+            "accession": "10090",
+            "category": "Taxonomy",
+            "database": "NCBI_TaxID",
+            "iri": "http://purl.obolibrary.org/obo/NCBITaxon_10090",
+            "label": "Mus musculus (Mouse)",
+            "url": "https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?mode=Info&id=10090&lvl=3"
+          }
+        ]
+      },
+      {
+        "accession-list": [
+          {
+            "type": "primary",
+            "value": "CVCL_JK30"
+          }
+        ],
+        "category": "Cancer cell line",
+        "disease-list": [
+          {
+            "accession": "C21790",
+            "category": "Medical resources",
+            "database": "NCIt",
+            "iri": "http://purl.obolibrary.org/obo/NCIT_C21790",
+            "label": "Mouse melanoma",
+            "url": "https://evsexplore.semantics.cancer.gov/evsexplore/concept/ncit/C21790"
+          }
+        ],
+        "name-list": [
+          {
+            "type": "identifier",
+            "value": "YUMM2.1"
+          },
+          {
+            "type": "synonym",
+            "value": "Yale University Mouse Melanoma 2.1"
+          }
+        ],
+        "sequence-variation-list": [
+          {
+            "mutation-description": "p.Val637Glu (c.1910T>A)",
+            "mutation-type": "Simple",
+            "source-list": [
+              {
+                "reference": {
+                  "resource-internal-ref": "PubMed=27287723"
+                }
+              }
+            ],
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "MGI:88190",
+                "category": "Organism-specific databases",
+                "database": "MGI",
+                "label": "Braf",
+                "url": "http://www.informatics.jax.org/marker/MGI:88190"
+              }
+            ],
+            "zygosity-type": "Heterozygous"
+          }
+        ],
+        "species-list": [
+          {
+            "accession": "10090",
+            "category": "Taxonomy",
+            "database": "NCBI_TaxID",
+            "iri": "http://purl.obolibrary.org/obo/NCBITaxon_10090",
+            "label": "Mus musculus (Mouse)",
+            "url": "https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?mode=Info&id=10090&lvl=3"
+          }
+        ]
+      },
+      {
+        "accession-list": [
+          {
+            "type": "primary",
+            "value": "CVCL_JK31"
+          }
+        ],
+        "category": "Cancer cell line",
+        "disease-list": [
+          {
+            "accession": "C21790",
+            "category": "Medical resources",
+            "database": "NCIt",
+            "iri": "http://purl.obolibrary.org/obo/NCIT_C21790",
+            "label": "Mouse melanoma",
+            "url": "https://evsexplore.semantics.cancer.gov/evsexplore/concept/ncit/C21790"
+          }
+        ],
+        "name-list": [
+          {
+            "type": "identifier",
+            "value": "YUMM2.1R"
+          },
+          {
+            "type": "synonym",
+            "value": "Yale University Mouse Melanoma 2.1R"
+          }
+        ],
+        "sequence-variation-list": [
+          {
+            "mutation-description": "p.Val637Glu (c.1910T>A)",
+            "mutation-type": "Simple",
+            "source-list": [
+              {
+                "reference": {
+                  "resource-internal-ref": "PubMed=27287723"
+                }
+              }
+            ],
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "MGI:88190",
+                "category": "Organism-specific databases",
+                "database": "MGI",
+                "label": "Braf",
+                "url": "http://www.informatics.jax.org/marker/MGI:88190"
+              }
+            ],
+            "zygosity-type": "Heterozygous"
+          }
+        ],
+        "species-list": [
+          {
+            "accession": "10090",
+            "category": "Taxonomy",
+            "database": "NCBI_TaxID",
+            "iri": "http://purl.obolibrary.org/obo/NCBITaxon_10090",
+            "label": "Mus musculus (Mouse)",
+            "url": "https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?mode=Info&id=10090&lvl=3"
+          }
+        ]
+      },
+      {
+        "accession-list": [
+          {
+            "type": "primary",
+            "value": "CVCL_JK32"
+          }
+        ],
+        "category": "Cancer cell line",
+        "disease-list": [
+          {
+            "accession": "C21790",
+            "category": "Medical resources",
+            "database": "NCIt",
+            "iri": "http://purl.obolibrary.org/obo/NCIT_C21790",
+            "label": "Mouse melanoma",
+            "url": "https://evsexplore.semantics.cancer.gov/evsexplore/concept/ncit/C21790"
+          }
+        ],
+        "name-list": [
+          {
+            "type": "identifier",
+            "value": "YUMM2.2"
+          },
+          {
+            "type": "synonym",
+            "value": "Yale University Mouse Melanoma 2.2"
+          }
+        ],
+        "sequence-variation-list": [
+          {
+            "mutation-description": "p.Val637Glu (c.1910T>A)",
+            "mutation-type": "Simple",
+            "source-list": [
+              {
+                "reference": {
+                  "resource-internal-ref": "PubMed=27287723"
+                }
+              }
+            ],
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "MGI:88190",
+                "category": "Organism-specific databases",
+                "database": "MGI",
+                "label": "Braf",
+                "url": "http://www.informatics.jax.org/marker/MGI:88190"
+              }
+            ],
+            "zygosity-type": "Heterozygous"
+          }
+        ],
+        "species-list": [
+          {
+            "accession": "10090",
+            "category": "Taxonomy",
+            "database": "NCBI_TaxID",
+            "iri": "http://purl.obolibrary.org/obo/NCBITaxon_10090",
+            "label": "Mus musculus (Mouse)",
+            "url": "https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?mode=Info&id=10090&lvl=3"
+          }
+        ]
+      },
+      {
+        "accession-list": [
+          {
+            "type": "primary",
+            "value": "CVCL_JK33"
+          }
+        ],
+        "category": "Cancer cell line",
+        "disease-list": [
+          {
+            "accession": "C21790",
+            "category": "Medical resources",
+            "database": "NCIt",
+            "iri": "http://purl.obolibrary.org/obo/NCIT_C21790",
+            "label": "Mouse melanoma",
+            "url": "https://evsexplore.semantics.cancer.gov/evsexplore/concept/ncit/C21790"
+          }
+        ],
+        "name-list": [
+          {
+            "type": "identifier",
+            "value": "YUMM2.2R"
+          },
+          {
+            "type": "synonym",
+            "value": "Yale University Mouse Melanoma 2.2R"
+          }
+        ],
+        "sequence-variation-list": [
+          {
+            "mutation-description": "p.Val637Glu (c.1910T>A)",
+            "mutation-type": "Simple",
+            "source-list": [
+              {
+                "reference": {
+                  "resource-internal-ref": "PubMed=27287723"
+                }
+              }
+            ],
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "MGI:88190",
+                "category": "Organism-specific databases",
+                "database": "MGI",
+                "label": "Braf",
+                "url": "http://www.informatics.jax.org/marker/MGI:88190"
+              }
+            ],
+            "zygosity-type": "Heterozygous"
+          }
+        ],
+        "species-list": [
+          {
+            "accession": "10090",
+            "category": "Taxonomy",
+            "database": "NCBI_TaxID",
+            "iri": "http://purl.obolibrary.org/obo/NCBITaxon_10090",
+            "label": "Mus musculus (Mouse)",
+            "url": "https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?mode=Info&id=10090&lvl=3"
+          }
+        ]
+      },
+      {
+        "accession-list": [
+          {
+            "type": "primary",
+            "value": "CVCL_JK34"
+          }
+        ],
+        "category": "Cancer cell line",
+        "disease-list": [
+          {
+            "accession": "C21790",
+            "category": "Medical resources",
+            "database": "NCIt",
+            "iri": "http://purl.obolibrary.org/obo/NCIT_C21790",
+            "label": "Mouse melanoma",
+            "url": "https://evsexplore.semantics.cancer.gov/evsexplore/concept/ncit/C21790"
+          }
+        ],
+        "name-list": [
+          {
+            "type": "identifier",
+            "value": "YUMM3.1"
+          },
+          {
+            "type": "synonym",
+            "value": "Yale University Mouse Melanoma 3.1"
+          }
+        ],
+        "sequence-variation-list": [
+          {
+            "mutation-description": "p.Val637Glu (c.1910T>A)",
+            "mutation-type": "Simple",
+            "source-list": [
+              {
+                "reference": {
+                  "resource-internal-ref": "PubMed=27287723"
+                }
+              }
+            ],
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "MGI:88190",
+                "category": "Organism-specific databases",
+                "database": "MGI",
+                "label": "Braf",
+                "url": "http://www.informatics.jax.org/marker/MGI:88190"
+              }
+            ],
+            "zygosity-type": "Heterozygous"
+          }
+        ],
+        "species-list": [
+          {
+            "accession": "10090",
+            "category": "Taxonomy",
+            "database": "NCBI_TaxID",
+            "iri": "http://purl.obolibrary.org/obo/NCBITaxon_10090",
+            "label": "Mus musculus (Mouse)",
+            "url": "https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?mode=Info&id=10090&lvl=3"
+          }
+        ]
+      },
+      {
+        "accession-list": [
+          {
+            "type": "primary",
+            "value": "CVCL_JK35"
+          }
+        ],
+        "category": "Cancer cell line",
+        "disease-list": [
+          {
+            "accession": "C21790",
+            "category": "Medical resources",
+            "database": "NCIt",
+            "iri": "http://purl.obolibrary.org/obo/NCIT_C21790",
+            "label": "Mouse melanoma",
+            "url": "https://evsexplore.semantics.cancer.gov/evsexplore/concept/ncit/C21790"
+          }
+        ],
+        "name-list": [
+          {
+            "type": "identifier",
+            "value": "YUMM3.2"
+          },
+          {
+            "type": "synonym",
+            "value": "Yale University Mouse Melanoma 3.2"
+          }
+        ],
+        "sequence-variation-list": [
+          {
+            "mutation-description": "p.Val637Glu (c.1910T>A)",
+            "mutation-type": "Simple",
+            "source-list": [
+              {
+                "reference": {
+                  "resource-internal-ref": "PubMed=27287723"
+                }
+              }
+            ],
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "MGI:88190",
+                "category": "Organism-specific databases",
+                "database": "MGI",
+                "label": "Braf",
+                "url": "http://www.informatics.jax.org/marker/MGI:88190"
+              }
+            ],
+            "zygosity-type": "Heterozygous"
+          }
+        ],
+        "species-list": [
+          {
+            "accession": "10090",
+            "category": "Taxonomy",
+            "database": "NCBI_TaxID",
+            "iri": "http://purl.obolibrary.org/obo/NCBITaxon_10090",
+            "label": "Mus musculus (Mouse)",
+            "url": "https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?mode=Info&id=10090&lvl=3"
+          }
+        ]
+      },
+      {
+        "accession-list": [
+          {
+            "type": "primary",
+            "value": "CVCL_JK36"
+          }
+        ],
+        "category": "Cancer cell line",
+        "disease-list": [
+          {
+            "accession": "C21790",
+            "category": "Medical resources",
+            "database": "NCIt",
+            "iri": "http://purl.obolibrary.org/obo/NCIT_C21790",
+            "label": "Mouse melanoma",
+            "url": "https://evsexplore.semantics.cancer.gov/evsexplore/concept/ncit/C21790"
+          }
+        ],
+        "name-list": [
+          {
+            "type": "identifier",
+            "value": "YUMM3.3"
+          },
+          {
+            "type": "synonym",
+            "value": "Yale University Mouse Melanoma 3.3"
+          }
+        ],
+        "sequence-variation-list": [
+          {
+            "mutation-description": "p.Val637Glu (c.1910T>A)",
+            "mutation-type": "Simple",
+            "source-list": [
+              {
+                "reference": {
+                  "resource-internal-ref": "PubMed=27287723"
+                }
+              }
+            ],
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "MGI:88190",
+                "category": "Organism-specific databases",
+                "database": "MGI",
+                "label": "Braf",
+                "url": "http://www.informatics.jax.org/marker/MGI:88190"
+              }
+            ],
+            "zygosity-type": "Heterozygous"
+          }
+        ],
+        "species-list": [
+          {
+            "accession": "10090",
+            "category": "Taxonomy",
+            "database": "NCBI_TaxID",
+            "iri": "http://purl.obolibrary.org/obo/NCBITaxon_10090",
+            "label": "Mus musculus (Mouse)",
+            "url": "https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?mode=Info&id=10090&lvl=3"
+          }
+        ]
+      },
+      {
+        "accession-list": [
+          {
+            "type": "primary",
+            "value": "CVCL_JK37"
+          }
+        ],
+        "category": "Cancer cell line",
+        "disease-list": [
+          {
+            "accession": "C21790",
+            "category": "Medical resources",
+            "database": "NCIt",
+            "iri": "http://purl.obolibrary.org/obo/NCIT_C21790",
+            "label": "Mouse melanoma",
+            "url": "https://evsexplore.semantics.cancer.gov/evsexplore/concept/ncit/C21790"
+          }
+        ],
+        "name-list": [
+          {
+            "type": "identifier",
+            "value": "YUMM3.4"
+          },
+          {
+            "type": "synonym",
+            "value": "Yale University Mouse Melanoma 3.4"
+          }
+        ],
+        "sequence-variation-list": [
+          {
+            "mutation-description": "p.Val637Glu (c.1910T>A)",
+            "mutation-type": "Simple",
+            "source-list": [
+              {
+                "reference": {
+                  "resource-internal-ref": "PubMed=27287723"
+                }
+              }
+            ],
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "MGI:88190",
+                "category": "Organism-specific databases",
+                "database": "MGI",
+                "label": "Braf",
+                "url": "http://www.informatics.jax.org/marker/MGI:88190"
+              }
+            ],
+            "zygosity-type": "Heterozygous"
+          }
+        ],
+        "species-list": [
+          {
+            "accession": "10090",
+            "category": "Taxonomy",
+            "database": "NCBI_TaxID",
+            "iri": "http://purl.obolibrary.org/obo/NCBITaxon_10090",
+            "label": "Mus musculus (Mouse)",
+            "url": "https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?mode=Info&id=10090&lvl=3"
+          }
+        ]
+      },
+      {
+        "accession-list": [
+          {
+            "type": "primary",
+            "value": "CVCL_JK42"
+          }
+        ],
+        "category": "Cancer cell line",
+        "disease-list": [
+          {
+            "accession": "C21790",
+            "category": "Medical resources",
+            "database": "NCIt",
+            "iri": "http://purl.obolibrary.org/obo/NCIT_C21790",
+            "label": "Mouse melanoma",
+            "url": "https://evsexplore.semantics.cancer.gov/evsexplore/concept/ncit/C21790"
+          }
+        ],
+        "name-list": [
+          {
+            "type": "identifier",
+            "value": "YUMM5.1"
+          },
+          {
+            "type": "synonym",
+            "value": "Yale University Mouse Melanoma 5.1"
+          }
+        ],
+        "sequence-variation-list": [
+          {
+            "mutation-description": "p.Val637Glu (c.1910T>A)",
+            "mutation-type": "Simple",
+            "source-list": [
+              {
+                "reference": {
+                  "resource-internal-ref": "PubMed=27287723"
+                }
+              }
+            ],
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "MGI:88190",
+                "category": "Organism-specific databases",
+                "database": "MGI",
+                "label": "Braf",
+                "url": "http://www.informatics.jax.org/marker/MGI:88190"
+              }
+            ],
+            "zygosity-type": "Heterozygous"
+          }
+        ],
+        "species-list": [
+          {
+            "accession": "10090",
+            "category": "Taxonomy",
+            "database": "NCBI_TaxID",
+            "iri": "http://purl.obolibrary.org/obo/NCBITaxon_10090",
+            "label": "Mus musculus (Mouse)",
+            "url": "https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?mode=Info&id=10090&lvl=3"
+          }
+        ]
+      },
+      {
+        "accession-list": [
+          {
+            "type": "primary",
+            "value": "CVCL_JK43"
+          }
+        ],
+        "category": "Cancer cell line",
+        "disease-list": [
+          {
+            "accession": "C21790",
+            "category": "Medical resources",
+            "database": "NCIt",
+            "iri": "http://purl.obolibrary.org/obo/NCIT_C21790",
+            "label": "Mouse melanoma",
+            "url": "https://evsexplore.semantics.cancer.gov/evsexplore/concept/ncit/C21790"
+          }
+        ],
+        "name-list": [
+          {
+            "type": "identifier",
+            "value": "YUMM5.2"
+          },
+          {
+            "type": "synonym",
+            "value": "Yale University Mouse Melanoma 5.2"
+          }
+        ],
+        "sequence-variation-list": [
+          {
+            "mutation-description": "p.Val637Glu (c.1910T>A)",
+            "mutation-type": "Simple",
+            "source-list": [
+              {
+                "reference": {
+                  "resource-internal-ref": "PubMed=27287723"
+                }
+              }
+            ],
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "MGI:88190",
+                "category": "Organism-specific databases",
+                "database": "MGI",
+                "label": "Braf",
+                "url": "http://www.informatics.jax.org/marker/MGI:88190"
+              }
+            ],
+            "zygosity-type": "Heterozygous"
+          }
+        ],
+        "species-list": [
+          {
+            "accession": "10090",
+            "category": "Taxonomy",
+            "database": "NCBI_TaxID",
+            "iri": "http://purl.obolibrary.org/obo/NCBITaxon_10090",
+            "label": "Mus musculus (Mouse)",
+            "url": "https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?mode=Info&id=10090&lvl=3"
+          }
+        ]
+      },
+      {
+        "accession-list": [
+          {
+            "type": "primary",
+            "value": "CVCL_JK44"
+          }
+        ],
+        "category": "Cancer cell line",
+        "disease-list": [
+          {
+            "accession": "C21790",
+            "category": "Medical resources",
+            "database": "NCIt",
+            "iri": "http://purl.obolibrary.org/obo/NCIT_C21790",
+            "label": "Mouse melanoma",
+            "url": "https://evsexplore.semantics.cancer.gov/evsexplore/concept/ncit/C21790"
+          }
+        ],
+        "name-list": [
+          {
+            "type": "identifier",
+            "value": "YUMM5.3"
+          },
+          {
+            "type": "synonym",
+            "value": "Yale University Mouse Melanoma 5.3"
+          }
+        ],
+        "sequence-variation-list": [
+          {
+            "mutation-description": "p.Val637Glu (c.1910T>A)",
+            "mutation-type": "Simple",
+            "source-list": [
+              {
+                "reference": {
+                  "resource-internal-ref": "PubMed=27287723"
+                }
+              }
+            ],
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "MGI:88190",
+                "category": "Organism-specific databases",
+                "database": "MGI",
+                "label": "Braf",
+                "url": "http://www.informatics.jax.org/marker/MGI:88190"
+              }
+            ],
+            "zygosity-type": "Heterozygous"
+          }
+        ],
+        "species-list": [
+          {
+            "accession": "10090",
+            "category": "Taxonomy",
+            "database": "NCBI_TaxID",
+            "iri": "http://purl.obolibrary.org/obo/NCBITaxon_10090",
+            "label": "Mus musculus (Mouse)",
+            "url": "https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?mode=Info&id=10090&lvl=3"
+          }
+        ]
+      },
+      {
+        "accession-list": [
+          {
+            "type": "primary",
+            "value": "CVCL_JK45"
+          }
+        ],
+        "category": "Cancer cell line",
+        "disease-list": [
+          {
+            "accession": "C21790",
+            "category": "Medical resources",
+            "database": "NCIt",
+            "iri": "http://purl.obolibrary.org/obo/NCIT_C21790",
+            "label": "Mouse melanoma",
+            "url": "https://evsexplore.semantics.cancer.gov/evsexplore/concept/ncit/C21790"
+          }
+        ],
+        "name-list": [
+          {
+            "type": "identifier",
+            "value": "YUMM5.4"
+          },
+          {
+            "type": "synonym",
+            "value": "Yale University Mouse Melanoma 5.4"
+          }
+        ],
+        "sequence-variation-list": [
+          {
+            "mutation-description": "p.Val637Glu (c.1910T>A)",
+            "mutation-type": "Simple",
+            "source-list": [
+              {
+                "reference": {
+                  "resource-internal-ref": "PubMed=27287723"
+                }
+              }
+            ],
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "MGI:88190",
+                "category": "Organism-specific databases",
+                "database": "MGI",
+                "label": "Braf",
+                "url": "http://www.informatics.jax.org/marker/MGI:88190"
+              }
+            ],
+            "zygosity-type": "Heterozygous"
+          }
+        ],
+        "species-list": [
+          {
+            "accession": "10090",
+            "category": "Taxonomy",
+            "database": "NCBI_TaxID",
+            "iri": "http://purl.obolibrary.org/obo/NCBITaxon_10090",
+            "label": "Mus musculus (Mouse)",
+            "url": "https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?mode=Info&id=10090&lvl=3"
+          }
+        ]
+      },
+      {
+        "accession-list": [
+          {
+            "type": "primary",
+            "value": "CVCL_JK46"
+          }
+        ],
+        "category": "Cancer cell line",
+        "disease-list": [
+          {
+            "accession": "C21790",
+            "category": "Medical resources",
+            "database": "NCIt",
+            "iri": "http://purl.obolibrary.org/obo/NCIT_C21790",
+            "label": "Mouse melanoma",
+            "url": "https://evsexplore.semantics.cancer.gov/evsexplore/concept/ncit/C21790"
+          }
+        ],
+        "name-list": [
+          {
+            "type": "identifier",
+            "value": "YUMM6.1"
+          },
+          {
+            "type": "synonym",
+            "value": "Yale University Mouse Melanoma 6.1"
+          }
+        ],
+        "sequence-variation-list": [
+          {
+            "mutation-description": "p.Val637Glu (c.1910T>A)",
+            "mutation-type": "Simple",
+            "source-list": [
+              {
+                "reference": {
+                  "resource-internal-ref": "PubMed=27287723"
+                }
+              }
+            ],
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "MGI:88190",
+                "category": "Organism-specific databases",
+                "database": "MGI",
+                "label": "Braf",
+                "url": "http://www.informatics.jax.org/marker/MGI:88190"
+              }
+            ],
+            "zygosity-type": "Heterozygous"
+          }
+        ],
+        "species-list": [
+          {
+            "accession": "10090",
+            "category": "Taxonomy",
+            "database": "NCBI_TaxID",
+            "iri": "http://purl.obolibrary.org/obo/NCBITaxon_10090",
+            "label": "Mus musculus (Mouse)",
+            "url": "https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?mode=Info&id=10090&lvl=3"
+          }
+        ]
+      },
+      {
+        "accession-list": [
+          {
+            "type": "primary",
+            "value": "CVCL_DN27"
+          }
+        ],
+        "category": "Cancer cell line",
+        "disease-list": [
+          {
+            "accession": "C128126",
+            "category": "Medical resources",
+            "database": "NCIt",
+            "iri": "http://purl.obolibrary.org/obo/NCIT_C128126",
+            "label": "Canine transitional cell carcinoma",
+            "url": "https://evsexplore.semantics.cancer.gov/evsexplore/concept/ncit/C128126"
+          }
+        ],
+        "name-list": [
+          {
+            "type": "identifier",
+            "value": "Bliley"
+          },
+          {
+            "type": "synonym",
+            "value": "TCC-Bliley"
+          }
+        ],
+        "sequence-variation-list": [
+          {
+            "mutation-description": "p.Val588Glu (c.1763T>A)",
+            "mutation-type": "Simple",
+            "source-list": [
+              {
+                "reference": {
+                  "resource-internal-ref": "PubMed=31175136"
+                }
+              },
+              {
+                "reference": {
+                  "resource-internal-ref": "PubMed=27197945"
+                }
+              }
+            ],
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "VGNC:38514",
+                "category": "Organism-specific databases",
+                "database": "VGNC",
+                "label": "BRAF",
+                "url": "https://vertebrate.genenames.org/data/gene-symbol-report/#!/vgnc_id/VGNC:38514"
+              }
+            ],
+            "zygosity-type": "Heterozygous"
+          }
+        ],
+        "species-list": [
+          {
+            "accession": "9615",
+            "category": "Taxonomy",
+            "database": "NCBI_TaxID",
+            "iri": "http://purl.obolibrary.org/obo/NCBITaxon_9615",
+            "label": "Canis lupus familiaris (Dog)",
+            "url": "https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?mode=Info&id=9615&lvl=3"
+          }
+        ]
+      },
+      {
+        "accession-list": [
+          {
+            "type": "primary",
+            "value": "CVCL_ZL99"
+          }
+        ],
+        "category": "Cancer cell line",
+        "disease-list": [
+          {
+            "accession": "C21790",
+            "category": "Medical resources",
+            "database": "NCIt",
+            "iri": "http://purl.obolibrary.org/obo/NCIT_C21790",
+            "label": "Mouse melanoma",
+            "url": "https://evsexplore.semantics.cancer.gov/evsexplore/concept/ncit/C21790"
+          }
+        ],
+        "name-list": [
+          {
+            "type": "identifier",
+            "value": "YUMM1.7D4"
+          },
+          {
+            "type": "synonym",
+            "value": "Yale University Mouse Melanoma 1.7 clone D4"
+          }
+        ],
+        "sequence-variation-list": [
+          {
+            "mutation-description": "p.Val637Glu (c.1910T>A)",
+            "mutation-type": "Simple",
+            "source-list": [
+              {
+                "value": "from parent cell line YUMM1.7",
+                "xref": {
+                  "accession": "CVCL_JK16",
+                  "category": "Cell line databases/resources",
+                  "database": "Cellosaurus",
+                  "label": "YUMM1.7",
+                  "url": "https://www.cellosaurus.org/CVCL_JK16"
+                }
+              }
+            ],
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "MGI:88190",
+                "category": "Organism-specific databases",
+                "database": "MGI",
+                "label": "Braf",
+                "url": "http://www.informatics.jax.org/marker/MGI:88190"
+              }
+            ],
+            "zygosity-type": "Heterozygous"
+          }
+        ],
+        "species-list": [
+          {
+            "accession": "10090",
+            "category": "Taxonomy",
+            "database": "NCBI_TaxID",
+            "iri": "http://purl.obolibrary.org/obo/NCBITaxon_10090",
+            "label": "Mus musculus (Mouse)",
+            "url": "https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?mode=Info&id=10090&lvl=3"
+          }
+        ]
+      },
+      {
+        "accession-list": [
+          {
+            "type": "primary",
+            "value": "CVCL_ZM00"
+          }
+        ],
+        "category": "Cancer cell line",
+        "disease-list": [
+          {
+            "accession": "C21790",
+            "category": "Medical resources",
+            "database": "NCIt",
+            "iri": "http://purl.obolibrary.org/obo/NCIT_C21790",
+            "label": "Mouse melanoma",
+            "url": "https://evsexplore.semantics.cancer.gov/evsexplore/concept/ncit/C21790"
+          }
+        ],
+        "name-list": [
+          {
+            "type": "identifier",
+            "value": "YUMM1.7D5"
+          },
+          {
+            "type": "synonym",
+            "value": "Yale University Mouse Melanoma 1.7 clone D5"
+          }
+        ],
+        "sequence-variation-list": [
+          {
+            "mutation-description": "p.Val637Glu (c.1910T>A)",
+            "mutation-type": "Simple",
+            "source-list": [
+              {
+                "value": "from parent cell line YUMM1.7",
+                "xref": {
+                  "accession": "CVCL_JK16",
+                  "category": "Cell line databases/resources",
+                  "database": "Cellosaurus",
+                  "label": "YUMM1.7",
+                  "url": "https://www.cellosaurus.org/CVCL_JK16"
+                }
+              }
+            ],
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "MGI:88190",
+                "category": "Organism-specific databases",
+                "database": "MGI",
+                "label": "Braf",
+                "url": "http://www.informatics.jax.org/marker/MGI:88190"
+              }
+            ],
+            "zygosity-type": "Heterozygous"
+          }
+        ],
+        "species-list": [
+          {
+            "accession": "10090",
+            "category": "Taxonomy",
+            "database": "NCBI_TaxID",
+            "iri": "http://purl.obolibrary.org/obo/NCBITaxon_10090",
+            "label": "Mus musculus (Mouse)",
+            "url": "https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?mode=Info&id=10090&lvl=3"
+          }
+        ]
+      },
+      {
+        "accession-list": [
+          {
+            "type": "primary",
+            "value": "CVCL_C2VM"
+          }
+        ],
+        "category": "Cancer cell line",
+        "disease-list": [
+          {
+            "accession": "C21790",
+            "category": "Medical resources",
+            "database": "NCIt",
+            "iri": "http://purl.obolibrary.org/obo/NCIT_C21790",
+            "label": "Mouse melanoma",
+            "url": "https://evsexplore.semantics.cancer.gov/evsexplore/concept/ncit/C21790"
+          }
+        ],
+        "name-list": [
+          {
+            "type": "identifier",
+            "value": "YUMMER.G"
+          },
+          {
+            "type": "synonym",
+            "value": "Yale University Mouse Melanoma Exposed to Radiation G"
+          }
+        ],
+        "sequence-variation-list": [
+          {
+            "mutation-description": "p.Val637Glu (c.1910T>A)",
+            "mutation-type": "Simple",
+            "source-list": [
+              {
+                "value": "from parent cell line YUMM1.G1",
+                "xref": {
+                  "accession": "CVCL_JK25",
+                  "category": "Cell line databases/resources",
+                  "database": "Cellosaurus",
+                  "label": "YUMM1.G1",
+                  "url": "https://www.cellosaurus.org/CVCL_JK25"
+                }
+              }
+            ],
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "MGI:88190",
+                "category": "Organism-specific databases",
+                "database": "MGI",
+                "label": "Braf",
+                "url": "http://www.informatics.jax.org/marker/MGI:88190"
+              }
+            ],
+            "zygosity-type": "Heterozygous"
+          }
+        ],
+        "species-list": [
+          {
+            "accession": "10090",
+            "category": "Taxonomy",
+            "database": "NCBI_TaxID",
+            "iri": "http://purl.obolibrary.org/obo/NCBITaxon_10090",
+            "label": "Mus musculus (Mouse)",
+            "url": "https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?mode=Info&id=10090&lvl=3"
+          }
+        ]
+      },
+      {
+        "accession-list": [
+          {
+            "type": "primary",
+            "value": "CVCL_A2AX"
+          }
+        ],
+        "category": "Cancer cell line",
+        "disease-list": [
+          {
+            "accession": "C21790",
+            "category": "Medical resources",
+            "database": "NCIt",
+            "iri": "http://purl.obolibrary.org/obo/NCIT_C21790",
+            "label": "Mouse melanoma",
+            "url": "https://evsexplore.semantics.cancer.gov/evsexplore/concept/ncit/C21790"
+          }
+        ],
+        "name-list": [
+          {
+            "type": "identifier",
+            "value": "YUMMER1.7"
+          },
+          {
+            "type": "synonym",
+            "value": "Yale University Mouse Melanoma Exposed to Radiation 1.7"
+          }
+        ],
+        "sequence-variation-list": [
+          {
+            "mutation-description": "p.Val637Glu (c.1910T>A)",
+            "mutation-type": "Simple",
+            "source-list": [
+              {
+                "value": "from parent cell line YUMM1.7",
+                "xref": {
+                  "accession": "CVCL_JK16",
+                  "category": "Cell line databases/resources",
+                  "database": "Cellosaurus",
+                  "label": "YUMM1.7",
+                  "url": "https://www.cellosaurus.org/CVCL_JK16"
+                }
+              }
+            ],
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "MGI:88190",
+                "category": "Organism-specific databases",
+                "database": "MGI",
+                "label": "Braf",
+                "url": "http://www.informatics.jax.org/marker/MGI:88190"
+              }
+            ],
+            "zygosity-type": "Heterozygous"
+          }
+        ],
+        "species-list": [
+          {
+            "accession": "10090",
+            "category": "Taxonomy",
+            "database": "NCBI_TaxID",
+            "iri": "http://purl.obolibrary.org/obo/NCBITaxon_10090",
+            "label": "Mus musculus (Mouse)",
+            "url": "https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?mode=Info&id=10090&lvl=3"
+          }
+        ]
+      },
+      {
+        "accession-list": [
+          {
+            "type": "primary",
+            "value": "CVCL_A2AY"
+          }
+        ],
+        "category": "Cancer cell line",
+        "disease-list": [
+          {
+            "accession": "C21790",
+            "category": "Medical resources",
+            "database": "NCIt",
+            "iri": "http://purl.obolibrary.org/obo/NCIT_C21790",
+            "label": "Mouse melanoma",
+            "url": "https://evsexplore.semantics.cancer.gov/evsexplore/concept/ncit/C21790"
+          }
+        ],
+        "name-list": [
+          {
+            "type": "identifier",
+            "value": "YUMMER1.7 H2B-GFP5"
+          },
+          {
+            "type": "synonym",
+            "value": "YUMMER1.7-H2B-GFP"
+          }
+        ],
+        "sequence-variation-list": [
+          {
+            "mutation-description": "p.Val637Glu (c.1910T>A)",
+            "mutation-type": "Simple",
+            "source-list": [
+              {
+                "value": "from parent cell line YUMMER1.7",
+                "xref": {
+                  "accession": "CVCL_A2AX",
+                  "category": "Cell line databases/resources",
+                  "database": "Cellosaurus",
+                  "label": "YUMMER1.7",
+                  "url": "https://www.cellosaurus.org/CVCL_A2AX"
+                }
+              }
+            ],
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "MGI:88190",
+                "category": "Organism-specific databases",
+                "database": "MGI",
+                "label": "Braf",
+                "url": "http://www.informatics.jax.org/marker/MGI:88190"
+              }
+            ],
+            "zygosity-type": "Heterozygous"
+          }
+        ],
+        "species-list": [
+          {
+            "accession": "10090",
+            "category": "Taxonomy",
+            "database": "NCBI_TaxID",
+            "iri": "http://purl.obolibrary.org/obo/NCBITaxon_10090",
+            "label": "Mus musculus (Mouse)",
+            "url": "https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?mode=Info&id=10090&lvl=3"
+          }
+        ]
+      },
+      {
+        "accession-list": [
+          {
+            "type": "primary",
+            "value": "CVCL_A2BD"
+          }
+        ],
+        "category": "Cancer cell line",
+        "disease-list": [
+          {
+            "accession": "C21790",
+            "category": "Medical resources",
+            "database": "NCIt",
+            "iri": "http://purl.obolibrary.org/obo/NCIT_C21790",
+            "label": "Mouse melanoma",
+            "url": "https://evsexplore.semantics.cancer.gov/evsexplore/concept/ncit/C21790"
+          }
+        ],
+        "name-list": [
+          {
+            "type": "identifier",
+            "value": "YUMMER1.7D4"
+          }
+        ],
+        "sequence-variation-list": [
+          {
+            "mutation-description": "p.Val637Glu (c.1910T>A)",
+            "mutation-type": "Simple",
+            "source-list": [
+              {
+                "value": "from parent cell line YUMMER1.7",
+                "xref": {
+                  "accession": "CVCL_A2AX",
+                  "category": "Cell line databases/resources",
+                  "database": "Cellosaurus",
+                  "label": "YUMMER1.7",
+                  "url": "https://www.cellosaurus.org/CVCL_A2AX"
+                }
+              }
+            ],
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "MGI:88190",
+                "category": "Organism-specific databases",
+                "database": "MGI",
+                "label": "Braf",
+                "url": "http://www.informatics.jax.org/marker/MGI:88190"
+              }
+            ],
+            "zygosity-type": "Heterozygous"
+          }
+        ],
+        "species-list": [
+          {
+            "accession": "10090",
+            "category": "Taxonomy",
+            "database": "NCBI_TaxID",
+            "iri": "http://purl.obolibrary.org/obo/NCBITaxon_10090",
+            "label": "Mus musculus (Mouse)",
+            "url": "https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?mode=Info&id=10090&lvl=3"
+          }
+        ]
+      },
+      {
+        "accession-list": [
+          {
+            "type": "primary",
+            "value": "CVCL_A2BC"
+          }
+        ],
+        "category": "Cancer cell line",
+        "disease-list": [
+          {
+            "accession": "C21790",
+            "category": "Medical resources",
+            "database": "NCIt",
+            "iri": "http://purl.obolibrary.org/obo/NCIT_C21790",
+            "label": "Mouse melanoma",
+            "url": "https://evsexplore.semantics.cancer.gov/evsexplore/concept/ncit/C21790"
+          }
+        ],
+        "name-list": [
+          {
+            "type": "identifier",
+            "value": "YUMMER1.7D5"
+          }
+        ],
+        "sequence-variation-list": [
+          {
+            "mutation-description": "p.Val637Glu (c.1910T>A)",
+            "mutation-type": "Simple",
+            "source-list": [
+              {
+                "value": "from parent cell line YUMMER1.7",
+                "xref": {
+                  "accession": "CVCL_A2AX",
+                  "category": "Cell line databases/resources",
+                  "database": "Cellosaurus",
+                  "label": "YUMMER1.7",
+                  "url": "https://www.cellosaurus.org/CVCL_A2AX"
+                }
+              }
+            ],
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "MGI:88190",
+                "category": "Organism-specific databases",
+                "database": "MGI",
+                "label": "Braf",
+                "url": "http://www.informatics.jax.org/marker/MGI:88190"
+              }
+            ],
+            "zygosity-type": "Heterozygous"
+          }
+        ],
+        "species-list": [
+          {
+            "accession": "10090",
+            "category": "Taxonomy",
+            "database": "NCBI_TaxID",
+            "iri": "http://purl.obolibrary.org/obo/NCBITaxon_10090",
+            "label": "Mus musculus (Mouse)",
+            "url": "https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?mode=Info&id=10090&lvl=3"
+          }
+        ]
+      },
+      {
+        "accession-list": [
+          {
+            "type": "primary",
+            "value": "CVCL_C2VW"
+          }
+        ],
+        "category": "Cancer cell line",
+        "disease-list": [
+          {
+            "accession": "C21790",
+            "category": "Medical resources",
+            "database": "NCIt",
+            "iri": "http://purl.obolibrary.org/obo/NCIT_C21790",
+            "label": "Mouse melanoma",
+            "url": "https://evsexplore.semantics.cancer.gov/evsexplore/concept/ncit/C21790"
+          }
+        ],
+        "name-list": [
+          {
+            "type": "identifier",
+            "value": "YUMMER1.G1F"
+          }
+        ],
+        "sequence-variation-list": [
+          {
+            "mutation-description": "p.Val637Glu (c.1910T>A)",
+            "mutation-type": "Simple",
+            "source-list": [
+              {
+                "value": "from parent cell line YUMMER.G",
+                "xref": {
+                  "accession": "CVCL_C2VM",
+                  "category": "Cell line databases/resources",
+                  "database": "Cellosaurus",
+                  "label": "YUMMER.G",
+                  "url": "https://www.cellosaurus.org/CVCL_C2VM"
+                }
+              }
+            ],
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "MGI:88190",
+                "category": "Organism-specific databases",
+                "database": "MGI",
+                "label": "Braf",
+                "url": "http://www.informatics.jax.org/marker/MGI:88190"
+              }
+            ],
+            "zygosity-type": "Heterozygous"
+          }
+        ],
+        "species-list": [
+          {
+            "accession": "10090",
+            "category": "Taxonomy",
+            "database": "NCBI_TaxID",
+            "iri": "http://purl.obolibrary.org/obo/NCBITaxon_10090",
+            "label": "Mus musculus (Mouse)",
+            "url": "https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?mode=Info&id=10090&lvl=3"
+          }
+        ]
+      },
+      {
+        "accession-list": [
+          {
+            "type": "primary",
+            "value": "CVCL_D0P1"
+          }
+        ],
+        "category": "Cancer cell line",
+        "disease-list": [
+          {
+            "accession": "C21790",
+            "category": "Medical resources",
+            "database": "NCIt",
+            "iri": "http://purl.obolibrary.org/obo/NCIT_C21790",
+            "label": "Mouse melanoma",
+            "url": "https://evsexplore.semantics.cancer.gov/evsexplore/concept/ncit/C21790"
+          }
+        ],
+        "name-list": [
+          {
+            "type": "identifier",
+            "value": "YUMMER2.1"
+          },
+          {
+            "type": "synonym",
+            "value": "YUMM2.1 UV-clone 2"
+          },
+          {
+            "type": "synonym",
+            "value": "Yale University Mouse Melanoma Exposed to Radiation 2.1"
+          }
+        ],
+        "sequence-variation-list": [
+          {
+            "mutation-description": "p.Val637Glu (c.1910T>A)",
+            "mutation-type": "Simple",
+            "source-list": [
+              {
+                "value": "from parent cell line YUMM2.1",
+                "xref": {
+                  "accession": "CVCL_JK30",
+                  "category": "Cell line databases/resources",
+                  "database": "Cellosaurus",
+                  "label": "YUMM2.1",
+                  "url": "https://www.cellosaurus.org/CVCL_JK30"
+                }
+              }
+            ],
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "MGI:88190",
+                "category": "Organism-specific databases",
+                "database": "MGI",
+                "label": "Braf",
+                "url": "http://www.informatics.jax.org/marker/MGI:88190"
+              }
+            ],
+            "zygosity-type": "Heterozygous"
+          }
+        ],
+        "species-list": [
+          {
+            "accession": "10090",
+            "category": "Taxonomy",
+            "database": "NCBI_TaxID",
+            "iri": "http://purl.obolibrary.org/obo/NCBITaxon_10090",
+            "label": "Mus musculus (Mouse)",
+            "url": "https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?mode=Info&id=10090&lvl=3"
+          }
+        ]
+      },
+      {
+        "accession-list": [
+          {
+            "type": "primary",
+            "value": "CVCL_D0P2"
+          }
+        ],
+        "category": "Cancer cell line",
+        "disease-list": [
+          {
+            "accession": "C21790",
+            "category": "Medical resources",
+            "database": "NCIt",
+            "iri": "http://purl.obolibrary.org/obo/NCIT_C21790",
+            "label": "Mouse melanoma",
+            "url": "https://evsexplore.semantics.cancer.gov/evsexplore/concept/ncit/C21790"
+          }
+        ],
+        "name-list": [
+          {
+            "type": "identifier",
+            "value": "YUMMER2.1 B2m-KO"
+          },
+          {
+            "type": "synonym",
+            "value": "YUMMER2.1 B2M-KO"
+          }
+        ],
+        "sequence-variation-list": [
+          {
+            "mutation-description": "p.Val637Glu (c.1910T>A)",
+            "mutation-type": "Simple",
+            "source-list": [
+              {
+                "value": "from parent cell line YUMMER2.1",
+                "xref": {
+                  "accession": "CVCL_D0P1",
+                  "category": "Cell line databases/resources",
+                  "database": "Cellosaurus",
+                  "label": "YUMMER2.1",
+                  "url": "https://www.cellosaurus.org/CVCL_D0P1"
+                }
+              }
+            ],
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "MGI:88190",
+                "category": "Organism-specific databases",
+                "database": "MGI",
+                "label": "Braf",
+                "url": "http://www.informatics.jax.org/marker/MGI:88190"
+              }
+            ],
+            "zygosity-type": "Heterozygous"
+          }
+        ],
+        "species-list": [
+          {
+            "accession": "10090",
+            "category": "Taxonomy",
+            "database": "NCBI_TaxID",
+            "iri": "http://purl.obolibrary.org/obo/NCBITaxon_10090",
+            "label": "Mus musculus (Mouse)",
+            "url": "https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?mode=Info&id=10090&lvl=3"
+          }
+        ]
+      },
+      {
+        "accession-list": [
+          {
+            "type": "primary",
+            "value": "CVCL_F2AQ"
+          }
+        ],
+        "category": "Cancer cell line",
+        "disease-list": [
+          {
+            "accession": "C21790",
+            "category": "Medical resources",
+            "database": "NCIt",
+            "iri": "http://purl.obolibrary.org/obo/NCIT_C21790",
+            "label": "Mouse melanoma",
+            "url": "https://evsexplore.semantics.cancer.gov/evsexplore/concept/ncit/C21790"
+          }
+        ],
+        "name-list": [
+          {
+            "type": "identifier",
+            "value": "BP [Mouse melanoma]"
+          }
+        ],
+        "sequence-variation-list": [
+          {
+            "source-list": [
+              {
+                "reference": {
+                  "resource-internal-ref": "PubMed=24903021"
+                }
+              }
+            ],
+            "variation-type": "Gene deletion",
+            "xref-list": [
+              {
+                "accession": "MGI:97787",
+                "category": "Organism-specific databases",
+                "database": "MGI",
+                "label": "Pten",
+                "url": "http://www.informatics.jax.org/marker/MGI:97787"
+              }
+            ],
+            "zygosity-type": "Homozygous"
+          },
+          {
+            "mutation-description": "p.Val637Glu (c.1910T>A)",
+            "mutation-type": "Simple",
+            "source-list": [
+              {
+                "reference": {
+                  "resource-internal-ref": "PubMed=24903021"
+                }
+              }
+            ],
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "MGI:88190",
+                "category": "Organism-specific databases",
+                "database": "MGI",
+                "label": "Braf",
+                "url": "http://www.informatics.jax.org/marker/MGI:88190"
+              }
+            ],
+            "zygosity-type": "Heterozygous"
+          }
+        ],
+        "species-list": [
+          {
+            "accession": "10090",
+            "category": "Taxonomy",
+            "database": "NCBI_TaxID",
+            "iri": "http://purl.obolibrary.org/obo/NCBITaxon_10090",
+            "label": "Mus musculus (Mouse)",
+            "url": "https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?mode=Info&id=10090&lvl=3"
+          }
+        ]
+      },
+      {
+        "accession-list": [
+          {
+            "type": "primary",
+            "value": "CVCL_WS64"
+          }
+        ],
+        "category": "Cancer cell line",
+        "disease-list": [
+          {
+            "accession": "C128126",
+            "category": "Medical resources",
+            "database": "NCIt",
+            "iri": "http://purl.obolibrary.org/obo/NCIT_C128126",
+            "label": "Canine transitional cell carcinoma",
+            "url": "https://evsexplore.semantics.cancer.gov/evsexplore/concept/ncit/C128126"
+          }
+        ],
+        "name-list": [
+          {
+            "type": "identifier",
+            "value": "Tyler1"
+          },
+          {
+            "type": "synonym",
+            "value": "TYLER1"
+          }
+        ],
+        "sequence-variation-list": [
+          {
+            "mutation-description": "p.Ala901fs (c.2700_2701insA)",
+            "mutation-type": "Simple",
+            "source-list": [
+              {
+                "reference": {
+                  "resource-internal-ref": "PubMed=31175136"
+                }
+              }
+            ],
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "VGNC:38093",
+                "category": "Organism-specific databases",
+                "database": "VGNC",
+                "label": "ARID1A",
+                "url": "https://vertebrate.genenames.org/data/gene-symbol-report/#!/vgnc_id/VGNC:38093"
+              }
+            ],
+            "zygosity-type": "Heterozygous"
+          },
+          {
+            "mutation-description": "p.Cys1810Ter (c.5430T>A)",
+            "mutation-type": "Simple",
+            "source-list": [
+              {
+                "reference": {
+                  "resource-internal-ref": "PubMed=31175136"
+                }
+              }
+            ],
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "VGNC:38297",
+                "category": "Organism-specific databases",
+                "database": "VGNC",
+                "label": "ATRX",
+                "url": "https://vertebrate.genenames.org/data/gene-symbol-report/#!/vgnc_id/VGNC:38297"
+              }
+            ],
+            "zygosity-type": "Homozygous"
+          },
+          {
+            "mutation-description": "p.Val588Glu (c.1763T>A)",
+            "mutation-type": "Simple",
+            "source-list": [
+              {
+                "reference": {
+                  "resource-internal-ref": "PubMed=31175136"
+                }
+              }
+            ],
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "VGNC:38514",
+                "category": "Organism-specific databases",
+                "database": "VGNC",
+                "label": "BRAF",
+                "url": "https://vertebrate.genenames.org/data/gene-symbol-report/#!/vgnc_id/VGNC:38514"
+              }
+            ],
+            "zygosity-type": "Heterozygous"
+          }
+        ],
+        "species-list": [
+          {
+            "accession": "9615",
+            "category": "Taxonomy",
+            "database": "NCBI_TaxID",
+            "iri": "http://purl.obolibrary.org/obo/NCBITaxon_9615",
+            "label": "Canis lupus familiaris (Dog)",
+            "url": "https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?mode=Info&id=9615&lvl=3"
+          }
+        ]
+      },
+      {
+        "accession-list": [
+          {
+            "type": "primary",
+            "value": "CVCL_WS65"
+          }
+        ],
+        "category": "Cancer cell line",
+        "disease-list": [
+          {
+            "accession": "C128126",
+            "category": "Medical resources",
+            "database": "NCIt",
+            "iri": "http://purl.obolibrary.org/obo/NCIT_C128126",
+            "label": "Canine transitional cell carcinoma",
+            "url": "https://evsexplore.semantics.cancer.gov/evsexplore/concept/ncit/C128126"
+          }
+        ],
+        "name-list": [
+          {
+            "type": "identifier",
+            "value": "Tyler2"
+          },
+          {
+            "type": "synonym",
+            "value": "TYLER2"
+          }
+        ],
+        "sequence-variation-list": [
+          {
+            "mutation-description": "p.Ala901fs (c.2700_2701insA)",
+            "mutation-type": "Simple",
+            "source-list": [
+              {
+                "reference": {
+                  "resource-internal-ref": "PubMed=31175136"
+                }
+              }
+            ],
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "VGNC:38093",
+                "category": "Organism-specific databases",
+                "database": "VGNC",
+                "label": "ARID1A",
+                "url": "https://vertebrate.genenames.org/data/gene-symbol-report/#!/vgnc_id/VGNC:38093"
+              }
+            ],
+            "zygosity-type": "Heterozygous"
+          },
+          {
+            "mutation-description": "p.Cys1810Ter (c.5430T>A)",
+            "mutation-type": "Simple",
+            "source-list": [
+              {
+                "reference": {
+                  "resource-internal-ref": "PubMed=31175136"
+                }
+              }
+            ],
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "VGNC:38297",
+                "category": "Organism-specific databases",
+                "database": "VGNC",
+                "label": "ATRX",
+                "url": "https://vertebrate.genenames.org/data/gene-symbol-report/#!/vgnc_id/VGNC:38297"
+              }
+            ],
+            "zygosity-type": "Homozygous"
+          },
+          {
+            "mutation-description": "p.Val588Glu (c.1763T>A)",
+            "mutation-type": "Simple",
+            "source-list": [
+              {
+                "reference": {
+                  "resource-internal-ref": "PubMed=31175136"
+                }
+              }
+            ],
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "VGNC:38514",
+                "category": "Organism-specific databases",
+                "database": "VGNC",
+                "label": "BRAF",
+                "url": "https://vertebrate.genenames.org/data/gene-symbol-report/#!/vgnc_id/VGNC:38514"
+              }
+            ],
+            "zygosity-type": "Heterozygous"
+          }
+        ],
+        "species-list": [
+          {
+            "accession": "9615",
+            "category": "Taxonomy",
+            "database": "NCBI_TaxID",
+            "iri": "http://purl.obolibrary.org/obo/NCBITaxon_9615",
+            "label": "Canis lupus familiaris (Dog)",
+            "url": "https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?mode=Info&id=9615&lvl=3"
+          }
+        ]
+      },
+      {
+        "accession-list": [
+          {
+            "type": "primary",
+            "value": "CVCL_L422"
+          }
+        ],
+        "category": "Cancer cell line",
+        "disease-list": [
+          {
+            "accession": "C120045",
+            "category": "Medical resources",
+            "database": "NCIt",
+            "iri": "http://purl.obolibrary.org/obo/NCIT_C120045",
+            "label": "Canine osteosarcoma",
+            "url": "https://evsexplore.semantics.cancer.gov/evsexplore/concept/ncit/C120045"
+          }
+        ],
+        "name-list": [
+          {
+            "type": "identifier",
+            "value": "Vogel"
+          }
+        ],
+        "sequence-variation-list": [
+          {
+            "mutation-description": "p.Val588Glu (c.1763T>A)",
+            "mutation-type": "Simple",
+            "source-list": [
+              {
+                "reference": {
+                  "resource-internal-ref": "PubMed=31175136"
+                }
+              },
+              {
+                "reference": {
+                  "resource-internal-ref": "PubMed=27197945"
+                }
+              }
+            ],
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "VGNC:38514",
+                "category": "Organism-specific databases",
+                "database": "VGNC",
+                "label": "BRAF",
+                "url": "https://vertebrate.genenames.org/data/gene-symbol-report/#!/vgnc_id/VGNC:38514"
+              }
+            ],
+            "zygosity-type": "Heterozygous"
+          },
+          {
+            "mutation-description": "p.Leu1349fs (c.4041_4044dupTATT)",
+            "mutation-type": "Simple",
+            "source-list": [
+              {
+                "reference": {
+                  "resource-internal-ref": "PubMed=31175136"
+                }
+              }
+            ],
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "VGNC:43120",
+                "category": "Organism-specific databases",
+                "database": "VGNC",
+                "label": "MED12",
+                "url": "https://vertebrate.genenames.org/data/gene-symbol-report/#!/vgnc_id/VGNC:43120"
+              }
+            ],
+            "zygosity-type": "Heterozygous"
+          },
+          {
+            "mutation-description": "p.Val162Leu (c.484G>T)",
+            "mutation-type": "Simple",
+            "source-list": [
+              {
+                "reference": {
+                  "resource-internal-ref": "PubMed=31175136"
+                }
+              }
+            ],
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "VGNC:47719",
+                "category": "Organism-specific databases",
+                "database": "VGNC",
+                "label": "TP53",
+                "url": "https://vertebrate.genenames.org/data/gene-symbol-report/#!/vgnc_id/VGNC:47719"
+              }
+            ],
+            "zygosity-type": "Heterozygous"
+          }
+        ],
+        "species-list": [
+          {
+            "accession": "9615",
+            "category": "Taxonomy",
+            "database": "NCBI_TaxID",
+            "iri": "http://purl.obolibrary.org/obo/NCBITaxon_9615",
+            "label": "Canis lupus familiaris (Dog)",
+            "url": "https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?mode=Info&id=9615&lvl=3"
+          }
+        ]
+      }
+    ]
+  }
+}
+      }
+    }
+  ]
+}

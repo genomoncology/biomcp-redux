@@ -326,6 +326,7 @@ fn search(
             ));
         }
         status::search(&mut out);
+        mutation_caution(cx, &mut out, query);
         out.body = search_body(
             CellLinePage {
                 items: page.items.into(),
@@ -345,6 +346,31 @@ fn search(
     }
     recovery(&mut out, Request::SearchCellLine(query.clone()));
     out
+}
+/// Say what a count of lines leaves open where the source may write the change another way.
+fn mutation_caution(cx: &Ctx<'_>, out: &mut Outcome, query: &CellLineSearchCommand) {
+    let found = out.page.as_ref().is_none_or(|page| page.total > 0);
+    let Some((message, partial)) = query.mutation_caution(found) else {
+        return;
+    };
+    for source in &mut out.sources {
+        source.guide(message.clone());
+    }
+    if !found && let Some(stop) = query.stop_spelling() {
+        out.next.push(crate::next::Step::run(
+            StepKind::Configure,
+            &[Source::Cellosaurus],
+            Request::SearchCellLine(stop),
+            cx.fresh,
+        ));
+    }
+    let Some(at) = partial else {
+        return;
+    };
+    status::missing(out, at, Source::Cellosaurus, None);
+    if out.status() == Status::Complete {
+        status::item(out, true, false, true);
+    }
 }
 /// Cellosaurus matches `din` as a phrase in NCIt disease names or one NCIt ID, with no narrower diseases.
 /// Checked live 2026-11-16: "Melanoma" also returns Uveal melanoma lines, but "Pancreatic

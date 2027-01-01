@@ -552,7 +552,7 @@
         },
         {
           "name": "--mutation",
-          "description": "Cellosaurus variation text, as the source writes it (for example p.Gly12Asp). Value form: string; example: --mutation p.Gly12Asp.",
+          "description": "Protein change in one- or three-letter code (V600E, p.Phe508del), or other variation text as Cellosaurus writes it (Ex19del). Value form: string; example: --mutation p.Gly12Asp.",
           "value_type": "string",
           "required": false
         },

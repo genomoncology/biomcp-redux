@@ -42,8 +42,15 @@ pub(super) fn search_query(
     } else if let Some(gene) = q.gene() {
         terms.push(literal("var", gene.as_str()));
     }
-    for value in q.mutation_terms() {
-        terms.push(literal("var", value.as_str()));
+    for spellings in q.mutation_terms() {
+        let any: Vec<_> = spellings
+            .iter()
+            .map(|value| literal("var", value.as_str()))
+            .collect();
+        terms.push(match any.as_slice() {
+            [one] => one.clone(),
+            _ => format!("({})", any.join(" OR ")),
+        });
     }
     // The hi field names a line's parent, so filtering here keeps source paging correct.
     if q.exclude_derived() {

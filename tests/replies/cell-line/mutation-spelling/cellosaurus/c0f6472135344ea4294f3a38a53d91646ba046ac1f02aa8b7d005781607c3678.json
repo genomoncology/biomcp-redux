@@ -1,0 +1,101 @@
+{
+  "method": "GET",
+  "source": "cellosaurus",
+  "url": "https://api.cellosaurus.org/search/cell-line?q=%28var%3A%22F508del%22%20OR%20var%3A%22p.F508del%22%20OR%20var%3A%22p.Phe508del%22%29&format=json&fields=ac%2Cid%2Csy%2Cox%2Cdi%2Cca%2Cvar&rows=1",
+  "exchanges": [
+    {
+      "fetched": 1798783939,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 352,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {
+  "Cellosaurus": {
+    "cell-line-list": [
+      {
+        "accession-list": [
+          {
+            "type": "primary",
+            "value": "CVCL_VP35"
+          }
+        ],
+        "category": "Transformed cell line",
+        "disease-list": [
+          {
+            "accession": "C2975",
+            "category": "Medical resources",
+            "database": "NCIt",
+            "iri": "http://purl.obolibrary.org/obo/NCIT_C2975",
+            "label": "Cystic fibrosis",
+            "url": "https://evsexplore.semantics.cancer.gov/evsexplore/concept/ncit/C2975"
+          },
+          {
+            "accession": "Orphanet_586",
+            "category": "Medical resources",
+            "database": "ORDO",
+            "iri": "http://www.orpha.net/ORDO/Orphanet_586",
+            "label": "Cystic fibrosis",
+            "url": "https://www.ebi.ac.uk/ols4/ontologies/ordo/classes/http%253A%252F%252Fwww.orpha.net%252FORDO%252FOrphanet_586"
+          }
+        ],
+        "name-list": [
+          {
+            "type": "identifier",
+            "value": "CFBE41o- 4.7 DeltaF508-CFTR"
+          },
+          {
+            "type": "synonym",
+            "value": "CFBE41oc4-4.7deltaF"
+          }
+        ],
+        "sequence-variation-list": [
+          {
+            "mutation-description": "p.Phe508del (c.1521_1523delCTT)",
+            "mutation-type": "Simple",
+            "source-list": [
+              {
+                "reference": {
+                  "resource-internal-ref": "PubMed=18769032"
+                }
+              }
+            ],
+            "variation-note": "In the 2 genomic alleles while the transfected copies are p.Phe508del",
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "HGNC:1884",
+                "category": "Organism-specific databases",
+                "database": "HGNC",
+                "label": "CFTR",
+                "url": "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:1884"
+              },
+              {
+                "accession": "VCV000007105",
+                "category": "Polymorphism and mutation databases",
+                "database": "ClinVar",
+                "url": "https://www.ncbi.nlm.nih.gov/clinvar/variation/VCV000007105"
+              }
+            ],
+            "zygosity-type": "Unspecified"
+          }
+        ],
+        "species-list": [
+          {
+            "accession": "9606",
+            "category": "Taxonomy",
+            "database": "NCBI_TaxID",
+            "iri": "http://purl.obolibrary.org/obo/NCBITaxon_9606",
+            "label": "Homo sapiens (Human)",
+            "url": "https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?mode=Info&id=9606&lvl=3"
+          }
+        ]
+      }
+    ]
+  }
+}
+      }
+    }
+  ]
+}

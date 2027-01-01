@@ -1,0 +1,164 @@
+{
+  "method": "GET",
+  "source": "cellosaurus",
+  "url": "https://api.cellosaurus.org/search/cell-line?q=%28var%3A%22HGNC%3A1097%22%20OR%20%28var%3A%22BRAF%22%20AND%20NOT%20var%3A%22HGNC%3A1097%22%29%29%20AND%20%28var%3A%22V600E%22%20OR%20var%3A%22p.V600E%22%20OR%20var%3A%22p.Val600Glu%22%29&format=json&fields=ac%2Cid%2Csy%2Cox%2Cdi%2Cca%2Cvar&rows=1",
+  "exchanges": [
+    {
+      "fetched": 1798783937,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 122,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {
+  "Cellosaurus": {
+    "cell-line-list": [
+      {
+        "accession-list": [
+          {
+            "type": "primary",
+            "value": "CVCL_F4DA"
+          }
+        ],
+        "category": "Cancer cell line",
+        "disease-list": [
+          {
+            "accession": "C3512",
+            "category": "Medical resources",
+            "database": "NCIt",
+            "iri": "http://purl.obolibrary.org/obo/NCIT_C3512",
+            "label": "Lung adenocarcinoma",
+            "url": "https://evsexplore.semantics.cancer.gov/evsexplore/concept/ncit/C3512"
+          }
+        ],
+        "name-list": [
+          {
+            "type": "identifier",
+            "value": "349418-098-R-PDC"
+          }
+        ],
+        "sequence-variation-list": [
+          {
+            "mutation-description": "p.S2249* (c.6746C>G)",
+            "mutation-type": "Simple",
+            "source-list": [
+              {
+                "xref": {
+                  "accession": "1097",
+                  "category": "Cell line collections (Providers)",
+                  "database": "NCI-PDMR",
+                  "url": "https://pdmdb.cancer.gov/web/apex/f?p=101:7::::7:P7_SAMPLESEQNBR:1097"
+                }
+              }
+            ],
+            "variation-note": "Likely Oncogenic, variant allele frequency: 1",
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "HGNC:11110",
+                "category": "Organism-specific databases",
+                "database": "HGNC",
+                "label": "ARID1A",
+                "url": "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:11110"
+              }
+            ],
+            "zygosity-type": "Homozygous"
+          },
+          {
+            "mutation-description": "p.V600E (c.1799T>A)",
+            "mutation-type": "Simple",
+            "source-list": [
+              {
+                "xref": {
+                  "accession": "1097",
+                  "category": "Cell line collections (Providers)",
+                  "database": "NCI-PDMR",
+                  "url": "https://pdmdb.cancer.gov/web/apex/f?p=101:7::::7:P7_SAMPLESEQNBR:1097"
+                }
+              }
+            ],
+            "variation-note": "Oncogenic, variant allele frequency: 0.4894",
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "HGNC:1097",
+                "category": "Organism-specific databases",
+                "database": "HGNC",
+                "label": "BRAF",
+                "url": "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:1097"
+              }
+            ],
+            "zygosity-type": "Heterozygous"
+          },
+          {
+            "mutation-description": "p.Q263* (c.787C>T)",
+            "mutation-type": "Simple",
+            "source-list": [
+              {
+                "xref": {
+                  "accession": "1097",
+                  "category": "Cell line collections (Providers)",
+                  "database": "NCI-PDMR",
+                  "url": "https://pdmdb.cancer.gov/web/apex/f?p=101:7::::7:P7_SAMPLESEQNBR:1097"
+                }
+              }
+            ],
+            "variation-note": "Likely Oncogenic, variant allele frequency: 0.48",
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "HGNC:3444",
+                "category": "Organism-specific databases",
+                "database": "HGNC",
+                "label": "ERF",
+                "url": "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:3444"
+              }
+            ],
+            "zygosity-type": "Heterozygous"
+          },
+          {
+            "mutation-description": "p.X160_splice (c.480+1dup)",
+            "mutation-type": "Simple",
+            "source-list": [
+              {
+                "xref": {
+                  "accession": "1097",
+                  "category": "Cell line collections (Providers)",
+                  "database": "NCI-PDMR",
+                  "url": "https://pdmdb.cancer.gov/web/apex/f?p=101:7::::7:P7_SAMPLESEQNBR:1097"
+                }
+              }
+            ],
+            "variation-note": "Likely Oncogenic, variant allele frequency: 1",
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "HGNC:4550",
+                "category": "Organism-specific databases",
+                "database": "HGNC",
+                "label": "GPS2",
+                "url": "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:4550"
+              }
+            ],
+            "zygosity-type": "Homozygous"
+          }
+        ],
+        "species-list": [
+          {
+            "accession": "9606",
+            "category": "Taxonomy",
+            "database": "NCBI_TaxID",
+            "iri": "http://purl.obolibrary.org/obo/NCBITaxon_9606",
+            "label": "Homo sapiens (Human)",
+            "url": "https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?mode=Info&id=9606&lvl=3"
+          }
+        ]
+      }
+    ]
+  }
+}
+      }
+    }
+  ]
+}

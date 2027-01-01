@@ -436,7 +436,7 @@ Options:
           Read configuration from this file. Example: --config config.json.
 
       --mutation <mutation>
-          Cellosaurus variation text, as the source writes it (for example p.Gly12Asp).
+          Protein change in one- or three-letter code (V600E, p.Phe508del), or other variation text as Cellosaurus writes it (Ex19del).
 
       --offset <offset>
           Source start offset.
@@ -469,7 +469,7 @@ Paging: --limit and --offset.
 - `--exclude-derived`: Leave out lines derived from a parent line; needs another search term. Value form: boolean; example: --exclude-derived.
 - `--gene`: Gene name or ID. Match by HGNC ID. Names also match variants without an HGNC ID by approved symbol. Value form: string; example: --gene KRAS.
 - `--limit`: Source page size. Value form: integer; example: --limit 25.
-- `--mutation`: Cellosaurus variation text, as the source writes it (for example p.Gly12Asp). Value form: string; example: --mutation p.Gly12Asp.
+- `--mutation`: Protein change in one- or three-letter code (V600E, p.Phe508del), or other variation text as Cellosaurus writes it (Ex19del). Value form: string; example: --mutation p.Gly12Asp.
 - `--offset`: Source start offset. Value form: integer; example: --offset 0.
 - `--protein`: Protein change, sent in the source's spelling (G12D is sent as p.Gly12Asp). Value form: string; example: --protein G12D.
 - `query`: Exact source query from the positional argument.
