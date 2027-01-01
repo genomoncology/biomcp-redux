@@ -1,6 +1,6 @@
 feature: drug-label
 story: A generic name that DailyMed lists in several label sets offers all of them, for label as for label-history. None of them is called missing.
-verified: DailyMed's search for thrombin, read on January 1, 2027, lists 11 label sets, of Tisseel, Evarrest, Artiss, Thrombin-JMI, Recothrom, TachoSil, Vistaseal and Ethicon's thrombin.
+verified: DailyMed's search for thrombin, read on January 1, 2027, lists 11 label sets, of Tisseel, Evarrest, Artiss, Thrombin-JMI, Recothrom, TachoSil, Vistaseal and Ethicon's thrombin. Under Prothrombin Complex Concentrate (Human) it lists Kcentra and Balfaxar.
 live_check: public
 replay: drug/label-generic-of-several
 steps:
@@ -13,3 +13,13 @@ steps:
     expect:
       /status: complete
       /page/total: 11
+  # openFDA tags only Balfaxar with this proper name; Kcentra carries it too.
+  - run: [get, drug, Prothrombin Complex Concentrate (Human), label, --label-section, indications_and_usage]
+    expect:
+      /status: complete
+      /page/total: 2
+      /sources/0/notices/0/message: "DailyMed lists 2 matching label sets; choose one by set ID."
+  - run: [get, drug, Prothrombin Complex Concentrate (Human), label-history]
+    expect:
+      /status: complete
+      /page/total: 2

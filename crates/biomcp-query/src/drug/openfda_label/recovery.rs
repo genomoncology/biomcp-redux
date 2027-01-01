@@ -63,7 +63,7 @@ pub(in crate::drug) fn recover(
             discovery,
         ),
         Ok(Sets::Many(rows)) => {
-            let says = label_sets::choice(rows.len());
+            let says = uncarried(&label_sets::choice(rows.len()));
             let application = match filter {
                 Filter::Application(id) => Some(id),
                 _ => None,
@@ -126,12 +126,58 @@ pub(in crate::drug) fn recover_licence(
             }
         };
     command.finish(deadline.remaining());
+    let says = uncarried(&says);
     let mut out = multiple_sets(cx, queries, application, &rows, &says, discovery);
     if partial {
         cber::disclose(cx, product, false, &mut out);
         status::item(&mut out, true, false, true);
     }
     Recovery::Answered(vec![out])
+}
+
+fn uncarried(says: &str) -> String {
+    format!("openFDA does not carry this label. {says}")
+}
+
+/// Offer the sets of a proper name that DailyMed lists under several licences, where openFDA led
+/// to the label of one of them. Without an answer from DailyMed that label stands.
+pub(in crate::drug) fn shared_name(
+    cx: &Ctx<'_>,
+    queries: &[DrugGet],
+    asked: &Text,
+    opened: &mut [Outcome],
+) -> Option<Vec<Outcome>> {
+    let products = cber::products(cx, asked);
+    if products
+        .iter()
+        .any(|product| product.asked_brand().is_some())
+        || !opened
+            .iter_mut()
+            .any(|out| currency::identity(&mut out.body).is_some())
+    {
+        return None;
+    }
+    let command = cx.fetch.command_deadline(cx.budget);
+    let deadline = command.deadline();
+    let listings = listings(cx, deadline);
+    let sets = match products.as_slice() {
+        [] => return None,
+        [only] => listings.of_product(asked, only, &cber::application(only, &mut Vec::new())?),
+        several => listings.of_name(asked, several),
+    };
+    command.finish(deadline.remaining());
+    let rows = match sets {
+        Ok(Sets::Generic(rows)) => rows,
+        Ok(Sets::Many(rows)) if products.len() > 1 && rows.len() > 1 => rows,
+        _ => return None,
+    };
+    let discovery = status::empty(biomcp_types::ReplyData::Usage(
+        biomcp_types::UsageError::argument("input".into()),
+    ));
+    let says = label_sets::choice(rows.len());
+    Some(vec![multiple_sets(
+        cx, queries, None, &rows, &says, &discovery,
+    )])
 }
 
 /// The product's own current sets, when DailyMed lists some under its licence and name.
@@ -183,7 +229,7 @@ pub(in crate::drug) fn recover_name(
             | Sets::OtherNames(rows)
             | Sets::OtherLicences(rows),
         ) => {
-            let says = label_sets::choice(rows.len());
+            let says = uncarried(&label_sets::choice(rows.len()));
             Recovery::Answered(vec![multiple_sets(
                 cx, queries, None, &rows, &says, &discovery,
             )])
@@ -391,7 +437,7 @@ fn multiple_sets(
         .find(|source| source.source == SOURCE)
         .cloned()
         .unwrap_or_else(|| biomcp_adapters::registry::outcome(SOURCE, SourceStatus::Ok));
-    openfda.guide(format!("openFDA does not carry this label. {says}"));
+    openfda.guide(says.to_owned());
     out.sources.push(openfda);
     let mut dm = biomcp_adapters::registry::outcome(Source::Dailymed, SourceStatus::Ok);
     dm.count = Some(rows.len() as u64);
