@@ -4,10 +4,10 @@
   "url": "https://dailymed.nlm.nih.gov/dailymed/services/v2/spls.json?drug_name=thrombin",
   "exchanges": [
     {
-      "fetched": 1798800565,
+      "fetched": 1798809061,
       "status": 200,
       "content_type": "application/json",
-      "delay_ms": 34,
+      "delay_ms": 90,
       "retry_after_ms": null,
       "body": {
         "kind": "json",

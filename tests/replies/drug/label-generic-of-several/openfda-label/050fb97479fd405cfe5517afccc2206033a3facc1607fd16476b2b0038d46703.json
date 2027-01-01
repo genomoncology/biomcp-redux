@@ -1,0 +1,18 @@
+{
+  "method": "GET",
+  "source": "openfda-label",
+  "url": "https://dailymed.nlm.nih.gov/dailymed/services/v2/spls.json?application_number=BLA102865",
+  "exchanges": [
+    {
+      "fetched": 1798809058,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 26,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"data": [{"spl_version": 2, "published_date": "Sep 21, 2026", "title": "THROMBIN-JMI (THROMBIN, TOPICAL (BOVINE)) LIQUID [PFIZER LABORATORIES DIV PFIZER INC]", "setid": "7e1cca56-d737-4916-a4a9-10cd8bbc0c01"}, {"spl_version": 43, "published_date": "Sep 21, 2026", "title": "THROMBIN-JMI (THROMBIN, TOPICAL (BOVINE)) KIT [PFIZER LABORATORIES DIV PFIZER INC]", "setid": "ba8fcebf-a924-488f-983d-088892761f0e"}], "metadata": {"db_published_date": "Dec 31, 2026 09:59:01PM EST", "elements_per_page": 100, "current_url": "https://dailymed.nlm.nih.gov/dailymed/services/v2/spls.json?application_number=BLA102865", "next_page_url": "null", "total_elements": 2, "total_pages": 1, "current_page": 1, "previous_page": "null", "previous_page_url": "null", "next_page": "null"}}
+      }
+    }
+  ]
+}

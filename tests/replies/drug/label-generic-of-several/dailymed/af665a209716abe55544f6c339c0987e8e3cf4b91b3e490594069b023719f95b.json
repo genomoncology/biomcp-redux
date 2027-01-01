@@ -4,10 +4,10 @@
   "url": "https://dailymed.nlm.nih.gov/dailymed/services/v2/spls.json?drug_name=Prothrombin%20Complex%20Concentrate%20%28Human%29",
   "exchanges": [
     {
-      "fetched": 1798802272,
+      "fetched": 1798809065,
       "status": 200,
       "content_type": "application/json",
-      "delay_ms": 58,
+      "delay_ms": 113,
       "retry_after_ms": null,
       "body": {
         "kind": "json",

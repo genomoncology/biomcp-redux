@@ -4,10 +4,10 @@
   "url": "https://api.fda.gov/drug/label.json?search=openfda.spl_set_id%3A%2268fa4f90-8b01-6498-4140-e0be5247c3fe%22&limit=1&sort=effective_time%3Adesc",
   "exchanges": [
     {
-      "fetched": 1798802271,
+      "fetched": 1798809063,
       "status": 200,
       "content_type": "application/json; charset=utf-8",
-      "delay_ms": 158,
+      "delay_ms": 176,
       "retry_after_ms": null,
       "body": {
         "kind": "json",
