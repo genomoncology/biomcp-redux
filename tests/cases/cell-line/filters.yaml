@@ -169,6 +169,7 @@
         "/result/variation_match/terms": [
           "HGNC:6407",
           "KRAS",
+          "p.G12D",
           "p.Gly12Asp"
         ],
         "/next/*/args/*": {
@@ -280,9 +281,46 @@
         "G12D"
       ],
       "expect": {
+        "/status": "complete",
         "/result/variation_match/terms": [
-          "G12D"
+          "G12D",
+          "p.G12D",
+          "p.Gly12Asp"
         ]
+      },
+      "max_bytes": 9000
+    },
+    {
+      "run": [
+        "search",
+        "cell-line",
+        "--gene",
+        "KRAS",
+        "--mutation",
+        "G12C",
+        "--limit",
+        "1"
+      ],
+      "expect": {
+        "/status": "complete",
+        "/page/total": 109
+      },
+      "max_bytes": 9000
+    },
+    {
+      "run": [
+        "search",
+        "cell-line",
+        "--gene",
+        "KRAS",
+        "--protein",
+        "G12C",
+        "--limit",
+        "1"
+      ],
+      "expect": {
+        "/status": "complete",
+        "/page/total": 109
       },
       "max_bytes": 9000
     },

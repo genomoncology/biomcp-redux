@@ -1,0 +1,86 @@
+feature: cell-line-identity
+story: "A protein change typed in any code finds the lines that Cellosaurus lists under its own spelling, and the reply says how it was read. Where Cellosaurus may write the change another way, the reply is partial and says so. Other text goes as typed."
+live_check: "Public HGNC and Cellosaurus (CC BY 4.0, cite Bairoch 2018)."
+verified: "Counted over the whole variant list of Cellosaurus 57.0. HGVS states that the one- and three-letter codes name the same residue. 1.0.4 found 0 for V600E, F508del and E746_A750del and called it complete."
+replay: cell-line/mutation-spelling
+steps:
+  - run: [search, cell-line, --gene, BRAF, --mutation, V600E, --limit, "1"]
+    expect:
+      /status: complete
+      /page/total: 1279
+      /result/items/0/variations/items/0/description: "p.V600E (c.1799T>A)"
+      /result/variation_match/terms: ["HGNC:1097", "BRAF", "V600E", "p.V600E", "p.Val600Glu"]
+      /result/variation_match/note: "Cellosaurus matched variants by HGNC:1097. Variants without an HGNC ID were matched by gene label (BRAF). Gene matches include None_reported entries. Mutation terms match variation text and may occur on separate variants. Each row shows only variants matching the gene and all mutation terms. BioMCP read V600E as the protein change p.Val600Glu; any of its spellings counts as the same term."
+  - run: [search, cell-line, --mutation, F508del, --limit, "1"]
+    expect:
+      /status: complete
+      /page/total: 201
+      /result/variation_match/terms: ["F508del", "p.F508del", "p.Phe508del"]
+  - run: [search, cell-line, --mutation, E746_A750del, --limit, "1"]
+    expect:
+      /status: complete
+      /page/total: 123
+  # However it is written, one change gives one count: Cellosaurus writes p.Arg213Ter on 47 lines and p.R213* on one.
+  - run: [search, cell-line, --mutation, p.Arg213Ter, --limit, "1"]
+    expect:
+      /status: complete
+      /page/total: 48
+      /result/variation_match/terms: ["p.Arg213Ter", "p.R213*"]
+  # Small letters are one-letter code too.
+  - run: [search, cell-line, --mutation, p.v600e, --limit, "1"]
+    expect:
+      /status: complete
+      /page/total: 1279
+      /result/variation_match/terms: ["p.v600e", "p.Val600Glu"]
+  # A bare E2A is also the older name of a gene in 25 lines with a fusion, so only a typed bare text is asked bare.
+  - run: [search, cell-line, --protein, E2A, --limit, "1"]
+    expect:
+      /status: complete
+      /page/total: 0
+      /result/variation_match/terms: ["p.E2A", "p.Glu2Ala"]
+      /sources/0/notices/0/message: "Cellosaurus counts residues from the first methionine, so an older number, as in histone H3 K27M, is one higher there (p.Lys28Met)."
+  # An older number is one lower than Cellosaurus's, which writes p.Lys28Met here.
+  - run: [search, cell-line, --gene, H3-3A, --mutation, K27M, --limit, "1"]
+    expect:
+      /status: complete
+      /page/total: 0
+      /sources/1/notices/0/message: "Cellosaurus counts residues from the first methionine, so an older number, as in histone H3 K27M, is one higher there (p.Lys28Met)."
+  # Frameshifts are written in two ways: 5 lines carry p.Thr1556fs*3 and 219 name the new residue.
+  - run: [search, cell-line, --mutation, T1556fs, --limit, "1"]
+    expect:
+      /status: partial
+      /page/total: 5
+      /incomplete/0: {equals: {at: "/query/mutation", source: cellosaurus}}
+      /sources/0/notices/0/message: "Cellosaurus writes a frameshift with or without its new residue (p.Gln136Profs*13, p.Gln136fs*13), so lines under the other form can be missing."
+  # Cellosaurus writes p.Ala767_Val769dupAlaSerVal.
+  - run: [search, cell-line, --mutation, A767_V769dup, --limit, "1"]
+    expect:
+      /status: partial
+      /page/total: 0
+      /sources/0/notices/0/message: "Cellosaurus writes some changes of this kind another way, with residues or a count (p.Ala767_Val769dupAlaSerVal, p.Thr738_Arg775del38), so lines under that form can be missing."
+  # Cellosaurus's own words go as typed.
+  - run: [search, cell-line, --mutation, "c.1799T>A", --limit, "1"]
+    expect:
+      /status: complete
+      /page/total: 1278
+      /result/variation_match/terms: ["c.1799T>A"]
+  - run: [search, cell-line, --mutation, amplification, --limit, "1"]
+    expect:
+      /status: complete
+      /page/total: 143
+      /result/variation_match/terms: ["amplification"]
+  - run: [search, cell-line, --mutation, "exon 19 deletion", --limit, "1"]
+    expect:
+      /status: partial
+      /page/total: 0
+      /incomplete/0: {equals: {at: "/query/mutation", source: cellosaurus}}
+      /sources/0/notices/0/message: "BioMCP did not read exon 19 deletion as a protein change, such as V600E or F508del, so Cellosaurus searched only that text. --mutation also takes its own words, such as Ex19del."
+  # Older papers write a stop as X, and HGVS an unknown residue.
+  - run: [search, cell-line, --mutation, G542X, --limit, "1"]
+    expect:
+      /status: partial
+      /page/total: 0
+      /result/variation_match/terms: ["G542X"]
+      /incomplete/0: {equals: {at: "/query/mutation", source: cellosaurus}}
+      /sources/0/notices/0/message: "Older papers write a stop as X, but HGVS keeps X for an unknown residue, so Cellosaurus searched G542X as typed. For a stop, search G542*."
+      /next/0: {equals: {kind: configure, args: [search, cell-line, --limit, "1", --mutation, "G542*"]}}

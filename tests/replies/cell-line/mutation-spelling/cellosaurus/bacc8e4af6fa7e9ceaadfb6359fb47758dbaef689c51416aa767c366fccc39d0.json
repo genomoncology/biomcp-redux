@@ -1,0 +1,18 @@
+{
+  "method": "GET",
+  "source": "cellosaurus",
+  "url": "https://api.cellosaurus.org/search/cell-line?q=%28var%3A%22p.Arg213Ter%22%20OR%20var%3A%22p.R213%2A%22%29&format=txt&fields=ac&rows=0",
+  "exchanges": [
+    {
+      "fetched": 1798797049,
+      "status": 200,
+      "content_type": "text/plain; charset=utf-8",
+      "delay_ms": 146,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "sidecar",
+        "value": "bacc8e4af6fa7e9ceaadfb6359fb47758dbaef689c51416aa767c366fccc39d0-0.bin"
+      }
+    }
+  ]
+}

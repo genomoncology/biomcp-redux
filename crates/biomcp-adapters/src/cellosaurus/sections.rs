@@ -110,7 +110,8 @@ fn variation(
 pub(super) struct Wanted<'a> {
     pub gene: Option<&'a Text>,
     pub resolved: Option<super::GeneFilter<'a>>,
-    pub mutations: &'a [Text],
+    /// Every term must show, in any one of its spellings.
+    pub mutations: &'a [Vec<Text>],
 }
 impl Wanted<'_> {
     /// Case follows the source's own case-insensitive var search.
@@ -135,17 +136,19 @@ impl Wanted<'_> {
                     .any(|xref| same(&xref.id) || xref.label.as_ref().is_some_and(same))
             })
         };
-        gene && self.mutations.iter().all(|term| {
-            let term = term.as_str().to_ascii_lowercase();
-            [
-                &row.description,
-                &row.mutation_type,
-                &row.variation_type,
-                &row.note,
-            ]
-            .into_iter()
-            .flatten()
-            .any(|value| value.as_str().to_ascii_lowercase().contains(&term))
+        gene && self.mutations.iter().all(|spellings| {
+            spellings.iter().any(|term| {
+                let term = term.as_str().to_ascii_lowercase();
+                [
+                    &row.description,
+                    &row.mutation_type,
+                    &row.variation_type,
+                    &row.note,
+                ]
+                .into_iter()
+                .flatten()
+                .any(|value| value.as_str().to_ascii_lowercase().contains(&term))
+            })
         })
     }
 }

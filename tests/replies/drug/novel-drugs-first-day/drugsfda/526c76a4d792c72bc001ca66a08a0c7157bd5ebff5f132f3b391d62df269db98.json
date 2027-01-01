@@ -1,0 +1,18 @@
+{
+  "method": "GET",
+  "source": "drugsfda",
+  "url": "https://api.fda.gov/drug/drugsfda.json?search=%28products.brand_name%3A%22Lorcaserin%22%20OR%20products.active_ingredients.name%3A%22Lorcaserin%22%20OR%20products.brand_name%3A%22belviq%22%20OR%20products.active_ingredients.name%3A%22belviq%22%20OR%20products.brand_name.exact%3A%28%22ADP356%22%20OR%20%22APD356%22%20OR%20%22ADP-356%22%20OR%20%22APD%20356%22%20OR%20%22APD-356%22%20OR%20%22Lorqess%22%20OR%20%22LORQESS%22%20OR%20%22Lorcaserina%22%20OR%20%22LORCASERINA%22%20OR%20%22Lorcaserine%22%20OR%20%22LORCASERINE%22%20OR%20%22lorcaserin%20HCl%22%20OR%20%22LORCASERIN%20HCL%22%20OR%20%22lorcaserin%20hydrochloride%22%20OR%20%22LORCASERIN%20HYDROCHLORIDE%22%20OR%20%22lorcaserin%20hydrochloride%20hemihydrate%22%20OR%20%22LORCASERIN%20HYDROCHLORIDE%20HEMIHYDRATE%22%29%20OR%20products.active_ingredients.name.exact%3A%28%22ADP356%22%20OR%20%22APD356%22%20OR%20%22ADP-356%22%20OR%20%22APD%20356%22%20OR%20%22APD-356%22%20OR%20%22Lorqess%22%20OR%20%22LORQESS%22%20OR%20%22Lorcaserina%22%20OR%20%22LORCASERINA%22%20OR%20%22Lorcaserine%22%20OR%20%22LORCASERINE%22%20OR%20%22lorcaserin%20HCl%22%20OR%20%22LORCASERIN%20HCL%22%20OR%20%22lorcaserin%20hydrochloride%22%20OR%20%22LORCASERIN%20HYDROCHLORIDE%22%20OR%20%22lorcaserin%20hydrochloride%20hemihydrate%22%20OR%20%22LORCASERIN%20HYDROCHLORIDE%20HEMIHYDRATE%22%29%29%20AND%20application_number%3A%28NDA%2A%20OR%20BLA%2A%29&limit=500&sort=application_number%3Aasc",
+  "exchanges": [
+    {
+      "fetched": 1798794237,
+      "status": 404,
+      "content_type": "application/json; charset=utf-8",
+      "delay_ms": 322,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"error":{"code":"NOT_FOUND","message":"No matches found!"}}
+      }
+    }
+  ]
+}

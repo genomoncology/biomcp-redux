@@ -1,0 +1,90 @@
+{
+  "method": "GET",
+  "source": "cellosaurus",
+  "url": "https://api.cellosaurus.org/search/cell-line?q=%28var%3A%22HGNC%3A6407%22%20OR%20%28var%3A%22KRAS%22%20AND%20NOT%20var%3A%22HGNC%3A6407%22%29%29%20AND%20%28var%3A%22p.G12C%22%20OR%20var%3A%22p.Gly12Cys%22%29&format=json&fields=ac%2Cid%2Csy%2Cox%2Cdi%2Cca%2Cvar&rows=1",
+  "exchanges": [
+    {
+      "fetched": 1798792638,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 121,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {
+  "Cellosaurus": {
+    "cell-line-list": [
+      {
+        "accession-list": [
+          {
+            "type": "primary",
+            "value": "CVCL_F5YJ"
+          }
+        ],
+        "category": "Cancer cell line",
+        "disease-list": [
+          {
+            "accession": "C21769",
+            "category": "Medical resources",
+            "database": "NCIt",
+            "iri": "http://purl.obolibrary.org/obo/NCIT_C21769",
+            "label": "Malignant tumors of the mouse pulmonary system",
+            "url": "https://evsexplore.semantics.cancer.gov/evsexplore/concept/ncit/C21769"
+          }
+        ],
+        "name-list": [
+          {
+            "type": "identifier",
+            "value": "EDITGENE Kras (p.G12C) Point Mutation in LLC Cell Line"
+          },
+          {
+            "type": "synonym",
+            "value": "Kras (p.G12C) Point Mutation in LLC Cell Line"
+          }
+        ],
+        "sequence-variation-list": [
+          {
+            "mutation-description": "p.G12C",
+            "mutation-type": "Simple_edited",
+            "source-list": [
+              {
+                "xref": {
+                  "accession": "EDC03013",
+                  "category": "Cell line collections (Providers)",
+                  "database": "EDITGENE",
+                  "url": "https://www.editxor.com/products/cat/?keyword=EDC03013"
+                }
+              }
+            ],
+            "variation-note": "By CRISPR/Cas9",
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "MGI:96680",
+                "category": "Organism-specific databases",
+                "database": "MGI",
+                "label": "Kras",
+                "url": "http://www.informatics.jax.org/marker/MGI:96680"
+              }
+            ],
+            "zygosity-type": "Unspecified"
+          }
+        ],
+        "species-list": [
+          {
+            "accession": "10090",
+            "category": "Taxonomy",
+            "database": "NCBI_TaxID",
+            "iri": "http://purl.obolibrary.org/obo/NCBITaxon_10090",
+            "label": "Mus musculus (Mouse)",
+            "url": "https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?mode=Info&id=10090&lvl=3"
+          }
+        ]
+      }
+    ]
+  }
+}
+      }
+    }
+  ]
+}

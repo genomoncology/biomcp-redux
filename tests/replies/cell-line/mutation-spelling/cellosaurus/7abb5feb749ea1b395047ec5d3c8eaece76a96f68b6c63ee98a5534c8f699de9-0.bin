@@ -1,4 +1,4 @@
-##   query.q: ox:"9606" AND (var:"HGNC:6407" OR (var:"KRAS" AND NOT var:"HGNC:6407")) AND var:"p.Gly12Asp" AND NOT hi:*
+##   query.q: var:"c.1799T>A"
 ##   query.defType: edismax
 ##   query.indent: True
 ##   query.qf: ac^16 id^16 sy^8 text
@@ -12,5 +12,5 @@
 ##   query.fields: ac
 ##   query.format: txt
 ##   QTime: 0
-##   response.numFound: 163
+##   response.numFound: 1278
 

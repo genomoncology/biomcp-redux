@@ -1,0 +1,18 @@
+{
+  "method": "GET",
+  "source": "drugsfda",
+  "url": "https://api.fda.gov/drug/drugsfda.json?limit=1",
+  "exchanges": [
+    {
+      "fetched": 1798794237,
+      "status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "delay_ms": 137,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"meta":{"disclaimer":"Do not rely on openFDA to make decisions regarding medical care. While we make every effort to ensure that data is accurate, you should assume all results are unvalidated. We may limit or otherwise restrict your access to the API in line with our Terms of Service.","terms":"https://open.fda.gov/terms/","license":"https://open.fda.gov/license/","last_updated":"2026-12-29","results":{"skip":0,"limit":1,"total":29551}},"results":[{"submissions":[{"submission_type":"ORIG","submission_number":"1","submission_status":"AP","submission_status_date":"20041214"},{"submission_type":"SUPPL","submission_number":"6","submission_status":"AP","submission_status_date":"20260811","review_priority":"STANDARD","submission_class_code":"LABELING","submission_class_code_description":"Labeling"},{"submission_type":"SUPPL","submission_number":"4","submission_status":"AP","submission_status_date":"20260710","review_priority":"STANDARD","submission_class_code":"LABELING","submission_class_code_description":"Labeling"}],"application_number":"ANDA076223","sponsor_name":"SANDOZ","products":[{"product_number":"001","reference_drug":"No","brand_name":"METFORMIN HYDROCHLORIDE","active_ingredients":[{"name":"METFORMIN HYDROCHLORIDE","strength":"500MG"}],"reference_standard":"No","dosage_form":"TABLET, EXTENDED RELEASE","route":"ORAL","marketing_status":"Discontinued"}]}]}
+      }
+    }
+  ]
+}

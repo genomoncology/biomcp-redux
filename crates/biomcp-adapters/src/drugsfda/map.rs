@@ -115,7 +115,8 @@ impl RawApplication {
             original_submission: None,
         }
     }
-    /// The earliest dated ORIG submission with status AP, lowest submission number on a tie.
+    /// The earliest dated ORIG submission with status AP. Of several approved that day, one that FDA
+    /// classes as Type 1 comes first, then the lowest submission number.
     fn original(&self) -> Option<(PartialDate, &Submission)> {
         self.submissions
             .iter()
@@ -129,31 +130,27 @@ impl RawApplication {
             })
             .filter_map(|s| Some((s.submission_status_date.as_ref()?.date()?, s)))
             .min_by(|(a, x), (b, y)| {
-                a.to_string().cmp(&b.to_string()).then_with(|| {
-                    submission_number_key(x.submission_number.as_str())
-                        .cmp(&submission_number_key(y.submission_number.as_str()))
-                })
+                a.to_string()
+                    .cmp(&b.to_string())
+                    .then_with(|| y.new_molecular().cmp(&x.new_molecular()))
+                    .then_with(|| {
+                        submission_number_key(x.submission_number.as_str())
+                            .cmp(&submission_number_key(y.submission_number.as_str()))
+                    })
             })
-    }
-    /// Whether FDA classes the original submission as Type 1, alone or combined ("TYPE 1/4").
-    #[cfg(feature = "fetch")]
-    pub(super) fn new_molecular(&self) -> bool {
-        self.original()
-            .and_then(|(_, s)| s.submission_class_code.as_ref())
-            .and_then(|code| code.as_str().strip_prefix("TYPE "))
-            .is_some_and(|types| types.split('/').any(|kind| kind.trim() == "1"))
     }
     /// Classify the application once for both the window summary and `--novel-drugs`.
     #[cfg(feature = "fetch")]
     pub(super) fn kind(&self) -> ApplicationKind {
         let id = self.application_number.to_string();
+        let new_molecular = self.original().is_some_and(|(_, s)| s.new_molecular());
         if id.starts_with("BLA") {
-            if self.new_molecular() {
+            if new_molecular {
                 ApplicationKind::NewBiologic
             } else {
                 ApplicationKind::OtherBiologic
             }
-        } else if id.starts_with("NDA") && self.new_molecular() {
+        } else if id.starts_with("NDA") && new_molecular {
             ApplicationKind::NewNda
         } else {
             ApplicationKind::Other
@@ -180,6 +177,15 @@ impl RawApplication {
             })
         });
         rows
+    }
+}
+impl Submission {
+    /// Whether FDA classes this submission as Type 1, alone or combined ("TYPE 1/4").
+    fn new_molecular(&self) -> bool {
+        self.submission_class_code
+            .as_ref()
+            .and_then(|code| code.as_str().strip_prefix("TYPE "))
+            .is_some_and(|types| types.split('/').any(|kind| kind.trim() == "1"))
     }
 }
 /// Accepted application facts with native wire fields private to the adapter.

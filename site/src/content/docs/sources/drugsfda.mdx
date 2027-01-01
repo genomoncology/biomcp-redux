@@ -11,7 +11,7 @@ reader: A BioMCP user checking one data source
 sidebar:
   label: drugsfda
 kind: reference
-verified: 2026-12-30
+verified: 2027-01-01
 ---
 
 import Example from '../../../components/Example.astro';
@@ -105,7 +105,7 @@ When a name lookup reads several Drugs@FDA pages, as `get drug NAME markets` and
 
 Use `--fields=application_docs.id,application_docs.type` to list document IDs and types in an approval history. Pass a Letter ID to `--document-id` to read it. Use `--fields=application_docs` for full link metadata.
 
-Each Drugs@FDA search row carries `latest_submission`: the application's submission with the latest status date, with its type, number, status and class. It also carries `original_approval`, the date and number of its earliest approved original (ORIG) submission, when the source lists one. `--sort newest` asks the source to order applications by that date, newest first, with ties broken by application number so pages stay stable; applications with no dated submission come last. Without `--sort` the rows keep the source's own order. The total is the source's total either way. The date is the submission's status date, so a recent labeling supplement can put an old application first; read the row's type and class before calling it a new approval.
+Each Drugs@FDA search row carries `latest_submission`: the application's submission with the latest status date, with its type, number, status and class. It also carries `original_approval`, the date and number of its earliest approved original (ORIG) submission, when the source lists one; of several approved that day, a Type 1 submission comes first, then the lowest number. `--sort newest` asks the source to order applications by that date, newest first, with ties broken by application number so pages stay stable; applications with no dated submission come last. Without `--sort` the rows keep the source's own order. The total is the source's total either way. The date is the submission's status date, so a recent labeling supplement can put an old application first; read the row's type and class before calling it a new approval.
 
 `--sort original-approval` orders applications by `original_approval` date, newest first, ties by application number, with applications that list no approved original submission last. openFDA sorts and filters an application by any of its submissions, never by one chosen submission, so BioMCP reads every matching application (500 per request, at most 3,000) and orders them itself; a source notice says so and gives the count read.
 
@@ -113,7 +113,7 @@ Each Drugs@FDA search row carries `latest_submission`: the application's submiss
 
 `search drug --source drugsfda --approved-from 2026-11-23 --approved-to 2026-11-24` needs no drug or company name: it lists every application first approved in the window, newest first. One bound is enough. BioMCP reads the applications with any submission dated in the window (250 per request, at most 3,000) and keeps those whose original approval falls in it. A notice counts new drugs as one group (original NDA and BLA approvals that FDA classes as Type 1 or Type 1/4, with the NDA and BLA parts beside it), then other biologics (BLAs, biosimilars included) and the rest; the parts add up to the total. Counts are applications, whereas FDA's novel drug list counts a drug once even if it has more than one application. For windows before 2004, a notice states that Drugs@FDA no longer holds some approvals from that period. Supplements, such as a new use of an approved drug, are not listed.
 
-`--novel-drugs` keeps only original NDA and BLA approvals that FDA classes as Type 1 (New Molecular [Entity](/concepts/progressive-disclosure/)) or Type 1/4 (New Molecular Entity and New Combination), excluding biosimilars and other classes, and states that rule in a notice. With an approval window or `--novel-drugs`, each row also carries `original_submission`: the original submission with FDA's review priority, `submission_class_code` and `submission_class_code_description` as published. The application type is the start of the row's `id`. `--application-type nda,bla` leaves out generics (ANDA), takes no extra request and works in every Drugs@FDA search.
+`--novel-drugs` keeps only original NDA and BLA approvals that FDA classes as Type 1 (New Molecular [Entity](/concepts/progressive-disclosure/)) or Type 1/4 (New Molecular Entity and New Combination), excluding biosimilars and other classes, and states that rule in a notice. When FDA approved several original submissions on the first day, one of Type 1 makes the drug a new one, whatever its number; Rydapt is filed this way. Drugs@FDA leaves out some drugs that FDA approved as novel, or doesn't mark them as novel, many of them withdrawn since, so a drug that is missing here may still have been approved as a novel drug. Each reply says so, an empty one too. With an approval window or `--novel-drugs`, each row also carries `original_submission`: the original submission with FDA's review priority, `submission_class_code` and `submission_class_code_description` as published. The application type is the start of the row's `id`. `--application-type nda,bla` leaves out generics (ANDA), takes no extra request and works in every Drugs@FDA search.
 
 ## Turn it off
 

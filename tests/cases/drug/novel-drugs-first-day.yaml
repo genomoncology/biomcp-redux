@@ -1,0 +1,34 @@
+feature: drug-approvals
+story: A drug counts as new when any of the original submissions FDA approved on its first day is Type 1, whatever its number, by brand, by ingredient and in an approval window, and the row shows that submission; every --novel-drugs answer, an empty one too, says that Drugs@FDA leaves out some novel drugs or doesn't mark them so.
+live_check: public
+verified: Native openFDA and MyChem.info replies recorded 2027-01-01 with biomcp --record; bodies unchanged. FDA's "Compilation of CDER NME and New Biologic Approvals 1985-2025" lists Rydapt (NDA 207997) in 2017 and Belviq (NDA 022529) in 2012. Requests are in tests/replies/drug/novel-drugs-first-day/README.md.
+replay: drug/novel-drugs-first-day
+steps:
+  - run: [search, drug, --source, drugsfda, rydapt, --novel-drugs]
+    expect:
+      /status: complete
+      /page/total: 1
+      /result/items/*/id: [NDA207997]
+      /result/items/0/name: RYDAPT
+      /result/items/0/original_approval/date: "2017-04-28"
+      /result/items/0/original_approval/submission_number: "2"
+      /result/items/0/original_submission/submission_class_code: TYPE 1
+      /sources/0/notices/*/message:
+        includes: "Drugs@FDA leaves out some drugs that FDA approved as novel, or doesn't mark them as novel, many of them withdrawn since, so a drug that is missing here may still have been approved as a novel drug."
+  - run: [search, drug, --source, drugsfda, midostaurin, --novel-drugs]
+    expect:
+      /status: complete
+      /page/total: 1
+      /result/items/*/id: [NDA207997]
+  - run: [search, drug, --source, drugsfda, --approved-from, "2017-04-28", --approved-to, "2017-04-28", --novel-drugs]
+    expect:
+      /status: complete
+      /page/total: 3
+      /result/items/*/id: [NDA207997, NDA208743, NDA208772]
+      /result/items/*/original_submission/submission_class_code: [TYPE 1, TYPE 1, TYPE 1]
+  - run: [search, drug, --source, drugsfda, belviq, --novel-drugs]
+    expect:
+      /status: complete
+      /page/total: 0
+      /sources/0/notices/*/message:
+        includes: "Drugs@FDA leaves out some drugs that FDA approved as novel, or doesn't mark them as novel, many of them withdrawn since, so a drug that is missing here may still have been approved as a novel drug."
