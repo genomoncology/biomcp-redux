@@ -1,0 +1,18 @@
+{
+  "method": "GET",
+  "source": "myvariant",
+  "url": "https://myvariant.info/v1/variant/chr1%3Ag.169519049T%3EC?fields=_id%2Cdbsnp.rsid%2Cdbsnp.gene.symbol%2Cclinvar.variant_id%2Csnpeff.ann%2Cchrom%2Chg19%2Chg38%2Cclingen.caid&assembly=hg19",
+  "exchanges": [
+    {
+      "fetched": 1798764310,
+      "status": 200,
+      "content_type": "application/json; charset=UTF-8",
+      "delay_ms": 271,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"_id":"chr1:g.169519049T>C","_version":1,"chrom":"1","dbsnp":{"_license":"http://bit.ly/2AqoLOc","gene":{"symbol":"F5"},"rsid":"rs6025"},"hg19":{"end":169519049,"start":169519049},"snpeff":{"_license":"http://bit.ly/2suyRKt","ann":{"cdna":{"length":"9179","position":"1746"},"cds":{"length":"6675","position":"1601"},"effect":"missense_variant","feature_id":"NM_000130.4","feature_type":"transcript","gene_id":"F5","genename":"F5","hgvs_c":"c.1601A>G","hgvs_p":"p.Gln534Arg","protein":{"length":"2224","position":"534"},"putative_impact":"MODERATE","rank":"10","total":"25","transcript_biotype":"protein_coding"}}}
+      }
+    }
+  ]
+}

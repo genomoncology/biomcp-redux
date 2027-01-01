@@ -1,0 +1,18 @@
+{
+  "method": "GET",
+  "source": "myvariant",
+  "url": "https://myvariant.info/v1/query?q=rs6025&size=1000&from=0&fields=_id%2Cdbsnp.rsid%2Cdbsnp.gene.symbol%2Cclinvar.variant_id%2Csnpeff.ann%2Cchrom%2Chg19%2Chg38%2Cclingen.caid&assembly=hg19",
+  "exchanges": [
+    {
+      "fetched": 1798747149,
+      "status": 200,
+      "content_type": "application/json; charset=UTF-8",
+      "delay_ms": 321,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"took":4,"total":6,"max_score":21.50735,"hits":[{"_id":"chr1:g.169519049G>A","_score":21.50735,"chrom":"1","hg19":{"end":169519049,"start":169519049},"snpeff":{"_license":"http://bit.ly/2suyRKt","ann":{"cdna":{"length":"9179","position":"1746"},"cds":{"length":"6675","position":"1601"},"effect":"missense_variant","feature_id":"NM_000130.4","feature_type":"transcript","gene_id":"F5","genename":"F5","hgvs_c":"c.1601C>T","hgvs_p":"p.Gln534Leu","protein":{"length":"2224","position":"534"},"putative_impact":"MODERATE","rank":"10","total":"25","transcript_biotype":"protein_coding"}}},{"_id":"chr1:g.169519049T>C","_score":12.1221485,"chrom":"1","dbsnp":{"_license":"http://bit.ly/2AqoLOc","gene":{"symbol":"F5"},"rsid":"rs6025"},"hg19":{"end":169519049,"start":169519049},"snpeff":{"_license":"http://bit.ly/2suyRKt","ann":{"cdna":{"length":"9179","position":"1746"},"cds":{"length":"6675","position":"1601"},"effect":"missense_variant","feature_id":"NM_000130.4","feature_type":"transcript","gene_id":"F5","genename":"F5","hgvs_c":"c.1601A>G","hgvs_p":"p.Gln534Arg","protein":{"length":"2224","position":"534"},"putative_impact":"MODERATE","rank":"10","total":"25","transcript_biotype":"protein_coding"}}},{"_id":"chr1:g.169519049T>G","_score":10.4159565,"chrom":"1","dbsnp":{"_license":"http://bit.ly/2AqoLOc","gene":{"symbol":"F5"},"rsid":"rs6025"},"hg19":{"end":169519049,"start":169519049},"snpeff":{"_license":"http://bit.ly/2suyRKt","ann":{"cdna":{"length":"9179","position":"1746"},"cds":{"length":"6675","position":"1601"},"effect":"missense_variant","feature_id":"NM_000130.4","feature_type":"transcript","gene_id":"F5","genename":"F5","hgvs_c":"c.1601A>C","hgvs_p":"p.Gln534Pro","protein":{"length":"2224","position":"534"},"putative_impact":"MODERATE","rank":"10","total":"25","transcript_biotype":"protein_coding"}}},{"_id":"chr1:g.169519049T>A","_score":10.415836,"chrom":"1","dbsnp":{"_license":"http://bit.ly/2AqoLOc","gene":{"symbol":"F5"},"rsid":"rs6025"},"hg19":{"end":169519049,"start":169519049},"snpeff":{"_license":"http://bit.ly/2suyRKt","ann":{"cdna":{"length":"9179","position":"1746"},"cds":{"length":"6675","position":"1601"},"effect":"missense_variant","feature_id":"NM_000130.4","feature_type":"transcript","gene_id":"F5","genename":"F5","hgvs_c":"c.1601A>T","hgvs_p":"p.Gln534Leu","protein":{"length":"2224","position":"534"},"putative_impact":"MODERATE","rank":"10","total":"25","transcript_biotype":"protein_coding"}}},{"_id":"chr1:g.169519049C>C","_score":2.1972885,"chrom":"1","clinvar":{"_license":"http://bit.ly/2SQdcI0","variant_id":226007},"hg19":{"end":169519049,"start":169519049}},{"_id":"chr1:g.169519049C>T","_score":1.4738464,"chrom":"1","clinvar":{"_license":"http://bit.ly/2SQdcI0","variant_id":642},"hg19":{"end":169519049,"start":169519049},"snpeff":{"_license":"http://bit.ly/2suyRKt","ann":{"cdna":{"length":"9179","position":"1746"},"cds":{"length":"6675","position":"1601"},"effect":"synonymous_variant","feature_id":"NM_000130.4","feature_type":"transcript","gene_id":"F5","genename":"F5","hgvs_c":"c.1601G>A","hgvs_p":"p.Gln534Gln","protein":{"length":"2224","position":"534"},"putative_impact":"LOW","rank":"10","total":"25","transcript_biotype":"protein_coding"}}}]}
+      }
+    }
+  ]
+}

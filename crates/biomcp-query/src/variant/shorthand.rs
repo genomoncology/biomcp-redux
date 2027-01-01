@@ -256,7 +256,7 @@ fn attach<'a>(
     deadline: &mut Deadline<'a>,
     discovery: &mut Outcome,
 ) -> Option<Outcome> {
-    let mut exact = super::get(cx, candidate, deadline);
+    let mut exact = super::get(cx, candidate, deadline, true);
     if let ReplyData::VariantCard {
         body: Some(card), ..
     } = exact.body

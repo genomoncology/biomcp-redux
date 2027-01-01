@@ -1,4 +1,4 @@
-//! Only a proven difference can displace a number supplied by MyVariant.
+//! Compare MyVariant candidates with the alleles in ClinVar's own archive.
 use crate::xml_element::Element;
 use biodata::Build;
 use biomcp_decode::BadReply;
@@ -9,6 +9,10 @@ use biomcp_types::VariantHeader;
 pub enum Comparison {
     /// The record describes exactly this change.
     Same,
+    /// This change is the reference on the other assembly.
+    Paired,
+    /// ClinVar's changed base is the reference on the requested assembly.
+    Reference(biodata::Base),
     /// The record describes a different change or several changes.
     Other,
     /// The published forms do not settle the comparison.
@@ -21,19 +25,16 @@ pub(super) enum Allele {
     Single {
         canonical: Option<String>,
         genomic: Vec<String>,
+        substitutions: Vec<Substitution>,
     },
 }
 
-pub(super) fn subject(
-    record: Element<'_>,
-    kind: Option<&str>,
-) -> Result<Option<Allele>, BadReply> {
+pub(super) fn subject(record: Element<'_>, kind: Option<&str>) -> Result<Option<Allele>, BadReply> {
     let mut alleles = record.children("SimpleAllele")?;
     for haplotype in record.children("Haplotype")? {
         alleles.extend(haplotype.children("SimpleAllele")?);
     }
-    if kind == Some("Genotype") || record.child("Genotype")?.is_some() || alleles.len() > 1
-    {
+    if kind == Some("Genotype") || record.child("Genotype")?.is_some() || alleles.len() > 1 {
         return Ok(Some(Allele::Several));
     }
     let [allele] = alleles.as_slice() else {
@@ -50,31 +51,106 @@ pub(super) fn subject(
             }
         }
     }
-    // A deletion can have a left-aligned location and a right-aligned HGVS name.
-    if kind == Some("Deletion")
-        && let Some(location) = allele.child("Location")?
-    {
+    let mut substitutions = Vec::new();
+    if let Some(location) = allele.child("Location")? {
         for site in location.children("SequenceLocation")? {
-            let id = site.attr("Accession")?;
-            let range = (id, site.attr("start")?, site.attr("stop")?);
-            if let (Some(id), Some(start), Some(stop)) = range {
+            let Some(id) = site.attr("Accession")? else {
+                continue;
+            };
+            // A deletion can have a left-aligned location and a right-aligned HGVS name.
+            if kind == Some("Deletion")
+                && let (Some(start), Some(stop)) = (site.attr("start")?, site.attr("stop")?)
+            {
                 genomic.push(format!("{id}:g.{start}_{stop}del"));
+            }
+            if let (Some(position), Some(reference), Some(alternate)) = (
+                site.attr("positionVCF")?,
+                site.attr("referenceAlleleVCF")?,
+                site.attr("alternateAlleleVCF")?,
+            ) && base(&reference) && base(&alternate)
+            {
+                substitutions.push(Substitution {
+                    accession: id,
+                    position,
+                    reference,
+                    alternate,
+                });
             }
         }
     }
-    Ok(Some(Allele::Single { canonical, genomic }))
+    Ok(Some(Allele::Single { canonical, genomic, substitutions }))
+}
+
+#[derive(Debug)]
+pub(super) struct Substitution {
+    accession: String,
+    position: String,
+    reference: String,
+    alternate: String,
+}
+
+// For a T/T site, only C>T on the other assembly establishes the pair T>C.
+fn on_build(
+    sites: &[Substitution],
+    change: Option<[&str; 4]>,
+    native: &str,
+    build: Build,
+) -> Option<Comparison> {
+    let (chromosome, edit) = native.split_once(":g.")?;
+    let (Ok(chromosome), Ok((place, edit))) = (biodata::parse_chromosome(chromosome), position(edit))
+    else {
+        return None;
+    };
+    let accession = chromosome.accession(build).to_string();
+    let (old, new) = edit.split_once('>')?;
+    base(new).then_some(())?;
+    let place = place.to_string();
+    let site = sites
+        .iter()
+        .find(|s| s.accession == accession && s.position == place && s.reference == old)?;
+    let other = match build {
+        Build::GRCh38 => Build::GRCh37,
+        _ => Build::GRCh38,
+    };
+    let sequence = chromosome.accession(other).to_string();
+    let counterpart = sites.iter().find(|s| s.accession == sequence);
+    if site.reference != site.alternate {
+        return Some(if site.alternate != new {
+            Comparison::Other
+        } else if counterpart.is_some_and(|s| s.reference == new && s.alternate == new) {
+            Comparison::Paired
+        } else {
+            Comparison::Same
+        });
+    }
+    let (deleted, inserted) = if let Some(s) = counterpart {
+        (s.reference.as_str(), s.alternate.as_str())
+    } else {
+        let [id, _, from, to] = change?;
+        (id == sequence).then_some((from, to))?
+    };
+    (inserted == old && deleted != inserted && base(deleted)).then_some(())?;
+    Some(if deleted == new {
+        Comparison::Reference(biodata::Base::from_letter(inserted.chars().next()?)?)
+    } else {
+        Comparison::Other
+    })
 }
 
 impl super::Assertions {
-    /// Compare on the first common assembly, trying each spelling on that reference.
+    /// Check a native substitution on its own build before trying other representations.
     pub fn compare(&self, row: &VariantHeader, index: Build) -> Comparison {
         use Comparison::{Other, Same, Unknown};
-        let (canonical, genomic) = match (&self.archive, &self.allele) {
-            (Ok(Some(_)), Some(Allele::Several)) => return Other,
-            (Ok(Some(_)), Some(Allele::Single { canonical, genomic })) => (canonical, genomic),
-            _ => return Unknown,
+        let (Ok(Some(_)), Some(allele)) = (&self.archive, &self.allele) else {
+            return Unknown;
+        };
+        let Allele::Single { canonical, genomic, substitutions } = allele else {
+            return Other;
         };
         let change = canonical.as_deref().and_then(super::stated::spdi);
+        if let Some(result) = on_build(substitutions, change, row.record.entry.id.as_str(), index) {
+            return result;
+        }
         for build in [Build::GRCh38, Build::GRCh37] {
             let mut result = Unknown;
             for rep in &row.identity.representations {
@@ -128,7 +204,7 @@ impl super::Assertions {
 
 fn substitution_site(name: &str) -> Option<&str> {
     let (site, alternate) = name.split_once('>')?;
-    (alternate.len() == 1 && dna(alternate)).then_some(site)
+    base(alternate).then_some(site)
 }
 
 /// The change is written in a form not read here, or lies outside the bases compared.
@@ -139,9 +215,8 @@ struct Unread;
 /// reference bases that begin at `start`, makes `alternate`.
 fn makes(notation: &str, start: &str, reference: &str, alternate: &str) -> Result<bool, Unread> {
     let start = start.parse::<i64>().map_err(|_| Unread)?;
-    let within = |place: i64| {
-        usize::try_from(place.checked_sub(start).ok_or(Unread)?).map_err(|_| Unread)
-    };
+    let within =
+        |place: i64| usize::try_from(place.checked_sub(start).ok_or(Unread)?).map_err(|_| Unread);
     let (first, rest) = position(notation)?;
     let (last, edit) = match rest.strip_prefix('_') {
         Some(rest) => position(rest)?,
@@ -214,6 +289,9 @@ fn ambiguous(base: u8) -> bool {
     base.is_ascii_uppercase() && !b"ACGT".contains(&base)
 }
 
+fn base(value: &str) -> bool {
+    value.len() == 1 && dna(value)
+}
 fn dna(bases: &str) -> bool {
     !bases.is_empty() && bases.bytes().all(|base| b"ACGT".contains(&base))
 }

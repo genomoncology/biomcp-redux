@@ -297,7 +297,7 @@ pub(super) fn after_merge<'a>(
         out.sources.push(source);
         return out;
     };
-    let mut merged = super::get(cx, &again, deadline);
+    let mut merged = super::get(cx, &again, deadline, true);
     merged.sources.insert(0, source);
     if let ReplyData::VariantCard {
         body: Some(card), ..
@@ -318,7 +318,7 @@ fn named<'a>(
     unbuilt: &mut Vec<biomcp_types::Problem>,
 ) -> Option<Outcome> {
     let candidate = candidate(query, id, unbuilt)?;
-    let mut exact = super::get(cx, &candidate, deadline);
+    let mut exact = super::get(cx, &candidate, deadline, true);
     let notice = SourceNotice::RequestGuidance {
         data_date: None,
         message: message.into(),

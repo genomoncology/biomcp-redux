@@ -12,7 +12,7 @@ use biomcp_types::{Source, VariantHeader};
 /// What ClinVar files under one rs number.
 #[derive(Debug)]
 pub struct Stated {
-    /// The records of one changed allele, in ClinVar's order.
+    /// Single alleles, with changes on the canonical assembly first.
     pub alleles: Mapped<Vec<VariantHeader>>,
     /// Records that state the number for several changes together or for the unchanged bases.
     pub others: Vec<ClinVarVariationId>,
@@ -46,13 +46,18 @@ pub fn stated(
             continue;
         }
         match members {
-            [member] if !unchanged(member) => single.push((id.as_ref(), summary, member)),
+            [member] if unchanged(member).is_none_or(|bases| bases.len() == 1) => {
+                single.push((id.as_ref(), summary, member))
+            }
             _ => others.push(
                 ClinVarVariationId::new(summary.accession.get())
                     .map_err(|_| biomcp_fetch::bad_reply(Source::ClinVar, Some(200)))?,
             ),
         }
     }
+    // A canonical C/C can be T>C on GRCh37. Check its archive too, after any
+    // canonical change already answering the rs lookup for that pair.
+    single.sort_by_key(|(_, _, member)| unchanged(member).is_some());
     let mut alleles = rows(single.iter().map(|(id, summary, _)| (*id, *summary)));
     for row in &mut alleles.value {
         let Some((.., member)) = single.iter().find(|(_, summary, _)| {
@@ -115,10 +120,10 @@ pub(super) fn spdi(text: &str) -> Option<[&str; 4]> {
     parts.next().is_none().then_some(allele)
 }
 
-fn unchanged(member: &VariationMember) -> bool {
+fn unchanged(member: &VariationMember) -> Option<&str> {
     member
         .canonical_spdi
         .as_deref()
         .and_then(spdi)
-        .is_some_and(|[_, _, reference, alternate]| reference == alternate)
+        .and_then(|[_, _, reference, alternate]| (reference == alternate).then_some(reference))
 }
