@@ -133,7 +133,9 @@ pub(crate) fn run_named(
 pub(crate) enum NameUse {
     Gene,
     ProteinSearch,
-    ExactOnly,
+    /// A filter of articles or trials, for which no letter of the name is dropped: COS, a cell
+    /// line, would search for OS, a name of MID1.
+    Filter,
 }
 
 /// [`run_named`] for a command whose reply says what the name was used for.
@@ -697,14 +699,12 @@ fn unlisted(
     mut out: Unlisted,
 ) -> Unlisted {
     // Free text is no gene name UniProt could hold, unless another spelling of it is one.
-    if text.parse::<GeneSymbol>().is_err()
-        && (usage == NameUse::ExactOnly || matches!(respelled(hgnc, text), Ok(None)))
-    {
+    if text.parse::<GeneSymbol>().is_err() && matches!(respelled(hgnc, text, usage), Ok(None)) {
         return out;
     }
     ask_exact_names(hgnc, uniprot, text, uniprot::gene_name, &mut out);
-    if out.genes.is_empty() && !out.open && usage != NameUse::ExactOnly {
-        match respelled(hgnc, text) {
+    if out.genes.is_empty() && !out.open {
+        match respelled(hgnc, text, usage) {
             Ok(Some((form, genes))) => {
                 out.note = Some(match (usage, genes.as_slice()) {
                     (NameUse::ProteinSearch, [(gene, _)]) => format!(
@@ -838,8 +838,12 @@ pub(crate) type Respelled = (String, Vec<(Gene, GeneMatch)>);
 
 /// The one other spelling HGNC is asked for, when the name as typed names no gene, and the
 /// genes it names: hyphens and spaces dropped (MST-1 as MST1), then a leading c dropped before a
-/// symbol (cMYC and c-MYC as MYC). Letter case is already ignored by the HGNC lookup.
-pub(crate) fn respelled(hgnc_leg: &Leg<'_>, text: &str) -> Result<Option<Respelled>, RequestError> {
+/// symbol (cMYC and c-MYC as MYC), except for a filter. Letter case is already ignored by the HGNC lookup.
+pub(crate) fn respelled(
+    hgnc_leg: &Leg<'_>,
+    text: &str,
+    usage: NameUse,
+) -> Result<Option<Respelled>, RequestError> {
     let joined: String = text
         .chars()
         .filter(|ch| *ch != '-' && !ch.is_whitespace())
@@ -848,7 +852,8 @@ pub(crate) fn respelled(hgnc_leg: &Leg<'_>, text: &str) -> Result<Option<Respell
     if !joined.eq_ignore_ascii_case(text) {
         forms.push(joined.clone());
     }
-    if let Some(rest) = joined.strip_prefix(['c', 'C'])
+    if usage != NameUse::Filter
+        && let Some(rest) = joined.strip_prefix(['c', 'C'])
         && rest.starts_with(|ch: char| ch.is_ascii_alphabetic())
         && rest.len() > 1
     {

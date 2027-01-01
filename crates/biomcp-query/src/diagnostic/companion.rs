@@ -218,21 +218,23 @@ fn named_gene(
     if !matches!(mapped.value, GeneResolution::NotFound {}) {
         return Ok(mapped);
     }
-    Ok(match gene::respelled(leg, asked.as_str())? {
-        Some((_, genes)) if genes.len() == 1 => biomcp_adapters::Mapped {
-            refusals: mapped.refusals,
-            problems: mapped.problems,
-            value: genes
-                .into_iter()
-                .map(|(gene, r#match)| GeneResolution::Resolved {
-                    gene: Box::new(gene),
-                    r#match,
-                })
-                .next()
-                .unwrap_or(GeneResolution::NotFound {}),
+    Ok(
+        match gene::respelled(leg, asked.as_str(), gene::NameUse::Gene)? {
+            Some((_, genes)) if genes.len() == 1 => biomcp_adapters::Mapped {
+                refusals: mapped.refusals,
+                problems: mapped.problems,
+                value: genes
+                    .into_iter()
+                    .map(|(gene, r#match)| GeneResolution::Resolved {
+                        gene: Box::new(gene),
+                        r#match,
+                    })
+                    .next()
+                    .unwrap_or(GeneResolution::NotFound {}),
+            },
+            _ => mapped,
         },
-        _ => mapped,
-    })
+    )
 }
 
 fn message(asked: &biodata::Text, symbol: &str, total: u64, offered: &[&str]) -> String {

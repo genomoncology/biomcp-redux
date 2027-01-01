@@ -481,8 +481,8 @@ fn unsure<'i>(
     }
 }
 
-/// Article and trial filters require a checked identity. They accept exact synonyms
-/// but never retry a different spelling or search an unchecked name.
+/// Article and trial filters require a checked identity. They accept exact synonyms and a name
+/// whose hyphens and spaces HGNC does not write, and never search an unchecked name.
 pub(crate) fn search_identity<'a>(
     cx: &Ctx<'a>,
     input: &biomcp_types::GeneInput,
@@ -507,7 +507,7 @@ pub(crate) fn search_identity<'a>(
         &leg,
         &mut item,
         (&mut error, &mut out.problems),
-        super::NameUse::ExactOnly,
+        super::NameUse::Filter,
     );
     let gap = gaps.into_iter().flatten().next();
     *deadline = deadline.after_stage(synonyms.spent);
@@ -517,6 +517,14 @@ pub(crate) fn search_identity<'a>(
     let several = synonyms.several;
     out.other_genes = std::mem::take(&mut synonyms.others);
     let (rows, _, _) = synonyms.finish(&mut hgnc);
+    if gap.is_none()
+        && let (biomcp_types::GeneInput::Text(text), Some(GeneResolution::NotFound {})) =
+            (input, &item.answer)
+    {
+        hgnc.guide(format!(
+            "HGNC names no current gene {text}, so nothing was searched for it."
+        ));
+    }
     out.sources.push(hgnc);
     if several.is_some() || gap.is_some() {
         status::item(out, true, false, true);
