@@ -60,7 +60,7 @@
     },
     "gene": {
       "$ref": "#/$defs/Text",
-      "description": "Gene symbol, alias or previous symbol (for example KRAS); looked up in HGNC first and matched under the approved symbol."
+      "description": "Gene name or ID. Match by HGNC ID. Names also match variants without an HGNC ID by approved symbol."
     },
     "limit": {
       "default": 5,

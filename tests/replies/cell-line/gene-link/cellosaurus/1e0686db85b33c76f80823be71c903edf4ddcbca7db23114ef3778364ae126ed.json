@@ -1,0 +1,22 @@
+{
+  "method": "GET",
+  "source": "cellosaurus",
+  "url": "https://api.cellosaurus.org/search/cell-line?q=%28var%3A%22HGNC%3A4187%22%20OR%20%28var%3A%22GC%22%20AND%20NOT%20var%3A%22HGNC%3A4187%22%29%29%20AND%20NOT%20ac%3A%22CVCL_B5E2%22%20AND%20NOT%20ac%3A%22CVCL_B5DW%22%20AND%20NOT%20ac%3A%22CVCL_B5DX%22%20AND%20NOT%20ac%3A%22CVCL_F4L2%22%20AND%20NOT%20ac%3A%22CVCL_F6ER%22%20AND%20NOT%20ac%3A%22CVCL_C0VN%22%20AND%20NOT%20ac%3A%22CVCL_C0VP%22%20AND%20NOT%20ac%3A%22CVCL_DB05%22%20AND%20NOT%20ac%3A%22CVCL_VR54%22%20AND%20NOT%20ac%3A%22CVCL_F4JW%22&format=json&fields=ac%2Cid%2Csy%2Cox%2Cdi%2Cca%2Cvar&rows=1",
+  "exchanges": [
+    {
+      "fetched": 1798767072,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 117,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {
+  "Cellosaurus": {
+    "cell-line-list": []
+  }
+}
+      }
+    }
+  ]
+}

@@ -1,6 +1,7 @@
 # 1741 — A gene's cell lines come by the gene number that Cellosaurus writes
 
-Status: OPEN.
+Status: COMPLETE.
+Landed: 9344b5938558bc7dff336aa5ab59e858d00cf310
 
 Milestone: 1.1
 Reader: yes, because a gene could show another gene's cell lines, or none where there are some.
@@ -30,7 +31,7 @@ Over all 45,633 approved genes and all 37,677 lines with variants, read on Decem
 ## Change
 
 - A gene that HGNC resolves is searched as `var:"HGNC:n"`, however it was typed. Cellosaurus writes `HGNC; HGNC:4065; GAA` into each human variant.
-- Cellosaurus names an animal's gene by MGI, RGD or VGNC number. For a typed symbol, lines of other species stay found by the symbol: `OR (var:"SYMBOL" AND NOT ox:"9606")`. A number means the human gene alone.
+- A name also finds variants without an HGNC link by their gene label, regardless of the line's species. A number asks for the HGNC link alone.
 - The earlier-symbol rule that this makes needless for cell lines goes.
 - A gene number is read in the spellings `get gene` reads.
 - `--mutation` stays as it is.
@@ -40,3 +41,9 @@ Over all 45,633 approved genes and all 37,677 lines with variants, read on Decem
 - The table above, recorded: red before the change.
 - KRAS, TP53, KIT, CFTR, HTT, ERBB2, ALK, AR and LDLR lose no line that carries the gene. Tried by hand: KRAS 5,688 now, 5,591 by number and 96 animal lines.
 - 100 genes before and after; each line lost is looked at. HGNC switched off or failing never reads as "none".
+
+## Where this stands
+
+Cellosaurus can mix registries on one line. For names, BioMCP checks the extra symbol hits outside the HGNC ID against each variant’s gene label before paging and counting. Disabled lookups and unrecognized names with no hits now leave the search partial.
+
+The 37,677-line snapshot kept all 96,351 approved HGNC links and 887 other matches, restored seven KDM6A lines and one KRAS line, and lost none. All 100 live name totals agreed, including the 32 affected genes.

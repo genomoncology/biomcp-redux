@@ -1,0 +1,190 @@
+{
+  "method": "GET",
+  "source": "cellosaurus",
+  "url": "https://api.cellosaurus.org/search/cell-line?q=var%3A%22HGNC%3A28434%22&format=json&fields=ac%2Cid%2Csy%2Cox%2Cdi%2Cca%2Cvar&rows=3",
+  "exchanges": [
+    {
+      "fetched": 1798754265,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 394,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {
+  "Cellosaurus": {
+    "cell-line-list": [
+      {
+        "accession-list": [
+          {
+            "type": "primary",
+            "value": "CVCL_F4DF"
+          }
+        ],
+        "category": "Cancer cell line",
+        "disease-list": [
+          {
+            "accession": "C3915",
+            "category": "Medical resources",
+            "database": "NCIt",
+            "iri": "http://purl.obolibrary.org/obo/NCIT_C3915",
+            "label": "Small Cell Neuroendocrine Carcinoma",
+            "url": "https://evsexplore.semantics.cancer.gov/evsexplore/concept/ncit/C3915"
+          }
+        ],
+        "name-list": [
+          {
+            "type": "identifier",
+            "value": "693688-280-R-J1-PDC"
+          }
+        ],
+        "sequence-variation-list": [
+          {
+            "mutation-description": "p.R564* (c.1690C>T)",
+            "mutation-type": "Simple",
+            "source-list": [
+              {
+                "xref": {
+                  "accession": "3552",
+                  "category": "Cell line collections (Providers)",
+                  "database": "NCI-PDMR",
+                  "url": "https://pdmdb.cancer.gov/web/apex/f?p=101:7::::7:P7_SAMPLESEQNBR:3552"
+                }
+              }
+            ],
+            "variation-note": "Likely Oncogenic, variant allele frequency: 1",
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "HGNC:583",
+                "category": "Organism-specific databases",
+                "database": "HGNC",
+                "label": "APC",
+                "url": "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:583"
+              }
+            ],
+            "zygosity-type": "Homozygous"
+          },
+          {
+            "mutation-description": "p.L1488Yfs*19 (c.4463del)",
+            "mutation-type": "Simple",
+            "source-list": [
+              {
+                "xref": {
+                  "accession": "3552",
+                  "category": "Cell line collections (Providers)",
+                  "database": "NCI-PDMR",
+                  "url": "https://pdmdb.cancer.gov/web/apex/f?p=101:7::::7:P7_SAMPLESEQNBR:3552"
+                }
+              }
+            ],
+            "variation-note": "Likely Oncogenic, variant allele frequency: 1",
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "HGNC:583",
+                "category": "Organism-specific databases",
+                "database": "HGNC",
+                "label": "APC",
+                "url": "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:583"
+              }
+            ],
+            "zygosity-type": "Homozygous"
+          },
+          {
+            "mutation-description": "p.S1351Vfs*3 (c.4051del)",
+            "mutation-type": "Simple",
+            "source-list": [
+              {
+                "xref": {
+                  "accession": "3552",
+                  "category": "Cell line collections (Providers)",
+                  "database": "NCI-PDMR",
+                  "url": "https://pdmdb.cancer.gov/web/apex/f?p=101:7::::7:P7_SAMPLESEQNBR:3552"
+                }
+              }
+            ],
+            "variation-note": "Likely Oncogenic, variant allele frequency: 0.455",
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "HGNC:18037",
+                "category": "Organism-specific databases",
+                "database": "HGNC",
+                "label": "ARID2",
+                "url": "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:18037"
+              }
+            ],
+            "zygosity-type": "Heterozygous"
+          },
+          {
+            "mutation-description": "p.C181* (c.542_543delinsAG)",
+            "mutation-type": "Simple",
+            "source-list": [
+              {
+                "xref": {
+                  "accession": "3552",
+                  "category": "Cell line collections (Providers)",
+                  "database": "NCI-PDMR",
+                  "url": "https://pdmdb.cancer.gov/web/apex/f?p=101:7::::7:P7_SAMPLESEQNBR:3552"
+                }
+              }
+            ],
+            "variation-note": "Likely Oncogenic, variant allele frequency: 0.4679",
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "HGNC:28434",
+                "category": "Organism-specific databases",
+                "database": "HGNC",
+                "label": "FAM58A",
+                "url": "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:28434"
+              }
+            ],
+            "zygosity-type": "Heterozygous"
+          },
+          {
+            "mutation-description": "p.R273H (c.818G>A)",
+            "mutation-type": "Simple",
+            "source-list": [
+              {
+                "xref": {
+                  "accession": "3552",
+                  "category": "Cell line collections (Providers)",
+                  "database": "NCI-PDMR",
+                  "url": "https://pdmdb.cancer.gov/web/apex/f?p=101:7::::7:P7_SAMPLESEQNBR:3552"
+                }
+              }
+            ],
+            "variation-note": "Oncogenic, variant allele frequency: 1",
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "HGNC:11998",
+                "category": "Organism-specific databases",
+                "database": "HGNC",
+                "label": "TP53",
+                "url": "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:11998"
+              }
+            ],
+            "zygosity-type": "Homozygous"
+          }
+        ],
+        "species-list": [
+          {
+            "accession": "9606",
+            "category": "Taxonomy",
+            "database": "NCBI_TaxID",
+            "iri": "http://purl.obolibrary.org/obo/NCBITaxon_9606",
+            "label": "Homo sapiens (Human)",
+            "url": "https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?mode=Info&id=9606&lvl=3"
+          }
+        ]
+      }
+    ]
+  }
+}
+      }
+    }
+  ]
+}

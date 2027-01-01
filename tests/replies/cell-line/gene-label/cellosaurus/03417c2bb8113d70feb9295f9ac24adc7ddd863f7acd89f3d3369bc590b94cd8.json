@@ -1,0 +1,1224 @@
+{
+  "method": "GET",
+  "source": "cellosaurus",
+  "url": "https://api.cellosaurus.org/search/cell-line?q=%28var%3A%22HGNC%3A12637%22%20OR%20%28var%3A%22KDM6A%22%20AND%20NOT%20var%3A%22HGNC%3A12637%22%29%29%20AND%20var%3A%22p.Ala746Thr%22&format=json&fields=ac%2Cid%2Csy%2Cox%2Cdi%2Cca%2Cvar&rows=8",
+  "exchanges": [
+    {
+      "fetched": 1798769474,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 250,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {
+  "Cellosaurus": {
+    "cell-line-list": [
+      {
+        "accession-list": [
+          {
+            "type": "primary",
+            "value": "CVCL_E2Q4"
+          }
+        ],
+        "category": "Cancer cell line",
+        "disease-list": [
+          {
+            "accession": "C4911",
+            "category": "Medical resources",
+            "database": "NCIt",
+            "iri": "http://purl.obolibrary.org/obo/NCIT_C4911",
+            "label": "Gastric carcinoma",
+            "url": "https://evsexplore.semantics.cancer.gov/evsexplore/concept/ncit/C4911"
+          }
+        ],
+        "name-list": [
+          {
+            "type": "identifier",
+            "value": "HyCyte HGC-27 hKDM6A_p.A694T_c.2080G>A"
+          },
+          {
+            "type": "synonym",
+            "value": "hKDM6A_p.A694T_c.2080G>A HGC-27"
+          }
+        ],
+        "sequence-variation-list": [
+          {
+            "mutation-description": "p.Gly2316fs*9 (c.6947delG)",
+            "mutation-type": "Simple",
+            "source-list": [
+              {
+                "value": "from parent cell line HGC-27",
+                "xref": {
+                  "accession": "CVCL_1279",
+                  "category": "Cell line databases/resources",
+                  "database": "Cellosaurus",
+                  "label": "HGC-27",
+                  "url": "https://www.cellosaurus.org/CVCL_1279"
+                }
+              }
+            ],
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "HGNC:882",
+                "category": "Organism-specific databases",
+                "database": "HGNC",
+                "label": "ATR",
+                "url": "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:882"
+              }
+            ],
+            "zygosity-type": "Heterozygous"
+          },
+          {
+            "mutation-description": "p.Ala746Thr (c.2080G>A)",
+            "mutation-type": "Simple_edited",
+            "source-list": [
+              {
+                "xref": {
+                  "accession": "CGMU-M2173",
+                  "category": "Cell line collections (Providers)",
+                  "database": "Hysigen",
+                  "url": "https://hysigen.com/CGMU-M2173.html"
+                }
+              }
+            ],
+            "variation-note": "By CRISPR/Cas9",
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "VGNC:54168",
+                "category": "Organism-specific databases",
+                "database": "VGNC",
+                "label": "KDM6A",
+                "url": "https://vertebrate.genenames.org/data/gene-symbol-report/#!/vgnc_id/VGNC:54168"
+              },
+              {
+                "accession": "VCV002714479",
+                "category": "Polymorphism and mutation databases",
+                "database": "ClinVar",
+                "url": "https://www.ncbi.nlm.nih.gov/clinvar/variation/VCV002714479"
+              }
+            ],
+            "zygosity-type": "Homozygous"
+          },
+          {
+            "mutation-description": "p.Glu542Lys (c.1624G>A)",
+            "mutation-type": "Simple",
+            "source-list": [
+              {
+                "value": "from parent cell line HGC-27",
+                "xref": {
+                  "accession": "CVCL_1279",
+                  "category": "Cell line databases/resources",
+                  "database": "Cellosaurus",
+                  "label": "HGC-27",
+                  "url": "https://www.cellosaurus.org/CVCL_1279"
+                }
+              }
+            ],
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "HGNC:8975",
+                "category": "Organism-specific databases",
+                "database": "HGNC",
+                "label": "PIK3CA",
+                "url": "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:8975"
+              },
+              {
+                "accession": "VCV000031944",
+                "category": "Polymorphism and mutation databases",
+                "database": "ClinVar",
+                "url": "https://www.ncbi.nlm.nih.gov/clinvar/variation/VCV000031944"
+              }
+            ],
+            "zygosity-type": "Heterozygous"
+          },
+          {
+            "mutation-description": "p.Pro153Alafs*28 (c.455dupC) (c.455_456insC) (p.P152fs) (c.459_460insC)",
+            "mutation-type": "Simple",
+            "source-list": [
+              {
+                "value": "from parent cell line HGC-27",
+                "xref": {
+                  "accession": "CVCL_1279",
+                  "category": "Cell line databases/resources",
+                  "database": "Cellosaurus",
+                  "label": "HGC-27",
+                  "url": "https://www.cellosaurus.org/CVCL_1279"
+                }
+              }
+            ],
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "HGNC:11998",
+                "category": "Organism-specific databases",
+                "database": "HGNC",
+                "label": "TP53",
+                "url": "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:11998"
+              },
+              {
+                "accession": "VCV000182958",
+                "category": "Polymorphism and mutation databases",
+                "database": "ClinVar",
+                "url": "https://www.ncbi.nlm.nih.gov/clinvar/variation/VCV000182958"
+              }
+            ],
+            "zygosity-type": "Heterozygous"
+          }
+        ],
+        "species-list": [
+          {
+            "accession": "9606",
+            "category": "Taxonomy",
+            "database": "NCBI_TaxID",
+            "iri": "http://purl.obolibrary.org/obo/NCBITaxon_9606",
+            "label": "Homo sapiens (Human)",
+            "url": "https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?mode=Info&id=9606&lvl=3"
+          }
+        ]
+      },
+      {
+        "accession-list": [
+          {
+            "type": "primary",
+            "value": "CVCL_F1QF"
+          }
+        ],
+        "category": "Cancer cell line",
+        "disease-list": [
+          {
+            "accession": "C4911",
+            "category": "Medical resources",
+            "database": "NCIt",
+            "iri": "http://purl.obolibrary.org/obo/NCIT_C4911",
+            "label": "Gastric carcinoma",
+            "url": "https://evsexplore.semantics.cancer.gov/evsexplore/concept/ncit/C4911"
+          }
+        ],
+        "name-list": [
+          {
+            "type": "identifier",
+            "value": "HyCyte HGC-27 KO-hHKDC1"
+          },
+          {
+            "type": "synonym",
+            "value": "hHKDC1 knockout HGC-27"
+          }
+        ],
+        "sequence-variation-list": [
+          {
+            "mutation-description": "p.Gly2316fs*9 (c.6947delG)",
+            "mutation-type": "Simple",
+            "source-list": [
+              {
+                "value": "from parent cell line HGC-27",
+                "xref": {
+                  "accession": "CVCL_1279",
+                  "category": "Cell line databases/resources",
+                  "database": "Cellosaurus",
+                  "label": "HGC-27",
+                  "url": "https://www.cellosaurus.org/CVCL_1279"
+                }
+              }
+            ],
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "HGNC:882",
+                "category": "Organism-specific databases",
+                "database": "HGNC",
+                "label": "ATR",
+                "url": "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:882"
+              }
+            ],
+            "zygosity-type": "Heterozygous"
+          },
+          {
+            "mutation-description": "p.Ala746Thr (c.2080G>A)",
+            "mutation-type": "Simple_edited",
+            "source-list": [
+              {
+                "xref": {
+                  "accession": "CGMU-M2173",
+                  "category": "Cell line collections (Providers)",
+                  "database": "Hysigen",
+                  "url": "https://hysigen.com/CGMU-M2173.html"
+                }
+              }
+            ],
+            "variation-note": "By CRISPR/Cas9",
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "VGNC:54168",
+                "category": "Organism-specific databases",
+                "database": "VGNC",
+                "label": "KDM6A",
+                "url": "https://vertebrate.genenames.org/data/gene-symbol-report/#!/vgnc_id/VGNC:54168"
+              },
+              {
+                "accession": "VCV002714479",
+                "category": "Polymorphism and mutation databases",
+                "database": "ClinVar",
+                "url": "https://www.ncbi.nlm.nih.gov/clinvar/variation/VCV002714479"
+              }
+            ],
+            "zygosity-type": "Homozygous"
+          },
+          {
+            "mutation-description": "p.Glu542Lys (c.1624G>A)",
+            "mutation-type": "Simple",
+            "source-list": [
+              {
+                "value": "from parent cell line HGC-27",
+                "xref": {
+                  "accession": "CVCL_1279",
+                  "category": "Cell line databases/resources",
+                  "database": "Cellosaurus",
+                  "label": "HGC-27",
+                  "url": "https://www.cellosaurus.org/CVCL_1279"
+                }
+              }
+            ],
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "HGNC:8975",
+                "category": "Organism-specific databases",
+                "database": "HGNC",
+                "label": "PIK3CA",
+                "url": "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:8975"
+              },
+              {
+                "accession": "VCV000031944",
+                "category": "Polymorphism and mutation databases",
+                "database": "ClinVar",
+                "url": "https://www.ncbi.nlm.nih.gov/clinvar/variation/VCV000031944"
+              }
+            ],
+            "zygosity-type": "Heterozygous"
+          },
+          {
+            "mutation-description": "p.Pro153Alafs*28 (c.455dupC) (c.455_456insC) (p.P152fs) (c.459_460insC)",
+            "mutation-type": "Simple",
+            "source-list": [
+              {
+                "value": "from parent cell line HGC-27",
+                "xref": {
+                  "accession": "CVCL_1279",
+                  "category": "Cell line databases/resources",
+                  "database": "Cellosaurus",
+                  "label": "HGC-27",
+                  "url": "https://www.cellosaurus.org/CVCL_1279"
+                }
+              }
+            ],
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "HGNC:11998",
+                "category": "Organism-specific databases",
+                "database": "HGNC",
+                "label": "TP53",
+                "url": "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:11998"
+              },
+              {
+                "accession": "VCV000182958",
+                "category": "Polymorphism and mutation databases",
+                "database": "ClinVar",
+                "url": "https://www.ncbi.nlm.nih.gov/clinvar/variation/VCV000182958"
+              }
+            ],
+            "zygosity-type": "Heterozygous"
+          }
+        ],
+        "species-list": [
+          {
+            "accession": "9606",
+            "category": "Taxonomy",
+            "database": "NCBI_TaxID",
+            "iri": "http://purl.obolibrary.org/obo/NCBITaxon_9606",
+            "label": "Homo sapiens (Human)",
+            "url": "https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?mode=Info&id=9606&lvl=3"
+          }
+        ]
+      },
+      {
+        "accession-list": [
+          {
+            "type": "primary",
+            "value": "CVCL_F1QG"
+          }
+        ],
+        "category": "Cancer cell line",
+        "disease-list": [
+          {
+            "accession": "C4911",
+            "category": "Medical resources",
+            "database": "NCIt",
+            "iri": "http://purl.obolibrary.org/obo/NCIT_C4911",
+            "label": "Gastric carcinoma",
+            "url": "https://evsexplore.semantics.cancer.gov/evsexplore/concept/ncit/C4911"
+          }
+        ],
+        "name-list": [
+          {
+            "type": "identifier",
+            "value": "HyCyte HGC-27 KO-hLIN28B"
+          },
+          {
+            "type": "synonym",
+            "value": "hLIN28B knockout HGC-27"
+          }
+        ],
+        "sequence-variation-list": [
+          {
+            "mutation-description": "p.Gly2316fs*9 (c.6947delG)",
+            "mutation-type": "Simple",
+            "source-list": [
+              {
+                "value": "from parent cell line HGC-27",
+                "xref": {
+                  "accession": "CVCL_1279",
+                  "category": "Cell line databases/resources",
+                  "database": "Cellosaurus",
+                  "label": "HGC-27",
+                  "url": "https://www.cellosaurus.org/CVCL_1279"
+                }
+              }
+            ],
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "HGNC:882",
+                "category": "Organism-specific databases",
+                "database": "HGNC",
+                "label": "ATR",
+                "url": "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:882"
+              }
+            ],
+            "zygosity-type": "Heterozygous"
+          },
+          {
+            "mutation-description": "p.Ala746Thr (c.2080G>A)",
+            "mutation-type": "Simple_edited",
+            "source-list": [
+              {
+                "xref": {
+                  "accession": "CGMU-M2173",
+                  "category": "Cell line collections (Providers)",
+                  "database": "Hysigen",
+                  "url": "https://hysigen.com/CGMU-M2173.html"
+                }
+              }
+            ],
+            "variation-note": "By CRISPR/Cas9",
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "VGNC:54168",
+                "category": "Organism-specific databases",
+                "database": "VGNC",
+                "label": "KDM6A",
+                "url": "https://vertebrate.genenames.org/data/gene-symbol-report/#!/vgnc_id/VGNC:54168"
+              },
+              {
+                "accession": "VCV002714479",
+                "category": "Polymorphism and mutation databases",
+                "database": "ClinVar",
+                "url": "https://www.ncbi.nlm.nih.gov/clinvar/variation/VCV002714479"
+              }
+            ],
+            "zygosity-type": "Homozygous"
+          },
+          {
+            "mutation-description": "p.Glu542Lys (c.1624G>A)",
+            "mutation-type": "Simple",
+            "source-list": [
+              {
+                "value": "from parent cell line HGC-27",
+                "xref": {
+                  "accession": "CVCL_1279",
+                  "category": "Cell line databases/resources",
+                  "database": "Cellosaurus",
+                  "label": "HGC-27",
+                  "url": "https://www.cellosaurus.org/CVCL_1279"
+                }
+              }
+            ],
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "HGNC:8975",
+                "category": "Organism-specific databases",
+                "database": "HGNC",
+                "label": "PIK3CA",
+                "url": "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:8975"
+              },
+              {
+                "accession": "VCV000031944",
+                "category": "Polymorphism and mutation databases",
+                "database": "ClinVar",
+                "url": "https://www.ncbi.nlm.nih.gov/clinvar/variation/VCV000031944"
+              }
+            ],
+            "zygosity-type": "Heterozygous"
+          },
+          {
+            "mutation-description": "p.Pro153Alafs*28 (c.455dupC) (c.455_456insC) (p.P152fs) (c.459_460insC)",
+            "mutation-type": "Simple",
+            "source-list": [
+              {
+                "value": "from parent cell line HGC-27",
+                "xref": {
+                  "accession": "CVCL_1279",
+                  "category": "Cell line databases/resources",
+                  "database": "Cellosaurus",
+                  "label": "HGC-27",
+                  "url": "https://www.cellosaurus.org/CVCL_1279"
+                }
+              }
+            ],
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "HGNC:11998",
+                "category": "Organism-specific databases",
+                "database": "HGNC",
+                "label": "TP53",
+                "url": "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:11998"
+              },
+              {
+                "accession": "VCV000182958",
+                "category": "Polymorphism and mutation databases",
+                "database": "ClinVar",
+                "url": "https://www.ncbi.nlm.nih.gov/clinvar/variation/VCV000182958"
+              }
+            ],
+            "zygosity-type": "Heterozygous"
+          }
+        ],
+        "species-list": [
+          {
+            "accession": "9606",
+            "category": "Taxonomy",
+            "database": "NCBI_TaxID",
+            "iri": "http://purl.obolibrary.org/obo/NCBITaxon_9606",
+            "label": "Homo sapiens (Human)",
+            "url": "https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?mode=Info&id=9606&lvl=3"
+          }
+        ]
+      },
+      {
+        "accession-list": [
+          {
+            "type": "primary",
+            "value": "CVCL_F1QH"
+          }
+        ],
+        "category": "Cancer cell line",
+        "disease-list": [
+          {
+            "accession": "C4911",
+            "category": "Medical resources",
+            "database": "NCIt",
+            "iri": "http://purl.obolibrary.org/obo/NCIT_C4911",
+            "label": "Gastric carcinoma",
+            "url": "https://evsexplore.semantics.cancer.gov/evsexplore/concept/ncit/C4911"
+          }
+        ],
+        "name-list": [
+          {
+            "type": "identifier",
+            "value": "HyCyte HGC-27 KO-hPIN1"
+          },
+          {
+            "type": "synonym",
+            "value": "hPIN1 knockout HGC-27"
+          }
+        ],
+        "sequence-variation-list": [
+          {
+            "mutation-description": "p.Gly2316fs*9 (c.6947delG)",
+            "mutation-type": "Simple",
+            "source-list": [
+              {
+                "value": "from parent cell line HGC-27",
+                "xref": {
+                  "accession": "CVCL_1279",
+                  "category": "Cell line databases/resources",
+                  "database": "Cellosaurus",
+                  "label": "HGC-27",
+                  "url": "https://www.cellosaurus.org/CVCL_1279"
+                }
+              }
+            ],
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "HGNC:882",
+                "category": "Organism-specific databases",
+                "database": "HGNC",
+                "label": "ATR",
+                "url": "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:882"
+              }
+            ],
+            "zygosity-type": "Heterozygous"
+          },
+          {
+            "mutation-description": "p.Ala746Thr (c.2080G>A)",
+            "mutation-type": "Simple_edited",
+            "source-list": [
+              {
+                "xref": {
+                  "accession": "CGMU-M2173",
+                  "category": "Cell line collections (Providers)",
+                  "database": "Hysigen",
+                  "url": "https://hysigen.com/CGMU-M2173.html"
+                }
+              }
+            ],
+            "variation-note": "By CRISPR/Cas9",
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "VGNC:54168",
+                "category": "Organism-specific databases",
+                "database": "VGNC",
+                "label": "KDM6A",
+                "url": "https://vertebrate.genenames.org/data/gene-symbol-report/#!/vgnc_id/VGNC:54168"
+              },
+              {
+                "accession": "VCV002714479",
+                "category": "Polymorphism and mutation databases",
+                "database": "ClinVar",
+                "url": "https://www.ncbi.nlm.nih.gov/clinvar/variation/VCV002714479"
+              }
+            ],
+            "zygosity-type": "Homozygous"
+          },
+          {
+            "mutation-description": "p.Glu542Lys (c.1624G>A)",
+            "mutation-type": "Simple",
+            "source-list": [
+              {
+                "value": "from parent cell line HGC-27",
+                "xref": {
+                  "accession": "CVCL_1279",
+                  "category": "Cell line databases/resources",
+                  "database": "Cellosaurus",
+                  "label": "HGC-27",
+                  "url": "https://www.cellosaurus.org/CVCL_1279"
+                }
+              }
+            ],
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "HGNC:8975",
+                "category": "Organism-specific databases",
+                "database": "HGNC",
+                "label": "PIK3CA",
+                "url": "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:8975"
+              },
+              {
+                "accession": "VCV000031944",
+                "category": "Polymorphism and mutation databases",
+                "database": "ClinVar",
+                "url": "https://www.ncbi.nlm.nih.gov/clinvar/variation/VCV000031944"
+              }
+            ],
+            "zygosity-type": "Heterozygous"
+          },
+          {
+            "mutation-description": "p.Pro153Alafs*28 (c.455dupC) (c.455_456insC) (p.P152fs) (c.459_460insC)",
+            "mutation-type": "Simple",
+            "source-list": [
+              {
+                "value": "from parent cell line HGC-27",
+                "xref": {
+                  "accession": "CVCL_1279",
+                  "category": "Cell line databases/resources",
+                  "database": "Cellosaurus",
+                  "label": "HGC-27",
+                  "url": "https://www.cellosaurus.org/CVCL_1279"
+                }
+              }
+            ],
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "HGNC:11998",
+                "category": "Organism-specific databases",
+                "database": "HGNC",
+                "label": "TP53",
+                "url": "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:11998"
+              },
+              {
+                "accession": "VCV000182958",
+                "category": "Polymorphism and mutation databases",
+                "database": "ClinVar",
+                "url": "https://www.ncbi.nlm.nih.gov/clinvar/variation/VCV000182958"
+              }
+            ],
+            "zygosity-type": "Heterozygous"
+          }
+        ],
+        "species-list": [
+          {
+            "accession": "9606",
+            "category": "Taxonomy",
+            "database": "NCBI_TaxID",
+            "iri": "http://purl.obolibrary.org/obo/NCBITaxon_9606",
+            "label": "Homo sapiens (Human)",
+            "url": "https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?mode=Info&id=9606&lvl=3"
+          }
+        ]
+      },
+      {
+        "accession-list": [
+          {
+            "type": "primary",
+            "value": "CVCL_F1QI"
+          }
+        ],
+        "category": "Cancer cell line",
+        "disease-list": [
+          {
+            "accession": "C4911",
+            "category": "Medical resources",
+            "database": "NCIt",
+            "iri": "http://purl.obolibrary.org/obo/NCIT_C4911",
+            "label": "Gastric carcinoma",
+            "url": "https://evsexplore.semantics.cancer.gov/evsexplore/concept/ncit/C4911"
+          }
+        ],
+        "name-list": [
+          {
+            "type": "identifier",
+            "value": "HyCyte HGC-27 KO-hZC3H13"
+          },
+          {
+            "type": "synonym",
+            "value": "hZC3H13 knockout HGC-27"
+          }
+        ],
+        "sequence-variation-list": [
+          {
+            "mutation-description": "p.Gly2316fs*9 (c.6947delG)",
+            "mutation-type": "Simple",
+            "source-list": [
+              {
+                "value": "from parent cell line HGC-27",
+                "xref": {
+                  "accession": "CVCL_1279",
+                  "category": "Cell line databases/resources",
+                  "database": "Cellosaurus",
+                  "label": "HGC-27",
+                  "url": "https://www.cellosaurus.org/CVCL_1279"
+                }
+              }
+            ],
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "HGNC:882",
+                "category": "Organism-specific databases",
+                "database": "HGNC",
+                "label": "ATR",
+                "url": "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:882"
+              }
+            ],
+            "zygosity-type": "Heterozygous"
+          },
+          {
+            "mutation-description": "p.Ala746Thr (c.2080G>A)",
+            "mutation-type": "Simple_edited",
+            "source-list": [
+              {
+                "xref": {
+                  "accession": "CGMU-M2173",
+                  "category": "Cell line collections (Providers)",
+                  "database": "Hysigen",
+                  "url": "https://hysigen.com/CGMU-M2173.html"
+                }
+              }
+            ],
+            "variation-note": "By CRISPR/Cas9",
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "VGNC:54168",
+                "category": "Organism-specific databases",
+                "database": "VGNC",
+                "label": "KDM6A",
+                "url": "https://vertebrate.genenames.org/data/gene-symbol-report/#!/vgnc_id/VGNC:54168"
+              },
+              {
+                "accession": "VCV002714479",
+                "category": "Polymorphism and mutation databases",
+                "database": "ClinVar",
+                "url": "https://www.ncbi.nlm.nih.gov/clinvar/variation/VCV002714479"
+              }
+            ],
+            "zygosity-type": "Homozygous"
+          },
+          {
+            "mutation-description": "p.Glu542Lys (c.1624G>A)",
+            "mutation-type": "Simple",
+            "source-list": [
+              {
+                "value": "from parent cell line HGC-27",
+                "xref": {
+                  "accession": "CVCL_1279",
+                  "category": "Cell line databases/resources",
+                  "database": "Cellosaurus",
+                  "label": "HGC-27",
+                  "url": "https://www.cellosaurus.org/CVCL_1279"
+                }
+              }
+            ],
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "HGNC:8975",
+                "category": "Organism-specific databases",
+                "database": "HGNC",
+                "label": "PIK3CA",
+                "url": "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:8975"
+              },
+              {
+                "accession": "VCV000031944",
+                "category": "Polymorphism and mutation databases",
+                "database": "ClinVar",
+                "url": "https://www.ncbi.nlm.nih.gov/clinvar/variation/VCV000031944"
+              }
+            ],
+            "zygosity-type": "Heterozygous"
+          },
+          {
+            "mutation-description": "p.Pro153Alafs*28 (c.455dupC) (c.455_456insC) (p.P152fs) (c.459_460insC)",
+            "mutation-type": "Simple",
+            "source-list": [
+              {
+                "value": "from parent cell line HGC-27",
+                "xref": {
+                  "accession": "CVCL_1279",
+                  "category": "Cell line databases/resources",
+                  "database": "Cellosaurus",
+                  "label": "HGC-27",
+                  "url": "https://www.cellosaurus.org/CVCL_1279"
+                }
+              }
+            ],
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "HGNC:11998",
+                "category": "Organism-specific databases",
+                "database": "HGNC",
+                "label": "TP53",
+                "url": "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:11998"
+              },
+              {
+                "accession": "VCV000182958",
+                "category": "Polymorphism and mutation databases",
+                "database": "ClinVar",
+                "url": "https://www.ncbi.nlm.nih.gov/clinvar/variation/VCV000182958"
+              }
+            ],
+            "zygosity-type": "Heterozygous"
+          }
+        ],
+        "species-list": [
+          {
+            "accession": "9606",
+            "category": "Taxonomy",
+            "database": "NCBI_TaxID",
+            "iri": "http://purl.obolibrary.org/obo/NCBITaxon_9606",
+            "label": "Homo sapiens (Human)",
+            "url": "https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?mode=Info&id=9606&lvl=3"
+          }
+        ]
+      },
+      {
+        "accession-list": [
+          {
+            "type": "primary",
+            "value": "CVCL_E3HI"
+          }
+        ],
+        "category": "Cancer cell line",
+        "disease-list": [
+          {
+            "accession": "C4911",
+            "category": "Medical resources",
+            "database": "NCIt",
+            "iri": "http://purl.obolibrary.org/obo/NCIT_C4911",
+            "label": "Gastric carcinoma",
+            "url": "https://evsexplore.semantics.cancer.gov/evsexplore/concept/ncit/C4911"
+          }
+        ],
+        "name-list": [
+          {
+            "type": "identifier",
+            "value": "HyCyte HGC-27-Luc"
+          },
+          {
+            "type": "synonym",
+            "value": "Luciferase Reporter HGC-27 Cell Line"
+          }
+        ],
+        "sequence-variation-list": [
+          {
+            "mutation-description": "p.Gly2316fs*9 (c.6947delG)",
+            "mutation-type": "Simple",
+            "source-list": [
+              {
+                "value": "from parent cell line HGC-27",
+                "xref": {
+                  "accession": "CVCL_1279",
+                  "category": "Cell line databases/resources",
+                  "database": "Cellosaurus",
+                  "label": "HGC-27",
+                  "url": "https://www.cellosaurus.org/CVCL_1279"
+                }
+              }
+            ],
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "HGNC:882",
+                "category": "Organism-specific databases",
+                "database": "HGNC",
+                "label": "ATR",
+                "url": "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:882"
+              }
+            ],
+            "zygosity-type": "Heterozygous"
+          },
+          {
+            "mutation-description": "p.Ala746Thr (c.2080G>A)",
+            "mutation-type": "Simple_edited",
+            "source-list": [
+              {
+                "xref": {
+                  "accession": "CGMU-M2173",
+                  "category": "Cell line collections (Providers)",
+                  "database": "Hysigen",
+                  "url": "https://hysigen.com/CGMU-M2173.html"
+                }
+              }
+            ],
+            "variation-note": "By CRISPR/Cas9",
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "VGNC:54168",
+                "category": "Organism-specific databases",
+                "database": "VGNC",
+                "label": "KDM6A",
+                "url": "https://vertebrate.genenames.org/data/gene-symbol-report/#!/vgnc_id/VGNC:54168"
+              },
+              {
+                "accession": "VCV002714479",
+                "category": "Polymorphism and mutation databases",
+                "database": "ClinVar",
+                "url": "https://www.ncbi.nlm.nih.gov/clinvar/variation/VCV002714479"
+              }
+            ],
+            "zygosity-type": "Homozygous"
+          },
+          {
+            "mutation-description": "p.Glu542Lys (c.1624G>A)",
+            "mutation-type": "Simple",
+            "source-list": [
+              {
+                "value": "from parent cell line HGC-27",
+                "xref": {
+                  "accession": "CVCL_1279",
+                  "category": "Cell line databases/resources",
+                  "database": "Cellosaurus",
+                  "label": "HGC-27",
+                  "url": "https://www.cellosaurus.org/CVCL_1279"
+                }
+              }
+            ],
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "HGNC:8975",
+                "category": "Organism-specific databases",
+                "database": "HGNC",
+                "label": "PIK3CA",
+                "url": "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:8975"
+              },
+              {
+                "accession": "VCV000031944",
+                "category": "Polymorphism and mutation databases",
+                "database": "ClinVar",
+                "url": "https://www.ncbi.nlm.nih.gov/clinvar/variation/VCV000031944"
+              }
+            ],
+            "zygosity-type": "Heterozygous"
+          },
+          {
+            "mutation-description": "p.Pro153Alafs*28 (c.455dupC) (c.455_456insC) (p.P152fs) (c.459_460insC)",
+            "mutation-type": "Simple",
+            "source-list": [
+              {
+                "value": "from parent cell line HGC-27",
+                "xref": {
+                  "accession": "CVCL_1279",
+                  "category": "Cell line databases/resources",
+                  "database": "Cellosaurus",
+                  "label": "HGC-27",
+                  "url": "https://www.cellosaurus.org/CVCL_1279"
+                }
+              }
+            ],
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "HGNC:11998",
+                "category": "Organism-specific databases",
+                "database": "HGNC",
+                "label": "TP53",
+                "url": "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:11998"
+              },
+              {
+                "accession": "VCV000182958",
+                "category": "Polymorphism and mutation databases",
+                "database": "ClinVar",
+                "url": "https://www.ncbi.nlm.nih.gov/clinvar/variation/VCV000182958"
+              }
+            ],
+            "zygosity-type": "Heterozygous"
+          }
+        ],
+        "species-list": [
+          {
+            "accession": "9606",
+            "category": "Taxonomy",
+            "database": "NCBI_TaxID",
+            "iri": "http://purl.obolibrary.org/obo/NCBITaxon_9606",
+            "label": "Homo sapiens (Human)",
+            "url": "https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?mode=Info&id=9606&lvl=3"
+          }
+        ]
+      },
+      {
+        "accession-list": [
+          {
+            "type": "primary",
+            "value": "CVCL_E2QB"
+          }
+        ],
+        "category": "Cancer cell line",
+        "disease-list": [
+          {
+            "accession": "C9163",
+            "category": "Medical resources",
+            "database": "NCIt",
+            "iri": "http://purl.obolibrary.org/obo/NCIT_C9163",
+            "label": "Childhood acute monocytic leukemia",
+            "url": "https://evsexplore.semantics.cancer.gov/evsexplore/concept/ncit/C9163"
+          },
+          {
+            "accession": "Orphanet_514",
+            "category": "Medical resources",
+            "database": "ORDO",
+            "iri": "http://www.orpha.net/ORDO/Orphanet_514",
+            "label": "Acute monoblastic/monocytic leukemia",
+            "url": "https://www.ebi.ac.uk/ols4/ontologies/ordo/classes/http%253A%252F%252Fwww.orpha.net%252FORDO%252FOrphanet_514"
+          }
+        ],
+        "name-list": [
+          {
+            "type": "identifier",
+            "value": "HyCyte THP-1 hKDM6A_p.A694T_c.2080G>A"
+          },
+          {
+            "type": "synonym",
+            "value": "hKDM6A_p.A694T_c.2080G>A THP-1"
+          }
+        ],
+        "sequence-variation-list": [
+          {
+            "mutation-description": "CSNK2A1-DDX39B",
+            "source-list": [
+              {
+                "value": "from parent cell line THP-1",
+                "xref": {
+                  "accession": "CVCL_0006",
+                  "category": "Cell line databases/resources",
+                  "database": "Cellosaurus",
+                  "label": "THP-1",
+                  "url": "https://www.cellosaurus.org/CVCL_0006"
+                }
+              }
+            ],
+            "variation-type": "Gene fusion",
+            "xref-list": [
+              {
+                "accession": "HGNC:2457",
+                "category": "Organism-specific databases",
+                "database": "HGNC",
+                "label": "CSNK2A1",
+                "url": "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:2457"
+              },
+              {
+                "accession": "HGNC:13917",
+                "category": "Organism-specific databases",
+                "database": "HGNC",
+                "label": "DDX39B",
+                "url": "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:13917"
+              }
+            ]
+          },
+          {
+            "mutation-description": "KMT2A-MLLT3, MLL-MLLT3, MLL-AF9",
+            "source-list": [
+              {
+                "value": "from parent cell line THP-1",
+                "xref": {
+                  "accession": "CVCL_0006",
+                  "category": "Cell line databases/resources",
+                  "database": "Cellosaurus",
+                  "label": "THP-1",
+                  "url": "https://www.cellosaurus.org/CVCL_0006"
+                }
+              }
+            ],
+            "variation-type": "Gene fusion",
+            "xref-list": [
+              {
+                "accession": "HGNC:7132",
+                "category": "Organism-specific databases",
+                "database": "HGNC",
+                "label": "KMT2A",
+                "url": "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:7132"
+              },
+              {
+                "accession": "HGNC:7136",
+                "category": "Organism-specific databases",
+                "database": "HGNC",
+                "label": "MLLT3",
+                "url": "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:7136"
+              }
+            ]
+          },
+          {
+            "mutation-description": "p.Ala746Thr (c.2080G>A)",
+            "mutation-type": "Simple_edited",
+            "source-list": [
+              {
+                "xref": {
+                  "accession": "CGMU-M2174",
+                  "category": "Cell line collections (Providers)",
+                  "database": "Hysigen",
+                  "url": "https://hysigen.com/CGMU-M2174.html"
+                }
+              }
+            ],
+            "variation-note": "By CRISPR/Cas9",
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "VGNC:54168",
+                "category": "Organism-specific databases",
+                "database": "VGNC",
+                "label": "KDM6A",
+                "url": "https://vertebrate.genenames.org/data/gene-symbol-report/#!/vgnc_id/VGNC:54168"
+              },
+              {
+                "accession": "VCV002714479",
+                "category": "Polymorphism and mutation databases",
+                "database": "ClinVar",
+                "url": "https://www.ncbi.nlm.nih.gov/clinvar/variation/VCV002714479"
+              }
+            ],
+            "zygosity-type": "Homozygous"
+          },
+          {
+            "mutation-description": "p.Gly12Asp (c.35G>A)",
+            "mutation-type": "Simple",
+            "source-list": [
+              {
+                "value": "from parent cell line THP-1",
+                "xref": {
+                  "accession": "CVCL_0006",
+                  "category": "Cell line databases/resources",
+                  "database": "Cellosaurus",
+                  "label": "THP-1",
+                  "url": "https://www.cellosaurus.org/CVCL_0006"
+                }
+              }
+            ],
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "HGNC:7989",
+                "category": "Organism-specific databases",
+                "database": "HGNC",
+                "label": "NRAS",
+                "url": "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:7989"
+              },
+              {
+                "accession": "VCV000039648",
+                "category": "Polymorphism and mutation databases",
+                "database": "ClinVar",
+                "url": "https://www.ncbi.nlm.nih.gov/clinvar/variation/VCV000039648"
+              }
+            ],
+            "zygosity-type": "Heterozygous"
+          },
+          {
+            "mutation-description": "p.Arg174fs*3 (c.520_545del26)",
+            "mutation-type": "Simple",
+            "source-list": [
+              {
+                "value": "from parent cell line THP-1",
+                "xref": {
+                  "accession": "CVCL_0006",
+                  "category": "Cell line databases/resources",
+                  "database": "Cellosaurus",
+                  "label": "THP-1",
+                  "url": "https://www.cellosaurus.org/CVCL_0006"
+                }
+              }
+            ],
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "HGNC:11998",
+                "category": "Organism-specific databases",
+                "database": "HGNC",
+                "label": "TP53",
+                "url": "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:11998"
+              }
+            ],
+            "zygosity-type": "Heterozygous"
+          }
+        ],
+        "species-list": [
+          {
+            "accession": "9606",
+            "category": "Taxonomy",
+            "database": "NCBI_TaxID",
+            "iri": "http://purl.obolibrary.org/obo/NCBITaxon_9606",
+            "label": "Homo sapiens (Human)",
+            "url": "https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?mode=Info&id=9606&lvl=3"
+          }
+        ]
+      }
+    ]
+  }
+}
+      }
+    }
+  ]
+}

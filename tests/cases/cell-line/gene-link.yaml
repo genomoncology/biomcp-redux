@@ -1,0 +1,79 @@
+feature: cell-line-identity
+story: "Cellosaurus links human variants to HGNC numbers even under earlier symbols. A repeat, a word in a note or another gene's symbol does not identify a human gene. A name also searches variants without HGNC IDs by gene label."
+live_check: "Public HGNC and Cellosaurus (CC BY 4.0, cite Bairoch 2018)."
+verified: "Compare Cellosaurus 57.0 sequence variation links and species with the native search totals. HGNC records trimmed to the queried genes."
+replay: cell-line/gene-link
+steps:
+  - run: [search, cell-line, --gene, "HGNC:25911", --limit, "3"]
+    expect:
+      /status: complete
+      /page/total: 2
+      /result/items/*/variations/items/*/genes/*/hgnc: {includes_all_of: ["HGNC:25911"]}
+  - run: [search, cell-line, --gene, "HGNC:28434", --limit, "3"]
+    expect:
+      /status: complete
+      /page/total: 1
+      /result/items/0/variations/items/0/genes/0/hgnc: "HGNC:28434"
+  - run: [search, cell-line, --gene, "HGNC:4065", --limit, "1"]
+    expect:
+      /status: complete
+      /page/total: 87
+      /result/variation_match/terms: ["HGNC:4065"]
+      /result/variation_match/note: "Cellosaurus matched variants by HGNC:4065. Gene matches include None_reported entries."
+      /result/items/0/variations/items/0/genes/0/hgnc: "HGNC:4065"
+      /next/*/args/*: {includes_all_of: ["HGNC:4065", --offset]}
+  - run: [search, cell-line, --gene, GAA, --limit, "1"]
+    expect:
+      /status: complete
+      /page/total: 88
+      /result/variation_match/terms: ["HGNC:4065", GAA]
+      /result/variation_match/note: "Cellosaurus matched variants by HGNC:4065. Variants without an HGNC ID were matched by gene label (GAA). Gene matches include None_reported entries."
+  - run: [search, cell-line, --gene, INS, --limit, "2"]
+    expect: {/status: complete, /page/total: 1}
+  - run: [search, cell-line, --gene, GC, --limit, "1"]
+    expect:
+      /status: complete
+      /page/total: 0
+      /sources/1/state: ok
+      /sources/1/notices/0/message: "Separate registry release check reported 2026-10-22."
+      /result/variation_match/terms: ["HGNC:4187", GC]
+  - run: [search, cell-line, --gene, CA9, --limit, "1"]
+    expect:
+      /status: complete
+      /page/total: 0
+      /sources/1/state: ok
+      /sources/1/notices/0/message: "Separate registry release check reported 2026-10-22."
+      /result/variation_match/terms: ["HGNC:1383", CA9]
+  - run: [search, cell-line, --gene, TBXT, --limit, "1"]
+    expect:
+      /status: complete
+      /page/total: 0
+      /sources/1/state: ok
+      /sources/1/notices/0/message: "Separate registry release check reported 2026-10-22."
+      /result/variation_match/terms: ["HGNC:11515", TBXT]
+  - run: [search, cell-line, --gene, CELP, --limit, "1"]
+    expect:
+      /status: complete
+      /page/total: 0
+      /sources/1/state: ok
+      /sources/1/notices/0/message: "Separate registry release check reported 2026-10-22."
+      /result/variation_match/terms: ["HGNC:1849", CELP]
+  - run: [search, cell-line, --gene, "GeneID: 3845", --limit, "1"]
+    expect:
+      /status: complete
+      /page/total: 5591
+      /result/variation_match/terms: ["HGNC:6407"]
+  - run: [search, cell-line, --gene, MICE, --limit, "1"]
+    expect:
+      /status: complete
+      /page/total: 0
+      /sources/1/state: ok
+      /sources/1/notices/0/message: "Separate registry release check reported 2026-10-22."
+      /result/variation_match/terms: ["HGNC:7094", MICE]
+  - run: [search, cell-line, --gene, TG, --limit, "1"]
+    expect:
+      /status: complete
+      /page/total: 0
+      /sources/1/state: ok
+      /sources/1/notices/0/message: "Separate registry release check reported 2026-10-22."
+      /result/variation_match/terms: ["HGNC:11764", TG]

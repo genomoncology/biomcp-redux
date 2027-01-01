@@ -1,0 +1,225 @@
+{
+  "method": "GET",
+  "source": "cellosaurus",
+  "url": "https://api.cellosaurus.org/search/cell-line?q=var%3A%22HGNC%3A25911%22&format=json&fields=ac%2Cid%2Csy%2Cox%2Cdi%2Cca%2Cvar&rows=3",
+  "exchanges": [
+    {
+      "fetched": 1798754229,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 351,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {
+  "Cellosaurus": {
+    "cell-line-list": [
+      {
+        "accession-list": [
+          {
+            "type": "primary",
+            "value": "CVCL_E7TW"
+          }
+        ],
+        "category": "Transformed cell line",
+        "disease-list": [
+          {
+            "accession": "C185243",
+            "category": "Medical resources",
+            "database": "NCIt",
+            "iri": "http://purl.obolibrary.org/obo/NCIT_C185243",
+            "label": "Meniere disease",
+            "url": "https://evsexplore.semantics.cancer.gov/evsexplore/concept/ncit/C185243"
+          }
+        ],
+        "name-list": [
+          {
+            "type": "identifier",
+            "value": "FMD patient III.4 LCL"
+          }
+        ],
+        "sequence-variation-list": [
+          {
+            "mutation-description": "p.Val742Phe (c.2224G>T)",
+            "mutation-type": "Simple",
+            "source-list": [
+              {
+                "reference": {
+                  "resource-internal-ref": "PubMed=25305078"
+                }
+              }
+            ],
+            "variation-note": "Produces a novel splice site which skips exon 21 and leads to a shorter alternative transcript",
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "HGNC:3057",
+                "category": "Organism-specific databases",
+                "database": "HGNC",
+                "label": "DTNA",
+                "url": "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:3057"
+              },
+              {
+                "accession": "VCV000140609",
+                "category": "Polymorphism and mutation databases",
+                "database": "ClinVar",
+                "url": "https://www.ncbi.nlm.nih.gov/clinvar/variation/VCV000140609"
+              }
+            ],
+            "zygosity-type": "Heterozygous"
+          },
+          {
+            "mutation-description": "p.Gln76Ter (c.226C>T) (p.Gln183Ter, c.547C>T)",
+            "mutation-type": "Simple",
+            "source-list": [
+              {
+                "reference": {
+                  "resource-internal-ref": "PubMed=25305078"
+                }
+              }
+            ],
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "HGNC:25911",
+                "category": "Organism-specific databases",
+                "database": "HGNC",
+                "label": "FAM136A",
+                "url": "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:25911"
+              },
+              {
+                "accession": "VCV000140608",
+                "category": "Polymorphism and mutation databases",
+                "database": "ClinVar",
+                "url": "https://www.ncbi.nlm.nih.gov/clinvar/variation/VCV000140608"
+              }
+            ],
+            "zygosity-type": "Heterozygous"
+          }
+        ],
+        "species-list": [
+          {
+            "accession": "9606",
+            "category": "Taxonomy",
+            "database": "NCBI_TaxID",
+            "iri": "http://purl.obolibrary.org/obo/NCBITaxon_9606",
+            "label": "Homo sapiens (Human)",
+            "url": "https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?mode=Info&id=9606&lvl=3"
+          }
+        ]
+      },
+      {
+        "accession-list": [
+          {
+            "type": "primary",
+            "value": "CVCL_B5H2"
+          }
+        ],
+        "category": "Induced pluripotent stem cell",
+        "disease-list": [
+          {
+            "accession": "C185243",
+            "category": "Medical resources",
+            "database": "NCIt",
+            "iri": "http://purl.obolibrary.org/obo/NCIT_C185243",
+            "label": "Meniere disease",
+            "url": "https://evsexplore.semantics.cancer.gov/evsexplore/concept/ncit/C185243"
+          }
+        ],
+        "name-list": [
+          {
+            "type": "identifier",
+            "value": "GENYOi007-A"
+          },
+          {
+            "type": "synonym",
+            "value": "W8"
+          }
+        ],
+        "sequence-variation-list": [
+          {
+            "mutation-description": "p.Val742Phe (c.2224G>T)",
+            "mutation-type": "Simple",
+            "source-list": [
+              {
+                "value": "from autologous cell line FMD patient III.4 LCL",
+                "xref": {
+                  "accession": "CVCL_E7TW",
+                  "category": "Cell line databases/resources",
+                  "database": "Cellosaurus",
+                  "label": "FMD patient III.4 LCL",
+                  "url": "https://www.cellosaurus.org/CVCL_E7TW"
+                }
+              }
+            ],
+            "variation-note": "Produces a novel splice site which skips exon 21 and leads to a shorter alternative transcript",
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "HGNC:3057",
+                "category": "Organism-specific databases",
+                "database": "HGNC",
+                "label": "DTNA",
+                "url": "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:3057"
+              },
+              {
+                "accession": "VCV000140609",
+                "category": "Polymorphism and mutation databases",
+                "database": "ClinVar",
+                "url": "https://www.ncbi.nlm.nih.gov/clinvar/variation/VCV000140609"
+              }
+            ],
+            "zygosity-type": "Heterozygous"
+          },
+          {
+            "mutation-description": "p.Gln76Ter (c.226C>T) (p.Gln183Ter, c.547C>T)",
+            "mutation-type": "Simple",
+            "source-list": [
+              {
+                "value": "from autologous cell line FMD patient III.4 LCL",
+                "xref": {
+                  "accession": "CVCL_E7TW",
+                  "category": "Cell line databases/resources",
+                  "database": "Cellosaurus",
+                  "label": "FMD patient III.4 LCL",
+                  "url": "https://www.cellosaurus.org/CVCL_E7TW"
+                }
+              }
+            ],
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "HGNC:25911",
+                "category": "Organism-specific databases",
+                "database": "HGNC",
+                "label": "FAM136A",
+                "url": "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:25911"
+              },
+              {
+                "accession": "VCV000140608",
+                "category": "Polymorphism and mutation databases",
+                "database": "ClinVar",
+                "url": "https://www.ncbi.nlm.nih.gov/clinvar/variation/VCV000140608"
+              }
+            ],
+            "zygosity-type": "Heterozygous"
+          }
+        ],
+        "species-list": [
+          {
+            "accession": "9606",
+            "category": "Taxonomy",
+            "database": "NCBI_TaxID",
+            "iri": "http://purl.obolibrary.org/obo/NCBITaxon_9606",
+            "label": "Homo sapiens (Human)",
+            "url": "https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?mode=Info&id=9606&lvl=3"
+          }
+        ]
+      }
+    ]
+  }
+}
+      }
+    }
+  ]
+}

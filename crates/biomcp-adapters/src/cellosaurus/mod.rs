@@ -47,6 +47,8 @@ const VERIFY_FIELDS: &str = "ac,id,sy,ox,di,ca,sx,ag,dr,var,prob,caution,dt";
 /// Source-ordered checked candidate page and original retrieval metadata.
 #[derive(Debug)]
 pub struct Page {
+    // Count the exact request, including excluded text-only matches.
+    query: String,
     /// Actual record refusals in the native page.
     pub refusals: crate::Refusal,
     /// Refused row identities and rejected native metadata.
@@ -87,54 +89,37 @@ pub fn literal(field: &str, value: &str) -> String {
         value.replace('\\', "\\\\").replace('"', "\\\"")
     )
 }
+mod search;
+pub use search::GeneFilter;
 /// Search literal text and native taxonomy, disease, variation and hierarchy fields within one checked window.
-pub fn search(leg: &Leg<'_>, q: &CellLineSearchCommand) -> Result<Page, RequestError> {
+pub fn search(
+    leg: &Leg<'_>,
+    q: &CellLineSearchCommand,
+    resolved: Option<GeneFilter<'_>>,
+) -> Result<Page, RequestError> {
     let accession = q
         .query()
         .and_then(|v| v.as_str().parse::<CellosaurusAccession>().ok());
     let mutations = q.mutation_terms();
     let shown = (q.gene().is_some() || !mutations.is_empty()).then_some(sections::Wanted {
         gene: q.gene(),
+        resolved,
         mutations: &mutations,
     });
+    let mut query = search::search_query(q, resolved, accession.is_some());
+    if let Some(filter) = resolved
+        && let Some(symbol) = filter.label
+    {
+        search::exclude_unlinked(leg, &mut query, symbol, filter)?;
+    }
     candidates(
         leg,
-        &search_query(q),
+        &query,
         q.limit(),
         (accession.is_some() || q.offset() > 0).then_some(q.offset()),
         shown,
         None,
     )
-}
-/// The native query for a search's literal text and fields.
-fn search_query(q: &CellLineSearchCommand) -> String {
-    let accession = q
-        .query()
-        .is_some_and(|v| v.as_str().parse::<CellosaurusAccession>().is_ok());
-    let mut terms = Vec::new();
-    if let Some(text) = q.query() {
-        terms.push(literal(
-            if accession { "ac" } else { "idsy" },
-            text.as_str(),
-        ));
-    }
-    // Native fields, including their source ontology identifiers; no local disease inference.
-    // https://api.cellosaurus.org/api-fields documents ox and the NCIt-only din field.
-    for (field, value) in [("ox", q.species()), ("din", q.disease())] {
-        if let Some(value) = value {
-            terms.push(literal(field, value.as_str()));
-        }
-    }
-    // The var field holds a line's whole variation text; each term matches it independently.
-    let mutations = q.mutation_terms();
-    for value in q.gene().into_iter().chain(&mutations) {
-        terms.push(literal("var", value.as_str()));
-    }
-    // The hi field names a line's parent, so filtering here keeps source paging correct.
-    if q.exclude_derived() {
-        terms.push("NOT hi:*".to_owned());
-    }
-    terms.join(" AND ")
 }
 /// Read a bounded candidate page, retaining the publisher's accession-only match total.
 pub fn reverse(leg: &Leg<'_>, id: &CellLineSourceId) -> Result<Reverse, RequestError> {
@@ -219,6 +204,7 @@ fn candidates(
     let (items, problems, mut refusals) = rows::headers(data.rows, shown)?;
     refusals.include(rejected);
     Ok(Page {
+        query: query.to_owned(),
         refusals,
         items,
         problems,

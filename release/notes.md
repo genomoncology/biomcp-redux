@@ -15,6 +15,7 @@ Lists of drugs take `--limit`, and `--next-page` goes on from there.
 
 ## What answers differently in 1.1
 
+- `search cell-line --gene` matches variants by HGNC ID, even under earlier symbols. A name such as `GAA` also matches variants without an HGNC ID by their gene label, in any species. A disabled HGNC lookup or an unrecognized name with no matches leaves the search partial.
 - `search trial --gene` no longer counts trials that match only by the place of a site. Phase 3 trials for KRAS went from 1,023 to 95.
 - `search trial` with OR in its text and `--variant` keeps to the variant in the whole text.
 - A search of FDA's safety signals or withdrawn approvals no longer returns a drug whose longer name contains yours, such as esketamine for ketamine.

@@ -1,0 +1,691 @@
+{
+  "method": "GET",
+  "source": "cellosaurus",
+  "url": "https://api.cellosaurus.org/search/cell-line?q=var%3A%22MICE%22%20AND%20NOT%20var%3A%22HGNC%3A7094%22&format=json&fields=ac%2Cid%2Csy%2Cox%2Cdi%2Cca%2Cvar&rows=200&start=0",
+  "exchanges": [
+    {
+      "fetched": 1798769526,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 765,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {
+  "Cellosaurus": {
+    "cell-line-list": [
+      {
+        "accession-list": [
+          {
+            "type": "primary",
+            "value": "CVCL_VS23"
+          }
+        ],
+        "category": "Spontaneously immortalized cell line",
+        "name-list": [
+          {
+            "type": "identifier",
+            "value": "Melan-b"
+          },
+          {
+            "type": "synonym",
+            "value": "melan-b"
+          }
+        ],
+        "sequence-variation-list": [
+          {
+            "mutation-description": "p.Cys110Tyr",
+            "mutation-type": "Simple",
+            "source-list": [
+              "from inference of genetic background of Brown mice"
+            ],
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "MGI:98881",
+                "category": "Organism-specific databases",
+                "database": "MGI",
+                "label": "Tyrp1",
+                "url": "http://www.informatics.jax.org/marker/MGI:98881"
+              }
+            ],
+            "zygosity-type": "Homozygous"
+          }
+        ],
+        "species-list": [
+          {
+            "accession": "10090",
+            "category": "Taxonomy",
+            "database": "NCBI_TaxID",
+            "iri": "http://purl.obolibrary.org/obo/NCBITaxon_10090",
+            "label": "Mus musculus (Mouse)",
+            "url": "https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?mode=Info&id=10090&lvl=3"
+          }
+        ]
+      },
+      {
+        "accession-list": [
+          {
+            "type": "primary",
+            "value": "CVCL_VS29"
+          }
+        ],
+        "category": "Spontaneously immortalized cell line",
+        "name-list": [
+          {
+            "type": "identifier",
+            "value": "Melan-b-HmR"
+          },
+          {
+            "type": "synonym",
+            "value": "melan-b-HmR"
+          },
+          {
+            "type": "synonym",
+            "value": "melan-bH"
+          }
+        ],
+        "sequence-variation-list": [
+          {
+            "mutation-description": "p.Cys110Tyr",
+            "mutation-type": "Simple",
+            "source-list": [
+              "from inference of genetic background of Brown mice"
+            ],
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "MGI:98881",
+                "category": "Organism-specific databases",
+                "database": "MGI",
+                "label": "Tyrp1",
+                "url": "http://www.informatics.jax.org/marker/MGI:98881"
+              }
+            ],
+            "zygosity-type": "Homozygous"
+          }
+        ],
+        "species-list": [
+          {
+            "accession": "10090",
+            "category": "Taxonomy",
+            "database": "NCBI_TaxID",
+            "iri": "http://purl.obolibrary.org/obo/NCBITaxon_10090",
+            "label": "Mus musculus (Mouse)",
+            "url": "https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?mode=Info&id=10090&lvl=3"
+          }
+        ]
+      },
+      {
+        "accession-list": [
+          {
+            "type": "primary",
+            "value": "CVCL_VS24"
+          }
+        ],
+        "category": "Spontaneously immortalized cell line",
+        "name-list": [
+          {
+            "type": "identifier",
+            "value": "Melan-c"
+          },
+          {
+            "type": "synonym",
+            "value": "melan-c"
+          }
+        ],
+        "sequence-variation-list": [
+          {
+            "mutation-description": "p.Cys103Ser",
+            "mutation-type": "Simple",
+            "source-list": [
+              "from inference of genetic background of Albino mice"
+            ],
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "MGI:98880",
+                "category": "Organism-specific databases",
+                "database": "MGI",
+                "label": "Tyr",
+                "url": "http://www.informatics.jax.org/marker/MGI:98880"
+              }
+            ],
+            "zygosity-type": "Homozygous"
+          }
+        ],
+        "species-list": [
+          {
+            "accession": "10090",
+            "category": "Taxonomy",
+            "database": "NCBI_TaxID",
+            "iri": "http://purl.obolibrary.org/obo/NCBITaxon_10090",
+            "label": "Mus musculus (Mouse)",
+            "url": "https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?mode=Info&id=10090&lvl=3"
+          }
+        ]
+      },
+      {
+        "accession-list": [
+          {
+            "type": "primary",
+            "value": "CVCL_4129"
+          }
+        ],
+        "category": "Spontaneously immortalized cell line",
+        "name-list": [
+          {
+            "type": "identifier",
+            "value": "BLO-11"
+          },
+          {
+            "type": "synonym",
+            "value": "BLO 11"
+          },
+          {
+            "type": "synonym",
+            "value": "BLO11"
+          },
+          {
+            "type": "synonym",
+            "value": "Blotchy fibroblast-11"
+          }
+        ],
+        "sequence-variation-list": [
+          {
+            "mutation-description": "c.2421+3A>C (IVS11+3A>C)",
+            "mutation-type": "Simple",
+            "source-list": [
+              "from inference of Blotch mice mutation"
+            ],
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "MGI:99400",
+                "category": "Organism-specific databases",
+                "database": "MGI",
+                "label": "Atp7a",
+                "url": "http://www.informatics.jax.org/marker/MGI:99400"
+              }
+            ],
+            "zygosity-type": "Unspecified"
+          }
+        ],
+        "species-list": [
+          {
+            "accession": "10090",
+            "category": "Taxonomy",
+            "database": "NCBI_TaxID",
+            "iri": "http://purl.obolibrary.org/obo/NCBITaxon_10090",
+            "label": "Mus musculus (Mouse)",
+            "url": "https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?mode=Info&id=10090&lvl=3"
+          }
+        ]
+      },
+      {
+        "accession-list": [
+          {
+            "type": "primary",
+            "value": "CVCL_8120"
+          }
+        ],
+        "category": "Conditionally immortalized cell line",
+        "name-list": [
+          {
+            "type": "identifier",
+            "value": "H2K mdx"
+          },
+          {
+            "type": "synonym",
+            "value": "H2K-mdx"
+          },
+          {
+            "type": "synonym",
+            "value": "H2K/mdx"
+          }
+        ],
+        "sequence-variation-list": [
+          {
+            "mutation-description": "p.Gln995Ter (c.2983C>T)",
+            "mutation-type": "Simple",
+            "source-list": [
+              "from inference of mdx mice mutation"
+            ],
+            "variation-note": "mdx mutation",
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "MGI:94909",
+                "category": "Organism-specific databases",
+                "database": "MGI",
+                "label": "Dmd",
+                "url": "http://www.informatics.jax.org/marker/MGI:94909"
+              }
+            ],
+            "zygosity-type": "Hemizygous"
+          }
+        ],
+        "species-list": [
+          {
+            "accession": "10090",
+            "category": "Taxonomy",
+            "database": "NCBI_TaxID",
+            "iri": "http://purl.obolibrary.org/obo/NCBITaxon_10090",
+            "label": "Mus musculus (Mouse)",
+            "url": "https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?mode=Info&id=10090&lvl=3"
+          }
+        ]
+      },
+      {
+        "accession-list": [
+          {
+            "type": "primary",
+            "value": "CVCL_C5DH"
+          }
+        ],
+        "category": "Spontaneously immortalized cell line",
+        "name-list": [
+          {
+            "type": "identifier",
+            "value": "SC 3T3/W"
+          }
+        ],
+        "sequence-variation-list": [
+          {
+            "mutation-description": "p.Tyr4046Ter (c.12138T>A) (Prkdc(scid))",
+            "mutation-type": "Simple",
+            "source-list": [
+              "from inference of genetic background of Scid mice"
+            ],
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "MGI:104779",
+                "category": "Organism-specific databases",
+                "database": "MGI",
+                "label": "Prkdc",
+                "url": "http://www.informatics.jax.org/marker/MGI:104779"
+              }
+            ],
+            "zygosity-type": "Homozygous"
+          }
+        ],
+        "species-list": [
+          {
+            "accession": "10090",
+            "category": "Taxonomy",
+            "database": "NCBI_TaxID",
+            "iri": "http://purl.obolibrary.org/obo/NCBITaxon_10090",
+            "label": "Mus musculus (Mouse)",
+            "url": "https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?mode=Info&id=10090&lvl=3"
+          }
+        ]
+      },
+      {
+        "accession-list": [
+          {
+            "type": "primary",
+            "value": "CVCL_F831"
+          }
+        ],
+        "category": "Transformed cell line",
+        "name-list": [
+          {
+            "type": "identifier",
+            "value": "SC3VA4"
+          }
+        ],
+        "sequence-variation-list": [
+          {
+            "mutation-description": "p.Tyr4046Ter (c.12138T>A) (Prkdc(scid))",
+            "mutation-type": "Simple",
+            "source-list": [
+              "from inference of genetic background of Scid mice"
+            ],
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "MGI:104779",
+                "category": "Organism-specific databases",
+                "database": "MGI",
+                "label": "Prkdc",
+                "url": "http://www.informatics.jax.org/marker/MGI:104779"
+              }
+            ],
+            "zygosity-type": "Homozygous"
+          }
+        ],
+        "species-list": [
+          {
+            "accession": "10090",
+            "category": "Taxonomy",
+            "database": "NCBI_TaxID",
+            "iri": "http://purl.obolibrary.org/obo/NCBITaxon_10090",
+            "label": "Mus musculus (Mouse)",
+            "url": "https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?mode=Info&id=10090&lvl=3"
+          }
+        ]
+      },
+      {
+        "accession-list": [
+          {
+            "type": "primary",
+            "value": "CVCL_S168"
+          }
+        ],
+        "category": "Spontaneously immortalized cell line",
+        "name-list": [
+          {
+            "type": "identifier",
+            "value": "SCGR-11"
+          },
+          {
+            "type": "synonym",
+            "value": "SCGR11"
+          }
+        ],
+        "sequence-variation-list": [
+          {
+            "mutation-description": "p.Tyr4046Ter (c.12138T>A) (Prkdc(scid))",
+            "mutation-type": "Simple",
+            "source-list": [
+              "from inference of genetic background of Scid mice"
+            ],
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "MGI:104779",
+                "category": "Organism-specific databases",
+                "database": "MGI",
+                "label": "Prkdc",
+                "url": "http://www.informatics.jax.org/marker/MGI:104779"
+              }
+            ],
+            "zygosity-type": "Homozygous"
+          }
+        ],
+        "species-list": [
+          {
+            "accession": "10090",
+            "category": "Taxonomy",
+            "database": "NCBI_TaxID",
+            "iri": "http://purl.obolibrary.org/obo/NCBITaxon_10090",
+            "label": "Mus musculus (Mouse)",
+            "url": "https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?mode=Info&id=10090&lvl=3"
+          }
+        ]
+      },
+      {
+        "accession-list": [
+          {
+            "type": "primary",
+            "value": "CVCL_S169"
+          }
+        ],
+        "category": "Spontaneously immortalized cell line",
+        "name-list": [
+          {
+            "type": "identifier",
+            "value": "SCGR-8"
+          }
+        ],
+        "sequence-variation-list": [
+          {
+            "mutation-description": "p.Tyr4046Ter (c.12138T>A) (Prkdc(scid))",
+            "mutation-type": "Simple",
+            "source-list": [
+              "from inference of genetic background of Scid mice"
+            ],
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "MGI:104779",
+                "category": "Organism-specific databases",
+                "database": "MGI",
+                "label": "Prkdc",
+                "url": "http://www.informatics.jax.org/marker/MGI:104779"
+              }
+            ],
+            "zygosity-type": "Homozygous"
+          }
+        ],
+        "species-list": [
+          {
+            "accession": "10090",
+            "category": "Taxonomy",
+            "database": "NCBI_TaxID",
+            "iri": "http://purl.obolibrary.org/obo/NCBITaxon_10090",
+            "label": "Mus musculus (Mouse)",
+            "url": "https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?mode=Info&id=10090&lvl=3"
+          }
+        ]
+      },
+      {
+        "accession-list": [
+          {
+            "type": "primary",
+            "value": "CVCL_B7SC"
+          }
+        ],
+        "category": "Cancer cell line",
+        "disease-list": [
+          {
+            "accession": "C21602",
+            "category": "Medical resources",
+            "database": "NCIt",
+            "iri": "http://purl.obolibrary.org/obo/NCIT_C21602",
+            "label": "Mouse lymphoma",
+            "url": "https://evsexplore.semantics.cancer.gov/evsexplore/concept/ncit/C21602"
+          }
+        ],
+        "name-list": [
+          {
+            "type": "identifier",
+            "value": "Scid.adh"
+          },
+          {
+            "type": "synonym",
+            "value": "SCID.adh"
+          }
+        ],
+        "sequence-variation-list": [
+          {
+            "mutation-description": "p.Tyr4046Ter (c.12138T>A) (Prkdc(scid))",
+            "mutation-type": "Simple",
+            "source-list": [
+              "from inference of genetic background of Scid mice"
+            ],
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "MGI:104779",
+                "category": "Organism-specific databases",
+                "database": "MGI",
+                "label": "Prkdc",
+                "url": "http://www.informatics.jax.org/marker/MGI:104779"
+              }
+            ],
+            "zygosity-type": "Homozygous"
+          }
+        ],
+        "species-list": [
+          {
+            "accession": "10090",
+            "category": "Taxonomy",
+            "database": "NCBI_TaxID",
+            "iri": "http://purl.obolibrary.org/obo/NCBITaxon_10090",
+            "label": "Mus musculus (Mouse)",
+            "url": "https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?mode=Info&id=10090&lvl=3"
+          }
+        ]
+      },
+      {
+        "accession-list": [
+          {
+            "type": "primary",
+            "value": "CVCL_B7SD"
+          }
+        ],
+        "category": "Cancer cell line",
+        "disease-list": [
+          {
+            "accession": "C21602",
+            "category": "Medical resources",
+            "database": "NCIt",
+            "iri": "http://purl.obolibrary.org/obo/NCIT_C21602",
+            "label": "Mouse lymphoma",
+            "url": "https://evsexplore.semantics.cancer.gov/evsexplore/concept/ncit/C21602"
+          }
+        ],
+        "name-list": [
+          {
+            "type": "identifier",
+            "value": "Scid.adh.2C2"
+          },
+          {
+            "type": "synonym",
+            "value": "adh.2C2"
+          }
+        ],
+        "sequence-variation-list": [
+          {
+            "mutation-description": "p.Tyr4046Ter (c.12138T>A) (Prkdc(scid))",
+            "mutation-type": "Simple",
+            "source-list": [
+              "from inference of genetic background of Scid mice"
+            ],
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "MGI:104779",
+                "category": "Organism-specific databases",
+                "database": "MGI",
+                "label": "Prkdc",
+                "url": "http://www.informatics.jax.org/marker/MGI:104779"
+              }
+            ],
+            "zygosity-type": "Homozygous"
+          }
+        ],
+        "species-list": [
+          {
+            "accession": "10090",
+            "category": "Taxonomy",
+            "database": "NCBI_TaxID",
+            "iri": "http://purl.obolibrary.org/obo/NCBITaxon_10090",
+            "label": "Mus musculus (Mouse)",
+            "url": "https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?mode=Info&id=10090&lvl=3"
+          }
+        ]
+      },
+      {
+        "accession-list": [
+          {
+            "type": "primary",
+            "value": "CVCL_B7SE"
+          }
+        ],
+        "category": "Cancer cell line",
+        "disease-list": [
+          {
+            "accession": "C21602",
+            "category": "Medical resources",
+            "database": "NCIt",
+            "iri": "http://purl.obolibrary.org/obo/NCIT_C21602",
+            "label": "Mouse lymphoma",
+            "url": "https://evsexplore.semantics.cancer.gov/evsexplore/concept/ncit/C21602"
+          }
+        ],
+        "name-list": [
+          {
+            "type": "identifier",
+            "value": "Scid.adh.6D4"
+          },
+          {
+            "type": "synonym",
+            "value": "adh.6D4"
+          }
+        ],
+        "sequence-variation-list": [
+          {
+            "mutation-description": "p.Tyr4046Ter (c.12138T>A) (Prkdc(scid))",
+            "mutation-type": "Simple",
+            "source-list": [
+              "from inference of genetic background of Scid mice"
+            ],
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "MGI:104779",
+                "category": "Organism-specific databases",
+                "database": "MGI",
+                "label": "Prkdc",
+                "url": "http://www.informatics.jax.org/marker/MGI:104779"
+              }
+            ],
+            "zygosity-type": "Homozygous"
+          }
+        ],
+        "species-list": [
+          {
+            "accession": "10090",
+            "category": "Taxonomy",
+            "database": "NCBI_TaxID",
+            "iri": "http://purl.obolibrary.org/obo/NCBITaxon_10090",
+            "label": "Mus musculus (Mouse)",
+            "url": "https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?mode=Info&id=10090&lvl=3"
+          }
+        ]
+      },
+      {
+        "accession-list": [
+          {
+            "type": "primary",
+            "value": "CVCL_C5DI"
+          }
+        ],
+        "category": "Transformed cell line",
+        "name-list": [
+          {
+            "type": "identifier",
+            "value": "SCSV-9"
+          }
+        ],
+        "sequence-variation-list": [
+          {
+            "mutation-description": "p.Tyr4046Ter (c.12138T>A) (Prkdc(scid))",
+            "mutation-type": "Simple",
+            "source-list": [
+              "from inference of genetic background of Scid mice"
+            ],
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "MGI:104779",
+                "category": "Organism-specific databases",
+                "database": "MGI",
+                "label": "Prkdc",
+                "url": "http://www.informatics.jax.org/marker/MGI:104779"
+              }
+            ],
+            "zygosity-type": "Homozygous"
+          }
+        ],
+        "species-list": [
+          {
+            "accession": "10090",
+            "category": "Taxonomy",
+            "database": "NCBI_TaxID",
+            "iri": "http://purl.obolibrary.org/obo/NCBITaxon_10090",
+            "label": "Mus musculus (Mouse)",
+            "url": "https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?mode=Info&id=10090&lvl=3"
+          }
+        ]
+      }
+    ]
+  }
+}
+      }
+    }
+  ]
+}

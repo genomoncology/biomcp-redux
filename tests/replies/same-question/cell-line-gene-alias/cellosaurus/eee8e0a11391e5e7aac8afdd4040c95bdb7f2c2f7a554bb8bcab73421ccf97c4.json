@@ -1,0 +1,108 @@
+{
+  "method": "GET",
+  "source": "cellosaurus",
+  "url": "https://api.cellosaurus.org/search/cell-line?q=var%3A%22ERBB2%22%20AND%20NOT%20var%3A%22HGNC%3A3430%22&format=json&fields=ac%2Cid%2Csy%2Cox%2Cdi%2Cca%2Cvar&rows=200&start=0",
+  "exchanges": [
+    {
+      "fetched": 1798769577,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 355,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {
+  "Cellosaurus": {
+    "cell-line-list": [
+      {
+        "accession-list": [
+          {
+            "type": "primary",
+            "value": "CVCL_4155"
+          }
+        ],
+        "category": "Cancer cell line",
+        "disease-list": [
+          {
+            "accession": "C132275",
+            "category": "Medical resources",
+            "database": "NCIt",
+            "iri": "http://purl.obolibrary.org/obo/NCIT_C132275",
+            "label": "Canine thyroid adenocarcinoma",
+            "url": "https://evsexplore.semantics.cancer.gov/evsexplore/concept/ncit/C132275"
+          }
+        ],
+        "name-list": [
+          {
+            "type": "identifier",
+            "value": "CTAC"
+          },
+          {
+            "type": "synonym",
+            "value": "C_TAC"
+          }
+        ],
+        "sequence-variation-list": [
+          {
+            "mutation-description": "p.Val659Glu (c.1976T>A)",
+            "mutation-type": "Simple",
+            "source-list": [
+              {
+                "reference": {
+                  "resource-internal-ref": "PubMed=31175136"
+                }
+              }
+            ],
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "VGNC:40436",
+                "category": "Organism-specific databases",
+                "database": "VGNC",
+                "label": "ERBB2",
+                "url": "https://vertebrate.genenames.org/data/gene-symbol-report/#!/vgnc_id/VGNC:40436"
+              }
+            ],
+            "zygosity-type": "Homozygous"
+          },
+          {
+            "mutation-description": "p.Thr114Met (c.341C>T)",
+            "mutation-type": "Simple",
+            "source-list": [
+              {
+                "reference": {
+                  "resource-internal-ref": "PubMed=31175136"
+                }
+              }
+            ],
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "VGNC:47719",
+                "category": "Organism-specific databases",
+                "database": "VGNC",
+                "label": "TP53",
+                "url": "https://vertebrate.genenames.org/data/gene-symbol-report/#!/vgnc_id/VGNC:47719"
+              }
+            ],
+            "zygosity-type": "Homozygous"
+          }
+        ],
+        "species-list": [
+          {
+            "accession": "9615",
+            "category": "Taxonomy",
+            "database": "NCBI_TaxID",
+            "iri": "http://purl.obolibrary.org/obo/NCBITaxon_9615",
+            "label": "Canis lupus familiaris (Dog)",
+            "url": "https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?mode=Info&id=9615&lvl=3"
+          }
+        ]
+      }
+    ]
+  }
+}
+      }
+    }
+  ]
+}

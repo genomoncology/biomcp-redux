@@ -1,0 +1,18 @@
+{
+  "method": "GET",
+  "source": "cellosaurus",
+  "url": "https://api.cellosaurus.org/search/cell-line?q=var%3A%22HGNC%3A4065%22&format=txt&fields=ac&rows=0",
+  "exchanges": [
+    {
+      "fetched": 1798754302,
+      "status": 200,
+      "content_type": "text/plain; charset=utf-8",
+      "delay_ms": 125,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "sidecar",
+        "value": "ac835bd6507f747806d624622d40d25b75bddfca23cfd0ef142ff14924978953-0.bin"
+      }
+    }
+  ]
+}

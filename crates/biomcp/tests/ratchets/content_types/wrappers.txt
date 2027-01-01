@@ -30,8 +30,10 @@ crates/biomcp-adapters/src/cbioportal/studies/sections.rs::Records.incomplete | 
 crates/biomcp-adapters/src/cbioportal/studies/sections.rs::Records.rejected | a count BioMCP computes of rows it dropped for naming another study
 crates/biomcp-adapters/src/cellosaurus/mod.rs::Card | adapter-result | seeded: an adapter result or an exposed decode row
 crates/biomcp-adapters/src/cellosaurus/mod.rs::Page | adapter-result | seeded: an adapter result or an exposed decode row
+crates/biomcp-adapters/src/cellosaurus/mod.rs::Page.query | BioMCP builds the native search predicate and reuses it for the count
 crates/biomcp-adapters/src/cellosaurus/mod.rs::Page.received | the number of rows on the page read, before identity refusals: paging
 crates/biomcp-adapters/src/cellosaurus/mod.rs::Reverse | adapter-result | seeded: an adapter result or an exposed decode row
+crates/biomcp-adapters/src/cellosaurus/search.rs::GeneFilter | adapter-result | resolved HGNC identity and optional symbol passed to Cellosaurus
 crates/biomcp-adapters/src/chembl/cell.rs::CellPage | adapter-result | seeded: an adapter result or an exposed decode row
 crates/biomcp-adapters/src/chembl/pages.rs::Indications | adapter-result | seeded: an adapter result or an exposed decode row
 crates/biomcp-adapters/src/chembl/pages.rs::Mechanisms | adapter-result | seeded: an adapter result or an exposed decode row

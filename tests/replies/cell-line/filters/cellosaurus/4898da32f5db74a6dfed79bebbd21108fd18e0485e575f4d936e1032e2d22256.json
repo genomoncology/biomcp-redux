@@ -1,0 +1,18 @@
+{
+  "method": "GET",
+  "source": "cellosaurus",
+  "url": "https://api.cellosaurus.org/search/cell-line?q=ox%3A%229606%22%20AND%20%28var%3A%22HGNC%3A6407%22%20OR%20%28var%3A%22KRAS%22%20AND%20NOT%20var%3A%22HGNC%3A6407%22%29%29%20AND%20var%3A%22p.Gly12Asp%22%20AND%20NOT%20hi%3A%2A&format=txt&fields=ac&rows=0",
+  "exchanges": [
+    {
+      "fetched": 1798769634,
+      "status": 200,
+      "content_type": "text/plain; charset=utf-8",
+      "delay_ms": 116,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "sidecar",
+        "value": "4898da32f5db74a6dfed79bebbd21108fd18e0485e575f4d936e1032e2d22256-0.bin"
+      }
+    }
+  ]
+}
