@@ -40,7 +40,7 @@ const NAME_QUERY_MAX_BYTES: usize = 4096;
 /// Which name step a Drugs@FDA search pages, chosen on its first page by the names it searches.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub enum NameStep {
-    /// Product words for the typed and generic names, exact matches for aliases.
+    /// Product words for the typed and main names, exact matches for aliases.
     #[serde(alias = "Exact", alias = "Words")]
     Products,
     /// openFDA's own brand and generic fields, after `products` has no match.
@@ -100,7 +100,7 @@ fn exact_phrase(name: &str) -> String {
     format!("\"{escaped}\"")
 }
 
-/// The resolver puts the generic name first when known, otherwise the typed name.
+/// The resolver puts the main names first and then the typed name, all searched as words.
 fn selector(
     (names, typed, ingredients): (&[SearchName], Option<&Text>, &[String]),
     applicant: Option<&Text>,
@@ -109,6 +109,8 @@ fn selector(
 ) -> String {
     let mut terms = Vec::new();
     let mut aliases = Vec::new();
+    let words = names.iter().position(|name| Some(name.text()) == typed);
+    let words = words.unwrap_or_default();
     for (i, name) in names.iter().enumerate() {
         let text = name.as_str();
         if step == NameStep::OpenFda {
@@ -116,7 +118,7 @@ fn selector(
             terms.push(format!(
                 "openfda.brand_name:{name} OR openfda.generic_name:{name}"
             ));
-        } else if i == 0 || Some(name.text()) == typed {
+        } else if i <= words {
             let name = literal(text);
             terms.push(format!(
                 "products.brand_name:{name} OR products.active_ingredients.name:{name}"

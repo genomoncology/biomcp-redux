@@ -64,7 +64,14 @@ pub(super) fn record(
         // A name no row states, or a request that failed, is answered by the phrase read.
         Stated::None => return (phrase_found(cx, read), None),
     };
-    match settle(&left, &asked, input, out, true) {
+    let settled = match settle(&left, &asked, input, out, true) {
+        Settled::Names(Found::Names(mut found)) => {
+            found.main.extend(main_names(&read, &found.record));
+            Settled::Names(Found::Names(found))
+        }
+        settled => settled,
+    };
+    match settled {
         // One structure: the names its record's own row and its product rows state join the
         // record's, so a brand only a product row states, such as Ozempic for semaglutide, is
         // still searched. Another record of the same skeleton is another drug, as racepinephrine
@@ -78,6 +85,17 @@ pub(super) fn record(
     }
 }
 
+/// The main names that sources give the record with this key, as DrugBank's Isoprenaline and
+/// ChEMBL's ISOPROTERENOL are one record.
+fn main_names(read: &PhraseRead, key: &str) -> Vec<String> {
+    read.result
+        .iter()
+        .flat_map(|mapped| &mapped.value.records)
+        .filter(|row| row.id() == key)
+        .flat_map(|row| row.preferred().iter().cloned())
+        .collect()
+}
+
 /// The record's names, then each name the phrase read's rows add.
 fn joined(record: Found, rows: Found) -> Found {
     match (record, rows) {
@@ -85,6 +103,7 @@ fn joined(record: Found, rows: Found) -> Found {
             Found::Names(FoundNames {
                 mut names,
                 preferred,
+                main,
                 mut official,
                 record,
                 evidence,
@@ -116,6 +135,7 @@ fn joined(record: Found, rows: Found) -> Found {
             Found::Names(FoundNames {
                 names,
                 preferred,
+                main,
                 official,
                 record,
                 evidence,
@@ -252,6 +272,10 @@ fn settle<'a>(
     }
     let official = card.official_names.iter().map(Text::to_string).collect();
     let record = card.header.id.to_string();
+    let supplied = card.header.name_resolution.as_ref().map(|by| &by.input);
+    let supplied = supplied
+        .filter(|name| !name.as_str().eq_ignore_ascii_case(asked.as_str()))
+        .map(Text::to_string);
     let found = with_other_names(
         (names, preferred, official),
         input,
@@ -259,8 +283,9 @@ fn settle<'a>(
         found.sources,
         found.problems,
     );
-    if matches!(found, Found::Names { .. }) {
-        Settled::Names(found)
+    if let Found::Names(mut found) = found {
+        found.main.extend(supplied);
+        Settled::Names(Found::Names(found))
     } else {
         Settled::Open { unfinished: None }
     }

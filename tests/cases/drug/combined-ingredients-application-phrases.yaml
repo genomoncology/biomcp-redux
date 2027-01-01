@@ -3,7 +3,7 @@
   "story": "Keep the original application search when the words are not separate ingredients.",
   "replay": "drug/combined-ingredients",
   "live_check": "public",
-  "verified": "Recorded the original searches with 1.0.3 and recorded the revised product searches on 2026-12-31. Three applications for synthetic forms matched only part of an alias for conjugated estrogens. The partial lookup for dibasic sodium phosphate previously searched dibasic alone.",
+  "verified": "Recorded the original searches with 1.0.3 and recorded the revised product searches on 2026-12-31. FDA names the three applications for synthetic forms ESTROGENS, CONJUGATED SYNTHETIC A and B; the search by the drug's main names as words finds them, as every release since 1.0.0 does, and each row states its ingredient. The partial lookup for dibasic sodium phosphate previously searched dibasic alone.",
   "steps": [
     {
       "run": [
@@ -71,7 +71,7 @@
       ],
       "expect": {
         "/status": "complete",
-        "/page/total": 13
+        "/page/total": 16
       }
     },
     {

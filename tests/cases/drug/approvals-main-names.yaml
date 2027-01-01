@@ -1,0 +1,14 @@
+feature: drug-approvals
+story: Every main name that the sources give a drug is searched as words, so a typed name finds the same applications however FDA extends the ingredient's name.
+live_check: public
+verified: FDA's file of 2026-12-29 names Nutropin's ingredient (BLA019676) "SOMATROPIN [rDNA origin]" and most isoprenaline products "ISOPROTERENOL HYDROCHLORIDE".
+replay: drug/approvals-main-names
+steps:
+  - run: [search, drug, growth hormone, --source, drugsfda, --limit, "20"]
+    expect:
+      /status: complete
+      /page/total: 12
+      /result/items/*/id:
+        includes: BLA019676
+  - run: [search, drug, isoprenaline, --source, drugsfda, --limit, "1"]
+    expect: {/status: complete, /page/total: 40}

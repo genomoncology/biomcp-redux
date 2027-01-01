@@ -1,0 +1,18 @@
+{
+  "method": "GET",
+  "source": "mychem",
+  "url": "https://mychem.info/v1/chem/NQX9KB6PCL?fields=drugbank.id%2Cdrugbank.name%2Cchembl.molecule_chembl_id%2Cchembl.pref_name%2Cchembl.molecule_type%2Cgtopdb.ligand_id%2Cgtopdb.name%2Cgtopdb.type%2Cunii.unii%2Cunii.display_name%2Cunii.ingredient_type%2Cndc.product_id%2Cndc.productndc%2Cndc.producttypename%2Cndc.nonproprietaryname%2Cndc.proprietaryname%2Cdrugbank.synonyms%2Cchembl.atc_classifications%2Cchembl.molecule_hierarchy%2Cchembl.molecule_synonyms%2Cdrugcentral.id%2Cdrugcentral.synonyms%2Cdrugcentral.xrefs%2Cgtopdb.synonyms%2Cgtopdb.chembl_id%2Cgtopdb.xrefs%2Cunii.rxcui%2Cunii.ncit%2Cndc.applicationnumber%2Cndc.dosageformname%2Cndc.package%2Copenfda.generic_name%2Copenfda.brand_name%2Copenfda.spl_set_id%2Copenfda.application_number",
+  "exchanges": [
+    {
+      "fetched": 1798795430,
+      "status": 200,
+      "content_type": "application/json; charset=UTF-8",
+      "delay_ms": 102,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"_id":"NQX9KB6PCL","_version":1,"drugbank":{"_license":"https://bit.ly/3Hikpvm","id":"DB00052","name":"Somatotropin","synonyms":["Growth hormone","Growth hormone (human)","hGH","Human growth hormone","Recombinant human growth hormone","rhGH","Somatotropin (human)","Somatotropin human","Somatotropin human growth hormone","Somatropin","Somatropin (rDNA origin)","Somatropin (recombinant DNA origin)","Somatropin [rDNA origin]","Somatropin recombinant","Somatropin(recombinant DNA origin)","Somatropina"]},"drugcentral":{"_license":"http://bit.ly/2SeEhUy","id":"4848","synonyms":["somatropin","somatropine","human growth hormone","somatotropin (human)","omnitrope","somatropin recombinant","somatropin [rDNA origin]"],"xrefs":{"chebi":"CHEBI:749556","chembl_id":"CHEMBL1201621","drugbank_id":"DB00052","inn_id":"239","kegg_drug":"D02691","mesh_descriptor_ui":"D019382","mmsl":["5501","82320","d00577"],"nddf":["002104","002106"],"nui":"N0000148258","pubchem_cid":"16132356","rxnorm":"61148","snomedct_us":["129495007","395883003","713492005"],"umlscui":"C3714500","unii":"NQX9KB6PCL","vandf":"4020552","vuid":"4020552"}},"unii":{"_license":"http://bit.ly/2Pg8Oo9","display_name":"SOMATROPIN","ingredient_type":"INGREDIENT SUBSTANCE","ncit":"C837","rxcui":"61148","unii":"NQX9KB6PCL"}}
+      }
+    }
+  ]
+}
