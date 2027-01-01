@@ -1,6 +1,7 @@
 # 1751 — A city written with its state finds its trials
 
-Status: OPEN.
+Status: COMPLETE.
+Landed: c64b35e3a47acdde6a84063d2eb5aaa7cd1186c2
 
 Milestone: 1.0.5
 Reader: yes, because a patient's trials read as none.
@@ -28,3 +29,9 @@ Read on December 31, 2026, in 1.0.4 and on biomcp.org: `{"search":{"condition":"
 - The rows above, recorded: red before the change.
 - A whole source: every US city with trial sites in 500 trials of the registry, written "City ST", "City, ST" and "City, State": the same trials as the city with its state given apart.
 - Cities whose own name ends like a state's letters or name (Kansas City, Oklahoma City, New York) and cities outside the US stay as they are.
+
+## Where this stands
+
+The first split in `typed/reading.rs:771` discarded real city names. The revised search asks for both readings in one registry request. A different given state gets the whole city first. Only a confirmed zero offers both choices. An empty combined search explains the US reading and offers the city worldwide. State choices stay on the first page.
+
+All five new recorded cases failed before and passed after. The first 500 melanoma studies had 6,021 US sites and 1,047 pairs. The wider check compared the generated filters with registry rows from 618,020 trials. All 148 flagged names kept their 799 trial links, including six ending in PR, a registry country. Both readings matched for 26 names. Only Northwest WA crossed states (two Wisconsin trials). All 1,000 US pairs kept their sites in three joined spellings, with and without a matching state. The rows give counts, not study IDs.

@@ -1,0 +1,20 @@
+{
+  "method": "GET",
+  "source": "ctgov",
+  "url": "https://clinicaltrials.gov/api/v2/studies?countTotal=true&fields=NCTId%2CBriefTitle%2COverallStatus%2CPhase%2CCondition%2CInterventionName%2CLastUpdatePostDate%2CHasResults%2CLeadSponsorName%2CStartDate%2CStartDateType%2CPrimaryCompletionDate%2CPrimaryCompletionDateType%2CWhyStopped%2CAcronym%2COfficialTitle&pageSize=1",
+  "exchanges": [
+    {
+      "fetched": 1798770279,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 129,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"totalCount":618020,"studies":[
+{"protocolSection":{"identificationModule":{"nctId":"NCT06041035","briefTitle":"A Study of QLS31905 Combination Chemotherapy as First-Line Treatment in Patients With Advanced Solid Tumors","officialTitle":"A Phase IB/II Clinical Study to Assess the Efficacy and Safety of QLS31905 in Combination With Chemotherapy as First-line Treatment in Patients With Claudin 18.2 (CLDN18.2) Positive Advanced Malignant Solid Tumors"},"statusModule":{"overallStatus":"UNKNOWN","startDateStruct":{"date":"2023-10","type":"ESTIMATED"},"primaryCompletionDateStruct":{"date":"2024-10","type":"ESTIMATED"},"lastUpdatePostDateStruct":{"date":"2023-09-18"}},"sponsorCollaboratorsModule":{"leadSponsor":{"name":"Qilu Pharmaceutical Co., Ltd."}},"conditionsModule":{"conditions":["Solid Tumor"]},"designModule":{"phases":["PHASE1","PHASE2"]},"armsInterventionsModule":{"interventions":[{"name":"QLS31905"},{"name":"Nab paclitaxel"},{"name":"Gemcitabine"},{"name":"Oxaliplatin"},{"name":"Capecitabine"},{"name":"Cisplatin"}]}},"hasResults":false}
+],"nextPageToken":"synthetic-next"}
+      }
+    }
+  ]
+}
