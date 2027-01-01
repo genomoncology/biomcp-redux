@@ -9,14 +9,14 @@ goal: Find the reference page for a command, entity, source, option, exit code
   or MCP tool.
 reader: A BioMCP user or agent looking up an exact fact
 kind: reference
-verified: 2026-12-21
+verified: 2027-01-01
 ---
 
 Look up a command, a source or a reply field.
 
 - [Commands](/reference/commands/): all 97 commands, one page each.
 - [Entities and sections](/reference/entities/): the 19 kinds of record and the parts each one can add.
-- [Sources](/reference/data-sources/): the 70 sources, their terms and keys.
+- [Sources](/reference/data-sources/): the 71 sources, their terms and keys.
 - [Configuration settings](/reference/settings/): accepted config.json properties.
 - [Global options](/reference/global-options/): options every command accepts.
 - [Reply envelope](/reference/envelope/): statuses, source states, reasons, use groups and error codes.

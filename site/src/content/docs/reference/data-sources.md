@@ -8,10 +8,10 @@ description: Compare the reuse terms, publisher and key for each public source
 goal: Find a BioMCP source, its terms, its key and the commands that read it.
 reader: A BioMCP user choosing or checking sources
 kind: reference
-verified: 2026-12-21
+verified: 2027-01-01
 ---
 
-BioMCP reads 70 sources. Each belongs to one use group, a label for its terms: 41 `open`, 6 `noncommercial`, 18 `attribution`, 2 `licensed`, 3 `per-record`. The table lists every source with its use group, key and publisher terms, as `biomcp --offline health` reports them without sending a request. The [data sources guide](/sources/) explains use groups and how to turn sources off, and each source links to its own page.
+BioMCP reads 71 sources. Each belongs to one use group, a label for its terms: 41 `open`, 6 `noncommercial`, 19 `attribution`, 2 `licensed`, 3 `per-record`. The table lists every source with its use group, key and publisher terms, as `biomcp --offline health` reports them without sending a request. The [data sources guide](/sources/) explains use groups and how to turn sources off, and each source links to its own page.
 
 | Source | Use group | Key | Terms |
 | --- | --- | --- | --- |
@@ -77,6 +77,7 @@ BioMCP reads 70 sources. Each belongs to one use group, a label for its terms: 4
 | [vaers](/sources/vaers/) | attribution |  | [CDC WONDER data use restrictions](https://wonder.cdc.gov/datause.html) |
 | [orphadata](/sources/orphadata/) | attribution |  | [CC BY 4.0; cite Orphadata. BioMCP uses Orphanet/Orphadata data; its results may not truly reflect that data, and Orphanet is not responsible for their quality](https://www.orphadata.com/legal-notice/) |
 | [who-eml](/sources/who-eml/) | attribution |  | [CC BY 3.0 IGO; not for promoting commercial products or implying WHO endorsement](https://list.essentialmeds.org/licencing) |
+| [ncit](/sources/ncit/) | attribution |  | [NCI Thesaurus CC BY 4.0](https://evs.nci.nih.gov/ftp1/NCI_Thesaurus/ThesaurusTermsofUse.pdf) |
 | [string-db](/sources/string-db/) | attribution |  | [CC BY 4.0](https://string-db.org/cgi/access) |
 | [nih-reporter](/sources/nih-reporter/) | open |  | [NIH RePORTER public data; at most one request per second, large jobs off-hours](https://api.reporter.nih.gov/) |
 | [fda-dsc](/sources/fda-dsc/) | open |  | [FDA website policies: www.fda.gov content is public domain unless otherwise noted](https://www.fda.gov/about-fda/about-website/website-policies) |
