@@ -30,3 +30,9 @@ Read on December 31, 2026:
 - A whole source: every field tag that PubMed's own list of search fields holds, once in a query. None is rewritten into another.
 - The three rows, recorded: red before. Every offered call of the article cases is sent once more and answers.
 - 40 plain searches keep their offers.
+
+## Where this stands
+
+- What changes: the offered title and abstract search leaves a query with a field tag alone, and a refusal names only options that the command takes.
+- What gets deleted: the code that read a tag and rewrote the words around it.
+- What will prove it: every field of PubMed's own list, real article titles, every article search of the cases, and the three rows recorded.

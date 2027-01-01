@@ -644,6 +644,9 @@ fn every_spelled_option_reads_back_as_the_same_request() -> Result<(), String> {
     let bases = harvested_requests(&parser)?;
     let mut failures = Vec::new();
     let mut checked = 0usize;
+    for request in bases.values().flatten() {
+        failures.extend(unknown_options(&parser, request));
+    }
     for (verb, entity, schema_id) in super::command_paths() {
         let schema: serde_json::Value = serde_json::from_str(
             crate::schema::find(schema_id).ok_or_else(|| format!("missing schema {schema_id}"))?,
@@ -678,6 +681,30 @@ fn every_spelled_option_reads_back_as_the_same_request() -> Result<(), String> {
             failures.join("\n")
         ))
     }
+}
+
+/// The options a step for this request names that its command does not take.
+fn unknown_options(parser: &Command, request: &biomcp_types::Request) -> Vec<String> {
+    let (verb, entity) = request.path();
+    let command = parser
+        .find_subcommand(verb)
+        .and_then(|verb| verb.find_subcommand(entity));
+    super::options(request)
+        .into_keys()
+        .filter(|name| {
+            !command.is_some_and(|command| {
+                command.get_arguments().any(|argument| {
+                    argument
+                        .get_long_and_visible_aliases()
+                        .into_iter()
+                        .flatten()
+                        .chain(argument.get_all_aliases().into_iter().flatten())
+                        .any(|long| name.strip_prefix("--") == Some(long))
+                })
+            })
+        })
+        .map(|name| format!("{verb} {entity}: a step names {name}, which is no option"))
+        .collect()
 }
 
 fn check_command_options(

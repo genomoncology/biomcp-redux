@@ -36,18 +36,17 @@ pub(super) fn drug_name_candidate(text: &str) -> bool {
 }
 
 /// Build a `[Title/Abstract]` PubMed fallback query without corrupting Boolean operators,
-/// quoted phrases, parentheses, already-fielded terms, or stop words.
+/// quoted phrases, parentheses, or stop words. Brackets outside quotes give `None`: PubMed reads
+/// them as a field tag, which covers the words before it and, in `a : b[dp]`, a whole range.
 pub(super) fn strict_pubmed_text(inputs: [Option<&str>; 5]) -> Option<Text> {
     let mut clauses: Vec<(String, bool)> = Vec::new();
-    let mut changed = false;
     for input in inputs.into_iter().flatten() {
-        let (rendered, has_or, clause_changed) = rewrite_clause(input)?;
-        changed |= clause_changed;
+        let (rendered, has_or) = rewrite_clause(input)?;
         if !rendered.is_empty() {
             clauses.push((rendered, has_or));
         }
     }
-    if clauses.is_empty() || !changed {
+    if clauses.is_empty() {
         return None;
     }
     let multi = clauses.len() > 1;
@@ -65,19 +64,18 @@ pub(super) fn strict_pubmed_text(inputs: [Option<&str>; 5]) -> Option<Text> {
     Text::new(&combined).ok()
 }
 
-fn rewrite_clause(input: &str) -> Option<(String, bool, bool)> {
+fn rewrite_clause(input: &str) -> Option<(String, bool)> {
     let mut pos = 0;
     let result = rewrite_group(input, &mut pos, false)?;
     skip_ws(input, &mut pos);
     (pos == input.len()).then_some(result)
 }
 
-fn rewrite_group(input: &str, pos: &mut usize, in_parens: bool) -> Option<(String, bool, bool)> {
+fn rewrite_group(input: &str, pos: &mut usize, in_parens: bool) -> Option<(String, bool)> {
     let mut parts: Vec<String> = Vec::new();
     let mut pending_op: Option<&'static str> = None;
     let mut has_operand = false;
     let mut has_top_level_or = false;
-    let mut changed = false;
     let mut closed = false;
     loop {
         skip_ws(input, pos);
@@ -95,29 +93,27 @@ fn rewrite_group(input: &str, pos: &mut usize, in_parens: bool) -> Option<(Strin
             }
             '(' => {
                 *pos += 1;
-                let (inner, _, sub_changed) = rewrite_group(input, pos, true)?;
+                let (inner, _) = rewrite_group(input, pos, true)?;
                 if inner.is_empty() {
                     return None;
                 }
-                changed |= sub_changed;
                 push_operand(
                     &mut parts,
                     &mut pending_op,
                     &mut has_operand,
                     &mut has_top_level_or,
                     format!("({inner})"),
-                );
+                )?;
             }
             '"' => {
-                let (rendered, term_changed) = read_quoted(input, pos)?;
-                changed |= term_changed;
+                let rendered = read_quoted(input, pos)?;
                 push_operand(
                     &mut parts,
                     &mut pending_op,
                     &mut has_operand,
                     &mut has_top_level_or,
                     rendered,
-                );
+                )?;
             }
             '[' | ']' => return None,
             _ => {
@@ -128,7 +124,6 @@ fn rewrite_group(input: &str, pos: &mut usize, in_parens: bool) -> Option<(Strin
                     &mut pending_op,
                     &mut has_operand,
                     &mut has_top_level_or,
-                    &mut changed,
                 )?;
             }
         }
@@ -136,7 +131,7 @@ fn rewrite_group(input: &str, pos: &mut usize, in_parens: bool) -> Option<(Strin
     if (in_parens && !closed) || pending_op.is_some() {
         return None;
     }
-    Some((parts.join(" "), has_top_level_or, changed))
+    Some((parts.join(" "), has_top_level_or))
 }
 
 fn read_unquoted(
@@ -146,7 +141,6 @@ fn read_unquoted(
     pending_op: &mut Option<&'static str>,
     has_operand: &mut bool,
     has_top_level_or: &mut bool,
-    changed: &mut bool,
 ) -> Option<()> {
     let start = *pos;
     while let Some(c) = input[*pos..].chars().next() {
@@ -156,54 +150,48 @@ fn read_unquoted(
         *pos += c.len_utf8();
     }
     let raw = &input[start..*pos];
-    if input[*pos..].starts_with('[') {
-        let tag = read_bracket_tag(input, pos)?;
-        push_operand(
-            parts,
-            pending_op,
-            has_operand,
-            has_top_level_or,
-            format!("{raw}{tag}"),
-        );
-        return Some(());
-    }
     let word = raw.trim_end_matches([',', ';']);
     if word.is_empty() || !word.chars().any(char::is_alphanumeric) {
-        *changed = true;
         return Some(());
-    }
-    if word != raw {
-        *changed = true;
     }
     if let Some(op) = boolean_operator(word) {
         if !*has_operand || pending_op.is_some() {
             return None;
         }
         *pending_op = Some(op);
-    } else if is_pubmed_stop_word(word) {
-        *changed = true;
-    } else {
-        *changed = true;
+    } else if !is_pubmed_stop_word(word) {
         push_operand(
             parts,
             pending_op,
             has_operand,
             has_top_level_or,
             format!("{word}[Title/Abstract]"),
-        );
+        )?;
     }
     Some(())
 }
 
+/// PubMed joins neighbouring words before it reads an operator, and tagged terms from the left:
+/// after OR or NOT, words without an operator between them have no tagged form here.
 fn push_operand(
     parts: &mut Vec<String>,
     pending_op: &mut Option<&'static str>,
     has_operand: &mut bool,
     has_top_level_or: &mut bool,
     operand: String,
-) {
+) -> Option<()> {
     if *has_operand {
-        let op = pending_op.take().unwrap_or("AND");
+        let op = match pending_op.take() {
+            Some(op) => op,
+            None if matches!(
+                parts.iter().rev().nth(1).map(String::as_str),
+                Some("OR" | "NOT")
+            ) =>
+            {
+                return None;
+            }
+            None => "AND",
+        };
         if op == "OR" {
             *has_top_level_or = true;
         }
@@ -211,9 +199,10 @@ fn push_operand(
     }
     parts.push(operand);
     *has_operand = true;
+    Some(())
 }
 
-fn read_quoted(input: &str, pos: &mut usize) -> Option<(String, bool)> {
+fn read_quoted(input: &str, pos: &mut usize) -> Option<String> {
     let start = *pos;
     *pos += 1;
     let rest = &input[*pos..];
@@ -224,12 +213,7 @@ fn read_quoted(input: &str, pos: &mut usize) -> Option<(String, bool)> {
         return None;
     }
     let quoted = &input[start..*pos];
-    if input[*pos..].starts_with('[') {
-        let tag = read_bracket_tag(input, pos)?;
-        Some((format!("{quoted}{tag}"), false))
-    } else {
-        Some((format!("{quoted}[Title/Abstract]"), true))
-    }
+    Some(format!("{quoted}[Title/Abstract]"))
 }
 
 /// Whether `input` carries an unquoted PubMed `[field]` tag such as `KRAS[tiab]`,
@@ -273,7 +257,12 @@ pub(super) fn has_pubmed_field_tag(input: &str) -> bool {
 }
 
 fn is_pubmed_field_tag_name(inner: &str) -> bool {
-    let mut chars = inner.chars();
+    // PubMed's proximity form, `"two words"[tiab:~3]`.
+    let name = match inner.rsplit_once(":~") {
+        Some((name, distance)) if distance.parse::<u32>().is_ok() => name,
+        _ => inner,
+    };
+    let mut chars = name.chars();
     chars.next().is_some_and(|c| c.is_ascii_alphabetic())
         && chars.all(|c| c.is_ascii_alphabetic() || matches!(c, ' ' | '/' | ':' | '_' | '-'))
 }
@@ -311,11 +300,12 @@ fn skip_ws(input: &str, pos: &mut usize) {
     }
 }
 
+/// PubMed also reads a lower-case `or` and `not` as operators; it ignores a lower-case `and`.
 fn boolean_operator(word: &str) -> Option<&'static str> {
     match word {
         "AND" => Some("AND"),
-        "OR" => Some("OR"),
-        "NOT" => Some("NOT"),
+        "OR" | "or" => Some("OR"),
+        "NOT" | "not" => Some("NOT"),
         _ => None,
     }
 }

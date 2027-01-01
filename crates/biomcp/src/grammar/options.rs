@@ -42,6 +42,8 @@ pub(crate) fn options(request: &Request) -> BTreeMap<Box<str>, Box<str>> {
             || CONTINUATIONS.contains(&name.as_str())
             || WRITES.contains(&name.as_str())
             || property.get("x-positional").is_some()
+            // Its flags take no value, and the field's own name is no option.
+            || property.get("x-cli-flags").is_some()
             || property.get("x-trailing-section").is_some()
             || property.get("x-alias-of").is_some()
             || set(value.get(name), property)

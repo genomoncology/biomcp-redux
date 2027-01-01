@@ -175,7 +175,7 @@ fn article_drug_name_input_skips_boolean_quoted_fielded_and_long_free_text() {
 }
 
 #[test]
-fn strict_pubmed_preserves_boolean_phrases_parens_fields_and_skips_connectors() {
+fn strict_pubmed_preserves_boolean_phrases_parens_and_leaves_fielded_text_alone() {
     use biomcp_types::ArticleSearch;
     for (input, expected) in [
         (
@@ -203,13 +203,22 @@ fn strict_pubmed_preserves_boolean_phrases_parens_fields_and_skips_connectors() 
             None,
         ),
         (
-            json!({"text": "BRAF[MeSH] AND resistance of tumor"}),
-            Some("BRAF[MeSH] AND resistance[Title/Abstract] AND tumor[Title/Abstract]"),
+            json!({"text": "BRAF of KRAS or NRAS"}),
+            Some("BRAF[Title/Abstract] AND KRAS[Title/Abstract] OR NRAS[Title/Abstract]"),
         ),
         (
-            json!({"text": "\"non-small cell\"[tiab] OR NSCLC"}),
-            Some("\"non-small cell\"[tiab] OR NSCLC[Title/Abstract]"),
+            json!({"text": "\"KRAS[tiab]\" and BRCA1: not the BRCA2"}),
+            Some(
+                "\"KRAS[tiab]\"[Title/Abstract] AND BRCA1:[Title/Abstract] NOT BRCA2[Title/Abstract]",
+            ),
         ),
+        (json!({"text": "BRAF OR KRAS NRAS"}), None),
+        (json!({"text": "BRAF[MeSH] AND resistance of tumor"}), None),
+        (json!({"text": "\"non-small cell\"[tiab] OR NSCLC"}), None),
+        (json!({"text": "Smith J[au]"}), None),
+        (json!({"text": "KRAS 2015 : 2026[dp]"}), None),
+        (json!({"text": "2-[18F]FDG PET"}), None),
+        (json!({"gene": "BRAF", "text": "Smith J[au]"}), None),
         (
             json!({"text": "ALL AND NO"}),
             Some("ALL[Title/Abstract] AND NO[Title/Abstract]"),
@@ -242,6 +251,7 @@ fn pubmed_field_tag_detection_distinguishes_tags_from_non_tag_brackets() {
         json!({"text": "cancer[MeSH:noexp]"}),
         json!({"text": "bicyclo[2.2.1]heptane KRAS[tiab]"}),
         json!({"text": "[18F]FDG[tiab]"}),
+        json!({"text": "\"breast cancer\"[tiab:~2]"}),
         json!({"drug": "HRS-7058[tiab]"}),
     ] {
         let query: ArticleSearch = serde_json::from_value(tagged.clone()).unwrap();
