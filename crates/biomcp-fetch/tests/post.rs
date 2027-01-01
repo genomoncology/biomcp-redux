@@ -57,6 +57,45 @@ fn declared_form_preserves_order_duplicates_and_encodes_sorted_ids() {
     });
 }
 
+#[test]
+fn a_text_body_is_sent_as_written_and_only_to_a_text_endpoint() {
+    let server = Server::new();
+    let spec = spec(&server);
+    let fetch = Fetch::open(FetchConfig::default()).unwrap();
+    let send = |endpoint: &biomcp_fetch::Endpoint| {
+        fetch
+            .leg(spec, fetch.deadline(machine_wait(Duration::from_secs(10))))
+            .call(
+                endpoint,
+                biomcp_fetch::Input::Text {
+                    params: &[("include", Arg::Text("synonyms"))],
+                    body: "SELECT \"é\" + 1",
+                },
+                Read::<Answer>::json(),
+            )
+            .map(|received| received.value)
+    };
+    thread::scope(|scope| {
+        let worker = scope.spawn(|| send(&spec.post_text("/answer")));
+        let request = server.next();
+        assert!(
+            request
+                .text
+                .starts_with("POST /answer?include=synonyms HTTP/1.1\r\n")
+        );
+        assert!(
+            request
+                .text
+                .to_ascii_lowercase()
+                .contains("content-type: text/plain\r\n")
+        );
+        assert_eq!(request.body, "SELECT \"é\" + 1".as_bytes());
+        request.ok();
+        assert!(worker.join().unwrap().unwrap().answer);
+    });
+    assert!(send(&spec.post_json("/answer")).is_err());
+}
+
 #[expect(
     clippy::disallowed_types,
     reason = "Count serialization only within this request-body fixture"

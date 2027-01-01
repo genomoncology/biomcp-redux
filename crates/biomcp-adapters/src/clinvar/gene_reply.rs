@@ -96,6 +96,8 @@ pub(super) struct VariationSummary {
     pub(super) uid: String,
     pub(super) accession: biodata::VcvId,
     pub(super) title: String,
+    /// The protein change in each transcript's numbering, in one-letter codes: `R692*, R571*`.
+    pub(super) protein_change: Option<String>,
     /// One member per allele; a haplotype or compound record has several. A summary without
     /// it is never read as one allele.
     pub(super) variation_set: Option<Vec<VariationMember>>,

@@ -1,0 +1,37 @@
+{
+  "method": "GET",
+  "source": "uniprot",
+  "url": "https://rest.uniprot.org/uniprotkb/search?query=%28gene_exact%3A%22MRP-1%22%20OR%20protein_name%3A%22MRP-1%22%29%20AND%20%28organism_id%3A9606%29%20AND%20%28reviewed%3Atrue%29&format=json&size=5&fields=accession%2Cid%2Cprotein_name%2Cgene_names%2Corganism_id%2Creviewed%2Clength",
+  "exchanges": [
+    {
+      "fetched": 1798796435,
+      "status": 200,
+      "content_type": "application/json",
+      "pagination": {
+        "total": 1,
+        "next": null
+      },
+      "delay_ms": 384,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"results":[{"entryType":"UniProtKB reviewed (Swiss-Prot)","primaryAccession":"P21926","uniProtkbId":"CD9_HUMAN","organism":{"taxonId":9606},"proteinDescription":{"recommendedName":{"fullName":{"evidences":[{"evidenceCode":"ECO:0000303","source":"PubMed","id":"1840589"}],"value":"CD9 antigen"}},"alternativeNames":[{"fullName":{"value":"5H9 antigen"}},{"fullName":{"evidences":[{"evidenceCode":"ECO:0000303","source":"Reference","id":"Ref.6"}],"value":"Cell growth-inhibiting gene 2 protein"}},{"fullName":{"value":"Leukocyte antigen MIC3"}},{"fullName":{"evidences":[{"evidenceCode":"ECO:0000303","source":"PubMed","id":"8478605"}],"value":"Motility-related protein"},"shortNames":[{"evidences":[{"evidenceCode":"ECO:0000303","source":"PubMed","id":"8478605"}],"value":"MRP-1"}]},{"fullName":{"value":"Tetraspanin-29"},"shortNames":[{"value":"Tspan-29"}]},{"fullName":{"evidences":[{"evidenceCode":"ECO:0000303","source":"PubMed","id":"2037603"}],"value":"p24"}}],"cdAntigenNames":[{"evidences":[{"evidenceCode":"ECO:0000303","source":"PubMed","id":"1840589"}],"value":"CD9"}]},"genes":[{"geneName":{"evidences":[{"evidenceCode":"ECO:0000303","source":"PubMed","id":"1840589"},{"evidenceCode":"ECO:0000312","source":"HGNC","id":"HGNC:1709"}],"value":"CD9"},"synonyms":[{"value":"MIC3"},{"value":"TSPAN29"}],"orfNames":[{"evidences":[{"evidenceCode":"ECO:0000303","source":"Reference","id":"Ref.6"}],"value":"GIG2"}]}],"sequence":{"length":228},"extraAttributes":{"uniParcId":"UPI000003B45A"}}]}
+      }
+    },
+    {
+      "fetched": 1798796453,
+      "status": 200,
+      "content_type": "application/json",
+      "pagination": {
+        "total": 1,
+        "next": null
+      },
+      "delay_ms": 290,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"results":[{"entryType":"UniProtKB reviewed (Swiss-Prot)","primaryAccession":"P21926","uniProtkbId":"CD9_HUMAN","organism":{"taxonId":9606},"proteinDescription":{"recommendedName":{"fullName":{"evidences":[{"evidenceCode":"ECO:0000303","source":"PubMed","id":"1840589"}],"value":"CD9 antigen"}},"alternativeNames":[{"fullName":{"value":"5H9 antigen"}},{"fullName":{"evidences":[{"evidenceCode":"ECO:0000303","source":"Reference","id":"Ref.6"}],"value":"Cell growth-inhibiting gene 2 protein"}},{"fullName":{"value":"Leukocyte antigen MIC3"}},{"fullName":{"evidences":[{"evidenceCode":"ECO:0000303","source":"PubMed","id":"8478605"}],"value":"Motility-related protein"},"shortNames":[{"evidences":[{"evidenceCode":"ECO:0000303","source":"PubMed","id":"8478605"}],"value":"MRP-1"}]},{"fullName":{"value":"Tetraspanin-29"},"shortNames":[{"value":"Tspan-29"}]},{"fullName":{"evidences":[{"evidenceCode":"ECO:0000303","source":"PubMed","id":"2037603"}],"value":"p24"}}],"cdAntigenNames":[{"evidences":[{"evidenceCode":"ECO:0000303","source":"PubMed","id":"1840589"}],"value":"CD9"}]},"genes":[{"geneName":{"evidences":[{"evidenceCode":"ECO:0000303","source":"PubMed","id":"1840589"},{"evidenceCode":"ECO:0000312","source":"HGNC","id":"HGNC:1709"}],"value":"CD9"},"synonyms":[{"value":"MIC3"},{"value":"TSPAN29"}],"orfNames":[{"evidences":[{"evidenceCode":"ECO:0000303","source":"Reference","id":"Ref.6"}],"value":"GIG2"}]}],"sequence":{"length":228},"extraAttributes":{"uniParcId":"UPI000003B45A"}}]}
+      }
+    }
+  ]
+}

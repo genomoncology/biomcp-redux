@@ -1,0 +1,18 @@
+{
+  "method": "GET",
+  "source": "clinvar",
+  "url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=clinvar&term=PARP1%5BGENE%5D&retmode=json&retmax=1&tool=biomcp",
+  "exchanges": [
+    {
+      "fetched": 1798776668,
+      "status": 200,
+      "content_type": "application/json; charset=UTF-8",
+      "delay_ms": 150,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"header":{"type":"esearch","version":"0.3"},"esearchresult":{"count":"203","retmax":"1","retstart":"0","idlist":["5026279"],"translationset":[],"translationstack":[{"term":"PARP1[GENE]","field":"GENE","count":"203","explode":"N"},"GROUP"],"querytranslation":"PARP1[GENE]"}}
+      }
+    }
+  ]
+}

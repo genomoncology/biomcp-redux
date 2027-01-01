@@ -23,11 +23,25 @@ pub enum NameMatch {
     Candidates,
 }
 
+/// How far the records found say that the gene has the named change (1746).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Statement {
+    /// No record says it: the name is only somewhere in a record's text, or nowhere.
+    #[default]
+    None,
+    /// ClinVar's name index matches the name, which is no complete change: c.17 finds c.17T>C.
+    Part,
+    /// A record has exactly this change.
+    Change,
+}
+
 /// The records found for one gene and name.
 #[derive(Debug)]
 pub struct Names {
     /// How the name matched; meaningless when `rows` is empty.
     pub matched: NameMatch,
+    /// Whether a record states the name as its change.
+    pub stated: Statement,
     /// Single-allele records in ClinVar's order, at most the asked limit.
     pub rows: Mapped<Vec<VariantHeader>>,
 }
@@ -48,6 +62,7 @@ pub fn names(
     if name.contains('"') {
         return Ok(Names {
             matched: NameMatch::Candidates,
+            stated: Statement::None,
             rows: Mapped {
                 value: Vec::new(),
                 problems: Vec::new(),
@@ -93,6 +108,19 @@ pub fn names(
                 })
             })
         };
+    // The index has the coding change of every transcript. It reads the `*` of a stop as any
+    // ending, so a protein change is compared with the record's own.
+    let coding = [name.to_owned(), format!("c.{bare}")];
+    let complete = coding.iter().any(|form| form.parse::<biodata::CodingChange>().is_ok());
+    let stated = if single.iter().any(|row| carries(&row) || states(row.1, name, bare))
+        || indexed && complete && !single.is_empty()
+    {
+        Statement::Change
+    } else if indexed && !single.is_empty() {
+        Statement::Part
+    } else {
+        Statement::None
+    };
     let exact: Vec<_> = single.iter().filter(carries).copied().collect();
     // ClinVar's name index naming one single allele, with no other names to choose by, settles it.
     let matched =
@@ -104,8 +132,24 @@ pub fn names(
     let chosen = if exact.is_empty() { single } else { exact };
     Ok(Names {
         matched,
+        stated,
         rows: rows(chosen.into_iter().take(limit)),
     })
+}
+
+/// Whether a record's title, such as `NM_000368.5(TSC1):c.2074C>T (p.Arg692Ter)`, or its protein
+/// changes have exactly this change.
+fn states(row: &VariationSummary, name: &str, bare: &str) -> bool {
+    let mut forms = vec![name.to_owned(), format!("c.{bare}"), format!("p.{bare}")];
+    forms.extend(biomcp_types::protein_query_forms(bare).into_iter().flatten());
+    let (_, title) = row.title.split_once("):").unwrap_or_default();
+    let title = title
+        .split_whitespace()
+        .map(|word| word.trim_matches(['(', ')']));
+    let proteins = row.protein_change.iter().flat_map(|list| list.split(", "));
+    title
+        .chain(proteins)
+        .any(|stated| stated == bare || forms.iter().any(|form| form == stated))
 }
 
 /// The record IDs read, and whether ClinVar matched more than were read.

@@ -1,5 +1,6 @@
 //! Search a typed variant's other spellings, and its general text with its eligibility criteria.
 use biodata::Text;
+use biomcp_adapters::hgnc;
 use biomcp_types::{
     ResolvedSearch, SourceNotice, SourceOutcome, TrialSearch, VariantSearch, VariantSpellings,
     variant_terms,
@@ -22,19 +23,26 @@ pub(super) fn repeated<'a>(
     if query.exact_term() || query.next_page().is_some() {
         return None;
     }
-    // Match the complete HGNC name first. Both it and the change can contain separators.
+    // Match the longest name. Both it and the change can contain separators, and the name can be
+    // written with a hyphen that HGNC does not write, as in B-RAF-V600E.
     let term = query.variant()?.as_str().trim();
-    let (prefix, change) = std::iter::once(gene.symbol.as_str())
+    let typed = query.gene()?.to_string();
+    let names: Vec<_> = [gene.symbol.as_str(), &typed]
+        .into_iter()
         .chain(gene.aliases.iter().map(|v| v.as_str()))
         .chain(gene.previous_symbols.iter().map(|v| v.as_str()))
-        .filter_map(|name| {
-            let (prefix, rest) = term.split_at_checked(name.len())?;
-            let change = rest.strip_prefix([' ', '-', ':', '/'])?.trim_start();
-            prefix
-                .eq_ignore_ascii_case(name)
+        .map(hgnc::unmarked)
+        .collect();
+    let (prefix, change) = term
+        .match_indices([' ', '-', ':', '/'])
+        .filter_map(|(at, mark)| {
+            let (prefix, rest) = term.split_at_checked(at)?;
+            let change = rest.strip_prefix(mark)?.trim_start();
+            names
+                .contains(&hgnc::unmarked(prefix))
                 .then_some((prefix, change))
         })
-        .max_by_key(|(name, _)| name.len())?;
+        .next_back()?;
     let phrase = format!("{} {}", gene.symbol, residue_case(change));
     let protein = VariantSearch::shorthand_fields(&phrase);
     if protein.is_none() && !VariantSpellings::is_change(gene.symbol.as_str(), change) {
@@ -45,15 +53,22 @@ pub(super) fn repeated<'a>(
         .map(|(_, value)| value)
         .filter(|value| VariantSpellings::of(value, true).is_some())
         .unwrap_or(change);
-    if gene.symbol.as_str().eq_ignore_ascii_case(prefix) {
+    let written = |name: &str| hgnc::unmarked(name) == hgnc::unmarked(prefix);
+    if written(gene.symbol.as_str()) || typed.eq_ignore_ascii_case(prefix) {
         return Some(change.to_owned());
     }
-    let leg = cx.fetch.leg(&biomcp_adapters::hgnc::SPEC, *deadline);
+    let leg = cx.fetch.leg(&hgnc::SPEC, *deadline);
     let started = leg.remaining();
-    let names = crate::gene::named_genes(&leg, prefix);
+    let names = crate::gene::named_genes(&leg, prefix).and_then(|named| {
+        if named.value.is_empty() {
+            crate::gene::unmarked_genes(&leg, prefix)
+        } else {
+            Ok(named.value)
+        }
+    });
     *deadline = deadline.after_stage(started.saturating_sub(leg.remaining()));
     match names {
-        Ok(names) => matches!(names.value.as_slice(), [(only, _)] if only.hgnc_id == gene.hgnc_id)
+        Ok(names) => matches!(names.as_slice(), [(only, _)] if only.hgnc_id == gene.hgnc_id)
             .then(|| change.to_owned()),
         Err(error) => {
             let read = crate::status::source(biomcp_types::Source::Hgnc, leg.finish(), Some(error));

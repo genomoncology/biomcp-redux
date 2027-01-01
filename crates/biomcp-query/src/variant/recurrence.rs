@@ -17,6 +17,19 @@ pub(crate) fn run(cx: &Ctx<'_>, query: &VariantRecurrenceQuery) -> Outcome {
         out.local = status::local(error);
     }
     command.finish(deadline.remaining());
+    let found = !matches!(
+        &out.body,
+        biomcp_types::ReplyData::VariantRecurrence { body: Some(body), .. }
+            if body.observed_sample_count == Some(0)
+    );
+    crate::gene::offer_others(&mut out, biodata::text!("/query/gene"), found, |gene, _| {
+        crate::next::Step::run(
+            StepKind::Disambiguate,
+            &[Source::Cbioportal],
+            Request::VariantRecurrence(query.with_gene(gene.clone())),
+            cx.fresh,
+        )
+    });
     out
 }
 fn empty() -> VariantRecurrence {
@@ -226,13 +239,13 @@ fn gene<'a>(
             }
             // No cohort was read: the answer is the candidates, not a failure.
             status::item(out, true, false, true);
-            named.settle(out, biodata::text!("/query/gene"));
+            named.settle_only(out, biodata::text!("/query/gene"));
             return Ok(None);
         }
         // No cohort is read for a gene name UniProt left unsettled either.
         crate::gene::GeneName::Failed if named.gap.is_some() => {
             status::item(out, true, false, true);
-            named.settle(out, biodata::text!("/query/gene"));
+            named.settle_only(out, biodata::text!("/query/gene"));
             return Ok(None);
         }
         _ => None,
@@ -240,6 +253,7 @@ fn gene<'a>(
     if let Some((source, reason)) = named.gap {
         status::missing(out, biodata::text!("/query/gene"), source, reason);
     }
+    out.other_genes = named.others;
     let failed = matches!(named.name, crate::gene::GeneName::Failed);
     let skipped = matches!(named.name, crate::gene::GeneName::Skipped);
     let mut source = named.source.unwrap_or_else(|| {
@@ -248,7 +262,7 @@ fn gene<'a>(
             biomcp_types::SourceStatus::Skipped(Some(Reason::Disabled)),
         )
     });
-    if let Some(unchecked) = named.unchecked {
+    for unchecked in named.unchecked {
         source.guide(unchecked);
     }
     out.sources.push(source);

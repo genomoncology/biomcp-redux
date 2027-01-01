@@ -34,6 +34,33 @@ pub fn reply_schema(source: biomcp_types::TrialSource) -> &'static str {
 }
 /// Execute a checked native search without locally screening returned studies.
 pub(crate) fn search_bound(cx: &Ctx<'_>, query: &TrialSearch) -> Outcome {
+    let mut out = search_named(cx, query);
+    let found = matched(&out) != Some(0);
+    crate::gene::offer_others(&mut out, biodata::text!("/query/gene"), found, |_, gene| {
+        let gene = biomcp_types::GeneInput::Text(gene);
+        crate::next::Step::run(
+            StepKind::Disambiguate,
+            &[query.source().source()],
+            Request::SearchTrial(query.with_gene(gene)),
+            cx.fresh,
+        )
+    });
+    out
+}
+
+/// The registry's count of matched trials, also where sites answer in place of their rows.
+fn matched(out: &Outcome) -> Option<u64> {
+    let ReplyData::TrialPage {
+        body: Some(body), ..
+    } = &out.body
+    else {
+        return None;
+    };
+    let sites = body.site_counts.as_ref().map(|sites| sites.trials_matched);
+    sites.or_else(|| Some(out.page.as_ref()?.total))
+}
+
+fn search_named(cx: &Ctx<'_>, query: &TrialSearch) -> Outcome {
     if query.source() == biomcp_types::TrialSource::Nci {
         return nci::search(cx, query);
     }

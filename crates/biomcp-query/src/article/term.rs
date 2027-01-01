@@ -128,3 +128,33 @@ pub(super) fn resolve<'a>(
         }
     }
 }
+
+/// Offer the search for each other gene that the typed name may mean. A stored page was read
+/// without the name, so the name is looked up for it here.
+pub(super) fn offer_others<'a>(
+    cx: &Ctx<'a>,
+    query: &ArticleSearch,
+    deadline: &mut Deadline<'a>,
+    out: &mut Outcome,
+) {
+    let Some(input @ GeneInput::Text(name)) = query.gene() else {
+        return;
+    };
+    let marked = name.as_str().chars().any(|c| !c.is_alphanumeric());
+    if out.other_genes.is_empty() && marked && out.status() == biomcp_types::Status::Complete {
+        let mut aside = crate::status::empty(out.body.clone());
+        if gene::get::search_identity(cx, input, deadline, &mut aside).is_ok() {
+            out.other_genes = aside.other_genes;
+        }
+    }
+    let found = gene::found(out);
+    gene::offer_others(out, biodata::text!("/query/gene"), found, |_, gene| {
+        let other = query.with_gene(GeneInput::Text(gene)).page(0, None);
+        crate::next::Step::run(
+            StepKind::Disambiguate,
+            &super::next::search_sources(&other),
+            Request::SearchArticle(other),
+            cx.fresh,
+        )
+    });
+}

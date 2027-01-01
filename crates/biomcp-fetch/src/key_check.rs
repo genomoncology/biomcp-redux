@@ -14,7 +14,7 @@ impl Leg<'_> {
         params: &[(&str, Arg<'_>)],
         inspect: impl FnOnce(u16, &[u8]) -> T,
     ) -> Result<T, RequestError> {
-        self.validate(&self.spec.get(path), false)?;
+        self.validate(&self.spec.get(path), None)?;
         if !self.keyed() {
             return Err(self.failure(Reason::NoKey, None).into());
         }

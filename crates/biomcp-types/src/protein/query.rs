@@ -261,6 +261,14 @@ impl ProteinGet {
         .try_into()
     }
 
+    /// The same request for the protein of one gene, from the first row.
+    pub fn for_gene(&self, gene: GeneSymbol) -> Self {
+        let mut query = self.clone();
+        query.0.input = Box::new([ProteinInput::Gene(gene)]);
+        query.0.section_offset = 0;
+        query
+    }
+
     /// Build a paged `chembl` section request for one exact UniProt accession.
     pub fn chembl_page(
         accession: UniProtIsoform,

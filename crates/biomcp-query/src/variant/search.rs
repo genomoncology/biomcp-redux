@@ -14,9 +14,26 @@ const PROTEIN_COMPONENT: &str = myvariant::components::SNPEFF.name;
 pub(crate) fn discover(cx: &Ctx<'_>, query: &VariantSearch) -> Outcome {
     let command = cx.fetch.command_deadline(cx.budget);
     let mut deadline = command.deadline();
-    let out = search_gene_names(cx, query, &mut deadline);
+    let mut out = search_gene_names(cx, query, &mut deadline);
     command.finish(deadline.remaining());
+    let found = crate::gene::found(&out);
+    crate::gene::offer_others(&mut out, biodata::text!("/query/gene"), found, |gene, _| {
+        crate::next::Step::run(
+            StepKind::Disambiguate,
+            &[provider(query)],
+            Request::SearchVariant(query.restart().with_gene(gene.clone())),
+            cx.fresh,
+        )
+    });
     out
+}
+
+fn provider(query: &VariantSearch) -> Source {
+    if query.uses_clinvar_selector() {
+        Source::ClinVar
+    } else {
+        Source::MyVariant
+    }
 }
 
 /// A typed gene is looked up in HGNC before every search, by the one rule every gene-taking
@@ -36,22 +53,17 @@ pub(super) fn search_gene_names<'a>(
     let mut out = search(cx, &query.clone().with_gene(symbol), deadline);
     status::append(&mut out.problems, problems);
     if let crate::gene::GeneName::Several(genes) = &named.name {
-        let provider = if query.uses_clinvar_selector() {
-            Source::ClinVar
-        } else {
-            Source::MyVariant
-        };
         let steps = genes.iter().map(|gene| {
             crate::next::Step::run(
                 StepKind::Disambiguate,
-                &[provider],
+                &[provider(query)],
                 Request::SearchVariant(query.clone().with_gene(gene.clone())),
                 cx.fresh,
             )
         });
         out.next.splice(0..0, steps);
     }
-    named.settle(&mut out, biodata::text!("/query/gene"));
+    named.settle_only(&mut out, biodata::text!("/query/gene"));
     out
 }
 

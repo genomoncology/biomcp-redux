@@ -57,7 +57,7 @@ impl Leg<'_> {
         params: &[(&str, Arg<'_>)],
         codec: Read<T>,
     ) -> Result<(T, crate::ReplyMetadata), RequestError> {
-        self.validate(ep, false)?;
+        self.validate(ep, None)?;
         let url = if ep.publisher {
             ep.path.to_string()
         } else {
@@ -121,12 +121,13 @@ impl Leg<'_> {
         }
         Ok(())
     }
-    pub(crate) fn validate(&self, ep: &Endpoint, json_body: bool) -> Result<(), RequestError> {
+    pub(crate) fn validate(&self, ep: &Endpoint, body: Option<Method>) -> Result<(), RequestError> {
         self.check_source()?;
         if !std::ptr::eq(self.spec, ep.spec) {
             return Err(self.failure(Reason::Rejected, None).into());
         }
-        if (ep.method == Method::Json) != json_body {
+        let takes = matches!(ep.method, Method::Json | Method::Text).then_some(ep.method);
+        if takes != body {
             return Err(InputError::Method.into());
         }
         if ep.publisher {

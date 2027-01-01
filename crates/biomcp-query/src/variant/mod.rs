@@ -18,6 +18,7 @@ mod hotspots;
 mod names;
 pub(crate) mod normalize;
 mod oncokb;
+mod other_genes;
 mod predict;
 pub(crate) mod recurrence;
 mod scope;
@@ -37,19 +38,28 @@ use biomcp_types::{
 pub(crate) fn lookup(cx: &Ctx<'_>, query: &VariantGet) -> Outcome {
     let command = cx.fetch.command_deadline(cx.budget);
     let mut deadline = command.deadline();
-    let out = match (query.shorthand_search(), query.input().named_gene()) {
-        (Some(search), _) => {
-            let out = shorthand::get(cx, query, &search, &mut deadline);
-            names::after_absent(cx, query, out, &mut deadline)
-        }
-        (None, Some((gene, name))) => names::by_gene(cx, query, gene, name.as_str(), &mut deadline),
-        (None, None) => {
-            let out = get(cx, query, &mut deadline, false);
-            names::after_merge(cx, query, out, &mut deadline)
-        }
-    };
+    let out = read(cx, query, &mut deadline);
+    let out = other_genes::settle(cx, query, out, &mut deadline);
     command.finish(deadline.remaining());
     out
+}
+
+fn read<'a>(
+    cx: &Ctx<'a>,
+    query: &VariantGet,
+    deadline: &mut biomcp_fetch::Deadline<'a>,
+) -> Outcome {
+    match (query.shorthand_search(), query.input().named_gene()) {
+        (Some(search), _) => {
+            let out = shorthand::get(cx, query, &search, deadline);
+            names::after_absent(cx, query, out, deadline)
+        }
+        (None, Some((gene, name))) => names::by_gene(cx, query, gene, name.as_str(), deadline),
+        (None, None) => {
+            let out = get(cx, query, deadline, false);
+            names::after_merge(cx, query, out, deadline)
+        }
+    }
 }
 
 fn get<'a>(

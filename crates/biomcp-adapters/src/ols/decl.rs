@@ -62,26 +62,6 @@ pub(crate) static DOID: SourceDecl = SourceDecl {
     key: None,
 };
 
-pub(crate) static NCIT: SourceDecl = SourceDecl {
-    spec: &crate::decl::component_spec(
-        biomcp_types::Source::Ncit,
-        &super::SPEC,
-        NCIT_COMPONENT.terms,
-    ),
-    display: "NCI Thesaurus",
-    discovery_aliases: &[],
-    registry_order: None,
-    probe: Probe::Component,
-    components: &[],
-    auxiliary: &[],
-    bundles: &[],
-    guidance: Guidance {
-        deadline: None,
-        quota: None,
-    },
-    key: None,
-};
-
 pub(crate) const MONDO_COMPONENT: crate::registry::Component =
     crate::disease_sources::components::component(
         biomcp_types::Source::Ols,

@@ -1,5 +1,5 @@
 //! One request entry point shares preparation and checked response policies.
-use crate::{Arg, Endpoint, Leg, Read, Reply, ReplyMetadata, RequestError};
+use crate::{Arg, Endpoint, Leg, Read, Reply, ReplyMetadata, RequestError, declaration::Method};
 
 type BodyEncoder<'a> = dyn Fn(u64) -> Result<Vec<u8>, crate::InputError> + 'a;
 /// A bounded JSON body serialized only after request validation.
@@ -19,7 +19,7 @@ impl<'a> JsonBody<'a> {
         }
     }
 }
-/// Request parameters and an optional bounded JSON body.
+/// Request parameters and an optional bounded body.
 #[derive(Debug)]
 pub enum Input<'a> {
     /// Canonical query parameters or form fields, as declared by the endpoint.
@@ -30,6 +30,13 @@ pub enum Input<'a> {
         params: &'a [(&'a str, Arg<'a>)],
         /// The body is encoded within the transport body bound.
         body: JsonBody<'a>,
+    },
+    /// Canonical query parameters and a plain-text POST body.
+    Text {
+        /// Query arguments use the same canonicalization as parameter reads.
+        params: &'a [(&'a str, Arg<'a>)],
+        /// The body as sent.
+        body: &'a str,
     },
 }
 impl<'a> Input<'a> {
@@ -94,25 +101,48 @@ impl Leg<'_> {
         };
         let (value, meta) = match input {
             Input::Params(params) => self.parameters(&endpoint, params, read)?,
-            Input::Json { params, body } => {
-                self.validate(&endpoint, true)?;
-                let body = (body.encode)(self.fetch.config.max_body)?;
-                let url = if endpoint.publisher {
-                    endpoint.path.to_string()
-                } else {
-                    format!("{}{}", self.spec.base.trim_end_matches('/'), endpoint.path)
-                };
-                let url = crate::retry::canonical(&url, params, self.spec.key);
-                self.send(
-                    &endpoint,
-                    crate::prepared::Prepared::new(url, body, endpoint.method, endpoint.idempotent),
-                    read,
-                )?
-            }
+            Input::Json { params, body } => self.posted(
+                &endpoint,
+                (params, Method::Json),
+                |limit| (body.encode)(limit),
+                read,
+            )?,
+            Input::Text { params, body } => self.posted(
+                &endpoint,
+                (params, Method::Text),
+                |limit| {
+                    let fits = body.len() as u64 <= limit;
+                    fits.then(|| body.into())
+                        .ok_or(crate::InputError::BodyLimit)
+                },
+                read,
+            )?,
         };
         if let Some(date) = value.data_date() {
             self.data_date(&date);
         }
         Ok(Received { value, meta })
+    }
+
+    fn posted<T: Reply>(
+        &self,
+        endpoint: &Endpoint,
+        (params, method): (&[(&str, Arg<'_>)], Method),
+        encode: impl FnOnce(u64) -> Result<Vec<u8>, crate::InputError>,
+        read: Read<'_, T>,
+    ) -> Result<(T, ReplyMetadata), RequestError> {
+        self.validate(endpoint, Some(method))?;
+        let body = encode(self.fetch.config.max_body)?;
+        let url = if endpoint.publisher {
+            endpoint.path.to_string()
+        } else {
+            format!("{}{}", self.spec.base.trim_end_matches('/'), endpoint.path)
+        };
+        let url = crate::retry::canonical(&url, params, self.spec.key);
+        self.send(
+            endpoint,
+            crate::prepared::Prepared::new(url, body, endpoint.method, endpoint.idempotent),
+            read,
+        )
     }
 }

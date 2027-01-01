@@ -34,9 +34,10 @@ impl Prepared {
     pub(crate) fn new(url: String, body: Vec<u8>, method: Method, idempotent: bool) -> Self {
         let post = match method {
             Method::Get | Method::Head => None,
-            Method::Form | Method::Json => Some(PostMetadata {
+            Method::Form | Method::Json | Method::Text => Some(PostMetadata {
                 request_content_type: match method {
                     Method::Form => "application/x-www-form-urlencoded",
+                    Method::Text => "text/plain",
                     _ => "application/json",
                 }
                 .into(),

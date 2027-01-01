@@ -46,16 +46,16 @@ pub(crate) fn search_gene(cx: &Ctx<'_>, query: &CellLineSearchCommand) -> Outcom
     command.finish(deadline.remaining());
     let mut out = run_search(cx, &query.with_gene(named.symbol(&typed)), resolved);
     status::append(&mut out.problems, problems);
+    let offer = |gene: &biodata::GeneSymbol| {
+        crate::next::Step::run(
+            StepKind::Disambiguate,
+            &[Source::Cellosaurus],
+            Request::SearchCellLine(query.restart().with_gene(gene)),
+            cx.fresh,
+        )
+    };
     if let crate::gene::GeneName::Several(genes) = &named.name {
-        let steps = genes.iter().map(|gene| {
-            crate::next::Step::run(
-                StepKind::Disambiguate,
-                &[Source::Cellosaurus],
-                Request::SearchCellLine(query.restart().with_gene(gene)),
-                cx.fresh,
-            )
-        });
-        out.next.splice(0..0, steps);
+        out.next.splice(0..0, genes.iter().map(offer));
         if matches!(out.status(), Status::Failed | Status::Absent) {
             status::item(&mut out, true, false, true);
         }
@@ -65,7 +65,8 @@ pub(crate) fn search_gene(cx: &Ctx<'_>, query: &CellLineSearchCommand) -> Outcom
     {
         missing_gene(&mut out, Some(Reason::NotFound));
     }
-    named.settle(&mut out, biodata::text!("/query/gene"));
+    let at = biodata::text!("/query/gene");
+    named.settle(&mut out, at, crate::gene::found, |gene, _| offer(gene));
     out
 }
 

@@ -40,7 +40,12 @@ pub(crate) fn get(cx: &Ctx<'_>, q: &ProteinGet) -> Outcome {
     let mut unread = Vec::new();
     let mut hgnc_asked = q.input().iter().any(|v| matches!(v, ProteinInput::Gene(_)));
     for input in q.input() {
-        let legs = (&hgnc_leg, &leg);
+        let legs = Legs {
+            cx,
+            deadline,
+            hgnc: &hgnc_leg,
+            uniprot: &leg,
+        };
         protein.several = false;
         protein.synonym_failed = false;
         protein.gap = None;
@@ -50,6 +55,7 @@ pub(crate) fn get(cx: &Ctx<'_>, q: &ProteinGet) -> Outcome {
         unread.extend(found.1);
         items.push(found.0);
     }
+    let ncit = protein.ncit_row();
     if hgnc_asked {
         let mut source = status::source(Source::Hgnc, hgnc_leg.finish(), hgnc_error);
         for unchecked in std::mem::take(&mut protein.unchecked) {
@@ -62,6 +68,7 @@ pub(crate) fn get(cx: &Ctx<'_>, q: &ProteinGet) -> Outcome {
         source.notices.extend(protein.notices);
         out.sources.push(source);
     }
+    out.sources.extend(ncit);
     if let Some(scope) = protein.scope
         && matches!(q.input(), [ProteinInput::Accession(_)])
     {
@@ -89,15 +96,33 @@ pub(crate) fn get(cx: &Ctx<'_>, q: &ProteinGet) -> Outcome {
     out.next.splice(0..0, domains);
     let steps = next::unread(cx, q, &unread, &mut out.problems);
     out.next.extend(steps);
+    offer_others(cx, q, &mut out);
     recovery(q, &mut out);
     out.body = card(q, items);
     command.finish(deadline.remaining());
     out
 }
 
+/// Offer the proteins of the other genes that a name with a hyphen may mean (1746).
+fn offer_others(cx: &Ctx<'_>, q: &ProteinGet, out: &mut Outcome) {
+    crate::gene::offer_others(out, biodata::text!("/result/items"), true, |gene, _| {
+        crate::next::Step::run(
+            StepKind::Disambiguate,
+            &[Source::Hgnc, Source::UniProt],
+            Request::GetProtein(q.for_gene(gene.clone())),
+            cx.fresh,
+        )
+    });
+}
+
 /// A name of several genes offers each gene's protein; none is the answer (1421). A name that
 /// UniProt's exact names did not settle is no miss either (1675).
-fn leave_open(out: &mut Outcome, item: &mut ProteinCardItem, protein: &ProteinReads, at: usize) {
+fn leave_open(
+    out: &mut Outcome,
+    item: &mut ProteinCardItem,
+    protein: &ProteinReads<'_>,
+    at: usize,
+) {
     let open = match item.status {
         Status::Complete => protein.several || protein.gap.is_some(),
         Status::Absent => protein.gap.is_some(),
@@ -120,12 +145,12 @@ fn leave_open(out: &mut Outcome, item: &mut ProteinCardItem, protein: &ProteinRe
 
 /// A gene symbol shaped like an accession, such as P2RY12, reads as its gene when UniProt holds
 /// no active entry under it, by the one HGNC rule (1421). The flag says HGNC was asked.
-fn read_input(
-    legs: (&Leg<'_>, &Leg<'_>),
+fn read_input<'a>(
+    legs: Legs<'_, 'a>,
     q: &ProteinGet,
     input: &ProteinInput,
     out: &mut Outcome,
-    protein: &mut ProteinReads,
+    protein: &mut ProteinReads<'a>,
     hgnc_error: &mut Option<RequestError>,
 ) -> (ProteinCardItem, Vec<UniProtIsoform>, bool) {
     let before = (protein.scope, protein.notices.len());
@@ -164,20 +189,20 @@ fn read_input(
 }
 
 /// One input's card item and the accessions whose entries could not be read.
-fn read(
-    (hgnc_leg, leg): (&Leg<'_>, &Leg<'_>),
+fn read<'a>(
+    legs: Legs<'_, 'a>,
     q: &ProteinGet,
     input: &ProteinInput,
     out: &mut Outcome,
-    protein: &mut ProteinReads,
+    protein: &mut ProteinReads<'a>,
     hgnc_error: &mut Option<RequestError>,
 ) -> (ProteinCardItem, Vec<UniProtIsoform>) {
     let mut item = empty_item(input.clone());
     let mut unread = Vec::new();
-    match ids(hgnc_leg, leg, input, out, protein) {
+    match ids(legs, input, out, protein) {
         Ok(ids) => {
             protein.asked |= !ids.is_empty();
-            unread = hydrate(leg, ids, q, &mut item, out, protein);
+            unread = hydrate(legs.uniprot, ids, q, &mut item, out, protein);
         }
         Err((source, e)) => {
             if protein.synonym_failed {
@@ -189,10 +214,10 @@ fn read(
                     status::reason(e),
                 );
             }
-            if source == Source::UniProt {
-                protein.error = Some(e);
-            } else {
-                *hgnc_error = Some(e);
+            match source {
+                Source::UniProt => protein.error = Some(e),
+                Source::Ncit => protein.ncit_error = Some(e),
+                _ => *hgnc_error = Some(e),
             }
             out.local = out.local.or(status::local(e));
         }
@@ -226,22 +251,44 @@ fn empty_item(input: ProteinInput) -> ProteinCardItem {
         more: Box::default(),
     }
 }
+/// What the inputs are read with.
+#[derive(Clone, Copy)]
+struct Legs<'l, 'a> {
+    cx: &'l Ctx<'a>,
+    deadline: biomcp_fetch::Deadline<'a>,
+    hgnc: &'l Leg<'a>,
+    uniprot: &'l Leg<'a>,
+}
+
 #[derive(Default)]
-struct ProteinReads {
+struct ProteinReads<'a> {
     asked: bool,
+    /// The NCI Thesaurus, once a name that neither HGNC nor UniProt lists needed it.
+    ncit: Option<Leg<'a>>,
+    ncit_error: Option<RequestError>,
+    /// What the NCI Thesaurus did not settle, for its own row.
+    ncit_gaps: Vec<String>,
     synonym_failed: bool,
     /// The last gene name read names several HGNC genes, or may name one that is not listed.
     several: bool,
     /// What left the last gene name unsettled.
     gap: Option<crate::gene::Gap>,
-    /// Names a switched-off UniProt was never asked about, for HGNC's row.
+    /// Names a switched-off source was never asked about, for HGNC's row.
     unchecked: Vec<String>,
     error: Option<RequestError>,
     notices: Vec<SourceNotice>,
     scope: Option<ErrorMessage>,
 }
 
-impl ProteinReads {
+impl ProteinReads<'_> {
+    fn ncit_row(&mut self) -> Option<biomcp_types::SourceOutcome> {
+        let report = self.ncit.take()?.finish();
+        let mut row = status::source(Source::Ncit, report, self.ncit_error);
+        for gap in std::mem::take(&mut self.ncit_gaps) {
+            row.guide(gap);
+        }
+        Some(row)
+    }
     fn notice(&mut self, message: String) {
         let notice = SourceNotice::RequestGuidance {
             data_date: None,
@@ -254,13 +301,13 @@ impl ProteinReads {
     }
 }
 
-fn ids(
-    hgnc_leg: &Leg<'_>,
-    leg: &Leg<'_>,
+fn ids<'a>(
+    legs: Legs<'_, 'a>,
     input: &ProteinInput,
     out: &mut Outcome,
-    protein: &mut ProteinReads,
+    protein: &mut ProteinReads<'a>,
 ) -> Result<Vec<UniProtIsoform>, (Source, RequestError)> {
+    let leg = legs.uniprot;
     let symbol = match input {
         ProteinInput::Gene(symbol) => symbol,
         ProteinInput::Accession(id) => return Ok(vec![id.clone()]),
@@ -280,7 +327,7 @@ fn ids(
             return Ok(ids);
         }
     };
-    let genes = genes((hgnc_leg, leg), symbol, out, protein)?;
+    let genes = genes(legs, symbol, out, protein)?;
     if genes.is_empty()
         && let Some(id) = UniProtIsoform::new(symbol.as_str().to_ascii_uppercase())
     {
@@ -311,33 +358,56 @@ fn ids(
 /// The approved genes a typed symbol names, as `get gene` resolves it, with a notice when the
 /// text was an alias, a previous symbol, another letter case, or a UniProt gene-name synonym
 /// HGNC does not list (1421).
-fn genes(
-    (hgnc_leg, leg): (&Leg<'_>, &Leg<'_>),
+fn genes<'a>(
+    legs: Legs<'_, 'a>,
     symbol: &biodata::GeneSymbol,
     out: &mut Outcome,
-    protein: &mut ProteinReads,
+    protein: &mut ProteinReads<'a>,
 ) -> Result<Vec<biodata::Gene>, (Source, RequestError)> {
     let text = symbol.as_str();
     let (named, missing) =
-        crate::gene::lookup_name(hgnc_leg, text).map_err(|e| (Source::Hgnc, e))?;
+        crate::gene::lookup_name(legs.hgnc, text).map_err(|e| (Source::Hgnc, e))?;
     status::append(&mut out.problems, named.problems);
     let mut genes = named.value;
-    if missing && UniProtIsoform::new(text.to_ascii_uppercase()).is_none() {
+    let doubt = crate::gene::doubted(legs.hgnc, text, &genes);
+    let doubted = doubt.is_some();
+    if doubted || missing && UniProtIsoform::new(text.to_ascii_uppercase()).is_none() {
         protein.asked = true;
-        let found = crate::gene::fallback(hgnc_leg, leg, text, crate::gene::NameUse::Gene);
+        let usage = crate::gene::NameUse::Gene;
+        let mut found = crate::gene::other_sources(legs.hgnc, legs.uniprot, (text, doubt), usage);
+        if found.unknown {
+            // One leg for all inputs, so that many unknown names wait no longer than one.
+            let ncit = protein
+                .ncit
+                .get_or_insert_with(|| crate::gene::ncit_leg(legs.cx, legs.deadline));
+            crate::gene::ask_ncit(legs.hgnc, ncit, &mut [(text, &mut found)]);
+        }
         protein.gap = found.gap();
         status::append(&mut out.problems, found.problems);
-        for note in found.note.into_iter().chain(found.unsettled) {
+        let others = found.others.iter().map(|(gene, _)| gene.symbol.clone());
+        out.other_genes.extend(others);
+        if let Some(note) = found.note.or_else(|| {
+            let named = doubted.then_some(&found.genes)?;
+            crate::gene::named_note(text, named)
+        }) {
             protein.notice(note);
         }
-        protein.unchecked.extend(found.unchecked);
-        if let Some((source, error)) = found.error {
-            if found.genes.is_empty() {
-                protein.synonym_failed = true;
-                return Err((source, error));
+        for (source, why) in found.unsettled {
+            if source == Source::Ncit {
+                protein.ncit_gaps.push(why);
+            } else {
+                protein.notice(why);
             }
-            protein.error = Some(error);
         }
+        protein.unchecked.extend(found.unchecked);
+        let failed = found.errors.first().copied();
+        if found.genes.is_empty()
+            && let Some(failed) = failed
+        {
+            protein.synonym_failed = true;
+            return Err(failed);
+        }
+        protein.error = failed.map(|(_, error)| error).or(protein.error);
         protein.several = found.open;
         genes = found.genes;
     } else if let Some(note) = crate::gene::named_note(text, &genes) {
@@ -353,7 +423,7 @@ fn hydrate(
     q: &ProteinGet,
     item: &mut ProteinCardItem,
     out: &mut Outcome,
-    protein: &mut ProteinReads,
+    protein: &mut ProteinReads<'_>,
 ) -> Vec<UniProtIsoform> {
     let ambiguous = ids.len() > 1 || protein.several;
     let mut missed = Vec::new();

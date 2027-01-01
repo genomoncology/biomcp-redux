@@ -14,6 +14,13 @@ impl TrialSearch {
         first
     }
 
+    /// Start the same search for another gene.
+    pub fn with_gene(&self, gene: crate::GeneInput) -> Self {
+        let mut first = self.first_page();
+        first.0.gene = Some(gene);
+        first
+    }
+
     /// Start the same search with the source's replacement condition ID.
     pub fn with_replacement_condition(&self, id: biodata::Curie) -> Result<Self, QueryInvalid> {
         let mut first = self.first_page();

@@ -1,0 +1,123 @@
+feature: gene-identity
+story: >-
+  HGNC gives some names with a hyphen to one gene while the same letters are another gene's symbol:
+  TSC-1 is CCL26, and TSC1 is a gene of its own. Spelling can't decide, because P-gp does mean ABCB1
+  and not PGP. UniProt and the NCI Thesaurus decide by what they say of exactly this spelling, and
+  a change decides where only one of the genes has it. The letters of COX-2 and PAC-1 are only other
+  names of another gene, so HGNC's gene stays unless both sources give the name to the other one, as
+  they do for COX-2. HGNC has the letters of PD-L1 for no other gene, so no other source is asked.
+live_check: public
+verified: Recorded live on 2026-12-31 and 2027-01-01 with `biomcp --record`. HGNC's rows are trimmed to the genes that these names or their letters have. In 1.0.4 the two variants were absent, looked up in CCL26 and RNF2, and trials for COX-2 and PARP-1 were complete with 0.
+replay: same-question/gene-hyphen
+steps:
+  - run: [get, variant, TSC-1 R692*, clinvar]
+    expect:
+      /status: complete
+      /result/resolution: resolved
+      /result/candidates/0/identity/ids: {includes: 'clinvar:48885'}
+      /sources/*/source: [myvariant, car, clinvar, hgnc, uniprot, ncit]
+      /sources/3/notices/0/message: HGNC lists TSC-1 as a name of CCL26, and TSC1 is another gene; UniProt gives it to CCL26; the NCI Thesaurus gives it to CCL26. Only TSC1 has the change, so this answer is for TSC1.
+  - run: [get, variant, BAP-1 R60*, clinvar]
+    expect:
+      /status: complete
+      /result/resolution: resolved
+      /result/candidates/0/identity/ids: {includes: 'clinvar:580226'}
+  - run: [get, variant, TSC-1 R9999*]
+    exit: 1
+    expect:
+      /status: absent
+      /result/resolution: absent
+      /sources/0/notices/1/message: The change was looked up in TSC1 too and is in none of these genes.
+      /next/0/args: [get, variant, TSC1 R9999*]
+  # ClinVar's text has V600E in two BAP1 records, and neither has it as its change.
+  - run: [get, variant, BAP-1 V600E]
+    exit: 1
+    expect:
+      /status: absent
+      /result/resolution: absent
+      /page/total: 0
+  # MRP-1 is CD9 in every source, and ABCC1 has the same letters in MRP1.
+  - run: [get, variant, MRP-1 G671V]
+    expect:
+      /status: complete
+      /result/resolution: resolved
+      /result/candidates/0/identity/ids: {includes: rs45511401}
+      /sources/0/notices/0/message: MRP-1 is an HGNC alias of CD9. Only ABCC1, which HGNC gives a name with the same letters, has the change, so this answer is for ABCC1.
+  - run: [search, cell-line, --gene, TSC-1]
+    expect:
+      /status: partial
+      /page/total: 0
+      /incomplete/0/at: /query/gene
+      /next/*/args: [[search, cell-line, --gene, TSC1]]
+  - run: [get, gene, COX-2, PARP-1, P-gp, TSC-1, PD-1]
+    expect:
+      /status: complete
+      /result/items/*/answer/gene/symbol: [PTGS2, PARP1, ABCB1, CCL26, PDCD1]
+      /sources/0/notices/0/message: HGNC lists COX-2 as a name of PTGER2; UniProt gives it to PTGS2; the NCI Thesaurus gives it to PTGER2, PTGS2. This answer is for PTGS2, and next opens PTGER2.
+      /next/0/args: [get, gene, 'HGNC:9594']
+  - run: [get, gene, TTF-1, SF-1, BAP-1, HK-1]
+    expect:
+      /status: partial
+      /result/items/*/status: [partial, complete, partial, partial]
+      /result/items/0/answer/candidates/*/symbol: [NKX2-1, TTF1]
+      /result/items/1/answer/gene/symbol: NR5A1
+      /result/items/2/answer/candidates/*/symbol: [RNF2, BAP1, MAGI1]
+      /result/items/3/answer/candidates/*/symbol: [TAC4, HK1]
+  # Only UniProt gives PAC-1 to PSMG1. HER-2 and IL-8 are not in doubt, so nobody is asked.
+  - run: [get, gene, CA-125, PAC-1, HER-2, IL-8]
+    expect:
+      /status: complete
+      /result/items/*/answer/gene/symbol: [MUC16, DUSP2, ERBB2, CXCL8]
+      /sources/0/notices/0/message: HGNC lists PAC-1 as a name of DUSP2; UniProt gives it to PSMG1; the NCI Thesaurus does not list it. This answer is for DUSP2, and next opens PSMG1.
+      /next/0/args: [get, gene, 'HGNC:3043']
+  - run: [get, gene, PD-L1, IL-6, CTLA-4, HER-2, TNF-alpha, PD-L2, --disable-sources, 'uniprot,ncit']
+    expect:
+      /status: complete
+      /result/items/*/answer/gene/symbol: [CD274, IL6, CTLA4, ERBB2, TNF, PDCD1LG2]
+      /sources/*/source: [hgnc, mygene, oncokb]
+  - run: [search, trial, --gene, COX-2, --status, recruiting, --phase, '3', --limit, '2']
+    expect:
+      /status: complete
+      /page/total: 1
+      /next/0/args: [search, trial, --gene, PTGER2, --limit, '2', --phase, '3', --status, RECRUITING]
+  # No trial for CCL26, so the search has not answered for the name.
+  - run: [search, trial, --gene, TSC-1, --phase, early-1, --count-only]
+    expect:
+      /status: partial
+      /page/total: 0
+      /incomplete/0/at: /query/gene
+      /next/0/args: [search, trial, --count-only, --gene, TSC1, --phase, early-1]
+  # As many as for BRAF V600E; 1.0.4 searched the typed text alone and found none.
+  - run: [search, trial, --gene, BRAF, --variant, B-RAF-V600E, --phase, '4', --limit, '10']
+    expect: {/status: complete, /page/total: 6}
+  - run: [get, protein, PARP-1]
+    expect:
+      /status: complete
+      /result/items/0/header/protein/accession: P09874
+  - run: [search, article, --gene, COX-2, --limit, '1']
+    expect:
+      /status: complete
+      /sources/*/source: [hgnc, uniprot, ncit, pubmed]
+      /next/1/args: [search, article, --gene, PTGER2, --limit, '1']
+  - run: [search, variant, --gene, PARP-1, --source, clinvar, --limit, '1']
+    expect:
+      /status: complete
+      /result/source_query: 'PARP1[GENE]'
+  # With one source missing, a symbol's letters leave the name open and HGNC's gene stays for COX-2.
+  - run: [get, gene, TSC-1, COX-2, --disable-sources, ncit]
+    expect:
+      /status: partial
+      /result/items/*/status: [partial, partial]
+      /result/items/0/answer/candidates/*/symbol: [CCL26, TSC1]
+      /result/items/1/answer/gene/symbol: PTGER2
+      /sources/0/notices/2/message: HGNC lists COX-2 as a name of PTGER2; UniProt gives it to PTGS2. This answer is for PTGER2, and next opens PTGS2.
+  - run: [get, variant, TSC-1 R692*, clinvar, --disable-sources, ncit]
+    expect:
+      /status: partial
+      /result/resolution: resolved
+      /sources/3/notices/0/message: HGNC lists TSC-1 as a name of CCL26, and TSC1 is another gene; UniProt gives it to CCL26. TSC1 has the change, so this answer is for TSC1, but the NCI Thesaurus was not read for the name.
+  - run: [get, gene, P-gp, --disable-sources, uniprot]
+    expect:
+      /status: partial
+      /result/items/0/answer/candidates/*/symbol: [ABCB1, PGP]
+      /sources/0/notices/0/message: HGNC lists P-gp as a name of ABCB1, and PGP is another gene; the NCI Thesaurus gives it to ABCB1. None is chosen, so ask again with one of ABCB1, PGP.
