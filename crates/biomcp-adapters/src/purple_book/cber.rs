@@ -1,9 +1,8 @@
 //! The monthly CSV omits the regulating center. The advanced search table publishes it.
-use super::stored::without_ending;
+use super::stored::{brands, without_ending};
 use biodata::PartialDate;
 use biomcp_decode::BadReply;
 use biomcp_types::DrugNameMatch;
-use std::borrow::Cow;
 
 const TABLE: &str = include_str!("cber.tsv");
 
@@ -44,6 +43,7 @@ fn rows() -> impl Iterator<Item = Row> + Clone {
 pub struct CberProduct {
     /// Position of the product's row in the shipped list.
     index: usize,
+    asked: Option<&'static str>,
 }
 
 impl CberProduct {
@@ -58,9 +58,18 @@ impl CberProduct {
     pub fn number(self) -> &'static str {
         self.row().number
     }
-    /// Proprietary name when it identifies this center.
+    /// Proprietary name when it identifies this center, or the cell where FDA prints several.
     pub fn brand(self) -> &'static str {
         self.row().brand
+    }
+    /// The one brand asked for, as FDA prints it; none for a proper name or a whole cell of several.
+    pub fn asked_brand(self) -> Option<&'static str> {
+        self.asked
+    }
+    /// Whether FDA prints several brands for this licence, so that a label of the licence can be
+    /// another brand's.
+    pub fn several_brands(self) -> bool {
+        brands(self.brand()).nth(1).is_some()
     }
     /// Proper name when it identifies this center.
     pub fn proper(self) -> &'static str {
@@ -89,20 +98,23 @@ impl CberProduct {
 /// then its proper name without the four-letter ending.
 pub fn cber_product(name: &str) -> Option<CberProduct> {
     let indexed = rows().enumerate();
-    let fields: [fn(&Row) -> Cow<'static, str>; 3] = [
-        |row| Cow::Borrowed(row.brand),
-        |row| Cow::Borrowed(row.proper),
-        |row| without_ending(row.proper).unwrap_or_default(),
+    let same = |own: &str| DrugNameMatch::same_identity(own, name);
+    let fields: [&dyn Fn(&Row) -> bool; 3] = [
+        &|row| brands(row.brand).any(same),
+        &|row| !row.proper.is_empty() && same(row.proper),
+        &|row| without_ending(row.proper).is_some_and(|own| same(&own)),
     ];
     for field in fields {
-        let mut matches = indexed.clone().filter(|(_, row)| {
-            let value = field(row);
-            !value.is_empty() && DrugNameMatch::same_identity(&value, name)
-        });
+        let mut matches = indexed.clone().filter(|(_, row)| field(row));
         if let Some((index, first)) = matches.next() {
             return matches
                 .all(|(_, row)| row.number == first.number)
-                .then_some(CberProduct { index });
+                .then(|| CberProduct {
+                    index,
+                    asked: brands(first.brand)
+                        .find(|own| same(own))
+                        .filter(|own| *own != first.brand || brands(first.brand).nth(1).is_none()),
+                });
         }
     }
     None

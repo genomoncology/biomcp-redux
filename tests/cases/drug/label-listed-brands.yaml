@@ -1,0 +1,23 @@
+feature: drug-label
+story: The label of a brand that FDA prints beside others is found by their licence. DailyMed's titles tell whose label a set is, and sets that name another product are offered, never opened as the brand's own and never called none.
+verified: DailyMed's list of sets for BLA103914, BLA103777 and BLA103935, read on December 31, 2026. All six Fluzone titles begin with FLUZONE, the one set of BLA103777 is titled RHOGAM and MICRHOGAM, and the one of BLA103935 is titled ACTHIB.
+live_check: public
+replay: drug/label-listed-brands
+steps:
+  - run: [get, drug, Fluzone, label, --label-section, indications_and_usage]
+    expect:
+      /status: complete
+      /page/total: 6
+      /result/items/0/id: "5fe0ce14-bc11-4b43-b002-7efdca0d3003"
+      /sources/1/source: dailymed
+      /sources/1/count: 6
+  - run: [get, drug, MICRhoGAM, label, --label-section, indications_and_usage]
+    expect:
+      /result/identity/id: "d87e4d0b-2442-4135-b3f9-5c4f74845b87"
+  - run: [get, drug, Omnihib, label, --label-section, indications_and_usage]
+    expect:
+      /status: partial
+      /page/total: 1
+      /result/items/0/id: "8143d01c-4911-40db-95b2-47f3ebea2a7d"
+      /sources/0/notices/0/message: "openFDA does not carry this label. DailyMed's label sets under licence BLA103935: 1. No title names Omnihib, so a set can be another product's label. Each is offered by its title; choose one by set ID."
+      /sources/2/source: purple-book
