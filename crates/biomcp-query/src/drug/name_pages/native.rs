@@ -170,8 +170,10 @@ pub(in crate::drug::resolve) fn label(
             }
             if out.candidates.is_empty()
                 && out.refusals == biomcp_adapters::Refusal::None
-                && let Some(product) =
-                    product.filter(|p| !p.brand().is_empty() && !p.proper().is_empty())
+                // A brand of several is left to DailyMed, which lists each of its labels (1750).
+                && let Some(product) = product.filter(|p| {
+                    !p.several_brands() && !p.brand().is_empty() && !p.proper().is_empty()
+                })
             {
                 let page = biomcp_adapters::openfda_label::search_product(
                     leg,

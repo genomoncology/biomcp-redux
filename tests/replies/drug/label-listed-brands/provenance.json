@@ -1,0 +1,23 @@
+{
+  "recorded_on_utc": "2027-01-01",
+  "source": "scripts/fill_replays.py with a keyless BioMCP 1.1.0 and public openFDA and DailyMed endpoints. The recorder files are kept unchanged.",
+  "commands": [
+    "get drug Fluzone label --label-section indications_and_usage",
+    "get drug MICRhoGAM label --label-section indications_and_usage",
+    "get drug Omnihib label --label-section indications_and_usage",
+    "get drug Omnihib label-history"
+  ],
+  "recording_sha256": {
+    "dailymed/a5f450c84664e1e5c28894e349a7b97c58aa4b0e10e029f4ee3bc87d23f29212.json": "7067e99c8dfb5d62ae77312105845058cf74560e2d2d3ebb2e0606fe603fe929",
+    "drugsfda/1fb0f69e86aab58605706f411b00ecd8f7d89690c5e1cecf4bb67c8e5ac4ba50.json": "64901e8157a8916c32ef7a70c008fe1fb977d781fc372d2e9d2d02b332d8376b",
+    "drugsfda/b8743978dbdbbd0f1c5bbe3136f65353dd0f26743a952b13e6289981770722f0.json": "319d8f2879f5c1ce332d10016765053147261d7b6c19945399d99748bb4fcf78",
+    "openfda-label/0c1191538abbcf69b6c2a1bea639851e4716316acdac75c068acfd532fe1a2e7.json": "e08711ae852515d733fbf03a57a0215c57c3e5f43da82d78934e9625ed9ddfcd",
+    "openfda-label/4d6c86afd0b0b2d03f60c6c77dc1121940c5ebc0ee3d3f4b89d5e66f3741cf6b.json": "1813e319828460d8ed58f2cd8a5d18eb50dffbf1088627f5bbc2916f37717e4d",
+    "openfda-label/90db37f41b84634fb5086b69e73ef3419b0fe0bd171fe9b074fb47373ebbfa74.json": "935e515a619219bd1394b935cd0aad7780d4648a72d6f71bf5764fc105fb0116",
+    "openfda-label/a5f450c84664e1e5c28894e349a7b97c58aa4b0e10e029f4ee3bc87d23f29212.json": "48ef9347e84a5dc3a75e1116eae5e4840e88ccc79247c00c3d81733f842eb04b",
+    "openfda-label/a6a8c8297d039c435c9afee24a4cd979ec86576a8e3f89290aa5db346b236f2c.json": "afcc2b1e96287f68bbbe0458d34d7fcca610b2b01ae5618a15cc0dc4899eab26",
+    "openfda-label/a7d3012aac1f6f0768a41152cacee4396bb53a12aeae16338995fb5f465e6559.json": "08ef784bab0a4728059bc0c3901e118b4f257e473bcc35310cb4fb40420f51a5",
+    "openfda-label/bd02585fbd914cf174034e0f3a2a5b493389ea4bacb900b901d048ddb1556ef6.json": "97351c4106f1a4c3816c93cf9c9968e78ccfe8f4d11df4e8f534a90480ee0e46",
+    "openfda-label/f57b7628d626c67ff9bb2f9852bf2207eae3d32972b3d3ce19012ce3f9bbff93.json": "917256d455fa87ffdfddde79e47170b17a74e487b2c30638c2d9d413fea2d954"
+  }
+}

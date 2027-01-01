@@ -9,7 +9,7 @@ mod spl_text;
 mod zip;
 use biodata::{DrugId, PartialDate, Text};
 use biomcp_fetch::{Arg, BadReply, Freshness, Input, Leg, Read, Reply, RequestError, SourceSpec};
-pub use brand::{title_lists_brand, title_starts_with_words};
+pub use brand::{title_lists_brand, title_names, title_starts_with_words};
 pub use history::{HistoryVersion, history, history_label};
 pub use packaging::{packaged_by, product_names, product_names_label};
 use serde::Deserialize;

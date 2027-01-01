@@ -224,7 +224,7 @@ fn read(
         header.application_numbers = label.application_numbers.clone();
         let notice = super::recovery::apply_products(
             header,
-            label.name.as_ref(),
+            label.name.as_ref().map(Text::as_str),
             Some(products),
             None,
             &mut part.problems,

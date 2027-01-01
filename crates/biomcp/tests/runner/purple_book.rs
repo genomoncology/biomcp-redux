@@ -51,15 +51,16 @@ fn without_ending(name: &str) -> Option<String> {
     Some(parts.join(","))
 }
 
-/// Each proprietary name, proper name with and without its ending, and BLA in the shipped file.
-fn shipped_names() -> Result<Names, Box<dyn std::error::Error>> {
+/// Each proprietary name, proper name with and without its ending, and BLA in the shipped file, and
+/// the lowercase names FDA prints beside others in one proprietary-name cell.
+fn shipped_names() -> Result<(Names, BTreeSet<String>), Box<dyn std::error::Error>> {
     let seed = launch::proof_input("crates/biomcp-adapters/src/purple_book/seed.csv");
     let mut reader = csv::ReaderBuilder::new()
         .has_headers(false)
         .flexible(true)
         .trim(csv::Trim::All)
         .from_path(seed)?;
-    let (mut headings, mut names) = (0, Names::new());
+    let (mut headings, mut names, mut beside) = (0, Names::new(), BTreeSet::new());
     for record in reader.records() {
         let record = record?;
         if record.get(0) == Some("N/R/U") {
@@ -68,7 +69,14 @@ fn shipped_names() -> Result<Names, Box<dyn std::error::Error>> {
             let field = |index| record.get(index).unwrap_or_default();
             let bla = format!("BLA{}", field(1));
             let base = without_ending(field(3)).unwrap_or_default();
-            for name in [bla.as_str(), field(2), field(3), &base] {
+            let listed = field(2).split(',').map(str::trim);
+            if field(2).contains(',') {
+                beside.extend(listed.clone().map(str::to_ascii_lowercase));
+            }
+            for name in [bla.as_str(), field(2), field(3), &base]
+                .into_iter()
+                .chain(listed)
+            {
                 if !name.is_empty() {
                     let entry = names.entry(name.to_ascii_lowercase()).or_default();
                     name.clone_into(&mut entry.0);
@@ -83,18 +91,23 @@ fn shipped_names() -> Result<Names, Box<dyn std::error::Error>> {
         .ok_or("missing Herceptin Hylecta")?
         .1
         .insert("BLA761170".into());
-    Ok(names)
+    Ok((names, beside))
 }
 
 fn every_name() -> Result<(), Box<dyn std::error::Error>> {
-    let names: Vec<_> = shipped_names()?.into_values().collect();
+    let (names, beside) = shipped_names()?;
+    let names: Vec<_> = names.into_values().collect();
+    if beside.is_empty() {
+        return Err("the shipped release prints no names beside each other".into());
+    }
     if names.len() < 1000 {
         return Err(format!("the shipped release lists only {} names", names.len()).into());
     }
-    let bases: BTreeSet<_> = names
+    let exact: BTreeSet<_> = names
         .iter()
         .filter_map(|(name, _)| without_ending(name))
         .map(|name| name.to_ascii_lowercase())
+        .chain(beside)
         .collect();
     let mut failed = Vec::new();
     let env = Environment::new()?;
@@ -142,8 +155,9 @@ fn every_name() -> Result<(), Box<dyn std::error::Error>> {
             if let Some(missing) = owners.iter().find(|bla| !found.contains(bla.as_str())) {
                 failed.push(format!("{name} did not find {missing}"));
             }
-            // A proper name without its ending finds exactly the expected licenses.
-            if bases.contains(&name.to_ascii_lowercase())
+            // A proper name without its ending, and a name printed beside others, find exactly
+            // the expected licenses.
+            if exact.contains(&name.to_ascii_lowercase())
                 && let Some(other) = found.iter().find(|bla| !owners.contains(**bla))
             {
                 failed.push(format!("{name} also found {other}"));

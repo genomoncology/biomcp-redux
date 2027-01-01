@@ -1,5 +1,8 @@
 //! FDA's licence number joins the Purple Book to FDA's other lists of biologics (1736).
-use super::{snapshot, stored::Stored};
+use super::{
+    snapshot,
+    stored::{Stored, brands, without_ending},
+};
 use biodata::PurpleBookLicensedProduct;
 use biomcp_fetch::{Leg, RequestError};
 use biomcp_types::{CopyReceipt, DrugNameMatch, SourceOutcome, SourceStatus};
@@ -53,6 +56,7 @@ pub fn licences_named(
 #[derive(Clone, Debug)]
 pub struct CberProduct {
     licence: PurpleBookLicensedProduct,
+    asked: Option<Box<str>>,
     copy: CopyReceipt,
 }
 
@@ -61,9 +65,18 @@ impl CberProduct {
     pub fn number(&self) -> &str {
         &self.licence.number
     }
-    /// Proprietary name, empty when FDA lists none.
+    /// Proprietary name, empty when FDA lists none, or the cell where FDA prints several.
     pub fn brand(&self) -> &str {
         &self.licence.brand
+    }
+    /// The one brand asked for, as FDA prints it; none for a proper name or a whole cell of several.
+    pub fn asked_brand(&self) -> Option<&str> {
+        self.asked.as_deref()
+    }
+    /// Whether FDA prints several brands for this licence, so that a label of the licence can be
+    /// another brand's.
+    pub fn several_brands(&self) -> bool {
+        brands(self.brand()).nth(1).is_some()
     }
     /// Proper name.
     pub fn proper(&self) -> &str {
@@ -87,24 +100,28 @@ impl CberProduct {
 /// then its proper name without the four-letter ending. A name of several licences gives none.
 pub fn cber_product(leg: &Leg<'_>, name: &str) -> Result<Option<CberProduct>, RequestError> {
     let (rows, copy) = snapshot::centers(leg)?;
-    let fields: [fn(&Stored) -> Cow<'_, str>; 3] = [
-        |row| Cow::Borrowed(row.brand()),
-        |row| Cow::Borrowed(row.row.proper_name.as_ref()),
-        |row| super::stored::without_ending(&row.row.proper_name).unwrap_or_default(),
+    let same = |own: &str| DrugNameMatch::same_identity(own, name);
+    let fields: [&dyn Fn(&Stored) -> bool; 3] = [
+        &|row| brands(row.brand()).any(same),
+        &|row| same(&row.row.proper_name),
+        &|row| without_ending(&row.row.proper_name).is_some_and(|own| same(&own)),
     ];
     for field in fields {
-        let mut matches = rows.iter().filter(|row| {
-            let value = field(row);
-            !value.is_empty() && DrugNameMatch::same_identity(&value, name)
-        });
+        let mut matches = rows.iter().filter(|row| field(row));
         if let Some(first) = matches.next() {
             let one = matches.all(|row| row.row.bla == first.row.bla);
-            return Ok(
-                (one && first.center.as_deref() == Some(CBER)).then(|| CberProduct {
+            return Ok((one && first.center.as_deref() == Some(CBER)).then(|| {
+                let cell = first.brand();
+                let asked = brands(cell)
+                    .find(|own| same(own))
+                    .filter(|own| *own != cell || brands(cell).nth(1).is_none())
+                    .map(Into::into);
+                CberProduct {
                     licence: licensed(first),
+                    asked,
                     copy,
-                }),
-            );
+                }
+            }));
         }
     }
     Ok(None)

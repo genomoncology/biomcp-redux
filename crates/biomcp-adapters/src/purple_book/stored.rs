@@ -29,6 +29,18 @@ pub(super) fn without_ending(name: &str) -> Option<Cow<'_, str>> {
     })
 }
 
+/// The proprietary names of one cell: the cell as FDA prints it, then each name it lists where it
+/// holds a comma, as `Micrhogam, Rhogam`. A name that holds a comma itself is found as the cell.
+pub(super) fn brands(cell: &str) -> impl Iterator<Item = &str> {
+    let listed = cell
+        .split(',')
+        .map(str::trim)
+        .filter(|_| cell.contains(','));
+    std::iter::once(cell)
+        .chain(listed)
+        .filter(|name| !name.is_empty())
+}
+
 /// The ingredients a proper name lists beside each other, or nothing for one ingredient. Commas
 /// list ingredients only before a last `, and`: FDA also sets one before a property.
 fn ingredients(name: &str) -> Vec<&str> {
@@ -78,8 +90,8 @@ pub(super) struct Stored {
 impl Stored {
     fn product_keys(&self) -> impl Iterator<Item = Cow<'_, str>> {
         let row = &self.row;
-        [row.name.as_ref(), row.proper_name.as_ref()]
-            .into_iter()
+        brands(&row.name)
+            .chain([row.proper_name.as_ref()])
             .filter(|key| !key.is_empty())
             .map(Cow::Borrowed)
             .chain(std::iter::once_with(move || {
@@ -95,10 +107,10 @@ impl Stored {
             .unwrap_or_default()
     }
 
-    /// The proprietary name and the proper name, with and without its ending.
+    /// The proprietary names and the proper name, with and without its ending.
     pub(super) fn names(&self) -> impl Iterator<Item = Cow<'_, str>> {
-        [self.brand(), self.row.proper_name.as_ref()]
-            .into_iter()
+        brands(self.brand())
+            .chain([self.row.proper_name.as_ref()])
             .filter(|name| !name.is_empty())
             .map(Cow::Borrowed)
             .chain(without_ending(&self.row.proper_name))

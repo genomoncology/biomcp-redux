@@ -150,9 +150,11 @@ steps:
       /result/items/0/id: "5fe0ce14-bc11-4b43-b002-7efdca0d3003"
       /result/items/0/name: "FLUZONE TRIVALENT NORTHERN HEMISPHERE"
       /result/items/3/name: "FLUZONE HD TIV SH 2026"
-      /sources/4/source: dailymed
-      /sources/4/count: 6
-      /sources/0/notices/2/message: "Drugs@FDA does not hold this product. DailyMed lists 6 matching label sets; choose one by set ID."
+      /sources/1/source: dailymed
+      /sources/1/count: 6
+      /sources/0/notices/0/message: "Drugs@FDA does not hold this product. DailyMed lists 6 matching label sets; choose one by set ID."
+      /sources/2/source: purple-book
+      /sources/2/notices/0/message: "Drugs@FDA excludes CBER-regulated products. Purple Book record: https://purplebooksearch.fda.gov/index.cfm?blaNo=103914&event=productdetails"
       /next/0/kind: disambiguate
       /next/0/args: [get, drug, "5fe0ce14-bc11-4b43-b002-7efdca0d3003", label-history, --source, drugsfda]
     max_bytes: 4500
