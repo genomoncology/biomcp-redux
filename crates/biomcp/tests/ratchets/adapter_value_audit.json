@@ -1105,6 +1105,14 @@
       "reason": "Neither rule, not a publisher value: This existing success or checked-selector branch retains its established failure or absence path in the owning function; it does not admit a source record by ignoring an identity error."
     },
     {
+      "path": "crates/biomcp-query/src/drug/openfda_label/recovery.rs",
+      "site": "proper_name: cx , deadline ) . of_name ( asked , & products ) . ok ( )",
+      "maximum": 1,
+      "class": "legitimate_absence",
+      "owner": "drug",
+      "reason": "Neither rule, not a publisher value: openFDA already led to a label, and DailyMed could not be read to tell which labels the proper name means; that label stands, and its own notice says that DailyMed was not checked"
+    },
+    {
       "path": "crates/biomcp-query/src/drug/native/sections.rs",
       "site": "page: . input ( ) . to_string ( ) . parse ( ) . ok ( )",
       "maximum": 1,

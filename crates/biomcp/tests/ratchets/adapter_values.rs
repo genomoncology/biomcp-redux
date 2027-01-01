@@ -136,6 +136,12 @@ const REVIEWED_ABSENCES: &[(&str, &str)] = &[
         "crates/biomcp-adapters/src/sheet/mod.rs",
         "stated: : SupplementSheet : : new ( name , last ) ) , Err ( _ ) = > None ,",
     ),
+    // 1745: openFDA already led to a label, and DailyMed can't be read to tell which labels the
+    // proper name means. That label stands; its own notice says that DailyMed wasn't checked.
+    (
+        "crates/biomcp-query/src/drug/openfda_label/recovery.rs",
+        "proper_name: cx , deadline ) . of_name ( asked , & products ) . ok ( )",
+    ),
     // 1450: a salt form whose molecule part is not valid text adds no molecule name; every name
     // the source stated is still searched.
     (
