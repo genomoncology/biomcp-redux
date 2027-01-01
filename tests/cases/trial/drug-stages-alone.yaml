@@ -1,5 +1,5 @@
 feature: trial-search
-story: A drug that an experimental arm gets alone is tested, also when the comparator arm may switch to it later. A radioactive drug filed as RADIATION counts under its own names. Each row says how many trials it set aside, and why.
+story: An experimental arm alone cannot settle a trial when a comparator combines the drug with another treatment. A placebo comparator can list the drug too. A radioactive drug filed as RADIATION counts under its own names. Each row says how many trials it set aside, and why.
 live_check: Recorded from live ClinicalTrials.gov and NCI Thesaurus replies on 2026-12-31.
 replay: trial/drug-stages-alone
 steps:
@@ -7,14 +7,25 @@ steps:
     expect:
       /status: complete
       /result/drug_stages/items/0/highest_phase: Phase 3
-      /result/drug_stages/items/0/trials: 2
-      /result/drug_stages/items/0: {omits: [note, added_with, trials_as_background, trials_as_comparator, trials_unsettled]}
-      /result/drug_stages/items/1/highest_phase: Phase 3
-      /result/drug_stages/items/1/trial: NCT04647526
-      /result/drug_stages/items/2/highest_phase: Phase 2/3
-      /result/drug_stages/items/2/trial: NCT07379047
-      /result/drug_stages/items/3/highest_phase: Phase 3
-      /result/drug_stages/items/3/trial: NCT06630559
+      /result/drug_stages/items/0/trials: 1
+      /result/drug_stages/items/0/trial: NCT07052903
+      /result/drug_stages/items/0/trials_unsettled: 1
+      /result/drug_stages/items/0: {omits: [note, added_with, trials_as_background, trials_as_comparator, unsettled_higher_phase]}
+      /result/drug_stages/items/0/unsettled_same_phase/phase: Phase 3
+      /result/drug_stages/items/0/unsettled_same_phase/trial: NCT07223203
+      /result/drug_stages/items/0/unsettled_same_phase/url: https://clinicaltrials.gov/study/NCT07223203
+      /result/drug_stages/items/1/highest_phase: Phase 2
+      /result/drug_stages/items/1/unsettled_higher_phase/phase: Phase 3
+      /result/drug_stages/items/1/unsettled_higher_phase/trial: NCT04647526
+      /result/drug_stages/items/1/unsettled_higher_phase/url: https://clinicaltrials.gov/study/NCT04647526
+      /result/drug_stages/items/2/highest_phase: Phase 1
+      /result/drug_stages/items/2/unsettled_higher_phase/phase: Phase 2/3
+      /result/drug_stages/items/2/unsettled_higher_phase/trial: NCT07379047
+      /result/drug_stages/items/2/unsettled_higher_phase/url: https://clinicaltrials.gov/study/NCT07379047
+      /result/drug_stages/items/3/highest_phase: Phase 1
+      /result/drug_stages/items/3/unsettled_higher_phase/phase: Phase 3
+      /result/drug_stages/items/3/unsettled_higher_phase/trial: NCT06630559
+      /result/drug_stages/items/3/unsettled_higher_phase/url: https://clinicaltrials.gov/study/NCT06630559
       /result/drug_stages/items/4/highest_phase: Phase 3
       /result/drug_stages/items/4/trial: NCT00024167
       /result/drug_stages/items/5/trials: 5

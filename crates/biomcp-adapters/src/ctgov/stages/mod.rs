@@ -10,9 +10,9 @@ mod rank;
 mod split;
 mod wire;
 
-use crate::ncit::DrugName;
+use crate::ncit::{DrugName, joined_name};
 use biodata::Text;
-use biomcp_fetch::{Leg, RequestError};
+use biomcp_fetch::{Leg, LegReport, RequestError};
 use biomcp_types::{Reason, ResolvedSearch, TrialDrugStage, TrialSearch};
 use matcher::DrugMatcher;
 use rank::DrugAcc;
@@ -74,6 +74,8 @@ pub struct DrugStages {
     pub unread_groups: Vec<UnreadGroup>,
     /// First registry failure on an unread group or page, if any.
     pub unread: Option<RequestError>,
+    /// Reports for the NCI ancestry checks made while reading registry pages.
+    pub radiation_checks: Vec<(LegReport, Option<RequestError>)>,
 }
 
 /// Ask ClinicalTrials.gov in grouped searches and stream every page into per-drug accumulators.
@@ -106,7 +108,12 @@ pub fn drug_stages(
         .filter(|a| a.unread)
         .map(|a| a.name.clone())
         .collect();
+    let radiation_checks = accs
+        .iter_mut()
+        .filter_map(|a| a.radiation_check.take())
+        .collect();
     Ok(DrugStages {
+        radiation_checks,
         rows: accs.into_iter().map(DrugAcc::into_row).collect(),
         matched: state.matched,
         read: state.read,
@@ -119,17 +126,21 @@ pub fn drug_stages(
 fn prepared(input: &DrugInput) -> (DrugAcc, AskedNames) {
     let mut names = input.names.clone();
     let mut codes = Vec::new();
-    if let NciNames::Found(found) = &input.nci {
+    let mut radiation_name = None;
+    if let NciNames::Found(entries) = &input.nci {
         // One name that the registry can't search would fail the whole request. It reads a
         // caller's TDXd as another word than NCI's T-DXd, so both spellings stay.
-        for DrugName { name, code } in found.iter().filter(|found| super::name_fits(&found.name)) {
-            if !names.iter().any(|own| own.eq_ignore_ascii_case(name)) {
-                names.push(name.clone());
-                codes.extend(code.then(|| name.clone()));
+        for found in entries.iter().filter(|found| super::name_fits(&found.name)) {
+            if found.radiation_only {
+                radiation_name = Some(joined_name(&found.name));
+            } else if !names.iter().any(|own| own.eq_ignore_ascii_case(&found.name)) {
+                names.push(found.name.clone());
+                codes.extend(found.code.then(|| found.name.clone()));
             }
         }
     }
-    let matcher = DrugMatcher::new(&names.iter().map(AsRef::as_ref).collect::<Vec<_>>());
+    let mut matcher = DrugMatcher::new(&names.iter().map(AsRef::as_ref).collect::<Vec<_>>());
+    matcher.radiation_name = radiation_name;
     let terms = AskedNames {
         by_caller: input.names.len(),
         codes,
@@ -247,9 +258,9 @@ fn stream_into(
         .collect();
 
         for &idx in group {
-            if let Some(acc) = accs.get_mut(idx)
-                && let Some(role) = arms::classify(&text_tokens, &arm_in, &intr_in, &acc.matcher)
-            {
+            let Some(acc) = accs.get_mut(idx) else { continue };
+            acc.check_radiation(leg, &intr_in);
+            if let Some(role) = arms::classify(&text_tokens, &arm_in, &intr_in, &acc.matcher) {
                 acc.record(&parts.meta, role, &text_tokens, &intr_in);
             }
         }

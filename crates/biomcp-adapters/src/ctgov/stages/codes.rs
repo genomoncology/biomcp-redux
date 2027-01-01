@@ -86,7 +86,8 @@ impl CodeTrials {
             !self.named || trial.meta.sponsors.iter().any(|s| self.sponsors.contains(s))
         });
         left.retain(|trial| {
-            !trial.meta.withdrawn && matches!(trial.role, ArmRole::Tested { .. } | ArmRole::NotSettled)
+            !trial.meta.withdrawn
+                && !matches!(trial.role, ArmRole::Background | ArmRole::ComparedWith)
         });
         Settled {
             named_only_by: if self.named {

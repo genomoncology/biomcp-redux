@@ -1,0 +1,20 @@
+{
+  "method": "GET",
+  "source": "ctgov",
+  "url": "https://clinicaltrials.gov/api/v2/studies?countTotal=true&fields=NCTId%2CBriefTitle%2COfficialTitle%2COverallStatus%2CPhase%2CCondition%2CLeadSponsorName%2CCollaboratorName%2CInterventionType%2CInterventionName%2CInterventionOtherName%2CInterventionArmGroupLabel%2CArmGroupLabel%2CArmGroupType%2CArmGroupInterventionName&filter.advanced=AREA%5BNCTId%5DNCT07762885&pageSize=1000&query.intr=%22tamoxifen%22",
+  "exchanges": [
+    {
+      "fetched": 1798742534,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 134,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"totalCount":1,"studies":[
+{"protocolSection":{"identificationModule":{"nctId":"NCT07762885","briefTitle":"Omission of Adjuvant Radiotherapy in Low- and Intermediate-Risk Ductal Carcinoma In Situ After Breast-Conserving Surgery","officialTitle":"A Prospective, Multicenter, Randomized Phase III Non-Inferiority Trial Evaluating Omission of Adjuvant Radiotherapy in Low- and Intermediate-Risk ER-Positive HER2-Negative Ductal Carcinoma In Situ Following Breast-Conserving Surgery"},"statusModule":{"overallStatus":"RECRUITING"},"sponsorCollaboratorsModule":{"leadSponsor":{"name":"Fudan University"}},"conditionsModule":{"conditions":["Ductal Carcinoma In Situ, DCIS"]},"designModule":{"phases":["PHASE3"]},"armsInterventionsModule":{"armGroups":[{"label":"Radiotherapy Omission","type":"EXPERIMENTAL","interventionNames":["Drug: tamoxifen"]},{"label":"Adjuvant Radiotherapy","type":"ACTIVE_COMPARATOR","interventionNames":["Radiation: Adjuvant Radiotherapy","Drug: tamoxifen"]}],"interventions":[{"type":"RADIATION","name":"Adjuvant Radiotherapy","armGroupLabels":["Adjuvant Radiotherapy"]},{"type":"DRUG","name":"tamoxifen","armGroupLabels":["Adjuvant Radiotherapy","Radiotherapy Omission"]}]}}}
+]}
+      }
+    }
+  ]
+}

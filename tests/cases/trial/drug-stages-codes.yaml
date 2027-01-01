@@ -19,6 +19,7 @@ steps:
       /result/drug_stages/items/1/left_out_codes:
         equals: [CTX-001]
       /result/drug_stages/items/1: {omits: [named_only_by]}
+      /result/drug_stages/items/2/trials: 1
       /result/drug_stages/items/2/highest_phase: Phase 1
       /result/drug_stages/items/2/trial: NCT02539719
       /result/drug_stages/items/2/named_only_by: {includes: SC-003}

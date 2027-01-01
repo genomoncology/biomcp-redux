@@ -1,0 +1,22 @@
+{
+  "method": "POST",
+  "source": "ncit",
+  "url": "https://api-evsrest.nci.nih.gov/api/v1/concept/ncit/search?include=synonyms&pageSize=1000",
+  "post": {
+    "request_content_type": "text/plain",
+    "request_body_sha256": "91508dbab8716b072336e76b4e0e3665556c17d173705bec8881b70b16cfabb3"
+  },
+  "exchanges": [
+    {
+      "fetched": 1798742547,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 3289,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"total":1,"timeTaken":2611,"parameters":{"type":"contains","include":"synonyms","fromRecord":0,"pageSize":1000,"codeList":["C970"],"terminology":["ncit"],"sparql":"SELECT DISTINCT ?code WHERE { ?c :P106 \"Pharmacologic Substance\" ; :NHC0 ?code ; :P90 ?s . BIND(REPLACE(LCASE(STR(?s)), \"[ -]\", \"\") AS ?k) VALUES ?k { \"131imibg\" } }"},"concepts":[{"code":"C970","name":"Iobenguane I-131","terminology":"ncit","version":"26.11e","conceptStatus":"DEFAULT","leaf":true,"active":true,"synonyms":[{"name":"Iobenguane I-131","termType":"DN","type":"FULL_SYN","typeCode":"P90","source":"CTRP"},{"name":"IOBENGUANE I-131","termType":"PT","type":"FULL_SYN","typeCode":"P90","source":"FDA","code":"Q461L7AK4R","subSource":"UNII"},{"name":"Iobenguane I 131","termType":"PT","type":"FULL_SYN","typeCode":"P90","source":"HemOnc","code":"115124"},{"name":"131I-MIBG","termType":"PT","type":"FULL_SYN","typeCode":"P90","source":"NCI-GLOSS","code":"CDR0000390341"},{"name":"iodine I 131 metaiodobenzylguanidine","termType":"PT","type":"FULL_SYN","typeCode":"P90","source":"NCI-GLOSS","code":"CDR0000390340"},{"name":"(131)I-MIBG","termType":"AB","type":"FULL_SYN","typeCode":"P90","source":"NCI"},{"name":"I 131 Meta-iodobenzylguanidine","termType":"SY","type":"FULL_SYN","typeCode":"P90","source":"NCI"},{"name":"I-131 Metaiodobenzylguanidine","termType":"SY","type":"FULL_SYN","typeCode":"P90","source":"NCI"},{"name":"Iobenguane (131I)","termType":"SY","type":"FULL_SYN","typeCode":"P90","source":"NCI"},{"name":"Iobenguane I 131","termType":"SY","type":"FULL_SYN","typeCode":"P90","source":"NCI"},{"name":"Iobenguane I-131","termType":"PT","type":"FULL_SYN","typeCode":"P90","source":"NCI"},{"name":"Iobenguane I-131","termType":"SY","type":"FULL_SYN","typeCode":"P90","source":"NCI"},{"name":"Iodine I 131 Metaiodobenzylguanidine","termType":"SY","type":"FULL_SYN","typeCode":"P90","source":"NCI"},{"name":"MIBG I-131","termType":"AB","type":"FULL_SYN","typeCode":"P90","source":"NCI"},{"name":"Raiatt MIBG-I 131","termType":"FB","type":"FULL_SYN","typeCode":"P90","source":"NCI"},{"name":"Iobenguane I-131","type":"Display_Name","typeCode":"P107"},{"name":"Iobenguane I-131","type":"Preferred_Name","typeCode":"P108"}]}]}
+      }
+    }
+  ]
+}

@@ -10,7 +10,9 @@ pub(super) struct InterventionInput<'a> {
     pub(super) name: Option<&'a str>,
     pub(super) other_names: &'a [Box<str>],
     pub(super) arm_labels: &'a [Box<str>],
-    /// Every spelling that the name and the other names give, placebo aside.
+    /// Radiation aliases can name a drug given alongside the radiation.
+    pub(super) radiation_aliases: BTreeSet<String>,
+    /// Spellings that can match without checking the radiation aliases.
     pub(super) keys: BTreeSet<String>,
     /// What the name gives, part by part, whatever the type.
     pub(super) comps: Vec<ActiveComp>,
@@ -26,16 +28,27 @@ impl<'a> InterventionInput<'a> {
         arm_labels: &'a [Box<str>],
     ) -> Self {
         let active = name.filter(|name| !is_placebo(name));
-        let others = other_names.iter().map(AsRef::as_ref);
-        let names = active
-            .into_iter()
-            .chain(others.filter(|other| active.is_some() && !is_placebo(other)));
+        let mut keys: BTreeSet<_> = active.into_iter().flat_map(candidate_keys).collect();
+        let mut radiation_aliases = BTreeSet::new();
+        let radiation = kind == Some("RADIATION");
+        let aliases = if radiation {
+            &mut radiation_aliases
+        } else {
+            &mut keys
+        };
+        for other in other_names {
+            if active.is_some() && !is_placebo(other) {
+                aliases.extend(candidate_keys(other));
+            }
+        }
+        let other_names = if radiation { &[] } else { other_names };
         Self {
             kind,
             name,
             other_names,
             arm_labels,
-            keys: names.flat_map(candidate_keys).collect(),
+            keys,
+            radiation_aliases,
             comps: active
                 .filter(|_| can_match_drug(kind))
                 .map(|name| active_components(name.trim(), other_names))

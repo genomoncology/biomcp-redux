@@ -2468,6 +2468,17 @@
           ],
           "description": "Highest-phase trial whose arm role was not settled, shown when its phase is higher than\n`highest_phase` or when no trial is settled as testing this drug."
         },
+        "unsettled_same_phase": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_TrialStageRef"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "A trial tied with the highest tested phase whose arms leave the drug's role unsettled.\nOne experimental arm lists it alone and another arm lists it with another treatment."
+        },
         "url": {
           "description": "ClinicalTrials.gov link for `trial`.",
           "type": [
@@ -3359,7 +3370,7 @@
       "type": "string"
     },
     "Reply_TrialStageRef": {
-      "description": "One trial backing a separate statement on a drug stage row (an open trial or a higher-phase\ntrial whose arm role could not be settled).",
+      "description": "One trial backing a separate statement on a drug stage row (an open or unsettled trial).",
       "properties": {
         "added_with": {
           "description": "Active drugs added together with this drug in the experimental arm of `trial`, when no\nexperimental arm tests it alone against background or control.",

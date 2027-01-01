@@ -1,0 +1,22 @@
+{
+  "method": "POST",
+  "source": "ncit",
+  "url": "https://api-evsrest.nci.nih.gov/api/v1/concept/ncit/search?include=minimal&pageSize=1000",
+  "post": {
+    "request_content_type": "text/plain",
+    "request_body_sha256": "df4b0748b1038b15d775781c46117663ea05d8db0216a831e7a65787c306579f"
+  },
+  "exchanges": [
+    {
+      "fetched": 1798780763,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 1815,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"total":1,"timeTaken":1662,"parameters":{"type":"contains","include":"minimal","fromRecord":0,"pageSize":1000,"codeList":["C82344"],"terminology":["ncit"],"sparql":"SELECT DISTINCT ?code WHERE { ?c rdfs:subClassOf* :C1446 ; :NHC0 ?code ; :P90 ?s . FILTER(LCASE(STR(?s)) IN (\"azedra\")) }"},"concepts":[{"code":"C82344","name":"Cold Contaminant-free Iobenguane I-131","terminology":"ncit","version":"26.11e","conceptStatus":"DEFAULT","leaf":true,"active":true}]}
+      }
+    }
+  ]
+}

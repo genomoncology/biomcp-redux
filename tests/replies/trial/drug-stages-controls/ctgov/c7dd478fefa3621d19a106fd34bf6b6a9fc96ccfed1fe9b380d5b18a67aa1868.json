@@ -1,0 +1,20 @@
+{
+  "method": "GET",
+  "source": "ctgov",
+  "url": "https://clinicaltrials.gov/api/v2/studies?countTotal=true&fields=NCTId%2CBriefTitle%2COfficialTitle%2COverallStatus%2CPhase%2CCondition%2CLeadSponsorName%2CCollaboratorName%2CInterventionType%2CInterventionName%2CInterventionOtherName%2CInterventionArmGroupLabel%2CArmGroupLabel%2CArmGroupType%2CArmGroupInterventionName&filter.advanced=AREA%5BNCTId%5DNCT06040541&pageSize=1000&query.intr=%22zoldonrasib%22%20OR%20%22RM-036%22%20OR%20%22RMC-9805%22",
+  "exchanges": [
+    {
+      "fetched": 1798773132,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 133,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"totalCount":1,"studies":[
+{"protocolSection":{"identificationModule":{"nctId":"NCT06040541","briefTitle":"Study of RMC-9805 in Participants With KRAS G12D-Mutant Solid Tumors","officialTitle":"Phase 1/1b, Multicenter, Open-Label, Study of RMC 9805 in Participants With Advanced KRASG 12D-Mutant Solid Tumors"},"statusModule":{"overallStatus":"RECRUITING"},"sponsorCollaboratorsModule":{"leadSponsor":{"name":"Revolution Medicines, Inc."}},"conditionsModule":{"conditions":["Non-small Cell Lung Cancer (NSCLC)","Colorectal Cancer (CRC)","Pancreatic Ductal Adenocarcinoma (PDAC)","Advanced Solid Tumors"]},"designModule":{"phases":["PHASE1"]},"armsInterventionsModule":{"armGroups":[{"label":"RMC-9805 monotherapy arm","type":"EXPERIMENTAL","interventionNames":["Drug: RMC-9805"]},{"label":"RMC-9805 plus RMC-6236 combination arm","type":"EXPERIMENTAL","interventionNames":["Drug: RMC-9805","Drug: RMC-6236"]}],"interventions":[{"type":"DRUG","name":"RMC-9805","armGroupLabels":["RMC-9805 monotherapy arm","RMC-9805 plus RMC-6236 combination arm"]},{"type":"DRUG","name":"RMC-6236","armGroupLabels":["RMC-9805 plus RMC-6236 combination arm"]}]}}}
+]}
+      }
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "method": "GET",
+  "source": "ctgov",
+  "url": "https://clinicaltrials.gov/api/v2/studies?countTotal=true&fields=NCTId%2CBriefTitle%2COfficialTitle%2COverallStatus%2CPhase%2CCondition%2CLeadSponsorName%2CCollaboratorName%2CInterventionType%2CInterventionName%2CInterventionOtherName%2CInterventionArmGroupLabel%2CArmGroupLabel%2CArmGroupType%2CArmGroupInterventionName&filter.advanced=AREA%5BNCTId%5DNCT00808509&pageSize=1000&query.intr=%22methotrexate%22",
+  "exchanges": [
+    {
+      "fetched": 1798742531,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 144,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"totalCount":1,"studies":[
+{"protocolSection":{"identificationModule":{"nctId":"NCT00808509","briefTitle":"A Pilot Study of the Feasibility of Discontinuation of Adalimumab in Stable Rheumatoid Arthritis Patients in Clinical Remission","officialTitle":"A Pilot Study of the Feasibility of Discontinuation of Adalimumab in Stable Rheumatoid Arthritis Patients in Clinical Remission (ADMIRE)"},"statusModule":{"overallStatus":"COMPLETED"},"sponsorCollaboratorsModule":{"leadSponsor":{"name":"AbbVie (prior sponsor, Abbott)"},"collaborators":[{"name":"Pharma Consulting Group AB"}]},"conditionsModule":{"conditions":["Arthritis, Rheumatoid"]},"designModule":{"phases":["PHASE4"]},"armsInterventionsModule":{"armGroups":[{"label":"Adalimumab + MTX","type":"ACTIVE_COMPARATOR","interventionNames":["Biological: adalimumab","Drug: methotrexate"]},{"label":"Methotrexate","type":"EXPERIMENTAL","interventionNames":["Drug: methotrexate"]}],"interventions":[{"type":"BIOLOGICAL","name":"adalimumab","armGroupLabels":["Adalimumab + MTX"],"otherNames":["ABT-D2E7","HUMIRA"]},{"type":"DRUG","name":"methotrexate","armGroupLabels":["Adalimumab + MTX","Methotrexate"]}]}}}
+]}
+      }
+    }
+  ]
+}

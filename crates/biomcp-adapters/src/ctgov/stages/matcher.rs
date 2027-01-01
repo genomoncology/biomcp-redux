@@ -9,6 +9,8 @@ use std::collections::BTreeSet;
 /// The names of one asked drug, prepared for comparing.
 pub(super) struct DrugMatcher {
     keys: BTreeSet<String>,
+    pub(super) radiopharmaceutical: bool,
+    pub(super) radiation_name: Option<String>,
     /// Whole words that name the drug in a title or an arm's label.
     terms: Vec<WordTerm>,
     /// The reference drug of an asked biosimilar such as infliximab-dyyb.
@@ -38,6 +40,8 @@ impl DrugMatcher {
             Vec::new()
         };
         Self {
+            radiation_name: None,
+            radiopharmaceutical: false,
             keys: names
                 .iter()
                 .flat_map(|name| asked_keys(name, reference.is_none()))
@@ -78,8 +82,29 @@ impl DrugMatcher {
             || self.named_in(texts)
     }
 
+    /// Whether the drug is listed only among this radiation intervention's other names.
+    pub(super) fn radiation_alias(&self, intr: &InterventionInput<'_>) -> bool {
+        !self.keys.is_disjoint(&intr.radiation_aliases) && !self.matches_directly(intr)
+    }
+
+    /// A whole radiation intervention identified by its NCI name or a radiopharmaceutical alias.
+    pub(super) fn matches_radiation_name(&self, intr: &InterventionInput<'_>) -> bool {
+        self.glossary_match(intr) || (self.radiopharmaceutical && self.radiation_alias(intr))
+    }
+
+    fn glossary_match(&self, intr: &InterventionInput<'_>) -> bool {
+        intr.kind == Some("RADIATION") && self.radiation_name.as_ref() == Some(&intr.joined)
+    }
+
     /// Whether one intervention is the drug, or holds every part of a combination.
     pub(super) fn matches_intervention(&self, intr: &InterventionInput<'_>) -> bool {
+        self.matches_directly(intr) || !self.keys.is_disjoint(&intr.radiation_aliases)
+    }
+
+    pub(super) fn matches_directly(&self, intr: &InterventionInput<'_>) -> bool {
+        if self.glossary_match(intr) {
+            return true;
+        }
         can_match_drug(intr.kind)
             && !self.lists_biosimilars(intr)
             && (self.keys.iter().any(|key| intr.keys.contains(key)) || self.holds_parts(&[intr]))

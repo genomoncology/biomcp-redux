@@ -1,0 +1,37 @@
+feature: trial-search
+story: Zoldonrasib is given alone and with another drug in two experimental arms. KEYNOTE-048, HIMALAYA and CheckMate 067 have separate controls. Placebo for nivolumab does not give nivolumab.
+live_check: Recorded from ClinicalTrials.gov and NCI Thesaurus on 2026-12-31.
+replay: trial/drug-stages-controls
+steps:
+  - run: [--format, json, search, trial, --id, NCT02358031, --exact-term, --drug-stages, pembrolizumab]
+    expect:
+      /status: complete
+      /result/drug_stages/trials_read: 1
+      /result/drug_stages/items/0/trials: 1
+      /result/drug_stages/items/0/highest_phase: Phase 3
+      /result/drug_stages/items/0/trial: NCT02358031
+      /result/drug_stages/items/0: {omits: [added_with, trials_unsettled]}
+  - run: [--format, json, search, trial, --id, NCT03298451, --exact-term, --drug-stages, durvalumab]
+    expect:
+      /status: complete
+      /result/drug_stages/trials_read: 1
+      /result/drug_stages/items/0/trials: 1
+      /result/drug_stages/items/0/highest_phase: Phase 3
+      /result/drug_stages/items/0/trial: NCT03298451
+      /result/drug_stages/items/0: {omits: [added_with, trials_unsettled]}
+  - run: [--format, json, search, trial, --id, NCT01844505, --exact-term, --drug-stages, nivolumab]
+    expect:
+      /status: complete
+      /result/drug_stages/trials_read: 1
+      /result/drug_stages/items/0/trials: 1
+      /result/drug_stages/items/0/highest_phase: Phase 3
+      /result/drug_stages/items/0/trial: NCT01844505
+      /result/drug_stages/items/0: {omits: [added_with, trials_unsettled]}
+  - run: [--format, json, search, trial, --id, NCT06040541, --drug-stages, zoldonrasib]
+    expect:
+      /status: complete
+      /result/drug_stages/trials_read: 1
+      /result/drug_stages/items/0/trials: 1
+      /result/drug_stages/items/0/highest_phase: Phase 1
+      /result/drug_stages/items/0/trial: NCT06040541
+      /result/drug_stages/items/0: {omits: [added_with, trials_unsettled]}

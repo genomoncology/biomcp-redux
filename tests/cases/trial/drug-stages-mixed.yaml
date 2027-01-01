@@ -1,0 +1,79 @@
+feature: trial-search
+story: An experimental arm gets the drug alone but a comparator adds a treatment or every arm, including a comparator, gets the drug in a trial with combinations. The registry cannot distinguish a switch from a withdrawal. Without NCI, a radiation alias can still identify background chemotherapy.
+live_check: Recorded from ClinicalTrials.gov and NCI Thesaurus on 2026-12-31.
+replay: trial/drug-stages-mixed
+steps:
+  - run: [--format, json, search, trial, --id, NCT06655376, --exact-term, --drug-stages, warfarin]
+    expect:
+      /status: complete
+      /result/drug_stages/trials_read: 1
+      /result/drug_stages/items/0/trials: 0
+      /result/drug_stages/items/0/trials_unsettled: 1
+      /result/drug_stages/items/0/unsettled_higher_phase/trial: NCT06655376
+  - run: [--format, json, search, trial, --id, NCT06653634, --exact-term, --drug-stages, methotrexate]
+    expect:
+      /status: complete
+      /result/drug_stages/trials_read: 1
+      /result/drug_stages/items/0/trials: 0
+      /result/drug_stages/items/0/trials_unsettled: 1
+      /result/drug_stages/items/0/unsettled_higher_phase/trial: NCT06653634
+  - run: [--format, json, search, trial, --id, NCT00808509, --exact-term, --drug-stages, methotrexate]
+    expect:
+      /status: complete
+      /result/drug_stages/trials_read: 1
+      /result/drug_stages/items/0/trials: 0
+      /result/drug_stages/items/0/trials_unsettled: 1
+      /result/drug_stages/items/0/unsettled_higher_phase/trial: NCT00808509
+  - run: [--format, json, search, trial, --id, NCT00727987, --exact-term, --drug-stages, methotrexate]
+    expect:
+      /status: complete
+      /result/drug_stages/trials_read: 1
+      /result/drug_stages/items/0/trials: 0
+      /result/drug_stages/items/0/trials_unsettled: 1
+      /result/drug_stages/items/0/unsettled_higher_phase/trial: NCT00727987
+  - run: [--format, json, search, trial, --id, NCT07762885, --exact-term, --drug-stages, tamoxifen]
+    expect:
+      /status: complete
+      /result/drug_stages/trials_read: 1
+      /result/drug_stages/items/0/trials: 0
+      /result/drug_stages/items/0/trials_unsettled: 1
+      /result/drug_stages/items/0/unsettled_higher_phase/trial: NCT07762885
+  - run: [--format, json, search, trial, --id, NCT03692754, --exact-term, --drug-stages, dexamethasone]
+    expect:
+      /status: complete
+      /result/drug_stages/trials_read: 1
+      /result/drug_stages/items/0/trials: 0
+      /result/drug_stages/items/0/trials_unsettled: 1
+      /result/drug_stages/items/0/unsettled_higher_phase/trial: NCT03692754
+  - run: [--format, json, search, trial, --id, NCT03214003, --exact-term, --drug-stages, etoposide, cisplatin]
+    expect:
+      /status: complete
+      /result/drug_stages/trials_read: 1
+      /result/drug_stages/items/0/trials: 0
+      /result/drug_stages/items/0/trials_as_background: 1
+      /result/drug_stages/items/1/trials_as_background: 1
+      /result/drug_stages/items/1/trials: 0
+  - run: [--format, json, search, trial, --id, NCT05477576, --drug-stages, RYZ101]
+    expect:
+      /status: complete
+      /result/drug_stages/trials_read: 1
+      /result/drug_stages/items/0/highest_phase: Phase 3
+      /result/drug_stages/items/0/trial: NCT05477576
+  - run: [--format, json, search, trial, --id, NCT03126916, --drug-stages, 131I-MIBG]
+    expect:
+      /status: complete
+      /result/drug_stages/items/0/highest_phase: Phase 3
+      /result/drug_stages/items/0/trial: NCT03126916
+      /result/drug_stages/items/0: {omits: [note]}
+  - run: [--format, json, search, trial, --id, NCT03126916, --exact-term, --drug-stages, 131I-MIBG]
+    expect:
+      /status: complete
+      /result/drug_stages/trials_read: 1
+      /result/drug_stages/items/0/trials: 0
+      /result/drug_stages/items/0/unsettled_higher_phase/phase: Phase 3
+      /result/drug_stages/items/0/unsettled_higher_phase/trial: NCT03126916
+  - run: [--format, json, search, trial, --id, NCT03126916, --exact-term, --drug-stages, '131I-MIBG|Iobenguane I-131']
+    expect:
+      /status: complete
+      /result/drug_stages/items/0/highest_phase: Phase 3
+      /result/drug_stages/items/0/trial: NCT03126916

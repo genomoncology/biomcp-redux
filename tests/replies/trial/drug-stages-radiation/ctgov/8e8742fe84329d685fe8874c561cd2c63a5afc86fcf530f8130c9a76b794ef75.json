@@ -1,0 +1,20 @@
+{
+  "method": "GET",
+  "source": "ctgov",
+  "url": "https://clinicaltrials.gov/api/v2/studies?countTotal=true&fields=NCTId%2CBriefTitle%2COfficialTitle%2COverallStatus%2CPhase%2CCondition%2CLeadSponsorName%2CCollaboratorName%2CInterventionType%2CInterventionName%2CInterventionOtherName%2CInterventionArmGroupLabel%2CArmGroupLabel%2CArmGroupType%2CArmGroupInterventionName&filter.advanced=AREA%5BNCTId%5DNCT03214003&pageSize=1000&query.intr=%22etoposide%22%20OR%20%22Etoposide%20Phosphate%22%20OR%20%22VP-16%22%20OR%20%22VP-16-213%22%20OR%20%22Lastet%22%20OR%20%22Etopophos%22%20OR%20%22Demethyl%20Epipodophyllotoxin%20Ethylidine%20Glucoside%22",
+  "exchanges": [
+    {
+      "fetched": 1798779470,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 169,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"totalCount":1,"studies":[
+{"protocolSection":{"identificationModule":{"nctId":"NCT03214003","briefTitle":"Twice-daily SIB Radiotherapy Versus Standard Radiotherapy for Patients With SCLC","officialTitle":"Twice-daily Radiotherapy by Simultaneous Integrated Boosting Technique Versus Twice-daily Standard Radiotherapy for Patients With Limited-stage Small Cell Lung Cancer: a Multicenter, Randomized, Controlled, Phase III Study"},"statusModule":{"overallStatus":"COMPLETED"},"sponsorCollaboratorsModule":{"leadSponsor":{"name":"Anhui Shi, MD"},"collaborators":[{"name":"Sun Yat-sen University"},{"name":"Fudan University"},{"name":"Xijing Hospital"},{"name":"Henan Cancer Hospital"},{"name":"Jilin Provincial Tumor Hospital"},{"name":"First Affiliated Hospital of Xinjiang Medical University"},{"name":"Cancer Institute and Hospital, Chinese Academy of Medical Sciences"},{"name":"Air Force General Hospital of the PLA"},{"name":"China-Japan Friendship Hospital"},{"name":"Peking University Third Hospital"},{"name":"Peking Union Medical College Hospital"},{"name":"Beijing Hospital"},{"name":"Beijing Chao Yang Hospital"},{"name":"Peking University People's Hospital"},{"name":"Peking University First Hospital"}]},"conditionsModule":{"conditions":["Small Cell Lung Cancer Limited Stage","Radiotherapy"]},"designModule":{"phases":["NA"]},"armsInterventionsModule":{"armGroups":[{"label":"SIB group","type":"EXPERIMENTAL","interventionNames":["Radiation: SIB"]},{"label":"BID group","type":"ACTIVE_COMPARATOR","interventionNames":["Radiation: Standard"]}],"interventions":[{"type":"RADIATION","name":"SIB","armGroupLabels":["SIB group"],"otherNames":["chemotherapy with etoposide and cisplatin"]},{"type":"RADIATION","name":"Standard","armGroupLabels":["BID group"],"otherNames":["chemotherapy with etoposide and cisplatin"]}]}}}
+]}
+      }
+    }
+  ]
+}

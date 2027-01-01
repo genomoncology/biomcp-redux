@@ -93,14 +93,17 @@ pub struct TrialDrugStage {
     /// `highest_phase` or when no trial is settled as testing this drug.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub unsettled_higher_phase: Option<TrialStageRef>,
+    /// A trial tied with the highest tested phase whose arms leave the drug's role unsettled.
+    /// One experimental arm lists it alone and another arm lists it with another treatment.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub unsettled_same_phase: Option<TrialStageRef>,
     /// What the row can't show: that no trial tests the drug, that NCI has no entry for its name, or
     /// that a source could not be read.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub note: Option<Box<str>>,
 }
 
-/// One trial backing a separate statement on a drug stage row (an open trial or a higher-phase
-/// trial whose arm role could not be settled).
+/// One trial backing a separate statement on a drug stage row (an open or unsettled trial).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 pub struct TrialStageRef {

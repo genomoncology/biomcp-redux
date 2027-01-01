@@ -1,0 +1,20 @@
+{
+  "method": "GET",
+  "source": "ctgov",
+  "url": "https://clinicaltrials.gov/api/v2/studies?countTotal=true&fields=NCTId%2CBriefTitle%2COfficialTitle%2COverallStatus%2CPhase%2CCondition%2CLeadSponsorName%2CCollaboratorName%2CInterventionType%2CInterventionName%2CInterventionOtherName%2CInterventionArmGroupLabel%2CArmGroupLabel%2CArmGroupType%2CArmGroupInterventionName&filter.advanced=AREA%5BNCTId%5DNCT03692754&pageSize=1000&query.intr=%22dexamethasone%22",
+  "exchanges": [
+    {
+      "fetched": 1798742535,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 150,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"totalCount":1,"studies":[
+{"protocolSection":{"identificationModule":{"nctId":"NCT03692754","briefTitle":"Atorvastatin in Management of Newly Diagnosed ITP","officialTitle":"A Single-center Prospective Randomized Study of Atorvastatin in the Treatment of Newly Diagnosed Primary Immune Thrombocytopenia (ITP)"},"statusModule":{"overallStatus":"UNKNOWN"},"sponsorCollaboratorsModule":{"leadSponsor":{"name":"Shandong University"}},"conditionsModule":{"conditions":["Immune Thrombocytopenia","Purpura, Thrombocytopenic"]},"designModule":{"phases":["PHASE2","PHASE3"]},"armsInterventionsModule":{"armGroups":[{"label":"AT with 10 mg/d","type":"ACTIVE_COMPARATOR","interventionNames":["Drug: Atorvastatin 10mg","Drug: Dexamethasone"]},{"label":"AT with 20 mg/d","type":"ACTIVE_COMPARATOR","interventionNames":["Drug: Atorvastatin 20mg","Drug: Dexamethasone"]},{"label":"Dexamethasone","type":"EXPERIMENTAL","interventionNames":["Drug: Dexamethasone"]}],"interventions":[{"type":"DRUG","name":"Atorvastatin 20mg","armGroupLabels":["AT with 20 mg/d"],"otherNames":["atorvastatin calcium"]},{"type":"DRUG","name":"Atorvastatin 10mg","armGroupLabels":["AT with 10 mg/d"],"otherNames":["atorvastatin calcium"]},{"type":"DRUG","name":"Dexamethasone","armGroupLabels":["AT with 10 mg/d","AT with 20 mg/d","Dexamethasone"]}]}}}
+]}
+      }
+    }
+  ]
+}

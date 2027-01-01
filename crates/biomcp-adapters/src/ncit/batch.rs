@@ -17,6 +17,8 @@ pub struct DrugName {
     pub name: Box<str>,
     /// Whether NCI types it as a code name, in any spelling: two companies can give the same code.
     pub code: bool,
+    /// Compare only with a radiation intervention's own name. Never a search term.
+    pub(crate) radiation_only: bool,
 }
 
 /// NCI's names of each asked drug and its salts: preferred names, codes, brands, then synonyms.
@@ -58,10 +60,47 @@ pub fn drug_names_batch(
         let named = |name: &str| DrugName {
             name: name.into(),
             code: codes.contains(&joined_name(name)),
+            radiation_only: false,
         };
         names.into_iter().map(named).collect()
     };
-    Ok(bases.into_iter().map(|base| base.map(names)).collect())
+    Ok(bases
+        .into_iter()
+        .zip(asked)
+        .map(|(base, asked)| base.map(names).or_else(|| radiation_name(asked, &concepts)))
+        .collect())
+}
+
+/// Does NCI place the asked drug anywhere under Radiopharmaceutical Compound?
+/// Ask only for a match through a radiation alias. P90 includes brands and codes.
+pub(crate) fn radiopharmaceutical(leg: &Leg<'_>, names: &[Box<str>]) -> Result<bool, RequestError> {
+    let terms = names
+        .iter()
+        .map(|name| serde_json::Value::from(name.to_lowercase()).to_string())
+        .collect::<Vec<_>>()
+        .join(", ");
+    let query = format!(
+        "SELECT DISTINCT ?code WHERE {{ ?c rdfs:subClassOf* :C1446 ; :NHC0 ?code ; :P90 ?s . \
+         FILTER(LCASE(STR(?s)) IN ({terms})) }}"
+    );
+    let (found, _) = super::keyed::asked(leg, &query, "minimal")?;
+    Ok(!found.is_empty())
+}
+
+/// A glossary term can identify the registry's radiation name even when it isn't
+/// a search synonym. Require one concept, without expanding its salts or aliases.
+fn radiation_name(asked: &[Box<str>], concepts: &[Concept]) -> Option<Vec<DrugName>> {
+    let mut matches = concepts
+        .iter()
+        .filter(|concept| asked.iter().any(|name| concept.glossary_term(name)));
+    let first = matches.next()?;
+    matches.all(|other| other.code == first.code).then(|| {
+        vec![DrugName {
+            name: first.name.clone(),
+            code: false,
+            radiation_only: true,
+        }]
+    })
 }
 
 /// The preferred name, without its salt, of the one drug that NCI or FDA calls by one of `names`.

@@ -1,0 +1,20 @@
+{
+  "method": "GET",
+  "source": "ctgov",
+  "url": "https://clinicaltrials.gov/api/v2/studies?countTotal=true&fields=NCTId%2CBriefTitle%2COfficialTitle%2COverallStatus%2CPhase%2CCondition%2CLeadSponsorName%2CCollaboratorName%2CInterventionType%2CInterventionName%2CInterventionOtherName%2CInterventionArmGroupLabel%2CArmGroupLabel%2CArmGroupType%2CArmGroupInterventionName&filter.advanced=AREA%5BNCTId%5DNCT06655376&pageSize=1000&query.intr=%22warfarin%22",
+  "exchanges": [
+    {
+      "fetched": 1798742529,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 130,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"totalCount":1,"studies":[
+{"protocolSection":{"identificationModule":{"nctId":"NCT06655376","briefTitle":"Aspirin and Hemocompatibility Events in Chronic Advanced Heart Failure Patients With Assist Device","officialTitle":"Delayed ARIES: Aspirin and Hemocompatibility Events in Advanced Heart Failure Patients Chronically Supported With a Left Ventricular Assist Device"},"statusModule":{"overallStatus":"RECRUITING"},"sponsorCollaboratorsModule":{"leadSponsor":{"name":"Columbia University"},"collaborators":[{"name":"Weill Medical College of Cornell University"},{"name":"The University of Texas Health Science Center, Houston"}]},"conditionsModule":{"conditions":["Bleeding","Clot Blood"]},"designModule":{"phases":["PHASE4"]},"armsInterventionsModule":{"armGroups":[{"label":"Warfarin without Aspirin","type":"EXPERIMENTAL","interventionNames":["Drug: Warfarin"]},{"label":"Warfarin and Aspirin","type":"ACTIVE_COMPARATOR","interventionNames":["Drug: Aspirin","Drug: Warfarin"]}],"interventions":[{"type":"DRUG","name":"Aspirin","armGroupLabels":["Warfarin and Aspirin"],"otherNames":["ASPIRIN® tablets"]},{"type":"DRUG","name":"Warfarin","armGroupLabels":["Warfarin and Aspirin","Warfarin without Aspirin"],"otherNames":["Vitamin K antagonist","COUMADIN"]}]}}}
+]}
+      }
+    }
+  ]
+}

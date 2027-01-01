@@ -1,0 +1,22 @@
+{
+  "method": "POST",
+  "source": "ncit",
+  "url": "https://api-evsrest.nci.nih.gov/api/v1/concept/ncit/search?include=synonyms&pageSize=1000",
+  "post": {
+    "request_content_type": "text/plain",
+    "request_body_sha256": "27d76aaec2002137f12c328d57fd7fc052056f8f37417f42a6b4a688f92b832a"
+  },
+  "exchanges": [
+    {
+      "fetched": 1798779466,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 945,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"total":1,"timeTaken":281,"parameters":{"type":"contains","include":"synonyms","fromRecord":0,"pageSize":1000,"codeList":["C82344"],"terminology":["ncit"],"sparql":"SELECT DISTINCT ?code WHERE { ?c :P106 \"Pharmacologic Substance\" ; :NHC0 ?code ; :P90 ?s . BIND(REPLACE(LCASE(STR(?s)), \"[ -]\", \"\") AS ?k) VALUES ?k { \"azedra\" } }"},"concepts":[{"code":"C82344","name":"Cold Contaminant-free Iobenguane I-131","terminology":"ncit","version":"26.11e","conceptStatus":"DEFAULT","leaf":true,"active":true,"synonyms":[{"name":"Cold Contaminant-free Iobenguane I-131","termType":"DN","type":"FULL_SYN","typeCode":"P90","source":"CTRP"},{"name":"Azedra","termType":"BR","type":"FULL_SYN","typeCode":"P90","source":"NCI"},{"name":"Cold Contaminant-free I 131-MIBG","termType":"SY","type":"FULL_SYN","typeCode":"P90","source":"NCI"},{"name":"Cold Contaminant-free Iobenguane I 131","termType":"SY","type":"FULL_SYN","typeCode":"P90","source":"NCI"},{"name":"Cold Contaminant-free Iobenguane I-131","termType":"PT","type":"FULL_SYN","typeCode":"P90","source":"NCI"},{"name":"Ultratrace Iodine I 131 Metaiodobenzylguanidine","termType":"SY","type":"FULL_SYN","typeCode":"P90","source":"NCI"},{"name":"Ultratrace MIBG","termType":"AB","type":"FULL_SYN","typeCode":"P90","source":"NCI"},{"name":"Cold Contaminant-free Iobenguane I-131","type":"Display_Name","typeCode":"P107"},{"name":"Cold Contaminant-free Iobenguane I-131","type":"Preferred_Name","typeCode":"P108"}]}]}
+      }
+    }
+  ]
+}

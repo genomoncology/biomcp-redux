@@ -1,0 +1,20 @@
+{
+  "method": "GET",
+  "source": "ctgov",
+  "url": "https://clinicaltrials.gov/api/v2/studies?countTotal=true&fields=NCTId%2CBriefTitle%2COfficialTitle%2COverallStatus%2CPhase%2CCondition%2CLeadSponsorName%2CCollaboratorName%2CInterventionType%2CInterventionName%2CInterventionOtherName%2CInterventionArmGroupLabel%2CArmGroupLabel%2CArmGroupType%2CArmGroupInterventionName&filter.advanced=AREA%5BNCTId%5DNCT00727987&pageSize=1000&query.intr=%22methotrexate%22",
+  "exchanges": [
+    {
+      "fetched": 1798742532,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 128,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"totalCount":1,"studies":[
+{"protocolSection":{"identificationModule":{"nctId":"NCT00727987","briefTitle":"A Safety and Efficacy Study of Golimumab (CNTO 148) in Patients With Active Rheumatoid Arthritis Despite Methotrexate Therapy","officialTitle":"A Study of Golimumab (CNTO 148) Administered in Combination With Methotrexate (MTX) in Patients With Active Rheumatoid Arthritis"},"statusModule":{"overallStatus":"COMPLETED"},"sponsorCollaboratorsModule":{"leadSponsor":{"name":"Janssen Pharmaceutical K.K."},"collaborators":[{"name":"Tanabe Pharma Corporation"}]},"conditionsModule":{"conditions":["Rheumatoid Arthritis"]},"designModule":{"phases":["PHASE3"]},"armsInterventionsModule":{"armGroups":[{"label":"CNTO 148 50 mg + methotrexate","type":"EXPERIMENTAL","interventionNames":["Drug: CNTO 148","Drug: Methotrexate (MTX)"]},{"label":"CNTO 148 100 mg + methotrexate","type":"EXPERIMENTAL","interventionNames":["Drug: Methotrexate (MTX)"]},{"label":"Placebo + methotrexate","type":"PLACEBO_COMPARATOR","interventionNames":["Drug: Placebo","Drug: Methotrexate (MTX)"]}],"interventions":[{"type":"DRUG","name":"CNTO 148","armGroupLabels":["CNTO 148 50 mg + methotrexate"],"otherNames":["Golimumab"]},{"type":"DRUG","name":"Placebo","armGroupLabels":["Placebo + methotrexate"]},{"type":"DRUG","name":"Methotrexate (MTX)","armGroupLabels":["CNTO 148 100 mg + methotrexate","CNTO 148 50 mg + methotrexate","Placebo + methotrexate"]}]}}}
+]}
+      }
+    }
+  ]
+}

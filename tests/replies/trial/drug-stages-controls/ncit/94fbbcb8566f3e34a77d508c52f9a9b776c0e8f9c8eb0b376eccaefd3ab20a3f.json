@@ -1,0 +1,22 @@
+{
+  "method": "POST",
+  "source": "ncit",
+  "url": "https://api-evsrest.nci.nih.gov/api/v1/concept/ncit/search?include=synonyms&pageSize=1000",
+  "post": {
+    "request_content_type": "text/plain",
+    "request_body_sha256": "7eb6e93c0257170315e911dc61b6d2f53e310d9be8c420d6767723a4f926e9c6"
+  },
+  "exchanges": [
+    {
+      "fetched": 1798773132,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 2848,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"total":1,"timeTaken":2500,"parameters":{"type":"contains","include":"synonyms","fromRecord":0,"pageSize":1000,"codeList":["C201828"],"terminology":["ncit"],"sparql":"SELECT DISTINCT ?code WHERE { ?c :P106 \"Pharmacologic Substance\" ; :NHC0 ?code ; :P108 ?n . BIND(LCASE(REPLACE(STR(?n), \"( (acetate|adipate|anhydrous|arginine|aspartate|benzathine|besilate|besylate|bisulfate|bitartrate|bromide|calcium|camsylate|carbonate|chloride|citrate|dihydrate|dihydrochloride|dimaleate|dimeglumine|dimesylate|diolamine|dipotassium|disodium|ditosylate|edisylate|epolamine|erbumine|esylate|fumarate|gluconate|hemifumarate|hemihydrate|hippurate|hyclate|hydrobromide|hydrochloride|iodide|isethionate|lactate|lactobionate|lysine|magnesium|malate|maleate|meglumine|mesilate|mesylate|methylsulfate|monohydrate|napsylate|nitrate|olamine|oxalate|pamoate|phosphate|potassium|s-malate|saccharate|sesquihydrate|sodium|succinate|sulfate|tannate|tartrate|tetrahydrate|tosylate|trifenatate|trihydrate|trisodium|tromethamine|xinafoate))+$\", \"\", \"i\")) AS ?k) VALUES ?k { \"zoldonrasib\" } }"},"concepts":[{"code":"C201828","name":"Zoldonrasib","terminology":"ncit","version":"26.11e","conceptStatus":"DEFAULT","leaf":true,"active":true,"synonyms":[{"name":"Zoldonrasib","termType":"DN","type":"FULL_SYN","typeCode":"P90","source":"CTRP"},{"name":"ZOLDONRASIB","termType":"PT","type":"FULL_SYN","typeCode":"P90","source":"FDA","code":"XJ52BWK3XE","subSource":"UNII"},{"name":"KRAS G12D Inhibitor RMC-9805","termType":"SY","type":"FULL_SYN","typeCode":"P90","source":"NCI"},{"name":"KRASG12D(ON) Inhibitor RMC-9805","termType":"SY","type":"FULL_SYN","typeCode":"P90","source":"NCI"},{"name":"RM 036","termType":"CN","type":"FULL_SYN","typeCode":"P90","source":"NCI"},{"name":"RM-036","termType":"CN","type":"FULL_SYN","typeCode":"P90","source":"NCI"},{"name":"RM036","termType":"CN","type":"FULL_SYN","typeCode":"P90","source":"NCI"},{"name":"RMC 9805","termType":"CN","type":"FULL_SYN","typeCode":"P90","source":"NCI"},{"name":"RMC-9805","termType":"CN","type":"FULL_SYN","typeCode":"P90","source":"NCI"},{"name":"RMC9805","termType":"CN","type":"FULL_SYN","typeCode":"P90","source":"NCI"},{"name":"Zoldonrasib","termType":"PT","type":"FULL_SYN","typeCode":"P90","source":"NCI"},{"name":"Zoldonrasib","type":"Display_Name","typeCode":"P107"},{"name":"Zoldonrasib","type":"Preferred_Name","typeCode":"P108"}]}]}
+      }
+    }
+  ]
+}

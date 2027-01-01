@@ -155,6 +155,14 @@ impl Concept {
                 && biomcp_types::DrugNameMatch::same_identity(&own.name, name)
         })
     }
+    /// An exact preferred term from the NCI Dictionary of Cancer Terms.
+    pub(super) fn glossary_term(&self, name: &str) -> bool {
+        self.synonyms.iter().flatten().any(|term| {
+            term.source.as_deref() == Some("NCI-GLOSS")
+                && term.term_type.as_deref() == Some("PT")
+                && term.name.eq_ignore_ascii_case(name)
+        })
+    }
     /// The drugs whose target field names this concept.
     pub(super) fn targeted_by(&self) -> impl Iterator<Item = &Link> {
         targets(self.inverse_associations.as_ref())

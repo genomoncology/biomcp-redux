@@ -1,0 +1,22 @@
+{
+  "method": "POST",
+  "source": "ncit",
+  "url": "https://api-evsrest.nci.nih.gov/api/v1/concept/ncit/search?include=minimal&pageSize=1000",
+  "post": {
+    "request_content_type": "text/plain",
+    "request_body_sha256": "21647b1ebf5f7a7e5f7c325608985a0e133fa16ef1429b91e260e031dacaf124"
+  },
+  "exchanges": [
+    {
+      "fetched": 1798780847,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 72,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"total":0,"parameters":{"type":"contains","include":"minimal","fromRecord":0,"pageSize":1000,"terminology":["ncit"],"sparql":"SELECT DISTINCT ?code WHERE { ?c rdfs:subClassOf* :C1446 ; :NHC0 ?code ; :P90 ?s . FILTER(LCASE(STR(?s)) IN (\"sotorasib\", \"amg 510\", \"lumakras\", \"lumykras\")) }"}}
+      }
+    }
+  ]
+}

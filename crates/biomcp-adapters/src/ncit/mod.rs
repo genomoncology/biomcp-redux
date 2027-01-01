@@ -11,6 +11,7 @@ mod listing;
 mod names;
 mod raw;
 mod target;
+pub(crate) use batch::radiopharmaceutical;
 pub use batch::{DrugName, drug_names_batch, trial_name};
 pub use gene::{NamedGene, genes_named};
 pub use listing::Listed;

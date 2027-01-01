@@ -1,0 +1,22 @@
+{
+  "method": "POST",
+  "source": "ncit",
+  "url": "https://api-evsrest.nci.nih.gov/api/v1/concept/ncit/search?include=synonyms&pageSize=1000",
+  "post": {
+    "request_content_type": "text/plain",
+    "request_body_sha256": "fc748e624c478fb80564c4265b0fc2830ec9197c44544243bb118b5a89a69a00"
+  },
+  "exchanges": [
+    {
+      "fetched": 1798773129,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 2692,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"total":1,"timeTaken":1899,"parameters":{"type":"contains","include":"synonyms","fromRecord":0,"pageSize":1000,"codeList":["C201828"],"terminology":["ncit"],"sparql":"SELECT DISTINCT ?code WHERE { ?c :P106 \"Pharmacologic Substance\" ; :NHC0 ?code ; :P90 ?s . BIND(REPLACE(LCASE(STR(?s)), \"[ -]\", \"\") AS ?k) VALUES ?k { \"zoldonrasib\" } }"},"concepts":[{"code":"C201828","name":"Zoldonrasib","terminology":"ncit","version":"26.11e","conceptStatus":"DEFAULT","leaf":true,"active":true,"synonyms":[{"name":"Zoldonrasib","termType":"DN","type":"FULL_SYN","typeCode":"P90","source":"CTRP"},{"name":"ZOLDONRASIB","termType":"PT","type":"FULL_SYN","typeCode":"P90","source":"FDA","code":"XJ52BWK3XE","subSource":"UNII"},{"name":"KRAS G12D Inhibitor RMC-9805","termType":"SY","type":"FULL_SYN","typeCode":"P90","source":"NCI"},{"name":"KRASG12D(ON) Inhibitor RMC-9805","termType":"SY","type":"FULL_SYN","typeCode":"P90","source":"NCI"},{"name":"RM 036","termType":"CN","type":"FULL_SYN","typeCode":"P90","source":"NCI"},{"name":"RM-036","termType":"CN","type":"FULL_SYN","typeCode":"P90","source":"NCI"},{"name":"RM036","termType":"CN","type":"FULL_SYN","typeCode":"P90","source":"NCI"},{"name":"RMC 9805","termType":"CN","type":"FULL_SYN","typeCode":"P90","source":"NCI"},{"name":"RMC-9805","termType":"CN","type":"FULL_SYN","typeCode":"P90","source":"NCI"},{"name":"RMC9805","termType":"CN","type":"FULL_SYN","typeCode":"P90","source":"NCI"},{"name":"Zoldonrasib","termType":"PT","type":"FULL_SYN","typeCode":"P90","source":"NCI"},{"name":"Zoldonrasib","type":"Display_Name","typeCode":"P107"},{"name":"Zoldonrasib","type":"Preferred_Name","typeCode":"P108"}]}]}
+      }
+    }
+  ]
+}

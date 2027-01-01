@@ -1,0 +1,24 @@
+feature: trial-search
+story: Azedra names a radiopharmaceutical. Etoposide listed under radiotherapy is given alongside radiation.
+live_check: Recorded from ClinicalTrials.gov and NCI Thesaurus.
+replay: trial/drug-stages-radiation
+steps:
+  - run: [--format, json, search, trial, --condition, paraganglioma, --phase, '2', --drug-stages, Azedra]
+    expect:
+      /status: complete
+      /result/drug_stages/items/0/highest_phase: Phase 2
+      /result/drug_stages/items/0/trial: NCT00874614
+  - run: [--format, json, search, trial, --id, NCT03214003, --drug-stages, etoposide]
+    expect:
+      /status: complete
+      /result/drug_stages/items/0/trials: 0
+      /result/drug_stages/items/0/trials_as_background: 1
+  - run: [--format, json, --disable-sources, ncit, search, trial, --id, NCT00874614, --drug-stages, Azedra]
+    expect:
+      /status: partial
+      /incomplete/*/source:
+        includes: ncit
+        excludes: ctgov
+      /result/drug_stages/items/0/trials: 0
+      /result/drug_stages/items/0/trials_unsettled: 1
+      /result/drug_stages/items/0/unsettled_higher_phase/trial: NCT00874614

@@ -54,6 +54,14 @@ FAERS, Drugs@FDA, FDA drug recall, openFDA label and EMA searches widen a drug n
 
 When a name lookup finds nothing in the source you chose, BioMCP may read the names that MyChem, openFDA labels or ChEMBL state for that drug and search again with one of them. It does so only when exactly one drug matches; an ambiguous name returns a search to run instead. The reply names the source of the name and the spelling that found results, and page commands keep that spelling. A record in another source does not show that the drug is in the source you chose. Turned-off sources and the command's time limit apply to these lookups too, and a failed lookup is shown in the reply. When the source does not answer a search under one of those names, for example because the command's time ran out, the reply keeps the source's answer for the typed name, is `partial`, and names the searches that did not finish.
 
+## Drug stages in clinical trials
+
+`search trial --drug-stages` uses the registered arm types and interventions. An experimental arm may give the drug alone while another gives it in combination. BioMCP counts the trial as testing the drug if every arm giving it is experimental. The trial also counts if every combination arm is experimental and at least one arm goes without the drug.
+
+Otherwise the drug’s role stays unsettled. For example, in [NCT00727987](https://clinicaltrials.gov/study/NCT00727987) one experimental arm lists methotrexate alone and another lists it with golimumab. Every arm gets methotrexate, including the placebo comparator. BioMCP counts this trial in `trials_unsettled` for methotrexate.
+
+A radiation intervention can list a drug under its other names. When only an alias matches, BioMCP checks whether the NCI Thesaurus places the drug under Radiopharmaceutical Compound. If so, the intervention is the drug, as with Azedra in [NCT00874614](https://clinicaltrials.gov/study/NCT00874614). Otherwise BioMCP counts the drug as given alongside radiation. For example, etoposide is background in both arms of [NCT03214003](https://clinicaltrials.gov/study/NCT03214003). If NCI cannot be read, the trial stays visible and the reply is `partial`. With `--exact-term`, BioMCP skips NCI and treats an alias alone as a drug given alongside radiation.
+
 ## Local bundles
 
 Some sources read a [bundle](https://biomcp.org/concepts/glossary/#bundle), a copy of the publisher's dataset kept in the store. A live read can download a missing bundle within the command's time limit when it is no larger than `auto_sync_max_bytes` (32 MiB by default). A larger bundle, such as GTR or Orphadata, returns the `sync` command to run instead.

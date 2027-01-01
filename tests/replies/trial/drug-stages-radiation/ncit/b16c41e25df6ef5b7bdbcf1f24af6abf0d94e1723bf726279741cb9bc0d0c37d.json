@@ -1,0 +1,22 @@
+{
+  "method": "POST",
+  "source": "ncit",
+  "url": "https://api-evsrest.nci.nih.gov/api/v1/concept/ncit/search?include=synonyms&pageSize=1000",
+  "post": {
+    "request_content_type": "text/plain",
+    "request_body_sha256": "f23ed0fe775c56e2055d64918ffb0c793a6cc897551e9707ebf8909dadceceaa"
+  },
+  "exchanges": [
+    {
+      "fetched": 1798779467,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 729,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"total":1,"timeTaken":387,"parameters":{"type":"contains","include":"synonyms","fromRecord":0,"pageSize":1000,"codeList":["C82344"],"terminology":["ncit"],"sparql":"SELECT DISTINCT ?code WHERE { ?c :P106 \"Pharmacologic Substance\" ; :NHC0 ?code ; :P108 ?n . BIND(LCASE(REPLACE(STR(?n), \"( (acetate|adipate|anhydrous|arginine|aspartate|benzathine|besilate|besylate|bisulfate|bitartrate|bromide|calcium|camsylate|carbonate|chloride|citrate|dihydrate|dihydrochloride|dimaleate|dimeglumine|dimesylate|diolamine|dipotassium|disodium|ditosylate|edisylate|epolamine|erbumine|esylate|fumarate|gluconate|hemifumarate|hemihydrate|hippurate|hyclate|hydrobromide|hydrochloride|iodide|isethionate|lactate|lactobionate|lysine|magnesium|malate|maleate|meglumine|mesilate|mesylate|methylsulfate|monohydrate|napsylate|nitrate|olamine|oxalate|pamoate|phosphate|potassium|s-malate|saccharate|sesquihydrate|sodium|succinate|sulfate|tannate|tartrate|tetrahydrate|tosylate|trifenatate|trihydrate|trisodium|tromethamine|xinafoate))+$\", \"\", \"i\")) AS ?k) VALUES ?k { \"cold contaminant-free iobenguane i-131\" } }"},"concepts":[{"code":"C82344","name":"Cold Contaminant-free Iobenguane I-131","terminology":"ncit","version":"26.11e","conceptStatus":"DEFAULT","leaf":true,"active":true,"synonyms":[{"name":"Cold Contaminant-free Iobenguane I-131","termType":"DN","type":"FULL_SYN","typeCode":"P90","source":"CTRP"},{"name":"Azedra","termType":"BR","type":"FULL_SYN","typeCode":"P90","source":"NCI"},{"name":"Cold Contaminant-free I 131-MIBG","termType":"SY","type":"FULL_SYN","typeCode":"P90","source":"NCI"},{"name":"Cold Contaminant-free Iobenguane I 131","termType":"SY","type":"FULL_SYN","typeCode":"P90","source":"NCI"},{"name":"Cold Contaminant-free Iobenguane I-131","termType":"PT","type":"FULL_SYN","typeCode":"P90","source":"NCI"},{"name":"Ultratrace Iodine I 131 Metaiodobenzylguanidine","termType":"SY","type":"FULL_SYN","typeCode":"P90","source":"NCI"},{"name":"Ultratrace MIBG","termType":"AB","type":"FULL_SYN","typeCode":"P90","source":"NCI"},{"name":"Cold Contaminant-free Iobenguane I-131","type":"Display_Name","typeCode":"P107"},{"name":"Cold Contaminant-free Iobenguane I-131","type":"Preferred_Name","typeCode":"P108"}]}]}
+      }
+    }
+  ]
+}

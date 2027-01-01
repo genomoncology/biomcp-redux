@@ -1,0 +1,20 @@
+{
+  "method": "GET",
+  "source": "ctgov",
+  "url": "https://clinicaltrials.gov/api/v2/studies?countTotal=true&fields=NCTId%2CBriefTitle%2COfficialTitle%2COverallStatus%2CPhase%2CCondition%2CLeadSponsorName%2CCollaboratorName%2CInterventionType%2CInterventionName%2CInterventionOtherName%2CInterventionArmGroupLabel%2CArmGroupLabel%2CArmGroupType%2CArmGroupInterventionName&filter.advanced=AREA%5BNCTId%5DNCT02358031&pageSize=1000&query.intr=%22pembrolizumab%22",
+  "exchanges": [
+    {
+      "fetched": 1798765282,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 141,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"totalCount":1,"studies":[
+{"protocolSection":{"identificationModule":{"nctId":"NCT02358031","briefTitle":"A Study of Pembrolizumab (MK-3475) for First Line Treatment of Recurrent or Metastatic Squamous Cell Cancer of the Head and Neck (MK-3475-048/KEYNOTE-048)","officialTitle":"A Phase 3 Clinical Trial of Pembrolizumab (MK-3475) in First Line Treatment of Recurrent/Metastatic Head and Neck Squamous Cell Carcinoma"},"statusModule":{"overallStatus":"COMPLETED"},"sponsorCollaboratorsModule":{"leadSponsor":{"name":"Merck Sharp & Dohme LLC"}},"conditionsModule":{"conditions":["Recurrent Head and Neck Cancer","Metastatic Head and Neck Cancer"]},"designModule":{"phases":["PHASE3"]},"armsInterventionsModule":{"armGroups":[{"label":"Pembrolizumab Monotherapy (Pembro Mono)","type":"EXPERIMENTAL","interventionNames":["Biological: Pembrolizumab"]},{"label":"Pembrolizumab + Chemotherapy (Pembro Combo)","type":"EXPERIMENTAL","interventionNames":["Biological: Pembrolizumab","Drug: Cisplatin","Drug: Carboplatin","Drug: 5-FU"]},{"label":"Cetuximab + Chemotherapy (Control)","type":"ACTIVE_COMPARATOR","interventionNames":["Drug: Cisplatin","Drug: Carboplatin","Drug: 5-FU","Biological: Cetuximab"]}],"interventions":[{"type":"BIOLOGICAL","name":"Pembrolizumab","armGroupLabels":["Pembrolizumab + Chemotherapy (Pembro Combo)","Pembrolizumab Monotherapy (Pembro Mono)"],"otherNames":["KEYTRUDA®","MK-3475"]},{"type":"DRUG","name":"Cisplatin","armGroupLabels":["Cetuximab + Chemotherapy (Control)","Pembrolizumab + Chemotherapy (Pembro Combo)"]},{"type":"DRUG","name":"Carboplatin","armGroupLabels":["Cetuximab + Chemotherapy (Control)","Pembrolizumab + Chemotherapy (Pembro Combo)"]},{"type":"DRUG","name":"5-FU","armGroupLabels":["Cetuximab + Chemotherapy (Control)","Pembrolizumab + Chemotherapy (Pembro Combo)"]},{"type":"BIOLOGICAL","name":"Cetuximab","armGroupLabels":["Cetuximab + Chemotherapy (Control)"]}]}}}
+]}
+      }
+    }
+  ]
+}

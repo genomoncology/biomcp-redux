@@ -7,7 +7,7 @@ BioMCP retrieves source records for cancer care and human health research throug
 - `biomcp search drug --target KRAS` lists the drugs that the NCI Thesaurus ties to a gene, protein or mutation.
 - `biomcp search drug RMC-9805 --source ncit` finds a new drug by its code name.
 - `biomcp search trial --intervention KRAS --drugs` lists each drug name in the trials of a target once.
-- `biomcp search trial --drug-stages sotorasib adagrasib divarasib` says how far each of up to 20 drugs is in trials, with the trial that shows it.
+- `biomcp search trial --drug-stages sotorasib adagrasib divarasib` says how far each of up to 20 drugs is in trials, with the trial that shows it. An experimental arm may give the drug alone while another gives it in combination. BioMCP counts the trial as testing the drug if every arm giving it is experimental. The trial also counts if every combination arm is experimental and at least one arm goes without the drug. Otherwise that trial counts in `trials_unsettled`.
 - `biomcp search drug --source drugsfda --approved-from 2026 --approved-to 2026 --novel-drugs` lists the new drugs that FDA approved in a year.
 - `biomcp search drug sacubitril/valsartan --source drugsfda` finds products of two or more drugs, in any order of the names.
 

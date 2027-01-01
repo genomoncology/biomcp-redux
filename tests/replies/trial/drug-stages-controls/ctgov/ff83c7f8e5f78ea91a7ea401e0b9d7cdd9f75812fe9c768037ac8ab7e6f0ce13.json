@@ -1,0 +1,20 @@
+{
+  "method": "GET",
+  "source": "ctgov",
+  "url": "https://clinicaltrials.gov/api/v2/studies?countTotal=true&fields=NCTId%2CBriefTitle%2COfficialTitle%2COverallStatus%2CPhase%2CCondition%2CLeadSponsorName%2CCollaboratorName%2CInterventionType%2CInterventionName%2CInterventionOtherName%2CInterventionArmGroupLabel%2CArmGroupLabel%2CArmGroupType%2CArmGroupInterventionName&filter.advanced=AREA%5BNCTId%5DNCT03298451&pageSize=1000&query.intr=%22durvalumab%22",
+  "exchanges": [
+    {
+      "fetched": 1798765283,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 140,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"totalCount":1,"studies":[
+{"protocolSection":{"identificationModule":{"nctId":"NCT03298451","briefTitle":"Study of Durvalumab and Tremelimumab as First-line Treatment in Patients With Advanced Hepatocellular Carcinoma","officialTitle":"A Randomized, Open-label, Multi-center Phase III Study of Durvalumab and Tremelimumab as First-line Treatment in Patients With Advanced Hepatocellular Carcinoma"},"statusModule":{"overallStatus":"ACTIVE_NOT_RECRUITING"},"sponsorCollaboratorsModule":{"leadSponsor":{"name":"AstraZeneca"}},"conditionsModule":{"conditions":["Hepatocellular Carcinoma"]},"designModule":{"phases":["PHASE3"]},"armsInterventionsModule":{"armGroups":[{"label":"Arm 1","type":"EXPERIMENTAL","interventionNames":["Drug: Durvalumab"]},{"label":"Arm 2","type":"EXPERIMENTAL","interventionNames":["Drug: Tremelimumab (Regimen 1)","Drug: Durvalumab (Regimen 1)"]},{"label":"Arm 3","type":"EXPERIMENTAL","interventionNames":["Drug: Tremelimumab (Regimen 2)","Drug: Durvalumab (Regimen 2)"]},{"label":"Arm 4","type":"ACTIVE_COMPARATOR","interventionNames":["Drug: Sorafenib"]}],"interventions":[{"type":"DRUG","name":"Durvalumab","armGroupLabels":["Arm 1"],"otherNames":["MEDI4736"]},{"type":"DRUG","name":"Tremelimumab (Regimen 1)","armGroupLabels":["Arm 2"]},{"type":"DRUG","name":"Tremelimumab (Regimen 2)","armGroupLabels":["Arm 3"]},{"type":"DRUG","name":"Sorafenib","armGroupLabels":["Arm 4"]},{"type":"DRUG","name":"Durvalumab (Regimen 1)","armGroupLabels":["Arm 2"]},{"type":"DRUG","name":"Durvalumab (Regimen 2)","armGroupLabels":["Arm 3"]}]}}}
+]}
+      }
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "method": "POST",
+  "source": "ncit",
+  "url": "https://api-evsrest.nci.nih.gov/api/v1/concept/ncit/search?include=synonyms&pageSize=1000",
+  "post": {
+    "request_content_type": "text/plain",
+    "request_body_sha256": "65833b27916cc69a5a3594a2e38da4fccd71957f01e473b870eccff07da09e50"
+  },
+  "exchanges": [
+    {
+      "fetched": 1798742540,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 2341,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"total":1,"timeTaken":1752,"parameters":{"type":"contains","include":"synonyms","fromRecord":0,"pageSize":1000,"codeList":["C189915"],"terminology":["ncit"],"sparql":"SELECT DISTINCT ?code WHERE { ?c :P106 \"Pharmacologic Substance\" ; :NHC0 ?code ; :P90 ?s . BIND(REPLACE(LCASE(STR(?s)), \"[ -]\", \"\") AS ?k) VALUES ?k { \"ryz101\" } }"},"concepts":[{"code":"C189915","name":"Actinium Ac 225 DOTATATE RYZ101","terminology":"ncit","version":"26.11e","conceptStatus":"DEFAULT","leaf":true,"active":true,"synonyms":[{"name":"ACTINIUM AC-225 DOTATATE","termType":"PT","type":"FULL_SYN","typeCode":"P90","source":"FDA","code":"SP9ZNW6WAK","subSource":"UNII"},{"name":"225Ac-DOTA-TATE RYZ101","termType":"SY","type":"FULL_SYN","typeCode":"P90","source":"NCI"},{"name":"225Ac-Oxodotreotide","termType":"SY","type":"FULL_SYN","typeCode":"P90","source":"NCI"},{"name":"Actinium Ac 225 DOTATATE RYZ101","termType":"PT","type":"FULL_SYN","typeCode":"P90","source":"NCI"},{"name":"Actinium Ac 225-Dotatate RYZ101","termType":"SY","type":"FULL_SYN","typeCode":"P90","source":"NCI"},{"name":"RYZ 101","termType":"CN","type":"FULL_SYN","typeCode":"P90","source":"NCI"},{"name":"RYZ-101","termType":"CN","type":"FULL_SYN","typeCode":"P90","source":"NCI"},{"name":"RYZ101","termType":"CN","type":"FULL_SYN","typeCode":"P90","source":"NCI"},{"name":"Actinium Ac 225 DOTATATE RYZ101","type":"Preferred_Name","typeCode":"P108"}]}]}
+      }
+    }
+  ]
+}

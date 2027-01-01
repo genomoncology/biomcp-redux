@@ -103,6 +103,14 @@ These commands preserve source labels and source-local empty replies. They calcu
 
 # ctgov
 
+## Drug stages
+
+`search trial --drug-stages` uses the registered arm types and interventions. An experimental arm may give the drug alone while another gives it in combination. BioMCP counts the trial as testing the drug if every arm giving it is experimental. The trial also counts if every combination arm is experimental and at least one arm goes without the drug.
+
+Otherwise the drug’s role stays unsettled. For example, in [NCT00727987](https://clinicaltrials.gov/study/NCT00727987) one experimental arm lists methotrexate alone and another lists it with golimumab. Every arm gets methotrexate, including the placebo comparator. BioMCP counts this trial in `trials_unsettled` for methotrexate. A placebo for a drug does not count as that drug.
+
+A radiation intervention can list a drug under its other names. When only an alias matches, BioMCP checks whether the NCI Thesaurus places the drug under Radiopharmaceutical Compound (C1446). If so, the intervention is the drug, as with Azedra in [NCT00874614](https://clinicaltrials.gov/study/NCT00874614). Otherwise BioMCP counts the drug as given alongside radiation. For example, etoposide is background in both arms of [NCT03214003](https://clinicaltrials.gov/study/NCT03214003). If NCI cannot be read, the trial stays visible and the reply is `partial`. With `--exact-term`, BioMCP skips NCI and treats an alias alone as a drug given alongside radiation.
+
 ## Trial search terms
 
 Trial search's `--variant` searches a trial's general text and its eligibility criteria in one ClinicalTrials.gov query. A protein change (V600E) also searches its other spellings (Val600Glu, p.V600E, p.Val600Glu), and an exon deletion or insertion (exon 19 deletion) its common short forms (ex19del, 19del, del19). With `--gene`, a protein change also searches its codon (V600, V600X), which matches trials written for any change at that position. The reply names each returned trial that matched only that way. `--criteria` searches the same spellings in eligibility criteria. A source notice lists what was searched. To search only the typed text, add `--exact-term`. With `--variant`, that exact search uses general text only.

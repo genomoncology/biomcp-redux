@@ -1,0 +1,22 @@
+{
+  "method": "POST",
+  "source": "ncit",
+  "url": "https://api-evsrest.nci.nih.gov/api/v1/concept/ncit/search?include=minimal&pageSize=1000",
+  "post": {
+    "request_content_type": "text/plain",
+    "request_body_sha256": "e71f7a51920fb68ec9f5582b391688d79ad0f19aca73ec023b966b96a740af70"
+  },
+  "exchanges": [
+    {
+      "fetched": 1798780769,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 80,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"total":0,"parameters":{"type":"contains","include":"minimal","fromRecord":0,"pageSize":1000,"terminology":["ncit"],"sparql":"SELECT DISTINCT ?code WHERE { ?c rdfs:subClassOf* :C1446 ; :NHC0 ?code ; :P90 ?s . FILTER(LCASE(STR(?s)) IN (\"etoposide\")) }"}}
+      }
+    }
+  ]
+}

@@ -1,9 +1,10 @@
 //! Stage assembly, split retry steps for timed-out common drugs, and page cutting under 18,000
 //! characters.
-use crate::{Outcome, next::Step, sized_page::characters};
+use crate::{Outcome, next::Step, sized_page::characters, status};
 use biomcp_adapters::ctgov::{DrugStages, UnreadGroup};
 use biomcp_types::{
-    ReplyData, Request, SourceOutcome, StepKind, TrialDrugStage, TrialDrugStages, TrialSearch,
+    ReplyData, Request, Source, SourceOutcome, StepKind, TrialDrugStage, TrialDrugStages,
+    TrialSearch,
 };
 
 const ATTRIBUTION: &str = "ClinicalTrials.gov; stages from registered trial arms; \
@@ -21,6 +22,26 @@ pub(super) fn apply(
     source: &mut SourceOutcome,
     outcome: &mut Outcome,
 ) {
+    for (report, error) in found.radiation_checks {
+        let missing = report.stale || error.is_some();
+        let check = status::source(Source::Ncit, report, error);
+        if let Some(nci) = outcome
+            .sources
+            .iter_mut()
+            .find(|s| s.source == Source::Ncit)
+        {
+            status::retain_source_state(nci, &check);
+            if error.is_some() {
+                nci.guide(
+                    "NCI Thesaurus could not verify whether a drug was a radiopharmaceutical. \
+                     BioMCP counted it as given alongside radiation.",
+                );
+            }
+        }
+        if missing {
+            status::unread(outcome, biodata::text!("/result/drug_stages"), Source::Ncit);
+        }
+    }
     super::condition::empty_exact(searched, Some(found.matched), source);
     if found.unread.is_some() || !found.unread_drugs.is_empty() {
         let missing = found.matched.saturating_sub(found.read);

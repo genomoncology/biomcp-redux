@@ -9,6 +9,8 @@ steps:
       /result/drug_stages/items/0/trials: 0
       /result/drug_stages/items/0: {omits: [highest_phase, trial, unsettled_higher_phase]}
       /result/drug_stages/items/0/names_searched: {includes: MM-398, excludes: Irinotecan}
+      /result/drug_stages/items/1/trials: 1
+      /result/drug_stages/items/1/highest_phase: Phase 4
       /result/drug_stages/items/1/trial: NCT02401971
   - run: [--format, json, search, trial, --id, NCT01772472, --drug-stages, trastuzumab emtansine, ado-trastuzumab, trastuzumab]
     expect:

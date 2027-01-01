@@ -1,0 +1,20 @@
+{
+  "method": "GET",
+  "source": "ctgov",
+  "url": "https://clinicaltrials.gov/api/v2/studies?countTotal=true&fields=NCTId%2CBriefTitle%2COfficialTitle%2COverallStatus%2CPhase%2CCondition%2CLeadSponsorName%2CCollaboratorName%2CInterventionType%2CInterventionName%2CInterventionOtherName%2CInterventionArmGroupLabel%2CArmGroupLabel%2CArmGroupType%2CArmGroupInterventionName&filter.advanced=AREA%5BNCTId%5DNCT05477576&pageSize=1000&query.intr=%22RYZ101%22%20OR%20%22Actinium%20Ac%20225%20DOTATATE%20RYZ101%22%20OR%20%22RYZ-101%22%20OR%20%22225Ac-DOTA-TATE%20RYZ101%22%20OR%20%22225Ac-Oxodotreotide%22",
+  "exchanges": [
+    {
+      "fetched": 1798742542,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 132,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"totalCount":1,"studies":[
+{"protocolSection":{"identificationModule":{"nctId":"NCT05477576","briefTitle":"Study of RYZ101 Compared With SOC in Pts w Inoperable SSTR+ Well-differentiated GEP-NET That Has Progressed Following 177Lu-SSA Therapy","officialTitle":"Phase 1b/3 Global, Randomized, Controlled, Open-label Trial Comparing Treatment With RYZ101 to Standard of Care Therapy in Subjects With Inoperable, Advanced, SSTR+, Well-differentiated GEP-NETs That Have Progressed Following Prior 177Lu-SSA Therapy"},"statusModule":{"overallStatus":"ACTIVE_NOT_RECRUITING"},"sponsorCollaboratorsModule":{"leadSponsor":{"name":"RayzeBio, Inc."}},"conditionsModule":{"conditions":["GEP-NET","Gastroenteropancreatic Neuroendocrine Tumor","Gastroenteropancreatic Neuroendocrine Tumor Disease","Neuroendocrine Tumors","Carcinoid","Carcinoid Tumor","Pancreatic NET"]},"designModule":{"phases":["PHASE3"]},"armsInterventionsModule":{"armGroups":[{"label":"Phase 1b - RYZ101","type":"EXPERIMENTAL","interventionNames":["Drug: RYZ101"]},{"label":"Phase 3 - RYZ101","type":"ACTIVE_COMPARATOR","interventionNames":["Drug: RYZ101"]},{"label":"Phase 3 - Standard of Care","type":"ACTIVE_COMPARATOR","interventionNames":["Drug: Everolimus","Drug: Sunitinib","Drug: Octreotide","Drug: Lanreotide"]},{"label":"Phase 3 - RYZ101, PK/ECG Substudy adhoc subcohort","type":"ACTIVE_COMPARATOR","interventionNames":["Drug: RYZ101"]}],"interventions":[{"type":"DRUG","name":"RYZ101","armGroupLabels":["Phase 1b - RYZ101","Phase 3 - RYZ101","Phase 3 - RYZ101, PK/ECG Substudy adhoc subcohort"]},{"type":"DRUG","name":"Everolimus","armGroupLabels":["Phase 3 - Standard of Care"]},{"type":"DRUG","name":"Sunitinib","armGroupLabels":["Phase 3 - Standard of Care"]},{"type":"DRUG","name":"Octreotide","armGroupLabels":["Phase 3 - Standard of Care"]},{"type":"DRUG","name":"Lanreotide","armGroupLabels":["Phase 3 - Standard of Care"]}]}}}
+]}
+      }
+    }
+  ]
+}

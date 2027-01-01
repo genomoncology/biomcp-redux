@@ -7,6 +7,7 @@ use super::matcher::DrugMatcher;
 use super::note::{NoteCtx, build_note};
 use super::pick::{TrialMeta, TrialPick, update_best};
 use super::wire::AskedNames;
+use biomcp_fetch::{Leg, LegReport, RequestError};
 use biomcp_types::TrialDrugStage;
 
 /// Most other names carried on each stage row; all are searched.
@@ -18,6 +19,8 @@ pub(super) struct DrugAcc {
     names_searched: Box<[Box<str>]>,
     more_names_searched: Option<u64>,
     nci: NciNames,
+    radiation_names: Option<Vec<Box<str>>>,
+    pub(super) radiation_check: Option<(LegReport, Option<RequestError>)>,
     pub(super) matcher: DrugMatcher,
     codes: CodeTrials,
     pub(super) unread: bool,
@@ -31,6 +34,7 @@ pub(super) struct DrugAcc {
     best_tested: Option<TrialPick>,
     best_open: Option<TrialPick>,
     best_unsettled: Option<TrialPick>,
+    best_mixed: Option<TrialPick>,
     best_withdrawn: Option<TrialPick>,
     best_withdrawn_unsettled: Option<TrialPick>,
 }
@@ -46,6 +50,9 @@ impl DrugAcc {
                 .checked_sub(NAME_LIMIT + 1)
                 .filter(|more| *more > 0)
                 .map(|more| more as u64),
+            radiation_names: matches!(nci, NciNames::Found(_) | NciNames::NoEntry)
+                .then(|| names.iter().take(asked.by_caller).cloned().collect()),
+            radiation_check: None,
             nci,
             codes: CodeTrials::new(names, &asked.codes, &matcher),
             matcher,
@@ -60,8 +67,29 @@ impl DrugAcc {
             best_tested: None,
             best_open: None,
             best_unsettled: None,
+            best_mixed: None,
             best_withdrawn: None,
             best_withdrawn_unsettled: None,
+        }
+    }
+
+    /// Spend at most one request per drug, even across registry pages or a failed lookup.
+    pub(super) fn check_radiation(
+        &mut self,
+        leg: &Leg<'_>,
+        interventions: &[InterventionInput<'_>],
+    ) {
+        if self.radiation_names.is_some()
+            && interventions
+                .iter()
+                .any(|intr| self.matcher.radiation_alias(intr))
+            && let Some(names) = self.radiation_names.take()
+        {
+            leg.dependency(&crate::ncit::SPEC, leg.remaining() / 2, |nci| {
+                let found = crate::ncit::radiopharmaceutical(nci, &names);
+                self.matcher.radiopharmaceutical = found.unwrap_or(false);
+                self.radiation_check = Some((nci.take_report(), found.err()));
+            });
         }
     }
 
@@ -87,7 +115,7 @@ impl DrugAcc {
                         TrialPick::from_meta(meta, added_with),
                     );
                 }
-                ArmRole::NotSettled => {
+                ArmRole::NotSettled | ArmRole::AloneAndCombined => {
                     self.withdrawn += 1;
                     update_best(
                         &mut self.best_withdrawn_unsettled,
@@ -108,12 +136,13 @@ impl DrugAcc {
                 }
                 update_best(&mut self.best_tested, pick);
             }
-            ArmRole::NotSettled => {
+            ArmRole::NotSettled | ArmRole::AloneAndCombined => {
                 self.unsettled += 1;
-                update_best(
-                    &mut self.best_unsettled,
-                    TrialPick::from_meta(meta, Vec::new()),
-                );
+                let pick = TrialPick::from_meta(meta, Vec::new());
+                if role == ArmRole::AloneAndCombined {
+                    update_best(&mut self.best_mixed, pick.clone());
+                }
+                update_best(&mut self.best_unsettled, pick);
             }
             ArmRole::Background => self.background += 1,
             ArmRole::ComparedWith => self.comparator += 1,
@@ -135,6 +164,10 @@ impl DrugAcc {
 
     fn counted_row(self, left_out: bool) -> TrialDrugStage {
         let tested_rank = self.best_tested.as_ref().map(|pick| pick.phase_rank);
+        let unsettled_same_phase = self
+            .best_mixed
+            .filter(|pick| pick.phase_rank > 0 && Some(pick.phase_rank) == tested_rank)
+            .map(TrialPick::into_ref);
         let enrolled_unsettled = self.best_unsettled.is_some();
         let unsettled_higher_phase = self
             .best_unsettled
@@ -193,6 +226,7 @@ impl DrugAcc {
             open_trials: self.open_trials,
             open_trial,
             unsettled_higher_phase,
+            unsettled_same_phase,
             note,
         };
         let Some(best) = shown else {

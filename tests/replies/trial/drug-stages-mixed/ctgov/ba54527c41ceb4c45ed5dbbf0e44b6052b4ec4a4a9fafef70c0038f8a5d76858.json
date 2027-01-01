@@ -1,0 +1,20 @@
+{
+  "method": "GET",
+  "source": "ctgov",
+  "url": "https://clinicaltrials.gov/api/v2/studies?countTotal=true&fields=NCTId%2CBriefTitle%2COfficialTitle%2COverallStatus%2CPhase%2CCondition%2CLeadSponsorName%2CCollaboratorName%2CInterventionType%2CInterventionName%2CInterventionOtherName%2CInterventionArmGroupLabel%2CArmGroupLabel%2CArmGroupType%2CArmGroupInterventionName&filter.advanced=AREA%5BNCTId%5DNCT06653634&pageSize=1000&query.intr=%22methotrexate%22",
+  "exchanges": [
+    {
+      "fetched": 1798742530,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 152,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"totalCount":1,"studies":[
+{"protocolSection":{"identificationModule":{"nctId":"NCT06653634","briefTitle":"Optimizing Treatment for Patients With Juvenile Idiopathic Arthritis in Sustained Remission: The MOVE-JIA Trial","officialTitle":"Optimizing Treatment for Children and Adolescents With Juvenile Idiopathic Arthritis in Sustained Remission: a Comparison of Three Treatment Strategies. The MOVE-JIA Trial"},"statusModule":{"overallStatus":"RECRUITING"},"sponsorCollaboratorsModule":{"leadSponsor":{"name":"Oslo University Hospital"},"collaborators":[{"name":"The Research Council of Norway"},{"name":"South-Eastern Norway Regional Health Authority"},{"name":"Remedy"}]},"conditionsModule":{"conditions":["Juvenile Idiopathic Arthritis"]},"designModule":{"phases":["PHASE4"]},"armsInterventionsModule":{"armGroups":[{"label":"Stable treatment","type":"ACTIVE_COMPARATOR","interventionNames":["Drug: Methotrexate","Drug: TNF Inhibitor"]},{"label":"Methotrexate withdrawal","type":"EXPERIMENTAL","interventionNames":["Drug: Methotrexate"]},{"label":"TNFi withdrawal","type":"EXPERIMENTAL","interventionNames":["Drug: TNF Inhibitor"]}],"interventions":[{"type":"DRUG","name":"Methotrexate","armGroupLabels":["Methotrexate withdrawal","Stable treatment"]},{"type":"DRUG","name":"TNF Inhibitor","armGroupLabels":["Stable treatment","TNFi withdrawal"]}]}}}
+]}
+      }
+    }
+  ]
+}

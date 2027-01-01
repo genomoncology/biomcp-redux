@@ -1,0 +1,21 @@
+{
+  "method": "GET",
+  "source": "ctgov",
+  "url": "https://clinicaltrials.gov/api/v2/studies?countTotal=true&fields=NCTId%2CBriefTitle%2COfficialTitle%2COverallStatus%2CPhase%2CCondition%2CLeadSponsorName%2CCollaboratorName%2CInterventionType%2CInterventionName%2CInterventionOtherName%2CInterventionArmGroupLabel%2CArmGroupLabel%2CArmGroupType%2CArmGroupInterventionName&filter.advanced=AREA%5BPhase%5DPHASE2&pageSize=1000&query.cond=%28paraganglioma%29&query.intr=%22Azedra%22%20OR%20%22Cold%20Contaminant-free%20Iobenguane%20I-131%22%20OR%20%22Cold%20Contaminant-free%20I%20131-MIBG%22%20OR%20%22Ultratrace%20Iodine%20I%20131%20Metaiodobenzylguanidine%22",
+  "exchanges": [
+    {
+      "fetched": 1798779467,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 126,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"totalCount":2,"studies":[
+{"protocolSection":{"identificationModule":{"nctId":"NCT00458952","briefTitle":"Phase 1 Study of Iobenguane (MIBG) I 131 in Patients With Malignant Pheochromocytoma/Paraganglioma","officialTitle":"A Phase I Study Evaluating the Maximum Tolerated Dose, Dosimetry, Safety, and Efficacy of Ultratrace Iobenguane I 131 in Patients With Malignant Pheochromocytoma/Paraganglioma"},"statusModule":{"overallStatus":"COMPLETED"},"sponsorCollaboratorsModule":{"leadSponsor":{"name":"Molecular Insight Pharmaceuticals, Inc."}},"conditionsModule":{"conditions":["Pheochromocytoma","Paraganglioma"]},"designModule":{"phases":["PHASE1","PHASE2"]},"armsInterventionsModule":{"armGroups":[{"label":"Dose Escalation","type":"EXPERIMENTAL","interventionNames":["Drug: Ultratrace Iobenguane (MIBG) I 131"]}],"interventions":[{"type":"DRUG","name":"Ultratrace Iobenguane (MIBG) I 131","armGroupLabels":["Dose Escalation"],"otherNames":["Ultratrace Iobenguane I 131","Azedra Ultratrace (iobenguane I 131)"]}]}}},
+{"protocolSection":{"identificationModule":{"nctId":"NCT00874614","briefTitle":"A Study Evaluating Ultratrace Iobenguane I131 in Patients With Malignant Relapsed/Refractory Pheochromocytoma/Paraganglioma","officialTitle":"A Phase II Study Evaluating the Efficacy and Safety of Ultratrace Iobenguane I 131 in Patients With Malignant Relapsed/Refractory Pheochromocytoma/Paraganglioma"},"statusModule":{"overallStatus":"UNKNOWN"},"sponsorCollaboratorsModule":{"leadSponsor":{"name":"Molecular Insight Pharmaceuticals, Inc."}},"conditionsModule":{"conditions":["Pheochromocytoma","Paraganglioma"]},"designModule":{"phases":["PHASE2"]},"armsInterventionsModule":{"armGroups":[{"label":"Ultratrace® Iobenguane I 131 Treatment","type":"EXPERIMENTAL","interventionNames":["Radiation: Ultratrace® Iobenguane I131"]}],"interventions":[{"type":"RADIATION","name":"Ultratrace® Iobenguane I131","armGroupLabels":["Ultratrace® Iobenguane I 131 Treatment"],"otherNames":["Azedra®","MIBG"]}]}}}
+]}
+      }
+    }
+  ]
+}

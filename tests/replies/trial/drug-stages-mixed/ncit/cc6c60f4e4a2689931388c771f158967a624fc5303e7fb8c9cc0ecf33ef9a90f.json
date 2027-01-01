@@ -1,0 +1,22 @@
+{
+  "method": "POST",
+  "source": "ncit",
+  "url": "https://api-evsrest.nci.nih.gov/api/v1/concept/ncit/search?include=synonyms&pageSize=1000",
+  "post": {
+    "request_content_type": "text/plain",
+    "request_body_sha256": "79c1515be0c1b82f4a844910823251fad1502be1d920c042fc4800373dc0dd53"
+  },
+  "exchanges": [
+    {
+      "fetched": 1798742542,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 2718,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"total":1,"timeTaken":2339,"parameters":{"type":"contains","include":"synonyms","fromRecord":0,"pageSize":1000,"codeList":["C189915"],"terminology":["ncit"],"sparql":"SELECT DISTINCT ?code WHERE { ?c :P106 \"Pharmacologic Substance\" ; :NHC0 ?code ; :P108 ?n . BIND(LCASE(REPLACE(STR(?n), \"( (acetate|adipate|anhydrous|arginine|aspartate|benzathine|besilate|besylate|bisulfate|bitartrate|bromide|calcium|camsylate|carbonate|chloride|citrate|dihydrate|dihydrochloride|dimaleate|dimeglumine|dimesylate|diolamine|dipotassium|disodium|ditosylate|edisylate|epolamine|erbumine|esylate|fumarate|gluconate|hemifumarate|hemihydrate|hippurate|hyclate|hydrobromide|hydrochloride|iodide|isethionate|lactate|lactobionate|lysine|magnesium|malate|maleate|meglumine|mesilate|mesylate|methylsulfate|monohydrate|napsylate|nitrate|olamine|oxalate|pamoate|phosphate|potassium|s-malate|saccharate|sesquihydrate|sodium|succinate|sulfate|tannate|tartrate|tetrahydrate|tosylate|trifenatate|trihydrate|trisodium|tromethamine|xinafoate))+$\", \"\", \"i\")) AS ?k) VALUES ?k { \"actinium ac 225 dotatate ryz101\" } }"},"concepts":[{"code":"C189915","name":"Actinium Ac 225 DOTATATE RYZ101","terminology":"ncit","version":"26.11e","conceptStatus":"DEFAULT","leaf":true,"active":true,"synonyms":[{"name":"ACTINIUM AC-225 DOTATATE","termType":"PT","type":"FULL_SYN","typeCode":"P90","source":"FDA","code":"SP9ZNW6WAK","subSource":"UNII"},{"name":"225Ac-DOTA-TATE RYZ101","termType":"SY","type":"FULL_SYN","typeCode":"P90","source":"NCI"},{"name":"225Ac-Oxodotreotide","termType":"SY","type":"FULL_SYN","typeCode":"P90","source":"NCI"},{"name":"Actinium Ac 225 DOTATATE RYZ101","termType":"PT","type":"FULL_SYN","typeCode":"P90","source":"NCI"},{"name":"Actinium Ac 225-Dotatate RYZ101","termType":"SY","type":"FULL_SYN","typeCode":"P90","source":"NCI"},{"name":"RYZ 101","termType":"CN","type":"FULL_SYN","typeCode":"P90","source":"NCI"},{"name":"RYZ-101","termType":"CN","type":"FULL_SYN","typeCode":"P90","source":"NCI"},{"name":"RYZ101","termType":"CN","type":"FULL_SYN","typeCode":"P90","source":"NCI"},{"name":"Actinium Ac 225 DOTATATE RYZ101","type":"Preferred_Name","typeCode":"P108"}]}]}
+      }
+    }
+  ]
+}
