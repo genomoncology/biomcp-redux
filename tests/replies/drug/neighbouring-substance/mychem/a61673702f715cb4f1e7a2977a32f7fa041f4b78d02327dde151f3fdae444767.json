@@ -1,0 +1,18 @@
+{
+  "method": "GET",
+  "source": "mychem",
+  "url": "https://mychem.info/v1/query?q=chembl.pref_name%3A%22LIPOIC%20ACID%2C%20ALPHA%22%20OR%20chembl.molecule_synonyms.molecule_synonym%3A%22LIPOIC%20ACID%2C%20ALPHA%22&size=50&fields=chembl.molecule_chembl_id%2Cchembl.pref_name%2Cchembl.molecule_synonyms",
+  "exchanges": [
+    {
+      "fetched": 1798676968,
+      "status": 200,
+      "content_type": "application/json; charset=UTF-8",
+      "delay_ms": 94,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"took":1,"total":1,"max_score":26.106094,"hits":[{"_id":"AGBQKNBQESQNJD-UHFFFAOYSA-N","_score":26.106094,"chembl":{"_license":"http://bit.ly/2KAUCAm","molecule_chembl_id":"CHEMBL33864","molecule_synonyms":[{"molecule_synonym":"6,8-thioctic acid","syn_type":"OTHER","synonyms":"6,8-THIOCTIC ACID"},{"molecule_synonym":"Acidum thiocticum","syn_type":"OTHER","synonyms":"ACIDUM THIOCTICUM"},{"molecule_synonym":"A-lipoicum acidum","syn_type":"OTHER","synonyms":"A-LIPOICUM ACIDUM"},{"molecule_synonym":".alpha.-lipoic acid","syn_type":"OTHER","synonyms":".ALPHA.-LIPOIC ACID"},{"molecule_synonym":"Alpha lipoic acid","syn_type":"USP","synonyms":"ALPHA LIPOIC ACID"},{"molecule_synonym":"Alpha-lipoic acid","syn_type":"OTHER","synonyms":"ALPHA-LIPOIC ACID"},{"molecule_synonym":"Biletan","syn_type":"OTHER","synonyms":"BILETAN"},{"molecule_synonym":"Dl-6,8-thioctic acid","syn_type":"OTHER","synonyms":"DL-6,8-THIOCTIC ACID"},{"molecule_synonym":"Lipoic acid, alpha","syn_type":"NATIONAL_FORMULARY","synonyms":"LIPOIC ACID, ALPHA"},{"molecule_synonym":"Lipoic acid, alpha","syn_type":"OTHER","synonyms":"LIPOIC ACID, ALPHA"},{"molecule_synonym":"Lipoic acid, dl-","syn_type":"OTHER","synonyms":"LIPOIC ACID, DL-"},{"molecule_synonym":"NSC-628502","syn_type":"RESEARCH_CODE","synonyms":"NSC-628502"},{"molecule_synonym":"NSC-90788","syn_type":"RESEARCH_CODE","synonyms":"NSC-90788"},{"molecule_synonym":"Thiocacid","syn_type":"OTHER","synonyms":"THIOCACID"},{"molecule_synonym":"Thioctacid","syn_type":"TRADE_NAME","synonyms":"THIOCTACID"},{"molecule_synonym":"Thioctan","syn_type":"OTHER","synonyms":"THIOCTAN"},{"molecule_synonym":"Thioctate","syn_type":"OTHER","synonyms":"THIOCTATE"},{"molecule_synonym":"Thioctic acid","syn_type":"ATC","synonyms":"THIOCTIC ACID"},{"molecule_synonym":"Thioctic acid","syn_type":"BNF","synonyms":"THIOCTIC ACID"},{"molecule_synonym":"Thioctic acid","syn_type":"JAN","synonyms":"THIOCTIC ACID"},{"molecule_synonym":"Thioctic acid","syn_type":"MERCK_INDEX","synonyms":"THIOCTIC ACID"},{"molecule_synonym":"Thioctic acid","syn_type":"OTHER","synonyms":"THIOCTIC ACID"},{"molecule_synonym":"Thioctic acid dl-form","syn_type":"MERCK_INDEX","synonyms":"THIOCTIC ACID DL-FORM"},{"molecule_synonym":"Tioctic acid","syn_type":"OTHER","synonyms":"TIOCTIC ACID"}],"pref_name":"LIPOIC ACID, ALPHA"}}]}
+      }
+    }
+  ]
+}

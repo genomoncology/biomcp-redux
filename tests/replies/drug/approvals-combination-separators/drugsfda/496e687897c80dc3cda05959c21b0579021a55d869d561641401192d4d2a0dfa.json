@@ -1,0 +1,18 @@
+{
+  "method": "GET",
+  "source": "drugsfda",
+  "url": "https://api.fda.gov/drug/drugsfda.json?search=products.active_ingredients.name.exact%3A%28%22ACETAMINOPHEN%22%29%20AND%20products.active_ingredients.name.exact%3A%28%22HYDROCODONE%20BITARTRATE%22%29&limit=1",
+  "exchanges": [
+    {
+      "fetched": 1798767589,
+      "status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "delay_ms": 136,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"meta":{"disclaimer":"Do not rely on openFDA to make decisions regarding medical care. While we make every effort to ensure that data is accurate, you should assume all results are unvalidated. We may limit or otherwise restrict your access to the API in line with our Terms of Service.","terms":"https://open.fda.gov/terms/","license":"https://open.fda.gov/license/","last_updated":"2026-12-29","results":{"skip":0,"limit":1,"total":150}},"results":[{"submissions":[{"submission_type":"SUPPL","submission_number":"1","submission_status":"AP","submission_status_date":"20010823","submission_class_code":"MANUF (CMC)","submission_class_code_description":"Manufacturing (CMC)"},{"submission_type":"ORIG","submission_number":"1","submission_status":"AP","submission_status_date":"20000726","application_docs":[{"id":"38881","url":"http://www.accessdata.fda.gov/drugsatfda_docs/anda/2000/40308_Hydrocodone%20Bitartrate%20and%20Acetaminophen_Prntlbl.","date":"20040607","type":"Label"},{"id":"42614","url":"http://www.accessdata.fda.gov/drugsatfda_docs/anda/2000/040308_hydrocodone-bitartrate_toc.html","date":"20030731","type":"Review"},{"id":"29922","url":"http://www.accessdata.fda.gov/drugsatfda_docs/appletter/2000/40308ltr.pdf","date":"20000726","type":"Letter"}]}],"application_number":"ANDA040308","sponsor_name":"BARR","products":[{"product_number":"002","reference_drug":"No","brand_name":"HYDROCODONE BITARTRATE AND ACETAMINOPHEN","active_ingredients":[{"name":"ACETAMINOPHEN","strength":"750MG"},{"name":"HYDROCODONE BITARTRATE","strength":"7.5MG"}],"reference_standard":"No","dosage_form":"TABLET","route":"ORAL","marketing_status":"Discontinued"},{"product_number":"001","reference_drug":"No","brand_name":"HYDROCODONE BITARTRATE AND ACETAMINOPHEN","active_ingredients":[{"name":"ACETAMINOPHEN","strength":"500MG"},{"name":"HYDROCODONE BITARTRATE","strength":"5MG"}],"reference_standard":"No","dosage_form":"TABLET","route":"ORAL","marketing_status":"Discontinued"}]}]}
+      }
+    }
+  ]
+}

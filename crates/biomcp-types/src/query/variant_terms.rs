@@ -15,6 +15,26 @@ pub struct VariantSpellings {
 }
 
 impl VariantSpellings {
+    /// Whether the text after an HGNC name states a change, even without alternate spellings.
+    pub fn is_change(gene: &str, text: &str) -> bool {
+        use biodata::{InputRefusalCode, Outcome, RefusalCode, hgvs};
+        if exon(text).is_some() || matches!(hgvs::parse(text).outcome, Outcome::Parsed(_)) {
+            return true;
+        }
+        // Catalogs often omit p. Some keep the affected residues after a complete
+        // edit (A767_V769dupASV). Require get variant to accept that entire name.
+        let protein = text.strip_prefix("p.").unwrap_or(text);
+        match hgvs::parse(&format!("p.{protein}")).outcome {
+            Outcome::Parsed(_) => true,
+            Outcome::Invalid(reason)
+                if reason.code == RefusalCode::Input(InputRefusalCode::TrailingInvalid) =>
+            {
+                super::variant_name::split(&format!("{gene} {text}")).is_some()
+            }
+            _ => false,
+        }
+    }
+
     /// Spellings for a missense protein change or an exon deletion or insertion; others have none.
     pub fn of(typed: &str, gene: bool) -> Option<Self> {
         let typed = typed.trim();

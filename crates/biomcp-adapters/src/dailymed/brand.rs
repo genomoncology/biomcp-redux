@@ -37,14 +37,25 @@ pub fn title_lists_brand(title: &str, brand: &str) -> bool {
     false
 }
 
+/// The words of a title or name, in lower case.
+fn words(text: &str) -> Vec<String> {
+    text.split(|c: char| !c.is_alphanumeric())
+        .filter(|word| !word.is_empty())
+        .map(str::to_lowercase)
+        .collect()
+}
+
+/// Whether a DailyMed listing title names `brand` as whole words anywhere before its labeler, as
+/// `RHOGAM ULTRA-FILTERED PLUS (...) INJECTION, SOLUTION MICRHOGAM ULTRA-FILTERED PLUS (...)` does
+/// MICRhoGAM. Use only on the sets of the brand's own licence.
+pub fn title_names(title: &str, brand: &str) -> bool {
+    let asked = words(brand);
+    let body = title.rsplit_once(" [").map_or(title, |(head, _)| head);
+    !asked.is_empty() && words(body).windows(asked.len()).any(|own| own == asked)
+}
+
 /// Whether a DailyMed listing title's leading brand segment begins with `phrase` as whole words.
 pub fn title_starts_with_words(title: &str, phrase: &str) -> bool {
-    let words = |text: &str| -> Vec<String> {
-        text.split(|c: char| !c.is_alphanumeric())
-            .filter(|word| !word.is_empty())
-            .map(str::to_lowercase)
-            .collect()
-    };
     let asked = words(phrase);
     if asked.is_empty() {
         return false;

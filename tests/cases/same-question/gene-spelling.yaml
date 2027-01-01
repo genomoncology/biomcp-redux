@@ -1,10 +1,41 @@
 {
   "feature": "gene-identity",
-  "story": "A clinician types cMYC or MST-1, common spellings of MYC and MST1 that HGNC lists neither as a symbol nor as an alias. Before giving up on a name, the one gene rule reads it in one other spelling, dropping hyphens, spaces and a leading c before a symbol, and says which spelling matched, so get gene and get protein answer for the gene.",
+  "story": "A clinician types cMYC, cKIT, cFos or cABL. HGNC lists c-Myc, C-Kit, c-fos and c-ABL, so a name that HGNC does not list as typed is compared with its names, hyphens and spaces aside, and the reply says which one matched. MST-1 is then both the symbol MST1 and an alias of STK4, so both genes are offered.",
   "live_check": "public",
-  "verified": "Recorded live from the public sources on 2026-12-08 with scripts/same_question_sweep.py --record tests/probes/1421-cases.json gene-spelling. Before the change, get gene cMYC and get gene MST-1 were absent.",
+  "verified": "Recorded live from the public sources on 2026-12-08 with scripts/same_question_sweep.py --record tests/probes/1421-cases.json gene-spelling. Before the change, get gene cMYC and get gene MST-1 were absent. HGNC's rows for the new steps were added from its published file on 2026-12-31.",
   "replay": "same-question/gene-spelling",
   "steps": [
+    {
+      "run": [
+        "get",
+        "gene",
+        "cKIT",
+        "cFos",
+        "cABL"
+      ],
+      "expect": {
+        "/status": "complete",
+        "/result/items/*/answer/gene/symbol": [
+          "KIT",
+          "FOS",
+          "ABL1"
+        ]
+      }
+    },
+    {
+      "run": [
+        "search",
+        "article",
+        "--gene",
+        "cMYC",
+        "--limit",
+        "1"
+      ],
+      "expect": {
+        "/status": "complete",
+        "/sources/0/notices/0/message": "HGNC does not list cMYC; spelled c-Myc, it names MYC, so this answer is for MYC."
+      }
+    },
     {
       "run": [
         "get",
@@ -25,7 +56,7 @@
       "expect": {
         "/status": "complete",
         "/result/items/0/answer/gene/hgnc_id": "HGNC:7553",
-        "/sources/0/notices/0/message": "HGNC does not list cMYC; spelled MYC, it names MYC, so this answer is for MYC."
+        "/sources/0/notices/0/message": "HGNC does not list cMYC; spelled c-Myc, it names MYC, so this answer is for MYC."
       }
     },
     {
@@ -70,9 +101,13 @@
         "MST-1"
       ],
       "expect": {
-        "/status": "complete",
-        "/result/items/0/answer/gene/hgnc_id": "HGNC:7380",
-        "/sources/0/notices/0/message": "HGNC does not list MST-1; spelled MST1, it names MST1, so this answer is for MST1."
+        "/status": "partial",
+        "/result/items/0/answer/resolution": "ambiguous",
+        "/result/items/0/answer/candidates/*/symbol": [
+          "MST1",
+          "STK4"
+        ],
+        "/sources/0/notices/0/message": "HGNC does not list MST-1; hyphens and spaces aside, it names 2 HGNC genes: MST1, STK4; ask again with one of them."
       }
     },
     {
@@ -85,7 +120,7 @@
         "/status": "complete",
         "/result/items/0/header/protein/accession": "P01106",
         "/sources/*/notices/*/message": {
-          "includes": "HGNC does not list cMYC; spelled MYC, it names MYC, so this answer is for MYC."
+          "includes": "HGNC does not list cMYC; spelled c-Myc, it names MYC, so this answer is for MYC."
         }
       }
     },
@@ -100,7 +135,7 @@
       "expect": {
         "/status": "partial",
         "/result/items/0/answer/gene/hgnc_id": "HGNC:7553",
-        "/sources/0/notices/0/message": "HGNC does not list cMYC; spelled MYC, it names MYC, so this answer is for MYC.",
+        "/sources/0/notices/0/message": "HGNC does not list cMYC; spelled c-Myc, it names MYC, so this answer is for MYC.",
         "/sources/1/source": "uniprot",
         "/sources/1/state": "skipped",
         "/incomplete/0/reason": "disabled",

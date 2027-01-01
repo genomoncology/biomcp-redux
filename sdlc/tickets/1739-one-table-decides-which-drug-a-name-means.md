@@ -1,6 +1,7 @@
 # 1739 — One table decides which drug a name means
 
 Status: OPEN.
+Reader: yes, because a name could open the wrong drug; the reader draws names of their own from every class of medicine.
 
 Worth: A, because the milestone needs it: one owner for drug names is part of 1.1.
 Files: a new script and table, one new module that asks it, its tests, the release check, AGENTS.md

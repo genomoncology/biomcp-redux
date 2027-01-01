@@ -168,6 +168,8 @@ pub enum KeyKind {
     Band,
     /// Folded title from a gene-disease curation export.
     CurationTitle,
+    /// Any name of the row in lower case, without hyphens and spaces.
+    Unmarked,
 }
 /// One literal indexed lookup.
 #[derive(Clone, Copy, Debug)]

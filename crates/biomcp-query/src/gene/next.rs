@@ -324,10 +324,34 @@ fn get_sources(query: &GeneGet) -> Vec<biomcp_types::Source> {
     sources
 }
 
-/// A missed band has its own search. Other trailing text may have been intended as a section.
+/// The first absent name that `search gene` finds among the words of HGNC's gene names.
+pub(super) fn words(
+    leg: &biomcp_fetch::Leg<'_>,
+    items: &[GeneItem],
+    problems: &mut Vec<biomcp_types::Problem>,
+) -> Option<GeneSearch> {
+    let mut absent = items
+        .iter()
+        .filter(|item| item.status == biomcp_types::Status::Absent);
+    absent.find_map(|item| {
+        let GeneInput::Text(text) = &item.input else {
+            return None;
+        };
+        let find = biomcp_fetch::Find::Words(text.as_str());
+        let found = biomcp_adapters::hgnc::lookup(leg, find);
+        if !found.is_ok_and(|found| !found.value.is_empty()) {
+            return None;
+        }
+        let search = GeneSearch::new(Some(text.clone()), None, 10, 0);
+        crate::next::checked(search, Source::Hgnc, problems)
+    })
+}
+
+/// A missed band has its own search, and so has a name that HGNC has only as a word. Other trailing text may have been intended as a section.
 pub(super) fn absence(
     query: &GeneGet,
     items: &[GeneItem],
+    words: Option<GeneSearch>,
     source: &mut SourceOutcome,
     problems: &mut Vec<biomcp_types::Problem>,
 ) -> Option<crate::next::Step> {
@@ -354,7 +378,14 @@ pub(super) fn absence(
     if !items.iter().skip(1).any(|item| {
         item.status == biomcp_types::Status::Absent && matches!(item.input, GeneInput::Text(_))
     }) {
-        return None;
+        return words.map(|search| {
+            crate::next::Step::run(
+                StepKind::Configure,
+                &[Source::Hgnc],
+                Request::SearchGene(search),
+                false,
+            )
+        });
     }
     let sections = biomcp_types::GeneSectionWord::ALL
         .iter()

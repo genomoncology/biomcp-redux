@@ -1,0 +1,99 @@
+feature: gene-identity
+story: >-
+  A name that HGNC lists neither as a symbol nor as an alias is a gene's name only when a source says
+  so. HGNC's approved full names come first: insulin opens INS and Cadherin-19 CDH19, though the NCI
+  Thesaurus gives the latter to DCHS1. HGNC also gives CTLA4 the alias name celiac disease, RB1
+  osteosarcoma and EEF1A2 statin, so its other full names name no gene. NCI alone opens a gene only
+  by one letter in front of its symbol, as in cMET and c-Mpl, or of an alias that is its alone, as in
+  cAKT. It also gives HDGC, a stomach cancer, to DSG2, and TIL, a lymphocyte, to TLR1, so every other
+  name of NCI's is only offered: E-cadherin, cTNT, MEK and HPP too. COS and CT-BP, which once opened
+  MID1 and TBP without their leading c, name no gene.
+live_check: public
+verified: Recorded live on 2026-12-31 with `biomcp --record`. HGNC's rows are trimmed to the genes that these names or the names without their leading c have.
+replay: same-question/gene-nci-names
+steps:
+  - run: [get, gene, insulin, Cadherin-19]
+    expect:
+      /status: complete
+      /result/items/*/answer/gene/symbol: [INS, CDH19]
+      /result/items/1/answer/match/text: cadherin 19
+      /sources/0/notices/0/message: HGNC gives INS the name insulin, so this answer is for INS.
+      /sources/*/source: {includes: uniprot}
+  - run: [get, gene, celiac disease, osteosarcoma, statin]
+    exit: 1
+    expect:
+      /status: absent
+      /result/items/*/answer/resolution: [not-found, not-found, not-found]
+      /sources/*/state: [ok, ok, ok]
+  - run: [get, gene, c-Mpl, cAKT, E-cadherin]
+    expect:
+      /status: partial
+      /result/items/*/status: [complete, complete, partial]
+      /result/items/0/answer/gene/symbol: MPL
+      /result/items/1/answer/gene/symbol: AKT1
+      /result/items/2/answer/candidates/*/symbol: [CDH1]
+  - run: [get, gene, cMET, COS, CT-BP]
+    expect:
+      /status: complete
+      /result/items/0/answer/gene/symbol: MET
+      /result/items/0/answer/match/kind: hgnc_id
+      /sources/0/notices/0/message: "HGNC does not list cMET; the NCI Thesaurus ties it to MET, so this answer is for MET."
+      /sources/2/source: ncit
+      /result/items/1/status: absent
+      /result/items/1/answer/resolution: not-found
+      /result/items/2/status: absent
+      /result/items/2/answer/resolution: not-found
+  - run: [get, gene, COS]
+    exit: 1
+    expect:
+      /status: absent
+      /sources/*/state: [ok, ok, ok]
+  - run: [get, gene, c-erbB-2, HDGC, TIL, cTNT, MEK]
+    expect:
+      /status: partial
+      /result/items/*/status: [complete, partial, partial, partial, partial]
+      /result/items/0/answer/gene/symbol: ERBB2
+      /result/items/1/answer/candidates/*/symbol: [DSG2]
+      /result/items/2/answer/candidates/*/symbol: [TLR1]
+      /result/items/3/answer/candidates/*/symbol: [TNNT2]
+      /result/items/4/answer/candidates/*/symbol: [MAP2K7]
+      /sources/2/notices/0/message: NCI gives the name HDGC to the gene DSG2 or its protein, but the name may mean something else.
+  # NCI's protein of this name has the gene PPY. It also gives HPP to a gene that HGNC doesn't list.
+  - run: [get, gene, HPP]
+    expect:
+      /status: partial
+      /result/items/0/answer/resolution: ambiguous
+      /result/items/0/answer/candidates/*/symbol: [PPY, SPTA1]
+      /incomplete/0/source: ncit
+  - run: [get, protein, insulin]
+    expect:
+      /status: complete
+      /result/items/0/header/protein/accession: P01308
+  - run: [search, variant, --gene, cMET, --source, clinvar, --limit, '1']
+    expect:
+      /status: complete
+      /result/source_query: 'MET[GENE]'
+  - run: [search, variant, --gene, COS, --source, clinvar, --limit, '1']
+    expect:
+      /result/source_query: 'COS[GENE]'
+      /sources/0/notices/0/message: HGNC names no current gene COS; this answer is for COS as typed.
+  - run: [search, article, --gene, Cadherin-19, --limit, '1']
+    expect:
+      /status: complete
+      /sources/0/notices/0/message: HGNC gives CDH19 the name cadherin 19, so this answer is for CDH19.
+      /sources/2/term: CDH19
+  - run: [search, trial, --gene, HDGC, --status, recruiting, --phase, '3', --limit, '10']
+    expect:
+      /status: partial
+      /sources/2/source: ncit
+  - run: [search, drug, --target, Cadherin-19, --source, ncit]
+    expect:
+      /sources/0/notices/0/message: HGNC gives CDH19 the name cadherin 19, so this answer is for CDH19.
+      /sources/*/source: [hgnc, uniprot, ncit]
+  - run: [get, gene, cMET, --disable-sources, ncit]
+    expect:
+      /status: partial
+      /result/items/0/answer/resolution: not-found
+      /sources/2/source: ncit
+      /sources/2/state: skipped
+      /sources/0/notices/1/message: The NCI Thesaurus was not checked for cMET because the source is switched off.

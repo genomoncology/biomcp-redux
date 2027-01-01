@@ -10,10 +10,10 @@ steps:
       /status: absent
       /sources/1/source: uniprot
       /sources/1/state: ok
-      /sources/2/source: pubtator
-      /sources/2/state: skipped
-      /sources/2/reason: out-of-scope
-      /sources/2/notices/0/message: PubTator gene searches require a gene with a checked NCBI Gene ID.
+      /sources/3/source: pubtator
+      /sources/3/state: skipped
+      /sources/3/reason: out-of-scope
+      /sources/3/notices/0/message: PubTator gene searches require a gene with a checked NCBI Gene ID.
   - mcp_call:
       name: article
       arguments:

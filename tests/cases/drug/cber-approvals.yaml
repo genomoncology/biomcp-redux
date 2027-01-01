@@ -25,7 +25,7 @@
         "/sources/0/state": "ok",
         "/sources/1/source": "purple-book",
         "/sources/1/copies/0/origin": "bundled",
-        "/sources/1/copies/0/captured": "2026-11-28",
+        "/sources/1/copies/0/revision": "November 2026",
         "/sources/1/copies/*/origin": ["bundled"],
         "/sources/1/notices/0/message": "Drugs@FDA excludes CBER-regulated products. Purple Book record: https://purplebooksearch.fda.gov/index.cfm?blaNo=125646&event=productdetails",
         "/next/0/args": [
@@ -57,7 +57,7 @@
         "/sources/1/reason": "disabled",
         "/sources/2/source": "purple-book",
         "/sources/2/copies/0/origin": "bundled",
-        "/sources/2/copies/0/captured": "2026-11-28",
+        "/sources/2/copies/0/revision": "November 2026",
         "/sources/2/copies/*/origin": ["bundled"],
         "/sources/2/notices/0/message": "Drugs@FDA excludes CBER-regulated products. Purple Book record: https://purplebooksearch.fda.gov/index.cfm?blaNo=125646&event=productdetails",
         "/next/0/args": [
@@ -87,7 +87,7 @@
         "": {"omits": ["page", "result"]},
         "/sources/2/source": "purple-book",
         "/sources/2/copies/0/origin": "bundled",
-        "/sources/2/copies/0/captured": "2026-11-28",
+        "/sources/2/copies/0/revision": "November 2026",
         "/sources/2/copies/*/origin": ["bundled"],
         "/sources/2/notices/0/message": "Drugs@FDA excludes CBER-regulated products. Purple Book record: https://purplebooksearch.fda.gov/index.cfm?blaNo=125646&event=productdetails"
       }

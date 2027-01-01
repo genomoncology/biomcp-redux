@@ -1,0 +1,18 @@
+{
+  "method": "GET",
+  "source": "clinvar",
+  "url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=clinvar&term=COS%5BGENE%5D&retmode=json&retmax=1&tool=biomcp",
+  "exchanges": [
+    {
+      "fetched": 1798764343,
+      "status": 200,
+      "content_type": "application/json; charset=UTF-8",
+      "delay_ms": 124,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"header":{"type":"esearch","version":"0.3"},"esearchresult":{"count":"0","retmax":"0","retstart":"0","idlist":[],"translationset":[],"querytranslation":"(COS[GENE])","errorlist":{"phrasesnotfound":["COS[GENE]"],"fieldsnotfound":[]},"warninglist":{"phrasesignored":[],"quotedphrasesnotfound":[],"outputmessages":["No items found."]}}}
+      }
+    }
+  ]
+}

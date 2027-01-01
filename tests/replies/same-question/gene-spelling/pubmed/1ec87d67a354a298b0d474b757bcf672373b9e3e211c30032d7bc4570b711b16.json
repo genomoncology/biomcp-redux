@@ -1,0 +1,22 @@
+{
+  "method": "POST",
+  "source": "pubmed",
+  "url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi",
+  "post": {
+    "request_content_type": "application/x-www-form-urlencoded",
+    "request_body_sha256": "0a987c6f18da32b59429376c19f0142e2df3e41e0d4dc3e236ac6b3a5c1e9c4f"
+  },
+  "exchanges": [
+    {
+      "fetched": 1798730197,
+      "status": 200,
+      "content_type": "application/json; charset=UTF-8",
+      "delay_ms": 121,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"header":{"type":"esummary","version":"0.3"},"result":{"uids":["24704206"],"24704206":{"uid":"24704206","pubdate":"2015 May","epubdate":"2014 Apr 1","source":"Biochim Biophys Acta","authors":[{"name":"Bretones G","authtype":"Author","clusterid":""},{"name":"Delgado MD","authtype":"Author","clusterid":""},{"name":"León J","authtype":"Author","clusterid":""}],"lastauthor":"León J","title":"Myc and cell cycle control.","sorttitle":"myc and cell cycle control","volume":"1849","issue":"5","pages":"506-16","lang":["eng"],"nlmuniqueid":"0217513","issn":"0006-3002","essn":"","pubtype":["Journal Article","Research Support, Non-U.S. Gov't","Review"],"recordstatus":"PubMed - indexed for MEDLINE","pubstatus":"256","articleids":[{"idtype":"pubmed","idtypen":1,"value":"24704206"},{"idtype":"doi","idtypen":3,"value":"10.1016/j.bbagrm.2014.03.013"},{"idtype":"pii","idtypen":4,"value":"S1874-9399(14)00073-X"}],"history":[{"pubstatus":"received","date":"2013/12/20 00:00"},{"pubstatus":"revised","date":"2014/03/18 00:00"},{"pubstatus":"accepted","date":"2014/03/23 00:00"},{"pubstatus":"entrez","date":"2014/04/08 06:00"},{"pubstatus":"pubmed","date":"2014/04/08 06:00"},{"pubstatus":"medline","date":"2015/09/01 06:00"}],"references":[],"attributes":["Has Abstract"],"pmcrefcount":"","fulljournalname":"Biochimica et biophysica acta","elocationid":"doi: 10.1016/j.bbagrm.2014.03.013","doctype":"citation","srccontriblist":[],"booktitle":"","medium":"","edition":"","publisherlocation":"","publishername":"","srcdate":"","reportnumber":"","availablefromurl":"","locationlabel":"","doccontriblist":[],"docdate":"","bookname":"","chapter":"","sortpubdate":"2015/05/01 00:00","sortfirstauthor":"Bretones G","vernaculartitle":""}}}
+      }
+    }
+  ]
+}

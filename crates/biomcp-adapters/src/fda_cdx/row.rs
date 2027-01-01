@@ -1,10 +1,12 @@
 //! One stored FDA companion row as a reply row that states each cell's text once.
+use super::identity::{ApplicationMention, application_mention};
 use biodata::{
     CompanionBiomarkerText, CompanionDiagnosticRelation, CompanionRowLinks, CompanionRowText,
-    DiagnosticCell, FdaDrugApplication, PublisherDate,
+    DiagnosticCell, FdaDrugApplication, PublisherDate, PurpleBookLicensedProduct,
 };
 use biomcp_types::{
     CompanionColumn, CompanionDiagnosticRow, CompanionMatch, CompanionOwned, DiagnosticSearch,
+    DrugNameMatch,
 };
 
 /// FDA's tables break and pad one test's name differently; read it as one line (0994).
@@ -25,14 +27,19 @@ fn named(row: &CompanionDiagnosticRelation) -> [(CompanionColumn, &DiagnosticCel
 }
 
 #[derive(Default)]
-pub(super) struct NameMatch {
+pub(super) struct NameMatch<'a> {
     columns: Vec<CompanionColumn>,
-    spelling: Option<(&'static str, &'static str)>,
+    licence: Option<&'a PurpleBookLicensedProduct>,
 }
 
 /// Only report a column in name_match if the requested words occur in its text.
-/// An alternate spelling can select the row independently of those columns.
-pub(super) fn name_match(row: &CompanionDiagnosticRelation, asked: &str) -> NameMatch {
+/// `licences` are those the Purple Book lists under the asked name. Their number selects a row
+/// that spells the drug another way, independently of those columns.
+pub(super) fn name_match<'a>(
+    row: &CompanionDiagnosticRelation,
+    asked: &str,
+    licences: &'a [PurpleBookLicensedProduct],
+) -> NameMatch<'a> {
     let asked = line(asked);
     let mut found = NameMatch::default();
     for (column, cell) in named(row) {
@@ -40,59 +47,37 @@ pub(super) fn name_match(row: &CompanionDiagnosticRelation, asked: &str) -> Name
         if super::biomarker::names(&text, &asked) {
             found.columns.push(column);
         } else if column == CompanionColumn::Drug {
-            found.drug(&text, &asked);
+            found.drug(&text, &asked, licences);
         }
     }
     found
 }
 
-impl NameMatch {
+impl<'a> NameMatch<'a> {
     pub(super) fn found(&self) -> bool {
-        !self.columns.is_empty() || self.spelling.is_some()
+        !self.columns.is_empty() || self.licence.is_some()
     }
 
-    fn drug(&mut self, text: &str, asked: &str) {
-        for (generic, _) in text
+    fn drug(&mut self, text: &str, asked: &str, licences: &'a [PurpleBookLicensedProduct]) {
+        let printed = text
             .split('(')
             .skip(1)
             .filter_map(|part| part.split_once(')'))
-        {
-            if biologic_name(generic, asked) {
-                self.columns.push(CompanionColumn::Drug);
-                return;
-            }
-            for &(brand, bla, printed, proper) in DRUG_SPELLINGS {
-                if generic.eq_ignore_ascii_case(printed)
-                    && super::biomarker::names(text, brand)
-                    && super::biomarker::names(text, bla)
-                    && biologic_name(proper, asked)
-                {
-                    if generic
-                        .to_ascii_lowercase()
-                        .contains(&asked.to_ascii_lowercase())
-                    {
-                        self.columns.push(CompanionColumn::Drug);
-                    } else {
-                        self.spelling = Some((printed, proper));
-                    }
-                    return;
-                }
-            }
+            .any(|(generic, _)| biologic_name(generic, asked));
+        let licence = licences.iter().find(|licence| {
+            format!("BLA{}", licence.number)
+                .parse()
+                .is_ok_and(|bla| matches!(application_mention(text, &bla), ApplicationMention::Match))
+        });
+        let key = DrugNameMatch::identity_key;
+        let worded = || key(text).contains(&key(asked));
+        if printed || (licence.is_some() && worded()) {
+            self.columns.push(CompanionColumn::Drug);
+        } else {
+            self.licence = licence;
         }
     }
 }
-
-/// November 2026 FDA companion list (diagnostic/cdx-group-join) and Purple Book
-/// (purple_book/seed.csv), joined by BLA. Search both spellings, never rewrite a cell.
-const DRUG_SPELLINGS: &[(&str, &str, &str, &str)] = &[
-    // Brand, application, companion spelling, Purple Book proper name.
-    ("Rybrevant", "BLA 761210", "amivantamb", "amivantamab-vmjw"),
-    ("Jemperli", "BLA 761174", "dostarlimag-gxly", "dostarlimab-gxly"),
-    ("Enhertu", "BLA 761139", "fam-trastuzumab deruxtecan nxki", "fam-trastuzumab deruxtecan-nxki"),
-    ("Beqvez", "BLA 125786", "fidanacogene elaparvovec", "fidanacogene elaparvovec-dzkt"),
-    ("Alhemo", "BLA 761315", "concizumab", "concizumab-mtci"),
-    ("Vyloy", "BLA 761365", "zolbetuximab", "zolbetuximab-clzb"),
-];
 
 /// Keep the entire conjugate together when dropping fam-, so trastuzumab alone
 /// cannot select trastuzumab deruxtecan.
@@ -101,13 +86,13 @@ fn biologic_name(generic: &str, asked: &str) -> bool {
         return false;
     };
     [generic, base].into_iter().any(|name| {
-        name.eq_ignore_ascii_case(asked)
+        DrugNameMatch::same_identity(name, asked)
             || name
                 .strip_prefix("fam-")
-                .is_some_and(|core| core.eq_ignore_ascii_case(asked))
+                .is_some_and(|core| DrugNameMatch::same_identity(core, asked))
             || name
                 .split_once(" and ")
-                .is_some_and(|(_, last)| last.eq_ignore_ascii_case(asked))
+                .is_some_and(|(_, last)| DrugNameMatch::same_identity(last, asked))
     })
 }
 
@@ -195,27 +180,37 @@ fn match_basis(query: &DiagnosticSearch) -> Box<[CompanionMatch]> {
     .collect()
 }
 
+/// Name the licence that joins a row FDA's list prints under another spelling.
+fn joined(licence: &PurpleBookLicensedProduct, row: &CompanionDiagnosticRelation) -> String {
+    let (table, index) = match row {
+        CompanionDiagnosticRelation::Individual { index, .. } => ("individual", index),
+        CompanionDiagnosticRelation::Group { index, .. } => ("group", index),
+    };
+    let names = if licence.brand.is_empty() {
+        licence.proper.to_string()
+    } else {
+        format!("{} ({})", licence.brand, licence.proper)
+    };
+    format!(
+        "FDA's list prints BLA{} in {table} row {index}. The Purple Book gives that licence as {names}.",
+        licence.number
+    )
+}
+
 /// FDA's original row with its date, each cell's text under one name, and its links by cell.
 pub(super) fn reply(
     native: super::raw::Native,
     date: Option<PublisherDate>,
     query: &DiagnosticSearch,
+    licences: &[PurpleBookLicensedProduct],
     biomarker: &super::biomarker::Filter<'_>,
     notices: &mut Vec<String>,
 ) -> CompanionDiagnosticRow {
     let found = query
         .name()
-        .map(|asked| name_match(&native.relation, asked.as_str()))
+        .map(|asked| name_match(&native.relation, asked.as_str(), licences))
         .unwrap_or_default();
-    if let Some((printed, proper)) = found.spelling {
-        let (table, index) = match &native.relation {
-            CompanionDiagnosticRelation::Individual { index, .. } => ("individual", index),
-            CompanionDiagnosticRelation::Group { index, .. } => ("group", index),
-        };
-        notices.push(format!(
-            "FDA's list spells {proper} \"{printed}\" in {table} row {index}."
-        ));
-    }
+    notices.extend(found.licence.map(|licence| joined(licence, &native.relation)));
     let name_match = found.columns.into_boxed_slice();
     let matched = match_basis(query);
     let text = |cell: &DiagnosticCell| Some(cell.text.clone());

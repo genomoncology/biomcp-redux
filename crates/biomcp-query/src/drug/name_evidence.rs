@@ -22,6 +22,7 @@ pub(in crate::drug) struct Evidence {
     /// Reuse the approval read from the original card, even for a miss.
     pub(in crate::drug) approval: Option<(Option<Vec<String>>, SourceOutcome)>,
     pub(super) name: Option<super::gate::Name>,
+    pub(super) neighbour: Option<super::gate::identity::Neighbour>,
 }
 impl Evidence {
     /// Carry the lookup and its failures into each section.

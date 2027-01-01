@@ -1,0 +1,18 @@
+{
+  "method": "GET",
+  "source": "mychem",
+  "url": "https://mychem.info/v1/query?q=chembl.pref_name%3A%22choline%20salicylate%22%20OR%20chembl.molecule_synonyms.molecule_synonym%3A%22choline%20salicylate%22&size=50&fields=chembl.molecule_chembl_id%2Cchembl.pref_name%2Cchembl.molecule_synonyms",
+  "exchanges": [
+    {
+      "fetched": 1798677811,
+      "status": 200,
+      "content_type": "application/json; charset=UTF-8",
+      "delay_ms": 70,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"took":1,"total":1,"max_score":37.05137,"hits":[{"_id":"UDKCHVLMFQVBAA-UHFFFAOYSA-M","_score":37.05137,"chembl":{"_license":"http://bit.ly/2KAUCAm","molecule_chembl_id":"CHEMBL2104095","molecule_synonyms":[{"molecule_synonym":"Choline salicylate","syn_type":"ATC","synonyms":"CHOLINE SALICYLATE"},{"molecule_synonym":"Choline salicylate","syn_type":"BAN","synonyms":"CHOLINE SALICYLATE"},{"molecule_synonym":"Choline salicylate","syn_type":"BNF","synonyms":"CHOLINE SALICYLATE"},{"molecule_synonym":"Choline salicylate","syn_type":"INN","synonyms":"CHOLINE SALICYLATE"},{"molecule_synonym":"Choline salicylate","syn_type":"JAN","synonyms":"CHOLINE SALICYLATE"},{"molecule_synonym":"Choline salicylate","syn_type":"MERCK_INDEX","synonyms":"CHOLINE SALICYLATE"},{"molecule_synonym":"Choline salicylate","syn_type":"OTHER","synonyms":"CHOLINE SALICYLATE"},{"molecule_synonym":"Choline salicylate","syn_type":"USAN","synonyms":"CHOLINE SALICYLATE"},{"molecule_synonym":"Choline, salicylate (salt)","syn_type":"OTHER","synonyms":"CHOLINE, SALICYLATE (SALT)"},{"molecule_synonym":"Choline salicylic acid salt","syn_type":"OTHER","synonyms":"CHOLINE SALICYLIC ACID SALT"},{"molecule_synonym":"Choline subsalicylate","syn_type":"OTHER","synonyms":"CHOLINE SUBSALICYLATE"},{"molecule_synonym":"Dinnefords","syn_type":"TRADE_NAME","synonyms":"DINNEFORDS"},{"molecule_synonym":"Salicilato de colina","syn_type":"INN_SPANISH","synonyms":"SALICILATO DE COLINA"},{"molecule_synonym":"Salicylate de choline","syn_type":"INN_FRENCH","synonyms":"SALICYLATE DE CHOLINE"},{"molecule_synonym":"Salicylic acid choline salt","syn_type":"OTHER","synonyms":"SALICYLIC ACID CHOLINE SALT"},{"molecule_synonym":"Salicylic acid, ion(1-), choline","syn_type":"OTHER","synonyms":"SALICYLIC ACID, ION(1-), CHOLINE"}],"pref_name":"CHOLINE SALICYLATE"}}]}
+      }
+    }
+  ]
+}

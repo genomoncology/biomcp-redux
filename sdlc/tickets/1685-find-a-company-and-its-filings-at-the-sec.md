@@ -3,6 +3,7 @@
 Status: OPEN.
 
 Milestone: after 1.1
+Reader: yes, because a wrong company's filings would read as the right one's.
 
 ## Outcome
 

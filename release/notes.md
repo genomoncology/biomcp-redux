@@ -15,6 +15,7 @@ Lists of drugs take `--limit`, and `--next-page` goes on from there.
 
 ## What answers differently in 1.1
 
+- `search cell-line --gene` matches variants by HGNC ID, even under earlier symbols. A name such as `GAA` also matches variants without an HGNC ID by their gene label, in any species. A disabled HGNC lookup or an unrecognized name with no matches leaves the search partial.
 - `search trial --gene` no longer counts trials that match only by the place of a site. Phase 3 trials for KRAS went from 1,023 to 95.
 - `search trial` with OR in its text and `--variant` keeps to the variant in the whole text.
 - A search of FDA's safety signals or withdrawn approvals no longer returns a drug whose longer name contains yours, such as esketamine for ketamine.
@@ -33,6 +34,8 @@ From 1.0.1, when the install folder is not on your `PATH`, the Mac and Linux ins
 From 1.0.1, the PyPI page for `biomcp-cli` says what BioMCP does and how to install it, and the MCP registry entry also lists the hosted server, https://biomcp.org/mcp.
 
 ## Corrections to source replies
+
+- The MCP trial search checks both the whole city name and the city with a US state in one request. This keeps Fort Washington and Copenhagen NV while finding Boston MA. When both readings miss, the reply explains the US reading and offers the city in any country. New York keeps its city results and offers both searches on the first page.
 
 - For two-drug brands such as Entresto and Symbicort, an interaction check that covers only one drug says `partial`, names both drugs and gives a command to check the other, even when you specify a partner. If BioMCP cannot read the current FDA listing for a brand, it keeps the interactions it found and warns that other ingredients may be missing.
 

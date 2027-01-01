@@ -8,6 +8,26 @@ use crate::CtgovTrialStatus;
 /// Cleveland, Tennessee and another in Ohio would answer for Cleveland, Ohio.
 /// <https://clinicaltrials.gov/find-studies/constructing-complex-search-queries>
 pub fn registry_filter(statuses: &[CtgovTrialStatus], place: &[(&str, Vec<String>)]) -> String {
+    filter(statuses, place, None)
+}
+
+impl super::TrialSearch {
+    /// The registry can store the entire text as a city, including its state suffix.
+    /// Ask for both readings at one site, with any status restriction outside the OR.
+    pub fn registry_city_filter(
+        statuses: &[CtgovTrialStatus],
+        whole: &str,
+        place: &[(&str, Vec<String>)],
+    ) -> String {
+        filter(statuses, place, Some(whole))
+    }
+}
+
+fn filter(
+    statuses: &[CtgovTrialStatus],
+    place: &[(&str, Vec<String>)],
+    whole: Option<&str>,
+) -> String {
     let mut filters = Vec::new();
     if !statuses.is_empty() {
         let words: Vec<_> = statuses.iter().map(|status| status.as_str()).collect();
@@ -28,7 +48,12 @@ pub fn registry_filter(statuses: &[CtgovTrialStatus], place: &[(&str, Vec<String
                 }
             })
             .collect();
-        filters.push(format!("SEARCH[Location]({})", fields.join(" AND ")));
+        let site = fields.join(" AND ");
+        let site = match whole {
+            Some(city) => format!("AREA[LocationCity]{} OR ({site})", quote(city)),
+            None => site,
+        };
+        filters.push(format!("SEARCH[Location]({site})"));
     }
     filters.join(" AND ")
 }

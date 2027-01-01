@@ -95,6 +95,11 @@ fn gene<'a>(
 /// Add how the target's name was read. Where NCI has a target of its own under the typed name,
 /// that is the answer, whichever genes carry the name too.
 fn settle(mut named: NamedGene, as_typed: bool, target: &Text, out: &mut Outcome) {
+    // NCI's row for the drugs speaks for a lookup of the name that has nothing to say.
+    named.synonyms.retain(|row| {
+        let said = !row.notices.is_empty() || row.state != biomcp_types::SourceState::Ok;
+        row.source != Source::Ncit || said
+    });
     if !as_typed || matches!(named.name, GeneName::Failed) {
         return named.settle(out, biodata::text!("/query/target"));
     }

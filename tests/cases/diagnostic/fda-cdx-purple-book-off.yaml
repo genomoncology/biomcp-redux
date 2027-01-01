@@ -1,0 +1,30 @@
+feature: diagnostic-cdx
+live_check: recorded only
+story: Without the Purple Book the rows that print a drug another way aren't found, so a search by name is partial whatever its total, and says which rows are missing.
+replay: diagnostic/cdx-group-join
+config:
+  disable_sources: [purple-book]
+steps:
+  - run: [sync, fda-cdx]
+    expect: {/result/rows: 244}
+  - run: [search, diagnostic, --source, fda-cdx, --name, zolbetuximab-clzb]
+    expect:
+      /status: partial
+      /page/total: 0
+      /incomplete/0/at: /page/total
+      /incomplete/0/source: purple-book
+      /sources/1/source: purple-book
+      /sources/1/reason: disabled
+  # One of the three rows for amivantamab prints it as the Purple Book does.
+  - run: [search, diagnostic, --source, fda-cdx, --name, amivantamab]
+    expect:
+      /status: partial
+      /result/items/*/index: [24]
+      /incomplete/0/at: /page/total
+      /sources/0/notices/*/message:
+        includes: The Purple Book was not read, so any row that prints this drug another way is missing from the results and the total.
+      /sources/1/reason: disabled
+  - run: [search, diagnostic, --source, fda-cdx, --biomarker, CLDN18]
+    expect:
+      /status: complete
+      /sources/*/source: {excludes: purple-book}

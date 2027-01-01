@@ -1,0 +1,124 @@
+{
+  "method": "GET",
+  "source": "cellosaurus",
+  "url": "https://api.cellosaurus.org/search/cell-line?q=%28var%3A%22HGNC%3A4065%22%20OR%20%28var%3A%22GAA%22%20AND%20NOT%20var%3A%22HGNC%3A4065%22%29%29%20AND%20NOT%20ac%3A%22CVCL_ZB89%22%20AND%20NOT%20ac%3A%22CVCL_E6E5%22%20AND%20NOT%20ac%3A%22CVCL_E6E7%22%20AND%20NOT%20ac%3A%22CVCL_E6E2%22%20AND%20NOT%20ac%3A%22CVCL_E6E8%22%20AND%20NOT%20ac%3A%22CVCL_E6E9%22%20AND%20NOT%20ac%3A%22CVCL_E6EA%22%20AND%20NOT%20ac%3A%22CVCL_E6E6%22%20AND%20NOT%20ac%3A%22CVCL_E6EC%22%20AND%20NOT%20ac%3A%22CVCL_E6E0%22%20AND%20NOT%20ac%3A%22CVCL_ZC06%22%20AND%20NOT%20ac%3A%22CVCL_E6E1%22%20AND%20NOT%20ac%3A%22CVCL_E6ED%22%20AND%20NOT%20ac%3A%22CVCL_ZC07%22%20AND%20NOT%20ac%3A%22CVCL_U732%22%20AND%20NOT%20ac%3A%22CVCL_F193%22%20AND%20NOT%20ac%3A%22CVCL_U733%22%20AND%20NOT%20ac%3A%22CVCL_0U91%22%20AND%20NOT%20ac%3A%22CVCL_0U92%22%20AND%20NOT%20ac%3A%22CVCL_0U93%22%20AND%20NOT%20ac%3A%22CVCL_0U94%22%20AND%20NOT%20ac%3A%22CVCL_U734%22%20AND%20NOT%20ac%3A%22CVCL_U735%22%20AND%20NOT%20ac%3A%22CVCL_N258%22%20AND%20NOT%20ac%3A%22CVCL_0U95%22%20AND%20NOT%20ac%3A%22CVCL_N259%22%20AND%20NOT%20ac%3A%22CVCL_U736%22%20AND%20NOT%20ac%3A%22CVCL_0U97%22%20AND%20NOT%20ac%3A%22CVCL_U737%22%20AND%20NOT%20ac%3A%22CVCL_U738%22%20AND%20NOT%20ac%3A%22CVCL_U741%22%20AND%20NOT%20ac%3A%22CVCL_N260%22%20AND%20NOT%20ac%3A%22CVCL_N261%22%20AND%20NOT%20ac%3A%22CVCL_U742%22%20AND%20NOT%20ac%3A%22CVCL_N262%22%20AND%20NOT%20ac%3A%22CVCL_U743%22%20AND%20NOT%20ac%3A%22CVCL_0U99%22%20AND%20NOT%20ac%3A%22CVCL_0V00%22%20AND%20NOT%20ac%3A%22CVCL_0V01%22%20AND%20NOT%20ac%3A%22CVCL_U745%22%20AND%20NOT%20ac%3A%22CVCL_0V02%22%20AND%20NOT%20ac%3A%22CVCL_0V03%22%20AND%20NOT%20ac%3A%22CVCL_U746%22%20AND%20NOT%20ac%3A%22CVCL_U747%22%20AND%20NOT%20ac%3A%22CVCL_0V04%22%20AND%20NOT%20ac%3A%22CVCL_U748%22%20AND%20NOT%20ac%3A%22CVCL_0V05%22%20AND%20NOT%20ac%3A%22CVCL_U749%22%20AND%20NOT%20ac%3A%22CVCL_0V07%22%20AND%20NOT%20ac%3A%22CVCL_0V08%22%20AND%20NOT%20ac%3A%22CVCL_0V09%22%20AND%20NOT%20ac%3A%22CVCL_0V10%22%20AND%20NOT%20ac%3A%22CVCL_0V11%22%20AND%20NOT%20ac%3A%22CVCL_U751%22%20AND%20NOT%20ac%3A%22CVCL_U752%22%20AND%20NOT%20ac%3A%22CVCL_U753%22%20AND%20NOT%20ac%3A%22CVCL_U754%22%20AND%20NOT%20ac%3A%22CVCL_F192%22%20AND%20NOT%20ac%3A%22CVCL_BV69%22%20AND%20NOT%20ac%3A%22CVCL_D5A2%22%20AND%20NOT%20ac%3A%22CVCL_D5A3%22%20AND%20NOT%20ac%3A%22CVCL_D4ZX%22%20AND%20NOT%20ac%3A%22CVCL_D4ZY%22%20AND%20NOT%20ac%3A%22CVCL_D5A4%22%20AND%20NOT%20ac%3A%22CVCL_EZ42%22%20AND%20NOT%20ac%3A%22CVCL_A6XD%22%20AND%20NOT%20ac%3A%22CVCL_ZB90%22%20AND%20NOT%20ac%3A%22CVCL_ZB91%22%20AND%20NOT%20ac%3A%22CVCL_ZB92%22%20AND%20NOT%20ac%3A%22CVCL_ZB96%22%20AND%20NOT%20ac%3A%22CVCL_ZC02%22%20AND%20NOT%20ac%3A%22CVCL_ZC03%22%20AND%20NOT%20ac%3A%22CVCL_ZC04%22%20AND%20NOT%20ac%3A%22CVCL_ZC05%22%20AND%20NOT%20ac%3A%22CVCL_ZC09%22%20AND%20NOT%20ac%3A%22CVCL_T820%22%20AND%20NOT%20ac%3A%22CVCL_T819%22%20AND%20NOT%20ac%3A%22CVCL_ZC10%22%20AND%20NOT%20ac%3A%22CVCL_ZC11%22%20AND%20NOT%20ac%3A%22CVCL_T821%22%20AND%20NOT%20ac%3A%22CVCL_ZB93%22%20AND%20NOT%20ac%3A%22CVCL_ZB98%22%20AND%20NOT%20ac%3A%22CVCL_ZB99%22%20AND%20NOT%20ac%3A%22CVCL_ZC01%22%20AND%20NOT%20ac%3A%22CVCL_ZC08%22%20AND%20NOT%20ac%3A%22CVCL_WP43%22%20AND%20NOT%20ac%3A%22CVCL_WP44%22%20AND%20NOT%20ac%3A%22CVCL_WP51%22%20AND%20NOT%20ac%3A%22CVCL_WP56%22%20AND%20NOT%20ac%3A%22CVCL_WP59%22%20AND%20NOT%20ac%3A%22CVCL_E6EB%22%20AND%20NOT%20ac%3A%22CVCL_N248%22%20AND%20NOT%20ac%3A%22CVCL_0U98%22%20AND%20NOT%20ac%3A%22CVCL_U739%22%20AND%20NOT%20ac%3A%22CVCL_U740%22%20AND%20NOT%20ac%3A%22CVCL_U744%22%20AND%20NOT%20ac%3A%22CVCL_U750%22%20AND%20NOT%20ac%3A%22CVCL_ZB97%22%20AND%20NOT%20ac%3A%22CVCL_ZC00%22%20AND%20NOT%20ac%3A%22CVCL_DB20%22&format=json&fields=ac%2Cid%2Csy%2Cox%2Cdi%2Cca%2Cvar&rows=1",
+  "exchanges": [
+    {
+      "fetched": 1798767032,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 126,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {
+  "Cellosaurus": {
+    "cell-line-list": [
+      {
+        "accession-list": [
+          {
+            "type": "primary",
+            "value": "CVCL_0H82"
+          }
+        ],
+        "category": "Finite cell line",
+        "disease-list": [
+          {
+            "accession": "C84734",
+            "category": "Medical resources",
+            "database": "NCIt",
+            "iri": "http://purl.obolibrary.org/obo/NCIT_C84734",
+            "label": "Glycogen storage disease type II",
+            "url": "https://evsexplore.semantics.cancer.gov/evsexplore/concept/ncit/C84734"
+          },
+          {
+            "accession": "Orphanet_365",
+            "category": "Medical resources",
+            "database": "ORDO",
+            "iri": "http://www.orpha.net/ORDO/Orphanet_365",
+            "label": "Glycogen storage disease due to acid maltase deficiency",
+            "url": "https://www.ebi.ac.uk/ols4/ontologies/ordo/classes/http%253A%252F%252Fwww.orpha.net%252FORDO%252FOrphanet_365"
+          }
+        ],
+        "name-list": [
+          {
+            "type": "identifier",
+            "value": "GM20124"
+          }
+        ],
+        "sequence-variation-list": [
+          {
+            "mutation-description": "p.Glu176Argfs*45 (c.525delT)",
+            "mutation-type": "Simple",
+            "source-list": [
+              {
+                "xref": {
+                  "accession": "GM20124",
+                  "category": "Cell line collections (Providers)",
+                  "database": "Coriell",
+                  "url": "https://catalog.coriell.org/0/Sections/Search/Sample_Detail.aspx?Ref=GM20124&Product=CC"
+                }
+              }
+            ],
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "HGNC:4065",
+                "category": "Organism-specific databases",
+                "database": "HGNC",
+                "label": "GAA",
+                "url": "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:4065"
+              },
+              {
+                "accession": "VCV000004033",
+                "category": "Polymorphism and mutation databases",
+                "database": "ClinVar",
+                "url": "https://www.ncbi.nlm.nih.gov/clinvar/variation/VCV000004033"
+              }
+            ],
+            "zygosity-type": "Heterozygous"
+          },
+          {
+            "mutation-description": "Ex18del",
+            "mutation-type": "Unexplicit",
+            "source-list": [
+              {
+                "xref": {
+                  "accession": "GM20124",
+                  "category": "Cell line collections (Providers)",
+                  "database": "Coriell",
+                  "url": "https://catalog.coriell.org/0/Sections/Search/Sample_Detail.aspx?Ref=GM20124&Product=CC"
+                }
+              }
+            ],
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "HGNC:4065",
+                "category": "Organism-specific databases",
+                "database": "HGNC",
+                "label": "GAA",
+                "url": "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:4065"
+              }
+            ],
+            "zygosity-type": "Heterozygous"
+          }
+        ],
+        "species-list": [
+          {
+            "accession": "9606",
+            "category": "Taxonomy",
+            "database": "NCBI_TaxID",
+            "iri": "http://purl.obolibrary.org/obo/NCBITaxon_9606",
+            "label": "Homo sapiens (Human)",
+            "url": "https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?mode=Info&id=9606&lvl=3"
+          }
+        ]
+      }
+    ]
+  }
+}
+      }
+    }
+  ]
+}

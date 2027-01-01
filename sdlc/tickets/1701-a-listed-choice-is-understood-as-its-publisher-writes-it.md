@@ -3,6 +3,7 @@
 Status: OPEN.
 
 Milestone: after 1.1
+Reader: yes, because a choice read as another one changes the answer.
 
 ## Outcome
 

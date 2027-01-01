@@ -1,0 +1,20 @@
+{
+  "method": "GET",
+  "source": "ctgov",
+  "url": "https://clinicaltrials.gov/api/v2/studies?countTotal=true&fields=NCTId%2CBriefTitle%2COfficialTitle%2COverallStatus%2CPhase%2CCondition%2CLeadSponsorName%2CCollaboratorName%2CInterventionType%2CInterventionName%2CInterventionOtherName%2CInterventionArmGroupLabel%2CArmGroupLabel%2CArmGroupType%2CArmGroupInterventionName&filter.advanced=AREA%5BNCTId%5DNCT01866319&pageSize=1000&query.intr=%22pembrolizumab%22",
+  "exchanges": [
+    {
+      "fetched": 1798732201,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 134,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"totalCount":1,"studies":[
+{"protocolSection":{"identificationModule":{"nctId":"NCT01866319","briefTitle":"Study to Evaluate the Safety and Efficacy of Two Different Dosing Schedules of Pembrolizumab (MK-3475) Compared to Ipilimumab in Participants With Advanced Melanoma (MK-3475-006/KEYNOTE-006)","officialTitle":"A Multicenter, Randomized, Controlled, Three-Arm, Phase III Study to Evaluate the Safety and Efficacy of Two Dosing Schedules of Pembrolizumab (MK-3475) Compared to Ipilimumab in Patients With Advanced Melanoma"},"statusModule":{"overallStatus":"COMPLETED"},"sponsorCollaboratorsModule":{"leadSponsor":{"name":"Merck Sharp & Dohme LLC"}},"conditionsModule":{"conditions":["Melanoma"]},"designModule":{"phases":["PHASE3"]},"armsInterventionsModule":{"armGroups":[{"label":"Ipilimumab","type":"EXPERIMENTAL","interventionNames":["Biological: Ipilimumab"]},{"label":"Pembrolizumab Q2W","type":"EXPERIMENTAL","interventionNames":["Biological: Pembrolizumab"]},{"label":"Pembrolizumab Q3W","type":"ACTIVE_COMPARATOR","interventionNames":["Biological: Pembrolizumab"]}],"interventions":[{"type":"BIOLOGICAL","name":"Pembrolizumab","armGroupLabels":["Pembrolizumab Q2W","Pembrolizumab Q3W"],"otherNames":["MK-3475"]},{"type":"BIOLOGICAL","name":"Ipilimumab","armGroupLabels":["Ipilimumab"]}]}}}
+]}
+      }
+    }
+  ]
+}

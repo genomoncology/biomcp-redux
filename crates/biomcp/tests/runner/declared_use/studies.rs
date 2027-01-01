@@ -26,13 +26,17 @@ const FLAGS: &[(&str, &str)] = &[
     ("brca_mbcproject_2022", "clinical decision-making"),
     ("mpcproject_broad_2021", "clinical decision-making"),
 ];
+/// In the catalog, but on no list of read studies.
+const UNREAD: &str = "synthetic_1";
+const UNCHECKED: &str = "nobody has checked its terms of use yet";
 const RESTRICTED: &str = "x-biomcp-use: restricted\r\n";
 const COMMERCIAL: &str = "x-biomcp-use: commercial\r\n";
 
 pub(super) fn check() -> Result<(), String> {
     let assets = Environment::new().map_err(|e| e.to_string())?;
     let replay = catalog_recording(&assets)?;
-    recurrence_recordings(&replay)?;
+    recurrence_recordings(&replay, FLAG)?;
+    recurrence_recordings(&replay, UNREAD)?;
     let mut server = Server::configured_globals(
         "127.0.0.1:0",
         None,
@@ -51,11 +55,12 @@ pub(super) fn check() -> Result<(), String> {
     tcga(&server)?;
     sections(&server)?;
     recurrence(&server)?;
+    unread(&server)?;
     server.stop()
 }
 fn catalog_recording(assets: &Environment) -> Result<std::path::PathBuf, String> {
     let mut rows = study_catalog::rows();
-    rows.as_array_mut().ok_or("catalog")?.truncate(3);
+    rows.as_array_mut().ok_or("catalog")?.truncate(4);
     *rows
         .get_mut(0)
         .and_then(|row| row.get_mut("studyId"))
@@ -64,6 +69,10 @@ fn catalog_recording(assets: &Environment) -> Result<std::path::PathBuf, String>
         .get_mut(2)
         .and_then(|row| row.get_mut("studyId"))
         .ok_or("TCGA study")? = json!("brca_tcga");
+    *rows
+        .get_mut(3)
+        .and_then(|row| row.get_mut("studyId"))
+        .ok_or("read study")? = json!("brca_metabric");
     for index in [0, 2] {
         *rows
             .get_mut(index)
@@ -85,7 +94,7 @@ fn catalog(server: &Server) -> Result<(), String> {
         ACADEMIC,
         false,
     )?)?;
-    if first.pointer("/page/total") != Some(&json!(21))
+    if first.pointer("/page/total") != Some(&json!(22))
         || first.pointer("/result/items/0/studyId") != Some(&json!(FLAG))
     {
         return Err(format!("academic catalog: {first}"));
@@ -98,7 +107,7 @@ fn catalog(server: &Server) -> Result<(), String> {
     let restricted = data(call(server, &args, RESTRICTED, false)?)?;
     if restricted.pointer("/page/total") != Some(&json!(2))
         || restricted.pointer("/page/pool/size") != Some(&json!(2))
-        || restricted.pointer("/result/items/0/studyId") != Some(&json!("synthetic_1"))
+        || restricted.pointer("/result/items/0/studyId") != Some(&json!("brca_tcga"))
     {
         return Err(format!(
             "restricted retained catalog leaked a flagged study: {restricted}"
@@ -109,6 +118,7 @@ fn catalog(server: &Server) -> Result<(), String> {
         let direct = data(call(server, &["get", "study", id], RESTRICTED, false)?)?;
         blocked(&direct, id, reason)?;
     }
+    notice(&restricted, UNREAD, UNCHECKED)?;
     continuation(server, &restricted)?;
     restored(server, &args)
 }
@@ -152,7 +162,7 @@ fn continuation(server: &Server, restricted: &Value) -> Result<(), String> {
         .map(|v| v.as_str().ok_or("next arg"))
         .collect::<Result<Vec<_>, _>>()?;
     let second = data(call(server, &next, RESTRICTED, false)?)?;
-    if second.pointer("/result/items/0/studyId") != Some(&json!("brca_tcga"))
+    if second.pointer("/result/items/0/studyId") != Some(&json!("brca_metabric"))
         || second.pointer("/page/total") != Some(&json!(2))
         || second.get("status") != Some(&json!("complete"))
     {
@@ -165,8 +175,8 @@ fn continuation(server: &Server, restricted: &Value) -> Result<(), String> {
 fn restored(server: &Server, args: &[&str]) -> Result<(), String> {
     for header in [ACADEMIC, COMMERCIAL] {
         let restored = data(call(server, args, header, false)?)?;
-        if restored.pointer("/page/total") != Some(&json!(21))
-            || restored.pointer("/page/pool/size") != Some(&json!(21))
+        if restored.pointer("/page/total") != Some(&json!(22))
+            || restored.pointer("/page/pool/size") != Some(&json!(22))
             || restored.pointer("/result/items/0/studyId") != Some(&json!(FLAG))
         {
             return Err(format!(
@@ -245,6 +255,71 @@ fn recurrence(server: &Server) -> Result<(), String> {
     }
     Ok(())
 }
+/// A study nobody has read is held back; an ID the catalog lacks stays absent.
+fn unread(server: &Server) -> Result<(), String> {
+    let get = |id: &str, header| data(call(server, &["get", "study", id], header, false)?);
+    let reply = get(UNREAD, RESTRICTED)?;
+    blocked(&reply, UNREAD, UNCHECKED)?;
+    notice(
+        &reply,
+        "https://www.cbioportal.org/study/summary?id=synthetic_1",
+        UNCHECKED,
+    )?;
+    let capitals = get("SYNTHETIC_1", RESTRICTED)?;
+    notice(&capitals, UNREAD, UNCHECKED)?;
+    if capitals.to_string().contains("Synthetic Atlas 1") {
+        return Err(format!("capitals opened an unread study: {capitals}"));
+    }
+    let served = get("BRCA_TCGA", RESTRICTED)?;
+    if served.pointer("/query/id") != Some(&json!("brca_tcga"))
+        || served.pointer("/result/study").is_none()
+    {
+        return Err(format!("a read study typed in capitals vanished: {served}"));
+    }
+    let unknown = get("no_such_study", RESTRICTED)?;
+    if unknown.get("status") != Some(&json!("absent")) || unknown.to_string().contains(UNCHECKED) {
+        return Err(format!("an unknown ID must stay absent: {unknown}"));
+    }
+    for header in [ACADEMIC, COMMERCIAL] {
+        let card = get(UNREAD, header)?;
+        if !card.to_string().contains("Synthetic Atlas 1") {
+            return Err(format!("permitted study missing: {card}"));
+        }
+        let reply = data(call(server, &recurrence_words(UNREAD), header, false)?)?;
+        if reply.pointer("/result/observed_sample_count") != Some(&json!(1)) {
+            return Err(format!("permitted recurrence missing: {reply}"));
+        }
+    }
+    let reply = data(call(server, &recurrence_words(UNREAD), RESTRICTED, false)?)?;
+    blocked(&reply, UNREAD, UNCHECKED)?;
+    if reply
+        .pointer("/result/observed_sample_count")
+        .is_some_and(|count| !count.is_null())
+    {
+        return Err(format!("unread recurrence leaked counts: {reply}"));
+    }
+    Ok(())
+}
+/// The recurrence question of the recordings, for UNREAD.
+fn recurrence_words(study: &str) -> [&str; 15] {
+    [
+        "variant",
+        "recurrence",
+        "NC_000007.13:g.140494253G>A",
+        "--source",
+        "cbioportal",
+        "--gene",
+        "BRAF",
+        "--study",
+        study,
+        "--profile",
+        "synthetic_1_mutations",
+        "--sample-set",
+        "synthetic_1_all",
+        "--limit",
+        "3",
+    ]
+}
 fn data(reply: Value) -> Result<Value, String> {
     reply
         .pointer("/result/structuredContent")
@@ -306,7 +381,7 @@ fn key(method: &str, url: &str) -> String {
     let hex: String = digest.iter().map(|byte| format!("{byte:02x}")).collect();
     format!("{hex}.json")
 }
-fn recurrence_recordings(target: &Path) -> Result<(), String> {
+fn recurrence_recordings(target: &Path, study: &str) -> Result<(), String> {
     let original = crate::runner::launch::fixtures().join("replies/variant/recurrence");
     for source in fs::read_dir(original).map_err(|e| e.to_string())? {
         let source = source.map_err(|e| e.to_string())?;
@@ -318,7 +393,7 @@ fn recurrence_recordings(target: &Path) -> Result<(), String> {
         for file in fs::read_dir(source.path()).map_err(|e| e.to_string())? {
             let file = file.map_err(|e| e.to_string())?;
             let text = fs::read_to_string(file.path()).map_err(|e| e.to_string())?;
-            let text = text.replace("msk_impact_2017", FLAG);
+            let text = text.replace("msk_impact_2017", study);
             let record: Value = serde_json::from_str(&text).map_err(|e| e.to_string())?;
             let filename = key(
                 record

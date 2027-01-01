@@ -353,36 +353,36 @@ fn recover_dailymed(
     query: &DrugGet,
     out: &mut Outcome,
 ) -> DailyMedOutcome {
-    match crate::drug::openfda_label::recover(
-        cx,
-        queries,
-        biomcp_adapters::dailymed::Filter::Name(query.input()),
-        out,
-    ) {
-        crate::drug::openfda_label::Recovery::Answered(found) => DailyMedOutcome::Return(found),
-        crate::drug::openfda_label::Recovery::Absent => {
-            if let Some(product) = crate::drug::cber::for_query(cx, query) {
-                let copy = fork(out, DrugCard::into_reply(query.clone(), None));
-                return DailyMedOutcome::Return(vec![crate::drug::cber::no_label(
-                    cx, query, product, copy, None,
-                )]);
-            }
-            DailyMedOutcome::Continue(None)
-        }
-        crate::drug::openfda_label::Recovery::Failed { dailymed, local } => {
-            if let Some(product) = crate::drug::cber::for_query(cx, query) {
-                let copy = fork(out, DrugCard::into_reply(query.clone(), None));
-                return DailyMedOutcome::Return(vec![crate::drug::cber::no_label(
-                    cx,
-                    query,
-                    product,
-                    copy,
-                    Some((dailymed, local)),
-                )]);
-            }
-            DailyMedOutcome::Continue(Some((dailymed, local)))
-        }
+    use crate::drug::openfda_label::{Recovery, recover, recover_licence};
+    let deadline = lookup_deadline(cx);
+    let product = crate::drug::cber::for_query(cx, query);
+    // The labels of a licence of several brands are told apart by their titles (1750).
+    let by_licence = product
+        .as_ref()
+        .is_some_and(|product| product.several_brands() && product.asked_brand().is_some());
+    let mut read = if by_licence {
+        Recovery::Absent
+    } else {
+        let name = biomcp_adapters::dailymed::Filter::Name(query.input());
+        recover(&within(cx, deadline.remaining()), queries, name, out)
+    };
+    if matches!(read, Recovery::Absent)
+        && let Some(product) = &product
+    {
+        read = recover_licence(&within(cx, deadline.remaining()), queries, product, out);
     }
+    let failure = match read {
+        Recovery::Answered(found) => return DailyMedOutcome::Return(found),
+        Recovery::Absent => None,
+        Recovery::Failed { dailymed, local } => Some((dailymed, local)),
+    };
+    let Some(product) = product else {
+        return DailyMedOutcome::Continue(failure);
+    };
+    let copy = fork(out, DrugCard::into_reply(query.clone(), None));
+    DailyMedOutcome::Return(vec![crate::drug::cber::no_label(
+        cx, query, &product, copy, failure,
+    )])
 }
 
 fn dailymed_failed_parts(

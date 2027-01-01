@@ -1,0 +1,18 @@
+{
+  "method": "GET",
+  "source": "mychem",
+  "url": "https://mychem.info/v1/chem/AGBQKNBQESQNJD-SSDOTTSWSA-N?fields=drugbank.id%2Cdrugbank.name%2Cchembl.molecule_chembl_id%2Cchembl.pref_name%2Cchembl.molecule_type%2Cgtopdb.ligand_id%2Cgtopdb.name%2Cgtopdb.type%2Cunii.unii%2Cunii.display_name%2Cunii.ingredient_type%2Cndc.product_id%2Cndc.productndc%2Cndc.producttypename%2Cndc.nonproprietaryname%2Cndc.proprietaryname%2Cdrugbank.synonyms%2Cchembl.atc_classifications%2Cchembl.molecule_hierarchy%2Cchembl.molecule_synonyms%2Cdrugcentral.id%2Cdrugcentral.synonyms%2Cdrugcentral.xrefs%2Cgtopdb.synonyms%2Cgtopdb.chembl_id%2Cgtopdb.xrefs%2Cunii.rxcui%2Cunii.ncit%2Cndc.applicationnumber%2Cndc.dosageformname%2Cndc.package%2Copenfda.generic_name%2Copenfda.brand_name%2Copenfda.spl_set_id%2Copenfda.application_number",
+  "exchanges": [
+    {
+      "fetched": 1798676984,
+      "status": 200,
+      "content_type": "application/json; charset=UTF-8",
+      "delay_ms": 105,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"_id":"AGBQKNBQESQNJD-SSDOTTSWSA-N","_ignored":["name.raw"],"_version":1,"chembl":{"_license":"http://bit.ly/2KAUCAm","molecule_chembl_id":"CHEMBL134342","molecule_hierarchy":{"active_chembl_id":"CHEMBL134342","molecule_chembl_id":"CHEMBL134342","parent_chembl_id":"CHEMBL134342"},"molecule_type":"Small molecule","pref_name":"THIOCTIC ACID"},"drugbank":{"_license":"https://bit.ly/3Hikpvm","id":"DB00166","name":"Lipoic acid","synonyms":["(+)-alpha-Lipoic acid","(R)-(+)-Lipoate","(R)-(+)-lipoic acid","(R)-1,2-Dithiolane-3-pentanoic acid","(R)-1,2-dithiolane-3-valeric acid","(R)-6,8-thioctic acid","(R)-lipoic acid","1,2-dithiolane-3-pentanoic acid","Alpha lipoic acid","alpha-Lipoic acid","alpha-Liponsäure","Alphalipoic acid","Arlipoic acid","D-thioctic acid","Lipoic acid","R-(+)-thioctic acid","R-alpha-lipoic acid","Thioctic acid","Thioctic acid D-form","α-lipoic acid"]},"gtopdb":{"_license":"https://www.guidetopharmacology.org/download.jsp","chembl_id":"CHEMBL134342","ligand_id":"4822","name":"lipoic acid","synonyms":"α-lipoic acid|lipoate|tioctic acid","type":"metabolite","xrefs":{"pubchem_cid":"6112","pubchem_sid":"178101524"}},"ndc":{"_license":"https://www.fda.gov/AboutFDA/AboutThisWebsite/WebsitePolicies/default.htm#linking","dosageformname":"TABLET","nonproprietaryname":"Vitamin A, Calcium Pantothenate, Ascorbic Acid, Cholecalciferol, .Alpha.-Tocopherol Succinate, D-, Thiamine, Riboflavin, Niacinamide, Pyridoxine Hydrochloride, Folic Acid, Biotin, Cyanocobalamin, Selenium, Magnesium Oxide, Zinc Oxide, Cupric Sulfate, Manganese, Chromium, .Alpha.-Lipoic Acid, and Lutein","package":[{"ndc_exclude_flag":"N","package":{"ndcpackagecode":"0642-0207-03","packagedescription":"1 BLISTER PACK in 1 BOX (0642-0207-03)  / 3 TABLET in 1 BLISTER PACK"},"sample_package":"N","startmarketingdate":"20010504"},{"ndc_exclude_flag":"N","package":{"ndcpackagecode":"0642-0207-90","packagedescription":"90 TABLET in 1 BOTTLE (0642-0207-90) "},"sample_package":"N","startmarketingdate":"20010504"}],"product_id":"0642-0207_30c8e7e7-7cba-c12f-e063-6394a90a41e9","productndc":"0642-0207","producttypename":"HUMAN PRESCRIPTION DRUG","proprietaryname":"Strovite One"},"unii":{"_license":"http://bit.ly/2Pg8Oo9","display_name":"ARLIPOIC ACID","ingredient_type":"INGREDIENT SUBSTANCE","ncit":"C171728","unii":"VLL71EBS9Z"}}
+      }
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "method": "GET",
+  "source": "mychem",
+  "url": "https://mychem.info/v1/query?q=chembl.pref_name%3A%22SODIUM%20PHOSPHATE%2C%20DIBASIC%2C%20ANHYDROUS%22%20OR%20chembl.molecule_synonyms.molecule_synonym%3A%22SODIUM%20PHOSPHATE%2C%20DIBASIC%2C%20ANHYDROUS%22&size=50&fields=chembl.molecule_chembl_id%2Cchembl.pref_name%2Cchembl.molecule_synonyms",
+  "exchanges": [
+    {
+      "fetched": 1798676989,
+      "status": 200,
+      "content_type": "application/json; charset=UTF-8",
+      "delay_ms": 72,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"took":2,"total":1,"max_score":36.840034,"hits":[{"_id":"BNIILDVGGAEEIG-UHFFFAOYSA-L","_ignored":["name.raw"],"_score":36.840034,"chembl":{"_license":"http://bit.ly/2KAUCAm","molecule_chembl_id":"CHEMBL1060","molecule_synonyms":[{"molecule_synonym":"Acetest","syn_type":"OTHER","synonyms":"ACETEST"},{"molecule_synonym":"Disodium acid phosphate","syn_type":"OTHER","synonyms":"DISODIUM ACID PHOSPHATE"},{"molecule_synonym":"Disodium phosphate","syn_type":"OTHER","synonyms":"DISODIUM PHOSPHATE"},{"molecule_synonym":"Disodium phosphate, anhydrous","syn_type":"OTHER","synonyms":"DISODIUM PHOSPHATE, ANHYDROUS"},{"molecule_synonym":"E-339(II)","syn_type":"RESEARCH_CODE","synonyms":"E-339(II)"},{"molecule_synonym":"Exsiccated sodium phosphate","syn_type":"OTHER","synonyms":"EXSICCATED SODIUM PHOSPHATE"},{"molecule_synonym":"FEMA NO. 2398","syn_type":"RESEARCH_CODE","synonyms":"FEMA NO. 2398"},{"molecule_synonym":"INS-339(II)","syn_type":"RESEARCH_CODE","synonyms":"INS-339(II)"},{"molecule_synonym":"INS NO.339(II)","syn_type":"RESEARCH_CODE","synonyms":"INS NO.339(II)"},{"molecule_synonym":"Neutral sod phos","syn_type":"TRADE_NAME","synonyms":"NEUTRAL SOD PHOS"},{"molecule_synonym":"Secondary sodium phosphate","syn_type":"OTHER","synonyms":"SECONDARY SODIUM PHOSPHATE"},{"molecule_synonym":"Sodium monohydrogen phosphate","syn_type":"OTHER","synonyms":"SODIUM MONOHYDROGEN PHOSPHATE"},{"molecule_synonym":"Sodium orthophosphate","syn_type":"OTHER","synonyms":"SODIUM ORTHOPHOSPHATE"},{"molecule_synonym":"Sodium phosphate","syn_type":"ATC","synonyms":"SODIUM PHOSPHATE"},{"molecule_synonym":"Sodium phosphate","syn_type":"BNF","synonyms":"SODIUM PHOSPHATE"},{"molecule_synonym":"Sodium phosphate","syn_type":"FDA","synonyms":"SODIUM PHOSPHATE"},{"molecule_synonym":"Sodium phosphate","syn_type":"OTHER","synonyms":"SODIUM PHOSPHATE"},{"molecule_synonym":"Sodium phosphate component of navstel","syn_type":"TRADE_NAME","synonyms":"SODIUM PHOSPHATE COMPONENT OF NAVSTEL"},{"molecule_synonym":"Sodium phosphate dibasic","syn_type":"OTHER","synonyms":"SODIUM PHOSPHATE DIBASIC"},{"molecule_synonym":"Sodium phosphate, dibasic anhydrous","syn_type":"FDA","synonyms":"SODIUM PHOSPHATE, DIBASIC ANHYDROUS"},{"molecule_synonym":"Sodium phosphate, dibasic, anhydrous","syn_type":"FDA","synonyms":"SODIUM PHOSPHATE, DIBASIC, ANHYDROUS"},{"molecule_synonym":"Sodium phosphate, dibasic, anhydrous","syn_type":"OTHER","synonyms":"SODIUM PHOSPHATE, DIBASIC, ANHYDROUS"},{"molecule_synonym":"Sodium phosphate, dibasic, anhydrous component of osmoprep","syn_type":"TRADE_NAME","synonyms":"SODIUM PHOSPHATE, DIBASIC, ANHYDROUS COMPONENT OF OSMOPREP"},{"molecule_synonym":"Sodium phosphate, dibasic, anhydrous component of visicol","syn_type":"TRADE_NAME","synonyms":"SODIUM PHOSPHATE, DIBASIC, ANHYDROUS COMPONENT OF VISICOL"},{"molecule_synonym":"Sodium phosphate, unspecified","syn_type":"OTHER","synonyms":"SODIUM PHOSPHATE, UNSPECIFIED"}],"pref_name":"SODIUM PHOSPHATE, DIBASIC, ANHYDROUS"}}]}
+      }
+    }
+  ]
+}

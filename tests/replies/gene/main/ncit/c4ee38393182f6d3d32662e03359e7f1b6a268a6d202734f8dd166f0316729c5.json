@@ -1,0 +1,22 @@
+{
+  "method": "POST",
+  "source": "ncit",
+  "url": "https://api-evsrest.nci.nih.gov/api/v1/concept/ncit/search?include=synonyms%2Cproperties%2Croles&pageSize=1000",
+  "post": {
+    "request_content_type": "text/plain",
+    "request_body_sha256": "8b5b37e812c8b67aad37908b1fd2570f6dcd4ba717e7a2cccfe88b088441a88f"
+  },
+  "exchanges": [
+    {
+      "fetched": 1798754574,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 1166,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"total":0,"parameters":{"type":"contains","include":"synonyms,properties,roles","fromRecord":0,"pageSize":1000,"terminology":["ncit"],"sparql":"SELECT DISTINCT ?code WHERE { VALUES ?t { \"Gene or Genome\" \"Amino Acid, Peptide, or Protein\" } ?p :P106 ?t ; :P90 ?s . BIND(REPLACE(LCASE(STR(?s)), \"[ -]\", \"\") AS ?k) VALUES ?k { \"kirstenratsarcoma,syntheticalias\" } { ?p :NHC0 ?code } UNION { ?p (rdfs:subClassOf|owl:equivalentClass)/(owl:intersectionOf|owl:unionOf|rdf:rest|rdf:first)* ?r . ?r owl:onProperty :R54 ; owl:someValuesFrom ?g . ?g :P369 ?h ; :NHC0 ?code } }"}}
+      }
+    }
+  ]
+}

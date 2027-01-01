@@ -306,7 +306,11 @@ fn check_number_requests(
         let line = request.lines().next().unwrap_or("");
         let lower = line.to_ascii_lowercase();
         let leaked = match number {
-            "HGNC:6407" => lower.contains("hgnc:6407") || lower.contains("hgnc%3a6407"),
+            // Cellosaurus prints HGNC's number beside each variant, so it is asked by it (1741).
+            "HGNC:6407" => {
+                (lower.contains("hgnc:6407") || lower.contains("hgnc%3a6407"))
+                    && !line.contains("/search/cell-line?q=var%3A%22HGNC%3A6407%22&")
+            }
             "ENSG00000133703" => {
                 lower.contains("ensg00000133703")
                     && !line.contains("/mapping/Ensembl/ENSG00000133703/")

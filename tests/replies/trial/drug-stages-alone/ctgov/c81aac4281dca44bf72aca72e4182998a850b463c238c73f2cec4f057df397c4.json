@@ -1,0 +1,20 @@
+{
+  "method": "GET",
+  "source": "ctgov",
+  "url": "https://clinicaltrials.gov/api/v2/studies?countTotal=true&fields=NCTId%2CBriefTitle%2COfficialTitle%2COverallStatus%2CPhase%2CCondition%2CLeadSponsorName%2CCollaboratorName%2CInterventionType%2CInterventionName%2CInterventionOtherName%2CInterventionArmGroupLabel%2CArmGroupLabel%2CArmGroupType%2CArmGroupInterventionName&filter.advanced=AREA%5BNCTId%5DNCT00254891&pageSize=1000&query.intr=%22carboplatin%22",
+  "exchanges": [
+    {
+      "fetched": 1798732199,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 132,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"totalCount":1,"studies":[
+{"protocolSection":{"identificationModule":{"nctId":"NCT00254891","briefTitle":"Trial of Paclitaxel/Carboplatin + PF-3512676 vs Paclitaxel/Carboplatin Alone in Patients With Advanced Non-Small Cell Lung Cancer","officialTitle":"International, Randomized, Open-Label, Phase 3 Trial of Paclitaxel/Carboplatin Plus PF-3512676 Versus Paclitaxel/Carboplatin Alone as First-Line Treatment of Patients With Advanced Non-Small Cell Lung Cancer"},"statusModule":{"overallStatus":"TERMINATED"},"sponsorCollaboratorsModule":{"leadSponsor":{"name":"Pfizer"}},"conditionsModule":{"conditions":["Carcinoma, Non-Small-Cell Lung"]},"designModule":{"phases":["PHASE3"]},"armsInterventionsModule":{"armGroups":[{"label":"A","type":"EXPERIMENTAL","interventionNames":["Drug: PF-3512676 + Paclitaxel + Carboplatin"]},{"label":"B","type":"ACTIVE_COMPARATOR","interventionNames":["Drug: Paclitaxel + Carboplatin"]}],"interventions":[{"type":"DRUG","name":"PF-3512676 + Paclitaxel + Carboplatin","armGroupLabels":["A"],"otherNames":["Taxol; Paraplatin"]},{"type":"DRUG","name":"Paclitaxel + Carboplatin","armGroupLabels":["B"],"otherNames":["Taxol; Paraplatin"]}]}}}
+]}
+      }
+    }
+  ]
+}

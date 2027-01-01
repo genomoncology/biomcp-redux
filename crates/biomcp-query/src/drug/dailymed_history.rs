@@ -23,22 +23,20 @@ use std::collections::BTreeMap;
 pub(super) fn for_cber(
     cx: &Ctx<'_>,
     query: &DrugGet,
-    product: CberProduct,
+    product: &CberProduct,
     mut discovery: Outcome,
 ) -> Outcome {
     let command = cx.fetch.command_deadline(cx.budget);
     let deadline = command.deadline();
-    let bla = crate::next::checked(
-        format!("BLA{}", product.number()).parse::<DrugId>(),
-        Source::PurpleBook,
-        &mut discovery.problems,
-    );
+    let bla = cber::application(product, &mut discovery.problems);
     let app = bla
         .as_ref()
         .and_then(|id| checked_text(&id.to_string(), Source::PurpleBook, &mut discovery.problems));
-    let out = match find::discover_cber(cx, query, bla.as_ref(), deadline) {
+    let (found, unnamed) = find::discover_cber(cx, query, product, bla.as_ref(), deadline);
+    let out = match found {
         FoundSets::One(current) => {
-            let brand = (!product.brand().is_empty())
+            // FDA's cell of several brands names no one label; the label's own title does.
+            let brand = (!product.several_brands() && !product.brand().is_empty())
                 .then(|| checked_text(product.brand(), Source::PurpleBook, &mut discovery.problems))
                 .flatten();
             let mut out = run_set(
@@ -53,8 +51,10 @@ pub(super) fn for_cber(
             out
         }
         FoundSets::Many(rows) => {
-            let mut out = find::multiple_sets(cx, query, app.as_ref(), &rows, &discovery);
+            let offered = unnamed.then_some(product);
+            let mut out = find::multiple_sets(cx, query, app.as_ref(), &rows, offered, &discovery);
             cber::disclose(cx, product, false, &mut out);
+            status::item(&mut out, true, false, unnamed);
             out
         }
         FoundSets::None => {
@@ -103,7 +103,7 @@ pub(super) fn for_application(
         }
         FoundSets::Many(rows) => {
             let app = checked_text(&id.to_string(), Source::Dailymed, &mut out.problems);
-            *out = find::multiple_sets(cx, query, app.as_ref(), &rows, out);
+            *out = find::multiple_sets(cx, query, app.as_ref(), &rows, None, out);
             true
         }
         FoundSets::None => {
@@ -143,7 +143,7 @@ pub(super) fn for_set(cx: &Ctx<'_>, query: &DrugGet, set_id: &DrugId) -> Outcome
     let base = status::empty(DrugLabelHistory::into_reply(query.clone(), None));
     let out = match find::discover_filter(cx, Filter::Set(set_id), deadline) {
         FoundSets::One(current) => run_set(cx, query, &current, (None, None), deadline, base),
-        FoundSets::Many(rows) => find::multiple_sets(cx, query, None, &rows, &base),
+        FoundSets::Many(rows) => find::multiple_sets(cx, query, None, &rows, None, &base),
         FoundSets::None => {
             let mut out = base;
             let mut dm = biomcp_adapters::registry::outcome(Source::Dailymed, SourceStatus::Ok);
@@ -172,7 +172,7 @@ pub(super) fn after_drugsfda_miss(cx: &Ctx<'_>, query: &DrugGet, absent_out: Out
     let deadline = command.deadline();
     let out = match find::discover_name(cx, query.input(), deadline) {
         FoundSets::One(current) => run_set(cx, query, &current, (None, None), deadline, absent_out),
-        FoundSets::Many(rows) => find::multiple_sets(cx, query, None, &rows, &absent_out),
+        FoundSets::Many(rows) => find::multiple_sets(cx, query, None, &rows, None, &absent_out),
         FoundSets::None => {
             let mut out = absent_out;
             let mut dm = biomcp_adapters::registry::outcome(Source::Dailymed, SourceStatus::Ok);

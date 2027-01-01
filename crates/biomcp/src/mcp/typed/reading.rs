@@ -109,9 +109,25 @@ pub(super) struct Reading {
     pub(super) fields: Fields,
     /// A gene standing where this option takes an accession, until the sources name it.
     pub(super) gene: Option<(String, &'static str)>,
+    pub(super) place: Option<Box<Place>>,
+}
+
+/// Keep the other filters for a check without the place. A state name alone may also be a city.
+#[derive(Clone)]
+pub(super) struct Place {
+    pub(super) without: String,
+    pub(super) alternative: Option<Alternative>,
+}
+
+#[derive(Clone)]
+pub(super) enum Alternative {
+    State { city: String, filter: String },
+    City { message: String, filter: String },
+    Conflict(Several),
 }
 
 /// Why a call was not read: it could mean each of these calls.
+#[derive(Clone)]
 pub(super) struct Several {
     pub(super) argument: String,
     pub(super) valid: Vec<String>,
@@ -166,14 +182,17 @@ pub(super) fn read(placed: &Placed, sent: &Fields) -> Result<Option<Reading>, Se
     }
     let mut values = single(&options);
     let gene = gene(&command, &mut values);
-    if command.name == "search_trial" {
-        trial(&mut values);
-    }
+    let place = if command.name == "search_trial" {
+        trial(&mut values)
+    } else {
+        None
+    };
     source(&command, &mut values);
     Ok(Some(Reading {
         action,
         fields: call(action, values),
         gene,
+        place,
     }))
 }
 
@@ -565,34 +584,48 @@ fn one_text(value: &Value) -> Option<&str> {
 }
 
 /// ClinicalTrials.gov values: a phase in words, either of several statuses, a site's place.
-fn trial(values: &mut Fields) {
+fn trial(values: &mut Fields) -> Option<Box<Place>> {
     if values
         .get("source")
         .is_some_and(|source| one_text(source) != Some("ctgov"))
     {
-        return;
+        return None;
     }
     if let Some(phase) = values.get("phase").and_then(one_text).and_then(phase) {
         values.insert("phase".into(), json!(phase));
     }
+    for key in ["city", "state"] {
+        if values
+            .get(key)
+            .and_then(one_text)
+            .is_some_and(|s| s.trim() == "null")
+        {
+            values.shift_remove(key);
+        }
+    }
     // The filter is search text, so it needs that option for itself.
     if values.contains_key("query") {
-        return;
+        return None;
     }
     let statuses = values.get("status").and_then(statuses).unwrap_or_default();
-    let place = place(values).unwrap_or_default();
-    if statuses.is_empty() && place.is_empty() {
-        return;
-    }
     if !statuses.is_empty() {
         values.shift_remove("status");
     }
-    if !place.is_empty() {
-        values.shift_remove("state");
-        values.shift_remove("city");
-    }
-    let filter = biomcp_types::registry_filter(&statuses, &place);
+    let without = biomcp_types::registry_filter(&statuses, &[]);
+    let Some(site) = site(values) else {
+        if !without.is_empty() {
+            values.insert("query".into(), json!(without));
+        }
+        return None;
+    };
+    values.shift_remove("state");
+    values.shift_remove("city");
+    let (filter, alternative) = site.filter(values, &statuses);
     values.insert("query".into(), json!(filter));
+    Some(Box::new(Place {
+        without,
+        alternative,
+    }))
 }
 
 /// `Phase 3` and `Phase III` as `3`, and `Phase 2/3` as `2/3`.
@@ -634,56 +667,148 @@ fn statuses(value: &Value) -> Option<Vec<biodata::CtgovTrialStatus>> {
     (statuses.len() > 1).then_some(statuses)
 }
 
-/// The city, state and country of one site. A radius or a facility can be another site's, so a
-/// place beside one is not read. A state is one of the United States only with that country, for
-/// the registry also has a site in Australia whose state is Washington.
-fn place(values: &Fields) -> Option<Vec<(&'static str, Vec<String>)>> {
+fn us_state(text: &str) -> Option<&'static str> {
+    STATES
+        .iter()
+        .find(|(code, name)| *code == text || name.eq_ignore_ascii_case(text))
+        .map(|(_, name)| *name)
+}
+
+/// Try whole suffixes, longest first, so "West Virginia" stays one state.
+fn split_city(text: &str) -> Option<(&str, &'static str)> {
+    if us_state(text).is_none() {
+        for (at, _) in text.match_indices(|c: char| c == ',' || c.is_whitespace()) {
+            let (city, tail) = text.split_at(at);
+            let tail = tail.trim_start_matches(',').trim();
+            let city = city.trim_end();
+            if !city.is_empty()
+                && let Some(state) = us_state(tail)
+            {
+                return Some((city, state));
+            }
+        }
+    }
+    None
+}
+
+struct Site {
+    city: Option<String>,
+    state: Option<&'static str>,
+    countries: Vec<String>,
+}
+
+impl Site {
+    fn us(&self) -> bool {
+        self.countries.is_empty() || self.countries == [UNITED_STATES]
+    }
+
+    fn filter(
+        &self,
+        values: &Fields,
+        statuses: &[biodata::CtgovTrialStatus],
+    ) -> (String, Option<Alternative>) {
+        let query =
+            |city, state| biomcp_types::registry_filter(statuses, &self.fields(city, state));
+        let city = self.city.as_deref();
+        let literal = || query(city, self.state);
+        let Some(whole) = city.filter(|_| self.us()) else {
+            return (literal(), None);
+        };
+        let Some((short, suffix)) = split_city(whole) else {
+            let state = us_state(whole)
+                .filter(|_| self.state.is_none())
+                .map(|state| Alternative::State {
+                    city: whole.into(),
+                    filter: query(None, Some(state)),
+                });
+            return (literal(), state);
+        };
+        let both = biomcp_types::TrialSearch::registry_city_filter(
+            statuses,
+            whole,
+            &self.fields(Some(short), Some(suffix)),
+        );
+        if let Some(given) = self.state.filter(|state| *state != suffix) {
+            // Keep the whole name in the caller's state unless the registry finds zero.
+            let calls = [both, query(Some(short), Some(given))].map(|filter| {
+                let mut options = values.clone();
+                options.insert("query".into(), json!(filter));
+                call("search", options)
+            });
+            let conflict = Several {
+                argument: "state".into(),
+                valid: vec![suffix.into(), given.into()],
+                cause: ErrorMessage::ArgumentRepeated,
+                calls: calls.into(),
+                together: true,
+            };
+            return (literal(), Some(Alternative::Conflict(conflict)));
+        }
+        let city = Alternative::City {
+            message: format!(
+                "ClinicalTrials.gov found no sites for \"{whole}\" or {short} in {suffix}, {UNITED_STATES}. Search for {short} in any country."
+            ),
+            filter: biomcp_types::registry_filter(
+                statuses,
+                &[("LocationCity", vec![short.into()])],
+            ),
+        };
+        (both, Some(city))
+    }
+
+    fn fields(&self, city: Option<&str>, state: Option<&str>) -> Vec<(&'static str, Vec<String>)> {
+        let mut fields = Vec::new();
+        if let Some(city) = city {
+            fields.push(("LocationCity", vec![city.to_owned()]));
+        }
+        if let Some(state) = state {
+            fields.push(("LocationState", vec![state.to_owned()]));
+            fields.push(("LocationCountry", vec![UNITED_STATES.to_owned()]));
+        } else if !self.countries.is_empty() {
+            fields.push(("LocationCountry", self.countries.clone()));
+        }
+        fields
+    }
+}
+
+/// A radius or facility can refer to another site. Only read a US state with its country.
+fn site(values: &Fields) -> Option<Site> {
     if ["lat", "lon", "distance", "facility"]
         .iter()
         .any(|option| values.contains_key(*option))
     {
         return None;
     }
-    let mut place = Vec::new();
-    if let Some(city) = values.get("city") {
-        let city = one_text(city)?.trim();
-        // `Boston, MA` is no city's name.
-        if city.is_empty() || city.contains(',') {
-            return None;
-        }
-        place.push(("LocationCity", vec![city.to_owned()]));
-    }
-    let state = match values.get("state") {
-        Some(state) => {
-            let state = one_text(state)?.trim();
-            let (_, name) = STATES
-                .iter()
-                .find(|(code, name)| *code == state || name.eq_ignore_ascii_case(state))?;
-            place.push(("LocationState", vec![(*name).to_owned()]));
-            true
-        }
-        None => false,
-    };
-    if place.is_empty() {
-        return None;
-    }
-    if let Some(country) = values.get("country") {
-        // The registry's own label, which the country option reads codes and other names as.
+    let countries = if let Some(country) = values.get("country") {
         let country = match country {
             Value::String(_) => json!([country]),
             country => country.clone(),
         };
         let query: biomcp_types::TrialSearch =
             serde_json::from_value(json!({"country": country})).ok()?;
-        let countries: Vec<_> = query.country().iter().map(ToString::to_string).collect();
-        if state && countries != [UNITED_STATES] {
+        query.country().iter().map(ToString::to_string).collect()
+    } else {
+        Vec::new()
+    };
+    let mut site = Site {
+        city: None,
+        state: None,
+        countries,
+    };
+    if let Some(state) = values.get("state") {
+        if !site.us() {
             return None;
         }
-        place.push(("LocationCountry", countries));
-    } else if state {
-        place.push(("LocationCountry", vec![UNITED_STATES.to_owned()]));
+        site.state = Some(us_state(one_text(state)?.trim())?);
     }
-    Some(place)
+    if let Some(city) = values.get("city") {
+        let city = one_text(city)?.trim();
+        if city.is_empty() {
+            return None;
+        }
+        site.city = Some(city.to_owned());
+    }
+    (site.city.is_some() || site.state.is_some()).then_some(site)
 }
 
 /// A source only one choice fits: Monarch for a disease's genes, and GTR for its own test IDs.

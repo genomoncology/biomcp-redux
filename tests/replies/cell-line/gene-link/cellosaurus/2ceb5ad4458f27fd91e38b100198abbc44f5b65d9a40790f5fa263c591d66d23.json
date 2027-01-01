@@ -1,0 +1,591 @@
+{
+  "method": "GET",
+  "source": "cellosaurus",
+  "url": "https://api.cellosaurus.org/search/cell-line?q=var%3A%22INS%22%20AND%20NOT%20var%3A%22HGNC%3A6081%22&format=json&fields=ac%2Cid%2Csy%2Cox%2Cdi%2Cca%2Cvar&rows=200&start=0",
+  "exchanges": [
+    {
+      "fetched": 1798767053,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 472,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {
+  "Cellosaurus": {
+    "cell-line-list": [
+      {
+        "accession-list": [
+          {
+            "type": "primary",
+            "value": "CVCL_B7M7"
+          }
+        ],
+        "category": "Transformed cell line",
+        "disease-list": [
+          {
+            "accession": "C171268",
+            "category": "Medical resources",
+            "database": "NCIt",
+            "iri": "http://purl.obolibrary.org/obo/NCIT_C171268",
+            "label": "Bare lymphocyte syndrome type 2",
+            "url": "https://evsexplore.semantics.cancer.gov/evsexplore/concept/ncit/C171268"
+          },
+          {
+            "accession": "C34726",
+            "category": "Medical resources",
+            "database": "NCIt",
+            "iri": "http://purl.obolibrary.org/obo/NCIT_C34726",
+            "label": "Infectious mononucleosis",
+            "url": "https://evsexplore.semantics.cancer.gov/evsexplore/concept/ncit/C34726"
+          },
+          {
+            "accession": "Orphanet_572",
+            "category": "Medical resources",
+            "database": "ORDO",
+            "iri": "http://www.orpha.net/ORDO/Orphanet_572",
+            "label": "Immunodeficiency by defective expression of MHC class II",
+            "url": "https://www.ebi.ac.uk/ols4/ontologies/ordo/classes/http%253A%252F%252Fwww.orpha.net%252FORDO%252FOrphanet_572"
+          }
+        ],
+        "name-list": [
+          {
+            "type": "identifier",
+            "value": "6.1.6"
+          }
+        ],
+        "sequence-variation-list": [
+          {
+            "mutation-description": "p.Gly102Argfs*5 (c.302dupG) (1-BP INS, 413G)",
+            "mutation-type": "Simple",
+            "source-list": [
+              {
+                "reference": {
+                  "resource-internal-ref": "PubMed=9118943"
+                }
+              }
+            ],
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "HGNC:9988",
+                "category": "Organism-specific databases",
+                "database": "HGNC",
+                "label": "RFXAP",
+                "url": "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:9988"
+              },
+              {
+                "accession": "VCV000007649",
+                "category": "Polymorphism and mutation databases",
+                "database": "ClinVar",
+                "url": "https://www.ncbi.nlm.nih.gov/clinvar/variation/VCV000007649"
+              }
+            ],
+            "zygosity-type": "Heterozygous"
+          },
+          {
+            "mutation-description": "p.Ser132Glnfs*43 (c.392dupG) (1-BP INS, 505G)",
+            "mutation-type": "Simple",
+            "source-list": [
+              {
+                "reference": {
+                  "resource-internal-ref": "PubMed=9118943"
+                }
+              }
+            ],
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "HGNC:9988",
+                "category": "Organism-specific databases",
+                "database": "HGNC",
+                "label": "RFXAP",
+                "url": "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:9988"
+              },
+              {
+                "accession": "VCV000007650",
+                "category": "Polymorphism and mutation databases",
+                "database": "ClinVar",
+                "url": "https://www.ncbi.nlm.nih.gov/clinvar/variation/VCV000007650"
+              }
+            ],
+            "zygosity-type": "Heterozygous"
+          }
+        ],
+        "species-list": [
+          {
+            "accession": "9606",
+            "category": "Taxonomy",
+            "database": "NCBI_TaxID",
+            "iri": "http://purl.obolibrary.org/obo/NCBITaxon_9606",
+            "label": "Homo sapiens (Human)",
+            "url": "https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?mode=Info&id=9606&lvl=3"
+          }
+        ]
+      },
+      {
+        "accession-list": [
+          {
+            "type": "primary",
+            "value": "CVCL_7002"
+          }
+        ],
+        "category": "Cancer cell line",
+        "disease-list": [
+          {
+            "accession": "C3058",
+            "category": "Medical resources",
+            "database": "NCIt",
+            "iri": "http://purl.obolibrary.org/obo/NCIT_C3058",
+            "label": "Glioblastoma",
+            "url": "https://evsexplore.semantics.cancer.gov/evsexplore/concept/ncit/C3058"
+          },
+          {
+            "accession": "Orphanet_360",
+            "category": "Medical resources",
+            "database": "ORDO",
+            "iri": "http://www.orpha.net/ORDO/Orphanet_360",
+            "label": "Glioblastoma",
+            "url": "https://www.ebi.ac.uk/ols4/ontologies/ordo/classes/http%253A%252F%252Fwww.orpha.net%252FORDO%252FOrphanet_360"
+          }
+        ],
+        "name-list": [
+          {
+            "type": "identifier",
+            "value": "A-1235"
+          },
+          {
+            "type": "synonym",
+            "value": "A1235"
+          }
+        ],
+        "sequence-variation-list": [
+          {
+            "mutation-description": "c.(2062_3114)ins?",
+            "mutation-type": "Unexplicit",
+            "source-list": [
+              {
+                "reference": {
+                  "resource-internal-ref": "PubMed=10698499"
+                }
+              }
+            ],
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "HGNC:3236",
+                "category": "Organism-specific databases",
+                "database": "HGNC",
+                "label": "EGFR",
+                "url": "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:3236"
+              }
+            ],
+            "zygosity-type": "Unspecified"
+          }
+        ],
+        "species-list": [
+          {
+            "accession": "9606",
+            "category": "Taxonomy",
+            "database": "NCBI_TaxID",
+            "iri": "http://purl.obolibrary.org/obo/NCBITaxon_9606",
+            "label": "Homo sapiens (Human)",
+            "url": "https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?mode=Info&id=9606&lvl=3"
+          }
+        ]
+      },
+      {
+        "accession-list": [
+          {
+            "type": "primary",
+            "value": "CVCL_JL78"
+          }
+        ],
+        "category": "Induced pluripotent stem cell",
+        "disease-list": [
+          {
+            "accession": "C133884",
+            "category": "Medical resources",
+            "database": "NCIt",
+            "iri": "http://purl.obolibrary.org/obo/NCIT_C133884",
+            "label": "Plasminogen activator inhibitor-1 deficiency",
+            "url": "https://evsexplore.semantics.cancer.gov/evsexplore/concept/ncit/C133884"
+          },
+          {
+            "accession": "Orphanet_465",
+            "category": "Medical resources",
+            "database": "ORDO",
+            "iri": "http://www.orpha.net/ORDO/Orphanet_465",
+            "label": "Congenital plasminogen activator inhibitor type 1 deficiency",
+            "url": "https://www.ebi.ac.uk/ols4/ontologies/ordo/classes/http%253A%252F%252Fwww.orpha.net%252FORDO%252FOrphanet_465"
+          }
+        ],
+        "name-list": [
+          {
+            "type": "identifier",
+            "value": "iPAI-015-2-F"
+          }
+        ],
+        "sequence-variation-list": [
+          {
+            "mutation-description": "c.4977insTA (2-BP INS,4977TA)",
+            "mutation-type": "Simple",
+            "source-list": [
+              {
+                "reference": {
+                  "resource-internal-ref": "PubMed=28395801"
+                }
+              }
+            ],
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "HGNC:8583",
+                "category": "Organism-specific databases",
+                "database": "HGNC",
+                "label": "SERPINE1",
+                "url": "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:8583"
+              },
+              {
+                "accession": "VCV000013571",
+                "category": "Polymorphism and mutation databases",
+                "database": "ClinVar",
+                "url": "https://www.ncbi.nlm.nih.gov/clinvar/variation/VCV000013571"
+              }
+            ],
+            "zygosity-type": "Heterozygous"
+          }
+        ],
+        "species-list": [
+          {
+            "accession": "9606",
+            "category": "Taxonomy",
+            "database": "NCBI_TaxID",
+            "iri": "http://purl.obolibrary.org/obo/NCBITaxon_9606",
+            "label": "Homo sapiens (Human)",
+            "url": "https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?mode=Info&id=9606&lvl=3"
+          }
+        ]
+      },
+      {
+        "accession-list": [
+          {
+            "type": "primary",
+            "value": "CVCL_A4GV"
+          }
+        ],
+        "category": "Induced pluripotent stem cell",
+        "disease-list": [
+          {
+            "accession": "C133884",
+            "category": "Medical resources",
+            "database": "NCIt",
+            "iri": "http://purl.obolibrary.org/obo/NCIT_C133884",
+            "label": "Plasminogen activator inhibitor-1 deficiency",
+            "url": "https://evsexplore.semantics.cancer.gov/evsexplore/concept/ncit/C133884"
+          },
+          {
+            "accession": "Orphanet_465",
+            "category": "Medical resources",
+            "database": "ORDO",
+            "iri": "http://www.orpha.net/ORDO/Orphanet_465",
+            "label": "Congenital plasminogen activator inhibitor type 1 deficiency",
+            "url": "https://www.ebi.ac.uk/ols4/ontologies/ordo/classes/http%253A%252F%252Fwww.orpha.net%252FORDO%252FOrphanet_465"
+          }
+        ],
+        "name-list": [
+          {
+            "type": "identifier",
+            "value": "iPAI-026-C-K"
+          }
+        ],
+        "sequence-variation-list": [
+          {
+            "mutation-description": "c.4977insTA (2-BP INS,4977TA)",
+            "mutation-type": "Simple",
+            "source-list": [
+              {
+                "reference": {
+                  "resource-internal-ref": "PubMed=27934602"
+                }
+              }
+            ],
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "HGNC:8583",
+                "category": "Organism-specific databases",
+                "database": "HGNC",
+                "label": "SERPINE1",
+                "url": "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:8583"
+              },
+              {
+                "accession": "VCV000013571",
+                "category": "Polymorphism and mutation databases",
+                "database": "ClinVar",
+                "url": "https://www.ncbi.nlm.nih.gov/clinvar/variation/VCV000013571"
+              }
+            ],
+            "zygosity-type": "Homozygous"
+          }
+        ],
+        "species-list": [
+          {
+            "accession": "9606",
+            "category": "Taxonomy",
+            "database": "NCBI_TaxID",
+            "iri": "http://purl.obolibrary.org/obo/NCBITaxon_9606",
+            "label": "Homo sapiens (Human)",
+            "url": "https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?mode=Info&id=9606&lvl=3"
+          }
+        ]
+      },
+      {
+        "accession-list": [
+          {
+            "type": "primary",
+            "value": "CVCL_C9HU"
+          }
+        ],
+        "category": "Induced pluripotent stem cell",
+        "disease-list": [
+          {
+            "accession": "C206111",
+            "category": "Medical resources",
+            "database": "NCIt",
+            "iri": "http://purl.obolibrary.org/obo/NCIT_C206111",
+            "label": "Familial adult myoclonic epilepsy 1",
+            "url": "https://evsexplore.semantics.cancer.gov/evsexplore/concept/ncit/C206111"
+          },
+          {
+            "accession": "Orphanet_86814",
+            "category": "Medical resources",
+            "database": "ORDO",
+            "iri": "http://www.orpha.net/ORDO/Orphanet_86814",
+            "label": "Benign adult familial myoclonic epilepsy",
+            "url": "https://www.ebi.ac.uk/ols4/ontologies/ordo/classes/http%253A%252F%252Fwww.orpha.net%252FORDO%252FOrphanet_86814"
+          }
+        ],
+        "name-list": [
+          {
+            "type": "identifier",
+            "value": "ZJUi013-A"
+          }
+        ],
+        "sequence-variation-list": [
+          {
+            "mutation-description": "5-BP INS, TTTCA(n) repeat expansion, IVS4",
+            "mutation-type": "Unexplicit",
+            "source-list": [
+              {
+                "reference": {
+                  "resource-internal-ref": "PubMed=37890330"
+                }
+              }
+            ],
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "HGNC:31750",
+                "category": "Organism-specific databases",
+                "database": "HGNC",
+                "label": "SAMD12",
+                "url": "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:31750"
+              },
+              {
+                "accession": "VCV000560216",
+                "category": "Polymorphism and mutation databases",
+                "database": "ClinVar",
+                "url": "https://www.ncbi.nlm.nih.gov/clinvar/variation/VCV000560216"
+              }
+            ],
+            "zygosity-type": "Heterozygous"
+          }
+        ],
+        "species-list": [
+          {
+            "accession": "9606",
+            "category": "Taxonomy",
+            "database": "NCBI_TaxID",
+            "iri": "http://purl.obolibrary.org/obo/NCBITaxon_9606",
+            "label": "Homo sapiens (Human)",
+            "url": "https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?mode=Info&id=9606&lvl=3"
+          }
+        ]
+      },
+      {
+        "accession-list": [
+          {
+            "type": "primary",
+            "value": "CVCL_ZV52"
+          }
+        ],
+        "category": "Cancer cell line",
+        "disease-list": [
+          {
+            "accession": "C3058",
+            "category": "Medical resources",
+            "database": "NCIt",
+            "iri": "http://purl.obolibrary.org/obo/NCIT_C3058",
+            "label": "Glioblastoma",
+            "url": "https://evsexplore.semantics.cancer.gov/evsexplore/concept/ncit/C3058"
+          },
+          {
+            "accession": "Orphanet_360",
+            "category": "Medical resources",
+            "database": "ORDO",
+            "iri": "http://www.orpha.net/ORDO/Orphanet_360",
+            "label": "Glioblastoma",
+            "url": "https://www.ebi.ac.uk/ols4/ontologies/ordo/classes/http%253A%252F%252Fwww.orpha.net%252FORDO%252FOrphanet_360"
+          }
+        ],
+        "name-list": [
+          {
+            "type": "identifier",
+            "value": "KE"
+          }
+        ],
+        "sequence-variation-list": [
+          {
+            "mutation-description": "c.(2062_3114)ins?",
+            "mutation-type": "Unexplicit",
+            "source-list": [
+              {
+                "reference": {
+                  "resource-internal-ref": "PubMed=10698499"
+                }
+              }
+            ],
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "HGNC:3236",
+                "category": "Organism-specific databases",
+                "database": "HGNC",
+                "label": "EGFR",
+                "url": "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:3236"
+              }
+            ],
+            "zygosity-type": "Unspecified"
+          },
+          {
+            "mutation-description": "p.Gly36Glu (c.107G>A)",
+            "mutation-type": "Simple",
+            "source-list": [
+              {
+                "reference": {
+                  "resource-internal-ref": "PubMed=9090379"
+                }
+              }
+            ],
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "HGNC:9588",
+                "category": "Organism-specific databases",
+                "database": "HGNC",
+                "label": "PTEN",
+                "url": "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:9588"
+              },
+              {
+                "accession": "VCV000486972",
+                "category": "Polymorphism and mutation databases",
+                "database": "ClinVar",
+                "url": "https://www.ncbi.nlm.nih.gov/clinvar/variation/VCV000486972"
+              }
+            ],
+            "zygosity-type": "Unspecified"
+          }
+        ],
+        "species-list": [
+          {
+            "accession": "9606",
+            "category": "Taxonomy",
+            "database": "NCBI_TaxID",
+            "iri": "http://purl.obolibrary.org/obo/NCBITaxon_9606",
+            "label": "Homo sapiens (Human)",
+            "url": "https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?mode=Info&id=9606&lvl=3"
+          }
+        ]
+      },
+      {
+        "accession-list": [
+          {
+            "type": "primary",
+            "value": "CVCL_AA01"
+          }
+        ],
+        "category": "Transformed cell line",
+        "disease-list": [
+          {
+            "accession": "C3273",
+            "category": "Medical resources",
+            "database": "NCIt",
+            "iri": "http://purl.obolibrary.org/obo/NCIT_C3273",
+            "label": "Neurofibromatosis type 1",
+            "url": "https://evsexplore.semantics.cancer.gov/evsexplore/concept/ncit/C3273"
+          },
+          {
+            "accession": "Orphanet_636",
+            "category": "Medical resources",
+            "database": "ORDO",
+            "iri": "http://www.orpha.net/ORDO/Orphanet_636",
+            "label": "Neurofibromatosis type 1",
+            "url": "https://www.ebi.ac.uk/ols4/ontologies/ordo/classes/http%253A%252F%252Fwww.orpha.net%252FORDO%252FOrphanet_636"
+          }
+        ],
+        "name-list": [
+          {
+            "type": "identifier",
+            "value": "GM11601"
+          }
+        ],
+        "sequence-variation-list": [
+          {
+            "mutation-description": "Alu Ins",
+            "mutation-type": "Unexplicit",
+            "source-list": [
+              {
+                "reference": {
+                  "resource-internal-ref": "PubMed=1719426"
+                }
+              }
+            ],
+            "variation-note": "De novo Alu repeat insertion in intron between exons 5 and 6 that causes mis-splicing",
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "HGNC:7765",
+                "category": "Organism-specific databases",
+                "database": "HGNC",
+                "label": "NF1",
+                "url": "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:7765"
+              },
+              {
+                "accession": "VCV000000332",
+                "category": "Polymorphism and mutation databases",
+                "database": "ClinVar",
+                "url": "https://www.ncbi.nlm.nih.gov/clinvar/variation/VCV000000332"
+              }
+            ],
+            "zygosity-type": "Heterozygous"
+          }
+        ],
+        "species-list": [
+          {
+            "accession": "9606",
+            "category": "Taxonomy",
+            "database": "NCBI_TaxID",
+            "iri": "http://purl.obolibrary.org/obo/NCBITaxon_9606",
+            "label": "Homo sapiens (Human)",
+            "url": "https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?mode=Info&id=9606&lvl=3"
+          }
+        ]
+      }
+    ]
+  }
+}
+      }
+    }
+  ]
+}

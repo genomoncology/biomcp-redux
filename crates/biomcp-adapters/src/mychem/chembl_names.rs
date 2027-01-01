@@ -34,6 +34,10 @@ impl ChemblRecord {
     pub fn preferred(&self) -> &[String] {
         &self.0.preferred
     }
+    /// The synonyms ChEMBL types as official.
+    pub fn official(&self) -> &[String] {
+        &self.0.official
+    }
     /// Whether ChEMBL explicitly types the requested name as a research code.
     pub fn research_code(&self) -> bool {
         self.0.research_code

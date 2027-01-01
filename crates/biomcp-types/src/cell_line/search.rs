@@ -49,7 +49,7 @@ struct CommandFields {
     )]
     #[cfg_attr(feature = "schema", schemars(with = "Text"))]
     disease: Option<Text>,
-    /// Gene symbol, alias or previous symbol (for example KRAS); looked up in HGNC first and matched under the approved symbol.
+    /// Gene name or ID. Match by HGNC ID. Names also match variants without an HGNC ID by approved symbol.
     #[serde(
         default,
         deserialize_with = "crate::query::present",
@@ -142,6 +142,34 @@ impl CellLineSearchCommand {
             .chain(self.mutation_terms())
             .collect();
         (!terms.is_empty()).then(|| CellLineVariationMatch::new(terms))
+    }
+    /// Explain the same alternatives that the source searched.
+    pub fn gene_variation_match(
+        &self,
+        hgnc: biodata::HgncId,
+        label: Option<&biodata::GeneSymbol>,
+    ) -> Option<CellLineVariationMatch> {
+        let mut terms = vec![Text::new(&hgnc.to_string()).ok()?];
+        let mut note = format!("Cellosaurus matched variants by {hgnc}.");
+        if let Some(symbol) = label {
+            terms.push(Text::new(symbol.as_str()).ok()?);
+            note.push_str(&format!(
+                " Variants without an HGNC ID were matched by gene label ({symbol})."
+            ));
+        }
+        note.push_str(" Gene matches include None_reported entries.");
+        let mutations = self.mutation_terms();
+        if !mutations.is_empty() {
+            terms.extend(mutations);
+            note.push_str(
+                " Mutation terms match variation text and may occur on separate variants. \
+                Each row shows only variants matching the gene and all mutation terms.",
+            );
+        }
+        Some(CellLineVariationMatch {
+            terms: terms.into(),
+            note: note.into(),
+        })
     }
     /// Native page size.
     pub fn limit(&self) -> u32 {

@@ -1,24 +1,20 @@
 //! Select one offline snapshot and import only validated newer releases.
-use super::decode::{FULL_ROSTER_SUFFIX, Release, ReleaseMonth, decode};
+use super::decode::{FULL_ROSTER_SUFFIX, ReleaseMonth, decode};
 use super::notice::{self, unavailable_notice};
+use super::snapshot::{BUNDLE, MAX_FILE_BYTES, seed, snapshot};
 use super::stored::{Stored, is_unlinked};
 use crate::decl::BundleReply;
-use biomcp_fetch::{
-    Bundle, CacheError, Fetch, Find, Freshness, KeyKind, KeyUse, Leg, RequestError, RowFormat,
-    SourceError, SourceSpec,
-};
+use biomcp_fetch::{CacheError, Fetch, KeyUse, Leg, RequestError, SourceError, SourceSpec};
 use biomcp_types::{DrugSearch, PurpleBookPresentation, Reason, Source, SourceNotice};
 use std::{
     collections::{BTreeSet, HashSet},
-    marker::PhantomData,
     path::Path,
     time::Duration,
 };
 
 const SOURCE: Source = Source::PurpleBook;
 pub(super) const NAME: &str = "purple-book";
-const PATH: &str = "/downloads";
-const MAX_FILE_BYTES: u64 = 4 * 1024 * 1024;
+pub(super) const PATH: &str = "/downloads";
 pub(super) use super::notice::HELP;
 
 /// Local Purple Book source identity and attribution.
@@ -33,51 +29,6 @@ pub static SPEC: SourceSpec = SourceSpec {
     deadline: Duration::from_secs(15),
     command_budget: None,
 };
-const BUNDLE: Bundle<Stored> = Bundle {
-    spec: &SPEC,
-    name: NAME,
-    path: PATH,
-    format: RowFormat::NativeCsv {
-        max_bytes: MAX_FILE_BYTES,
-    },
-    fresh: Freshness::Days(31),
-    row: PhantomData,
-};
-
-fn seed() -> Result<Release, RequestError> {
-    decode(include_bytes!("seed.csv")).map_err(|_| biomcp_fetch::bad_reply(SOURCE, None))
-}
-
-struct Selected {
-    rows: Vec<Stored>,
-    month: ReleaseMonth,
-    full_roster: bool,
-}
-
-/// Every row of the newest list, whatever keys the version that imported it stored.
-fn snapshot(leg: &Leg<'_>) -> Result<Selected, RequestError> {
-    let stored = leg.manual_rows(&BUNDLE, Find::PrefixOrUnindexed(KeyKind::Alias, ""))?;
-    let seed = seed()?;
-    if let Some((rows, info)) = stored {
-        let date = info.data_date.as_deref().ok_or(CacheError::Encoding)?;
-        let full_date = date.strip_suffix(FULL_ROSTER_SUFFIX);
-        let month =
-            ReleaseMonth::from_key(full_date.unwrap_or(date)).map_err(|_| CacheError::Encoding)?;
-        if month > seed.month {
-            return Ok(Selected {
-                rows,
-                month,
-                full_roster: full_date.is_some(),
-            });
-        }
-    }
-    Ok(Selected {
-        rows: seed.rows,
-        month: seed.month,
-        full_roster: true,
-    })
-}
-
 pub(super) fn probe(leg: &Leg<'_>) -> Result<(), RequestError> {
     snapshot(leg).map(drop)
 }

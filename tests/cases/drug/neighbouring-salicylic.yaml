@@ -1,0 +1,76 @@
+{
+  "feature": "drug-ddinter",
+  "story": "When no salicylic acid record is present, ChEMBL separates salicylic acid from Choline salicylate so Choline salicylate is offered as a substance of its own; when the ChEMBL reciprocal check is unreachable, Iron Dextran is offered without claiming it is another substance.",
+  "verified": "December 30 live MyChem, ChEMBL-copy and openFDA replies with an authored 503 outage on the Iron dextran ChEMBL-copy lookup and synthetic DDInter partitions. See tests/replies/drug/neighbouring-salicylic/README.md.",
+  "replay": "drug/neighbouring-salicylic",
+  "steps": [
+    {
+      "run": [
+        "sync",
+        "ddinter"
+      ],
+      "expect": {
+        "/status": "complete"
+      }
+    },
+    {
+      "run": [
+        "get",
+        "drug",
+        "salicylic acid",
+        "interactions",
+        "--disable-sources",
+        "openfda-label"
+      ],
+      "expect": {
+        "/status": "partial",
+        "": {
+          "omits": [
+            "result"
+          ]
+        },
+        "/sources/0/notices/*/message": {
+          "includes": "DDInter has no record for salicylic acid. MyChem lists Choline salicylate under this name, but it is a substance of its own."
+        },
+        "/next/0/args": [
+          "--disable-sources",
+          "openfda-label",
+          "get",
+          "drug",
+          "choline salicylate",
+          "interactions",
+          "--source",
+          "ddinter"
+        ]
+      }
+    },
+    {
+      "run": [
+        "get",
+        "drug",
+        "ferric oxyhydroxide",
+        "interactions"
+      ],
+      "expect": {
+        "/status": "partial",
+        "": {
+          "omits": [
+            "result"
+          ]
+        },
+        "/sources/0/notices/*/message": {
+          "includes": "DDInter has no record for ferric oxyhydroxide. ChEMBL lists Iron Dextran as another name for it; whether it is the same substance could not be checked."
+        },
+        "/next/0/args": [
+          "get",
+          "drug",
+          "iron dextran",
+          "interactions",
+          "--source",
+          "ddinter"
+        ]
+      }
+    }
+  ],
+  "live_check": "Synthetic DDInter rows and an authored 503 outage on the Iron dextran ChEMBL-copy lookup."
+}

@@ -1,0 +1,57 @@
+feature: trial-search
+story: A drug that an experimental arm gets alone is tested, also when the comparator arm may switch to it later. A radioactive drug filed as RADIATION counts under its own names. Each row says how many trials it set aside, and why.
+live_check: Recorded from live ClinicalTrials.gov and NCI Thesaurus replies on 2026-12-31.
+replay: trial/drug-stages-alone
+steps:
+  - run: [--format, json, search, trial, --drug-stages, nucresiran, 177Lu-PNT2002, NB003, CT-P55, Metastron, Vioxx]
+    expect:
+      /status: complete
+      /result/drug_stages/items/0/highest_phase: Phase 3
+      /result/drug_stages/items/0/trials: 2
+      /result/drug_stages/items/0: {omits: [note, added_with, trials_as_background, trials_as_comparator, trials_unsettled]}
+      /result/drug_stages/items/1/highest_phase: Phase 3
+      /result/drug_stages/items/1/trial: NCT04647526
+      /result/drug_stages/items/2/highest_phase: Phase 2/3
+      /result/drug_stages/items/2/trial: NCT07379047
+      /result/drug_stages/items/3/highest_phase: Phase 3
+      /result/drug_stages/items/3/trial: NCT06630559
+      /result/drug_stages/items/4/highest_phase: Phase 3
+      /result/drug_stages/items/4/trial: NCT00024167
+      /result/drug_stages/items/5/trials: 5
+      /result/drug_stages/items/5/trials_as_comparator: 3
+      /result/drug_stages/items/5/trials_unsettled: 24
+  - run: [--format, json, search, trial, --id, NCT01528254, --exact-term, --drug-stages, metformin]
+    expect:
+      /result/drug_stages/items/0/trials: 0
+      /result/drug_stages/items/0/trials_as_background: 1
+  - run: [--format, json, search, trial, --id, NCT00254891, --exact-term, --drug-stages, carboplatin]
+    expect:
+      /result/drug_stages/items/0/trials: 0
+      /result/drug_stages/items/0/trials_as_background: 1
+  - run: [--format, json, search, trial, --id, NCT02200146, --exact-term, --drug-stages, prednisone, hydroxychloroquine]
+    expect:
+      /result/drug_stages/items/0/trials: 0
+      /result/drug_stages/items/0/trials_as_background: 1
+      /result/drug_stages/items/1/highest_phase: Phase 3
+  - run: [--format, json, search, trial, --id, NCT01866319, --exact-term, --drug-stages, pembrolizumab]
+    expect:
+      /result/drug_stages/items/0/highest_phase: Phase 3
+      /result/drug_stages/items/0/trial: NCT01866319
+  - run: [--format, json, search, trial, --id, NCT05583409, --exact-term, --drug-stages, osimertinib]
+    expect:
+      /result/drug_stages/items/0/trials: 0
+      /result/drug_stages/items/0/trials_as_background: 1
+  - run: [--format, json, search, trial, --id, NCT06136377, --exact-term, --drug-stages, 177Lu-PSMA-617]
+    expect:
+      /result/drug_stages/items/0/trials: 0
+      /result/drug_stages/items/0/trials_unsettled: 1
+  - run: [--format, json, search, trial, --id, NCT00533949, --exact-term, --drug-stages, cetuximab, carboplatin]
+    expect:
+      /result/drug_stages/items/0/trials: 1
+      /result/drug_stages/items/1/trials: 0
+      /result/drug_stages/items/1/trials_as_background: 1
+  - run: [--format, json, search, trial, --id, NCT03737240, --exact-term, --drug-stages, insulin degludec, IDegLira]
+    expect:
+      /result/drug_stages/items/0/trials: 0
+      /result/drug_stages/items/0/trials_as_background: 1
+      /result/drug_stages/items/1/highest_phase: Phase 3

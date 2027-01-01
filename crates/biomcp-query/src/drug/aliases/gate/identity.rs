@@ -8,10 +8,39 @@ use biomcp_fetch::Leg;
 use biomcp_types::{DrugHeader, DrugSource};
 
 #[derive(Clone, Debug)]
-pub(super) struct Record {
+pub(in crate::drug::aliases) struct Record {
     pub id: Option<DrugId>,
     pub name: String,
     pub others: Vec<String>,
+}
+
+#[derive(Clone, Debug)]
+pub(in crate::drug::aliases) enum Neighbour {
+    /// Another salt of the same active part (e.g. lithium citrate -> Lithium carbonate).
+    OtherSalt { record: Record, active: String },
+    /// The only ordinary salt DDInter holds for a bare mineral (e.g. lithium -> Lithium carbonate).
+    OnlySalt { record: Record, mineral: String },
+    /// Another substance listed alongside the asked name, confirmed by a distinct ChEMBL record.
+    OtherSubstance { record: Record, source: DrugSource },
+    /// A name listed by another source whose ChEMBL identity could not be checked.
+    Unchecked { record: Record, source: DrugSource },
+}
+
+impl Neighbour {
+    pub(super) fn record(&self) -> &Record {
+        match self {
+            Self::OtherSalt { record, .. }
+            | Self::OnlySalt { record, .. }
+            | Self::OtherSubstance { record, .. }
+            | Self::Unchecked { record, .. } => record,
+        }
+    }
+}
+
+pub(in crate::drug::aliases) enum AliasOutcome {
+    Same,
+    Neighbour(Neighbour),
+    None,
 }
 
 impl Record {
@@ -37,7 +66,7 @@ pub(super) enum Lookup<'a> {
     Page(DrugSource, &'a [Record]),
 }
 
-pub(super) enum Identity {
+pub(in crate::drug::aliases) enum Identity {
     Found(Record),
     Choices(Vec<Record>),
     Missing,
@@ -81,7 +110,7 @@ pub(super) fn resolve(source: Lookup<'_>, part: &str) -> Identity {
 // A literal search for "insulin human zinc" excludes the very record
 // "Insulin human (zinc)". Read the family by its first word and require a
 // whole base or whole form below. A shared prefix alone never identifies a drug.
-fn family(leg: &Leg<'_>, term: &str) -> Identity {
+fn family(leg: &Leg<'_>, term: &str, mineral_list: bool) -> Identity {
     let Some(first) = term.split_whitespace().next() else {
         return Identity::Missing;
     };
@@ -95,6 +124,9 @@ fn family(leg: &Leg<'_>, term: &str) -> Identity {
         .filter_map(Record::header)
         .map(|r| (r.name.to_lowercase(), r))
         .collect();
+    if mineral_list && let Some(salts) = mineral_salts(term, &titles) {
+        return salts;
+    }
     let terms: Vec<_> = std::iter::successors(Some(term), |t| shorter(t)).collect();
     let Some(base) = titles
         .iter()
@@ -104,6 +136,13 @@ fn family(leg: &Leg<'_>, term: &str) -> Identity {
         })
         .min_by_key(|root| root.len())
     else {
+        let single: Vec<_> = titles
+            .iter()
+            .filter(|(title, _)| ddinter::matches_name(title, term))
+            .collect();
+        if let [(_, record)] = single.as_slice() {
+            return Identity::Found(record.clone());
+        }
         return Identity::Missing;
     };
     let mut members: Vec<_> = titles
@@ -153,6 +192,26 @@ fn family(leg: &Leg<'_>, term: &str) -> Identity {
     )
 }
 
+fn mineral_salts(term: &str, titles: &[(String, Record)]) -> Option<Identity> {
+    // A bare metal or mineral without an exact record of its own lists every
+    // salt DDInter holds instead of opening one salt as complete.
+    if !ddinter::is_mineral(term) || titles.iter().any(|(title, _)| title == term) {
+        return None;
+    }
+    let prefix = format!("{term} ");
+    let mut salts: Vec<_> = titles
+        .iter()
+        .filter(|(title, _)| title.starts_with(&prefix))
+        .collect();
+    salts.sort_by(|a, b| a.0.cmp(&b.0));
+    if salts.is_empty() {
+        return None;
+    }
+    Some(Identity::Choices(
+        salts.into_iter().map(|(_, r)| r.clone()).collect(),
+    ))
+}
+
 fn root_name(title: &str) -> &str {
     title
         .split_once('(')
@@ -197,17 +256,26 @@ fn local_record(leg: &Leg<'_>, vocabulary: &[Vec<String>], part: &str) -> Identi
         terms.push(other.to_owned());
     }
     for names in vocabulary {
-        if names
-            .iter()
-            .any(|n| n.eq_ignore_ascii_case(base) || n.eq_ignore_ascii_case(part))
-        {
-            terms.extend(names.iter().map(|name| name.to_lowercase()));
+        if names.iter().any(|n| {
+            biomcp_types::DrugNameMatch::same_identity(n, base)
+                || biomcp_types::DrugNameMatch::same_identity(n, part)
+        }) {
+            for name in names {
+                let lower = name.to_lowercase();
+                if let Some((head, tail)) = lower.split_once(", ") {
+                    terms.push(format!("{tail} {head}"));
+                }
+                if let Some(other) = alternate(&lower) {
+                    terms.push(other.to_owned());
+                }
+                terms.push(lower);
+            }
         }
     }
     let mut seen = std::collections::BTreeSet::new();
     for term in terms {
         if seen.insert(term.clone()) {
-            match family(leg, &term) {
+            match family(leg, &term, term == text) {
                 Identity::Missing => (),
                 hit => return hit,
             }
@@ -307,7 +375,11 @@ fn alternate(name: &str) -> Option<&'static str> {
     })
 }
 
-pub(super) fn local(cx: &Ctx<'_>, part: &str, vocabulary: &[Vec<String>]) -> Identity {
+pub(in crate::drug::aliases) fn local(
+    cx: &Ctx<'_>,
+    part: &str,
+    vocabulary: &[Vec<String>],
+) -> Identity {
     let command = cx.fetch.command_deadline(cx.budget);
     let leg = cx.fetch.leg(&ddinter::SPEC, command.deadline());
     let found = resolve(Lookup::Local(&leg, vocabulary), part);
@@ -315,6 +387,165 @@ pub(super) fn local(cx: &Ctx<'_>, part: &str, vocabulary: &[Vec<String>]) -> Ide
     leg.finish();
     command.finish(remaining);
     found
+}
+
+/// Classify a DDInter record reached through a non-official alias from another source.
+/// Look up the listed name at ChEMBL as well: the same record means the same drug, a
+/// distinct record means another substance (or another salt of the same active part),
+/// and a missing or failed lookup leaves the check unsettled rather than claiming they differ.
+pub(in crate::drug::aliases) fn classify_alias(
+    cx: &Ctx<'_>,
+    input: &str,
+    alias: &str,
+    stated: &crate::drug::aliases::alias_lookup::Stated,
+    evidence: &mut crate::drug::aliases::name_evidence::Evidence,
+) -> AliasOutcome {
+    match local(cx, alias, &[]) {
+        Identity::Found(record) if ddinter::matches_name(&record.name, alias) => {
+            let asked = if stated.source == DrugSource::Chembl {
+                Some(stated.id.to_string())
+            } else {
+                chembl_id(cx, input, evidence)
+            };
+            let listed = asked
+                .as_deref()
+                .and_then(|_| chembl_id(cx, alias, evidence));
+            match (asked.as_deref(), listed.as_deref()) {
+                (Some(a), Some(b)) if a.eq_ignore_ascii_case(b) => AliasOutcome::Same,
+                (Some(_), Some(_)) => match shared_salt_base(input, &record.name) {
+                    Some(active) => {
+                        AliasOutcome::Neighbour(Neighbour::OtherSalt { record, active })
+                    }
+                    None => AliasOutcome::Neighbour(Neighbour::OtherSubstance {
+                        record,
+                        source: stated.source,
+                    }),
+                },
+                _ => match shared_salt_base(input, &record.name) {
+                    Some(active) => {
+                        AliasOutcome::Neighbour(Neighbour::OtherSalt { record, active })
+                    }
+                    None => AliasOutcome::Neighbour(Neighbour::Unchecked {
+                        record,
+                        source: stated.source,
+                    }),
+                },
+            }
+        }
+        Identity::Found(record) => match shared_salt_base(input, &record.name) {
+            Some(active) => AliasOutcome::Neighbour(Neighbour::OtherSalt { record, active }),
+            None => AliasOutcome::None,
+        },
+        Identity::Choices(mut rows) if rows.len() == 1 => {
+            let Some(record) = rows.pop() else {
+                return AliasOutcome::None;
+            };
+            match shared_salt_base(input, &record.name) {
+                Some(active) => AliasOutcome::Neighbour(Neighbour::OtherSalt { record, active }),
+                None => AliasOutcome::None,
+            }
+        }
+        _ => AliasOutcome::None,
+    }
+}
+
+fn chembl_id(
+    cx: &Ctx<'_>,
+    term: &str,
+    evidence: &mut crate::drug::aliases::name_evidence::Evidence,
+) -> Option<String> {
+    if cx.fetch.disabled(DrugSource::Chembl.source())
+        || cx.fetch.disabled(DrugSource::Mychem.source())
+    {
+        return None;
+    }
+    let text = crate::next::checked(
+        biodata::Text::new(term),
+        DrugSource::Chembl.source(),
+        &mut evidence.problems,
+    )?;
+    let copy = crate::drug::search_names::chembl_copy(cx, &text);
+    evidence.observe_sources(copy.evidence, DrugSource::Mychem, copy.molecules.is_none());
+    evidence.problems.extend(copy.problems);
+    evidence.local = evidence.local.or(copy.error.and_then(crate::status::local));
+    let molecules = copy.molecules?;
+    let rows: Vec<_> = molecules
+        .iter()
+        .map(|m| (m.id(), m.preferred(), m.official()))
+        .collect();
+    select_chembl_id(&rows, term).map(str::to_owned)
+}
+
+pub(in crate::drug) fn select_chembl_id<'a>(
+    records: &[(&'a str, &[String], &[String])],
+    term: &str,
+) -> Option<&'a str> {
+    let own: Vec<_> = records
+        .iter()
+        .filter(|(_, preferred, _)| {
+            preferred
+                .iter()
+                .any(|n| biomcp_types::DrugNameMatch::same_identity(n, term))
+        })
+        .collect();
+    if !own.is_empty() {
+        return match own.as_slice() {
+            [(id, _, _)] => Some(*id),
+            _ => None,
+        };
+    }
+    let official: Vec<_> = records
+        .iter()
+        .filter(|(_, _, official)| {
+            official
+                .iter()
+                .any(|n| biomcp_types::DrugNameMatch::same_identity(n, term))
+        })
+        .collect();
+    if !official.is_empty() {
+        return match official.as_slice() {
+            [(id, _, _)] => Some(*id),
+            _ => None,
+        };
+    }
+    match records {
+        [(id, _, _)] => Some(*id),
+        _ => None,
+    }
+}
+
+/// Whether `record_name` is an ordinary salt of `mineral` using the shared salt word list
+/// (e.g. `Lithium carbonate` for `lithium`, not `Strontium chloride Sr-89` for `strontium`).
+pub(in crate::drug) fn is_ordinary_salt(mineral: &str, record_name: &str) -> bool {
+    ddinter::is_mineral(mineral)
+        && biomcp_types::DrugNameMatch::salt_form_base(record_name)
+            .is_some_and(|base| biomcp_types::DrugNameMatch::same_identity(base, mineral))
+}
+
+pub(in crate::drug) fn shared_salt_base(asked: &str, candidate: &str) -> Option<String> {
+    let a = salt_counterion_base(asked)?;
+    let b = salt_counterion_base(candidate)?;
+    (a == b && !asked.eq_ignore_ascii_case(candidate)).then_some(a)
+}
+
+/// Strip optional trailing hydrate/anhydrous words, then one non-hydrate salt/ester word.
+fn salt_counterion_base(name: &str) -> Option<String> {
+    let text = name.trim().to_lowercase();
+    let mut cur = text.as_str();
+    while let Some((head, last)) = cur.rsplit_once(' ') {
+        if (last.ends_with("hydrate") || last == "anhydrous")
+            && biomcp_types::DrugNameMatch::SALT_OR_ESTER_WORDS.contains(&last)
+        {
+            cur = head.trim_end_matches([',', ' ']);
+        } else {
+            break;
+        }
+    }
+    let (head, last) = cur.rsplit_once(' ')?;
+    let is_water = last.ends_with("hydrate") || last == "anhydrous";
+    let is_salt = !is_water && biomcp_types::DrugNameMatch::SALT_OR_ESTER_WORDS.contains(&last);
+    let head = head.trim_end_matches([',', ' ']);
+    (is_salt && !head.is_empty() && !matches!(head, "sodium" | "ammonium")).then(|| head.to_owned())
 }
 
 impl Name {

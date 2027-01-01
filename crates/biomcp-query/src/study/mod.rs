@@ -7,7 +7,7 @@ use crate::{Action, Bundle, Ctx, Outcome, status};
 use biomcp_adapters::cbioportal::{SPEC, studies};
 use biomcp_fetch::{Leg, RequestError};
 use biomcp_types::{Source, SourceState, Status, StepKind, StudySearch};
-pub(crate) use policy::blocked;
+pub(crate) use policy::{blocked, unread, withhold};
 fn finish(out: &mut Outcome, leg: Leg<'_>, error: Option<RequestError>) {
     out.local = error.and_then(status::local);
     let mut source = status::source(Source::Cbioportal, leg.finish(), error);

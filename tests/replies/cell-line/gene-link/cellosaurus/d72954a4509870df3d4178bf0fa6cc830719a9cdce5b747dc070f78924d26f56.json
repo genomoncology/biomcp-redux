@@ -1,0 +1,204 @@
+{
+  "method": "GET",
+  "source": "cellosaurus",
+  "url": "https://api.cellosaurus.org/search/cell-line?q=var%3A%22TG%22%20AND%20NOT%20var%3A%22HGNC%3A11764%22&format=json&fields=ac%2Cid%2Csy%2Cox%2Cdi%2Cca%2Cvar&rows=200&start=0",
+  "exchanges": [
+    {
+      "fetched": 1798767220,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 354,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {
+  "Cellosaurus": {
+    "cell-line-list": [
+      {
+        "accession-list": [
+          {
+            "type": "primary",
+            "value": "CVCL_F4K7"
+          }
+        ],
+        "category": "Cancer cell line",
+        "disease-list": [
+          {
+            "accession": "C121568",
+            "category": "Medical resources",
+            "database": "NCIt",
+            "iri": "http://purl.obolibrary.org/obo/NCIT_C121568",
+            "label": "Rat adrenal gland pheochromocytoma",
+            "url": "https://evsexplore.semantics.cancer.gov/evsexplore/concept/ncit/C121568"
+          }
+        ],
+        "name-list": [
+          {
+            "type": "identifier",
+            "value": "HyCyte PC12 rFgfr1_p.N546K_c.1638C>TG cell line"
+          },
+          {
+            "type": "synonym",
+            "value": "rFgfr1_p.N546K_c.1638C>TG cell line"
+          }
+        ],
+        "sequence-variation-list": [
+          {
+            "mutation-description": "p.N546K (NM_024146.2:c.1638C>TG)",
+            "mutation-type": "Simple_edited",
+            "source-list": [
+              {
+                "xref": {
+                  "accession": "CGMU-M2244",
+                  "category": "Cell line collections (Providers)",
+                  "database": "Hysigen",
+                  "url": "https://hysigen.com/CGMU-M2244.html"
+                }
+              }
+            ],
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "620713",
+                "category": "Organism-specific databases",
+                "database": "RGD",
+                "label": "Fgfr1",
+                "url": "https://rgd.mcw.edu/rgdweb/report/gene/main.html?id=620713"
+              }
+            ],
+            "zygosity-type": "Homozygous"
+          }
+        ],
+        "species-list": [
+          {
+            "accession": "10116",
+            "category": "Taxonomy",
+            "database": "NCBI_TaxID",
+            "iri": "http://purl.obolibrary.org/obo/NCBITaxon_10116",
+            "label": "Rattus norvegicus (Rat)",
+            "url": "https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?mode=Info&id=10116&lvl=3"
+          }
+        ]
+      },
+      {
+        "accession-list": [
+          {
+            "type": "primary",
+            "value": "CVCL_1275"
+          }
+        ],
+        "category": "Cancer cell line",
+        "disease-list": [
+          {
+            "accession": "C129445",
+            "category": "Medical resources",
+            "database": "NCIt",
+            "iri": "http://purl.obolibrary.org/obo/NCIT_C129445",
+            "label": "Medulloblastoma, non-WNT/non-SHH, group 3",
+            "url": "https://evsexplore.semantics.cancer.gov/evsexplore/concept/ncit/C129445"
+          },
+          {
+            "accession": "Orphanet_616",
+            "category": "Medical resources",
+            "database": "ORDO",
+            "iri": "http://www.orpha.net/ORDO/Orphanet_616",
+            "label": "Medulloblastoma",
+            "url": "https://www.ebi.ac.uk/ols4/ontologies/ordo/classes/http%253A%252F%252Fwww.orpha.net%252FORDO%252FOrphanet_616"
+          }
+        ],
+        "name-list": [
+          {
+            "type": "identifier",
+            "value": "D425 Med"
+          },
+          {
+            "type": "synonym",
+            "value": "D-425 Med"
+          },
+          {
+            "type": "synonym",
+            "value": "D-425 Med-C"
+          },
+          {
+            "type": "synonym",
+            "value": "D-425MED"
+          },
+          {
+            "type": "synonym",
+            "value": "D425_Med"
+          },
+          {
+            "type": "synonym",
+            "value": "D425MED"
+          },
+          {
+            "type": "synonym",
+            "value": "D425Med"
+          },
+          {
+            "type": "synonym",
+            "value": "Med 425"
+          },
+          {
+            "type": "synonym",
+            "value": "D-425"
+          },
+          {
+            "type": "synonym",
+            "value": "D425"
+          },
+          {
+            "type": "synonym",
+            "value": "H425"
+          }
+        ],
+        "sequence-variation-list": [
+          {
+            "mutation-description": "p.Val274Cys (c.820_821GT>TG)",
+            "mutation-type": "Simple",
+            "source-list": [
+              {
+                "xref": {
+                  "accession": "ACH-001053",
+                  "category": "Cell line databases/resources",
+                  "database": "DepMap",
+                  "url": "https://depmap.org/portal/cell_line/ACH-001053"
+                }
+              },
+              {
+                "reference": {
+                  "resource-internal-ref": "PubMed=22343310"
+                }
+              }
+            ],
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "HGNC:11998",
+                "category": "Organism-specific databases",
+                "database": "HGNC",
+                "label": "TP53",
+                "url": "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:11998"
+              }
+            ],
+            "zygosity-type": "Unspecified"
+          }
+        ],
+        "species-list": [
+          {
+            "accession": "9606",
+            "category": "Taxonomy",
+            "database": "NCBI_TaxID",
+            "iri": "http://purl.obolibrary.org/obo/NCBITaxon_9606",
+            "label": "Homo sapiens (Human)",
+            "url": "https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?mode=Info&id=9606&lvl=3"
+          }
+        ]
+      }
+    ]
+  }
+}
+      }
+    }
+  ]
+}

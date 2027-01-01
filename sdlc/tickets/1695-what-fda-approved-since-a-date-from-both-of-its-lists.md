@@ -3,6 +3,7 @@
 Status: OPEN.
 
 Milestone: after 1.1
+Reader: yes, because an approval left out would read as not approved.
 
 ## Outcome
 

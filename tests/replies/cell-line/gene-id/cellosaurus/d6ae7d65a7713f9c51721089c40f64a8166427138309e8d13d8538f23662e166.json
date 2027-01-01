@@ -1,0 +1,418 @@
+{
+  "method": "GET",
+  "source": "cellosaurus",
+  "url": "https://api.cellosaurus.org/search/cell-line?q=%28var%3A%22HGNC%3A4177%22%20OR%20%28var%3A%22GBA1%22%20AND%20NOT%20var%3A%22HGNC%3A4177%22%29%29&format=json&fields=ac%2Cid%2Csy%2Cox%2Cdi%2Cca%2Cvar&rows=3",
+  "exchanges": [
+    {
+      "fetched": 1798769606,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 120,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {
+  "Cellosaurus": {
+    "cell-line-list": [
+      {
+        "accession-list": [
+          {
+            "type": "primary",
+            "value": "CVCL_0R27"
+          }
+        ],
+        "category": "Finite cell line",
+        "disease-list": [
+          {
+            "accession": "C61268",
+            "category": "Medical resources",
+            "database": "NCIt",
+            "iri": "http://purl.obolibrary.org/obo/NCIT_C61268",
+            "label": "Gaucher disease",
+            "url": "https://evsexplore.semantics.cancer.gov/evsexplore/concept/ncit/C61268"
+          },
+          {
+            "accession": "Orphanet_355",
+            "category": "Medical resources",
+            "database": "ORDO",
+            "iri": "http://www.orpha.net/ORDO/Orphanet_355",
+            "label": "Gaucher disease",
+            "url": "https://www.ebi.ac.uk/ols4/ontologies/ordo/classes/http%253A%252F%252Fwww.orpha.net%252FORDO%252FOrphanet_355"
+          }
+        ],
+        "name-list": [
+          {
+            "type": "identifier",
+            "value": "GM00877"
+          },
+          {
+            "type": "synonym",
+            "value": "GM-877"
+          },
+          {
+            "type": "synonym",
+            "value": "GM877"
+          }
+        ],
+        "sequence-variation-list": [
+          {
+            "mutation-description": "p.Leu483Pro (c.1448T>C) (L444P)",
+            "mutation-type": "Simple",
+            "source-list": [
+              {
+                "reference": {
+                  "resource-internal-ref": "PubMed=30497978"
+                }
+              }
+            ],
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "HGNC:4177",
+                "category": "Organism-specific databases",
+                "database": "HGNC",
+                "label": "GBA1",
+                "url": "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:4177"
+              },
+              {
+                "accession": "VCV000004288",
+                "category": "Polymorphism and mutation databases",
+                "database": "ClinVar",
+                "url": "https://www.ncbi.nlm.nih.gov/clinvar/variation/VCV000004288"
+              }
+            ],
+            "zygosity-type": "Homozygous"
+          },
+          {
+            "mutation-description": "p.Ala495Pro (c.1483G>C) (A456P)",
+            "mutation-type": "Simple",
+            "source-list": [
+              {
+                "reference": {
+                  "resource-internal-ref": "PubMed=30497978"
+                }
+              }
+            ],
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "HGNC:4177",
+                "category": "Organism-specific databases",
+                "database": "HGNC",
+                "label": "GBA1",
+                "url": "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:4177"
+              },
+              {
+                "accession": "VCV000093450",
+                "category": "Polymorphism and mutation databases",
+                "database": "ClinVar",
+                "url": "https://www.ncbi.nlm.nih.gov/clinvar/variation/VCV000093450"
+              }
+            ],
+            "zygosity-type": "Heterozygous"
+          },
+          {
+            "mutation-description": "p.Val499Val (c.1497G>C) (V460V)",
+            "mutation-type": "Simple",
+            "source-list": [
+              {
+                "reference": {
+                  "resource-internal-ref": "PubMed=30497978"
+                }
+              }
+            ],
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "HGNC:4177",
+                "category": "Organism-specific databases",
+                "database": "HGNC",
+                "label": "GBA1",
+                "url": "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:4177"
+              },
+              {
+                "accession": "VCV000093451",
+                "category": "Polymorphism and mutation databases",
+                "database": "ClinVar",
+                "url": "https://www.ncbi.nlm.nih.gov/clinvar/variation/VCV000093451"
+              }
+            ],
+            "zygosity-type": "Heterozygous"
+          }
+        ],
+        "species-list": [
+          {
+            "accession": "9606",
+            "category": "Taxonomy",
+            "database": "NCBI_TaxID",
+            "iri": "http://purl.obolibrary.org/obo/NCBITaxon_9606",
+            "label": "Homo sapiens (Human)",
+            "url": "https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?mode=Info&id=9606&lvl=3"
+          }
+        ]
+      },
+      {
+        "accession-list": [
+          {
+            "type": "primary",
+            "value": "CVCL_F0Y7"
+          }
+        ],
+        "category": "Induced pluripotent stem cell",
+        "disease-list": [
+          {
+            "accession": "C61268",
+            "category": "Medical resources",
+            "database": "NCIt",
+            "iri": "http://purl.obolibrary.org/obo/NCIT_C61268",
+            "label": "Gaucher disease",
+            "url": "https://evsexplore.semantics.cancer.gov/evsexplore/concept/ncit/C61268"
+          },
+          {
+            "accession": "Orphanet_355",
+            "category": "Medical resources",
+            "database": "ORDO",
+            "iri": "http://www.orpha.net/ORDO/Orphanet_355",
+            "label": "Gaucher disease",
+            "url": "https://www.ebi.ac.uk/ols4/ontologies/ordo/classes/http%253A%252F%252Fwww.orpha.net%252FORDO%252FOrphanet_355"
+          }
+        ],
+        "name-list": [
+          {
+            "type": "identifier",
+            "value": "HT707"
+          }
+        ],
+        "sequence-variation-list": [
+          {
+            "mutation-description": "p.Pro68Argfs*23 (c.203delC)",
+            "mutation-type": "Simple",
+            "source-list": [
+              {
+                "reference": {
+                  "resource-internal-ref": "PubMed=40568761"
+                }
+              }
+            ],
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "HGNC:4177",
+                "category": "Organism-specific databases",
+                "database": "HGNC",
+                "label": "GBA1",
+                "url": "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:4177"
+              },
+              {
+                "accession": "VCV001321450",
+                "category": "Polymorphism and mutation databases",
+                "database": "ClinVar",
+                "url": "https://www.ncbi.nlm.nih.gov/clinvar/variation/VCV001321450"
+              }
+            ],
+            "zygosity-type": "Heterozygous"
+          },
+          {
+            "mutation-description": "p.Arg296Ter (c.886C>T) (R247X)",
+            "mutation-type": "Simple",
+            "source-list": [
+              {
+                "reference": {
+                  "resource-internal-ref": "PubMed=40568761"
+                }
+              }
+            ],
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "HGNC:4177",
+                "category": "Organism-specific databases",
+                "database": "HGNC",
+                "label": "GBA1",
+                "url": "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:4177"
+              },
+              {
+                "accession": "VCV000004290",
+                "category": "Polymorphism and mutation databases",
+                "database": "ClinVar",
+                "url": "https://www.ncbi.nlm.nih.gov/clinvar/variation/VCV000004290"
+              }
+            ],
+            "zygosity-type": "Heterozygous"
+          },
+          {
+            "mutation-description": "p.Asn409Ser (c.1226A>G) (N370S)",
+            "mutation-type": "Simple",
+            "source-list": [
+              {
+                "reference": {
+                  "resource-internal-ref": "PubMed=40568761"
+                }
+              }
+            ],
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "HGNC:4177",
+                "category": "Organism-specific databases",
+                "database": "HGNC",
+                "label": "GBA1",
+                "url": "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:4177"
+              },
+              {
+                "accession": "VCV000004290",
+                "category": "Polymorphism and mutation databases",
+                "database": "ClinVar",
+                "url": "https://www.ncbi.nlm.nih.gov/clinvar/variation/VCV000004290"
+              }
+            ],
+            "zygosity-type": "Heterozygous"
+          }
+        ],
+        "species-list": [
+          {
+            "accession": "9606",
+            "category": "Taxonomy",
+            "database": "NCBI_TaxID",
+            "iri": "http://purl.obolibrary.org/obo/NCBITaxon_9606",
+            "label": "Homo sapiens (Human)",
+            "url": "https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?mode=Info&id=9606&lvl=3"
+          }
+        ]
+      },
+      {
+        "accession-list": [
+          {
+            "type": "primary",
+            "value": "CVCL_F0Y8"
+          }
+        ],
+        "category": "Induced pluripotent stem cell",
+        "disease-list": [
+          {
+            "accession": "C61268",
+            "category": "Medical resources",
+            "database": "NCIt",
+            "iri": "http://purl.obolibrary.org/obo/NCIT_C61268",
+            "label": "Gaucher disease",
+            "url": "https://evsexplore.semantics.cancer.gov/evsexplore/concept/ncit/C61268"
+          },
+          {
+            "accession": "Orphanet_355",
+            "category": "Medical resources",
+            "database": "ORDO",
+            "iri": "http://www.orpha.net/ORDO/Orphanet_355",
+            "label": "Gaucher disease",
+            "url": "https://www.ebi.ac.uk/ols4/ontologies/ordo/classes/http%253A%252F%252Fwww.orpha.net%252FORDO%252FOrphanet_355"
+          }
+        ],
+        "name-list": [
+          {
+            "type": "identifier",
+            "value": "HT707 TH-neo"
+          }
+        ],
+        "sequence-variation-list": [
+          {
+            "mutation-description": "p.Pro68Argfs*23 (c.203delC)",
+            "mutation-type": "Simple",
+            "source-list": [
+              {
+                "reference": {
+                  "resource-internal-ref": "PubMed=40568761"
+                }
+              }
+            ],
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "HGNC:4177",
+                "category": "Organism-specific databases",
+                "database": "HGNC",
+                "label": "GBA1",
+                "url": "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:4177"
+              },
+              {
+                "accession": "VCV001321450",
+                "category": "Polymorphism and mutation databases",
+                "database": "ClinVar",
+                "url": "https://www.ncbi.nlm.nih.gov/clinvar/variation/VCV001321450"
+              }
+            ],
+            "zygosity-type": "Heterozygous"
+          },
+          {
+            "mutation-description": "p.Arg296Ter (c.886C>T) (R247X)",
+            "mutation-type": "Simple",
+            "source-list": [
+              {
+                "reference": {
+                  "resource-internal-ref": "PubMed=40568761"
+                }
+              }
+            ],
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "HGNC:4177",
+                "category": "Organism-specific databases",
+                "database": "HGNC",
+                "label": "GBA1",
+                "url": "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:4177"
+              },
+              {
+                "accession": "VCV000004290",
+                "category": "Polymorphism and mutation databases",
+                "database": "ClinVar",
+                "url": "https://www.ncbi.nlm.nih.gov/clinvar/variation/VCV000004290"
+              }
+            ],
+            "zygosity-type": "Heterozygous"
+          },
+          {
+            "mutation-description": "p.Asn409Ser (c.1226A>G) (N370S)",
+            "mutation-type": "Simple",
+            "source-list": [
+              {
+                "reference": {
+                  "resource-internal-ref": "PubMed=40568761"
+                }
+              }
+            ],
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "HGNC:4177",
+                "category": "Organism-specific databases",
+                "database": "HGNC",
+                "label": "GBA1",
+                "url": "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:4177"
+              },
+              {
+                "accession": "VCV000004290",
+                "category": "Polymorphism and mutation databases",
+                "database": "ClinVar",
+                "url": "https://www.ncbi.nlm.nih.gov/clinvar/variation/VCV000004290"
+              }
+            ],
+            "zygosity-type": "Heterozygous"
+          }
+        ],
+        "species-list": [
+          {
+            "accession": "9606",
+            "category": "Taxonomy",
+            "database": "NCBI_TaxID",
+            "iri": "http://purl.obolibrary.org/obo/NCBITaxon_9606",
+            "label": "Homo sapiens (Human)",
+            "url": "https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?mode=Info&id=9606&lvl=3"
+          }
+        ]
+      }
+    ]
+  }
+}
+      }
+    }
+  ]
+}

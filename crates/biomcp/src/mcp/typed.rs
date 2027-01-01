@@ -10,7 +10,9 @@ mod forms;
 mod grouping;
 #[path = "../../typed_guidance.rs"]
 mod guidance;
+mod place;
 mod reading;
+pub(super) use place::trial_place;
 pub(super) mod recovery;
 pub(super) use grouping::Catalog;
 mod help;
@@ -47,6 +49,9 @@ pub(super) fn prepare_with_catalog(
         return Ok(());
     }
     let value = outcome.value_mut()?;
+    if advertised.current.as_deref() == Some("trial") && advertised.reading.is_none() {
+        place::empty_choice(value);
+    }
     followups::project(context.root, value, advertised)?;
     recovery::project(context.root, value, args, advertised);
     if value

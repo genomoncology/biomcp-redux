@@ -27,6 +27,7 @@ pub(super) struct DrugAcc {
     withdrawn: u64,
     background: u64,
     comparator: u64,
+    unsettled: u64,
     best_tested: Option<TrialPick>,
     best_open: Option<TrialPick>,
     best_unsettled: Option<TrialPick>,
@@ -55,6 +56,7 @@ impl DrugAcc {
             withdrawn: 0,
             background: 0,
             comparator: 0,
+            unsettled: 0,
             best_tested: None,
             best_open: None,
             best_unsettled: None,
@@ -107,6 +109,7 @@ impl DrugAcc {
                 update_best(&mut self.best_tested, pick);
             }
             ArmRole::NotSettled => {
+                self.unsettled += 1;
                 update_best(
                     &mut self.best_unsettled,
                     TrialPick::from_meta(meta, Vec::new()),
@@ -182,6 +185,9 @@ impl DrugAcc {
             added_with: Box::default(),
             named_only_by: Box::default(),
             trials: self.trials,
+            trials_as_background: some_if_any(self.background),
+            trials_as_comparator: some_if_any(self.comparator),
+            trials_unsettled: some_if_any(self.unsettled),
             trials_only_by_code: None,
             left_out_codes: Box::default(),
             open_trials: self.open_trials,
@@ -203,4 +209,8 @@ impl DrugAcc {
             ..row
         }
     }
+}
+
+fn some_if_any(count: u64) -> Option<u64> {
+    (count > 0).then_some(count)
 }

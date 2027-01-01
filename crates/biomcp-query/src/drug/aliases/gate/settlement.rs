@@ -144,34 +144,23 @@ pub(in crate::drug::aliases) fn retry<T>(
         if matches!(local, Identity::Missing) && !evidence.vocabulary.is_empty() {
             local = identity::local(cx, input.as_str(), &evidence.vocabulary);
         }
-        let part = input.to_string();
-        let mut name = Name::new(input, Basis::Current, vec![part.clone()]);
-        match local {
-            Identity::Choices(rows) => {
-                name.choices.insert(part, rows);
-                evidence.name = Some(name);
-                return (None, None, evidence);
-            }
-            Identity::Found(record) if !record.name.eq_ignore_ascii_case(input.as_str()) => {
-                if let Some(term) = crate::next::checked(
-                    Text::new(&record.name),
-                    selected.source(),
-                    &mut evidence.problems,
-                ) && let Some(found) = attempt(None, &term, &mut evidence)
-                {
-                    name.resolved.insert(part, record);
-                    name.asked = Some(term);
-                    evidence.name = Some(name);
-                    return (Some(found), None, evidence);
-                }
-            }
-            _ => (),
+        if let Some(settled) = settle_local(input, selected, local, &mut evidence, &mut attempt) {
+            return (settled, None, evidence);
         }
     }
     let substance = evidence.substance && !evidence.product_line && evidence.components.len() < 2;
     let mut name = Name::settle(input, substance, original.is_some(), || {
         product(cx, input, &mut evidence)
     });
+    if original.is_none()
+        && (name.basis == Basis::Own || name.unknown())
+        && let Some(neighbour) = evidence.neighbour.take()
+        && (!evidence.lookup_failed() || matches!(neighbour, identity::Neighbour::Unchecked { .. }))
+        && let Some(settled) =
+            settle_neighbour(input, selected, neighbour, &mut evidence, &mut attempt)
+    {
+        return (settled, None, evidence);
+    }
     if original.is_some() || name.basis == Basis::Own {
         name.resolve_parts(cx, selected, &evidence.vocabulary);
         evidence.name = Some(name);
@@ -193,6 +182,85 @@ pub(in crate::drug::aliases) fn retry<T>(
     name.failed |= evidence.lookup_failed();
     evidence.name = Some(name);
     (found, None, evidence)
+}
+
+fn settle_local<T>(
+    input: &Text,
+    selected: DrugSource,
+    local: Identity,
+    evidence: &mut Evidence,
+    attempt: &mut impl FnMut(Option<&Stated>, &Text, &mut Evidence) -> Option<T>,
+) -> Option<Option<T>> {
+    let part = input.to_string();
+    let mut name = Name::new(input, Basis::Current, vec![part.clone()]);
+    match local {
+        Identity::Choices(mut rows)
+            if rows.len() == 1
+                && rows
+                    .first()
+                    .is_some_and(|r| identity::is_ordinary_salt(input.as_str(), &r.name)) =>
+        {
+            let record = rows.pop()?;
+            settle_neighbour(
+                input,
+                selected,
+                identity::Neighbour::OnlySalt {
+                    record,
+                    mineral: input.as_str().to_lowercase(),
+                },
+                evidence,
+                attempt,
+            )
+        }
+        Identity::Choices(rows) => {
+            name.choices.insert(part, rows);
+            evidence.name = Some(name);
+            Some(None)
+        }
+        Identity::Found(record) if !record.name.eq_ignore_ascii_case(input.as_str()) => {
+            let term = crate::next::checked(
+                Text::new(&record.name),
+                selected.source(),
+                &mut evidence.problems,
+            )?;
+            let found = attempt(None, &term, evidence)?;
+            name.resolved.insert(part, record);
+            name.asked = Some(term);
+            evidence.name = Some(name);
+            Some(Some(found))
+        }
+        _ => None,
+    }
+}
+
+fn settle_neighbour<T>(
+    input: &Text,
+    selected: DrugSource,
+    neighbour: identity::Neighbour,
+    evidence: &mut Evidence,
+    attempt: &mut impl FnMut(Option<&Stated>, &Text, &mut Evidence) -> Option<T>,
+) -> Option<Option<T>> {
+    let mut qualified = Name::new(input, Basis::Current, vec![input.to_string()]);
+    match neighbour {
+        neighbour @ (identity::Neighbour::OtherSalt { .. }
+        | identity::Neighbour::OnlySalt { .. }) => {
+            let term = crate::next::checked(
+                Text::new(&neighbour.record().name),
+                selected.source(),
+                &mut evidence.problems,
+            )?;
+            let found = attempt(None, &term, evidence)?;
+            qualified.neighbour = Some(neighbour);
+            evidence.name = Some(qualified);
+            Some(Some(found))
+        }
+        other @ (identity::Neighbour::OtherSubstance { .. }
+        | identity::Neighbour::Unchecked { .. }) => {
+            qualified.neighbour = Some(other);
+            evidence.name = Some(qualified);
+            Some(None)
+        }
+    }
 }
 
 pub(super) fn identify(

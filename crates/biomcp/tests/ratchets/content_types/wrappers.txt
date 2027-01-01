@@ -30,8 +30,10 @@ crates/biomcp-adapters/src/cbioportal/studies/sections.rs::Records.incomplete | 
 crates/biomcp-adapters/src/cbioportal/studies/sections.rs::Records.rejected | a count BioMCP computes of rows it dropped for naming another study
 crates/biomcp-adapters/src/cellosaurus/mod.rs::Card | adapter-result | seeded: an adapter result or an exposed decode row
 crates/biomcp-adapters/src/cellosaurus/mod.rs::Page | adapter-result | seeded: an adapter result or an exposed decode row
+crates/biomcp-adapters/src/cellosaurus/mod.rs::Page.query | BioMCP builds the native search predicate and reuses it for the count
 crates/biomcp-adapters/src/cellosaurus/mod.rs::Page.received | the number of rows on the page read, before identity refusals: paging
 crates/biomcp-adapters/src/cellosaurus/mod.rs::Reverse | adapter-result | seeded: an adapter result or an exposed decode row
+crates/biomcp-adapters/src/cellosaurus/search.rs::GeneFilter | adapter-result | resolved HGNC identity and optional symbol passed to Cellosaurus
 crates/biomcp-adapters/src/chembl/cell.rs::CellPage | adapter-result | seeded: an adapter result or an exposed decode row
 crates/biomcp-adapters/src/chembl/pages.rs::Indications | adapter-result | seeded: an adapter result or an exposed decode row
 crates/biomcp-adapters/src/chembl/pages.rs::Mechanisms | adapter-result | seeded: an adapter result or an exposed decode row
@@ -314,6 +316,9 @@ crates/biomcp-adapters/src/nci/mod.rs::Trial | adapter-result | seeded: an adapt
 crates/biomcp-adapters/src/ncit/batch.rs::DrugName | match | one of NCI's names of an asked drug, as the trial search compares it
 crates/biomcp-adapters/src/ncit/batch.rs::DrugName.code | whether NCI types the name as a code name, by BioMCP's own comparison of spellings
 crates/biomcp-adapters/src/ncit/batch.rs::DrugName.name | the name as NCI writes it
+crates/biomcp-adapters/src/ncit/gene.rs::NamedGene | name-resolution | the NCI concept a typed gene name matched, joined to HGNC by its number and never shown as a record
+crates/biomcp-adapters/src/ncit/gene.rs::NamedGene.hgnc | the key that HGNC's record is looked up by; a number HGNC does not list is only named in a notice
+crates/biomcp-adapters/src/ncit/gene.rs::NamedGene.ncbi | the key that HGNC's record is looked up by; a number HGNC does not list is only named in a notice
 crates/biomcp-adapters/src/ncit/listing.rs::Listed | adapter-result | the listed drugs beside what the list leaves out and the failure of a later request
 crates/biomcp-adapters/src/ncit/listing.rs::Listed.as_typed | whether BioMCP listed the words as typed and not the gene they name
 crates/biomcp-adapters/src/ncit/listing.rs::Listed.retired | the drugs BioMCP left out because NCI retired their record: a count it computes
@@ -375,7 +380,8 @@ crates/biomcp-adapters/src/pubtator/search.rs::Search | adapter-result | seeded:
 crates/biomcp-adapters/src/pubtator/search.rs::Search.short | whether PubTator returned fewer identifiers than it counted: paging
 crates/biomcp-adapters/src/pubtator/search.rs::Term | adapter-result | seeded: an adapter result or an exposed decode row
 crates/biomcp-adapters/src/pubtator/search.rs::Term.0 | the query term BioMCP built from the caller's words: a request
-crates/biomcp-adapters/src/purple_book/cber.rs::CberProduct | adapter-result | a copyable handle on one row of the Purple Book licence list BioMCP ships, which the drug-name resolver passes by value; record() gives BioData's PurpleBookLicensedProduct
+crates/biomcp-adapters/src/purple_book/licence.rs::CberProduct | adapter-result | one licence of the Purple Book under CBER, held as BioData's PurpleBookLicensedProduct, with the copy that lists it
+crates/biomcp-adapters/src/purple_book/licence.rs::CberProduct.asked | the one brand in FDA's cell that the name asked for matches, so that another brand's label isn't read for it
 crates/biomcp-adapters/src/purple_book/read.rs::SnapshotSearch | adapter-result | seeded: an adapter result or an exposed decode row
 crates/biomcp-adapters/src/purple_book/read.rs::SnapshotSearch.ingredients_known | BioMCP checks whether the roster names each ingredient separately to explain a missing combination
 crates/biomcp-adapters/src/quota_policy.rs::SourcePolicy | adapter-result | seeded: an adapter result or an exposed decode row
@@ -1497,7 +1503,10 @@ crates/biomcp-types/src/response/trial_stages.rs::TrialDrugStage.open_trials | o
 crates/biomcp-types/src/response/trial_stages.rs::TrialDrugStage.registered_sponsor | lead sponsor registered on the winning trial
 crates/biomcp-types/src/response/trial_stages.rs::TrialDrugStage.status | registered overall status of the winning trial
 crates/biomcp-types/src/response/trial_stages.rs::TrialDrugStage.trials | trials BioMCP counted whose arms settle that this drug is tested: an aggregate
+crates/biomcp-types/src/response/trial_stages.rs::TrialDrugStage.trials_as_background | trials BioMCP read and set aside because the drug is background in them: an aggregate
+crates/biomcp-types/src/response/trial_stages.rs::TrialDrugStage.trials_as_comparator | trials BioMCP read and set aside because only comparator arms get the drug: an aggregate
 crates/biomcp-types/src/response/trial_stages.rs::TrialDrugStage.trials_only_by_code | trials BioMCP counted and left out because only a code names the drug: an aggregate
+crates/biomcp-types/src/response/trial_stages.rs::TrialDrugStage.trials_unsettled | trials BioMCP read and set aside because their arms don't settle the drug's role: an aggregate
 crates/biomcp-types/src/response/trial_stages.rs::TrialDrugStage.url | the record page link BioMCP builds from the trial ID
 crates/biomcp-types/src/response/trial_stages.rs::TrialDrugStages | aggregate | per-drug trial stages BioMCP computes across grouped registry pages
 crates/biomcp-types/src/response/trial_stages.rs::TrialDrugStages.codes_note | BioMCP's statement of what it means that only a code names a drug

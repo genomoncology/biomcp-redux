@@ -1,0 +1,18 @@
+{
+  "method": "GET",
+  "source": "mychem",
+  "url": "https://mychem.info/v1/query?q=chembl.pref_name%3A%22lithium%20citrate%22%20OR%20chembl.molecule_synonyms.molecule_synonym%3A%22lithium%20citrate%22&size=50&fields=chembl.molecule_chembl_id%2Cchembl.pref_name%2Cchembl.molecule_synonyms",
+  "exchanges": [
+    {
+      "fetched": 1798652576,
+      "status": 200,
+      "content_type": "application/json; charset=UTF-8",
+      "delay_ms": 97,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"took":4,"total":2,"max_score":34.924126,"hits":[{"_id":"HXGWMCJZLNWEBC-UHFFFAOYSA-K","_score":34.924126,"chembl":{"_license":"http://bit.ly/2KAUCAm","molecule_chembl_id":"CHEMBL2103738","molecule_synonyms":[{"molecule_synonym":"Li-liquid","syn_type":"TRADE_NAME","synonyms":"LI-LIQUID"},{"molecule_synonym":"Litarex","syn_type":"TRADE_NAME","synonyms":"LITAREX"},{"molecule_synonym":"Lithium (as citrate)","syn_type":"OTHER","synonyms":"LITHIUM (AS CITRATE)"},{"molecule_synonym":"Lithium citrate","syn_type":"BNF","synonyms":"LITHIUM CITRATE"},{"molecule_synonym":"Lithium citrate","syn_type":"FDA","synonyms":"LITHIUM CITRATE"},{"molecule_synonym":"Lithium citrate","syn_type":"OTHER","synonyms":"LITHIUM CITRATE"},{"molecule_synonym":"Lithium citrate","syn_type":"TRADE_NAME","synonyms":"LITHIUM CITRATE"},{"molecule_synonym":"Lithium citrate tetrahydrate","syn_type":"MERCK_INDEX","synonyms":"LITHIUM CITRATE TETRAHYDRATE"},{"molecule_synonym":"Lithonate s","syn_type":"OTHER","synonyms":"LITHONATE S"},{"molecule_synonym":"NSC-758700","syn_type":"RESEARCH_CODE","synonyms":"NSC-758700"}],"pref_name":"LITHIUM CITRATE"}},{"_id":"WJSIUCDMWSDDCE-UHFFFAOYSA-K","_score":28.269897,"chembl":{"_license":"http://bit.ly/2KAUCAm","molecule_chembl_id":"CHEMBL1201170","molecule_synonyms":[{"molecule_synonym":"Citric acid trilithium salt","syn_type":"OTHER","synonyms":"CITRIC ACID TRILITHIUM SALT"},{"molecule_synonym":"Lithium citrate anhydrous","syn_type":"OTHER","synonyms":"LITHIUM CITRATE ANHYDROUS"}],"pref_name":"LITHIUM CITRATE ANHYDROUS"}}]}
+      }
+    }
+  ]
+}

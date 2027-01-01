@@ -99,6 +99,24 @@ pub fn sync_all(fetch: &Fetch) -> Result<Mapped<biomcp_types::SyncResult>, Reque
 pub fn lookup(leg: &Leg<'_>, find: Find<'_>) -> Result<Mapped<Vec<Gene>>, RequestError> {
     Ok(map::genes(leg.rows(&COMPLETE, find)?))
 }
+/// A gene name in lower case, without hyphens and spaces.
+pub fn unmarked(name: &str) -> String {
+    biomcp_types::DrugNameMatch::identity_key(name)
+}
+/// The approved genes that HGNC gives this name, hyphens, spaces and letter case aside. A symbol,
+/// previous symbol or alias wins. When no gene has one, the approved names count, such as insulin.
+pub fn lookup_unmarked(leg: &Leg<'_>, name: &str) -> Result<Vec<Gene>, RequestError> {
+    let key = unmarked(name);
+    let same = |listed: &str| unmarked(listed) == key;
+    let rows = leg.rows(&COMPLETE, Find::ExactOrUnindexed(KeyKind::Unmarked, &key))?;
+    let (symbols, mut named): (Vec<_>, Vec<_>) =
+        rows.into_iter().partition(|row| row.names().any(same));
+    // A copy stored before this key existed answers with every row.
+    named.retain(|row| row.name.as_deref().is_some_and(same));
+    let rows = if symbols.is_empty() { named } else { symbols };
+    Ok(map::genes(rows).value)
+}
+
 /// Look up the published miRBase precursor accession for an approved HGNC identity.
 pub fn mirbase(leg: &Leg<'_>, id: HgncId) -> Result<Option<String>, RequestError> {
     let rows = leg.rows(&COMPLETE, Find::Exact(KeyKind::Id, &id.to_string()))?;

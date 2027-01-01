@@ -1,0 +1,18 @@
+{
+  "method": "GET",
+  "source": "mychem",
+  "url": "https://mychem.info/v1/query?q=chembl.pref_name%3A%22salmeterol%22%20OR%20chembl.molecule_synonyms.molecule_synonym%3A%22salmeterol%22&size=50&fields=chembl.molecule_chembl_id%2Cchembl.pref_name%2Cchembl.molecule_synonyms",
+  "exchanges": [
+    {
+      "fetched": 1798767717,
+      "status": 200,
+      "content_type": "application/json; charset=UTF-8",
+      "delay_ms": 75,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"took":2,"total":2,"max_score":27.08332,"hits":[{"_id":"GIIZNNXWQWCKIB-UHFFFAOYSA-N","_score":27.08332,"chembl":{"_license":"http://bit.ly/2KAUCAm","molecule_chembl_id":"CHEMBL1263","molecule_synonyms":[{"molecule_synonym":"GR 33343 X","syn_type":"RESEARCH_CODE","synonyms":"GR 33343 X"},{"molecule_synonym":"GR-33343-X","syn_type":"RESEARCH_CODE","synonyms":"GR-33343-X"},{"molecule_synonym":"Salmaterol","syn_type":"OTHER","synonyms":"SALMATEROL"},{"molecule_synonym":"Salmeterol","syn_type":"ATC","synonyms":"SALMETEROL"},{"molecule_synonym":"Salmeterol","syn_type":"BAN","synonyms":"SALMETEROL"},{"molecule_synonym":"Salmeterol","syn_type":"BNF","synonyms":"SALMETEROL"},{"molecule_synonym":"Salmeterol","syn_type":"INN","synonyms":"SALMETEROL"},{"molecule_synonym":"Salmeterol","syn_type":"MERCK_INDEX","synonyms":"SALMETEROL"},{"molecule_synonym":"Salmeterol","syn_type":"OTHER","synonyms":"SALMETEROL"},{"molecule_synonym":"Salmeterol","syn_type":"USAN","synonyms":"SALMETEROL"},{"molecule_synonym":"SN408D","syn_type":"RESEARCH_CODE","synonyms":"SN408D"}],"pref_name":"SALMETEROL"}},{"_id":"XTZNCVSCVHTPAI-UHFFFAOYSA-N","_score":22.519798,"chembl":{"_license":"http://bit.ly/2KAUCAm","molecule_chembl_id":"CHEMBL1082607","molecule_synonyms":[{"molecule_synonym":"GR 33343 G","syn_type":"RESEARCH_CODE","synonyms":"GR 33343 G"},{"molecule_synonym":"GR-33343 G","syn_type":"RESEARCH_CODE","synonyms":"GR-33343 G"},{"molecule_synonym":"GR-33343X","syn_type":"RESEARCH_CODE","synonyms":"GR-33343X"},{"molecule_synonym":"LIPO-202","syn_type":"RESEARCH_CODE","synonyms":"LIPO-202"},{"molecule_synonym":"Salmeterol 1-hydroxy-2-naphthoate","syn_type":"MERCK_INDEX","synonyms":"SALMETEROL 1-HYDROXY-2-NAPHTHOATE"},{"molecule_synonym":"Salmeterol xinafoate","syn_type":"FDA","synonyms":"SALMETEROL XINAFOATE"},{"molecule_synonym":"Salmeterol xinafoate","syn_type":"JAN","synonyms":"SALMETEROL XINAFOATE"},{"molecule_synonym":"Salmeterol xinafoate","syn_type":"OTHER","synonyms":"SALMETEROL XINAFOATE"},{"molecule_synonym":"Salmeterol xinafoate","syn_type":"USAN","synonyms":"SALMETEROL XINAFOATE"},{"molecule_synonym":"Salmeterol xinafoate","syn_type":"USP","synonyms":"SALMETEROL XINAFOATE"},{"molecule_synonym":"Salmeterol xinafoate component of advair","syn_type":"TRADE_NAME","synonyms":"SALMETEROL XINAFOATE COMPONENT OF ADVAIR"},{"molecule_synonym":"Salmeterol xinafoate component of advair hfa","syn_type":"TRADE_NAME","synonyms":"SALMETEROL XINAFOATE COMPONENT OF ADVAIR HFA"},{"molecule_synonym":"Salmeterol xinafoate component of airduo respiclick","syn_type":"TRADE_NAME","synonyms":"SALMETEROL XINAFOATE COMPONENT OF AIRDUO RESPICLICK"},{"molecule_synonym":"Salmeterol xinafoate component of lipo-102","syn_type":"TRADE_NAME","synonyms":"SALMETEROL XINAFOATE COMPONENT OF LIPO-102"},{"molecule_synonym":"Serevent","syn_type":"TRADE_NAME","synonyms":"SEREVENT"}],"pref_name":"SALMETEROL XINAFOATE"}}]}
+      }
+    }
+  ]
+}

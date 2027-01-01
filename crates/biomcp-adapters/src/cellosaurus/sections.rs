@@ -109,23 +109,32 @@ fn variation(
 /// Caller terms a search row's variations are shown against.
 pub(super) struct Wanted<'a> {
     pub gene: Option<&'a Text>,
+    pub resolved: Option<super::GeneFilter<'a>>,
     pub mutations: &'a [Text],
 }
 impl Wanted<'_> {
     /// Case follows the source's own case-insensitive var search.
     fn shown_by(&self, row: &CellLineVariation) -> bool {
-        let same = |value: &Text, term: &Text| value.as_str().eq_ignore_ascii_case(term.as_str());
-        // Only human genes carry HGNC ids; other species name theirs in the other references.
-        let mut xrefs = row
-            .genes
-            .iter()
-            .map(|gene| &gene.reference)
-            .chain(&row.references);
-        let gene = self.gene.is_none_or(|term| {
-            xrefs.any(|xref| {
-                same(&xref.id, term) || xref.label.as_ref().is_some_and(|v| same(v, term))
+        let gene = if let Some(filter) = self.resolved {
+            row.genes.iter().any(|g| g.hgnc == Some(filter.hgnc))
+                || row.genes.is_empty()
+                    && filter.label.is_some_and(|symbol| {
+                        row.references.iter().any(|xref| {
+                            xref.label.as_ref().is_some_and(|label| {
+                                label.as_str().eq_ignore_ascii_case(symbol.as_str())
+                            })
+                        })
+                    })
+        } else {
+            self.gene.is_none_or(|term| {
+                let same = |value: &Text| value.as_str().eq_ignore_ascii_case(term.as_str());
+                row.genes
+                    .iter()
+                    .map(|g| &g.reference)
+                    .chain(&row.references)
+                    .any(|xref| same(&xref.id) || xref.label.as_ref().is_some_and(same))
             })
-        });
+        };
         gene && self.mutations.iter().all(|term| {
             let term = term.as_str().to_ascii_lowercase();
             [

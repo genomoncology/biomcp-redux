@@ -1,0 +1,53 @@
+feature: trial-search
+story: Read a trial site's city and state together. Keep city matches visible when the registry also knows the name as a state. Explain a local zero without counting distant trials as local.
+live_check: public
+verified: ClinicalTrials.gov searches recorded with BioMCP 1.0.4 and --record on 2026-12-31 and 2027-01-01, including the city-only check across all conditions. The recording script replaced only the unused pagination cursors with synthetic-next.
+replay: trial/city-state
+config: {mcp_tool_mode: typed, mcp_catalog: full}
+steps:
+  - mcp_call:
+      name: trial
+      arguments: {search: {condition: melanoma, city: Boston MA, limit: 1}}
+    expect:
+      /status: complete
+      /page/total: 399
+      /result/items/0/nct_id: NCT01721746
+      /read_as/arguments/search/query: 'SEARCH[Location](AREA[LocationCity]"Boston MA" OR (AREA[LocationCity]"Boston" AND AREA[LocationState]"Massachusetts" AND AREA[LocationCountry]"United States"))'
+  - mcp_call:
+      name: trial
+      arguments: {search: {condition: melanoma, city: Houston TX, state: TX, limit: 1}}
+    expect:
+      /page/total: 481
+      /result/items/0/nct_id: NCT04504669
+  - mcp_call:
+      name: trial
+      arguments: {search: {condition: melanoma, city: Texas, limit: 1}}
+    expect:
+      /status: complete
+      /page/total: 694
+      /read_as/arguments/search/query: 'SEARCH[Location](AREA[LocationState]"Texas" AND AREA[LocationCountry]"United States")'
+  - mcp_call:
+      name: trial
+      arguments: {search: {condition: melanoma, city: "null", limit: 1}}
+    expect:
+      /status: complete
+      /page/total: 3801
+      /read_as/arguments/search: {equals: {condition: melanoma, limit: 1}}
+  - mcp_call:
+      name: trial
+      arguments: {search: {condition: melanoma, city: New York, limit: 1}}
+    expect:
+      /status: partial
+      /page/total: 500
+      /result/items/0/nct_id: NCT01721746
+      /next/0/arguments/search/query: 'SEARCH[Location](AREA[LocationCity]"New York")'
+      /next/1/arguments/search/query: 'SEARCH[Location](AREA[LocationState]"New York" AND AREA[LocationCountry]"United States")'
+  - mcp_call:
+      name: trial
+      arguments: {search: {condition: melanoma, city: "Boston, TX", limit: 1}}
+    expect:
+      /status: partial
+      /page/total: 0
+      /result/items: {count: 0}
+      /incomplete/0/source: ctgov
+      /sources/0/notices/*/message: {includes: "ClinicalTrials.gov found 3801 trials without the place filter."}

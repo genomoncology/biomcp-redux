@@ -1,0 +1,52 @@
+feature: trial-search
+story: Keep the registry's whole city name even when its ending can also mean a US state. An empty search explains the reading and offers the city across countries.
+live_check: public
+verified: Recorded ClinicalTrials.gov searches with --record on 2027-01-01. The recording script replaced unused cursors with synthetic-next.
+replay: trial/city-state
+config: {mcp_tool_mode: typed, mcp_catalog: full}
+steps:
+  - mcp_call:
+      name: trial
+      arguments: {search: {condition: rosacea, city: Fort Washington, limit: 1}}
+    expect:
+      /status: complete
+      /page/total: 12
+      /read_as/arguments/search/query: 'SEARCH[Location](AREA[LocationCity]"Fort Washington" OR (AREA[LocationCity]"Fort" AND AREA[LocationState]"Washington" AND AREA[LocationCountry]"United States"))'
+  - mcp_call:
+      name: trial
+      arguments: {search: {condition: rosacea, city: Fort Washington, state: PA, limit: 1}}
+    expect:
+      /page/total: 6
+      /read_as/arguments/search/query: 'SEARCH[Location](AREA[LocationCity]"Fort Washington" AND AREA[LocationState]"Pennsylvania" AND AREA[LocationCountry]"United States")'
+  - mcp_call:
+      name: trial
+      arguments: {search: {condition: type 2 diabetes, city: Copenhagen NV, limit: 1}}
+    expect:
+      /page/total: 5
+      /result/items/0/nct_id: NCT00153023
+  - mcp_call:
+      name: trial
+      arguments: {search: {city: "Cincinnati, OH", limit: 1}}
+    expect:
+      /page/total: 10574
+      /read_as/arguments/search/query: 'SEARCH[Location](AREA[LocationCity]"Cincinnati, OH" OR (AREA[LocationCity]"Cincinnati" AND AREA[LocationState]"Ohio" AND AREA[LocationCountry]"United States"))'
+      /result/items/0/nct_id: NCT00539110
+  - mcp_call:
+      name: trial
+      arguments: {search: {city: "Toronto, CA", limit: 1}}
+    expect:
+      /status: partial
+      /page/total: 0
+      /sources/0/notices/*/message: {includes: 'ClinicalTrials.gov found no sites for "Toronto, CA" or Toronto in California, United States. Search for Toronto in any country.'}
+      /next/0/arguments/search/query: 'SEARCH[Location](AREA[LocationCity]"Toronto")'
+  - mcp_call:
+      name: trial
+      arguments: {action: search, search: {query: 'SEARCH[Location](AREA[LocationCity]"Toronto")', limit: 1}}
+    expect:
+      /page/total: 13385
+  - mcp_call:
+      name: trial
+      arguments: {action: search, search: {condition: [melanoma], query: 'SEARCH[Location](AREA[LocationCity]"Boston" AND AREA[LocationState]"Texas" AND AREA[LocationCountry]"United States")', limit: 1}}
+    expect:
+      /page/total: 0
+      /status: partial

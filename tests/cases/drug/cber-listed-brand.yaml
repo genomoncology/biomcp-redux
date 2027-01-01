@@ -1,0 +1,14 @@
+feature: drug-approvals
+story: A CBER brand that FDA prints beside others in one cell gets the same Drugs@FDA coverage notice and licence as one printed alone.
+verified: FDA's November 2026 Purple Book lists Fluzone in the cell of BLA103914 under Center CBER.
+replay: drug/label-history-dailymed
+config:
+  disable_sources: [mychem, chembl, openfda-label]
+steps:
+  - run: [get, drug, Fluzone, approvals]
+    expect:
+      /status: partial
+      /sources/0/source: drugsfda
+      /sources/0/state: ok
+      /sources/1/source: purple-book
+      /sources/1/notices/0/message: "Drugs@FDA excludes CBER-regulated products. Purple Book record: https://purplebooksearch.fda.gov/index.cfm?blaNo=103914&event=productdetails"

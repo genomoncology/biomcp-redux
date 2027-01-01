@@ -1,0 +1,70 @@
+{
+  "method": "GET",
+  "source": "ctgov",
+  "url": "https://clinicaltrials.gov/api/v2/studies?countTotal=true&fields=NCTId%2CBriefTitle%2COverallStatus%2CPhase%2CCondition%2CInterventionName%2CLastUpdatePostDate%2CHasResults%2CLeadSponsorName%2CStartDate%2CStartDateType%2CPrimaryCompletionDate%2CPrimaryCompletionDateType%2CWhyStopped%2CAcronym%2COfficialTitle&pageSize=1&query.term=%28%28%28G12C%29%20OR%20%22G12%22%20OR%20%22G12C%22%20OR%20%22G12X%22%20OR%20%22Gly12Cys%22%20OR%20%22p.G12C%22%20OR%20%22p.Gly12Cys%22%20OR%20AREA%5BEligibilityCriteria%5D%28%22G12%22%20OR%20%22G12C%22%20OR%20%22G12X%22%20OR%20%22Gly12Cys%22%20OR%20%22p.G12C%22%20OR%20%22p.Gly12Cys%22%29%29%20OR%20%28%28kras%20g12c%29%20OR%20%22kras%20g12c%22%20OR%20AREA%5BEligibilityCriteria%5D%28%22kras%20g12c%22%29%29%29%20AND%20KRAS",
+  "exchanges": [
+    {
+      "fetched": 1798759722,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 129,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {
+          "totalCount": 268,
+          "studies": [
+            {
+              "protocolSection": {
+                "identificationModule": {
+                  "nctId": "NCT06959589",
+                  "briefTitle": "The Efficacy and Safety of IBI351, Cetuximab β Combined With FOLFIRI as First-line /IBI351, Cetuximab β as Second-line in the Treatment of KRAS G12C-mutated Metastatic Colorectal Cancer",
+                  "officialTitle": "An Open-label, Multicenter, Single-arm Phase II Clinical Study Evaluating the Efficacy and Safety of IBI351, Cetuximab β Combined With FOLFIRI as First-line /IBI351, Cetuximab β as Second-line in the Treatment of KRAS G12C-mutated Metastatic Colorectal Cancer",
+                  "acronym": "crucial"
+                },
+                "statusModule": {
+                  "overallStatus": "ACTIVE_NOT_RECRUITING",
+                  "startDateStruct": {
+                    "date": "2025-05-22",
+                    "type": "ACTUAL"
+                  },
+                  "primaryCompletionDateStruct": {
+                    "date": "2028-12-31",
+                    "type": "ESTIMATED"
+                  },
+                  "lastUpdatePostDateStruct": {
+                    "date": "2026-12-14"
+                  }
+                },
+                "sponsorCollaboratorsModule": {
+                  "leadSponsor": {
+                    "name": "Second Affiliated Hospital, Zhejiang University, School of Medicine"
+                  }
+                },
+                "conditionsModule": {
+                  "conditions": [
+                    "Colorectal Cancer Metastatic",
+                    "KRAS G12C Mutation"
+                  ]
+                },
+                "designModule": {
+                  "phases": [
+                    "PHASE2"
+                  ]
+                },
+                "armsInterventionsModule": {
+                  "interventions": [
+                    {
+                      "name": "IBI351, cetuximab β combined with FOLFIRI"
+                    }
+                  ]
+                }
+              },
+              "hasResults": false
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

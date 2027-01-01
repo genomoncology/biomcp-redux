@@ -1,7 +1,9 @@
 use super::biomarker::Filter;
 use super::date::{key, row_date};
 use super::identity::{ApplicationMention, application_mention};
-use biodata::{CompanionDiagnosticRelation, PartialDate, PublisherDate};
+use biodata::{
+    CompanionDiagnosticRelation, PartialDate, PublisherDate, PurpleBookLicensedProduct,
+};
 use biomcp_fetch::{BundleInfo, Find, KeyKind, Leg, RequestError};
 use biomcp_types::{CompanionDiagnosticRow, DiagnosticSearch, Problem, ProblemCode, Source};
 use std::cmp::Ordering;
@@ -27,12 +29,16 @@ pub struct Search {
     pub problems: Vec<Problem>,
     /// How FDA's biomarker wording was used when the literal name was absent.
     pub biomarker_notice: Option<String>,
-    /// Alternate drug spellings identified by table and physical row on this page.
+    /// Rows on this page found by licence number, not by the asked name, by table and row.
     pub drug_notices: Vec<String>,
 }
 /// Search source-owned fields without parsing clinical text, refreshing on `--fresh` when within
-/// the bundle time limit.
-pub fn search(leg: &Leg<'_>, query: &DiagnosticSearch) -> Result<Search, RequestError> {
+/// the bundle time limit. `licences` are those the Purple Book lists under the asked name.
+pub fn search(
+    leg: &Leg<'_>,
+    query: &DiagnosticSearch,
+    licences: &[PurpleBookLicensedProduct],
+) -> Result<Search, RequestError> {
     let invalid_reply = biomcp_fetch::bad_reply(biomcp_types::Source::FdaCdx, None);
     // Stored cross-references cover link-confirmed applications only.
     // Read the complete snapshot (~244 rows) so `newest_date` reflects the whole copy even on
@@ -80,12 +86,12 @@ pub fn search(leg: &Leg<'_>, query: &DiagnosticSearch) -> Result<Search, Request
                 }
             }
         }
-        if matches(&native.relation, query, &biomarker) {
+        if matches(&native.relation, query, licences, &biomarker) {
             matching.push((native, date));
         }
     }
     let mut drug_notices = Vec::new();
-    let (items, total, mut conflicts) = page(query, matching, &biomarker, &mut drug_notices);
+    let (items, total, mut conflicts) = page(query, licences, matching, &biomarker, &mut drug_notices);
     conflicts.extend(unreadable);
     let mut problems: Vec<Problem> = conflicts
         .into_iter()
@@ -119,6 +125,7 @@ pub fn search(leg: &Leg<'_>, query: &DiagnosticSearch) -> Result<Search, Request
 /// Window, order and page every matching row of the snapshot, never one page.
 fn page(
     query: &DiagnosticSearch,
+    licences: &[PurpleBookLicensedProduct],
     mut matching: Vec<Dated>,
     biomarker: &Filter<'_>,
     drug_notices: &mut Vec<String>,
@@ -142,7 +149,7 @@ fn page(
             if !whole {
                 conflicts.extend(undated(&row));
             }
-            super::row::reply(row.0, row.1, query, biomarker, drug_notices)
+            super::row::reply(row.0, row.1, query, licences, biomarker, drug_notices)
         })
         .collect();
     (items, total, conflicts)
@@ -247,7 +254,12 @@ fn changed_revision() -> RequestError {
     }
     .into()
 }
-fn matches(row: &CompanionDiagnosticRelation, query: &DiagnosticSearch, filter: &Filter<'_>) -> bool {
+fn matches(
+    row: &CompanionDiagnosticRelation,
+    query: &DiagnosticSearch,
+    licences: &[PurpleBookLicensedProduct],
+    filter: &Filter<'_>,
+) -> bool {
     let (devices, biomarker) = match row {
         CompanionDiagnosticRelation::Individual {
             device_ids, cells, ..
@@ -268,7 +280,7 @@ fn matches(row: &CompanionDiagnosticRelation, query: &DiagnosticSearch, filter: 
         .is_none_or(|_| biomarker.is_some_and(|cell| filter.matches(cell)))
         && query
             .name()
-            .is_none_or(|q| super::row::name_match(row, q.as_str()).found())
+            .is_none_or(|q| super::row::name_match(row, q.as_str(), licences).found())
         && query
             .regimen_partner()
             .is_none_or(|q| super::row::regimen_partner(row, q.as_str()))

@@ -1,6 +1,6 @@
 feature: diagnostic-cdx
 live_check: recorded only
-story: Find companion tests by the drug without its FDA suffix or by a marker shorthand, retaining FDA's wording, row order and negations.
+story: Find companion tests by the drug without its FDA suffix or by a marker shorthand, joining the Purple Book's name by licence number and retaining FDA's wording, row order and negations.
 verified: The 2026-11-13 cdx-group-join capture has nine Enhertu rows (one spaces nxki), three Rybrevant rows (two spell amivantamb), and fourteen rows naming both BRCA1 and BRCA2. Indices below are physical positions in the individual table.
 replay: diagnostic/cdx-group-join
 steps:
@@ -23,8 +23,11 @@ steps:
       /result/items/2: {omits: [name_match]}
       /sources/0/notices/*/message:
         includes_all_of:
-          - FDA's list spells amivantamab-vmjw "amivantamb" in individual row 102.
-          - FDA's list spells amivantamab-vmjw "amivantamb" in individual row 130.
+          - FDA's list prints BLA761210 in individual row 102. The Purple Book gives that licence as Rybrevant (amivantamab-vmjw).
+          - FDA's list prints BLA761210 in individual row 130. The Purple Book gives that licence as Rybrevant (amivantamab-vmjw).
+      /sources/1/source: purple-book
+      /sources/1/copies/0/origin: bundled
+      /sources/1/copies/0/revision: November 2026
   - run: [search, diagnostic, --source, fda-cdx, --name, cemiplimab]
     expect:
       /page/total: 2
@@ -81,8 +84,8 @@ steps:
       /result/items/2: {omits: [name_match]}
       /sources/0/notices/*/message:
         includes_all_of:
-          - FDA's list spells dostarlimab-gxly "dostarlimag-gxly" in individual row 171.
-          - FDA's list spells dostarlimab-gxly "dostarlimag-gxly" in individual row 213.
+          - FDA's list prints BLA761174 in individual row 171. The Purple Book gives that licence as Jemperli (dostarlimab-gxly).
+          - FDA's list prints BLA761174 in individual row 213. The Purple Book gives that licence as Jemperli (dostarlimab-gxly).
       /result/items/0/drug: Jemperli (dostarlimag-gxly) BLA 761174
       /result/items/2/drug: Jemperli (dostarlimag-gxly) BLA 761174
   - run: [search, diagnostic, --source, fda-cdx, --name, dostarlimab-gxly]
@@ -95,7 +98,7 @@ steps:
     expect: {/result/items/*/index: [227]}
   - run: [search, diagnostic, --source, fda-cdx, --name, cemiplimab-rwlc]
     expect: {/result/items/*/index: [146, 198]}
-  # Proper names from the November 2026 Purple Book for the same brand and BLA.
+  # Proper names from the November 2026 Purple Book for the same BLA.
   - run: [search, diagnostic, --source, fda-cdx, --name, amivantamab-vmjw]
     expect: {/result/items/*/index: [24, 102, 130]}
   - run: [search, diagnostic, --source, fda-cdx, --name, fidanacogene elaparvovec-dzkt]
@@ -104,3 +107,24 @@ steps:
     expect: {/result/items/*/index: [225]}
   - run: [search, diagnostic, --source, fda-cdx, --name, zolbetuximab-clzb]
     expect: {/result/items/*/index: [202]}
+  # The Purple Book's names for the licence number a row prints, where the row spells the drug another way.
+  - run: [search, diagnostic, --source, fda-cdx, --name, trastuzumab emtansine]
+    expect:
+      /result/items/*/index: [72, 110, 114, 138]
+      /result/items/0/drug: Kadcyla (ado-trastuzumab emtansine) BLA 125427
+  # Two rows print only "cetuximab" beside Erbitux's number.
+  - run: [search, diagnostic, --source, fda-cdx, --name, Erbitux, --limit, "50"]
+    expect:
+      /sources/0/notices/*/message:
+        includes_all_of:
+          - FDA's list prints BLA125084 in individual row 22. The Purple Book gives that licence as Erbitux (cetuximab).
+          - FDA's list prints BLA125084 in individual row 187. The Purple Book gives that licence as Erbitux (cetuximab).
+  # Spaces and hyphens don't tell two names apart, in the Purple Book's name as in the row's.
+  - run: [search, diagnostic, --source, fda-cdx, --name, fidanacogene  elaparvovec-dzkt]
+    expect: {/result/items/*/index: [122]}
+  - run: [search, diagnostic, --source, fda-cdx, --name, trastuzumab  deruxtecan, --limit, "50"]
+    expect: {/result/items/*/index: [18, 19, 26, 104, 132, 139, 218, 233, 234]}
+  - run: [search, diagnostic, --source, fda-cdx, --name, trastuzumab-emtansine]
+    expect: {/result/items/*/index: [72, 110, 114, 138]}
+  - run: [search, diagnostic, --source, fda-cdx, --name, ado trastuzumab emtansine]
+    expect: {/result/items/*/index: [72, 110, 114, 138]}

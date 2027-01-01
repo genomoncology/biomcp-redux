@@ -1,0 +1,23 @@
+feature: cell-line-identity
+story: "A human cell line can have a variant linked by a different registry. An unanswered gene lookup leaves the search partial."
+live_check: "Public HGNC, UniProt and Cellosaurus (CC BY 4.0, cite Bairoch 2018)."
+verified: "Cellosaurus gives the seven A746T variants VGNC:54168 with label KDM6A. HGNC records trimmed to the requested genes."
+replay: cell-line/gene-label
+steps:
+  - run: [search, cell-line, --gene, KDM6A, --protein, A746T, --limit, "8"]
+    expect:
+      /status: complete
+      /page/total: 7
+      /result/items/*/accession: {includes_all_of: [CVCL_E2Q4, CVCL_E2QB, CVCL_E3HI, CVCL_F1QF, CVCL_F1QG, CVCL_F1QH, CVCL_F1QI]}
+      /result/items/0/variations/items/0/references/0/id: "VGNC:54168"
+  - run: [search, cell-line, --gene, HER2, --disable-sources, hgnc]
+    expect:
+      /status: partial
+      /page/total: 0
+      /incomplete/0: {equals: {at: "/query/gene", source: hgnc, reason: disabled}}
+  - run: [search, cell-line, --gene, "androgen receptor"]
+    expect:
+      /status: partial
+      /page/total: 0
+      /incomplete/0: {equals: {at: "/query/gene", source: hgnc, reason: not-found}}
+      /sources/0/notices/0/message: "HGNC names no current gene androgen receptor. Cellosaurus searched the variation text as typed."

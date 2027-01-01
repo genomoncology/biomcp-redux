@@ -1,0 +1,20 @@
+{
+  "method": "GET",
+  "source": "ctgov",
+  "url": "https://clinicaltrials.gov/api/v2/studies?countTotal=true&fields=NCTId%2CBriefTitle%2COverallStatus%2CPhase%2CCondition%2CInterventionName%2CLastUpdatePostDate%2CHasResults%2CLeadSponsorName%2CStartDate%2CStartDateType%2CPrimaryCompletionDate%2CPrimaryCompletionDateType%2CWhyStopped%2CAcronym%2COfficialTitle&pageSize=1&query.cond=%28melanoma%29&query.term=SEARCH%5BLocation%5D%28AREA%5BLocationState%5D%22Texas%22%20AND%20AREA%5BLocationCountry%5D%22United%20States%22%29",
+  "exchanges": [
+    {
+      "fetched": 1798755950,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 152,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"totalCount":694,"studies":[
+{"protocolSection":{"identificationModule":{"nctId":"NCT04504669","briefTitle":"First Time in Human Study of AZD8701 With or Without Durvalumab in Participants With Advanced Solid Tumours","officialTitle":"A Phase I First-in-Human Study to Evaluate the Safety, Pharmacokinetics, Pharmacodynamics and Efficacy of AZD8701 Administered Intravenously as Monotherapy and in Combination With Durvaluamb (MEDI4736) in Participants With Advanced Solid Tumours."},"statusModule":{"overallStatus":"COMPLETED","startDateStruct":{"date":"2020-08-18","type":"ACTUAL"},"primaryCompletionDateStruct":{"date":"2024-10-07","type":"ACTUAL"},"lastUpdatePostDateStruct":{"date":"2024-11-05"}},"sponsorCollaboratorsModule":{"leadSponsor":{"name":"AstraZeneca"}},"conditionsModule":{"conditions":["Clear Cell Renal Cell Cancer","Non-Small-Cell Lung Cancer","Triple Negative Breast Neoplasms","Squamous Cell Cancer of Head and Neck","Small Cell Lung Cancer","Gastroesophageal Cancer","Melanoma","Cervical Cancer","Advanced Solid Tumours"]},"designModule":{"phases":["PHASE1"]},"armsInterventionsModule":{"interventions":[{"name":"AZD8701"},{"name":"Durvalumab"}]}},"hasResults":false}
+],"nextPageToken":"synthetic-next"}
+      }
+    }
+  ]
+}

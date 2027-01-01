@@ -64,6 +64,17 @@ pub struct TrialDrugStage {
     pub named_only_by: Box<[Box<str>]>,
     /// Trials read whose arms settle that this drug is tested.
     pub trials: u64,
+    /// How many trials were read but not counted in `trials`, because the drug is only background
+    /// in them: comparator arms get it too, and what else the arms get differs. Withdrawn ones
+    /// aren't counted, as in `trials`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub trials_as_background: Option<u64>,
+    /// How many were not counted in `trials` because only comparator arms get the drug.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub trials_as_comparator: Option<u64>,
+    /// How many were not counted in `trials` because their arms don't settle the drug's role.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub trials_unsettled: Option<u64>,
     /// How many trials were left out because they name the drug only by a code, and none of their
     /// sponsors has a trial that names the drug itself. They test the drug, or may do so, if the
     /// code is its own. Withdrawn ones aren't counted, as in `trials`.

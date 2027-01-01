@@ -12,7 +12,7 @@ use std::{
     fs,
 };
 
-pub(super) fn trials() -> [Trial; 4] {
+pub(super) fn trials() -> [Trial; 6] {
     [
         transcript_trial("drug-purple-book/unlisted-licence-type", || {
             unlisted_licence().map_err(|error| error.to_string().into())
@@ -20,6 +20,13 @@ pub(super) fn trials() -> [Trial; 4] {
         transcript_trial("drug-purple-book/manual-release-import", || {
             import().map_err(|error| error.to_string().into())
         }),
+        transcript_trial("drug-purple-book/imported-center", || {
+            imported_center().map_err(|error| error.to_string().into())
+        }),
+        transcript_trial(
+            "drug-purple-book/unread-list-leaves-companion-rows-out",
+            || unread_list().map_err(|error| error.to_string().into()),
+        ),
         transcript_trial("drug-purple-book/every-shipped-name", || {
             every_name().map_err(|error| error.to_string().into())
         }),
@@ -44,15 +51,16 @@ fn without_ending(name: &str) -> Option<String> {
     Some(parts.join(","))
 }
 
-/// Each proprietary name, proper name with and without its ending, and BLA in the shipped file.
-fn shipped_names() -> Result<Names, Box<dyn std::error::Error>> {
+/// Each proprietary name, proper name with and without its ending, and BLA in the shipped file, and
+/// the lowercase names FDA prints beside others in one proprietary-name cell.
+fn shipped_names() -> Result<(Names, BTreeSet<String>), Box<dyn std::error::Error>> {
     let seed = launch::proof_input("crates/biomcp-adapters/src/purple_book/seed.csv");
     let mut reader = csv::ReaderBuilder::new()
         .has_headers(false)
         .flexible(true)
         .trim(csv::Trim::All)
         .from_path(seed)?;
-    let (mut headings, mut names) = (0, Names::new());
+    let (mut headings, mut names, mut beside) = (0, Names::new(), BTreeSet::new());
     for record in reader.records() {
         let record = record?;
         if record.get(0) == Some("N/R/U") {
@@ -61,7 +69,14 @@ fn shipped_names() -> Result<Names, Box<dyn std::error::Error>> {
             let field = |index| record.get(index).unwrap_or_default();
             let bla = format!("BLA{}", field(1));
             let base = without_ending(field(3)).unwrap_or_default();
-            for name in [bla.as_str(), field(2), field(3), &base] {
+            let listed = field(2).split(',').map(str::trim);
+            if field(2).contains(',') {
+                beside.extend(listed.clone().map(str::to_ascii_lowercase));
+            }
+            for name in [bla.as_str(), field(2), field(3), &base]
+                .into_iter()
+                .chain(listed)
+            {
                 if !name.is_empty() {
                     let entry = names.entry(name.to_ascii_lowercase()).or_default();
                     name.clone_into(&mut entry.0);
@@ -76,18 +91,23 @@ fn shipped_names() -> Result<Names, Box<dyn std::error::Error>> {
         .ok_or("missing Herceptin Hylecta")?
         .1
         .insert("BLA761170".into());
-    Ok(names)
+    Ok((names, beside))
 }
 
 fn every_name() -> Result<(), Box<dyn std::error::Error>> {
-    let names: Vec<_> = shipped_names()?.into_values().collect();
+    let (names, beside) = shipped_names()?;
+    let names: Vec<_> = names.into_values().collect();
+    if beside.is_empty() {
+        return Err("the shipped release prints no names beside each other".into());
+    }
     if names.len() < 1000 {
         return Err(format!("the shipped release lists only {} names", names.len()).into());
     }
-    let bases: BTreeSet<_> = names
+    let exact: BTreeSet<_> = names
         .iter()
         .filter_map(|(name, _)| without_ending(name))
         .map(|name| name.to_ascii_lowercase())
+        .chain(beside)
         .collect();
     let mut failed = Vec::new();
     let env = Environment::new()?;
@@ -135,8 +155,9 @@ fn every_name() -> Result<(), Box<dyn std::error::Error>> {
             if let Some(missing) = owners.iter().find(|bla| !found.contains(bla.as_str())) {
                 failed.push(format!("{name} did not find {missing}"));
             }
-            // A proper name without its ending finds exactly the expected licenses.
-            if bases.contains(&name.to_ascii_lowercase())
+            // A proper name without its ending, and a name printed beside others, find exactly
+            // the expected licenses.
+            if exact.contains(&name.to_ascii_lowercase())
                 && let Some(other) = found.iter().find(|bla| !owners.contains(**bla))
             {
                 failed.push(format!("{name} also found {other}"));
@@ -299,6 +320,104 @@ fn unlisted_licence() -> Result<(), Box<dyn std::error::Error>> {
     let empty = search("synthimab-eeee", &[])?;
     if empty.pointer("/result/items/0/designations") != Some(&json!([{"count": 1}])) {
         return Err(format!("an empty licence cell dropped its row: {empty}").into());
+    }
+    Ok(())
+}
+
+/// A list imported later explains a CBER product it adds, whose name Drugs@FDA lacks, and says
+/// nothing for one of the other center. A list that names no center leaves that to the shipped one.
+fn imported_center() -> Result<(), Box<dyn std::error::Error>> {
+    let env = Environment::new()?;
+    env.config(&json!({"disable_sources": ["mychem", "chembl", "openfda-label"]}))?;
+    let replay = launch::fixtures().join("replies/drug/cber-coverage");
+    let replay = env.globals(Some(&replay), false);
+    let notices = |name: &str| -> Result<Vec<String>, Box<dyn std::error::Error>> {
+        let args = ["search", "drug", name, "--source", "drugsfda"].map(str::to_owned);
+        let reply = command(&env, &args, &replay, 0)?;
+        Ok(reply
+            .pointer("/sources")
+            .and_then(Value::as_array)
+            .into_iter()
+            .flatten()
+            .filter(|row| row.get("source") == Some(&json!("purple-book")))
+            .map(Value::to_string)
+            .collect())
+    };
+    let import = |release: String| -> Result<Value, Box<dyn std::error::Error>> {
+        fs::write(env.root().join("monthly.csv"), release)?;
+        let sync = ["sync", "purple-book", "--file", "monthly.csv"].map(str::to_owned);
+        Ok(command(&env, &sync, &replay, 0)?)
+    };
+    let release = fs::read_to_string(launch::fixtures().join("fixtures/purple-book/newer.csv"))?;
+    import(release.clone())?;
+    let shipped = notices("Kymriah")?;
+    if !matches!(shipped.as_slice(), [row] if row.contains("blaNo=125646")) {
+        return Err(format!("a list without centers hid a CBER product: {shipped:?}").into());
+    }
+    for (month, center, listed) in [("January", "CBER", true), ("February", "CDER", false)] {
+        let mut lines: Vec<String> = release
+            .replace("December 2026", &format!("{month} 2027"))
+            .lines()
+            .map(|line| match line {
+                "" => String::new(),
+                line if line.starts_with("N/R/U,") => format!("{line},Center"),
+                line => format!("{line},CDER"),
+            })
+            .collect();
+        lines.push(format!(
+            ",900005,Qzxvbnt,synthetic cell therapy,351(a),,,,,,,,001,,,{center}\n"
+        ));
+        import(lines.join("\n"))?;
+        let found = notices("qzxvbnt")?;
+        let named = found
+            .iter()
+            .any(|row| row.contains("blaNo=900005") && row.contains(&format!("{month} 2027")));
+        if named != listed || found.len() != usize::from(listed) {
+            return Err(format!("{center} product in a later list: {found:?}").into());
+        }
+    }
+    Ok(())
+}
+
+/// An imported list that can't be read leaves a search of FDA's companion list by drug name
+/// unfinished, though one row prints the name itself.
+fn unread_list() -> Result<(), Box<dyn std::error::Error>> {
+    let env = Environment::new()?;
+    let replay = launch::fixtures().join("replies/diagnostic/cdx-group-join");
+    let replay = env.globals(Some(&replay), false);
+    let run = |args: &[&str]| {
+        let args: Vec<String> = args.iter().map(|arg| (*arg).to_owned()).collect();
+        command(&env, &args, &replay, 0)
+    };
+    run(&["sync", "fda-cdx"])?;
+    let release = launch::fixtures().join("fixtures/purple-book/newer.csv");
+    fs::copy(release, env.root().join("monthly.csv"))?;
+    run(&["sync", "purple-book", "--file", "monthly.csv"])?;
+    let db = rusqlite::Connection::open(env.root().join("case-cache/replay.sqlite"))?;
+    db.execute(
+        "UPDATE bundle_row SET row='{}' WHERE bundle='purple-book'",
+        [],
+    )?;
+    drop(db);
+    let name = "amivantamab";
+    let found = run(&[
+        "search",
+        "diagnostic",
+        "--source",
+        "fda-cdx",
+        "--name",
+        name,
+    ])?;
+    if found.pointer("/status") != Some(&json!("partial"))
+        || found.pointer("/page/total") != Some(&json!(1))
+        || !found
+            .pointer("/incomplete")
+            .and_then(Value::as_array)
+            .is_some_and(|gaps| gaps.iter().any(|gap| gap["at"] == "/page/total"))
+        || found.pointer("/sources/1/source") != Some(&json!("purple-book"))
+        || found.pointer("/sources/1/state") != Some(&json!("failed"))
+    {
+        return Err(format!("an unread list passed for a finished search: {found}").into());
     }
     Ok(())
 }

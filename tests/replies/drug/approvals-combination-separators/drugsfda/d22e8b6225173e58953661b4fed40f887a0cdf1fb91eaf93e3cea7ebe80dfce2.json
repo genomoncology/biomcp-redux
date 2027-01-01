@@ -1,0 +1,18 @@
+{
+  "method": "GET",
+  "source": "drugsfda",
+  "url": "https://api.fda.gov/drug/drugsfda.json?search=products.active_ingredients.name%3A%22metformin%22%20AND%20products.active_ingredients.name%3A%22sitagliptin%22&count=products.active_ingredients.name.exact&limit=1000",
+  "exchanges": [
+    {
+      "fetched": 1798767585,
+      "status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "delay_ms": 329,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"meta":{"disclaimer":"Do not rely on openFDA to make decisions regarding medical care. While we make every effort to ensure that data is accurate, you should assume all results are unvalidated. We may limit or otherwise restrict your access to the API in line with our Terms of Service.","terms":"https://open.fda.gov/terms/","license":"https://open.fda.gov/license/","last_updated":"2026-12-29"},"results":[{"term":"METFORMIN HYDROCHLORIDE","count":27},{"term":"SITAGLIPTIN PHOSPHATE","count":24},{"term":"SITAGLIPTIN, METFORMIN HYDROCHLORIDE","count":6},{"term":"METFORMIN HYDROCHLORIDE, SITAGLIPTIN","count":5},{"term":"SITAGLIPTIN","count":3},{"term":"METFORMIN HYDROCHLORIDE, SITAGLIPTIN PHOSPHATE","count":2},{"term":"METFORMIN HYDROCHLORIDE || SITAGLIPTIN","count":1},{"term":"SITAGLIPTIN AND METFORMIN HYDROCHLORIDE","count":1},{"term":"SITAGLIPTIN PHOSPHATE ANHYDROUS, METFORMIN HYDROCHLORIDE","count":1}]}
+      }
+    }
+  ]
+}

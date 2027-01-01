@@ -22,19 +22,34 @@ pub(super) enum FoundSets {
     },
 }
 
+/// The product's label sets, and whether none of their titles names the brand asked for.
 pub(super) fn discover_cber(
     cx: &Ctx<'_>,
     query: &DrugGet,
+    product: &CberProduct,
     bla: Option<&DrugId>,
     deadline: Deadline<'_>,
-) -> FoundSets {
+) -> (FoundSets, bool) {
+    if product.several_brands()
+        && let Some(bla) = bla
+    {
+        let rows = match discover_filter(cx, Filter::Application(bla), deadline) {
+            FoundSets::One(row) => vec![row],
+            FoundSets::Many(rows) => rows,
+            other => return (other, false),
+        };
+        return match cber::titled(product, rows) {
+            cber::Titled::Named(rows) => (classify(rows), false),
+            cber::Titled::Unnamed(rows) => (FoundSets::Many(rows), true),
+        };
+    }
     if let Some(bla) = bla {
         match discover_filter(cx, Filter::Application(bla), deadline) {
             FoundSets::None => {}
-            other => return other,
+            other => return (other, false),
         }
     }
-    discover_name(cx, query.input(), deadline)
+    (discover_name(cx, query.input(), deadline), false)
 }
 
 pub(super) fn discover_filter(
@@ -135,6 +150,7 @@ pub(super) fn multiple_sets(
     query: &DrugGet,
     app_number: Option<&Text>,
     rows: &[CurrentLabel],
+    unnamed: Option<&CberProduct>,
     discovery: &Outcome,
 ) -> Outcome {
     let search = match DrugSearch::named(query.input().clone(), DrugSource::OpenfdaLabel, 50) {
@@ -155,10 +171,16 @@ pub(super) fn multiple_sets(
             } else {
                 "label sets"
             };
-            copy.guide(format!(
-                "Drugs@FDA does not hold this product. DailyMed lists {} matching {noun}; choose one by set ID.",
-                rows.len()
-            ));
+            copy.guide(match unnamed {
+                Some(product) => format!(
+                    "Drugs@FDA does not hold this product. {}",
+                    cber::unnamed_sets(product, rows.len())
+                ),
+                None => format!(
+                    "Drugs@FDA does not hold this product. DailyMed lists {} matching {noun}; choose one by set ID.",
+                    rows.len()
+                ),
+            });
         }
         out.sources.push(copy);
     }
@@ -244,7 +266,7 @@ pub(super) fn set_header(
 pub(super) fn failed_cber(
     cx: &Ctx<'_>,
     query: &DrugGet,
-    product: CberProduct,
+    product: &CberProduct,
     mut discovery: Outcome,
     dm_source: SourceOutcome,
     local: Option<RequestError>,

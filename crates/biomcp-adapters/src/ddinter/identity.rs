@@ -55,3 +55,23 @@ pub(super) fn header(identity: DrugIdentity) -> DrugHeader {
     // DDInter identities carry the namespace `ddinter`, the drug source's own spelling.
     DrugHeader::of(identity)
 }
+
+/// Whether `name` is a bare metal, mineral, or salt-modifier word rather than one drug.
+#[cfg(feature = "fetch")]
+pub fn is_mineral(name: &str) -> bool {
+    let trimmed = name.trim();
+    biomcp_types::DrugNameMatch::SALT_OR_ESTER_WORDS
+        .iter()
+        .chain(&biomcp_types::DrugNameMatch::MINERAL_WORDS)
+        .any(|word| word.eq_ignore_ascii_case(trimmed))
+}
+
+/// Exact DDInter name match, or the input followed by one approved salt or anhydrous
+/// word when the input is not a bare metal or mineral name.
+#[cfg(feature = "fetch")]
+pub fn matches_name(record: &str, input: &str) -> bool {
+    biomcp_types::DrugNameMatch::same_identity(record, input)
+        || (!is_mineral(input)
+            && biomcp_types::DrugNameMatch::salt_form_base(record)
+                .is_some_and(|base| biomcp_types::DrugNameMatch::same_identity(base, input)))
+}

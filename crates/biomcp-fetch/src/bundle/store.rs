@@ -186,6 +186,7 @@ pub(super) fn kind(k: KeyKind) -> u8 {
         KeyKind::Xref => 4,
         KeyKind::Band => 5,
         KeyKind::CurationTitle => 6,
+        KeyKind::Unmarked => 7,
     }
 }
 pub(super) fn info<R: Row>(b: &Bundle<R>, m: &Meta) -> BundleInfo {

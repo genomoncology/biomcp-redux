@@ -1,0 +1,18 @@
+{
+  "method": "GET",
+  "source": "mychem",
+  "url": "https://mychem.info/v1/chem/IEECXTSVVFWGSE-UHFFFAOYSA-M?fields=drugbank.id%2Cdrugbank.name%2Cchembl.molecule_chembl_id%2Cchembl.pref_name%2Cchembl.molecule_type%2Cgtopdb.ligand_id%2Cgtopdb.name%2Cgtopdb.type%2Cunii.unii%2Cunii.display_name%2Cunii.ingredient_type%2Cndc.product_id%2Cndc.productndc%2Cndc.producttypename%2Cndc.nonproprietaryname%2Cndc.proprietaryname%2Cdrugbank.synonyms%2Cchembl.atc_classifications%2Cchembl.molecule_hierarchy%2Cchembl.molecule_synonyms%2Cdrugcentral.id%2Cdrugcentral.synonyms%2Cdrugcentral.xrefs%2Cgtopdb.synonyms%2Cgtopdb.chembl_id%2Cgtopdb.xrefs%2Cunii.rxcui%2Cunii.ncit%2Cndc.applicationnumber%2Cndc.dosageformname%2Cndc.package%2Copenfda.generic_name%2Copenfda.brand_name%2Copenfda.spl_set_id%2Copenfda.application_number",
+  "exchanges": [
+    {
+      "fetched": 1798652569,
+      "status": 200,
+      "content_type": "application/json; charset=UTF-8",
+      "delay_ms": 100,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"_id":"IEECXTSVVFWGSE-UHFFFAOYSA-M","_version":1,"drugbank":{"_license":"https://bit.ly/3Hikpvm","id":"DB14695","name":"Ferric oxyhydroxide","synonyms":["Ferric oxyhydroxide","Hydrated ferric oxide","Iron hydroxide oxide"]},"drugcentral":{"_license":"http://bit.ly/2SeEhUy","id":"5121","synonyms":["ferric oxyhydroxide","sucroferric oxyhydroxide","velphoro","ferric oxide saccharated","saccharated iron oxide"],"xrefs":{"chebi":"CHEBI:758535","chembl_id":["CHEMBL4802224","CHEMBL1200823"],"drugbank_id":["DB09146","DB14695"],"kegg_drug":"D04616","mesh_supplemental_record_ui":["C000599459","C092844"],"mmsl":["15814","221324","30331","30334","397006","d04725","d08266"],"nddf":["007471","008975","015366"],"pubchem_cid":"91663255","rxnorm":"1484283","secondary_cas_rn":"20344-49-4","snomedct_us":["1285045009","129497004","387206004","421953007","737661000168109"],"umlscui":"C3696416","unii":"87PZU03K0K","vandf":["4021278","4033084"]}},"unii":{"_license":"http://bit.ly/2Pg8Oo9","display_name":"FERRIC OXYHYDROXIDE","ingredient_type":"INGREDIENT SUBSTANCE","rxcui":"1484283","unii":"87PZU03K0K"}}
+      }
+    }
+  ]
+}

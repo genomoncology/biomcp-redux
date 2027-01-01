@@ -1,0 +1,41 @@
+{
+  "method": "POST",
+  "source": "ncit",
+  "url": "https://api-evsrest.nci.nih.gov/api/v1/concept/ncit/search?include=synonyms%2Cproperties%2Croles&pageSize=1000",
+  "post": {
+    "request_content_type": "text/plain",
+    "request_body_sha256": "a79f8b6b64d348e7e34333c6e7d8aa96865e17a7205a8a45aeb08d0140fe6f8a"
+  },
+  "exchanges": [
+    {
+      "status": 503,
+      "content_type": "application/json",
+      "delay_ms": 0,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {}
+      }
+    },
+    {
+      "status": 503,
+      "content_type": "application/json",
+      "delay_ms": 0,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {}
+      }
+    },
+    {
+      "status": 503,
+      "content_type": "application/json",
+      "delay_ms": 0,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {}
+      }
+    }
+  ]
+}

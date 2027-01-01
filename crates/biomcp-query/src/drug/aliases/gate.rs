@@ -1,6 +1,6 @@
 //! Qualify a drug reply without replacing its source records. Keep substance
 //! matches intact and identify the coverage of products with several ingredients.
-mod identity;
+pub(in crate::drug) mod identity;
 mod settlement;
 use super::{name_evidence::Evidence, named_get::notice};
 use crate::drug::{resolve, search_names::salt_base};
@@ -47,6 +47,7 @@ pub(crate) struct Name {
     asked: Option<Text>,
     resolved: std::collections::BTreeMap<String, Record>,
     choices: std::collections::BTreeMap<String, Vec<Record>>,
+    pub(super) neighbour: Option<identity::Neighbour>,
     pub(super) failed: bool,
 }
 
@@ -71,6 +72,13 @@ impl Name {
 
     pub(super) fn has_choices(&self) -> bool {
         !self.choices.is_empty()
+            || matches!(
+                self.neighbour,
+                Some(
+                    identity::Neighbour::OtherSubstance { .. }
+                        | identity::Neighbour::Unchecked { .. }
+                )
+            )
     }
 
     fn terms(&self, part: &str, fallback: &str) -> Vec<String> {
@@ -153,6 +161,7 @@ impl Name {
             asked: None,
             resolved: Default::default(),
             choices: Default::default(),
+            neighbour: None,
             failed: false,
         }
     }
@@ -381,10 +390,17 @@ fn describe_forms(text: &mut String, name: &Name) {
     for part in name.visible() {
         if let Some(choices) = name.choices.get(part) {
             let names = choices.iter().map(|r| r.name.clone()).collect::<Vec<_>>();
-            text.push_str(&format!(
-                " Could not tell which DDInter record covers {part}. Choose from {}.",
-                resolve::listed(&names)
-            ));
+            if biomcp_adapters::ddinter::is_mineral(part) {
+                text.push_str(&format!(
+                    " DDInter has no record named just {part}; it holds {}.",
+                    resolve::listed(&names)
+                ));
+            } else {
+                text.push_str(&format!(
+                    " Could not tell which DDInter record covers {part}. Choose from {}.",
+                    resolve::listed(&names)
+                ));
+            }
         } else if let Some(record) = name.resolved.get(part)
             && record.name.contains(" (")
             && !text.to_lowercase().contains(&record.name.to_lowercase())
@@ -476,6 +492,11 @@ fn explanation(
 }
 
 fn matches_record(source: DrugSource, record: &str, part: &str) -> bool {
+    if source == DrugSource::Ddinter {
+        return biomcp_adapters::ddinter::matches_name(record, part)
+            || (!biomcp_adapters::ddinter::is_mineral(part)
+                && salt_base(record).is_some_and(|base| DrugNameMatch::same_identity(base, part)));
+    }
     DrugNameMatch::generic_name(record, part)
         || (source == DrugSource::WhoEml && biomcp_adapters::who_eml::alternate_name(record, part))
         || (source == DrugSource::WhoPq
@@ -507,6 +528,92 @@ fn shown(
     }
 }
 
+fn source_label(source: DrugSource) -> &'static str {
+    match source {
+        DrugSource::Chembl => "ChEMBL",
+        DrugSource::Mychem => "MyChem",
+        DrugSource::OpenfdaLabel => "openFDA",
+        DrugSource::Drugsfda => "Drugs@FDA",
+        _ => "Another source",
+    }
+}
+
+fn offer_neighbour(out: &mut Outcome, q: Question<'_>, record: &Record) {
+    let source = q.source().source();
+    let term = record.term();
+    if let Some(term) = crate::next::checked(Text::new(&term), source, &mut out.problems)
+        && let Some(call) = crate::next::checked(q.call(term), source, &mut out.problems)
+    {
+        out.next.insert(
+            0,
+            crate::next::Step::run(StepKind::Disambiguate, &[source], call, false),
+        );
+    }
+}
+
+fn qualify_neighbour(
+    out: &mut Outcome,
+    q: Question<'_>,
+    input: &Text,
+    neighbour: &identity::Neighbour,
+    evidence: &Evidence,
+) {
+    let selected = q.source();
+    evidence.append(out, selected);
+    match neighbour {
+        identity::Neighbour::OtherSalt { record, active } => {
+            let message = format!(
+                "DDInter has no record for {input}; showing {}, another salt of {active}.",
+                record.name
+            );
+            if matches!(q, Question::Get(_))
+                && let Some(resolution) = resolve::header_name_resolution(out)
+            {
+                resolution.input = input.clone();
+                resolution.reason = Some(message.clone().into());
+            }
+            apply_notice(out, selected, message, true);
+        }
+        identity::Neighbour::OnlySalt { record, mineral } => {
+            let message = format!(
+                "DDInter has no record named just {input}; showing {}, the only {mineral} salt it holds.",
+                record.name
+            );
+            if matches!(q, Question::Get(_))
+                && let Some(resolution) = resolve::header_name_resolution(out)
+            {
+                resolution.input = input.clone();
+                resolution.reason = Some(message.clone().into());
+            }
+            apply_notice(out, selected, message, true);
+        }
+        identity::Neighbour::OtherSubstance {
+            record,
+            source: origin,
+        } => {
+            offer_neighbour(out, q, record);
+            let message = format!(
+                "DDInter has no record for {input}. {} lists {} under this name, but it is a substance of its own.",
+                source_label(*origin),
+                record.name
+            );
+            apply_notice(out, selected, message, true);
+        }
+        identity::Neighbour::Unchecked {
+            record,
+            source: origin,
+        } => {
+            offer_neighbour(out, q, record);
+            let message = format!(
+                "DDInter has no record for {input}. {} lists {} as another name for it; whether it is the same substance could not be checked.",
+                source_label(*origin),
+                record.name
+            );
+            apply_notice(out, selected, message, true);
+        }
+    }
+}
+
 /// The single decision about status, explanation and next calls. The native
 /// answer can already be incomplete for other reasons. Never promote it.
 fn qualify(
@@ -516,6 +623,10 @@ fn qualify(
     records: &[Record],
     evidence: &Evidence,
 ) {
+    if let Some(neighbour) = &name.neighbour {
+        qualify_neighbour(out, q, &name.input, neighbour, evidence);
+        return;
+    }
     let selected = q.source();
     let source = selected.source();
     let several = name.ingredients.len() > 1;

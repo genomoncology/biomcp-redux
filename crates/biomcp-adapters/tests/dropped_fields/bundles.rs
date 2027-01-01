@@ -87,6 +87,7 @@ inventory_trials![
                 &serde_json::from_value(
                     json!({"source":"fda-cdx","drug_application":"NDA219001"}),
                 )?,
+                &[],
             )
             .map(|page| (page.items, page.total, page.problems))
         }

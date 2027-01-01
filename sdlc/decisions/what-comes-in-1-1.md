@@ -13,9 +13,9 @@ The [change notes](../../CHANGELOG.md) list everything. Tickets with `Milestone:
 
 **Later, in no version yet:** datasets, documents, and saved work kept in the cloud for each hosted account, in one SQLite file per account. Saved searches, lists and notes on a person's own computer shipped in 1.0. The order follows what measurement shows helps, against the last release. Saved record formats belong to BioMCP, not BioData. New sources come from [the running list](../planning/sources-to-add.md) once Ian has weighed what an evaluation shows is missing.
 
-[A 1.0.x release makes no breaking change on purpose](does-biomcp-keep-old-names-and-formats-working.md). 1.1 removes no command, option or JSON field either. Its change notes say what answers differently and what to check in a program. One breaking change was waiting for 1.1 and isn't built:
+[A 1.0.x release makes no breaking change on purpose](does-biomcp-keep-old-names-and-formats-working.md). 1.1 removes no command, option or JSON field either. Its change notes say what answers differently and what to check in a program. One breaking change waited for 1.1 and is in it:
 
-- Stop [finding a gene by dropping a leading "c"](does-biomcp-guess-meaning-from-text.md), as in cMYC, which no source states. Count first [how often it is wrong](../ideas.md).
+- A leading "c" is [no longer dropped to find a gene](does-biomcp-guess-meaning-from-text.md). COS opened MID1 that way and is now not found. A name counts when HGNC lists it, hyphens and spaces aside, as c-Myc for cMYC, or when UniProt does, or when the NCI Thesaurus gives it to the gene and it is one letter in front of the gene's symbol, as cMET, or of an alias that is the gene's alone. HGNC's approved names, such as insulin, count too. Any other name of NCI's only offers the gene, as TNNT2 for cTNT.
 
 The website isn't part of any version. It changes on its own.
 

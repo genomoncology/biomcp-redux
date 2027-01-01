@@ -1,0 +1,22 @@
+{
+  "method": "POST",
+  "source": "mygene",
+  "url": "https://mygene.info/v3/gene",
+  "post": {
+    "request_content_type": "application/x-www-form-urlencoded",
+    "request_body_sha256": "324c71c71df57871aee9c6b4933b49d96fd1cb0c1ad255723a60528730f95a13"
+  },
+  "exchanges": [
+    {
+      "fetched": 1798730179,
+      "status": 200,
+      "content_type": "application/json; charset=UTF-8",
+      "delay_ms": 284,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": [{"query":"2353","HGNC":"3796","_id":"2353","_version":2,"entrezgene":"2353","genomic_pos":{"chr":"14","end":75283190,"ensemblgene":"ENSG00000170345","start":75278821,"strand":1},"genomic_pos_hg19":{"chr":"14","end":75748933,"start":75745477,"strand":1},"summary":"The Fos gene family consists of 4 members: FOS, FOSB, FOSL1, and FOSL2.  These genes encode leucine zipper proteins that can dimerize with proteins of the JUN family, thereby forming the transcription factor complex AP-1.  As such, the FOS proteins have been implicated as regulators of cell proliferation, differentiation, and transformation.  In some cases, expression of the FOS gene has also been associated with apoptotic cell death. [provided by RefSeq, Jul 2008]."},{"query":"25","HGNC":"76","_id":"25","_version":2,"entrezgene":"25","genomic_pos":{"chr":"9","end":130887675,"ensemblgene":"ENSG00000097007","start":130713043,"strand":1},"genomic_pos_hg19":{"chr":"9","end":133763062,"start":133589333,"strand":1},"summary":"This gene is a protooncogene that encodes a protein tyrosine kinase involved in a variety of cellular processes, including cell division, adhesion, differentiation, and response to stress. The activity of the protein is negatively regulated by its SH3 domain, whereby deletion of the region encoding this domain results in an oncogene. The ubiquitously expressed protein has DNA-binding activity that is regulated by CDC2-mediated phosphorylation, suggesting a cell cycle function. This gene has been found fused to a variety of translocation partner genes in various leukemias, most notably the t(9;22) translocation that results in a fusion with the 5' end of the breakpoint cluster region gene (BCR; MIM:151410). Alternative splicing of this gene results in two transcript variants, which contain alternative first exons that are spliced to the remaining common exons. [provided by RefSeq, Aug 2014]."},{"query":"3815","HGNC":"6342","_id":"3815","_version":2,"entrezgene":"3815","genomic_pos":{"chr":"4","end":54740783,"ensemblgene":"ENSG00000157404","start":54657267,"strand":1},"genomic_pos_hg19":{"chr":"4","end":55606881,"start":55524085,"strand":1},"summary":"This gene encodes a receptor tyrosine kinase. This gene was initially identified as a homolog of the feline sarcoma viral oncogene v-kit and is often referred to as proto-oncogene c-Kit. The canonical form of this glycosylated transmembrane protein has an N-terminal extracellular region with five immunoglobulin-like domains, a transmembrane region, and an intracellular tyrosine kinase domain at the C-terminus. Upon activation by its cytokine ligand, stem cell factor (SCF), this protein phosphorylates multiple intracellular proteins that play a role in in the proliferation, differentiation, migration and apoptosis of many cell types and thereby plays an important role in hematopoiesis, stem cell maintenance, gametogenesis, melanogenesis, and in mast cell development, migration and function. This protein can be a membrane-bound or soluble protein. Mutations in this gene are associated with gastrointestinal stromal tumors, mast cell disease, acute myelogenous leukemia, and piebaldism. Multiple transcript variants encoding different isoforms have been found for this gene. [provided by RefSeq, May 2020]."}]
+      }
+    }
+  ]
+}

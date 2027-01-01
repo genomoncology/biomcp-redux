@@ -1,0 +1,22 @@
+{
+  "method": "POST",
+  "source": "mygene",
+  "url": "https://mygene.info/v3/gene",
+  "post": {
+    "request_content_type": "application/x-www-form-urlencoded",
+    "request_body_sha256": "fe498799d695555b1c67ffc60c7c56e60c7f42a52c0943f00c297d6978fada8e"
+  },
+  "exchanges": [
+    {
+      "fetched": 1798764189,
+      "status": 200,
+      "content_type": "application/json; charset=UTF-8",
+      "delay_ms": 274,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": [{"query":"28513","HGNC":"1758","_id":"28513","_version":2,"entrezgene":"28513","genomic_pos":{"chr":"18","end":66604438,"ensemblgene":"ENSG00000071991","start":66501083,"strand":-1},"genomic_pos_hg19":{"chr":"18","end":64271375,"start":64168320,"strand":-1},"summary":"This gene is one of three related type II cadherin genes situated in a cluster on chromosome 18. The encoded protein is a calcium dependent cell-cell adhesion glycoprotein containing five extracellular cadherin repeats. Loss of cadherins may be associated with cancer formation. Alternative splicing results in multiple transcript variants for this gene. [provided by RefSeq, Aug 2012]."},{"query":"3630","HGNC":"6081","_id":"3630","_version":2,"entrezgene":"3630","genomic_pos":{"chr":"11","end":2161221,"ensemblgene":"ENSG00000254647","start":2159779,"strand":-1},"genomic_pos_hg19":{"chr":"11","end":2182571,"start":2181009,"strand":-1},"summary":"This gene encodes insulin, a peptide hormone that plays a vital role in the regulation of carbohydrate and lipid metabolism. After removal of the precursor signal peptide, proinsulin is post-translationally cleaved into three peptides: the B chain and A chain peptides, which are covalently linked via two disulfide bonds to form insulin, and C-peptide. Binding of insulin to the insulin receptor (INSR) stimulates glucose uptake. A multitude of mutant alleles with phenotypic effects have been identified, including insulin-dependent diabetes mellitus, permanent neonatal diabetes diabetes mellitus, maturity-onset diabetes of the young type 10 and hyperproinsulinemia. There is a read-through gene, INS-IGF2, which overlaps with this gene at the 5' region and with the IGF2 gene at the 3' region. [provided by RefSeq, May 2020]."}]
+      }
+    }
+  ]
+}

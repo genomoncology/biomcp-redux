@@ -4,7 +4,9 @@ use biomcp_fetch::{BadReply, Reply};
 use serde::Deserialize;
 
 /// What a concept is, by its semantic type.
-const DRUG: &str = "Pharmacologic Substance";
+pub(super) const GENE: &str = "Gene or Genome";
+pub(super) const PROTEIN: &str = "Amino Acid, Peptide, or Protein";
+pub(super) const DRUG: &str = "Pharmacologic Substance";
 const CLASS: &str = "Chemical Viewed Functionally";
 const ALTERED: &str = "Cell or Molecular Dysfunction";
 const TARGET: &str = "Has_Target";
@@ -66,6 +68,7 @@ pub(super) struct Concept {
     associations: Option<Vec<Link>>,
     inverse_associations: Option<Vec<Link>>,
     inverse_roles: Option<Vec<Link>>,
+    roles: Option<Vec<Link>>,
 }
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -106,11 +109,20 @@ impl Concept {
     pub(super) fn retired(&self) -> bool {
         self.active == Some(false)
     }
-    fn is(&self, semantic: &str) -> bool {
+    /// The values of one of the concept's properties.
+    pub(super) fn property(&self, kind: &str) -> impl Iterator<Item = &str> {
         self.properties
             .iter()
             .flatten()
-            .any(|p| p.kind.as_ref() == "Semantic_Type" && p.value.as_deref() == Some(semantic))
+            .filter(move |p| p.kind.as_ref() == kind)
+            .filter_map(|p| p.value.as_deref())
+    }
+    fn is(&self, semantic: &str) -> bool {
+        self.property("Semantic_Type")
+            .any(|value| value == semantic)
+    }
+    pub(super) fn is_gene_record(&self) -> bool {
+        self.is(GENE)
     }
     pub(super) fn is_drug(&self) -> bool {
         self.is(DRUG)
@@ -149,16 +161,23 @@ impl Concept {
     }
     /// The proteins that NCI links to this gene.
     pub(super) fn products(&self) -> impl Iterator<Item = &biodata::NcitId> {
-        self.inverse_roles
-            .iter()
-            .flatten()
-            .filter(|role| role.kind.as_ref() == PRODUCT)
-            .map(|role| &role.related_code)
+        encoded(self.inverse_roles.as_ref())
+    }
+    /// The genes, and families of genes, that NCI says encode this protein.
+    pub(super) fn encoded_by(&self) -> impl Iterator<Item = &biodata::NcitId> {
+        encoded(self.roles.as_ref())
     }
     /// The concepts in this drug's target field.
     pub(super) fn targets(&self) -> impl Iterator<Item = &Link> {
         targets(self.associations.as_ref())
     }
+}
+fn encoded(roles: Option<&Vec<Link>>) -> impl Iterator<Item = &biodata::NcitId> {
+    roles
+        .into_iter()
+        .flatten()
+        .filter(|role| role.kind.as_ref() == PRODUCT)
+        .map(|role| &role.related_code)
 }
 /// NCI leaves the list out when the concept has no such link.
 fn targets(links: Option<&Vec<Link>>) -> impl Iterator<Item = &Link> {

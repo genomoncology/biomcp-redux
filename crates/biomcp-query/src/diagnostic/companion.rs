@@ -1,5 +1,6 @@
 use crate::{Action, Bundle, Ctx, Outcome, gene, status};
-use biomcp_adapters::{fda_cdx, hgnc};
+use biodata::PurpleBookLicensedProduct;
+use biomcp_adapters::{fda_cdx, hgnc, purple_book};
 use biomcp_types::Paged;
 use biomcp_types::ReplyBody;
 use biomcp_types::{
@@ -20,12 +21,17 @@ pub(super) fn search(cx: &Ctx<'_>, q: &DiagnosticSearch) -> Outcome {
     );
     let command = cx.fetch.command_deadline(cx.budget);
     let deadline = command.deadline();
+    let named = q.name().map(|name| licences(cx, name, deadline));
+    let products = named
+        .as_ref()
+        .map_or(&[][..], |(found, _)| found.as_slice());
     let leg = cx.fetch.leg(&fda_cdx::SPEC, deadline).fresh(cx.fresh);
     let mut other = None;
     let mut drug_notices = Vec::new();
-    let error = match fda_cdx::search(&leg, q) {
+    let error = match fda_cdx::search(&leg, q, products) {
         Ok(page) => {
             record_copy_notice(&leg, &page);
+            let table = (&leg, products);
             drug_notices = page.drug_notices;
             let pinned = page
                 .info
@@ -35,15 +41,7 @@ pub(super) fn search(cx: &Ctx<'_>, q: &DiagnosticSearch) -> Outcome {
                 .map_or_else(|| q.clone(), |v| q.with_bundle_revision(v));
             pivots(&mut out, &page.items, cx.fresh);
             let returned = page.items.len() as u32;
-            if u64::from(q.offset()) + u64::from(returned) < page.total {
-                super::next::push(
-                    &mut out,
-                    StepKind::Page,
-                    &[q.source().source()],
-                    Request::SearchDiagnostic(pinned.at_offset(q.offset() + returned)),
-                    cx.fresh,
-                );
-            }
+            next_page(&mut out, &pinned, returned, page.total, cx.fresh);
             crate::status::item(&mut out, true, false, false);
             out.problems.extend(page.problems);
             out.page = Some(PageInfo {
@@ -62,7 +60,7 @@ pub(super) fn search(cx: &Ctx<'_>, q: &DiagnosticSearch) -> Outcome {
             .with_query(q.clone());
             other = match page.biomarker_notice {
                 Some(note) => Some((note, None)),
-                None => spellings(cx, &pinned, &leg, deadline, &mut out, page.total),
+                None => spellings(cx, &pinned, table, deadline, &mut out, page.total),
             };
             None
         }
@@ -73,6 +71,7 @@ pub(super) fn search(cx: &Ctx<'_>, q: &DiagnosticSearch) -> Outcome {
     if error.is_none() && q.biomarker().is_some() {
         source.guide(fda_cdx::BIOMARKER_SCOPE);
     }
+    let joined = !drug_notices.is_empty();
     for notice in drug_notices {
         source.guide(notice);
     }
@@ -81,11 +80,59 @@ pub(super) fn search(cx: &Ctx<'_>, q: &DiagnosticSearch) -> Outcome {
         crate::status::item(&mut out, true, false, true);
     }
     suggest_sync(&mut out, &source);
+    let cdx = out.sources.len();
     out.sources.push(source);
+    if let Some((_, licences)) = named.filter(|(_, row)| joined || row.state != SourceState::Ok) {
+        cite(&mut out, cdx, licences);
+    }
     out.sources.extend(other);
     status::search(&mut out);
     command.finish(deadline.remaining());
     out
+}
+
+fn next_page(out: &mut Outcome, q: &DiagnosticSearch, returned: u32, total: u64, fresh: bool) {
+    if u64::from(q.offset()) + u64::from(returned) < total {
+        super::next::push(
+            out,
+            StepKind::Page,
+            &[q.source().source()],
+            Request::SearchDiagnostic(q.at_offset(q.offset() + returned)),
+            fresh,
+        );
+    }
+}
+
+/// Add the Purple Book to the sources, when it joined a row or couldn't be read. Without it a row
+/// that prints the drug another way isn't found, so the total is unfinished whatever it is.
+fn cite(out: &mut Outcome, cdx: usize, licences: biomcp_types::SourceOutcome) {
+    if licences.state != SourceState::Ok && out.page.is_some() {
+        status::unread(out, biodata::text!("/page/total"), licences.source);
+        if let Some(source) = out.sources.get_mut(cdx) {
+            source.guide("The Purple Book was not read, so any row that prints this drug another way is missing from the results and the total.");
+        }
+    }
+    out.sources.push(licences);
+}
+
+/// The licences the Purple Book lists under a drug's name, which FDA's list prints beside its own
+/// spelling of the drug, and the Purple Book as a source of the reply.
+fn licences(
+    cx: &Ctx<'_>,
+    name: &biodata::Text,
+    deadline: biomcp_fetch::Deadline<'_>,
+) -> (Vec<PurpleBookLicensedProduct>, biomcp_types::SourceOutcome) {
+    let leg = cx.fetch.leg(&purple_book::SPEC, deadline);
+    match purple_book::licences_named(&leg, name.as_str()) {
+        Ok((found, copy)) => {
+            drop(leg.finish());
+            (found, purple_book::cited(&copy))
+        }
+        Err(error) => (
+            Vec::new(),
+            status::source(Source::PurpleBook, leg.finish(), Some(error)),
+        ),
+    }
 }
 
 fn suggest_sync(out: &mut Outcome, source: &biomcp_types::SourceOutcome) {
@@ -128,7 +175,7 @@ fn record_copy_notice(leg: &biomcp_fetch::Leg<'_>, page: &fda_cdx::Search) {
 fn spellings(
     cx: &Ctx<'_>,
     q: &DiagnosticSearch,
-    cdx: &biomcp_fetch::Leg<'_>,
+    cdx: (&biomcp_fetch::Leg<'_>, &[PurpleBookLicensedProduct]),
     deadline: biomcp_fetch::Deadline<'_>,
     out: &mut Outcome,
     total: u64,
@@ -171,7 +218,7 @@ fn spellings(
 fn offer<'g>(
     cx: &Ctx<'_>,
     q: &DiagnosticSearch,
-    cdx: &biomcp_fetch::Leg<'_>,
+    (cdx, licences): (&biomcp_fetch::Leg<'_>, &[PurpleBookLicensedProduct]),
     out: &mut Outcome,
     gene: &'g biodata::Gene,
     asked: &biodata::Text,
@@ -192,7 +239,7 @@ fn offer<'g>(
         }) else {
             continue;
         };
-        if fda_cdx::search(cdx, &other)
+        if fda_cdx::search(cdx, &other, licences)
             .is_ok_and(|page| page.total > 0 && page.biomarker_notice.is_none())
         {
             offered.push(name);
@@ -208,8 +255,8 @@ fn offer<'g>(
     offered
 }
 
-/// The gene HGNC names by a biomarker, read as `get gene` reads it, then in the one gene rule's
-/// other spelling, such as PD L1 for PDL1.
+/// The gene HGNC names by a biomarker, read as `get gene` reads it, then with hyphens and spaces
+/// aside, such as PD L1 for PDL1.
 fn named_gene(
     leg: &biomcp_fetch::Leg<'_>,
     asked: &biodata::Text,
@@ -218,18 +265,15 @@ fn named_gene(
     if !matches!(mapped.value, GeneResolution::NotFound {}) {
         return Ok(mapped);
     }
-    Ok(match gene::respelled(leg, asked.as_str())? {
-        Some((_, genes)) if genes.len() == 1 => biomcp_adapters::Mapped {
+    let mut genes = gene::unmarked_genes(leg, asked.as_str())?;
+    Ok(match (genes.pop(), genes.is_empty()) {
+        (Some((gene, r#match)), true) => biomcp_adapters::Mapped {
             refusals: mapped.refusals,
             problems: mapped.problems,
-            value: genes
-                .into_iter()
-                .map(|(gene, r#match)| GeneResolution::Resolved {
-                    gene: Box::new(gene),
-                    r#match,
-                })
-                .next()
-                .unwrap_or(GeneResolution::NotFound {}),
+            value: GeneResolution::Resolved {
+                gene: Box::new(gene),
+                r#match,
+            },
         },
         _ => mapped,
     })

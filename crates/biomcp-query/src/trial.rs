@@ -102,6 +102,7 @@ fn search<'a>(
     let widened = variant_spellings::widen(&expanded.query, gene.as_deref());
     let leg = cx.fetch.leg(&ctgov::SPEC, *deadline).fresh(cx.fresh);
     let started = leg.remaining();
+    let gene = gene.map(|gene| gene.symbol);
     let conditions = condition
         .as_ref()
         .map_or(query.condition(), std::slice::from_ref);
@@ -571,17 +572,26 @@ fn empty(query: &TrialSearch) -> Outcome {
         },
     )
 }
+
+struct TrialGene {
+    symbol: String,
+    change: Option<String>,
+}
+
 fn gene<'a>(
     cx: &Ctx<'a>,
     query: &TrialSearch,
     outcome: &mut Outcome,
     deadline: &mut biomcp_fetch::Deadline<'a>,
-) -> Option<Option<String>> {
+) -> Option<Option<Box<TrialGene>>> {
     let Some(input) = query.gene() else {
         return Some(None);
     };
     match crate::gene::get::search_identity(cx, input, deadline, outcome) {
-        Ok(Some(GeneResolution::Resolved { gene, .. })) => Some(Some(gene.symbol.to_string())),
+        Ok(Some(GeneResolution::Resolved { gene, .. })) => Some(Some(Box::new(TrialGene {
+            symbol: gene.symbol.to_string(),
+            change: variant_spellings::repeated(cx, query, &gene, outcome, deadline),
+        }))),
         Ok(Some(resolution)) => {
             crate::status::item(outcome, true, false, true);
             if let ReplyData::TrialPage {

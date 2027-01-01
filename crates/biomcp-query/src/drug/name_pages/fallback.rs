@@ -29,7 +29,11 @@ pub(in crate::drug::resolve) fn discover(
                     Some(DrugNameMatch::Generic) => Some(1),
                     _ if header.name.as_ref().is_some_and(|n| {
                         search.query().is_some_and(|q| {
-                            biomcp_types::DrugNameMatch::generic_name(n.as_str(), q.as_str())
+                            if search.source() == biomcp_types::DrugSource::Ddinter {
+                                biomcp_adapters::ddinter::matches_name(n.as_str(), q.as_str())
+                            } else {
+                                biomcp_types::DrugNameMatch::generic_name(n.as_str(), q.as_str())
+                            }
                         })
                     }) =>
                     {

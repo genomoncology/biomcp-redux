@@ -3,6 +3,7 @@
 Status: OPEN.
 
 Milestone: 1.1
+Reader: yes, because one salt's stage could be given for another's.
 
 ## Outcome
 
@@ -25,6 +26,7 @@ There is one rule for salts, the shared one. `strip_affixes` removes only forms,
 
 ## Proof
 
+- A whole source: every salt of a mineral that FDA's substance file lists, starting from FDA's rows. None gets another salt's stage.
 - Cases that fail first: calcium gluconate, potassium chloride, potassium citrate, potassium nitrate, and one each of zinc, magnesium and iron, asked together and alone. Each row's trial tests that salt.
 - What must stay: imatinib mesylate finds the trials of imatinib and the reverse; divarasib adipate, erdafitinib tablets, metformin hydrochloride extended release; lithium carbonate still finds trials that say only "lithium", because NCI gives that name.
 - 40 other names before and after, each changed row looked at.

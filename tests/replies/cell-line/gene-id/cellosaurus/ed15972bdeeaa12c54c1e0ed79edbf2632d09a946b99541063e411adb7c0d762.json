@@ -1,0 +1,319 @@
+{
+  "method": "GET",
+  "source": "cellosaurus",
+  "url": "https://api.cellosaurus.org/search/cell-line?q=%28var%3A%22HGNC%3A6407%22%20OR%20%28var%3A%22KRAS%22%20AND%20NOT%20var%3A%22HGNC%3A6407%22%29%29&format=json&fields=ac%2Cid%2Csy%2Cox%2Cdi%2Cca%2Cvar&rows=3",
+  "exchanges": [
+    {
+      "fetched": 1798769552,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 124,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {
+  "Cellosaurus": {
+    "cell-line-list": [
+      {
+        "accession-list": [
+          {
+            "type": "primary",
+            "value": "CVCL_6914"
+          }
+        ],
+        "category": "Cancer cell line",
+        "disease-list": [
+          {
+            "accession": "C9120",
+            "category": "Medical resources",
+            "database": "NCIt",
+            "iri": "http://purl.obolibrary.org/obo/NCIT_C9120",
+            "label": "Pancreatic ductal adenocarcinoma",
+            "url": "https://evsexplore.semantics.cancer.gov/evsexplore/concept/ncit/C9120"
+          }
+        ],
+        "name-list": [
+          {
+            "type": "identifier",
+            "value": "HPC-Y11"
+          }
+        ],
+        "sequence-variation-list": [
+          {
+            "mutation-description": "p.Gly12Cys (c.34G>T)",
+            "mutation-type": "Simple",
+            "source-list": [
+              {
+                "reference": {
+                  "resource-internal-ref": "PubMed=7961102"
+                }
+              }
+            ],
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "HGNC:6407",
+                "category": "Organism-specific databases",
+                "database": "HGNC",
+                "label": "KRAS",
+                "url": "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:6407"
+              },
+              {
+                "accession": "VCV000012578",
+                "category": "Polymorphism and mutation databases",
+                "database": "ClinVar",
+                "url": "https://www.ncbi.nlm.nih.gov/clinvar/variation/VCV000012578"
+              }
+            ],
+            "zygosity-type": "Heterozygous"
+          },
+          {
+            "mutation-description": "p.Gly12Val (c.35G>T)",
+            "mutation-type": "Simple",
+            "source-list": [
+              {
+                "reference": {
+                  "resource-internal-ref": "PubMed=7961102"
+                }
+              }
+            ],
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "HGNC:6407",
+                "category": "Organism-specific databases",
+                "database": "HGNC",
+                "label": "KRAS",
+                "url": "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:6407"
+              },
+              {
+                "accession": "VCV000012583",
+                "category": "Polymorphism and mutation databases",
+                "database": "ClinVar",
+                "url": "https://www.ncbi.nlm.nih.gov/clinvar/variation/VCV000012583"
+              }
+            ],
+            "zygosity-type": "Heterozygous"
+          }
+        ],
+        "species-list": [
+          {
+            "accession": "9606",
+            "category": "Taxonomy",
+            "database": "NCBI_TaxID",
+            "iri": "http://purl.obolibrary.org/obo/NCBITaxon_9606",
+            "label": "Homo sapiens (Human)",
+            "url": "https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?mode=Info&id=9606&lvl=3"
+          }
+        ]
+      },
+      {
+        "accession-list": [
+          {
+            "type": "primary",
+            "value": "CVCL_A9KU"
+          }
+        ],
+        "category": "Cancer cell line",
+        "disease-list": [
+          {
+            "accession": "C21771",
+            "category": "Medical resources",
+            "database": "NCIt",
+            "iri": "http://purl.obolibrary.org/obo/NCIT_C21771",
+            "label": "Adenocarcinoma of the mouse pulmonary system",
+            "url": "https://evsexplore.semantics.cancer.gov/evsexplore/concept/ncit/C21771"
+          }
+        ],
+        "name-list": [
+          {
+            "type": "identifier",
+            "value": "CULA"
+          },
+          {
+            "type": "synonym",
+            "value": "C57BL/6 Urethane-induced Lung Adenocarcinoma"
+          }
+        ],
+        "sequence-variation-list": [
+          {
+            "mutation-description": "-",
+            "mutation-type": "None_reported",
+            "source-list": [
+              "Direct_author_submission"
+            ],
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "MGI:96680",
+                "category": "Organism-specific databases",
+                "database": "MGI",
+                "label": "Kras",
+                "url": "http://www.informatics.jax.org/marker/MGI:96680"
+              }
+            ],
+            "zygosity-type": "-"
+          }
+        ],
+        "species-list": [
+          {
+            "accession": "10090",
+            "category": "Taxonomy",
+            "database": "NCBI_TaxID",
+            "iri": "http://purl.obolibrary.org/obo/NCBITaxon_10090",
+            "label": "Mus musculus (Mouse)",
+            "url": "https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?mode=Info&id=10090&lvl=3"
+          }
+        ]
+      },
+      {
+        "accession-list": [
+          {
+            "type": "primary",
+            "value": "CVCL_F4KR"
+          }
+        ],
+        "category": "Cancer cell line",
+        "disease-list": [
+          {
+            "accession": "C120044",
+            "category": "Medical resources",
+            "database": "NCIt",
+            "iri": "http://purl.obolibrary.org/obo/NCIT_C120044",
+            "label": "Mouse colon adenocarcinoma",
+            "url": "https://evsexplore.semantics.cancer.gov/evsexplore/concept/ncit/C120044"
+          }
+        ],
+        "name-list": [
+          {
+            "type": "identifier",
+            "value": "HyCyte CT26 mKRAS_p.G12C_c.556G\uff1eT cell line"
+          },
+          {
+            "type": "synonym",
+            "value": "mKRAS_p.G12C_c.556G\uff1eT cell line"
+          }
+        ],
+        "sequence-variation-list": [
+          {
+            "source-list": [
+              {
+                "value": "from parent cell line CT26",
+                "xref": {
+                  "accession": "CVCL_7254",
+                  "category": "Cell line databases/resources",
+                  "database": "Cellosaurus",
+                  "label": "CT26",
+                  "url": "https://www.cellosaurus.org/CVCL_7254"
+                }
+              }
+            ],
+            "variation-type": "Gene deletion",
+            "xref-list": [
+              {
+                "accession": "MGI:104738",
+                "category": "Organism-specific databases",
+                "database": "MGI",
+                "label": "Cdkn2a",
+                "url": "http://www.informatics.jax.org/marker/MGI:104738"
+              }
+            ],
+            "zygosity-type": "Homozygous"
+          },
+          {
+            "mutation-description": "p.Gly12Asp (c.35G>A)",
+            "mutation-type": "Simple",
+            "source-list": [
+              {
+                "value": "from parent cell line CT26",
+                "xref": {
+                  "accession": "CVCL_7254",
+                  "category": "Cell line databases/resources",
+                  "database": "Cellosaurus",
+                  "label": "CT26",
+                  "url": "https://www.cellosaurus.org/CVCL_7254"
+                }
+              }
+            ],
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "MGI:96680",
+                "category": "Organism-specific databases",
+                "database": "MGI",
+                "label": "Kras",
+                "url": "http://www.informatics.jax.org/marker/MGI:96680"
+              }
+            ],
+            "zygosity-type": "Homozygous"
+          },
+          {
+            "mutation-description": "p.G12C (NM_001403240.1:c.556G>T)",
+            "mutation-type": "Simple_edited",
+            "source-list": [
+              {
+                "xref": {
+                  "accession": "CGMU-M2129",
+                  "category": "Cell line collections (Providers)",
+                  "database": "Hysigen",
+                  "url": "https://hysigen.com/CGMU-M2129.html"
+                }
+              }
+            ],
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "MGI:96680",
+                "category": "Organism-specific databases",
+                "database": "MGI",
+                "label": "Kras",
+                "url": "http://www.informatics.jax.org/marker/MGI:96680"
+              }
+            ],
+            "zygosity-type": "Homozygous"
+          },
+          {
+            "mutation-description": "p.G12G (NM_001403240.1:c.555T>G NM_001403240.1:c.561C>A)",
+            "mutation-type": "Simple_edited",
+            "source-list": [
+              {
+                "xref": {
+                  "accession": "CGMU-M2129",
+                  "category": "Cell line collections (Providers)",
+                  "database": "Hysigen",
+                  "url": "https://hysigen.com/CGMU-M2129.html"
+                }
+              }
+            ],
+            "variation-note": "Synonymous mutation",
+            "variation-type": "Mutation",
+            "xref-list": [
+              {
+                "accession": "MGI:96680",
+                "category": "Organism-specific databases",
+                "database": "MGI",
+                "label": "Kras",
+                "url": "http://www.informatics.jax.org/marker/MGI:96680"
+              }
+            ],
+            "zygosity-type": "Homozygous"
+          }
+        ],
+        "species-list": [
+          {
+            "accession": "10090",
+            "category": "Taxonomy",
+            "database": "NCBI_TaxID",
+            "iri": "http://purl.obolibrary.org/obo/NCBITaxon_10090",
+            "label": "Mus musculus (Mouse)",
+            "url": "https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?mode=Info&id=10090&lvl=3"
+          }
+        ]
+      }
+    ]
+  }
+}
+      }
+    }
+  ]
+}

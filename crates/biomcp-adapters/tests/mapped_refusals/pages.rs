@@ -62,7 +62,7 @@ fn cells() -> Check {
             fetch.deadline(machine_wait(Duration::from_secs(20))),
         );
         let query = serde_json::from_value(json!({"query":"MOLM13","limit":5}))?;
-        let page = cellosaurus::search(&leg, &query)?;
+        let page = cellosaurus::search(&leg, &query, None)?;
         if page.refusals
             != if invalid {
                 Refusal::Refused
