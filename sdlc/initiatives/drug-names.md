@@ -1,6 +1,6 @@
 # One answer to which drug a typed name means
 
-Status: approved for 1.1 by Ian on December 31, 2026: "This release." A fresh reader broke the first design the same day; this is the mended one, tried on the reader's own examples.
+Status: built and not shipped. Approved for 1.1 by Ian on December 31, 2026 ("This release."); on January 1, 2027 a third fresh reader found wrong drugs in it, see [What three readers taught](#what-three-readers-taught). No command asks the table. A fresh reader broke the first design the same day; this is the mended one, tried on the reader's own examples.
 
 **What:** BioMCP carries one table of drug names, built by a script from public files and joined by the publishers' own numbers. Every command that takes a drug name asks it. Today about 9,900 lines in 99 files work that out anew for each source, with word lists that nobody keeps current.
 
@@ -85,3 +85,13 @@ Done when every recorded name keeps its answer and ID or gets a better one that 
 **The bar for each command:** on both readers' cases and the recorded names, no wrong drug where today's program is right. One such case, and the command stays on its old path until the rule is mended, never by a word or an exception for one drug.
 
 Each step deletes what it replaces in the same landing, keeps commands and fields, and keeps the recorded names green.
+
+## What three readers taught
+
+The table was built three times (branch of ticket 1739), and each time a reader who hadn't seen the tests broke it. The last build checked all 9,745 joins against FDA's structures and refused 598. Still, 13 names lead to another drug where the program without the table is right, and 24 that it opens stand apart from their drug. They are in [drug-names-test.tsv](drug-names-test.tsv), which any later table must pass.
+
+- **The publishers' own links join what a pharmacist keeps apart.** RxNorm lists sodium citrate dihydrate as a form of citric acid, and FDA's links agree. A check of one against the other can't refuse that join. What is kept apart needs a source that says so, such as RxNorm listing both as ingredients.
+- **A structure shows that a part is inside, not that it is the drug.** Acebrophylline holds ambroxol and a theophylline acid.
+- **No structure is published for RNA drugs, peptides and polymers,** so a rule that asks for one splits them from their salts (Spinraza, Giapreza, Veltassa).
+- **Counting right names doesn't find the wrong joins.** 915 of 984 names were right. The wrong ones turned up when the reader read the joins themselves.
+- **Products of several drugs:** for 73 of 97 combinations the program without the table names every ingredient already. Of the other 24 the table knows about 13.

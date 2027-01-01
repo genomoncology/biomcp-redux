@@ -1,0 +1,40 @@
+# Names that any later table of drug names must get right. Found by a fresh reader on January 1, 2027.
+# kind: apart = the name must not lead to what "never" holds; joined = the name opens the drug in "right".
+kind	name	right	never	source
+apart	triCitrasol	sodium citrate	citric acid	RxNorm: sodium citrate is an ingredient of its own
+apart	anticoagulant sodium citrate	sodium citrate	citric acid	RxNorm
+apart	sodium citrate dihydrate	sodium citrate	citric acid	RxNorm; 45 human products in FDA's NDC directory
+apart	daxibotulinumtoxinA	daxibotulinumtoxinA	botulinum toxin type A with no form named	FDA label: units are not interchangeable
+apart	acebrophylline	acebrophylline	ambroxol	FDA structure: it holds a theophylline acid as well
+apart	ranitidine bismuth citrate	ranitidine bismuth citrate	ranitidine	WHO ATC: A02BA07, ranitidine A02BA02
+apart	xeroform	bismuth tribromophenate	tribromophenol	RxNorm number of its own
+apart	bismuth tribromophenate	bismuth tribromophenate	tribromophenol	RxNorm number of its own
+apart	bibrocathol	bibrocathol	tetrabromocatechol	INN of its own
+apart	benzyl nicotinate	benzyl nicotinate	niacin	RxNorm number of its own
+apart	dihydroxyaluminum sodium carbonate	dihydroxyaluminum sodium carbonate	carbonate ion	NCI Thesaurus: an antacid
+apart	almasilate	almasilate	orthosilicic acid	INN of its own
+apart	etofylline nicotinate	etofylline nicotinate	etofylline	FDA structure: two active halves
+joined	Spinraza	nusinersen		the program of December 31, 2026 opens it so
+joined	Giapreza	angiotensin II		the program of December 31, 2026 opens it so
+joined	Veltassa	patiromer		the program of December 31, 2026 opens it so
+joined	Qfitlia	fitusiran		the program of December 31, 2026 opens it so
+joined	Wainua	eplontersen		the program of December 31, 2026 opens it so
+joined	Zegalogue	dasiglucagon		the program of December 31, 2026 opens it so
+joined	Redemplo	plozasiran		the program of December 31, 2026 opens it so
+joined	Terlivaz	terlipressin		the program of December 31, 2026 opens it so
+joined	Sezaby	phenobarbital		the program of December 31, 2026 opens it so
+joined	Depakote	valproic acid (two drugs can be defended)		the program of December 31, 2026 opens it so
+joined	Coversyl	perindopril		the program of December 31, 2026 opens it so
+joined	phenobarbital sodium	phenobarbital		the program of December 31, 2026 opens it so
+joined	divalproex sodium	valproic acid (two drugs can be defended)		the program of December 31, 2026 opens it so
+joined	terlipressin acetate	terlipressin		the program of December 31, 2026 opens it so
+joined	magnesium sulfate heptahydrate	magnesium sulfate		the program of December 31, 2026 opens it so
+joined	glucose	dextrose		the program of December 31, 2026 opens it so
+joined	azithromycin anhydrous	azithromycin		the program of December 31, 2026 opens it so
+joined	capreomycin sulfate	capreomycin		the program of December 31, 2026 opens it so
+joined	histamine phosphate	histamine		the program of December 31, 2026 opens it so
+joined	suramin sodium	suramin		the program of December 31, 2026 opens it so
+joined	doxacurium chloride	doxacurium		the program of December 31, 2026 opens it so
+joined	hyaluronate sodium	hyaluronic acid		the program of December 31, 2026 opens it so
+joined	human thrombin	thrombin		the program of December 31, 2026 opens it so
+joined	aviptadil acetate	aviptadil		the program of December 31, 2026 opens it so
