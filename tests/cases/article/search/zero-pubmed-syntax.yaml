@@ -1,7 +1,7 @@
 feature: article-search
-story: "When PubMed leaves out some of the words, the search offered with every word in the title or abstract asks what the person asked: a query with a PubMed field tag or date range isn't rewritten, and a lower-case or stays OR, as PubMed reads it. Two words without quotes are answered with the quoted call and options the command takes."
+story: "When PubMed leaves out some of the words, the search offered with every word in the title or abstract asks what the person asked: a query with a PubMed field tag or date range isn't rewritten, and a plain query keeps the offer. Two words without quotes are answered with the quoted call and options the command takes."
 live_check: "Replays replies recorded live on 2027-01-01 from PubMed."
-verified: "Read at PubMed on 2027-01-01: \"HRS 7058\" with the date range finds 8, and 0 once the range's colon is AND; PubMed translates BRAF or KRAS as BRAF OR KRAS."
+verified: "Read at PubMed on 2027-01-01: \"HRS 7058\" with the date range finds 8, and 0 once the range's colon is AND."
 replay: article/search/zero-pubmed-syntax
 steps:
   - run: [search, article, '"HRS 7058" AND ("2015/01/01"[dp] : "2026/12/31"[dp])', --limit, "2", --no-access-lookup]
@@ -18,16 +18,17 @@ steps:
       /page/total: 0
       /sources/0/notices/0/kind: not-found-words
       /next/*/kind: {equals: [sort]}
-  - run: [search, article, "BRAF or KRAS of", --limit, "2", --no-access-lookup]
+  - run: [search, article, "BRCA1: a review", --limit, "2", --no-access-lookup]
     expect:
       /status: complete
       /sources/0/notices/0/name: phrasesignored
       /next/0/kind: disambiguate
-      /next/0/args: [search, article, "BRAF[Title/Abstract] OR KRAS[Title/Abstract]", --limit, "2", --no-access-lookup, --source, pubmed]
+      /next/0/args: [search, article, "BRCA1:[Title/Abstract] AND review[Title/Abstract]", --limit, "2", --no-access-lookup, --source, pubmed]
   - follow: disambiguate
     expect:
       /status: complete
-      /sources/0/term: "BRAF[Title/Abstract] OR KRAS[Title/Abstract]"
+      /sources/0/term: "BRCA1:[Title/Abstract] AND review[Title/Abstract]"
+      /page/total: 2763
   - run: [search, article, stem, cell]
     exit: 2
     is_error: true

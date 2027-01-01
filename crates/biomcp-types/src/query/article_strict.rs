@@ -300,12 +300,11 @@ fn skip_ws(input: &str, pos: &mut usize) {
     }
 }
 
-/// PubMed also reads a lower-case `or` and `not` as operators; it ignores a lower-case `and`.
 fn boolean_operator(word: &str) -> Option<&'static str> {
     match word {
         "AND" => Some("AND"),
-        "OR" | "or" => Some("OR"),
-        "NOT" | "not" => Some("NOT"),
+        "OR" => Some("OR"),
+        "NOT" => Some("NOT"),
         _ => None,
     }
 }

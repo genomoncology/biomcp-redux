@@ -203,11 +203,11 @@ fn strict_pubmed_preserves_boolean_phrases_parens_and_leaves_fielded_text_alone(
             None,
         ),
         (
-            json!({"text": "BRAF of KRAS or NRAS"}),
+            json!({"text": "BRAF of KRAS OR NRAS"}),
             Some("BRAF[Title/Abstract] AND KRAS[Title/Abstract] OR NRAS[Title/Abstract]"),
         ),
         (
-            json!({"text": "\"KRAS[tiab]\" and BRCA1: not the BRCA2"}),
+            json!({"text": "\"KRAS[tiab]\" and BRCA1: NOT the BRCA2"}),
             Some(
                 "\"KRAS[tiab]\"[Title/Abstract] AND BRCA1:[Title/Abstract] NOT BRCA2[Title/Abstract]",
             ),
