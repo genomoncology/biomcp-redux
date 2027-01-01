@@ -17,8 +17,8 @@ steps:
       /status: complete
       /page/total: 2
       /result/items/*/name:
-        - "ZOLGENSMA (ONASEMNOGENE ABEPARVOVEC-XIOI) KIT [NOVARTIS GENE THERAPIES, INC.]"
-        - "ITVISMA (ONASEMNOGENE ABEPARVOVEC-BRVE) KIT [NOVARTIS GENE THERAPIES, INC.]"
+        - "ZOLGENSMA (ONASEMNOGENE ABEPARVOVEC-XIOI) KIT [NOVARTIS INNOVATIVE TECHNOLOGIES INC.]"
+        - "ITVISMA (ONASEMNOGENE ABEPARVOVEC-BRVE) INJECTION, SUSPENSION [NOVARTIS INNOVATIVE TECHNOLOGIES INC.]"
       /sources/0/notices/0/message: "Drugs@FDA lists no application by exactly this name. DailyMed lists 2 matching label sets; choose one by set ID."
   - run: [get, drug, voretigene, label-history]
     expect:

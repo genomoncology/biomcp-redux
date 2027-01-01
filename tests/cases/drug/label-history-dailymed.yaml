@@ -155,8 +155,8 @@ steps:
       /page/total: 6
       /result/items: {count: 6}
       /result/items/0/id: "5fe0ce14-bc11-4b43-b002-7efdca0d3003"
-      /result/items/0/name: "FLUZONE TRIVALENT NORTHERN HEMISPHERE"
-      /result/items/3/name: "FLUZONE HD TIV SH 2026"
+      /result/items/0/name: "FLUZONE TRIVALENT NORTHERN HEMISPHERE (INFLUENZA A VIRUS A/SWITZERLAND/6849/2025 IVR-278 (H1N1) ANTIGEN (FORMALDEHYDE INACTIVATED), INFLUENZA A VIRUS A/MICHIGAN/105/2025 SAN-049A (H3N2) ANTIGEN (FORMALDEHYDE INACTIVATED), AND INFLUENZA B VIRUS B/TOKYO/EIS13-175/2025 ANTIGEN (FORMALDEHYDE INACTIVATED)) INJECTION, SUSPENSION [SANOFI VACCINES US INC.]"
+      /result/items/3/name: "FLUZONE HD TIV SH 2026 (INFLUENZA A VIRUS A/SWITZERLAND/6849/2025 IVR-278 (H1N1) ANTIGEN (FORMALDEHYDE INACTIVATED), INFLUENZA A VIRUS A/SINGAPORE/GP20238/2024 IVR-277 (H3N2) ANTIGEN (FORMALDEHYDE INACTIVATED), AND INFLUENZA B VIRUS B/MICHIGAN/01/2021 ANTIGEN (FORMALDEHYDE INACTIVATED)) INJECTION, SUSPENSION [SANOFI VACCINES US INC.]"
       /sources/1/source: dailymed
       /sources/1/count: 6
       /sources/0/notices/0/message: "Drugs@FDA does not hold this product. DailyMed lists 6 matching label sets; choose one by set ID."
@@ -164,7 +164,7 @@ steps:
       /sources/2/notices/0/message: "Drugs@FDA excludes CBER-regulated products. Purple Book record: https://purplebooksearch.fda.gov/index.cfm?blaNo=103914&event=productdetails"
       /next/0/kind: disambiguate
       /next/0/args: [get, drug, "5fe0ce14-bc11-4b43-b002-7efdca0d3003", label-history, --source, drugsfda]
-    max_bytes: 4500
+    max_bytes: 6000
   - run: [get, drug, Notarealbiomcpdrug, label-history]
     exit: 1
     expect:
