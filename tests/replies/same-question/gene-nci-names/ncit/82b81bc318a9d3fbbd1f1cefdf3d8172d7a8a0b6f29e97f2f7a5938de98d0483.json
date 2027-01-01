@@ -1,0 +1,18 @@
+{
+  "method": "GET",
+  "source": "ncit",
+  "url": "https://api-evsrest.nci.nih.gov/api/v1/concept/ncit/search?term=CDH19&type=phrase&include=synonyms%2Cproperties%2Cchildren%2CinverseAssociations%2CinverseRoles&pageSize=1000",
+  "exchanges": [
+    {
+      "fetched": 1798764395,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 1490,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"total":1,"timeTaken":1395,"parameters":{"term":"CDH19","type":"phrase","include":"synonyms,properties,children,inverseAssociations,inverseRoles","fromRecord":0,"pageSize":1000,"terminology":["ncit"]},"concepts":[{"code":"C131508","name":"DCHS1 wt Allele","terminology":"ncit","version":"26.11e","conceptStatus":"DEFAULT","leaf":true,"active":true,"synonyms":[{"name":"Cadherin, Fibroblast, 1 Gene","termType":"SY","type":"FULL_SYN","typeCode":"P90","source":"NCI"},{"name":"CDH19","termType":"SY","type":"FULL_SYN","typeCode":"P90","source":"NCI"},{"name":"CDH25","termType":"SY","type":"FULL_SYN","typeCode":"P90","source":"NCI"},{"name":"CDHR6","termType":"SY","type":"FULL_SYN","typeCode":"P90","source":"NCI"},{"name":"Dachsous 1 (Drosophila) Gene","termType":"SY","type":"FULL_SYN","typeCode":"P90","source":"NCI"},{"name":"Dachsous Cadherin-Related 1 wt Allele","termType":"SY","type":"FULL_SYN","typeCode":"P90","source":"NCI"},{"name":"Dachsous, Drosophila, Homolog of, 1 Gene","termType":"SY","type":"FULL_SYN","typeCode":"P90","source":"NCI"},{"name":"DCHS1 wt Allele","termType":"PT","type":"FULL_SYN","typeCode":"P90","source":"NCI"},{"name":"FIB1","termType":"SY","type":"FULL_SYN","typeCode":"P90","source":"NCI"},{"name":"FLJ11790","termType":"SY","type":"FULL_SYN","typeCode":"P90","source":"NCI"},{"name":"KIAA1773","termType":"SY","type":"FULL_SYN","typeCode":"P90","source":"NCI"},{"name":"PCDH16","termType":"SY","type":"FULL_SYN","typeCode":"P90","source":"NCI"},{"name":"VMLDS1","termType":"SY","type":"FULL_SYN","typeCode":"P90","source":"NCI"},{"name":"DCHS1 wt Allele","type":"Preferred_Name","typeCode":"P108"}],"properties":[{"code":"P321","type":"EntrezGene_ID","value":"8642"},{"code":"P102","type":"GenBank_Accession_Number","value":"AB000895"},{"code":"P208","type":"NCI_META_CUI","value":"CL514460"},{"code":"P100","type":"OMIM_Number","value":"603057"},{"code":"P106","type":"Semantic_Type","value":"Gene or Genome"}]}]}
+      }
+    }
+  ]
+}

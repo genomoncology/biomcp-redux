@@ -15,10 +15,9 @@ Some searches run more than the typed words. The reply names every such retry.
 | Search | What else it tries | Whose ruling |
 |---|---|---|
 | Drug name | The other names drug sources give that exact name | Ian, November 6, 2026 |
-| Gene name | HGNC's approved and previous symbols, then UniProt's synonyms | PM, December 8 |
+| Gene name | HGNC's symbols, previous symbols and aliases, then UniProt's synonyms, then HGNC's names without hyphens and spaces, its approved names last, then the NCI Thesaurus, which opens a gene only by a name that is one letter in front of its symbol or of an alias that is its alone, else offers it | PM, December 8 and 31 |
 | Protein change in trials | Its other spellings, unless `--exact-term` | PM, November 12 |
 | Trial sponsor or facility | The registry's broader search, after zero matches | PM, October 30 |
-| Unknown gene name | Once without hyphens, spaces or a leading "c", which no source states | Jarvis, December 21: it stays until 1.1 |
 
 **What holds this:** `crates/biomcp/tests/ratchets/word_lists.rs`, a check that every landing runs. It finds lists of words and shipped copies of a source and fails on one that has no line in `word_lists.txt` beside it. The lists that broke this rule on December 31, 2026 stand there as leaving, each with its ticket or "after 1.1". The check doesn't see a rule that holds no list, a list of fewer than four words, or the `biomcp` crate; a reviewer looks for those.
 

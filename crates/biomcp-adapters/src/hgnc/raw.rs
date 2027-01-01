@@ -2,6 +2,7 @@ use biodata::{Cytoband, EnsemblGeneId, GeneSymbol, HgncId, NcbiGeneId, UniProtAc
 
 use biomcp_fetch::{KeyKind, Keys, Row};
 use serde::Deserialize;
+use std::collections::BTreeSet;
 
 pub(super) fn cell(value: Option<&str>) -> &str {
     value.unwrap_or("")
@@ -30,9 +31,21 @@ pub(super) struct Gene {
 pub(super) fn parts(value: &str) -> impl Iterator<Item = &str> {
     value.split('|').filter(|v| !v.is_empty())
 }
+impl Gene {
+    /// The symbol, the previous symbols and the aliases.
+    pub(super) fn names(&self) -> impl Iterator<Item = &str> {
+        [&self.symbol, &self.prev_symbol, &self.alias_symbol]
+            .into_iter()
+            .flat_map(|names| parts(cell(names.as_deref())))
+    }
+}
 impl Row for Gene {
     fn keys(&self) -> Keys {
         let mut keys = identity(cell(self.hgnc_id.as_deref()), cell(self.symbol.as_deref()));
+        let names = self.names().chain(self.name.as_deref());
+        let names: BTreeSet<_> = names.map(super::unmarked).collect();
+        keys.exact
+            .extend(names.into_iter().map(|v| (KeyKind::Unmarked, v.into())));
         for (kind, values) in [
             (KeyKind::PreviousSymbol, cell(self.prev_symbol.as_deref())),
             (KeyKind::Alias, cell(self.alias_symbol.as_deref())),

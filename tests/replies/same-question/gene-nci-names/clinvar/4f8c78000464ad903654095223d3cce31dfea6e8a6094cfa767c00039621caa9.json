@@ -1,0 +1,18 @@
+{
+  "method": "GET",
+  "source": "clinvar",
+  "url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=clinvar&term=MET%5BGENE%5D&retmode=json&retmax=1&tool=biomcp",
+  "exchanges": [
+    {
+      "fetched": 1798764327,
+      "status": 200,
+      "content_type": "application/json; charset=UTF-8",
+      "delay_ms": 229,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"header":{"type":"esearch","version":"0.3"},"esearchresult":{"count":"5109","retmax":"1","retstart":"0","idlist":["5050600"],"translationset":[],"translationstack":[{"term":"MET[GENE]","field":"GENE","count":"5109","explode":"N"},"GROUP"],"querytranslation":"MET[GENE]"}}
+      }
+    }
+  ]
+}

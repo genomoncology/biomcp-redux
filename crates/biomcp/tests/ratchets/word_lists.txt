@@ -16,7 +16,7 @@ biomcp-adapters/src/purple_book/seed.csv | licensed biologics | https://purplebo
 # These stood here on December 31, 2026 and lack one of those things. This part only gets shorter: a
 # line leaves with its list, or moves up when it has all of them, and the number falls with it.
 # file and name | what it decides | the ticket its list goes with, or after 1.1
-[leaving: 110]
+[leaving: 109]
 biomcp-adapters/src/ctgov/drug_words/by_name.rs AIMED | specific, targeted | goes with ticket 1739
 biomcp-adapters/src/ctgov/drug_words/by_name.rs AIMED_AT | cell, therapy | goes with ticket 1739
 biomcp-adapters/src/ctgov/drug_words/by_name.rs FORMS | forms after a comma: tablet | goes with ticket 1739
@@ -112,7 +112,6 @@ biomcp-query/src/drug/resolve/combination.rs JOINTS | and, slash, plus, with, co
 biomcp-query/src/drug/resolve/combination.rs abbreviations | 2 to 5 capitals are an abbreviation: APAP | goes with ticket 1739
 biomcp-query/src/drug/resolve/combination.rs line | hbr and hcl are salts, a second time | goes with ticket 1739
 biomcp-query/src/drug/resolver.rs bracketed_brands | "Ozempic (injectable semaglutide)" makes Ozempic a name | goes with ticket 1739
-biomcp-query/src/gene/name_rule.rs respelled | a leading c, hyphens and spaces are dropped: cMYC | goes with ticket 1735
 biomcp-query/src/gene/spans.rs leading_chromosome | chromosome read from an HGNC location | after 1.1
 biomcp-query/src/trial/document/text.rs cover_version | titles of a cover page: study protocol | after 1.1
 biomcp-types/src/adverse_event/vaers.rs VAERS_INFLUENZA | flu vaccine codes of VAERS; no date | after 1.1

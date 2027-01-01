@@ -300,6 +300,9 @@ crates/biomcp-adapters/src/nci/mod.rs::Trial | adapter-result | seeded: an adapt
 crates/biomcp-adapters/src/ncit/batch.rs::DrugName | match | one of NCI's names of an asked drug, as the trial search compares it
 crates/biomcp-adapters/src/ncit/batch.rs::DrugName.code | whether NCI types the name as a code name, by BioMCP's own comparison of spellings
 crates/biomcp-adapters/src/ncit/batch.rs::DrugName.name | the name as NCI writes it
+crates/biomcp-adapters/src/ncit/gene.rs::NamedGene | name-resolution | the NCI concept a typed gene name matched, joined to HGNC by its number and never shown as a record
+crates/biomcp-adapters/src/ncit/gene.rs::NamedGene.hgnc | the key that HGNC's record is looked up by; a number HGNC does not list is only named in a notice
+crates/biomcp-adapters/src/ncit/gene.rs::NamedGene.ncbi | the key that HGNC's record is looked up by; a number HGNC does not list is only named in a notice
 crates/biomcp-adapters/src/ncit/listing.rs::Listed | adapter-result | the listed drugs beside what the list leaves out and the failure of a later request
 crates/biomcp-adapters/src/ncit/listing.rs::Listed.as_typed | whether BioMCP listed the words as typed and not the gene they name
 crates/biomcp-adapters/src/ncit/listing.rs::Listed.retired | the drugs BioMCP left out because NCI retired their record: a count it computes

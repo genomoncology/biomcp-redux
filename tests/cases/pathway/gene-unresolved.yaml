@@ -9,9 +9,9 @@ steps:
     /result/items: {equals: []}
     /problems/*/record: {includes: NOTAGENEXYZ}
     /sources/0/source: hgnc
-    /sources/2/source: reactome
-    /sources/2/state: skipped
-    /sources/2/reason: not-found
+    /sources/3/source: reactome
+    /sources/3/state: skipped
+    /sources/3/reason: not-found
     "": {omits: [next]}
 - run: [search, pathway, --gene, "HGNC:99999999"]
   expect:

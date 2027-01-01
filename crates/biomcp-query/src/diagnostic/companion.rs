@@ -255,8 +255,8 @@ fn offer<'g>(
     offered
 }
 
-/// The gene HGNC names by a biomarker, read as `get gene` reads it, then in the one gene rule's
-/// other spelling, such as PD L1 for PDL1.
+/// The gene HGNC names by a biomarker, read as `get gene` reads it, then with hyphens and spaces
+/// aside, such as PD L1 for PDL1.
 fn named_gene(
     leg: &biomcp_fetch::Leg<'_>,
     asked: &biodata::Text,
@@ -265,18 +265,15 @@ fn named_gene(
     if !matches!(mapped.value, GeneResolution::NotFound {}) {
         return Ok(mapped);
     }
-    Ok(match gene::respelled(leg, asked.as_str())? {
-        Some((_, genes)) if genes.len() == 1 => biomcp_adapters::Mapped {
+    let mut genes = gene::unmarked_genes(leg, asked.as_str())?;
+    Ok(match (genes.pop(), genes.is_empty()) {
+        (Some((gene, r#match)), true) => biomcp_adapters::Mapped {
             refusals: mapped.refusals,
             problems: mapped.problems,
-            value: genes
-                .into_iter()
-                .map(|(gene, r#match)| GeneResolution::Resolved {
-                    gene: Box::new(gene),
-                    r#match,
-                })
-                .next()
-                .unwrap_or(GeneResolution::NotFound {}),
+            value: GeneResolution::Resolved {
+                gene: Box::new(gene),
+                r#match,
+            },
         },
         _ => mapped,
     })

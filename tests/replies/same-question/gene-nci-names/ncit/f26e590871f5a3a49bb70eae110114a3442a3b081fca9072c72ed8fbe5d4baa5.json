@@ -1,0 +1,18 @@
+{
+  "method": "GET",
+  "source": "ncit",
+  "url": "https://api-evsrest.nci.nih.gov/api/v1/concept/ncit/search?term=Cadherin-19&type=match&include=synonyms%2Cproperties%2Cchildren%2CinverseAssociations%2CinverseRoles&pageSize=1000",
+  "exchanges": [
+    {
+      "fetched": 1798764397,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 1558,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"total":1,"timeTaken":1529,"parameters":{"term":"Cadherin-19","type":"match","include":"synonyms,properties,children,inverseAssociations,inverseRoles","fromRecord":0,"pageSize":1000,"terminology":["ncit"]},"concepts":[{"code":"C131509","name":"Protocadherin-16","terminology":"ncit","version":"26.11e","conceptStatus":"DEFAULT","leaf":true,"active":true,"synonyms":[{"name":"Cadherin 19","termType":"SY","type":"FULL_SYN","typeCode":"P90","source":"NCI"},{"name":"Cadherin 25","termType":"SY","type":"FULL_SYN","typeCode":"P90","source":"NCI"},{"name":"Cadherin-19","termType":"SY","type":"FULL_SYN","typeCode":"P90","source":"NCI"},{"name":"Cadherin-25","termType":"SY","type":"FULL_SYN","typeCode":"P90","source":"NCI"},{"name":"Cadherin-Related Family Member 6","termType":"SY","type":"FULL_SYN","typeCode":"P90","source":"NCI"},{"name":"DCHS1","termType":"SY","type":"FULL_SYN","typeCode":"P90","source":"NCI"},{"name":"Fibroblast Cadherin 1","termType":"SY","type":"FULL_SYN","typeCode":"P90","source":"NCI"},{"name":"Fibroblast Cadherin FIB1","termType":"SY","type":"FULL_SYN","typeCode":"P90","source":"NCI"},{"name":"Fibroblast Cadherin-1","termType":"SY","type":"FULL_SYN","typeCode":"P90","source":"NCI"},{"name":"Protein Dachsous Homolog 1","termType":"SY","type":"FULL_SYN","typeCode":"P90","source":"NCI"},{"name":"Protocadherin 16","termType":"SY","type":"FULL_SYN","typeCode":"P90","source":"NCI"},{"name":"Protocadherin-16","termType":"PT","type":"FULL_SYN","typeCode":"P90","source":"NCI"},{"name":"Protocadherin-16","type":"Preferred_Name","typeCode":"P108"}],"properties":[{"type":"Logical_Definition","value":"true"},{"code":"P100","type":"OMIM_Number","value":"603057"},{"code":"P106","type":"Semantic_Type","value":"Amino Acid, Peptide, or Protein"},{"code":"P93","type":"Swiss_Prot","value":"Q96JQ0"},{"code":"P207","type":"UMLS_CUI","value":"C1310306"}]}]}
+      }
+    }
+  ]
+}

@@ -254,7 +254,7 @@ fn gene<'a>(
             biomcp_types::SourceStatus::Skipped(Some(Reason::Disabled)),
         )
     });
-    if let Some(unchecked) = named.unchecked {
+    for unchecked in named.unchecked {
         source.guide(unchecked);
     }
     out.sources.push(source);

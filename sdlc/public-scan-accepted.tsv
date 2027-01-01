@@ -20,3 +20,4 @@ site/src/content/docs/reference/settings.md	assigned-secret	2-4c86b0a7	A placeho
 crates/biomcp-fetch/*	url-password	3-8c13546d	Made-up sign-ins that the program must refuse or hide
 crates/biomcp/tests/*	url-password	2-b0468ec1	Made-up sign-ins that the program must refuse or hide
 crates/biomcp-fetch/src/destination_tests.rs	public-address	3-8d1770a8	Public name servers and a reserved range, for the test of which addresses are public
+crates/biomcp-adapters/src/ncit/raw.rs	private-name	1-eeee08e6	The name of a semantic type in the NCI Thesaurus

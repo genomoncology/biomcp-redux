@@ -1,0 +1,22 @@
+{
+  "method": "POST",
+  "source": "pubmed",
+  "url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi",
+  "post": {
+    "request_content_type": "application/x-www-form-urlencoded",
+    "request_body_sha256": "be8a18da874152caeb26674db40e534b0a9450eccfdcbbde860ea1ce6311e699"
+  },
+  "exchanges": [
+    {
+      "fetched": 1798764359,
+      "status": 200,
+      "content_type": "application/json; charset=UTF-8",
+      "delay_ms": 493,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"header":{"type":"esummary","version":"0.3"},"result":{"uids":["38052007"],"38052007":{"uid":"38052007","pubdate":"2023 Dec 5","epubdate":"","source":"Acta Biochim Pol","authors":[{"name":"Yu J","authtype":"Author","clusterid":""},{"name":"Sun X","authtype":"Author","clusterid":""},{"name":"Yu Y","authtype":"Author","clusterid":""},{"name":"Cui X","authtype":"Author","clusterid":""}],"lastauthor":"Cui X","title":"The cadherin protein CDH19 mediates cervical carcinoma progression by regulating AKT/NF-κB signaling.","sorttitle":"cadherin protein cdh19 mediates cervical carcinoma progression by regulating akt nf b signaling","volume":"70","issue":"4","pages":"955-961","lang":["eng"],"nlmuniqueid":"14520300R","issn":"0001-527X","essn":"1734-154X","pubtype":["Journal Article"],"recordstatus":"PubMed - indexed for MEDLINE","pubstatus":"4","articleids":[{"idtype":"pubmed","idtypen":1,"value":"38052007"},{"idtype":"doi","idtypen":3,"value":"10.18388/abp.2020_6902"},{"idtype":"pii","idtypen":4,"value":"6902"}],"history":[{"pubstatus":"received","date":"2023/06/29 00:00"},{"pubstatus":"accepted","date":"2023/11/16 00:00"},{"pubstatus":"medline","date":"2023/12/19 06:42"},{"pubstatus":"pubmed","date":"2023/12/06 03:41"},{"pubstatus":"entrez","date":"2023/12/05 16:33"}],"references":[],"attributes":["Has Abstract"],"pmcrefcount":"","fulljournalname":"Acta biochimica Polonica","elocationid":"doi: 10.18388/abp.2020_6902","doctype":"citation","srccontriblist":[],"booktitle":"","medium":"","edition":"","publisherlocation":"","publishername":"","srcdate":"","reportnumber":"","availablefromurl":"","locationlabel":"","doccontriblist":[],"docdate":"","bookname":"","chapter":"","sortpubdate":"2023/12/05 00:00","sortfirstauthor":"Yu J","vernaculartitle":""}}}
+      }
+    }
+  ]
+}

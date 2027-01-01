@@ -1,0 +1,22 @@
+{
+  "method": "POST",
+  "source": "mygene",
+  "url": "https://mygene.info/v3/gene",
+  "post": {
+    "request_content_type": "application/x-www-form-urlencoded",
+    "request_body_sha256": "72175af37cb6bcfa827ff37f55680cda3a4dbaf04bed857125d0ab2034594c5d"
+  },
+  "exchanges": [
+    {
+      "fetched": 1798764242,
+      "status": 200,
+      "content_type": "application/json; charset=UTF-8",
+      "delay_ms": 266,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": [{"query":"4233","HGNC":"7029","_id":"4233","_version":3,"entrezgene":"4233","genomic_pos":{"chr":"7","end":116798391,"ensemblgene":"ENSG00000105976","start":116672051,"strand":1},"genomic_pos_hg19":{"chr":"7","end":116438440,"start":116312444,"strand":1},"summary":"This gene encodes a member of the receptor tyrosine kinase family of proteins and the product of the proto-oncogene MET. The encoded preproprotein is proteolytically processed to generate alpha and beta subunits that are linked via disulfide bonds to form the mature receptor. Further processing of the beta subunit results in the formation of the M10 peptide, which has been shown to reduce lung fibrosis. Binding of its ligand, hepatocyte growth factor, induces dimerization and activation of the receptor, which plays a role in cellular survival, embryogenesis, and cellular migration and invasion. Mutations in this gene are associated with papillary renal cell carcinoma, hepatocellular carcinoma, and various head and neck cancers. Amplification and overexpression of this gene are also associated with multiple human cancers. [provided by RefSeq, May 2016]."}]
+      }
+    }
+  ]
+}

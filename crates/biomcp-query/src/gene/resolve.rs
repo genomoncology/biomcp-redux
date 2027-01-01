@@ -128,7 +128,7 @@ fn collect(
     refusals.include(rows.refusals);
     append_problems(problems, rows.problems);
     candidates.extend(rows.value.into_iter().filter_map(|gene| {
-        let text = match_text(&gene, kind, text)?;
+        let text = match_text(&gene, kind, |value| value.eq_ignore_ascii_case(text))?;
         Some((gene, GeneMatch::new(kind, text)))
     }));
     Ok(())
@@ -140,19 +140,16 @@ fn append_problems(target: &mut Vec<Problem>, values: Vec<Problem>) {
         }
     }
 }
-fn match_text(gene: &Gene, kind: MatchKind, input: &str) -> Option<Text> {
+/// The gene's value of this kind, the one that is the `same` as the input where it has several.
+fn match_text(gene: &Gene, kind: MatchKind, same: impl Fn(&str) -> bool) -> Option<Text> {
     let value = match kind {
-        MatchKind::Symbol => gene.symbol.to_string(),
+        MatchKind::Symbol => Some(gene.symbol.to_string()).filter(|symbol| same(symbol))?,
         MatchKind::PreviousSymbol => gene
             .previous_symbols
             .iter()
-            .find(|v| v.as_str().eq_ignore_ascii_case(input))?
+            .find(|v| same(v.as_str()))?
             .to_string(),
-        MatchKind::Alias => gene
-            .aliases
-            .iter()
-            .find(|v| v.as_str().eq_ignore_ascii_case(input))?
-            .to_string(),
+        MatchKind::Alias => gene.aliases.iter().find(|v| same(v.as_str()))?.to_string(),
         MatchKind::HgncId => gene.hgnc_id.to_string(),
         MatchKind::EntrezId => gene.entrez_id?.to_string(),
         MatchKind::EnsemblId => gene.ensembl_id.as_ref()?.to_string(),
@@ -167,6 +164,13 @@ fn kind_rank(kind: MatchKind) -> u8 {
         _ => 0,
     }
 }
+fn rank((gene, matched): &(Gene, GeneMatch)) -> (u8, bool, biodata::HgncId) {
+    (
+        kind_rank(matched.kind),
+        gene.locus_group != Some(LocusGroup::ProteinCoding),
+        gene.hgnc_id,
+    )
+}
 fn resolved(candidates: Vec<(Gene, GeneMatch)>) -> GeneResolution {
     let mut distinct = BTreeMap::new();
     for (gene, matched) in candidates {
@@ -174,13 +178,7 @@ fn resolved(candidates: Vec<(Gene, GeneMatch)>) -> GeneResolution {
         distinct.entry(gene.hgnc_id).or_insert((gene, matched));
     }
     let mut values: Vec<_> = distinct.into_values().collect();
-    values.sort_by_key(|(gene, matched)| {
-        (
-            kind_rank(matched.kind),
-            gene.locus_group != Some(LocusGroup::ProteinCoding),
-            gene.hgnc_id,
-        )
-    });
+    values.sort_by_key(rank);
     if values.len() == 1
         && let Some((gene, matched)) = values.pop()
     {
@@ -248,6 +246,55 @@ pub(crate) fn lookup_name(leg: &Leg<'_>, text: &str) -> Result<(Matches, bool), 
         },
         missing,
     ))
+}
+
+/// The gene that HGNC holds under a symbol or number that another source gives.
+pub(super) fn one_by(
+    leg: &Leg<'_>,
+    key: KeyKind,
+    text: &str,
+    kind: MatchKind,
+) -> Result<Option<(Gene, GeneMatch)>, RequestError> {
+    let mut genes = Vec::new();
+    let (mut problems, mut refusals) = (Vec::new(), biomcp_adapters::Refusal::None);
+    collect(
+        leg,
+        key,
+        text,
+        kind,
+        &mut genes,
+        &mut problems,
+        &mut refusals,
+    )?;
+    Ok(genes.into_iter().next())
+}
+
+/// The approved genes that HGNC gives this name, hyphens, spaces and letter case aside, each with
+/// the name as HGNC lists it: c-MYC for cMYC. An approved name, such as insulin, comes as an alias.
+pub(crate) fn unmarked_genes(
+    leg: &Leg<'_>,
+    text: &str,
+) -> Result<Vec<(Gene, GeneMatch)>, RequestError> {
+    let key = hgnc::unmarked(text);
+    let kinds = [
+        MatchKind::Symbol,
+        MatchKind::PreviousSymbol,
+        MatchKind::Alias,
+    ];
+    let same = |name: &str| hgnc::unmarked(name) == key;
+    let mut genes: Vec<_> = hgnc::lookup_unmarked(leg, text)?
+        .into_iter()
+        .filter_map(|gene| {
+            let mut listed = kinds
+                .into_iter()
+                .filter_map(|kind| Some((kind, match_text(&gene, kind, same)?)));
+            let name = gene.name.clone().filter(|name| same(name.as_str()));
+            let (kind, text) = listed.next().or_else(|| Some((MatchKind::Alias, name?)))?;
+            Some((gene, GeneMatch::new(kind, text)))
+        })
+        .collect();
+    genes.sort_by_key(rank);
+    Ok(genes)
 }
 
 /// Say which approved symbol a typed alias, previous symbol or other letter case stands for.
