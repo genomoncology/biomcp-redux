@@ -3,7 +3,7 @@
   "story": "Keep the original application search when the words are not separate ingredients.",
   "replay": "drug/combined-ingredients",
   "live_check": "public",
-  "verified": "Recorded the original searches with 1.0.3 and checked the exact ingredient counts at openFDA.",
+  "verified": "Recorded the original searches with 1.0.3 and recorded the revised product searches on 2026-12-31. Three applications for synthetic forms matched only part of an alias for conjugated estrogens. The partial lookup for dibasic sodium phosphate previously searched dibasic alone.",
   "steps": [
     {
       "run": [
@@ -71,7 +71,7 @@
       ],
       "expect": {
         "/status": "complete",
-        "/page/total": 16
+        "/page/total": 13
       }
     },
     {
@@ -86,7 +86,7 @@
       ],
       "expect": {
         "/status": "partial",
-        "/page/total": 39
+        "/page/total": 1
       }
     },
     {

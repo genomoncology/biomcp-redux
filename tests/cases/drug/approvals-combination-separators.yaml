@@ -1,0 +1,11 @@
+feature: drug-approvals
+story: After a name miss, confirm the ingredients with FDA. An unresolved pair cannot establish an empty result.
+live_check: public
+replay: drug/approvals-combination-separators
+steps:
+  - run: [search, drug, hydrocodone-acetaminophen, --source, drugsfda, --limit, "1"]
+    expect: {/status: complete, /page/total: 150}
+  - run: [search, drug, "metformin; sitagliptin", --source, drugsfda, --limit, "1"]
+    expect: {/status: complete, /page/total: 33}
+  - run: [search, drug, metformin/salmeterol, --source, drugsfda, --limit, "1"]
+    expect: {/status: partial, /sources/0/retrieved_count: 0}

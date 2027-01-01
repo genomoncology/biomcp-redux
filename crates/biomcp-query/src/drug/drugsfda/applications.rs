@@ -12,7 +12,7 @@ use biomcp_types::{
 };
 
 /// How the names were searched, for the one notice.
-const SEARCHED: &str = "one query at the first step the names find";
+const SEARCHED: &str = "one product query with exact aliases";
 /// The one notice for a newest-first page: the source orders every match before it pages.
 fn newest(total: Option<u64>) -> String {
     let matches = total.map_or("all matching applications".to_owned(), |n| {
@@ -242,6 +242,27 @@ fn whole_notices(
     notices
 }
 
+fn empty_match(page: &source::Page) -> bool {
+    page.matched.unwrap_or(page.total) == 0
+}
+
+fn ingredient_page(
+    leg: &biomcp_fetch::Leg<'_>,
+    query: &DrugSearch,
+    terms: String,
+) -> (Result<source::Page, RequestError>, bool) {
+    let page = source::search_ingredients(
+        leg,
+        terms,
+        query.applicant(),
+        query.limit(),
+        query.offset(),
+        order(query),
+    );
+    let empty = page.as_ref().is_ok_and(empty_match);
+    (page, empty)
+}
+
 pub(in crate::drug) fn search(cx: &Ctx<'_>, query: &DrugSearch) -> Outcome {
     let mut out = empty(
         (DrugFdaPage {
@@ -254,25 +275,13 @@ pub(in crate::drug) fn search(cx: &Ctx<'_>, query: &DrugSearch) -> Outcome {
     let command = cx.fetch.command_deadline(cx.budget);
     let mut deadline = command.deadline();
     let fits = |names: &[biomcp_types::SearchName]| {
-        source::names_fit(names, query.applicant(), order(query))
+        source::names_fit((names, query.query(), &[]), query.applicant(), order(query))
     };
     let leg = cx.fetch.leg(&source::SPEC, deadline).fresh(cx.fresh);
-    let mut attempt = Attempt::search(&leg, query, |terms| {
-        let page = source::search_ingredients(
-            &leg,
-            terms,
-            query.applicant(),
-            query.limit(),
-            query.offset(),
-            order(query),
-        );
-        let empty = page
-            .as_ref()
-            .is_ok_and(|p| p.matched.unwrap_or(p.total) == 0);
-        (page, empty)
-    });
+    let fetch = |terms| ingredient_page(&leg, query, terms);
+    let mut attempt = Attempt::search(&leg, query, fetch);
     let mut widened = None;
-    let result = match attempt.page.take() {
+    let mut result = match attempt.page.take() {
         Some(result) => result,
         None => match widen::begin(cx, query, &mut deadline, fits, &mut out) {
             widen::Start::Typed => source::search(
@@ -291,6 +300,14 @@ pub(in crate::drug) fn search(cx: &Ctx<'_>, query: &DrugSearch) -> Outcome {
             widen::Start::Answered => return out,
         },
     };
+    // A hyphen can belong to one name. Only revisit a miss, and require FDA
+    // to attest each ingredient just as for a space-separated query.
+    if result.as_ref().is_ok_and(empty_match)
+        && let Some(terms) = attempt.separated(&leg, query)
+    {
+        result = fetch(terms).0;
+        widened = None;
+    }
     let (page, error) = match result.and_then(|page| Ok((rows(query, &page)?, page))) {
         Ok(page) => (Some(page), None),
         Err(error) => (None, Some(error)),
@@ -315,6 +332,14 @@ pub(in crate::drug) fn search(cx: &Ctx<'_>, query: &DrugSearch) -> Outcome {
     }
     notices(query, total, whole, &mut out);
     if let Some(saved) = widened {
+        if !saved.ingredients.is_empty()
+            && let Some(report) = out.sources.first_mut()
+        {
+            report.guide(format!(
+                "Also searched for applications listing {}. Ingredients may appear in different products in one application or alongside other ingredients.",
+                super::super::resolve::listed(&saved.ingredients)
+            ));
+        }
         widen::finish(query, saved, SEARCHED, &mut out);
     }
     attempt.explain(&mut out);
@@ -464,23 +489,34 @@ fn widened_page(
     query: &DrugSearch,
     saved: &mut widen::Saved<source::NameStep>,
 ) -> Result<source::Page, RequestError> {
+    if !saved.ingredients.is_empty()
+        && !source::names_fit(
+            (&saved.names, query.query(), &saved.ingredients),
+            query.applicant(),
+            order(query),
+        )
+    {
+        saved.omit_ingredients();
+    }
     let page = (query.limit(), query.offset());
     let (result, step) = source::search_widened(
         leg,
-        &saved.names,
+        (&saved.names, query.query(), &saved.ingredients),
         query.applicant(),
         page,
         saved.step,
         order(query),
     );
     saved.step = Some(step);
-    if saved.names.len() < 2 || !search_names::rejected(result.as_ref().err()) {
+    if (saved.names.len() < 2 && saved.ingredients.is_empty())
+        || !search_names::rejected(result.as_ref().err())
+    {
         return result;
     }
     saved.reject(query);
     let (result, step) = source::search_widened(
         leg,
-        &saved.names,
+        (&saved.names, query.query(), &saved.ingredients),
         query.applicant(),
         page,
         None,

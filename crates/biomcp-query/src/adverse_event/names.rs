@@ -136,6 +136,7 @@ fn resolve<'a>(cx: &Ctx<'a>, query: &AdverseEventSearch, deadline: &mut Deadline
         cx,
         deadline,
         query.text().into_iter().chain(query.drug()),
+        Source::Faers,
         typed(query),
         |names| query.with_literal_drugs(names).is_ok(),
     );

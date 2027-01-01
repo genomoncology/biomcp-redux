@@ -6,7 +6,6 @@ The replies were recorded from the public openFDA API on 2026-11-15 by `biomcp -
 | --- | --- | --- | --- |
 | `https://api.fda.gov/drug/drugsfda.json?search=sponsor_name%3AMERCK%5C%20SHARP%5C%20DOHME%2A&limit=1` | 200 | 38,313 | `37d9ca510dea328149c27d63c72f49bb503ca761d0087ee960c63dbc75860ccd` |
 | `https://api.fda.gov/drug/drugsfda.json?search=sponsor_name%3ANESTLE%2A&limit=1` | 404 | 476 | `f542a863fc33b08f2452f4208481ed8eddf3eccb7a1f45bca60c2473afe8a77b` |
-| `https://api.fda.gov/drug/drugsfda.json?search=products.brand_name.exact%3A%22Keytruda%22%20OR%20products.active_ingredients.name.exact%3A%22Keytruda%22&limit=1` | 404 | 557 | `57e651eff2c334df7ac363db155e64509e44327c0f8d1f96565973cecaed14a9` |
 | `https://api.fda.gov/drug/drugsfda.json?search=products.brand_name%3A%22Keytruda%22%20OR%20products.active_ingredients.name%3A%22Keytruda%22&limit=1` | 200 | 118,830 | `1f5ed95e2106119a7acc83c2d801575d2c922834a1e20ad1405fb4248576fbae` |
 | `https://api.fda.gov/drug/drugsfda.json?search=sponsor_name%3A%22%22&limit=1` | 404 | 473 | `82c4aa15c9782b4f5c607f27bd4d24e998c59eb8e2f9442722983329ee735c8c` |
 | `https://api.fda.gov/drug/enforcement.json?search=reason_for_recall%3A%22Salmonella%22&limit=1&skip=0&sort=recall_initiation_date%3Adesc` | 200 | 2,215 | `f05f5f46a4247f14b8b6156e2af0701bffbe7c793588a8a5a151f8cf01a9141f` |

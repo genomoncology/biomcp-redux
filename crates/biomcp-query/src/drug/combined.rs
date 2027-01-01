@@ -62,6 +62,29 @@ impl<T> Attempt<T> {
         attempt
     }
 
+    /// Check separators only after the original Drugs@FDA query returned no matches.
+    pub(super) fn separated(&mut self, leg: &Leg<'_>, query: &DrugSearch) -> Option<String> {
+        let typed = query.query()?.as_str();
+        if self.error.is_some() || !typed.contains([';', '-']) {
+            return None;
+        }
+        let words = typed.replace([';', '-'], " ");
+        let candidate = Combination::candidate_for(query, &words)?;
+        self.fallback |= typed.contains(';');
+        match candidate.selector(leg, &mut self.fallback) {
+            Ok(Some((combined, selector))) => {
+                self.fallback = false;
+                self.combined = Some(combined);
+                Some(selector)
+            }
+            Ok(None) => None,
+            Err(error) => {
+                self.error = Some(error);
+                None
+            }
+        }
+    }
+
     pub(super) fn finish(&mut self, leg: Leg<'_>) -> LegReport {
         let mut report = leg.finish();
         if let Some(probe) = self.probe.take() {
@@ -96,7 +119,12 @@ impl<T> Attempt<T> {
             let provider = source.source;
             crate::status::unread(out, at, provider);
         } else if self.fallback {
+            let notice = source.notices.len();
             fallback(source);
+            if matches!(&out.body, biomcp_types::ReplyData::DrugFdaPage { body: Some(page), .. } if page.total == 0)
+            {
+                super::search_names::unfinished(out, biomcp_types::Source::Drugsfda, 0, notice);
+            }
         }
     }
 }
@@ -122,10 +150,14 @@ pub(super) fn split(text: &str) -> Vec<String> {
 
 impl Combination {
     pub(super) fn candidate(query: &DrugSearch) -> Option<Self> {
+        Self::candidate_for(query, query.query()?.as_str())
+    }
+
+    fn candidate_for(query: &DrugSearch, text: &str) -> Option<Self> {
         if query.exact_term() || query.name_snapshot().is_some() {
             return None;
         }
-        let parts = split(query.query()?.as_str());
+        let parts = split(text);
         let candidate = Self {
             parts,
             ..Self::default()

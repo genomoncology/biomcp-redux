@@ -1,0 +1,18 @@
+{
+  "method": "GET",
+  "source": "drugsfda",
+  "url": "https://api.fda.gov/drug/drugsfda.json?limit=1",
+  "exchanges": [
+    {
+      "fetched": 1798767583,
+      "status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "delay_ms": 133,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"meta":{"disclaimer":"Do not rely on openFDA to make decisions regarding medical care. While we make every effort to ensure that data is accurate, you should assume all results are unvalidated. We may limit or otherwise restrict your access to the API in line with our Terms of Service.","terms":"https://open.fda.gov/terms/","license":"https://open.fda.gov/license/","last_updated":"2026-12-29","results":{"skip":0,"limit":1,"total":29551}},"results":[{"application_number":"ANDA088603","sponsor_name":"QUANTUM PHARMICS","products":[{"product_number":"001","reference_drug":"No","brand_name":"DOXYLAMINE SUCCINATE","active_ingredients":[{"name":"DOXYLAMINE SUCCINATE","strength":"25MG"}],"reference_standard":"No","dosage_form":"TABLET","route":"ORAL","marketing_status":"Discontinued"}]}]}
+      }
+    }
+  ]
+}
