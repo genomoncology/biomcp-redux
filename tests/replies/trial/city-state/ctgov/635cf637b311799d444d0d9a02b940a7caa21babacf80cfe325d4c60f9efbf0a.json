@@ -1,0 +1,20 @@
+{
+  "method": "GET",
+  "source": "ctgov",
+  "url": "https://clinicaltrials.gov/api/v2/studies?countTotal=true&fields=NCTId%2CBriefTitle%2COverallStatus%2CPhase%2CCondition%2CInterventionName%2CLastUpdatePostDate%2CHasResults%2CLeadSponsorName%2CStartDate%2CStartDateType%2CPrimaryCompletionDate%2CPrimaryCompletionDateType%2CWhyStopped%2CAcronym%2COfficialTitle&pageSize=1&query.cond=%28melanoma%29",
+  "exchanges": [
+    {
+      "fetched": 1798755955,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 146,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"totalCount":3801,"studies":[
+{"protocolSection":{"identificationModule":{"nctId":"NCT02352623","briefTitle":"Quality of Life and Surgical Late Effects of Melanoma Treatment","officialTitle":"Quality of Life and Surgical Late Effects of Melanoma Treatment"},"statusModule":{"overallStatus":"COMPLETED","startDateStruct":{"date":"2015-02"},"primaryCompletionDateStruct":{"date":"2016-02","type":"ACTUAL"},"lastUpdatePostDateStruct":{"date":"2016-05-26"}},"sponsorCollaboratorsModule":{"leadSponsor":{"name":"Herlev Hospital"}},"conditionsModule":{"conditions":["Melanoma","Quality of Life","Lymphedema","Depression","Anxiety","Pain","Cicatrix"]},"designModule":{},"armsInterventionsModule":{"interventions":[{"name":"DXA scan"},{"name":"Clinical examination"}]}},"hasResults":false}
+],"nextPageToken":"synthetic-next"}
+      }
+    }
+  ]
+}

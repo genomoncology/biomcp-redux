@@ -10,6 +10,8 @@ From 1.0.1, the PyPI page for `biomcp-cli` says what BioMCP does and how to inst
 
 ## Corrections to source replies
 
+- The MCP trial search checks both the whole city name and the city with a US state in one request. This keeps Fort Washington and Copenhagen NV while finding Boston MA. When both readings miss, the reply explains the US reading and offers the city in any country. New York keeps its city results and offers both searches on the first page.
+
 - For two-drug brands such as Entresto and Symbicort, an interaction check that covers only one drug says `partial`, names both drugs and gives a command to check the other, even when you specify a partner. If BioMCP cannot read the current FDA listing for a brand, it keeps the interactions it found and warns that other ingredients may be missing.
 
 - When PubTator cannot retrieve a paper, you can still read the article summary and try again for the annotations.

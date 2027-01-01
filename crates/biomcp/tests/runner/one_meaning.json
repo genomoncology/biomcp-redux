@@ -392,6 +392,29 @@
    }
   },
   {
+   "name": "a city with its state in one text",
+   "replay": "trial/city-state",
+   "tool": "trial",
+   "sent": {
+    "action": "search",
+    "search": {
+     "condition": "melanoma",
+     "city": "Cleveland, Ohio",
+     "country": "US",
+     "limit": 1
+    }
+   },
+   "read_as": {
+    "action": "search",
+    "search": {
+     "condition": "melanoma",
+     "country": "US",
+     "limit": 1,
+     "query": "SEARCH[Location](AREA[LocationCity]\"Cleveland, Ohio\" OR (AREA[LocationCity]\"Cleveland\" AND AREA[LocationState]\"Ohio\" AND AREA[LocationCountry]\"United States\"))"
+    }
+   }
+  },
+  {
    "name": "a state of the United States",
    "replay": "mcp/one-meaning",
    "tool": "trial",
@@ -507,6 +530,48 @@
   }
  ],
  "refused": [
+  {
+   "name": "two different states for one site",
+   "replay": "trial/city-state",
+   "tool": "trial",
+   "sent": {
+    "search": {
+     "condition": "melanoma",
+     "city": "Boston Massachusetts",
+     "state": "TX",
+     "limit": 1
+    }
+   },
+   "option": "state",
+   "next": [
+    {
+     "name": "trial",
+     "arguments": {
+      "action": "search",
+      "search": {
+       "condition": [
+        "melanoma"
+       ],
+       "limit": 1,
+       "query": "SEARCH[Location](AREA[LocationCity]\"Boston Massachusetts\" OR (AREA[LocationCity]\"Boston\" AND AREA[LocationState]\"Massachusetts\" AND AREA[LocationCountry]\"United States\"))"
+      }
+     }
+    },
+    {
+     "name": "trial",
+     "arguments": {
+      "action": "search",
+      "search": {
+       "condition": [
+        "melanoma"
+       ],
+       "limit": 1,
+       "query": "SEARCH[Location](AREA[LocationCity]\"Boston\" AND AREA[LocationState]\"Texas\" AND AREA[LocationCountry]\"United States\")"
+      }
+     }
+    }
+   ]
+  },
   {
    "name": "two objects and no action",
    "replay": "mcp/one-meaning",
@@ -823,27 +888,6 @@
     }
    },
    "option": "state",
-   "next": [
-    {
-     "name": "help",
-     "arguments": {
-      "command": "search trial"
-     }
-    }
-   ]
-  },
-  {
-   "name": "a city with its state in one text",
-   "replay": "mcp/one-meaning",
-   "tool": "trial",
-   "sent": {
-    "action": "search",
-    "search": {
-     "condition": "melanoma",
-     "city": "Cleveland, Ohio"
-    }
-   },
-   "option": "city",
    "next": [
     {
      "name": "help",

@@ -127,6 +127,11 @@ fn as_read<'a>(
     let Some(catalog) = call.catalog.as_ref() else {
         return Ok((args, None, None));
     };
+    if let Some((words, outcome, read)) =
+        super::typed::trial_place(catalog, context, http, &call.args)?
+    {
+        return Ok((words.into(), Some(outcome), Some(("read_as", read))));
+    }
     Ok(match super::typed::protein(catalog, context, http)? {
         None => (args, None, catalog.read_as().map(|read| ("read_as", read))),
         Some(super::typed::Protein::One(words, said)) => {
