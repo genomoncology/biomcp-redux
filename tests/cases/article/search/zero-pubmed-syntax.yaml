@@ -16,6 +16,9 @@ steps:
     expect:
       /status: complete
       /page/total: 0
+      /sources/0/source: pubmed
+      /sources/0/state: ok
+      /sources/0/count: 0
       /sources/0/notices/0/kind: not-found-words
       /next/*/kind: {equals: [sort]}
   - run: [search, article, "BRCA1: a review", --limit, "2", --no-access-lookup]
@@ -24,7 +27,7 @@ steps:
       /sources/0/notices/0/name: phrasesignored
       /next/0/kind: disambiguate
       /next/0/args: [search, article, "BRCA1:[Title/Abstract] AND review[Title/Abstract]", --limit, "2", --no-access-lookup, --source, pubmed]
-  - follow: disambiguate
+  - run: [search, article, "BRCA1:[Title/Abstract] AND review[Title/Abstract]", --limit, "2", --no-access-lookup, --source, pubmed]
     expect:
       /status: complete
       /sources/0/term: "BRCA1:[Title/Abstract] AND review[Title/Abstract]"
