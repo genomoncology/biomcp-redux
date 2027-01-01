@@ -365,7 +365,7 @@ fn recover_dailymed(
     let deadline = lookup_deadline(cx);
     let product = cber::for_query(cx, query);
     let products = match &product {
-        None if query.sections() == [DrugSection::Label] => cber::products(cx, query.input()),
+        None if query.sections() == [DrugSection::Label] => cber::named(cx, query.input()),
         _ => Vec::new(),
     };
     let within = within(cx, deadline.remaining());
@@ -375,7 +375,7 @@ fn recover_dailymed(
         let name = biomcp_adapters::dailymed::Filter::Name(query.input());
         recover(&within, queries, name, out)
     } else {
-        // The proper name of several licences.
+        // The proper name of other licences than one exactly.
         recover_name(&within, queries, query.input(), &products)
     };
     let failure = match read {

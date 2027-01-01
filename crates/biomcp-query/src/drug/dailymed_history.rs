@@ -44,14 +44,7 @@ pub(super) fn for_cber(
         Source::PurpleBook,
         &mut discovery.problems,
     );
-    let offer = |rows: &[CurrentLabel], app: Option<&Text>, says: String, partial: bool| {
-        let guide = format!("{NOT_HELD}. {says}");
-        let mut out = find::multiple_sets(cx, query, app, (rows, partial), &guide, &discovery);
-        cber::disclose(cx, product, false, &mut out);
-        status::item(&mut out, true, false, partial);
-        out
-    };
-    let out = match listings(cx, deadline).of_product(query.input(), product, &bla) {
+    let out = match listings(cx, deadline).of_product(product, &bla) {
         Ok(Sets::One(current)) => {
             // FDA's cell of several brands names no one label; the label's own title does.
             let brand = (!product.several_brands() && !product.brand().is_empty())
@@ -68,18 +61,6 @@ pub(super) fn for_cber(
             cber::disclose(cx, product, false, &mut out);
             out
         }
-        Ok(Sets::Many(rows)) => offer(&rows, app.as_ref(), label_sets::choice(rows.len()), false),
-        Ok(Sets::Generic(rows)) => offer(&rows, None, label_sets::choice(rows.len()), false),
-        Ok(Sets::OtherNames(rows)) => {
-            let says = label_sets::other_names(product, rows.len());
-            offer(&rows, app.as_ref(), says, true)
-        }
-        Ok(Sets::OtherLicences(rows)) => offer(
-            &rows,
-            None,
-            label_sets::other_licences(product, rows.len()),
-            true,
-        ),
         Ok(Sets::None) => {
             let mut dm = none_listed();
             dm.guide(format!(
@@ -88,6 +69,15 @@ pub(super) fn for_cber(
             ));
             discovery.sources.push(dm);
             cber::unresolved(cx, query, product, discovery)
+        }
+        Ok(sets) => {
+            let app = app.filter(|_| !matches!(sets, Sets::OtherLicences(_)));
+            let (rows, says, partial) = label_sets::offer(sets, std::slice::from_ref(product));
+            let guide = format!("{NOT_HELD}. {says}");
+            let mut out = find::multiple_sets(cx, query, app.as_ref(), &rows, &guide, &discovery);
+            cber::disclose(cx, product, false, &mut out);
+            status::item(&mut out, true, false, partial);
+            out
         }
         Err(unread) if unread.source.reason == Some(Reason::Disabled) => {
             discovery.sources.push(*unread.source);
@@ -123,8 +113,7 @@ pub(super) fn for_application(
                 }
                 Sets::Many(rows) => {
                     let guide = format!("{NOT_HELD}. {}", label_sets::choice(rows.len()));
-                    *out =
-                        find::multiple_sets(cx, query, app.as_ref(), (&rows, false), &guide, out);
+                    *out = find::multiple_sets(cx, query, app.as_ref(), &rows, &guide, out);
                     true
                 }
                 _ => {
@@ -206,11 +195,11 @@ pub(super) fn after_drugsfda_miss(cx: &Ctx<'_>, query: &DrugGet, absent_out: Out
     }
 }
 
-/// The proper name of several CBER licences: no other source is asked which one it means.
+/// The proper name of CBER licences: no other source is asked which product it means.
 pub(super) fn of_shared_name(cx: &Ctx<'_>, query: &DrugGet, missed: &Outcome) -> Option<Outcome> {
     if query.source() != DrugSource::Drugsfda
         || query.sections() != [DrugSection::LabelHistory]
-        || cber::products(cx, query.input()).is_empty()
+        || cber::named(cx, query.input()).is_empty()
     {
         return None;
     }
@@ -248,28 +237,23 @@ pub(super) fn under_asked_name(cx: &Ctx<'_>, query: &DrugGet, found: &Outcome) -
 fn of_name(cx: &Ctx<'_>, query: &DrugGet, base: Outcome) -> Result<Option<Outcome>, Unread> {
     let command = cx.fetch.command_deadline(cx.budget);
     let deadline = command.deadline();
-    let products = cber::products(cx, query.input());
-    let sets = listings(cx, deadline).of_name(query.input(), &products)?;
-    let out = match sets {
-        Sets::One(current) => Some(run_set(cx, query, &current, (None, None), deadline, base)),
-        Sets::Many(rows)
-        | Sets::Generic(rows)
-        | Sets::OtherNames(rows)
-        | Sets::OtherLicences(rows) => {
-            let guide = format!("{NOT_NAMED}. {}", label_sets::choice(rows.len()));
-            Some(find::multiple_sets(
-                cx,
-                query,
-                None,
-                (&rows, false),
-                &guide,
-                &base,
-            ))
+    let products = cber::named(cx, query.input());
+    let mut out = match listings(cx, deadline).of_name(query.input(), &products)? {
+        Sets::None => return Ok(None),
+        Sets::One(current) => run_set(cx, query, &current, (None, None), deadline, base),
+        sets => {
+            let (rows, says, partial) = label_sets::offer(sets, &products);
+            let guide = format!("{NOT_NAMED}. {says}");
+            let mut out = find::multiple_sets(cx, query, None, &rows, &guide, &base);
+            status::item(&mut out, true, false, partial);
+            out
         }
-        Sets::None => None,
     };
+    if let [only] = products.as_slice() {
+        cber::disclose(cx, only, false, &mut out);
+    }
     command.finish(deadline.remaining());
-    Ok(out)
+    Ok(Some(out))
 }
 
 fn failed_name(query: &DrugGet, absent: Outcome, unread: Unread) -> Outcome {

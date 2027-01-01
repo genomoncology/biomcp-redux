@@ -14,7 +14,7 @@ pub(super) fn multiple_sets(
     cx: &Ctx<'_>,
     query: &DrugGet,
     app_number: Option<&Text>,
-    (rows, whole_title): (&[CurrentLabel], bool),
+    rows: &[CurrentLabel],
     guide: &str,
     discovery: &Outcome,
 ) -> Outcome {
@@ -41,8 +41,8 @@ pub(super) fn multiple_sets(
     out.sources.push(dm);
     let mut items = Vec::with_capacity(rows.len());
     for row in rows {
-        let name = whole_title.then(|| row.title().clone());
-        items.push(set_header(row, app_number, name, &mut out.problems));
+        let title = Some(row.title().clone());
+        items.push(set_header(row, app_number, title, &mut out.problems));
         if let Some(set_text) = crate::next::checked(
             Text::new(&row.setid().to_string()),
             Source::Dailymed,

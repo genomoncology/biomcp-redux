@@ -38,15 +38,25 @@ pub fn title_lists_brand(title: &str, brand: &str) -> bool {
 }
 
 /// The words of a name, in lower case.
-fn words(text: &str) -> Vec<String> {
+pub(crate) fn words(text: &str) -> Vec<String> {
     text.split(|c: char| !c.is_alphanumeric())
         .filter(|word| !word.is_empty())
         .map(str::to_lowercase)
         .collect()
 }
 
-/// Whether a product name that DailyMed lists holds `asked` as whole words.
-pub(super) fn holds_words(name: &str, asked: &str) -> bool {
+/// Whether a product name that DailyMed lists begins with `asked` as whole words. A name that only
+/// holds them further on can be a list of ingredients.
+pub(super) fn begins_with_words(name: &str, asked: &str) -> bool {
     let asked = words(asked);
-    !asked.is_empty() && words(name).windows(asked.len()).any(|own| own == asked)
+    !asked.is_empty() && words(name).starts_with(&asked)
+}
+
+/// Whether DailyMed's search found a set by the beginning of a word alone, as it finds
+/// `COAGULATION FACTOR XIII` for factor X: the title lacks the word and has a longer one.
+pub fn title_has_only_beginning(title: &str, asked: &str) -> bool {
+    let own = words(title.rsplit_once(" [").map_or(title, |(head, _)| head));
+    words(asked)
+        .iter()
+        .any(|word| !own.contains(word) && own.iter().any(|longer| longer.starts_with(word)))
 }

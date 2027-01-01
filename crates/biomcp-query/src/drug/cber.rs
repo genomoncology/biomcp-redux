@@ -2,6 +2,7 @@
 use crate::{Ctx, Outcome};
 use biodata::{DrugId, Text};
 use biomcp_adapters::purple_book::{self, CberProduct};
+use biomcp_fetch::{Leg, RequestError};
 use biomcp_types::{
     DrugApprovals, DrugGet, DrugLabel, DrugLabelHistory, DrugSearch, DrugSection, DrugSource,
     ReplyBody, Request, Source, SourceNotice, StepKind,
@@ -14,15 +15,35 @@ pub(super) fn product(cx: &Ctx<'_>, name: &Text) -> Option<CberProduct> {
     found.pop().filter(|_| found.is_empty())
 }
 
-/// Every CBER licence with this name, as several have one proper name. Only a shipped Purple Book
-/// that can't be read fails here; the reply then says nothing about CBER.
+/// Every CBER licence with this name, as several have one proper name.
 pub(super) fn products(cx: &Ctx<'_>, name: &Text) -> Vec<CberProduct> {
+    read(cx, name, purple_book::cber_products)
+}
+
+/// The CBER licences whose product a typed name means: those with the name, else those whose
+/// proper name has it as whole words.
+pub(super) fn named(cx: &Ctx<'_>, name: &Text) -> Vec<CberProduct> {
+    let found = products(cx, name);
+    if found.is_empty() {
+        read(cx, name, purple_book::products_with_words)
+    } else {
+        found
+    }
+}
+
+/// Only a shipped Purple Book that can't be read fails here; the reply then says nothing about
+/// CBER.
+fn read(
+    cx: &Ctx<'_>,
+    name: &Text,
+    find: fn(&Leg<'_>, &str) -> Result<Vec<CberProduct>, RequestError>,
+) -> Vec<CberProduct> {
     if cx.fetch.disabled(SOURCE) {
         return Vec::new();
     }
     let command = cx.fetch.command_deadline(cx.budget);
     let leg = cx.fetch.leg(&purple_book::SPEC, command.deadline());
-    let found = purple_book::cber_products(&leg, name.as_str());
+    let found = find(&leg, name.as_str());
     let remaining = leg.command_remaining();
     drop(leg.finish());
     command.finish(remaining);

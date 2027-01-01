@@ -1,5 +1,5 @@
 //! Check current set IDs and versions and read DailyMed SPL labels when openFDA lacks them.
-mod brand;
+pub(crate) mod brand;
 mod history;
 mod loinc;
 mod packaging;
@@ -9,9 +9,9 @@ mod spl_text;
 mod zip;
 use biodata::{DrugId, PartialDate, Text};
 use biomcp_fetch::{Arg, BadReply, Freshness, Input, Leg, Read, Reply, RequestError, SourceSpec};
-pub use brand::title_lists_brand;
+pub use brand::{title_has_only_beginning, title_lists_brand};
 pub use history::{HistoryVersion, history, history_label};
-pub use packaging::{packaged_by, product_names, set_holds};
+pub use packaging::{packaged_by, product_names, set_is};
 use serde::Deserialize;
 pub use spl::{SplLabel, spl};
 pub use zip::spl_version;

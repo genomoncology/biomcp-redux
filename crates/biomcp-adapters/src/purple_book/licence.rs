@@ -3,6 +3,7 @@ use super::{
     snapshot,
     stored::{Stored, brands, without_ending},
 };
+use crate::dailymed::brand::words;
 use biodata::PurpleBookLicensedProduct;
 use biomcp_fetch::{Leg, RequestError};
 use biomcp_types::{CopyReceipt, DrugNameMatch, SourceOutcome, SourceStatus};
@@ -150,4 +151,39 @@ pub fn cber_products(leg: &Leg<'_>, name: &str) -> Result<Vec<CberProduct>, Requ
             .collect());
     }
     Ok(Vec::new())
+}
+
+/// Every licence whose proper name has `name` in it as whole words, as `Coagulation Factor X
+/// (Human)` has factor X and `Coagulation Factor XIII` has not. The words begin before FDA's first
+/// comma or parenthesis: what follows tells how the product is made, as in `Coagulation Factor IX
+/// (Recombinant), Albumin Fusion Protein`. None when CBER has no such product.
+pub fn products_with_words(leg: &Leg<'_>, name: &str) -> Result<Vec<CberProduct>, RequestError> {
+    let asked = words(name);
+    if asked.is_empty() {
+        return Ok(Vec::new());
+    }
+    let (rows, copy) = snapshot::centers(leg)?;
+    let mut found: Vec<&Stored> = Vec::new();
+    for row in &rows {
+        let proper = &row.row.proper_name;
+        let head = proper.split(['(', ',']).next().unwrap_or_default();
+        let has = words(proper)
+            .windows(asked.len())
+            .take(words(head).len())
+            .any(|own| own == asked);
+        if has && !found.iter().any(|first| first.row.bla == row.row.bla) {
+            found.push(row);
+        }
+    }
+    if !found.iter().any(|row| row.center.as_deref() == Some(CBER)) {
+        return Ok(Vec::new());
+    }
+    Ok(found
+        .into_iter()
+        .map(|row| CberProduct {
+            licence: licensed(row),
+            asked: None,
+            copy: copy.clone(),
+        })
+        .collect())
 }

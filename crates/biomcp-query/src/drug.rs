@@ -333,7 +333,7 @@ fn after_miss(cx: &Ctx<'_>, parts: &[DrugGet], mut outcomes: Vec<Outcome>) -> Ve
         if outcomes.iter().all(absent) && cber::products(cx, asked).is_empty() {
             return openfda_label::after_miss(cx, parts, asked, outcomes);
         }
-        if let Some(offered) = openfda_label::shared_name(cx, parts, asked, &mut outcomes) {
+        if let Some(offered) = openfda_label::proper_name(cx, parts, asked, &mut outcomes) {
             return offered;
         }
         if outcomes.iter().any(openfda_label::is_archived)
