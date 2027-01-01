@@ -4,12 +4,13 @@ Usage: python3 scripts/drug_table.py build FOLDER [--download] [--output FILE]
        python3 scripts/drug_table.py check [--today YYYY-MM-DD]
 
 build reads the publishers' files from FOLDER, writes the table that BioMCP ships and prints what
-changed since the last one. --download first fetches the files into FOLDER (about 500 MB).
+changed since the last one. FOLDER/drug-joins.tsv then holds the evidence for every join, kept or
+refused. --download first fetches the files into FOLDER (about 500 MB).
 check, which a release runs, stops when a file behind the table is older than two months.
 
-drug_table_sources.py reads the files; every rule that joins drugs or decides a name lives here,
-and the program only looks names up. Two substances are one
-drug only when a publisher's number joins them and no other publisher speaks against it.
+drug_table_sources.py reads the files, drug_table_joins.py decides which substances are one drug,
+drug_structures.py compares their structures, and what a name means is decided here. The program only
+looks names up.
 """
 
 import argparse
@@ -21,145 +22,13 @@ import re
 import sys
 import zipfile
 
+from drug_table_joins import Joins, evidence
 from drug_table_sources import CREDITS, FILES, LISTS, Sources, download, norm, one_file, spelling, the, uniprot_numbers
 
 TABLE = Path(__file__).resolve().parents[1] / "crates/biomcp-adapters/src/drug_table/table.zip"
 OLDEST_DAYS = 62
 RXNORM_PRODUCT = "P"
 LONGER = "+"
-
-
-class Joins:
-    """Which substances are one drug, and which publisher joined them or kept them apart."""
-
-    def __init__(self, sources):
-        self.s, self.memo, self.apart = sources, {}, {}
-        self.rx_of = collections.defaultdict(set)
-        for rxcui, uniis in sources.rx_unii.items():
-            if len(uniis) == 1:
-                self.rx_of[the(uniis)].add(rxcui)
-        self.wet = collections.defaultdict(set)
-        for unii, record in sources.substances.items():
-            for dry in record["dry"]:
-                self.wet[dry].add(unii)
-
-    def rxcuis(self, unii):
-        return self.rx_of.get(unii, set()) | set(self.s.substances[unii]["codes"]["RXCUI"])
-
-    def is_ingredient(self, unii):
-        return any("IN" in self.s.rx_kind.get(c, ()) for c in self.rxcuis(unii))
-
-    def substance(self, rxcui):
-        """FDA's substance for a RxNorm number: the one RxNorm carries, or else the one FDA gives.
-        Where a number leads to several, the one of that very name or the one both sources join."""
-        shown = norm(self.s.rx_name.get(rxcui, ""))
-        for found in (self.s.rx_unii.get(rxcui, set()), self.s.by_rxcui.get(rxcui, set())):
-            named = {u for u in found if norm(self.s.substances[u]["name"]) == shown}
-            linked = {u for u in found if rxcui in self.s.substances[u]["codes"]["RXCUI"]}
-            unii = the(found) or the(named) or the(linked)
-            if unii:
-                return unii
-        return None
-
-    def dry(self, unii):
-        return min((u for u in self.s.substances[unii]["dry"] if u in self.s.substances), default=unii)
-
-    def active(self, unii):
-        return {self.dry(u) for u in self.s.substances[unii]["active"] if u in self.s.substances}
-
-    def numbered(self, unii):
-        codes = self.s.substances[unii]["codes"]
-        return bool(codes["INN"] or codes["USAN"] or self.rxcuis(unii))
-
-    def candidates(self, unii):
-        """The drugs a form may belong to, in the order the publishers are asked."""
-        record, known = self.s.substances[unii], self.s.substances
-        salts = {u for u in record["salt_of"] if u in known}
-        if len(salts) == 1:
-            yield the(salts), "FDA salt"
-        for rxcui in sorted(self.rxcuis(unii)):
-            for parent in sorted(self.s.rx_links.get((rxcui, "form_of"), ())):
-                found = self.substance(parent)
-                if found and found != unii:
-                    yield found, "RxNorm form"
-        if self.dry(unii) != unii:
-            yield self.dry(unii), "FDA hydrate"
-        parts = {u for u in record["active"] if u in known}
-        if len(parts) == 1 and unii not in parts:
-            yield the(parts), "FDA active part"
-
-    def refusal(self, unii, parent, by, rx_parents):
-        """The publisher's fact that speaks against the join, or None."""
-        form, drug = self.s.substances[unii], self.s.substances[parent]
-        if drug["element"]:
-            return "single element"
-        if form["isotopes"] != drug["isotopes"]:
-            return "FDA isotope"
-        if by == "FDA active part" or by == "FDA salt" and not form["active"]:
-            if not self.numbered(parent):
-                return "part without a number"
-            if form["codes"]["INN"] and not drug["codes"]["INN"]:
-                return "WHO INN"
-        if by != "FDA hydrate":
-            mine, its = self.active(unii), self.active(parent)
-            if unii in form["active"] or mine and its and not mine & (its | {parent, self.dry(parent)}):
-                return "FDA active part"
-            if rx_parents and self.dry(parent) not in rx_parents:
-                return "RxNorm parent"
-        if not rx_parents:
-            for system, said in (("INN", "WHO INN"), ("WHO-ATC", "WHO ATC")):
-                mine, its = set(form["codes"][system]), set(drug["codes"][system])
-                if mine and its and not mine & its:
-                    return said
-        return None
-
-    def parent(self, unii):
-        if self.is_ingredient(unii):
-            dry = self.dry(unii)
-            return (dry, "FDA hydrate") if dry != unii and self.rxcuis(dry) & self.rxcuis(unii) else None
-        found = list(self.candidates(unii))
-        rx_parents = {self.dry(u) for u, by in found if by == "RxNorm form"}
-        for parent, by in found:
-            why = self.refusal(unii, parent, by, rx_parents)
-            if not why:
-                self.apart.pop(unii, None)
-                return parent, by
-            self.apart.setdefault(unii, (parent, why))
-        wet = {u for u in self.wet.get(unii, ()) if self.is_ingredient(u)}
-        return (the(wet), "FDA hydrate") if len(wet) == 1 else None
-
-    def drug(self, item):
-        """The drug a substance belongs to; an NCI entry stands for itself."""
-        if item not in self.memo:
-            chain, by = [item], None
-            while chain[-1] in self.s.substances:
-                step = self.parent(chain[-1])
-                if not step or step[0] in chain:
-                    break
-                by = by or step[1]
-                chain.append(step[0])
-            self.memo[item] = (chain[-1], by)
-        return self.memo[item][0]
-
-    def is_drug(self, item):
-        """A product, an INN, a USAN, a RxNorm number, or one of NCI's pharmacologic substances."""
-        if item not in self.s.substances:
-            return True
-        codes = self.s.substances[item]["codes"]
-        return (self.numbered(item) or item in self.s.sold
-                or not (item in self.targets() and self.s.substances[item]["class"] == "protein") and any(c in self.s.ncit for c in codes["NCI_THESAURUS"]))
-
-    def targets(self):
-        if not hasattr(self, "_targets"):
-            self._targets = {target for actions in self.s.actions.values() for target, _ in actions}
-        return self._targets
-
-    def related(self, one, other):
-        if one not in self.s.substances or other not in self.s.substances:
-            return False
-        a, b = self.s.substances[one], self.s.substances[other]
-        return (other in a["active"] | a["salt_of"] or one in b["active"] | b["salt_of"]
-                or bool(self.active(one) & self.active(other)) or self.dry(one) == self.dry(other))
 
 
 class Names:
@@ -197,9 +66,13 @@ class Names:
         """The substance behind a RxNorm number. A form that FDA doesn't number, such as abobotulinumtoxinA,
         is the substance on its products' labels, or its ingredient, and keeps RxNorm's name.
         A label counts only when RxNorm ties its substance to the same ingredient."""
-        if unii := self.numbered(rxcui):
-            return {(unii, "")}
         parent = the(self.s.rx_links.get((rxcui, "form_of"), ()))
+        if unii := self.numbered(rxcui):
+            # Infliximab-dyyb has infliximab's number in FDA's file.
+            name = self.s.rx_name[rxcui]
+            fda = self.s.substances[unii]["name"]
+            more = unii == self.numbered(parent) if parent else set(spelling(fda).split()) < set(spelling(name).split())
+            return {(unii, name if more and norm(name) != norm(fda) else "")}  # epoetin alfa is FDA's "epoetin"
         unii = the(self.s.rx_labelled.get(rxcui, ()))
         family = {parent} | self.s.rx_links.get((parent, "has_form"), set())
         if parent and not any(unii in self.s.rx_unii.get(code, ()) for code in family):
@@ -237,7 +110,15 @@ class Names:
         return set().union(*found) if len(found) > 1 and all(found) else None
 
     def contents(self, ingredients):
-        return {part for name in ingredients for part in self.ingredient(name) or self.pieces(name) or {(None, name)}}
+        """The ingredients of a product list. Words that say more than the substance's name stay:
+        insulin lispro protamine has insulin lispro's number."""
+        def worded(name):
+            for item, words in self.ingredient(name) or ():
+                own = set(spelling((self.s.substances.get(item) or self.s.ncit[item])["name"]).split())
+                official = any(i == item and kind == "o" for i, kind in self.s.names.get(norm(name), ()))
+                more = own < set(spelling(name).split()) and not official
+                yield item, words or (name if more else "")
+        return {part for name in ingredients for part in set(worded(name)) or self.pieces(name) or {(None, name)}}
 
     def drugs(self, parts):
         return frozenset(self.j.drug(item) if item else "=" + norm(words) for item, words in parts)
@@ -251,8 +132,18 @@ class Names:
                 # EMA's second column, the active substance, counts where the first leads nowhere.
                 tries = [self.contents(ingredients) for ingredients in lists]
                 parts = next((p for p in tries if all(item for item, _ in p)), tries[0])
-                self.hear(out, parts, LISTS[source] + mark)
+                # Nusinersen sodium and nusinersen: one publisher joins them, and the lists name either for one brand.
+                if same := self.same(out, parts, self.j.nearly_one):
+                    out[same][0].add(LISTS[source] + mark)
+                else:
+                    self.hear(out, parts, LISTS[source] + mark)
         return out
+
+    def same(self, out, parts, alike):
+        """The reading that differs from these parts only in drugs that are alike."""
+        drugs = self.drugs(parts)
+        return None if drugs in out else next((known for known in out if len(known) == len(drugs) and all(
+            any(one == other or alike(one, other) for other in known) for one in drugs)), None)
 
     def hear(self, out, parts, how):
         said, forms = out.setdefault(self.drugs(parts), (set(), set()))
@@ -263,10 +154,7 @@ class Names:
         out = self.product_readings([(source, key) for source in LISTS])
         for contents in sorted(self.s.rx_brands.get(key, ()), key=sorted):
             parts = {part for c in contents for part in self.of_rxnorm(c)}
-            drugs = self.drugs(parts)
-            same = next((d for d in out if len(d) == len(drugs)
-                         and all(any(a == b or self.j.related(a, b) for b in d) for a in drugs)), None)
-            if same and same != drugs:
+            if same := self.same(out, parts, self.j.related):
                 out[same][0].add(RXNORM_PRODUCT)
             else:
                 self.hear(out, parts, RXNORM_PRODUCT)
@@ -285,13 +173,16 @@ class Names:
         kind, first = "o" if key in self.official else "c", official and own
         out = {} if kind == "o" and own else self.product(key)
         for unii in sorted(own):
-            self.hear(out, {(unii, "")}, kind)
+            more = s.fuller.get((key, unii), "") if kind == "c" and j.drug(unii) == unii else ""
+            self.hear(out, {(unii, more)}, kind)
 
         def add(parts, how):
-            """A further source's reading, unless it is a relative of one that stands."""
+            """A further source's reading, unless it is a relative of one that stands.
+            One that confirms a drug keeps the form it calls by this name: abobotulinumtoxinA."""
             for drug in sorted({drug for item, _ in parts if j.is_drug(drug := j.drug(item))}):
                 if frozenset([drug]) in out:
                     out[frozenset([drug])][0].add(how)
+                    out[frozenset([drug])][1].update(part for part in parts if norm(part[1]) == key)
                 elif not first and not any(drug in drugs or any(j.related(drug, d) for d in drugs) for drugs in out):
                     self.hear(out, {part for part in parts if j.drug(part[0]) == drug}, how)
 
@@ -331,7 +222,8 @@ class Names:
         """The readings as the table holds them: (how each source says it, the parts)."""
         # "!": FDA calls the brand a kit without naming its contents, and only EMA names any.
         out = [("".join(sorted(said)) + "!" * (said == {"E"} and key in self.s.kits), parts)
-               for said, parts in self.readings(key, official).values()]
+               for said, found in self.readings(key, official).values()
+               for parts in [set({(item, norm(words)): (item, words) for item, words in sorted(found, key=str)}.values())]]
         if all(self.members(item) for _, parts in out for item, _ in parts):
             out += [("t", {(item, "")}) for item, _ in self.s.names.get(key, ()) if item in self.j.targets()
                     and self.s.substances[item]["class"] == "protein"]
@@ -355,7 +247,7 @@ def text(sources, joins, names):
     """The table's three sections. The same files give the same text.
 
     1. A line for each substance: its number, name, drug, who joined them, the drug it was kept apart from,
-       why, UniProt numbers, targets and members. A line's place is what the other columns and lines refer to.
+       who linked the two, what speaks against one drug, UniProt numbers, targets and members. A line's place is what the other columns and lines refer to.
     2. A line for each substance again: the names that mean it alone, by how a source says them.
     3. The other names: every reading as how a source says it, then the substances, with the list's own words.
     """
@@ -387,12 +279,12 @@ def text(sources, joins, names):
     lines, alone, others = [], collections.defaultdict(lambda: collections.defaultdict(list)), []
     for item in order:
         drug, by = joins.memo[item] if joins.drug(item) != item else ("", "")
-        apart, why = joins.apart.get(item, ("", ""))
+        apart, link, why = joins.apart.get(item, ("", "", ""))
         record = known.get(item, {"codes": {}, "all_names": ()})
         numbers = sorted(n for n in uniprot_numbers(record)
                          if n in proteins["proteins"] and fits(record["all_names"], proteins["proteins"][n]))
         actions = sorted((int(place[target]), action) for target, action in sources.actions.get(item, ()) if target in place)
-        lines.append("\t".join((item, shown(item), place.get(drug, ""), by, place.get(apart, ""), why, ",".join(numbers),
+        lines.append("\t".join((item, shown(item), place.get(drug, ""), by, place.get(apart, ""), link, why, ",".join(numbers),
                                 "|".join(f"{target} {action}" for target, action in actions),
                                 ",".join(sorted(map(place.get, names.members(item)), key=int)))).rstrip("\t"))
     for key, rows in sorted(answers.items()):
@@ -410,7 +302,7 @@ def text(sources, joins, names):
 def read(table):
     """What changes are counted in: the drugs, the joins, and the names with their readings."""
     substances, alone, others = (part.split("\n") for part in table.split("\n\f\n"))
-    rows = [line.split("\t") + [""] * 8 for line in substances]
+    rows = [line.split("\t") + [""] * 9 for line in substances]
     names = {key: [f"{how} {row[0]}"] for row, line in zip(rows, alone) for cell in line.split("\t")
              for how, *keys in [cell.split(" ")] for key in keys}
 
@@ -437,6 +329,7 @@ def changes(old, new):
 def build(folder, output):
     sources = Sources(folder)
     joins = Joins(sources)
+    (folder / "drug-joins.tsv").write_text("\n".join(sorted(evidence(joins))) + "\n", encoding="utf-8")
     new = text(sources, joins, Names(sources, joins))
     old = one_file(output).read().decode() if output.exists() else ""
     if new != old:

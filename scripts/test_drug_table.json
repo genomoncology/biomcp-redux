@@ -1,6 +1,162 @@
 {
  "substances": [
   {
+   "unii": "GFX7QIS1II",
+   "substance_class": "protein",
+   "names": [
+    {
+     "name": "INSULIN LISPRO",
+     "type": "of",
+     "display_name": true
+    },
+    {
+     "name": "INSULIN LISPRO PROTAMINE RECOMBINANT",
+     "type": "cn",
+     "display_name": false
+    },
+    {
+     "name": "INSULIN LISPRO PROTAMINE RECOMBINANT [ORANGE BOOK]",
+     "type": "cn",
+     "display_name": false
+    },
+    {
+     "name": "INSULIN LISPRO RECOMBINANT",
+     "type": "cn",
+     "display_name": false
+    },
+    {
+     "name": "INSULIN LISPRO RECOMBINANT [ORANGE BOOK]",
+     "type": "cn",
+     "display_name": false
+    },
+    {
+     "name": "28(SUP B)-L-LYSINE-29(SUP B)-L-PROLINEINSULIN (HUMAN)",
+     "type": "cn",
+     "display_name": false
+    }
+   ],
+   "codes": [
+    {
+     "code": "A10AC04",
+     "type": "PRIMARY",
+     "code_system": "WHO-ATC"
+    },
+    {
+     "code": "A10AB04",
+     "type": "PRIMARY",
+     "code_system": "WHO-ATC"
+    },
+    {
+     "code": "A10AD04",
+     "type": "PRIMARY",
+     "code_system": "WHO-ATC"
+    },
+    {
+     "code": "C29123",
+     "type": "PRIMARY",
+     "code_system": "NCI_THESAURUS"
+    },
+    {
+     "code": "7278",
+     "type": "PRIMARY",
+     "code_system": "INN"
+    },
+    {
+     "code": "86009",
+     "type": "PRIMARY",
+     "code_system": "RXCUI"
+    },
+    {
+     "code": "C581",
+     "type": "CONCEPT",
+     "code_system": "NCI_THESAURUS"
+    },
+    {
+     "code": "EE-77",
+     "type": "PRIMARY",
+     "code_system": "USAN"
+    }
+   ],
+   "relationships": [
+    {
+     "type": "ACTIVE MOIETY",
+     "related_substance": {
+      "unii": "GFX7QIS1II"
+     }
+    }
+   ]
+  },
+  {
+   "unii": "8LAW0NT30I",
+   "substance_class": "chemical",
+   "names": [
+    {
+     "name": "NICARDIPINE HYDROCHLORIDE, (S)-",
+     "type": "cn",
+     "display_name": true
+    },
+    {
+     "name": "3,5-PYRIDINEDICARBOXYLIC ACID, 1,4-DIHYDRO-2,6-DIMETHYL-4-(3-NITROPHENYL)-, METHYL 2-(METHYL(PHENYLMETHYL)AMINO)ETHYL ESTER, MONOHYDROCHLORIDE, (S)-",
+     "type": "cn",
+     "display_name": false
+    }
+   ],
+   "codes": [],
+   "relationships": [
+    {
+     "type": "PARENT->SALT/SOLVATE",
+     "related_substance": {
+      "unii": "CZ5312222S"
+     }
+    }
+   ],
+   "structure": {
+    "smiles": "CC1=C([C@H](c2cccc(c2)[N+](=O)[O-])C(=C(C)N1)C(=O)OCCN(C)Cc3ccccc3)C(=O)OC.Cl",
+    "stereochemistry": "ABSOLUTE"
+   }
+  },
+  {
+   "unii": "19371312D4",
+   "substance_class": "mixture",
+   "names": [
+    {
+     "name": "Polymyxin B sulfate",
+     "type": "cn",
+     "display_name": true
+    },
+    {
+     "name": "CHLOROMYXIN COMPONENT POLYMYXIN B SULFATE",
+     "type": "cn",
+     "display_name": false
+    }
+   ],
+   "codes": [
+    {
+     "code": "C61895",
+     "type": "PRIMARY",
+     "code_system": "NCI_THESAURUS"
+    },
+    {
+     "code": "388",
+     "type": "PRIMARY",
+     "code_system": "RXCUI"
+    },
+    {
+     "code": "C78160",
+     "type": "CONCEPT",
+     "code_system": "NCI_THESAURUS"
+    }
+   ],
+   "relationships": [
+    {
+     "type": "ACTIVE MOIETY",
+     "related_substance": {
+      "unii": "J2VZ07J96K"
+     }
+    }
+   ]
+  },
+  {
    "unii": "76I7G6D29C",
    "substance_class": "chemical",
    "names": [
@@ -101,7 +257,292 @@
     }
    ],
    "structure": {
-    "smiles": "CN1CC[C@@]23[C@@]4([H])C=C[C@@H]([C@]2([H])Oc5c(ccc(C[C@]41[H])c53)O)O"
+    "smiles": "CN1CC[C@@]23[C@@]4([H])C=C[C@@H]([C@]2([H])Oc5c(ccc(C[C@]41[H])c53)O)O",
+    "stereochemistry": "ABSOLUTE"
+   }
+  },
+  {
+   "unii": "6CW7F3G59X",
+   "substance_class": "chemical",
+   "names": [
+    {
+     "name": "Gabapentin",
+     "type": "of",
+     "display_name": true
+    },
+    {
+     "name": "CI-945",
+     "type": "cd",
+     "display_name": false
+    }
+   ],
+   "codes": [
+    {
+     "code": "N03AX12",
+     "type": "PRIMARY",
+     "code_system": "WHO-ATC"
+    },
+    {
+     "code": "C1108",
+     "type": "PRIMARY",
+     "code_system": "NCI_THESAURUS"
+    },
+    {
+     "code": "5094",
+     "type": "PRIMARY",
+     "code_system": "INN"
+    },
+    {
+     "code": "25480",
+     "type": "PRIMARY",
+     "code_system": "RXCUI"
+    },
+    {
+     "code": "C29756",
+     "type": "CONCEPT",
+     "code_system": "NCI_THESAURUS"
+    },
+    {
+     "code": "AA-108",
+     "type": "PRIMARY",
+     "code_system": "USAN"
+    }
+   ],
+   "relationships": [
+    {
+     "type": "ACTIVE MOIETY",
+     "related_substance": {
+      "unii": "6CW7F3G59X"
+     }
+    }
+   ],
+   "structure": {
+    "smiles": "C1CCC(CC1)(CC(=O)O)CN",
+    "stereochemistry": "ACHIRAL"
+   }
+  },
+  {
+   "unii": "J6292F8L3D",
+   "substance_class": "chemical",
+   "names": [
+    {
+     "name": "Haloperidol",
+     "type": "of",
+     "display_name": true
+    },
+    {
+     "name": "ALOPERIDIN",
+     "type": "cn",
+     "display_name": false
+    }
+   ],
+   "codes": [
+    {
+     "code": "N05AD01",
+     "type": "PRIMARY",
+     "code_system": "WHO-ATC"
+    },
+    {
+     "code": "C537",
+     "type": "PRIMARY",
+     "code_system": "NCI_THESAURUS"
+    },
+    {
+     "code": "918",
+     "type": "PRIMARY",
+     "code_system": "INN"
+    },
+    {
+     "code": "5093",
+     "type": "PRIMARY",
+     "code_system": "RXCUI"
+    },
+    {
+     "code": "C66883",
+     "type": "CONCEPT",
+     "code_system": "NCI_THESAURUS"
+    },
+    {
+     "code": "C323",
+     "type": "CONCEPT",
+     "code_system": "NCI_THESAURUS"
+    }
+   ],
+   "relationships": [
+    {
+     "type": "ACTIVE MOIETY",
+     "related_substance": {
+      "unii": "J6292F8L3D"
+     }
+    }
+   ],
+   "structure": {
+    "smiles": "C(CC(=O)c1ccc(cc1)F)CN2CCC(CC2)(c3ccc(cc3)Cl)O",
+    "stereochemistry": "ACHIRAL"
+   }
+  },
+  {
+   "unii": "9G34HU7RV0",
+   "substance_class": "chemical",
+   "names": [
+    {
+     "name": "Edetic Acid",
+     "type": "of",
+     "display_name": true
+    },
+    {
+     "name": "ANTICOAGULANT ETHYLENEDIAMINE TETRAACETIC ACID",
+     "type": "cn",
+     "display_name": false
+    }
+   ],
+   "codes": [
+    {
+     "code": "V03AB03",
+     "type": "PRIMARY",
+     "code_system": "WHO-ATC"
+    },
+    {
+     "code": "C61742",
+     "type": "PRIMARY",
+     "code_system": "NCI_THESAURUS"
+    },
+    {
+     "code": "534",
+     "type": "PRIMARY",
+     "code_system": "INN"
+    },
+    {
+     "code": "1370600",
+     "type": "ALTERNATIVE",
+     "code_system": "RXCUI"
+    },
+    {
+     "code": "3755",
+     "type": "PRIMARY",
+     "code_system": "RXCUI"
+    },
+    {
+     "code": "C263",
+     "type": "CONCEPT",
+     "code_system": "NCI_THESAURUS"
+    },
+    {
+     "code": "C360",
+     "type": "CONCEPT",
+     "code_system": "NCI_THESAURUS"
+    }
+   ],
+   "relationships": [
+    {
+     "type": "ACTIVE MOIETY",
+     "related_substance": {
+      "unii": "9G34HU7RV0"
+     }
+    }
+   ],
+   "structure": {
+    "smiles": "C(CN(CC(=O)O)CC(=O)O)N(CC(=O)O)CC(=O)O",
+    "stereochemistry": "ACHIRAL"
+   }
+  },
+  {
+   "unii": "4CHB7QQU1Q",
+   "substance_class": "nucleicAcid",
+   "names": [
+    {
+     "name": "NUSINERSEN SODIUM",
+     "type": "cn",
+     "display_name": true
+    },
+    {
+     "name": "ISIS-396443 SODIUM",
+     "type": "cd",
+     "display_name": false
+    }
+   ],
+   "codes": [
+    {
+     "code": "C218122",
+     "type": "PRIMARY",
+     "code_system": "NCI_THESAURUS"
+    }
+   ],
+   "relationships": [
+    {
+     "type": "ACTIVE MOIETY",
+     "related_substance": {
+      "unii": "5Z9SP3X666"
+     }
+    },
+    {
+     "type": "PARENT->SALT/SOLVATE",
+     "related_substance": {
+      "unii": "5Z9SP3X666"
+     }
+    },
+    {
+     "type": "PARENT->SALT/SOLVATE",
+     "related_substance": {
+      "unii": "5Z9SP3X666"
+     }
+    }
+   ]
+  },
+  {
+   "unii": "30868AY0IF",
+   "substance_class": "chemical",
+   "names": [
+    {
+     "name": "FOSPROPOFOL DISODIUM",
+     "type": "of",
+     "display_name": true
+    },
+    {
+     "name": "2,6-DIISOPROPYLPHENOXYMETHYL PHOSPHATE,DISODIUM SALT",
+     "type": "cn",
+     "display_name": false
+    }
+   ],
+   "codes": [
+    {
+     "code": "C74118",
+     "type": "PRIMARY",
+     "code_system": "NCI_THESAURUS"
+    },
+    {
+     "code": "813021",
+     "type": "PRIMARY",
+     "code_system": "RXCUI"
+    },
+    {
+     "code": "C245",
+     "type": "CONCEPT",
+     "code_system": "NCI_THESAURUS"
+    },
+    {
+     "code": "QQ-89",
+     "type": "PRIMARY",
+     "code_system": "USAN"
+    }
+   ],
+   "relationships": [
+    {
+     "type": "ACTIVE MOIETY",
+     "related_substance": {
+      "unii": "YI7VU623SF"
+     }
+    },
+    {
+     "type": "PARENT->SALT/SOLVATE",
+     "related_substance": {
+      "unii": "LZ257RZP7K"
+     }
+    }
+   ],
+   "structure": {
+    "smiles": "CC(C)c1cccc(C(C)C)c1OCOP(=O)([O-])[O-].[Na+].[Na+]",
+    "stereochemistry": "ACHIRAL"
    }
   },
   {
@@ -190,7 +631,8 @@
     }
    ],
    "structure": {
-    "smiles": "CC(=O)Oc1ccc2C[C@]3([H])[C@]4([H])C=C[C@@H]([C@@]5([H])[C@]4(CCN3C)c2c1O5)OC(=O)C"
+    "smiles": "CC(=O)Oc1ccc2C[C@]3([H])[C@]4([H])C=C[C@@H]([C@@]5([H])[C@]4(CCN3C)c2c1O5)OC(=O)C",
+    "stereochemistry": "ABSOLUTE"
    }
   },
   {
@@ -289,7 +731,287 @@
     }
    ],
    "structure": {
-    "smiles": "COC(=O)/C=C/C(=O)OC"
+    "smiles": "COC(=O)/C=C/C(=O)OC",
+    "stereochemistry": "ACHIRAL"
+   }
+  },
+  {
+   "unii": "8NLQ36F6MM",
+   "substance_class": "chemical",
+   "names": [
+    {
+     "name": "EDETATE DISODIUM ANHYDROUS",
+     "type": "cn",
+     "display_name": true
+    },
+    {
+     "name": "ANHYDROUS DISODIUM EDETATE",
+     "type": "cn",
+     "display_name": false
+    }
+   ],
+   "codes": [
+    {
+     "code": "C65508",
+     "type": "PRIMARY",
+     "code_system": "NCI_THESAURUS"
+    },
+    {
+     "code": "1299924",
+     "type": "ALTERNATIVE",
+     "code_system": "RXCUI"
+    },
+    {
+     "code": "3539",
+     "type": "PRIMARY",
+     "code_system": "RXCUI"
+    },
+    {
+     "code": "C263",
+     "type": "CONCEPT",
+     "code_system": "NCI_THESAURUS"
+    },
+    {
+     "code": "C360",
+     "type": "CONCEPT",
+     "code_system": "NCI_THESAURUS"
+    }
+   ],
+   "relationships": [
+    {
+     "type": "PARENT->SALT/SOLVATE",
+     "related_substance": {
+      "unii": "9G34HU7RV0"
+     }
+    },
+    {
+     "type": "ACTIVE MOIETY",
+     "related_substance": {
+      "unii": "9G34HU7RV0"
+     }
+    }
+   ],
+   "structure": {
+    "smiles": "C(CN(CC(=O)O)CC(=O)[O-])N(CC(=O)O)CC(=O)[O-].[Na+].[Na+]",
+    "stereochemistry": "ACHIRAL"
+   }
+  },
+  {
+   "unii": "91XW058U2C",
+   "substance_class": "chemical",
+   "names": [
+    {
+     "name": "Maleic Acid",
+     "type": "of",
+     "display_name": true
+    },
+    {
+     "name": "MALEIC ACID [EP MONOGRAPH]",
+     "type": "cn",
+     "display_name": false
+    }
+   ],
+   "codes": [
+    {
+     "code": "C25951",
+     "type": "PRIMARY",
+     "code_system": "NCI_THESAURUS"
+    },
+    {
+     "code": "1426330",
+     "type": "PRIMARY",
+     "code_system": "RXCUI"
+    },
+    {
+     "code": "1426331",
+     "type": "PRIMARY",
+     "code_system": "RXCUI"
+    },
+    {
+     "code": "C718",
+     "type": "CONCEPT",
+     "code_system": "NCI_THESAURUS"
+    }
+   ],
+   "relationships": [],
+   "structure": {
+    "smiles": "C(=C/C(=O)O)/C(=O)O",
+    "stereochemistry": "ACHIRAL"
+   }
+  },
+  {
+   "unii": "V99T50803M",
+   "substance_class": "chemical",
+   "names": [
+    {
+     "name": "SUNITINIB",
+     "type": "of",
+     "display_name": true
+    },
+    {
+     "name": "NSC-736511",
+     "type": "cd",
+     "display_name": false
+    }
+   ],
+   "codes": [
+    {
+     "code": "L01XE04",
+     "type": "PRIMARY",
+     "code_system": "WHO-ATC"
+    },
+    {
+     "code": "C71622",
+     "type": "PRIMARY",
+     "code_system": "NCI_THESAURUS"
+    },
+    {
+     "code": "8646",
+     "type": "PRIMARY",
+     "code_system": "INN"
+    },
+    {
+     "code": "357977",
+     "type": "PRIMARY",
+     "code_system": "RXCUI"
+    },
+    {
+     "code": "C1971",
+     "type": "CONCEPT",
+     "code_system": "NCI_THESAURUS"
+    },
+    {
+     "code": "C129825",
+     "type": "CONCEPT",
+     "code_system": "NCI_THESAURUS"
+    },
+    {
+     "code": "C1967",
+     "type": "CONCEPT",
+     "code_system": "NCI_THESAURUS"
+    }
+   ],
+   "relationships": [
+    {
+     "type": "ACTIVE MOIETY",
+     "related_substance": {
+      "unii": "V99T50803M"
+     }
+    }
+   ],
+   "structure": {
+    "smiles": "CCN(CC)CCNC(=O)c1c(C)c(/C=C\\2/c3cc(ccc3NC2=O)F)[nH]c1C",
+    "stereochemistry": "ACHIRAL"
+   }
+  },
+  {
+   "unii": "CZ5312222S",
+   "substance_class": "chemical",
+   "names": [
+    {
+     "name": "Nicardipine",
+     "type": "of",
+     "display_name": true
+    },
+    {
+     "name": "(±)-Nicardipine",
+     "type": "cn",
+     "display_name": false
+    }
+   ],
+   "codes": [
+    {
+     "code": "C08CA04",
+     "type": "PRIMARY",
+     "code_system": "WHO-ATC"
+    },
+    {
+     "code": "C66879",
+     "type": "PRIMARY",
+     "code_system": "NCI_THESAURUS"
+    },
+    {
+     "code": "4745",
+     "type": "PRIMARY",
+     "code_system": "INN"
+    },
+    {
+     "code": "7396",
+     "type": "PRIMARY",
+     "code_system": "RXCUI"
+    },
+    {
+     "code": "C333",
+     "type": "CONCEPT",
+     "code_system": "NCI_THESAURUS"
+    }
+   ],
+   "relationships": [
+    {
+     "type": "ACTIVE MOIETY",
+     "related_substance": {
+      "unii": "CZ5312222S"
+     }
+    }
+   ],
+   "structure": {
+    "smiles": "CC1=C(C(c2cccc(c2)[N+](=O)[O-])C(=C(C)N1)C(=O)OCCN(C)Cc3ccccc3)C(=O)OC",
+    "stereochemistry": "RACEMIC"
+   }
+  },
+  {
+   "unii": "LPP64AWZ7L",
+   "substance_class": "chemical",
+   "names": [
+    {
+     "name": "PHOLCODINE",
+     "type": "of",
+     "display_name": true
+    },
+    {
+     "name": "3-(2-(4-MORPHOLINYL)ETHYL)MORPHINE",
+     "type": "cn",
+     "display_name": false
+    }
+   ],
+   "codes": [
+    {
+     "code": "R05DA08",
+     "type": "PRIMARY",
+     "code_system": "WHO-ATC"
+    },
+    {
+     "code": "C87365",
+     "type": "PRIMARY",
+     "code_system": "NCI_THESAURUS"
+    },
+    {
+     "code": "272",
+     "type": "PRIMARY",
+     "code_system": "INN"
+    },
+    {
+     "code": "33431",
+     "type": "PRIMARY",
+     "code_system": "RXCUI"
+    },
+    {
+     "code": "C67413",
+     "type": "CONCEPT",
+     "code_system": "NCI_THESAURUS"
+    }
+   ],
+   "relationships": [
+    {
+     "type": "ACTIVE MOIETY",
+     "related_substance": {
+      "unii": "LPP64AWZ7L"
+     }
+    }
+   ],
+   "structure": {
+    "smiles": "CN1CC[C@@]23[C@@]4([H])C=C[C@@H]([C@]2([H])Oc5c(ccc(C[C@H]41)c53)OCCN6CCOCC6)O",
+    "stereochemistry": "ABSOLUTE"
    }
   },
   {
@@ -421,7 +1143,150 @@
    ],
    "relationships": [],
    "structure": {
-    "smiles": "CCC[C@@H](C(=O)OCC)N[C@@H](C)C(=O)N1[C@@]2([H])CCCC[C@@]2([H])C[C@H]1C(=O)O"
+    "smiles": "CCC[C@@H](C(=O)OCC)N[C@@H](C)C(=O)N1[C@@]2([H])CCCC[C@@]2([H])C[C@H]1C(=O)O",
+    "stereochemistry": "ABSOLUTE"
+   }
+  },
+  {
+   "unii": "5Z9SP3X666",
+   "substance_class": "nucleicAcid",
+   "names": [
+    {
+     "name": "NUSINERSEN",
+     "type": "of",
+     "display_name": true
+    },
+    {
+     "name": "BIIB-058",
+     "type": "cd",
+     "display_name": false
+    }
+   ],
+   "codes": [
+    {
+     "code": "10003",
+     "type": "PRIMARY",
+     "code_system": "INN"
+    },
+    {
+     "code": "1863556",
+     "type": "PRIMARY",
+     "code_system": "RXCUI"
+    },
+    {
+     "code": "M09AX07",
+     "type": "PRIMARY",
+     "code_system": "WHO-ATC"
+    },
+    {
+     "code": "C166875",
+     "type": "PRIMARY",
+     "code_system": "NCI_THESAURUS"
+    },
+    {
+     "code": "AB-110",
+     "type": "PRIMARY",
+     "code_system": "USAN"
+    }
+   ],
+   "relationships": [
+    {
+     "type": "ACTIVE MOIETY",
+     "related_substance": {
+      "unii": "5Z9SP3X666"
+     }
+    }
+   ]
+  },
+  {
+   "unii": "AZE05TDV2V",
+   "substance_class": "chemical",
+   "names": [
+    {
+     "name": "Diethanolamine",
+     "type": "of",
+     "display_name": true
+    },
+    {
+     "name": "DEA",
+     "type": "cn",
+     "display_name": false
+    }
+   ],
+   "codes": [
+    {
+     "code": "C76748",
+     "type": "PRIMARY",
+     "code_system": "NCI_THESAURUS"
+    },
+    {
+     "code": "244",
+     "type": "PRIMARY",
+     "code_system": "INN"
+    },
+    {
+     "code": "1362911",
+     "type": "PRIMARY",
+     "code_system": "RXCUI"
+    },
+    {
+     "code": "C45678",
+     "type": "CONCEPT",
+     "code_system": "NCI_THESAURUS"
+    }
+   ],
+   "relationships": [
+    {
+     "type": "ACTIVE MOIETY",
+     "related_substance": {
+      "unii": "AZE05TDV2V"
+     }
+    }
+   ],
+   "structure": {
+    "smiles": "C(CO)NCCO",
+    "stereochemistry": "ACHIRAL"
+   }
+  },
+  {
+   "unii": "BFE1VOB95D",
+   "substance_class": "chemical",
+   "names": [
+    {
+     "name": "LINRODOSTAT DIMESYLATE",
+     "type": "cn",
+     "display_name": true
+    },
+    {
+     "name": "SUVN-502 DIMESYLATE",
+     "type": "cn",
+     "display_name": false
+    }
+   ],
+   "codes": [
+    {
+     "code": "C224342",
+     "type": "PRIMARY",
+     "code_system": "NCI_THESAURUS"
+    }
+   ],
+   "relationships": [
+    {
+     "type": "ACTIVE MOIETY",
+     "related_substance": {
+      "unii": "8XZ281AO3G"
+     }
+    },
+    {
+     "type": "PARENT->SALT/SOLVATE",
+     "related_substance": {
+      "unii": "8XZ281AO3G"
+     }
+    }
+   ],
+   "structure": {
+    "smiles": "CN1CCN(CC1)Cc2cn(c3ccc(cc23)OC)S(=O)(=O)c4ccccc4Br.CS(=O)(=O)O.CS(=O)(=O)O",
+    "stereochemistry": "ACHIRAL"
    }
   },
   {
@@ -516,7 +1381,8 @@
     }
    ],
    "structure": {
-    "smiles": "[N]=O"
+    "smiles": "[N]=O",
+    "stereochemistry": "ACHIRAL"
    }
   },
   {
@@ -600,7 +1466,8 @@
     }
    ],
    "structure": {
-    "smiles": "C1[C@H]([C@]2([H])[C@@]([H])([C@H](CO2)O)O1)O"
+    "smiles": "C1[C@H]([C@]2([H])[C@@]([H])([C@H](CO2)O)O1)O",
+    "stereochemistry": "ABSOLUTE"
    }
   },
   {
@@ -679,7 +1546,225 @@
     }
    ],
    "structure": {
-    "smiles": "COC(=O)/C=C/C(=O)O"
+    "smiles": "COC(=O)/C=C/C(=O)O",
+    "stereochemistry": "ACHIRAL"
+   }
+  },
+  {
+   "unii": "J2VZ07J96K",
+   "substance_class": "mixture",
+   "names": [
+    {
+     "name": "POLYMYXIN B",
+     "type": "of",
+     "display_name": true
+    },
+    {
+     "name": "POLYMIXIN B",
+     "type": "cn",
+     "display_name": false
+    }
+   ],
+   "codes": [
+    {
+     "code": "C61894",
+     "type": "PRIMARY",
+     "code_system": "NCI_THESAURUS"
+    },
+    {
+     "code": "490",
+     "type": "PRIMARY",
+     "code_system": "INN"
+    },
+    {
+     "code": "8536",
+     "type": "PRIMARY",
+     "code_system": "RXCUI"
+    },
+    {
+     "code": "A07AA05",
+     "type": "PRIMARY",
+     "code_system": "WHO-ATC"
+    },
+    {
+     "code": "S02AA11",
+     "type": "PRIMARY",
+     "code_system": "WHO-ATC"
+    },
+    {
+     "code": "S01AA18",
+     "type": "PRIMARY",
+     "code_system": "WHO-ATC"
+    },
+    {
+     "code": "J01XB02",
+     "type": "PRIMARY",
+     "code_system": "WHO-ATC"
+    },
+    {
+     "code": "S03AA03",
+     "type": "PRIMARY",
+     "code_system": "WHO-ATC"
+    },
+    {
+     "code": "C78160",
+     "type": "CONCEPT",
+     "code_system": "NCI_THESAURUS"
+    }
+   ],
+   "relationships": [
+    {
+     "type": "ACTIVE MOIETY",
+     "related_substance": {
+      "unii": "J2VZ07J96K"
+     }
+    }
+   ]
+  },
+  {
+   "unii": "740T4C525W",
+   "substance_class": "chemical",
+   "names": [
+    {
+     "name": "SULFISOXAZOLE",
+     "type": "cn",
+     "display_name": true
+    },
+    {
+     "name": "AZO GANTRISIN COMPONENT SULFISOXAZOLE",
+     "type": "cn",
+     "display_name": false
+    }
+   ],
+   "codes": [
+    {
+     "code": "J01EB05",
+     "type": "PRIMARY",
+     "code_system": "WHO-ATC"
+    },
+    {
+     "code": "S01AB02",
+     "type": "PRIMARY",
+     "code_system": "WHO-ATC"
+    },
+    {
+     "code": "C47740",
+     "type": "PRIMARY",
+     "code_system": "NCI_THESAURUS"
+    },
+    {
+     "code": "4177",
+     "type": "PRIMARY",
+     "code_system": "INN"
+    },
+    {
+     "code": "10207",
+     "type": "PRIMARY",
+     "code_system": "RXCUI"
+    },
+    {
+     "code": "C29739",
+     "type": "CONCEPT",
+     "code_system": "NCI_THESAURUS"
+    }
+   ],
+   "relationships": [
+    {
+     "type": "ACTIVE MOIETY",
+     "related_substance": {
+      "unii": "740T4C525W"
+     }
+    }
+   ],
+   "structure": {
+    "smiles": "Cc1c(C)noc1NS(=O)(=O)c2ccc(cc2)N",
+    "stereochemistry": "ACHIRAL"
+   }
+  },
+  {
+   "unii": "2UV6ZNQ92K",
+   "substance_class": "chemical",
+   "names": [
+    {
+     "name": "Perindoprilat",
+     "type": "of",
+     "display_name": true
+    },
+    {
+     "name": "(2S,3AS,7AS)-1-((S)-N-((S)-1-CARBOXYBUTYL)ALANYL)HEXAHYDRO-2-INDOLINECARBOXYLIC ACID",
+     "type": "cn",
+     "display_name": false
+    }
+   ],
+   "codes": [
+    {
+     "code": "5987",
+     "type": "PRIMARY",
+     "code_system": "INN"
+    },
+    {
+     "code": "C66357",
+     "type": "PRIMARY",
+     "code_system": "NCI_THESAURUS"
+    },
+    {
+     "code": "1546400",
+     "type": "PRIMARY",
+     "code_system": "RXCUI"
+    },
+    {
+     "code": "C247",
+     "type": "CONCEPT",
+     "code_system": "NCI_THESAURUS"
+    }
+   ],
+   "relationships": [
+    {
+     "type": "ACTIVE MOIETY",
+     "related_substance": {
+      "unii": "2UV6ZNQ92K"
+     }
+    }
+   ],
+   "structure": {
+    "smiles": "CCC[C@@H](C(=O)O)N[C@@H](C)C(=O)N1[C@@]2([H])CCCC[C@@]2([H])C[C@H]1C(=O)O",
+    "stereochemistry": "ABSOLUTE"
+   }
+  },
+  {
+   "unii": "92019DWI1D",
+   "substance_class": "chemical",
+   "names": [
+    {
+     "name": "SUNITINIB MALEATE",
+     "type": "cn",
+     "display_name": true
+    }
+   ],
+   "codes": [
+    {
+     "code": "C220971",
+     "type": "PRIMARY",
+     "code_system": "NCI_THESAURUS"
+    }
+   ],
+   "relationships": [
+    {
+     "type": "ACTIVE MOIETY",
+     "related_substance": {
+      "unii": "V99T50803M"
+     }
+    },
+    {
+     "type": "PARENT->SALT/SOLVATE",
+     "related_substance": {
+      "unii": "91XW058U2C"
+     }
+    }
+   ],
+   "structure": {
+    "smiles": "CCN(CC)CCNC(=O)c1c(C)c(/C=C\\2/c3cc(ccc3NC2=O)F)[nH]c1C.C(=C/C(=O)O)/C(=O)O",
+    "stereochemistry": "ACHIRAL"
    }
   },
   {
@@ -855,6 +1940,129 @@
    ]
   },
   {
+   "unii": "75OCL1SPBQ",
+   "substance_class": "chemical",
+   "names": [
+    {
+     "name": "Gabapentin enacarbil",
+     "type": "of",
+     "display_name": true
+    },
+    {
+     "name": "ASP-8825",
+     "type": "cd",
+     "display_name": false
+    }
+   ],
+   "codes": [
+    {
+     "code": "8611",
+     "type": "PRIMARY",
+     "code_system": "INN"
+    },
+    {
+     "code": "C79579",
+     "type": "PRIMARY",
+     "code_system": "NCI_THESAURUS"
+    },
+    {
+     "code": "1101333",
+     "type": "PRIMARY",
+     "code_system": "RXCUI"
+    },
+    {
+     "code": "C29756",
+     "type": "CONCEPT",
+     "code_system": "NCI_THESAURUS"
+    },
+    {
+     "code": "UU-110",
+     "type": "PRIMARY",
+     "code_system": "USAN"
+    }
+   ],
+   "relationships": [
+    {
+     "type": "ACTIVE MOIETY",
+     "related_substance": {
+      "unii": "6CW7F3G59X"
+     }
+    }
+   ],
+   "structure": {
+    "smiles": "CC(C)C(=O)OC(C)OC(=O)NCC1(CCCCC1)CC(=O)O",
+    "stereochemistry": "RACEMIC"
+   }
+  },
+  {
+   "unii": "E211KPY694",
+   "substance_class": "protein",
+   "names": [
+    {
+     "name": "BOTULINUM TOXIN TYPE A",
+     "type": "cn",
+     "display_name": true
+    },
+    {
+     "name": "AGN-151607",
+     "type": "cd",
+     "display_name": false
+    }
+   ],
+   "codes": [
+    {
+     "code": "C82623",
+     "type": "PRIMARY",
+     "code_system": "NCI_THESAURUS"
+    },
+    {
+     "code": "1712",
+     "type": "PRIMARY",
+     "code_system": "RXCUI"
+    },
+    {
+     "code": "1000104",
+     "type": "ALTERNATIVE",
+     "code_system": "RXCUI"
+    },
+    {
+     "code": "XX-51",
+     "type": "PRIMARY",
+     "code_system": "USAN"
+    },
+    {
+     "code": "C296",
+     "type": "CONCEPT",
+     "code_system": "NCI_THESAURUS"
+    },
+    {
+     "code": "EF-102",
+     "type": "PRIMARY",
+     "code_system": "USAN"
+    }
+   ],
+   "relationships": [
+    {
+     "type": "ACTIVE MOIETY",
+     "related_substance": {
+      "unii": "E211KPY694"
+     }
+    },
+    {
+     "type": "INHIBITOR->TARGET",
+     "related_substance": {
+      "unii": "8SV44E8Y6T"
+     }
+    },
+    {
+     "type": "INHIBITOR->TARGET",
+     "related_substance": {
+      "unii": "WM5JU0A3LY"
+     }
+    }
+   ]
+  },
+  {
    "unii": "LX1OH63030",
    "substance_class": "chemical",
    "names": [
@@ -945,7 +2153,305 @@
     }
    ],
    "structure": {
-    "smiles": "C1[C@@H]([C@]2([H])[C@@]([H])([C@@H](CO2)O[N+](=O)[O-])O1)O"
+    "smiles": "C1[C@@H]([C@]2([H])[C@@]([H])([C@@H](CO2)O[N+](=O)[O-])O1)O",
+    "stereochemistry": "ABSOLUTE"
+   }
+  },
+  {
+   "unii": "0A7729F42K",
+   "substance_class": "chemical",
+   "names": [
+    {
+     "name": "LINRODOSTAT",
+     "type": "of",
+     "display_name": true
+    },
+    {
+     "name": "BMS-986205",
+     "type": "cd",
+     "display_name": false
+    }
+   ],
+   "codes": [
+    {
+     "code": "10894",
+     "type": "PRIMARY",
+     "code_system": "INN"
+    },
+    {
+     "code": "C141135",
+     "type": "PRIMARY",
+     "code_system": "NCI_THESAURUS"
+    },
+    {
+     "code": "EF-138",
+     "type": "PRIMARY",
+     "code_system": "USAN"
+    }
+   ],
+   "relationships": [
+    {
+     "type": "ACTIVE MOIETY",
+     "related_substance": {
+      "unii": "0A7729F42K"
+     }
+    }
+   ],
+   "structure": {
+    "smiles": "C[C@H]([C@]1([H])CC[C@@]([H])(CC1)c2ccnc3ccc(cc23)F)C(=O)Nc4ccc(cc4)Cl",
+    "stereochemistry": "ABSOLUTE"
+   }
+  },
+  {
+   "unii": "4RP92LYZ2F",
+   "substance_class": "chemical",
+   "names": [
+    {
+     "name": "PIRITRAMIDE",
+     "type": "of",
+     "display_name": true
+    },
+    {
+     "name": "DEA NO. 9642",
+     "type": "cn",
+     "display_name": false
+    }
+   ],
+   "codes": [
+    {
+     "code": "N02AC03",
+     "type": "PRIMARY",
+     "code_system": "WHO-ATC"
+    },
+    {
+     "code": "1343",
+     "type": "PRIMARY",
+     "code_system": "INN"
+    },
+    {
+     "code": "C119750",
+     "type": "PRIMARY",
+     "code_system": "NCI_THESAURUS"
+    },
+    {
+     "code": "8354",
+     "type": "PRIMARY",
+     "code_system": "RXCUI"
+    },
+    {
+     "code": "C67413",
+     "type": "CONCEPT",
+     "code_system": "NCI_THESAURUS"
+    },
+    {
+     "code": "C1506",
+     "type": "CONCEPT",
+     "code_system": "NCI_THESAURUS"
+    }
+   ],
+   "relationships": [
+    {
+     "type": "ACTIVE MOIETY",
+     "related_substance": {
+      "unii": "4RP92LYZ2F"
+     }
+    }
+   ],
+   "structure": {
+    "smiles": "c1ccc(cc1)C(CCN2CCC(CC2)(C(=O)N)N3CCCCC3)(C#N)c4ccccc4",
+    "stereochemistry": "ACHIRAL"
+   }
+  },
+  {
+   "unii": "8XZ281AO3G",
+   "substance_class": "chemical",
+   "names": [
+    {
+     "name": "MASUPIRDINE",
+     "type": "of",
+     "display_name": true
+    },
+    {
+     "name": "SUVN-502",
+     "type": "cd",
+     "display_name": false
+    }
+   ],
+   "codes": [
+    {
+     "code": "10862",
+     "type": "PRIMARY",
+     "code_system": "INN"
+    },
+    {
+     "code": "C175121",
+     "type": "PRIMARY",
+     "code_system": "NCI_THESAURUS"
+    }
+   ],
+   "relationships": [
+    {
+     "type": "ACTIVE MOIETY",
+     "related_substance": {
+      "unii": "8XZ281AO3G"
+     }
+    }
+   ],
+   "structure": {
+    "smiles": "CN1CCN(CC1)Cc2cn(c3ccc(cc23)OC)S(=O)(=O)c4ccccc4Br",
+    "stereochemistry": "ACHIRAL"
+   }
+  },
+  {
+   "unii": "8U5D034955",
+   "substance_class": "chemical",
+   "names": [
+    {
+     "name": "Edetate calcium disodium anhydrous",
+     "type": "cn",
+     "display_name": true
+    },
+    {
+     "name": "CALCIATE (2-), ((N,N'-1,2-ETHANEDIYLBIS(N-(CARBOXYMETHYL)GLYCINATO))(4-)-N,N',O,O',ON,ON')-, DISODIUM",
+     "type": "cn",
+     "display_name": false
+    }
+   ],
+   "codes": [
+    {
+     "code": "C90829",
+     "type": "PRIMARY",
+     "code_system": "NCI_THESAURUS"
+    },
+    {
+     "code": "305",
+     "type": "PRIMARY",
+     "code_system": "INN"
+    },
+    {
+     "code": "1371967",
+     "type": "PRIMARY",
+     "code_system": "RXCUI"
+    },
+    {
+     "code": "C360",
+     "type": "CONCEPT",
+     "code_system": "NCI_THESAURUS"
+    }
+   ],
+   "relationships": [
+    {
+     "type": "PARENT->SALT/SOLVATE",
+     "related_substance": {
+      "unii": "9G34HU7RV0"
+     }
+    }
+   ],
+   "structure": {
+    "smiles": "C(CN(CC(=O)[O-])CC(=O)[O-])N(CC(=O)[O-])CC(=O)[O-].[Ca+2].[Na+].[Na+]",
+    "stereochemistry": "ACHIRAL"
+   }
+  },
+  {
+   "unii": "30S4B46J8B",
+   "substance_class": "chemical",
+   "names": [
+    {
+     "name": "SULFISOXAZOLE DIOLAMINE",
+     "type": "of",
+     "display_name": true
+    },
+    {
+     "name": "NU-445",
+     "type": "cd",
+     "display_name": false
+    }
+   ],
+   "codes": [
+    {
+     "code": "C66573",
+     "type": "PRIMARY",
+     "code_system": "NCI_THESAURUS"
+    },
+    {
+     "code": "10208",
+     "type": "PRIMARY",
+     "code_system": "RXCUI"
+    },
+    {
+     "code": "C29739",
+     "type": "CONCEPT",
+     "code_system": "NCI_THESAURUS"
+    }
+   ],
+   "relationships": [
+    {
+     "type": "ACTIVE MOIETY",
+     "related_substance": {
+      "unii": "AZE05TDV2V"
+     }
+    },
+    {
+     "type": "PARENT->SALT/SOLVATE",
+     "related_substance": {
+      "unii": "AZE05TDV2V"
+     }
+    },
+    {
+     "type": "PARENT->SALT/SOLVATE",
+     "related_substance": {
+      "unii": "740T4C525W"
+     }
+    }
+   ],
+   "structure": {
+    "smiles": "Cc1c(C)noc1NS(=O)(=O)c2ccc(cc2)N.C(CO)NCCO",
+    "stereochemistry": "ACHIRAL"
+   }
+  },
+  {
+   "unii": "AC20PJ4101",
+   "substance_class": "chemical",
+   "names": [
+    {
+     "name": "Haloperidol Decanoate",
+     "type": "of",
+     "display_name": true
+    },
+    {
+     "name": "HALOPERIDOL DECANOATE [EP IMPURITY]",
+     "type": "cn",
+     "display_name": false
+    }
+   ],
+   "codes": [
+    {
+     "code": "C47998",
+     "type": "PRIMARY",
+     "code_system": "NCI_THESAURUS"
+    },
+    {
+     "code": "26420",
+     "type": "PRIMARY",
+     "code_system": "RXCUI"
+    },
+    {
+     "code": "C66883",
+     "type": "CONCEPT",
+     "code_system": "NCI_THESAURUS"
+    }
+   ],
+   "relationships": [
+    {
+     "type": "ACTIVE MOIETY",
+     "related_substance": {
+      "unii": "J6292F8L3D"
+     }
+    }
+   ],
+   "structure": {
+    "smiles": "CCCCCCCCCC(=O)OC1(CCN(CCCC(=O)c2ccc(cc2)F)CC1)c3ccc(cc3)Cl",
+    "stereochemistry": "ACHIRAL"
    }
   },
   {
@@ -1017,7 +2523,68 @@
    ],
    "relationships": [],
    "structure": {
-    "smiles": "[I-].[Na+]"
+    "smiles": "[I-].[Na+]",
+    "stereochemistry": "ACHIRAL"
+   }
+  },
+  {
+   "unii": "YI7VU623SF",
+   "substance_class": "chemical",
+   "names": [
+    {
+     "name": "Propofol",
+     "type": "of",
+     "display_name": true
+    },
+    {
+     "name": "ICI 35,868",
+     "type": "cd",
+     "display_name": false
+    }
+   ],
+   "codes": [
+    {
+     "code": "N01AX10",
+     "type": "PRIMARY",
+     "code_system": "WHO-ATC"
+    },
+    {
+     "code": "C29384",
+     "type": "PRIMARY",
+     "code_system": "NCI_THESAURUS"
+    },
+    {
+     "code": "5073",
+     "type": "PRIMARY",
+     "code_system": "INN"
+    },
+    {
+     "code": "8782",
+     "type": "PRIMARY",
+     "code_system": "RXCUI"
+    },
+    {
+     "code": "C29756",
+     "type": "CONCEPT",
+     "code_system": "NCI_THESAURUS"
+    },
+    {
+     "code": "U-89",
+     "type": "PRIMARY",
+     "code_system": "USAN"
+    }
+   ],
+   "relationships": [
+    {
+     "type": "ACTIVE MOIETY",
+     "related_substance": {
+      "unii": "YI7VU623SF"
+     }
+    }
+   ],
+   "structure": {
+    "smiles": "CC(C)c1cccc(C(C)C)c1O",
+    "stereochemistry": "ACHIRAL"
    }
   },
   {
@@ -1104,7 +2671,100 @@
    ],
    "relationships": [],
    "structure": {
-    "smiles": "[131I-].[Na+]"
+    "smiles": "[131I-].[Na+]",
+    "stereochemistry": "ACHIRAL"
+   }
+  },
+  {
+   "unii": "75DS13SN11",
+   "substance_class": "chemical",
+   "names": [
+    {
+     "name": "PIRITRAMIDE DITARTRATE",
+     "type": "cn",
+     "display_name": true
+    },
+    {
+     "name": "DEA NO. 9642 (Ditartrate)",
+     "type": "cn",
+     "display_name": false
+    }
+   ],
+   "codes": [
+    {
+     "code": "C218196",
+     "type": "PRIMARY",
+     "code_system": "NCI_THESAURUS"
+    }
+   ],
+   "relationships": [
+    {
+     "type": "ACTIVE MOIETY",
+     "related_substance": {
+      "unii": "LPP64AWZ7L"
+     }
+    }
+   ],
+   "structure": {
+    "smiles": "c1ccc(cc1)C(CCN2CCC(CC2)(C(=O)N)N3CCCCC3)(C#N)c4ccccc4.[C@@H]([C@H](C(=O)O)O)(C(=O)O)O.[C@@H]([C@H](C(=O)O)O)(C(=O)O)O",
+    "stereochemistry": "ABSOLUTE"
+   }
+  },
+  {
+   "unii": "7FLD91C86K",
+   "substance_class": "chemical",
+   "names": [
+    {
+     "name": "EDETATE DISODIUM",
+     "type": "sys",
+     "display_name": true
+    },
+    {
+     "name": "(ETHYLENEDINITRILO) TETRAACETIC ACID DISODIUM SALT DIHYDRATE",
+     "type": "cn",
+     "display_name": false
+    }
+   ],
+   "codes": [
+    {
+     "code": "C61741",
+     "type": "PRIMARY",
+     "code_system": "NCI_THESAURUS"
+    },
+    {
+     "code": "1310470",
+     "type": "PRIMARY",
+     "code_system": "RXCUI"
+    },
+    {
+     "code": "C360",
+     "type": "CONCEPT",
+     "code_system": "NCI_THESAURUS"
+    }
+   ],
+   "relationships": [
+    {
+     "type": "ACTIVE MOIETY",
+     "related_substance": {
+      "unii": "9G34HU7RV0"
+     }
+    },
+    {
+     "type": "PARENT->SALT/SOLVATE",
+     "related_substance": {
+      "unii": "9G34HU7RV0"
+     }
+    },
+    {
+     "type": "ANHYDROUS->SOLVATE",
+     "related_substance": {
+      "unii": "8NLQ36F6MM"
+     }
+    }
+   ],
+   "structure": {
+    "smiles": "C(CN(CC(=O)O)CC(=O)[O-])N(CC(=O)O)CC(=O)[O-].[Na+].[Na+].O.O",
+    "stereochemistry": "ACHIRAL"
    }
   },
   {
@@ -1186,7 +2846,8 @@
    ],
    "relationships": [],
    "structure": {
-    "smiles": "C/C(=C\\Cc1c(c2c(COC2=O)c(C)c1OC)O)/CCC(=O)OCCN3CCOCC3"
+    "smiles": "C/C(=C\\Cc1c(c2c(COC2=O)c(C)c1OC)O)/CCC(=O)OCCN3CCOCC3",
+    "stereochemistry": "ACHIRAL"
    }
   },
   {
@@ -1230,6 +2891,49 @@
      }
     }
    ]
+  },
+  {
+   "unii": "LZ257RZP7K",
+   "substance_class": "chemical",
+   "names": [
+    {
+     "name": "FOSPROPOFOL",
+     "type": "of",
+     "display_name": true
+    },
+    {
+     "name": "FOSPROPOFOL [MI]",
+     "type": "cn",
+     "display_name": false
+    }
+   ],
+   "codes": [
+    {
+     "code": "C76954",
+     "type": "PRIMARY",
+     "code_system": "NCI_THESAURUS"
+    },
+    {
+     "code": "8696",
+     "type": "PRIMARY",
+     "code_system": "INN"
+    },
+    {
+     "code": "828682",
+     "type": "PRIMARY",
+     "code_system": "RXCUI"
+    },
+    {
+     "code": "C29756",
+     "type": "CONCEPT",
+     "code_system": "NCI_THESAURUS"
+    }
+   ],
+   "relationships": [],
+   "structure": {
+    "smiles": "CC(C)c1cccc(C(C)C)c1OCOP(=O)(O)O",
+    "stereochemistry": "ACHIRAL"
+   }
   },
   {
    "unii": "Q250P2D9Y8",
@@ -1297,6 +3001,63 @@
      }
     }
    ]
+  },
+  {
+   "unii": "25IH6R4SGF",
+   "substance_class": "chemical",
+   "names": [
+    {
+     "name": "Edetate Calcium Disodium",
+     "type": "of",
+     "display_name": true
+    },
+    {
+     "name": "CALCIUM DISODIUM EDTA DIHYDRATE",
+     "type": "cn",
+     "display_name": false
+    }
+   ],
+   "codes": [
+    {
+     "code": "C334",
+     "type": "PRIMARY",
+     "code_system": "NCI_THESAURUS"
+    },
+    {
+     "code": "1903",
+     "type": "PRIMARY",
+     "code_system": "RXCUI"
+    },
+    {
+     "code": "C360",
+     "type": "CONCEPT",
+     "code_system": "NCI_THESAURUS"
+    }
+   ],
+   "relationships": [
+    {
+     "type": "ACTIVE MOIETY",
+     "related_substance": {
+      "unii": "9G34HU7RV0"
+     }
+    },
+    {
+     "type": "PARENT->SALT/SOLVATE",
+     "related_substance": {
+      "unii": "9G34HU7RV0"
+     }
+    },
+    {
+     "type": "ANHYDROUS->SOLVATE",
+     "related_substance": {
+      "unii": "8U5D034955"
+     }
+    }
+   ],
+   "structure": {
+    "smiles": "C(CN(CC(=O)[O-])CC(=O)[O-])N(CC(=O)[O-])CC(=O)[O-].[Ca+2].[Na+].[Na+].O.O",
+    "stereochemistry": "ACHIRAL"
+   }
   },
   {
    "unii": "P188ANX8CK",
@@ -1488,6 +3249,12 @@
    ],
    "relationships": [
     {
+     "type": "ACTIVE MOIETY",
+     "related_substance": {
+      "unii": "2UV6ZNQ92K"
+     }
+    },
+    {
      "type": "PARENT->SALT/SOLVATE",
      "related_substance": {
       "unii": "Y5GMK36KGY"
@@ -1495,7 +3262,8 @@
     }
    ],
    "structure": {
-    "smiles": "CCC[C@@H](C(=O)OCC)N[C@@H](C)C(=O)N1[C@@]2([H])CCCC[C@@]2([H])C[C@H]1C(=O)O.CC(C)(C)N"
+    "smiles": "CCC[C@@H](C(=O)OCC)N[C@@H](C)C(=O)N1[C@@]2([H])CCCC[C@@]2([H])C[C@H]1C(=O)O.CC(C)(C)N",
+    "stereochemistry": "ABSOLUTE"
    }
   }
  ],
@@ -1517,6 +3285,17 @@
    ]
   },
   {
+   "brand_name": "Spinraza",
+   "product_type": "HUMAN PRESCRIPTION DRUG",
+   "marketing_category": "NDA",
+   "active_ingredients": [
+    {
+     "name": "NUSINERSEN",
+     "strength": "10 mg/mL"
+    }
+   ]
+  },
+  {
    "brand_name": "BAFIERTAM",
    "product_type": "HUMAN PRESCRIPTION DRUG",
    "marketing_category": "NDA",
@@ -1524,6 +3303,39 @@
     {
      "name": "MONOMETHYL FUMARATE",
      "strength": "95 mg/1"
+    }
+   ]
+  },
+  {
+   "brand_name": "Spinraza",
+   "product_type": "HUMAN PRESCRIPTION DRUG",
+   "marketing_category": "NDA",
+   "active_ingredients": [
+    {
+     "name": "NUSINERSEN",
+     "strength": "5.6 mg/mL"
+    }
+   ]
+  },
+  {
+   "brand_name": "Spinraza",
+   "product_type": "HUMAN PRESCRIPTION DRUG",
+   "marketing_category": "NDA",
+   "active_ingredients": [
+    {
+     "name": "NUSINERSEN",
+     "strength": "2.4 mg/mL"
+    }
+   ]
+  },
+  {
+   "brand_name": "Humalog Mix75/25",
+   "product_type": "HUMAN PRESCRIPTION DRUG",
+   "marketing_category": "BLA",
+   "active_ingredients": [
+    {
+     "name": "INSULIN LISPRO",
+     "strength": "100 [iU]/mL"
     }
    ]
   }
@@ -1545,11 +3357,41 @@
   {
    "products": [
     {
+     "brand_name": "SPINRAZA",
+     "active_ingredients": [
+      {
+       "name": "NUSINERSEN SODIUM",
+       "strength": "EQ 50MG BASE/5ML (EQ 10MG BASE/ML)"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "products": [
+    {
      "brand_name": "ENHERTU",
      "active_ingredients": [
       {
        "name": "FAM-TRASTUZUMAB DERUXTECAN-NXKI",
        "strength": "100MG"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "products": [
+    {
+     "brand_name": "HUMALOG MIX 75/25",
+     "active_ingredients": [
+      {
+       "name": "INSULIN LISPRO PROTAMINE RECOMBINANT",
+       "strength": "75 UNITS/ML"
+      },
+      {
+       "name": "INSULIN LISPRO RECOMBINANT",
+       "strength": "25 UNITS/ML"
       }
      ]
     }
@@ -1565,6 +3407,12 @@
   },
   {
    "category": "Human",
+   "name_of_medicine": "Spinraza",
+   "international_non_proprietary_name_common_name": "nusinersen",
+   "active_substance": "nusinersen sodium"
+  },
+  {
+   "category": "Human",
    "name_of_medicine": "Enhertu",
    "international_non_proprietary_name_common_name": "trastuzumab deruxtecan",
    "active_substance": "trastuzumab deruxtecan"
@@ -1572,14 +3420,36 @@
  ],
  "rxnorm": {
   "RXNCONSO": [
+   "388|ENG||||||12256281|12256281|388||RXNORM|PIN|388|polymyxin B sulfate||N|4096|",
+   "388|ENG||||||2597879|2597879|388||MTHSPL|SU|19371312D4|Polymyxin B Sulfate||N|4096|",
+   "1712|ENG||||||12250969|12250969|1712||RXNORM|IN|1712|botulinum toxin type A||N|4096|",
+   "1712|ENG||||||2969633|2969633|1712||MTHSPL|SU|E211KPY694|BOTULINUM TOXIN TYPE A||N|4096|",
+   "1903|ENG||||||12930716|12930716|1903||MTHSPL|SU|8U5D034955|CALCIUM DISODIUM EDTA||N|4096|",
+   "1903|ENG||||||2959869|2959869|1903||RXNORM|PIN|1903|edetate calcium disodium||N|4096|",
+   "3539|ENG||||||10766852|10766852|3539||RXNORM|PIN|3539|edetate disodium||N|4096|",
+   "3539|ENG||||||4232700|4232700|3539||MTHSPL|SU|7FLD91C86K|EDETATE DISODIUM||N|4096|",
+   "3755|ENG||||||12253883|12253883|3755||RXNORM|IN|3755|edetic acid||N|4096|",
+   "3755|ENG||||||12927453|12927453|3755||MTHSPL|SU|9G34HU7RV0|EDTA||N|4096|",
+   "5093|ENG||||||12253895|12253895|5093||RXNORM|IN|5093|haloperidol||N|4096|",
+   "5093|ENG||||||2938430|2938430|5093||MTHSPL|SU|J6292F8L3D|HALOPERIDOL||N|4096|",
    "6057|ENG||||||12252152|12252152|6057||RXNORM|IN|6057|isosorbide||N|4096|",
    "6057|ENG||||||6395534|6395534|6057||MTHSPL|SU|WXR179L51S|ISOSORBIDE||N|4096|",
    "7052|ENG||||||12253334|12253334|7052||RXNORM|IN|7052|morphine||N|4096|",
    "7052|ENG||||||3279383|3279383|7052||MTHSPL|SU|76I7G6D29C|Morphine||N|4096|",
+   "7396|ENG||||||12253924|12253924|7396||RXNORM|IN|7396|nicardipine||N|4096|",
+   "7396|ENG||||||13023420|13023420|7396||MTHSPL|SU|CZ5312222S|Nicardipine||N|4096|",
    "7442|ENG||||||12252185|12252185|7442||RXNORM|IN|7442|nitric oxide||N|4096|",
    "7442|ENG||||||5531153|5531153|7442||MTHSPL|SU|31C4KY9ESH|NITRIC OXIDE||N|4096|",
+   "8536|ENG||||||12251633|12251633|8536||RXNORM|IN|8536|polymyxin B||N|4096|",
+   "8536|ENG||||||3516860|3516860|8536||MTHSPL|SU|J2VZ07J96K|POLYMYXIN B||N|4096|",
+   "8782|ENG||||||12252786|12252786|8782||RXNORM|IN|8782|propofol||N|4096|",
+   "8782|ENG||||||2771847|2771847|8782||MTHSPL|SU|YI7VU623SF|PROPOFOL||N|4096|",
    "9884|ENG||||||12252799|12252799|9884||RXNORM|IN|9884|sodium iodide||N|4096|",
    "9884|ENG||||||3864505|3864505|9884||MTHSPL|SU|F5WR8N145C|Sodium Iodide||N|4096|",
+   "25480|ENG||||||2621670|2621670|25480||MTHSPL|SU|6CW7F3G59X|Gabapentin||N|4096|",
+   "25480|ENG||||||417389|417389|25480||RXNORM|IN|25480|gabapentin||N|4096|",
+   "26420|ENG||||||3271090|3271090|26420||MTHSPL|SU|AC20PJ4101|HALOPERIDOL DECANOATE||N|4096|",
+   "26420|ENG||||||421644|421644|26420||RXNORM|PIN|26420|haloperidol decanoate||N|4096|",
    "28004|ENG||||||12256083|12256083|28004||RXNORM|PIN|28004|isosorbide mononitrate||N|4096|",
    "28004|ENG||||||13049996|13049996|28004||MTHSPL|SU|LX1OH63030|Isosorbide Mononitrate||N|4096|",
    "54552|ENG||||||12252261|12252261|54552||RXNORM|IN|54552|perindopril||N|4096|",
@@ -1588,14 +3458,34 @@
    "68149|ENG||||||605300|605300|68149||RXNORM|IN|68149|mycophenolate mofetil||N|4096|",
    "72260|ENG||||||12256526|12256526|72260||RXNORM|PIN|72260|perindopril erbumine||N|4096|",
    "72260|ENG||||||3027052|3027052|72260||MTHSPL|SU|1964X464OJ|PERINDOPRIL ERBUMINE||N|4096|",
+   "86009|ENG||||||12253422|12253422|86009||RXNORM|IN|86009|insulin lispro||N|4096|",
+   "86009|ENG||||||2704022|2704022|86009||MTHSPL|SU|GFX7QIS1II|Insulin lispro||N|4096|",
    "91535|ENG||||||12256331|12256331|91535||RXNORM|PIN|91535|sodium iodide I131||N|4096|",
    "91535|ENG||||||3805396|3805396|91535||MTHSPL|SU|29VCO8ACHH|SODIUM IODIDE I-131||N|4096|",
    "224905|ENG||||||11845787|11845787|224905||MTHSPL|SU|P188ANX8CK|trastuzumab||N|4096|",
    "224905|ENG||||||1189974|1189974|224905||RXNORM|IN|224905|trastuzumab||N|4096|",
+   "357977|ENG||||||2535578|2535578|357977||RXNORM|IN|357977|sunitinib||N|4096|",
+   "357977|ENG||||||6395913|6395913|357977||MTHSPL|SU|V99T50803M|SUNITINIB||N|4096|",
+   "860168|ENG||||||2988223|2988223|860168||RXNORM|PIN|860168|abobotulinumtoxinA||N|4096|",
+   "1101333|ENG||||||12974344|12974344|1101333||MTHSPL|SU|75OCL1SPBQ|GABAPENTIN ENACARBIL||N|4096|",
+   "1101333|ENG||||||3641349|3641349|1101333||RXNORM|PIN|1101333|gabapentin enacarbil||N|4096|",
+   "1299924|ENG||||||12255557|12255557|1299924||RXNORM|PIN|1299924|edetate disodium, anhydrous||N|4096|",
+   "1299924|ENG||||||4232701|4232701|1299924||MTHSPL|SU|8NLQ36F6MM|EDETATE DISODIUM ANHYDROUS||N|4096|",
+   "1362911|ENG||||||4232390|4232390|1362911||MTHSPL|SU|AZE05TDV2V|DIETHANOLAMINE||N|4096|",
+   "1362911|ENG||||||5040526|5040526|1362911||RXNORM|IN|1362911|diethanolamine||N|4096|",
+   "1368950|ENG||||||12250801|12250801|1368950||RXNORM|IN|1368950|edetate calcium||N|4096|",
+   "1371967|ENG||||||12256017|12256017|1371967||RXNORM|PIN|1371967|edetate calcium disodium anhydrous||N|4096|",
+   "1371967|ENG||||||4232699|4232699|1371967||MTHSPL|SU|8U5D034955|EDETATE CALCIUM DISODIUM ANHYDROUS||N|4096|",
    "1373478|ENG||||||12425665|12425665|1373478||MTHSPL|SU|FO2303MNI2|DIMETHYL FUMARATE||N|4096|",
    "1373478|ENG||||||5082806|5082806|1373478||RXNORM|IN|1373478|dimethyl fumarate||N|4096|",
+   "1426330|ENG||||||4234307|4234307|1426330||MTHSPL|SU|91XW058U2C|MALEIC ACID||N|4096|",
+   "1426330|ENG||||||5472425|5472425|1426330||RXNORM|PIN|1426330|maleic acid||N|4096|",
+   "1546400|ENG||||||6395757|6395757|1546400||MTHSPL|SU|2UV6ZNQ92K|PERINDOPRILAT||N|4096|",
+   "1546400|ENG||||||6397543|6397543|1546400||RXNORM|IN|1546400|perindoprilat||N|4096|",
    "1546433|ENG||||||12425712|12425712|1546433||MTHSPL|SU|45IUB1PX8R|MONOMETHYL FUMARATE||N|4096|",
    "1546433|ENG||||||6397632|6397632|1546433||RXNORM|IN|1546433|monomethyl fumarate||N|4096|",
+   "1863556|ENG||||||8709684|8709684|1863556||MTHSPL|SU|5Z9SP3X666|Nusinersen||N|4096|",
+   "1863556|ENG||||||8709807|8709807|1863556||RXNORM|IN|1863556|nusinersen||N|4096|",
    "2267574|ENG||||||11811562|11811562|2267574||RXNORM|PIN|2267574|fam-trastuzumab deruxtecan-nxki||N|4096|",
    "2267575|ENG||||||11811563|11811563|2267575||RXNORM|SCDC|2267575|fam-trastuzumab deruxtecan-nxki 100 MG||N|4096|",
    "2267576|ENG||||||11811564|11811564|2267576||RXNORM|SCD|2267576|fam-trastuzumab deruxtecan-nxki 100 MG Injection||N|4096|",
@@ -1608,13 +3498,21 @@
   ],
   "RXNREL": [
    "|12711135|AUI|RO||12711136|AUI|has_active_ingredient|162015648||MTHSPL|||||4096|",
+   "1712||CUI|RN|860168||CUI|form_of|93565094||RXNORM|||||4096|",
+   "3755||CUI|RN|3539||CUI|form_of|4209426||RXNORM|||||4096|",
+   "3755||CUI|RN|1299924||CUI|form_of|30823352||RXNORM|||||4096|",
+   "5093||CUI|RN|26420||CUI|form_of|4744436||RXNORM|||||4096|",
    "6057||CUI|RN|28004||CUI|form_of|4071397||RXNORM|||||4096|",
+   "8536||CUI|RN|388||CUI|form_of|3908842||RXNORM|||||4096|",
    "9884||CUI|RN|91535||CUI|form_of|148727668||RXNORM|||||4096|",
+   "25480||CUI|RN|1101333||CUI|form_of|12330728||RXNORM|||||4096|",
    "54552||CUI|RN|72260||CUI|form_of|4002954||RXNORM|||||4096|",
    "224905||CUI|RN|2267574||CUI|form_of|154207353||RXNORM|||||4096|",
    "224905||CUI|RO|2267575||CUI|has_ingredient|154207356||RXNORM|||||4096|",
    "224905||CUI|RN|2267577||CUI|tradename_of|154207368||RXNORM|||||4096|",
    "224905||CUI|RN|2267582||CUI|form_of|154207403||RXNORM|||||4096|",
+   "1368950||CUI|RN|1903||CUI|form_of|37003322||RXNORM|||||4096|",
+   "1368950||CUI|RN|1371967||CUI|form_of|37220906||RXNORM|||||4096|",
    "2267574||CUI|RO|2267575||CUI|has_precise_ingredient|154207358||RXNORM|||||4096|",
    "2267574||CUI|RN|2267577||CUI|has_precise_ingredient|154207370||RXNORM|||||4096|",
    "2267575||CUI|RO|224905||CUI|ingredient_of|154207355||RXNORM|||||4096|",
@@ -1630,28 +3528,61 @@
   ]
  },
  "ncit": [
+  "C1108\t<http://ncicb.nci.nih.gov/xml/owl/EVS/Thesaurus.owl#C1108>\tC29756\tGabapentin|1-(aminomethyl)cyclohexaneacetic Acid|GABAPENTIN|Gralise|Neurontin|gabapentin\t\tGabapentin\t\tOrganic Chemical|Pharmacologic Substance\tCTRP Agent Terminology|CTRP Terminology|FDA Established Names and Unique Ingredient Identifier Codes Terminology|HL Authorized Value Terminology|HL Concomitant Medication Table|NCI Drug Dictionary Terminology",
+  "C119750\t<http://ncicb.nci.nih.gov/xml/owl/EVS/Thesaurus.owl#C119750>\tC67413|C1506\tPiritramide|(1,4'-Bipiperidine)-4'-carboxamide, 1'-(3-Cyano-3,3-diphenylpropyl)|1'-(3-Cyano-3,3-diphenylpropyl)-(1,4'-bipiperidine)-4'-carboxamide|Dipidolor|PIRITRAMIDE|R 3365\t\t\t\tPharmacologic Substance\tFDA Established Names and Unique Ingredient Identifier Codes Terminology|NCI Drug Dictionary Terminology",
   "C128799\t<http://ncicb.nci.nih.gov/xml/owl/EVS/Thesaurus.owl#C128799>\tC228013|C155712\tTrastuzumab Deruxtecan|DS-8201|DS-8201a|Enhertu|Fam-trastuzumab Deruxtecan-nxki|T-DXd|TRASTUZUMAB DERUXTECAN|Trastuzumab deruxtecan|WHO 10516\t\tTrastuzumab Deruxtecan\t\tAmino Acid, Peptide, or Protein|Pharmacologic Substance\tCTRP Agent Terminology|CTRP Terminology|FDA Established Names and Unique Ingredient Identifier Codes Terminology|GDC Terminology|GDC Therapeutic Agent Terminology|GDC Value Terminology|HemOnc Agent Terminology|NCI Drug Dictionary Terminology|NCIt Antineoplastic Agent Terminology",
+  "C141135\t<http://ncicb.nci.nih.gov/xml/owl/EVS/Thesaurus.owl#C141135>\tC141137|C129820\tLinrodostat|(R)-N-(4-chlorophenyl)-2-((1S,4S)-4-(6-fluoroquinolin-4-yl)cyclohexyl)propenamide|BMS 986205|BMS-986205|BMS986205|IDO-1 Inhibitor BMS-986205|Indoleamine-pyrrole 2,3-Dioxygenase Inhibitor BMS-986205|LINRODOSTAT|ONO-7701\t\tLinrodostat\t\tPharmacologic Substance\tCTRP Agent Terminology|CTRP Terminology|FDA Established Names and Unique Ingredient Identifier Codes Terminology|GDC Terminology|GDC Therapeutic Agent Terminology|GDC Value Terminology|NCI Drug Dictionary Terminology|NCIt Antineoplastic Agent Terminology",
   "C1468\t<http://ncicb.nci.nih.gov/xml/owl/EVS/Thesaurus.owl#C1468>\tC574|C2087\tMycophenolate Mofetil|CellCept|Cellcept|Cellcept|MMF|MYCOPHENOLATE MOFETIL|Mycophenolate mofetil|Myhibbin|mycophenolate mofetil\t\tMycophenolate Mofetil\t\tOrganic Chemical|Pharmacologic Substance\tCTRP Agent Terminology|CTRP Terminology|FDA Established Names and Unique Ingredient Identifier Codes Terminology|HemOnc Agent Terminology|NCI Drug Dictionary Terminology",
   "C147908\t<http://ncicb.nci.nih.gov/xml/owl/EVS/Thesaurus.owl#C147908>\tC1909\tHormone Therapy Agent|Hormonal Therapy Agent|Hormone Therapy|Hormone Therapy Drug\t\tHormone Therapy Agent\t\tChemical Viewed Functionally\tCTRP Agent Terminology|CTRP Terminology|Operational Ontology for Radiation Oncology Prostate Cancer Terminology",
   "C1647\t<http://ncicb.nci.nih.gov/xml/owl/EVS/Thesaurus.owl#C1647>\tC155711\tTrastuzumab|ABP 980|ALT02|Biceltis|CANMab|CT-P06|CT-P6|HLX 02|HLX-02|HLX02|Herceptin|Herceptin|Herceptin Biosimilar PF-05280014|Herceptin Trastuzumab Biosimilar PF-05280014|Hercessi|Herclon|Hertraz|Herwenda|Herzuma|Immunoglobulin G 1 (Human-Mouse Monoclonal RhuMab HER2gamma1-Chain Antihuman p185(Sup c-erbB2) Receptor), Disulfide with Human-Mouse Monoclonal RhuMab HER2 Light Chain, Dimer|Kanjinti|Ogivri|Ontruzant|PF 05280014|PF-05280014|PF05280014|QL 1701|QL-1701|QL1701|RO0452317|SB3|TRASTUZUMAB|Trastuzumab Biosimilar ABP 980|Trastuzumab Biosimilar ALT02|Trastuzumab Biosimilar CT-P6|Trastuzumab Biosimilar HLX02|Trastuzumab Biosimilar PF-05280014|Trastuzumab Biosimilar QL1701|Trastuzumab Biosimilar SB3|Trastuzumab Biosimilar SIBP-01|Trastuzumab-anns|Trastuzumab-anns|Trastuzumab-dkst|Trastuzumab-dkst|Trastuzumab-dttb|Trastuzumab-dttb|Trastuzumab-herw|Trastuzumab-pkrb|Trastuzumab-pkrb|Trastuzumab-qyyp|Trastuzumab-qyyp|Trastuzumab-strf|Trastuzumab-strf|Trastuzumab-tuzn|Trastuzumab-zerc|Trazimera|Tuznue|Zercepac|rhuMAb HER2|trastuzumab|trastuzumab biosimilar EG12014\t\tTrastuzumab\t\tAmino Acid, Peptide, or Protein|Immunologic Factor|Pharmacologic Substance\tCTRP Agent Terminology|CTRP Terminology|FDA Established Names and Unique Ingredient Identifier Codes Terminology|GDC Terminology|GDC Therapeutic Agent Terminology|GDC Value Terminology|HemOnc Agent Terminology|NCI Drug Dictionary Terminology|NCIt Antineoplastic Agent Terminology",
   "C166722\t<http://ncicb.nci.nih.gov/xml/owl/EVS/Thesaurus.owl#C166722>\tC1509\tMonomethyl Fumarate|MONOMETHYL FUMARATE\t\t\t\tPharmacologic Substance\tFDA Established Names and Unique Ingredient Identifier Codes Terminology",
+  "C166875\t<http://ncicb.nci.nih.gov/xml/owl/EVS/Thesaurus.owl#C166875>\tC1291\tNusinersen|NUSINERSEN\t\t\t\tNucleic Acid, Nucleoside, or Nucleotide|Pharmacologic Substance\tFDA Established Names and Unique Ingredient Identifier Codes Terminology",
   "C17383\t<http://ncicb.nci.nih.gov/xml/owl/EVS/Thesaurus.owl#C17383>\tC17388\tGTPase KRas|K-Ras 2|K-Ras 2A|K-Ras p21 Protein|K-Ras-2 Protein|K-Ras-2 p21|KRAS|KRAS2|Ki-Ras|c-K-Ras|c-K-Ras Protein|c-Ki-ras|p21 K-Ras Protein\t\tGTPase KRas\t\tAmino Acid, Peptide, or Protein|Enzyme\tCTRP Biomarker Terminology|CTRP Molecular Genetic Biomarker Terminology|CTRP Terminology",
+  "C175121\t<http://ncicb.nci.nih.gov/xml/owl/EVS/Thesaurus.owl#C175121>\tC66885\tMasupirdine|MASUPIRDINE\t\t\t\tPharmacologic Substance\tFDA Established Names and Unique Ingredient Identifier Codes Terminology",
   "C1909\t<http://ncicb.nci.nih.gov/xml/owl/EVS/Thesaurus.owl#C1909>\tC1908\tPharmacologic Substance|Agent|DRUG|Drug|Drug|Drug|Drug|Drug|Drug Substance|Pharmaceutical Agent|Pharmaceuticals|Pharmacologic Agent|Pharmacological Substance|Therapeutic Agent|drug|drug|therapeutic agents|therapeutic_agents\t\t\t\tChemical Viewed Functionally\tBRIDG Class Terminology|BRIDG Terminology|CDISC Glossary Terminology|CDISC SDTM Intervention Type Terminology|CDISC SDTM Terminology|Clinical Data Interchange Standards Consortium Terminology|CRF4 Treatment Chemotherapy Table|CRF4 Treatment Steroids during Radiation Table|CRF4 Treatment Steroids during Re-Irradiation Table|GDC Property Terminology|GDC Terminology|ICH M11 Intervention Type Value Set Terminology|ICH M11 Terminology|International Council for Harmonisation of Technical Requirements for Pharmaceuticals for Human Use Terminology|NICHD Terminology|Pediatric Immunization Terminology",
   "C191844\t<http://ncicb.nci.nih.gov/xml/owl/EVS/Thesaurus.owl#C191844>\tC18968|C18239\tGlucagon-Like Peptide 1 Receptor|GLP-1 Receptor|GLP-1-R|GLP-1R|GLP1 Receptor|GLP1R|Glucagon Like Peptide 1 Receptor\t\tGlucagon-Like Peptide 1 Receptor\t\tAmino Acid, Peptide, or Protein|Receptor\tCTRP Biomarker Terminology|CTRP Molecular Genetic Biomarker Terminology|CTRP Terminology",
+  "C218122\t<http://ncicb.nci.nih.gov/xml/owl/EVS/Thesaurus.owl#C218122>\tC1291\tNusinersen Sodium|NUSINERSEN SODIUM\t\t\t\tNucleic Acid, Nucleoside, or Nucleotide|Pharmacologic Substance\tFDA Established Names and Unique Ingredient Identifier Codes Terminology",
+  "C218196\t<http://ncicb.nci.nih.gov/xml/owl/EVS/Thesaurus.owl#C218196>\tC67413|C1506\tPiritramide Ditartrate|PIRITRAMIDE DITARTRATE\t\t\t\tPharmacologic Substance\tFDA Established Names and Unique Ingredient Identifier Codes Terminology",
+  "C220971\t<http://ncicb.nci.nih.gov/xml/owl/EVS/Thesaurus.owl#C220971>\tC93259|C213472|C159199\tSunitinib Maleate|SUNITINIB MALEATE\t\t\t\tPharmacologic Substance\tFDA Established Names and Unique Ingredient Identifier Codes Terminology",
+  "C224342\t<http://ncicb.nci.nih.gov/xml/owl/EVS/Thesaurus.owl#C224342>\tC141137|C129820\tLinrodostat Dimesylate|LINRODOSTAT DIMESYLATE\t\t\t\tPharmacologic Substance\tFDA Established Names and Unique Ingredient Identifier Codes Terminology",
+  "C25951\t<http://ncicb.nci.nih.gov/xml/owl/EVS/Thesaurus.owl#C25951>\tC120005\tMaleic Acid|MALEIC ACID|Maleate|cis-Butenedioic Acid\t\t\t\tOrganic Chemical|Pharmacologic Substance\tFDA Established Names and Unique Ingredient Identifier Codes Terminology",
+  "C29123\t<http://ncicb.nci.nih.gov/xml/owl/EVS/Thesaurus.owl#C29123>\tC581\tInsulin Lispro|Humalog|INSULIN LISPRO\t\t\t\tAmino Acid, Peptide, or Protein|Pharmacologic Substance\tFDA Established Names and Unique Ingredient Identifier Codes Terminology",
+  "C29384\t<http://ncicb.nci.nih.gov/xml/owl/EVS/Thesaurus.owl#C29384>\tC29756\tPropofol|Diprivan|PROPOFOL\t\tPropofol\t\tPharmacologic Substance\tCPTAC Baseline Medical Forms Terminology|CPTAC Surgery-Anesthesia Form|CPTAC Terminology|CTRP Agent Terminology|CTRP Terminology|FDA Established Names and Unique Ingredient Identifier Codes Terminology|NCI Drug Dictionary Terminology",
+  "C334\t<http://ncicb.nci.nih.gov/xml/owl/EVS/Thesaurus.owl#C334>\tC360\tEdetate Calcium Disodium|C10H12CaN2Na2O8|Calcium Disodium Ethylenediaminetetraacetate|Calcium Disodium Versenate|Calcium EDTA|Calcium disodium edetate|Calcium disodium ethylenediaminetetraacetate|Disodium calcium ethylenediaminetetraacetate|EDETATE CALCIUM DISODIUM|EDTA Calcium\t\tEdetate Calcium Disodium\t\tOrganic Chemical|Pharmacologic Substance\tCTRP Agent Terminology|CTRP Terminology|FDA Established Names and Unique Ingredient Identifier Codes Terminology|NCI Drug Dictionary Terminology",
   "C47564\t<http://ncicb.nci.nih.gov/xml/owl/EVS/Thesaurus.owl#C47564>\tC581\tInsulin Glargine|INSULIN GLARGINE|Insulin Glargine Recombinant|Lantus|Lantus|insulin glargine|insulin glargine recombinant\t\tInsulin Glargine\t\tPharmacologic Substance\tCTRP Agent Terminology|CTRP Terminology|FDA Established Names and Unique Ingredient Identifier Codes Terminology|NCI Drug Dictionary Terminology",
   "C47575\t<http://ncicb.nci.nih.gov/xml/owl/EVS/Thesaurus.owl#C47575>\tC29707\tIsosorbide Mononitrate|1,4:3,6-Dianhydro-D-glucitol 5-nitrate|ISMO|ISOSORBIDE MONONITRATE|Imdur|Monoket|Monosordil\t\tIsosorbide Mononitrate\t\tPharmacologic Substance\tCTRP Agent Terminology|CTRP Terminology|FDA Established Names and Unique Ingredient Identifier Codes Terminology",
   "C47666\t<http://ncicb.nci.nih.gov/xml/owl/EVS/Thesaurus.owl#C47666>\tC247\tPerindopril Erbumine|1H-Indole-2-carboxylic Acid, 1-(2-((1-(ethoxycarbonyl)butyl)amino)-1-oxopropyl)octahydro-,(2S-(1(R*(R*))2alpha,3abeta,7abeta))-, compound with 2-Methyl-2-propanamine(1:1)|Aceon|Coversyl|MCN-A-2833-109|PERINDOPRIL ERBUMINE|Perindopril Tert-butylamine|S-9490-3\t\t\t\tPharmacologic Substance\tFDA Established Names and Unique Ingredient Identifier Codes Terminology|NCI Drug Dictionary Terminology",
   "C47725\t<http://ncicb.nci.nih.gov/xml/owl/EVS/Thesaurus.owl#C47725>\tC2125\tSodium Iodide I-131|(131-I)Sodium Iodide|HICON|I 131 Mini|Iodotope I-131|Natrium Radio-iodatum(131 I)|Oriodide|Radiocaps-131|SODIUM IODIDE I-131|Sodium Iodide (131I)\t\tSodium Iodide I-131\t\tPharmacologic Substance\tCTRP Agent Terminology|CTRP Terminology|FDA Established Names and Unique Ingredient Identifier Codes Terminology|GDC Terminology|GDC Therapeutic Agent Terminology|GDC Value Terminology|NCI Drug Dictionary Terminology|NCIt Antineoplastic Agent Terminology",
+  "C47740\t<http://ncicb.nci.nih.gov/xml/owl/EVS/Thesaurus.owl#C47740>\tC29739\tSulfisoxazole|4-Amino-N-(3,4-dimethyl-5-isoxazolyl)benzenesulfonamide|SULFISOXAZOLE\t\t\t\tPharmacologic Substance\tFDA Established Names and Unique Ingredient Identifier Codes Terminology",
+  "C47998\t<http://ncicb.nci.nih.gov/xml/owl/EVS/Thesaurus.owl#C47998>\tC66883\tHaloperidol Decanoate|HALOPERIDOL DECANOATE\t\t\t\tPharmacologic Substance\tFDA Established Names and Unique Ingredient Identifier Codes Terminology",
+  "C537\t<http://ncicb.nci.nih.gov/xml/owl/EVS/Thesaurus.owl#C537>\tC66883|C323\tHaloperidol|4-[4-(4-Chlorophenyl)-4-hydroxy-1-piperidinyl]-1-(4-fluorophenyl)-1-butanone|HALOPERIDOL|Haldol|Haldol|Haldol|McN-JR-1625|McN-JR-1625|R 1625|R-1625|R-1625|haloperidol\t\tHaloperidol\t\tOrganic Chemical|Pharmacologic Substance\tCTRP Agent Terminology|CTRP Terminology|FDA Established Names and Unique Ingredient Identifier Codes Terminology|HemOnc Agent Terminology|NCI Drug Dictionary Terminology",
   "C548\t<http://ncicb.nci.nih.gov/xml/owl/EVS/Thesaurus.owl#C548>\tC147908\tTherapeutic Hormone|Synthetic Hormone\t\tTherapeutic Hormone\t\tChemical Viewed Functionally\tCTRP Agent Terminology|CTRP Terminology",
   "C581\t<http://ncicb.nci.nih.gov/xml/owl/EVS/Thesaurus.owl#C581>\tC548\tTherapeutic Insulin|INSULIN|Insulin|Insulin|Insulin|Recombinant Insulin\t\tTherapeutic Insulin\t\tChemical Viewed Functionally\tCDISC SDTM Diabetes Therapy Terminology|CDISC SDTM Terminology|Clinical Data Interchange Standards Consortium Terminology|CTRP Agent Terminology|CTRP Terminology|GDC Terminology|GDC Value Terminology|NCI Drug Dictionary Terminology",
   "C60773\t<http://ncicb.nci.nih.gov/xml/owl/EVS/Thesaurus.owl#C60773>\tC29707\tIsosorbide|ISOSORBIDE|Ismotic\t\t\t\tPharmacologic Substance\tFDA Established Names and Unique Ingredient Identifier Codes Terminology",
+  "C61741\t<http://ncicb.nci.nih.gov/xml/owl/EVS/Thesaurus.owl#C61741>\tC360\tEdetate Disodium|EDETATE DISODIUM\t\t\t\tPharmacologic Substance\tFDA Established Names and Unique Ingredient Identifier Codes Terminology",
+  "C61742\t<http://ncicb.nci.nih.gov/xml/owl/EVS/Thesaurus.owl#C61742>\tC360|C263\tEdetic Acid|EDETIC ACID|EDTA|EDTA|Ethylenediaminetetraacetic Acid\t\t\t\tPharmacologic Substance\tFDA Established Names and Unique Ingredient Identifier Codes Terminology|GDC Terminology|GDC Value Terminology",
+  "C61894\t<http://ncicb.nci.nih.gov/xml/owl/EVS/Thesaurus.owl#C61894>\tC78160\tPolymyxin B|POLYMYXIN B\t\tPolymyxin B\t\tAntibiotic|Pharmacologic Substance\tCTRP Agent Terminology|CTRP Terminology|FDA Established Names and Unique Ingredient Identifier Codes Terminology|NCI Drug Dictionary Terminology",
+  "C61895\t<http://ncicb.nci.nih.gov/xml/owl/EVS/Thesaurus.owl#C61895>\tC78160\tPolymyxin B Sulfate|POLYMYXIN B SULFATE\t\t\t\tAntibiotic|Pharmacologic Substance\tFDA Established Names and Unique Ingredient Identifier Codes Terminology",
   "C62051\t<http://ncicb.nci.nih.gov/xml/owl/EVS/Thesaurus.owl#C62051>\tC1657\tMorphine|MORPHINE|MORPHINE\t\tMorphine\t\tOrganic Chemical|Pharmacologic Substance\tCTRP Agent Terminology|CTRP Terminology|FDA Established Names and Unique Ingredient Identifier Codes Terminology|HL Authorized Value Terminology|HL Concomitant Medication Table",
   "C63670\t<http://ncicb.nci.nih.gov/xml/owl/EVS/Thesaurus.owl#C63670>\tC798|C29708\tDimethyl Fumarate|(E)-2-Butenedioic Acid, Dimethyl Ester|BG-00012|BG00012|DIMETHYL FUMARATE|DMF|Dimethyl (E)-Butenedioate|Fumaric Acid, Dimethyl Ester|Tecfidera\t\tDimethyl Fumarate\t\tPharmacologic Substance\tCTRP Agent Terminology|CTRP Terminology|FDA Established Names and Unique Ingredient Identifier Codes Terminology|NCI Drug Dictionary Terminology",
+  "C65508\t<http://ncicb.nci.nih.gov/xml/owl/EVS/Thesaurus.owl#C65508>\tC360|C263\tEdetate Disodium Anhydrous|EDETATE DISODIUM ANHYDROUS\t\t\t\tPharmacologic Substance\tFDA Established Names and Unique Ingredient Identifier Codes Terminology",
+  "C66357\t<http://ncicb.nci.nih.gov/xml/owl/EVS/Thesaurus.owl#C66357>\tC247\tPerindoprilat|PERINDOPRILAT\t\t\t\tPharmacologic Substance\tFDA Established Names and Unique Ingredient Identifier Codes Terminology",
+  "C66573\t<http://ncicb.nci.nih.gov/xml/owl/EVS/Thesaurus.owl#C66573>\tC29739\tSulfisoxazole Diolamine|SULFISOXAZOLE DIOLAMINE\t\t\t\tPharmacologic Substance\tFDA Established Names and Unique Ingredient Identifier Codes Terminology",
+  "C66879\t<http://ncicb.nci.nih.gov/xml/owl/EVS/Thesaurus.owl#C66879>\tC333\tNicardipine|NICARDIPINE\t\t\t\tPharmacologic Substance\tFDA Established Names and Unique Ingredient Identifier Codes Terminology|NCI Drug Dictionary Terminology",
   "C695\t<http://ncicb.nci.nih.gov/xml/owl/EVS/Thesaurus.owl#C695>\tC687\tNitric Oxide|EDRF|Endothelium-Derived Relaxing Factor|Inomax|Mononitrogen Monoxide|NITRIC OXIDE|NO|Nitrogen Monoxide|Nitrogen Oxide\t\tNitric Oxide\t\tBiologically Active Substance|Inorganic Chemical\tCTRP Biomarker Terminology|CTRP Terminology|FDA Established Names and Unique Ingredient Identifier Codes Terminology",
+  "C71622\t<http://ncicb.nci.nih.gov/xml/owl/EVS/Thesaurus.owl#C71622>\tC93259|C213472|C159199|C159198\tSunitinib|1H-Pyrrole-3-carboxamide, N-(2-(diethylamino)ethyl)-5-((Z)-(5-fluoro-1,2-dihydro-2-oxo-3H-indol-3-ylidene)methyl)-2,4-dimethyl-|SUNITINIB|sunitinib\t\tSunitinib\t\tPharmacologic Substance\tCTRP Agent Terminology|CTRP Terminology|FDA Established Names and Unique Ingredient Identifier Codes Terminology|GDC Terminology|GDC Therapeutic Agent Terminology|GDC Value Terminology|HemOnc Agent Terminology|NCIt Antineoplastic Agent Terminology",
   "C72910\t<http://ncicb.nci.nih.gov/xml/owl/EVS/Thesaurus.owl#C72910>\tC247\tPerindopril|(2S,3aS,7aS)-1-((S)-N-((S)-1-Carboxybutyl)alanyl)hexahydro-2-indolinecarboxylic Acid, 1-ethyl Ester|PERINDOPRIL|S-9490\t\t\t\tPharmacologic Substance\tFDA Established Names and Unique Ingredient Identifier Codes Terminology",
+  "C74118\t<http://ncicb.nci.nih.gov/xml/owl/EVS/Thesaurus.owl#C74118>\tC29756\tFospropofol Disodium|Aquavan|FOSPROPOFOL DISODIUM|GPI-15715|Lusedra|Methanol, (2,6-bis(1-methylethyl)phenoxy)-, Dihydrogen Phosphate, Disodium Salt\t\t\t\tPharmacologic Substance\tFDA Established Names and Unique Ingredient Identifier Codes Terminology",
+  "C76748\t<http://ncicb.nci.nih.gov/xml/owl/EVS/Thesaurus.owl#C76748>\tC45678\tDiethanolamine|DIETHANOLAMINE\t\t\t\tOrganic Chemical\tFDA Established Names and Unique Ingredient Identifier Codes Terminology",
+  "C76954\t<http://ncicb.nci.nih.gov/xml/owl/EVS/Thesaurus.owl#C76954>\tC29756\tFospropofol|FOSPROPOFOL\t\t\t\tPharmacologic Substance\tFDA Established Names and Unique Ingredient Identifier Codes Terminology",
+  "C79579\t<http://ncicb.nci.nih.gov/xml/owl/EVS/Thesaurus.owl#C79579>\tC29756\tGabapentin Enacarbil|Cyclohexaneacetic acid, 1-((((1-(2-methyl-1-oxopropoxy)ethoxy)carbonyl)amino)methyl)-|GABAPENTIN ENACARBIL|Horizant|XP13512\t\t\t\tPharmacologic Substance\tFDA Established Names and Unique Ingredient Identifier Codes Terminology",
   "C80829\t<http://ncicb.nci.nih.gov/xml/owl/EVS/Thesaurus.owl#C80829>\tC2701\tHuman Immunoglobulin G|Flebogamma DIF|Gammagard|Gamunex-C|HUMAN IMMUNOGLOBULIN G|Hizentra|Human IgG|Octagam|Privigen\t\tHuman Immunoglobulin G\t\tPharmacologic Substance\tCTRP Agent Terminology|CTRP Terminology|FDA Established Names and Unique Ingredient Identifier Codes Terminology|NCI Drug Dictionary Terminology|NCIt COVID-19 Agent Terminology|NCIt COVID-19 Terminology",
   "C80943\t<http://ncicb.nci.nih.gov/xml/owl/EVS/Thesaurus.owl#C80943>\tC45678\tSodium Iodide|SODIUM IODIDE\t\t\t\tIndicator, Reagent, or Diagnostic Aid|Inorganic Chemical|Pharmacologic Substance\tFDA Established Names and Unique Ingredient Identifier Codes Terminology",
-  "C152716\t<http://ncicb.nci.nih.gov/xml/owl/EVS/Thesaurus.owl#C152716>\tC176957\tTrastuzumab Deruxtecan\t\t\tRetired_Concept\tAmino Acid, Peptide, or Protein|Pharmacologic Substance\t"
+  "C82623\t<http://ncicb.nci.nih.gov/xml/owl/EVS/Thesaurus.owl#C82623>\tC163032\tBotulinum Toxin Type A|AbobotulinumtoxinA|BOTULINUM TOXIN TYPE A|BTX-A|Botox|Botox|Botox Cosmetic|Botulinum A Toxin|Botulinum Neurotoxin Type A|Botulinum Toxin A|DaxibotulinumtoxinA|Dysport|EvabotulinumtoxinA|IncobotulinumtoxinA|OnabotulinumtoxinA|Onaclostox|Xeomin|botulinum toxin A|onabotulinumtoxinA\t\tBotulinum Toxin Type A\t\tAmino Acid, Peptide, or Protein|Pharmacologic Substance\tCTRP Agent Terminology|CTRP Terminology|FDA Established Names and Unique Ingredient Identifier Codes Terminology|NCI Drug Dictionary Terminology",
+  "C87365\t<http://ncicb.nci.nih.gov/xml/owl/EVS/Thesaurus.owl#C87365>\tC67413\tPholcodine|3-(2-(4-Morpholinyl)ethyl)morphine|7,8-Didehydro-4,5-alpha-epoxy-17-methyl-3-(2-morpholinoethoxy)morphinan-6-alpha-ol|Codylin|Homocodeine|Morpholinylethylmorphine|PHOLCODINE\t\t\t\tPharmacologic Substance\tFDA Established Names and Unique Ingredient Identifier Codes Terminology",
+  "C90829\t<http://ncicb.nci.nih.gov/xml/owl/EVS/Thesaurus.owl#C90829>\tC360\tEdetate Calcium Disodium Anhydrous|EDETATE CALCIUM DISODIUM ANHYDROUS\t\t\t\tOrganic Chemical|Pharmacologic Substance\tFDA Established Names and Unique Ingredient Identifier Codes Terminology",
+  "C152716\t<http://ncicb.nci.nih.gov/xml/owl/EVS/Thesaurus.owl#C152716>\tC176957\tTrastuzumab Deruxtecan\t\t\tRetired_Concept\tAmino Acid, Peptide, or Protein|Pharmacologic Substance\t",
+  "C61821\t<http://ncicb.nci.nih.gov/xml/owl/EVS/Thesaurus.owl#C61821>\tC85834\tMaleic Acid\t\t\tRetired_Concept\tPharmacologic Substance\t"
  ],
  "uniprot": {
   "P01116": {

@@ -218,7 +218,7 @@ impl Table {
                 }),
             }
         }
-        let group = |part: &Part| part.drug.is_some_and(|drug| !self.cell(drug, 8).is_empty());
+        let group = |part: &Part| part.drug.is_some_and(|drug| !self.cell(drug, 9).is_empty());
         Reading {
             kind: match how {
                 "t" => Kind::Protein,

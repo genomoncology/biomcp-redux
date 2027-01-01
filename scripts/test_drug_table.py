@@ -9,7 +9,9 @@ import unittest
 import zipfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import drug_structures
 import drug_table
+import drug_table_joins
 import drug_table_sources
 
 RECORDS = json.loads(Path(__file__).with_suffix(".json").read_text(encoding="utf-8"))
@@ -57,12 +59,50 @@ class DrugTable(unittest.TestCase):
     def test_a_join_that_another_source_contradicts_is_refused(self):
         for name, parent, why in (("isosorbide mononitrate", "isosorbide", "FDA active part"),
                                   ("sodium iodide i-131", "sodium iodide", "FDA isotope"),
-                                  ("diamorphine", "morphine", "WHO ATC")):
+                                  ("diamorphine", "morphine", "WHO ATC"),
+                                  ("gabapentin enacarbil", "gabapentin", "WHO INN"),
+                                  ("edetate calcium disodium anhydrous", "edetic acid", "RxNorm parent"),
+                                  ("linrodostat dimesylate", "masupirdine", "FDA name of another drug"),
+                                  ("fospropofol disodium", "fospropofol", "FDA active part"),
+                                  ("piritramide ditartrate", "pholcodine", "structure: not a part"),
+                                  ("sulfisoxazole diolamine", "diethanolamine", "structure: a small partner"),
+                                  ("nusinersen sodium", "nusinersen", "no structure, one publisher")):
             with self.subTest(name):
                 self.assertEqual(self.means(name).keys(), {name})
                 unii, = self.sources.official[drug_table.norm(name)][drug_table.spelling(name)]
-                refused, said = self.joins.apart[unii]
+                refused, _, said = self.joins.apart[unii]
                 self.assertEqual((self.sources.substances[refused]["name"].lower(), said), (parent, why))
+
+    def test_a_join_needs_the_structure_or_two_publishers(self):
+        for name, drug in (("sunitinib maleate", "sunitinib"), ("haloperidol decanoate", "haloperidol"),
+                           ("polymyxin b sulfate", "polymyxin b"), ("edetate disodium", "edetic acid")):
+            self.assertEqual(self.means(name).keys(), {drug}, name)
+        left, = self.sources.official["nicardipinehydrochlorides"]["nicardipine hydrochloride s"]
+        self.assertEqual(self.joins.drug(left), left)
+        self.assertEqual(self.joins.apart[left][2], "structure: another mirror form")
+
+    def test_the_evidence_names_each_link_that_fda_contradicts(self):
+        lines = [line.split("\t") for line in drug_table_joins.evidence(self.joins)]
+        wrong = {line[2].lower() for line in lines if line[0] == "error"}
+        self.assertLessEqual({"linrodostat dimesylate", "piritramide ditartrate", "sulfisoxazole diolamine"}, wrong)
+        kept = {line[2].lower(): line[7] for line in lines if line[0] == "kept"}
+        self.assertEqual(kept["haloperidol decanoate"], "freed from an ester")
+        self.assertEqual(kept["polymyxin b sulfate"], "both publishers, no structure")
+
+    def test_structures_compare_molecules_not_spellings(self):
+        parts, freed = drug_structures.parts, drug_structures.freed_parts
+        for one, other, same in (("OCC", "C(C)O", True), ("CC(=O)[O-].[Na+]", "CC(O)=O", True),
+                                 ("C[C@H](N)C(=O)O", "N[C@@H](C)C(=O)O", True), ("C[C@H](N)C(=O)O", "C[C@@H](N)C(=O)O", False),
+                                 ("CC(=O)C", "CC(O)C", False), ("c1ccccc1O", "C1=CC=CC=C1O", True)):
+            self.assertEqual(parts(other) <= parts(one), same, (one, other))
+        self.assertLessEqual(parts("CCO", False) | parts("CC(=O)O", False), freed("CCOC(C)=O"))
+        self.assertFalse(parts("not a structure"))
+
+    def test_a_form_is_not_dropped_when_a_second_source_confirms_its_drug(self):
+        def words(name):
+            return {said for _, found in self.names.rows(drug_table.norm(name)) for _, said in found} - {""}
+        self.assertEqual(words("abobotulinumtoxinA"), {"abobotulinumtoxinA"})
+        self.assertIn("INSULIN LISPRO PROTAMINE RECOMBINANT", words("Humalog Mix75/25"))
 
     def test_a_conjugate_is_not_its_antibody(self):
         # RxNorm calls it a form of trastuzumab; its product's label carries the conjugate's number.
@@ -82,7 +122,7 @@ class DrugTable(unittest.TestCase):
 
     def test_a_uniprot_number_must_fit_its_targets_name(self):
         rows = {row[0]: row for row in (line.split("\t") for line in self.text.split("\n"))}
-        self.assertEqual(rows["Q250P2D9Y8"][6], "P01116")
+        self.assertEqual(rows["Q250P2D9Y8"][7], "P01116")
         names, glucagon = {"GLP-1 RECEPTOR", "GLUCAGON-LIKE PEPTIDE 1 RECEPTOR"}, RECORDS["uniprot"]["P01275"]
         self.assertFalse(drug_table.fits(names, glucagon))
 

@@ -59,10 +59,28 @@ fn a_reading_names_its_source() -> Check {
 #[test]
 fn a_form_says_who_joined_it_or_kept_it_apart() -> Check {
     let substance = |name: &str| lookup(name).ok()?.first()?.parts.first()?.drug;
-    let (parent, why) = substance("isosorbide mononitrate")
-        .and_then(|drug| drug.kept_apart())
-        .ok_or("no refusal")?;
-    assert_eq!((parent.name(), why), ("ISOSORBIDE", "FDA active part"));
+    for (name, other, link, why) in [
+        (
+            "isosorbide mononitrate",
+            "ISOSORBIDE",
+            "RxNorm form",
+            "FDA active part",
+        ),
+        (
+            "gabapentin enacarbil",
+            "Gabapentin",
+            "RxNorm form",
+            "WHO INN",
+        ),
+    ] {
+        let apart = substance(name).and_then(|drug| drug.kept_apart());
+        let (linked, said, against) = apart.ok_or("no refusal")?;
+        assert_eq!(
+            (linked.name(), said, against),
+            (other, link, why),
+            "{name} is its own drug"
+        );
+    }
     let imatinib = substance("imatinib").ok_or("no imatinib")?;
     let targets: Vec<_> = imatinib.targets().collect();
     let abl = targets
@@ -131,8 +149,8 @@ fn every_name_in_the_table_is_found() -> Check {
         for (column, cell) in line.split('\t').enumerate() {
             let rows: Vec<_> = match column {
                 2 | 4 => vec![cell],
-                7 => cell.split('|').map(first_word).collect(),
-                8 => cell.split(',').collect(),
+                8 => cell.split('|').map(first_word).collect(),
+                9 => cell.split(',').collect(),
                 _ => continue,
             };
             for row in rows.into_iter().filter(|_| !cell.is_empty()) {

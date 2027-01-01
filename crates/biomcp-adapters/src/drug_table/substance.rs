@@ -40,14 +40,15 @@ impl Substance {
         number(self.cell(2)).map(|drug| (drug, self.cell(3)))
     }
 
-    /// The drug that a source offered for this one, and the fact that spoke against it.
-    pub fn kept_apart(self) -> Option<(Self, &'static str)> {
-        number(self.cell(4)).map(|drug| (drug, self.cell(5)))
+    /// A drug that this one is linked to but isn't: the publisher's link, such as "RxNorm form",
+    /// and the fact that makes them two. Gabapentin enacarbil and gabapentin stand so.
+    pub fn kept_apart(self) -> Option<(Self, &'static str, &'static str)> {
+        number(self.cell(4)).map(|drug| (drug, self.cell(5), self.cell(6)))
     }
 
     /// The `UniProt` numbers of a target, each checked against `UniProt`'s names.
     pub fn uniprot(self) -> impl Iterator<Item = &'static str> {
-        self.cell(6).split(',').filter(|number| !number.is_empty())
+        self.cell(7).split(',').filter(|number| !number.is_empty())
     }
 
     /// The targets that FDA's substance file lists for this form, with the kind of action.
@@ -57,11 +58,11 @@ impl Substance {
             let (row, action) = target.split_once(' ')?;
             Some((number(row)?, action))
         };
-        self.cell(7).split('|').filter_map(row)
+        self.cell(8).split('|').filter_map(row)
     }
 
     /// The members of a group.
     pub fn members(self) -> impl Iterator<Item = Self> {
-        self.cell(8).split(',').filter_map(number)
+        self.cell(9).split(',').filter_map(number)
     }
 }

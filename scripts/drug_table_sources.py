@@ -62,6 +62,28 @@ def one_file(path):
     return archive.open(archive.namelist()[0])
 
 
+def results(path, meta):
+    """openFDA's records one by one, as the substances file holds 2.6 GB; meta takes the file's head."""
+    file, decoder, text, place = io.TextIOWrapper(one_file(path), "utf-8"), json.JSONDecoder(), "", 0
+    while '"results"' not in text:
+        text += file.read(1 << 16)
+    meta.update(last_updated=re.search(r'"last_updated": *"([^"]+)"', text)[1])
+    place = text.index("[", text.index('"results"')) + 1
+    while True:
+        place = re.compile(r"[\s,]*").match(text, place).end()
+        try:
+            record, place = decoder.raw_decode(text, place)
+        except json.JSONDecodeError:
+            if text[place:place + 1] == "]":
+                return
+            more = file.read(1 << 20)
+            if not more:
+                raise
+            text, place = text[place:] + more, 0
+            continue
+        yield record
+
+
 class Sources:
     """The publishers' files, reduced to what the rules read."""
 
@@ -76,16 +98,16 @@ class Sources:
         return self.folder / FILES[source][0]
 
     def openfda(self, source):
-        data = json.load(one_file(self.path(source)))
-        self.dates[source] = data["meta"]["last_updated"]
-        return data["results"]
+        meta = {}
+        yield from results(self.path(source), meta)
+        self.dates[source] = meta["last_updated"]
 
     def read_substances(self):
         self.substances, self.names = {}, collections.defaultdict(set)
         self.by_ncit = collections.defaultdict(set)
         self.by_rxcui = collections.defaultdict(set)
         self.official = collections.defaultdict(lambda: collections.defaultdict(set))
-        self.actions = collections.defaultdict(set)
+        self.actions, self.fuller = collections.defaultdict(set), {}
         for record in self.openfda("substances"):
             unii = record.get("unii")
             if not unii or record.get("substance_class") == "concept":
@@ -112,7 +134,8 @@ class Sources:
                 "dry": links["ANHYDROUS->SOLVATE"] - {unii},
                 "isotopes": set(re.findall(r"\[(\d+[A-Z][a-z]?)", smiles)),
                 "element": bool(re.fullmatch(r"\[?\d*[A-Z][a-z]?[-+\d]*\]?", smiles)),
-                "all_names": {clean(n["name"]) for n in names},
+                "all_names": {clean(n["name"]) for n in names}, "smiles": smiles,
+                "mirror": (record.get("structure") or {}).get("stereochemistry"),
             }
             for code in codes["NCI_THESAURUS"]:
                 self.by_ncit[code].add(unii)
@@ -124,6 +147,8 @@ class Sources:
                 key = norm(clean(n["name"]))
                 if kind and key and len(n["name"]) < 120 and not (mark and mark[1] in LICENSED):
                     self.names[key].add((unii, kind))
+                    if kind == "c" and set(spelling(shown).split()) < set(spelling(clean(n["name"])).split()):
+                        self.fuller[key, unii] = clean(n["name"])  # amphotericin B liposome
                     if kind == "o":
                         self.official[key][spelling(clean(n["name"]))].add(unii)
 
@@ -253,7 +278,7 @@ def download(folder):
             with fetch(url) as reply, open(folder / name, "wb") as file:
                 shutil.copyfileobj(reply, file)
     numbers = set()
-    for record in json.load(one_file(folder / FILES["substances"][0]))["results"]:
+    for record in results(folder / FILES["substances"][0], {}):
         codes = [code["code"] for code in record.get("codes", []) if code.get("code_system") == "UNIPROT"]
         numbers |= uniprot_numbers({"codes": {"UNIPROT": codes}})
     proteins, numbers = {}, sorted(numbers)
