@@ -3,7 +3,7 @@ mod dates;
 pub(crate) mod decl;
 mod decode;
 mod licence;
-pub use licence::{CberProduct, cber_product, cited, licences_named};
+pub use licence::{CberProduct, cber_products, cited, licences_named};
 mod notice;
 mod products;
 pub use products::summarize;

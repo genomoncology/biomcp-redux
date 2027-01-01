@@ -71,7 +71,7 @@ pub(super) fn reply(
             _ => None,
         };
         body.answer = text(&page.map_or_else(
-            || answer(search, &body, path),
+            || answer(search, &body, path, settled.first),
             |scope| {
                 format!(
                     "{} {}",
@@ -153,7 +153,7 @@ fn reach(search: &Search<'_, '_>) -> String {
 
 fn range_phrase(search: &Search<'_, '_>) -> String {
     match (search.versions.first(), search.versions.last()) {
-        (Some(first), Some(last)) if first.number == last.number => {
+        (Some(first), Some(_)) if search.versions.len() == 1 => {
             format!(
                 "DailyMed {} (published {})",
                 first.submission, first.published
@@ -167,7 +167,12 @@ fn range_phrase(search: &Search<'_, '_>) -> String {
     }
 }
 
-fn answer(search: &Search<'_, '_>, body: &DrugLabelHistory, path: Path) -> String {
+fn answer(
+    search: &Search<'_, '_>,
+    body: &DrugLabelHistory,
+    path: Path,
+    first_index: Option<usize>,
+) -> String {
     let Some(first) = &body.first else {
         return no_match_answer(search, body);
     };
@@ -204,8 +209,21 @@ fn answer(search: &Search<'_, '_>, body: &DrugLabelHistory, path: Path) -> Strin
             "First found in the {section} section of {name}. {} lacks it.",
             named(before)
         )
-    } else {
+    } else if first_index != Some(0) {
+        // Every earlier version was read, and none has a section that was searched.
+        format!(
+            "First found in the {section} section of {name}. No earlier version has {}.",
+            match search.sections {
+                [_] => "that section",
+                _ => "any of the sections searched",
+            }
+        )
+    } else if body.read.iter().filter(|v| v.state.read()).count() == search.versions.len() {
         format!("Present from DailyMed's earliest version in {section}: {name}.")
+    } else {
+        format!(
+            "In {section} of DailyMed's earliest version, {name}. Not every later version was read, so one may lack it."
+        )
     };
     append_removed(&mut said, body, path);
     said.push(' ');

@@ -1,156 +1,20 @@
-//! Find DailyMed SPL label sets for a product absent from Drugs@FDA.
-use super::super::cber;
+//! Offer or head DailyMed SPL label sets for a product absent from Drugs@FDA.
+use super::super::{cber, label_sets::Unread};
 use crate::{Ctx, Outcome, status};
-use biodata::{DrugId, DrugIdentityLevel, Text};
-use biomcp_adapters::{
-    dailymed::{self, CurrentLabel, Filter},
-    purple_book::CberProduct,
-};
-use biomcp_fetch::{Deadline, Leg, RequestError};
+use biodata::{DrugIdentityLevel, Text};
+use biomcp_adapters::{dailymed::CurrentLabel, purple_book::CberProduct};
 use biomcp_types::{
-    DrugGet, DrugHeader, DrugLabelHistory, DrugNameMatch, DrugPage, DrugSearch, DrugSource, Reason,
-    ReplyBody, Request, Source, SourceOutcome, SourceStatus, StepKind,
+    DrugGet, DrugHeader, DrugLabelHistory, DrugPage, DrugSearch, DrugSource, ReplyBody, Request,
+    Source, SourceStatus, StepKind,
 };
 
-pub(super) enum FoundSets {
-    One(CurrentLabel),
-    Many(Vec<CurrentLabel>),
-    None,
-    Failed {
-        source: SourceOutcome,
-        local: Option<RequestError>,
-    },
-}
-
-/// The product's label sets, and whether none of their titles names the brand asked for.
-pub(super) fn discover_cber(
-    cx: &Ctx<'_>,
-    query: &DrugGet,
-    product: &CberProduct,
-    bla: Option<&DrugId>,
-    deadline: Deadline<'_>,
-) -> (FoundSets, bool) {
-    if product.several_brands()
-        && let Some(bla) = bla
-    {
-        let rows = match discover_filter(cx, Filter::Application(bla), deadline) {
-            FoundSets::One(row) => vec![row],
-            FoundSets::Many(rows) => rows,
-            other => return (other, false),
-        };
-        return match cber::titled(product, rows) {
-            cber::Titled::Named(rows) => (classify(rows), false),
-            cber::Titled::Unnamed(rows) => (FoundSets::Many(rows), true),
-        };
-    }
-    if let Some(bla) = bla {
-        match discover_filter(cx, Filter::Application(bla), deadline) {
-            FoundSets::None => {}
-            other => return (other, false),
-        }
-    }
-    (discover_name(cx, query.input(), deadline), false)
-}
-
-pub(super) fn discover_filter(
-    cx: &Ctx<'_>,
-    filter: Filter<'_>,
-    deadline: Deadline<'_>,
-) -> FoundSets {
-    let leg = cx
-        .fetch
-        .leg(&dailymed::LABEL_SPEC, deadline)
-        .fresh(cx.fresh);
-    match dailymed::current_label(&leg, filter) {
-        Ok(Some(rows)) => {
-            drop(leg.finish());
-            classify(rows)
-        }
-        Ok(None) => failed_truncated(leg),
-        Err(error) => failed_request(leg, error),
-    }
-}
-
-pub(super) fn discover_name(cx: &Ctx<'_>, asked: &Text, deadline: Deadline<'_>) -> FoundSets {
-    let leg = cx
-        .fetch
-        .leg(&dailymed::LABEL_SPEC, deadline)
-        .fresh(cx.fresh);
-    let rows = match dailymed::current_label(&leg, Filter::Name(asked)) {
-        Ok(Some(rows)) => rows,
-        Ok(None) => return failed_truncated(leg),
-        Err(error) => return failed_request(leg, error),
-    };
-    let mut exact: Vec<CurrentLabel> = Vec::new();
-    let mut prefix: Vec<CurrentLabel> = Vec::new();
-    let single_row = rows.len() == 1;
-    for row in rows {
-        if single_row || dailymed::title_lists_brand(row.title().as_str(), asked.as_str()) {
-            exact.push(row);
-        } else if dailymed::title_starts_with_words(row.title().as_str(), asked.as_str()) {
-            prefix.push(row);
-        }
-    }
-    if exact.len() == 1
-        && let Some(only) = exact.first()
-    {
-        let confirmed = match dailymed::product_names_label(&leg, only.setid()) {
-            Ok(names) => names
-                .iter()
-                .any(|name| DrugNameMatch::same_identity(name.as_str(), asked.as_str())),
-            Err(_) => dailymed::title_lists_brand(only.title().as_str(), asked.as_str()),
-        };
-        if !confirmed
-            && let Some(only) = exact.pop()
-            && dailymed::title_starts_with_words(only.title().as_str(), asked.as_str())
-        {
-            prefix.push(only);
-        }
-    }
-    drop(leg.finish());
-    if !exact.is_empty() {
-        classify(exact)
-    } else if !prefix.is_empty() {
-        // Offer whole-word prefix matches as choices without opening even when only one matches.
-        FoundSets::Many(prefix)
-    } else {
-        FoundSets::None
-    }
-}
-
-fn failed_truncated(leg: Leg<'_>) -> FoundSets {
-    drop(leg.finish());
-    FoundSets::Failed {
-        source: biomcp_adapters::registry::outcome(
-            Source::Dailymed,
-            SourceStatus::Failed(Some(Reason::Unavailable)),
-        ),
-        local: None,
-    }
-}
-
-fn failed_request(leg: Leg<'_>, error: RequestError) -> FoundSets {
-    let source = status::source(Source::Dailymed, leg.finish(), Some(error));
-    FoundSets::Failed {
-        source,
-        local: status::local(error),
-    }
-}
-
-fn classify(mut rows: Vec<CurrentLabel>) -> FoundSets {
-    match rows.len() {
-        0 => FoundSets::None,
-        1 => rows.pop().map_or(FoundSets::None, FoundSets::One),
-        _ => FoundSets::Many(rows),
-    }
-}
-
+/// Offer the sets to choose from; `guide` says what they are.
 pub(super) fn multiple_sets(
     cx: &Ctx<'_>,
     query: &DrugGet,
     app_number: Option<&Text>,
     rows: &[CurrentLabel],
-    unnamed: Option<&CberProduct>,
+    guide: &str,
     discovery: &Outcome,
 ) -> Outcome {
     let search = match DrugSearch::named(query.input().clone(), DrugSource::OpenfdaLabel, 50) {
@@ -166,21 +30,7 @@ pub(super) fn multiple_sets(
     for source in &discovery.sources {
         let mut copy = source.clone();
         if copy.source == Source::Drugsfda {
-            let noun = if rows.len() == 1 {
-                "label set"
-            } else {
-                "label sets"
-            };
-            copy.guide(match unnamed {
-                Some(product) => format!(
-                    "Drugs@FDA does not hold this product. {}",
-                    cber::unnamed_sets(product, rows.len())
-                ),
-                None => format!(
-                    "Drugs@FDA does not hold this product. DailyMed lists {} matching {noun}; choose one by set ID.",
-                    rows.len()
-                ),
-            });
+            copy.guide(guide);
         }
         out.sources.push(copy);
     }
@@ -268,11 +118,10 @@ pub(super) fn failed_cber(
     query: &DrugGet,
     product: &CberProduct,
     mut discovery: Outcome,
-    dm_source: SourceOutcome,
-    local: Option<RequestError>,
+    unread: Unread,
 ) -> Outcome {
     discovery.body = DrugLabelHistory::into_reply(query.clone(), None);
-    discovery.local = discovery.local.or(local);
+    discovery.local = discovery.local.or(unread.local);
     let url = format!(
         "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=BLA{}",
         product.number()
@@ -286,7 +135,7 @@ pub(super) fn failed_cber(
             "Drugs@FDA does not hold this product, and DailyMed could not be read. Search DailyMed: {url}"
         ));
     }
-    discovery.sources.push(dm_source);
+    discovery.sources.push(*unread.source);
     cber::disclose(cx, product, false, &mut discovery);
     status::item(&mut discovery, false, true, false);
     discovery

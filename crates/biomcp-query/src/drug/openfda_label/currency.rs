@@ -10,7 +10,7 @@ use std::collections::BTreeMap;
 pub(super) const UNCHECKED: &str = "Label currency wasn't checked with DailyMed.";
 const ARCHIVED: &str = "DailyMed does not list this set as current.";
 
-pub(super) fn current(
+pub(in crate::drug) fn current(
     leg: &Leg<'_>,
     filter: Filter<'_>,
 ) -> Result<Option<Vec<CurrentLabel>>, RequestError> {

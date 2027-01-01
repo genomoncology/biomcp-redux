@@ -139,6 +139,8 @@ fn merge(leg: Leg<'_>, out: &mut Outcome, notices: Vec<String>) {
 /// One DailyMed SPL version in chronological order.
 pub(super) struct Version {
     pub(super) number: u32,
+    /// Whether DailyMed gives another version the same number.
+    pub(super) shared: bool,
     pub(super) published: PartialDate,
     pub(super) submission: Text,
     pub(super) url: Text,
@@ -201,9 +203,13 @@ impl Search<'_, '_> {
             self.why = self.why.or(spent);
             return false;
         }
-        let opened = match dailymed::spl_version(self.leg, self.set_id, version.number) {
-            Ok(spl) => self.searched(&spl.record),
-            Err(state) => Opened::state(state, None),
+        let opened = if version.shared {
+            Opened::state(State::NotFetched, None)
+        } else {
+            match dailymed::spl_version(self.leg, self.set_id, version.number) {
+                Ok(spl) => self.searched(&spl.record),
+                Err(state) => Opened::state(state, None),
+            }
         };
         self.opened.insert(at, opened);
         true

@@ -9,9 +9,9 @@ mod spl_text;
 mod zip;
 use biodata::{DrugId, PartialDate, Text};
 use biomcp_fetch::{Arg, BadReply, Freshness, Input, Leg, Read, Reply, RequestError, SourceSpec};
-pub use brand::{title_lists_brand, title_names, title_starts_with_words};
+pub use brand::title_lists_brand;
 pub use history::{HistoryVersion, history, history_label};
-pub use packaging::{packaged_by, product_names, product_names_label};
+pub use packaging::{packaged_by, product_names, set_holds};
 use serde::Deserialize;
 pub use spl::{SplLabel, spl};
 pub use zip::spl_version;
@@ -87,6 +87,10 @@ pub enum Filter<'a> {
     Name(&'a Text),
     /// The exact FDA application number.
     Application(&'a DrugId),
+    /// The name lookup among generic names alone.
+    Generic(&'a Text),
+    /// The sets of an application in which DailyMed lists a product by this brand or generic name.
+    Named(&'a DrugId, &'a Text),
     /// The exact SPL set ID.
     Set(&'a DrugId),
 }
@@ -180,19 +184,24 @@ fn current_with(
     endpoint: &biomcp_fetch::Endpoint,
     filter: Filter<'_>,
 ) -> Result<Option<Vec<CurrentLabel>>, RequestError> {
-    let native;
-    let (key, value) = match filter {
-        Filter::Name(name) => ("drug_name", name.as_str()),
-        Filter::Application(id) => {
-            native = id.to_string();
-            ("application_number", native.as_str())
-        }
-        Filter::Set(id) => {
-            native = id.to_string();
-            ("setid", native.as_str())
-        }
+    let native = match filter {
+        Filter::Application(id) | Filter::Named(id, _) | Filter::Set(id) => id.to_string(),
+        Filter::Name(_) | Filter::Generic(_) => String::new(),
     };
-    let args = [(key, Arg::Text(value))];
+    let id = Arg::Text(&native);
+    let args = match filter {
+        Filter::Name(name) => vec![("drug_name", Arg::Text(name.as_str()))],
+        Filter::Generic(name) => vec![
+            ("drug_name", Arg::Text(name.as_str())),
+            ("name_type", Arg::Text("generic")),
+        ],
+        Filter::Application(_) => vec![("application_number", id)],
+        Filter::Named(_, name) => vec![
+            ("application_number", id),
+            ("drug_name", Arg::Text(name.as_str())),
+        ],
+        Filter::Set(_) => vec![("setid", id)],
+    };
     let response = leg.call(endpoint, Input::Params(&args), Read::<Listing>::json())?;
     let listing = response.value;
     if let Filter::Set(id) = filter

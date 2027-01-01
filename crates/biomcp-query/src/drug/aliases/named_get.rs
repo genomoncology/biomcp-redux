@@ -9,8 +9,8 @@ use crate::drug::{fork, resolve, selected_parts};
 use crate::{Ctx, Outcome, status};
 use biodata::Text;
 use biomcp_types::{
-    DrugCard, DrugGet, DrugSearch, DrugSource, ReplyBody, ReplyData, Request, SourceNotice, Status,
-    StepKind,
+    DrugCard, DrugGet, DrugSearch, DrugSection, DrugSource, ReplyBody, ReplyData, Request,
+    SourceNotice, Status, StepKind,
 };
 
 pub(in crate::drug) fn get(cx: &Ctx<'_>, query: &DrugGet) -> Outcome {
@@ -353,24 +353,26 @@ fn recover_dailymed(
     query: &DrugGet,
     out: &mut Outcome,
 ) -> DailyMedOutcome {
-    use crate::drug::openfda_label::{Recovery, recover, recover_licence};
-    let deadline = lookup_deadline(cx);
-    let product = crate::drug::cber::for_query(cx, query);
-    // The labels of a licence of several brands are told apart by their titles (1750).
-    let by_licence = product
-        .as_ref()
-        .is_some_and(|product| product.several_brands() && product.asked_brand().is_some());
-    let mut read = if by_licence {
-        Recovery::Absent
-    } else {
-        let name = biomcp_adapters::dailymed::Filter::Name(query.input());
-        recover(&within(cx, deadline.remaining()), queries, name, out)
+    use crate::drug::{
+        cber,
+        openfda_label::{Recovery, recover, recover_licence, recover_name},
     };
-    if matches!(read, Recovery::Absent)
-        && let Some(product) = &product
-    {
-        read = recover_licence(&within(cx, deadline.remaining()), queries, product, out);
-    }
+    let deadline = lookup_deadline(cx);
+    let product = cber::for_query(cx, query);
+    let products = match &product {
+        None if query.sections() == [DrugSection::Label] => cber::products(cx, query.input()),
+        _ => Vec::new(),
+    };
+    let within = within(cx, deadline.remaining());
+    let read = if let Some(product) = &product {
+        recover_licence(&within, queries, product, out)
+    } else if products.is_empty() {
+        let name = biomcp_adapters::dailymed::Filter::Name(query.input());
+        recover(&within, queries, name, out)
+    } else {
+        // The proper name of several licences.
+        recover_name(&within, queries, query.input(), &products)
+    };
     let failure = match read {
         Recovery::Answered(found) => return DailyMedOutcome::Return(found),
         Recovery::Absent => None,
@@ -492,6 +494,11 @@ pub(super) fn retry_name(
     let mut found = resolve::get_parts(cx, &retries);
     if !answered_alias(&found, query.source(), evidence) {
         return None;
+    }
+    if let [out] = found.as_slice()
+        && let Some(own) = crate::drug::dailymed_history::under_asked_name(cx, query, out)
+    {
+        return Some(vec![own]);
     }
     for found in &mut found {
         // A combination found under the source's name speaks of the typed brand, as Motrin PM,

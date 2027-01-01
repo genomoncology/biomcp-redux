@@ -4,7 +4,10 @@ mod list;
 mod read;
 mod reply;
 
-use super::cber;
+use super::{
+    cber,
+    label_sets::{self, Asker, Listings, Sets, Unread},
+};
 use crate::{Ctx, Outcome, status};
 use biodata::{DrugId, PartialDate, Text};
 use biomcp_adapters::{
@@ -13,11 +16,14 @@ use biomcp_adapters::{
 };
 use biomcp_fetch::{Deadline, RequestError};
 use biomcp_types::{
-    DrugGet, DrugLabelHistory, DrugSection, DrugSource, Reason, ReplyBody, Source, SourceStatus,
+    DrugGet, DrugLabelHistory, DrugSection, DrugSource, Reason, ReplyBody, Source, SourceOutcome,
+    SourceStatus,
 };
-use find::FoundSets;
 use read::{SetHistory, Version};
 use std::collections::BTreeMap;
+
+const NOT_HELD: &str = "Drugs@FDA does not hold this product.";
+const NONE_LISTED: &str = "DailyMed was checked and lists no matching label set for this product.";
 
 /// Answer `label-history` for a CBER product absent from Drugs@FDA.
 pub(super) fn for_cber(
@@ -28,13 +34,23 @@ pub(super) fn for_cber(
 ) -> Outcome {
     let command = cx.fetch.command_deadline(cx.budget);
     let deadline = command.deadline();
-    let bla = cber::application(product, &mut discovery.problems);
-    let app = bla
-        .as_ref()
-        .and_then(|id| checked_text(&id.to_string(), Source::PurpleBook, &mut discovery.problems));
-    let (found, unnamed) = find::discover_cber(cx, query, product, bla.as_ref(), deadline);
-    let out = match found {
-        FoundSets::One(current) => {
+    let Some(bla) = cber::application(product, &mut discovery.problems) else {
+        return cber::unresolved(cx, query, product, discovery);
+    };
+    let app = checked_text(
+        &bla.to_string(),
+        Source::PurpleBook,
+        &mut discovery.problems,
+    );
+    let offer = |rows: &[CurrentLabel], app: Option<&Text>, says: String, partial: bool| {
+        let guide = format!("{NOT_HELD} {says}");
+        let mut out = find::multiple_sets(cx, query, app, rows, &guide, &discovery);
+        cber::disclose(cx, product, false, &mut out);
+        status::item(&mut out, true, false, partial);
+        out
+    };
+    let out = match listings(cx, deadline).of_product(product, &bla) {
+        Ok(Sets::One(current)) => {
             // FDA's cell of several brands names no one label; the label's own title does.
             let brand = (!product.several_brands() && !product.brand().is_empty())
                 .then(|| checked_text(product.brand(), Source::PurpleBook, &mut discovery.problems))
@@ -50,17 +66,19 @@ pub(super) fn for_cber(
             cber::disclose(cx, product, false, &mut out);
             out
         }
-        FoundSets::Many(rows) => {
-            let offered = unnamed.then_some(product);
-            let mut out = find::multiple_sets(cx, query, app.as_ref(), &rows, offered, &discovery);
-            cber::disclose(cx, product, false, &mut out);
-            status::item(&mut out, true, false, unnamed);
-            out
+        Ok(Sets::Many(rows)) => offer(&rows, app.as_ref(), label_sets::choice(rows.len()), false),
+        Ok(Sets::OtherNames(rows)) => {
+            let says = label_sets::other_names(product, rows.len());
+            offer(&rows, app.as_ref(), says, true)
         }
-        FoundSets::None => {
-            let mut dm = biomcp_adapters::registry::outcome(Source::Dailymed, SourceStatus::Ok);
-            dm.count = Some(0);
-            dm.retrieved_count = Some(0);
+        Ok(Sets::OtherLicences(rows)) => offer(
+            &rows,
+            None,
+            label_sets::other_licences(product, rows.len()),
+            true,
+        ),
+        Ok(Sets::None) => {
+            let mut dm = none_listed();
             dm.guide(format!(
                 "DailyMed lists no matching label set for this product. Search DailyMed: https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=BLA{}",
                 product.number()
@@ -68,14 +86,11 @@ pub(super) fn for_cber(
             discovery.sources.push(dm);
             cber::unresolved(cx, query, product, discovery)
         }
-        FoundSets::Failed { source, local } => {
-            if source.reason == Some(Reason::Disabled) {
-                discovery.sources.push(source);
-                cber::unresolved(cx, query, product, discovery)
-            } else {
-                find::failed_cber(cx, query, product, discovery, source, local)
-            }
+        Err(unread) if unread.source.reason == Some(Reason::Disabled) => {
+            discovery.sources.push(*unread.source);
+            cber::unresolved(cx, query, product, discovery)
         }
+        Err(unread) => find::failed_cber(cx, query, product, discovery, unread),
     };
     command.finish(deadline.remaining());
     out
@@ -91,32 +106,34 @@ pub(super) fn for_application(
     deadline: Deadline<'_>,
     out: &mut Outcome,
 ) -> bool {
-    match find::discover_filter(cx, Filter::Application(id), deadline) {
-        FoundSets::One(current) => {
+    match listings(cx, deadline).list(Filter::Application(id)) {
+        Ok(rows) => {
             let app = checked_text(&id.to_string(), Source::Dailymed, &mut out.problems);
-            let base = std::mem::replace(
-                out,
-                status::empty(DrugLabelHistory::into_reply(query.clone(), None)),
-            );
-            *out = run_set(cx, query, &current, (app.as_ref(), None), deadline, base);
-            true
+            match label_sets::one_or_many(rows) {
+                Sets::One(current) => {
+                    let base = std::mem::replace(
+                        out,
+                        status::empty(DrugLabelHistory::into_reply(query.clone(), None)),
+                    );
+                    *out = run_set(cx, query, &current, (app.as_ref(), None), deadline, base);
+                    true
+                }
+                Sets::Many(rows) => {
+                    let guide = format!("{NOT_HELD} {}", label_sets::choice(rows.len()));
+                    *out = find::multiple_sets(cx, query, app.as_ref(), &rows, &guide, out);
+                    true
+                }
+                _ => {
+                    let mut dm = none_listed();
+                    dm.guide(NONE_LISTED);
+                    out.sources.push(dm);
+                    false
+                }
+            }
         }
-        FoundSets::Many(rows) => {
-            let app = checked_text(&id.to_string(), Source::Dailymed, &mut out.problems);
-            *out = find::multiple_sets(cx, query, app.as_ref(), &rows, None, out);
-            true
-        }
-        FoundSets::None => {
-            let mut dm = biomcp_adapters::registry::outcome(Source::Dailymed, SourceStatus::Ok);
-            dm.count = Some(0);
-            dm.retrieved_count = Some(0);
-            dm.guide("DailyMed was checked and lists no matching label set for this product.");
-            out.sources.push(dm);
-            false
-        }
-        FoundSets::Failed { source, local } => {
+        Err(Unread { source, local }) => {
             if source.reason == Some(Reason::Disabled) {
-                out.sources.push(source);
+                out.sources.push(*source);
                 return false;
             }
             out.local = out.local.or(local);
@@ -129,7 +146,7 @@ pub(super) fn for_application(
                     "Drugs@FDA does not hold this application, and DailyMed could not be read. Search DailyMed: https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query={id}"
                 ));
             }
-            out.sources.push(source);
+            out.sources.push(*source);
             status::item(out, false, true, false);
             true
         }
@@ -141,22 +158,22 @@ pub(super) fn for_set(cx: &Ctx<'_>, query: &DrugGet, set_id: &DrugId) -> Outcome
     let command = cx.fetch.command_deadline(cx.budget);
     let deadline = command.deadline();
     let base = status::empty(DrugLabelHistory::into_reply(query.clone(), None));
-    let out = match find::discover_filter(cx, Filter::Set(set_id), deadline) {
-        FoundSets::One(current) => run_set(cx, query, &current, (None, None), deadline, base),
-        FoundSets::Many(rows) => find::multiple_sets(cx, query, None, &rows, None, &base),
-        FoundSets::None => {
+    // A set ID finds one set or none; the listing refuses any other answer.
+    let found = listings(cx, deadline)
+        .list(Filter::Set(set_id))
+        .map(|rows| rows.into_iter().next());
+    let out = match found {
+        Ok(Some(current)) => run_set(cx, query, &current, (None, None), deadline, base),
+        Ok(None) => {
             let mut out = base;
-            let mut dm = biomcp_adapters::registry::outcome(Source::Dailymed, SourceStatus::Ok);
-            dm.count = Some(0);
-            dm.retrieved_count = Some(0);
-            out.sources.push(dm);
+            out.sources.push(none_listed());
             status::item(&mut out, false, false, false);
             out
         }
-        FoundSets::Failed { source, local } => {
+        Err(Unread { source, local }) => {
             let mut out = base;
             out.local = local;
-            out.sources.push(source);
+            out.sources.push(*source);
             status::item(&mut out, false, true, false);
             out
         }
@@ -166,38 +183,95 @@ pub(super) fn for_set(cx: &Ctx<'_>, query: &DrugGet, set_id: &DrugId) -> Outcome
 }
 
 /// After Drugs@FDA and all cross-source aliases confirmed no Drugs@FDA application holds a named
-/// drug, check DailyMed for a matching brand set.
+/// drug, offer what DailyMed lists under that name.
 pub(super) fn after_drugsfda_miss(cx: &Ctx<'_>, query: &DrugGet, absent_out: Outcome) -> Outcome {
-    let command = cx.fetch.command_deadline(cx.budget);
-    let deadline = command.deadline();
-    let out = match find::discover_name(cx, query.input(), deadline) {
-        FoundSets::One(current) => run_set(cx, query, &current, (None, None), deadline, absent_out),
-        FoundSets::Many(rows) => find::multiple_sets(cx, query, None, &rows, None, &absent_out),
-        FoundSets::None => {
+    let mut base = status::empty(DrugLabelHistory::into_reply(query.clone(), None));
+    base.problems.clone_from(&absent_out.problems);
+    base.sources.clone_from(&absent_out.sources);
+    match of_name(cx, query, base) {
+        Ok(Some(out)) => out,
+        Ok(None) => {
             let mut out = absent_out;
-            let mut dm = biomcp_adapters::registry::outcome(Source::Dailymed, SourceStatus::Ok);
-            dm.count = Some(0);
-            dm.retrieved_count = Some(0);
-            dm.guide("DailyMed was checked and lists no matching label set for this product.");
+            let mut dm = none_listed();
+            dm.guide(NONE_LISTED);
             out.sources.push(dm);
             out
         }
-        FoundSets::Failed { source, local } => {
-            if source.reason == Some(Reason::Disabled) {
-                absent_out
-            } else {
-                let mut out = status::empty(DrugLabelHistory::into_reply(query.clone(), None));
-                out.sources = absent_out.sources;
-                out.problems = absent_out.problems;
-                out.local = absent_out.local.or(local);
-                out.sources.push(source);
-                status::item(&mut out, false, true, false);
-                out
-            }
+        Err(unread) if unread.source.reason == Some(Reason::Disabled) => absent_out,
+        Err(unread) => failed_name(query, absent_out, unread),
+    }
+}
+
+/// A name that another source led to one CBER brand can be the generic name of several. What
+/// DailyMed lists under the asked name itself comes first; `None` when it lists nothing.
+pub(super) fn under_asked_name(cx: &Ctx<'_>, query: &DrugGet, found: &Outcome) -> Option<Outcome> {
+    if query.source() != DrugSource::Drugsfda
+        || query.sections() != [DrugSection::LabelHistory]
+        || !found
+            .sources
+            .iter()
+            .any(|row| row.source == Source::Dailymed)
+    {
+        return None;
+    }
+    let mut base = status::empty(DrugLabelHistory::into_reply(query.clone(), None));
+    base.sources.push(biomcp_adapters::registry::outcome(
+        Source::Drugsfda,
+        SourceStatus::Ok,
+    ));
+    of_name(cx, query, base).unwrap_or_else(|unread| {
+        let base = status::empty(DrugLabelHistory::into_reply(query.clone(), None));
+        Some(failed_name(query, base, unread))
+    })
+}
+
+fn of_name(cx: &Ctx<'_>, query: &DrugGet, base: Outcome) -> Result<Option<Outcome>, Unread> {
+    let command = cx.fetch.command_deadline(cx.budget);
+    let deadline = command.deadline();
+    let products = cber::products(cx, query.input());
+    let sets = listings(cx, deadline).of_name(query.input(), &products)?;
+    let held = if products.is_empty() {
+        // Drugs@FDA can hold longer names, as PLASMA-LYTE A for Plasma-Lyte.
+        "Drugs@FDA lists no application by exactly this name."
+    } else {
+        NOT_HELD
+    };
+    let out = match sets {
+        Sets::One(current) => Some(run_set(cx, query, &current, (None, None), deadline, base)),
+        Sets::Many(rows) | Sets::OtherNames(rows) | Sets::OtherLicences(rows) => {
+            let guide = format!("{held} {}", label_sets::choice(rows.len()));
+            Some(find::multiple_sets(cx, query, None, &rows, &guide, &base))
         }
+        Sets::None => None,
     };
     command.finish(deadline.remaining());
+    Ok(out)
+}
+
+fn failed_name(query: &DrugGet, absent: Outcome, unread: Unread) -> Outcome {
+    let mut out = status::empty(DrugLabelHistory::into_reply(query.clone(), None));
+    out.sources = absent.sources;
+    out.problems = absent.problems;
+    out.local = absent.local.or(unread.local);
+    out.sources.push(*unread.source);
+    status::item(&mut out, false, true, false);
     out
+}
+
+fn listings<'a>(cx: &'a Ctx<'a>, deadline: Deadline<'a>) -> Listings<'a> {
+    Listings {
+        cx,
+        deadline,
+        asker: Asker::History,
+    }
+}
+
+/// DailyMed answered, and lists nothing.
+fn none_listed() -> SourceOutcome {
+    let mut dm = biomcp_adapters::registry::outcome(Source::Dailymed, SourceStatus::Ok);
+    dm.count = Some(0);
+    dm.retrieved_count = Some(0);
+    dm
 }
 
 /// Whether `query` asks for `label-history` by an explicit DailyMed SPL set UUID.
@@ -274,7 +348,14 @@ fn run_set(
     }
     out.sources.push(dm_source);
     let identity = find::set_header(current, app_number, preferred_name, &mut out.problems);
-    let read = match normalize_versions(current.setid(), raw_versions) {
+    let versions = normalize_versions(current.setid(), raw_versions);
+    if let Ok(versions) = &versions
+        && let Some(shared) = shared_numbers(versions)
+        && let Some(dm) = out.sources.last_mut()
+    {
+        dm.guide(shared);
+    }
+    let read = match versions {
         Ok(versions) if query.label_history().0.is_empty() => {
             list::list_versions(cx, query, identity, versions, truncated, &mut out)
         }
@@ -299,26 +380,32 @@ fn run_set(
     out
 }
 
+/// DailyMed's versions, oldest first. It can give two published days one number, and serves one
+/// file for the number, so neither of those is readable on its own.
 fn normalize_versions(
     set_id: &DrugId,
     raw: Vec<HistoryVersion>,
 ) -> Result<Vec<Version>, RequestError> {
-    let mut by_number: BTreeMap<u32, PartialDate> = BTreeMap::new();
+    let mut days: BTreeMap<u32, Vec<PartialDate>> = BTreeMap::new();
     for row in raw {
-        by_number
-            .entry(row.spl_version())
-            .or_insert_with(|| row.published_date());
+        let listed = days.entry(row.spl_version()).or_default();
+        if !listed.contains(&row.published_date()) {
+            listed.push(row.published_date());
+        }
     }
-    let mut versions = Vec::with_capacity(by_number.len());
-    for (number, published) in by_number {
-        versions.push(Version {
-            number,
-            published,
-            submission: text(&format!("SPL v{number}"))?,
-            url: text(&format!(
-                "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid={set_id}&version={number}"
-            ))?,
-        });
+    let mut versions = Vec::with_capacity(days.len());
+    for (number, listed) in days {
+        for &published in &listed {
+            versions.push(Version {
+                number,
+                shared: listed.len() > 1,
+                published,
+                submission: text(&format!("SPL v{number}"))?,
+                url: text(&format!(
+                    "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid={set_id}&version={number}"
+                ))?,
+            });
+        }
     }
     versions.sort_by_key(|v| {
         (
@@ -329,4 +416,19 @@ fn normalize_versions(
         )
     });
     Ok(versions)
+}
+
+/// Name the versions that share a number.
+fn shared_numbers(versions: &[Version]) -> Option<String> {
+    let named: Vec<String> = versions
+        .iter()
+        .filter(|v| v.shared)
+        .map(|v| format!("{} ({})", v.submission.as_str(), v.published))
+        .collect();
+    (!named.is_empty()).then(|| {
+        format!(
+            "DailyMed gives one number to several versions and serves one file for it, so --find can't read them: {}.",
+            named.join(", ")
+        )
+    })
 }

@@ -27,6 +27,7 @@ struct PackagedSet {
 #[derive(Debug, Deserialize)]
 struct Product {
     product_name: Option<Text>,
+    product_name_generic: Option<Text>,
     product_code: Option<Text>,
 }
 
@@ -81,10 +82,16 @@ pub fn product_names(leg: &Leg<'_>, set: &DrugId) -> Result<Vec<Text>, RequestEr
     Ok(distinct_names(&found.products))
 }
 
-/// The distinct product names DailyMed publishes for one set under DailyMed's own source spec.
-pub fn product_names_label(leg: &Leg<'_>, set: &DrugId) -> Result<Vec<Text>, RequestError> {
+/// Whether DailyMed lists a product in this set whose brand or generic name holds `asked`, read
+/// under DailyMed's own source spec.
+pub fn set_holds(leg: &Leg<'_>, set: &DrugId, asked: &Text) -> Result<bool, RequestError> {
     let found = packaging_with(leg, &PACKAGING_LABEL, set)?;
-    Ok(distinct_names(&found.products))
+    Ok(found
+        .products
+        .iter()
+        .flat_map(|product| [&product.product_name, &product.product_name_generic])
+        .flatten()
+        .any(|name| super::brand::holds_words(name.as_str(), asked.as_str())))
 }
 
 /// The set's distinct published product names when they include the brand under the labeler code

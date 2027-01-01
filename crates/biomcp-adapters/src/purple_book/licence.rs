@@ -78,6 +78,20 @@ impl CberProduct {
     pub fn several_brands(&self) -> bool {
         brands(self.brand()).nth(1).is_some()
     }
+    /// The names that tell this product's labels from others: the one brand asked for where FDA
+    /// prints several, else each brand of the licence and its proper name.
+    pub fn label_names(&self) -> Vec<&str> {
+        let several = self.several_brands();
+        match self.asked_brand() {
+            Some(brand) if several => vec![brand.trim()],
+            _ => brands(self.brand())
+                .skip(usize::from(several))
+                .chain([self.proper()])
+                .map(str::trim)
+                .filter(|name| !name.is_empty())
+                .collect(),
+        }
+    }
     /// Proper name.
     pub fn proper(&self) -> &str {
         &self.licence.proper
@@ -96,9 +110,9 @@ impl CberProduct {
     }
 }
 
-/// Resolve a published name to one CBER licence: its proprietary name first, then its proper name,
-/// then its proper name without the four-letter ending. A name of several licences gives none.
-pub fn cber_product(leg: &Leg<'_>, name: &str) -> Result<Option<CberProduct>, RequestError> {
+/// Every CBER licence with a published name: its proprietary name first, then its proper name, then
+/// its proper name without the four-letter ending. None when another center has such a product.
+pub fn cber_products(leg: &Leg<'_>, name: &str) -> Result<Vec<CberProduct>, RequestError> {
     let (rows, copy) = snapshot::centers(leg)?;
     let same = |own: &str| DrugNameMatch::same_identity(own, name);
     let fields: [&dyn Fn(&Stored) -> bool; 3] = [
@@ -107,22 +121,33 @@ pub fn cber_product(leg: &Leg<'_>, name: &str) -> Result<Option<CberProduct>, Re
         &|row| without_ending(&row.row.proper_name).is_some_and(|own| same(&own)),
     ];
     for field in fields {
-        let mut matches = rows.iter().filter(|row| field(row));
-        if let Some(first) = matches.next() {
-            let one = matches.all(|row| row.row.bla == first.row.bla);
-            return Ok((one && first.center.as_deref() == Some(CBER)).then(|| {
-                let cell = first.brand();
+        let mut found: Vec<&Stored> = Vec::new();
+        for row in rows.iter().filter(|row| field(row)) {
+            if !found.iter().any(|first| first.row.bla == row.row.bla) {
+                found.push(row);
+            }
+        }
+        if found.is_empty() {
+            continue;
+        }
+        if found.iter().any(|row| row.center.as_deref() != Some(CBER)) {
+            return Ok(Vec::new());
+        }
+        return Ok(found
+            .into_iter()
+            .map(|row| {
+                let cell = row.brand();
                 let asked = brands(cell)
                     .find(|own| same(own))
                     .filter(|own| *own != cell || brands(cell).nth(1).is_none())
                     .map(Into::into);
                 CberProduct {
-                    licence: licensed(first),
+                    licence: licensed(row),
                     asked,
-                    copy,
+                    copy: copy.clone(),
                 }
-            }));
-        }
+            })
+            .collect());
     }
-    Ok(None)
+    Ok(Vec::new())
 }
