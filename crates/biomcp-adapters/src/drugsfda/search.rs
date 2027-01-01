@@ -3,9 +3,8 @@ use super::{Order, Page, applicant_prefix, literal, page};
 use biodata::Text;
 use biomcp_fetch::{Leg, RequestError};
 use biomcp_types::SearchName;
-/// Discover exact product brand or ingredient names, then product word fields, then openFDA's
-/// own brand and generic fields after a zero total. An applicant narrows any tier by a native
-/// sponsor_name prefix wildcard, or selects alone.
+
+/// Search a typed product name, applicant or approval window without aliases.
 pub fn search(
     leg: &Leg<'_>,
     text: Option<&SearchName>,
@@ -14,20 +13,16 @@ pub fn search(
     offset: u32,
     order: Order<'_>,
 ) -> Result<Page, RequestError> {
-    let names: Vec<&str> = text.map(SearchName::as_str).into_iter().collect();
-    let at = |step| {
-        let selector = selector(&names, applicant, order, step);
-        page(leg, &selector, order, limit, offset, None)
-    };
-    let exact = at(NameStep::Exact)?;
-    if exact.found() || text.is_none() {
-        return with_empty_date(leg, Ok(exact));
-    }
-    let words = at(NameStep::Words)?;
-    if words.found() {
-        return with_empty_date(leg, Ok(words));
-    }
-    with_empty_date(leg, at(NameStep::OpenFda))
+    let names = text.map_or(&[][..], std::slice::from_ref);
+    search_widened(
+        leg,
+        (names, None, &[]),
+        applicant,
+        (limit, offset),
+        None,
+        order,
+    )
+    .0
 }
 
 fn with_empty_date(leg: &Leg<'_>, page: Result<Page, RequestError>) -> Result<Page, RequestError> {
@@ -45,10 +40,9 @@ const NAME_QUERY_MAX_BYTES: usize = 4096;
 /// Which name step a Drugs@FDA search pages, chosen on its first page by the names it searches.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub enum NameStep {
-    /// Exact product brand and ingredient names.
-    Exact,
-    /// Product word matches, after the typed name has no exact match.
-    Words,
+    /// Product words for the typed and generic names, exact matches for aliases.
+    #[serde(alias = "Exact", alias = "Words")]
+    Products,
     /// openFDA's own brand and generic fields, after `products` has no match.
     OpenFda,
 }
@@ -92,29 +86,64 @@ fn dated(order: Order<'_>) -> String {
     )
 }
 
-/// One native selector for a name group at one step, narrowed by the applicant prefix and the
-/// application types; with neither name nor applicant, the approval window's dates select.
-fn selector(names: &[&str], applicant: Option<&Text>, order: Order<'_>, step: NameStep) -> String {
-    let names = (!names.is_empty()).then(|| {
-        names
+// FDA lists different products with and without semicolons. Escape separators in
+// exact aliases because openFDA refuses the literal punctuation.
+fn exact_phrase(name: &str) -> String {
+    if !name.contains([';', '|']) {
+        return literal(name);
+    }
+    let escaped = name
+        .replace('\\', r"\\")
+        .replace('"', r#"\""#)
+        .replace(';', r"\u003b")
+        .replace('|', r"\u007c");
+    format!("\"{escaped}\"")
+}
+
+/// The resolver puts the generic name first when known, otherwise the typed name.
+fn selector(
+    (names, typed, ingredients): (&[SearchName], Option<&Text>, &[String]),
+    applicant: Option<&Text>,
+    order: Order<'_>,
+    step: NameStep,
+) -> String {
+    let mut terms = Vec::new();
+    let mut aliases = Vec::new();
+    for (i, name) in names.iter().enumerate() {
+        let text = name.as_str();
+        if step == NameStep::OpenFda {
+            let name = literal(text);
+            terms.push(format!(
+                "openfda.brand_name:{name} OR openfda.generic_name:{name}"
+            ));
+        } else if i == 0 || Some(name.text()) == typed {
+            let name = literal(text);
+            terms.push(format!(
+                "products.brand_name:{name} OR products.active_ingredients.name:{name}"
+            ));
+        } else {
+            aliases.push(exact_phrase(text));
+            let upper = text.to_ascii_uppercase();
+            if upper != text {
+                aliases.push(exact_phrase(&upper));
+            }
+        }
+    }
+    if !aliases.is_empty() {
+        let group = aliases.join(" OR ");
+        terms.push(format!(
+            "products.brand_name.exact:({group}) OR products.active_ingredients.name.exact:({group})"
+        ));
+    }
+    if step == NameStep::Products && !ingredients.is_empty() {
+        let all = ingredients
             .iter()
-            .map(|name| {
-                let name = literal(name);
-                match step {
-                    NameStep::Exact => format!(
-                        "products.brand_name.exact:{name} OR products.active_ingredients.name.exact:{name}"
-                    ),
-                    NameStep::Words => format!(
-                        "products.brand_name:{name} OR products.active_ingredients.name:{name}"
-                    ),
-                    NameStep::OpenFda => {
-                        format!("openfda.brand_name:{name} OR openfda.generic_name:{name}")
-                    }
-                }
-            })
+            .map(|name| format!("products.active_ingredients.name:{}", literal(name)))
             .collect::<Vec<_>>()
-            .join(" OR ")
-    });
+            .join(" AND ");
+        terms.push(format!("({all})"));
+    }
+    let names = (!terms.is_empty()).then(|| terms.join(" OR "));
     let types = (!order.application_types.is_empty()).then(|| {
         let types: Vec<_> = order
             .application_types
@@ -139,46 +168,39 @@ fn selector(names: &[&str], applicant: Option<&Text>, order: Order<'_>, step: Na
 }
 
 /// Whether one request can carry this name group.
-pub fn names_fit(names: &[SearchName], applicant: Option<&Text>, order: Order<'_>) -> bool {
-    selector(&strs(names), applicant, order, NameStep::Exact).len() <= NAME_QUERY_MAX_BYTES
+pub fn names_fit(
+    names: (&[SearchName], Option<&Text>, &[String]),
+    applicant: Option<&Text>,
+    order: Order<'_>,
+) -> bool {
+    [NameStep::Products, NameStep::OpenFda]
+        .into_iter()
+        .all(|step| selector(names, applicant, order, step).len() <= NAME_QUERY_MAX_BYTES)
 }
 
-fn strs(names: &[SearchName]) -> Vec<&str> {
-    names.iter().map(SearchName::as_str).collect()
-}
-
-/// Search one bounded name group in one native request; never combine per-name totals. The
-/// first page takes the first step the group's names find, so every name of one drug pages the
-/// same step (1420).
+/// Page the same native query throughout. Only an empty product search tries openFDA names.
 pub fn search_widened(
     leg: &Leg<'_>,
-    names: &[SearchName],
+    names: (&[SearchName], Option<&Text>, &[String]),
     applicant: Option<&Text>,
     (limit, offset): (u32, u32),
     selected: Option<NameStep>,
     order: Order<'_>,
 ) -> (Result<Page, RequestError>, NameStep) {
-    let names = strs(names);
     let at = |step| {
         page(
             leg,
-            &selector(&names, applicant, order, step),
+            &selector(names, applicant, order, step),
             order,
             limit,
             offset,
             None,
         )
     };
-    if let Some(step) = selected {
-        return (with_empty_date(leg, at(step)), step);
-    }
-    for step in [NameStep::Exact, NameStep::Words] {
-        let found = at(step);
-        match &found {
-            Err(_) => return (found, step),
-            Ok(page) if page.found() => return (found, step),
-            Ok(_) => {}
-        }
+    let step = selected.unwrap_or(NameStep::Products);
+    let result = at(step);
+    if selected.is_some() || names.0.is_empty() || !result.as_ref().is_ok_and(|p| !p.found()) {
+        return (with_empty_date(leg, result), step);
     }
     (
         with_empty_date(leg, at(NameStep::OpenFda)),

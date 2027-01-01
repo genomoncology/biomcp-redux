@@ -1,8 +1,8 @@
 {
   "feature": "drug-approvals",
-  "story": "Drugs@FDA search widens a drug name by default at the step the typed name reaches, in one native query, and --exact-term searches the typed name only.",
+  "story": "Drugs@FDA search widens a drug name by default in one native query, and --exact-term searches the typed name only.",
   "live_check": "public",
-  "verified": "The actual CLI recorded these replies from the public sources on 2026-11-12 with --record (job j38466). Apixaban finds 27 applications widened and 27 as typed; the brand Eliquis typed alone finds 2, all among them. Totals are the native application totals.",
+  "verified": "Recorded the widened product search on 2026-12-31 and the other replies on 2026-11-12. Apixaban finds 27 applications widened and 27 as typed; the brand Eliquis typed alone finds 2, all among them. Totals are the native application totals.",
   "replay": "drug/approvals-widened-names",
   "steps": [
     {

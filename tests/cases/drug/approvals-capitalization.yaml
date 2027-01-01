@@ -1,0 +1,30 @@
+feature: drug-approvals
+story: Search product words for the typed and generic names even when another name matches exactly. Keep alias matches exact.
+live_check: public
+verified: Recorded 2026-12-31. FDA lists four applications for calcium carbonate as words. The exact alias Calcium adds one.
+replay: drug/approvals-capitalization
+steps:
+  - run: [search, drug, paclitaxel, --source, drugsfda, --limit, "1"]
+    expect: {/status: complete, /page/total: 25}
+  - run: [search, drug, tacrolimus, --source, drugsfda, --limit, "1"]
+    expect: {/status: complete, /page/total: 26}
+  - run: [search, drug, prednisolone, --source, drugsfda, --limit, "1"]
+    expect: {/status: complete, /page/total: 136}
+  - run: [search, drug, potassium chloride, --source, drugsfda, --limit, "1"]
+    expect: {/status: complete, /page/total: 289}
+  - run: [search, drug, calcium carbonate, --source, drugsfda, --limit, "1"]
+    expect: {/status: complete, /page/total: 5}
+  - run: [search, drug, RUXOLITINIB, --source, drugsfda, --limit, "1", --exact-term]
+    expect: {/status: complete, /page/total: 6}
+  - run: [search, drug, "empagliflozin; metformin hydrochloride", --source, drugsfda, --limit, "1", --exact-term]
+    expect:
+      /status: complete
+      /page/total: 7
+      /sources/0/notices/*/message:
+        includes: 'The drug name was searched as "empagliflozin metformin hydrochloride": openFDA refuses some punctuation and every character outside ASCII.'
+  - run: [search, drug, adalimumab, --source, drugsfda, --limit, "1"]
+    expect: {/status: complete, /page/total: 11}
+  - run: [search, drug, varenicline, --source, drugsfda, --limit, "1"]
+    expect: {/status: complete, /page/total: 26}
+  - run: [search, drug, Humira, --source, drugsfda, --limit, "1"]
+    expect: {/status: complete, /page/total: 11}

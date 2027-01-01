@@ -1,0 +1,18 @@
+{
+  "method": "GET",
+  "source": "drugsfda",
+  "url": "https://api.fda.gov/drug/drugsfda.json?search=products.brand_name%3A%22metformin%2Fsitagliptin%22%20OR%20products.active_ingredients.name%3A%22metformin%2Fsitagliptin%22%20OR%20%28products.active_ingredients.name%3A%22metformin%22%20AND%20products.active_ingredients.name%3A%22sitagliptin%22%29&limit=1",
+  "exchanges": [
+    {
+      "fetched": 1798787502,
+      "status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "delay_ms": 142,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"meta":{"disclaimer":"Do not rely on openFDA to make decisions regarding medical care. While we make every effort to ensure that data is accurate, you should assume all results are unvalidated. We may limit or otherwise restrict your access to the API in line with our Terms of Service.","terms":"https://open.fda.gov/terms/","license":"https://open.fda.gov/license/","last_updated":"2026-12-29","results":{"skip":0,"limit":1,"total":33}},"results":[{"submissions":[{"submission_type":"ORIG","submission_number":"1","submission_status":"AP","submission_status_date":"20261124","review_priority":"STANDARD","submission_class_code":"UNKNOWN"}],"application_number":"ANDA216288","sponsor_name":"MSN","openfda":{"application_number":["ANDA216288"],"brand_name":["SITAGLIPTIN AND METFORMIN HYDROCHLORIDE"],"generic_name":["SITAGLIPTIN AND METFORMIN HYDROCHLORIDE"],"manufacturer_name":["Novadoz Pharmaceuticals LLC"],"product_ndc":["72205-488","72205-489"],"product_type":["HUMAN PRESCRIPTION DRUG"],"route":["ORAL"],"substance_name":["SITAGLIPTIN PHOSPHATE","METFORMIN HYDROCHLORIDE"],"rxcui":["2709488","2709491"],"spl_id":["6f3d582c-fbfb-410a-b250-aa6af76f791b"],"spl_set_id":["6f3d582c-fbfb-410a-b250-aa6af76f791b"],"package_ndc":["72205-488-01","72205-488-02","72205-488-03","72205-489-01","72205-489-02","72205-489-03"],"unii":["TS63EW8X6F","786Z46389E"]},"products":[{"product_number":"003","reference_drug":"No","brand_name":"SITAGLIPTIN AND METFORMIN HYDROCHLORIDE","active_ingredients":[{"name":"METFORMIN HYDROCHLORIDE, SITAGLIPTIN","strength":"500MG"}],"reference_standard":"No","dosage_form":"TABLET, COATED","route":null,"marketing_status":"None (Tentative Approval)"},{"product_number":"001","reference_drug":"No","brand_name":"SITAGLIPTIN AND METFORMIN HYDROCHLORIDE","active_ingredients":[{"name":"METFORMIN HYDROCHLORIDE","strength":"500MG"},{"name":"SITAGLIPTIN PHOSPHATE","strength":"EQ 50MG BASE"}],"reference_standard":"No","dosage_form":"TABLET","route":"ORAL","marketing_status":"Prescription","te_code":"AB"},{"product_number":"002","reference_drug":"No","brand_name":"SITAGLIPTIN AND METFORMIN HYDROCHLORIDE","active_ingredients":[{"name":"METFORMIN HYDROCHLORIDE","strength":"1GM"},{"name":"SITAGLIPTIN PHOSPHATE","strength":"EQ 50MG BASE"}],"reference_standard":"No","dosage_form":"TABLET","route":"ORAL","marketing_status":"Prescription","te_code":"AB"}]}]}
+      }
+    }
+  ]
+}

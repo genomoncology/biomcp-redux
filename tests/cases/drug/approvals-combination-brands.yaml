@@ -1,0 +1,10 @@
+feature: drug-approvals
+story: A matching combination brand also finds generic applications with all the established ingredients.
+live_check: public
+verified: FDA product totals recorded on 2026-12-31 include applications with additional ingredients.
+replay: drug/approvals-combination-brands
+steps:
+  - run: [search, drug, fioricet, --source, drugsfda, --limit, "1"]
+    expect: {/status: complete, /page/total: 60}
+  - run: [search, drug, descovy, --source, drugsfda, --limit, "1"]
+    expect: {/status: complete, /page/total: 22}
