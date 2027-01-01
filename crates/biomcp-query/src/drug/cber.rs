@@ -1,7 +1,10 @@
 //! Explain the Drugs@FDA coverage boundary for products identified by the Purple Book.
 use crate::{Ctx, Outcome};
-use biodata::Text;
-use biomcp_adapters::purple_book::{self, CberProduct};
+use biodata::{DrugId, Text};
+use biomcp_adapters::{
+    dailymed::{self, CurrentLabel},
+    purple_book::{self, CberProduct},
+};
 use biomcp_types::{
     CopyReceipt, DrugApprovals, DrugGet, DrugLabel, DrugLabelHistory, DrugSearch, DrugSection,
     DrugSource, ReplyBody, Request, Source, SourceNotice, SourceStatus, StepKind,
@@ -24,6 +27,45 @@ pub(super) fn for_query(cx: &Ctx<'_>, query: &DrugGet) -> Option<CberProduct> {
         }
         _ => None,
     }
+}
+
+/// The licence as the application number DailyMed and openFDA search by.
+pub(super) fn application(
+    product: CberProduct,
+    problems: &mut Vec<biomcp_types::Problem>,
+) -> Option<DrugId> {
+    crate::next::checked(format!("BLA{}", product.number()).parse(), SOURCE, problems)
+}
+
+/// The label sets of a licence, by whether their titles name the brand asked for.
+pub(super) enum Titled {
+    /// The sets whose titles name it, or every set when no one brand was asked for.
+    Named(Vec<CurrentLabel>),
+    /// The licence's sets, none of whose titles names it. One can be another brand's label.
+    Unnamed(Vec<CurrentLabel>),
+}
+
+pub(super) fn titled(product: CberProduct, rows: Vec<CurrentLabel>) -> Titled {
+    let Some(brand) = product.asked_brand() else {
+        return Titled::Named(rows);
+    };
+    let (named, others): (Vec<_>, Vec<_>) = rows
+        .into_iter()
+        .partition(|row| dailymed::title_names(row.title().as_str(), brand));
+    if named.is_empty() && !others.is_empty() {
+        Titled::Unnamed(others)
+    } else {
+        Titled::Named(named)
+    }
+}
+
+/// Say that the licence has label sets and that none is titled as the brand asked for.
+pub(super) fn unnamed_sets(product: CberProduct, sets: usize) -> String {
+    format!(
+        "DailyMed's label sets under licence BLA{}: {sets}. No title names {}, so a set can be another product's label. Each is offered by its title; choose one by set ID.",
+        product.number(),
+        product.asked_brand().unwrap_or_else(|| product.brand()),
+    )
 }
 
 /// Explain a confirmed zero on the first Drugs@FDA page for a named product.
@@ -102,7 +144,8 @@ pub(super) fn no_label(
         .find(|s| s.source == Source::OpenfdaLabel)
     {
         openfda.guide(format!(
-            "openFDA does not carry this label, and DailyMed lists no matching label set under this brand. Search DailyMed: {url}"
+            "openFDA does not carry this label, and DailyMed lists no label set under licence BLA{}. Search DailyMed: {url}",
+            product.number()
         ));
     }
     disclose(cx, product, false, &mut discovery);

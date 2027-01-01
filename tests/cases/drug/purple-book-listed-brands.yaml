@@ -1,0 +1,21 @@
+feature: drug-purple-book
+story: A brand that FDA prints beside others in one cell finds its licence, and the reply keeps FDA's cell as printed.
+verified: FDA's November 2026 Purple Book prints these brands in the cells of BLA103777, BLA103914 and BLA125046.
+steps:
+  - run: [search, drug, RhoGAM, --source, purple-book, --offline]
+    expect:
+      /status: complete
+      /page/total: 1
+      /result/items/0/bla: BLA103777
+      /result/items/0/name: "Micrhogam, Rhogam"
+  - run: [search, drug, Fluzone, --source, purple-book, --offline]
+    expect:
+      /status: complete
+      /page/total: 1
+      /result/items/0/bla: BLA103914
+  - run: [search, drug, Gamunex-C, --source, purple-book, --offline]
+    expect:
+      /status: complete
+      /page/total: 1
+      /result/items/0/bla: BLA125046
+      /result/items/0/name: "Gammaked, Gamunex-C"

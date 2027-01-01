@@ -1,10 +1,11 @@
 //! Recover the current set from DailyMed after an openFDA miss, reading DailyMed SPL XML when
 //! openFDA lacks the set and listing matching sets when several share a brand or license.
 use super::{SOURCE, currency};
-use crate::drug::{resolve::within, selected_as};
+use crate::drug::{cber, resolve::within, selected_as};
 use crate::{Ctx, Outcome, status};
 use biodata::{DrugIdentityLevel, Text};
 use biomcp_adapters::dailymed::{self, CurrentLabel, Filter};
+use biomcp_adapters::purple_book::CberProduct;
 use biomcp_fetch::RequestError;
 use biomcp_types::{
     DrugGet, DrugHeader, DrugNameMatch, DrugPage, DrugSearch, DrugSource, QueryInvalid, Reason,
@@ -36,6 +37,32 @@ pub(in crate::drug) fn recover(
     filter: Filter<'_>,
     discovery: &mut Outcome,
 ) -> Recovery {
+    recover_from(cx, queries, filter, None, discovery)
+}
+
+/// Recover the label of a CBER product by its licence, as `recover` does for an application. A
+/// set is the asked brand's only when its title names the brand; sets that don't are offered by
+/// their titles and never opened as the brand's own (1750).
+pub(in crate::drug) fn recover_licence(
+    cx: &Ctx<'_>,
+    queries: &[DrugGet],
+    product: CberProduct,
+    discovery: &mut Outcome,
+) -> Recovery {
+    let Some(bla) = cber::application(product, &mut discovery.problems) else {
+        return Recovery::Absent;
+    };
+    let filter = Filter::Application(&bla);
+    recover_from(cx, queries, filter, Some(product), discovery)
+}
+
+fn recover_from(
+    cx: &Ctx<'_>,
+    queries: &[DrugGet],
+    filter: Filter<'_>,
+    product: Option<CberProduct>,
+    discovery: &mut Outcome,
+) -> Recovery {
     let command = cx.fetch.command_deadline(cx.budget);
     let deadline = command.deadline();
     let leg = cx.fetch.leg(&dailymed::SPEC, deadline).fresh(cx.fresh);
@@ -45,13 +72,7 @@ pub(in crate::drug) fn recover(
             let remaining = leg.command_remaining();
             drop(leg.finish());
             command.finish(remaining);
-            return Recovery::Failed {
-                dailymed: biomcp_adapters::registry::outcome(
-                    Source::Dailymed,
-                    SourceStatus::Failed(Some(Reason::Unavailable)),
-                ),
-                local: None,
-            };
+            return unlisted();
         }
         Err(error) => {
             let remaining = leg.command_remaining();
@@ -64,7 +85,7 @@ pub(in crate::drug) fn recover(
         }
     };
 
-    let matched = filter_matching(rows, filter);
+    let (matched, unnamed) = of_brand(rows, filter, product);
     let current = match matched.as_slice() {
         [] => {
             let remaining = leg.command_remaining();
@@ -72,12 +93,14 @@ pub(in crate::drug) fn recover(
             command.finish(remaining);
             return Recovery::Absent;
         }
-        [single] => single,
+        [single] if unnamed.is_none() => single,
         many => {
             let remaining = leg.command_remaining();
             drop(leg.finish());
             command.finish(remaining);
-            return Recovery::Answered(vec![multiple_sets(cx, queries, filter, many, discovery)]);
+            return Recovery::Answered(vec![multiple_sets(
+                cx, queries, filter, many, unnamed, discovery,
+            )]);
         }
     };
 
@@ -105,24 +128,56 @@ pub(in crate::drug) fn recover(
         }
     }
 
-    read_single(
+    let read = read_single(
         &within(cx, remaining),
         queries,
         filter,
+        product.and_then(CberProduct::asked_brand),
         current,
-        products.as_deref(),
-        product_notice,
+        (products.as_deref(), product_notice),
         discovery,
-    )
+    );
+    match read {
+        // The licence has this set, so a label that can't be read isn't a missing one.
+        Recovery::Absent if product.is_some() => unlisted(),
+        read => read,
+    }
+}
+
+/// The listed sets that are the asked brand's. When the product's licence has sets but no title
+/// names the brand, all of them, with the product they are listed under.
+fn of_brand(
+    rows: Vec<CurrentLabel>,
+    filter: Filter<'_>,
+    product: Option<CberProduct>,
+) -> (Vec<CurrentLabel>, Option<CberProduct>) {
+    let Some(product) = product else {
+        return (filter_matching(rows, filter), None);
+    };
+    match cber::titled(product, rows) {
+        cber::Titled::Named(rows) => (rows, None),
+        cber::Titled::Unnamed(rows) => (rows, Some(product)),
+    }
+}
+
+/// DailyMed answered without what was needed from it.
+fn unlisted() -> Recovery {
+    Recovery::Failed {
+        dailymed: biomcp_adapters::registry::outcome(
+            Source::Dailymed,
+            SourceStatus::Failed(Some(Reason::Unavailable)),
+        ),
+        local: None,
+    }
 }
 
 fn read_single(
     cx: &Ctx<'_>,
     queries: &[DrugGet],
     filter: Filter<'_>,
+    brand: Option<&str>,
     current: &CurrentLabel,
-    products: Option<&[Text]>,
-    product_notice: Option<&str>,
+    (products, product_notice): (Option<&[Text]>, Option<&str>),
     discovery: &mut Outcome,
 ) -> Recovery {
     let mut parts = match selected_as(cx, queries, current.setid(), false) {
@@ -139,8 +194,8 @@ fn read_single(
         return Recovery::Answered(parts);
     }
     let asked = match filter {
-        Filter::Name(name) => Some(name),
-        Filter::Application(_) | Filter::Set(_) => None,
+        Filter::Name(name) => Some(name.as_str()),
+        Filter::Application(_) | Filter::Set(_) => brand,
     };
     for part in &mut parts {
         let Some(header) = currency::identity(&mut part.body) else {
@@ -211,6 +266,7 @@ fn multiple_sets(
     queries: &[DrugGet],
     filter: Filter<'_>,
     rows: &[CurrentLabel],
+    unnamed: Option<CberProduct>,
     discovery: &Outcome,
 ) -> Outcome {
     let Some(first) = queries.first() else {
@@ -234,10 +290,16 @@ fn multiple_sets(
         .find(|source| source.source == SOURCE)
         .cloned()
         .unwrap_or_else(|| biomcp_adapters::registry::outcome(SOURCE, SourceStatus::Ok));
-    openfda.guide(format!(
-        "openFDA does not carry this label. DailyMed lists {} matching label sets; choose one by set ID.",
-        rows.len()
-    ));
+    openfda.guide(match unnamed {
+        Some(product) => format!(
+            "openFDA does not carry this label. {}",
+            cber::unnamed_sets(product, rows.len())
+        ),
+        None => format!(
+            "openFDA does not carry this label. DailyMed lists {} matching label sets; choose one by set ID.",
+            rows.len()
+        ),
+    });
     out.sources.push(openfda);
     let mut dm = biomcp_adapters::registry::outcome(Source::Dailymed, SourceStatus::Ok);
     dm.count = Some(rows.len() as u64);
@@ -283,7 +345,10 @@ fn multiple_sets(
         application_type_not_stated: None,
     })
     .with_query(search);
-    status::item(&mut out, true, false, false);
+    if let Some(product) = unnamed {
+        cber::disclose(cx, product, false, &mut out);
+    }
+    status::item(&mut out, true, false, unnamed.is_some());
     out
 }
 
@@ -336,7 +401,7 @@ fn asked_for_set(
 /// for when the set publishes it, and return a notice naming any other brands the set covers.
 pub(super) fn apply_products(
     header: &mut DrugHeader,
-    asked: Option<&Text>,
+    asked: Option<&str>,
     products: Option<&[Text]>,
     title: Option<&Text>,
     problems: &mut Vec<biomcp_types::Problem>,
@@ -345,7 +410,7 @@ pub(super) fn apply_products(
         if let Some(matched) = asked.and_then(|asked| {
             products
                 .iter()
-                .find(|name| DrugNameMatch::same_identity(name.as_str(), asked.as_str()))
+                .find(|name| DrugNameMatch::same_identity(name.as_str(), asked))
         }) {
             header.name = Some(matched.clone());
         } else if header.name.is_none() {

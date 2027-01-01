@@ -7,7 +7,7 @@ mod spl_parse;
 mod spl_text;
 use biodata::{DrugId, PartialDate, Text};
 use biomcp_fetch::{Arg, BadReply, Freshness, Input, Leg, Read, Reply, RequestError, SourceSpec};
-pub use brand::title_lists_brand;
+pub use brand::{title_lists_brand, title_names};
 pub use history::{HistoryVersion, history};
 use serde::Deserialize;
 pub use spl::{SplLabel, spl};

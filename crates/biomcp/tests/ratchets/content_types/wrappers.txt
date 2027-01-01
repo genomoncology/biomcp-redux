@@ -335,6 +335,7 @@ crates/biomcp-adapters/src/pubtator/search.rs::Search.short | whether PubTator r
 crates/biomcp-adapters/src/pubtator/search.rs::Term | adapter-result | seeded: an adapter result or an exposed decode row
 crates/biomcp-adapters/src/pubtator/search.rs::Term.0 | the query term BioMCP built from the caller's words: a request
 crates/biomcp-adapters/src/purple_book/cber.rs::CberProduct | adapter-result | a copyable handle on one row of the Purple Book licence list BioMCP ships, which the drug-name resolver passes by value; record() gives BioData's PurpleBookLicensedProduct
+crates/biomcp-adapters/src/purple_book/cber.rs::CberProduct.asked | the one brand in FDA's cell that the name asked for matches, so that another brand's label isn't read for it
 crates/biomcp-adapters/src/purple_book/read.rs::SnapshotSearch | adapter-result | seeded: an adapter result or an exposed decode row
 crates/biomcp-adapters/src/quota_policy.rs::SourcePolicy | adapter-result | seeded: an adapter result or an exposed decode row
 crates/biomcp-adapters/src/quota_policy.rs::SourcePolicy.citation | BioMCP's note of where and when it checked a source's rate policy: its own declaration
