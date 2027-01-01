@@ -58,3 +58,36 @@ choice
 K+ 45	
 Advocate	
 Tecta	
+# A join needs FDA's structure or a second publisher, and FDA's own slips don't move a name.
+sunitinib maleate	sunitinib [sunitinib maleate]
+octreotide pamoate	octreotide [octreotide pamoate]
+lisuride maleate	lisuride [lisuride maleate]
+pizotyline maleate	pizotyline [pizotyline maleate]
+prajmalium bitartrate	prajmalium bitartrate
+tylvalosin tartrate	tylvalosin tartrate
+piritramide ditartrate	piritramide ditartrate
+sodium nitroprusside anhydrous	sodium nitroprusside anhydrous
+sulfisoxazole diolamine	sulfisoxazole diolamine
+linrodostat dimesylate	linrodostat dimesylate
+fospropofol disodium	fospropofol disodium
+edetate calcium disodium	edetate calcium disodium anhydrous [edetate calcium disodium]
+edetate disodium	edetic acid [edetate disodium]
+Yorvipath	palopegteriparatide
+azithromycin	azithromycin anhydrous | azithromycin, unspecified form
+# A form with an INN of its own is a drug of its own.
+gabapentin enacarbil	gabapentin enacarbil
+Horizant	gabapentin enacarbil
+foslevodopa	foslevodopa
+foscarbidopa	foscarbidopa
+Vyalev	foscarbidopa + foslevodopa
+# The words of the form asked for stay, also where FDA gives the form no number.
+abobotulinumtoxinA	botulinum toxin type a [abobotulinumtoxina]
+filgrastim-sndz	filgrastim [filgrastim-sndz]
+Humalog Mix75/25	insulin lispro [insulin lispro protamine recombinant; insulin lispro recombinant]
+amphotericin B liposome	amphotericin b [amphotericin b liposome]
+epoetin alfa	epoetin [epoetin alfa]
+Nutropin	somatropin [somatropin [rdna origin]]
+growth hormone	somatropin
+Kombiglyze	metformin + saxagliptin
+estradiol	estradiol
+ethinyl estradiol	ethinyl estradiol
