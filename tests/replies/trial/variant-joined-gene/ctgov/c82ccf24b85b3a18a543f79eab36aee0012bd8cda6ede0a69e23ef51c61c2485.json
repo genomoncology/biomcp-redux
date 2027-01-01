@@ -1,0 +1,76 @@
+{
+  "method": "GET",
+  "source": "ctgov",
+  "url": "https://clinicaltrials.gov/api/v2/studies?countTotal=true&fields=NCTId%2CBriefTitle%2COverallStatus%2CPhase%2CCondition%2CInterventionName%2CLastUpdatePostDate%2CHasResults%2CLeadSponsorName%2CStartDate%2CStartDateType%2CPrimaryCompletionDate%2CPrimaryCompletionDateType%2CWhyStopped%2CAcronym%2COfficialTitle&pageSize=1&query.term=%28%28%28L858R%29%20OR%20%22L858%22%20OR%20%22L858R%22%20OR%20%22L858X%22%20OR%20%22Leu858Arg%22%20OR%20%22p.L858R%22%20OR%20%22p.Leu858Arg%22%20OR%20AREA%5BEligibilityCriteria%5D%28%22L858%22%20OR%20%22L858R%22%20OR%20%22L858X%22%20OR%20%22Leu858Arg%22%20OR%20%22p.L858R%22%20OR%20%22p.Leu858Arg%22%29%29%20OR%20%28%28EGFR%3AL858R%29%20OR%20%22EGFR%3AL858R%22%20OR%20AREA%5BEligibilityCriteria%5D%28%22EGFR%3AL858R%22%29%29%29%20AND%20EGFR",
+  "exchanges": [
+    {
+      "fetched": 1798759724,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 123,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {
+          "totalCount": 634,
+          "studies": [
+            {
+              "protocolSection": {
+                "identificationModule": {
+                  "nctId": "NCT02588261",
+                  "briefTitle": "A Study of ASP8273 vs. Erlotinib or Gefitinib in First-line Treatment of Patients With Stage IIIB/IV Non-small Cell Lung Cancer Tumors With EGFR Activating Mutations",
+                  "officialTitle": "An Open-label, Randomized Phase 3 Efficacy Study of ASP8273 vs Erlotinib or Gefitinib in First-line Treatment of Patients With Stage IIIB/IV Non-small Cell Lung Cancer Tumors With EGFR Activating Mutations",
+                  "acronym": "SOLAR"
+                },
+                "statusModule": {
+                  "overallStatus": "TERMINATED",
+                  "whyStopped": "Following recommendation by SOLAR Study IDMC, Astellas closed enrollment in ASP8273 studies",
+                  "startDateStruct": {
+                    "date": "2016-02-11",
+                    "type": "ACTUAL"
+                  },
+                  "primaryCompletionDateStruct": {
+                    "date": "2017-12-21",
+                    "type": "ACTUAL"
+                  },
+                  "lastUpdatePostDateStruct": {
+                    "date": "2024-12-10"
+                  }
+                },
+                "sponsorCollaboratorsModule": {
+                  "leadSponsor": {
+                    "name": "Astellas Pharma Global Development, Inc."
+                  }
+                },
+                "conditionsModule": {
+                  "conditions": [
+                    "Non-small Cell Lung Cancer (NSCLC)"
+                  ]
+                },
+                "designModule": {
+                  "phases": [
+                    "PHASE3"
+                  ]
+                },
+                "armsInterventionsModule": {
+                  "interventions": [
+                    {
+                      "name": "naquotinib mesilate"
+                    },
+                    {
+                      "name": "Erlotinib"
+                    },
+                    {
+                      "name": "Gefitinib"
+                    }
+                  ]
+                }
+              },
+              "hasResults": true
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
