@@ -22,7 +22,7 @@ pub(super) enum Sets {
     /// The sets of several licences with the asked name, the last ones of licences in whose sets
     /// DailyMed lists no product by it, and how many those are.
     Mixed(Vec<CurrentLabel>, usize),
-    /// The sets of the product's licence, in none of which DailyMed lists a product by its name.
+    /// The sets of the licences with the name, in none of which DailyMed lists a product by its name.
     OtherNames(Vec<CurrentLabel>),
     /// Sets that DailyMed finds by the product's name, none of them under its licence.
     OtherLicences(Vec<CurrentLabel>),
@@ -188,7 +188,9 @@ impl Listings<'_> {
             add(if named { &mut rows } else { &mut unnamed }, licensed);
         }
         unnamed.retain(|row| !listed(&rows, row));
-        Ok(if !unnamed.is_empty() {
+        Ok(if rows.is_empty() && !unnamed.is_empty() {
+            Sets::OtherNames(unnamed)
+        } else if !unnamed.is_empty() {
             let count = unnamed.len();
             rows.append(&mut unnamed);
             Sets::Mixed(rows, count)
@@ -204,7 +206,7 @@ impl Listings<'_> {
     fn unlicensed(&self, asked: &Text) -> Result<Sets, Unread> {
         let rows = self.list(Filter::Name(asked))?;
         Ok(match one_or_many(self.branded(asked, rows)?.0) {
-            Sets::One(only) if !self.is(only.setid(), asked) => Sets::Many(vec![only]),
+            Sets::One(only) if !self.is(only.setid(), asked) => Sets::Mixed(vec![only], 1),
             sets => sets,
         })
     }
@@ -254,29 +256,41 @@ pub(super) fn choice(sets: usize) -> String {
     format!("DailyMed lists {sets} matching {noun}; choose one by set ID.")
 }
 
-/// Say that the licence has label sets and that DailyMed lists the asked product in none.
-fn other_names(product: &CberProduct, sets: usize) -> String {
+/// Say that the licences have label sets and that DailyMed lists the asked product in none.
+fn other_names(products: &[CberProduct], sets: usize) -> String {
+    let mut names: Vec<&str> = products.iter().flat_map(CberProduct::label_names).collect();
+    names.sort_unstable();
+    names.dedup();
     format!(
-        "DailyMed's label sets under licence BLA{}: {sets}. It lists no product named {} in them, so a set can be another product's label. Each is offered by its title; choose one by set ID.",
-        product.number(),
-        product.label_names().join(" or "),
+        "DailyMed's label sets under licence {}: {sets}. It lists no product named {} in them, so a set can be another product's label. Each is offered by its title; choose one by set ID.",
+        licences(products),
+        names.join(" or "),
     )
+}
+
+fn licences(products: &[CberProduct]) -> String {
+    let numbers: Vec<String> = products
+        .iter()
+        .map(|product| format!("BLA{}", product.number()))
+        .collect();
+    numbers.join(" or ")
 }
 
 /// Say that the sets found by the product's name belong to other licences.
 fn other_licences(products: &[CberProduct], sets: usize) -> String {
-    let licences: Vec<String> = products
-        .iter()
-        .map(|product| format!("BLA{}", product.number()))
-        .collect();
     format!(
         "DailyMed lists no label set under licence {}. Label sets it finds by the product's name: {sets}. Each can be another product's label and is offered by its title; choose one by set ID.",
-        licences.join(" or "),
+        licences(products),
     )
 }
 
-/// Say that some of the offered sets, the last ones, can be another product's.
+/// Say that the last of the offered sets, or all, can be another product's.
 fn some_named(sets: usize, unnamed: usize) -> String {
+    if sets == unnamed {
+        return format!(
+            "DailyMed's label sets found by that name: {sets}. It lists no product by that name in them, so a set can be another product's label. Each is offered by its title; choose one by set ID."
+        );
+    }
     format!(
         "{} DailyMed lists no product by that name in the last {unnamed}, so those can be another product's labels.",
         choice(sets)
@@ -285,24 +299,24 @@ fn some_named(sets: usize, unnamed: usize) -> String {
 
 /// The offered sets, what to say about them, and whether one can be another product's.
 pub(super) fn offer(sets: Sets, products: &[CberProduct]) -> (Vec<CurrentLabel>, String, bool) {
-    match (sets, products) {
-        (Sets::Mixed(rows, unnamed), _) => {
+    match sets {
+        Sets::Mixed(rows, unnamed) => {
             let says = some_named(rows.len(), unnamed);
             (rows, says, true)
         }
-        (Sets::OtherNames(rows), [only, ..]) => {
-            let says = other_names(only, rows.len());
+        Sets::OtherNames(rows) => {
+            let says = other_names(products, rows.len());
             (rows, says, true)
         }
-        (Sets::OtherLicences(rows), _) => {
+        Sets::OtherLicences(rows) => {
             let says = other_licences(products, rows.len());
             (rows, says, true)
         }
-        (Sets::Many(rows) | Sets::OtherNames(rows), _) => {
+        Sets::Many(rows) => {
             let says = choice(rows.len());
             (rows, says, false)
         }
-        (Sets::One(only), _) => (vec![only], choice(1), false),
-        (Sets::None, _) => (Vec::new(), choice(0), false),
+        Sets::One(only) => (vec![only], choice(1), false),
+        Sets::None => (Vec::new(), choice(0), false),
     }
 }

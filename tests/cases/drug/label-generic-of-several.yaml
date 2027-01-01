@@ -1,18 +1,18 @@
 feature: drug-label
-story: A generic name that DailyMed lists in several label sets offers all of them, for label as for label-history. None of them is called missing.
-verified: DailyMed's search for thrombin, read on January 1, 2027, lists 11 label sets, of Tisseel, Evarrest, Artiss, Thrombin-JMI, Recothrom, TachoSil, Vistaseal and Ethicon's thrombin. Under Prothrombin Complex Concentrate (Human) it lists Kcentra and Balfaxar.
+story: A proper name of several licences offers the label sets of each, for label as for label-history. None of them is called missing, and a product that only contains the substance isn't offered.
+verified: FDA's Purple Book has thrombin in the proper names of three licences, and DailyMed, read on January 1, 2027, lists five sets under them - Thrombin-JMI twice, Recothrom twice and Ethicon's thrombin. Prothrombin Complex Concentrate (Human) is the proper name of Kcentra and, with an ending, of Balfaxar.
 live_check: public
 replay: drug/label-generic-of-several
 steps:
   - run: [get, drug, thrombin, label, --label-section, indications_and_usage]
     expect:
       /status: complete
-      /page/total: 11
-      /sources/0/notices/0/message: "openFDA does not carry this label. DailyMed lists 11 matching label sets; choose one by set ID."
+      /page/total: 5
+      /sources/0/notices/0/message: "openFDA does not carry this label. DailyMed lists 5 matching label sets; choose one by set ID."
   - run: [get, drug, thrombin, label-history]
     expect:
       /status: complete
-      /page/total: 11
+      /page/total: 5
   # openFDA tags only Balfaxar with this proper name; Kcentra carries it too.
   - run: [get, drug, Prothrombin Complex Concentrate (Human), label, --label-section, indications_and_usage]
     expect:
@@ -23,3 +23,11 @@ steps:
     expect:
       /status: complete
       /page/total: 2
+  - run: [get, drug, Coagulation Factor X, label, --label-section, indications_and_usage]
+    expect:
+      /status: complete
+      /result/identity/name: Coagadex
+  - run: [get, drug, Coagulation Factor X (Human), label, --label-section, indications_and_usage]
+    expect:
+      /status: complete
+      /result/identity/name: Coagadex

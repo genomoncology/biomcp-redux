@@ -114,13 +114,43 @@ impl CberProduct {
 /// Every CBER licence with a published name: its proprietary name first, then its proper name, then
 /// its proper name without the four-letter ending. None when another center has such a product.
 pub fn cber_products(leg: &Leg<'_>, name: &str) -> Result<Vec<CberProduct>, RequestError> {
+    let same = |own: &str| DrugNameMatch::same_identity(own, name);
+    first_found(
+        leg,
+        name,
+        &[
+            &|row| brands(row.brand()).any(same),
+            &|row| same(&row.row.proper_name),
+            &|row| without_ending(&row.row.proper_name).is_some_and(|own| same(&own)),
+        ],
+    )
+}
+
+/// Every CBER licence whose labels a published name means: as [`cber_products`], but a proper name
+/// is one name with and without its ending and however FDA sets it off, as `Prothrombin Complex
+/// Concentrate (Human)` and `prothrombin complex concentrate, human-lans`.
+pub fn products_with_name(leg: &Leg<'_>, name: &str) -> Result<Vec<CberProduct>, RequestError> {
+    let asked = words(name);
+    let same = |own: &str| DrugNameMatch::same_identity(own, name);
+    let worded = |own: &str| same(own) || (!asked.is_empty() && words(own) == asked);
+    first_found(
+        leg,
+        name,
+        &[&|row| brands(row.brand()).any(same), &|row| {
+            worded(&row.row.proper_name)
+                || without_ending(&row.row.proper_name).is_some_and(|own| worded(&own))
+        }],
+    )
+}
+
+/// The licences that the first matching test finds.
+fn first_found(
+    leg: &Leg<'_>,
+    name: &str,
+    fields: &[&dyn Fn(&Stored) -> bool],
+) -> Result<Vec<CberProduct>, RequestError> {
     let (rows, copy) = snapshot::centers(leg)?;
     let same = |own: &str| DrugNameMatch::same_identity(own, name);
-    let fields: [&dyn Fn(&Stored) -> bool; 3] = [
-        &|row| brands(row.brand()).any(same),
-        &|row| same(&row.row.proper_name),
-        &|row| without_ending(&row.row.proper_name).is_some_and(|own| same(&own)),
-    ];
     for field in fields {
         let mut found: Vec<&Stored> = Vec::new();
         for row in rows.iter().filter(|row| field(row)) {

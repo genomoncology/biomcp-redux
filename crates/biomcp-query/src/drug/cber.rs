@@ -23,7 +23,7 @@ pub(super) fn products(cx: &Ctx<'_>, name: &Text) -> Vec<CberProduct> {
 /// The CBER licences whose product a typed name means: those with the name, else those whose
 /// proper name has it as whole words.
 pub(super) fn named(cx: &Ctx<'_>, name: &Text) -> Vec<CberProduct> {
-    let found = products(cx, name);
+    let found = read(cx, name, purple_book::products_with_name);
     if found.is_empty() {
         read(cx, name, purple_book::products_with_words)
     } else {
@@ -52,9 +52,11 @@ fn read(
 
 pub(super) fn for_query(cx: &Ctx<'_>, query: &DrugGet) -> Option<CberProduct> {
     match (query.source(), query.sections()) {
+        (DrugSource::Drugsfda, [DrugSection::Approvals]) => product(cx, query.input()),
         (DrugSource::OpenfdaLabel, [DrugSection::Label])
-        | (DrugSource::Drugsfda, [DrugSection::Approvals | DrugSection::LabelHistory]) => {
-            product(cx, query.input())
+        | (DrugSource::Drugsfda, [DrugSection::LabelHistory]) => {
+            let mut found = read(cx, query.input(), purple_book::products_with_name);
+            found.pop().filter(|_| found.is_empty())
         }
         _ => None,
     }
