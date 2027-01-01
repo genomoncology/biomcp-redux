@@ -54,7 +54,7 @@ The whole source, 683 names of 387 CBER products, before and after:
 | | label-history | label |
 |---|---|---|
 | "none" while DailyMed lists some | 47 → 0 | 52 → 0 |
-| one brand opened for a name that several licences share | 10 → 2 | 11 → 2 |
+| one brand opened for a name that several licences share | 11 → 2 | 11 → 2 |
 | could not answer | 8 → 0 | 9 → 0 |
 
 The two left are right: DailyMed has one set for Factor IX Complex and one for BCG Vaccine. Both commands agree on 670 names. The other 13 are five products whose labels openFDA still holds and DailyMed no longer lists, such as Roctavian. The seven CAR-Ts and 30 products whose history comes from Drugs@FDA answer as before.

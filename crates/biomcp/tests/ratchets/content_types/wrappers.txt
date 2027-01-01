@@ -113,7 +113,9 @@ crates/biomcp-adapters/src/curation.rs::CurationLookup.TitlePrefix.0 | the disea
 crates/biomcp-adapters/src/curation.rs::CurationMatches | adapter-result | seeded: an adapter result or an exposed decode row
 crates/biomcp-adapters/src/dailymed.rs::CurrentLabel | adapter-result | seeded: an adapter result or an exposed decode row
 crates/biomcp-adapters/src/dailymed.rs::Filter | adapter-result | seeded: an adapter result or an exposed decode row
+crates/biomcp-adapters/src/dailymed.rs::Filter.Generic.0 | the generic name the caller typed, sent as DailyMed's filter
 crates/biomcp-adapters/src/dailymed.rs::Filter.Name.0 | the brand or generic name the caller typed, sent as DailyMed's filter
+crates/biomcp-adapters/src/dailymed.rs::Filter.Named.1 | a brand or proper name of the licence, sent as DailyMed's filter
 crates/biomcp-adapters/src/dailymed/history.rs::HistoryVersion | adapter-result | one published SPL revision returned by DailyMed history
 crates/biomcp-adapters/src/dailymed/spl.rs::SplLabel | adapter-result | parsed DailyMed SPL record paired with its fetch ReplyMetadata
 crates/biomcp-adapters/src/decl.rs::Guidance | adapter-result | seeded: an adapter result or an exposed decode row

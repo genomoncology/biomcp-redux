@@ -377,31 +377,23 @@ fn run_set(
     }
     out.sources.push(dm_source);
     let identity = find::set_header(current, app_number, preferred_name, &mut out.problems);
-    let versions = normalize_versions(current.setid(), raw_versions);
-    if let Ok(versions) = &versions
-        && let Some(shared) = shared_numbers(versions)
-        && let Some(dm) = out.sources.last_mut()
-    {
-        dm.guide(shared);
-    }
-    let read = match versions {
-        Ok(versions) if query.label_history().0.is_empty() => {
-            list::list_versions(cx, query, identity, versions, truncated, &mut out)
+    let read = normalize_versions(current.setid(), raw_versions).and_then(|versions| {
+        if let Some(shared) = shared_numbers(&versions)
+            && let Some(dm) = out.sources.last_mut()
+        {
+            dm.guide(shared);
         }
-        Ok(versions) => read::search_versions(
-            cx,
-            query,
-            SetHistory {
-                identity,
-                set_id: current.setid(),
-                versions,
-                truncated,
-            },
-            deadline,
-            &mut out,
-        ),
-        Err(error) => Err(error),
-    };
+        if query.label_history().0.is_empty() {
+            return list::list_versions(cx, query, identity, versions, truncated, &mut out);
+        }
+        let history = SetHistory {
+            identity,
+            set_id: current.setid(),
+            versions,
+            truncated,
+        };
+        read::search_versions(cx, query, history, deadline, &mut out)
+    });
     if let Err(error) = read {
         out.local = out.local.or_else(|| status::local(error));
         status::item(&mut out, false, true, false);

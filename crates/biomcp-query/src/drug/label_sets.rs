@@ -110,11 +110,12 @@ impl Listings<'_> {
         product: &CberProduct,
         bla: &DrugId,
     ) -> Result<Sets, Unread> {
-        let names: Vec<Text> = product
+        let names = product
             .label_names()
             .into_iter()
-            .filter_map(|name| Text::new(name).ok())
-            .collect();
+            .map(Text::new)
+            .collect::<Result<Vec<_>, _>>()
+            .map_err(|_| Unread::unlisted())?;
         let mut licensed = self.list(Filter::Application(bla))?;
         if product.asked_brand().is_none() && !licensed.is_empty() {
             let own = licensed.len();

@@ -14,7 +14,8 @@ pub(super) fn product(cx: &Ctx<'_>, name: &Text) -> Option<CberProduct> {
     found.pop().filter(|_| found.is_empty())
 }
 
-/// Every CBER licence with this name, as several have one proper name.
+/// Every CBER licence with this name, as several have one proper name. Only a shipped Purple Book
+/// that can't be read fails here; the reply then says nothing about CBER.
 pub(super) fn products(cx: &Ctx<'_>, name: &Text) -> Vec<CberProduct> {
     if cx.fetch.disabled(SOURCE) {
         return Vec::new();
