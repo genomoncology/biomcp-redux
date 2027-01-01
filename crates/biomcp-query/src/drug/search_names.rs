@@ -29,6 +29,8 @@ pub(crate) const GUESSED: &str = "name lookup ran out of time";
 pub(crate) struct Resolved {
     /// Names to search, most wanted first; one name means the term stays as typed.
     pub names: Vec<SearchName>,
+    /// The resolved record's own name, before official names and synonyms are ranked.
+    pub(super) preferred: Option<String>,
     /// A lookup failed and none gave names, so the search may be missing names.
     pub failed: bool,
     /// Why the term stayed as typed, as a short phrase, when a lookup did not settle it.
@@ -234,6 +236,7 @@ fn resolved_names(
     Resolved {
         left_out: kept.left_out(),
         names: stated(kept.names),
+        preferred: preferred.into_iter().next(),
         failed: guessed.is_some(),
         unsettled: guessed,
         scope,
@@ -266,6 +269,7 @@ fn resolved_combination(
     Resolved {
         left_out: kept.left_out(),
         names: stated(kept.names),
+        preferred: None,
         failed: false,
         unsettled: None,
         scope: IngredientScope::Combination(ingredients),
@@ -292,6 +296,7 @@ fn resolved_multiple_sets(
     retain_unfinished(out, failed);
     Resolved {
         names: stated(typed),
+        preferred: None,
         failed: false,
         unsettled: Some("multiple products with different active ingredients"),
         left_out: Vec::new(),

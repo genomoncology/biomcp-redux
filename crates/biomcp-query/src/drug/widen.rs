@@ -9,13 +9,16 @@ use serde::{Deserialize, Serialize, de::DeserializeOwned};
 #[serde(bound(serialize = "S: Serialize", deserialize = "S: DeserializeOwned"))]
 pub(super) struct Saved<S> {
     pub(super) names: Vec<SearchName>,
+    /// All ingredients required together by the Drugs@FDA product query.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub(super) ingredients: Vec<String>,
     sources: Vec<biomcp_types::SourceOutcome>,
     problems: Vec<biomcp_types::Problem>,
     /// Why the typed name stayed as typed, for the one notice on the searched source.
     unsettled: Vec<String>,
     /// A name lookup failed and no later source gave names, so the search may miss records.
     #[serde(default)]
-    unfinished: bool,
+    pub(super) unfinished: bool,
     /// Each stated name left out with its short reason, for the same notice.
     left_out: Vec<String>,
     /// The discovery step chosen on the first page, for sources with more than one, or the order
@@ -26,6 +29,13 @@ pub(super) struct Saved<S> {
 }
 
 impl<S> Saved<S> {
+    pub(super) fn omit_ingredients(&mut self) {
+        self.ingredients.clear();
+        self.unfinished = true;
+        self.left_out
+            .push("combination ingredients exceed the query size limit".into());
+    }
+
     /// Keep the typed name alone for this and later pages, after the provider refused the group.
     pub(super) fn reject(&mut self, query: &DrugSearch) {
         self.names = query
@@ -33,6 +43,10 @@ impl<S> Saved<S> {
             .map(search_names::as_typed)
             .into_iter()
             .collect();
+        if !self.ingredients.is_empty() {
+            self.ingredients.clear();
+            self.unfinished = true;
+        }
         self.rejected = true;
         self.step = None;
     }
@@ -103,15 +117,29 @@ fn resolve<'a, S>(
     deadline: &mut Deadline<'a>,
     fits: impl Fn(&[SearchName]) -> bool,
 ) -> Saved<S> {
-    // The record's names in the record's own order, so every name of one drug searches one
-    // set in one order; the typed name leads only when the lookup found no other (1420).
-    let found = search_names::gather(cx, deadline, query.query(), Vec::new(), fits);
+    let found = search_names::gather(
+        cx,
+        deadline,
+        query.query(),
+        query.source().source(),
+        Vec::new(),
+        fits,
+    );
     let mut names = found.names;
     if names.is_empty() {
         names.extend(query.query().map(search_names::as_typed));
     }
+    let ingredients = match found.scope {
+        super::ingredients::IngredientScope::Combination(parts)
+            if query.source() == biomcp_types::DrugSource::Drugsfda =>
+        {
+            parts
+        }
+        _ => Vec::new(),
+    };
     Saved {
         names,
+        ingredients,
         sources: found.sources,
         problems: found.problems,
         unsettled: found.unsettled,
@@ -120,6 +148,40 @@ fn resolve<'a, S>(
         step: None,
         rejected: false,
     }
+}
+
+/// Look up a typed name that found nothing once more as ingredients, its hyphens and semicolons
+/// read as the slash the lookup splits at. `None` unless the lookup settles on a combination, or
+/// fails and so leaves the miss unsettled.
+pub(super) fn separated<'a, S>(
+    cx: &Ctx<'a>,
+    query: &DrugSearch,
+    deadline: &mut Deadline<'a>,
+    fits: impl Fn(&[SearchName]) -> bool,
+    problems: &mut Vec<biomcp_types::Problem>,
+) -> Option<Saved<S>> {
+    let typed = query.query()?.as_str();
+    if query.name_snapshot().is_some() || !typed.contains([';', '-']) {
+        return None;
+    }
+    let parts: Vec<_> = typed
+        .split([';', '-'])
+        .map(str::trim)
+        .filter(|part| !part.is_empty())
+        .collect();
+    let source = query.source();
+    let text = crate::next::checked(
+        biodata::Text::new(&parts.join("/")),
+        source.source(),
+        problems,
+    )?;
+    let query = crate::next::checked(
+        DrugSearch::named(text, source, query.limit()),
+        source.source(),
+        problems,
+    )?;
+    let saved = resolve(cx, &query, deadline, fits);
+    (saved.unfinished || !saved.ingredients.is_empty()).then_some(saved)
 }
 
 /// Give later pages the first page's names and step through a snapshot token.
