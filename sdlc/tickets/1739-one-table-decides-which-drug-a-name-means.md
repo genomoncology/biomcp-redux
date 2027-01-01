@@ -65,7 +65,7 @@ How the rules are read where the data left room:
 - An ester holds its drug when water frees it: haloperidol decanoate, clobetasol propionate.
 - FDA's active part refuses a parent without one of its own, unless the structure shows that part inside the parent (perindoprilat in perindopril). After that refusal only a separate part of FDA's own structure may follow. So fospropofol disodium stands alone, linked to fospropofol.
 - A small partner or another mirror form is joined only when FDA and RxNorm both join it, and a small partner also when FDA's active part names it and the bigger part is no drug.
-- The INN rule has no exception. Phenobarbital sodium and colistimethate sodium have an INN, so they stand apart from phenobarbital and colistimethate, each with its link. A salt or hydrate of such a form follows the form: azilsartan medoxomil potassium is azilsartan medoxomil.
+- The INN rule has no exception. Phenobarbital sodium, colistimethate sodium and penicillin G benzathine have an INN, so they stand apart from phenobarbital, colistimethate and penicillin G, each with its link. A salt or hydrate of such a form follows the form: azilsartan medoxomil potassium is azilsartan medoxomil.
 - A refused join keeps its link, its source and the reason: `kept_apart` in the adapter. It never counts as the same drug.
 
 What the data asked for beyond the design's words, each from a publisher's number or field:
