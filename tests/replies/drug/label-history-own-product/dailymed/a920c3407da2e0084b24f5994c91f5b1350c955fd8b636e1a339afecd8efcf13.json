@@ -1,0 +1,18 @@
+{
+  "method": "GET",
+  "source": "dailymed",
+  "url": "https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/b8953ff7-3bba-4a0b-a486-f26fb81f05d9/history.json",
+  "exchanges": [
+    {
+      "fetched": 1798800552,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 35,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"data": {"spl": {"title": "HEMOFIL M (ANTIHEMOPHILIC FACTOR HUMAN) KIT [TAKEDA PHARMACEUTICALS AMERICA, INC.]", "setid": "b8953ff7-3bba-4a0b-a486-f26fb81f05d9"}, "history": [{"spl_version": 16, "published_date": "Dec 23, 2026"}, {"spl_version": 15, "published_date": "Mar 10, 2025"}, {"spl_version": 14, "published_date": "Apr 04, 2023"}, {"spl_version": 13, "published_date": "Mar 23, 2023"}, {"spl_version": 12, "published_date": "Jul 02, 2018"}, {"spl_version": 11, "published_date": "Jul 26, 2017"}, {"spl_version": 10, "published_date": "Nov 17, 2016"}, {"spl_version": 9, "published_date": "Sep 22, 2014"}, {"spl_version": 8, "published_date": "Apr 03, 2014"}, {"spl_version": 7, "published_date": "Nov 01, 2013"}, {"spl_version": 6, "published_date": "May 15, 2012"}, {"spl_version": 5, "published_date": "May 11, 2012"}, {"spl_version": 4, "published_date": "Mar 15, 2011"}, {"spl_version": 1, "published_date": "Apr 14, 2010"}, {"spl_version": 1, "published_date": "Mar 23, 2009"}]}, "metadata": {"db_published_date": "Dec 31, 2026 09:59:01PM EST", "elements_per_page": 100, "current_url": "https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/b8953ff7-3bba-4a0b-a486-f26fb81f05d9/history.json", "next_page_url": "null", "total_elements": 15, "total_pages": 1, "current_page": 1, "previous_page": "null", "previous_page_url": "null", "next_page": "null"}}
+      }
+    }
+  ]
+}

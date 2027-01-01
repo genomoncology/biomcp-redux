@@ -1,0 +1,18 @@
+{
+  "method": "GET",
+  "source": "dailymed",
+  "url": "https://dailymed.nlm.nih.gov/dailymed/services/v2/spls.json?application_number=BLA125123&drug_name=Zoster%20Vaccine%20Live",
+  "exchanges": [
+    {
+      "fetched": 1798800543,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 36,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"data": [], "metadata": {"db_published_date": "Dec 31, 2026 09:59:01PM EST", "elements_per_page": 100, "current_url": "https://dailymed.nlm.nih.gov/dailymed/services/v2/spls.json?application_number=BLA125123&drug_name=Zoster%20Vaccine%20Live", "next_page_url": "null", "total_elements": 0, "total_pages": 0, "current_page": 1, "previous_page": "null", "previous_page_url": "null", "next_page": "null"}}
+      }
+    }
+  ]
+}

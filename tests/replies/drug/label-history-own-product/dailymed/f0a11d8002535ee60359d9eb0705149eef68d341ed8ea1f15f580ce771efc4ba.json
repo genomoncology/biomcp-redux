@@ -1,0 +1,18 @@
+{
+  "method": "GET",
+  "source": "dailymed",
+  "url": "https://dailymed.nlm.nih.gov/dailymed/services/v2/spls.json?application_number=BLA125123",
+  "exchanges": [
+    {
+      "fetched": 1798800542,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 130,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"data": [{"spl_version": 45, "published_date": "Dec 21, 2026", "title": "M-M-R II (MEASLES, MUMPS, AND RUBELLA VIRUS VACCINE LIVE) INJECTION, POWDER, LYOPHILIZED, FOR SUSPENSION STERILE DILUENT (STERILE WATER) INJECTION [MERCK SHARP & DOHME LLC]", "setid": "0a9e384f-e717-436b-b9a0-15e53cef0862"}], "metadata": {"db_published_date": "Dec 31, 2026 09:59:01PM EST", "elements_per_page": 100, "current_url": "https://dailymed.nlm.nih.gov/dailymed/services/v2/spls.json?application_number=BLA125123", "next_page_url": "null", "total_elements": 1, "total_pages": 1, "current_page": 1, "previous_page": "null", "previous_page_url": "null", "next_page": "null"}}
+      }
+    }
+  ]
+}

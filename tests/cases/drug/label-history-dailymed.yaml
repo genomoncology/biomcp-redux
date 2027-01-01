@@ -85,6 +85,13 @@ steps:
       /result/before/published: "2024-03-18"
       /result/before/revised: "2024-03-07"
     max_bytes: 4500
+  # Only the two ends were read, so the reply doesn't say that the text stayed (1745).
+  - run: [get, drug, yescarta, --section, label-history, --label-section, boxed_warning, --find, cytokine release]
+    expect:
+      /status: complete
+      /result/first/submission: "SPL v1"
+      /result/read/*/submission: ["SPL v1", "SPL v23"]
+      /result/answer: "In boxed_warning of DailyMed's earliest version, SPL v1, published 2017-11-06 (label dated 2017-10-18). Not every later version was read, so one may lack it. DailyMed history reaches back to SPL v1 (published 2017-11-06), which is not FDA's first approval."
   - run: [get, drug, BLA125643, --section, label-history]
     expect:
       /status: complete

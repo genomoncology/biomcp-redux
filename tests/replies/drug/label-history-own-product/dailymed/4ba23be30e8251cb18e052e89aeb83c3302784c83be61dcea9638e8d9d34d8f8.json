@@ -1,0 +1,18 @@
+{
+  "method": "GET",
+  "source": "dailymed",
+  "url": "https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/08313a24-e7ce-457a-bb3f-161bc45517ee/packaging.json",
+  "exchanges": [
+    {
+      "fetched": 1798800549,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 73,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"data": {"spl_version": 13, "products": [{"packaging": [{"ndc": "71394-415-01", "package_descriptions": ["1  in 1 CARTON"]}], "active_ingredients": [], "parts": {"1": {"part_number": 1, "active_ingredients": [{"strength": "0.05 mg", "name": "VORETIGENE NEPARVOVEC"}], "packaging": [{"ndc": "71394-065-01", "package_descriptions": ["1  in 1 VIAL, PLASTIC"]}], "part_name": "LUXTURNA", "part_name_generic": "voretigene neparvovec-rzyl", "package_quantity": "1 VIAL, PLASTIC", "part_code": "71394-065", "total_product_quantity": "1 "}, "2": {"part_number": 2, "active_ingredients": [], "packaging": [{"ndc": "71394-716-01", "package_descriptions": ["1  in 1 VIAL, PLASTIC"]}], "part_name": "Diluent for voretigene neparvovec-rzyl", "part_name_generic": "diluent", "package_quantity": "2 VIAL, PLASTIC", "part_code": "71394-716", "total_product_quantity": "2 "}}, "product_name_generic": "voretigene neparvovec-rzyl", "product_name": "LUXTURNA", "product_code": "71394-415"}], "published_date": "Jan 16, 2026", "title": "LUXTURNA (VORETIGENE NEPARVOVEC-RZYL) KIT [SPARK THERAPEUTICS, INC.]", "setid": "08313a24-e7ce-457a-bb3f-161bc45517ee"}, "metadata": {"db_published_date": "Dec 31, 2026 09:59:01PM EST", "current_url": "https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/08313a24-e7ce-457a-bb3f-161bc45517ee/packaging.json"}}
+      }
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "method": "GET",
+  "source": "dailymed",
+  "url": "https://dailymed.nlm.nih.gov/dailymed/services/v2/spls.json?drug_name=onasemnogene%20abeparvovec",
+  "exchanges": [
+    {
+      "fetched": 1798800545,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 107,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"data": [{"spl_version": 16, "published_date": "Jun 29, 2026", "title": "ZOLGENSMA (ONASEMNOGENE ABEPARVOVEC-XIOI) KIT [NOVARTIS INNOVATIVE TECHNOLOGIES INC.]", "setid": "68cd4f06-70e1-40d8-bedb-609ec0afa471"}, {"spl_version": 3, "published_date": "Jun 29, 2026", "title": "ITVISMA (ONASEMNOGENE ABEPARVOVEC-BRVE) INJECTION, SUSPENSION [NOVARTIS INNOVATIVE TECHNOLOGIES INC.]", "setid": "ab2e1c6c-4f95-4243-9296-1734e0a30591"}], "metadata": {"db_published_date": "Dec 31, 2026 09:59:01PM EST", "elements_per_page": 100, "current_url": "https://dailymed.nlm.nih.gov/dailymed/services/v2/spls.json?drug_name=onasemnogene%20abeparvovec", "next_page_url": "null", "total_elements": 2, "total_pages": 1, "current_page": 1, "previous_page": "null", "previous_page_url": "null", "next_page": "null"}}
+      }
+    }
+  ]
+}

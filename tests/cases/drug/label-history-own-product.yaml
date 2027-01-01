@@ -1,0 +1,32 @@
+feature: drug-label-history
+story: A DailyMed label history is the asked product's own. DailyMed's search by licence and name tells whether a product by that name is in the set; a set of the licence without one is offered by its title. A generic name opens a label only when DailyMed lists one set under it. Two versions with one number are both listed.
+verified: DailyMed's web service, read on January 1, 2027. The one set of Zostavax's licence BLA125123 is M-M-R II's, whose products are M-M-R II and STERILE DILUENT. Zolgensma and Itvisma both carry the name onasemnogene abeparvovec. Luxturna alone carries voretigene. Hemofil M has 15 versions, two of them numbered 1, of March 23, 2009 and April 14, 2010.
+live_check: public
+replay: drug/label-history-own-product
+steps:
+  - run: [get, drug, Zostavax, label-history]
+    expect:
+      /status: partial
+      /page/total: 1
+      /result/items/0/id: "0a9e384f-e717-436b-b9a0-15e53cef0862"
+      /result/items/0/name: "M-M-R II (MEASLES, MUMPS, AND RUBELLA VIRUS VACCINE LIVE) INJECTION, POWDER, LYOPHILIZED, FOR SUSPENSION STERILE DILUENT (STERILE WATER) INJECTION [MERCK SHARP & DOHME LLC]"
+      /sources/0/notices/0/message: "Drugs@FDA does not hold this product. DailyMed's label sets under licence BLA125123: 1. It lists no product named Zostavax or Zoster Vaccine Live in them, so a set can be another product's label. Each is offered by its title; choose one by set ID."
+      /next/0/args: [get, drug, "0a9e384f-e717-436b-b9a0-15e53cef0862", label-history, --source, drugsfda]
+  - run: [get, drug, onasemnogene abeparvovec, label-history]
+    expect:
+      /status: complete
+      /page/total: 2
+      /result/items/*/name: [ZOLGENSMA, ITVISMA]
+      /sources/0/notices/0/message: "Drugs@FDA lists no application by exactly this name. DailyMed lists 2 matching label sets; choose one by set ID."
+  - run: [get, drug, voretigene, label-history]
+    expect:
+      /status: complete
+      /result/identity/name: LUXTURNA
+  - run: [get, drug, Hemofil M, label-history]
+    expect:
+      /status: complete
+      /result/versions: 15
+      /result/history/13/date: "2010-04-14"
+      /result/history/14/version: "SPL v1"
+      /result/history/14/date: "2009-03-23"
+      /sources/*/notices/*/message: {includes: "DailyMed gives one number to several versions and serves one file for it, so --find can't read them: SPL v1 (2009-03-23), SPL v1 (2010-04-14)."}

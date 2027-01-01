@@ -1,0 +1,18 @@
+{
+  "method": "GET",
+  "source": "mychem",
+  "url": "https://mychem.info/v1/query?q=chembl.pref_name%3A%22voretigene%22%20OR%20chembl.molecule_synonyms.molecule_synonym%3A%22voretigene%22&size=50&fields=chembl.molecule_chembl_id%2Cchembl.pref_name%2Cchembl.molecule_synonyms",
+  "exchanges": [
+    {
+      "fetched": 1798800548,
+      "status": 200,
+      "content_type": "application/json; charset=UTF-8",
+      "delay_ms": 72,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"took":1,"total":1,"max_score":23.030811,"hits":[{"_id":"CHEMBL3707275","_score":23.030811,"chembl":{"_license":"http://bit.ly/2KAUCAm","molecule_chembl_id":"CHEMBL3707275","molecule_synonyms":[{"molecule_synonym":"AAV2-hRPE65v2","syn_type":"RESEARCH_CODE","synonyms":"AAV2-hRPE65v2"},{"molecule_synonym":"AAV-2-HRPE65V2","syn_type":"RESEARCH_CODE","synonyms":"AAV-2-HRPE65V2"},{"molecule_synonym":"Luxturna","syn_type":"OTHER","synonyms":"LUXTURNA"},{"molecule_synonym":"Luxturna","syn_type":"TRADE_NAME","synonyms":"LUXTURNA"},{"molecule_synonym":"SPK-RPE65","syn_type":"RESEARCH_CODE","synonyms":"SPK-RPE65"},{"molecule_synonym":"Voretigene neparvovec","syn_type":"ATC","synonyms":"VORETIGENE NEPARVOVEC"},{"molecule_synonym":"Voretigene neparvovec","syn_type":"EMA","synonyms":"VORETIGENE NEPARVOVEC"},{"molecule_synonym":"Voretigene neparvovec","syn_type":"INN","synonyms":"VORETIGENE NEPARVOVEC"},{"molecule_synonym":"Voretigene neparvovec","syn_type":"OTHER","synonyms":"VORETIGENE NEPARVOVEC"},{"molecule_synonym":"Voretigene neparvovec","syn_type":"USAN","synonyms":"VORETIGENE NEPARVOVEC"},{"molecule_synonym":"Voretigene neparvovec rzyl","syn_type":"OTHER","synonyms":"VORETIGENE NEPARVOVEC RZYL"},{"molecule_synonym":"Voretigene neparvovec-rzyl","syn_type":"OTHER","synonyms":"VORETIGENE NEPARVOVEC-RZYL"},{"molecule_synonym":"Voretigen neparvovec","syn_type":"INN_SPANISH","synonyms":"VORETIGEN NEPARVOVEC"}],"pref_name":"VORETIGENE NEPARVOVEC"}}]}
+      }
+    }
+  ]
+}
