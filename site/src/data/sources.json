@@ -682,17 +682,6 @@
     "route": "/sources/who-eml/"
   },
   {
-    "source": "ncit",
-    "name": "NCI Thesaurus",
-    "use": "attribution",
-    "key": "",
-    "keyUse": null,
-    "keyName": null,
-    "terms": "NCI Thesaurus CC BY 4.0",
-    "terms_url": "https://evs.nci.nih.gov/ftp1/NCI_Thesaurus/ThesaurusTermsofUse.pdf",
-    "route": "/sources/ncit/"
-  },
-  {
     "source": "string-db",
     "name": "STRING",
     "use": "attribution",
