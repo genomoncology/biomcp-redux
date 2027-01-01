@@ -25,10 +25,21 @@ Read on December 31, 2026, in 1.0.4 and on biomcp.org:
 
 HGNC lists these spellings as other names of those genes. Over HGNC's whole list, 110 spellings are another name of one gene while the same letters, without hyphens and points, are the approved symbol of another. Some rightly mean the first: P-gp is ABCB1, TTF-1 is NKX2-1, SF-1 is NR5A1. No rule of spelling can decide.
 
+Counted over all 110 in the files of December 31, 2026:
+
+| UniProt and NCI say | Spellings | Such as |
+|---|---|---|
+| HGNC's gene | 38 | P-gp, MIB-1, TSC-1 |
+| the gene of the same letters | 19 | PARP-1, BAP-1, FGF-13 |
+| different genes, or both | 17 | SF-1, TTF-1, TCF-4, TRAP-1 |
+| nothing | 36 | HK-1, LAT-2, CR-2, RBP-1 |
+
+`TSC-1` by itself so stays CCL26, by both sources, and the reply names TSC1. With `R692*` it is TSC1.
+
 ## Change
 
 - Where the letters of a typed name are also another gene's approved symbol, or UniProt gives exactly this spelling to one other gene, the name has two candidates.
-- UniProt's reviewed human record decides when it gives this exact spelling to one gene alone and that gene is a candidate. Otherwise HGNC's gene stays, as today.
+- Two sources decide, UniProt's reviewed human record and NCI's thesaurus, by what each says of exactly this spelling. When all that they say points to one candidate, that gene is opened. When they disagree, or neither knows the spelling, the reply is ambiguous and offers every candidate, as it does today for a name that HGNC gives to two genes.
 - The reply always names the other candidate and offers the call for it.
 - With a variant, the variant decides: when the first gene doesn't have it and the other one does, the answer is the other one's, and says so. When neither has it, both were looked at, and the reply says so.
 - A search that finds nothing for the first candidate is `partial`, not `complete`, and offers the other.
@@ -37,5 +48,6 @@ HGNC lists these spellings as other names of those genes. Over HGNC's whole list
 ## Proof
 
 - A whole source: all of HGNC's names with a hyphen, a point or a slash, before and after; every change looked at. The 110 are in the ticket's evidence, the counts in the handover.
+- `B-RAF-V600E` in a trial search finds what `BRAF-V600E` finds (on December 31, 2026: 25 against 511).
 - The rows above and P-gp, TTF-1, SF-1, PD-1, CA-125, HER-2, IL-8, recorded: the first four red before the change.
-- UniProt switched off or failing: as today, and the reply names both.
+- UniProt or NCI switched off or failing: the other one decides alone, the reply names both genes and is `partial`.
