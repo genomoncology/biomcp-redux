@@ -1,32 +1,6 @@
 # BioMCP 1.0
 
 BioMCP 1.0 retrieves source records for cancer care and human health research through the CLI and MCP. Upgrade existing `biomcp-cli` installations with their package manager.
-BioMCP retrieves source records for cancer care and human health research through the CLI and MCP. Upgrade existing `biomcp-cli` installations with their package manager.
-
-## What you can do in 1.1
-
-- `biomcp search drug --target KRAS` lists the drugs that the NCI Thesaurus ties to a gene, protein or mutation.
-- `biomcp search drug RMC-9805 --source ncit` finds a new drug by its code name.
-- `biomcp search trial --intervention KRAS --drugs` lists each drug name in the trials of a target once.
-- `biomcp search trial --drug-stages sotorasib adagrasib divarasib` says how far each of up to 20 drugs is in trials, with the trial that shows it.
-- `biomcp search drug --source drugsfda --approved-from 2026 --approved-to 2026 --novel-drugs` lists the new drugs that FDA approved in a year.
-- `biomcp search drug sacubitril/valsartan --source drugsfda` finds products of two or more drugs, in any order of the names.
-
-Lists of drugs take `--limit`, and `--next-page` goes on from there.
-
-## What answers differently in 1.1
-
-- `search cell-line --gene` matches variants by HGNC ID, even under earlier symbols. A name such as `GAA` also matches variants without an HGNC ID by their gene label, in any species. A disabled HGNC lookup or an unrecognized name with no matches leaves the search partial.
-- `search trial --gene` no longer counts trials that match only by the place of a site. Phase 3 trials for KRAS went from 1,023 to 95.
-- `search trial` with OR in its text and `--variant` keeps to the variant in the whole text.
-- A search of FDA's safety signals or withdrawn approvals no longer returns a drug whose longer name contains yours, such as esketamine for ketamine.
-- `get trial` and `get drug` with several IDs are `partial`, not `complete`, while some IDs are left for the next call. One reply can hold fewer trials than in 1.0.4.
-- On hosted servers, a withheld abstract makes the reply `partial` and comes with its reason.
-- `search drug --target` answers. 1.0 refused it with exit code 2.
-
-1.1 removes no command, option or JSON field. The [change notes](../CHANGELOG.md) describe each change, with what to check in a program, and hold every release since 1.0.0. The rest of this page covers 1.0 and moving from 0.9.
-
-## Links and installation in 1.0
 
 Drugs@FDA search rows and approvals now link to FDA’s application overview in `identity.url`. The application card carries the same link in `header.url`. Include `identity.url` in `--fields` or the MCP `fields` list to select the link in a search.
 
@@ -35,8 +9,6 @@ From 1.0.1, when the install folder is not on your `PATH`, the Mac and Linux ins
 From 1.0.1, the PyPI page for `biomcp-cli` says what BioMCP does and how to install it, and the MCP registry entry also lists the hosted server, https://biomcp.org/mcp.
 
 ## Corrections to source replies
-
-- The MCP trial search checks both the whole city name and the city with a US state in one request. This keeps Fort Washington and Copenhagen NV while finding Boston MA. When both readings miss, the reply explains the US reading and offers the city in any country. New York keeps its city results and offers both searches on the first page.
 
 - For two-drug brands such as Entresto and Symbicort, an interaction check that covers only one drug says `partial`, names both drugs and gives a command to check the other, even when you specify a partner. If BioMCP cannot read the current FDA listing for a brand, it keeps the interactions it found and warns that other ingredients may be missing.
 
@@ -301,7 +273,6 @@ Drug-name searches also search the drug's other names by default: ClinicalTrials
 - A plain drug name, development code or class word is never a usage error. `get drug statin` answers `absent` and says what was tried.
 - Every command that takes a gene looks it up in HGNC first and searches under the approved symbol, so an alias such as HER2 or a previous symbol gives the answer its approved symbol gives. An alias several genes share gives `partial` and names those genes, and a failed lookup gives `partial` with the reason. `get protein` gives a gene symbol the same answer as its accession.
 - Looking up an rs number now finds ClinVar classifications for insertions and deletions such as CFTR F508del. BioMCP excludes classifications that belong to a different DNA change or a combination of changes, and flags reported matches it cannot confirm.
-- `get variant rs6025 clinvar --build GRCh37` now shows ClinVar record 642 and explains that the build already carries the changed base. The genomic change `chr1:g.169519049T>C` on GRCh37 shows its own record 226007 and offers 642 separately. A confirmed match takes precedence over an unchecked number.
 - From 1.0.2, when `get variant` finds two or three candidates and a section was asked for, as in `get variant "MEFV M694V" clinvar`, each of them shows that section. BioMCP still chooses none. When every section was read, the reply is `complete`; it was `partial`. With more candidates it lists them, as before.
 - `get variant` reads a gene with a variant name in another form, such as `CFTR F508del`, `TP53 R213X` or `MTHFR 677C>T`, through the names ClinVar files for its records. BioMCP translates no name itself: one matching record is the answer with a notice, several are candidates in a `partial` reply, and a name ClinVar does not carry is `absent`.
 - A new source, `dbsnp` (NCBI dbSNP, labelled `open`), answers one question: which rsID an older rsID was merged into. When the variant sources hold no record for an rsID, `get variant` answers for the rsID dbSNP merged it into, with a notice, and still echoes the rsID asked.
