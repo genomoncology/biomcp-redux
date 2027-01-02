@@ -74,10 +74,15 @@ pub(super) fn every_text_option_states_whether_it_takes_the_sources_words()
 -> Result<(), serde_json::Error> {
     let schema: Value = serde_json::from_str(include_str!("../../schemas/request.json"))?;
     let (mut problems, mut used) = (Vec::new(), BTreeSet::new());
-    for command in schema["oneOf"].as_array().into_iter().flatten() {
-        let options = &command["properties"];
-        let Some(entity) = options["command"]["const"]
-            .as_str()
+    let commands = schema.get("oneOf").and_then(Value::as_array);
+    for options in commands
+        .into_iter()
+        .flatten()
+        .filter_map(|c| c.get("properties"))
+    {
+        let Some(entity) = options
+            .pointer("/command/const")
+            .and_then(Value::as_str)
             .and_then(|name| name.strip_prefix("search-"))
         else {
             continue;
