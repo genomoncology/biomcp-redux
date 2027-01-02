@@ -149,7 +149,7 @@ steps:
     expect:
       /status: partial
       /incomplete/0/at: /page/total
-      /sources/0/notices/*/message: {includes: '--indication is compared with the words European Medicines Agency uses: "nonexistent rare syndrome xyz" may be written another way there'}
+      /sources/0/notices/*/message: {includes: 'Nothing matched, and --indication is compared with the words European Medicines Agency uses: "nonexistent rare syndrome xyz" may be written another way there, so this zero does not show that there is none.'}
       /result/total: 0
       /result/items: {count: 0}
       /sources/0/source: ema
@@ -161,7 +161,7 @@ steps:
     expect:
       /status: partial
       /incomplete/0/at: /page/total
-      /sources/0/notices/*/message: {includes: '--indication is compared with the words European Medicines Agency uses: "ALS" may be written another way there'}
+      /sources/0/notices/*/message: {includes: 'Nothing matched, and --indication is compared with the words European Medicines Agency uses: "ALS" may be written another way there, so this zero does not show that there is none.'}
       /result/total: 0
       /sources/0/source: ema
       /sources/0/state: ok
