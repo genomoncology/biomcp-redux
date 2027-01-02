@@ -34,7 +34,8 @@ pub fn search_query(
     names: &[String],
     email: Option<&Secret>,
 ) -> (Result<super::SearchIds, RequestError>, String) {
-    let raw_words = query.words();
+    // PubMed reads from left to right, so the filters behind the words hold for all of them.
+    let raw_words = query.joined_words(!names.is_empty());
     let term = build_term(query, raw_words.clone(), names);
     let first_ids = match super::search_ids(leg, &term, query.sort(), email) {
         Ok(ids) => ids,
@@ -99,7 +100,9 @@ fn hyphen_notice(
         .join(", ");
     let forms = pairs
         .iter()
-        .map(|(orig, joined)| format!("\"{orig}\"[Title/Abstract] and \"{joined}\"[Title/Abstract]"))
+        .map(|(orig, joined)| {
+            format!("\"{orig}\"[Title/Abstract] and \"{joined}\"[Title/Abstract]")
+        })
         .collect::<Vec<_>>()
         .join(", ");
     let non_tiab = if first_count == 1 {

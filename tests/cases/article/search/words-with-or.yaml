@@ -1,0 +1,74 @@
+feature: article-search
+story: "A search whose typed words hold OR or NOT keeps its filters, its gene and its other word options for all of the words, at Europe PMC, PubMed and PubTator; a quote or bracket that doesn't close no longer makes Europe PMC read the filters as words; and words without OR, and words with nothing joined to them, are sent as typed."
+live_check: public
+verified: "Each count was compared on January 2, 2027, with the source's own count for the words in brackets."
+replay: article/search/words-with-or
+steps:
+  - run: [search, article, "HRS-4642 OR HRS-7058", --type, trial, --source, europepmc, --limit, "3", --no-access-lookup]
+    expect:
+      /status: complete
+      /sources/0/term: '("HRS-4642" OR "HRS-7058") AND PUB_TYPE:"clinical trial"'
+      /page/total: 3
+  - run: [search, article, "imatinib OR dasatinib", --journal, Blood, --source, europepmc, --limit, "3", --no-access-lookup]
+    expect:
+      /status: complete
+      /sources/0/term: "(imatinib OR dasatinib) AND JOURNAL:Blood"
+      /page/total: 987
+  - run: [search, article, "imatinib or dasatinib", --journal, Blood, --source, europepmc, --limit, "3", --no-access-lookup]
+    expect:
+      /status: complete
+      /sources/0/term: "(imatinib or dasatinib) AND JOURNAL:Blood"
+      /page/total: 987
+  - run: [search, article, "imatinib NOT dasatinib", --journal, Blood, --source, europepmc, --limit, "3", --no-access-lookup]
+    expect:
+      /status: complete
+      /sources/0/term: "(imatinib NOT dasatinib) AND JOURNAL:Blood"
+      /page/total: 637
+  - run: [search, article, "imatinib OR dasatinib", --gene, KIT, --source, europepmc, --limit, "3", --no-access-lookup]
+    expect:
+      /status: complete
+      /sources/0/term: "KIT AND (imatinib OR dasatinib)"
+      /page/total: 26825
+  - run: [search, article, "imatinib OR dasatinib", --disease, melanoma, --since, "2015", --source, europepmc, --limit, "3", --no-access-lookup]
+    expect:
+      /status: complete
+      /sources/0/term: "(imatinib OR dasatinib) melanoma AND FIRST_PDATE:[2015 TO 3000]"
+  - run: [search, article, 'imatinib OR "dasatinib', --type, trial, --source, europepmc, --limit, "3", --no-access-lookup]
+    expect:
+      /status: complete
+      /sources/0/term: '(imatinib OR dasatinib) AND PUB_TYPE:"clinical trial"'
+      /page/total: 1946
+  - run: [search, article, "imatinib (dasatinib", --since, "2015", --source, europepmc, --limit, "3", --no-access-lookup]
+    expect:
+      /status: complete
+      /sources/0/term: "imatinib dasatinib AND FIRST_PDATE:[2015 TO 3000]"
+      /page/total: 17806
+  - run: [search, article, "imatinib OR dasatinib", --source, europepmc, --limit, "3", --no-access-lookup]
+    expect:
+      /status: complete
+      /sources/0/term: "imatinib OR dasatinib"
+      /page/total: 73340
+  - run: [search, article, "chronic myeloid leukemia", --journal, Blood, --source, europepmc, --limit, "3", --no-access-lookup]
+    expect:
+      /status: complete
+      /sources/0/term: "chronic myeloid leukemia AND JOURNAL:Blood"
+      /page/total: 3469
+  - run: [search, article, "imatinib OR dasatinib", --gene, KIT, --limit, "3", --no-access-lookup]
+    expect:
+      /status: complete
+      /sources/*/term: {includes: "KIT AND (imatinib OR dasatinib)"}
+      /page/total: 3410
+  - run: [search, article, "vemurafenib OR dabrafenib", --disease, melanoma, --limit, "3", --no-access-lookup]
+    expect:
+      /status: complete
+      /sources/*/term: {includes: "(vemurafenib OR dabrafenib) melanoma"}
+      /page/total: 3198
+  - run: [search, article, "imatinib OR dasatinib", --journal, Blood, --limit, "3", --no-access-lookup]
+    expect:
+      /status: complete
+      /sources/*/term: {includes: "imatinib OR dasatinib AND Blood[ta]"}
+      /page/total: 600
+  - run: [search, article, "imatinib OR dasatinib", --gene, KIT, --source, pubtator, --limit, "3", --no-access-lookup]
+    expect:
+      /status: complete
+      /sources/*/term: {includes: "@GENE_3815 AND (imatinib OR dasatinib)"}

@@ -16,12 +16,20 @@ pub fn search_query(
     String,
     Vec<biomcp_types::SourceNotice>,
 ) {
-    let raw_words = query.words();
+    let gene = query.word_gene(gene_symbol);
+    let filters = filters(query);
+    let raw_words = query.joined_words(gene.is_some() || !filters.is_empty());
     let (words, quoted) = match biomcp_types::europepmc_hyphen_phrase(&raw_words) {
         Some((rewritten, tokens)) => (rewritten, tokens),
         None => (raw_words, Vec::new()),
     };
-    let term = term(query, gene_symbol, words);
+    let term = [gene.unwrap_or_default().as_ref(), &words]
+        .into_iter()
+        .filter(|part| !part.is_empty())
+        .collect::<Vec<_>>()
+        .join(" AND ")
+        + &filters;
+    let term = term.strip_prefix(" AND ").unwrap_or(&term).to_owned();
     let result = super::search(leg, &term, query.sort());
     let mut notices = Vec::new();
     if !quoted.is_empty() && result.is_ok() {
@@ -41,14 +49,9 @@ pub fn search_query(
     }
     (result, term, notices)
 }
-fn term(query: &ArticleSearch, gene_symbol: Option<&str>, words: String) -> String {
+/// Every filter with the operator that joins it to the words before it.
+fn filters(query: &ArticleSearch) -> String {
     let mut parts = Vec::new();
-    if let Some(gene) = query.word_gene(gene_symbol) {
-        parts.push(gene.into_owned());
-    }
-    if !words.is_empty() {
-        parts.push(words);
-    }
     if let Some(author) = query.author() {
         parts.push(format!("AUTH:{}", field(author.as_str())));
     }
@@ -78,7 +81,7 @@ fn term(query: &ArticleSearch, gene_symbol: Option<&str>, words: String) -> Stri
         };
         parts.push(format!("PUB_TYPE:\"{name}\""));
     }
-    let mut term = parts.join(" AND ");
+    let mut term: String = parts.iter().map(|part| format!(" AND {part}")).collect();
     if query.open_access() {
         term.push_str(" AND OPEN_ACCESS:y");
     }

@@ -390,6 +390,16 @@ impl ArticleSearch {
             .collect::<Vec<_>>()
             .join(" ")
     }
+    /// The same words for a source that reads OR, NOT, quotes and brackets. `joined` says that a
+    /// gene or a filter is joined to them, which then holds for all of them.
+    pub fn joined_words(&self, joined: bool) -> String {
+        let texts = [&self.0.text, &self.0.variant, &self.0.drug, &self.0.disease]
+            .into_iter()
+            .flatten()
+            .map(Text::as_str)
+            .collect::<Vec<_>>();
+        super::article_joined::join_words(&texts, joined)
+    }
     /// Whether drug-name expansion is disabled.
     pub fn exact_term(&self) -> bool {
         self.0.exact_term
