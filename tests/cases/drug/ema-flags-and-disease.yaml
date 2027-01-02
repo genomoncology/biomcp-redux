@@ -147,7 +147,9 @@ steps:
   # Disease search with no hits
   - run: [search, drug, --indication, nonexistent rare syndrome xyz, --source, ema]
     expect:
-      /status: complete
+      /status: partial
+      /incomplete/0/at: /page/total
+      /sources/0/notices/*/message: {includes: '--indication is compared with the words European Medicines Agency uses: "nonexistent rare syndrome xyz" may be written another way there'}
       /result/total: 0
       /result/items: {count: 0}
       /sources/0/source: ema
@@ -157,7 +159,9 @@ steps:
   # A short name is found as a word, not inside "trials"
   - run: [search, drug, --indication, ALS, --source, ema]
     expect:
-      /status: complete
+      /status: partial
+      /incomplete/0/at: /page/total
+      /sources/0/notices/*/message: {includes: '--indication is compared with the words European Medicines Agency uses: "ALS" may be written another way there'}
       /result/total: 0
       /sources/0/source: ema
       /sources/0/state: ok

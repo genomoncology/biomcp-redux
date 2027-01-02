@@ -76,6 +76,8 @@ The extra request is sent only after a zero, within what is left of the command'
 
 **`search gwas --trait`** with a label the catalog doesn't have was `absent` with exit code 1 and is `partial` with exit code 0; the ticket's Change asks for it, and two earlier cases expected `absent`.
 
+Two steps of `tests/cases/drug/ema-flags-and-disease.yaml` expected `complete` for a zero under an EMA indication (`ALS` and a made-up syndrome). They now expect `partial`, as the table's EMA row asks.
+
 **Proof.** `tests/cases/search/typed-spelling.yaml`, from recorded replies: an unknown word answers `partial` for the Cellosaurus disease, the RePORTER organization and investigator, the ClinVar classification and review status, the FAERS reaction and the label indication; a true zero of a word the source knows stays `complete` with no new notice for Cellosaurus (Melanoma in zebrafish), ClinVar (TP53, pathogenic, practice guideline), FAERS (Diarrhoea for a made-up drug) and the labels (melanoma for a made-up product). Two true zeros are proven live only, on 2027-01-02:
 
 - `search grant --investigator "Pasi Janne" --organization "WISTAR INSTITUTE"` stays `complete`. It is no case because a RePORTER reply explains nothing about an empty page, and the case runner refuses a complete empty result whose explanation isn't asserted.
