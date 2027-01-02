@@ -577,6 +577,7 @@ fn chosen_name(
             },
             |choice| choice.reason.clone(),
         ),
+        alternative_names: Default::default(),
         alternatives: candidates
             .iter()
             .skip(1)
@@ -596,7 +597,8 @@ fn chosen_name(
             .collect(),
     };
     if let Some(choice) = mychem {
-        out.drug_own.looked(query.input(), choice.own.clone());
+        out.drug_own
+            .looked(query.input(), choice.own.clone(), candidates);
     }
     if annotate(&mut out.body, resolution)
         && mychem.is_some_and(|choice| choice.unsettled && choice.reason.is_some())

@@ -8,7 +8,8 @@ use crate::{Ctx, Outcome, next, status};
 use biodata::{DrugId, Text};
 use biomcp_adapters::mychem::{self, NameHit};
 use biomcp_types::{
-    DrugGet, DrugNameMatch, DrugSource, ReplyData, Request, Source, SourceOutcome, Status, StepKind,
+    DrugGet, DrugHeader, DrugNameMatch, DrugSource, ReplyData, Request, Source, SourceOutcome,
+    Status, StepKind,
 };
 
 const RANKING: &str = "the record whose own main name is the typed name, or the ingredient FDA \
@@ -16,7 +17,7 @@ const RANKING: &str = "the record whose own main name is the typed name, or the 
 
 /// MyChem files names of several salts under the base, and no field of its record says which
 /// name is which salt's: edetic acid lists edetate disodium beside edetate calcium disodium.
-const OTHER_FORM: &str = "can belong to another salt or form, which can be another drug.";
+const OTHER_FORM: &str = "name can belong to another form, which can be another drug.";
 
 /// What a name's search saw of the record that carries the name as its own main name.
 #[derive(Clone, Debug)]
@@ -38,13 +39,24 @@ pub(crate) enum Own {
 #[derive(Clone, Debug, Default)]
 pub(crate) struct Seen {
     asked: Option<(Text, Own)>,
+    /// What MyChem names the records that matched, by ID.
+    names: std::collections::BTreeMap<Box<str>, Text>,
     stated: Option<String>,
     sources: Vec<SourceOutcome>,
 }
 
 impl Seen {
-    pub(in crate::drug) fn looked(&mut self, name: &Text, own: Own) {
+    pub(in crate::drug) fn looked(
+        &mut self,
+        name: &Text,
+        own: Own,
+        matched: &[(resolve::Rank, DrugHeader)],
+    ) {
         self.asked = Some((name.clone(), own));
+        self.names = matched
+            .iter()
+            .filter_map(|(_, header)| Some((header.id.to_string().into(), header.name.clone()?)))
+            .collect();
     }
     /// The one active ingredient FDA states for the typed brand, and the reads that say so.
     pub(in crate::drug) fn states(&mut self, ingredient: String, sources: &[SourceOutcome]) {
@@ -130,15 +142,15 @@ pub(crate) fn open(cx: &Ctx<'_>, parts: &[DrugGet], outs: &mut [Outcome]) {
     let form = if DrugNameMatch::same_identity(&wanted, typed) {
         String::new()
     } else {
-        format!("FDA states {wanted} as the one active ingredient of {typed}. ")
+        format!("FDA gives {typed} one active ingredient, {wanted}. ")
     };
     let id = match found {
         Found::Opened => return,
         Found::Record(id) => id,
         Found::Missing => {
             let reason = format!(
-                "{form}MyChem holds no record named {wanted}; this is the record of {base}. A name \
-                 listed here {OTHER_FORM}"
+                "{form}MyChem holds no record named {wanted}; this is the record of {base}. A listed \
+                 {OTHER_FORM}"
             );
             outs.iter_mut().for_each(|out| say(out, &reason));
             return;
@@ -146,7 +158,7 @@ pub(crate) fn open(cx: &Ctx<'_>, parts: &[DrugGet], outs: &mut [Outcome]) {
         Found::Failed => {
             let reason = format!(
                 "{form}Whether MyChem holds a record named {wanted} could not be read; this is \
-                 the record of {base}. A name listed here {OTHER_FORM}"
+                 the record of {base}. A listed {OTHER_FORM}"
             );
             outs.iter_mut().for_each(|out| {
                 say(out, &reason);
@@ -160,7 +172,7 @@ pub(crate) fn open(cx: &Ctx<'_>, parts: &[DrugGet], outs: &mut [Outcome]) {
     if read.len() != outs.len() || !read.iter().all(opens) {
         let reason = format!(
             "{form}MyChem's own record of {wanted}, {id}, could not be read; this is the record \
-             of {base}. A name listed here {OTHER_FORM}"
+             of {base}. A listed {OTHER_FORM}"
         );
         outs.iter_mut().for_each(|out| {
             say(out, &reason);
@@ -169,9 +181,13 @@ pub(crate) fn open(cx: &Ctx<'_>, parts: &[DrugGet], outs: &mut [Outcome]) {
         return;
     }
     let reason = format!(
-        "{form}This is MyChem's own record of {wanted}. {base} is another record, which the \
-         first next call opens. It can hold more links. In either record, a listed name \
-         {OTHER_FORM}"
+        "{form}This is MyChem's own record of {}. The first next call opens {base}. In both, a \
+         {OTHER_FORM}",
+        if form.is_empty() {
+            wanted.as_str()
+        } else {
+            "it"
+        }
     );
     for ((out, mut own), part) in outs.iter_mut().zip(read).zip(parts) {
         replace(cx, part, (&opened.id, &id), out, &mut own, &reason);
@@ -311,6 +327,11 @@ fn replace(
                 .take(4)
                 .cloned(),
         );
+        resolution.alternative_names = alternatives
+            .iter()
+            .filter_map(|step| old.drug_own.names.get_key_value(step.args.get(2)?))
+            .map(|(id, name)| (id.clone(), name.clone()))
+            .collect();
         resolution.total = resolution.total.max(alternatives.len() as u64 + 1);
         resolution.alternatives = alternatives.into();
         resolution.ranking = RANKING.into();
