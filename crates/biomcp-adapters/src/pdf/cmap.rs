@@ -19,6 +19,10 @@
 //! [`MAP_CODES`] and lopdf accepts it. Counting and copying share one tokenizer
 //! ([`super::tounicode`]), which refuses any map it cannot read with certainty.
 //!
+//! lopdf doesn't follow a reference inside a font's `/Encoding` dictionary. Where the list of
+//! `/Differences` is an object of its own, it reads the whole font by Adobe's Standard table,
+//! and "±" becomes "–". So [`stated`] gives lopdf a copy with the referenced values in place.
+//!
 //! A composite font decoded without a character map gives glyph IDs, not characters. Its text
 //! is unsound, and only unsound text is judged for gibberish (1068).
 use super::fonts::{Widths, entry, widths};
@@ -123,6 +127,8 @@ pub(super) struct Font<'a> {
     pub(super) widths: Option<Widths>,
     pub(super) sound: bool,
     symbol: Option<SymbolEncoding>,
+    /// The character of each code, when lopdf could read the font's encoding only from a copy.
+    stated: Option<Vec<Option<char>>>,
 }
 
 enum SymbolEncoding {
@@ -137,14 +143,23 @@ impl Font<'_> {
             Some(SymbolEncoding::BuiltIn) => Ok(super::symbol::append_bytes(bytes, shown)),
             Some(SymbolEncoding::Mapped) => {
                 let mut decoded = String::new();
-                self.encoding.write_to_string(bytes, &mut decoded)?;
+                self.read(bytes, &mut decoded)?;
                 Ok(super::symbol::append(&decoded, shown))
             }
             None => {
-                self.encoding.write_to_string(bytes, shown)?;
+                self.read(bytes, shown)?;
                 Ok(false)
             }
         }
+    }
+
+    fn read(&self, bytes: &[u8], shown: &mut String) -> lopdf::Result<()> {
+        let Some(stated) = &self.stated else {
+            return self.encoding.write_to_string(bytes, shown);
+        };
+        let character = |code: &u8| stated.get(usize::from(*code)).copied().flatten();
+        shown.extend(bytes.iter().filter_map(character));
+        Ok(())
     }
 }
 
@@ -197,12 +212,38 @@ impl<'a> Cache<'a> {
         let read = Rc::new(Font {
             sound: !(composite && fallback),
             symbol,
+            stated: stated(document, font, limit),
             widths: widths(document, font),
             encoding,
         });
         self.fonts.insert(key, Rc::clone(&read));
         Ok(read)
     }
+}
+
+/// The character of each code of a font whose `/Encoding` dictionary refers to its base or its
+/// list of differences, read by lopdf from a copy that holds them; none for any other font. A
+/// reference that leads to no object stays, and lopdf then falls back as it does without a copy.
+fn stated(document: &Document, font: &Dictionary, limit: usize) -> Option<Vec<Option<char>>> {
+    let encoding = super::fonts::dictionary(document, entry(font, b"Encoding")?)?;
+    let mut whole = encoding.clone();
+    let mut referred = false;
+    for key in [b"BaseEncoding".as_slice(), b"Differences"] {
+        if let Some(value @ Object::Reference(_)) = entry(encoding, key)
+            && let Some(found) = super::fonts::resolve(document, value)
+        {
+            whole.set(key, found.clone());
+            referred = true;
+        }
+    }
+    if !referred {
+        return None;
+    }
+    let mut copy = font.clone();
+    copy.set("Encoding", whole);
+    let read = copy.get_font_encoding_with_limit(document, limit).ok()?;
+    let character = |code| Some(read.bytes_to_string(&[code]).ok()?.chars().next());
+    (0..=u8::MAX).map(character).collect()
 }
 
 /// The decoding of an Identity font whose map lopdf refused, read again from the map's own

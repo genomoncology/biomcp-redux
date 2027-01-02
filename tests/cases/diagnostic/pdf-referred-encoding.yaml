@@ -1,0 +1,12 @@
+feature: fda-document-text
+story: >-
+  The P060038 summary prints each mean gradient with its standard deviation as "13.4 ± 5.0". The PDF's fonts refer to their lists of differences as separate objects, and the sign is the one they state, not "–", which makes a range.
+live_check: FDA's published P060038 summary (SSED), recorded on January 2, 2027 by biomcp --record; original PDF bytes kept without editing. Page 11 of the PDF prints the signs as expected here.
+replay: diagnostic/pdf-referred-encoding
+steps:
+  - run: [get, diagnostic, P060038, summary, --source, fda-pma, --section-offset, "4"]
+    expect:
+      /status: complete
+      /result/document/state: text
+      /result/document/text:
+        includes: Mean ± SD 13.4 ± 5.0 11.4 ± 4.4 10.5 ± 4.2

@@ -1,0 +1,18 @@
+{
+  "method": "GET",
+  "source": "fda-pma",
+  "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf6/P060038B.pdf",
+  "exchanges": [
+    {
+      "fetched": 1798920344,
+      "status": 200,
+      "content_type": "application/pdf",
+      "delay_ms": 426,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "sidecar",
+        "value": "04f1fc906fdc52af1b76d0cca8b68ef999786150fed7951bb4c5d6a13575262c-0.bin"
+      }
+    }
+  ]
+}

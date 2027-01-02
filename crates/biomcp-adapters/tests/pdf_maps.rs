@@ -3,7 +3,7 @@
 //! never skips part of it (1069 review), and codes a map leaves unmapped mark the read partial.
 use biomcp_adapters::pdf::embedded;
 use biomcp_types::{PdfMissing, PdfTextState};
-use lopdf::{Dictionary, Document, Object, Stream, dictionary};
+use lopdf::{Dictionary, Document, Object, ObjectId, Stream, dictionary};
 
 const SENTENCE: &str = "There is a risk of serious infections in patients treated with the drug.";
 /// A header lopdf accepts.
@@ -33,7 +33,6 @@ fn glyph_pdf(map: &str) -> lopdf::Result<Vec<u8>> {
     let line = format!("[<{}>] TJ T*\n", words.join("> -400 <"));
     let content = format!("BT /F1 9 Tf 11 TL 36 760 Td\n{}ET\n", line.repeat(40));
     let mut document = Document::with_version("1.7");
-    let pages = document.new_object_id();
     let descendant = document.add_object(dictionary! {
         "Type" => "Font", "Subtype" => "CIDFontType2", "BaseFont" => "Synthetic", "DW" => 500,
         "CIDSystemInfo" => dictionary! { "Registry" => Object::string_literal("Adobe"),
@@ -44,7 +43,13 @@ fn glyph_pdf(map: &str) -> lopdf::Result<Vec<u8>> {
         "Type" => "Font", "Subtype" => "Type0", "BaseFont" => "Synthetic",
         "Encoding" => "Identity-H", "DescendantFonts" => vec![descendant.into()], "ToUnicode" => map,
     });
-    let contents = document.add_object(Stream::new(Dictionary::new(), content.into_bytes()));
+    one_page(document, font, content.into_bytes())
+}
+
+/// The bytes of `document` with one page that shows `content` in `font`.
+fn one_page(mut document: Document, font: ObjectId, content: Vec<u8>) -> lopdf::Result<Vec<u8>> {
+    let pages = document.new_object_id();
+    let contents = document.add_object(Stream::new(Dictionary::new(), content));
     let page = document.add_object(dictionary! {
         "Type" => "Page", "Parent" => pages, "Contents" => contents,
         "MediaBox" => vec![0.into(), 0.into(), 612.into(), 792.into()],
@@ -212,5 +217,82 @@ fn fda_label_symbols_match_the_printed_tables() {
                 .any(|c| ('\u{e000}'..='\u{f8ff}').contains(&c)),
             "all private codes on this page are known Symbol glyphs"
         );
+    }
+}
+
+/// The text of a page that shows the bytes `line` in a font with the `/Encoding` dictionary
+/// that `encoding` builds.
+fn simple_text(
+    line: &[u8],
+    encoding: impl FnOnce(&mut Document) -> Dictionary,
+) -> Result<String, String> {
+    let mut document = Document::with_version("1.7");
+    let encoding = encoding(&mut document);
+    let encoding = document.add_object(encoding);
+    let font = document.add_object(dictionary! {
+        "Type" => "Font", "Subtype" => "TrueType", "BaseFont" => "TimesNewRoman",
+        "Encoding" => encoding,
+    });
+    let content = [b"BT /F1 9 Tf 36 760 Td (".as_slice(), line, b") Tj ET"].concat();
+    let bytes = one_page(document, font, content).map_err(|e| e.to_string())?;
+    let read = embedded(&bytes, 100, &|| false).map_err(|reason| format!("{reason:?}"))?;
+    assert_eq!(read.state, PdfTextState::Text);
+    Ok(read.text.as_str().trim_end().to_owned())
+}
+
+/// A short `/Differences` list like those of FDA's device reviews, and a code of its own.
+fn differences() -> Object {
+    vec![1.into(), "greaterequal".into(), 39.into(), "quotesingle".into()].into()
+}
+
+const SIGNS: &[u8] = b"\x01 18, 13.4 \xB1 5.0 \x95 \xAE \x99 \x92 \xB7 '";
+const PRINTED: &str = "≥ 18, 13.4 ± 5.0 • ® ™ ’ · '";
+
+#[test]
+fn an_encoding_that_refers_to_its_differences_is_read_as_one_that_holds_them() {
+    let held = simple_text(SIGNS, |_| {
+        dictionary! { "BaseEncoding" => "WinAnsiEncoding", "Differences" => differences() }
+    });
+    assert_eq!(held, Ok(PRINTED.into()), "the list in place");
+    let referred = simple_text(SIGNS, |document| {
+        let list = document.add_object(differences());
+        dictionary! { "BaseEncoding" => "WinAnsiEncoding", "Differences" => list }
+    });
+    assert_eq!(referred, Ok(PRINTED.into()), "the list as an object");
+    let base = simple_text(SIGNS, |document| {
+        let base = document.add_object("WinAnsiEncoding");
+        dictionary! { "BaseEncoding" => base, "Differences" => differences() }
+    });
+    assert_eq!(base, Ok(PRINTED.into()), "the base as an object");
+}
+
+#[test]
+fn a_reference_to_no_list_of_differences_leaves_the_standard_table() {
+    let missing = |_: &mut Document| (9000, 0);
+    let itself = |document: &mut Document| {
+        let id = document.new_object_id();
+        document.objects.insert(id, Object::Reference(id));
+        id
+    };
+    let circle = |document: &mut Document| {
+        let (first, second) = (document.new_object_id(), document.new_object_id());
+        document.objects.insert(first, Object::Reference(second));
+        document.objects.insert(second, Object::Reference(first));
+        first
+    };
+    let number = |document: &mut Document| document.add_object(5);
+    let references: [(&str, &dyn Fn(&mut Document) -> ObjectId); 4] = [
+        ("nothing", &missing),
+        ("itself", &itself),
+        ("a circle", &circle),
+        ("a number", &number),
+    ];
+    for (why, target) in references {
+        let read = simple_text(b"13.4 \xB1 5.0", |document| {
+            let target = target(document);
+            dictionary! { "BaseEncoding" => "WinAnsiEncoding", "Differences" => target }
+        });
+        // What lopdf gives for any encoding it can't read.
+        assert_eq!(read, Ok("13.4 – 5.0".into()), "{why}");
     }
 }
