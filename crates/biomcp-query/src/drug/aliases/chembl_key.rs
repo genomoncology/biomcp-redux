@@ -61,6 +61,7 @@ pub(in crate::drug) fn richer(
                 .into(),
             ),
             alternatives: Box::default(),
+            alternative_names: Default::default(),
         });
     }
     Some(opened)

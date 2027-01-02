@@ -335,4 +335,8 @@ pub struct DrugNameResolution {
     /// Up to five other exact records as ready get commands.
     #[serde(default, skip_serializing_if = "<[_]>::is_empty")]
     pub alternatives: Box<[Step]>,
+    /// What MyChem names the records that `alternatives` open, by ID, when a salt's own record
+    /// opened in place of its base's.
+    #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
+    pub alternative_names: std::collections::BTreeMap<Box<str>, Text>,
 }
