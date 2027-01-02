@@ -426,10 +426,18 @@ impl AdverseEventSearch {
     pub fn reaction(&self) -> Option<&Text> {
         self.0.reaction.as_ref()
     }
-    /// `--reaction` takes the MedDRA terms FAERS reports carry.
+    /// `--reaction` takes the MedDRA terms FAERS reports carry; a count of the reports under
+    /// the reaction alone, whatever the drug, says whether FAERS has the word.
     pub fn source_words(&self) -> Vec<crate::SourceWord<'_>> {
         let source = self.source().source();
-        crate::SourceWord::asked("reaction", self.0.reaction.as_ref(), source)
+        let reaction = self.0.reaction.as_ref();
+        let check = || match reaction {
+            Some(reaction) if source == crate::Source::Faers => {
+                crate::WordCheck::Reports(super::faers::reaction_alone(reaction.as_str()).into())
+            }
+            _ => crate::WordCheck::Cannot,
+        };
+        crate::SourceWord::asked("reaction", reaction, source, check)
             .into_iter()
             .collect()
     }

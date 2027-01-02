@@ -550,10 +550,25 @@ impl DrugSearch {
     pub fn indication(&self) -> Option<&Text> {
         self.0.indication.as_ref()
     }
-    /// `--indication` takes the wording of the selected source's indications.
+    /// `--indication` takes the wording of the selected source's indications; the indication
+    /// alone says whether the source has the word.
     pub fn source_words(&self) -> Vec<crate::SourceWord<'_>> {
-        let source = self.source().source();
-        crate::SourceWord::asked("indication", self.0.indication.as_ref(), source)
+        let source = self.source();
+        let indication = self.0.indication.as_ref();
+        let check = || {
+            let alone = indication
+                .and_then(|word| Self::named(word.clone(), source, 1).ok())
+                .and_then(|named| {
+                    let mut fields = named.0;
+                    fields.indication = fields.query.take();
+                    Self::try_from(fields).ok()
+                });
+            let mut asked = self.0.clone();
+            (asked.limit, asked.offset) = (PageLimit::of(1), 0);
+            let already = alone.as_ref().is_some_and(|alone| alone.0 == asked);
+            crate::WordCheck::alone(alone.map(crate::Request::SearchDrug), already)
+        };
+        crate::SourceWord::asked("indication", indication, source.source(), check)
             .into_iter()
             .collect()
     }

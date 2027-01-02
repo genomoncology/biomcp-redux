@@ -998,6 +998,7 @@ crates/biomcp-types/src/query/recurrence.rs::Fields | request | seeded, not in t
 crates/biomcp-types/src/query/recurrence.rs::RecurrenceSource | request | seeded: request, selector or research tool
 crates/biomcp-types/src/query/recurrence.rs::VariantRecurrenceQuery | request | seeded: request, selector or research tool
 crates/biomcp-types/src/query/source_word.rs::SourceWord | request | an option the caller gave and the source whose spelling it takes: what was asked, never a fact from a source
+crates/biomcp-types/src/query/source_word.rs::WordCheck | request | how a search that found nothing asks its source about an option's word: part of what was asked, never a fact from a source
 crates/biomcp-types/src/query/trial.rs::Fields | request | seeded, not in the classification: request, selector or research tool
 crates/biomcp-types/src/query/trial.rs::TrialSearch | request | seeded: request, selector or research tool
 crates/biomcp-types/src/query/trial.rs::TrialSource | request | seeded: request, selector or research tool

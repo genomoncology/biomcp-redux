@@ -120,6 +120,7 @@ fn search<'a>(
     );
     if let Ok(reply) = reply {
         out.include_refusals(reply.rows.refusals);
+        out.unknown_phrases = reply.unknown;
         out.sources.extend(reply.reference_source);
         let returned = reply.rows.value.len() as u32;
         out.next = next(
@@ -192,6 +193,7 @@ fn fetch_page(
             total: page.total,
             consumed: page.consumed,
             rows: page.rows,
+            unknown: page.unknown,
         });
     }
     if (query.uses_clinvar_filters() && myvariant::components::disabled(cx.fetch, "clinvar"))
@@ -211,6 +213,7 @@ fn fetch_page(
         total: page.total,
         consumed: page.consumed,
         rows: page.rows,
+        unknown: Vec::new(),
     })
 }
 fn exclusions(
@@ -225,6 +228,8 @@ struct SearchPage {
     total: u64,
     consumed: u32,
     rows: biomcp_adapters::Mapped<Vec<biomcp_types::VariantHeader>>,
+    /// The searched phrases the source says it doesn't know.
+    unknown: Vec<Box<str>>,
 }
 fn component_terms(
     name: &str,

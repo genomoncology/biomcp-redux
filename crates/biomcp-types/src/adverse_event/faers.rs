@@ -7,6 +7,11 @@ pub const FAERS_SUSPECT_CODE: &str = "1";
 /// (https://open.fda.gov/apis/query-parameters/) does not specify a search-length cap.
 pub(super) const FAERS_QUERY_MAX_BYTES: usize = 4096;
 use crate::openfda_phrase as literal;
+
+/// The FAERS reports that carry this reaction phrase, whatever the drug.
+pub(super) fn reaction_alone(reaction: &str) -> String {
+    format!("patient.reaction.reactionmeddrapt:{}", literal(reaction))
+}
 /// Exact literal source expression with analyzed reaction phrase-match semantics.
 impl super::AdverseEventSearch {
     /// Literal native FAERS query, checked against FAERS_QUERY_MAX_BYTES at construction.
@@ -37,10 +42,7 @@ impl super::AdverseEventSearch {
             ));
         }
         if let Some(reaction) = query.reaction() {
-            selector.push_str(&format!(
-                " AND patient.reaction.reactionmeddrapt:{}",
-                literal(reaction.as_str())
-            ));
+            selector.push_str(&format!(" AND {}", reaction_alone(reaction.as_str())));
         }
         if let Some(flag) = query.serious() {
             let field = match flag {

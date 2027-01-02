@@ -105,16 +105,37 @@ impl TryFrom<Fields> for GrantSearch {
     }
 }
 impl GrantSearch {
-    /// `--investigator` and `--organization` take the names as RePORTER writes them.
+    /// `--investigator` and `--organization` take the names as RePORTER writes them; each
+    /// name alone says whether RePORTER has it.
     pub fn source_words(&self) -> Vec<crate::SourceWord<'_>> {
+        let alone = |investigator: Option<&Text>, organization: Option<&Text>| {
+            let alone = Fields {
+                query: None,
+                investigator: investigator.cloned(),
+                investigator_id: None,
+                organization: organization.cloned(),
+                fiscal_year: None,
+                limit: 1,
+                offset: 0,
+            };
+            let mut asked = self.0.clone();
+            (asked.limit, asked.offset) = (1, 0);
+            let already = asked == alone;
+            crate::WordCheck::alone(Some(crate::Request::SearchGrant(Self(alone))), already)
+        };
+        let source = crate::Source::NihReporter;
+        let investigator = self.0.investigator.as_ref();
+        let organization = self.0.organization.as_ref();
         [
-            ("investigator", &self.0.investigator),
-            ("organization", &self.0.organization),
+            crate::SourceWord::asked("investigator", investigator, source, || {
+                alone(investigator, None)
+            }),
+            crate::SourceWord::asked("organization", organization, source, || {
+                alone(None, organization)
+            }),
         ]
         .into_iter()
-        .filter_map(|(option, value)| {
-            crate::SourceWord::asked(option, value.as_ref(), crate::Source::NihReporter)
-        })
+        .flatten()
         .collect()
     }
     /// Words matched in title, abstract and terms.

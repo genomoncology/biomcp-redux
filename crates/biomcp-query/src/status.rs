@@ -1,8 +1,11 @@
+use crate::Ctx;
+use biomcp_adapters::faers;
 use biomcp_fetch::{LegReport, RequestError};
 use biomcp_types::{
     PageInfo, Problem, Reason, ReplyData, Request, Source, SourceOutcome, SourceState,
-    SourceStatus, Status,
+    SourceStatus, Status, WordCheck,
 };
+use std::time::Duration;
 /// Query result before the interface adds its typed envelope and next spelling.
 #[derive(Debug)]
 pub struct Outcome {
@@ -20,6 +23,8 @@ pub struct Outcome {
     pub(crate) same_letters: Vec<biodata::GeneSymbol>,
     /// Whether a record states the change that a variant lookup asked for.
     pub(crate) stated: biomcp_adapters::clinvar::Statement,
+    /// The searched phrases that the source's reply says it doesn't know.
+    pub(crate) unknown_phrases: Vec<Box<str>>,
     /// Typed response body.
     pub body: ReplyData,
     /// Search counts.
@@ -57,6 +62,7 @@ pub(crate) fn finish(items: impl IntoIterator<Item = Status>, parts: Parts) -> O
         other_genes: Vec::new(),
         same_letters: Vec::new(),
         stated: biomcp_adapters::clinvar::Statement::None,
+        unknown_phrases: Vec::new(),
         body: parts.body,
         page: parts.page,
         sources: parts.sources,
@@ -235,9 +241,10 @@ pub(crate) fn settle_get(out: &mut Outcome, request: &Request) {
 }
 
 /// A search that found nothing has not answered "none" while one of its options took the
-/// source's own spelling: the source may write the typed word another way (1754). The reply
-/// is partial and names the options; the calls it already offers stay.
-pub(crate) fn settle_search(out: &mut Outcome, request: &Request) {
+/// source's own spelling and the source doesn't know the typed word, or can't say (1754). The
+/// reply is then partial and names those options; the calls it already offers stay. When the
+/// source knows every such word, the zero is true and stands.
+pub(crate) fn settle_search(cx: &Ctx<'_>, out: &mut Outcome, request: &Request, left: Duration) {
     if !matches!(out.status, Status::Complete | Status::Absent)
         || out.page.as_ref().is_none_or(|page| page.total != 0)
     {
@@ -248,18 +255,28 @@ pub(crate) fn settle_search(out: &mut Outcome, request: &Request) {
     let Some(asked) = words.first().map(|word| word.source) else {
         return;
     };
-    let Some(source) = out
+    if !out
         .sources
-        .iter_mut()
-        .find(|row| row.source == asked && row.state == SourceState::Ok)
-    else {
+        .iter()
+        .any(|row| row.source == asked && row.state == SourceState::Ok)
+    {
+        return;
+    }
+    let unknown: Vec<_> = words
+        .iter()
+        .filter(|word| !known(cx, out, &word.check, left))
+        .collect();
+    if unknown.is_empty() {
+        return;
+    }
+    let Some(source) = out.sources.iter_mut().find(|row| row.source == asked) else {
         return;
     };
-    let options: Vec<_> = words
+    let options: Vec<_> = unknown
         .iter()
         .map(|word| format!("--{}", word.option.replace('_', "-")))
         .collect();
-    let values: Vec<_> = words
+    let values: Vec<_> = unknown
         .iter()
         .map(|word| format!("\"{}\"", word.value))
         .collect();
@@ -267,13 +284,35 @@ pub(crate) fn settle_search(out: &mut Outcome, request: &Request) {
         "Nothing matched, and {} {} compared with the words {} uses: {} may be written another \
          way there, so this zero does not show that there is none.",
         options.join(" and "),
-        if words.len() == 1 { "is" } else { "are" },
+        if unknown.len() == 1 { "is" } else { "are" },
         biomcp_adapters::registry::display_name(asked),
         values.join(" or ")
     ));
     // The zero is what the reply cannot vouch for.
     missing(out, biodata::text!("/page/total"), asked, None);
     out.status = Status::Partial;
+}
+
+/// Whether the source has the typed word at all, asked the way its option states. A source
+/// that can't be asked, or doesn't answer, hasn't said that it knows the word.
+fn known(cx: &Ctx<'_>, out: &Outcome, check: &WordCheck, left: Duration) -> bool {
+    match check {
+        WordCheck::Asked | WordCheck::Cannot => false,
+        WordCheck::LookedUp => out.status != Status::Absent,
+        WordCheck::ReplyNames(tag) => !out.unknown_phrases.iter().any(|p| p.ends_with(tag)),
+        WordCheck::Alone(alone) => crate::run::run(&cx.within(left), alone)
+            .page
+            .is_some_and(|page| page.total > 0),
+        WordCheck::Reports(expression) => {
+            let command = cx.fetch.source_command_deadline(&faers::SPEC, left);
+            let deadline = command.deadline();
+            let leg = cx.fetch.leg(&faers::SPEC, deadline).fresh(cx.fresh);
+            let any = faers::any_report(&leg, expression);
+            let _ = leg.finish();
+            command.finish(deadline.remaining());
+            matches!(any, Ok(true))
+        }
+    }
 }
 
 /// Restore a previously classified stored item without assigning outside this owner.
@@ -303,6 +342,7 @@ pub(crate) fn empty(body: ReplyData) -> Outcome {
         other_genes: Vec::new(),
         same_letters: Vec::new(),
         stated: biomcp_adapters::clinvar::Statement::None,
+        unknown_phrases: Vec::new(),
         publish_error: None,
         drug_line: false,
         drug_names: Vec::new(),

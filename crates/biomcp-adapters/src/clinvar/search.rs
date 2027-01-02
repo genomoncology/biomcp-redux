@@ -22,6 +22,8 @@ pub struct SearchPage {
     pub excluded: u32,
     /// Source identities in their original order.
     pub rows: Mapped<Vec<VariantHeader>>,
+    /// The searched phrases that ClinVar says it has in no index.
+    pub unknown: Vec<Box<str>>,
 }
 #[derive(Deserialize)]
 struct Search {
@@ -279,6 +281,7 @@ fn mapped_page(
         total: page.count,
         consumed,
         excluded,
+        unknown: page.errorlist.map(SearchErrors::unknown).unwrap_or_default(),
         rows: Mapped {
             refusals,
             value: rows,

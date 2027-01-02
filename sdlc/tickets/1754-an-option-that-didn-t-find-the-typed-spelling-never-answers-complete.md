@@ -50,33 +50,36 @@ Not in this ticket: `--mutation` (done), `BRCA1/2` (the marker ticket), the choi
 
 Said back before the code: a search that finds nothing while one of its options took a word in the source's own spelling answers `partial`, names that option and the typed word, and keeps the calls it offers today. Nothing gets deleted. Proof: the rows of the table above, recorded, answer `complete` (or `absent`) before and `partial` after, and the source's own values still find themselves with no new notice.
 
-**Done: the one rule.** `settle_search` in `crates/biomcp-query/src/status.rs`, called once in `crates/biomcp-query/src/run.rs` beside the rule for reads. Each search says beside its own fields which options take a source's words (`source_words` in the six query files of `biomcp-types`); the rule holds no list. It fires only when the total is 0 and the source answered: the reply turns `partial`, one notice names the options and the typed words, and `incomplete` points at `/page/total`. Marked are the options this ticket names: `--disease` (cell lines), `--reaction`, `--classification`, `--review-status`, `--organization`, `--investigator`, `--indication`, `--trait`.
+**Done: one rule in two halves.** `settle_search` in `crates/biomcp-query/src/status.rs`, called once in `crates/biomcp-query/src/run.rs` beside the rule for reads. It acts only when the total is 0 and the source answered.
 
-**Not done, because each is one change per option** (the brief says to stop there, so that they are cut smaller):
+1. Each search says beside its own fields which options take a source's words, and how the source can be asked about the word (`source_words` and `WordCheck` in the six query files of `biomcp-types`); the rule holds no list.
+2. The rule asks the source whether it knows the typed word at all. If it does, the zero is true: `complete`, no notice. If it doesn't, or can't say, the reply is `partial`, one notice names the options and words the source doesn't know, and `incomplete` points at `/page/total`.
 
-- ClinVar refusing a word outside its list. ClinVar's own reply already names the phrase it doesn't know (`errorlist.phrasesnotfound`: `clinsig p[prop]`, `3 stars[rvst]`), which would tell a wrong word from a true zero without a list kept by hand. Its schema (`ClinVar_VCV.xsd`, 2.6) lists the nine review statuses; it lists no classifications.
-- Reading a name with a comma, a hyphen or another letter case (`Janne, Pasi`, `Dana Farber`).
-- Words offered from the source, beyond what FAERS and the GWAS Catalog offer today. Cellosaurus and RePORTER were not asked for near words.
-- `search article --variant Gly12Cys` (36 papers, `G12C` 2,172): not a zero, so the rule doesn't see it.
-- The other options the list below calls "source's words" are not marked yet.
+| Option | Which source states that it knows the word |
+|---|---|
+| `search cell-line --disease` | Cellosaurus, searched once more for the disease alone |
+| `search grant --organization`, `--investigator` | RePORTER, searched once more for the name alone |
+| `search drug --indication` | the chosen drug source (EMA, openFDA labels), searched once more for the indication alone |
+| `search adverse-event --reaction` | FAERS: one count of the reports under the reaction, whatever the drug |
+| `search variant --classification`, `--review-status` with `--source clinvar` | ClinVar's own reply, which names a phrase it has in no index (`errorlist.phrasesnotfound`, ending `[prop]` or `[rvst]`) |
+| `search variant --review-status` through MyVariant | nobody: MyVariant needs a protein or a region beside it, so such a zero stays `partial` |
+| `search gwas --trait` | the GWAS Catalog's trait labels, which the search looks up already |
 
-**What the rule can't tell apart:** a word the source spells another way and a true zero. `search variant --gene TP53 --classification pathogenic --review-status "practice guideline" --source clinvar` is a true zero of two right words and is now `partial` with the notice. The same holds for a reaction on a drug without reports. `search gwas --trait` with an unknown label was `absent` with exit code 1 and is `partial` with exit code 0; the ticket's Change asks for it, and two earlier cases expected `absent`.
+The extra request is sent only after a zero, within what is left of the command's time, and through the same pacing as every other request. A request that fails or finds nothing leaves the reply `partial`. A search that was the word alone asks nothing more: its zero is the source's answer.
 
-**Each example, before and after** (live, January 1, 2027; scripts and replies in the evidence folder of this ticket): `cell-line --disease "lung cancer"` and `"skin cancer"`, `adverse-event ibuprofen --reaction diarrhea`, `anemia` and `"heart attack"`, `variant --gene BRCA1 --classification P`, `"class 5"`, `LP` and `--review-status "3 stars"`, `grant --organization "Dana Farber"`, `grant --investigator "Janne, Pasi"`, `drug --indication "skin cancer" --source ema`: 0 and `complete` before, 0 and `partial` with the notice after. `gwas --trait "type 2 diabetes"`: `absent` before, `partial` after, the three similar traits still offered, and the offered call `--trait-id MONDO_0005148` finds 9,656. Melanoma 3,362, Diarrhoea 26,718, pathogenic 4,400, reviewed by expert panel 2,243, DANA-FARBER 13,023, Pasi Janne 70, EMA melanoma 21: the same before and after, `complete`, no notice.
+**Not in this ticket** (they become their own): reading a name with a comma, a hyphen or another letter case (`Janne, Pasi`, `Dana Farber`); words offered from the source beyond what FAERS and the GWAS Catalog offer today; `search article --variant Gly12Cys` (36 papers, `G12C` 2,172: not a zero, so the rule doesn't see it). The other options that the list below calls "source's words" stay unmarked in this ticket.
 
-**A whole source per option, each of the source's own values typed back:**
+**ClinVar's own classifications that find nothing.** Four of the 13 classifications ClinVar gives BRCA1's records find nothing when typed back. ClinVar says of each that it doesn't know the phrase, so they are `partial` with the notice, and no false zero of ours:
 
-| Source's values | Find themselves, `complete`, no notice | Not |
-|---|---|---|
-| Cellosaurus 57: 2,608 NCIt disease names of 80,211 lines | 2,608, each with at least as many lines as carry the name | 0 |
-| FAERS: the 500 most reported reaction terms, with ibuprofen | 498 | 2 fail with `bad-reply`, before and after: DRUG EXPOSURE DURING PREGNANCY, PHARMACEUTICAL PRODUCT COMPLAINT |
-| NIH RePORTER: 200 organizations and 200 investigators from its own rows | 200 and 200 | 0 |
-| ClinVar: the 8 review statuses of BRCA1's 16,170 records | 8 | 0 |
-| ClinVar: the 13 classifications of those records | 9 | 4 find nothing: Pathogenic/Likely pathogenic (229 records), Benign/Likely benign (95), no classification for the single variant (3), no classifications from unflagged records (1). They were 0 and `complete`, and are 0 and `partial` now |
+- `Pathogenic/Likely pathogenic` (229 records) and `Benign/Likely benign` (95): ClinVar indexes no such property. It finds exactly these records as `"clinsig pathogenic"[prop] AND "clinsig likely pathogenic"[prop]` (229) and the same for benign (95). Not mended here: splitting a value at its slash is a reading rule of ours that no source states, and `--classification pathogenic` already includes them (4,400).
+- `no classification for the single variant` (3) and `no classifications from unflagged records` (1): ClinVar writes these review statuses into the classification field. Under `--review-status` they find their 3 and 1 records.
 
-Cases: `tests/cases/search/typed-spelling.yaml` (five recorded zeros, red on the base: `complete`). Changed expectations, because the rule changes them: the unknown investigator in `grant/search.yaml`, the unlisted indication in `drug/indication.yaml`, the two GWAS trait cases, and the runner checks `faers_names/combinations.rs` and `drug_name_load/empty.rs`.
+**`search gwas --trait`** with a label the catalog doesn't have was `absent` with exit code 1 and is `partial` with exit code 0; the ticket's Change asks for it, and two earlier cases expected `absent`.
 
-Found on the way, not mended here: the two FAERS terms above; `search trial --arms-for` with an unknown name returns every trial.
+**Found on the way, not mended here:**
+
+- `search trial --arms-for zzmab` (a name no trial has) answers `complete` with total 618,020, every trial on ClinicalTrials.gov, instead of none.
+- `search adverse-event ibuprofen --exact-term --reaction "DRUG EXPOSURE DURING PREGNANCY" --limit 1` and the same with `"PHARMACEUTICAL PRODUCT COMPLAINT"` fail with `bad-reply`, before and after this ticket.
 
 ### Every search option, looked at once
 
