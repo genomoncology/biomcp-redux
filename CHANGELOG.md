@@ -25,6 +25,10 @@ This release mends searches that answered "none", or too few, and called the ans
 - **A mutation is found as people write it.** `search cell-line --gene BRAF --mutation V600E` answered 0, because Cellosaurus writes p.Val600Glu. It now finds 1,279 lines. For a frameshift, which Cellosaurus writes in two ways, the reply says that lines can be missing.
 - **A gene given by its number is searched by its name.** `search article --gene 3845 --source europepmc` found papers that hold the number 3845, not papers on KRAS. The same held for LitSense and Semantic Scholar.
 
+### Known faults
+
+- **`get drug` can open another form of the drug you typed.** `edetate calcium disodium` and its brand Calcium Disodium Versenate open the record of edetic acid, which lists edetate disodium, a different drug, among its other names. Check the name that the reply opened against the name you typed. 1.0.4 does the same. A mend is planned for 1.0.6.
+
 ## 1.0.4 (2026-12-30)
 
 This release is about answers that said less than the source holds, or "none" where there was something. It removes no command, option or JSON field.
