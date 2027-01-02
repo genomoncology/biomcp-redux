@@ -1,0 +1,30 @@
+# 1762 — A typed salt or brand opens its own record
+
+Status: OPEN.
+
+Milestone: 1.0.6, then 1.1
+Reader: yes, because a person who asks for one drug could be shown another one.
+
+Worth: A, wrong in 1.0.4 and in 1.0.5.
+Files: `get drug`'s choice among MyChem's records (`crates/biomcp-adapters/src/mychem`, `crates/biomcp-query/src/drug`), cases
+
+## Outcome
+
+A typed drug name or brand opens its own record when the source has one. A salt's reply never lists another salt of the same base as one of its other names without saying so.
+
+## Problem
+
+Asked on January 2, 2027, in 1.0.4, in 1.0.5 and on main: `get drug "edetate calcium disodium"` and its brand `"Calcium Disodium Versenate"` open Edetic acid, `complete`. The reply lists "edetate disodium" among the other names. Edetate calcium disodium treats lead poisoning. Edetate disodium is another drug, and confusing the two has killed patients. MyChem holds further records for the typed name, which stand only as calls under `alternatives`. `get drug "Bicillin L-A"` opens benzylpenicillin and never says "benzathine".
+
+## Change
+
+- Among the records that carry the typed name, the one whose own name or stated salt form it is comes first, before a base that lists it as a synonym. Which field of the source says so is measured first, over the whole source.
+- When only the base has a record, it opens, and the reply says in a sentence that the typed form has none of its own, and names the typed form.
+- Names that belong to another form of the same base don't stand as plain other names.
+- No drug is named in the code. No list, no word of a name decides.
+
+## Proof
+
+- Whole source: every ingredient name and brand in FDA's product directory and Drugs@FDA that names a salt or another form. How many open another form's record marked `complete`, before and after, with the worst by name.
+- Every name that opens its own record today still does.
+- A source that can't be read gives `partial`, never another drug.

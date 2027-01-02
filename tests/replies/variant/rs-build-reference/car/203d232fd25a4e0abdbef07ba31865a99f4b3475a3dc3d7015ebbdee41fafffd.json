@@ -1,0 +1,83 @@
+{
+  "method": "GET",
+  "source": "car",
+  "url": "https://reg.genome.network/allele/CA14574270?fields=none%2B%40id%2BcommunityStandardTitle%2BgenomicAlleles%2BtranscriptAlleles.MANE%2BexternalRecords.dbSNP%2BexternalRecords.ClinVarVariations",
+  "exchanges": [
+    {
+      "fetched": 1798876927,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 58,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {
+  "@id": "http://reg.genome.network/allele/CA14574270",
+  "communityStandardTitle": [
+    "NC_000018.10:g.50872497G>A"
+  ],
+  "externalRecords": {
+    "dbSNP": [
+      {
+        "@id": "http://www.ncbi.nlm.nih.gov/snp/585344",
+        "rs": 585344
+      }
+    ]
+  },
+  "genomicAlleles": [
+    {
+      "chromosome": "18",
+      "coordinates": [
+        {
+          "allele": "A",
+          "end": 50872497,
+          "referenceAllele": "G",
+          "start": 50872496
+        }
+      ],
+      "hgvs": [
+        "NC_000018.10:g.50872497G>A",
+        "CM000680.2:g.50872497G>A"
+      ],
+      "referenceGenome": "GRCh38",
+      "referenceSequence": "http://reg.genome.network/refseq/RS000066"
+    },
+    {
+      "chromosome": "18",
+      "coordinates": [
+        {
+          "allele": "A",
+          "end": 48398867,
+          "referenceAllele": "G",
+          "start": 48398866
+        }
+      ],
+      "hgvs": [
+        "NC_000018.9:g.48398867G>A",
+        "CM000680.1:g.48398867G>A"
+      ],
+      "referenceGenome": "GRCh37",
+      "referenceSequence": "http://reg.genome.network/refseq/RS000042"
+    },
+    {
+      "chromosome": "18",
+      "coordinates": [
+        {
+          "allele": "A",
+          "end": 46652865,
+          "referenceAllele": "G",
+          "start": 46652864
+        }
+      ],
+      "hgvs": [
+        "NC_000018.8:g.46652865G>A"
+      ],
+      "referenceGenome": "NCBI36",
+      "referenceSequence": "http://reg.genome.network/refseq/RS000018"
+    }
+  ]
+}
+      }
+    }
+  ]
+}
