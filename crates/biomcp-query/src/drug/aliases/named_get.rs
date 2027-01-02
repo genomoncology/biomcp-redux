@@ -263,7 +263,7 @@ fn get_named_parts(cx: &Ctx<'_>, queries: &[DrugGet]) -> Vec<Outcome> {
     let lookup_failed = evidence.lookup_failed();
     if let Some(found) = found {
         return evidence.answered(
-            resolve::lined(found, input.as_str(), line.as_deref()),
+            resolve::lined(cx, found, input.as_str(), line.as_deref()),
             queries,
         );
     }

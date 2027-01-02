@@ -26,13 +26,13 @@ fn a_quote_in_a_name_does_not_end_its_phrase() -> Check {
 
 /// Every name ChEMBL states for the 73 probe brands and six single-drug brands, read as a name
 /// lookup's fallback names, through each search command's query builder (1450). No builder may
-/// cut a name down to a salt or ion word: PubMed gets tagged phrases, the other Boolean providers
-/// and openFDA quoted phrases, the ranked providers no salt form and no salt word the record did
-/// not state on its own, and the molecule names a salt record adds are never a salt or ion word.
+/// cut a name into its words: PubMed gets tagged phrases, the other Boolean providers and openFDA
+/// quoted phrases, and the ranked providers only whole names that the record states, none of them
+/// another one with a salt's word after it.
 /// Inside test: the builders are the boundary where a name becomes source syntax, and the
 /// fallback for 103 molecules is not reachable from recorded command replies at a fair cost.
 #[test]
-fn fallback_names_never_reduce_to_a_salt_or_ion_word() -> Check {
+fn fallback_names_stay_whole() -> Check {
     let fixture: serde_json::Value = serde_json::from_str(include_str!(
         "search_names_tests/chembl-fallback-names.json"
     ))?;
@@ -49,10 +49,9 @@ fn fallback_names_never_reduce_to_a_salt_or_ion_word() -> Check {
     Ok(())
 }
 
-/// What one molecule's fallback names would send that a source reads as a salt or ion word.
+/// What one molecule's fallback names would send cut, or with a salt's word.
 fn sweep(molecule: &serde_json::Value) -> Result<Vec<String>, Box<dyn std::error::Error>> {
     use super::name_fit::{capped, ranked_terms};
-    use super::name_gather::{salt_base, with_molecule_names};
     let text = |value: &serde_json::Value| -> Result<Text, Box<dyn std::error::Error>> {
         Ok(Text::new(value.as_str().ok_or("a name that is not text")?)?)
     };
@@ -73,15 +72,9 @@ fn sweep(molecule: &serde_json::Value) -> Result<Vec<String>, Box<dyn std::error
         .map(text)
         .collect::<Result<_, _>>()?;
     let mut wrong = Vec::new();
-    let widened = with_molecule_names(names.clone(), &preferred);
-    for added in widened.iter().skip(names.len()) {
-        if salt_or_ion(added.as_str()) || salt_base(added.as_str()).is_some() {
-            wrong.push(format!("{input}: added {added}"));
-        }
-    }
     let ranked = (preferred.as_slice(), &[][..]);
     let kept = capped(
-        widened,
+        names.clone(),
         ranked,
         &input,
         usize::MAX,
@@ -107,25 +100,17 @@ fn sweep(molecule: &serde_json::Value) -> Result<Vec<String>, Box<dyn std::error
         }
     }
     for term in ranked_terms(Some(&input), &kept) {
-        // A salt or ion word the record states as a whole name, as "Citrate" for citric acid,
-        // is that record's own name, not a longer name cut down.
-        let own = names.iter().any(|name| name == term.text());
-        if term.text() != &input
-            && (salt_base(term.as_str()).is_some() || (!own && salt_or_ion(term.as_str())))
+        let extends = |name: &biomcp_types::SearchName| {
+            biomcp_types::DrugNameMatch::extends(term.as_str(), name.as_str())
+                && super::name_fit::unusable(name.as_str()).is_none()
+        };
+        if !names.contains(term.text())
+            || (term.text() != &input && kept.iter().any(extends))
         {
             wrong.push(format!("{input}: ranked {}", term.as_str()));
         }
     }
     Ok(wrong)
-}
-
-/// Whether every word of a name is a salt, ester or ion word.
-fn salt_or_ion(name: &str) -> bool {
-    name.split_whitespace().all(|word| {
-        let word = word.to_lowercase();
-        biomcp_types::DrugNameMatch::SALT_OR_ESTER_WORDS.contains(&word.as_str())
-            || super::name_gather::MINERAL_WORDS.contains(&word.as_str())
-    })
 }
 
 /// Exkivity's ChEMBL record is the succinate salt; the fallback also searches the molecule's
@@ -143,7 +128,7 @@ fn a_salt_record_fallback_also_names_the_molecule() -> Check {
     .into_iter()
     .map(Text::new)
     .collect::<Result<Vec<_>, _>>()?;
-    let widened = with_molecule_names(names, &["MOBOCERTINIB SUCCINATE".to_owned()]);
+    let widened = with_molecule_names(names, "MOBOCERTINIB SUCCINATE", "MOBOCERTINIB");
     let added: Vec<&str> = widened.iter().skip(5).map(Text::as_str).collect();
     assert_eq!(added, ["MOBOCERTINIB", "AP-32788", "TAK-788"]);
     Ok(())

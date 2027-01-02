@@ -21,8 +21,6 @@ impl schemars::JsonSchema for DrugGetCommand {
                     "UUIDs: search drug NAME --source fda-dsc. Salt forms are matched to their parent. ",
                     "A brand spelled as its ingredient is generic. USAN: {}"
                 ),
-                // The salt list itself stays in code (DrugNameMatch::SALT_OR_ESTER_WORDS): it
-                // grew past what fits get drug's 9,000-byte help (1121, 1431 review).
                 super::DrugNameMatch::NAMING_GUIDANCE,
             );
             properties.insert(

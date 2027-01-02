@@ -49,6 +49,7 @@ fn context(fetch: &Fetch) -> biomcp_query::Ctx<'_> {
         label_bytes: biomcp_query::LABEL_BYTES,
         trial_batch_bytes: biomcp_query::TRIAL_BATCH_BYTES,
         fit_deadline: biomcp_query::FIT_DEADLINE,
+        forms: Default::default(),
     }
 }
 #[test]
@@ -184,6 +185,7 @@ fn clingen_local_failure_survives_later_source_deadline() {
             label_bytes: biomcp_query::LABEL_BYTES,
             trial_batch_bytes: biomcp_query::TRIAL_BATCH_BYTES,
             fit_deadline: biomcp_query::FIT_DEADLINE,
+            forms: Default::default(),
         },
         &query,
     );

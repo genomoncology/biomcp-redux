@@ -79,6 +79,7 @@ fn run_within(fetch: &Fetch, query: ArticleSearch, fresh: bool, budget: Duration
             label_bytes: biomcp_query::LABEL_BYTES,
             trial_batch_bytes: biomcp_query::TRIAL_BATCH_BYTES,
             fit_deadline: biomcp_query::FIT_DEADLINE,
+            forms: Default::default(),
         },
         &Request::SearchArticle(query),
     )
@@ -665,6 +666,7 @@ fn assert_word_gene_number_skipped(
             label_bytes: biomcp_query::LABEL_BYTES,
             trial_batch_bytes: biomcp_query::TRIAL_BATCH_BYTES,
             fit_deadline: biomcp_query::FIT_DEADLINE,
+            forms: Default::default(),
         },
         request,
     );
@@ -794,6 +796,7 @@ fn ensembl_id_in_named_gene_search_says_ensembl_gene_id_not_letter_case() {
             label_bytes: biomcp_query::LABEL_BYTES,
             trial_batch_bytes: biomcp_query::TRIAL_BATCH_BYTES,
             fit_deadline: biomcp_query::FIT_DEADLINE,
+            forms: Default::default(),
         },
         &request,
     );

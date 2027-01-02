@@ -142,7 +142,7 @@ pub(super) fn resolve_parts_from(
         .is_some_and(|out| header_mut(&mut out.body.clone()).is_some());
     match (line, queries.first()) {
         ((Some(sets), _), Some(query)) if opened => (
-            super::combination::lined(outs, query.input().as_str(), Some(&sets)),
+            super::combination::lined(cx, outs, query.input().as_str(), Some(&sets)),
             None,
         ),
         ((_, longer), _) => (outs, longer.filter(|_| !opened)),
@@ -181,7 +181,7 @@ struct NameRead {
 }
 
 impl NameRead {
-    fn of(names: &MychemNames, typed: &str) -> Self {
+    fn of(cx: &Ctx<'_>, names: &MychemNames, typed: &str) -> Self {
         Self {
             products_only: names.products_only(),
             // MyChem can file a trade name as a generic synonym on one drug
@@ -195,8 +195,8 @@ impl NameRead {
                                 .is_some_and(|s| s.eq_ignore_ascii_case(generic))
                     })
                 }),
-            stated: super::combination::stated(names, typed),
-            line: super::combination::lines(names, typed),
+            stated: super::combination::stated(cx, names, typed),
+            line: super::combination::lines(cx, names, typed),
         }
     }
 }
@@ -231,7 +231,7 @@ fn resolve_named(
     if matches!(mode, Discovery::Normal)
         && let Some(names) = &mychem
     {
-        *read = NameRead::of(names, query.input().as_str());
+        *read = NameRead::of(cx, names, query.input().as_str());
     }
     let names = mychem
         .as_ref()

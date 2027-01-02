@@ -40,7 +40,7 @@ fn a_brand_spelled_like_its_generic_is_the_generic_name() {
     let row = Record(serde_json::from_value::<raw::Record>(label).expect("label decodes"));
     let asked = biodata::Text::new("synthab 7").expect("name");
     assert_eq!(
-        row.exact_name_match(&asked),
+        row.exact_name_match(&asked, &biomcp_types::DrugNameMatch::same_identity),
         Some(biomcp_types::DrugNameMatch::Generic)
     );
 }

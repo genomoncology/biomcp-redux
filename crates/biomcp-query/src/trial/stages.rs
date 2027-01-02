@@ -58,6 +58,22 @@ pub(super) fn apply(
     for step in retries.into_iter().rev() {
         outcome.next.insert(0, step);
     }
+    let forms = found.rows.iter().flat_map(|row| &row.other_forms);
+    let forms: Result<Vec<_>, _> = forms.take(20).map(|form| biodata::Text::new(&form.name)).collect();
+    if let Ok(forms) = forms
+        && !forms.is_empty()
+    {
+        let next = searched.first_page().with_drug_stages(forms.into());
+        let sources = [searched.source().source()];
+        let next = Request::SearchTrial(next);
+        let step = Step::run(StepKind::Disambiguate, &sources, next, false);
+        outcome.next.push(step);
+        source.guide(
+            "Only one source links the salts and esters in other_forms to the drug asked for, so \
+             their trials aren't counted with it; see next.",
+        );
+        status::item(outcome, true, false, true);
+    }
     if let ReplyData::TrialPage {
         body: Some(body), ..
     } = &mut outcome.body

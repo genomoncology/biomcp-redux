@@ -2,7 +2,7 @@
 //! formulations (such as liposomal or pegylated forms) and doses intact.
 use super::split::split_combo;
 use crate::ncit::joined_name;
-use biomcp_types::{DrugNameMatch, alphanumeric_words, biologic_suffix_base};
+use biomcp_types::{alphanumeric_words, biologic_suffix_base};
 use std::collections::BTreeSet;
 
 /// Words of a product form that makes another drug of the same substance, as liposomal irinotecan
@@ -38,7 +38,7 @@ pub(super) fn is_placebo(text: &str) -> bool {
         .any(|word| word.eq_ignore_ascii_case("placebo") || word.eq_ignore_ascii_case("sham"))
 }
 
-/// Strip leading route words and trailing salt/packaging/dose words from one intervention name.
+/// Strip leading route words and trailing packaging and dose words from one intervention name.
 pub(super) fn strip_affixes(text: &str) -> String {
     let cleaned = clean(text);
     let trimmed = strip_hyphen_dose(&cleaned);
@@ -49,7 +49,7 @@ pub(super) fn strip_affixes(text: &str) -> String {
     while words.len() > 1 {
         let Some(&last) = words.last() else { break };
         let bare = last.trim_matches(|c: char| matches!(c, '.' | ',' | ';' | ':'));
-        if is_salt_or_form(bare) || is_attached_dose(bare) {
+        if is_word(bare, FORM_WORDS) || is_attached_dose(bare) {
             words.pop();
         } else if is_word(bare, DOSE_UNITS) {
             words.pop();
@@ -64,10 +64,7 @@ pub(super) fn strip_affixes(text: &str) -> String {
             break;
         }
     }
-    let joined = words.join(" ");
-    DrugNameMatch::salt_base(&joined)
-        .map(str::to_owned)
-        .unwrap_or(joined)
+    words.join(" ")
 }
 
 /// True when a split piece holds only dosage, route, or packaging tokens and no drug name.
@@ -82,7 +79,7 @@ pub(super) fn is_non_drug_piece(piece: &str) -> bool {
             || is_dose_number(bare)
             || is_attached_dose(bare)
             || is_word(bare, DOSE_UNITS)
-            || is_salt_or_form(bare)
+            || is_word(bare, FORM_WORDS)
     })
 }
 
@@ -188,13 +185,6 @@ fn strip_hyphen_dose(text: &str) -> &str {
         return head.trim_end();
     }
     text
-}
-
-fn is_salt_or_form(word: &str) -> bool {
-    is_word(word, FORM_WORDS)
-        || DrugNameMatch::SALT_OR_ESTER_WORDS
-            .iter()
-            .any(|salt| salt.eq_ignore_ascii_case(word))
 }
 
 /// Whether a word is on a list whose words stand apart by spaces.

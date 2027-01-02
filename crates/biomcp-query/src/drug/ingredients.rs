@@ -1,8 +1,9 @@
 //! Establish a typed drug name's active-ingredient set from MyChem's phrase page so combination
 //! products expand only to names for the same set of active ingredients, never to one ingredient.
 use super::resolve::{
-    adds_ingredient, as_records_name, listed, molecules, named_parts, split, unbracketed, unjoined,
+    adds_ingredient, as_records_name, listed, molecules, named_parts, several, split, unbracketed, unjoined,
 };
+use crate::Ctx;
 use biodata::Text;
 use biomcp_adapters::mychem::NamePage;
 use biomcp_types::{DrugCard, DrugNameMatch, Problem, Source};
@@ -187,29 +188,30 @@ pub(super) enum PageIngredients {
 /// Classify a typed name's active-ingredient set from MyChem's phrase page before opening any
 /// single-ingredient drug record.
 pub(super) fn classify(
+    cx: &Ctx<'_>,
     page: &NamePage,
     input: &Text,
     problems: &mut Vec<Problem>,
 ) -> PageIngredients {
     let typed = input.as_str();
-    if page.named() && named_parts(split(typed)).is_none() {
+    if page.named() && !several(&split(typed)) {
         return PageIngredients::Single;
     }
     let short_abbrs = abbreviations(page.products());
-    let records = page.record_names();
+    let records = &molecules(cx, page.record_names().iter().cloned());
     let parsed: Vec<(&str, &str, Vec<String>)> = page
         .products()
         .iter()
         .filter_map(|(brand, generic)| {
-            let set = ingredient_set(generic, records, &short_abbrs);
+            let set = ingredient_set(cx, generic, records, &short_abbrs);
             (!set.is_empty()).then_some((brand.as_str(), generic.as_str(), set))
         })
         .collect();
 
-    if let Some(found) = by_brand(&parsed, page, input, problems) {
+    if let Some(found) = by_brand(cx, &parsed, page, input, problems) {
         return found;
     }
-    if let Some(typed_set) = named_parts(split(typed)) {
+    if let Some(typed_set) = named_parts(cx, split(typed)) {
         let typed_set = as_records_name(typed_set, records, &short_abbrs);
         let matching: Vec<_> = parsed
             .iter()
@@ -221,20 +223,20 @@ pub(super) fn classify(
             names,
         };
     }
-    if let Some(found) = by_component_of(page.component_of(), input) {
+    if let Some(found) = by_component_of(cx, page.component_of(), input) {
         return found;
     }
     PageIngredients::Unstated
 }
 
 /// Classify a fallback openFDA label card as single-ingredient or combination.
-pub(super) fn card_scope(card: &DrugCard) -> IngredientScope {
+pub(super) fn card_scope(cx: &Ctx<'_>, card: &DrugCard) -> IngredientScope {
     let multi = card
         .header
         .name
         .iter()
         .chain(card.alternate_names.iter())
-        .find_map(|name| named_parts(split(name.as_str())));
+        .find_map(|name| named_parts(cx, split(name.as_str())));
     match multi {
         Some(ingredients) => IngredientScope::Combination(ingredients),
         None => IngredientScope::Single,
@@ -242,6 +244,7 @@ pub(super) fn card_scope(card: &DrugCard) -> IngredientScope {
 }
 
 fn by_brand(
+    cx: &Ctx<'_>,
     parsed: &[(&str, &str, Vec<String>)],
     page: &NamePage,
     input: &Text,
@@ -299,14 +302,14 @@ fn by_brand(
         })
         .collect();
     if let [only] = singles.as_slice()
-        && matches_drug_records(page, only)
+        && matches_drug_records(cx, page, only)
     {
         return Some(PageIngredients::Single);
     }
     Some(PageIngredients::MultipleSets)
 }
 
-fn matches_drug_records(page: &NamePage, molecule: &str) -> bool {
+fn matches_drug_records(cx: &Ctx<'_>, page: &NamePage, molecule: &str) -> bool {
     page.records
         .iter()
         .filter(|row| row.structure().is_some())
@@ -317,13 +320,13 @@ fn matches_drug_records(page: &NamePage, molecule: &str) -> bool {
                 .chain(row.names().iter().map(|name| name.as_str()))
                 .any(|name| {
                     let clean = unbracketed(name).trim().to_lowercase();
-                    let base = crate::drug::search_names::salt_base(&clean).unwrap_or(&clean);
-                    DrugNameMatch::same_identity(base, molecule)
+                    cx.stated_forms(&clean, molecule)
                 })
         })
 }
 
 pub(super) fn by_component_of(
+    cx: &Ctx<'_>,
     entries: &[(String, String, String)],
     input: &Text,
 ) -> Option<PageIngredients> {
@@ -350,15 +353,20 @@ pub(super) fn by_component_of(
     if structures.len() < 2 {
         return None;
     }
-    let ingredients = molecules(matched.iter().map(|(_, main, _)| main.clone()));
+    let ingredients = molecules(cx, matched.iter().map(|(_, main, _)| main.clone()));
     Some(PageIngredients::Combination {
         ingredients,
         names: vec![input.clone()],
     })
 }
 
-fn ingredient_set(generic: &str, records: &[String], short_abbrs: &[String]) -> Vec<String> {
-    let own = molecules(records.iter().cloned());
+fn ingredient_set(
+    cx: &Ctx<'_>,
+    generic: &str,
+    records: &[String],
+    short_abbrs: &[String],
+) -> Vec<String> {
+    let same = |left: &str, right: &str| cx.stated_forms(left, right);
     let strip_short_salt = |name: String| {
         name.strip_suffix(" hbr")
             .or_else(|| name.strip_suffix(" hcl"))
@@ -366,11 +374,11 @@ fn ingredient_set(generic: &str, records: &[String], short_abbrs: &[String]) -> 
     };
     let written = split(generic)
         .into_iter()
-        .map(|part| strip_route_and_form(&part, &own))
+        .map(|part| strip_route_and_form(&part, records))
         .filter(|part| !part.is_empty())
         .map(strip_short_salt)
         .collect();
-    let set = molecules(unjoined(written, records));
+    let set = molecules(cx, unjoined(written, records, &same));
     as_records_name(set, records, short_abbrs)
 }
 

@@ -25,6 +25,7 @@ fn ingredients(row: &DrugWhoRow) -> Vec<String> {
 }
 
 fn matching(
+    cx: &Ctx<'_>,
     leg: &biomcp_fetch::Leg<'_>,
     query: &DrugSearch,
     combined: &mut Option<Combination>,
@@ -34,11 +35,12 @@ fn matching(
     let Some(c) = Combination::candidate(query) else {
         return Ok(whole);
     };
+    let same = |name: &str, asked: &str| cx.stated_forms(name, asked);
     let known = |names: &[String]| {
         c.confirmed(|part| {
             names
                 .iter()
-                .any(|name| super::aliases::gate::who_ingredient(name, part))
+                .any(|name| super::aliases::gate::who_ingredient(&same, name, part))
         })
     };
     let words = c.words();
@@ -99,7 +101,7 @@ pub(super) fn search(cx: &Ctx<'_>, query: &DrugSearch) -> Outcome {
     let leg = cx.fetch.leg(&who_pq::SPEC, deadline).fresh(cx.fresh);
     let mut combination = None;
     let mut fallback = false;
-    let result = matching(&leg, query, &mut combination, &mut fallback);
+    let result = matching(cx, &leg, query, &mut combination, &mut fallback);
     let error = result.as_ref().err().copied();
     out.local = error.and_then(status::local);
     out.sources

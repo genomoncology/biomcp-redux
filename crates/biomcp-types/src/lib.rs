@@ -145,7 +145,7 @@ pub use response::{
 };
 pub use response::{
     TrialConditionResolution, TrialDrug, TrialDrugStage, TrialDrugStages, TrialDrugs, TrialPage,
-    TrialSiteCount, TrialSiteCounts, TrialStageRef,
+    TrialOtherForm, TrialSiteCount, TrialSiteCounts, TrialStageRef,
 };
 pub use response::{
     TrialDocumentHit, TrialDocumentReadResult, TrialDocumentResult, TrialDocumentSaved,
@@ -210,7 +210,7 @@ pub use drug::{
     LabelVersion, LabelVersionMatch, LabelVersionState, LabelVersionSummary, NcitDrug, NcitDrugs,
     NcitTarget, OPENFDA_LABEL_HEADINGS, PurpleBookDesignationCount, PurpleBookLicense,
     PurpleBookPresentation, PurpleBookProduct, PurpleBookReference, ResolvedSearch, SearchName,
-    WhoDateStatus, biologic_suffix_base, in_decision_window, openfda_label_field,
+    SameDrug, WhoDateStatus, biologic_suffix_base, in_decision_window, openfda_label_field,
     parse_crl_application,
 };
 

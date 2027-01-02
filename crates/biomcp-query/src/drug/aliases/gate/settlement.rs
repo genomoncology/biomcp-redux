@@ -8,10 +8,7 @@ use super::{
     Basis, Name,
     identity::{self, Identity},
 };
-use crate::drug::{
-    resolve::{self, lookup_deadline, within},
-    search_names::salt_base,
-};
+use crate::drug::resolve::{self, lookup_deadline, within};
 use crate::{Ctx, status};
 use biodata::Text;
 use biomcp_adapters::ndc;
@@ -54,15 +51,16 @@ fn directory(cx: &Ctx<'_>, input: &Text, evidence: &mut Evidence) -> Name {
     identity::align_names(&mut sets);
     sets.retain_mut(|set| {
         let mut seen = std::collections::BTreeSet::new();
-        set.retain(|part| seen.insert(salt_base(part).unwrap_or(part).to_owned()));
-        unique.insert(resolve::molecules(set.iter().cloned()))
+        let mut bases = cx.base_drugs(set).into_iter();
+        set.retain(|part| seen.insert(bases.next().flatten().unwrap_or_else(|| part.clone())));
+        unique.insert(resolve::molecules(cx, set.iter().cloned()))
     });
     if listing.vaccine() {
         name.basis = Basis::Description;
         name.ingredients.extend(listing.description());
     } else if sets.len() > 1 {
         name.basis = Basis::Line;
-        name.ingredients = resolve::molecules(sets.into_iter().flatten());
+        name.ingredients = resolve::molecules(cx, sets.into_iter().flatten());
     } else if !listing.matched() && !sets.is_empty() {
         name.basis = Basis::Missing;
         name.ingredients = sets.pop().unwrap_or_default();
@@ -156,10 +154,20 @@ pub(in crate::drug::aliases) fn retry<T>(
         && (name.basis == Basis::Own || name.unknown())
         && let Some(neighbour) = evidence.neighbour.take()
         && (!evidence.lookup_failed() || matches!(neighbour, identity::Neighbour::Unchecked { .. }))
-        && let Some(settled) =
-            settle_neighbour(input, selected, neighbour, &mut evidence, &mut attempt)
     {
-        return (settled, None, evidence);
+        let mut qualified = Name::new(input, Basis::Current, vec![input.to_string()]);
+        qualified.neighbour = Some(neighbour);
+        evidence.name = Some(qualified);
+        return (None, None, evidence);
+    }
+    if original.is_none() && matches!(retry, Retry::Interaction) && name.ingredients.is_empty() {
+        let rows = identity::shorter(cx, input.as_str());
+        if !rows.is_empty() {
+            let mut offered = Name::new(input, Basis::Current, vec![input.to_string()]);
+            offered.choices.insert(input.to_string(), rows);
+            evidence.name = Some(offered);
+            return (None, None, evidence);
+        }
     }
     if original.is_some() || name.basis == Basis::Own {
         name.resolve_parts(cx, selected, &evidence.vocabulary);
@@ -194,24 +202,6 @@ fn settle_local<T>(
     let part = input.to_string();
     let mut name = Name::new(input, Basis::Current, vec![part.clone()]);
     match local {
-        Identity::Choices(mut rows)
-            if rows.len() == 1
-                && rows
-                    .first()
-                    .is_some_and(|r| identity::is_ordinary_salt(input.as_str(), &r.name)) =>
-        {
-            let record = rows.pop()?;
-            settle_neighbour(
-                input,
-                selected,
-                identity::Neighbour::OnlySalt {
-                    record,
-                    mineral: input.as_str().to_lowercase(),
-                },
-                evidence,
-                attempt,
-            )
-        }
         Identity::Choices(rows) => {
             name.choices.insert(part, rows);
             evidence.name = Some(name);
@@ -230,36 +220,6 @@ fn settle_local<T>(
             Some(Some(found))
         }
         _ => None,
-    }
-}
-
-fn settle_neighbour<T>(
-    input: &Text,
-    selected: DrugSource,
-    neighbour: identity::Neighbour,
-    evidence: &mut Evidence,
-    attempt: &mut impl FnMut(Option<&Stated>, &Text, &mut Evidence) -> Option<T>,
-) -> Option<Option<T>> {
-    let mut qualified = Name::new(input, Basis::Current, vec![input.to_string()]);
-    match neighbour {
-        neighbour @ (identity::Neighbour::OtherSalt { .. }
-        | identity::Neighbour::OnlySalt { .. }) => {
-            let term = crate::next::checked(
-                Text::new(&neighbour.record().name),
-                selected.source(),
-                &mut evidence.problems,
-            )?;
-            let found = attempt(None, &term, evidence)?;
-            qualified.neighbour = Some(neighbour);
-            evidence.name = Some(qualified);
-            Some(Some(found))
-        }
-        other @ (identity::Neighbour::OtherSubstance { .. }
-        | identity::Neighbour::Unchecked { .. }) => {
-            qualified.neighbour = Some(other);
-            evidence.name = Some(qualified);
-            Some(None)
-        }
     }
 }
 
@@ -322,7 +282,7 @@ fn ingredient<T>(
         let term = resolved.map_or_else(|| full.clone(), |r| r.name.to_lowercase());
         found = ask(&term, evidence);
         if found.is_none() && selected == DrugSource::Ddinter && resolved.is_none() {
-            let alias = if let Some(base) = salt_base(&full) {
+            let alias = if let Some(base) = cx.base_drug(&full) {
                 let base = crate::next::checked(
                     Text::new(&base.to_uppercase()),
                     selected.source(),
@@ -351,9 +311,9 @@ fn ingredient<T>(
         }
         if found.is_none()
             && selected == DrugSource::WhoEml
-            && let Some(base) = salt_base(&full)
+            && let Some(base) = cx.base_drug(&full)
             && let Some(term) =
-                crate::next::checked(Text::new(base), selected.source(), &mut evidence.problems)
+                crate::next::checked(Text::new(&base), selected.source(), &mut evidence.problems)
             && let Some(listed) = attempt(None, &term, evidence)
         {
             name.asked = Some(term);

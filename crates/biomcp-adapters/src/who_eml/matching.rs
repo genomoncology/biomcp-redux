@@ -1,7 +1,11 @@
 //! Resolve full and alternate WHO eEML names among source search hits.
-use biomcp_types::{DrugHeader, DrugNameMatch};
+use biomcp_types::{DrugHeader, DrugNameMatch, SameDrug};
 
-pub(super) fn matching_medicine<'a>(hits: &'a [DrugHeader], name: &str) -> Option<&'a DrugHeader> {
+pub(super) fn matching_medicine<'a>(
+    hits: &'a [DrugHeader],
+    name: &str,
+    same: SameDrug<'_>,
+) -> Option<&'a DrugHeader> {
     let name = name.trim();
     let named = hits
         .iter()
@@ -12,7 +16,7 @@ pub(super) fn matching_medicine<'a>(hits: &'a [DrugHeader], name: &str) -> Optio
     {
         return Some(exact);
     }
-    let mut aliases = named.filter(|(title, _)| alternate_name(title, name));
+    let mut aliases = named.filter(|(title, _)| alternate_name(title, name, same));
     let (_, first) = aliases.next()?;
     aliases
         .all(|(_, header)| header.id == first.id)
@@ -20,8 +24,8 @@ pub(super) fn matching_medicine<'a>(hits: &'a [DrugHeader], name: &str) -> Optio
 }
 
 /// Whether the listing title states this substance or its alternate name.
-pub fn alternate_name(title: &str, name: &str) -> bool {
-    if DrugNameMatch::generic_name(title, name) {
+pub fn alternate_name(title: &str, name: &str, same: SameDrug<'_>) -> bool {
+    if same(title, name) {
         return true;
     }
     let bracketed = title
@@ -33,8 +37,8 @@ pub fn alternate_name(title: &str, name: &str) -> bool {
                 .and_then(|title| title.split_once(" ["))
         });
     bracketed.is_some_and(|(base, alternate)| {
-        DrugNameMatch::generic_name(base, name)
-            || (DrugNameMatch::generic_name(alternate, name) && !qualifier(alternate))
+        same(base, name)
+            || (same(alternate, name) && !qualifier(alternate))
     })
 }
 

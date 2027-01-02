@@ -57,7 +57,7 @@ pub(in crate::drug::resolve) fn mychem(
     let rows = crate::drug::search_names::NAME_ROWS;
     // A salt or ester form's name, such as metformin hydrochloride, keeps the score order: its
     // products sit on the base record, which is the fuller answer (1409).
-    let own = crate::drug::name_gather::salt_base(get.input().as_str()).is_none();
+    let own = cx.base_drug(get.input().as_str()).is_none();
     let mut read = Read {
         own,
         ..Read::default()
@@ -65,7 +65,7 @@ pub(in crate::drug::resolve) fn mychem(
     let mut listed = Vec::new();
     let mut listers = Vec::new();
     let (mut out, mut hits) = native_names(cx, query, &mychem::SPEC, |leg, offset| {
-        let mapped = mychem::search_names(leg, get.input().as_str(), rows, offset)?;
+        let mapped = mychem::search_names(leg, get.input().as_str(), rows, offset, &|name, asked| cx.same_drug(name, asked))?;
         let mut page = mapped.value;
         let (mut sold, mut owners) = page.take_listed();
         listed.append(&mut sold);

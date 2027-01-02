@@ -1,15 +1,23 @@
 //! Complete native names used by the same MyChem search source.
 use super::{kinds::split, kinds::synonyms, links::strings, raw::Component};
-use biomcp_types::DrugNameMatch;
+use biomcp_types::{DrugNameMatch, SameDrug};
 /// Keep the evidence from the whole ranked window when returning a later page.
-pub(super) fn contains_substance(page: &biomcp_types::DrugPage, query: &str) -> bool {
+pub(super) fn contains_substance(
+    page: &biomcp_types::DrugPage,
+    query: &str,
+    same: SameDrug<'_>,
+) -> bool {
     page.items
         .iter()
         .filter_map(|row| row.name.as_ref())
-        .any(|n| DrugNameMatch::generic_name(n.as_str(), query))
+        .any(|n| same(n.as_str(), query))
 }
-pub(super) fn matching(rows: &[(&str, Component)], query: &str) -> Option<DrugNameMatch> {
-    matching_with(rows, query, DrugNameMatch::generic_name, |c| {
+pub(super) fn matching(
+    rows: &[(&str, Component)],
+    query: &str,
+    same: SameDrug<'_>,
+) -> Option<DrugNameMatch> {
+    matching_with(rows, query, same, |c| {
         c.synonyms.as_ref().is_some_and(|v| {
             strings(v)
                 .into_iter()
@@ -24,17 +32,17 @@ pub(super) fn matching(rows: &[(&str, Component)], query: &str) -> Option<DrugNa
 
 /// Match complete names and aliases from the reviewed projection, without salt expansion.
 pub(super) fn exact_matching(rows: &[(&str, Component)], query: &str) -> Option<DrugNameMatch> {
-    matching_with(rows, query, DrugNameMatch::same_identity, |c| {
+    matching_with(rows, query, &DrugNameMatch::same_identity, |c| {
         synonyms(c).any(|s| DrugNameMatch::same_identity(&s, query))
     })
 }
 
-pub(super) type NameMatch = fn(&[(&str, Component)], &str) -> Option<DrugNameMatch>;
+pub(super) type NameMatch<'a> = &'a dyn Fn(&[(&str, Component)], &str) -> Option<DrugNameMatch>;
 
 fn matching_with(
     rows: &[(&str, Component)],
     query: &str,
-    generic_match: fn(&str, &str) -> bool,
+    generic_match: SameDrug<'_>,
     synonym_match: impl Fn(&Component) -> bool,
 ) -> Option<DrugNameMatch> {
     let exact = |s: &str| DrugNameMatch::same_identity(s, query);
@@ -76,6 +84,7 @@ pub(super) fn name_records(
     page: super::raw::Page,
     leg: &biomcp_fetch::Leg<'_>,
     query: &str,
+    same: SameDrug<'_>,
 ) -> Result<crate::Mapped<(Vec<super::NameRecord>, super::NamePageEvidence)>, biomcp_decode::BadReply>
 {
     let mut problems = crate::mapped::Problems {
@@ -105,7 +114,7 @@ pub(super) fn name_records(
         );
         super::name_record::collect_page_evidence(&id, &rows, query, &query_lower, &mut evidence);
         let rows = speaking(rows);
-        if matching(&rows, query).is_some()
+        if matching(&rows, query, same).is_some()
             || stated(&rows)
                 .iter()
                 .any(|name| DrugNameMatch::same_identity(name, query))
@@ -142,6 +151,13 @@ pub(super) fn product(component: &str) -> bool {
 pub(super) fn has_drug_rows(rows: &[(&str, Component)]) -> bool {
     rows.iter().any(|(component, _)| !product(component))
 }
+/// Whether a name joins several drugs' names.
+pub fn joins_several(name: &str) -> bool {
+    let lower = name.to_ascii_lowercase();
+    [",", ";", "/", "+", " and ", " with "]
+        .iter()
+        .any(|joint| lower.contains(joint))
+}
 /// The one ingredient every product row of a product-only record names, such as pembrolizumab
 /// for a KEYTRUDA package. A combination, or rows naming different ingredients, has none, so
 /// only a product of one ingredient is read as that ingredient's drug record.
@@ -162,13 +178,7 @@ pub(super) fn product_ingredient(rows: &[(&str, Component)]) -> Option<String> {
             .flat_map(split)
     });
     let first = names.next()?;
-    let combination = |name: &str| {
-        let lower = name.to_ascii_lowercase();
-        [",", ";", "/", "+", " and ", " with "]
-            .iter()
-            .any(|joint| lower.contains(joint))
-    };
-    (!combination(first) && names.all(|name| name.eq_ignore_ascii_case(first)))
+    (!joins_several(first) && names.all(|name| name.eq_ignore_ascii_case(first)))
         .then(|| first.to_ascii_lowercase())
 }
 /// The names of the drug itself. A product row can be a combination or a store brand, and even
@@ -184,16 +194,27 @@ fn drug_names(rows: &[(&str, Component)]) -> Vec<String> {
 }
 /// Keep the rows that may say which drug a document is. The source files each ingredient row of a
 /// combination product under every ingredient's document, so on a document with drug rows of its
-/// own, a product row speaks only when its generic name is that drug's.
+/// own, a product row speaks only when its generic name begins with the drug's and joins no other.
 pub(super) fn speaking(rows: Vec<(&'static str, Component)>) -> Vec<(&'static str, Component)> {
-    let drug = DrugNameMatch::identity_keys(
-        rows.iter()
-            .filter(|(component, _)| !product(component))
-            .flat_map(|row| stated(std::slice::from_ref(row))),
-    );
+    let drug: Vec<String> = rows
+        .iter()
+        .filter(|(component, _)| !product(component))
+        .flat_map(|row| stated(std::slice::from_ref(row)))
+        .collect();
     if drug.is_empty() {
         return rows;
     }
+    // A record such as acetaminophen's holds thousands of product rows that repeat a few names.
+    let mut seen = std::collections::HashMap::new();
+    let mut own = |generic: &str| {
+        *seen.entry(generic.to_owned()).or_insert_with(|| {
+            !joins_several(generic)
+                && drug.iter().any(|name| {
+                    DrugNameMatch::same_identity(generic, name)
+                        || DrugNameMatch::extends(generic, name)
+                })
+        })
+    };
     rows.into_iter()
         .filter(|(component, c)| {
             !product(component)
@@ -202,7 +223,7 @@ pub(super) fn speaking(rows: Vec<(&'static str, Component)>) -> Vec<(&'static st
                     .into_iter()
                     .chain(c.generic_name.as_ref().map(strings).unwrap_or_default())
                     .flat_map(split)
-                    .any(|generic| DrugNameMatch::generic_in(generic, &drug))
+                    .any(&mut own)
         })
         .collect()
 }

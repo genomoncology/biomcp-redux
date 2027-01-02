@@ -109,7 +109,7 @@ pub use trial::{
     TrialDrug, TrialDrugs, TrialPage, TrialParameter, TrialSiteCount, TrialSiteCounts,
 };
 pub use trial_condition::TrialConditionResolution;
-pub use trial_stages::{TrialDrugStage, TrialDrugStages, TrialStageRef};
+pub use trial_stages::{TrialDrugStage, TrialDrugStages, TrialOtherForm, TrialStageRef};
 
 mod trial_get;
 pub use trial_get::{

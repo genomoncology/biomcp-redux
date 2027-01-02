@@ -1,5 +1,5 @@
 //! Streamed per-drug accumulator: keeps only counts and winning trials in memory.
-use super::NciNames;
+use super::{DrugInput, NciNames};
 use super::arms::ArmRole;
 use super::codes::CodeTrials;
 use super::interventions::InterventionInput;
@@ -8,7 +8,7 @@ use super::note::{NoteCtx, build_note};
 use super::pick::{TrialMeta, TrialPick, update_best};
 use super::wire::AskedNames;
 use biomcp_fetch::{Leg, LegReport, RequestError};
-use biomcp_types::TrialDrugStage;
+use biomcp_types::{TrialDrugStage, TrialOtherForm};
 
 /// Most other names carried on each stage row; all are searched.
 const NAME_LIMIT: usize = 8;
@@ -19,6 +19,8 @@ pub(super) struct DrugAcc {
     names_searched: Box<[Box<str>]>,
     more_names_searched: Option<u64>,
     nci: NciNames,
+    /// Each form that only one source links to the drug, and the trials that give it alone.
+    apart: Vec<(Box<str>, DrugMatcher, u64)>,
     radiation_names: Option<Vec<Box<str>>>,
     pub(super) radiation_check: Option<(LegReport, Option<RequestError>)>,
     pub(super) matcher: DrugMatcher,
@@ -40,8 +42,10 @@ pub(super) struct DrugAcc {
 }
 
 impl DrugAcc {
-    pub(super) fn new(asked: &AskedNames, nci: NciNames, matcher: DrugMatcher) -> Self {
+    pub(super) fn new(asked: &AskedNames, input: &DrugInput, matcher: DrugMatcher) -> Self {
         let names = &asked.names;
+        let nci = input.nci.clone();
+        let apart = input.apart.iter().map(|name| (name.clone(), DrugMatcher::new(&[name]), 0));
         Self {
             name: names.first().cloned().unwrap_or_default(),
             names_searched: names.iter().skip(1).take(NAME_LIMIT).cloned().collect(),
@@ -54,6 +58,7 @@ impl DrugAcc {
                 .then(|| names.iter().take(asked.by_caller).cloned().collect()),
             radiation_check: None,
             nci,
+            apart: apart.collect(),
             codes: CodeTrials::new(names, &asked.codes, &matcher),
             matcher,
             unread: false,
@@ -90,6 +95,21 @@ impl DrugAcc {
                 self.matcher.radiopharmaceutical = found.unwrap_or(false);
                 self.radiation_check = Some((nci.take_report(), found.err()));
             });
+        }
+    }
+
+    /// Count a trial that gives a form which isn't counted as the drug, and not the drug.
+    pub(super) fn count_apart(
+        &mut self,
+        meta: &TrialMeta,
+        interventions: &[InterventionInput<'_>],
+    ) {
+        let gives = |drug: &DrugMatcher| interventions.iter().any(|i| drug.matches_directly(i));
+        if meta.withdrawn || self.apart.is_empty() || gives(&self.matcher) {
+            return;
+        }
+        if let Some((_, _, trials)) = self.apart.iter_mut().find(|(_, form, _)| gives(form)) {
+            *trials += 1;
         }
     }
 
@@ -205,7 +225,11 @@ impl DrugAcc {
             group_matched: self.group_matched,
             left_out,
         });
+        let apart = self.apart.into_iter().filter(|(_, _, trials)| *trials > 0);
         let row = TrialDrugStage {
+            other_forms: apart
+                .map(|(name, _, trials)| TrialOtherForm { name, trials })
+                .collect(),
             name: self.name,
             names_searched: self.names_searched,
             more_names_searched: self.more_names_searched,

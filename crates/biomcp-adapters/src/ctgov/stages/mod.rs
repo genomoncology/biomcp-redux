@@ -31,6 +31,16 @@ pub struct DrugInput {
     pub names: Vec<Box<str>>,
     /// NCI's names, or why there are none.
     pub nci: NciNames,
+    /// Salts and esters that only one source links to the drug. Their trials are counted apart.
+    pub apart: Vec<Box<str>>,
+    /// Each part of a combination, with its drug's other names.
+    pub parts: Vec<(Box<str>, Vec<String>)>,
+}
+
+/// The parts of the first name that is a combination's.
+pub fn combined_parts(names: &[Box<str>]) -> Vec<Box<str>> {
+    let mut written = names.iter().map(|name| split::written_parts(name));
+    written.find(|parts| !parts.is_empty()).unwrap_or_default()
 }
 
 /// What the NCI Thesaurus says about an asked drug's names.
@@ -141,6 +151,7 @@ fn prepared(input: &DrugInput) -> (DrugAcc, AskedNames) {
     }
     let mut matcher = DrugMatcher::new(&names.iter().map(AsRef::as_ref).collect::<Vec<_>>());
     matcher.radiation_name = radiation_name;
+    matcher.add_part_names(&input.parts);
     let terms = AskedNames {
         by_caller: input.names.len(),
         codes,
@@ -148,7 +159,7 @@ fn prepared(input: &DrugInput) -> (DrugAcc, AskedNames) {
         names,
     };
     (
-        DrugAcc::new(&terms, input.nci.clone(), matcher),
+        DrugAcc::new(&terms, input, matcher),
         terms,
     )
 }
@@ -260,6 +271,7 @@ fn stream_into(
         for &idx in group {
             let Some(acc) = accs.get_mut(idx) else { continue };
             acc.check_radiation(leg, &intr_in);
+            acc.count_apart(&parts.meta, &intr_in);
             if let Some(role) = arms::classify(&text_tokens, &arm_in, &intr_in, &acc.matcher) {
                 acc.record(&parts.meta, role, &text_tokens, &intr_in);
             }

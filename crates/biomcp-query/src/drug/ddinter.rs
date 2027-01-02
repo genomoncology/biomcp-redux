@@ -253,6 +253,7 @@ fn read_interactions(
             partner,
             query.section_limit().unwrap_or(5),
             query.section_offset().unwrap_or(0),
+            &|name, asked| cx.same_drug(name, asked),
         )
     };
     let mut body = read(query.partner().map(|p| p.as_str()))?;

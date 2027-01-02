@@ -4,7 +4,7 @@ use crate::{Ctx, Outcome, status};
 use biodata::Text;
 use biomcp_adapters::{NamePageError, purple_book::CberProduct};
 use biomcp_types::{
-    DrugGet, DrugHeader, DrugNameMatch, DrugSearch, DrugSection, Reason, ReplyBody, SourceState,
+    DrugGet, DrugHeader, DrugNameMatch, DrugSearch, DrugSection, Reason, ReplyBody, SameDrug, SourceState,
     SourceStatus,
 };
 use std::cmp::Reverse;
@@ -78,11 +78,12 @@ pub(in crate::drug::resolve) fn fda(
     approvals: bool,
 ) -> (Outcome, Vec<(Rank, DrugHeader)>) {
     native_names(cx, query, &biomcp_adapters::drugsfda::SPEC, |leg, _| {
-        let mut first = fda_pass(leg, name, approvals, false)?;
+        let same: SameDrug<'_> = &|name, asked| cx.same_drug(name, asked);
+        let mut first = fda_pass(leg, name, (approvals, false), same)?;
         if !first.candidates.is_empty() {
             return Ok(first);
         }
-        let fallback = fda_pass(leg, name, approvals, true)?;
+        let fallback = fda_pass(leg, name, (approvals, true), same)?;
         first.refusals.include(fallback.refusals);
         first.problems.extend(fallback.problems);
         first.candidates = fallback.candidates;
@@ -93,8 +94,8 @@ pub(in crate::drug::resolve) fn fda(
 fn fda_pass(
     leg: &biomcp_fetch::Leg<'_>,
     name: &Text,
-    approvals: bool,
-    openfda: bool,
+    (approvals, openfda): (bool, bool),
+    same: SameDrug<'_>,
 ) -> Result<NativePage<(Rank, DrugHeader)>, NamePageError> {
     let mut pages = biomcp_adapters::drugsfda::NamePages::default();
     let mut out = NativePage {
@@ -117,9 +118,9 @@ fn fda_pass(
         out.problems.extend(page.problems);
         out.candidates.extend(page.records.iter().filter_map(|row| {
             let (rank, app, from_openfda, date) = if approvals {
-                row.approval_name_rank(name.as_str())
+                row.approval_name_rank(name.as_str(), same)
             } else {
-                row.name_rank(name.as_str())
+                row.name_rank(name.as_str(), same)
             }?;
             if !openfda && from_openfda != 0 {
                 return None;
@@ -160,7 +161,7 @@ pub(in crate::drug::resolve) fn label(
                 out.refusals.include(page.window.refusals());
                 out.problems.extend(page.problems);
                 for row in &page.window.rows {
-                    if let Some(matched) = row.exact_name_match(get.input()) {
+                    if let Some(matched) = row.exact_name_match(get.input(), &|name, asked| cx.same_drug(name, asked)) {
                         out.candidates
                             .push(crate::drug::label_choice::candidate(matched, row)?);
                     } else if label_read && row.brand_prefix(get.input()) {
@@ -240,7 +241,7 @@ pub(in crate::drug::resolve) fn chembl(
                 let mut candidates = Vec::new();
                 for row in &page.window.rows {
                     substance |= row.substance_synonym(get.input().as_str());
-                    if let Some(matched) = row.name_match(get.input().as_str()) {
+                    if let Some(matched) = row.name_match(get.input().as_str(), &|name, asked| cx.same_drug(name, asked)) {
                         let header =
                             biomcp_adapters::chembl::molecule_header(row).map_err(|_| {
                                 biomcp_fetch::RequestError::from(

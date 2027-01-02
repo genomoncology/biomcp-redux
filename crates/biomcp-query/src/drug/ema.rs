@@ -133,6 +133,7 @@ fn search_source<'a>(
     SearchResult,
     Option<super::widen::Saved<()>>,
 )> {
+    let same: biomcp_types::SameDrug<'_> = &|name, asked| cx.same_drug(name, asked);
     let Some(name) = query.query() else {
         let leg = cx.fetch.leg(&ema::SPEC, *deadline).fresh(cx.fresh);
         let result = ema::search_indication(&leg, indication.unwrap_or_default());
@@ -142,7 +143,7 @@ fn search_source<'a>(
     // local identity check for a literal retry and its subsequent pages.
     if query.name_snapshot().is_none() && (query.widens_drug_names() || query.exact_term()) {
         let leg = cx.fetch.leg(&ema::SPEC, *deadline).fresh(cx.fresh);
-        match ema::search_exact_name(&leg, &super::search_names::as_typed(name), indication) {
+        match ema::search_exact_name(&leg, &super::search_names::as_typed(name), indication, same) {
             Ok(Some(matches)) => return Some((leg, Ok(matches), None)),
             Err(error) => return Some((leg, Err(error), None)),
             Ok(None) => {}
@@ -156,9 +157,9 @@ fn search_source<'a>(
     };
     let leg = cx.fetch.leg(&ema::SPEC, *deadline).fresh(cx.fresh);
     let result = match &widened {
-        Some(saved) => union(&leg, name.as_str(), &saved.names, indication),
+        Some(saved) => union(&leg, name.as_str(), &saved.names, (indication, same)),
         // No other names were looked up, so the typed name is sent as typed.
-        None => ema::search_with_indication(&leg, &super::search_names::as_typed(name), indication),
+        None => ema::search_with_indication(&leg, &super::search_names::as_typed(name), indication, same),
     };
     Some((leg, result, widened))
 }
@@ -172,7 +173,7 @@ fn union(
     leg: &biomcp_fetch::Leg<'_>,
     typed: &str,
     names: &[biomcp_types::SearchName],
-    indication: Option<&str>,
+    (indication, same): (Option<&str>, biomcp_types::SameDrug<'_>),
 ) -> Result<ema::NameMatches<biomcp_types::DrugHeader>, biomcp_fetch::RequestError> {
     let mut seen: std::collections::BTreeMap<String, usize> = std::collections::BTreeMap::new();
     let mut veterinary = false;
@@ -185,7 +186,7 @@ fn union(
         let ema::NameMatches {
             rows: found,
             veterinary: excluded,
-        } = ema::search_with_indication(leg, name, indication)?;
+        } = ema::search_with_indication(leg, name, indication, same)?;
         let is_typed = biomcp_types::DrugNameMatch::same_identity(name.as_str(), typed);
         veterinary |= excluded;
         all.refusals.include(found.refusals);

@@ -1,13 +1,14 @@
-//! NCI's names of up to 20 asked drugs. NCI's name search takes one name a request and its grouped
-//! kind reads no brands or codes, so the names go in one SPARQL query, and the salts in a second.
+//! NCI's names of up to 20 asked drugs, and which of them it states as one drug's salts and esters.
+//! NCI's name search takes one name a request and its grouped kind reads no brands or codes, so the
+//! names go in one SPARQL query.
 use super::{
     drug::{SHOWN, spelled},
     joined_name,
-    keyed::{UNMARKED, keyed},
+    keyed::{UNMARKED, literals},
     raw::{Concept, DRUG},
 };
 use biomcp_fetch::{Leg, RequestError};
-use biomcp_types::{DrugNameMatch, NcitDrug, biologic_suffix_base};
+use biomcp_types::{DrugNameMatch, NcitDrug, SameDrug, biologic_suffix_base};
 use std::collections::BTreeSet;
 
 /// One of NCI's names of a drug.
@@ -21,54 +22,93 @@ pub struct DrugName {
     pub(crate) radiation_only: bool,
 }
 
-/// NCI's names of each asked drug and its salts: preferred names, codes, brands, then synonyms.
-/// `None` where NCI has no single concept for it. A drug is asked by one or more names, and the
-/// first one that NCI has decides.
-pub fn drug_names_batch(
-    leg: &Leg<'_>,
-    asked: &[Vec<Box<str>>],
-) -> Result<Vec<Option<Vec<DrugName>>>, RequestError> {
-    let keys = asked.iter().flatten();
-    let keys = keys.map(|name| DrugNameMatch::identity_key(name)).collect();
-    let drugs = |key: &str, keys: &BTreeSet<_>| keyed(leg, (DRUG, "synonyms"), key, keys);
-    let mut concepts = drugs(UNMARKED, &keys)?;
-    let bases: Vec<_> = asked.iter().map(|names| base(names, &concepts)).collect();
-    let found: BTreeSet<_> = bases.iter().flatten().cloned().collect();
-    if !found.is_empty() {
-        let salts = DrugNameMatch::SALT_OR_ESTER_WORDS.join("|");
-        let unsalted = format!(
-            ":P108 ?n . BIND(LCASE(REPLACE(STR(?n), \"( ({salts}))+$\", \"\", \"i\")) AS ?k)"
-        );
-        concepts.extend(drugs(&unsalted, &found)?);
-    }
+/// The drugs that NCI gives the asked names, each with its acid or base and that one's salts and
+/// esters.
+#[derive(Debug, Default)]
+pub struct Families(Vec<Concept>);
+
+/// Read the asked drugs' families in one request.
+pub fn families(leg: &Leg<'_>, names: &BTreeSet<String>) -> Result<Families, RequestError> {
+    let query = format!(
+        "SELECT DISTINCT ?code WHERE {{ ?b :P106 \"{DRUG}\" ; {UNMARKED} VALUES ?k {{ {} }} \
+         ?b :A6? ?f . ?c :A6? ?f ; :NHC0 ?code }}",
+        literals(names)
+    );
+    let mut concepts = super::keyed::asked(leg, &query, "synonyms,associations")?.0;
     concepts.sort_by_cached_key(|concept| (concept.name.len(), concept.name.clone()));
-    let names = |base: String| {
-        let of_drug = || {
-            concepts
-                .iter()
-                .filter(|concept| concept_base(concept) == base)
+    Ok(Families(concepts))
+}
+
+impl Families {
+    /// The names of the drugs read.
+    pub fn drugs(&self) -> impl Iterator<Item = &str> {
+        self.0.iter().map(|concept| concept.name.as_ref())
+    }
+
+    /// Whether NCI states one name as a salt or ester of the other, or both of one drug.
+    pub fn states(&self, left: &str, right: &str) -> bool {
+        let bases = |name| {
+            let given = self.0.iter().filter(move |concept| concept.gives(name));
+            given.map(base_of).collect::<BTreeSet<_>>()
         };
+        !bases(left).is_disjoint(&bases(right))
+    }
+
+    /// NCI's names of an asked drug and its salts: preferred names, codes, brands, then synonyms.
+    /// `None` where NCI has no single drug for it. A drug is asked by one or more names, and the
+    /// first one that NCI has decides. `same` says whether a salt or ester is the same drug; the
+    /// names of those that aren't come second.
+    pub fn names(
+        &self,
+        asked: &[Box<str>],
+        same: SameDrug<'_>,
+    ) -> Option<(Vec<DrugName>, Vec<Box<str>>)> {
+        let Some((name, base)) = asked.iter().find_map(|name| Some((name, self.base(name)?)))
+        else {
+            return radiation_name(asked, &self.0).map(|names| (names, Vec::new()));
+        };
+        let family = || self.0.iter().filter(|concept| base_of(concept) == base);
+        let given = |concept: &&Concept| concept.gives(name);
+        let free = family().find(|concept| concept.code.as_str() == base);
+        let free = free.filter(|free| {
+            given(free) || family().filter(given).any(|own| same(&own.name, &free.name))
+        });
+        let (own, apart): (Vec<_>, Vec<_>) = family().partition(|concept| {
+            given(concept) || free.is_some_and(|free| same(&concept.name, &free.name))
+        });
         let kind = |kind| {
-            let mut names = Vec::new();
-            for concept in of_drug() {
-                names.extend(concept.named(&[kind]));
-            }
+            let names: Vec<_> = own.iter().flat_map(|concept| concept.named(&[kind])).collect();
             names.into_iter().filter(|name| usable(name))
         };
         let names = spelled(SHOWN.into_iter().chain(["SY"]).flat_map(kind));
         let codes: BTreeSet<_> = kind("CN").map(joined_name).collect();
         let named = |name: &str| DrugName {
-            name: name.into(),
             code: codes.contains(&joined_name(name)),
-            radiation_only: false,
+            ..DrugName::form(name)
         };
-        names.into_iter().map(named).collect()
-    };
-    Ok(bases
-        .into_iter()
-        .zip(asked)
-        .map(|(base, asked)| base.map(names).or_else(|| radiation_name(asked, &concepts)))
-        .collect())
+        Some((
+            names.into_iter().map(named).collect(),
+            apart.into_iter().map(|concept| concept.name.clone()).collect(),
+        ))
+    }
+
+    /// The acid or base of the one drug that NCI or FDA calls by this name.
+    fn base(&self, name: &str) -> Option<&str> {
+        // NCI lists a biosimilar such as trastuzumab-dkst as a synonym of its reference drug.
+        let biosimilar = biologic_suffix_base(name).is_some();
+        let given = self.0.iter().filter(|concept| concept.gives(name));
+        let mut bases: BTreeSet<_> = given
+            .filter(|concept| !biosimilar || DrugNameMatch::same_identity(&concept.name, name))
+            .map(base_of)
+            .collect();
+        // A code such as TG01 that two drugs share names neither.
+        bases.pop_first().filter(|_| bases.is_empty())
+    }
+}
+
+/// The concept of a drug's acid or base: the one NCI states, else the drug's own.
+fn base_of(concept: &Concept) -> &str {
+    concept.free_form().unwrap_or(&concept.code).as_str()
 }
 
 /// Does NCI place the asked drug anywhere under Radiopharmaceutical Compound?
@@ -101,29 +141,6 @@ fn radiation_name(asked: &[Box<str>], concepts: &[Concept]) -> Option<Vec<DrugNa
             radiation_only: true,
         }]
     })
-}
-
-/// The preferred name, without its salt, of the one drug that NCI or FDA calls by one of `names`.
-fn base(names: &[Box<str>], concepts: &[Concept]) -> Option<String> {
-    names.iter().find_map(|name| {
-        // NCI lists a biosimilar such as trastuzumab-dkst as a synonym of its reference drug.
-        let biosimilar = biologic_suffix_base(name).is_some();
-        let mut bases: BTreeSet<_> = concepts
-            .iter()
-            .filter(|concept| concept.gives(name))
-            .filter(|concept| !biosimilar || DrugNameMatch::same_identity(&concept.name, name))
-            .map(concept_base)
-            .collect();
-        // A code such as TG01 that two drugs share names neither.
-        bases.pop_first().filter(|_| bases.is_empty())
-    })
-}
-
-fn concept_base(concept: &Concept) -> String {
-    let name = concept.name.as_ref();
-    DrugNameMatch::salt_base(name)
-        .unwrap_or(name)
-        .to_lowercase()
 }
 
 /// NCI's first name of a listed drug that a trial may call it by, and that the registry can search.

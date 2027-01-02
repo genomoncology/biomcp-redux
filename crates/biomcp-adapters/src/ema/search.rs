@@ -1,15 +1,16 @@
 //! Local EMA medicine name and indication searches against the stored bundle.
 use super::{Authorised, MEDICINES, NameMatches, fields, is_veterinary, map, raw};
 use biomcp_fetch::{Find, KeyKind, Leg, RequestError};
-use biomcp_types::{DrugHeader, DrugNameMatch};
+use biomcp_types::{DrugHeader, DrugNameMatch, SameDrug};
 use std::collections::HashSet;
 
 /// Literal medicine-name candidates in native bundle order; reads never refresh the bundle.
 pub fn search(
     leg: &Leg<'_>,
     query: &biomcp_types::SearchName,
+    same: SameDrug<'_>,
 ) -> Result<NameMatches<DrugHeader>, RequestError> {
-    search_with_indication(leg, query, None)
+    search_with_indication(leg, query, None, same)
 }
 
 /// Literal medicine-name candidates in native bundle order, optionally narrowed to rows whose
@@ -18,11 +19,12 @@ pub fn search_with_indication(
     leg: &Leg<'_>,
     query: &biomcp_types::SearchName,
     indication: Option<&str>,
+    same: SameDrug<'_>,
 ) -> Result<NameMatches<DrugHeader>, RequestError> {
     let query = query.as_str();
     let (rows, _) = leg.stored_rows(&MEDICINES, Find::Words(query))?;
     let rows = filter_indication(rows, indication);
-    let NameMatches { rows, veterinary } = name_headers(&rows, query, false);
+    let NameMatches { rows, veterinary } = name_headers(&rows, query, false, same);
     Ok(NameMatches {
         rows: crate::Mapped {
             refusals: rows.refusals,
@@ -39,6 +41,7 @@ pub fn search_exact_name(
     leg: &Leg<'_>,
     query: &biomcp_types::SearchName,
     indication: Option<&str>,
+    same: SameDrug<'_>,
 ) -> Result<Option<NameMatches<DrugHeader>>, RequestError> {
     let query = query.as_str();
     let (rows, _) = leg.stored_rows(&MEDICINES, Find::Words(query))?;
@@ -46,7 +49,7 @@ pub fn search_exact_name(
         if is_veterinary(row.record.as_str()) {
             return false;
         }
-        let (brand, generic) = row_name_fields(row, query);
+        let (brand, generic) = row_name_fields(row, query, same);
         brand || generic
     });
     let matched_rows = if word_exact {
@@ -61,7 +64,7 @@ pub fn search_exact_name(
                 if is_veterinary(row.record.as_str()) {
                     return false;
                 }
-                let (brand, generic) = row_name_fields(row, query);
+                let (brand, generic) = row_name_fields(row, query, same);
                 brand || generic
             })
             .collect();
@@ -71,7 +74,7 @@ pub fn search_exact_name(
         exact_rows
     };
     let filtered = filter_indication(matched_rows, indication);
-    let NameMatches { rows, veterinary } = name_headers(&filtered, query, false);
+    let NameMatches { rows, veterinary } = name_headers(&filtered, query, false, same);
     Ok(Some(NameMatches {
         rows: crate::Mapped {
             refusals: rows.refusals,
@@ -117,9 +120,13 @@ pub fn search_indication(
 /// Resolve names from the existing local rows, including snapshots whose older word index omitted generic fields.
 /// Native ID lookup remains indexed; reads never refresh or modify a stored snapshot.
 /// Each match comes with its authorisation date.
-pub fn search_names(leg: &Leg<'_>, query: &str) -> Result<NameMatches<Authorised>, RequestError> {
+pub fn search_names(
+    leg: &Leg<'_>,
+    query: &str,
+    same: SameDrug<'_>,
+) -> Result<NameMatches<Authorised>, RequestError> {
     let (rows, _) = leg.stored_rows(&MEDICINES, Find::Prefix(KeyKind::Id, ""))?;
-    Ok(name_headers(&rows, query, true))
+    Ok(name_headers(&rows, query, true, same))
 }
 
 fn filter_indication(rows: Vec<raw::Medicine>, indication: Option<&str>) -> Vec<raw::Medicine> {
@@ -196,14 +203,18 @@ fn row_names(row: &raw::Medicine) -> (Option<&str>, [Option<&str>; 2]) {
     )
 }
 
-fn row_name_fields(row: &raw::Medicine, query: &str) -> (bool, bool) {
+fn row_name_fields(
+    row: &raw::Medicine,
+    query: &str,
+    same: SameDrug<'_>,
+) -> (bool, bool) {
     let (brand, generics) = row_names(row);
     let exact = |name: &str| DrugNameMatch::same_identity(name, query);
     let generic_exact = generics.into_iter().flatten().any(exact);
     let generic = generics
         .into_iter()
         .flatten()
-        .any(|value| DrugNameMatch::generic_name(value, query));
+        .any(|value| same(value, query));
     (brand.is_some_and(exact) && !generic_exact, generic)
 }
 
@@ -219,7 +230,8 @@ pub fn alias_may_match(
         Some(keys) => keys,
         None => index.insert(exact_names(leg)?),
     };
-    if keys.contains(&DrugNameMatch::identity_key(name)) {
+    let key = DrugNameMatch::identity_key(name);
+    if keys.iter().any(|own| own.starts_with(&key)) {
         return Ok(true);
     }
     Ok(words && !leg.stored_rows(&MEDICINES, Find::Words(name))?.0.is_empty())
@@ -231,10 +243,7 @@ fn exact_names(leg: &Leg<'_>) -> Result<HashSet<String>, RequestError> {
     for row in &rows {
         let (brand, generics) = row_names(row);
         keys.extend(brand.map(DrugNameMatch::identity_key));
-        for generic in generics.into_iter().flatten() {
-            keys.insert(DrugNameMatch::identity_key(generic));
-            keys.extend(DrugNameMatch::salt_form_base(generic).map(DrugNameMatch::identity_key));
-        }
+        keys.extend(generics.into_iter().flatten().map(DrugNameMatch::identity_key));
     }
     Ok(keys)
 }
@@ -243,13 +252,14 @@ fn name_headers(
     rows: &[raw::Medicine],
     query: &str,
     only_matches: bool,
+    same: SameDrug<'_>,
 ) -> NameMatches<Authorised> {
     let mut problems = fields(None);
     let mut veterinary = false;
     let value = rows
         .iter()
         .filter_map(|row| {
-            let (brand, generic) = row_name_fields(row, query);
+            let (brand, generic) = row_name_fields(row, query, same);
             let matched = biomcp_types::DrugNameMatch::from_fields(brand, generic);
             if only_matches && matched.is_none() {
                 return None;

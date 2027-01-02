@@ -65,6 +65,7 @@ pub(super) fn run() -> Result<(), Error> {
         label_bytes: LABEL_BYTES,
         trial_batch_bytes: TRIAL_BATCH_BYTES,
         fit_deadline: FIT_DEADLINE,
+        forms: Default::default(),
     };
     let (mut hits, mut total) = (0, 0);
     let mut skipped = BTreeSet::new();

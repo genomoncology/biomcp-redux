@@ -2,17 +2,19 @@
 #[cfg(feature = "fetch")]
 use super::map::Application;
 #[cfg(feature = "fetch")]
-use biomcp_types::DrugNameMatch;
+use biomcp_types::{DrugNameMatch, SameDrug};
 
 #[cfg(feature = "fetch")]
 /// Name rank that marks an approvals lookup matched through an ingredient form.
 pub const SALT_OR_ESTER_RANK: u8 = 2;
 
 #[cfg(feature = "fetch")]
-fn ingredient_rank(ingredient: &str, name: &str, approvals: bool) -> Option<u8> {
-    // The one salt list (1420) holds dihydrochloride, which FDA lists as a single trailing
-    // form, e.g. on NDA209936.
-    DrugNameMatch::generic_name(ingredient, name).then_some(
+fn ingredient_rank(
+    ingredient: &str,
+    name: &str,
+    (approvals, same): (bool, SameDrug<'_>),
+) -> Option<u8> {
+    same(ingredient, name).then_some(
         if approvals && !DrugNameMatch::same_identity(ingredient, name) {
             SALT_OR_ESTER_RANK
         } else {
@@ -26,16 +28,24 @@ impl Application {
     /// Exact native brand or ingredient match, preferring product fields over openFDA's own
     /// fields, original application first, then earliest approved submission.
     /// Returns `(name_tier, anda_flag, from_openfda, earliest_approval_date)`.
-    pub fn name_rank(&self, name: &str) -> Option<(u8, u8, u8, Option<String>)> {
-        self.rank_name(name, false)
+    pub fn name_rank(
+        &self,
+        name: &str,
+        same: SameDrug<'_>,
+    ) -> Option<(u8, u8, u8, Option<String>)> {
+        self.rank_name(name, (false, same))
     }
 
     /// Approvals also accept additional salt forms listed by Drugs@FDA and mark form matches.
-    pub fn approval_name_rank(&self, name: &str) -> Option<(u8, u8, u8, Option<String>)> {
-        self.rank_name(name, true)
+    pub fn approval_name_rank(
+        &self,
+        name: &str,
+        same: SameDrug<'_>,
+    ) -> Option<(u8, u8, u8, Option<String>)> {
+        self.rank_name(name, (true, same))
     }
 
-    fn product_rank(&self, name: &str, approvals: bool) -> Option<u8> {
+    fn product_rank(&self, name: &str, approvals: (bool, SameDrug<'_>)) -> Option<u8> {
         let brand = self.0.products.iter().any(|p| {
             p.brand_name.as_ref().is_some_and(|brand| {
                 DrugNameMatch::same_identity(brand.as_str(), name)
@@ -59,7 +69,7 @@ impl Application {
         }
     }
 
-    fn openfda_rank(&self, name: &str, approvals: bool) -> Option<u8> {
+    fn openfda_rank(&self, name: &str, approvals: (bool, SameDrug<'_>)) -> Option<u8> {
         let openfda = self.0.openfda.as_ref()?;
         let exact_generic = openfda
             .generic_name
@@ -84,7 +94,11 @@ impl Application {
         }
     }
 
-    fn rank_name(&self, name: &str, approvals: bool) -> Option<(u8, u8, u8, Option<String>)> {
+    fn rank_name(
+        &self,
+        name: &str,
+        approvals: (bool, SameDrug<'_>),
+    ) -> Option<(u8, u8, u8, Option<String>)> {
         let (rank, from_openfda) = match self.product_rank(name, approvals) {
             Some(rank) => (rank, 0),
             None => (self.openfda_rank(name, approvals)?, 1),

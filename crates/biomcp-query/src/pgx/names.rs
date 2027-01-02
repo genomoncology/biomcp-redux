@@ -52,10 +52,11 @@ pub(super) fn widen<'a>(
         )
     });
     let mut seen = std::collections::BTreeSet::from([drug.as_str().to_lowercase()]);
-    let molecules: Vec<Text> = std::iter::once(drug)
-        .chain(resolved.names.iter().map(SearchName::text))
-        .filter_map(|name| search_names::salt_base(name.as_str()))
-        .filter_map(|base| Text::new(base).ok())
+    let molecules: Vec<Text> = cx
+        .widened_drug(drug.as_str())
+        .into_iter()
+        .chain(resolved.main.iter().filter_map(|name| cx.base_drug(name)))
+        .filter_map(|base| Text::new(&base).ok())
         .collect();
     let names: Vec<SearchName> = search_names::stated(molecules)
         .into_iter()

@@ -376,6 +376,7 @@ tool_only! {
                                 label_bytes: biomcp_query::LABEL_BYTES,
                                 trial_batch_bytes: biomcp_query::TRIAL_BATCH_BYTES,
                                 fit_deadline: biomcp_query::FIT_DEADLINE,
+                                forms: Default::default(),
                             },
                             &request,
                         ));

@@ -33,7 +33,11 @@ impl Molecule {
     }
 
     /// Match complete native preferred or synonym names, retaining native trade-name classification.
-    pub fn name_match(&self, name: &str) -> Option<biomcp_types::DrugNameMatch> {
+    pub fn name_match(
+        &self,
+        name: &str,
+        same: biomcp_types::SameDrug<'_>,
+    ) -> Option<biomcp_types::DrugNameMatch> {
         let exact = |value: &str| biomcp_types::DrugNameMatch::same_identity(value, name);
         let brand = self.0.molecule_synonyms.iter().any(|s| {
             s.molecule_synonym.as_deref().is_some_and(exact)
@@ -44,11 +48,11 @@ impl Molecule {
             .0
             .pref_name
             .as_deref()
-            .is_some_and(|value| biomcp_types::DrugNameMatch::generic_name(value, name))
+            .is_some_and(|value| same(value, name))
             || self.0.molecule_synonyms.iter().any(|s| {
                 s.molecule_synonym
                     .as_deref()
-                    .is_some_and(|value| biomcp_types::DrugNameMatch::generic_name(value, name))
+                    .is_some_and(|value| same(value, name))
                     && s.syn_type.as_deref() != Some("TRADE_NAME")
             });
         biomcp_types::DrugNameMatch::from_fields(brand, generic)

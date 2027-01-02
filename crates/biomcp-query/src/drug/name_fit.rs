@@ -326,28 +326,21 @@ pub(crate) fn one_request_each(input: Option<&Text>, names: &[SearchName]) -> Ve
 /// The distinct terms a ranked provider is sent, one request each. Semantic Scholar takes plain
 /// text and LitSense ranks sentences by meaning; neither holds a phrase, so a salt form's salt
 /// word is a term of its own: LitSense returned 100 sentences for "AP-32788 SUCCINATE", the rest
-/// about succinate, against 38 for "AP-32788" (1450). A stated salt form is sent as its molecule,
-/// once; the typed name stays as typed.
+/// about succinate, against 38 for "AP-32788" (1450). All are names of one drug, so a name that
+/// only adds words to another is left to that one; the typed name stays as typed.
 pub(crate) fn ranked_terms(input: Option<&Text>, names: &[SearchName]) -> Vec<SearchName> {
     let mut terms: Vec<SearchName> = Vec::new();
     for name in names {
-        let term = if Some(name.text()) == input {
-            Some(name.clone())
-        } else {
-            match super::name_gather::salt_base(name.as_str()) {
-                None => Some(name.clone()),
-                Some(base) if unusable(base).is_some() => None,
-                Some(base) => Text::new(base)
-                    .ok()
-                    .and_then(|base| super::search_names::stated(vec![base]).pop()),
-            }
-        };
-        if let Some(term) = term
+        let longer = names.iter().any(|other| {
+            unusable(other.as_str()).is_none()
+                && biomcp_types::DrugNameMatch::extends(name.as_str(), other.as_str())
+        });
+        if (!longer || Some(name.text()) == input)
             && !terms
                 .iter()
-                .any(|seen| biomcp_types::same_spelling(seen.as_str(), term.as_str()))
+                .any(|seen| biomcp_types::same_spelling(seen.as_str(), name.as_str()))
         {
-            terms.push(term);
+            terms.push(name.clone());
         }
     }
     terms

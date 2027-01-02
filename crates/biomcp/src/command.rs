@@ -563,6 +563,7 @@ fn query_context<'a>(
         label_bytes: crate::config::drug_label_bytes(settings),
         trial_batch_bytes: crate::config::trial_batch_bytes(settings, encoding),
         fit_deadline: crate::config::transcript_fit_deadline(settings),
+        forms: Default::default(),
     })
 }
 

@@ -2,7 +2,7 @@
 use super::raw::Component;
 use biodata::DrugId;
 use biomcp_fetch::{Leg, RequestError};
-use biomcp_types::{DrugHeader, DrugNameMatch};
+use biomcp_types::{DrugHeader, DrugNameMatch, SameDrug};
 
 /// Search the same source with the native name and identity fields needed for resolution.
 pub fn search_names(
@@ -10,6 +10,7 @@ pub fn search_names(
     query: &str,
     limit: u32,
     offset: u32,
+    same: SameDrug<'_>,
 ) -> Result<crate::Mapped<NameHits>, RequestError> {
     let fields = format!(
         "{},chembl.molecule_chembl_id,unii.unii",
@@ -26,7 +27,7 @@ pub fn search_names(
         reply,
         leg,
         query,
-        super::names::matching,
+        &|rows, query| super::names::matching(rows, query, same),
         |header, rows, products, score, problems| {
             if header.matched_name.is_some() {
                 let mut evidence = NameEvidence::new(&header.id, rows, query, score, problems);

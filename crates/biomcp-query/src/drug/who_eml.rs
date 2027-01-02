@@ -71,6 +71,7 @@ fn read_listings(
             name,
             query.section_limit().unwrap_or(DEFAULT_LIMIT),
             query.section_offset().unwrap_or(0),
+            &|name, asked| cx.same_drug(name, asked),
         )
     };
     let input = query.input();

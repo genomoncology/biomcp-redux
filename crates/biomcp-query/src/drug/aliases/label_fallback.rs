@@ -94,7 +94,7 @@ pub(super) fn resolve(cx: &Ctx<'_>, queries: &[DrugGet]) -> LabelResolution {
             BrandRead::Found(found) => LabelResolution::found(found, evidence),
             BrandRead::Absent { ingredient } => {
                 let generic = ingredient.as_ref().and_then(|name| {
-                    generic_search_name(input, name, Source::Drugsfda, &mut evidence)
+                    generic_search_name(cx, input, name, Source::Drugsfda, &mut evidence)
                 });
                 let mut names = Vec::new();
                 if let Some(ingredient) = ingredient {
@@ -175,7 +175,7 @@ fn resolve_identity(
     };
     let generic = stated
         .as_ref()
-        .and_then(|stated| resolved_generic(stated, input, &mut evidence));
+        .and_then(|stated| resolved_generic(cx, stated, input, &mut evidence));
     LabelResolution::absent(stated, generic, evidence)
 }
 
@@ -252,7 +252,7 @@ fn chembl_lookup(
     }
     let generic = stated
         .as_ref()
-        .and_then(|stated| resolved_generic(stated, input, evidence));
+        .and_then(|stated| resolved_generic(cx, stated, input, evidence));
     ChemblLookup::Settled { stated, generic }
 }
 
@@ -376,21 +376,28 @@ pub(super) fn offer_candidate(
     }
 }
 
-fn resolved_generic(stated: &Stated, input: &Text, evidence: &mut Evidence) -> Option<Text> {
+fn resolved_generic(
+    cx: &Ctx<'_>,
+    stated: &Stated,
+    input: &Text,
+    evidence: &mut Evidence,
+) -> Option<Text> {
     if stated.ambiguous || !stated.literal(input) {
         return None;
     }
-    generic_search_name(input, stated.preferred()?, stated.source.source(), evidence)
+    generic_search_name(cx, input, stated.preferred()?, stated.source.source(), evidence)
 }
 
 fn generic_search_name(
+    cx: &Ctx<'_>,
     input: &Text,
     raw: &Text,
     source: Source,
     evidence: &mut Evidence,
 ) -> Option<Text> {
     let trimmed = raw.as_str().trim();
-    let base = crate::drug::search_names::salt_base(trimmed).unwrap_or(trimmed);
+    let base = cx.base_drug(trimmed);
+    let base = base.as_deref().unwrap_or(trimmed);
     if DrugNameMatch::same_identity(base, input.as_str()) {
         return None;
     }

@@ -38,144 +38,23 @@ impl DrugNameMatch {
 }
 
 impl DrugNameMatch {
-    /// The one list of trailing salt, ester and hydrate words (1420): a generic input matches a
-    /// source name with one of them after it, and a search widens a salt form's name to its
-    /// molecule by stripping them. This list does not imply chemical equivalence.
-    pub const SALT_OR_ESTER_WORDS: [&'static str; 72] = [
-        "acetate",
-        "adipate",
-        "anhydrous",
-        "arginine",
-        "aspartate",
-        "benzathine",
-        "besilate",
-        "besylate",
-        "bisulfate",
-        "bitartrate",
-        "bromide",
-        "calcium",
-        "camsylate",
-        "carbonate",
-        "chloride",
-        "citrate",
-        "dihydrate",
-        "dihydrochloride",
-        "dimaleate",
-        "dimeglumine",
-        "dimesylate",
-        "diolamine",
-        "dipotassium",
-        "disodium",
-        "ditosylate",
-        "edisylate",
-        "epolamine",
-        "erbumine",
-        "esylate",
-        "fumarate",
-        "gluconate",
-        "hemifumarate",
-        "hemihydrate",
-        "hippurate",
-        "hyclate",
-        "hydrobromide",
-        "hydrochloride",
-        "iodide",
-        "isethionate",
-        "lactate",
-        "lactobionate",
-        "lysine",
-        "magnesium",
-        "malate",
-        "maleate",
-        "meglumine",
-        "mesilate",
-        "mesylate",
-        "methylsulfate",
-        "monohydrate",
-        "napsylate",
-        "nitrate",
-        "olamine",
-        "oxalate",
-        "pamoate",
-        "phosphate",
-        "potassium",
-        "s-malate",
-        "saccharate",
-        "sesquihydrate",
-        "sodium",
-        "succinate",
-        "sulfate",
-        "tannate",
-        "tartrate",
-        "tetrahydrate",
-        "tosylate",
-        "trifenatate",
-        "trihydrate",
-        "trisodium",
-        "tromethamine",
-        "xinafoate",
-    ];
-    /// Primary USAN nomenclature guidance for a single modifying salt or ester term.
+    /// USAN's guidance on naming a drug's salts and esters.
     pub const NAMING_GUIDANCE: &'static str = "https://www.ama-assn.org/about/united-states-adopted-names-usan/united-states-adopted-names-naming-guidelines";
-    /// Exact generic name or the input followed by one approved term, with no recursive stripping.
-    pub fn generic_name(value: &str, input: &str) -> bool {
-        Self::same_identity(value, input)
-            || Self::salt_form_base(value).is_some_and(|base| Self::same_identity(base, input))
-    }
-    /// Each name's `identity_key`, so one name can be checked against many at once: a MyChem
-    /// record such as acetaminophen's holds thousands of product rows and hundreds of names,
-    /// and comparing every pair afresh took seconds (1428).
-    pub fn identity_keys(
-        names: impl IntoIterator<Item = String>,
-    ) -> std::collections::HashSet<String> {
-        names
-            .into_iter()
-            .map(|name| Self::identity_key(&name))
-            .collect()
-    }
-    /// `generic_name` against every name keyed by `identity_keys`.
-    pub fn generic_in(value: &str, keys: &std::collections::HashSet<String>) -> bool {
-        keys.contains(&Self::identity_key(value))
-            || Self::salt_form_base(value)
-                .is_some_and(|base| keys.contains(&Self::identity_key(base)))
-    }
-    /// The name before one approved trailing term, as `generic_name` reads it.
-    pub fn salt_form_base(value: &str) -> Option<&str> {
-        let (base, suffix) = value.rsplit_once(' ')?;
-        Self::SALT_OR_ESTER_WORDS
-            .iter()
-            .any(|word| Self::same_identity(suffix, word))
-            .then_some(base)
-    }
-    /// Ions a mineral salt is named for, such as potassium in potassium chloride. Left alone
-    /// after its salt word is stripped, such a word names every salt of that ion, not one drug.
-    pub const MINERAL_WORDS: [&'static str; 11] = [
-        "aluminum", "ammonium", "barium", "copper", "cupric", "ferric", "ferrous", "iron",
-        "lithium", "silver", "zinc",
-    ];
-    /// A salt or hydrate form's base molecule name, stripping one or more trailing
-    /// [`Self::SALT_OR_ESTER_WORDS`] words (`IMATINIB MESYLATE` -> `IMATINIB`), never reducing a
-    /// mineral salt (`potassium chloride`) to a bare ion.
-    pub fn salt_base(name: &str) -> Option<&str> {
-        let mut base = name.trim();
-        let mut stripped = false;
-        while let Some((head, last)) = base.rsplit_once(' ') {
-            if !Self::SALT_OR_ESTER_WORDS
-                .iter()
-                .any(|salt| salt.eq_ignore_ascii_case(last))
-            {
-                break;
-            }
-            base = head.trim_end();
-            stripped = true;
-        }
-        let mineral = Self::SALT_OR_ESTER_WORDS
-            .iter()
-            .chain(Self::MINERAL_WORDS.iter())
-            .any(|word| word.eq_ignore_ascii_case(base));
-        (stripped && !base.is_empty() && !mineral).then_some(base)
+    /// Whether `long` is `short` with more words after it, so that it can name a form of it.
+    pub fn extends(long: &str, short: &str) -> bool {
+        let mut longer = long.split_whitespace();
+        !short.trim().is_empty()
+            && short.split_whitespace().all(|word| {
+                longer
+                    .next()
+                    .is_some_and(|own| Self::same_identity(own.trim_end_matches(','), word))
+            })
+            && longer.next().is_some()
     }
 }
+
+/// Whether two names, a source's and the asked one, are one drug as the sources state it (1759).
+pub type SameDrug<'a> = &'a dyn Fn(&str, &str) -> bool;
 
 /// Strip a trailing FDA 4-letter lowercase biologic suffix (`-[a-z]{4}`), e.g.
 /// `sacituzumab govitecan-hziy` -> `sacituzumab govitecan`.

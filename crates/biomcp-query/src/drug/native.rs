@@ -41,7 +41,7 @@ pub(super) fn search(cx: &Ctx<'_>, query: &DrugSearch) -> Outcome {
     let command = cx.fetch.command_deadline(cx.budget);
     let deadline = command.deadline();
     let leg = cx.fetch.leg(spec(query.source()), deadline).fresh(cx.fresh);
-    let result = search_page(&leg, query, &mut out);
+    let result = search_page(cx, &leg, query, &mut out);
     let error = result.as_ref().err().copied();
     if let Ok(window) = result {
         out.include_refusals(window.refusals());
@@ -94,6 +94,7 @@ pub(super) fn search(cx: &Ctx<'_>, query: &DrugSearch) -> Outcome {
     out
 }
 fn search_page(
+    cx: &Ctx<'_>,
     leg: &Leg<'_>,
     query: &DrugSearch,
     out: &mut Outcome,
@@ -127,7 +128,9 @@ fn search_page(
             .iter()
             .map(|row| {
                 let mut header = identity::chembl_header(row, problems)?;
-                header.matched_name = row.name_match(name.as_str());
+                header.matched_name = row.name_match(name.as_str(), &|name, asked| {
+                    cx.same_drug(name, asked)
+                });
                 Ok::<_, biodata::Error>(header)
             })
             .collect::<Result<Vec<_>, _>>()

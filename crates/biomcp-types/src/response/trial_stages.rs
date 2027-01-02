@@ -83,6 +83,10 @@ pub struct TrialDrugStage {
     /// The codes that those trials give.
     #[serde(default, skip_serializing_if = "<[_]>::is_empty")]
     pub left_out_codes: Box<[Box<str>]>,
+    /// Salts and esters that only one source links to this drug, each with the trials that give it
+    /// and not the drug. They aren't counted in `trials`; the call in `next` reads them.
+    #[serde(default, skip_serializing_if = "<[_]>::is_empty")]
+    pub other_forms: Box<[TrialOtherForm]>,
     /// Open trials among `trials`.
     pub open_trials: u64,
     /// Highest-phase open trial testing this drug, shown when `open_trials > 0` and `trial` is
@@ -101,6 +105,16 @@ pub struct TrialDrugStage {
     /// that a source could not be read.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub note: Option<Box<str>>,
+}
+
+/// A salt or ester that isn't counted as the asked drug.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+pub struct TrialOtherForm {
+    /// The form's name.
+    pub name: Box<str>,
+    /// Trials that give it and not the drug asked for; withdrawn ones aren't counted.
+    pub trials: u64,
 }
 
 /// One trial backing a separate statement on a drug stage row (an open or unsettled trial).

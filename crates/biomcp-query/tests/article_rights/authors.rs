@@ -19,6 +19,7 @@ fn run(fetch: &Fetch, query: AuthorPapersQuery) -> biomcp_query::Outcome {
             label_bytes: biomcp_query::LABEL_BYTES,
             trial_batch_bytes: biomcp_query::TRIAL_BATCH_BYTES,
             fit_deadline: biomcp_query::FIT_DEADLINE,
+            forms: Default::default(),
         },
         &Request::AuthorPapers(query),
     )

@@ -80,6 +80,7 @@ fn failed_lookup_is_not_a_refusal_and_is_not_stored_as_whole() {
             label_bytes: biomcp_query::LABEL_BYTES,
             trial_batch_bytes: biomcp_query::TRIAL_BATCH_BYTES,
             fit_deadline: biomcp_query::FIT_DEADLINE,
+            forms: Default::default(),
         },
         &Request::SearchArticle(query),
     );
@@ -165,6 +166,7 @@ fn papers_past_the_lookup_cap_say_they_went_unchecked() {
             label_bytes: biomcp_query::LABEL_BYTES,
             trial_batch_bytes: biomcp_query::TRIAL_BATCH_BYTES,
             fit_deadline: biomcp_query::FIT_DEADLINE,
+            forms: Default::default(),
         },
         &Request::SearchArticle(query),
     );
@@ -262,6 +264,7 @@ fn a_card_with_an_unchecked_license_is_partial_until_the_lookup_recovers() {
                 label_bytes: biomcp_query::LABEL_BYTES,
                 trial_batch_bytes: biomcp_query::TRIAL_BATCH_BYTES,
                 fit_deadline: biomcp_query::FIT_DEADLINE,
+                forms: Default::default(),
             },
             &Request::GetArticle(biomcp_types::ArticleGet::single(
                 biomcp_types::ArticleInput::Pmid("1002".parse().unwrap()),
@@ -344,6 +347,7 @@ fn repeat_reads_keep_refusal_markers_and_write_nothing_new() {
             label_bytes: biomcp_query::LABEL_BYTES,
             trial_batch_bytes: biomcp_query::TRIAL_BATCH_BYTES,
             fit_deadline: biomcp_query::FIT_DEADLINE,
+            forms: Default::default(),
         },
         &Request::SearchArticle(query),
     );
@@ -419,6 +423,7 @@ fn both_sources(fetch: &Fetch) -> biomcp_query::Outcome {
             label_bytes: biomcp_query::LABEL_BYTES,
             trial_batch_bytes: biomcp_query::TRIAL_BATCH_BYTES,
             fit_deadline: biomcp_query::FIT_DEADLINE,
+            forms: Default::default(),
         },
         &Request::SearchArticle(
             serde_json::from_str::<ArticleSearch>(

@@ -61,6 +61,15 @@ impl DrugMatcher {
         }
     }
 
+    /// Match each part of a combination by its drug's other names too.
+    pub(super) fn add_part_names(&mut self, names: &[(Box<str>, Vec<String>)]) {
+        for (part, keys) in self.parts.iter().zip(&mut self.part_keys) {
+            let named = names.iter().filter(|(named, _)| named == part);
+            let others = named.flat_map(|(_, others)| others);
+            keys.extend(others.flat_map(|name| asked_keys(name, true)));
+        }
+    }
+
     /// The same drug by only these of its names, its product forms being those of all of them.
     pub(super) fn only(&self, names: &[&str]) -> Self {
         Self {

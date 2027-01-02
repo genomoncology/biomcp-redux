@@ -46,7 +46,7 @@ pub(super) fn attach(cx: &Ctx<'_>, query: &DrugGet, deadline: Deadline<'_>, out:
         source.retrieved_count = Some(page.records.len() as u32);
         out.problems.extend(page.problems.iter().cloned());
         out.include_refusals(page.refusals);
-        context(page, &name, limit)
+        context(cx, page, &name, limit)
     });
     let regulatory_context = match result {
         Ok(data) => Section::Data {
@@ -71,6 +71,7 @@ pub(super) fn attach(cx: &Ctx<'_>, query: &DrugGet, deadline: Deadline<'_>, out:
     status::item(out, true, false, false);
 }
 fn context(
+    cx: &Ctx<'_>,
     page: drugsfda::Page,
     name: &biodata::Text,
     limit: u32,
@@ -78,7 +79,9 @@ fn context(
     let mut remaining = limit;
     let mut applications = Vec::new();
     for row in &page.records {
-        if row.name_rank(name.as_str()).is_none() {
+        if row
+            .name_rank(name.as_str(), &|name, asked| cx.same_drug(name, asked))
+            .is_none() {
             continue;
         }
         let (records, _) = row.submissions((None, None), 0, remaining)?;

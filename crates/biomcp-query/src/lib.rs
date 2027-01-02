@@ -15,6 +15,7 @@ mod run;
 mod sized_page;
 mod status;
 mod text_find;
+pub use drug::forms::Forms as DrugForms;
 pub use context::{
     CLI_DRUG_BATCH_BYTES, CLI_TRIAL_BATCH_BYTES, Ctx, DRUG_BATCH_BYTES, DRUG_NAME_LIMIT,
     DRUG_NAME_LOOKUP, FIT_DEADLINE, LABEL_BYTES, MAX_DRUG_BATCH_BYTES, MAX_LABEL_BYTES,

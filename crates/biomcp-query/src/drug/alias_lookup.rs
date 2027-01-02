@@ -141,7 +141,7 @@ fn interaction_alias<T>(
                 .filter(|name| name.as_str().eq_ignore_ascii_case(&record.name));
             let matched = stated.names.iter().filter(|name| {
                 !name.as_str().eq_ignore_ascii_case(&record.name)
-                    && biomcp_adapters::ddinter::matches_name(&record.name, name.as_str())
+                    && cx.same_drug(&record.name, name.as_str())
             });
             for name in exact.chain(matched) {
                 let key = name.as_str().to_lowercase();
@@ -194,8 +194,6 @@ fn interaction_alias<T>(
 
 fn record_neighbour(evidence: &mut Evidence, candidate: gate::identity::Neighbour) {
     let rank = |n: &gate::identity::Neighbour| match n {
-        gate::identity::Neighbour::OtherSalt { .. }
-        | gate::identity::Neighbour::OnlySalt { .. } => 3,
         gate::identity::Neighbour::OtherSubstance { .. } => 2,
         gate::identity::Neighbour::Unchecked { .. } => 1,
     };
@@ -365,7 +363,11 @@ fn trade(card: &DrugCard, input: &Text) -> bool {
 }
 
 /// A generic search hit can still be a trade synonym on the selected record.
-pub(super) fn substance_card(card: &DrugCard, input: &Text) -> bool {
+pub(super) fn substance_card(
+    card: &DrugCard,
+    input: &Text,
+    same: biomcp_types::SameDrug<'_>,
+) -> bool {
     let typed = |n: &Text| n.as_str().eq_ignore_ascii_case(input.as_str());
     if card
         .official_names
@@ -379,7 +381,7 @@ pub(super) fn substance_card(card: &DrugCard, input: &Text) -> bool {
         return false;
     }
     if let Some(own) = &card.header.name
-        && DrugNameMatch::generic_name(input.as_str(), own.as_str())
+        && same(input.as_str(), own.as_str())
     {
         return true;
     }
@@ -415,7 +417,7 @@ pub(super) fn card(
         evidence.vocabulary.push(stated.own.clone());
     }
     stated.trade = trade(card, input);
-    evidence.substance |= substance_card(card, input);
+    evidence.substance |= substance_card(card, input, &|name, asked| cx.stated_forms(name, asked));
     if unsettled || !usable(&out, source) || out.dropped {
         return None;
     }
@@ -479,11 +481,10 @@ pub(super) fn chembl(cx: &Ctx<'_>, input: &Text, evidence: &mut Evidence) -> Opt
     if ambiguous
         && evidence.components.is_empty()
         && let Some(full) = molecules.first().and_then(|m| m.preferred().first())
-        && let Some(base) = super::super::search_names::salt_base(full)
+        && let Some(base) = cx.base_drug(full)
         && molecules.iter().all(|m| {
-            m.preferred()
-                .first()
-                .is_some_and(|n| super::super::search_names::salt_base(n) == Some(base))
+            let own = m.preferred().first();
+            own.is_some_and(|own| cx.stated_forms(own, &base))
         })
     {
         evidence.components.push(full.clone());

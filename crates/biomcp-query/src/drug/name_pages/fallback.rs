@@ -29,11 +29,7 @@ pub(in crate::drug::resolve) fn discover(
                     Some(DrugNameMatch::Generic) => Some(1),
                     _ if header.name.as_ref().is_some_and(|n| {
                         search.query().is_some_and(|q| {
-                            if search.source() == biomcp_types::DrugSource::Ddinter {
-                                biomcp_adapters::ddinter::matches_name(n.as_str(), q.as_str())
-                            } else {
-                                biomcp_types::DrugNameMatch::generic_name(n.as_str(), q.as_str())
-                            }
+                            cx.same_drug(n.as_str(), q.as_str())
                         })
                     }) =>
                     {
@@ -84,7 +80,7 @@ pub(in crate::drug::resolve) fn ema(
     }
     let mut veterinary = false;
     let (mut out, candidates) = native_names(cx, query, &biomcp_adapters::ema::SPEC, |leg, _| {
-        let found = biomcp_adapters::ema::search_names(leg, get.input().as_str())?;
+        let found = biomcp_adapters::ema::search_names(leg, get.input().as_str(), &|name, asked| cx.same_drug(name, asked))?;
         veterinary = found.veterinary;
         let rows = found.rows;
         let candidates = rows

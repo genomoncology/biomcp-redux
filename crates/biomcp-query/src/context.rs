@@ -21,6 +21,8 @@ pub struct Ctx<'a> {
     pub trial_batch_bytes: usize,
     /// Longest wait for each VariantValidator call of the transcript-fit check.
     pub fit_deadline: Duration,
+    /// What this command has read about which names are one drug (1759).
+    pub forms: crate::DrugForms,
 }
 impl<'a> Ctx<'a> {
     /// The same context with what is left of a command's budget, for a command it runs.
@@ -36,6 +38,7 @@ impl<'a> Ctx<'a> {
             label_bytes: self.label_bytes,
             trial_batch_bytes: self.trial_batch_bytes,
             fit_deadline: self.fit_deadline,
+            forms: self.forms.clone(),
         }
     }
 }

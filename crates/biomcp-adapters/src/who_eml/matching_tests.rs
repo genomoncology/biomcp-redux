@@ -3,6 +3,7 @@ use super::{header, matching_medicine};
 
 #[test]
 fn every_who_medicine_name_resolves_to_its_own_entry() {
+    let same: biomcp_types::SameDrug<'_> = &biomcp_types::DrugNameMatch::same_identity;
     let medicines: Vec<_> = include_str!("medicine-names.tsv")
         .lines()
         .map(|line| line.split_once('\t').expect("eEML number and name"))
@@ -15,9 +16,9 @@ fn every_who_medicine_name_resolves_to_its_own_entry() {
         .collect();
     assert_eq!(medicines.len(), 650);
     for (number, name) in medicines {
-        let matched = matching_medicine(&headers, name).expect(name);
+        let matched = matching_medicine(&headers, name, same).expect(name);
         assert_eq!(matched.id.to_string(), number, "{name}");
     }
-    assert!(matching_medicine(&headers, "insulin").is_none());
-    assert!(matching_medicine(&headers, "seasonal").is_none());
+    assert!(matching_medicine(&headers, "insulin", same).is_none());
+    assert!(matching_medicine(&headers, "seasonal", same).is_none());
 }

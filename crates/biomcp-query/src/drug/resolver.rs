@@ -25,11 +25,11 @@ pub(super) fn record(
     let deadline = super::resolve::lookup_deadline(cx);
     let left = || super::resolve::within(cx, deadline.remaining());
     let read = phrase_read(&left(), input);
-    let stated = structure(&read);
+    let stated = structure(cx, &read);
     match &read.result {
         Ok(mapped) if mapped.refusals != biomcp_adapters::Refusal::Refused => {
             let mut problems = mapped.problems.clone();
-            match super::ingredients::classify(&mapped.value, input, &mut problems) {
+            match super::ingredients::classify(cx, &mapped.value, input, &mut problems) {
                 super::ingredients::PageIngredients::Combination { ingredients, names } => {
                     let carried = super::components(cx, &read.parent, false, false);
                     let evidence = std::iter::once(read.parent).chain(carried).collect();
@@ -242,7 +242,7 @@ fn settle<'a>(
         // Only the first-ranked name: a later synonym may be another drug's salt, as
         // polyestradiol phosphate is among estradiol's names (1420, the 1411 brand pairs).
         .chain(names.first().copied())
-        .find_map(molecule)
+        .find_map(|own| molecule(cx, own))
         .filter(|base| {
             // A base record that lists its salts as synonyms is already the molecule.
             card.header
@@ -305,7 +305,7 @@ fn based<'a>(
             unfinished: Some(why),
         });
     }
-    let asked = match structure(&read) {
+    let asked = match structure(&left(), &read) {
         Stated::One(key) | Stated::Molecule(key) => key,
         Stated::Several => base,
         Stated::None => return None,
@@ -357,9 +357,10 @@ fn why_unfinished(rows: &[biomcp_types::SourceOutcome]) -> Option<&'static str> 
     }
 }
 
-/// The base molecule's name of a name given as a salt or ester form.
-pub(super) fn molecule(own: &Text) -> Option<Text> {
-    super::search_names::salt_base(own.as_str()).and_then(|base| Text::new(base).ok())
+/// The name of the drug that a name's salt or ester is a form of.
+pub(super) fn molecule(cx: &Ctx<'_>, own: &Text) -> Option<Text> {
+    let base = cx.base_drug(own.as_str())?;
+    Text::new(&base).ok()
 }
 
 /// What one phrase request says about the structures stating a name.
@@ -375,7 +376,7 @@ enum Stated {
     None,
 }
 
-fn structure(read: &PhraseRead) -> Stated {
+fn structure(cx: &Ctx<'_>, read: &PhraseRead) -> Stated {
     let Ok(page) = &read.result else {
         return Stated::None;
     };
@@ -396,39 +397,32 @@ fn structure(read: &PhraseRead) -> Stated {
     match (structures.len(), rows().next()) {
         (0, _) | (_, None) => Stated::None,
         (1, Some(row)) => Text::new(row.id()).map_or(Stated::None, Stated::One),
-        _ => salt_family(rows()).map_or(Stated::Several, |key| {
+        _ => salt_family(cx, rows().collect()).map_or(Stated::Several, |key| {
             Text::new(key).map_or(Stated::Several, Stated::Molecule)
         }),
     }
 }
 
-/// The molecule's key when the rows are one molecule and salt or ester forms of it, each named
-/// so: every other structure's main name is a salt form of the molecule's main name. A salt
-/// record resolves to its molecule anyway (`based`), so reaching the molecule through get drug's
-/// ranking and the salt's record only spends MyChem's paced reads on what this one read already
-/// states: eight reads for Pepaxto, more than its share of the lookup fits (1442). Only main
-/// names count, as for the salt rule: a synonym may be another drug's salt (1420).
+/// The molecule's key when the rows are one molecule and salt or ester forms of it: every other
+/// structure's main names are one drug with the molecule's. A salt record resolves to its
+/// molecule anyway (`based`), so reaching the molecule through get drug's ranking and the salt's
+/// record only spends MyChem's paced reads on what this one read already states: eight reads for
+/// Pepaxto, more than its share of the lookup fits (1442). Only main names count: a synonym may
+/// be another drug's salt (1420).
 fn salt_family<'a>(
-    rows: impl Iterator<Item = &'a biomcp_adapters::mychem::NameRecord>,
+    cx: &Ctx<'_>,
+    rows: Vec<&'a biomcp_adapters::mychem::NameRecord>,
 ) -> Option<&'a str> {
-    let (forms, bases): (Vec<_>, Vec<_>) = rows.partition(|row| {
-        row.preferred()
-            .iter()
-            .any(|name| super::search_names::salt_base(name).is_some())
-    });
-    let base = *bases.first()?;
-    let one_base = bases.iter().all(|row| row.structure() == base.structure());
-    let own = |name: &str| {
-        base.preferred()
-            .iter()
-            .any(|main| biomcp_types::DrugNameMatch::same_identity(main, name))
-    };
-    let of_base = forms.iter().all(|row| {
-        row.preferred()
-            .iter()
-            .all(|name| super::search_names::salt_base(name).is_some_and(own))
-    });
-    (one_base && of_base).then_some(base.id())
+    let base = rows.iter().find(|base| {
+        let Some(main) = base.preferred().first() else {
+            return false;
+        };
+        rows.iter()
+            .filter(|row| row.structure() != base.structure())
+            .flat_map(|row| row.preferred())
+            .all(|name| DrugNameMatch::extends(name, main) && cx.stated_forms(name, main))
+    })?;
+    Some(base.id())
 }
 
 /// One phrase request for the rows stating a name, and its source row.
@@ -459,7 +453,9 @@ pub(super) fn phrase_read(cx: &Ctx<'_>, input: &Text) -> PhraseRead {
         .fetch
         .leg(&biomcp_adapters::mychem::SPEC, command.deadline())
         .fresh(cx.fresh);
-    let result = biomcp_adapters::mychem::name_records(&leg, input.as_str(), NAME_ROWS);
+    let result = biomcp_adapters::mychem::name_records(&leg, input.as_str(), NAME_ROWS, &|name, asked| {
+        cx.same_drug(name, asked)
+    });
     let error = result.as_ref().err().copied();
     let remaining = leg.command_remaining();
     let parent = crate::status::source(DrugSource::Mychem.source(), leg.finish(), error);

@@ -203,8 +203,12 @@ impl Record {
     pub fn has_heading(&self, heading: &str) -> bool {
         self.0.parts(heading).is_some()
     }
-    /// Complete brand identity or generic matching under the fixed single-term rule.
-    pub fn exact_name_match(&self, name: &biodata::Text) -> Option<biomcp_types::DrugNameMatch> {
+    /// Complete brand identity or a generic name that is the asked drug's.
+    pub fn exact_name_match(
+        &self,
+        name: &biodata::Text,
+        same: biomcp_types::SameDrug<'_>,
+    ) -> Option<biomcp_types::DrugNameMatch> {
         let exact = |names: &Option<Vec<crate::native_text::NativeText>>| {
             names
                 .iter()
@@ -217,7 +221,7 @@ impl Record {
             .generic_name
             .iter()
             .flatten()
-            .any(|n| biomcp_types::DrugNameMatch::generic_name(n.as_str(), name.as_str()));
+            .any(|n| same(n.as_str(), name.as_str()));
         biomcp_types::DrugNameMatch::from_fields(
             exact(&self.0.openfda.brand_name) && !exact(&self.0.openfda.generic_name),
             generic,

@@ -51,7 +51,7 @@ fn an_abbreviated_component_takes_the_name_of_the_one_record_left() {
     assert_eq!(
         as_records_name(
             owned(&["apap", "hydrocodone"]),
-            &owned(&["Acetaminophen", "Hydrocodone bitartrate"]),
+            &owned(&["acetaminophen", "hydrocodone"]),
             &apap
         ),
         owned(&["acetaminophen", "hydrocodone"])
@@ -68,7 +68,7 @@ fn an_abbreviated_component_takes_the_name_of_the_one_record_left() {
     assert_eq!(
         as_records_name(
             owned(&["budesonide", "formoterol"]),
-            &owned(&["Budesonide", "Formoterol fumarate"]),
+            &owned(&["budesonide", "formoterol"]),
             &apap
         ),
         owned(&["budesonide", "formoterol"])
@@ -93,7 +93,13 @@ fn only_a_run_of_record_names_splits_and_a_name_of_several_words_never_does() {
     fn owned(names: &[&str]) -> Vec<String> {
         names.iter().map(|name| (*name).to_owned()).collect()
     }
-    let split = |parts: &[&str], records: &[&str]| unjoined(owned(parts), &owned(records));
+    let besylate = ["amlodipine besylate", "amlodipine"];
+    let same = |name: &str, record: &str| {
+        name.eq_ignore_ascii_case(record)
+            || besylate == [name, record.to_lowercase().as_str()]
+    };
+    let split =
+        |parts: &[&str], records: &[&str]| unjoined(owned(parts), &owned(records), &same);
     let arbs = ["Valsartan", "Hydrochlorothiazide", "Amlodipine"];
     assert_eq!(
         split(&["amlodipine valsartan", "hydrochlorothiazide"], &arbs),
@@ -239,7 +245,7 @@ mod coverage {
                             })
                             .collect();
                         let before = format!("{outs:?}");
-                        finish_with(gets, request, &mut outs, |typed, _, evidence| {
+                        finish_with(&biomcp_types::DrugNameMatch::same_identity, gets, request, &mut outs, |typed, _, evidence| {
                             Name::settle(
                                 typed,
                                 typed != input || substance,
@@ -336,7 +342,7 @@ mod coverage {
                 })
                 .collect();
             let mut reads = 0;
-            finish_with(gets, search, &mut outcomes, |typed, _, _| {
+            finish_with(&biomcp_types::DrugNameMatch::same_identity, gets, search, &mut outcomes, |typed, _, _| {
                 if typed == input {
                     reads += 1;
                 }
@@ -368,7 +374,7 @@ mod coverage {
 
 #[test]
 fn chembl_reciprocal_selection_prefers_own_name_and_refuses_ambiguity() {
-    use crate::drug::aliases::gate::identity::{select_chembl_id, shared_salt_base};
+    use crate::drug::aliases::gate::identity::select_chembl_id;
     let s = |list: &[&str]| -> Vec<String> { list.iter().map(|n| (*n).to_owned()).collect() };
 
     let iron_dextran_pref = s(&["IRON DEXTRAN"]);
@@ -420,27 +426,4 @@ fn chembl_reciprocal_selection_prefers_own_name_and_refuses_ambiguity() {
         None
     );
     assert_eq!(select_chembl_id(&[], "lipoic acid"), None);
-
-    assert_eq!(
-        shared_salt_base("lithium citrate", "Lithium carbonate").as_deref(),
-        Some("lithium")
-    );
-    assert_eq!(shared_salt_base("sodium citrate", "Sodium chloride"), None);
-    assert_eq!(
-        shared_salt_base(
-            "SODIUM PHOSPHATE, DIBASIC, ANHYDROUS",
-            "Sodium phosphate, monobasic"
-        ),
-        None
-    );
-}
-
-#[test]
-fn single_ordinary_mineral_salt_matches_only_shared_salt_words() {
-    use crate::drug::aliases::gate::identity::is_ordinary_salt;
-    assert!(is_ordinary_salt("lithium", "Lithium carbonate"));
-    // Lanthanum, chromium and strontium aren't in the shared list; the table of drug names is to settle them.
-    assert!(!is_ordinary_salt("lanthanum", "Lanthanum carbonate"));
-    assert!(!is_ordinary_salt("silver", "Silver (topical)"));
-    assert!(!is_ordinary_salt("aluminum", "Aluminum hydroxide"));
 }

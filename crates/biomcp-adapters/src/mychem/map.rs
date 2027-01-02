@@ -83,7 +83,7 @@ pub(super) fn page(
     page: Page,
     leg: &Leg<'_>,
     query: &str,
-    matching: super::names::NameMatch,
+    matching: super::names::NameMatch<'_>,
     mut observe: impl FnMut(
         &DrugHeader,
         &[(&str, Component)],

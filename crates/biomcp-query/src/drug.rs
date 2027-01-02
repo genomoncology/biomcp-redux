@@ -18,6 +18,7 @@ mod dsc;
 mod ema;
 mod ema_label;
 mod fda_list;
+pub(crate) mod forms;
 pub(crate) mod ingredients;
 mod label_application;
 mod label_choice;
@@ -187,10 +188,11 @@ fn mychem_search(cx: &Ctx<'_>, query: &DrugSearch) -> Outcome {
     let ranked = query.ranks_default_names();
     let offset = query.offset();
     let limit = query.limit();
+    let same: biomcp_types::SameDrug<'_> = &|name, asked| cx.same_drug(name, asked);
     let result = if ranked {
-        mychem::search_ranked(&leg, name.as_str(), limit, offset)
+        mychem::search_ranked(&leg, name.as_str(), limit, offset, same)
     } else {
-        mychem::search(&leg, name.as_str(), limit, offset).map(|(page, received)| {
+        mychem::search(&leg, name.as_str(), limit, offset, same).map(|(page, received)| {
             let short =
                 biomcp_adapters::native_page_short(offset, limit, page.value.total, received);
             (page, received, short, false)

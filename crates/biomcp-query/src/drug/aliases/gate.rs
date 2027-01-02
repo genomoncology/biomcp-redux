@@ -3,14 +3,14 @@
 pub(in crate::drug) mod identity;
 mod settlement;
 use super::{name_evidence::Evidence, named_get::notice};
-use crate::drug::{resolve, search_names::salt_base};
+use crate::drug::resolve;
 use crate::{Ctx, Outcome, status};
 use biodata::Text;
 use biomcp_types::{
-    DrugGet, DrugNameMatch, DrugSearch, DrugSource, Paged, ReplyData, Request, SourceState, Status,
+    DrugGet, DrugNameMatch, DrugSearch, DrugSource, Paged, ReplyData, Request, SameDrug, SourceState, Status,
     StepKind,
 };
-use identity::{Identity, Lookup, Record};
+use identity::Record;
 use settlement::identify;
 pub(super) use settlement::retry;
 
@@ -99,7 +99,12 @@ impl Name {
 
     // Both alias and ingredient retries retain the actual query on the page.
     // A second drug named in a hit was not itself searched.
-    fn searched_ingredient(&self, body: &ReplyData, has_records: bool) -> Option<(usize, Text)> {
+    fn searched_ingredient(
+        &self,
+        same: SameDrug<'_>,
+        body: &ReplyData,
+        has_records: bool,
+    ) -> Option<(usize, Text)> {
         if !has_records || self.ingredients.len() < 2 || self.basis == Basis::Line {
             return None;
         }
@@ -116,8 +121,7 @@ impl Name {
             self.resolved
                 .get(part)
                 .is_some_and(|record| record.name.eq_ignore_ascii_case(term.as_str()))
-                || DrugNameMatch::generic_name(part, term.as_str())
-                || DrugNameMatch::generic_name(term.as_str(), part)
+                || same(part, term.as_str())
         });
         let index = index.or_else(|| (self.asked.as_ref() == Some(term)).then_some(0))?;
         Some((index, term.clone()))
@@ -235,12 +239,14 @@ pub(crate) fn finish_names(
             }
         }
     }
-    finish_with(gets, search, outs, |input, question, evidence| {
+    let same = |name: &str, asked: &str| cx.stated_forms(name, asked);
+    finish_with(&same, gets, search, outs, |input, question, evidence| {
         identify(cx, input, question.source(), evidence)
     });
 }
 
 pub(in crate::drug) fn finish_with(
+    same: SameDrug<'_>,
     gets: &[DrugGet],
     search: Option<&DrugSearch>,
     outs: &mut [Outcome],
@@ -248,11 +254,11 @@ pub(in crate::drug) fn finish_with(
 ) {
     if let Some(search) = search {
         if let Some(input) = search.query() {
-            finish_one(&mut lookup, input, Question::Search(search), gets, outs);
+            finish_one(same, &mut lookup, input, Question::Search(search), gets, outs);
         }
     } else if let Some(query) = gets.first() {
         if query.is_name() {
-            finish_one(&mut lookup, query.input(), Question::Get(query), gets, outs);
+            finish_one(same, &mut lookup, query.input(), Question::Get(query), gets, outs);
         }
         if let Some(input) = query.partner()
             && !input
@@ -260,12 +266,13 @@ pub(in crate::drug) fn finish_with(
                 .parse::<biodata::DrugId>()
                 .is_ok_and(|id| DrugSource::Ddinter.accepts(&id))
         {
-            finish_one(&mut lookup, input, Question::Partner(query), gets, outs);
+            finish_one(same, &mut lookup, input, Question::Partner(query), gets, outs);
         }
     }
 }
 
 fn finish_one(
+    same: SameDrug<'_>,
     lookup: &mut impl FnMut(&Text, Question<'_>, &mut Evidence) -> Name,
     input: &Text,
     question: Question<'_>,
@@ -302,11 +309,18 @@ fn finish_one(
                 }
                 ReplyData::DrugCard {
                     body: Some(card), ..
-                } if !first.drug_line && super::alias_lookup::substance_card(card, input) => true,
+                } if !first.drug_line && super::alias_lookup::substance_card(
+                    card,
+                    input,
+                    same,
+                ) =>
+                {
+                    true
+                },
                 _ => {
                     records
                         .iter()
-                        .any(|record| matches_record(source, &record.name, input.as_str()))
+                        .any(|record| matches_record(same, source, &record.name, input.as_str()))
                         || resolve::header_mut(&mut first.body)
                             .is_some_and(|h| h.id.to_string().eq_ignore_ascii_case(input.as_str()))
                 }
@@ -321,14 +335,14 @@ fn finish_one(
     if name.basis == Basis::Line {
         // Count the ingredient shown among the five choices (Advil).
         name.ingredients
-            .sort_by_key(|part| shown(source, &records, part, name.resolved.get(part)).is_none());
+            .sort_by_key(|part| shown(same, source, &records, part, name.resolved.get(part)).is_none());
     }
     for (index, out) in outs.iter_mut().enumerate() {
         let part = match question {
             Question::Get(_) => gets.get(index).map(Question::Get).unwrap_or(question),
             _ => question,
         };
-        qualify(out, part, &name, &records, &evidence);
+        qualify(same, out, (part, &name), &records, &evidence);
     }
 }
 
@@ -390,7 +404,7 @@ fn describe_forms(text: &mut String, name: &Name) {
     for part in name.visible() {
         if let Some(choices) = name.choices.get(part) {
             let names = choices.iter().map(|r| r.name.clone()).collect::<Vec<_>>();
-            if biomcp_adapters::ddinter::is_mineral(part) {
+            if names.iter().all(|name| DrugNameMatch::extends(name, part)) {
                 text.push_str(&format!(
                     " DDInter has no record named just {part}; it holds {}.",
                     resolve::listed(&names)
@@ -491,14 +505,10 @@ fn explanation(
     text.trim().to_owned()
 }
 
-fn matches_record(source: DrugSource, record: &str, part: &str) -> bool {
-    if source == DrugSource::Ddinter {
-        return biomcp_adapters::ddinter::matches_name(record, part)
-            || (!biomcp_adapters::ddinter::is_mineral(part)
-                && salt_base(record).is_some_and(|base| DrugNameMatch::same_identity(base, part)));
-    }
-    DrugNameMatch::generic_name(record, part)
-        || (source == DrugSource::WhoEml && biomcp_adapters::who_eml::alternate_name(record, part))
+fn matches_record(same: SameDrug<'_>, source: DrugSource, record: &str, part: &str) -> bool {
+    same(record, part)
+        || (source == DrugSource::WhoEml
+            && biomcp_adapters::who_eml::alternate_name(record, part, same))
         || (source == DrugSource::WhoPq
             && record
                 .get(..part.len())
@@ -506,10 +516,10 @@ fn matches_record(source: DrugSource, record: &str, part: &str) -> bool {
             && record
                 .get(part.len()..)
                 .is_some_and(|tail| tail.starts_with([' ', '/'])))
-        || salt_base(record).is_some_and(|base| DrugNameMatch::same_identity(base, part))
 }
 
 fn shown(
+    same: SameDrug<'_>,
     source: DrugSource,
     records: &[Record],
     part: &str,
@@ -522,10 +532,7 @@ fn shown(
             .find(|r| r.id.as_ref() == Some(id))
             .map(|r| r.name.clone());
     }
-    match identity::resolve(Lookup::Page(source, records), part) {
-        Identity::Found(record) => Some(record.name),
-        _ => None,
-    }
+    identity::on_page(same, source, records, part)
 }
 
 fn source_label(source: DrugSource) -> &'static str {
@@ -561,32 +568,6 @@ fn qualify_neighbour(
     let selected = q.source();
     evidence.append(out, selected);
     match neighbour {
-        identity::Neighbour::OtherSalt { record, active } => {
-            let message = format!(
-                "DDInter has no record for {input}; showing {}, another salt of {active}.",
-                record.name
-            );
-            if matches!(q, Question::Get(_))
-                && let Some(resolution) = resolve::header_name_resolution(out)
-            {
-                resolution.input = input.clone();
-                resolution.reason = Some(message.clone().into());
-            }
-            apply_notice(out, selected, message, true);
-        }
-        identity::Neighbour::OnlySalt { record, mineral } => {
-            let message = format!(
-                "DDInter has no record named just {input}; showing {}, the only {mineral} salt it holds.",
-                record.name
-            );
-            if matches!(q, Question::Get(_))
-                && let Some(resolution) = resolve::header_name_resolution(out)
-            {
-                resolution.input = input.clone();
-                resolution.reason = Some(message.clone().into());
-            }
-            apply_notice(out, selected, message, true);
-        }
         identity::Neighbour::OtherSubstance {
             record,
             source: origin,
@@ -617,9 +598,9 @@ fn qualify_neighbour(
 /// The single decision about status, explanation and next calls. The native
 /// answer can already be incomplete for other reasons. Never promote it.
 fn qualify(
+    same: SameDrug<'_>,
     out: &mut Outcome,
-    q: Question<'_>,
-    name: &Name,
+    (q, name): (Question<'_>, &Name),
     records: &[Record],
     evidence: &Evidence,
 ) {
@@ -633,7 +614,7 @@ fn qualify(
     let line = name.basis == Basis::Line;
     let partial = !name.unknown()
         && (name.basis != Basis::Current || several || name.failed || name.has_choices());
-    let searched = name.searched_ingredient(&out.body, !records.is_empty());
+    let searched = name.searched_ingredient(same, &out.body, !records.is_empty());
     let mut covered = Vec::new();
     let mut calls = Vec::new();
     let mut offered = std::collections::BTreeSet::new();
@@ -645,8 +626,8 @@ fn qualify(
             if i == *index {
                 continue;
             }
-        } else if let Some(found) = shown(selected, records, part, name.resolved.get(part))
-            .or_else(|| asked.and_then(|term| shown(selected, records, term, None)))
+        } else if let Some(found) = shown(same, selected, records, part, name.resolved.get(part))
+            .or_else(|| asked.and_then(|term| shown(same, selected, records, term, None)))
         {
             covered.push(found);
             if several && !line {
@@ -753,11 +734,11 @@ fn apply_notice(out: &mut Outcome, selected: DrugSource, text: String, partial: 
 }
 
 /// WHO appends the dosage form and strength to the last ingredient.
-pub(in crate::drug) fn who_ingredient(cell: &str, part: &str) -> bool {
+pub(in crate::drug) fn who_ingredient(same: SameDrug<'_>, cell: &str, part: &str) -> bool {
     let record = Record {
         id: None,
         name: cell.to_owned(),
         others: Vec::new(),
     };
-    shown(DrugSource::WhoPq, &[record], part, None).is_some()
+    shown(same, DrugSource::WhoPq, &[record], part, None).is_some()
 }

@@ -8,7 +8,7 @@ use super::named::unsettled_reason;
 use super::products::{opened_drug, renamed_parts};
 use crate::{Ctx, Outcome};
 use biodata::Text;
-use biomcp_types::{DrugGet, DrugNameMatch, DrugSource, Source, SourceOutcome, Step, StepKind};
+use biomcp_types::{DrugGet, DrugNameMatch, DrugSource, SameDrug, Source, SourceOutcome, Step, StepKind};
 
 /// How a typed name joins its ingredients, as "sacubitril and valsartan" or
 /// "sacubitril/valsartan".
@@ -33,13 +33,13 @@ pub(super) fn parts(
 ) -> Option<Vec<Outcome>> {
     let query = queries.first()?;
     let typed = query.input();
-    let joined = || joined(typed.as_str()).filter(|parts| ingredients(cx, parts));
+    let joined = || joined(cx, typed.as_str()).filter(|parts| ingredients(cx, parts));
     let (components, evidence) = match stated.or_else(joined) {
         Some(components) => (components, None),
         None => {
             let (components, evidence) = brand(cx, typed);
             read.approval = Some((components.clone(), evidence.clone()));
-            (molecules(components?), Some(evidence))
+            (molecules(cx, components?), Some(evidence))
         }
     };
     let first = components.first()?;
@@ -101,14 +101,15 @@ pub(super) fn parts(
 /// rows of the records that state the name speak first; when they settle nothing, the rows
 /// sold under it on the other records read join them, as for Excedrin Migraine, whose rows
 /// MyChem files only under its ingredients' records (1428).
-pub(super) fn stated(names: &MychemNames, typed: &str) -> Option<Vec<String>> {
+pub(super) fn stated(cx: &Ctx<'_>, names: &MychemNames, typed: &str) -> Option<Vec<String>> {
     if names.named() {
         return None;
     }
-    let records = names.record_names();
+    let records = molecules(cx, names.record_names());
+    let same = |left: &str, right: &str| cx.stated_forms(left, right);
     // A row of one ingredient joins none, so it never agrees with a combination's rows.
     let row = |(brand, ingredients): &(String, String)| {
-        let set = named_parts(unjoined(split(ingredients), &records)).unwrap_or_default();
+        let set = named_parts(cx, unjoined(split(ingredients), &records, &same)).unwrap_or_default();
         (brand.clone(), set)
     };
     let mut rows: Vec<(String, Vec<String>)> = names.product_rows().map(row).collect();
@@ -127,15 +128,14 @@ pub(super) fn stated(names: &MychemNames, typed: &str) -> Option<Vec<String>> {
 /// split into those names. Exforge HCT's rows read "amlodipine valsartan and
 /// hydrochlorothiazide", and MyChem files them under the records of amlodipine, valsartan and
 /// hydrochlorothiazide. A part splits only when it is no record's own name and every piece is
-/// the own name of a record read, salt forms as their parent, so a drug's name of several
+/// the own name of a record read, or of a salt of its drug, so a drug's name of several
 /// words, as insulin glargine or folic acid, is never broken up (1433, by the 1426 split rule).
-pub(in crate::drug) fn unjoined(parts: Vec<String>, records: &[String]) -> Vec<String> {
-    let records = molecules(records.iter().cloned());
-    let own = |name: &str| {
-        molecules([name.to_owned()])
-            .first()
-            .is_some_and(|molecule| records.contains(molecule))
-    };
+pub(in crate::drug) fn unjoined(
+    parts: Vec<String>,
+    records: &[String],
+    same: SameDrug<'_>,
+) -> Vec<String> {
+    let own = |name: &str| records.iter().any(|record| same(name, record));
     parts
         .into_iter()
         .flat_map(|part| {
@@ -196,7 +196,6 @@ pub(in crate::drug) fn as_records_name(
     records: &[String],
     short: &[String],
 ) -> Vec<String> {
-    let records = molecules(records.iter().cloned());
     if records.len() != set.len() {
         return set;
     }
@@ -222,8 +221,12 @@ pub(in crate::drug) fn as_records_name(
 /// The product line of a name opened as a record, sold exactly as typed, and of a name that
 /// opened none, sold under longer names too: `sodium` opens sodium acetate, and products named
 /// Sodium Fluoride are no line of it (1440).
-pub(super) fn lines(names: &MychemNames, typed: &str) -> (super::named::Line, super::named::Line) {
-    (line(names, typed, false), line(names, typed, true))
+pub(super) fn lines(
+    cx: &Ctx<'_>,
+    names: &MychemNames,
+    typed: &str,
+) -> (super::named::Line, super::named::Line) {
+    (line(cx, names, typed, false), line(cx, names, typed, true))
 }
 
 /// The distinct ingredient sets of the products MyChem lists sold exactly as the typed name,
@@ -233,12 +236,18 @@ pub(super) fn lines(names: &MychemNames, typed: &str) -> (super::named::Line, su
 /// eleven products of different ingredients (1428 review). MyChem sells no product named
 /// exactly Neosporin, only Neosporin Original and others of different ingredients, while
 /// ChEMBL names neomycin sulfate Neosporin (1440).
-fn line(names: &MychemNames, typed: &str, longer: bool) -> Option<Vec<Vec<String>>> {
+fn line(
+    cx: &Ctx<'_>,
+    names: &MychemNames,
+    typed: &str,
+    longer: bool,
+) -> Option<Vec<Vec<String>>> {
     if names.named() {
         return None;
     }
-    let records = names.record_names();
-    // NDC rows abbreviate salts ("dextromethorphan HBr"), which the salt list does not.
+    let records = molecules(cx, names.record_names());
+    let same = |left: &str, right: &str| cx.stated_forms(left, right);
+    // NDC rows abbreviate salts ("dextromethorphan HBr"), which the sources don't.
     let short = |name: String| {
         name.strip_suffix(" hbr")
             .or_else(|| name.strip_suffix(" hcl"))
@@ -249,7 +258,7 @@ fn line(names: &MychemNames, typed: &str, longer: bool) -> Option<Vec<Vec<String
         .filter(|(brand, _)| longer || DrugNameMatch::same_identity(brand, typed))
         .map(|(brand, ingredients)| {
             let written = split(ingredients).into_iter().map(short).collect();
-            (brand.clone(), molecules(unjoined(written, &records)))
+            (brand.clone(), molecules(cx, unjoined(written, &records, &same)))
         })
         .collect();
     let mut sets: Vec<Vec<String>> = Vec::new();
@@ -265,7 +274,12 @@ fn line(names: &MychemNames, typed: &str, longer: bool) -> Option<Vec<Vec<String
 /// one of those products is the opened drug alone, as plain Tylenol is acetaminophen: the
 /// record is then not what every product sold under the name contains, and the reason lists
 /// the sets (1428 review: Robitussin opened guaifenesin as `complete`).
-pub(super) fn line_reason(mut out: Outcome, typed: &str, sets: &[Vec<String>]) -> Outcome {
+pub(super) fn line_reason(
+    cx: &Ctx<'_>,
+    mut out: Outcome,
+    typed: &str,
+    sets: &[Vec<String>],
+) -> Outcome {
     // The record's own name, and on a card the names it states, as aspirin for acetylsalicylic
     // acid, so a product sold under any of them counts as the drug alone.
     let mut own: Vec<String> = match &out.body {
@@ -286,7 +300,7 @@ pub(super) fn line_reason(mut out: Outcome, typed: &str, sets: &[Vec<String>]) -
     // Only a product of one ingredient is a drug alone; a product record's own ingredient text
     // names its own set, which is one of the line's, not the line.
     let alone = own.iter().any(|name| {
-        let set = molecules(split(name));
+        let set = molecules(cx, split(name));
         set.len() == 1 && sets.contains(&set)
     });
     let Some(resolution) = header.name_resolution.as_mut() else {
@@ -311,6 +325,7 @@ pub(super) fn line_reason(mut out: Outcome, typed: &str, sets: &[Vec<String>]) -
 /// Each part another name opened for the typed brand, qualified by the brand's product line,
 /// as `line_reason` qualifies the record the brand itself opens (1440).
 pub(in crate::drug) fn lined(
+    cx: &Ctx<'_>,
     found: Vec<Outcome>,
     typed: &str,
     line: Option<&[Vec<String>]>,
@@ -318,7 +333,7 @@ pub(in crate::drug) fn lined(
     match line {
         Some(sets) => found
             .into_iter()
-            .map(|out| line_reason(out, typed, sets))
+            .map(|out| line_reason(cx, out, typed, sets))
             .collect(),
         None => found,
     }
@@ -361,17 +376,19 @@ pub(in crate::drug) fn split(text: &str) -> Vec<String> {
 }
 
 /// The ingredients a typed name joins, each as its molecule, in name order.
-fn joined(typed: &str) -> Option<Vec<String>> {
-    named_parts(split(typed))
+fn joined(cx: &Ctx<'_>, typed: &str) -> Option<Vec<String>> {
+    named_parts(cx, split(typed))
+}
+
+/// Whether there are two or more parts that each read as a name.
+pub(in crate::drug) fn several(parts: &[String]) -> bool {
+    let letters = |part: &String| part.chars().filter(char::is_ascii_alphabetic).count();
+    parts.len() > 1 && parts.iter().all(|part| letters(part) > 2)
 }
 
 /// Two or more parts that each read as a name, each as its molecule, in name order.
-pub(in crate::drug) fn named_parts(parts: Vec<String>) -> Option<Vec<String>> {
-    let names = parts.len() > 1
-        && parts
-            .iter()
-            .all(|part| part.chars().filter(char::is_ascii_alphabetic).count() > 2);
-    names.then(|| molecules(parts))
+pub(in crate::drug) fn named_parts(cx: &Ctx<'_>, parts: Vec<String>) -> Option<Vec<String>> {
+    several(&parts).then(|| molecules(cx, parts))
 }
 
 /// Whether every part a typed name joins is itself an ingredient: a ChEMBL molecule, in MyChem's
@@ -402,13 +419,19 @@ fn ingredients(cx: &Ctx<'_>, parts: &[String]) -> bool {
 
 /// Each ingredient's molecule name, sorted, so every name of one combination opens one record.
 /// A bracketed note is not part of the name: NDC rows give "Aspirin (NSAID)" (1428).
-pub(in crate::drug) fn molecules(ingredients: impl IntoIterator<Item = String>) -> Vec<String> {
-    let mut names: Vec<String> = ingredients
+pub(in crate::drug) fn molecules(
+    cx: &Ctx<'_>,
+    ingredients: impl IntoIterator<Item = String>,
+) -> Vec<String> {
+    let names: Vec<String> = ingredients
         .into_iter()
-        .map(|name| {
-            let name = unbracketed(&name).trim().to_lowercase();
-            crate::drug::search_names::salt_base(&name).map_or_else(|| name.clone(), str::to_owned)
-        })
+        .map(|name| unbracketed(&name).trim().to_lowercase())
+        .collect();
+    let bases = cx.base_drugs(&names);
+    let mut names: Vec<String> = names
+        .into_iter()
+        .zip(bases)
+        .map(|(name, base)| base.unwrap_or(name))
         .collect();
     names.sort();
     names.dedup();
@@ -465,7 +488,7 @@ pub(in crate::drug) fn brand(cx: &Ctx<'_>, typed: &Text) -> (Option<Vec<String>>
         // Products of the same drug can differ only by salt (Proventil).
         let normalized: Vec<_> = products
             .into_iter()
-            .map(|(name, parts)| (name, molecules(parts)))
+            .map(|(name, parts)| (name, molecules(cx, parts)))
             .collect();
         sold_as(&normalized, typed.as_str())
     });
@@ -568,7 +591,7 @@ fn unnamed_combination(out: &Outcome) -> bool {
                 && card
                     .alternate_names
                     .iter()
-                    .any(|name| named_parts(split(name.as_str())).is_some())
+                    .any(|name| several(&split(name.as_str())))
         }
         _ => false,
     }

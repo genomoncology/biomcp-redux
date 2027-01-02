@@ -31,6 +31,7 @@ fn search(fetch: &Fetch, adjust: fn(ArticleSearch) -> ArticleSearch) -> biomcp_q
             label_bytes: biomcp_query::LABEL_BYTES,
             trial_batch_bytes: biomcp_query::TRIAL_BATCH_BYTES,
             fit_deadline: biomcp_query::FIT_DEADLINE,
+            forms: Default::default(),
         },
         &Request::SearchArticle(adjust(
             serde_json::from_str::<ArticleSearch>(
@@ -143,6 +144,7 @@ fn assert_withheld_fulltext(fetch: &Fetch) {
             label_bytes: biomcp_query::LABEL_BYTES,
             trial_batch_bytes: biomcp_query::TRIAL_BATCH_BYTES,
             fit_deadline: biomcp_query::FIT_DEADLINE,
+            forms: Default::default(),
         },
         &Request::ArticleText(query),
     );
@@ -194,6 +196,7 @@ fn restricted_continuation_keeps_legacy_pool_rank_and_removes_disallowed_text() 
             label_bytes: biomcp_query::LABEL_BYTES,
             trial_batch_bytes: biomcp_query::TRIAL_BATCH_BYTES,
             fit_deadline: biomcp_query::FIT_DEADLINE,
+            forms: Default::default(),
         },
         &Request::SearchArticle(query),
     );

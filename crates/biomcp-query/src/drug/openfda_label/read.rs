@@ -230,6 +230,7 @@ fn sharing<'a>(cx: &Ctx<'a>, label_bytes: usize) -> Ctx<'a> {
         label_bytes,
         trial_batch_bytes: cx.trial_batch_bytes,
         fit_deadline: cx.fit_deadline,
+        forms: cx.forms.clone(),
     }
 }
 

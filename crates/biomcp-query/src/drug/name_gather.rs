@@ -63,7 +63,7 @@ pub(crate) fn gather<'a, 'q>(
             if matches!(
                 found.scope,
                 IngredientScope::Single | IngredientScope::Unknown
-            ) && let Some(molecule) = molecule_form(input, &stated)
+            ) && let Some(molecule) = molecule_form(cx, input, &found.main, &stated)
             {
                 let more = molecule_names(cx, &molecule, &mut out, lookup);
                 if more.failed {
@@ -169,17 +169,6 @@ fn molecule_names<'a>(
     more
 }
 
-/// Ions a mineral salt is named for, shared from `biomcp-types`.
-#[cfg(test)]
-pub(super) const MINERAL_WORDS: &[&str] = &biomcp_types::DrugNameMatch::MINERAL_WORDS;
-
-/// A salt form's molecule name, as imatinib for IMATINIB MESYLATE; `None` for a name with no
-/// salt word after its molecule, or a mineral salt such as potassium chloride, whose base
-/// potassium would also search potassium nitrate and every other potassium product.
-pub(crate) fn salt_base(name: &str) -> Option<&str> {
-    biomcp_types::DrugNameMatch::salt_base(name)
-}
-
 /// Whether a lookup's caller reads a salt form's molecule itself. Label, Drugs@FDA, recall,
 /// FAERS, EMA and DSC searches look the molecule up after the lookup (`name_gather::gather`);
 /// trial and article searches take the molecule names from the lookup.
@@ -195,13 +184,19 @@ pub(crate) enum Molecules {
 /// molecule's names for a salt record, so a fallback adds them for a caller that does not read
 /// the molecule itself (1450).
 pub(super) fn fallback_molecules(
+    cx: &Ctx<'_>,
     names: Vec<Text>,
     preferred: &[String],
     guessed: Option<&str>,
     molecules: Molecules,
 ) -> Vec<Text> {
     if guessed.is_some() && molecules == Molecules::Added {
-        with_molecule_names(names, preferred)
+        let own = preferred.first();
+        let base = own.and_then(|own| Some((own, cx.base_drug(own)?)));
+        match base {
+            Some((own, base)) => with_molecule_names(names, own, &base),
+            None => names,
+        }
     } else {
         names
     }
@@ -216,15 +211,17 @@ pub(super) fn fallback_molecules(
 /// mobocertinib, AP-32788 and TAK-788 as the record read's names do (1450). Only the record's
 /// own salt is stripped: a record that is not a salt form, or a name in another salt, adds
 /// nothing, as the record read reads only the first-ranked name.
-pub(crate) fn with_molecule_names(mut names: Vec<Text>, preferred: &[String]) -> Vec<Text> {
-    let Some(own) = preferred.first().and_then(|own| salt_words(own)) else {
-        return names;
-    };
+pub(super) fn with_molecule_names(mut names: Vec<Text>, own: &str, base: &str) -> Vec<Text> {
+    let words = |name: &str| -> Vec<_> { name.split_whitespace().map(str::to_lowercase).collect() };
+    let (own, kept) = (words(own), words(base).len());
+    let salt = own.get(kept..).unwrap_or_default();
     let bases: Vec<Text> = names
         .iter()
         .filter_map(|name| {
-            let base = salt_base(name.as_str())?;
-            (salt_words(name.as_str())? == own).then(|| Text::new(base).ok())?
+            let all = words(name.as_str());
+            let count = all.strip_suffix(salt).filter(|rest| !rest.is_empty())?.len();
+            let molecule: Vec<_> = name.as_str().split_whitespace().take(count).collect();
+            Text::new(&molecule.join(" ")).ok()
         })
         .collect();
     for base in bases {
@@ -238,26 +235,20 @@ pub(crate) fn with_molecule_names(mut names: Vec<Text>, preferred: &[String]) ->
     names
 }
 
-/// The salt words after a salt form's molecule, lowercased and single-spaced, as "succinate"
-/// for MOBOCERTINIB SUCCINATE; `None` for a name that is not a salt form.
-fn salt_words(name: &str) -> Option<String> {
-    let base = salt_base(name)?;
-    let rest = name.trim().get(base.len()..)?;
-    Some(
-        rest.split_whitespace()
-            .map(str::to_lowercase)
-            .collect::<Vec<_>>()
-            .join(" "),
-    )
-}
-
-/// The molecule of a salt form the typed name states, such as imatinib for Gleevec's IMATINIB
-/// MESYLATE, when it is not the typed name itself. Searching the molecule name also finds labels
-/// and recalls that name only its salt, so a generic needs no salt lookup of its own.
-fn molecule_form(input: &Text, stated: &[SearchName]) -> Option<Text> {
-    std::iter::once(input)
-        .chain(stated.iter().map(SearchName::text))
-        .filter_map(|name| salt_base(name.as_str()))
+/// The molecule of a salt form that the typed name or the record's main names state, such as
+/// imatinib for Gleevec's IMATINIB MESYLATE, when it is not the typed name itself. Searching the
+/// molecule name also finds labels and recalls that name only its salt, so a generic needs no salt
+/// lookup of its own.
+fn molecule_form(
+    cx: &Ctx<'_>,
+    input: &Text,
+    main: &[String],
+    stated: &[SearchName],
+) -> Option<Text> {
+    let main = main.iter().filter_map(|name| cx.base_drug(name));
+    cx.widened_drug(input.as_str())
+        .into_iter()
+        .chain(main)
         .find(|base| {
             // A code too short to name a drug, as J1 from "J1 hydrochloride", is no molecule to
             // look up (1450).
@@ -267,7 +258,7 @@ fn molecule_form(input: &Text, stated: &[SearchName]) -> Option<Text> {
                     .iter()
                     .any(|name| biomcp_types::same_spelling(name.as_str(), base))
         })
-        .and_then(|base| Text::new(base).ok())
+        .and_then(|base| Text::new(&base).ok())
 }
 
 /// Drop the lookups' name notices from their sources, so the searched source can carry the one

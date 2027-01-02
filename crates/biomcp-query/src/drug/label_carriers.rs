@@ -31,7 +31,7 @@ pub(super) fn search(
         for page in pages {
             whole &= page.window.refusals() == Refusal::None;
             for row in &page.window.rows {
-                found.push(match row.exact_name_match(input) {
+                found.push(match row.exact_name_match(input, &|name, asked| cx.same_drug(name, asked)) {
                     Some(matched) if !prefix => label_choice::candidate(matched, row)?,
                     None if prefix && row.brand_prefix(input) => {
                         label_choice::prefix_candidate(row)?

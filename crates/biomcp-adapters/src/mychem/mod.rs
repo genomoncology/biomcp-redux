@@ -21,6 +21,7 @@ pub static SPEC: SourceSpec = SourceSpec {
 };
 mod by_key;
 mod chembl_names;
+mod forms;
 mod kinds;
 mod links;
 mod map;
@@ -31,11 +32,13 @@ mod normalize;
 mod raw;
 mod record;
 use biomcp_fetch::{Arg, Endpoint, Freshness, Leg, PathSegment, RequestError};
-use biomcp_types::{DrugCard, DrugPage};
+use biomcp_types::{DrugCard, DrugPage, SameDrug};
 pub use chembl_names::{ChemblNames, ChemblRecord, chembl_names};
+pub use forms::{Molecule, Molecules, molecules};
 pub use name_hits::{NameHit, NameHits, search_names};
 pub use name_record::NameRecord;
 use name_record::{NamePageEvidence, NameRow};
+pub use names::joins_several;
 pub use record::{DEFAULT_COMPONENTS, to_drug};
 /// Reviewed identity fields, excluding every unapproved source component.
 pub const SEARCH_FIELDS: &str = "drugbank.id,drugbank.name,chembl.molecule_chembl_id,chembl.pref_name,chembl.molecule_type,\
@@ -66,8 +69,10 @@ pub fn search(
     query: &str,
     limit: u32,
     offset: u32,
+    same: SameDrug<'_>,
 ) -> Result<(crate::Mapped<DrugPage>, u32), RequestError> {
-    search_fields(leg, query, limit, offset, SEARCH_FIELDS, names::matching)
+    let matching = |rows: &[_], query: &str| names::matching(rows, query, same);
+    search_fields(leg, query, limit, offset, SEARCH_FIELDS, &matching)
 }
 /// Number of native rows considered for promotion on default discovery.
 pub const RANKED_ROWS: u32 = 250;
@@ -81,22 +86,23 @@ pub fn search_ranked(
     query: &str,
     limit: u32,
     offset: u32,
+    same: SameDrug<'_>,
 ) -> Result<(crate::Mapped<DrugPage>, u32, bool, bool), RequestError> {
     let fields = format!("{SEARCH_FIELDS},{RANK_FIELDS}");
     if offset >= RANKED_ROWS {
         let (mapped, received) =
-            search_fields(leg, query, limit, offset, &fields, names::exact_matching)?;
+            search_fields(leg, query, limit, offset, &fields, &names::exact_matching)?;
         let short = crate::native_page_short(offset, limit, mapped.value.total, received);
         return Ok((mapped, received, short, false));
     }
     let (mut mapped, received) =
-        search_fields(leg, query, RANKED_ROWS, 0, &fields, names::exact_matching)?;
+        search_fields(leg, query, RANKED_ROWS, 0, &fields, &names::exact_matching)?;
     mapped
         .value
         .items
         .sort_by_key(|row| row.matched_name.is_none());
     // A rejected native row still consumes a position. Never assign its slot to a tail row.
-    let substance = names::contains_substance(&mapped.value, query);
+    let substance = names::contains_substance(&mapped.value, query, same);
     let consumed = received.saturating_sub(offset).min(limit);
     mapped.value.items = mapped
         .value
@@ -125,6 +131,7 @@ pub fn name_records(
     leg: &Leg<'_>,
     query: &str,
     limit: u32,
+    same: SameDrug<'_>,
 ) -> Result<crate::Mapped<NamePage>, RequestError> {
     let phrase = format!("\"{}\"", query.replace('\\', "\\\\").replace('"', "\\\""));
     let scoped = crate::drug_sources::components::allowed_fields(leg, NAME_FIELDS);
@@ -153,7 +160,7 @@ pub fn name_records(
         .value;
     let total = reply.total;
     let received = reply.hits.len() as u32;
-    let mapped = names::name_records(reply, leg, query)
+    let mapped = names::name_records(reply, leg, query, same)
         .map_err(|_| biomcp_fetch::bad_reply(Source::Mychem, None))?;
     Ok(crate::Mapped {
         refusals: mapped.refusals,
@@ -167,7 +174,7 @@ fn search_fields(
     limit: u32,
     offset: u32,
     requested: &str,
-    matching: names::NameMatch,
+    matching: names::NameMatch<'_>,
 ) -> Result<(crate::Mapped<DrugPage>, u32), RequestError> {
     let reply = search_reply(leg, query, limit, offset, requested)?;
     let received = reply.hits.len() as u32;

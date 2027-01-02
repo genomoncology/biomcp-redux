@@ -1,0 +1,508 @@
+//! The one answer to "are these two names one drug" (1759). ChEMBL decides, where the base stands
+//! in the form as a component of its own; where it is bound in, NCI must state it too; where
+//! ChEMBL is silent, NCI decides. What one source states alone is offered, never merged.
+use crate::{Ctx, Outcome, status};
+use biodata::Text;
+use biomcp_adapters::{mychem, ncit};
+use biomcp_types::{
+    DrugNameMatch, Reason, ReplyData, Request, Source, SourceOutcome, SourceStatus, StepKind,
+};
+#[expect(
+    clippy::disallowed_types,
+    reason = "One command's nested lookups share what the sources stated"
+)]
+use std::{
+    collections::{BTreeMap, BTreeSet},
+    sync::{Arc, Mutex, MutexGuard},
+};
+
+/// Most forms that one reply offers or names.
+const SHOWN: usize = 5;
+/// Most names whose first words one request asks for.
+const ASKED: usize = 20;
+
+/// What the sources state about two names.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Tie {
+    /// One drug, by these sources.
+    Same(&'static str),
+    /// One source alone states it, or the structures differ in their isotopes.
+    Offered(&'static str),
+    None,
+    /// A source that decides it could not be read.
+    Unread,
+}
+
+/// What one command has read and decided about drug forms.
+#[derive(Clone, Debug, Default)]
+#[expect(
+    clippy::disallowed_types,
+    reason = "One command's nested lookups share what the sources stated"
+)]
+pub struct Forms(Arc<Mutex<State>>);
+
+#[derive(Debug, Default)]
+#[expect(
+    clippy::disallowed_types,
+    reason = "Each page of facts is read once and shared"
+)]
+struct State {
+    /// ChEMBL's molecules by the phrase asked for; `None` when they could not be read.
+    molecules: BTreeMap<String, Option<Arc<mychem::Molecules>>>,
+    /// NCI's families by the name asked for.
+    families: BTreeMap<String, Option<Arc<ncit::Families>>>,
+    ties: BTreeMap<(String, String), Tie>,
+    /// Form, base and who states it.
+    stated: BTreeSet<(String, String, &'static str)>,
+    /// Names offered, each with the asked name and who states it.
+    offered: BTreeMap<String, (String, &'static str)>,
+    /// Names that a source returned and none ties to the asked one.
+    near: BTreeSet<String>,
+    sources: BTreeMap<Source, SourceOutcome>,
+    used: bool,
+}
+
+fn key(name: &str) -> String {
+    DrugNameMatch::identity_key(name)
+}
+fn first_word(name: &str) -> String {
+    let word = name.split_whitespace().next().unwrap_or_default();
+    word.trim_end_matches(',').to_lowercase()
+}
+
+/// The longer and the shorter of two names of which one begins with the other.
+fn comparable<'a>(left: &'a str, right: &'a str) -> Option<(&'a str, &'a str)> {
+    let pair = if DrugNameMatch::extends(left, right) {
+        (left, right)
+    } else if DrugNameMatch::extends(right, left) {
+        (right, left)
+    } else {
+        return None;
+    };
+    (!mychem::joins_several(pair.0)).then_some(pair)
+}
+
+impl Forms {
+    fn state(&self) -> MutexGuard<'_, State> {
+        self.0
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+    }
+
+    /// Say in the reply which forms were searched as one drug, offer those that were not, and call
+    /// it partial when it offers one or a source could not be read.
+    pub(crate) fn report(&self, request: &Request, out: &mut Outcome) {
+        let (stated, offered, near, sources) = {
+            let mut state = self.state();
+            if !std::mem::take(&mut state.used) {
+                return;
+            }
+            (
+                std::mem::take(&mut state.stated),
+                std::mem::take(&mut state.offered),
+                std::mem::take(&mut state.near),
+                state.sources.clone(),
+            )
+        };
+        if matches!(out.body, ReplyData::Usage(_)) || out.status() == biomcp_types::Status::Failed {
+            return;
+        }
+        for (source, own) in sources {
+            let failed = own.reason;
+            let at = match out.sources.iter().position(|row| row.source == source) {
+                Some(at) => at,
+                None => {
+                    out.sources.push(own);
+                    out.sources.len() - 1
+                }
+            };
+            if failed.is_some()
+                && let Some(row) = out.sources.get_mut(at)
+            {
+                row.guide(
+                    "It could not be read for the drug's salts and esters, so records under \
+                     their names may be missing.",
+                );
+                let at = format!("/sources/{at}").parse();
+                let at = at.unwrap_or_else(|_| biodata::text!("/sources"));
+                status::item(out, true, false, true);
+                status::missing(out, at, source, failed);
+            }
+        }
+        let mut said: Vec<_> = stated
+            .iter()
+            .take(SHOWN)
+            .map(|(form, base, by)| format!("{by} states {form} as a form of {base}."))
+            .collect();
+        let empty = out.status() == biomcp_types::Status::Absent;
+        let none = |name| (name, None);
+        let offers: Vec<_> = offered
+            .into_iter()
+            .map(|(name, by)| (name, Some(by)))
+            .chain(near.into_iter().map(none).filter(|_| empty))
+            .take(SHOWN)
+            .collect();
+        let mut calls = Vec::new();
+        for (name, by) in offers {
+            let Some(call) = Text::new(&name).ok().and_then(|name| renamed(request, name)) else {
+                continue;
+            };
+            said.push(match by {
+                Some((asked, by)) => {
+                    format!("{by} links {name} and {asked}, so {name} was not searched; see next.")
+                }
+                None => format!("No source states {name} as a form of this drug; see next."),
+            });
+            let source = [Source::Mychem];
+            calls.push(crate::next::Step::run(StepKind::Disambiguate, &source, call, false));
+        }
+        if !calls.is_empty() {
+            status::item(out, true, false, true);
+            out.next.extend(calls);
+        }
+        if !said.is_empty()
+            && let Some(row) = out.sources.iter_mut().find(|row| row.source == Source::Mychem)
+        {
+            row.guide(said.join(" "));
+        }
+    }
+}
+
+/// The request with another drug's name in place of its own.
+fn renamed(request: &Request, name: Text) -> Option<Request> {
+    match request {
+        Request::GetDrug(query) => query.for_ingredient(name, false).ok().map(Request::GetDrug),
+        Request::SearchDrug(query) => Some(Request::SearchDrug(query.with_name(name).restart())),
+        _ => None,
+    }
+}
+
+impl Ctx<'_> {
+    /// Whether a source's name and the asked one are one drug. Only names of which one begins with
+    /// the other are looked up; what isn't one drug is offered.
+    pub(crate) fn same_drug(&self, value: &str, asked: &str) -> bool {
+        if DrugNameMatch::same_identity(value, asked) {
+            return true;
+        }
+        let Some((form, base)) = comparable(value, asked) else {
+            return false;
+        };
+        let tie = self.tie(form, base);
+        let mut state = self.forms.state();
+        match tie {
+            Tie::Same(by) => {
+                let stated = (form.to_lowercase(), base.to_lowercase(), by);
+                state.stated.insert(stated);
+            }
+            Tie::Offered(by) => {
+                let offer = (asked.to_lowercase(), by);
+                state.offered.insert(value.to_lowercase(), offer);
+            }
+            Tie::None => {
+                state.near.insert(value.to_lowercase());
+            }
+            Tie::Unread => {}
+        }
+        matches!(tie, Tie::Same(_))
+    }
+
+    /// `same_drug` for names that aren't the reply's own, which offers nothing.
+    pub(crate) fn stated_forms(&self, left: &str, right: &str) -> bool {
+        DrugNameMatch::same_identity(left, right)
+            || comparable(left, right).is_some_and(|(form, base)| self.stated_same(form, base))
+    }
+
+    /// The drug that each name is a salt or ester of, as imatinib is for imatinib mesylate: the
+    /// shortest beginning of the name that the sources state as one drug with it.
+    /// It offers nothing.
+    pub(crate) fn base_drugs(&self, names: &[String]) -> Vec<Option<String>> {
+        let names: Vec<_> = names.iter().map(String::as_str).collect();
+        self.read_forms(&names);
+        let begun = names.iter().map(|name| self.begun(name));
+        begun
+            .map(|ties| {
+                let same = |(base, tie)| matches!(tie, Tie::Same(_)).then_some(base);
+                ties.into_iter().find_map(same)
+            })
+            .collect()
+    }
+
+    /// `base_drug` for the name asked about: a drug that only one source states is offered.
+    pub(crate) fn widened_drug(&self, name: &str) -> Option<String> {
+        self.base_drug(name).or_else(|| {
+            let offer = self.begun(name).into_iter().find_map(|(base, tie)| match tie {
+                Tie::Offered(by) => Some((base, by)),
+                _ => None,
+            });
+            if let Some((base, by)) = offer {
+                let asked = (name.to_lowercase(), by);
+                let mut state = self.forms.state();
+                state.offered.insert(base.to_lowercase(), asked);
+            }
+            None
+        })
+    }
+
+    /// The drug that a name is a salt or ester of.
+    pub(crate) fn base_drug(&self, name: &str) -> Option<String> {
+        let (base, tie) = self.begun(name).pop()?;
+        let Tie::Same(by) = tie else {
+            return None;
+        };
+        let stated = (name.to_lowercase(), base.to_lowercase(), by);
+        self.forms.state().stated.insert(stated);
+        Some(base)
+    }
+
+    /// How the name is tied to each shorter name that it begins with, up to the first that is one
+    /// drug with it. ChEMBL has no molecule of most product names, so nothing is a form there.
+    fn begun(&self, name: &str) -> Vec<(String, Tie)> {
+        let words: Vec<_> = name.split_whitespace().collect();
+        let mut ties = Vec::new();
+        if words.len() < 2
+            || mychem::joins_several(name)
+            || self.named(name).is_none_or(|found| found.is_empty())
+        {
+            return ties;
+        }
+        for count in 1..words.len() {
+            let base = words.get(..count).unwrap_or_default().join(" ");
+            let tie = self.tie(name, &base);
+            ties.push((base, tie));
+            if matches!(tie, Tie::Same(_)) {
+                break;
+            }
+        }
+        ties
+    }
+
+    /// Whether the sources state both as one drug, whatever the names look like.
+    pub(crate) fn stated_same(&self, left: &str, right: &str) -> bool {
+        matches!(self.tie(left, right), Tie::Same(_))
+    }
+
+    /// ChEMBL's names of the molecules that a name means, without trade names.
+    pub(crate) fn molecule_names(&self, name: &str) -> Vec<String> {
+        let found = self.named(name).unwrap_or_default();
+        let names = found.iter().flat_map(mychem::Molecule::names);
+        names.map(str::to_owned).collect()
+    }
+
+    /// ChEMBL's molecules that are one drug with this one and are named for it.
+    pub(crate) fn named_forms(&self, name: &str) -> Vec<String> {
+        let Some(page) = self.molecules(&first_word(name)) else {
+            return Vec::new();
+        };
+        page.rows
+            .iter()
+            .filter_map(|row| row.names().next())
+            .filter(|own| DrugNameMatch::extends(own, name))
+            .filter(|own| self.stated_same(own, name))
+            .map(str::to_owned)
+            .collect()
+    }
+
+    fn tie(&self, form: &str, base: &str) -> Tie {
+        if DrugNameMatch::same_identity(form, base) {
+            return Tie::Same("ChEMBL");
+        }
+        let pair = (key(form), key(base));
+        if let Some(tie) = self.forms.state().ties.get(&pair) {
+            return *tie;
+        }
+        let tie = self.decide(form, base, &mut || self.nci_states(form, base));
+        self.forms.state().ties.insert(pair, tie);
+        tie
+    }
+
+    fn decide(&self, form: &str, base: &str, nci: &mut dyn FnMut() -> Option<bool>) -> Tie {
+        let (Some(own), Some(of)) = (self.named(form), self.named(base)) else {
+            return Tie::Unread;
+        };
+        if own.iter().any(|own| of.iter().any(|of| own.is(of))) {
+            return Tie::Same("ChEMBL");
+        }
+        if own.is_empty() || of.is_empty() {
+            return match nci() {
+                None => Tie::Unread,
+                Some(false) => Tie::None,
+                Some(true) if !own.is_empty() && own.iter().all(|own| own.silent()) => {
+                    Tie::Same("NCI")
+                }
+                Some(true) => Tie::Offered("Only NCI"),
+            };
+        }
+        let mut best = Tie::None;
+        for own in &own {
+            for of in &of {
+                let stated = own.states(of);
+                let tie = if own.isotopes() != of.isotopes() {
+                    if stated {
+                        Tie::Offered("ChEMBL, with other isotopes,")
+                    } else {
+                        Tie::None
+                    }
+                } else if stated && own.holds(of) {
+                    Tie::Same("ChEMBL")
+                } else {
+                    match (nci(), stated) {
+                        (None, _) => Tie::Unread,
+                        (Some(true), true) => Tie::Same("ChEMBL and NCI"),
+                        (Some(true), false) if own.holds(of) || own.silent() => Tie::Same("NCI"),
+                        (Some(true), false) => Tie::Offered("Only NCI"),
+                        (Some(false), true) => Tie::Offered("Only ChEMBL"),
+                        (Some(false), false) => Tie::None,
+                    }
+                };
+                match tie {
+                    Tie::Same(_) => return tie,
+                    Tie::Unread => best = tie,
+                    Tie::Offered(_) if best == Tie::None => best = tie,
+                    Tie::Offered(_) | Tie::None => {}
+                }
+            }
+        }
+        best
+    }
+
+    /// ChEMBL's molecules of this name; `None` when they could not be read.
+    fn named(&self, name: &str) -> Option<Vec<mychem::Molecule>> {
+        let word = first_word(name);
+        let page = self.molecules(&word)?;
+        let found = page.named(name);
+        if !found.is_empty() || page.whole || word == name.to_lowercase() {
+            return Some(found);
+        }
+        let page = self.molecules(&name.to_lowercase())?;
+        Some(page.named(name))
+    }
+
+    /// Read at once what deciding on several names takes: ChEMBL's molecules, and NCI's families
+    /// of the names that ChEMBL doesn't settle.
+    pub(crate) fn read_forms(&self, names: &[&str]) {
+        let longer = |name: &&&str| name.split_whitespace().nth(1).is_some();
+        let names: BTreeSet<_> = names.iter().filter(longer).copied().collect();
+        let words: BTreeSet<_> = names.iter().map(|name| first_word(name)).collect();
+        let words: Vec<_> = {
+            let state = self.forms.state();
+            let new = words.into_iter().filter(|word| !state.molecules.contains_key(word));
+            new.collect()
+        };
+        for words in words.chunks(ASKED).filter(|words| words.len() > 1) {
+            let read = self.ask_mychem(words).map(Arc::new);
+            // A page cut short leaves each word to its own read.
+            if read.as_ref().is_none_or(|page| page.whole) {
+                let mut state = self.forms.state();
+                let pages = words.iter().map(|word| (word.clone(), read.clone()));
+                state.molecules.extend(pages);
+            }
+        }
+        let unsettled: Vec<_> = names
+            .into_iter()
+            .filter(|name| !self.forms.state().families.contains_key(&key(name)))
+            .filter(|name| {
+                let words: Vec<_> = name.split_whitespace().collect();
+                let mut asks = false;
+                let settled = (1..words.len()).any(|count| {
+                    let base = words.get(..count).unwrap_or_default().join(" ");
+                    let mut nci = || {
+                        asks = true;
+                        None
+                    };
+                    matches!(self.decide(name, &base, &mut nci), Tie::Same(_))
+                });
+                !settled && asks && self.named(name).is_some_and(|found| !found.is_empty())
+            })
+            .collect();
+        if unsettled.len() > 1 {
+            self.read_families(&unsettled);
+        }
+    }
+
+    fn molecules(&self, phrase: &str) -> Option<Arc<mychem::Molecules>> {
+        {
+            let mut state = self.forms.state();
+            state.used = true;
+            if let Some(page) = state.molecules.get(phrase) {
+                return page.clone();
+            }
+        }
+        let read = self.ask_mychem(&[phrase.to_owned()]).map(Arc::new);
+        let mut state = self.forms.state();
+        state.molecules.insert(phrase.to_owned(), read.clone());
+        read
+    }
+
+    fn ask_mychem(&self, phrases: &[String]) -> Option<mychem::Molecules> {
+        if self.fetch.disabled(Source::Chembl) {
+            self.forms.keep(Source::Chembl, disabled(Source::Chembl));
+            return None;
+        }
+        let (read, row) = self.asked(&mychem::SPEC, |leg| mychem::molecules(leg, phrases));
+        self.forms.keep(Source::Mychem, row);
+        read
+    }
+
+    /// Whether NCI states both names as one drug; `None` when it could not be read.
+    fn nci_states(&self, form: &str, base: &str) -> Option<bool> {
+        let known = |name: &str| self.forms.state().families.get(&key(name)).cloned();
+        let family = match known(form).or_else(|| known(base)) {
+            Some(family) => family,
+            None => self.read_families(&[form, base]),
+        };
+        family.map(|family| family.states(form, base))
+    }
+
+    /// Read NCI's families of these names in one request.
+    pub(crate) fn read_families(&self, names: &[&str]) -> Option<Arc<ncit::Families>> {
+        let keys: BTreeSet<_> = names.iter().map(|name| key(name)).collect();
+        let (read, row) = self.asked(&ncit::SPEC, |leg| ncit::families(leg, &keys));
+        self.forms.keep(Source::Ncit, row);
+        let read = read.map(Arc::new);
+        let mut state = self.forms.state();
+        state.used = true;
+        let drugs = read.iter().flat_map(|read| read.drugs()).map(key);
+        for key in drugs.chain(keys).collect::<Vec<_>>() {
+            state.families.insert(key, read.clone());
+        }
+        read
+    }
+
+    fn asked<T>(
+        &self,
+        spec: &'static biomcp_fetch::SourceSpec,
+        read: impl FnOnce(&biomcp_fetch::Leg<'_>) -> Result<T, biomcp_fetch::RequestError>,
+    ) -> (Option<T>, SourceOutcome) {
+        let command = self.fetch.command_deadline(self.budget);
+        let leg = self.fetch.leg(spec, command.deadline()).fresh(self.fresh);
+        let result = read(&leg);
+        let remaining = leg.command_remaining();
+        let row = status::source(spec.source, leg.finish(), result.as_ref().err().copied());
+        command.finish(remaining);
+        (result.ok(), row)
+    }
+}
+
+impl Forms {
+    /// Take a source's row for a reply that words its own notice.
+    pub(crate) fn take_row(&self, source: Source) -> Option<SourceOutcome> {
+        self.state().sources.remove(&source)
+    }
+    /// Keep one row for a source, and the failed one of two.
+    fn keep(&self, source: Source, mut row: SourceOutcome) {
+        if let Some(reason) = row.reason
+            && reason != Reason::Disabled
+        {
+            row.set_status(SourceStatus::Skipped(Some(reason)));
+        }
+        let mut state = self.state();
+        if row.reason.is_some() || !state.sources.contains_key(&source) {
+            state.sources.insert(source, row);
+        }
+    }
+}
+
+fn disabled(source: Source) -> SourceOutcome {
+    let status = SourceStatus::Skipped(Some(Reason::Disabled));
+    biomcp_adapters::registry::outcome(source, status)
+}

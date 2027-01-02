@@ -57,6 +57,7 @@ pub fn essential_medicines(
     input: &str,
     limit: u32,
     offset: u32,
+    same: biomcp_types::SameDrug<'_>,
 ) -> Result<Listings, RequestError> {
     let mut out = Mapped {
         value: None,
@@ -67,7 +68,7 @@ pub fn essential_medicines(
         (Some(input.to_owned()), false)
     } else {
         let search = medicines(leg, input)?;
-        let number = matching_medicine(&search.hits, input).map(|header| header.id.to_string());
+        let number = matching_medicine(&search.hits, input, same).map(|header| header.id.to_string());
         (number, search.hidden)
     };
     let Some(number) = number else {

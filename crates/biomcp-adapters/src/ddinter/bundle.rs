@@ -87,11 +87,12 @@ const LEVELS_ONLY: &str = "DDInter's published files give each listed pair a lev
     mechanism text. A pair with no row is one these files do not list, which does not show the drugs are safe together.";
 
 /// DDInter identities a partner argument names: an exact DDInter ID, or a complete DDInter name
-/// ignoring letter case, alone or followed by one approved salt word.
+/// of the same drug.
 /// A named identity the row cannot express is a refusal, as in name search.
 fn partner_identities(
     leg: &Leg<'_>,
     partner: &str,
+    same: biomcp_types::SameDrug<'_>,
 ) -> Result<(Vec<DrugHeader>, crate::Refusal), RequestError> {
     let id = super::raw::valid_id(partner);
     let find = if id {
@@ -109,7 +110,7 @@ fn partner_identities(
             let named = if id {
                 key == partner
             } else {
-                name.is_some_and(|name| super::matches_name(name, partner))
+                name.is_some_and(|name| same(name, partner))
             };
             if named && seen.insert(key.to_owned()) {
                 match identity::identity(key, name) {
@@ -144,7 +145,7 @@ pub fn interactions(
     let mut named = Vec::new();
     let mut hint = String::from(LEVELS_ONLY);
     if let Some(partner) = partner {
-        let (found, refused) = partner_identities(leg, partner)?;
+        let (found, refused) = partner_identities(leg, partner, same)?;
         refusals.include(refused);
         named = found;
         pairs.retain(|pair| named.iter().any(|h| h.id.to_string() == pair.partner_id()));

@@ -10,6 +10,8 @@ pub(super) const DRUG: &str = "Pharmacologic Substance";
 const CLASS: &str = "Chemical Viewed Functionally";
 const ALTERED: &str = "Cell or Molecular Dysfunction";
 const TARGET: &str = "Has_Target";
+/// NCI's word for the acid or base that a salt or ester is made from.
+const FREE_FORM: &str = "Has_Free_Acid_Or_Base_Form";
 const PRODUCT: &str = "Gene_Product_Encoded_By_Gene";
 
 #[derive(Deserialize)]
@@ -174,6 +176,12 @@ impl Concept {
     /// The genes, and families of genes, that NCI says encode this protein.
     pub(super) fn encoded_by(&self) -> impl Iterator<Item = &biodata::NcitId> {
         encoded(self.roles.as_ref())
+    }
+    /// The acid or base that NCI states for this salt or ester.
+    pub(super) fn free_form(&self) -> Option<&biodata::NcitId> {
+        let mut links = self.associations.iter().flatten();
+        let link = links.find(|link| link.kind.as_ref() == FREE_FORM)?;
+        Some(&link.related_code)
     }
     /// The concepts in this drug's target field.
     pub(super) fn targets(&self) -> impl Iterator<Item = &Link> {

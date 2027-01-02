@@ -5,7 +5,7 @@ pub(crate) use super::name_fit::{
     Corpus, Fit, alternatives, any, one_request_each, pubmed_alternatives, ranked_terms, refused,
     rejected, typed_search,
 };
-pub(crate) use super::name_gather::{Molecules, gather, salt_base, unfinished, unfinished_lookup};
+pub(crate) use super::name_gather::{Molecules, gather, unfinished, unfinished_lookup};
 use super::name_gather::{fallback_molecules, unexpanded};
 use crate::{Ctx, Outcome, status};
 use biodata::Text;
@@ -30,7 +30,7 @@ pub(crate) struct Resolved {
     /// Names to search, most wanted first; one name means the term stays as typed.
     pub names: Vec<SearchName>,
     /// The main names that sources give the resolved record, its own name first.
-    pub(super) main: Vec<String>,
+    pub(crate) main: Vec<String>,
     /// A lookup failed and none gave names, so the search may be missing names.
     pub failed: bool,
     /// Why the term stayed as typed, as a short phrase, when a lookup did not settle it.
@@ -225,7 +225,7 @@ fn resolved_names(
         problems,
         scope,
     } = found;
-    let names = fallback_molecules(names, &preferred, guessed, molecules);
+    let names = fallback_molecules(cx, names, &preferred, guessed, molecules);
     let ranked = (preferred.as_slice(), official.as_slice());
     let kept = capped(names, ranked, input, cx.drug_name_limit, provider);
     let mut message = kept.message(source.source(), &record);
@@ -452,7 +452,7 @@ pub(super) fn chembl_copy(cx: &Ctx<'_>, input: &Text) -> ChemblCopy {
     };
     let complete = mapped.refusals != biomcp_adapters::Refusal::Refused
         && u64::from(mapped.value.received) == mapped.value.total;
-    let components = match super::ingredients::by_component_of(mapped.value.component_of(), input) {
+    let components = match super::ingredients::by_component_of(cx, mapped.value.component_of(), input) {
         Some(super::ingredients::PageIngredients::Combination { ingredients, .. }) => {
             Some(ingredients)
         }
@@ -532,7 +532,7 @@ fn card(cx: &Ctx<'_>, source: DrugSource, input: &Text, out: &mut Outcome) -> Fo
     let names = names.into_iter().cloned().collect();
     let official = card.official_names.iter().map(Text::to_string).collect();
     let record = card.header.id.to_string();
-    let scope = super::ingredients::card_scope(card);
+    let scope = super::ingredients::card_scope(cx, card);
     match with_other_names(
         (names, preferred, official),
         input,
