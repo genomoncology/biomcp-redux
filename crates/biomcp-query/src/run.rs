@@ -54,7 +54,7 @@ pub fn run_with_arm_projection(
     request: &Request,
     arm_projection: Option<&TrialArmProjection<'_>>,
 ) -> Outcome {
-    let started = std::time::Instant::now();
+    let whole = cx.fetch.command_deadline(cx.budget);
     let mut out = match request {
         Request::AuthorPapers(q) => crate::author::papers(cx, q),
         Request::SearchAuthor(q) => crate::author::search(cx, q),
@@ -131,8 +131,7 @@ pub fn run_with_arm_projection(
     };
     crate::publish::finish(&mut out, request, cx.fresh);
     crate::status::settle_get(&mut out, request);
-    let left = cx.budget.saturating_sub(started.elapsed());
-    crate::status::settle_search(cx, &mut out, request, left);
+    crate::status::settle_search(cx, &mut out, request, whole.deadline().remaining());
     crate::route_scope::explain(request, &mut out);
     out
 }

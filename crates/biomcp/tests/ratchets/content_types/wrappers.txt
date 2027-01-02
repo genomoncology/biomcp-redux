@@ -62,6 +62,7 @@ crates/biomcp-adapters/src/clinvar/names.rs::Statement | match | How far the rec
 crates/biomcp-adapters/src/clinvar/search.rs::SearchPage | adapter-result | seeded: an adapter result or an exposed decode row
 crates/biomcp-adapters/src/clinvar/search.rs::SearchPage.consumed | native result positions BioMCP's paging used up, refused records included: paging
 crates/biomcp-adapters/src/clinvar/search.rs::SearchPage.excluded | candidates BioMCP withheld because the structured record did not confirm the asked change: a count BioMCP computes
+crates/biomcp-adapters/src/clinvar/search.rs::SearchPage.unknown | the search phrases BioMCP sent that ClinVar's reply names as in no index; compared with the asked option, never shown
 crates/biomcp-adapters/src/clinvar/stated.rs::Stated | adapter-result | the records one ClinVar search for an rs number returns, with what it left aside
 crates/biomcp-adapters/src/clinvar/stated.rs::Stated.unread | whether ClinVar's search matched more records than BioMCP read: paging
 crates/biomcp-adapters/src/complex_portal/mod.rs::Collection | adapter-result | seeded: an adapter result or an exposed decode row

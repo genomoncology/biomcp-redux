@@ -76,6 +76,13 @@ The extra request is sent only after a zero, within what is left of the command'
 
 **`search gwas --trait`** with a label the catalog doesn't have was `absent` with exit code 1 and is `partial` with exit code 0; the ticket's Change asks for it, and two earlier cases expected `absent`.
 
+**Proof.** `tests/cases/search/typed-spelling.yaml`, from recorded replies: an unknown word answers `partial` for the Cellosaurus disease, the RePORTER organization and investigator, the ClinVar classification and review status, the FAERS reaction and the label indication; a true zero of a word the source knows stays `complete` with no new notice for Cellosaurus (Melanoma in zebrafish), ClinVar (TP53, pathogenic, practice guideline), FAERS (Diarrhoea for a made-up drug) and the labels (melanoma for a made-up product). Two true zeros are proven live only, on 2027-01-02:
+
+- `search grant --investigator "Pasi Janne" --organization "WISTAR INSTITUTE"` stays `complete`. It is no case because a RePORTER reply explains nothing about an empty page, and the case runner refuses a complete empty result whose explanation isn't asserted.
+- `search gwas --trait` with a known label and a second filter: the GWAS Catalog answered no trait search in time that day. The unknown label is covered by `tests/cases/gwas/trait-empty.yaml`.
+
+Whole sources, live, with the new build: every one of Cellosaurus's 2,608 NCIt disease names finds itself (`complete`, no notice); 200 of 200 RePORTER organizations and 200 of 200 investigators; 498 of FAERS's 500 most reported reactions (the other two fail as before, below); ClinVar's 8 review statuses and 9 of its 13 classifications for BRCA1 (the other four above).
+
 **Found on the way, not mended here:**
 
 - `search trial --arms-for zzmab` (a name no trial has) answers `complete` with total 618,020, every trial on ClinicalTrials.gov, instead of none.
