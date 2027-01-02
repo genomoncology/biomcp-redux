@@ -1,0 +1,18 @@
+{
+  "method": "GET",
+  "source": "pubmed",
+  "url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=Water-Dispersible%20Ruthenium%20Nanocatalyst%20for%20Carbonyl%20Reduction%20With%20D%282%29%20or%20T%282%29%20in%20Aqueous%20Media&sort=relevance&retmax=9999&retmode=json&tool=biomcp",
+  "exchanges": [
+    {
+      "fetched": 1798866299,
+      "status": 200,
+      "content_type": "application/json; charset=UTF-8",
+      "delay_ms": 205,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"header":{"type":"esearch","version":"0.3"},"esearchresult":{"count":"0","retmax":"0","retstart":"0","idlist":[],"translationset":[{"from":"Ruthenium","to":"\"ruthenium\"[Supplementary Concept] OR \"ruthenium\"[All Fields] OR \"ruthenium\"[MeSH Terms]"},{"from":"Nanocatalyst","to":"\"nanocatalyst\"[All Fields] OR \"nanocatalysts\"[All Fields]"},{"from":"Carbonyl","to":"\"carbonyl\"[All Fields] OR \"carbonylated\"[All Fields] OR \"carbonylating\"[All Fields] OR \"carbonylation\"[All Fields] OR \"carbonylations\"[All Fields] OR \"carbonylative\"[All Fields] OR \"carbonylic\"[All Fields] OR \"carbonyls\"[All Fields]"},{"from":"Reduction","to":"\"reduction\"[All Fields] OR \"reductions\"[All Fields]"},{"from":"Media","to":"\"media\"[All Fields] OR \"media's\"[All Fields] OR \"medias\"[All Fields]"}],"querytranslation":"((((\"Water-Dispersible\"[All Fields] AND (\"ruthenium\"[Supplementary Concept] OR \"ruthenium\"[All Fields] OR \"ruthenium\"[MeSH Terms]) AND (\"nanocatalyst\"[All Fields] OR \"nanocatalysts\"[All Fields]) AND (\"carbonyl\"[All Fields] OR \"carbonylated\"[All Fields] OR \"carbonylating\"[All Fields] OR \"carbonylation\"[All Fields] OR \"carbonylations\"[All Fields] OR \"carbonylative\"[All Fields] OR \"carbonylic\"[All Fields] OR \"carbonyls\"[All Fields]) AND (\"reduction\"[All Fields] OR \"reductions\"[All Fields]) AND \"D\"[All Fields]) AND 2[UID]) OR \"T\"[All Fields]) AND 2[UID]) AND (\"Aqueous\"[All Fields] AND (\"media\"[All Fields] OR \"media s\"[All Fields] OR \"medias\"[All Fields]))","warninglist":{"phrasesignored":["for","With","in"],"quotedphrasesnotfound":[],"outputmessages":["No items found."]}}}
+      }
+    }
+  ]
+}

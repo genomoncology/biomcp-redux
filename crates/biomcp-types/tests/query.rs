@@ -212,7 +212,37 @@ fn strict_pubmed_preserves_boolean_phrases_parens_and_leaves_fielded_text_alone(
                 "\"KRAS[tiab]\"[Title/Abstract] AND BRCA1:[Title/Abstract] NOT BRCA2[Title/Abstract]",
             ),
         ),
-        (json!({"text": "BRAF OR KRAS NRAS"}), None),
+        (
+            json!({"text": "BRAF OR KRAS NRAS"}),
+            Some("BRAF[Title/Abstract] OR (KRAS[Title/Abstract] AND NRAS[Title/Abstract])"),
+        ),
+        (
+            json!({"text": "sequencing of known or putative cancer genes, but not the BRAF gene and KRAS"}),
+            Some(
+                "sequencing[Title/Abstract] AND known[Title/Abstract] OR (putative[Title/Abstract] AND cancer[Title/Abstract] AND genes[Title/Abstract]) NOT (BRAF[Title/Abstract] AND gene[Title/Abstract] AND KRAS[Title/Abstract])",
+            ),
+        ),
+        (
+            json!({"text": "BRAF or \"KRAS G12C\" NRAS And HRAS"}),
+            Some(
+                "BRAF[Title/Abstract] OR \"KRAS G12C\"[Title/Abstract] AND NRAS[Title/Abstract] AND HRAS[Title/Abstract]",
+            ),
+        ),
+        (
+            json!({"text": "Friend Or Foe"}),
+            Some("Friend[Title/Abstract] AND Or[Title/Abstract] AND Foe[Title/Abstract]"),
+        ),
+        (
+            json!({"text": "BRAF (V600E) melanoma or KRAS AND (G12C)"}),
+            Some(
+                "BRAF[Title/Abstract] AND (V600E[Title/Abstract]) AND melanoma[Title/Abstract] OR KRAS[Title/Abstract] AND (G12C[Title/Abstract])",
+            ),
+        ),
+        (json!({"text": "BRAF or KRAS (G12C) lung"}), None),
+        (json!({"text": "BRAF and/or KRAS"}), None),
+        (json!({"text": "BRAF needed or not?"}), None),
+        (json!({"text": "or BRAF"}), None),
+        (json!({"text": "BRAF or not KRAS"}), None),
         (json!({"text": "BRAF[MeSH] AND resistance of tumor"}), None),
         (json!({"text": "\"non-small cell\"[tiab] OR NSCLC"}), None),
         (json!({"text": "Smith J[au]"}), None),

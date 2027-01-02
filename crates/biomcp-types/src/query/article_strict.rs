@@ -66,16 +66,28 @@ pub(super) fn strict_pubmed_text(inputs: [Option<&str>; 5]) -> Option<Text> {
 
 fn rewrite_clause(input: &str) -> Option<(String, bool)> {
     let mut pos = 0;
-    let result = rewrite_group(input, &mut pos, false)?;
+    let parts = read_group(input, &mut pos, false)?;
     skip_ws(input, &mut pos);
-    (pos == input.len()).then_some(result)
+    if pos != input.len() {
+        return None;
+    }
+    join_parts(parts)
 }
 
-fn rewrite_group(input: &str, pos: &mut usize, in_parens: bool) -> Option<(String, bool)> {
-    let mut parts: Vec<String> = Vec::new();
-    let mut pending_op: Option<&'static str> = None;
-    let mut has_operand = false;
-    let mut has_top_level_or = false;
+/// One piece of a group, in the order typed.
+enum Part {
+    Operator(&'static str),
+    /// A bare word, already tagged.
+    Word(String),
+    /// Bare words in parentheses, already tagged.
+    Bare(String),
+    /// A quoted phrase, or a parenthesised group with an operator or a phrase in it, already
+    /// tagged.
+    Unit(String),
+}
+
+fn read_group(input: &str, pos: &mut usize, in_parens: bool) -> Option<Vec<Part>> {
+    let mut parts: Vec<Part> = Vec::new();
     let mut closed = false;
     loop {
         skip_ws(input, pos);
@@ -93,55 +105,32 @@ fn rewrite_group(input: &str, pos: &mut usize, in_parens: bool) -> Option<(Strin
             }
             '(' => {
                 *pos += 1;
-                let (inner, _) = rewrite_group(input, pos, true)?;
+                let inner = read_group(input, pos, true)?;
+                let bare = inner
+                    .iter()
+                    .all(|part| matches!(part, Part::Word(_) | Part::Bare(_)));
+                let (inner, _) = join_parts(inner)?;
                 if inner.is_empty() {
                     return None;
                 }
-                push_operand(
-                    &mut parts,
-                    &mut pending_op,
-                    &mut has_operand,
-                    &mut has_top_level_or,
-                    format!("({inner})"),
-                )?;
+                let group = format!("({inner})");
+                parts.push(if bare {
+                    Part::Bare(group)
+                } else {
+                    Part::Unit(group)
+                });
             }
-            '"' => {
-                let rendered = read_quoted(input, pos)?;
-                push_operand(
-                    &mut parts,
-                    &mut pending_op,
-                    &mut has_operand,
-                    &mut has_top_level_or,
-                    rendered,
-                )?;
-            }
+            '"' => parts.push(Part::Unit(read_quoted(input, pos)?)),
             '[' | ']' => return None,
-            _ => {
-                read_unquoted(
-                    input,
-                    pos,
-                    &mut parts,
-                    &mut pending_op,
-                    &mut has_operand,
-                    &mut has_top_level_or,
-                )?;
-            }
+            _ => parts.extend(read_unquoted(input, pos)?),
         }
     }
-    if (in_parens && !closed) || pending_op.is_some() {
-        return None;
-    }
-    Some((parts.join(" "), has_top_level_or))
+    (closed || !in_parens).then_some(parts)
 }
 
-fn read_unquoted(
-    input: &str,
-    pos: &mut usize,
-    parts: &mut Vec<String>,
-    pending_op: &mut Option<&'static str>,
-    has_operand: &mut bool,
-    has_top_level_or: &mut bool,
-) -> Option<()> {
+/// A word PubMed reads an operator in, as in `and/or` and `or:`, has no tagged form, so it ends
+/// the offer.
+fn read_unquoted(input: &str, pos: &mut usize) -> Option<Option<Part>> {
     let start = *pos;
     while let Some(c) = input[*pos..].chars().next() {
         if c.is_whitespace() || matches!(c, '(' | ')' | '"' | '[' | ']') {
@@ -152,54 +141,86 @@ fn read_unquoted(
     let raw = &input[start..*pos];
     let word = raw.trim_end_matches([',', ';']);
     if word.is_empty() || !word.chars().any(char::is_alphanumeric) {
-        return Some(());
+        Some(None)
+    } else if let Some(op) = boolean_operator(word) {
+        Some(Some(Part::Operator(op)))
+    } else if word
+        .split(|c: char| !(c.is_alphanumeric() || matches!(c, '-' | '.')))
+        .any(|piece| boolean_operator(piece).is_some())
+    {
+        None
+    } else if is_pubmed_stop_word(word) {
+        Some(None)
+    } else {
+        Some(Some(Part::Word(format!("{word}[Title/Abstract]"))))
     }
-    if let Some(op) = boolean_operator(word) {
-        if !*has_operand || pending_op.is_some() {
-            return None;
-        }
-        *pending_op = Some(op);
-    } else if !is_pubmed_stop_word(word) {
-        push_operand(
-            parts,
-            pending_op,
-            has_operand,
-            has_top_level_or,
-            format!("{word}[Title/Abstract]"),
-        )?;
-    }
-    Some(())
 }
 
-/// PubMed joins neighbouring words before it reads an operator, and tagged terms from the left:
-/// after OR or NOT, words without an operator between them have no tagged form here.
-fn push_operand(
-    parts: &mut Vec<String>,
-    pending_op: &mut Option<&'static str>,
-    has_operand: &mut bool,
-    has_top_level_or: &mut bool,
-    operand: String,
-) -> Option<()> {
-    if *has_operand {
-        let op = match pending_op.take() {
-            Some(op) => op,
-            None if matches!(
-                parts.iter().rev().nth(1).map(String::as_str),
-                Some("OR" | "NOT")
-            ) =>
-            {
-                return None;
-            }
-            None => "AND",
-        };
-        if op == "OR" {
-            *has_top_level_or = true;
+/// Join the parts as PubMed reads the typed text. PubMed joins bare words that stand side by
+/// side before it reads an operator, so `a or b c` is `a OR (b AND c)`, and it reads tagged terms
+/// from the left, so a run of words after OR or NOT needs its parentheses. Read from PubMed's
+/// own translation of such queries on 2027-01-01. Bare words in parentheses it reads now as
+/// words and now as a group once an OR or NOT stands before them, so there they must stand
+/// between operators.
+fn join_parts(parts: Vec<Part>) -> Option<(String, bool)> {
+    let first_or_not = parts
+        .iter()
+        .position(|part| matches!(part, Part::Operator("OR" | "NOT")));
+    let is_operator = |part: Option<&Part>| part.is_none_or(|part| matches!(part, Part::Operator(_)));
+    for (index, part) in parts.iter().enumerate() {
+        if matches!(part, Part::Bare(_))
+            && first_or_not.is_some_and(|first| first < index)
+            && !(is_operator(parts.get(index - 1)) && is_operator(parts.get(index + 1)))
+        {
+            return None;
         }
-        parts.push(op.to_owned());
     }
-    parts.push(operand);
-    *has_operand = true;
-    Some(())
+    let mut out: Vec<String> = Vec::new();
+    let mut run: Vec<String> = Vec::new();
+    let mut has_or = false;
+    let mut awaits_operand = false;
+    for part in parts {
+        if !matches!(part, Part::Word(_) | Part::Bare(_)) {
+            push_run(&mut out, &mut run, &mut awaits_operand);
+        }
+        match part {
+            Part::Word(word) | Part::Bare(word) => run.push(word),
+            Part::Unit(unit) => push_operand(&mut out, unit, &mut awaits_operand),
+            Part::Operator(op) => {
+                if out.is_empty() || awaits_operand {
+                    return None;
+                }
+                has_or |= op == "OR";
+                out.push(op.to_owned());
+                awaits_operand = true;
+            }
+        }
+    }
+    push_run(&mut out, &mut run, &mut awaits_operand);
+    (!awaits_operand).then(|| (out.join(" "), has_or))
+}
+
+fn push_run(out: &mut Vec<String>, run: &mut Vec<String>, awaits_operand: &mut bool) {
+    if run.is_empty() {
+        return;
+    }
+    let joined = run.join(" AND ");
+    let grouped = run.len() > 1 && matches!(out.last().map(String::as_str), Some("OR" | "NOT"));
+    run.clear();
+    let operand = if grouped {
+        format!("({joined})")
+    } else {
+        joined
+    };
+    push_operand(out, operand, awaits_operand);
+}
+
+fn push_operand(out: &mut Vec<String>, operand: String, awaits_operand: &mut bool) {
+    if !out.is_empty() && !*awaits_operand {
+        out.push("AND".to_owned());
+    }
+    out.push(operand);
+    *awaits_operand = false;
 }
 
 fn read_quoted(input: &str, pos: &mut usize) -> Option<String> {
@@ -300,11 +321,14 @@ fn skip_ws(input: &str, pos: &mut usize) {
     }
 }
 
+/// PubMed reads `or` and `not` as operators in lower case as in upper case, and in no mixed
+/// case: `Or` and `Not` are words it searches. A lower-case `and` it leaves out like a stop word.
+/// Read from PubMed's own translation of such queries on 2027-01-01.
 fn boolean_operator(word: &str) -> Option<&'static str> {
     match word {
         "AND" => Some("AND"),
-        "OR" => Some("OR"),
-        "NOT" => Some("NOT"),
+        "OR" | "or" => Some("OR"),
+        "NOT" | "not" => Some("NOT"),
         _ => None,
     }
 }
@@ -312,7 +336,7 @@ fn boolean_operator(word: &str) -> Option<&'static str> {
 const PUBMED_STOP_WORDS: &[&str] = &[
     "a", "an", "the", "of", "in", "on", "at", "to", "for", "by", "with", "from", "as", "into",
     "about", "between", "through", "during", "before", "after", "under", "over", "against",
-    "among", "within", "without", "and", "or", "not", "nor", "but", "yet", "so", "is", "are",
+    "among", "within", "without", "and", "nor", "but", "yet", "so", "is", "are",
     "was", "were", "be", "been", "being", "has", "have", "had", "do", "does", "did", "that",
     "this", "these", "those", "it", "its", "their", "they", "which", "who", "where", "when", "why",
     "how", "than", "then", "if", "while", "all", "any", "both", "each", "more", "most", "other",
