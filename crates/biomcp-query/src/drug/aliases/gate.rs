@@ -7,8 +7,8 @@ use crate::drug::resolve;
 use crate::{Ctx, Outcome, status};
 use biodata::Text;
 use biomcp_types::{
-    DrugGet, DrugNameMatch, DrugSearch, DrugSource, Paged, ReplyData, Request, SameDrug, SourceState, Status,
-    StepKind,
+    DrugGet, DrugNameMatch, DrugSearch, DrugSource, Paged, ReplyData, Request, SameDrug,
+    SourceState, Status, StepKind,
 };
 use identity::Record;
 use settlement::identify;
@@ -254,11 +254,25 @@ pub(in crate::drug) fn finish_with(
 ) {
     if let Some(search) = search {
         if let Some(input) = search.query() {
-            finish_one(same, &mut lookup, input, Question::Search(search), gets, outs);
+            finish_one(
+                same,
+                &mut lookup,
+                input,
+                Question::Search(search),
+                gets,
+                outs,
+            );
         }
     } else if let Some(query) = gets.first() {
         if query.is_name() {
-            finish_one(same, &mut lookup, query.input(), Question::Get(query), gets, outs);
+            finish_one(
+                same,
+                &mut lookup,
+                query.input(),
+                Question::Get(query),
+                gets,
+                outs,
+            );
         }
         if let Some(input) = query.partner()
             && !input
@@ -266,7 +280,14 @@ pub(in crate::drug) fn finish_with(
                 .parse::<biodata::DrugId>()
                 .is_ok_and(|id| DrugSource::Ddinter.accepts(&id))
         {
-            finish_one(same, &mut lookup, input, Question::Partner(query), gets, outs);
+            finish_one(
+                same,
+                &mut lookup,
+                input,
+                Question::Partner(query),
+                gets,
+                outs,
+            );
         }
     }
 }
@@ -309,14 +330,9 @@ fn finish_one(
                 }
                 ReplyData::DrugCard {
                     body: Some(card), ..
-                } if !first.drug_line && super::alias_lookup::substance_card(
-                    card,
-                    input,
-                    same,
-                ) =>
-                {
+                } if !first.drug_line && super::alias_lookup::substance_card(card, input, same) => {
                     true
-                },
+                }
                 _ => {
                     records
                         .iter()
@@ -334,8 +350,9 @@ fn finish_one(
     }
     if name.basis == Basis::Line {
         // Count the ingredient shown among the five choices (Advil).
-        name.ingredients
-            .sort_by_key(|part| shown(same, source, &records, part, name.resolved.get(part)).is_none());
+        name.ingredients.sort_by_key(|part| {
+            shown(same, source, &records, part, name.resolved.get(part)).is_none()
+        });
     }
     for (index, out) in outs.iter_mut().enumerate() {
         let part = match question {

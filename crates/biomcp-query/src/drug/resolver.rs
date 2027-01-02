@@ -453,9 +453,10 @@ pub(super) fn phrase_read(cx: &Ctx<'_>, input: &Text) -> PhraseRead {
         .fetch
         .leg(&biomcp_adapters::mychem::SPEC, command.deadline())
         .fresh(cx.fresh);
-    let result = biomcp_adapters::mychem::name_records(&leg, input.as_str(), NAME_ROWS, &|name, asked| {
-        cx.same_drug(name, asked)
-    });
+    let result =
+        biomcp_adapters::mychem::name_records(&leg, input.as_str(), NAME_ROWS, &|name, asked| {
+            cx.same_drug(name, asked)
+        });
     let error = result.as_ref().err().copied();
     let remaining = leg.command_remaining();
     let parent = crate::status::source(DrugSource::Mychem.source(), leg.finish(), error);

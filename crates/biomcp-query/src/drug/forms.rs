@@ -144,7 +144,10 @@ impl Forms {
             .collect();
         let mut calls = Vec::new();
         for (name, by) in offers {
-            let Some(call) = Text::new(&name).ok().and_then(|name| renamed(request, name)) else {
+            let Some(call) = Text::new(&name)
+                .ok()
+                .and_then(|name| renamed(request, name))
+            else {
                 continue;
             };
             said.push(match by {
@@ -154,14 +157,22 @@ impl Forms {
                 None => format!("No source states {name} as a form of this drug; see next."),
             });
             let source = [Source::Mychem];
-            calls.push(crate::next::Step::run(StepKind::Disambiguate, &source, call, false));
+            calls.push(crate::next::Step::run(
+                StepKind::Disambiguate,
+                &source,
+                call,
+                false,
+            ));
         }
         if !calls.is_empty() {
             status::item(out, true, false, true);
             out.next.extend(calls);
         }
         if !said.is_empty()
-            && let Some(row) = out.sources.iter_mut().find(|row| row.source == Source::Mychem)
+            && let Some(row) = out
+                .sources
+                .iter_mut()
+                .find(|row| row.source == Source::Mychem)
         {
             row.guide(said.join(" "));
         }
@@ -230,10 +241,13 @@ impl Ctx<'_> {
     /// `base_drug` for the name asked about: a drug that only one source states is offered.
     pub(crate) fn widened_drug(&self, name: &str) -> Option<String> {
         self.base_drug(name).or_else(|| {
-            let offer = self.begun(name).into_iter().find_map(|(base, tie)| match tie {
-                Tie::Offered(by) => Some((base, by)),
-                _ => None,
-            });
+            let offer = self
+                .begun(name)
+                .into_iter()
+                .find_map(|(base, tie)| match tie {
+                    Tie::Offered(by) => Some((base, by)),
+                    _ => None,
+                });
             if let Some((base, by)) = offer {
                 let asked = (name.to_lowercase(), by);
                 let mut state = self.forms.state();
@@ -385,7 +399,9 @@ impl Ctx<'_> {
         let words: BTreeSet<_> = names.iter().map(|name| first_word(name)).collect();
         let words: Vec<_> = {
             let state = self.forms.state();
-            let new = words.into_iter().filter(|word| !state.molecules.contains_key(word));
+            let new = words
+                .into_iter()
+                .filter(|word| !state.molecules.contains_key(word));
             new.collect()
         };
         for words in words.chunks(ASKED).filter(|words| words.len() > 1) {

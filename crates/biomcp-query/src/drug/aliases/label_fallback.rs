@@ -385,7 +385,13 @@ fn resolved_generic(
     if stated.ambiguous || !stated.literal(input) {
         return None;
     }
-    generic_search_name(cx, input, stated.preferred()?, stated.source.source(), evidence)
+    generic_search_name(
+        cx,
+        input,
+        stated.preferred()?,
+        stated.source.source(),
+        evidence,
+    )
 }
 
 fn generic_search_name(

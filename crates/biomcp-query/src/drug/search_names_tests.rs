@@ -104,9 +104,7 @@ fn sweep(molecule: &serde_json::Value) -> Result<Vec<String>, Box<dyn std::error
             biomcp_types::DrugNameMatch::extends(term.as_str(), name.as_str())
                 && super::name_fit::unusable(name.as_str()).is_none()
         };
-        if !names.contains(term.text())
-            || (term.text() != &input && kept.iter().any(extends))
-        {
+        if !names.contains(term.text()) || (term.text() != &input && kept.iter().any(extends)) {
             wrong.push(format!("{input}: ranked {}", term.as_str()));
         }
     }

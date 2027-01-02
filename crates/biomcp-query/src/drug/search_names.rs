@@ -452,12 +452,13 @@ pub(super) fn chembl_copy(cx: &Ctx<'_>, input: &Text) -> ChemblCopy {
     };
     let complete = mapped.refusals != biomcp_adapters::Refusal::Refused
         && u64::from(mapped.value.received) == mapped.value.total;
-    let components = match super::ingredients::by_component_of(cx, mapped.value.component_of(), input) {
-        Some(super::ingredients::PageIngredients::Combination { ingredients, .. }) => {
-            Some(ingredients)
-        }
-        _ => None,
-    };
+    let components =
+        match super::ingredients::by_component_of(cx, mapped.value.component_of(), input) {
+            Some(super::ingredients::PageIngredients::Combination { ingredients, .. }) => {
+                Some(ingredients)
+            }
+            _ => None,
+        };
     ChemblCopy {
         components,
         molecules: complete.then_some(mapped.value.molecules),

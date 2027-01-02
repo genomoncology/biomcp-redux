@@ -8,7 +8,9 @@ use super::named::unsettled_reason;
 use super::products::{opened_drug, renamed_parts};
 use crate::{Ctx, Outcome};
 use biodata::Text;
-use biomcp_types::{DrugGet, DrugNameMatch, DrugSource, SameDrug, Source, SourceOutcome, Step, StepKind};
+use biomcp_types::{
+    DrugGet, DrugNameMatch, DrugSource, SameDrug, Source, SourceOutcome, Step, StepKind,
+};
 
 /// How a typed name joins its ingredients, as "sacubitril and valsartan" or
 /// "sacubitril/valsartan".
@@ -109,7 +111,8 @@ pub(super) fn stated(cx: &Ctx<'_>, names: &MychemNames, typed: &str) -> Option<V
     let same = |left: &str, right: &str| cx.stated_forms(left, right);
     // A row of one ingredient joins none, so it never agrees with a combination's rows.
     let row = |(brand, ingredients): &(String, String)| {
-        let set = named_parts(cx, unjoined(split(ingredients), &records, &same)).unwrap_or_default();
+        let set =
+            named_parts(cx, unjoined(split(ingredients), &records, &same)).unwrap_or_default();
         (brand.clone(), set)
     };
     let mut rows: Vec<(String, Vec<String>)> = names.product_rows().map(row).collect();
@@ -218,6 +221,14 @@ pub(in crate::drug) fn as_records_name(
     set
 }
 
+/// A product row's ingredient without a salt that FDA's product file abbreviates. Neither ChEMBL
+/// nor NCI holds "dextromethorphan hbr", so no source ties it to dextromethorphan.
+pub(in crate::drug) fn without_short_salt(name: String) -> String {
+    let short = [" hbr", " hcl"];
+    let base = short.iter().find_map(|salt| name.strip_suffix(salt));
+    base.map(str::to_owned).unwrap_or(name)
+}
+
 /// The product line of a name opened as a record, sold exactly as typed, and of a name that
 /// opened none, sold under longer names too: `sodium` opens sodium acetate, and products named
 /// Sodium Fluoride are no line of it (1440).
@@ -236,29 +247,24 @@ pub(super) fn lines(
 /// eleven products of different ingredients (1428 review). MyChem sells no product named
 /// exactly Neosporin, only Neosporin Original and others of different ingredients, while
 /// ChEMBL names neomycin sulfate Neosporin (1440).
-fn line(
-    cx: &Ctx<'_>,
-    names: &MychemNames,
-    typed: &str,
-    longer: bool,
-) -> Option<Vec<Vec<String>>> {
+fn line(cx: &Ctx<'_>, names: &MychemNames, typed: &str, longer: bool) -> Option<Vec<Vec<String>>> {
     if names.named() {
         return None;
     }
     let records = molecules(cx, names.record_names());
     let same = |left: &str, right: &str| cx.stated_forms(left, right);
-    // NDC rows abbreviate salts ("dextromethorphan HBr"), which the sources don't.
-    let short = |name: String| {
-        name.strip_suffix(" hbr")
-            .or_else(|| name.strip_suffix(" hcl"))
-            .map_or_else(|| name.clone(), str::to_owned)
-    };
     let products: Vec<(String, Vec<String>)> = names
         .sold_rows()
         .filter(|(brand, _)| longer || DrugNameMatch::same_identity(brand, typed))
         .map(|(brand, ingredients)| {
-            let written = split(ingredients).into_iter().map(short).collect();
-            (brand.clone(), molecules(cx, unjoined(written, &records, &same)))
+            let written = split(ingredients)
+                .into_iter()
+                .map(without_short_salt)
+                .collect();
+            (
+                brand.clone(),
+                molecules(cx, unjoined(written, &records, &same)),
+            )
         })
         .collect();
     let mut sets: Vec<Vec<String>> = Vec::new();

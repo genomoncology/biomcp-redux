@@ -159,7 +159,12 @@ fn search_source<'a>(
     let result = match &widened {
         Some(saved) => union(&leg, name.as_str(), &saved.names, (indication, same)),
         // No other names were looked up, so the typed name is sent as typed.
-        None => ema::search_with_indication(&leg, &super::search_names::as_typed(name), indication, same),
+        None => ema::search_with_indication(
+            &leg,
+            &super::search_names::as_typed(name),
+            indication,
+            same,
+        ),
     };
     Some((leg, result, widened))
 }

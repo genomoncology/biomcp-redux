@@ -143,7 +143,10 @@ fn prepared(input: &DrugInput) -> (DrugAcc, AskedNames) {
         for found in entries.iter().filter(|found| super::name_fits(&found.name)) {
             if found.radiation_only {
                 radiation_name = Some(joined_name(&found.name));
-            } else if !names.iter().any(|own| own.eq_ignore_ascii_case(&found.name)) {
+            } else if !names
+                .iter()
+                .any(|own| own.eq_ignore_ascii_case(&found.name))
+            {
                 names.push(found.name.clone());
                 codes.extend(found.code.then(|| found.name.clone()));
             }
@@ -158,10 +161,7 @@ fn prepared(input: &DrugInput) -> (DrugAcc, AskedNames) {
         parts: matcher.parts.clone(),
         names,
     };
-    (
-        DrugAcc::new(&terms, input, matcher),
-        terms,
-    )
+    (DrugAcc::new(&terms, input, matcher), terms)
 }
 
 #[derive(Default)]
@@ -269,7 +269,9 @@ fn stream_into(
         .collect();
 
         for &idx in group {
-            let Some(acc) = accs.get_mut(idx) else { continue };
+            let Some(acc) = accs.get_mut(idx) else {
+                continue;
+            };
             acc.check_radiation(leg, &intr_in);
             acc.count_apart(&parts.meta, &intr_in);
             if let Some(role) = arms::classify(&text_tokens, &arm_in, &intr_in, &acc.matcher) {

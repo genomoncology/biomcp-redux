@@ -71,13 +71,19 @@ impl Families {
         let given = |concept: &&Concept| concept.gives(name);
         let free = family().find(|concept| concept.code.as_str() == base);
         let free = free.filter(|free| {
-            given(free) || family().filter(given).any(|own| same(&own.name, &free.name))
+            given(free)
+                || family()
+                    .filter(given)
+                    .any(|own| same(&own.name, &free.name))
         });
         let (own, apart): (Vec<_>, Vec<_>) = family().partition(|concept| {
             given(concept) || free.is_some_and(|free| same(&concept.name, &free.name))
         });
         let kind = |kind| {
-            let names: Vec<_> = own.iter().flat_map(|concept| concept.named(&[kind])).collect();
+            let names: Vec<_> = own
+                .iter()
+                .flat_map(|concept| concept.named(&[kind]))
+                .collect();
             names.into_iter().filter(|name| usable(name))
         };
         let names = spelled(SHOWN.into_iter().chain(["SY"]).flat_map(kind));
@@ -88,7 +94,10 @@ impl Families {
         };
         Some((
             names.into_iter().map(named).collect(),
-            apart.into_iter().map(|concept| concept.name.clone()).collect(),
+            apart
+                .into_iter()
+                .map(|concept| concept.name.clone())
+                .collect(),
         ))
     }
 

@@ -98,7 +98,9 @@ fn family(cx: &Ctx<'_>, leg: &Leg<'_>, term: &str, part: &str) -> Identity {
         })
         .min_by_key(|root| root.len())
     else {
-        let longer = titles.iter().filter(|(title, _)| DrugNameMatch::extends(title, term));
+        let longer = titles
+            .iter()
+            .filter(|(title, _)| DrugNameMatch::extends(title, term));
         let longer: Vec<_> = longer.collect();
         let same = |row: &&&(String, Record)| cx.stated_forms(&row.0, term);
         let tied: Vec<_> = longer.iter().filter(same).copied().collect();
@@ -188,21 +190,21 @@ fn form_matches(title: &str, term: &str) -> bool {
 /// A name as written and as a directory inverts it.
 fn written(name: &str) -> impl Iterator<Item = String> {
     let lower = name.to_lowercase();
-    let inverted = lower.split_once(", ").map(|(head, tail)| format!("{tail} {head}"));
+    let inverted = lower
+        .split_once(", ")
+        .map(|(head, tail)| format!("{tail} {head}"));
     std::iter::once(lower).chain(inverted)
 }
 
-fn local_record(
-    cx: &Ctx<'_>,
-    leg: &Leg<'_>,
-    vocabulary: &[Vec<String>],
-    part: &str,
-) -> Identity {
+fn local_record(cx: &Ctx<'_>, leg: &Leg<'_>, vocabulary: &[Vec<String>], part: &str) -> Identity {
     let text = part.to_lowercase();
     let own = |names: &&Vec<String>| names.iter().any(|n| DrugNameMatch::same_identity(n, part));
     let stated = vocabulary.iter().filter(own).flatten();
     let stated = stated.flat_map(|name| written(name));
-    let typed = written(&text).chain([text.replace(' ', "")]).chain(stated).collect();
+    let typed = written(&text)
+        .chain([text.replace(' ', "")])
+        .chain(stated)
+        .collect();
     let mut seen = std::collections::BTreeSet::new();
     let mut find = |terms: Vec<String>| {
         for term in terms {
@@ -297,9 +299,7 @@ pub(in crate::drug::aliases) fn classify_alias(
     match (asked.as_deref(), listed.as_deref()) {
         (Some(a), Some(b)) if a.eq_ignore_ascii_case(b) => AliasOutcome::Same,
         (Some(_), Some(_)) if cx.stated_same(input, &record.name) => AliasOutcome::Same,
-        (Some(_), Some(_)) => {
-            AliasOutcome::Neighbour(Neighbour::OtherSubstance { record, source })
-        }
+        (Some(_), Some(_)) => AliasOutcome::Neighbour(Neighbour::OtherSubstance { record, source }),
         _ => AliasOutcome::Neighbour(Neighbour::Unchecked { record, source }),
     }
 }
@@ -417,9 +417,7 @@ impl Name {
             match found {
                 Identity::Found(record) => {
                     let term = record.name.to_lowercase();
-                    if several
-                        && (term == part.replace(' ', "") || cx.stated_forms(part, &term))
-                    {
+                    if several && (term == part.replace(' ', "") || cx.stated_forms(part, &term)) {
                         *part = term;
                     }
                     self.resolved.insert(part.clone(), record);

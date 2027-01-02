@@ -203,11 +203,7 @@ fn row_names(row: &raw::Medicine) -> (Option<&str>, [Option<&str>; 2]) {
     )
 }
 
-fn row_name_fields(
-    row: &raw::Medicine,
-    query: &str,
-    same: SameDrug<'_>,
-) -> (bool, bool) {
+fn row_name_fields(row: &raw::Medicine, query: &str, same: SameDrug<'_>) -> (bool, bool) {
     let (brand, generics) = row_names(row);
     let exact = |name: &str| DrugNameMatch::same_identity(name, query);
     let generic_exact = generics.into_iter().flatten().any(exact);
@@ -243,7 +239,12 @@ fn exact_names(leg: &Leg<'_>) -> Result<HashSet<String>, RequestError> {
     for row in &rows {
         let (brand, generics) = row_names(row);
         keys.extend(brand.map(DrugNameMatch::identity_key));
-        keys.extend(generics.into_iter().flatten().map(DrugNameMatch::identity_key));
+        keys.extend(
+            generics
+                .into_iter()
+                .flatten()
+                .map(DrugNameMatch::identity_key),
+        );
     }
     Ok(keys)
 }

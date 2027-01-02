@@ -81,7 +81,8 @@ fn context(
     for row in &page.records {
         if row
             .name_rank(name.as_str(), &|name, asked| cx.same_drug(name, asked))
-            .is_none() {
+            .is_none()
+        {
             continue;
         }
         let (records, _) = row.submissions((None, None), 0, remaining)?;

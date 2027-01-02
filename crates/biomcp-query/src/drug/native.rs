@@ -128,9 +128,8 @@ fn search_page(
             .iter()
             .map(|row| {
                 let mut header = identity::chembl_header(row, problems)?;
-                header.matched_name = row.name_match(name.as_str(), &|name, asked| {
-                    cx.same_drug(name, asked)
-                });
+                header.matched_name =
+                    row.name_match(name.as_str(), &|name, asked| cx.same_drug(name, asked));
                 Ok::<_, biodata::Error>(header)
             })
             .collect::<Result<Vec<_>, _>>()

@@ -4,8 +4,8 @@ use crate::{Ctx, Outcome, status};
 use biodata::Text;
 use biomcp_adapters::{NamePageError, purple_book::CberProduct};
 use biomcp_types::{
-    DrugGet, DrugHeader, DrugNameMatch, DrugSearch, DrugSection, Reason, ReplyBody, SameDrug, SourceState,
-    SourceStatus,
+    DrugGet, DrugHeader, DrugNameMatch, DrugSearch, DrugSection, Reason, ReplyBody, SameDrug,
+    SourceState, SourceStatus,
 };
 use std::cmp::Reverse;
 
@@ -161,7 +161,9 @@ pub(in crate::drug::resolve) fn label(
                 out.refusals.include(page.window.refusals());
                 out.problems.extend(page.problems);
                 for row in &page.window.rows {
-                    if let Some(matched) = row.exact_name_match(get.input(), &|name, asked| cx.same_drug(name, asked)) {
+                    if let Some(matched) =
+                        row.exact_name_match(get.input(), &|name, asked| cx.same_drug(name, asked))
+                    {
                         out.candidates
                             .push(crate::drug::label_choice::candidate(matched, row)?);
                     } else if label_read && row.brand_prefix(get.input()) {
@@ -241,7 +243,9 @@ pub(in crate::drug::resolve) fn chembl(
                 let mut candidates = Vec::new();
                 for row in &page.window.rows {
                     substance |= row.substance_synonym(get.input().as_str());
-                    if let Some(matched) = row.name_match(get.input().as_str(), &|name, asked| cx.same_drug(name, asked)) {
+                    if let Some(matched) = row.name_match(get.input().as_str(), &|name, asked| {
+                        cx.same_drug(name, asked)
+                    }) {
                         let header =
                             biomcp_adapters::chembl::molecule_header(row).map_err(|_| {
                                 biomcp_fetch::RequestError::from(

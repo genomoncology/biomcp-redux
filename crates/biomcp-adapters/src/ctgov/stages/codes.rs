@@ -83,7 +83,12 @@ impl CodeTrials {
     pub(super) fn settle(&mut self) -> Settled {
         let held = std::mem::take(&mut self.held);
         let (counts, mut left): (Vec<_>, Vec<_>) = held.into_iter().partition(|trial| {
-            !self.named || trial.meta.sponsors.iter().any(|s| self.sponsors.contains(s))
+            !self.named
+                || trial
+                    .meta
+                    .sponsors
+                    .iter()
+                    .any(|s| self.sponsors.contains(s))
         });
         left.retain(|trial| {
             !trial.meta.withdrawn

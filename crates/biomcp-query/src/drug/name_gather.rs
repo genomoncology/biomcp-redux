@@ -219,7 +219,10 @@ pub(super) fn with_molecule_names(mut names: Vec<Text>, own: &str, base: &str) -
         .iter()
         .filter_map(|name| {
             let all = words(name.as_str());
-            let count = all.strip_suffix(salt).filter(|rest| !rest.is_empty())?.len();
+            let count = all
+                .strip_suffix(salt)
+                .filter(|rest| !rest.is_empty())?
+                .len();
             let molecule: Vec<_> = name.as_str().split_whitespace().take(count).collect();
             Text::new(&molecule.join(" ")).ok()
         })

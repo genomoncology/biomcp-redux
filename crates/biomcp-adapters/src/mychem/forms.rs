@@ -87,9 +87,7 @@ pub fn molecules(leg: &Leg<'_>, phrases: &[String]) -> Result<Molecules, Request
     let whole = reply.hits.len() as u64 == reply.total;
     let rows = reply.hits.into_iter().filter_map(|hit| hit.chembl);
     Ok(Molecules {
-        rows: rows
-            .flat_map(OneOrMany::values)
-            .collect(),
+        rows: rows.flat_map(OneOrMany::values).collect(),
         whole,
     })
 }
@@ -128,7 +126,10 @@ impl Molecule {
             .or(self.id.as_deref())
     }
     fn active(&self) -> Option<&str> {
-        self.molecule_hierarchy.as_ref()?.active_chembl_id.as_deref()
+        self.molecule_hierarchy
+            .as_ref()?
+            .active_chembl_id
+            .as_deref()
     }
     /// Whether both are one record.
     pub fn is(&self, other: &Self) -> bool {
@@ -137,8 +138,7 @@ impl Molecule {
     /// Whether ChEMBL states one as the other's parent or active molecule, or one parent for both.
     pub fn states(&self, other: &Self) -> bool {
         let of = |form: &Self, base: &Self| {
-            base.id.is_some()
-                && [form.parent(), form.active()].contains(&base.id.as_deref())
+            base.id.is_some() && [form.parent(), form.active()].contains(&base.id.as_deref())
         };
         of(self, other)
             || of(other, self)

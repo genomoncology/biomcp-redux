@@ -95,11 +95,9 @@ fn only_a_run_of_record_names_splits_and_a_name_of_several_words_never_does() {
     }
     let besylate = ["amlodipine besylate", "amlodipine"];
     let same = |name: &str, record: &str| {
-        name.eq_ignore_ascii_case(record)
-            || besylate == [name, record.to_lowercase().as_str()]
+        name.eq_ignore_ascii_case(record) || besylate == [name, record.to_lowercase().as_str()]
     };
-    let split =
-        |parts: &[&str], records: &[&str]| unjoined(owned(parts), &owned(records), &same);
+    let split = |parts: &[&str], records: &[&str]| unjoined(owned(parts), &owned(records), &same);
     let arbs = ["Valsartan", "Hydrochlorothiazide", "Amlodipine"];
     assert_eq!(
         split(&["amlodipine valsartan", "hydrochlorothiazide"], &arbs),
@@ -245,26 +243,32 @@ mod coverage {
                             })
                             .collect();
                         let before = format!("{outs:?}");
-                        finish_with(&biomcp_types::DrugNameMatch::same_identity, gets, request, &mut outs, |typed, _, evidence| {
-                            Name::settle(
-                                typed,
-                                typed != input || substance,
-                                initial == Status::Complete,
-                                || {
-                                    reads += 1;
-                                    evidence.sources.push(biomcp_adapters::registry::outcome(
-                                        Source::Ndc,
-                                        state,
-                                    ));
-                                    let basis = if state == SourceStatus::Ok {
-                                        Basis::Missing
-                                    } else {
-                                        Basis::Unavailable
-                                    };
-                                    Name::new(typed, basis, vec![])
-                                },
-                            )
-                        });
+                        finish_with(
+                            &biomcp_types::DrugNameMatch::same_identity,
+                            gets,
+                            request,
+                            &mut outs,
+                            |typed, _, evidence| {
+                                Name::settle(
+                                    typed,
+                                    typed != input || substance,
+                                    initial == Status::Complete,
+                                    || {
+                                        reads += 1;
+                                        evidence.sources.push(biomcp_adapters::registry::outcome(
+                                            Source::Ndc,
+                                            state,
+                                        ));
+                                        let basis = if state == SourceStatus::Ok {
+                                            Basis::Missing
+                                        } else {
+                                            Basis::Unavailable
+                                        };
+                                        Name::new(typed, basis, vec![])
+                                    },
+                                )
+                            },
+                        );
                         let case = format!("{selected} {shape} {input} {state:?} {initial:?}");
                         if substance {
                             assert_eq!(reads, 0, "{case}");
@@ -342,13 +346,19 @@ mod coverage {
                 })
                 .collect();
             let mut reads = 0;
-            finish_with(&biomcp_types::DrugNameMatch::same_identity, gets, search, &mut outcomes, |typed, _, _| {
-                if typed == input {
-                    reads += 1;
-                }
-                let basis = if typed == input { basis } else { Basis::Own };
-                Name::new(typed, basis, parts.iter().map(|n| n.to_string()).collect())
-            });
+            finish_with(
+                &biomcp_types::DrugNameMatch::same_identity,
+                gets,
+                search,
+                &mut outcomes,
+                |typed, _, _| {
+                    if typed == input {
+                        reads += 1;
+                    }
+                    let basis = if typed == input { basis } else { Basis::Own };
+                    Name::new(typed, basis, parts.iter().map(|n| n.to_string()).collect())
+                },
+            );
             assert_eq!(reads, 1, "{selected} {shape} {input}: resolve once");
             for out in outcomes {
                 assert_eq!(

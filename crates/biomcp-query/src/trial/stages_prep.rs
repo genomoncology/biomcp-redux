@@ -78,7 +78,10 @@ fn lookup<'a>(
     let source = cx.forms.take_row(Source::Ncit);
     let found = families.map(|families| {
         cx.read_forms(&families.drugs().chain(all).collect::<Vec<_>>());
-        asked.iter().map(|names| input(cx, &families, names)).collect()
+        asked
+            .iter()
+            .map(|names| input(cx, &families, names))
+            .collect()
     });
     *deadline = deadline.after_stage(started.saturating_sub(stage.remaining()));
     let mut source = source?;
@@ -106,7 +109,10 @@ fn input(cx: &Ctx<'_>, families: &Families, names: &[Box<str>]) -> DrugInput {
             let own = own.chain(names.iter().map(AsRef::as_ref));
             let forms: Vec<_> = own.flat_map(|name| cx.named_forms(name)).collect();
             for form in forms {
-                if !found.iter().any(|name| name.name.eq_ignore_ascii_case(&form)) {
+                if !found
+                    .iter()
+                    .any(|name| name.name.eq_ignore_ascii_case(&form))
+                {
                     found.push(DrugName::form(&form));
                 }
             }

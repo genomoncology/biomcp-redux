@@ -1,5 +1,4 @@
 //! Streamed per-drug accumulator: keeps only counts and winning trials in memory.
-use super::{DrugInput, NciNames};
 use super::arms::ArmRole;
 use super::codes::CodeTrials;
 use super::interventions::InterventionInput;
@@ -7,6 +6,7 @@ use super::matcher::DrugMatcher;
 use super::note::{NoteCtx, build_note};
 use super::pick::{TrialMeta, TrialPick, update_best};
 use super::wire::AskedNames;
+use super::{DrugInput, NciNames};
 use biomcp_fetch::{Leg, LegReport, RequestError};
 use biomcp_types::{TrialDrugStage, TrialOtherForm};
 
@@ -45,7 +45,10 @@ impl DrugAcc {
     pub(super) fn new(asked: &AskedNames, input: &DrugInput, matcher: DrugMatcher) -> Self {
         let names = &asked.names;
         let nci = input.nci.clone();
-        let apart = input.apart.iter().map(|name| (name.clone(), DrugMatcher::new(&[name]), 0));
+        let apart = input
+            .apart
+            .iter()
+            .map(|name| (name.clone(), DrugMatcher::new(&[name]), 0));
         Self {
             name: names.first().cloned().unwrap_or_default(),
             names_searched: names.iter().skip(1).take(NAME_LIMIT).cloned().collect(),

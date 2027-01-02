@@ -179,7 +179,13 @@ fn drugs() -> Check {
             &mychem::SPEC,
             fetch.deadline(machine_wait(Duration::from_secs(20))),
         );
-        let (mapped, received) = mychem::search(&leg, "synthetic", 5, 0, &biomcp_types::DrugNameMatch::same_identity)?;
+        let (mapped, received) = mychem::search(
+            &leg,
+            "synthetic",
+            5,
+            0,
+            &biomcp_types::DrugNameMatch::same_identity,
+        )?;
         let expected = if case == "identity" {
             Refusal::Refused
         } else {

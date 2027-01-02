@@ -37,8 +37,7 @@ pub fn alternate_name(title: &str, name: &str, same: SameDrug<'_>) -> bool {
                 .and_then(|title| title.split_once(" ["))
         });
     bracketed.is_some_and(|(base, alternate)| {
-        same(base, name)
-            || (same(alternate, name) && !qualifier(alternate))
+        same(base, name) || (same(alternate, name) && !qualifier(alternate))
     })
 }
 

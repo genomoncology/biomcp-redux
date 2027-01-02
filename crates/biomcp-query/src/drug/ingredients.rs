@@ -1,7 +1,8 @@
 //! Establish a typed drug name's active-ingredient set from MyChem's phrase page so combination
 //! products expand only to names for the same set of active ingredients, never to one ingredient.
 use super::resolve::{
-    adds_ingredient, as_records_name, listed, molecules, named_parts, several, split, unbracketed, unjoined,
+    adds_ingredient, as_records_name, listed, molecules, named_parts, several, split, unbracketed,
+    unjoined, without_short_salt,
 };
 use crate::Ctx;
 use biodata::Text;
@@ -367,16 +368,11 @@ fn ingredient_set(
     short_abbrs: &[String],
 ) -> Vec<String> {
     let same = |left: &str, right: &str| cx.stated_forms(left, right);
-    let strip_short_salt = |name: String| {
-        name.strip_suffix(" hbr")
-            .or_else(|| name.strip_suffix(" hcl"))
-            .map_or_else(|| name.clone(), str::to_owned)
-    };
     let written = split(generic)
         .into_iter()
         .map(|part| strip_route_and_form(&part, records))
         .filter(|part| !part.is_empty())
-        .map(strip_short_salt)
+        .map(without_short_salt)
         .collect();
     let set = molecules(cx, unjoined(written, records, &same));
     as_records_name(set, records, short_abbrs)

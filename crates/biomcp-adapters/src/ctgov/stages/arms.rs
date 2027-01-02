@@ -9,7 +9,9 @@ use std::collections::BTreeSet;
 /// What a trial's arms establish about one asked drug.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(super) enum ArmRole {
-    Tested { added_with: Vec<Box<str>> },
+    Tested {
+        added_with: Vec<Box<str>>,
+    },
     Background,
     ComparedWith,
     NotSettled,

@@ -65,7 +65,10 @@ pub(in crate::drug::resolve) fn mychem(
     let mut listed = Vec::new();
     let mut listers = Vec::new();
     let (mut out, mut hits) = native_names(cx, query, &mychem::SPEC, |leg, offset| {
-        let mapped = mychem::search_names(leg, get.input().as_str(), rows, offset, &|name, asked| cx.same_drug(name, asked))?;
+        let mapped =
+            mychem::search_names(leg, get.input().as_str(), rows, offset, &|name, asked| {
+                cx.same_drug(name, asked)
+            })?;
         let mut page = mapped.value;
         let (mut sold, mut owners) = page.take_listed();
         listed.append(&mut sold);

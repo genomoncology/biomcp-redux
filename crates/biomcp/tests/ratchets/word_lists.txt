@@ -94,7 +94,7 @@ biomcp-types/src/response/pathway.rs ROW_FIELDS | fields of our own reply
 # never raise them. Entries are the texts of a list, both sides of a pair, or the lines of a file. "not
 # counted" is a rule without a list, or a list that the check doesn't see.
 # file and name | what it decides | entries
-[leaving: 113]
+[leaving: 107]
 biomcp-adapters/src/ctgov/drug_words/by_name.rs AIMED | specific, targeted | 4
 biomcp-adapters/src/ctgov/drug_words/by_name.rs AIMED_AT | cell, therapy | 4
 biomcp-adapters/src/ctgov/drug_words/by_name.rs FORMS | forms after a comma: tablet | 14
@@ -167,10 +167,7 @@ biomcp-query/src/drug/abbreviations.rs OPENFDA | KCl and NaCl may be searched at
 biomcp-query/src/drug/abbreviations.rs PUBMED | short names that may be searched in PubMed | 194
 biomcp-query/src/drug/alias_lookup.rs veterinary | the word veterinary marks an animal drug | not counted
 biomcp-query/src/drug/aliases/gate.rs verified_peg | a product with only PEG 3350 counts as verified | not counted
-biomcp-query/src/drug/aliases/gate/identity.rs alternate | other names for DDInter: aspirin = acetylsalicylic acid | 17
-biomcp-query/src/drug/aliases/gate/identity.rs resolve | tenofovir disoproxil = tenofovir | not counted
 biomcp-query/src/drug/aliases/gate/identity.rs resolve_parts | one bowel preparation opens one record | 10
-biomcp-query/src/drug/aliases/gate/identity.rs shorter | more salt, ester and water words; two phosphates kept whole | 23
 biomcp-query/src/drug/common_words.rs COMMON_WORDS | English words that are no drug name: choice | 3973
 biomcp-query/src/drug/drugsfda/label_plain.rs reference | words before the title of another section: see | 5
 biomcp-query/src/drug/drugsfda/label_sections.rs NOT_LABEL | titles of papers that are no label: MEDICATION GUIDE | 6
@@ -182,7 +179,6 @@ biomcp-query/src/drug/fda_list.rs contains | tbo-filgrastim is not filgrastim; t
 biomcp-query/src/drug/ingredients.rs FORM_MODIFIERS | words before a dosage form: extended | 25
 biomcp-query/src/drug/ingredients.rs FORM_WORDS | dosage forms dropped from it: tablets | 53
 biomcp-query/src/drug/ingredients.rs ROUTE_WORDS | route words dropped from a generic name | 29
-biomcp-query/src/drug/ingredients.rs ingredient_set | hbr and hcl are salts | not counted
 biomcp-query/src/drug/ingredients.rs is_trailing_qualifier | "sugar coated" and "for ... use" are dropped | not counted
 biomcp-query/src/drug/name_fit.rs NAME_REQUESTS | at most four names, one request each | not counted
 biomcp-query/src/drug/name_fit.rs OFFICIAL_NAME_CEILING | at most ten names in one search | not counted
@@ -194,14 +190,12 @@ biomcp-query/src/drug/name_fit.rs short_code | a code of fewer than three charac
 biomcp-query/src/drug/resolve/combination.rs ADDED | words after a brand that mean another product: PM | 14
 biomcp-query/src/drug/resolve/combination.rs JOINTS | and, slash, plus, with, comma split a name | not counted
 biomcp-query/src/drug/resolve/combination.rs abbreviations | 2 to 5 capitals are an abbreviation: APAP | not counted
-biomcp-query/src/drug/resolve/combination.rs line | hbr and hcl are salts, a second time | not counted
+biomcp-query/src/drug/resolve/combination.rs without_short_salt | hbr and hcl are salts | not counted
 biomcp-query/src/drug/resolver.rs bracketed_brands | "Ozempic (injectable semaglutide)" makes Ozempic a name | not counted
 biomcp-query/src/trial/document/text.rs cover_version | titles of a cover page: study protocol | 4
 biomcp-types/src/adverse_event/vaers.rs VAERS_INFLUENZA | flu vaccine codes of VAERS; no date | 28
 biomcp-types/src/adverse_event/vaers.rs vaers_vaccine_code | only MMR, COVID19 and flu are accepted | not counted
 biomcp-types/src/drug/label_headings.rs OPENFDA_LABEL_HEADINGS | openFDA's label fields, from a named commit; age isn't noticed | 172
-biomcp-types/src/drug/name_match.rs MINERAL_WORDS | bases not cut to a bare ion: zinc | 11
-biomcp-types/src/drug/name_match.rs SALT_OR_ESTER_WORDS | last words of a name that are a salt: mesylate | 72
 biomcp-types/src/drug/name_match.rs biologic_suffix_base | four letters after the last hyphen are FDA's suffix | not counted
 biomcp-types/src/query/article_strict.rs PUBMED_STOP_WORDS | words left out of a strict PubMed query | 80
 biomcp-types/src/query/trial/countries.txt | the registry's countries, read October 29, 2026; age isn't noticed | 226

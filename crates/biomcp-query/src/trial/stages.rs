@@ -59,7 +59,10 @@ pub(super) fn apply(
         outcome.next.insert(0, step);
     }
     let forms = found.rows.iter().flat_map(|row| &row.other_forms);
-    let forms: Result<Vec<_>, _> = forms.take(20).map(|form| biodata::Text::new(&form.name)).collect();
+    let forms: Result<Vec<_>, _> = forms
+        .take(20)
+        .map(|form| biodata::Text::new(&form.name))
+        .collect();
     if let Ok(forms) = forms
         && !forms.is_empty()
     {

@@ -20,29 +20,35 @@ pub(super) fn ddinter_pairs(
     partner: Option<&str>,
 ) -> super::Check<impl std::fmt::Debug + use<>> {
     ddinter::sync(fetch)?;
-    Ok(
-        ddinter::interactions(leg, id, partner, 50, 0, &biomcp_types::DrugNameMatch::same_identity).map(|mapped| {
-            let pairs = mapped.value.and_then(|value| {
-                let biomcp_types::Section::Data { data, .. } = value.interactions else {
-                    return None;
-                };
-                // Compare the native pair independently of the imported file hash.
-                Some(
-                    data.records
-                        .iter()
-                        .map(|row| {
-                            (
-                                row.anchor().clone(),
-                                row.partner().clone(),
-                                row.level().cloned(),
-                            )
-                        })
-                        .collect::<Vec<_>>(),
-                )
-            });
-            (pairs, mapped.problems, mapped.refusals)
-        })?,
+    Ok(ddinter::interactions(
+        leg,
+        id,
+        partner,
+        50,
+        0,
+        &biomcp_types::DrugNameMatch::same_identity,
     )
+    .map(|mapped| {
+        let pairs = mapped.value.and_then(|value| {
+            let biomcp_types::Section::Data { data, .. } = value.interactions else {
+                return None;
+            };
+            // Compare the native pair independently of the imported file hash.
+            Some(
+                data.records
+                    .iter()
+                    .map(|row| {
+                        (
+                            row.anchor().clone(),
+                            row.partner().clone(),
+                            row.level().cloned(),
+                        )
+                    })
+                    .collect::<Vec<_>>(),
+            )
+        });
+        (pairs, mapped.problems, mapped.refusals)
+    })?)
 }
 
 inventory_trials![
@@ -176,7 +182,13 @@ inventory_trials![
         "drug/who-eml/who-eml/8d319e3bfc415a205ee180adf7fe44252a75bc62d61f99e171840725140b6687.json",
         Format::Json,
         true,
-        |_fetch, leg| who_eml::essential_medicines(leg, "479", 50, 0, &biomcp_types::DrugNameMatch::same_identity)
+        |_fetch, leg| who_eml::essential_medicines(
+            leg,
+            "479",
+            50,
+            0,
+            &biomcp_types::DrugNameMatch::same_identity
+        )
     ),
     source!(
         who_ivd,
