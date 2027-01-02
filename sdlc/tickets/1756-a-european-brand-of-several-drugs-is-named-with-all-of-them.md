@@ -39,3 +39,11 @@ Said back before the code (January 2, 2027):
 - What gets deleted: nothing.
 - What proves it: the case `tests/cases/drug/ema-brand-substances.yaml`, and every human medicine of EMA's file of December 31, 2026 asked by its name, before and after.
 
+State on January 2, 2027, 2:20 AM: the code is written and pushed but has never been compiled or run. No build place came free on either build machine in 45 minutes, so the case has no recorded replies yet and its expected values are predictions.
+
+- Done: the case; EMA's reader (`crates/biomcp-adapters/src/ema/substances.rs`); the three places that ask it (`aliases/named_get.rs` for a name nothing opened, `resolve/named.rs` for a product row, `aliases/gate/settlement.rs` for a record opened under another name) and the notice and calls in `aliases/gate.rs`.
+- Before, on the main build of January 1, over the 273 names EMA's file of December 31, 2026 gives several substances: 42 open a record and name every substance, 71 open a record that does not name all (44 of them `complete`), 160 open none (114 absent, 24 failed, 17 partial or absent with some named). Over the 2,054 names of one substance: 987 complete, 709 partial, 235 absent, 123 failed.
+- Not done: build, recorded replies, the run after, format, Clippy, ratchets, the cases of changed commands, the compatibility and docs checks.
+- Not built, and why: of the 11 cards that did not name all, only Teysuno and Phesgo are in EMA's list. HyQvia, Herceptin Hylecta, Boostrix and Celestone Soluspan open a MyChem product row whose ingredients FDA's listing states; `combination.rs` gives up when the first ingredient in the alphabet opens no record. Dovobet, Madopar, Dolo-Neurobion and co-trimoxazole have no source here that states their contents. Saying "may be missing" for these would change every brand that a synonym opens, which is wider than EMA's row.
+- Assumed: a name EMA prints with "(previously ...)" is opened only when typed whole, as `--source ema` reads it today (15 of the 273). A name with a slash that MyChem refuses stays failed. Only a semicolon separates substances.
+
