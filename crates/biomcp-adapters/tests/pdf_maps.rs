@@ -242,7 +242,13 @@ fn simple_text(
 
 /// A short `/Differences` list like those of FDA's device reviews, and a code of its own.
 fn differences() -> Object {
-    vec![1.into(), "greaterequal".into(), 39.into(), "quotesingle".into()].into()
+    vec![
+        1.into(),
+        "greaterequal".into(),
+        39.into(),
+        "quotesingle".into(),
+    ]
+    .into()
 }
 
 const SIGNS: &[u8] = b"\x01 18, 13.4 \xB1 5.0 \x95 \xAE \x99 \x92 \xB7 '";
