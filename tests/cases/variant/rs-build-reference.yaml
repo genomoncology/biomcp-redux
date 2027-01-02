@@ -1,35 +1,84 @@
 feature: variant-identity
 live_check: public
-story: ClinVar's changed base can be the reference on the requested build. Show its record only on the matching pair of bases, ahead of any unchecked number.
-verified: Recorded from MyVariant and ClinVar on 2026-12-31 and 2027-01-01. ClinVar gives GRCh37 T>C for 226710 and 226007, both C/C on GRCh38. ClinVar archives were projected to allele locations, SPDI, HGVS and aggregate classifications. Summaries omit allele frequencies. The archives give T/T, C/C, G/G and A/A on GRCh37 and C/T, T/C, A/G and G/A on GRCh38. Record 598267 gives no position.
+story: A ClinVar record belongs to a candidate only when its own two bases on the asked build are that candidate's change. A record whose two bases are equal there describes the unchanged base. It is named once, with a call that opens it, and is put on no candidate, ahead of any unchecked number.
+verified: Recorded from MyVariant and ClinVar on 2026-12-31, 2027-01-01 and 2027-01-02. ClinVar's table variant_summary gives, on GRCh37, T>T for 642 and T>C for 226007 (rs6025), C>C for 5066 and C>T for 226021 (rs776746), G>G for 435 and G>A for 100123 (rs1801265), A>A for 242771 and A>G for 516890 (rs16947), T>C for 226710; on GRCh38, G>A for 242771, G>G for 516890, G>G for 136640 (rs10774054, no record for G>A) and T>T for 3396 (rs2004640, no record for T>G) and G>G for 1676762 (rs585344), a record without a classification of its own that ClinVar includes in 14353. It gives A>A on both builds for 403460 (rs5819844, where MyVariant lists a duplication) and for 177708 (rs2001030, a mitochondrial place that MyVariant does not list). The archives of 2026-12-31 and 2027-01-01 were projected to allele locations, SPDI, HGVS and aggregate classifications, and their summaries omit allele frequencies; those of 2027-01-02 are whole. Record 598267 gives no position. BioMCP 1.0.4 attached none of the equal-base records; main put 642, 5066, 435, 242771, 136640 and 3396 on a changed allele.
 replay: variant/rs-build-reference
 steps:
   - run: [get, variant, rs6025, clinvar, --build, GRCh37]
     expect:
       /result/candidates/0/record/id: chr1:g.169519049T>C
-      /result/candidates/0/sections/clinvar/data/assertions/0/record: VCV000000642
+      /result/candidates/0/identity/ids: [rs6025, "clinvar:226007"]
+      /result/candidates/0/sections/clinvar/data/assertions/0/record: VCV000226007
       /result/candidates/1/sections/clinvar/reason: no-join-id
       /result/candidates/2/sections/clinvar/reason: no-join-id
-      /sources/2/notices/0/message: "ClinVar record 642 describes T, the GRCh37 reference base in chr1:g.169519049T>C."
-      /next/0/args: [variant, assertions, "clinvar:226007", --source, clinvar]
+      /sources/3/notices/0/message: "ClinVar record 642 describes T, the base GRCh37 itself carries at chr1:g.169519049. It is not one of these alleles."
+      /next/0/args: [variant, assertions, "clinvar:642", --source, clinvar]
   - run: [get, variant, rs776746, clinvar, --build, GRCh37]
     expect:
-      /result/candidates/2/sections/clinvar/data/assertions/0/record: VCV000005066
+      /result/candidates/2/record/id: chr7:g.99270539C>T
+      /result/candidates/2/identity/ids: [rs776746, "clinvar:226021"]
+      /result/candidates/2/sections/clinvar/data/assertions/0/record: VCV000226021
+      /next/0/args: [variant, assertions, "clinvar:5066", --source, clinvar]
   - run: [get, variant, rs1801265, clinvar, --build, GRCh37]
     expect:
-      /result/candidates/2/sections/clinvar/data/assertions/0/record: VCV000000435
+      /result/candidates/2/record/id: chr1:g.98348885G>A
+      /result/candidates/2/sections/clinvar/data/assertions/0/record: VCV000100123
+      /next/0/args: [variant, assertions, "clinvar:435", --source, clinvar]
   - run: [get, variant, rs16947, clinvar, --build, GRCh37]
     expect:
-      /result/candidates/2/sections/clinvar/data/assertions/0/record: VCV000242771
+      /result/candidates/2/record/id: chr22:g.42523943A>G
+      /result/candidates/2/sections/clinvar/data/assertions/0/record: VCV000516890
+      /next/0/args: [variant, assertions, "clinvar:242771", --source, clinvar]
   - run: [get, variant, rs16947, clinvar, --build, GRCh38]
     expect:
       /result/candidates/2/identity/ids: [rs16947, CA039022, "clinvar:242771"]
       /result/candidates/2/sections/clinvar/data/assertions/0/record: VCV000242771
+      /next/0/args: [variant, assertions, "clinvar:516890", --source, clinvar]
   - run: [get, variant, "chr19:g.11221454T>C", clinvar, --build, GRCh37]
     expect:
       /result/candidates/0/sections/clinvar/data/assertions/0/record: VCV000226710
   - run: [get, variant, "chr1:g.169519049T>C", clinvar, --build, GRCh37]
     expect:
       /result/candidates/0/sections/clinvar/data/assertions/0/record: VCV000226007
-      /sources/2/notices/0/message: "ClinVar record 642 describes T, which GRCh37 itself carries. The requested change chr1:g.169519049T>C is to the other base."
+      /sources/3/notices/0/message: "ClinVar record 642 describes T, which GRCh37 itself carries. It does not describe the requested change chr1:g.169519049T>C."
       /next/0/args: [variant, assertions, "clinvar:642", --source, clinvar]
+  - run: [get, variant, rs10774054, clinvar]
+    expect:
+      /status: partial
+      /result/candidates/*/record/id: ["chr12:g.2682039G>T", "chr12:g.2682039G>C", "chr12:g.2682039G>A"]
+      /result/candidates/2/identity/ids: [rs10774054, CA231613017]
+      /result/candidates/*/sections/clinvar/reason: [no-join-id, no-join-id, no-join-id]
+      /sources/2/notices/0/message: "ClinVar record 136640 describes G, the base GRCh38 itself carries at chr12:g.2682039. It is not one of these alleles."
+      /next/0/args: [variant, assertions, "clinvar:136640", --source, clinvar]
+  - run: [get, variant, "chr12:g.2682039G>A", --build, GRCh38]
+    expect:
+      /result/candidates/0/identity/ids: [rs10774054, CA231613017]
+      /sources/3/notices/0/message: "ClinVar record 136640 describes G, which GRCh38 itself carries. It does not describe the requested change chr12:g.2682039G>A."
+      /next/0/args: [variant, assertions, "clinvar:136640", --source, clinvar]
+  - run: [get, variant, rs2004640, clinvar]
+    expect:
+      /status: partial
+      /result/resolution: resolved
+      /result/candidates/0/identity/ids: [rs2004640, CA166215774]
+      /result/candidates/0/sections/clinvar/reason: no-join-id
+      /sources/3/notices/0/message: "ClinVar record 3396 describes T, the base GRCh38 itself carries at chr7:g.128938247. It is not one of these alleles."
+      /next/0/args: [variant, assertions, "clinvar:3396", --source, clinvar]
+  - run: [get, variant, rs585344, clinvar]
+    expect:
+      /result/candidates/0/identity/ids: [rs585344, CA14574270]
+      /result/candidates/0/sections/clinvar/reason: no-join-id
+      /sources/2/notices/0/message: "ClinVar also names rs585344 in records of several changes together or of the unchanged bases. They are not one of these alleles: clinvar:14353."
+      /sources/3/notices/0/message: "ClinVar record 1676762 describes G, the base GRCh38 itself carries at chr18:g.50872497. It is not one of these alleles."
+      /next/0/args: [variant, assertions, "clinvar:1676762", --source, clinvar]
+  - run: [get, variant, rs5819844, clinvar]
+    expect:
+      /result/candidates/*/record/id: ["chr17:g.28400706dup"]
+      /result/candidates/0/sections/clinvar/reason: no-join-id
+      /sources/2/notices/0/message: "ClinVar record 403460 describes A, the base GRCh38 itself carries at chr17:g.28400706. It is not one of these alleles."
+      /next/0/args: [variant, assertions, "clinvar:403460", --source, clinvar]
+  - run: [get, variant, rs2001030, clinvar]
+    expect:
+      /result/resolution: resolved
+      /result/candidates/*/record/id: [VCV000042220]
+      /result/candidates/0/sections/clinvar/data/assertions/0/record: VCV000042220
+      /next/0/args: [variant, assertions, "clinvar:177708", --source, clinvar]

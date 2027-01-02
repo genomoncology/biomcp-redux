@@ -1,0 +1,140 @@
+{
+  "method": "GET",
+  "source": "car",
+  "url": "https://reg.genome.network/allele/CA231613017?fields=none%2B%40id%2BcommunityStandardTitle%2BgenomicAlleles%2BtranscriptAlleles.MANE%2BexternalRecords.dbSNP%2BexternalRecords.ClinVarVariations",
+  "exchanges": [
+    {
+      "fetched": 1798876869,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 85,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {
+  "@id": "http://reg.genome.network/allele/CA231613017",
+  "communityStandardTitle": [
+    "NM_000719.7(CACNA1C):c.5445-511G>A"
+  ],
+  "externalRecords": {
+    "dbSNP": [
+      {
+        "@id": "http://www.ncbi.nlm.nih.gov/snp/10774054",
+        "rs": 10774054
+      }
+    ]
+  },
+  "genomicAlleles": [
+    {
+      "chromosome": "12",
+      "coordinates": [
+        {
+          "allele": "A",
+          "end": 2682039,
+          "referenceAllele": "G",
+          "start": 2682038
+        }
+      ],
+      "hgvs": [
+        "NC_000012.12:g.2682039G>A",
+        "CM000674.2:g.2682039G>A"
+      ],
+      "referenceGenome": "GRCh38",
+      "referenceSequence": "http://reg.genome.network/refseq/RS000060"
+    }
+  ],
+  "transcriptAlleles": [
+    {
+      "MANE": {
+        "maneVersion": "1.5",
+        "maneStatus": "MANE Plus Clinical",
+        "nucleotide": {
+          "Ensembl": {
+            "hgvs": "ENST00000399603.6:c.5445-511G>A"
+          },
+          "RefSeq": {
+            "hgvs": "NM_001167623.2:c.5445-511G>A"
+          }
+        },
+        "protein": {
+          "Ensembl": {
+            "hgvs": "ENSP00000382512.1:n.5445-511G>A"
+          },
+          "RefSeq": {
+            "hgvs": "NP_001161095.1:n.5445-511G>A"
+          }
+        }
+      }
+    },
+    {
+      "MANE": {
+        "maneVersion": "1.5",
+        "maneStatus": "MANE Select",
+        "nucleotide": {
+          "Ensembl": {
+            "hgvs": "ENST00000399655.6:c.5445-511G>A"
+          },
+          "RefSeq": {
+            "hgvs": "NM_000719.7:c.5445-511G>A"
+          }
+        },
+        "protein": {
+          "Ensembl": {
+            "hgvs": "ENSP00000382563.1:n.5445-511G>A"
+          },
+          "RefSeq": {
+            "hgvs": "NP_000710.5:n.5445-511G>A"
+          }
+        }
+      }
+    },
+    {
+      "MANE": {
+        "maneVersion": "1.5",
+        "maneStatus": "MANE Select",
+        "nucleotide": {
+          "Ensembl": {
+            "hgvs": "ENST00000399655.6:c.5445-511G>A"
+          },
+          "RefSeq": {
+            "hgvs": "NM_000719.7:c.5445-511G>A"
+          }
+        },
+        "protein": {
+          "Ensembl": {
+            "hgvs": "ENSP00000382563.1:n.5445-511G>A"
+          },
+          "RefSeq": {
+            "hgvs": "NP_000710.5:n.5445-511G>A"
+          }
+        }
+      }
+    },
+    {
+      "MANE": {
+        "maneVersion": "1.5",
+        "maneStatus": "MANE Plus Clinical",
+        "nucleotide": {
+          "Ensembl": {
+            "hgvs": "ENST00000399603.6:c.5445-511G>A"
+          },
+          "RefSeq": {
+            "hgvs": "NM_001167623.2:c.5445-511G>A"
+          }
+        },
+        "protein": {
+          "Ensembl": {
+            "hgvs": "ENSP00000382512.1:n.5445-511G>A"
+          },
+          "RefSeq": {
+            "hgvs": "NP_001161095.1:n.5445-511G>A"
+          }
+        }
+      }
+    }
+  ]
+}
+      }
+    }
+  ]
+}

@@ -1,6 +1,7 @@
 # 1757 — A ClinVar record of the unchanged bases is never put on a changed allele
 
-Status: OPEN.
+Status: COMPLETE.
+Landed: b4ae2a1b67776404e9d3fedd42a17ee9329d0546
 
 Milestone: 1.1
 Reader: yes, because a benign "no change" record shown on a changed allele, or a pathogenic record on the wrong base, is a wrong clinical answer.
@@ -35,3 +36,19 @@ A note in each reply names the base the record describes, but the record sits in
 - The whole source: every rs number for which ClinVar's table has a record with equal bases on either build (333 on GRCh38 on January 2, 2027), on both builds: no such record inside a changed candidate; each named beside them. Every rs number of 1747's whole-source run still gets its record, on the allele ClinVar files it under; counts before and after and each that differs.
 - For every candidate that carries a record, following the offered call gives the same record.
 - No reply loses a field; `make compatibility-check` passes.
+
+## Where this stands
+
+Said back before the code (builder, January 2, 2027):
+
+- What changes: a ClinVar record is joined to a candidate by the two bases ClinVar's archive states at the candidate's position on the asked build (`positionVCF`, `referenceAlleleVCF`, `alternateAlleleVCF`, the same fields as the table `variant_summary`). Equal bases mean the record describes the unchanged base: it is attached to no candidate, named once in a note and offered as a call of its own.
+- What gets deleted: the rule of 1747 that read the other build's bases to attach such a record to "the other base" of an rs number, and the note that named the candidate it sat in.
+- What will prove it: the three calls fail on main and pass here; every rs number for which ClinVar's table has a record with equal bases on either build, asked on both builds, before and after, judged by the table.
+
+Done on main's line (January 2, 2027):
+
+- The archive's own two bases on the asked build decide. Equal bases: the record is attached to nothing, named once and offered as a call. This also holds where the only candidate is a duplication (rs5819844, rs11342077) and where ClinVar's records are themselves the candidates (rs2001030); 1747 had dropped or misplaced those names, which 1.0.4 gave.
+- The whole source: 719 rs numbers for which ClinVar's table has a record with equal bases on either build, each asked on both builds. Equal-base records inside a changed candidate: GRCh38 259 before, 0 now; GRCh37 167 before, 0 now. Records on the allele the table files them under: GRCh38 449 before, 454 now; GRCh37 539 before, 609 now. None lost; nothing that 1.0.4 named is missing.
+- Not named, as in 1.0.4: an equal-base record of an rs number whose candidates all have their own record (77 on GRCh38, 57 on GRCh37). No search is made then; naming them would cost every such lookup more requests. Example: rs6280, record 515934.
+- On GRCh37, six rs numbers that MyVariant does not list there still answer with ClinVar's record itself, under its own number and on no allele, as in 1.0.4 (rs1179127435, record 731289).
+- Unchanged and not part of this: `get variant rs2001030` without a section fails in 1.0.4 too, because MyVariant's row A>A can't be read.
