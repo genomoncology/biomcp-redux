@@ -48,42 +48,28 @@ Not in this ticket: `--mutation` (done), `BRCA1/2` (the marker ticket), the choi
 
 ## Where this stands
 
-Said back before the code: a search that finds nothing while one of its options took a word in the source's own spelling answers `partial`, names that option and the typed word, and keeps the calls it offers today. Nothing gets deleted. Proof: the rows of the table above, recorded, answer `complete` (or `absent`) before and `partial` after, and the source's own values still find themselves with no new notice.
+Round 3, January 2, 2027. The reader's rows showed that round 2 was wrong: the source has "lung cancer" somewhere, and still lists pembrolizumab under "non-small cell lung carcinoma". So nothing asks any more whether the source knows the word.
 
-**Done: one rule in two halves.** `settle_search` in `crates/biomcp-query/src/status.rs`, called once in `crates/biomcp-query/src/run.rs` beside the rule for reads. It acts only when the total is 0 and the source answered.
+**The rule.** `settle_search` in `crates/biomcp-query/src/status.rs`, called once in `run.rs`, acts on a search with total 0 that its source answered:
 
-1. Each search says beside its own fields which options take a source's words, and how the source can be asked about the word (`source_words` and `WordCheck` in the six query files of `biomcp-types`); the rule holds no list.
-2. The rule asks the source whether it knows the typed word at all. If it does, the zero is true: `complete`, no notice. If it doesn't, or can't say, the reply is `partial`, one notice names the options and words the source doesn't know, and `incomplete` points at `/page/total`.
+1. Under an option that is compared with the source's own words, the reply is `partial`, one notice names every such option with its words and says that the source may file the same thing under other words, and `incomplete` points at `/page/total`.
+2. It stays `complete` only when every such value is, whole and in any letter case, on a list that the source itself keeps. None of these lists is typed in by us:
 
-| Option | Which source states that it knows the word |
+| Option | Who states that the value is on the list |
 |---|---|
-| `search cell-line --disease` | Cellosaurus, searched once more for the disease alone |
-| `search grant --organization`, `--investigator` | RePORTER, searched once more for the name alone |
-| `search drug --indication` | the chosen drug source (EMA, openFDA labels), searched once more for the indication alone |
-| `search adverse-event --reaction` | FAERS: one count of the reports under the reaction, whatever the drug |
-| `search variant --classification`, `--review-status` with `--source clinvar` | ClinVar's own reply, which names a phrase it has in no index (`errorlist.phrasesnotfound`, ending `[prop]` or `[rvst]`) |
-| `search variant --review-status` through MyVariant | nobody: MyVariant needs a protein or a region beside it, so such a zero stays `partial` |
-| `search gwas --trait` | the GWAS Catalog's trait labels, which the search looks up already |
+| `search adverse-event --reaction` (FAERS) | openFDA's exact reaction field, one count after a zero: Diarrhoea is a term; diarrhea, itching (only inside "Itching scar"), numbness and blood clot are not |
+| `search variant --classification`, `--review-status` with `--source clinvar` | ClinVar's own reply, which names a phrase that its index doesn't have |
+| `search variant --review-status` through MyVariant | ClinVar's review statuses as `biodata::ReviewStatus` already parses them |
 
-The extra request is sent only after a zero, within what is left of the command's time, and through the same pacing as every other request. A request that fails or finds nothing leaves the reply `partial`. A search that was the word alone asks nothing more: its zero is the source's answer.
+Each search states its options beside its definition (`SOURCE_WORDS`, 11 searches, 48 options). The test `every_text_option_states_whether_it_takes_the_sources_words` walks the program's own schema and fails on a text option that is neither stated nor named with a reason.
 
-**Not in this ticket** (they become their own): reading a name with a comma, a hyphen or another letter case (`Janne, Pasi`, `Dana Farber`); words offered from the source beyond what FAERS and the GWAS Catalog offer today; `search article --variant Gly12Cys` (36 papers, `G12C` 2,172: not a zero, so the rule doesn't see it). The other options that the list below calls "source's words" stay unmarked in this ticket.
+**Left for a smaller ticket: refusing an unknown ClinVar term with the list.** ClinVar serves no list of its classification properties (EInfo gives only their number, 82 for all properties), so the list for `--classification` could only be typed in. And `biodata::ReviewStatus` lacks "no classification for the single variant" and "no classifications from unflagged records", which find 3 and 1 BRCA1 records, so a refusal from it would take away right answers. Until then such a zero is `partial` with the notice.
 
-**ClinVar's own classifications that find nothing.** Four of the 13 classifications ClinVar gives BRCA1's records find nothing when typed back. ClinVar says of each that it doesn't know the phrase, so they are `partial` with the notice, and no false zero of ours:
+**What follows on a zero stays.** Two places looked for the word `complete`: the chat tools' note "found N trials without the place filter", and `saved changed`, which would have refused every saved search with no hits. Both now read a counted zero (`counted` in `crates/biomcp/src/incomplete.rs`). A MyVariant zero now shows its count 0 on the source row.
 
-- `Pathogenic/Likely pathogenic` (229 records) and `Benign/Likely benign` (95): ClinVar indexes no such property. It finds exactly these records as `"clinsig pathogenic"[prop] AND "clinsig likely pathogenic"[prop]` (229) and the same for benign (95). Not mended here: splitting a value at its slash is a reading rule of ours that no source states, and `--classification pathogenic` already includes them (4,400).
-- `no classification for the single variant` (3) and `no classifications from unflagged records` (1): ClinVar writes these review statuses into the classification field. Under `--review-status` they find their 3 and 1 records.
+**`search gwas --trait`** with a label the catalog doesn't have was `absent` with exit code 1 and is `partial` with exit code 0.
 
-**`search gwas --trait`** with a label the catalog doesn't have was `absent` with exit code 1 and is `partial` with exit code 0; the ticket's Change asks for it, and two earlier cases expected `absent`.
-
-Two steps of `tests/cases/drug/ema-flags-and-disease.yaml` expected `complete` for a zero under an EMA indication (`ALS` and a made-up syndrome). They now expect `partial`, as the table's EMA row asks.
-
-**Proof.** `tests/cases/search/typed-spelling.yaml`, from recorded replies: an unknown word answers `partial` for the Cellosaurus disease, the RePORTER organization and investigator, the ClinVar classification and review status, the FAERS reaction and the label indication; a true zero of a word the source knows stays `complete` with no new notice for Cellosaurus (Melanoma in zebrafish), ClinVar (TP53, pathogenic, practice guideline), FAERS (Diarrhoea for a made-up drug) and the labels (melanoma for a made-up product). Two true zeros are proven live only, on 2027-01-02:
-
-- `search grant --investigator "Pasi Janne" --organization "WISTAR INSTITUTE"` stays `complete`. It is no case because a RePORTER reply explains nothing about an empty page, and the case runner refuses a complete empty result whose explanation isn't asserted.
-- `search gwas --trait` with a known label and a second filter: the GWAS Catalog answered no trait search in time that day. The unknown label is covered by `tests/cases/gwas/trait-empty.yaml`.
-
-Whole sources, live, with the new build: every one of Cellosaurus's 2,608 NCIt disease names finds itself (`complete`, no notice); 200 of 200 RePORTER organizations and 200 of 200 investigators; 498 of FAERS's 500 most reported reactions (the other two fail as before, below); ClinVar's 8 review statuses and 9 of its 13 classifications for BRCA1 (the other four above).
+**Not in this ticket**: reading a name with a comma, a hyphen or another letter case (`Janne, Pasi`, `Dana Farber`); words offered from the source; a count above zero that misses other spellings (`search article --variant Gly12Cys`: 36 papers, `G12C` 2,172); `search pgx --cpic-level Z`, a letter level whose zero has no total and stays `complete`.
 
 **Found on the way, not mended here:**
 
