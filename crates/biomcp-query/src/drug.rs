@@ -337,8 +337,8 @@ fn after_miss(cx: &Ctx<'_>, parts: &[DrugGet], mut outcomes: Vec<Outcome>) -> Ve
             return offered;
         }
         if outcomes.iter().any(openfda_label::is_archived)
-            && let Some(product) = cber::product(cx, asked)
-            && let Some(current) = openfda_label::current_of(cx, parts, &product)
+            && cber::product(cx, asked).is_some()
+            && let Some(current) = openfda_label::current_of(cx, parts, asked)
         {
             return current;
         }

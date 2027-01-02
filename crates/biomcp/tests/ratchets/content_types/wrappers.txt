@@ -114,6 +114,7 @@ crates/biomcp-adapters/src/curation.rs::CurationLookup.TitlePrefix.0 | the disea
 crates/biomcp-adapters/src/curation.rs::CurationMatches | adapter-result | seeded: an adapter result or an exposed decode row
 crates/biomcp-adapters/src/dailymed.rs::CurrentLabel | adapter-result | seeded: an adapter result or an exposed decode row
 crates/biomcp-adapters/src/dailymed.rs::Filter | adapter-result | seeded: an adapter result or an exposed decode row
+crates/biomcp-adapters/src/dailymed.rs::Filter.Brand.0 | the product name the caller typed, sent as DailyMed's filter
 crates/biomcp-adapters/src/dailymed.rs::Filter.Generic.0 | the generic name the caller typed, sent as DailyMed's filter
 crates/biomcp-adapters/src/dailymed.rs::Filter.Name.0 | the brand or generic name the caller typed, sent as DailyMed's filter
 crates/biomcp-adapters/src/dailymed.rs::Filter.Named.1 | a brand or proper name of the licence, sent as DailyMed's filter

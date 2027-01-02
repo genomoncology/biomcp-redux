@@ -352,7 +352,7 @@ fn recover_dailymed(
 ) -> DailyMedOutcome {
     use crate::drug::{
         cber,
-        openfda_label::{Recovery, recover, recover_licence, recover_name},
+        openfda_label::{Recovery, recover, recover_name},
     };
     if query.source() != DrugSource::OpenfdaLabel {
         let shared = (queries.len() == 1)
@@ -364,19 +364,18 @@ fn recover_dailymed(
     }
     let deadline = lookup_deadline(cx);
     let product = cber::for_query(cx, query);
-    let products = match &product {
-        None if query.sections() == [DrugSection::Label] => cber::named(cx, query.input()),
-        _ => Vec::new(),
-    };
+    // A name of CBER licences, whole or the words of a proper name.
+    let licensed = product.is_some()
+        || (query.sections() == [DrugSection::Label] && {
+            let names = cber::label_names(cx, query.input());
+            !names.own.is_empty() || !names.worded.is_empty()
+        });
     let within = within(cx, deadline.remaining());
-    let read = if let Some(product) = &product {
-        recover_licence(&within, queries, product, out)
-    } else if products.is_empty() {
+    let read = if licensed {
+        recover_name(&within, queries, query.input(), out)
+    } else {
         let name = biomcp_adapters::dailymed::Filter::Name(query.input());
         recover(&within, queries, name, out)
-    } else {
-        // The proper name of other licences than one exactly.
-        recover_name(&within, queries, query.input(), &products)
     };
     let failure = match read {
         Recovery::Answered(found) => return DailyMedOutcome::Return(found),

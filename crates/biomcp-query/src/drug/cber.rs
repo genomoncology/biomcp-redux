@@ -1,7 +1,7 @@
 //! Explain the Drugs@FDA coverage boundary for products identified by the Purple Book.
 use crate::{Ctx, Outcome};
 use biodata::{DrugId, Text};
-use biomcp_adapters::purple_book::{self, CberProduct};
+use biomcp_adapters::purple_book::{self, CberProduct, LabelNames};
 use biomcp_fetch::{Leg, RequestError};
 use biomcp_types::{
     DrugApprovals, DrugGet, DrugLabel, DrugLabelHistory, DrugSearch, DrugSection, DrugSource,
@@ -20,26 +20,20 @@ pub(super) fn products(cx: &Ctx<'_>, name: &Text) -> Vec<CberProduct> {
     read(cx, name, purple_book::cber_products)
 }
 
-/// The CBER licences whose product a typed name means: those with the name, else those whose
-/// proper name has it as whole words.
-pub(super) fn named(cx: &Ctx<'_>, name: &Text) -> Vec<CberProduct> {
-    let found = read(cx, name, purple_book::products_with_name);
-    if found.is_empty() {
-        read(cx, name, purple_book::products_with_words)
-    } else {
-        found
-    }
+/// What a typed name is among the Purple Book's licences, for choosing label sets.
+pub(super) fn label_names(cx: &Ctx<'_>, name: &Text) -> LabelNames {
+    read(cx, name, purple_book::label_names)
 }
 
 /// Only a shipped Purple Book that can't be read fails here; the reply then says nothing about
 /// CBER.
-fn read(
+fn read<T: Default>(
     cx: &Ctx<'_>,
     name: &Text,
-    find: fn(&Leg<'_>, &str) -> Result<Vec<CberProduct>, RequestError>,
-) -> Vec<CberProduct> {
+    find: fn(&Leg<'_>, &str) -> Result<T, RequestError>,
+) -> T {
     if cx.fetch.disabled(SOURCE) {
-        return Vec::new();
+        return T::default();
     }
     let command = cx.fetch.command_deadline(cx.budget);
     let leg = cx.fetch.leg(&purple_book::SPEC, command.deadline());

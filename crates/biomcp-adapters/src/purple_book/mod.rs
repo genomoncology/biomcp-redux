@@ -4,7 +4,7 @@ pub(crate) mod decl;
 mod decode;
 mod licence;
 pub use licence::{
-    CberProduct, cber_products, cited, licences_named, products_with_name, products_with_words,
+    CberProduct, LabelNames, cber_products, cited, label_names, licences_named, products_with_name,
 };
 mod notice;
 mod products;

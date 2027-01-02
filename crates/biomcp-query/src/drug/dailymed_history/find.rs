@@ -43,22 +43,7 @@ pub(super) fn multiple_sets(
     for row in rows {
         let title = Some(row.title().clone());
         items.push(set_header(row, app_number, title, &mut out.problems));
-        if let Some(set_text) = crate::next::checked(
-            Text::new(&row.setid().to_string()),
-            Source::Dailymed,
-            &mut out.problems,
-        ) && let Some(get) = crate::next::checked(
-            query.with_name(set_text),
-            Source::Dailymed,
-            &mut out.problems,
-        ) {
-            out.next.push(crate::next::Step::run(
-                StepKind::Disambiguate,
-                &[Source::Dailymed],
-                Request::GetDrug(get),
-                cx.fresh,
-            ));
-        }
+        offer_set(cx, query, row, &mut out);
     }
     let returned = items.len() as u32;
     let total = items.len() as u64;
@@ -72,6 +57,26 @@ pub(super) fn multiple_sets(
     .with_query(search);
     status::item(&mut out, true, false, false);
     out
+}
+
+/// Offer a set's history as a next step.
+pub(super) fn offer_set(cx: &Ctx<'_>, query: &DrugGet, row: &CurrentLabel, out: &mut Outcome) {
+    if let Some(set_text) = crate::next::checked(
+        Text::new(&row.setid().to_string()),
+        Source::Dailymed,
+        &mut out.problems,
+    ) && let Some(get) = crate::next::checked(
+        query.with_name(set_text),
+        Source::Dailymed,
+        &mut out.problems,
+    ) {
+        out.next.push(crate::next::Step::run(
+            StepKind::Disambiguate,
+            &[Source::Dailymed],
+            Request::GetDrug(get),
+            cx.fresh,
+        ));
+    }
 }
 
 pub(super) fn set_header(

@@ -140,7 +140,7 @@ const REVIEWED_ABSENCES: &[(&str, &str)] = &[
     // proper name means. That label stands; its own notice says that DailyMed wasn't checked.
     (
         "crates/biomcp-query/src/drug/openfda_label/recovery.rs",
-        "proper_name: cx , deadline ) . of_name ( asked , & products ) . ok ( )",
+        "proper_name: = listings ( cx , deadline ) . of ( asked ) . ok ( )",
     ),
     // 1450: a salt form whose molecule part is not valid text adds no molecule name; every name
     // the source stated is still searched.

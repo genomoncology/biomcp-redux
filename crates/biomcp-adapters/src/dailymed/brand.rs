@@ -45,13 +45,6 @@ pub(crate) fn words(text: &str) -> Vec<String> {
         .collect()
 }
 
-/// Whether a product name that DailyMed lists begins with `asked` as whole words. A name that only
-/// holds them further on can be a list of ingredients.
-pub(super) fn begins_with_words(name: &str, asked: &str) -> bool {
-    let asked = words(asked);
-    !asked.is_empty() && words(name).starts_with(&asked)
-}
-
 /// Whether DailyMed's search found a set by the beginning of a word alone, as it finds
 /// `COAGULATION FACTOR XIII` for factor X: the title lacks the word and has a longer one.
 pub fn title_has_only_beginning(title: &str, asked: &str) -> bool {

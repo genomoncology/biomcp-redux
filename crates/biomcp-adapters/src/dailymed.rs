@@ -89,6 +89,9 @@ pub enum Filter<'a> {
     Application(&'a DrugId),
     /// The name lookup among generic names alone.
     Generic(&'a Text),
+    /// The name lookup among the names of products alone, which leaves out a product that only
+    /// holds the name as an ingredient.
+    Brand(&'a Text),
     /// The sets of an application in which DailyMed lists a product by this brand or generic name.
     Named(&'a DrugId, &'a Text),
     /// The exact SPL set ID.
@@ -180,14 +183,33 @@ pub fn current_label(
     current_with(leg, &CURRENT_LABEL, filter)
 }
 
+/// The first page of a listing and how many sets DailyMed says the whole listing has, under
+/// openFDA's auxiliary spec or DailyMed's own.
+pub fn first_page(
+    leg: &Leg<'_>,
+    filter: Filter<'_>,
+    own_spec: bool,
+) -> Result<(Vec<CurrentLabel>, usize), RequestError> {
+    page_with(leg, if own_spec { &CURRENT_LABEL } else { &CURRENT }, filter)
+}
+
 fn current_with(
     leg: &Leg<'_>,
     endpoint: &biomcp_fetch::Endpoint,
     filter: Filter<'_>,
 ) -> Result<Option<Vec<CurrentLabel>>, RequestError> {
+    let (rows, total) = page_with(leg, endpoint, filter)?;
+    Ok((total == rows.len()).then_some(rows))
+}
+
+fn page_with(
+    leg: &Leg<'_>,
+    endpoint: &biomcp_fetch::Endpoint,
+    filter: Filter<'_>,
+) -> Result<(Vec<CurrentLabel>, usize), RequestError> {
     let native = match filter {
         Filter::Application(id) | Filter::Named(id, _) | Filter::Set(id) => id.to_string(),
-        Filter::Name(_) | Filter::Generic(_) => String::new(),
+        Filter::Name(_) | Filter::Generic(_) | Filter::Brand(_) => String::new(),
     };
     let id = Arg::Text(&native);
     let args = match filter {
@@ -195,6 +217,10 @@ fn current_with(
         Filter::Generic(name) => vec![
             ("drug_name", Arg::Text(name.as_str())),
             ("name_type", Arg::Text("generic")),
+        ],
+        Filter::Brand(name) => vec![
+            ("drug_name", Arg::Text(name.as_str())),
+            ("name_type", Arg::Text("brand")),
         ],
         Filter::Application(_) => vec![("application_number", id)],
         Filter::Named(_, name) => vec![
@@ -211,5 +237,5 @@ fn current_with(
     {
         return Err(biomcp_fetch::bad_reply(leg.spec().source, Some(200)));
     }
-    Ok((listing.metadata.total_elements == listing.data.len()).then_some(listing.data))
+    Ok((listing.data, listing.metadata.total_elements))
 }

@@ -1,6 +1,6 @@
 feature: drug-label-history
-story: A DailyMed label history is the asked product's own. DailyMed's search by licence and name tells whether a product by that name is in the set; a set of the licence without one is offered by its title. A typed proper name means the licences whose proper name in FDA's Purple Book has it as whole words; an ingredient of another product or the beginning of a longer word is no match. It opens a label only when those licences have one set. Two versions with one number are both listed.
-verified: DailyMed's web service, read on January 1, 2027. The one set of Zostavax's licence BLA125123 is M-M-R II's, whose products are M-M-R II and STERILE DILUENT. Zolgensma and Itvisma both carry the name onasemnogene abeparvovec. Luxturna alone carries voretigene. In the Purple Book, Coagulation Factor X (Human) is the proper name of BLA125506, Coagadex, alone. Hemofil M has 15 versions, two of them numbered 1, of March 23, 2009 and April 14, 2010.
+story: A DailyMed label history is the asked product's own. DailyMed's search by licence and name tells whether a product by that name is in the set; a set of the licence without one is offered by its title. A typed name means the licences whose proper name in FDA's Purple Book has its words, and the sets in which DailyMed lists a product by it; the beginning of a longer word is no match. Only a whole name opens a label, and only when one set belongs to it. Two versions with one number are both listed.
+verified: DailyMed's web service, read on January 1, 2027. The one set of Zostavax's licence BLA125123 is M-M-R II's, whose products are M-M-R II and STERILE DILUENT. Zolgensma and Itvisma both carry the name onasemnogene abeparvovec. Luxturna alone carries voretigene, a part of its proper name voretigene neparvovec-rzyl. In the Purple Book, Coagulation Factor X (Human) is the proper name of BLA125506, Coagadex, alone. Hemofil M has 15 versions, two of them numbered 1, of March 23, 2009 and April 14, 2010.
 live_check: public
 replay: drug/label-history-own-product
 steps:
@@ -20,10 +20,13 @@ steps:
         - "ZOLGENSMA (ONASEMNOGENE ABEPARVOVEC-XIOI) KIT [NOVARTIS INNOVATIVE TECHNOLOGIES INC.]"
         - "ITVISMA (ONASEMNOGENE ABEPARVOVEC-BRVE) INJECTION, SUSPENSION [NOVARTIS INNOVATIVE TECHNOLOGIES INC.]"
       /sources/0/notices/0/message: "Drugs@FDA lists no application by exactly this name. DailyMed lists 2 matching label sets; choose one by set ID."
+  # A part of a name opens nothing, even with one set.
   - run: [get, drug, voretigene, label-history]
     expect:
       /status: complete
-      /result/identity/name: LUXTURNA
+      /page/total: 1
+      /result/items/0/name: "LUXTURNA (VORETIGENE NEPARVOVEC-RZYL) KIT [SPARK THERAPEUTICS, INC.]"
+      /sources/0/notices/0/message: "Drugs@FDA lists no application by exactly this name. DailyMed lists 1 matching label set; choose one by set ID."
   # Kcentra holds factor X as an ingredient; Tretten is factor XIII.
   - run: [get, drug, Coagulation Factor X, label-history]
     expect:

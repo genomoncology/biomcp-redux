@@ -27,7 +27,6 @@ struct PackagedSet {
 #[derive(Debug, Deserialize)]
 struct Product {
     product_name: Option<Text>,
-    product_name_generic: Option<Text>,
     product_code: Option<Text>,
 }
 
@@ -82,16 +81,15 @@ pub fn product_names(leg: &Leg<'_>, set: &DrugId) -> Result<Vec<Text>, RequestEr
     Ok(distinct_names(&found.products))
 }
 
-/// Whether DailyMed lists a product in this set whose brand or generic name begins with `asked`, read
-/// under DailyMed's own source spec.
+/// Whether DailyMed lists a product in this set whose name is `asked`, whole, read under DailyMed's
+/// own source spec.
 pub fn set_is(leg: &Leg<'_>, set: &DrugId, asked: &Text) -> Result<bool, RequestError> {
     let found = packaging_with(leg, &PACKAGING_LABEL, set)?;
     Ok(found
         .products
         .iter()
-        .flat_map(|product| [&product.product_name, &product.product_name_generic])
-        .flatten()
-        .any(|name| super::brand::begins_with_words(name.as_str(), asked.as_str())))
+        .filter_map(|product| product.product_name.as_ref())
+        .any(|name| biomcp_types::DrugNameMatch::same_identity(name.as_str(), asked.as_str())))
 }
 
 /// The set's distinct published product names when they include the brand under the labeler code

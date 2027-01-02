@@ -14,7 +14,7 @@ pub(crate) use boxed_warning::others_unchecked;
 pub(super) use currency::{check_current, current, is_archived, unchecked};
 pub(super) use read::get;
 pub(super) use recovery::{
-    Recovery, after_miss, current_of, proper_name, recover, recover_licence, recover_name,
+    Recovery, after_miss, current_of, proper_name, recover, recover_name,
 };
 pub(super) use search::{application, empty_scope, search};
 pub(super) use untagged::{Copies, find as find_untagged};

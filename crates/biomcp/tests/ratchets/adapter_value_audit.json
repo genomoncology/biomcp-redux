@@ -1106,7 +1106,7 @@
     },
     {
       "path": "crates/biomcp-query/src/drug/openfda_label/recovery.rs",
-      "site": "proper_name: cx , deadline ) . of_name ( asked , & products ) . ok ( )",
+      "site": "proper_name: = listings ( cx , deadline ) . of ( asked ) . ok ( )",
       "maximum": 1,
       "class": "legitimate_absence",
       "owner": "drug",
