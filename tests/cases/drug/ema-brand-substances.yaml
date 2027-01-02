@@ -1,0 +1,49 @@
+feature: drug-name-get
+story: "A European brand of several active substances is named with all of them, from EMA's own row for the brand in its list of medicines. Kaftrio and Nustendi, which nothing else opens, open the record of the first substance EMA prints and offer a call for each other one. Teysuno, which MyChem files as a synonym of gimeracil alone, opens tegafur's record and names tegafur, gimeracil and oteracil. Phesgo, whose only MyChem record is a product row that names no substance, keeps that record and names pertuzumab and trastuzumab. Each reply is partial. Glivec, which EMA's row gives one substance, answers complete on imatinib's record as before."
+live_check: public
+verified: "Recorded live on 2027-01-02 with scripts/fill_replays.py --replace for 1756; the EMA medicines file is trimmed to the rows of the five brands. On main Kaftrio and Nustendi were absent, Teysuno was complete on gimeracil's record and Phesgo complete on its product row, with no substance named."
+replay: drug/ema-brand-substances
+steps:
+  - run: [get, drug, Kaftrio]
+    exit: 0
+    expect:
+      /status: partial
+      /result/header/name: Ivacaftor
+      /result/header/name_resolution/input: Kaftrio
+      /result/header/name_resolution/reason:
+        includes: 'EMA''s list of medicines gives Kaftrio the active substances ivacaftor, tezacaftor and elexacaftor, so no one drug record is its own; this is the record `get drug ivacaftor` opens.'
+      /sources/0/notices/*/message:
+        includes: 'EMA''s list of medicines gives Kaftrio the active substances ivacaftor, tezacaftor and elexacaftor. This reply covers only Ivacaftor.'
+      /next/0/args: [get, drug, tezacaftor, --source, mychem]
+      /next/1/args: [get, drug, elexacaftor, --source, mychem]
+  - run: [get, drug, Nustendi]
+    exit: 0
+    expect:
+      /status: partial
+      /result/header/name: Bempedoic acid
+      /sources/0/notices/*/message:
+        includes: 'EMA''s list of medicines gives Nustendi the active substances bempedoic acid and ezetimibe. This reply covers only Bempedoic acid.'
+      /next/0/args: [get, drug, ezetimibe, --source, mychem]
+  - run: [get, drug, Teysuno]
+    exit: 0
+    expect:
+      /status: partial
+      /result/header/name: Tegafur
+      /sources/0/notices/*/message:
+        includes: 'EMA''s list of medicines gives Teysuno the active substances tegafur, gimeracil and oteracil. This reply covers only Tegafur.'
+      /next/0/args: [get, drug, gimeracil, --source, mychem]
+      /next/1/args: [get, drug, oteracil, --source, mychem]
+  - run: [get, drug, Phesgo]
+    exit: 0
+    expect:
+      /status: partial
+      /result/header/id: 50242-260
+      /sources/0/notices/*/message:
+        includes: 'EMA''s list of medicines gives Phesgo the active substances pertuzumab and trastuzumab.'
+      /next/0/args: [get, drug, pertuzumab, --source, mychem]
+      /next/1/args: [get, drug, trastuzumab, --source, mychem]
+  - run: [get, drug, Glivec]
+    exit: 0
+    expect:
+      /status: complete
+      /result/header/name: Imatinib

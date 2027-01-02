@@ -30,3 +30,12 @@ Read on January 1, 2027, 1.0.4 and main alike, over 97 combination medicines who
 - The 24 above, before and after; nothing changes for the 73.
 - Every single-substance medicine of EMA's list answers as before (a count, and each that differs).
 - No reply loses a field; `make compatibility-check` passes.
+
+## Where this stands
+
+Said back before the code (January 2, 2027):
+
+- What changes: a `get drug` at the default source asks EMA's list of medicines for the typed brand's own row where nothing opened, where only a product row opened, or where a record opened under a name that is not its own and FDA's listing knows no such product. Where that row's `active_substance` holds several values, which EMA separates with semicolons, the reply names them all, offers a call for each and is partial.
+- What gets deleted: nothing.
+- What proves it: the case `tests/cases/drug/ema-brand-substances.yaml`, and every human medicine of EMA's file of December 31, 2026 asked by its name, before and after.
+
