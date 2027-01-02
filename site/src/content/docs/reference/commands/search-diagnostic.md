@@ -10,7 +10,7 @@ reader: A BioMCP user or agent checking one command
 sidebar:
   label: search diagnostic
 kind: reference
-verified: 2027-01-02
+verified: 2026-12-21
 ---
 
 Search diagnostic laboratory tests and devices. FDA CDx rows of both tables start with row_date, diagnostic, indication, device and drug; individual-table rows add biomarker and biomarker_details. Sources: fda-510k, fda-cdx, fda-device-recall, fda-pma, gtr, who-ivd.
@@ -29,7 +29,7 @@ biomcp search diagnostic [OPTIONS] --source <source>
 | Argument | Type | Required | Limits | Choices | Description |
 | --- | --- | --- | --- | --- | --- |
 | `--aggregate` | string | no |  | `product-code` | Count by product code.<br />Also counts every matching record by FDA product code, up to openFDA's 1,000 codes, and says whether the counts sum to the total; fda-510k only, first page. Value form: string; example: --aggregate product-code; only with --source fda-510k. |
-| `--biomarker` | string | no |  |  | Biomarker name in a cell.<br />Whole name in the individual table's biomarker cell, any case, surrounding spaces ignored: PIK3CA matches "PIK3CA, AKT1, and PTEN", not PIK3CA2. Rows that print the same marker under another name are included when HGNC gives both names to one gene, or the NCI Thesaurus gives both to one concept and no other: CD274 finds PD-L1. The reply names those spellings. A cell naming it only as "Not NAME", such as "Not MSI-High", is returned with biomarker_negated: true, kept whatever --fields names. The group table is not searched; problems name it as filter.unsupported. Value form: string; example: --biomarker PD-L1; only with --source fda-cdx. |
+| `--biomarker` | string | no |  |  | Biomarker name in a cell.<br />Whole name in the individual table's biomarker cell, any case, surrounding spaces ignored: PIK3CA matches "PIK3CA, AKT1, and PTEN", not PIK3CA2. A cell naming it only as "Not NAME", such as "Not MSI-High", is returned with biomarker_negated: true, kept whatever --fields names. The group table is not searched; problems name it as filter.unsupported. Value form: string; example: --biomarker PD-L1; only with --source fda-cdx. |
 | `--bundle-revision` | string | no |  |  | Stored [bundle](/concepts/glossary/#bundle) revision.<br />Immutable stored bundle revision retained by a continuation. Value form: string; example: --bundle-revision sha256:3eb93d3ba1a08b508955b0699d32042584fd8e0c805c72f7eeb470ef04ba959a. |
 | `--classification` | string | no |  | `Class I`, `Class II`, `Class III` | FDA recall class.<br />Source enforcement classification; FDA device recalls only. Selects enforcement records, which carry no product code. Value form: string; example: --classification 'Class I'; only with --source fda-device-recall. |
 | `--classification-name` | string | no |  |  | FDA classification name phrase.<br />Phrase in openFDA's 510(k) openfda.device_name, FDA's name for the product code's device type, not the submitted device_name --name matches; 510(k) only. Value form: string; example: --classification-name cell-free; only with --source fda-510k. |

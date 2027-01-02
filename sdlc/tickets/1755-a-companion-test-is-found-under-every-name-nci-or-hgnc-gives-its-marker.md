@@ -6,48 +6,54 @@ Milestone: 1.1
 Reader: yes, because a companion-test search that answers 0 and `complete` tells a doctor no test is approved for a marker that FDA lists.
 
 Worth: A, wrong in 1.0.4.
-Files: `crates/biomcp-adapters/src/fda_cdx/biomarker.rs`, the NCI Thesaurus adapter, cases
+Files: `crates/biomcp-adapters/src/fda_cdx/{biomarker,search}.rs`, `crates/biomcp-adapters/src/ncit/gene.rs`, `crates/biomcp-query/src/diagnostic/companion.rs`, `word_lists.txt`, cases
 
 ## Outcome
 
-`search diagnostic --source fda-cdx --biomarker` finds a marker under every name that the NCI Thesaurus or HGNC gives it, and never answers 0 with `complete` while FDA prints the marker another way.
+`search diagnostic --source fda-cdx --biomarker NAME` finds FDA's rows for a marker under every name that HGNC or the NCI Thesaurus gives it, and never answers 0 with `complete` for a name it couldn't match.
 
 ## Problem
 
-Read on December 31, 2026 in 1.0.4 and on main: `--biomarker` with `BRCA1/2`, `MSI High`, `Claudin 18.2` and `HER-2` answers 0, `complete`; `BRCA` gives 14. Three spellings are typed by hand in `biomarker.rs` (MSI-H, CLDN18.2, BRCA); the next one FDA prints is missed in silence.
+`MSI High`, `Claudin 18.2`, `HER-2`, `PDL1`, `CD274`, `c-Met` and `BRCA1/2` answer 0 and `complete`. Three spellings are typed by hand in `biomarker.rs`. For a gene, main finds the other names and only offers them as next searches (ruling 1430). Some offers are wrong: `TBXT` offers "T", `PPIB` offers "B".
 
 ## Change
 
-- The hand-typed spellings go. A typed marker and FDA's printed marker are the same when the NCI Thesaurus lists both as names of one concept, or HGNC lists both as names of one gene. Tried on January 1, 2027: all three hand-typed pairs, "Claudin 18.2" and "HER-2" come out of NCI.
-- A name that NCI gives to many things is no name of one marker: NCI lists the bare word "High" for MSI-H. A synonym counts only when it names one concept among the markers.
-- `BRCA1/2` names two genes: the reply is for both and says so.
-- A marker that neither source knows: the reply says the wording wasn't matched and offers the markers FDA's list prints; never `complete`.
-- When NCI can't be read the reply is `partial` and says so.
+1. The typed wording is always searched, as today. Case, hyphens and spaces don't count: MAGEA4 is MAGE-A4.
+2. A gene (read as `get gene` does) is also searched under its HGNC symbol, and under those of its HGNC names that NCI also gives the gene's protein.
+3. Otherwise, NCI's exact-name search. Every concept found leads to one gene: as 2. A gene group: its genes, only when FDA prints all of them, and the reply names them. Exactly one other concept: its names, except any that a second NCI concept carries.
+4. No row found under any of these names: `partial`, "not matched", and the markers that FDA prints. FDA's cell is free text, so no source can prove that a marker is missing.
+5. HGNC or NCI unread: `partial`, with the rows found so far.
+
+Deciding fields: HGNC `symbol`, `prev_symbol`, `alias_symbol` (CC0). NCI Thesaurus (CC BY 4.0) `synonyms`, `HGNC_ID` (P369), `Gene_Product_Encoded_By_Gene` (R54), and `children` for a group. The reply names the spellings that it searched. This overrides 1430: rows are included and no longer offered.
+
+**Goes:** `SHORTHANDS` and its register line, `biomarker_notice`, and in `companion.rs` the loop `offer` with `message`. `ncit/gene.rs::genes_named` already joins names to genes: use it. The code must end shorter than main. **Stays:** `NOT` and `negated` (ticket "companion tests by partner drug"), `pivots`, `whole`. **From branch 01b56c24cb** keep the idea, the loose hyphens and the printed-marker list in a partial reply. Drop its `marker.rs` (210 lines), its one-request-per-spelling checks and its offers: 1,032 of its 1,718 names were found and not searched, and its last edits never compiled.
+
+**Cost:** one or two NCI requests, 0.1 to 2 s each as timed on January 2; none when HGNC settles a name that FDA prints.
+
+## Whole source: FDA's 246 rows, 237 with a marker, asked under 1,563 names
+
+- 1,022 names find more rows than their own wording, 0 find fewer. Names with 0 rows: 1,376 before, 356 after, and those are `partial`.
+- By source: 784 through an NCI gene, 180 through HGNC, 58 through one other NCI concept.
+- Wrong joins that the rule refuses: HGNC's own aliases HRD (TBCE), MSS (SIL1), B, NOT, T and Met (SLTM); and "HPV18" to Claudin 18, "Andorra" to "and".
+- All 22 joins through other concepts were read. Useful: MSI-H, MSS, pMMR, MRD, HBV, ctDNA, Philadelphia chromosome, ITD. Harmless: "Antibody", "Surface", "Chromosome", which find that word in the cell. Doubtful: a disease name that NCI gives a gene record (RALD finds KRAS, ALPS4 finds NRAS).
+- Worse than today: no rows are lost. TMB-H, MMR deficient, NTRK, TRK and RAS go from 0 `complete` to 0 `partial` with FDA's list, not to rows: two NCI concepts, or a group that FDA doesn't print whole.
 
 ## Proof
 
-- Red first: the four calls above.
-- The whole source: every marker in FDA's companion list finds its own rows under FDA's spelling, under each NCI name and each HGNC alias of it; counts before and after, none fewer than today. Every NCI synonym that would join two different markers is listed and doesn't join.
-- No reply loses a field; `make compatibility-check` passes. The register of hand-kept lists loses this entry.
+Red first. Each is `biomcp search diagnostic --source fda-cdx --biomarker NAME`, run on main January 2; every answer today is `complete`.
 
-## Where this stands
+| Name | Today | Right | Where |
+|---|---|---|---|
+| MSI High | 0 | 6 | NCI C36493 |
+| Claudin 18.2 | 0 | 1 | NCI C150412, gene CLDN18 |
+| HER-2; HER2 | 0; 35 | 37; 37 | HGNC ERBB2 |
+| CD274; PDL1 | 0; 0 | 15; 15 | HGNC CD274 |
+| HER1 | 30 | 33 | NCI C17068, gene EGFR |
+| c-Met | 0 | 5 | NCI C18186, gene MET |
+| MAGEA4; MLL; p53 | 0; 0; 0 | 1; 1; 1 | HGNC MAGEA4, KMT2A, TP53 |
+| Folate Receptor Alpha | 0 | 1 | NCI, gene FOLR1 |
+| BRCA | 14 | 14, naming BRCA1 and BRCA2 | NCI C192893 |
+| TMB-H; BRCA1/2; Zzz9; High | 0 | 0, `partial`, FDA's markers listed | NCI C156025 has no "TMB"; in no source; in no source; 8 concepts |
+| TBXT; PPIB | 0, offers "T"; "B" | 0, `partial`, no offer | NCI doesn't give the protein that name |
 
-Stopped on 2027-01-02 to free the build place; not finished.
-
-**Built.** `--biomarker` also finds the rows that print the marker under another name. The hand list of three spellings is gone, with its line in `word_lists.txt`. The rule, each part from a source:
-
-- HGNC resolves the typed text to one gene. Rows that print the gene's symbol are included. Rows that print a previous symbol or alias are included only when HGNC resolves that spelling to the same gene and every concept NCI's exact-name search gives the spelling is tied to the gene; otherwise the spelling is offered as a next call.
-- When the table prints none of the gene's HGNC names, or HGNC names no one gene, NCI's exact-name search is asked. One concept: rows that print a name NCI gives to that concept alone are included, and so are the names of the gene NCI ties it to (its own record, a record under the gene such as an allele, its one encoding gene, or the members of a gene group).
-- A name no source gives to one marker finds its own wording. With no rows the reply is `partial` and lists what FDA prints. A failed HGNC or NCI read makes the reply `partial`.
-
-**Proved, live table of 246 rows, before the last three edits:** `HER-2` 0 to 37, `MSI High` 0 to 6, `Claudin 18.2` 0 to 1, `CD274` 0 to 15, `HER2` 35 to 37; `BRCA` 14, `MSI-H` 6, `CLDN18.2` 1, `PD-L1` 15 unchanged. First sweep of 1,718 names (every HGNC and NCI name of every printed marker, every printed line and word): none found fewer rows than its own wording, 288 found more, 1,032 offered a spelling unsearched. The rule was then changed to cut those offers; the sweep has not been run again. Crate tests passed; 391 of 392 focused cases passed.
-
-**Not proved.** The last edits (two Clippy fixes, four lines in `wrappers.txt`, one case line) have not been compiled. `fda-cdx-biomarker-spelling.yaml` fails at step 5 and its later steps have never run: offline, after HGNC was read, the reply names NCI as unread in its notice but lists no `ncit` row under `sources`. Find out why before trusting it. Clippy, ratchets, `compatibility-check` and the public scan of the diff have not passed on this commit.
-
-**Where the ticket and the sources disagree.** `BRCA1/2` is in neither HGNC nor NCI, so it is `partial` with FDA's list, not "both genes". `CLDN18.2` and `BRCA` are joined through NCI's gene links, not through one shared concept. HGNC aliases alone would join five genes to the printed words NOT, B, MSS, HRD and T, hence the NCI guard.
-
-**Known gaps.** `TMB-H` is 0 and `complete`. `HER1` and `dMMR` find only their own wording because NCI gives each name to several concepts. NCI word joins such as "Antibody" to "antibodies" count rows.
-
-**Also touched:** `diagnostic/companion.rs`, `gene/mod.rs`, `gene/resolve.rs`, `fda_cdx/search.rs`, `ncit/raw.rs`, `ncit/marker.rs` (new), tests, generated schemas and reference.
-
-**Next.** Build; fix step 5; run the focused cases, ratchets, Clippy; run the sweep again (`evidence/1-1/1755/sweep.py`) and read every reply that finds more or offers.
+Also: NCI off and HGNC off each give `partial`. Repeat the sweep with the finished program: none fewer than today. `make compatibility-check` and `make ratchets` pass, and the register loses its line.

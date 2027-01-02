@@ -249,7 +249,7 @@ pub(crate) fn lookup_name(leg: &Leg<'_>, text: &str) -> Result<(Matches, bool), 
 }
 
 /// The gene that HGNC holds under a symbol or number that another source gives.
-pub(crate) fn one_by(
+pub(super) fn one_by(
     leg: &Leg<'_>,
     key: KeyKind,
     text: &str,

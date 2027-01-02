@@ -11,7 +11,6 @@ const CLASS: &str = "Chemical Viewed Functionally";
 const ALTERED: &str = "Cell or Molecular Dysfunction";
 const TARGET: &str = "Has_Target";
 const PRODUCT: &str = "Gene_Product_Encoded_By_Gene";
-const MEASURES: &str = "Related_To_Genetic_Biomarker";
 
 #[derive(Deserialize)]
 pub(super) struct Search {
@@ -149,10 +148,6 @@ impl Concept {
             .flatten()
             .filter(|name| name.source.as_deref() == Some("NCI"))
     }
-    /// Every name the concept has, whoever contributed it.
-    pub(super) fn all_names(&self) -> impl Iterator<Item = &str> {
-        self.synonyms.iter().flatten().map(|own| own.name.as_ref())
-    }
     /// Whether NCI or FDA itself calls the concept so; case, spaces and hyphens aside.
     pub(super) fn gives(&self, name: &str) -> bool {
         self.synonyms.iter().flatten().any(|own| {
@@ -179,13 +174,6 @@ impl Concept {
     /// The genes, and families of genes, that NCI says encode this protein.
     pub(super) fn encoded_by(&self) -> impl Iterator<Item = &biodata::NcitId> {
         encoded(self.roles.as_ref())
-    }
-    /// The genes that NCI says a measurement is of.
-    pub(super) fn measured_genes(&self) -> impl Iterator<Item = &biodata::NcitId> {
-        let links = self.associations.iter().flatten();
-        links
-            .filter(|link| link.kind.as_ref() == MEASURES)
-            .map(|link| &link.related_code)
     }
     /// The concepts in this drug's target field.
     pub(super) fn targets(&self) -> impl Iterator<Item = &Link> {

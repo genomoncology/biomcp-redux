@@ -1,7 +1,7 @@
 feature: diagnostic-cdx
 live_check: public
-story: A companion diagnostic biomarker search also finds the rows that print the marker under another name, when HGNC gives the typed name and FDA's to one gene, or the NCI Thesaurus's exact-name search gives both to one concept and no other, and says which names it searched. A name the sources give to no one marker finds only its own wording; with no rows the reply is partial and lists what FDA prints. When HGNC or the NCI Thesaurus cannot be read the reply is partial and says rows may be missing.
-verified: The FDA table is the cdx-group-join capture of 2026-11-13. The HGNC complete-set body is the published file captured by BioMCP on 2027-01-02, trimmed by scripts/same_question_sweep.py trim_hgnc to its header and the BRCA1, BRCA2, CD274, CLDN18, ERBB2, KRAS, PDCD1 and SIL1 rows with cells unchanged; the withdrawn file is the article search capture. The NCI Thesaurus replies were recorded on 2027-01-02 (version 26.11e). In this table 15 individual rows name PD-L1 whole and none names CD274 or PDL1; 34 name HER2 and 2 more only ERBB2; 6 name MSI-High, two of them after "Not"; 14 name BRCA1 or BRCA2; one names CLDN18; one prints MSS, which HGNC lists as an alias of SIL1 and the NCI Thesaurus also gives to "Microsatellite Stable".
+story: A companion diagnostic biomarker search that names an HGNC gene, or finds nothing, says the filter matches FDA's own wording, and when the asked name is an HGNC symbol or alias of a gene FDA's table spells another way, offers that spelling as the next search. When HGNC cannot be read, the reply is partial and names HGNC as the gap, and still says the filter matches FDA's own wording.
+verified: The FDA table is the cdx-group-join capture of 2026-11-13. The HGNC complete-set body is the published file captured by BioMCP, trimmed to its header and the CD274, ERBB2, KRAS and PDCD1 rows with cells unchanged; the withdrawn file is the article search capture. In this table 15 individual rows name PD-L1 whole and none names CD274 or PDL1.
 replay: diagnostic/cdx-group-join
 config:
   mcp_tool_mode: typed
@@ -9,18 +9,17 @@ steps:
   - run: [sync, fda-cdx]
     expect:
       /result/rows: 244
-  # Before any HGNC read: offline, HGNC cannot say whether FDA prints the marker another way,
-  # so the rows found are not known to be all of them (1755).
+  # Before any HGNC read: offline, HGNC cannot look for other spellings. Rows FDA's table
+  # found still answer the question, and the reply says what was not checked (1430).
   - run: [search, diagnostic, --source, fda-cdx, --biomarker, PD-L1]
     offline: true
     expect:
-      /status: partial
+      /status: complete
       /page/total: 15
-      /incomplete/0/source: hgnc
       /sources/0/notices/*/message:
-        includes: "HGNC could not be read, so rows that print \"PD-L1\" under another name are missing from the results and the total."
-      /sources/1/source: hgnc
-      /sources/1/state: failed
+        includes: "HGNC could not be read to check whether FDA's table spells \"PD-L1\" another way."
+      /sources/*/source: {excludes: hgnc}
+  # Offline, a search that finds nothing is partial; FDA's table still answered.
   - run: [search, diagnostic, --source, fda-cdx, --biomarker, CD274]
     offline: true
     expect:
@@ -29,7 +28,7 @@ steps:
       /page/total: 0
       /sources/0/state: ok
       /sources/0/notices/*/message:
-        includes: "HGNC could not be read, so rows that print \"CD274\" under another name are missing from the results and the total."
+        includes: "No row names \"CD274\" whole: the biomarker filter matches FDA's own wording."
       /sources/1/source: hgnc
       /sources/1/state: failed
       "": {omits: [next]}
@@ -38,40 +37,25 @@ steps:
       /status: complete
       /page/total: 15
       /sources/0/notices/*/message:
-        includes: "\"PD-L1\" names HGNC gene CD274. FDA's table prints none of its other names."
+        includes: "\"PD-L1\" names HGNC gene CD274, but the biomarker filter matches FDA's own wording."
       /next/*/kind: {excludes: configure}
-  # HGNC is read, and the NCI Thesaurus is not yet: a name HGNC does not list is unsettled.
-  - run: [search, diagnostic, --source, fda-cdx, --biomarker, MSI-H]
-    offline: true
-    expect:
-      /status: partial
-      /page/total: 0
-      /sources/0/notices/*/message:
-        includes: "The NCI Thesaurus could not be read, so rows that print \"MSI-H\" under another name are missing from the results and the total."
-      /incomplete/*/source: {includes: ncit}
-  # A gene's symbol finds the rows FDA prints under its alias, and an alias those under the symbol.
+  # A gene name that finds rows still says the filter is FDA's wording, and offers the gene's
+  # other names FDA's table uses (1430).
   - run: [search, diagnostic, --source, fda-cdx, --biomarker, HER2]
     expect:
       /status: complete
-      /page/total: 36
       /sources/0/notices/*/message:
-        includes: "\"HER2\" names HGNC gene ERBB2. Rows that FDA's table prints as ERBB2 are included."
-  - run: [search, diagnostic, --source, fda-cdx, --biomarker, HER-2]
+        includes: "\"HER2\" names HGNC gene ERBB2, but the biomarker filter matches FDA's own wording. Names of HGNC gene ERBB2 that FDA's table also uses: ERBB2; next searches each."
+      /next/*/kind: {includes: configure}
+  - run: [search, diagnostic, --source, fda-cdx, --biomarker, CD274]
     expect:
       /status: complete
-      /page/total: 36
-      /sources/0/notices/*/message:
-        includes: "\"HER-2\" names HGNC gene ERBB2. Rows that FDA's table prints as ERBB2 or HER2 are included."
-  - run: [search, diagnostic, --source, fda-cdx, --biomarker, CD274, --limit, "50"]
-    expect:
-      /status: complete
-      /page/total: 15
-      /result/items/*/biomarker: {count: 15}
-      /result/items/0/biomarker: PD-L1
+      /page/total: 0
       /sources/0/source: fda-cdx
       /sources/0/notices/*/message:
-        includes: "\"CD274\" names HGNC gene CD274. Rows that FDA's table prints as PD-L1 are included."
-      /sources/*/source: [fda-cdx, hgnc, ncit]
+        includes: "No row names \"CD274\" whole: the biomarker filter matches FDA's own wording. Names of HGNC gene CD274 that FDA's table uses: PD-L1; next searches each."
+      /next/0/kind: configure
+      /next/0/args: {includes_all_of: [--source, fda-cdx, --biomarker, PD-L1]}
   - mcp_call:
       name: diagnostic
       arguments:
@@ -79,62 +63,20 @@ steps:
         search: {source: fda-cdx, biomarker: CD274}
     expect:
       /status: complete
-      /page/total: 15
+      /page/total: 0
       /sources/0/notices/*/message:
-        includes: "\"CD274\" names HGNC gene CD274. Rows that FDA's table prints as PD-L1 are included."
+        includes: "No row names \"CD274\" whole: the biomarker filter matches FDA's own wording. Names of HGNC gene CD274 that FDA's table uses: PD-L1; next searches each."
+      /next/0/kind: configure
   - run: [search, diagnostic, --source, fda-cdx, --biomarker, PDL1]
     expect:
       /status: complete
-      /page/total: 15
+      /page/total: 0
       /sources/0/notices/*/message:
-        includes: "\"PDL1\" names HGNC gene CD274. Rows that FDA's table prints as PD-L1 are included."
-  # A gene FDA's table does not print under any name: none, and settled.
+        includes: "No row names \"PDL1\" whole: the biomarker filter matches FDA's own wording. Names of HGNC gene CD274 that FDA's table uses: PD-L1; next searches each."
+      /next/0/args: {includes_all_of: [--source, fda-cdx, --biomarker, PD-L1]}
   - run: [search, diagnostic, --source, fda-cdx, --biomarker, PDCD1]
     expect:
-      /status: complete
       /page/total: 0
       /sources/0/notices/*/message:
-        includes: "\"PDCD1\" names HGNC gene PDCD1. FDA's table prints none of its names."
-      "": {omits: [incomplete]}
-  # The NCI Thesaurus's concept: its other names, a gene it is a product of.
-  - run: [search, diagnostic, --source, fda-cdx, --biomarker, MSI High, --limit, "50"]
-    expect:
-      /status: complete
-      /page/total: 6
-      /result/items/*/index: [0, 84, 209, 210, 211, 231]
-      /result/items/4/biomarker_negated: true
-      /sources/0/notices/*/message:
-        includes: "The NCI Thesaurus gives \"MSI High\" to one concept, High-Frequency Microsatellite Instability (C36493). Rows that FDA's table prints as MSI-High are included."
-  - run: [search, diagnostic, --source, fda-cdx, --biomarker, Claudin 18.2]
-    expect:
-      /status: complete
-      /page/total: 1
-      /result/items/0/biomarker: Claudin 18 (CLDN18)
-      /sources/0/notices/*/message:
-        includes: "The NCI Thesaurus gives \"Claudin 18.2\" to one concept, Claudin-18 Isoform A2 (C150412), a product of HGNC gene CLDN18. Rows that FDA's table prints as CLDN18 are included."
-  # No source lists BRCA1/2: the wording is not matched, and the reply lists FDA's own.
-  - run: [search, diagnostic, --source, fda-cdx, --biomarker, BRCA1/2]
-    expect:
-      /status: partial
-      /page/total: 0
-      /incomplete/0/at: /page/total
-      /incomplete/0/source: fda-cdx
-      /sources/0/notices/*/message:
-        includes: "Neither HGNC nor the NCI Thesaurus lists \"BRCA1/2\" as one marker. No row names it whole. FDA's table prints these biomarkers: ERBB2 (HER2); ESR1; MSI-High; Hepatitis B Surface Antigen (HBsAg); RET; KRAS/NRAS; BRAF; PD-L1; Myriad HRD; Homologous recombination repair (HRR) genes; PIK3CA; PTEN; EGFR; KRAS; ERBB2/HER2; MET; Circulating tumor DNA (ctDNA) molecular residual disease (MRD); PDGFRA; IDH1; IDH2; BRCA1 and BRCA2;"
-  # NCI gives the bare word to eight concepts: it is no name of one marker.
-  - run: [search, diagnostic, --source, fda-cdx, --biomarker, High]
-    expect:
-      /status: partial
-      /page/total: 0
-      /sources/0/notices/*/message:
-        includes: "HGNC lists no one gene \"High\", and the NCI Thesaurus gives the name to 8 concepts, so no other spelling was searched. No row names it whole. FDA's table prints these biomarkers: ERBB2 (HER2);"
-  # HGNC lists MSS as an alias of SIL1; FDA prints MSS for "microsatellite stable". The NCI
-  # Thesaurus gives MSS to that too, so the row is offered and not counted.
-  - run: [search, diagnostic, --source, fda-cdx, --biomarker, SIL1]
-    expect:
-      /status: partial
-      /page/total: 0
-      /sources/0/notices/*/message:
-        includes: "\"SIL1\" names HGNC gene SIL1. FDA's table prints none of its names. FDA's table also prints MSS; the NCI Thesaurus gives that name to something else too, so its rows are not included, and next searches each."
-      /next/0/kind: configure
-      /next/0/args: {includes_all_of: [--source, fda-cdx, --biomarker, MSS]}
+        includes: "No row names \"PDCD1\" whole: the biomarker filter matches FDA's own wording."
+      "": {omits: [next]}

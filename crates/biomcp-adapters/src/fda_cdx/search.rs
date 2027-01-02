@@ -1,4 +1,4 @@
-use super::biomarker::{Filter, Printed};
+use super::biomarker::Filter;
 use super::date::{key, row_date};
 use super::identity::{ApplicationMention, application_mention};
 use biodata::{
@@ -27,18 +27,17 @@ pub struct Search {
     pub unrefreshed: Option<biomcp_fetch::Unrefreshed>,
     /// Identity conflicts, undated rows and unsupported group-table biomarker evaluation.
     pub problems: Vec<Problem>,
+    /// How FDA's biomarker wording was used when the literal name was absent.
+    pub biomarker_notice: Option<String>,
     /// Rows on this page found by licence number, not by the asked name, by table and row.
     pub drug_notices: Vec<String>,
 }
 /// Search source-owned fields without parsing clinical text, refreshing on `--fresh` when within
 /// the bundle time limit. `licences` are those the Purple Book lists under the asked name.
-/// `marker` is asked once, with the biomarker cells of the copy being searched, for the other
-/// spellings of the asked biomarker that those cells print (1755).
 pub fn search(
     leg: &Leg<'_>,
     query: &DiagnosticSearch,
     licences: &[PurpleBookLicensedProduct],
-    marker: impl FnOnce(&Printed<'_>) -> Vec<Box<str>>,
 ) -> Result<Search, RequestError> {
     let invalid_reply = biomcp_fetch::bad_reply(biomcp_types::Source::FdaCdx, None);
     // Stored cross-references cover link-confirmed applications only.
@@ -64,8 +63,7 @@ pub fn search(
             }
             CompanionDiagnosticRelation::Group { .. } => None,
         });
-        let cells = cells.collect();
-        Filter::new(asked.as_str(), marker(&Printed { cells }))
+        Filter::resolve(asked.as_str(), cells)
     });
     let mut matching = Vec::new();
     let mut unreadable = Vec::new();
@@ -120,6 +118,7 @@ pub fn search(
         newest_date,
         unrefreshed,
         problems,
+        biomarker_notice: biomarker.notice,
         drug_notices,
     })
 }

@@ -8,7 +8,6 @@ mod drug;
 mod gene;
 mod keyed;
 mod listing;
-mod marker;
 mod names;
 mod raw;
 mod target;
@@ -16,7 +15,6 @@ pub(crate) use batch::radiopharmaceutical;
 pub use batch::{DrugName, drug_names_batch, trial_name};
 pub use gene::{NamedGene, genes_named};
 pub use listing::Listed;
-pub use marker::{GeneTie, Marker, Named, gene_ties, marker_named, names_only, names_tied};
 pub use names::drug_named;
 pub use target::drugs_of;
 

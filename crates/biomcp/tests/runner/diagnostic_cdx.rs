@@ -54,11 +54,8 @@ fn words(args: &[&str]) -> Vec<String> {
 /// Compare the CLI with literal words and phrases in the unfiltered FDA rows.
 /// FDA breaks ERBB2 and (HER2) across lines. Query each printed line and each
 /// individual token, including hyphenated names, without passing a control character.
-/// HGNC is off, so no other name of a marker is searched: the recorded cases hold those (1755).
 fn literal_markers() -> Check {
     let env = Environment::new().map_err(|e| e.to_string())?;
-    env.config(&json!({"disable_sources": ["hgnc"]}))
-        .map_err(|e| e.to_string())?;
     let replay = fixtures().join("replies/diagnostic/cdx-group-join");
     let globals = env.globals(Some(&replay), false);
     command(&env, &words(&["sync", "fda-cdx"]), &globals, 0)?;
@@ -98,13 +95,16 @@ fn literal_markers() -> Check {
         names.extend(cell.lines().map(str::trim).filter(|line| !line.is_empty()));
         names.extend(cell.split(delimiter).filter(|word| !word.is_empty()));
     }
-    names.extend(["ANTI-A", "CLDN18.3"]);
+    names.extend(["MSI-H", "CLDN18.2", "BRCA", "ANTI-A", "CLDN18.3"]);
     for name in names {
         let expected: Vec<_> = cells
             .iter()
             .filter(|(_, cell)| {
                 let has = |word: &str| cell.split(delimiter).any(|token| token == word);
                 match name {
+                    "MSI-H" => has("MSI-HIGH"),
+                    "CLDN18.2" => has("CLDN18"),
+                    "BRCA" => has("BRCA1") || has("BRCA2"),
                     phrase if phrase.contains(delimiter) => cell.contains(phrase),
                     word => has(word),
                 }
