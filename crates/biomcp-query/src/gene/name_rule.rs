@@ -707,8 +707,9 @@ fn unlisted(
         match respelled(hgnc, text, usage) {
             Ok(Some((form, genes))) => {
                 out.note = Some(match (usage, genes.as_slice()) {
-                    (NameUse::ProteinSearch, [(gene, _)]) => format!(
-                        "HGNC does not list {text}. Spelled {form}, it names {}",
+                    (NameUse::ProteinSearch, [(gene, matched)]) => format!(
+                        "HGNC does not list {text}. Spelled {form}, it {} {}",
+                        respelled_is(matched),
                         gene.symbol
                     ),
                     _ => respelled_note(text, &form, &genes),
@@ -871,10 +872,11 @@ pub(crate) fn respelled(
 /// Say which spelling of a name HGNC matched, and for which gene or genes.
 fn respelled_note(text: &str, form: &str, genes: &[(Gene, GeneMatch)]) -> String {
     let symbols: Vec<&str> = genes.iter().map(|(gene, _)| gene.symbol.as_str()).collect();
-    match symbols.as_slice() {
-        [symbol] => format!(
-            "HGNC does not list {text}; spelled {form}, it names {symbol}, so this answer is for \
-             {symbol}."
+    match (genes, symbols.as_slice()) {
+        ([(_, matched)], [symbol]) => format!(
+            "HGNC does not list {text}; spelled {form}, it {} {symbol}, so this answer is for \
+             {symbol}.",
+            respelled_is(matched)
         ),
         _ => format!(
             "HGNC does not list {text}; spelled {form}, it names {} HGNC genes: {}; ask again \
@@ -882,6 +884,16 @@ fn respelled_note(text: &str, form: &str, genes: &[(Gene, GeneMatch)]) -> String
             symbols.len(),
             symbols.join(", ")
         ),
+    }
+}
+
+/// What HGNC makes of the other spelling: the gene's symbol, or another name of the gene
+/// (PTEN1 for PTEN-1 is an alias of PTEN, not a symbol).
+fn respelled_is(matched: &GeneMatch) -> &'static str {
+    match matched.kind {
+        MatchKind::Alias => "is an HGNC alias of",
+        MatchKind::PreviousSymbol => "is a previous HGNC symbol of",
+        _ => "names",
     }
 }
 
