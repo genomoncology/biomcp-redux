@@ -154,6 +154,11 @@ impl Forms {
         });
         let offers: Vec<_> = offers.chain(near).take(SHOWN).collect();
         let more = others.len().saturating_sub(SHOWN);
+        // It finds the same 472 trials for either edetate and for edetic acid, and 6 and 19 trials
+        // without its own synonyms.
+        let registry = !others.is_empty()
+            && matches!(request, Request::SearchTrial(_))
+            && out.sources.iter().any(|row| row.source == Source::Ctgov);
         let others = others.into_iter().take(SHOWN).map(|(name, asked)| {
             let why = format!(
                 "{name} is another form of the drug that {asked} is a form of, so its names were \
@@ -175,6 +180,13 @@ impl Forms {
         }
         if more > 0 {
             said.push(format!("{more} more forms were not searched either."));
+        }
+        if registry {
+            said.push(
+                "ClinicalTrials.gov adds synonyms of its own, so trials of these forms can still be \
+                 among the results."
+                    .to_owned(),
+            );
         }
         if !calls.is_empty() {
             said.push("See next for the calls.".to_owned());
