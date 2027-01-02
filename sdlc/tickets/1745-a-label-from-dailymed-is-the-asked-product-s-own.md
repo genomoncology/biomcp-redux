@@ -26,13 +26,26 @@ No list of names or products is kept. Two versions with one number are both list
 
 ## Proof
 
-COUNTS
+The built program was asked for 1,070 names on January 2, 2027: every brand and proper name of FDA's biologics, and brands and plain words beside them. Counted are those for which Drugs@FDA or openFDA doesn't hold the typed name itself.
+
+| | `label-history`, 993 names | | `label`, 561 names | |
+|---|---|---|---|---|
+| | main | now | main | now |
+| opens a label | 471 | 265 | 126 | 84 |
+| offers labels | 201 | 576 | 129 | 354 |
+| none | 292 | 151 | 293 | 122 |
+| could not be read | 29 | 1 | 13 | 1 |
+
+142 and 171 names go from none to a list. Every difference from the rule as it was measured beforehand has a cause: a name that finds over 100 sets, or another source's name that Drugs@FDA holds.
+
+Cases: `label-history-own-product.yaml`, `label-sets-of-a-name.yaml`.
 
 ## What stays wrong
 
 - Evithrom and Histatrol, whose documents don't use the brand, are one offer with a warning. The label is the right one.
 - Where openFDA itself holds a label under a shared proper name, `label` still opens one of several, as Prothrombin Complex Concentrate (Human) opens Balfaxar.
 - A generic name's own products don't always stand first: Priorix is third of three for Measles, Mumps and Rubella Vaccine Live. Putting the licence's sets first would head "Influenza virus vaccine" with the H1N1 vaccine of 2009.
+- Saline, Ringer's and Cortizone-10 still open an application of sodium chloride or hydrocortisone in Drugs@FDA, by another source's name, as on main.
 - Alpha-1 antitrypsin and typhoid vaccine find no set by that name; the reply is `partial` and says what was asked. FDA's substance code would join the first to its six labels.
 
 ## Where this stands
