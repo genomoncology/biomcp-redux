@@ -309,6 +309,8 @@ impl TryFrom<SearchFields> for AdverseEventSearch {
     }
 }
 impl AdverseEventSearch {
+    /// Options compared with the source's own words; see [`crate::source_words`].
+    pub const SOURCE_WORDS: &[&str] = &["reaction", "problem", "manufacturer"];
     /// Discover MAUDE reports for one source-listed native product code.
     pub fn maude_product(code: Text) -> Result<Self, QueryInvalid> {
         Self::try_from(SearchFields {
@@ -425,21 +427,6 @@ impl AdverseEventSearch {
     /// Reaction phrase.
     pub fn reaction(&self) -> Option<&Text> {
         self.0.reaction.as_ref()
-    }
-    /// `--reaction` takes the MedDRA terms FAERS reports carry; a count of the reports under
-    /// the reaction alone, whatever the drug, says whether FAERS has the word.
-    pub fn source_words(&self) -> Vec<crate::SourceWord<'_>> {
-        let source = self.source().source();
-        let reaction = self.0.reaction.as_ref();
-        let check = || match reaction {
-            Some(reaction) if source == crate::Source::Faers => {
-                crate::WordCheck::Reports(super::faers::reaction_alone(reaction.as_str()).into())
-            }
-            _ => crate::WordCheck::Cannot,
-        };
-        crate::SourceWord::asked("reaction", reaction, source, check)
-            .into_iter()
-            .collect()
     }
     /// Report flag.
     pub fn serious(&self) -> Option<AdverseEventSerious> {

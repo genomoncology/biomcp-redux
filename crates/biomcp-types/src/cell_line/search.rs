@@ -99,31 +99,8 @@ impl TryFrom<CommandFields> for CellLineSearchCommand {
     }
 }
 impl CellLineSearchCommand {
-    /// `--disease` takes Cellosaurus's own disease names; the disease alone says whether
-    /// Cellosaurus has the word.
-    pub fn source_words(&self) -> Vec<crate::SourceWord<'_>> {
-        let check = || {
-            let alone = Self(CommandFields {
-                query: None,
-                limit: 1,
-                offset: 0,
-                species: None,
-                disease: self.0.disease.clone(),
-                gene: None,
-                mutation: None,
-                protein: None,
-                exclude_derived: false,
-            });
-            let mut asked = self.0.clone();
-            (asked.limit, asked.offset) = (1, 0);
-            let already = asked == alone.0;
-            crate::WordCheck::alone(Some(crate::Request::SearchCellLine(alone)), already)
-        };
-        let source = crate::Source::Cellosaurus;
-        crate::SourceWord::asked("disease", self.0.disease.as_ref(), source, check)
-            .into_iter()
-            .collect()
-    }
+    /// Options compared with the source's own words; see [`crate::source_words`].
+    pub const SOURCE_WORDS: &[&str] = &["disease", "species"];
     /// Literal checked search text.
     pub fn query(&self) -> Option<&Text> {
         self.0.query.as_ref()

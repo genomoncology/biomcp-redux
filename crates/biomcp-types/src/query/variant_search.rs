@@ -314,6 +314,8 @@ impl TryFrom<Fields> for VariantSearch {
     }
 }
 impl VariantSearch {
+    /// Options compared with the source's own words; see [`crate::source_words`].
+    pub const SOURCE_WORDS: &[&str] = &["classification", "review_status", "condition"];
     /// Checked positional shorthand as the two original selector words.
     pub fn shorthand_fields(value: &str) -> Option<(&str, &str)> {
         parse_shorthand(value)?;
@@ -429,32 +431,6 @@ impl VariantSearch {
                 .protein
                 .as_ref()
                 .is_some_and(|p| p.snpeff_forms().any(|form| form == notation))
-    }
-    /// `--classification` and `--review-status` take ClinVar's own terms, also where MyVariant
-    /// repeats them. ClinVar's reply names a phrase it doesn't know, with the tag of its index;
-    /// MyVariant says nothing about a word.
-    pub fn source_words(&self) -> Vec<crate::SourceWord<'_>> {
-        let clinvar = self.clinvar_gene_listing();
-        let source = if clinvar {
-            crate::Source::ClinVar
-        } else {
-            crate::Source::MyVariant
-        };
-        [
-            ("classification", &self.0.classification, "[prop]"),
-            ("review_status", &self.0.review_status, "[rvst]"),
-        ]
-        .into_iter()
-        .filter_map(|(option, value, tag)| {
-            crate::SourceWord::asked(option, value.as_ref(), source, || {
-                if clinvar {
-                    crate::WordCheck::ReplyNames(tag)
-                } else {
-                    crate::WordCheck::Cannot
-                }
-            })
-        })
-        .collect()
     }
     /// Exact source query, using checked protein spellings for SnpEff substitutions.
     pub fn source_query(&self) -> String {

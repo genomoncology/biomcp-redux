@@ -143,6 +143,8 @@ fn validate_radius(v: &mut Fields) -> Result<(), QueryInvalid> {
     }
 }
 impl OrganizationSearch {
+    /// Options compared with the source's own words; see [`crate::source_words`].
+    pub const SOURCE_WORDS: &[&str] = &["name", "family", "city", "state", "country"];
     /// NCI partial organization name; names are not unique.
     pub fn name(&self) -> Option<&Text> {
         self.0.name.as_ref()

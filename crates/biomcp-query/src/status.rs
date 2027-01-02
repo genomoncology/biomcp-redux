@@ -3,7 +3,7 @@ use biomcp_adapters::faers;
 use biomcp_fetch::{LegReport, RequestError};
 use biomcp_types::{
     PageInfo, Problem, Reason, ReplyData, Request, Source, SourceOutcome, SourceState,
-    SourceStatus, Status, WordCheck,
+    SourceStatus, Status,
 };
 use std::time::Duration;
 /// Query result before the interface adds its typed envelope and next spelling.
@@ -240,78 +240,106 @@ pub(crate) fn settle_get(out: &mut Outcome, request: &Request) {
     }
 }
 
-/// A search that found nothing has not answered "none" while one of its options took the
-/// source's own spelling and the source doesn't know the typed word, or can't say (1754). The
-/// reply is then partial and names those options; the calls it already offers stay. When the
-/// source knows every such word, the zero is true and stands.
+/// A search that found nothing has not answered "none" while an option is compared with the
+/// source's own words, which may file the same thing under others (1754). The reply is then
+/// partial and names those options; the calls it already offers stay. A whole term of a list
+/// that the source itself keeps was understood, so its zero stands.
 pub(crate) fn settle_search(cx: &Ctx<'_>, out: &mut Outcome, request: &Request, left: Duration) {
+    let ("search", entity) = request.path() else {
+        return;
+    };
     if !matches!(out.status, Status::Complete | Status::Absent)
         || out.page.as_ref().is_none_or(|page| page.total != 0)
     {
         return;
     }
-    // One search's options all take the words of the source it asked.
-    let words = request.source_words();
-    let Some(asked) = words.first().map(|word| word.source) else {
+    let Ok(fields) = serde_json::to_value(request) else {
         return;
     };
-    if !out
+    let asked: Vec<_> = biomcp_types::source_words(entity)
+        .iter()
+        .filter_map(|option| {
+            let words: Vec<_> = match fields.get(option)? {
+                serde_json::Value::Array(all) => all.iter().filter_map(|v| v.as_str()).collect(),
+                one => one.as_str().into_iter().collect(),
+            };
+            (!listed(cx, out, request, option, words.first()?, left)).then(|| {
+                format!(
+                    "--{} \"{}\"",
+                    option.replace('_', "-"),
+                    words.join("\", \"")
+                )
+            })
+        })
+        .collect();
+    if asked.is_empty() {
+        return;
+    }
+    // The row that counted zero; some searches keep no count, and then only HGNC was asked too.
+    let mut answered = out
         .sources
         .iter()
-        .any(|row| row.source == asked && row.state == SourceState::Ok)
-    {
-        return;
-    }
-    let unknown: Vec<_> = words
-        .iter()
-        .filter(|word| !known(cx, out, &word.check, left))
-        .collect();
-    if unknown.is_empty() {
-        return;
-    }
-    let Some(source) = out.sources.iter_mut().find(|row| row.source == asked) else {
+        .filter(|row| row.state == SourceState::Ok);
+    let Some(source) = answered
+        .clone()
+        .find(|row| row.count == Some(0))
+        .or_else(|| answered.find(|row| row.source != Source::Hgnc))
+        .map(|row| row.source)
+    else {
         return;
     };
-    let options: Vec<_> = unknown
-        .iter()
-        .map(|word| format!("--{}", word.option.replace('_', "-")))
-        .collect();
-    let values: Vec<_> = unknown
-        .iter()
-        .map(|word| format!("\"{}\"", word.value))
-        .collect();
-    source.guide(format!(
-        "Nothing matched, and {} {} compared with the words {} uses: {} may be written another \
-         way there, so this zero does not show that there is none.",
-        options.join(" and "),
-        if unknown.len() == 1 { "is" } else { "are" },
-        biomcp_adapters::registry::display_name(asked),
-        values.join(" or ")
-    ));
+    for row in out.sources.iter_mut().filter(|row| row.source == source) {
+        row.guide(format!(
+            "{} matched nothing under {}. It may file the same thing under other words, so this \
+             zero does not show that there is none.",
+            biomcp_adapters::registry::display_name(source),
+            asked.join(" and "),
+        ));
+    }
     // The zero is what the reply cannot vouch for.
-    missing(out, biodata::text!("/page/total"), asked, None);
+    missing(out, biodata::text!("/page/total"), source, None);
     out.status = Status::Partial;
 }
 
-/// Whether the source has the typed word at all, asked the way its option states. A source
-/// that can't be asked, or doesn't answer, hasn't said that it knows the word.
-fn known(cx: &Ctx<'_>, out: &Outcome, check: &WordCheck, left: Duration) -> bool {
-    match check {
-        WordCheck::Asked | WordCheck::Cannot => false,
-        WordCheck::LookedUp => out.status != Status::Absent,
-        WordCheck::ReplyNames(tag) => !out.unknown_phrases.iter().any(|p| p.ends_with(tag)),
-        WordCheck::Alone(alone) => crate::run::run(&cx.within(left), alone)
-            .page
-            .is_some_and(|page| page.total > 0),
-        WordCheck::Reports(expression) => {
+/// Whether the typed value is, whole and in any letter case, on a list that the source keeps:
+/// ClinVar's classifications and review statuses, and the MedDRA terms of FAERS. A list that
+/// can't be read has not confirmed the value.
+fn listed(
+    cx: &Ctx<'_>,
+    out: &Outcome,
+    request: &Request,
+    option: &str,
+    value: &str,
+    left: Duration,
+) -> bool {
+    match (request, option) {
+        // ClinVar's own reply names a phrase that its index doesn't have.
+        (Request::SearchVariant(q), "classification" | "review_status")
+            if q.uses_clinvar_selector() =>
+        {
+            let index = if option == "classification" {
+                "[prop]"
+            } else {
+                "[rvst]"
+            };
+            !out.unknown_phrases.iter().any(|p| p.ends_with(index))
+        }
+        (Request::SearchVariant(_), "review_status") => value
+            .to_ascii_lowercase()
+            .parse::<biodata::ReviewStatus>()
+            .is_ok(),
+        (Request::SearchAdverseEvent(q), "reaction")
+            if q.source() == biomcp_types::AdverseEventSource::Faers =>
+        {
             let command = cx.fetch.source_command_deadline(&faers::SPEC, left);
             let deadline = command.deadline();
             let leg = cx.fetch.leg(&faers::SPEC, deadline).fresh(cx.fresh);
-            let any = faers::any_report(&leg, expression);
+            let term = faers::is_reaction_term(&leg, value);
             let _ = leg.finish();
             command.finish(deadline.remaining());
-            matches!(any, Ok(true))
+            matches!(term, Ok(true))
         }
+        _ => false,
     }
 }
 

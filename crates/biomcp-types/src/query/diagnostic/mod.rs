@@ -306,6 +306,18 @@ impl TryFrom<SearchFields> for DiagnosticSearch {
     }
 }
 impl DiagnosticSearch {
+    /// Options compared with the source's own words; see [`crate::source_words`].
+    pub const SOURCE_WORDS: &[&str] = &[
+        "name",
+        "biomarker",
+        "marker",
+        "regimen_partner",
+        "condition",
+        "manufacturer",
+        "firm",
+        "classification_name",
+        "intended_use",
+    ];
     /// Search companion diagnostics for one checked native device identity.
     pub fn companion(device_id: DiagnosticDeviceId) -> Result<Self, QueryInvalid> {
         Self::try_from(SearchFields {

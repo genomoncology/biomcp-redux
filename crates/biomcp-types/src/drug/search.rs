@@ -354,6 +354,20 @@ fn validate_who(fields: &SearchFields, source: DrugSource) -> Result<bool, Query
     Ok(who_filters)
 }
 impl DrugSearch {
+    /// Options compared with the source's own words; see [`crate::source_words`].
+    pub const SOURCE_WORDS: &[&str] = &[
+        "indication",
+        "mechanism_of_action",
+        "reason",
+        "therapeutic_area",
+        "target",
+        "applicant",
+        "company",
+        "firm",
+        "status",
+        "strength",
+        "device",
+    ];
     /// Retry a source-stated name while preserving every native filter and page selector.
     pub fn with_name(&self, name: Text) -> Self {
         let mut query = self.clone();
@@ -549,28 +563,6 @@ impl DrugSearch {
     /// Literal native Indications and Usage phrase; never an inferred indication.
     pub fn indication(&self) -> Option<&Text> {
         self.0.indication.as_ref()
-    }
-    /// `--indication` takes the wording of the selected source's indications; the indication
-    /// alone says whether the source has the word.
-    pub fn source_words(&self) -> Vec<crate::SourceWord<'_>> {
-        let source = self.source();
-        let indication = self.0.indication.as_ref();
-        let check = || {
-            let alone = indication
-                .and_then(|word| Self::named(word.clone(), source, 1).ok())
-                .and_then(|named| {
-                    let mut fields = named.0;
-                    fields.indication = fields.query.take();
-                    Self::try_from(fields).ok()
-                });
-            let mut asked = self.0.clone();
-            (asked.limit, asked.offset) = (PageLimit::of(1), 0);
-            let already = alone.as_ref().is_some_and(|alone| alone.0 == asked);
-            crate::WordCheck::alone(alone.map(crate::Request::SearchDrug), already)
-        };
-        crate::SourceWord::asked("indication", indication, source.source(), check)
-            .into_iter()
-            .collect()
     }
     /// Literal native Mechanism of Action phrase; never an inferred drug class.
     pub fn mechanism_of_action(&self) -> Option<&Text> {

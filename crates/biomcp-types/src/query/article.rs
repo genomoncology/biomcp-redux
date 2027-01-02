@@ -340,6 +340,8 @@ impl TryFrom<Fields> for ArticleSearch {
     }
 }
 impl ArticleSearch {
+    /// Options compared with the source's own words; see [`crate::source_words`].
+    pub const SOURCE_WORDS: &[&str] = &["disease", "author", "affiliation", "journal"];
     /// Whether native open access is required.
     pub fn open_access(&self) -> bool {
         self.0.open_access

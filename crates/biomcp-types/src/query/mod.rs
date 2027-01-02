@@ -21,7 +21,7 @@ pub use article_text::ArticleText;
 pub(crate) mod command_source;
 mod commands;
 mod source_word;
-pub use source_word::{SourceWord, WordCheck};
+pub use source_word::source_words;
 mod gene;
 mod gene_get;
 pub use commands::{COMMANDS, CommandSpec, Request, Rewrite, command_paths};

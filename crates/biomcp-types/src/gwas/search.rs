@@ -167,6 +167,8 @@ impl TryFrom<SearchFields> for GwasSearch {
     }
 }
 impl GwasSearch {
+    /// Options compared with the source's own words; see [`crate::source_words`].
+    pub const SOURCE_WORDS: &[&str] = &["trait"];
     /// Reuse the native search selector for a checked study section window.
     pub fn study_page(id: GwasStudyId, page: &super::GwasSectionPage) -> Self {
         Self(SearchFields {
@@ -206,15 +208,6 @@ impl GwasSearch {
     /// Checked trait selector.
     pub fn trait_label(&self) -> Option<&Text> {
         self.0.r#trait.as_ref()
-    }
-    /// `--trait` takes the GWAS Catalog's own trait labels; a search that finds nothing looks
-    /// the label up among them.
-    pub fn source_words(&self) -> Vec<crate::SourceWord<'_>> {
-        let source = crate::Source::Gwas;
-        let check = || crate::WordCheck::LookedUp;
-        crate::SourceWord::asked("trait", self.0.r#trait.as_ref(), source, check)
-            .into_iter()
-            .collect()
     }
     /// Checked trait_id selector.
     pub fn trait_id(&self) -> Option<&GwasTraitId> {

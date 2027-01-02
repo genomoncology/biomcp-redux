@@ -59,6 +59,8 @@ impl TryFrom<SearchFields> for BiomarkerSearch {
     }
 }
 impl BiomarkerSearch {
+    /// Options compared with the source's own words; see [`crate::source_words`].
+    pub const SOURCE_WORDS: &[&str] = &["name"];
     /// Native name or synonym selector.
     pub fn name(&self) -> Option<&Text> {
         self.0.name.as_ref()

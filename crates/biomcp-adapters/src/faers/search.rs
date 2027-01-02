@@ -136,9 +136,11 @@ pub fn has_reports(
     Ok(count(leg, &expression(query))?.0 > 0)
 }
 
-/// Whether FAERS holds any report under this expression.
-pub fn any_report(leg: &Leg<'_>, expression: &str) -> Result<bool, RequestError> {
-    Ok(count(leg, expression)?.0 > 0)
+/// Whether a reaction, whole and in any letter case, is a term on FAERS reports. openFDA's exact
+/// field holds each MedDRA term whole, so "itching" is not found inside "Itching scar".
+pub fn is_reaction_term(leg: &Leg<'_>, reaction: &str) -> Result<bool, RequestError> {
+    let term = biomcp_types::openfda_phrase(reaction);
+    Ok(count(leg, &format!("patient.reaction.reactionmeddrapt.exact:{term}"))?.0 > 0)
 }
 
 /// Count the reports whose product as reported carries a typed name, under the search's other

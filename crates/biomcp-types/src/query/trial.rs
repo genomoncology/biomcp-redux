@@ -308,6 +308,16 @@ registry each time; --next-page goes deeper and keeps pages consistent."]
 }
 crate::query::validation::checked_query!(TrialSearch, Fields);
 impl TrialSearch {
+    /// Options compared with the source's own words; see [`crate::source_words`].
+    pub const SOURCE_WORDS: &[&str] = &[
+        "condition",
+        "sponsor",
+        "facility",
+        "acronym",
+        "official_title",
+        "criteria",
+        "why_stopped",
+    ];
     /// Search trials that list the exact NCI biomarker concept.
     pub fn for_nci_biomarker(code: biodata::NcitId) -> Self {
         Self(Box::new(Fields {
