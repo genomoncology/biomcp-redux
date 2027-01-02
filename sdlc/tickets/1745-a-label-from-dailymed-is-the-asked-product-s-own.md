@@ -55,19 +55,24 @@ Round 3, the rule as decided after one stop (the commit before this one records 
 4. When nothing belongs, the licence's sets without the name, or else the sets that DailyMed's plain search finds by the name and the licence's names, are offered, `partial`, with the sentence that each can be another product's. "None" needs all of these empty.
 5. More sets than the one page read (100), or more than 40 licences: the reply gives the first page after the licences' sets, says the total that DailyMed reports, and is `partial`.
 
-Measured in a script over 877 names (the 683 names of CBER's products and 194 everyday names and words) against the program of round 2, before any code:
+The built program, asked for 877 names on January 2, 2027 (the 683 names of CBER's products and 194 everyday names and words), against the program of round 2:
 
-| | Names |
-|---|---|
-| Opens, offers, offers with the warning, none | 383, 294, 119, 81 |
-| The five rejected rows | each gets the sets it lacked |
-| Brands that open in round 2 and stop opening | none; ActHIB, Gammagard, Recombinate, BAT, Gammaked and Prolastin-C Liquid open their own set and name 1 to 5 others |
-| Names that find a set in round 2 and get none | none |
-| Zostavax, Zoster Vaccine Live, Fluvirin | offered with the warning, not opened |
-| Names that newly open where round 2 says DailyMed lists no such product | none |
-| Names, not brands, that go from opened to offered in `label-history` | 33: 11 whole proper names that another licence's proper name also holds, such as Varicella Virus Vaccine Live (Varivax and ProQuad), and 22 parts of names, such as factor X and voretigene |
-| Too wide | 14, such as milk (253 sets) and vaccine (97 licences) |
+| | `label-history` | `label` |
+|---|---|---|
+| Opens | 400 | 452 |
+| Offers, `complete` | 264 | 227 |
+| Offers with a warning or the first of more, `partial` | 129 | 130 |
+| None | 82 | 67 |
+| Failed, as in round 2 | 2: milk, Protein S | 1: dog |
+| Brands that opened and stop, or open another set | none of 213 | none of 249 |
+| Names that found a set and get none | none | none |
+| Names, not brands, that go from opened to offered | 33 | 41 |
+| Newly opened, each under its own licence | 4 | 4 |
 
-The code is written and NOT YET BUILT: both build machines were full. `label_sets.rs` holds the rule in one function for `label` and `label-history`; `purple_book::label_names` says what a typed name is among the licences. The case `label-sets-of-a-name` is red against round 2 (peanut absent, hepatitis A vaccine 4 sets of 7, typhoid vaccine 3 of 6, milk failed); its replies are not recorded yet.
+- The five rejected rows have their sets: ragweed 30, timothy grass 9, peanut 12, hepatitis A vaccine 7, typhoid vaccine 6. Zostavax and Fluvirin open nothing and offer the other product's set with the warning.
+- The program and the rule as measured in a script differ for 12 names. For 8, DailyMed has withdrawn sets since (Obizur's only one, two of Fluzone's six). Cat offers 19 sets of 161 where the script counted 22. Alpha-1 antitrypsin opens Aralast, as before, through ChEMBL's name. Milk and Protein S fail.
+- The run found one fault, now mended: a brand printed beside others, such as Kogenate, said "none" without a search by the licence's proper name. 17 such names now offer what that search finds, with the warning.
 
-Left to do: build, record the cases, run the built program over the 877 names, the gates.
+Not solved, and the same in round 2: for milk and Protein S, Drugs@FDA's search finds more than the 250 records read, so the history fails before DailyMed is asked. For dog, `label` fails because DailyMed finds more sets than one page. None of the three says "none". `candida label` now opens one of the two products that openFDA lists as Candida, `partial`, with the other as a next step; round 2 opened the skin test Candin.
+
+`label_sets.rs` holds the rule in one function for `label` and `label-history`; `purple_book::label_names` says what a typed name is among the licences. Since round 2 the product code gained 732 lines and lost 433, so it did not get shorter.
