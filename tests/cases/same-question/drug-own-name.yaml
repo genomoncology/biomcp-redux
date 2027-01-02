@@ -1,6 +1,6 @@
 {
   "feature": "drug-mychem",
-  "story": "get drug hydrocortisone and get drug prednisolone each open the MyChem record that carries that name as its own. MyChem scores an ester higher for both (hydrocortisone acetate, prednisolone phosphate), so the reply says the own-name record opened ahead of the higher-scored matches and keeps them as next reads. Asking for the ester by name still opens the ester, and a salt form's name, metformin hydrochloride, still opens the base record MyChem scores highest, where its products are filed.",
+  "story": "get drug hydrocortisone and get drug prednisolone each open the MyChem record that carries that name as its own. MyChem scores an ester higher for both (hydrocortisone acetate, prednisolone phosphate), so the reply says the own-name record opened ahead of the higher-scored matches and keeps them as next reads. Asking for the ester by name still opens the ester, and a salt form's name, metformin hydrochloride, opens the salt's own record, which MyChem's search ranks behind more products than one page holds, with the base's record as the first next call (1762).",
   "live_check": "public",
   "verified": "Recorded live from the public sources on 2026-12-07 with scripts/same_question_sweep.py --record (pm jobs j57364 before the fix and j57497 after it). Before the fix, j57364 opened Hydrocortisone acetate and Prednisolone phosphate.",
   "replay": "same-question/drug-own-name",
@@ -70,9 +70,9 @@
       ],
       "expect": {
         "/status": "complete",
-        "/result/header/id": "XZWYZXLIPXDOLR-UHFFFAOYSA-N",
-        "/result/header/name": "Metformin",
-        "/result/header/name_resolution/total": 1
+        "/result/header/id": "OETHQSJEHLVLGH-UHFFFAOYSA-N",
+        "/result/header/name": "METFORMIN HYDROCHLORIDE",
+        "/next/0/args": ["get", "drug", "XZWYZXLIPXDOLR-UHFFFAOYSA-N", "--source", "mychem"]
       },
       "max_bytes": 2200
     }

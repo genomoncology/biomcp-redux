@@ -1,0 +1,43 @@
+feature: drug-name-get
+story: A typed salt, or a brand whose one ingredient FDA states, opens the MyChem record of that salt and not its base's record, which MyChem scores higher; the base is the first next call. A salt without a record of its own opens the base, and the reply names the typed salt.
+live_check: public
+verified: Recorded live on January 2, 2027. 1.0.5 answered each of these names with the base's record, complete and without a sentence; the record of edetic acid lists edetate disodium, another drug.
+replay: drug/own-salt-record
+steps:
+  - run: [get, drug, edetate calcium disodium]
+    expect: &edetate
+      /status: complete
+      /result/header/id: JCQNARRMQCMKAN-UHFFFAOYSA-J
+      /result/header/name: EDETATE CALCIUM DISODIUM
+      /result/alternate_names: absent
+      /result/header/name_resolution/reason: {includes: "This is MyChem's own record of edetate calcium disodium. Edetic acid is another record, which the first next call opens. It can hold more links. In either record, a listed name can belong to another salt or form, which can be another drug."}
+      /next/0/args: [get, drug, KCXVZYZYPLLWCC-UHFFFAOYSA-N, --source, mychem]
+  - run: [get, drug, Calcium Disodium Versenate]
+    expect:
+      /status: complete
+      /result/header/id: JCQNARRMQCMKAN-UHFFFAOYSA-J
+      /result/header/name_resolution/input: Calcium Disodium Versenate
+      /result/header/name_resolution/reason: {includes: "FDA states edetate calcium disodium as the one active ingredient of Calcium Disodium Versenate."}
+  - run: [get, drug, Bicillin L-A]
+    expect:
+      /status: complete
+      /result/header/id: WIDKTXGNSOORHA-CJHXQPGBSA-N
+      /result/header/name: PENICILLIN G BENZATHINE
+      /next/0/args: [get, drug, JGSARLDLIJGVTE-MBNYWOFBSA-N, --source, mychem]
+  - run: [get, drug, edetate calcium disodium, xrefs]
+    expect:
+      /status: complete
+      /result/identity/id: JCQNARRMQCMKAN-UHFFFAOYSA-J
+      /result/identity/name_resolution/reason: {includes: "Edetic acid is another record, which the first next call opens."}
+      /next/0/args: [get, drug, KCXVZYZYPLLWCC-UHFFFAOYSA-N, xrefs, --source, mychem]
+  - run: [get, drug, hydroxyzine dihydrochloride]
+    expect:
+      /status: complete
+      /result/header/name: Hydroxyzine
+      /result/header/name_resolution/reason: {includes: "MyChem holds no record named hydroxyzine dihydrochloride; this is the record of Hydroxyzine. A name listed here can belong to another salt or form, which can be another drug."}
+  - mcp_call:
+      name: drug
+      arguments:
+        action: get
+        get: {id: edetate calcium disodium}
+    expect: *edetate

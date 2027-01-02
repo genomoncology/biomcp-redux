@@ -33,7 +33,7 @@ mod record;
 use biomcp_fetch::{Arg, Endpoint, Freshness, Leg, PathSegment, RequestError};
 use biomcp_types::{DrugCard, DrugPage};
 pub use chembl_names::{ChemblNames, ChemblRecord, chembl_names};
-pub use name_hits::{NameHit, NameHits, search_names};
+pub use name_hits::{NameHit, NameHits, main_named, search_names};
 pub use name_record::NameRecord;
 use name_record::{NamePageEvidence, NameRow};
 pub use record::{DEFAULT_COMPONENTS, to_drug};
@@ -58,6 +58,8 @@ const NAME_READ_FIELDS: &str = "drugbank.name,drugbank.synonyms,chembl.pref_name
 /// Synonym fields the source's free-text search does not reach, such as a development code.
 const NAME_FIELDS: &str = "drugbank.synonyms,gtopdb.synonyms,drugcentral.synonyms,\
                     chembl.molecule_synonyms.molecule_synonym";
+/// The main name each source gives a record. `names::preferred` reads the same four.
+const MAIN_NAME_FIELDS: &str = "unii.display_name,chembl.pref_name,drugbank.name,gtopdb.name";
 const SEARCH: Endpoint = SPEC.get("/query").fresh(Freshness::Days(7));
 const GET: Endpoint = SPEC.get("/chem").fresh(Freshness::Days(7));
 /// Fetch one literal native page with policy applied before cache and transport identity.
@@ -120,21 +122,26 @@ pub struct NamePage {
     pub records: Vec<NameRecord>,
     evidence: NamePageEvidence,
 }
+fn phrase(query: &str) -> String {
+    format!("\"{}\"", query.replace('\\', "\\\\").replace('"', "\\\""))
+}
+/// One clause for each admitted field that must hold the phrase.
+fn in_fields(leg: &Leg<'_>, fields: &str, phrase: &str) -> Vec<String> {
+    crate::drug_sources::components::allowed_fields(leg, fields)
+        .split(',')
+        .filter(|field| !field.is_empty())
+        .map(|field| format!("{field}:{phrase}"))
+        .collect()
+}
 /// Read the first rows stating one name, across free text and the synonym fields.
 pub fn name_records(
     leg: &Leg<'_>,
     query: &str,
     limit: u32,
 ) -> Result<crate::Mapped<NamePage>, RequestError> {
-    let phrase = format!("\"{}\"", query.replace('\\', "\\\\").replace('"', "\\\""));
-    let scoped = crate::drug_sources::components::allowed_fields(leg, NAME_FIELDS);
+    let phrase = phrase(query);
     let q = std::iter::once(phrase.clone())
-        .chain(
-            scoped
-                .split(',')
-                .filter(|field| !field.is_empty())
-                .map(|field| format!("{field}:{phrase}")),
-        )
+        .chain(in_fields(leg, NAME_FIELDS, &phrase))
         .collect::<Vec<_>>()
         .join(" OR ");
     let fields = crate::drug_sources::components::allowed_fields(leg, NAME_READ_FIELDS);

@@ -15,6 +15,6 @@ pub(super) use combination::{
 pub(super) use header::{header_mut, header_name_resolution};
 pub(super) use named::{
     Rank, applications, carry, get, get_parts, get_parts_and_line, get_with_name_state,
-    lookup_deadline, mychem_not_found, within,
+    lookup_deadline, mychem_not_found, unsettled_reason, within,
 };
 pub(super) use products::{coded, get_direct_with_name_state};

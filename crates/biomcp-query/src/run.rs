@@ -137,6 +137,7 @@ pub fn run_with_arm_projection(
 pub fn run_drug_parts(cx: &Ctx<'_>, parts: &[biomcp_types::DrugGet]) -> Vec<Outcome> {
     let mut outcomes = crate::drug::get_parts(cx, parts);
     crate::drug::finish_names(cx, parts, None, &mut outcomes);
+    crate::drug::own_record::open(cx, parts, &mut outcomes);
     for (part, out) in parts.iter().zip(&mut outcomes) {
         crate::drug::others_unchecked(part, out);
         let request = Request::GetDrug(part.clone());
@@ -154,6 +155,11 @@ fn drug_get(cx: &Ctx<'_>, query: &biomcp_types::DrugGet) -> Outcome {
         cx,
         std::slice::from_ref(query),
         None,
+        std::slice::from_mut(&mut out),
+    );
+    crate::drug::own_record::open(
+        cx,
+        std::slice::from_ref(query),
         std::slice::from_mut(&mut out),
     );
     out

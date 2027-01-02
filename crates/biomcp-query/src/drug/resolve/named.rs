@@ -595,6 +595,9 @@ fn chosen_name(
             })
             .collect(),
     };
+    if let Some(choice) = mychem {
+        out.drug_own.looked(query.input(), choice.own.clone());
+    }
     if annotate(&mut out.body, resolution)
         && mychem.is_some_and(|choice| choice.unsettled && choice.reason.is_some())
     {
@@ -628,7 +631,7 @@ pub(in crate::drug) fn carry(discovery: &Outcome, out: &mut Outcome) {
 
 /// Say partial, pointing at the name resolution's reason, when the opened record is not the
 /// one the name asked for and no other record settles it.
-pub(super) fn unsettled_reason(out: &mut Outcome) {
+pub(in crate::drug) fn unsettled_reason(out: &mut Outcome) {
     if out.status() == Status::Complete {
         status::item(out, true, false, true);
     }
