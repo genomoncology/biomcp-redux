@@ -1,6 +1,8 @@
 # 1759 — Two names are one drug's salts only when a source says so
 
-Status: OPEN.
+Status: WITHDRAWN.
+
+Reason: No source states whether two names are one drug, so the rule needed about 890 more lines. Five small tickets take its place; the branch stays as evidence.
 
 Milestone: 1.1
 Reader: yes, because one salt or ester taken for another drug is a wrong clinical answer.
