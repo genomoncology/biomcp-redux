@@ -1,10 +1,10 @@
 use crate::{Action, Bundle, Ctx, Outcome, gene, status};
+use biodata::MatchKind;
 use biodata::PurpleBookLicensedProduct;
 use biomcp_adapters::{fda_cdx, hgnc, ncit, purple_book};
 use biomcp_fetch::KeyKind;
 use biomcp_types::Paged;
 use biomcp_types::ReplyBody;
-use biodata::MatchKind;
 use biomcp_types::{
     DiagnosticCompanion, DiagnosticSearch, DrugGet, DrugSource, GeneInput, GeneResolution,
     PageInfo, Request, Source, SourceState, Status, StepKind,
@@ -204,8 +204,6 @@ struct Marker {
     concepts: Option<u64>,
     /// A source the caller switched off, so it was never asked.
     off: Option<Source>,
-    /// Whether NCI was asked anything.
-    thesaurus: bool,
     /// Every biomarker cell of FDA's table, for a reply that matched no wording.
     cells: Vec<Box<str>>,
     sources: Vec<biomcp_types::SourceOutcome>,
@@ -214,7 +212,25 @@ struct Marker {
 }
 
 type Read<T = ()> = Result<T, (Source, biomcp_fetch::RequestError)>;
-type Legs<'l, 'f> = (&'l biomcp_fetch::Leg<'f>, &'l biomcp_fetch::Leg<'f>);
+
+/// HGNC's leg, and NCI's, which opens when NCI is first asked: its time limit starts then, after
+/// HGNC's set has been read, which on a first call is a long download.
+struct Legs<'l, 'c> {
+    cx: &'l Ctx<'c>,
+    deadline: biomcp_fetch::Deadline<'c>,
+    genes: biomcp_fetch::Leg<'c>,
+    thesaurus: std::cell::OnceCell<biomcp_fetch::Leg<'c>>,
+}
+
+impl<'c> Legs<'_, 'c> {
+    fn thesaurus(&self) -> &biomcp_fetch::Leg<'c> {
+        self.thesaurus
+            .get_or_init(|| gene::ncit_leg(self.cx, self.deadline))
+    }
+    fn thesaurus_off(&self) -> bool {
+        self.cx.fetch.disabled(Source::Ncit)
+    }
+}
 
 fn at_hgnc(error: biomcp_fetch::RequestError) -> (Source, biomcp_fetch::RequestError) {
     (Source::Hgnc, error)
@@ -224,10 +240,10 @@ fn at_ncit(error: biomcp_fetch::RequestError) -> (Source, biomcp_fetch::RequestE
 }
 
 impl Marker {
-    fn look_up(
-        cx: &Ctx<'_>,
+    fn look_up<'c>(
+        cx: &Ctx<'c>,
         asked: &biodata::Text,
-        deadline: biomcp_fetch::Deadline<'_>,
+        deadline: biomcp_fetch::Deadline<'c>,
         printed: &fda_cdx::Printed<'_>,
     ) -> Self {
         let mut found = Self {
@@ -238,13 +254,17 @@ impl Marker {
             found.off = Some(Source::Hgnc);
             return found;
         }
-        let genes = cx.fetch.leg(&hgnc::SPEC, deadline).fresh(cx.fresh);
-        let thesaurus = gene::ncit_leg(cx, deadline);
-        let read = found.read((&genes, &thesaurus), asked, printed);
+        let legs = Legs {
+            cx,
+            deadline,
+            genes: cx.fetch.leg(&hgnc::SPEC, deadline).fresh(cx.fresh),
+            thesaurus: std::cell::OnceCell::new(),
+        };
+        let read = found.read(&legs, asked, printed);
         let failed = |source| read.err().filter(|(at, _)| *at == source).map(|(_, e)| e);
-        let row = status::source(Source::Hgnc, genes.finish(), failed(Source::Hgnc));
+        let row = status::source(Source::Hgnc, legs.genes.finish(), failed(Source::Hgnc));
         found.sources.push(row);
-        if found.thesaurus {
+        if let Some(thesaurus) = legs.thesaurus.into_inner() {
             let row = status::source(Source::Ncit, thesaurus.finish(), failed(Source::Ncit));
             found.sources.push(row);
         }
@@ -253,11 +273,11 @@ impl Marker {
 
     fn read(
         &mut self,
-        legs: Legs<'_, '_>,
+        legs: &Legs<'_, '_>,
         asked: &biodata::Text,
         printed: &fda_cdx::Printed<'_>,
     ) -> Read {
-        let (genes, thesaurus) = legs;
+        let genes = &legs.genes;
         let mapped = named_gene(genes, asked).map_err(at_hgnc)?;
         self.refusals = Some(mapped.refusals);
         status::append(&mut self.problems, mapped.problems);
@@ -276,21 +296,38 @@ impl Marker {
             if !self.printed.is_empty() || !printed.spellings(asked.as_str()).is_empty() {
                 return Ok(());
             }
+            if legs.thesaurus_off() {
+                self.off = Some(Source::Ncit);
+                return Ok(());
+            }
+            // The table may print the gene by a name only NCI gives it, such as its protein's.
+            let thesaurus = legs.thesaurus();
+            let number = gene.hgnc_id.to_string();
+            let names = ncit::names_tied(thesaurus, asked.as_str(), &number);
+            for name in names.map_err(at_ncit)? {
+                for spelling in printed.spellings(&name) {
+                    if self.has(&spelling, asked) {
+                        continue;
+                    }
+                    let ties = ncit::gene_ties(thesaurus, &spelling, &number);
+                    let (tied, all) = ties.map_err(at_ncit)?;
+                    self.keep(spelling, all > 0 && tied == all);
+                }
+            }
+            return Ok(());
         }
-        if thesaurus.disabled_source(Source::Ncit) {
+        if legs.thesaurus_off() {
             self.off = Some(Source::Ncit);
             return Ok(());
         }
-        self.thesaurus = true;
+        let thesaurus = legs.thesaurus();
         let named = ncit::marker_named(thesaurus, asked.as_str()).map_err(at_ncit)?;
-        if gene.is_none() {
-            self.concepts = Some(named.concepts);
-        }
+        self.concepts = Some(named.concepts);
         let Some(marker) = named.marker else {
             return Ok(());
         };
         let mut tied = Vec::new();
-        for number in marker.genes.iter().filter(|_| gene.is_none()) {
+        for number in &marker.genes {
             let gene = gene::one_by(genes, KeyKind::Id, number, MatchKind::HgncId);
             tied.extend(gene.map_err(at_hgnc)?.map(|(gene, _)| gene));
         }
@@ -302,6 +339,9 @@ impl Marker {
         let tie = match (marker.tie, symbols.as_slice()) {
             (_, []) | (None, _) => String::new(),
             (Some(ncit::GeneTie::Record), _) => format!(", HGNC gene {}", symbols.join(", ")),
+            (Some(ncit::GeneTie::Under), _) => {
+                format!(", a record under HGNC gene {}", symbols.join(", "))
+            }
             (Some(ncit::GeneTie::Product), _) => {
                 format!(", a product of HGNC gene {}", symbols.join(", "))
             }
@@ -311,16 +351,16 @@ impl Marker {
                 symbols.join(", ")
             ),
         };
-        let concept = format!(
-            "the NCI Thesaurus gives \"{}\" to one concept, {} ({}){tie}",
+        self.known = Some(format!(
+            "The NCI Thesaurus gives \"{}\" to one concept, {} ({}){tie}",
             asked.as_str(),
             marker.name,
             marker.code
-        );
-        self.known = Some(match self.known.take() {
-            Some(gene) => format!("{gene}, and {concept}"),
-            None => format!("T{}", &concept[1..]),
-        });
+        ));
+        // The gene's own names first: HGNC's symbol counts whatever else NCI gives it to.
+        for gene in &tied {
+            self.gene_names(legs, printed, gene, asked)?;
+        }
         for name in &marker.names {
             for spelling in printed.spellings(name) {
                 if self.has(&spelling, asked) {
@@ -329,9 +369,6 @@ impl Marker {
                 let only = ncit::names_only(thesaurus, &spelling, &marker.code);
                 self.keep(spelling, only.map_err(at_ncit)?);
             }
-        }
-        for gene in &tied {
-            self.gene_names(legs, printed, gene, asked)?;
         }
         Ok(())
     }
@@ -342,39 +379,35 @@ impl Marker {
     /// counts only when every concept that NCI gives it is tied to this gene.
     fn gene_names(
         &mut self,
-        (genes, thesaurus): Legs<'_, '_>,
+        legs: &Legs<'_, '_>,
         printed: &fda_cdx::Printed<'_>,
         gene: &biodata::Gene,
         asked: &biodata::Text,
     ) -> Read {
+        let genes = &legs.genes;
         let symbol = std::iter::once((gene.symbol.as_str(), true));
-        let previous = gene.previous_symbols.iter().map(|name| (name.as_str(), false));
+        let previous = gene
+            .previous_symbols
+            .iter()
+            .map(|name| (name.as_str(), false));
         let aliases = gene.aliases.iter().map(|name| (name.as_str(), false));
         for (name, symbol) in symbol.chain(previous).chain(aliases) {
             for spelling in printed.spellings(name) {
                 if self.has(&spelling, asked) {
                     continue;
                 }
-                let Ok(text) = biodata::Text::new(&spelling) else {
-                    continue;
-                };
-                let same = matches!(
-                    named_gene(genes, &text).map_err(at_hgnc)?.value,
-                    GeneResolution::Resolved { gene: other, .. } if other.hgnc_id == gene.hgnc_id
-                );
-                if !same {
+                if !same_gene(genes, &spelling, gene).map_err(at_hgnc)? {
                     continue;
                 }
                 if symbol || spelling.eq_ignore_ascii_case(gene.symbol.as_str()) {
                     self.keep(spelling, true);
-                } else if thesaurus.disabled_source(Source::Ncit) {
+                } else if legs.thesaurus_off() {
                     self.off = Some(Source::Ncit);
                     self.keep(spelling, false);
                 } else {
-                    self.thesaurus = true;
                     let number = gene.hgnc_id.to_string();
-                    let (tied, all) =
-                        ncit::gene_ties(thesaurus, &spelling, &number).map_err(at_ncit)?;
+                    let ties = ncit::gene_ties(legs.thesaurus(), &spelling, &number);
+                    let (tied, all) = ties.map_err(at_ncit)?;
                     self.keep(spelling, all > 0 && tied == all);
                 }
             }
@@ -449,7 +482,14 @@ impl Marker {
                 self.shared.join(" or ")
             ));
         }
-        let unsettled = total == 0 && (self.known.is_none() || !self.shared.is_empty());
+        let unasked = self.known.is_some() && off.is_some() && self.shared.is_empty();
+        if let (Some(name), true, 0) = (off, unasked, total) {
+            note.push_str(&format!(
+                " Its other names were not searched because {name} is switched off."
+            ));
+        }
+        let unsettled =
+            total == 0 && (self.known.is_none() || !self.shared.is_empty() || off.is_some());
         if unsettled && self.known.is_none() && off.is_none() {
             note.push_str(&format!(
                 " No row names it whole. FDA's table prints these biomarkers: {}.",
@@ -485,6 +525,22 @@ fn offer_shared(cx: &Ctx<'_>, q: &DiagnosticSearch, shared: &[Box<str>], out: &m
 
 /// The gene HGNC names by a biomarker, read as `get gene` reads it, then with hyphens and spaces
 /// aside, such as PD L1 for PDL1.
+/// Whether HGNC resolves one of FDA's spellings to this gene and no other.
+fn same_gene(
+    leg: &biomcp_fetch::Leg<'_>,
+    spelling: &str,
+    gene: &biodata::Gene,
+) -> Result<bool, biomcp_fetch::RequestError> {
+    match biodata::Text::new(spelling) {
+        Ok(text) => Ok(matches!(
+            named_gene(leg, &text)?.value,
+            GeneResolution::Resolved { gene: other, .. } if other.hgnc_id == gene.hgnc_id
+        )),
+        // What is not text is no name HGNC lists.
+        Err(_) => Ok(false),
+    }
+}
+
 fn named_gene(
     leg: &biomcp_fetch::Leg<'_>,
     asked: &biodata::Text,

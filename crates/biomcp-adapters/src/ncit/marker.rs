@@ -33,6 +33,8 @@ pub struct Marker {
 pub enum GeneTie {
     /// The concept is the gene's own record.
     Record,
+    /// The concept is a record under the gene's own, such as its wild-type allele.
+    Under,
     /// The concept is a product that NCI says the gene encodes.
     Product,
     /// The concept is a group of genes, and these are its direct members.
@@ -63,7 +65,7 @@ fn matched(leg: &Leg<'_>, name: &str, include: &str) -> Result<(Vec<Concept>, u6
 
 /// The one concept that a biomarker's name means to NCI, by NCI's own exact-name search.
 pub fn marker_named(leg: &Leg<'_>, name: &str) -> Result<Named, RequestError> {
-    let (mut found, concepts) = matched(leg, name, "synonyms,properties,roles,children")?;
+    let (mut found, concepts) = matched(leg, name, "synonyms,properties,roles,children,parents")?;
     let (Some(concept), 1) = (found.pop(), concepts) else {
         return Ok(Named {
             marker: None,
@@ -81,9 +83,16 @@ pub fn marker_named(leg: &Leg<'_>, name: &str) -> Result<Named, RequestError> {
         (own, Some(GeneTie::Record))
     } else {
         let encoders: BTreeSet<_> = concept.encoded_by().collect();
+        let over: BTreeSet<_> = concept.parents().map(|parent| &parent.code).collect();
         let members: BTreeSet<_> = concept.children().map(|child| &child.code).collect();
+        let over = match concept.is_gene_record() {
+            true => each(numbers(leg, &over)?),
+            false => Vec::new(),
+        };
         if !encoders.is_empty() {
             (each(numbers(leg, &encoders)?), Some(GeneTie::Product))
+        } else if !over.is_empty() {
+            (over, Some(GeneTie::Under))
         } else if concept.is_gene_record() && !members.is_empty() {
             (each(numbers(leg, &members)?), Some(GeneTie::Members))
         } else {
@@ -120,23 +129,54 @@ pub fn names_only(leg: &Leg<'_>, name: &str, code: &NcitId) -> Result<bool, Requ
     Ok(concepts == 1 && found.iter().all(|concept| &concept.code == code))
 }
 
-/// How many current concepts NCI's exact-name search gives a name, and how many of them NCI ties
-/// to the gene with this HGNC number: the gene's own record, a record under it such as its
-/// wild-type allele, a product that it encodes, or a measurement that NCI relates to it.
-pub fn gene_ties(leg: &Leg<'_>, name: &str, hgnc: &str) -> Result<(u64, u64), RequestError> {
-    let (found, concepts) = matched(leg, name, "properties,roles,associations,parents")?;
-    let links = |concept: &'_ Concept| -> Vec<NcitId> {
+/// The current concepts that NCI's exact-name search gives a name and that NCI ties to the gene
+/// with this HGNC number, and how many concepts have the name in all. A concept is tied when it
+/// is the gene's own record, a record under it such as its wild-type allele, a product that it
+/// encodes, or a measurement that NCI relates to it.
+fn tied(
+    leg: &Leg<'_>,
+    name: &str,
+    include: &str,
+    hgnc: &str,
+) -> Result<(Vec<Concept>, u64), RequestError> {
+    let (mut found, concepts) = matched(leg, name, include)?;
+    let links = |concept: &Concept| -> Vec<NcitId> {
         let parents = concept.parents().map(|parent| &parent.code);
         let linked = concept.encoded_by().chain(concept.measured_genes());
         linked.chain(parents).cloned().collect()
     };
     let linked: Vec<NcitId> = found.iter().flat_map(links).collect();
     let numbered = numbers(leg, &linked.iter().collect())?;
-    let states = |code: &NcitId| numbered.iter().any(|(at, number)| at == code && **number == *hgnc);
-    let tied = found.iter().filter(|concept| {
+    let states = |code: &NcitId| {
+        numbered
+            .iter()
+            .any(|(at, number)| at == code && **number == *hgnc)
+    };
+    found.retain(|concept| {
         concept.property(HGNC).any(|number| number == hgnc) || links(concept).iter().any(states)
     });
-    Ok((tied.count() as u64, concepts))
+    Ok((found, concepts))
+}
+
+/// How many current concepts NCI's exact-name search gives a name, and how many of them NCI ties
+/// to the gene with this HGNC number.
+pub fn gene_ties(leg: &Leg<'_>, name: &str, hgnc: &str) -> Result<(u64, u64), RequestError> {
+    let (tied, concepts) = tied(leg, name, "properties,roles,associations,parents", hgnc)?;
+    Ok((tied.len() as u64, concepts))
+}
+
+/// Every name of the concepts that have this name and that NCI ties to the gene with this HGNC
+/// number, each once: the names of the gene's record, its alleles, products and measurements.
+pub fn names_tied(leg: &Leg<'_>, name: &str, hgnc: &str) -> Result<Vec<Box<str>>, RequestError> {
+    let include = "synonyms,properties,roles,associations,parents";
+    let (tied, _) = tied(leg, name, include, hgnc)?;
+    let mut names: Vec<Box<str>> = Vec::new();
+    for listed in tied.iter().flat_map(Concept::all_names) {
+        if !names.iter().any(|known| **known == *listed) {
+            names.push(listed.into());
+        }
+    }
+    Ok(names)
 }
 
 /// HGNC's numbers that the records of these concepts state, each with its concept. A group of

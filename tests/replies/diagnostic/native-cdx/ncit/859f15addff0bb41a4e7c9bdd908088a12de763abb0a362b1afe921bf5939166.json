@@ -1,0 +1,18 @@
+{
+  "method": "GET",
+  "source": "ncit",
+  "url": "https://api-evsrest.nci.nih.gov/api/v1/concept/ncit/search?term=MSI-High&type=match&include=synonyms%2Cproperties%2Croles%2Cchildren%2Cparents&pageSize=50",
+  "exchanges": [
+    {
+      "fetched": 1798869301,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 2990,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"total":1,"timeTaken":2847,"parameters":{"term":"MSI-High","type":"match","include":"synonyms,properties,roles,children,parents","fromRecord":0,"pageSize":50,"terminology":["ncit"]},"concepts":[{"code":"C36493","name":"High-Frequency Microsatellite Instability","terminology":"ncit","version":"26.11e","conceptStatus":"DEFAULT","leaf":true,"active":true,"synonyms":[{"name":"High","termType":"SY","type":"FULL_SYN","typeCode":"P90","source":"CPTAC"},{"name":"MSI high","termType":"PT","type":"FULL_SYN","typeCode":"P90","source":"CPTAC"},{"name":"High-Frequency Microsatellite Instability","termType":"DN","type":"FULL_SYN","typeCode":"P90","source":"CTRP"},{"name":"High-Frequency Microsatellite Instability","termType":"PT","type":"FULL_SYN","typeCode":"P90","source":"NCI"},{"name":"Microsatellite Instability High","termType":"SY","type":"FULL_SYN","typeCode":"P90","source":"NCI"},{"name":"Microsatellite Instability-High","termType":"SY","type":"FULL_SYN","typeCode":"P90","source":"NCI"},{"name":"MSI-H","termType":"AB","type":"FULL_SYN","typeCode":"P90","source":"NCI"},{"name":"High-Frequency Microsatellite Instability","type":"Display_Name","typeCode":"P107"},{"name":"High-Frequency Microsatellite Instability","type":"Preferred_Name","typeCode":"P108"}],"properties":[{"code":"P322","type":"Contributing_Source","value":"CPTAC"},{"code":"P322","type":"Contributing_Source","value":"CTRP"},{"code":"P366","type":"Legacy Concept Name","value":"High-Frequency_Microsatellite_Instability"},{"code":"P106","type":"Semantic_Type","value":"Cell or Molecular Dysfunction"},{"code":"P207","type":"UMLS_CUI","value":"C1512430"}],"parents":[{"code":"C36318","name":"Microsatellite Instability"}]}]}
+      }
+    }
+  ]
+}

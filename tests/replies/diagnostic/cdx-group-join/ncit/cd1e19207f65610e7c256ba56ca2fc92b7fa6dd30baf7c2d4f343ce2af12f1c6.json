@@ -1,0 +1,18 @@
+{
+  "method": "GET",
+  "source": "ncit",
+  "url": "https://api-evsrest.nci.nih.gov/api/v1/concept/ncit?include=properties&list=C122807%2CC177692%2CC18106%2CC20103%2CC21295%2CC64430%2CC94299%2CC96022",
+  "exchanges": [
+    {
+      "fetched": 1798868900,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 1389,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": [{"code":"C122807","name":"Immunohistochemical Status of PD-L1","terminology":"ncit","version":"26.11e","conceptStatus":"DEFAULT","leaf":false,"active":true,"properties":[{"code":"P322","type":"Contributing_Source","value":"CPTAC"},{"code":"P322","type":"Contributing_Source","value":"CTRP"},{"code":"P106","type":"Semantic_Type","value":"Laboratory or Test Result"},{"code":"P207","type":"UMLS_CUI","value":"C4054738"}]},{"code":"C177692","name":"Expression Positive","terminology":"ncit","version":"26.11e","conceptStatus":"DEFAULT","leaf":false,"active":true,"properties":[{"code":"P208","type":"NCI_META_CUI","value":"CL1643454"},{"code":"P106","type":"Semantic_Type","value":"Laboratory or Test Result"}]},{"code":"C18106","name":"Receptor","terminology":"ncit","version":"26.11e","conceptStatus":"DEFAULT","leaf":false,"active":true,"properties":[{"code":"P366","type":"Legacy Concept Name","value":"Receptor"},{"code":"P106","type":"Semantic_Type","value":"Amino Acid, Peptide, or Protein"},{"code":"P106","type":"Semantic_Type","value":"Receptor"},{"code":"P207","type":"UMLS_CUI","value":"C0597357"}]},{"code":"C20103","name":"Receptor Gene","terminology":"ncit","version":"26.11e","conceptStatus":"DEFAULT","leaf":false,"active":true,"properties":[{"code":"P96","type":"Gene_Encodes_Product","value":"Receptor"},{"code":"P366","type":"Legacy Concept Name","value":"Receptor_Gene"},{"code":"P106","type":"Semantic_Type","value":"Gene or Genome"},{"code":"P207","type":"UMLS_CUI","value":"C1335671"}]},{"code":"C21295","name":"Ligand Binding Protein Gene","terminology":"ncit","version":"26.11e","conceptStatus":"DEFAULT","leaf":false,"active":true,"properties":[{"code":"P96","type":"Gene_Encodes_Product","value":"Ligand Binding Protein"},{"code":"P366","type":"Legacy Concept Name","value":"Ligand_Binding_Protein_Gene"},{"code":"P106","type":"Semantic_Type","value":"Gene or Genome"},{"code":"P207","type":"UMLS_CUI","value":"C1334396"}]},{"code":"C94299","name":"Receptor Status","terminology":"ncit","version":"26.11e","conceptStatus":"DEFAULT","leaf":false,"active":true,"properties":[{"code":"P208","type":"NCI_META_CUI","value":"CL449148"},{"code":"P106","type":"Semantic_Type","value":"Laboratory or Test Result"}]},{"code":"C64430","name":"Protein or Enzyme Type Measurement","terminology":"ncit","version":"26.11e","conceptStatus":"DEFAULT","leaf":false,"active":true,"properties":[{"code":"P322","type":"Contributing_Source","value":"CTRP"},{"code":"P366","type":"Legacy Concept Name","value":"Protein_or_Enzyme_Type_Measurement"},{"code":"P106","type":"Semantic_Type","value":"Laboratory Procedure"},{"code":"P207","type":"UMLS_CUI","value":"C1882496"}]},{"code":"C96022","name":"CD274 Gene","terminology":"ncit","version":"26.11e","conceptStatus":"DEFAULT","leaf":false,"active":true,"properties":[{"code":"P322","type":"Contributing_Source","value":"CTRP"},{"code":"P322","type":"Contributing_Source","value":"GDC"},{"code":"P369","type":"HGNC_ID","value":"HGNC:17635"},{"code":"P375","type":"Maps_To","value":"CD274"},{"code":"P100","type":"OMIM_Number","value":"605402"},{"code":"P106","type":"Semantic_Type","value":"Gene or Genome"},{"code":"P207","type":"UMLS_CUI","value":"C1540292"}]}]
+      }
+    }
+  ]
+}

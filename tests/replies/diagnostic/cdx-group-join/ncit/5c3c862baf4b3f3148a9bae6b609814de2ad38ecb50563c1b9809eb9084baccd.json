@@ -1,0 +1,18 @@
+{
+  "method": "GET",
+  "source": "ncit",
+  "url": "https://api-evsrest.nci.nih.gov/api/v1/concept/ncit/search?term=Anti-A&type=match&include=synonyms%2Cproperties%2Croles%2Cchildren%2Cparents&pageSize=50",
+  "exchanges": [
+    {
+      "fetched": 1798869099,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 1863,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"total":0,"timeTaken":1714,"parameters":{"term":"Anti-A","type":"match","include":"synonyms,properties,roles,children,parents","fromRecord":0,"pageSize":50,"terminology":["ncit"]}}
+      }
+    }
+  ]
+}

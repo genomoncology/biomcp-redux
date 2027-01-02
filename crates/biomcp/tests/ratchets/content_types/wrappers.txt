@@ -188,8 +188,8 @@ crates/biomcp-adapters/src/fda_510k/counts.rs::ProductCodes.limit_reached | whet
 crates/biomcp-adapters/src/fda_510k/counts.rs::ProductCodes.without_product_code | records BioMCP totals from the count terms that hold no product code: an aggregate
 crates/biomcp-adapters/src/fda_510k/mod.rs::Failure | adapter-result | seeded: an adapter result or an exposed decode row
 crates/biomcp-adapters/src/fda_510k/mod.rs::Failure.identity_conflict | whether the reply named another exact identity than the one asked: a reply status
+crates/biomcp-adapters/src/fda_cdx/biomarker.rs::Printed | name-resolution | the biomarker cells of FDA's table as printed, which a typed marker's other names are looked for in and which are never shown as a record
 crates/biomcp-adapters/src/fda_cdx/search.rs::Search | adapter-result | seeded: an adapter result or an exposed decode row
-crates/biomcp-adapters/src/fda_cdx/search.rs::Search.biomarker_notice | BioMCP's sentence on how it read a marker shorthand such as MSI-H
 crates/biomcp-adapters/src/fda_cdx/search.rs::Search.drug_notices | BioMCP's sentences naming a drug that FDA's list misspells, with the row
 crates/biomcp-adapters/src/fda_crl/map.rs::Letter | adapter-result | one openFDA complete response letter header paired with its served text
 crates/biomcp-adapters/src/fda_crl/map.rs::Letter.address_omitted | whether BioMCP omitted the letter's address block and salutation from served text
@@ -315,6 +315,9 @@ crates/biomcp-adapters/src/ncit/listing.rs::Listed.shortened | the rows whose ot
 crates/biomcp-adapters/src/ncit/listing.rs::Listed.unopened | NCI's names of the classes BioMCP met and did not open: shown only in the note on what the list leaves out
 crates/biomcp-adapters/src/ncit/listing.rs::Listed.unread_rows | the rows and records BioMCP asked for and did not get: a count it computes
 crates/biomcp-adapters/src/ncit/listing.rs::Listed.version | the Thesaurus version its records name
+crates/biomcp-adapters/src/ncit/marker.rs::GeneTie | name-resolution | how NCI ties the concept a typed marker names to HGNC genes: its own record, a record under it, its product or its members
+crates/biomcp-adapters/src/ncit/marker.rs::Marker | name-resolution | the one NCI concept a typed marker's name means, with NCI's names for it and the HGNC numbers NCI ties it to; named in a notice and never shown as a record
+crates/biomcp-adapters/src/ncit/marker.rs::Named | name-resolution | what NCI's exact-name search gave a typed marker's name: the one concept, or how many concepts share the name
 crates/biomcp-adapters/src/ndc.rs::Listing | name-resolution | directory ingredient sets and coverage for resolving a typed name, never a published drug record
 crates/biomcp-adapters/src/ols/ancestors.rs::Ancestors | adapter-result | seeded: an adapter result or an exposed decode row
 crates/biomcp-adapters/src/ols/descendants.rs::DescendantLookup | adapter-result | seeded: an adapter result or an exposed decode row

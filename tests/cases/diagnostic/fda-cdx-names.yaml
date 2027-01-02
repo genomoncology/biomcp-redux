@@ -1,15 +1,15 @@
 feature: diagnostic-cdx
 live_check: recorded only
-story: Find companion tests by the drug without its FDA suffix or by a marker shorthand, joining the Purple Book's name by licence number and retaining FDA's wording, row order and negations.
+story: Find companion tests by the drug without its FDA suffix or by another name the NCI Thesaurus gives the marker, joining the Purple Book's name by licence number and retaining FDA's wording, row order and negations.
 verified: The 2026-11-13 cdx-group-join capture has nine Enhertu rows (one spaces nxki), three Rybrevant rows (two spell amivantamb), and fourteen rows naming both BRCA1 and BRCA2. Indices below are physical positions in the individual table.
 replay: diagnostic/cdx-group-join
 steps:
   - run: [sync, fda-cdx]
     expect: {/result/rows: 244}
   - run: [search, diagnostic, --source, fda-cdx, --biomarker, Anti-A]
-    expect: {/page/total: 0}
+    expect: {/page/total: 0, /status: partial}
   - run: [search, diagnostic, --source, fda-cdx, --biomarker, CLDN18.3]
-    expect: {/page/total: 0}
+    expect: {/page/total: 0, /status: partial}
   - run: [search, diagnostic, --source, fda-cdx, --name, trastuzumab deruxtecan, --limit, "50"]
     expect:
       /page/total: 9
@@ -43,23 +43,23 @@ steps:
       /result/items/0/biomarker: MSI-High
       /result/items/4/biomarker_negated: true
       /result/items/5/biomarker_negated: true
-      /sources/0/notices/*/message: {includes: 'Searched for "MSI-H" as "MSI-High" in the FDA biomarker column.'}
+      /sources/0/notices/*/message: {includes: 'The NCI Thesaurus gives "MSI-H" to one concept, High-Frequency Microsatellite Instability (C36493). Rows that FDA''s table prints as MSI-High are included.'}
   - run: [search, diagnostic, --source, fda-cdx, --biomarker, BRCA, --limit, "50"]
     expect:
       /page/total: 14
       /result/items/*/index: [36, 37, 38, 39, 40, 41, 61, 76, 95, 189, 193, 199, 200, 214]
       /query/biomarker: BRCA
-      /sources/0/notices/*/message: {includes: 'Searched for "BRCA" as BRCA1 or BRCA2 in the FDA biomarker column.'}
+      /sources/0/notices/*/message: {includes: 'The NCI Thesaurus gives "BRCA" to one concept, BRCA Gene Family (C192893), a group of 2 HGNC genes: BRCA1, BRCA2. This answer is for all of them. Rows that FDA''s table prints as BRCA1 or BRCA2 are included.'}
   - run: [search, diagnostic, --source, fda-cdx, --biomarker, CLDN18.2]
     expect:
       /page/total: 1
       /result/items/0/biomarker: Claudin 18 (CLDN18)
-      /sources/0/notices/*/message: {includes: 'Searched for "CLDN18.2" as "CLDN18" in the FDA biomarker column.'}
+      /sources/0/notices/*/message: {includes: 'The NCI Thesaurus gives "CLDN18.2" to one concept, Claudin-18 Isoform A2 (C150412), a product of HGNC gene CLDN18. Rows that FDA''s table prints as CLDN18 are included.'}
   - run: [search, diagnostic, --source, fda-cdx, --biomarker, BRCA1, --limit, "50"]
     expect:
       /page/total: 14
       /query/biomarker: BRCA1
-      /sources/0/notices/*/message: {excludes: 'Searched for "BRCA1" as BRCA1 or BRCA2 in the FDA biomarker column.'}
+      /sources/0/notices/*/message: {includes: '"BRCA1" names HGNC gene BRCA1. FDA''s table prints none of its other names.'}
   # Remaining suffixed generic names as printed, including both Jemperli spellings.
   - run: [search, diagnostic, --source, fda-cdx, --name, zanidatamab]
     expect: {/result/items/*/index: [5, 6, 212]}

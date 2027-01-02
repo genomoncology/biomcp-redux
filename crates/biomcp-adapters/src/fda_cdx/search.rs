@@ -64,10 +64,8 @@ pub fn search(
             }
             CompanionDiagnosticRelation::Group { .. } => None,
         });
-        let printed = Printed {
-            cells: cells.collect(),
-        };
-        Filter::new(asked.as_str(), marker(&printed))
+        let cells = cells.collect();
+        Filter::new(asked.as_str(), marker(&Printed { cells }))
     });
     let mut matching = Vec::new();
     let mut unreadable = Vec::new();

@@ -1,0 +1,18 @@
+{
+  "method": "GET",
+  "source": "ncit",
+  "url": "https://api-evsrest.nci.nih.gov/api/v1/concept/ncit?include=properties&list=C18466%2CC20194%2CC89000",
+  "exchanges": [
+    {
+      "fetched": 1798869074,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 1616,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": [{"code":"C18466","name":"Regulatory Protein","terminology":"ncit","version":"26.11e","conceptStatus":"DEFAULT","leaf":false,"active":true,"properties":[{"code":"P98","type":"DesignNote","value":"Most sources would use this to represent only those proteins involved in regulation of transcription.  We use it in a broader sense."},{"code":"P366","type":"Legacy Concept Name","value":"Regulatory_Protein"},{"code":"P106","type":"Semantic_Type","value":"Amino Acid, Peptide, or Protein"},{"code":"P207","type":"UMLS_CUI","value":"C0815047"}]},{"code":"C20194","name":"Regulatory Gene","terminology":"ncit","version":"26.11e","conceptStatus":"DEFAULT","leaf":false,"active":true,"properties":[{"code":"P98","type":"DesignNote","value":"Most sources use \"Regulatory Gene\" to represent those involved only in regulation of transcription.  We use it in a broader sense."},{"code":"P96","type":"Gene_Encodes_Product","value":"Regulatory Protein"},{"code":"P366","type":"Legacy Concept Name","value":"Regulatory_Gene"},{"code":"P106","type":"Semantic_Type","value":"Gene or Genome"},{"code":"P207","type":"UMLS_CUI","value":"C0017362"}]},{"code":"C89000","name":"SIL1 Gene","terminology":"ncit","version":"26.11e","conceptStatus":"DEFAULT","leaf":false,"active":true,"properties":[{"code":"P369","type":"HGNC_ID","value":"HGNC:24624"},{"code":"P100","type":"OMIM_Number","value":"608005"},{"code":"P106","type":"Semantic_Type","value":"Gene or Genome"},{"code":"P207","type":"UMLS_CUI","value":"C1822725"}]}]
+      }
+    }
+  ]
+}

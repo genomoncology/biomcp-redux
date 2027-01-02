@@ -43,7 +43,7 @@ fn end(rest: &str, name: &str, loose: bool) -> Option<usize> {
 fn whole<'c>(cell: &'c str, asked: &str, loose: bool) -> Vec<(&'c str, bool)> {
     let asked = asked.trim();
     let starts = cell.char_indices().filter(|(at, c)| {
-        !(loose && mark(*c)) && !cell[..*at].chars().next_back().is_some_and(inside)
+        !(cell[..*at].chars().next_back().is_some_and(inside) || loose && mark(*c))
     });
     starts
         .filter_map(|(at, _)| {

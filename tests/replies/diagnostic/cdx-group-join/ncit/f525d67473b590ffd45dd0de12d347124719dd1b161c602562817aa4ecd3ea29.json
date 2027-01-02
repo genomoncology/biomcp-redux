@@ -1,0 +1,18 @@
+{
+  "method": "GET",
+  "source": "ncit",
+  "url": "https://api-evsrest.nci.nih.gov/api/v1/concept/ncit?include=properties&list=C150408%2CC20744%2CC20988%2CC21295",
+  "exchanges": [
+    {
+      "fetched": 1798869184,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 2673,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": [{"code":"C150408","name":"CLDN18 Gene","terminology":"ncit","version":"26.11e","conceptStatus":"DEFAULT","leaf":false,"active":true,"properties":[{"code":"P322","type":"Contributing_Source","value":"CTRP"},{"code":"P369","type":"HGNC_ID","value":"HGNC:2039"},{"code":"P208","type":"NCI_META_CUI","value":"CL552143"},{"code":"P100","type":"OMIM_Number","value":"609210"},{"code":"P106","type":"Semantic_Type","value":"Gene or Genome"}]},{"code":"C20744","name":"Structural Protein Gene","terminology":"ncit","version":"26.11e","conceptStatus":"DEFAULT","leaf":false,"active":true,"properties":[{"code":"P96","type":"Gene_Encodes_Product","value":"Structural Protein"},{"code":"P366","type":"Legacy Concept Name","value":"Structural_Gene"},{"code":"P106","type":"Semantic_Type","value":"Gene or Genome"},{"code":"P207","type":"UMLS_CUI","value":"C0017366"}]},{"code":"C20988","name":"Cell Adhesion Molecule Gene","terminology":"ncit","version":"26.11e","conceptStatus":"DEFAULT","leaf":false,"active":true,"properties":[{"code":"P96","type":"Gene_Encodes_Product","value":"Cell Adhesion Molecule"},{"code":"P366","type":"Legacy Concept Name","value":"Cell_Adhesion_Molecule_Gene"},{"code":"P106","type":"Semantic_Type","value":"Gene or Genome"},{"code":"P207","type":"UMLS_CUI","value":"C1332870"}]},{"code":"C21295","name":"Ligand Binding Protein Gene","terminology":"ncit","version":"26.11e","conceptStatus":"DEFAULT","leaf":false,"active":true,"properties":[{"code":"P96","type":"Gene_Encodes_Product","value":"Ligand Binding Protein"},{"code":"P366","type":"Legacy Concept Name","value":"Ligand_Binding_Protein_Gene"},{"code":"P106","type":"Semantic_Type","value":"Gene or Genome"},{"code":"P207","type":"UMLS_CUI","value":"C1334396"}]}]
+      }
+    }
+  ]
+}

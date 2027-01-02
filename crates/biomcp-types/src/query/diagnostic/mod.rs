@@ -122,6 +122,8 @@ struct SearchFields {
     regimen_partner: Option<Text>,
     #[doc = "Biomarker name in a cell.\nWhole name in the individual table's biomarker cell, any case, \
     surrounding spaces ignored: PIK3CA matches \"PIK3CA, AKT1, and PTEN\", not PIK3CA2. \
+    Rows that print the same marker under another name are included when HGNC gives both names to one gene, \
+    or the NCI Thesaurus gives both to one concept and no other: CD274 finds PD-L1. The reply names those spellings. \
     A cell naming it only as \"Not NAME\", such as \"Not MSI-High\", is returned with biomarker_negated: true, kept whatever --fields names. \
     The group table is not searched; problems name it as filter.unsupported."]
     #[serde(default, skip_serializing_if = "Option::is_none")]
