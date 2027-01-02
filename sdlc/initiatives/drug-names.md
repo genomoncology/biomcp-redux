@@ -1,6 +1,6 @@
 # One answer to which drug a typed name means
 
-Status: built and not shipped. Approved for 1.1 by Ian on December 31, 2026 ("This release."); on January 1, 2027 a third fresh reader found wrong drugs in it, see [What three readers taught](#what-three-readers-taught). No command asks the table. A fresh reader broke the first design the same day; this is the mended one, tried on the reader's own examples.
+Status: stopped for good by Ian on January 2, 2027. BioMCP builds no table of its own that merges sources; names come from the original sources when a question is asked. The table was built, never used by a command, and three readers found wrong drugs in it, see [What three readers taught](#what-three-readers-taught). The names in `drug-names-test.tsv` stay as test cases.
 
 **What:** BioMCP carries one table of drug names, built by a script from public files and joined by the publishers' own numbers. Every command that takes a drug name asks it. Today about 9,900 lines in 99 files work that out anew for each source, with word lists that nobody keeps current.
 
