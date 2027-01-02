@@ -75,18 +75,8 @@ pub(crate) fn gather<'a, 'q>(
                 stated.extend(more.names);
             }
             unsettled.extend(note.map(str::to_owned));
-            // Drugs@FDA searches the first name and the typed name as words. Reserve
-            // both before spending any of the query on exact aliases.
             if source == Source::Drugsfda {
-                let typed = super::search_names::as_typed(input);
-                if let Some(own) = found.preferred
-                    && !own.eq_ignore_ascii_case(input.as_str())
-                    && let Some(name) = stated.iter().find(|n| own.eq_ignore_ascii_case(n.as_str()))
-                    && fits(&[name.clone(), typed.clone()])
-                {
-                    names.push(name.clone());
-                }
-                names.push(typed);
+                reserve(&found.main, &stated, input, &mut names, &fits);
             }
             for name in stated {
                 if names
@@ -118,6 +108,29 @@ pub(crate) fn gather<'a, 'q>(
         failed,
         scope,
     }
+}
+
+/// Drugs@FDA searches the record's main names and then the typed name as words. Reserve them
+/// before spending any of the query on exact aliases.
+fn reserve(
+    main: &[String],
+    stated: &[SearchName],
+    input: &Text,
+    names: &mut Vec<SearchName>,
+    fits: impl Fn(&[SearchName]) -> bool,
+) {
+    let typed = super::search_names::as_typed(input);
+    for own in main {
+        let is = |name: &SearchName| own.eq_ignore_ascii_case(name.as_str());
+        if let Some(name) = stated.iter().find(|name| is(name))
+            && !is(&typed)
+            && !names.iter().any(is)
+            && fits(&[names.as_slice(), &[name.clone(), typed.clone()]].concat())
+        {
+            names.push(name.clone());
+        }
+    }
+    names.push(typed);
 }
 
 /// The salt form's molecule's own names. When the lookup's share is already spent, no read is
@@ -340,7 +353,7 @@ pub(super) fn unexpanded(
         record_evidence(out, failed, input, &typed, message);
         return Resolved {
             names: Vec::new(),
-            preferred: None,
+            main: Vec::new(),
             failed: true,
             unsettled: Some(if off { SOURCE_OFF } else { UNFINISHED }),
             left_out: Vec::new(),
@@ -355,7 +368,7 @@ pub(super) fn unexpanded(
         record_evidence(out, evidence, input, &typed, message);
         return Resolved {
             names: stated(typed),
-            preferred: None,
+            main: Vec::new(),
             failed: false,
             unsettled: Some("name fits several drugs"),
             left_out: Vec::new(),
