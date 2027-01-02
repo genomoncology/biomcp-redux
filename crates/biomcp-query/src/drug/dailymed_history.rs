@@ -71,7 +71,7 @@ pub(super) fn for_application(
     deadline: Deadline<'_>,
     out: &mut Outcome,
 ) -> bool {
-    let found = match list(cx, deadline, Filter::Application(id)) {
+    let found = match label_sets::list(cx, deadline, &dailymed::LABEL_SPEC, Filter::Application(id)) {
         Ok(rows) => rows,
         Err(Unread { source, local }) => {
             if source.reason == Some(Reason::Disabled) {
@@ -115,7 +115,7 @@ pub(super) fn for_set(cx: &Ctx<'_>, query: &DrugGet, set_id: &DrugId) -> Outcome
     let deadline = command.deadline();
     let base = status::empty(DrugLabelHistory::into_reply(query.clone(), None));
     // A set ID finds one set or none; the listing refuses any other answer.
-    let found = list(cx, deadline, Filter::Set(set_id)).map(|rows| rows.into_iter().next());
+    let found = label_sets::list(cx, deadline, &dailymed::LABEL_SPEC, Filter::Set(set_id)).map(|rows| rows.into_iter().next());
     let out = match found {
         Ok(Some(current)) => run_set(cx, query, &current, (None, None, NOT_HELD), deadline, base),
         Ok(None) => {
@@ -235,22 +235,6 @@ fn failed(query: &DrugGet, mut out: Outcome, unread: Unread) -> Outcome {
 fn guide_fda(out: &mut Outcome, message: &str) {
     if let Some(fda) = out.sources.iter_mut().find(|row| row.source == Source::Drugsfda) {
         fda.guide(message);
-    }
-}
-
-/// Every set a filter finds. A cut page can't show which sets there are.
-fn list(
-    cx: &Ctx<'_>,
-    deadline: Deadline<'_>,
-    filter: Filter<'_>,
-) -> Result<Vec<CurrentLabel>, Unread> {
-    let leg = cx.fetch.leg(&dailymed::LABEL_SPEC, deadline).fresh(cx.fresh);
-    match dailymed::current(&leg, filter) {
-        Ok(rows) => {
-            drop(leg.finish());
-            rows.ok_or_else(Unread::unlisted)
-        }
-        Err(error) => Err(Unread::request(leg, error)),
     }
 }
 

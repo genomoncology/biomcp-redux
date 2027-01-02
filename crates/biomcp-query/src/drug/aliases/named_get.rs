@@ -5,7 +5,7 @@ use super::{
     name_evidence::{Evidence, recovery},
 };
 use crate::drug::resolve::{lookup_deadline, within};
-use crate::drug::{cber, fork, resolve, selected_parts};
+use crate::drug::{cber, fork, label_sets::Unread, resolve, selected_parts};
 use crate::{Ctx, Outcome, status};
 use biodata::Text;
 use biomcp_types::{
@@ -347,14 +347,9 @@ fn veterinary_label(part: &mut Outcome, query: &DrugGet, stated: bool) {
     }
 }
 
-type DailyMedFailure = (
-    biomcp_types::SourceOutcome,
-    Option<biomcp_fetch::RequestError>,
-);
-
 enum DailyMedOutcome {
     Return(Vec<Outcome>),
-    Continue(Option<DailyMedFailure>),
+    Continue(Option<Unread>),
 }
 
 fn recover_dailymed(
@@ -371,9 +366,7 @@ fn recover_dailymed(
                 match crate::drug::dailymed_history::of_name(cx, query, out) {
                     Ok(Some(found)) => DailyMedOutcome::Return(vec![found]),
                     Ok(None) => DailyMedOutcome::Continue(None),
-                    Err(unread) => {
-                        DailyMedOutcome::Continue(Some((*unread.source, unread.local)))
-                    }
+                    Err(unread) => DailyMedOutcome::Continue(Some(unread)),
                 }
             }
             _ => DailyMedOutcome::Continue(None),
@@ -387,7 +380,7 @@ fn recover_dailymed(
     let failure = match read {
         Recovery::Answered(found) => return DailyMedOutcome::Return(found),
         Recovery::Absent => None,
-        Recovery::Failed { dailymed, local } => Some((dailymed, local)),
+        Recovery::Failed(unread) => Some(unread),
     };
     let Some(product) = product else {
         return DailyMedOutcome::Continue(failure);
@@ -402,9 +395,9 @@ fn dailymed_failed_parts(
     queries: &[DrugGet],
     query: &DrugGet,
     out: &mut Outcome,
-    failure: Option<DailyMedFailure>,
+    failure: Option<Unread>,
 ) -> Option<Vec<Outcome>> {
-    let (dailymed, local) = failure?;
+    let Unread { source: dailymed, local } = failure?;
     let (source, missed) = match query.source() {
         DrugSource::Drugsfda => (DrugSource::Drugsfda, crate::drug::dailymed_history::NOT_NAMED),
         _ => (DrugSource::OpenfdaLabel, "openFDA does not carry this label"),
@@ -429,7 +422,7 @@ fn dailymed_failed_parts(
             "{missed}, and DailyMed could not be read. Search DailyMed: https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query={encoded}"
         ),
     );
-    out.sources.push(dailymed);
+    out.sources.push(*dailymed);
     Some(
         queries
             .iter()

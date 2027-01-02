@@ -10,9 +10,8 @@ use crate::drug::{
 use crate::{Ctx, Outcome, status};
 use biodata::{DrugId, Text};
 use biomcp_adapters::dailymed::{self, CurrentLabel, Filter};
-use biomcp_fetch::RequestError;
 use biomcp_types::{
-    DrugGet, DrugHeader, DrugNameMatch, QueryInvalid, Source, SourceOutcome, Status,
+    DrugGet, DrugHeader, DrugNameMatch, QueryInvalid, Source, Status,
 };
 
 /// Maximum number of other brand names listed in a shared-label notice.
@@ -26,12 +25,7 @@ pub(in crate::drug) enum Recovery {
     /// DailyMed answered cleanly with zero matching sets for this brand or application.
     Absent,
     /// DailyMed's listing could not be read (error, stale, or truncated).
-    Failed {
-        /// DailyMed source row describing why the listing could not be read.
-        dailymed: SourceOutcome,
-        /// Local transport/cache failure, when one occurred.
-        local: Option<RequestError>,
-    },
+    Failed(Unread),
 }
 
 /// Recover the label of an application from the sets that DailyMed lists under it.
@@ -42,24 +36,23 @@ pub(in crate::drug) fn recover(
     discovery: &mut Outcome,
 ) -> Recovery {
     let command = cx.fetch.command_deadline(cx.budget);
-    let leg = cx.fetch.leg(&dailymed::SPEC, command.deadline()).fresh(cx.fresh);
-    let listed = match currency::current(&leg, Filter::Application(application)) {
-        Ok(rows) => {
-            let remaining = leg.command_remaining();
-            drop(leg.finish());
-            command.finish(remaining);
-            rows.ok_or_else(Unread::unlisted)
-        }
-        Err(error) => Err(Unread::request(leg, error)),
+    let deadline = command.deadline();
+    let by = Filter::Application(application);
+    let listed = label_sets::list(cx, deadline, &dailymed::SPEC, by);
+    let remaining = deadline.remaining();
+    command.finish(remaining);
+    let cx = &within(cx, remaining);
+    let listed = match listed {
+        Ok(listed) => listed,
+        Err(unread) => return Recovery::Failed(unread),
     };
-    match listed.as_deref() {
-        Ok([]) => Recovery::Absent,
-        Ok([only]) => read_single(cx, queries, (None, Some(application)), only, discovery),
-        Ok(rows) => {
+    match listed.as_slice() {
+        [] => Recovery::Absent,
+        [only] => read_single(cx, queries, (None, Some(application)), only, discovery),
+        rows => {
             let says = (label_sets::choice(rows.len()), false);
             offer(cx, queries, (rows, Some(application)), says, discovery)
         }
-        Err(_) => listed.map_or_else(Recovery::from, |_| Recovery::Absent),
     }
 }
 
@@ -78,7 +71,7 @@ pub(in crate::drug) fn recover_name(
     let found = match found {
         Ok(Some(found)) => found,
         Ok(None) => return Recovery::Absent,
-        Err(unread) => return unread.into(),
+        Err(unread) => return Recovery::Failed(unread),
     };
     let application = found.application.as_ref();
     let Some(current) = &found.open else {
@@ -106,17 +99,8 @@ pub(in crate::drug) fn recover_name(
             Recovery::Answered(parts)
         }
         // DailyMed has this set, so a label that can't be read isn't a missing one.
-        Recovery::Absent => Unread::unlisted().into(),
+        Recovery::Absent => Recovery::Failed(Unread::unlisted()),
         failed => failed,
-    }
-}
-
-impl From<Unread> for Recovery {
-    fn from(unread: Unread) -> Self {
-        Self::Failed {
-            dailymed: *unread.source,
-            local: unread.local,
-        }
     }
 }
 

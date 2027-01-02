@@ -94,10 +94,7 @@ pub(super) fn no_label(
     query: &DrugGet,
     product: &CberProduct,
     mut discovery: Outcome,
-    dailymed_failure: Option<(
-        biomcp_types::SourceOutcome,
-        Option<biomcp_fetch::RequestError>,
-    )>,
+    dailymed_failure: Option<super::label_sets::Unread>,
 ) -> Outcome {
     discovery.body = DrugLabel::into_reply(query.clone(), None);
     let url = format!(
@@ -105,8 +102,8 @@ pub(super) fn no_label(
         product.number()
     );
     let failed = dailymed_failure.is_some();
-    if let Some((dm_source, local)) = dailymed_failure {
-        discovery.local = discovery.local.or(local);
+    if let Some(unread) = dailymed_failure {
+        discovery.local = discovery.local.or(unread.local);
         if let Some(openfda) = discovery
             .sources
             .iter_mut()
@@ -116,7 +113,7 @@ pub(super) fn no_label(
                 "openFDA does not carry this label, and DailyMed could not be read. Search DailyMed: {url}"
             ));
         }
-        discovery.sources.push(dm_source);
+        discovery.sources.push(*unread.source);
     } else if let Some(openfda) = discovery
         .sources
         .iter_mut()

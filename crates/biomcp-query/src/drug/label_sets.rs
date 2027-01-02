@@ -62,6 +62,23 @@ impl Unread {
     }
 }
 
+/// Every set that a filter finds. A cut or stale page can't show which sets an openFDA label lacks.
+pub(super) fn list(
+    cx: &Ctx<'_>,
+    deadline: Deadline<'_>,
+    spec: &'static SourceSpec,
+    filter: Filter<'_>,
+) -> Result<Vec<CurrentLabel>, Unread> {
+    let leg = cx.fetch.leg(spec, deadline).fresh(cx.fresh);
+    let found = match dailymed::current(&leg, filter) {
+        Ok(found) => found,
+        Err(error) => return Err(Unread::request(leg, error)),
+    };
+    let stale = spec.source == Source::OpenfdaLabel && leg.take_report().stale;
+    drop(leg.finish());
+    found.filter(|_| !stale).ok_or_else(Unread::unlisted)
+}
+
 /// The sets of a typed name, or `None` when neither DailyMed's search nor a licence has any.
 pub(super) fn of(
     cx: &Ctx<'_>,
@@ -75,7 +92,6 @@ pub(super) fn of(
         Ok(found) => found,
         Err(error) => return Err(Unread::request(leg, error)),
     };
-    // A stale listing can't show which sets an openFDA label lacks.
     let stale = spec.source == Source::OpenfdaLabel && leg.take_report().stale;
     drop(leg.finish());
     if stale {
