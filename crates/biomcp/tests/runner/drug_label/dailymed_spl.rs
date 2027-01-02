@@ -264,6 +264,10 @@ fn dailymed_xml_or_packaging(line: &str) -> Option<String> {
     if line.contains(&format!("/spls/{GARDASIL_SET}.xml")) {
         return Some(gardasil_xml().to_owned());
     }
+    if line.contains(&format!("/spls/{GARDASIL_9_SET}.xml")) {
+        let gardasil_9 = gardasil_xml().replace(GARDASIL_SET, GARDASIL_9_SET);
+        return Some(gardasil_9.replace("<name>GARDASIL<", "<name>GARDASIL 9<"));
+    }
     if line.contains(&format!("/{ABRYSVO_SET}/packaging.json")) {
         return Some(packaging(ABRYSVO_SET, "Abrysvo", "0069-0344"));
     }
