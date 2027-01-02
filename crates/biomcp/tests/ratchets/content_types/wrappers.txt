@@ -364,6 +364,8 @@ crates/biomcp-adapters/src/pubmed/efetch.rs::FetchedArticle | adapter-result | s
 crates/biomcp-adapters/src/pubmed/efetch.rs::FetchedArticles | adapter-result | seeded: an adapter result or an exposed decode row
 crates/biomcp-adapters/src/pubmed/efetch.rs::FetchedArticles.unbound_book | whether the reply held a book record BioMCP cannot bind to the asked PMID: a reply status
 crates/biomcp-adapters/src/pubmed/mod.rs::SearchIds | adapter-result | seeded: an adapter result or an exposed decode row
+crates/biomcp-adapters/src/pubmed/mod.rs::SearchIds.read_not | whether PubMed's translation of the term BioMCP sent holds a NOT between its terms: how the request was read, never a fact about an article
+crates/biomcp-adapters/src/pubmed/mod.rs::SearchIds.read_or | whether PubMed's translation of the term BioMCP sent holds an OR between its terms: how the request was read, never a fact about an article
 crates/biomcp-adapters/src/pubtator/mod.rs::ArticleAnnotations | adapter-result | seeded: an adapter result or an exposed decode row
 crates/biomcp-adapters/src/pubtator/search.rs::Search | adapter-result | seeded: an adapter result or an exposed decode row
 crates/biomcp-adapters/src/pubtator/search.rs::Search.short | whether PubTator returned fewer identifiers than it counted: paging
