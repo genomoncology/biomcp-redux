@@ -419,7 +419,14 @@ impl Listings<'_> {
             Some(plain) => plain,
             None => self.page(Filter::Name(asked))?,
         };
-        for name in licences.iter().flat_map(CberProduct::label_names) {
+        // One brand of several is not its licence's only name: the proper name is searched too.
+        let mut names: Vec<&str> = Vec::new();
+        for product in licences {
+            names.extend(product.label_names());
+            names.push(product.proper());
+        }
+        names.dedup();
+        for name in names {
             if !rows.is_empty() {
                 break;
             }

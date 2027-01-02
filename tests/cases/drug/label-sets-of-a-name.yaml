@@ -35,3 +35,9 @@ steps:
       /status: partial
       /page/total: 100
       /sources/0/notices/0/message: "Drugs@FDA lists no application by exactly this name. DailyMed's first 100 matching label sets are offered; choose one by set ID. DailyMed finds 108 label sets by this product name, more than the one page read; name the product."
+  # Kogenate is one of its licence's brands, all withdrawn; the licence's proper name still finds sets.
+  - run: [get, drug, Kogenate, label-history]
+    expect:
+      /status: partial
+      /page/total: 14
+      /sources/0/notices/0/message: "Drugs@FDA does not hold this product. DailyMed lists no label set under licence BLA103332. Label sets it finds by the product's name: 14. Each can be another product's label and is offered by its title; choose one by set ID."
