@@ -191,6 +191,9 @@ fn pubmed_field_tag_detection_distinguishes_tags_from_non_tag_brackets() {
         json!({"drug": "HRS-7058[tiab]"}),
         json!({"text": "\"KRAS[tiab]\" and melanoma"}),
         json!({"text": "melanoma [mh] of the eye"}),
+        json!({"text": "CD8+[tiab]"}),
+        json!({"text": "IL-2+[ti] melanoma"}),
+        json!({"text": "Smith J.[au]"}),
     ] {
         let query: ArticleSearch = serde_json::from_value(tagged.clone()).unwrap();
         assert!(
@@ -209,6 +212,8 @@ fn pubmed_field_tag_detection_distinguishes_tags_from_non_tag_brackets() {
         json!({"text": "bicyclo[2.2.1]heptane"}),
         json!({"text": "\"[18F]FDG\""}),
         json!({"text": "CD8[+]"}),
+        json!({"text": "4-[methyl] kinase"}),
+        json!({"text": "([methyl] kinase)"}),
         json!({"text": "foo[]"}),
         json!({"text": "foo[bar"}),
         json!({"text": "foo[123]"}),

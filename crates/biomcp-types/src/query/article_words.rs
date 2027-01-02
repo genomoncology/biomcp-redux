@@ -43,7 +43,9 @@ pub(super) fn has_pubmed_field_tag(input: &str) -> bool {
     let mut pos = 0;
     let mut prev: Option<char> = None;
     while let Some(ch) = input.get(pos..).and_then(|rest| rest.chars().next()) {
-        if ch == '[' && prev.is_some_and(|c| c.is_alphanumeric() || matches!(c, '"' | ')' | '*')) {
+        // A tag may follow any sign, as in `CD8+[tiab]`. After a hyphen or an opening bracket stands
+        // a part of a name, as in `2-[18F]FDG`.
+        if ch == '[' && prev.is_some_and(|c| !matches!(c, '-' | '[' | '(')) {
             let mut probe = pos;
             if let Some(tag) = read_bracket_tag(input, &mut probe) {
                 let inner = tag.trim_start_matches('[').trim_end_matches(']').trim();
