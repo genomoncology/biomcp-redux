@@ -33,7 +33,7 @@ mod search;
 use biomcp_fetch::{KeyUse, SourceSpec, Terms};
 use biomcp_types::{Source, Use};
 pub(crate) use bundle::state as bundle_state;
-pub use biomarker::spellings;
+pub use biomarker::{names, spellings};
 pub use bundle::sync;
 pub use search::{BIOMARKER_SCOPE, Search, search};
 use std::time::Duration;

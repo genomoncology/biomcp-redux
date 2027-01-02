@@ -150,7 +150,13 @@ impl Concept {
     }
     /// Every name the concept has, whoever contributed it.
     pub(super) fn names(&self) -> impl Iterator<Item = &str> {
-        self.synonyms.iter().flatten().map(|name| name.name.as_ref())
+        self.synonyms.iter().flatten().map(|own| own.name.as_ref())
+    }
+    /// NCI's labels of the genes that encode this protein, such as "EGFR Gene".
+    pub(super) fn encoders(&self) -> impl Iterator<Item = &str> {
+        let roles = self.roles.iter().flatten();
+        let encoders = roles.filter(|role| role.kind.as_ref() == PRODUCT);
+        encoders.map(|role| role.related_name.as_ref())
     }
     /// Whether NCI or FDA itself calls the concept so; case, spaces and hyphens aside.
     pub(super) fn gives(&self, name: &str) -> bool {

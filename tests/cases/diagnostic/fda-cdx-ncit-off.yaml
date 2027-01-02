@@ -15,9 +15,7 @@ steps:
     expect:
       /status: partial
       /page/total: 36
-      /sources/0/notices/*/message:
-        includes_all_of:
-          - "Rows that print \"ERBB2\" under another name may be missing: NCI Thesaurus was not read."
+      /incomplete/*/source: {includes: ncit}
       /sources/2/reason: disabled
   - run: [search, diagnostic, --source, fda-cdx, --biomarker, CD274]
     expect:

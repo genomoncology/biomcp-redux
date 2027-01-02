@@ -27,7 +27,7 @@ fn whole(cell: &str, asked: &str) -> Vec<bool> {
 }
 
 /// Whether the cell names the asked text whole.
-pub(super) fn names(cell: &str, asked: &str) -> bool {
+pub fn names(cell: &str, asked: &str) -> bool {
     !whole(cell, asked).is_empty()
 }
 

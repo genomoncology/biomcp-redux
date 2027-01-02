@@ -11,7 +11,5 @@ steps:
     expect:
       /status: partial
       /page/total: 34
-      /sources/0/notices/*/message:
-        includes_all_of:
-          - "Rows that print \"HER2\" under another name may be missing: HGNC was not read."
+      /incomplete/*/source: {includes: hgnc}
       /sources/1/reason: disabled

@@ -61,6 +61,10 @@ Also: NCI off and HGNC off each give `partial`. Repeat the sweep with the finish
 ## Where this stands
 
 - **Changes:** the search reads the marker's names from HGNC and the NCI Thesaurus and includes the rows under them. **Goes:** the three typed spellings, their register line, and the offers. **Proof:** the table above as cases from recorded replies, and the sweep over 1,563 names.
-- Written and not compiled yet: no build place was free on January 2. Cases are written; their HGNC and NCI replies can only be recorded with the new program, as NCI's requests are new.
-- "T" is an own name of NCI's gene record TBXT, but not of the gene's protein. So `genes_named` now says which of the two has the name.
+- Not compiled yet: no build place was free on January 2. The cases' HGNC and NCI replies can only be recorded with the new program.
+- **A gene is read from NCI's label instead of its number.** NCI calls a gene "EGFR Gene", with HGNC's symbol. In the whole Thesaurus that holds for 6,520 of the 6,550 genes that state HGNC's number, and no label has another gene's symbol. So the first reply settles the gene, without a request for its number.
+- **The name of a gene's protein comes from NCI's exact-name search for the symbol,** one request, and only when FDA prints another of HGNC's names: today for ERBB2 and CD274. `genes_named` isn't used: it also finds names that only the gene's record has, such as T for TBXT.
+- Run over the files, this rule gives the prepared result for each of the 1,563 names. Requests to NCI: none for 232 names, one for 1,097, two for 210, more for 24 names of a concept that FDA prints several ways, such as circulating tumor DNA.
+- Groups stay: without them 14 names lose their rows, and BRCA, which finds 14 today, finds 0. They need no request.
+- A second concept with the name still takes a request. Without that check 112 names find other rows, such as "Andorra" the 25 cells with "and".
 - Ruling 1430 stands in no file of `sdlc/decisions/`, so no ruling is replaced there.

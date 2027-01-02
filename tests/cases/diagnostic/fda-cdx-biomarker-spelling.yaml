@@ -24,7 +24,7 @@ steps:
       /page/total: 36
       /sources/0/notices/*/message:
         includes_all_of:
-          - "\"HER-2\" names HGNC gene ERBB2."
+          - "Searched for \"HER-2\" also as ERBB2 or HER2 in the FDA biomarker column."
       /next/*/kind: {excludes: configure}
   - run: [search, diagnostic, --source, fda-cdx, --biomarker, HER2]
     expect:
@@ -32,7 +32,6 @@ steps:
       /page/total: 36
       /sources/0/notices/*/message:
         includes_all_of:
-          - "\"HER2\" names HGNC gene ERBB2."
           - "Searched for \"HER2\" also as ERBB2 in the FDA biomarker column."
   - run: [search, diagnostic, --source, fda-cdx, --biomarker, CD274]
     expect:
@@ -40,7 +39,6 @@ steps:
       /page/total: 15
       /sources/0/notices/*/message:
         includes_all_of:
-          - "\"CD274\" names HGNC gene CD274."
           - "Searched for \"CD274\" also as PD-L1 in the FDA biomarker column."
       /sources/*/source: [fda-cdx, hgnc, ncit]
   - mcp_call:
@@ -91,7 +89,6 @@ steps:
       /page/total: 33
       /sources/0/notices/*/message:
         includes_all_of:
-          - "\"HER1\" names HGNC gene EGFR."
           - "Searched for \"HER1\" also as EGFR in the FDA biomarker column."
   - run: [search, diagnostic, --source, fda-cdx, --biomarker, c-Met]
     expect:
@@ -122,7 +119,7 @@ steps:
       /page/total: 14
       /sources/0/notices/*/message:
         includes_all_of:
-          - "\"BRCA\" names HGNC gene BRCA1 and BRCA2."
+          - "Searched for \"BRCA\" also as BRCA1 or BRCA2 in the FDA biomarker column."
   - run: [search, diagnostic, --source, fda-cdx, --biomarker, MSI High, --limit, "50"]
     expect:
       /status: complete

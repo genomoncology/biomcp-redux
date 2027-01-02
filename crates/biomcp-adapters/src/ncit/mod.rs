@@ -13,9 +13,9 @@ mod raw;
 mod target;
 pub(crate) use batch::radiopharmaceutical;
 pub use batch::{DrugName, drug_names_batch, trial_name};
-pub use gene::{Marker, NamedGene, genes_named, marker, named_once};
+pub use gene::{NamedGene, genes_named};
 pub use listing::Listed;
-pub use names::drug_named;
+pub use names::{Marker, drug_named, markers_named};
 pub use target::drugs_of;
 
 use biomcp_fetch::{Arg, Endpoint, Freshness, Input, KeyUse, Leg, Read, RequestError, SourceSpec};
