@@ -28,3 +28,11 @@ Asked on January 2, 2027, in 1.0.4, in 1.0.5 and on main: `get drug "edetate cal
 - Whole source: every ingredient name and brand in FDA's product directory and Drugs@FDA that names a salt or another form. How many open another form's record marked `complete`, before and after, with the worst by name.
 - Every name that opens its own record today still does.
 - A source that can't be read gives `partial`, never another drug.
+
+## Where this stands
+
+- What changes: the last step of a typed `get drug NAME` opens the MyChem record whose own main name is the typed name, or the one ingredient FDA states for the brand, with its salt. If that record wasn't among the rows read, one more request asks MyChem's four main-name fields for it. The base's record is the first next call. Only the card and `xrefs` read that record; every other section, and every search, uses the same names as before.
+- What gets deleted: nothing. The reply keeps every field; the sentence stands in `name_resolution.reason`.
+- What proves it: the new case `drug/own-salt-record`, the changed cases `drug/substance-card` and `same-question/drug-own-name`, and the same names asked of the old and the new program.
+- Left out: in 113 of 2,051 counted ingredient names, the opened record itself still lists another form's name. No field of MyChem's record marks such a name as another form's, so telling them apart would need a list. The sentence names the typed form instead.
+- The code is written but not compiled, and the cases have no recorded replies yet.

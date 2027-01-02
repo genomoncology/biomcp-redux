@@ -8,8 +8,7 @@ use crate::{Ctx, Outcome, next, status};
 use biodata::{DrugId, Text};
 use biomcp_adapters::mychem::{self, NameHit};
 use biomcp_types::{
-    DrugGet, DrugNameMatch, DrugSource, ReplyData, Request, Source, SourceOutcome, Status,
-    StepKind,
+    DrugGet, DrugNameMatch, DrugSource, ReplyData, Request, Source, SourceOutcome, Status, StepKind,
 };
 
 const RANKING: &str = "the record whose own main name is the typed name, or the ingredient FDA \
