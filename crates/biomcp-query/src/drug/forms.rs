@@ -145,12 +145,11 @@ impl Forms {
         let empty = out.status() == biomcp_types::Status::Absent;
         let own = request_name(request);
         let near = near.into_iter().filter(|_| empty).map(|name| {
-            let why = format!("No source states {name} as a form of this drug; see next.");
+            let why = format!("No source states {name} as a form of this drug.");
             (name, own.clone(), why)
         });
         let offers = offered.into_iter().map(|(name, (asked, by))| {
-            let why =
-                format!("{by} links {name} and {asked}, so {name} was not searched; see next.");
+            let why = format!("{by} links {name} and {asked}, so {name} was not searched.");
             (name, Some(asked), why)
         });
         let offers: Vec<_> = offers.chain(near).take(SHOWN).collect();
@@ -158,30 +157,27 @@ impl Forms {
         let others = others.into_iter().take(SHOWN).map(|(name, asked)| {
             let why = format!(
                 "{name} is another form of the drug that {asked} is a form of, so its names were \
-                 not searched; see next."
+                 not searched."
             );
             (name, Some(asked), why)
         });
         let open = offers.len();
         let mut calls = Vec::new();
         for (at, (name, asked, why)) in offers.into_iter().chain(others).enumerate() {
-            let Some(call) = asked.and_then(|asked| renamed(request, &asked, &name)) else {
-                continue;
-            };
             if at < open {
                 status::item(out, true, false, true);
             }
             said.push(why);
+            let call = asked.and_then(|asked| renamed(request, &asked, &name));
             let source = [Source::Mychem];
-            calls.push(crate::next::Step::run(
-                StepKind::Disambiguate,
-                &source,
-                call,
-                false,
-            ));
+            let step = |call| crate::next::Step::run(StepKind::Disambiguate, &source, call, false);
+            calls.extend(call.map(step));
         }
         if more > 0 {
             said.push(format!("{more} more forms were not searched either."));
+        }
+        if !calls.is_empty() {
+            said.push("See next for the calls.".to_owned());
         }
         out.next.extend(calls);
         if !said.is_empty()

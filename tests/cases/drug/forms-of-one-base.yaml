@@ -1,0 +1,20 @@
+feature: drug-native-sources
+story: Two forms of one base drug are never searched as one. Edetate calcium disodium treats lead poisoning, and edetate disodium given in its place has killed; penicillin G potassium goes into a vein and penicillin G benzathine must not. A search for a form covers the form and its base and names the others with their calls.
+live_check: Recorded live from MyChem, NCI Thesaurus, ClinicalTrials.gov and FAERS on 2027-01-02.
+replay: drug/forms-of-one-base
+steps:
+  - run: [--format, json, search, trial, edetate calcium disodium, --limit, "1"]
+    expect:
+      /sources/*/notices/*/names: {excludes: edetate disodium}
+  - run: [--format, json, search, trial, Calcium Disodium Versenate, --limit, "1"]
+    expect:
+      /sources/*/notices/*/names: {excludes: edetate disodium}
+  - run: [--format, json, search, trial, edetate disodium, --limit, "1"]
+    expect:
+      /sources/*/notices/*/names: {excludes: edetate calcium disodium}
+  - run: [--format, json, search, trial, Bicillin L-A, --limit, "1"]
+    expect:
+      /sources/*/notices/*/names: {excludes: penicillin G potassium}
+  - run: [--format, json, search, trial, penicillin G potassium, --limit, "1"]
+    expect:
+      /sources/*/notices/*/names: {excludes: Bicillin}

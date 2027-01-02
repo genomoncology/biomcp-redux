@@ -68,20 +68,25 @@ impl Families {
         })
     }
 
-    /// The other salts and esters of the drug that this name is a form of, each with its names.
+    /// The other salts and esters of the drug that this name is a form of, each with the names that
+    /// neither this form nor the drug has.
     pub fn siblings(&self, name: &str) -> Vec<(&str, Vec<&str>)> {
-        let given = |concept: &&Concept| concept.gives(name);
-        let bases: BTreeSet<_> = self.0.iter().filter(given).map(base_of).collect();
-        let others = self.0.iter().filter(|concept| {
-            bases.contains(base_of(concept))
-                && !bases.contains(concept.code.as_str())
-                && !given(concept)
+        let given = self.0.iter().filter(|concept| concept.gives(name));
+        let bases: BTreeSet<_> = given.filter_map(|concept| concept.free_form()).collect();
+        let (kept, others): (Vec<_>, Vec<_>) = self
+            .0
+            .iter()
+            .filter(|concept| {
+                bases.contains(&concept.code)
+                    || concept.free_form().is_some_and(|of| bases.contains(of))
+            })
+            .partition(|concept| concept.gives(name) || bases.contains(&concept.code));
+        let own = |own: &&str| !kept.iter().any(|kept| kept.gives(own));
+        let siblings = others.into_iter().map(|concept| {
+            let names = concept.own_names().map(|name| name.name.as_ref());
+            (concept.name.as_ref(), names.filter(own).collect())
         });
-        let names =
-            |concept: &'_ Concept| concept.own_names().map(|name| name.name.as_ref()).collect();
-        others
-            .map(|concept| (concept.name.as_ref(), names(concept)))
-            .collect()
+        siblings.collect()
     }
 
     /// NCI's names of an asked drug and its salts: preferred names, codes, brands, then synonyms.
