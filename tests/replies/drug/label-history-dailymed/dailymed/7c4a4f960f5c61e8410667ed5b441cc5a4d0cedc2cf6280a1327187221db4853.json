@@ -1,0 +1,18 @@
+{
+  "method": "GET",
+  "source": "dailymed",
+  "url": "https://dailymed.nlm.nih.gov/dailymed/services/v2/spls.json?drug_name=Abrysvo&name_type=brand",
+  "exchanges": [
+    {
+      "fetched": 1798869113,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 35,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"data": [{"spl_version": 15, "published_date": "Jul 20, 2026", "title": "ABRYSVO (RESPIRATORY SYNCYTIAL VIRUS VACCINE) KIT ABRYSVO (RESPIRATORY SYNCYTIAL VIRUS VACCINE) INJECTION, POWDER, LYOPHILIZED, FOR SOLUTION [PFIZER LABORATORIES DIV PFIZER INC]", "setid": "be18292e-b1a2-4815-a0ed-003efaa6bea3"}], "metadata": {"db_published_date": "Jan 01, 2027 09:00:38PM EST", "elements_per_page": 100, "current_url": "https://dailymed.nlm.nih.gov/dailymed/services/v2/spls.json?drug_name=Abrysvo&name_type=brand", "next_page_url": "null", "total_elements": 1, "total_pages": 1, "current_page": 1, "previous_page": "null", "previous_page_url": "null", "next_page": "null"}}
+      }
+    }
+  ]
+}

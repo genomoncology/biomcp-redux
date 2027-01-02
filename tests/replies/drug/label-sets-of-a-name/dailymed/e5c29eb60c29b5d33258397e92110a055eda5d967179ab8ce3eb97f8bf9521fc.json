@@ -1,0 +1,18 @@
+{
+  "method": "GET",
+  "source": "dailymed",
+  "url": "https://dailymed.nlm.nih.gov/dailymed/services/v2/spls.json?application_number=BLA103475&drug_name=Havrix",
+  "exchanges": [
+    {
+      "fetched": 1798868837,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 37,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"data": [{"spl_version": 25, "published_date": "Sep 23, 2026", "title": "HAVRIX (HEPATITIS A VACCINE) INJECTION, SUSPENSION [A-S MEDICATION SOLUTIONS]", "setid": "618a7f1b-7162-4d16-9076-51b8aab4c8d2"}, {"spl_version": 33, "published_date": "May 27, 2026", "title": "HAVRIX (HEPATITIS A VACCINE) INJECTION, SUSPENSION [GLAXOSMITHKLINE BIOLOGICALS SA]", "setid": "f9499a4d-1288-4bd3-9d59-1d72092c38cd"}, {"spl_version": 13, "published_date": "Jun 27, 2024", "title": "HAVRIX (HEPATITIS A VACCINE) INJECTION, SUSPENSION [A-S MEDICATION SOLUTIONS]", "setid": "7df68090-7e98-4b01-9c29-0b941a1c307d"}, {"spl_version": 1, "published_date": "Nov 12, 2013", "title": "HAVRIX (HEPATITIS A VACCINE) INJECTION, SUSPENSION [DISPENSING SOLUTIONS, INC.]", "setid": "135ff1b4-c21f-4df1-97be-9475680e9e44"}], "metadata": {"db_published_date": "Jan 01, 2027 09:00:38PM EST", "elements_per_page": 100, "current_url": "https://dailymed.nlm.nih.gov/dailymed/services/v2/spls.json?application_number=BLA103475&drug_name=Havrix", "next_page_url": "null", "total_elements": 4, "total_pages": 1, "current_page": 1, "previous_page": "null", "previous_page_url": "null", "next_page": "null"}}
+      }
+    }
+  ]
+}

@@ -96,7 +96,14 @@ pub(super) fn for_application(
                 out,
                 status::empty(DrugLabelHistory::into_reply(query.clone(), None)),
             );
-            *out = answer(cx, query, found, (NOT_HELD, (app.as_ref(), None)), deadline, base);
+            *out = answer(
+                cx,
+                query,
+                found,
+                (NOT_HELD, (app.as_ref(), None)),
+                deadline,
+                base,
+            );
             true
         }
         Err(Unread { source, local }) => {
@@ -173,9 +180,7 @@ pub(super) fn after_drugsfda_miss(cx: &Ctx<'_>, query: &DrugGet, absent_out: Out
 /// A name of CBER licences alone, whole or the words of a proper name: no other source is asked
 /// which product it means. A name that another center's licence has too can be in Drugs@FDA.
 pub(super) fn of_shared_name(cx: &Ctx<'_>, query: &DrugGet, missed: &Outcome) -> Option<Outcome> {
-    if query.source() != DrugSource::Drugsfda
-        || query.sections() != [DrugSection::LabelHistory]
-    {
+    if query.source() != DrugSource::Drugsfda || query.sections() != [DrugSection::LabelHistory] {
         return None;
     }
     let names = cber::label_names(cx, query.input());

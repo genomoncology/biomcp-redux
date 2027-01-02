@@ -372,7 +372,12 @@ fn recover_dailymed(
         });
     let within = within(cx, deadline.remaining());
     let read = if licensed {
-        recover_name(&within, queries, query.input(), out)
+        recover_name(
+            &within,
+            queries,
+            query.input(),
+            product.is_some().then_some(&mut *out),
+        )
     } else {
         let name = biomcp_adapters::dailymed::Filter::Name(query.input());
         recover(&within, queries, name, out)

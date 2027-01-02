@@ -193,6 +193,34 @@
    "bytes": 303121,
    "kept_whole": false,
    "retrieved": "2026-12-19"
+  },
+  {
+   "url": "https://api.fda.gov/drug/label.json?limit=1",
+   "status": 200,
+   "kept_whole": true,
+   "recorded_on_utc": "2027-01-02",
+   "note": "added by scripts/fill_replays.py for 1745; the recorder keeps the parsed body, so no hash of the bytes as received"
+  },
+  {
+   "url": "https://dailymed.nlm.nih.gov/dailymed/services/v2/spls.json?drug_name=Abrysvo&name_type=brand",
+   "status": 200,
+   "kept_whole": true,
+   "recorded_on_utc": "2027-01-02",
+   "note": "added by scripts/fill_replays.py for 1745; the recorder keeps the parsed body, so no hash of the bytes as received"
+  },
+  {
+   "url": "https://dailymed.nlm.nih.gov/dailymed/services/v2/spls.json?drug_name=Arexvy&name_type=brand",
+   "status": 200,
+   "kept_whole": true,
+   "recorded_on_utc": "2027-01-02",
+   "note": "added by scripts/fill_replays.py for 1745; the recorder keeps the parsed body, so no hash of the bytes as received"
+  },
+  {
+   "url": "https://dailymed.nlm.nih.gov/dailymed/services/v2/spls.json?drug_name=Shingrix&name_type=brand",
+   "status": 200,
+   "kept_whole": true,
+   "recorded_on_utc": "2027-01-02",
+   "note": "added by scripts/fill_replays.py for 1745; the recorder keeps the parsed body, so no hash of the bytes as received"
   }
  ]
 }

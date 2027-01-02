@@ -48,7 +48,10 @@ impl Found {
     }
     /// Whether the set is among those found.
     pub(super) fn has(&self, set: &DrugId) -> bool {
-        self.open.iter().chain(&self.rows).any(|row| row.setid() == set)
+        self.open
+            .iter()
+            .chain(&self.rows)
+            .any(|row| row.setid() == set)
     }
     /// The licence as an application number, where every set was found under it.
     pub(super) fn application(&self, problems: &mut Vec<biomcp_types::Problem>) -> Option<DrugId> {
@@ -274,7 +277,14 @@ impl Listings<'_> {
         if found.open.is_some() {
             found.says = others(&found.rows, &wide);
         } else if !found.rows.is_empty() {
-            found.says = format!("{}{wide}", choice(found.rows.len()));
+            found.says = if wide.is_empty() {
+                choice(found.rows.len())
+            } else {
+                format!(
+                    "DailyMed's first {} matching label sets are offered; choose one by set ID.{wide}",
+                    found.rows.len()
+                )
+            };
         } else if !unconfirmed.is_empty() {
             let licences = if names.own.is_empty() {
                 &names.worded

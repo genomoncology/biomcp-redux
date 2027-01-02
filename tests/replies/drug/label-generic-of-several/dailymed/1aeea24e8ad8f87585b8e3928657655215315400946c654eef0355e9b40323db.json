@@ -1,0 +1,18 @@
+{
+  "method": "GET",
+  "source": "dailymed",
+  "url": "https://dailymed.nlm.nih.gov/dailymed/services/v2/spls.json?application_number=BLA125247&drug_name=thrombin",
+  "exchanges": [
+    {
+      "fetched": 1798869139,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 35,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"data": [{"spl_version": 12, "published_date": "Jun 13, 2025", "title": "THROMBIN HUMAN POWDER, FOR SOLUTION [ETHICON, INC]", "setid": "02edcd44-1c26-45f1-a75c-f1f639d1956e"}], "metadata": {"db_published_date": "Jan 01, 2027 09:00:38PM EST", "elements_per_page": 100, "current_url": "https://dailymed.nlm.nih.gov/dailymed/services/v2/spls.json?application_number=BLA125247&drug_name=thrombin", "next_page_url": "null", "total_elements": 1, "total_pages": 1, "current_page": 1, "previous_page": "null", "previous_page_url": "null", "next_page": "null"}}
+      }
+    }
+  ]
+}

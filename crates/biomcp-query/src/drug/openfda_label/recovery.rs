@@ -125,7 +125,14 @@ fn answer(
             queries.first().map(|query| query.input().as_str()),
         ),
     };
-    let mut read = open(cx, queries, (filter, brand, true), current, deadline, discovery);
+    let mut read = open(
+        cx,
+        queries,
+        (filter, brand, true),
+        current,
+        deadline,
+        discovery,
+    );
     if let Recovery::Answered(parts) = &mut read
         && !found.rows.is_empty()
         && let Some(first) = queries.first()
@@ -191,7 +198,7 @@ pub(in crate::drug) fn current_of(
     queries: &[DrugGet],
     asked: &Text,
 ) -> Option<Vec<Outcome>> {
-    match recover_name(cx, queries, asked, &mut nothing_found()) {
+    match recover_name(cx, queries, asked, None) {
         Recovery::Answered(found)
             if found.iter().all(|out| {
                 !matches!(out.status(), Status::Failed | Status::Absent)
@@ -206,18 +213,24 @@ pub(in crate::drug) fn current_of(
 }
 
 /// Recover what DailyMed lists for a name of CBER licences, or for one that openFDA and every
-/// source asked lack, as `label-history` does.
+/// source asked lack, as `label-history` does. `discovery` is the lookup of one licence's product.
 pub(in crate::drug) fn recover_name(
     cx: &Ctx<'_>,
     queries: &[DrugGet],
     asked: &Text,
-    discovery: &mut Outcome,
+    discovery: Option<&mut Outcome>,
 ) -> Recovery {
     let command = cx.fetch.command_deadline(cx.budget);
     let deadline = command.deadline();
     let read = match listings(cx, deadline).of(asked) {
         Err(unread) => unread.into(),
-        Ok(found) => answer(cx, queries, (found, LACKED), deadline, discovery),
+        Ok(found) => {
+            let found = (found, LACKED);
+            match discovery {
+                Some(discovery) => answer(cx, queries, found, deadline, discovery),
+                None => answer(cx, queries, found, deadline, &mut nothing_found()),
+            }
+        }
     };
     command.finish(deadline.remaining());
     read
@@ -231,7 +244,7 @@ pub(in crate::drug) fn after_miss(
     asked: &Text,
     mut absent: Vec<Outcome>,
 ) -> Vec<Outcome> {
-    match recover_name(cx, queries, asked, &mut nothing_found()) {
+    match recover_name(cx, queries, asked, None) {
         Recovery::Answered(found) => found,
         Recovery::Absent => absent,
         Recovery::Failed { dailymed, .. }

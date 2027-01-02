@@ -1,0 +1,18 @@
+{
+  "method": "GET",
+  "source": "dailymed",
+  "url": "https://dailymed.nlm.nih.gov/dailymed/services/v2/spls.json?application_number=BLA103606",
+  "exchanges": [
+    {
+      "fetched": 1798868838,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 55,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"data": [{"spl_version": 29, "published_date": "Nov 02, 2026", "title": "VAQTA (HEPATITIS A VACCINE, INACTIVATED) INJECTION, SUSPENSION [MERCK SHARP & DOHME LLC]", "setid": "89191ae9-7f2b-4206-8397-bf7fce3436ac"}], "metadata": {"db_published_date": "Jan 01, 2027 09:00:38PM EST", "elements_per_page": 100, "current_url": "https://dailymed.nlm.nih.gov/dailymed/services/v2/spls.json?application_number=BLA103606", "next_page_url": "null", "total_elements": 1, "total_pages": 1, "current_page": 1, "previous_page": "null", "previous_page_url": "null", "next_page": "null"}}
+      }
+    }
+  ]
+}

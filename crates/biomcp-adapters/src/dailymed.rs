@@ -175,14 +175,6 @@ pub fn current(
     current_with(leg, &CURRENT, filter)
 }
 
-/// Fetch one bounded page under DailyMed's own source spec.
-pub fn current_label(
-    leg: &Leg<'_>,
-    filter: Filter<'_>,
-) -> Result<Option<Vec<CurrentLabel>>, RequestError> {
-    current_with(leg, &CURRENT_LABEL, filter)
-}
-
 /// The first page of a listing and how many sets DailyMed says the whole listing has, under
 /// openFDA's auxiliary spec or DailyMed's own.
 pub fn first_page(
@@ -190,7 +182,11 @@ pub fn first_page(
     filter: Filter<'_>,
     own_spec: bool,
 ) -> Result<(Vec<CurrentLabel>, usize), RequestError> {
-    page_with(leg, if own_spec { &CURRENT_LABEL } else { &CURRENT }, filter)
+    if own_spec {
+        page_with(leg, &CURRENT_LABEL, filter)
+    } else {
+        page_with(leg, &CURRENT, filter)
+    }
 }
 
 fn current_with(

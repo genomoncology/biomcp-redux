@@ -1,6 +1,6 @@
 feature: drug-label-history
 story: A typed name gets every DailyMed label set that belongs to it. A set belongs by a licence of FDA's Purple Book whose proper name holds the typed words, when DailyMed lists a product in the set by a name of that licence, and by a product that DailyMed lists in the set under the typed name. Neither way shuts the other out, and a part of a name opens nothing. A brand opens the one set under its own licence that DailyMed lists by its name, and the reply names the other sets. A name of more sets than one page says how many DailyMed finds and is partial.
-verified: DailyMed's web service and FDA's Purple Book of November 2026, read on January 1, 2027. Ragweed is in the proper name of the tablet Ragwitek and in the product names of the injectable extracts 1728d92f (Nelco) and 60b52a1c. Peanut is in the product names of the food extracts c1114779 and 836a8a82. Hepatitis A Vaccine is the proper name of Havrix and, with "Inactivated", of Vaqta. Typhim Vi and Vivotif are the two licences with typhoid and vaccine in their proper names. ActHIB's licence BLA103935 has one set; the two Pentacel sets hold a product named ActHIB. DailyMed finds 253 sets by the product name milk.
+verified: DailyMed's web service and FDA's Purple Book of November 2026, read on January 1, 2027. Ragweed is in the proper name of the tablet Ragwitek and in the product names of the injectable extracts 1728d92f (Nelco) and 60b52a1c. Peanut is in the product names of the food extracts c1114779 and 836a8a82. Hepatitis A Vaccine is the proper name of Havrix and, with "Inactivated", of Vaqta. Typhim Vi and Vivotif are the two licences with typhoid and vaccine in their proper names. ActHIB's licence BLA103935 has one set; the two Pentacel sets hold a product named ActHIB. DailyMed finds 108 sets by the product name bee venom and gives 100 on a page.
 live_check: public
 replay: drug/label-sets-of-a-name
 steps:
@@ -30,7 +30,8 @@ steps:
       /result/identity/id: "8143d01c-4911-40db-95b2-47f3ebea2a7d"
       /sources/*/notices/*/message: {includes: "This is the one label set under the asked brand's own licence that DailyMed lists by its name. Other label sets under that licence or with a product by that name: PENTACEL (67d5c665-ca88-49ba-b7d3-7145d9878cf0); PENTACEL (e7a819d7-a597-4c91-9078-7cd20ac34410)."}
       /next/*/args: {includes_all_of: [[get, drug, "67d5c665-ca88-49ba-b7d3-7145d9878cf0", label-history, --source, drugsfda]]}
-  - run: [get, drug, milk, label-history]
+  - run: [get, drug, bee venom, label-history]
     expect:
       /status: partial
-      /sources/*/notices/*/message: {includes: "DailyMed finds 253 label sets by this product name, more than the one page read; name the product."}
+      /page/total: 100
+      /sources/0/notices/0/message: "Drugs@FDA lists no application by exactly this name. DailyMed's first 100 matching label sets are offered; choose one by set ID. DailyMed finds 108 label sets by this product name, more than the one page read; name the product."
