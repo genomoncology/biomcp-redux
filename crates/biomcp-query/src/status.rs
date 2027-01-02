@@ -236,34 +236,44 @@ pub(crate) fn settle_get(out: &mut Outcome, request: &Request) {
 
 /// A search that found nothing has not answered "none" while one of its options took the
 /// source's own spelling: the source may write the typed word another way (1754). The reply
-/// is partial and names the option; the calls it already offers stay.
+/// is partial and names the options; the calls it already offers stay.
 pub(crate) fn settle_search(out: &mut Outcome, request: &Request) {
     if !matches!(out.status, Status::Complete | Status::Absent)
         || out.page.as_ref().is_none_or(|page| page.total != 0)
     {
         return;
     }
-    for word in request.source_words() {
-        let Some(source) = out
-            .sources
-            .iter_mut()
-            .find(|row| row.source == word.source && row.state == SourceState::Ok)
-        else {
-            continue;
-        };
-        let name = biomcp_adapters::registry::display_name(word.source);
-        source.guide(format!(
-            "Nothing matched, and --{} is compared with the words {name} uses: \"{}\" may be \
-             written another way there, so this zero does not show that there is none.",
-            word.option.replace('_', "-"),
-            word.value
-        ));
-        // The zero is what the reply cannot vouch for.
-        if out.status != Status::Partial {
-            missing(out, biodata::text!("/page/total"), word.source, None);
-        }
-        out.status = Status::Partial;
-    }
+    // One search's options all take the words of the source it asked.
+    let words = request.source_words();
+    let Some(asked) = words.first().map(|word| word.source) else {
+        return;
+    };
+    let Some(source) = out
+        .sources
+        .iter_mut()
+        .find(|row| row.source == asked && row.state == SourceState::Ok)
+    else {
+        return;
+    };
+    let options: Vec<_> = words
+        .iter()
+        .map(|word| format!("--{}", word.option.replace('_', "-")))
+        .collect();
+    let values: Vec<_> = words
+        .iter()
+        .map(|word| format!("\"{}\"", word.value))
+        .collect();
+    source.guide(format!(
+        "Nothing matched, and {} {} compared with the words {} uses: {} may be written another \
+         way there, so this zero does not show that there is none.",
+        options.join(" and "),
+        if words.len() == 1 { "is" } else { "are" },
+        biomcp_adapters::registry::display_name(asked),
+        values.join(" or ")
+    ));
+    // The zero is what the reply cannot vouch for.
+    missing(out, biodata::text!("/page/total"), asked, None);
+    out.status = Status::Partial;
 }
 
 /// Restore a previously classified stored item without assigning outside this owner.

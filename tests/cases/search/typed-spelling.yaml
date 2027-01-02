@@ -113,7 +113,7 @@
         "/sources/1/source": "clinvar",
         "/sources/1/state": "ok",
         "/sources/1/notices/*/message": {
-          "includes": "Nothing matched, and --review-status is compared with the words ClinVar uses: \"3 stars\" may be written another way there, so this zero does not show that there is none."
+          "includes": "Nothing matched, and --classification and --review-status are compared with the words ClinVar uses: \"pathogenic\" or \"3 stars\" may be written another way there, so this zero does not show that there is none."
         },
         "/query/review_status": "3 stars",
         "/incomplete/0/at": "/page/total",
