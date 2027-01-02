@@ -57,3 +57,10 @@ Red first. Each is `biomcp search diagnostic --source fda-cdx --biomarker NAME`,
 | TBXT; PPIB | 0, offers "T"; "B" | 0, `partial`, no offer | NCI doesn't give the protein that name |
 
 Also: NCI off and HGNC off each give `partial`. Repeat the sweep with the finished program: none fewer than today. `make compatibility-check` and `make ratchets` pass, and the register loses its line.
+
+## Where this stands
+
+- **Changes:** the search reads the marker's names from HGNC and the NCI Thesaurus and includes the rows under them. **Goes:** the three typed spellings, their register line, and the offers. **Proof:** the table above as cases from recorded replies, and the sweep over 1,563 names.
+- Written and not compiled yet: no build place was free on January 2. Cases are written; their HGNC and NCI replies can only be recorded with the new program, as NCI's requests are new.
+- "T" is an own name of NCI's gene record TBXT, but not of the gene's protein. So `genes_named` now says which of the two has the name.
+- Ruling 1430 stands in no file of `sdlc/decisions/`, so no ruling is replaced there.
