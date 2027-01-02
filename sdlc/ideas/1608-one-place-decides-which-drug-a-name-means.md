@@ -3,7 +3,7 @@
 Status: open.
 
 Kind: idea
-When: after 1.0.1, once [its initiative](../initiatives/drug-names.md) is shaped and the local name table has been compared with the design
+When: never in this form. A table of our own that merges sources was stopped for good on January 2, 2027; see [its initiative](../initiatives/drug-names.md).
 
 ## Outcome
 

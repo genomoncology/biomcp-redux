@@ -2,7 +2,7 @@
 
 Status: OPEN.
 
-Milestone: 1.1
+Milestone: later. Taken out of 1.1 on January 2, 2027.
 Reader: yes, because a shared code can give a drug another drug's trials.
 
 ## Problem
@@ -25,7 +25,7 @@ New drugs are registered under a code before they have a name. A search for icot
 
 ## Proof
 
-- A whole source: every company code in the drug table. No code that two drugs share gives one of them the other's trials.
+- A whole source: every company code that the NCI Thesaurus states. No code that two drugs share gives one of them the other's trials.
 - Cases that fail first: icotrokinra and zoldonrasib find more trials; timdarpacept finds 6 and none of the four of `IMM01-STEM`; tamrintamab pamozirine and ZD0101 find none and say what the code finds.
 - The 190 drugs measured before, again: every added trial names the drug or its code as a treatment and has the sponsor's proof; no drug loses a trial.
 - 50 old generics: the same words go to the registry as today, the same reply.
