@@ -1,4 +1,4 @@
-//! The concepts of one kind that have one of the asked keys, in one SPARQL query.
+//! What one SPARQL query finds.
 use super::raw::{Concept, Search};
 use biomcp_fetch::{Arg, Endpoint, Freshness, Input, Leg, Read, RequestError};
 use std::collections::BTreeSet;
@@ -9,21 +9,6 @@ const QUERY: Endpoint = super::SPEC
     .fresh(Freshness::Days(1));
 /// Binds a concept's names to `?k`, in lower case and without hyphens and spaces.
 pub(super) const UNMARKED: &str = ":P90 ?s . BIND(REPLACE(LCASE(STR(?s)), \"[ -]\", \"\") AS ?k)";
-
-/// The current concepts of a semantic type whose key, as `key` binds it to `?k`, is one of `keys`.
-pub(super) fn keyed(
-    leg: &Leg<'_>,
-    (semantic, include): (&str, &str),
-    key: &str,
-    keys: &BTreeSet<String>,
-) -> Result<Vec<Concept>, RequestError> {
-    let query = format!(
-        "SELECT DISTINCT ?code WHERE {{ ?c :P106 \"{semantic}\" ; :NHC0 ?code ; {key} \
-         VALUES ?k {{ {} }} }}",
-        literals(keys)
-    );
-    Ok(asked(leg, &query, include)?.0)
-}
 
 /// The keys as SPARQL strings. A JSON string is one too.
 pub(super) fn literals(keys: &BTreeSet<String>) -> String {

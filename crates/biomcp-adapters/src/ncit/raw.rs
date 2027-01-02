@@ -14,7 +14,7 @@ const TARGET: &str = "Has_Target";
 const FREE_FORM: &str = "Has_Free_Acid_Or_Base_Form";
 const PRODUCT: &str = "Gene_Product_Encoded_By_Gene";
 
-#[derive(Deserialize)]
+#[derive(Debug, Deserialize)]
 pub(super) struct Search {
     pub total: u64,
     concepts: Option<Vec<Concept>>,
@@ -46,7 +46,7 @@ impl Search {
     }
 }
 /// The records of a list request.
-#[derive(Deserialize)]
+#[derive(Debug, Deserialize)]
 #[serde(transparent)]
 pub(super) struct Records(pub Vec<Concept>);
 impl Reply for Records {
@@ -55,7 +55,7 @@ impl Reply for Records {
     }
 }
 
-#[derive(Deserialize)]
+#[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub(super) struct Concept {
     pub code: biodata::NcitId,
@@ -72,7 +72,7 @@ pub(super) struct Concept {
     inverse_roles: Option<Vec<Link>>,
     roles: Option<Vec<Link>>,
 }
-#[derive(Deserialize)]
+#[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub(super) struct Synonym {
     pub name: Box<str>,
@@ -81,18 +81,18 @@ pub(super) struct Synonym {
     /// Who contributed the name.
     source: Option<Box<str>>,
 }
-#[derive(Deserialize)]
+#[derive(Debug, Deserialize)]
 struct Property {
     #[serde(rename = "type")]
     kind: Box<str>,
     value: Option<Box<str>>,
 }
-#[derive(Deserialize)]
+#[derive(Debug, Deserialize)]
 pub(super) struct Related {
     pub code: biodata::NcitId,
     pub name: Box<str>,
 }
-#[derive(Deserialize)]
+#[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub(super) struct Link {
     #[serde(rename = "type")]

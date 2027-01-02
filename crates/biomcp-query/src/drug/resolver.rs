@@ -11,7 +11,7 @@ use super::search_names::{
 };
 use crate::{Ctx, Outcome};
 use biodata::Text;
-use biomcp_types::{DrugGet, DrugSource, Reason, ReplyData, SourceState, Status};
+use biomcp_types::{DrugGet, DrugNameMatch, DrugSource, Reason, ReplyData, SourceState, Status};
 
 /// The record for the typed name and its names, and why, when the record read did not finish
 /// (it ran out of time or a source failed), the names are the phrase request's guess.

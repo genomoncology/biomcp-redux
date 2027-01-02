@@ -5,7 +5,7 @@ use biomcp_fetch::{
     BundleInfo, BundleSet, Fetch, Find, Freshness, KeyKind, Leg, RequestError, RowFormat,
 };
 use biomcp_types::{
-    DrugCard, DrugHeader, DrugInteractions, DrugRecords, DrugSection, Section, Source,
+    DrugCard, DrugHeader, DrugInteractions, DrugRecords, DrugSection, SameDrug, Section, Source,
 };
 use std::marker::PhantomData;
 pub(super) const PAIRS: BundleSet<NativeRow> = BundleSet {
@@ -131,6 +131,7 @@ pub fn interactions(
     partner: Option<&str>,
     limit: u32,
     offset: u32,
+    same: SameDrug<'_>,
 ) -> Result<crate::Mapped<Option<DrugInteractions>>, RequestError> {
     let (rows, info) = exact(leg, id)?;
     let (selected, mut refusals) = selected(&rows, &id.to_string());

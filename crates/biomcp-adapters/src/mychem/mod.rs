@@ -71,7 +71,8 @@ pub fn search(
     offset: u32,
     same: SameDrug<'_>,
 ) -> Result<(crate::Mapped<DrugPage>, u32), RequestError> {
-    let matching = |rows: &[_], query: &str| names::matching(rows, query, same);
+    let matching =
+        |rows: &[(&str, raw::Component)], query: &str| names::matching(rows, query, same);
     search_fields(leg, query, limit, offset, SEARCH_FIELDS, &matching)
 }
 /// Number of native rows considered for promotion on default discovery.

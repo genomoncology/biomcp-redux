@@ -22,6 +22,17 @@ pub struct DrugName {
     pub(crate) radiation_only: bool,
 }
 
+impl DrugName {
+    /// A name of the drug that is no code.
+    pub fn form(name: &str) -> Self {
+        Self {
+            name: name.into(),
+            code: false,
+            radiation_only: false,
+        }
+    }
+}
+
 /// The drugs that NCI gives the asked names, each with its acid or base and that one's salts and
 /// esters.
 #[derive(Debug, Default)]
@@ -79,12 +90,12 @@ impl Families {
         let (own, apart): (Vec<_>, Vec<_>) = family().partition(|concept| {
             given(concept) || free.is_some_and(|free| same(&concept.name, &free.name))
         });
-        let kind = |kind| {
-            let names: Vec<_> = own
-                .iter()
-                .flat_map(|concept| concept.named(&[kind]))
-                .collect();
-            names.into_iter().filter(|name| usable(name))
+        let kind = |kind: &'static str| {
+            let own = own.iter().flat_map(move |concept| concept.own_names());
+            let typed = own.filter(move |name| name.term_type.as_deref() == Some(kind));
+            typed
+                .map(|name| name.name.as_ref())
+                .filter(|name| usable(name))
         };
         let names = spelled(SHOWN.into_iter().chain(["SY"]).flat_map(kind));
         let codes: BTreeSet<_> = kind("CN").map(joined_name).collect();

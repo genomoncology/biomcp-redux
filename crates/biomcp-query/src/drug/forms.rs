@@ -5,7 +5,7 @@ use crate::{Ctx, Outcome, status};
 use biodata::Text;
 use biomcp_adapters::{mychem, ncit};
 use biomcp_types::{
-    DrugNameMatch, Reason, ReplyData, Request, Source, SourceOutcome, SourceStatus, StepKind,
+    DrugNameMatch, Paged, Reason, ReplyData, Request, Source, SourceOutcome, SourceStatus, StepKind,
 };
 #[expect(
     clippy::disallowed_types,
