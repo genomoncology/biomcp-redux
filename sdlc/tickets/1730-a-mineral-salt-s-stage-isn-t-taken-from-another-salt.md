@@ -1,6 +1,8 @@
 # 1730 — A mineral salt's stage isn't taken from another salt
 
-Status: OPEN.
+Status: WITHDRAWN.
+
+Reason: Taken over whole by biomcp-redux/1759: salts are joined by the parent a source states, and its cases (potassium chloride, calcium gluconate) stand there.
 
 Milestone: 1.1
 Reader: yes, because one salt's stage could be given for another's.
