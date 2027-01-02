@@ -1,6 +1,8 @@
 # 1739 — One table decides which drug a name means
 
-Status: OPEN.
+Status: WITHDRAWN.
+
+Reason: Ian stopped the drug name table for good on January 2, 2027: no table of our own that merges sources. Three readers had found wrong drugs in it. The branch (3076b9b8135e), the evidence and the names stay as test cases.
 Reader: yes, because a name could open the wrong drug; the reader draws names of their own from every class of medicine.
 
 Worth: A, because the milestone needs it: one owner for drug names is part of 1.1.
