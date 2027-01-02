@@ -31,6 +31,9 @@ pub(super) struct Found {
     pub(super) rows: Vec<CurrentLabel>,
     /// What to say about `rows`; empty when there is nothing to add.
     pub(super) says: String,
+    /// Whether the name is a product's own here or at the Purple Book. Otherwise DailyMed only matched
+    /// it, as it finds a hand gel for adrenaline, and a name that another source gives goes first.
+    pub(super) exact: bool,
     /// Whether sets can be missing or none of them names the product.
     pub(super) partial: bool,
     /// The CBER licences that the name names.
@@ -78,7 +81,11 @@ fn page(
     };
     let stale = spec.source == Source::OpenfdaLabel && leg.take_report().stale;
     drop(leg.finish());
-    if stale { Err(Unread::unlisted()) } else { Ok(found) }
+    if stale {
+        Err(Unread::unlisted())
+    } else {
+        Ok(found)
+    }
 }
 
 /// Every set that a filter finds. A cut page can't show which sets there are.
@@ -176,7 +183,10 @@ pub(super) fn of(call: Call<'_>, asked: &Text) -> Result<Option<Found>, Unread> 
             .map_err(|_| Unread::unlisted())?;
         let (rows, total) = page(call, Filter::Application(&id))?;
         if total > rows.len() {
-            cut = format!("{cut} DailyMed lists {total} label sets under licence {id}, more than the {} read.", rows.len());
+            cut = format!(
+                "{cut} DailyMed lists {total} label sets under licence {id}, more than the {} read.",
+                rows.len()
+            );
         }
         for row in rows {
             if !listed(&licensed, &row) {
@@ -206,7 +216,10 @@ pub(super) fn of(call: Call<'_>, asked: &Text) -> Result<Option<Found>, Unread> 
     }
     let mut documents: Vec<Document<'_>> = Vec::new();
     for row in &wanted {
-        let leg = cx.fetch.leg(&dailymed::LABEL_SPEC, deadline).fresh(cx.fresh);
+        let leg = cx
+            .fetch
+            .leg(&dailymed::LABEL_SPEC, deadline)
+            .fresh(cx.fresh);
         let read = dailymed::products(&leg, row.setid());
         drop(leg.finish());
         if let Ok(Some(products)) = read {
@@ -256,7 +269,10 @@ pub(super) fn of(call: Call<'_>, asked: &Text) -> Result<Option<Found>, Unread> 
         None => groups(asked, (own.len(), found, warned), &applications),
     };
     let under_licence = |row: &CurrentLabel| {
-        known.iter().chain(&added).any(|own| own.setid() == row.setid())
+        known
+            .iter()
+            .chain(&added)
+            .any(|own| own.setid() == row.setid())
     };
     let application = match applications.as_slice() {
         [only] if open.iter().chain(&rows).all(|row| under_licence(row)) => Some(only.clone()),
@@ -264,6 +280,7 @@ pub(super) fn of(call: Call<'_>, asked: &Text) -> Result<Option<Found>, Unread> 
     };
     Ok(Some(Found {
         partial: !cut.is_empty() || (open.is_none() && own.is_empty() && found == 0),
+        exact: !licences.is_empty() || !own.is_empty(),
         says: format!("{says}{cut}").trim_start().to_owned(),
         open: open.cloned(),
         rows: rows.into_iter().cloned().collect(),
@@ -353,7 +370,11 @@ fn groups(
         said = format!(
             "{said}DailyMed's label sets under licence {}{}: {warned}. No title names {asked}, so a set can be another product's label. ",
             numbers.join(" or "),
-            if own + found > 0 { " that its search leaves out" } else { "" }
+            if own + found > 0 {
+                " that its search leaves out"
+            } else {
+                ""
+            }
         );
     }
     format!(
@@ -407,7 +428,12 @@ pub(super) fn offer_others(cx: &Ctx<'_>, query: &DrugGet, found: &Found, out: &m
     }
     let inputs: Vec<String> = match &found.application {
         Some(licence) => vec![licence.to_string()],
-        None => found.rows.iter().take(OTHERS).map(|row| row.setid().to_string()).collect(),
+        None => found
+            .rows
+            .iter()
+            .take(OTHERS)
+            .map(|row| row.setid().to_string())
+            .collect(),
     };
     for input in inputs {
         let get = Text::new(&input)
@@ -425,8 +451,12 @@ fn step(cx: &Ctx<'_>, query: &DrugGet, get: DrugGet, out: &mut Outcome) {
         _ => Source::Dailymed,
     };
     let request = Request::GetDrug(get);
-    out.next
-        .push(next::Step::run(StepKind::Disambiguate, &[source], request, cx.fresh));
+    out.next.push(next::Step::run(
+        StepKind::Disambiguate,
+        &[source],
+        request,
+        cx.fresh,
+    ));
 }
 
 /// Offer the sets to choose from, each as the same read that was asked for. `guide` says on the
@@ -447,8 +477,12 @@ pub(super) fn offer(
     let mut out = status::empty(DrugPage::into_reply(search.clone(), None));
     out.problems.extend(base.problems.iter().cloned());
     let asked = query.source().source();
-    out.sources
-        .extend(base.sources.iter().filter(|row| row.source == asked).cloned());
+    out.sources.extend(
+        base.sources
+            .iter()
+            .filter(|row| row.source == asked)
+            .cloned(),
+    );
     if out.sources.is_empty() {
         out.sources
             .push(biomcp_adapters::registry::outcome(asked, SourceStatus::Ok));
@@ -485,7 +519,11 @@ pub(super) fn application_text(
     application: Option<&DrugId>,
     problems: &mut Vec<biomcp_types::Problem>,
 ) -> Option<Text> {
-    next::checked(Text::new(&application?.to_string()), Source::Dailymed, problems)
+    next::checked(
+        Text::new(&application?.to_string()),
+        Source::Dailymed,
+        problems,
+    )
 }
 
 /// A set as DailyMed lists it, by the name its title starts with unless `name` is given.

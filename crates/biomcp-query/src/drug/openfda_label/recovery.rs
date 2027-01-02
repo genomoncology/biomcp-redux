@@ -10,9 +10,7 @@ use crate::drug::{
 use crate::{Ctx, Outcome, status};
 use biodata::{DrugId, Text};
 use biomcp_adapters::dailymed::{self, CurrentLabel, Filter};
-use biomcp_types::{
-    DrugGet, DrugHeader, DrugNameMatch, QueryInvalid, Source, Status,
-};
+use biomcp_types::{DrugGet, DrugHeader, DrugNameMatch, QueryInvalid, Source, Status};
 
 /// Maximum number of other brand names listed in a shared-label notice.
 const OTHER_BRANDS: usize = 10;
@@ -22,6 +20,8 @@ pub(in crate::drug) enum Recovery {
     /// Recovered a single label (from openFDA or DailyMed), listed several matching DailyMed sets,
     /// or failed while reading a confirmed DailyMed set.
     Answered(Vec<Outcome>),
+    /// DailyMed matched the name with sets that don't name a product exactly so.
+    Offered(Vec<Outcome>),
     /// DailyMed answered cleanly with zero matching sets for this brand or application.
     Absent,
     /// DailyMed's listing could not be read (error, stale, or truncated).
@@ -51,7 +51,8 @@ pub(in crate::drug) fn recover(
         [only] => read_single(cx, queries, (None, Some(application)), only, discovery),
         rows => {
             let says = (label_sets::choice(rows.len()), false);
-            offer(cx, queries, (rows, Some(application)), says, discovery)
+            let sets = (rows, Some(application));
+            Recovery::Answered(offer(cx, queries, sets, says, discovery))
         }
     }
 }
@@ -76,16 +77,27 @@ pub(in crate::drug) fn recover_name(
     let application = found.application.as_ref();
     let Some(current) = &found.open else {
         let says = (found.says.clone(), found.partial);
-        let mut offered = offer(cx, queries, (&found.rows, application), says, discovery);
-        if let (Recovery::Answered(parts), [only]) = (&mut offered, found.licences.as_slice()) {
-            for part in parts {
+        let sets = (found.rows.as_slice(), application);
+        let mut offered = offer(cx, queries, sets, says, discovery);
+        if let [only] = found.licences.as_slice() {
+            for part in &mut offered {
                 cber::disclose(cx, only, false, part);
             }
         }
-        return offered;
+        return if found.exact {
+            Recovery::Answered(offered)
+        } else {
+            Recovery::Offered(offered)
+        };
     };
     let cx = &within(cx, remaining);
-    match read_single(cx, queries, (Some(asked.as_str()), application), current, discovery) {
+    match read_single(
+        cx,
+        queries,
+        (Some(asked.as_str()), application),
+        current,
+        discovery,
+    ) {
         Recovery::Answered(mut parts) => {
             for (part, query) in parts.iter_mut().zip(queries) {
                 if !found.says.is_empty() {
@@ -111,9 +123,9 @@ fn offer(
     sets: (&[CurrentLabel], Option<&DrugId>),
     (says, partial): (String, bool),
     discovery: &Outcome,
-) -> Recovery {
+) -> Vec<Outcome> {
     let Some(first) = queries.first() else {
-        return Recovery::Absent;
+        return Vec::new();
     };
     let headings: Vec<&str> = queries
         .iter()
@@ -122,14 +134,14 @@ fn offer(
         .collect();
     let says = format!("openFDA does not carry this label. {says}");
     let read = |set: &DrugId| asked_for_set(first, &headings, set);
-    Recovery::Answered(vec![label_sets::offer(
+    vec![label_sets::offer(
         cx,
         first,
         sets,
         (&says, partial),
         discovery,
         read,
-    )])
+    )]
 }
 
 fn read_single(
@@ -140,7 +152,10 @@ fn read_single(
     discovery: &mut Outcome,
 ) -> Recovery {
     let command = cx.fetch.command_deadline(cx.budget);
-    let leg = cx.fetch.leg(&dailymed::SPEC, command.deadline()).fresh(cx.fresh);
+    let leg = cx
+        .fetch
+        .leg(&dailymed::SPEC, command.deadline())
+        .fresh(cx.fresh);
     let (products, product_notice) = match dailymed::product_names(&leg, current.setid()) {
         Ok(names) if !leg.take_report().stale => (Some(names), None),
         Ok(_) | Err(_) => (

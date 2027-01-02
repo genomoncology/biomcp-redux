@@ -146,7 +146,8 @@ fn read_parts(cx: &Ctx<'_>, queries: &[DrugGet]) -> Vec<Outcome> {
                 &application,
                 &mut found,
             ) {
-                super::openfda_label::Recovery::Answered(recovered) => return recovered,
+                super::openfda_label::Recovery::Answered(recovered)
+                | super::openfda_label::Recovery::Offered(recovered) => return recovered,
                 super::openfda_label::Recovery::Absent => {}
                 super::openfda_label::Recovery::Failed(unread) => {
                     found.local = found.local.or(unread.local);

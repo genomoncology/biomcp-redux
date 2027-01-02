@@ -1,6 +1,6 @@
 //! Explain the Drugs@FDA coverage boundary for products identified by the Purple Book.
 use crate::{Ctx, Outcome};
-use biodata::{DrugId, Text};
+use biodata::Text;
 use biomcp_adapters::purple_book::{self, CberProduct};
 use biomcp_types::{
     DrugApprovals, DrugGet, DrugLabel, DrugLabelHistory, DrugSearch, DrugSection, DrugSource,
@@ -37,14 +37,6 @@ pub(super) fn for_query(cx: &Ctx<'_>, query: &DrugGet) -> Option<CberProduct> {
         }
         _ => None,
     }
-}
-
-/// The licence as the application number DailyMed and openFDA search by.
-pub(super) fn application(
-    product: &CberProduct,
-    problems: &mut Vec<biomcp_types::Problem>,
-) -> Option<DrugId> {
-    crate::next::checked(format!("BLA{}", product.number()).parse(), SOURCE, problems)
 }
 
 /// Explain a confirmed zero on the first Drugs@FDA page for a named product.

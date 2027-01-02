@@ -150,15 +150,15 @@ fn proper_keys(row: &Stored) -> Vec<String> {
 
 /// Every CBER licence that a typed name names whole, and whether as a brand: a brand comes first,
 /// then the proper name, which several licences can share.
-pub fn cber_licences(
-    leg: &Leg<'_>,
-    name: &str,
-) -> Result<(Vec<CberProduct>, bool), RequestError> {
+pub fn cber_licences(leg: &Leg<'_>, name: &str) -> Result<(Vec<CberProduct>, bool), RequestError> {
     let (rows, copy) = snapshot::centers(leg)?;
     let key = name_key(name);
     let find = |matches: &dyn Fn(&Stored) -> bool| {
         let mut found: Vec<CberProduct> = Vec::new();
-        for row in rows.iter().filter(|row| row.center.as_deref() == Some(CBER)) {
+        for row in rows
+            .iter()
+            .filter(|row| row.center.as_deref() == Some(CBER))
+        {
             if matches(row) {
                 let product = product(&rows, row, name, &copy);
                 if !found.iter().any(|first| first.number() == product.number()) {

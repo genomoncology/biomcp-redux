@@ -72,8 +72,11 @@ fn document(
         .clone()
         .with_path(format!("/dailymed/services/v2/spls/{set}.xml"))
         .map_err(|_| biomcp_fetch::bad_reply(Source::Dailymed, None))?;
-    let read = Read::<SplDocument>::xml().check(&|doc| doc.matches(set));
-    match leg.call(&endpoint, Input::Params(&[]), read) {
+    match leg.call(
+        &endpoint,
+        Input::Params(&[]),
+        Read::<SplDocument>::xml().check(&|doc| doc.matches(set)),
+    ) {
         Ok(received) => Ok(Some(received)),
         Err(RequestError::Source(error)) if error.reason == Reason::NotFound => Ok(None),
         Err(error) => Err(error),

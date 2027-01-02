@@ -170,10 +170,7 @@ pub fn current(
 }
 
 /// The first page of a listing, and how many sets DailyMed says the whole listing has.
-pub fn page(
-    leg: &Leg<'_>,
-    filter: Filter<'_>,
-) -> Result<(Vec<CurrentLabel>, usize), RequestError> {
+pub fn page(leg: &Leg<'_>, filter: Filter<'_>) -> Result<(Vec<CurrentLabel>, usize), RequestError> {
     let endpoint = if leg.spec().source == LABEL_SPEC.source {
         &CURRENT_LABEL
     } else {

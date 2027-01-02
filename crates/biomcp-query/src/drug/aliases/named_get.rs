@@ -9,8 +9,8 @@ use crate::drug::{cber, fork, label_sets::Unread, resolve, selected_parts};
 use crate::{Ctx, Outcome, status};
 use biodata::Text;
 use biomcp_types::{
-    DrugCard, DrugGet, DrugSearch, DrugSection, DrugSource, ReplyBody, ReplyData, Request, SourceNotice, Status,
-    StepKind,
+    DrugCard, DrugGet, DrugSearch, DrugSection, DrugSource, ReplyBody, ReplyData, Request,
+    SourceNotice, Status, StepKind,
 };
 
 pub(in crate::drug) fn get(cx: &Ctx<'_>, query: &DrugGet) -> Outcome {
@@ -224,10 +224,11 @@ fn get_named_parts(cx: &Ctx<'_>, queries: &[DrugGet]) -> Vec<Outcome> {
         return outcomes;
     }
     let input = query.input();
-    let dailymed_failure =
+    let (offered, dailymed_failure) =
         match recover_dailymed(&within(cx, deadline.remaining()), queries, query, out) {
             DailyMedOutcome::Return(found) => return found,
-            DailyMedOutcome::Continue(failure) => failure,
+            DailyMedOutcome::Offer(found) => (found.into_iter().next(), None),
+            DailyMedOutcome::Continue(failure) => (None, failure),
         };
     let (found, stated, generic, evidence) = if query.source() == DrugSource::OpenfdaLabel {
         let resolved = label_fallback::resolve(&within(cx, deadline.remaining()), queries);
@@ -272,16 +273,40 @@ fn get_named_parts(cx: &Ctx<'_>, queries: &[DrugGet]) -> Vec<Outcome> {
         return failed;
     }
     if stated.is_none() && !lookup_failed {
-        return vec![out];
+        return vec![offered.unwrap_or(out)];
     }
     // A Usage reply discards source metadata, including the other-source hint and a source the
     // lookup could not use (1087).
-    absent_parts(
+    let absent = absent_parts(
         cx,
         queries,
         &out,
         (lookup_failed, stated.as_ref(), generic.as_ref(), &evidence),
-    )
+        offered.is_some(),
+    );
+    match offered {
+        Some(offered) => vec![beside(offered, absent)],
+        None => absent,
+    }
+}
+
+/// The sets that DailyMed matched with a name, beside what the other sources say it means.
+fn beside(mut offered: Outcome, absent: Vec<Outcome>) -> Outcome {
+    for part in absent.into_iter().take(1) {
+        for source in part.sources {
+            match offered
+                .sources
+                .iter_mut()
+                .find(|own| own.source == source.source)
+            {
+                Some(own) => own.notices.extend(source.notices),
+                None => offered.sources.push(source),
+            }
+        }
+        offered.next.splice(0..0, part.next);
+    }
+    status::item(&mut offered, true, false, true);
+    offered
 }
 
 fn absent_parts(
@@ -289,6 +314,7 @@ fn absent_parts(
     queries: &[DrugGet],
     out: &Outcome,
     (lookup_failed, stated, generic, evidence): (bool, Option<&Stated>, Option<&Text>, &Evidence),
+    offered: bool,
 ) -> Vec<Outcome> {
     queries
         .iter()
@@ -314,13 +340,18 @@ fn absent_parts(
                 status::item(&mut part, false, false, false);
                 // A name by which another source knows a licensed product isn't one without a label.
                 let licensed = || {
-                    let name = stated.names().iter().find(|name| cber::product(cx, name).is_some());
+                    let name = stated
+                        .names()
+                        .iter()
+                        .find(|name| cber::product(cx, name).is_some());
                     name.map(|name| other_label(stated, name))
                 };
-                if matches!(
-                    query.sections(),
-                    [DrugSection::Label | DrugSection::LabelHistory]
-                ) && let Some(said) = evidence.other_label.clone().or_else(licensed)
+                if !offered
+                    && matches!(
+                        query.sections(),
+                        [DrugSection::Label | DrugSection::LabelHistory]
+                    )
+                    && let Some(said) = evidence.other_label.clone().or_else(licensed)
                 {
                     notice(&mut part, query.source(), said);
                     status::item(&mut part, true, false, true);
@@ -349,6 +380,8 @@ fn veterinary_label(part: &mut Outcome, query: &DrugGet, stated: bool) {
 
 enum DailyMedOutcome {
     Return(Vec<Outcome>),
+    /// Sets to offer when no other source's name for the drug is found.
+    Offer(Vec<Outcome>),
     Continue(Option<Unread>),
 }
 
@@ -359,12 +392,13 @@ fn recover_dailymed(
     out: &mut Outcome,
 ) -> DailyMedOutcome {
     use crate::drug::openfda_label::{Recovery, recover_name};
-    // DailyMed is asked for the typed name before any source states another for it.
+    // A product's own name goes before any that another source states for it.
     if query.source() == DrugSource::Drugsfda {
         return match (queries, query.sections()) {
             ([_], [DrugSection::LabelHistory]) => {
                 match crate::drug::dailymed_history::of_name(cx, query, out) {
-                    Ok(Some(found)) => DailyMedOutcome::Return(vec![found]),
+                    Ok(Some((found, true))) => DailyMedOutcome::Return(vec![found]),
+                    Ok(Some((found, false))) => DailyMedOutcome::Offer(vec![found]),
                     Ok(None) => DailyMedOutcome::Continue(None),
                     Err(unread) => DailyMedOutcome::Continue(Some(unread)),
                 }
@@ -379,6 +413,7 @@ fn recover_dailymed(
     let read = recover_name(cx, queries, query.input(), out);
     let failure = match read {
         Recovery::Answered(found) => return DailyMedOutcome::Return(found),
+        Recovery::Offered(found) => return DailyMedOutcome::Offer(found),
         Recovery::Absent => None,
         Recovery::Failed(unread) => Some(unread),
     };
@@ -386,9 +421,7 @@ fn recover_dailymed(
         return DailyMedOutcome::Continue(failure);
     };
     let copy = fork(out, DrugCard::into_reply(query.clone(), None));
-    DailyMedOutcome::Return(vec![cber::no_label(
-        cx, query, &product, copy, failure,
-    )])
+    DailyMedOutcome::Return(vec![cber::no_label(cx, query, &product, copy, failure)])
 }
 
 fn dailymed_failed_parts(
@@ -397,10 +430,19 @@ fn dailymed_failed_parts(
     out: &mut Outcome,
     failure: Option<Unread>,
 ) -> Option<Vec<Outcome>> {
-    let Unread { source: dailymed, local } = failure?;
+    let Unread {
+        source: dailymed,
+        local,
+    } = failure?;
     let (source, missed) = match query.source() {
-        DrugSource::Drugsfda => (DrugSource::Drugsfda, crate::drug::dailymed_history::NOT_NAMED),
-        _ => (DrugSource::OpenfdaLabel, "openFDA does not carry this label"),
+        DrugSource::Drugsfda => (
+            DrugSource::Drugsfda,
+            crate::drug::dailymed_history::NOT_NAMED,
+        ),
+        _ => (
+            DrugSource::OpenfdaLabel,
+            "openFDA does not carry this label",
+        ),
     };
     if dailymed.reason == Some(biomcp_types::Reason::Disabled) && source == DrugSource::Drugsfda {
         return None;
@@ -506,10 +548,9 @@ pub(super) fn retry_name(
     if !answered_alias(&found, query.source(), evidence) {
         return None;
     }
-    if query.source() == DrugSource::Drugsfda
-        && let [found] = found.as_mut_slice()
+    if let ([found], [DrugSection::LabelHistory]) = (found.as_mut_slice(), query.sections())
         && let Some(stated) = stated
-        && !by_dailymed(found, stated, name, evidence)
+        && !is_asked_history(cx, found, (stated, name), evidence)
     {
         return None;
     }
@@ -547,22 +588,31 @@ pub(super) fn retry_name(
 }
 
 /// Whether a label history found under another source's name may answer. A brand that the source
-/// gives the typed name is one product of several, so the label DailyMed has for it isn't the
-/// asked one's; sets to choose from are offered as what that name finds.
-fn by_dailymed(
+/// gives the typed name is one product of several, so the label that DailyMed has for it isn't the
+/// asked one's. Drugs@FDA leaves out the products of a CBER licence, so what it finds by such a
+/// licence's name only holds the product, as Optison holds albumin.
+fn is_asked_history(
+    cx: &Ctx<'_>,
     found: &mut Outcome,
-    stated: &Stated,
-    name: &Text,
+    (stated, name): (&Stated, &Text),
     evidence: &mut Evidence,
 ) -> bool {
-    if crate::drug::dailymed_history::is_opened(found) {
+    let by_dailymed = |out: &Outcome| {
+        out.sources
+            .iter()
+            .any(|row| row.source == biomcp_types::Source::Dailymed)
+    };
+    if matches!(found.body, ReplyData::DrugPage { .. }) {
+        if by_dailymed(found) && found.status() == Status::Complete {
+            status::item(found, true, false, true);
+        }
+        return true;
+    }
+    if by_dailymed(found) {
         evidence.other_label = Some(other_label(stated, name));
         return false;
     }
-    if matches!(found.body, ReplyData::DrugPage { .. }) && found.status() == Status::Complete {
-        status::item(found, true, false, true);
-    }
-    true
+    cber::licences(cx, name).0.is_empty()
 }
 
 fn other_label(stated: &Stated, name: &Text) -> String {
