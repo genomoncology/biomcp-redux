@@ -39,8 +39,6 @@ mod response;
 mod rust_api;
 #[path = "schemas.rs"]
 mod schemas;
-#[path = "source_words.rs"]
-mod source_words;
 #[path = "study_contracts.rs"]
 mod study_contracts;
 #[path = "value_conventions.rs"]

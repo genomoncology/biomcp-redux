@@ -189,10 +189,15 @@ biomcp-types/src/cell_line/response.rs ROW_FIELDS | fields of our own reply
 biomcp-types/src/drug/crl.rs parse_crl_application | FDA's types of application
 biomcp-types/src/drug/mod.rs NUMBERED_LABEL_HEADINGS | openFDA's label fields
 biomcp-types/src/drug/name_match.rs same_identity | a rule, no list: two names a source returned are one without spaces and hyphens
+biomcp-types/src/drug/search.rs SOURCE_WORDS | names of our own search options
+biomcp-types/src/query/article.rs SOURCE_WORDS | names of our own search options
 biomcp-types/src/query/article.rs partial_cmp | our own article types
+biomcp-types/src/query/diagnostic/mod.rs SOURCE_WORDS | names of our own search options
 biomcp-types/src/query/disease/numeric_id.rs canonical_prefix | ID prefixes set by their publishers
 biomcp-types/src/query/gene_input.rs NCBI_PREFIXES | ID prefixes for NCBI Gene
+biomcp-types/src/query/organization.rs SOURCE_WORDS | names of our own search options
 biomcp-types/src/query/protein_change.rs AMINO | amino acids
+biomcp-types/src/query/trial.rs SOURCE_WORDS | names of our own search options
 biomcp-types/src/query/variant_name.rs NOTATION | amino acids and change words set by HGVS
 biomcp-types/src/query/variant_name.rs notation | prefixes set by HGVS
 biomcp-types/src/response/nci_trial.rs GET_ONLY | fields of our own reply

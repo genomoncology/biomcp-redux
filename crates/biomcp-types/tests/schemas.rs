@@ -26,8 +26,14 @@ mod reachable;
 mod release;
 #[path = "schemas/section_totals.rs"]
 mod section_totals;
+#[path = "schemas/source_words.rs"]
+mod source_words;
 #[path = "schemas/temporal.rs"]
 mod temporal;
+#[test]
+fn every_text_option_states_whether_it_takes_the_sources_words() -> Result<(), serde_json::Error> {
+    source_words::every_text_option_states_whether_it_takes_the_sources_words()
+}
 #[test]
 fn search_and_recommendation_rows_offer_only_filled_fields() -> Result<(), String> {
     article_rows::rows_offer_only_filled_fields()

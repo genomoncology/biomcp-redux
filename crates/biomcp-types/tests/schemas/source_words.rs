@@ -70,9 +70,9 @@ fn text(property: &Value) -> bool {
             .any(|all| all.iter().any(text))
 }
 
-#[test]
-fn every_text_option_states_whether_it_takes_the_sources_words() -> Result<(), serde_json::Error> {
-    let schema: Value = serde_json::from_str(include_str!("../schemas/request.json"))?;
+pub(super) fn every_text_option_states_whether_it_takes_the_sources_words()
+-> Result<(), serde_json::Error> {
+    let schema: Value = serde_json::from_str(include_str!("../../schemas/request.json"))?;
     let (mut problems, mut used) = (Vec::new(), BTreeSet::new());
     for command in schema["oneOf"].as_array().into_iter().flatten() {
         let options = &command["properties"];

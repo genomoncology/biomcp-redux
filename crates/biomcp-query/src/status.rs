@@ -253,8 +253,13 @@ pub(crate) fn settle_search(cx: &Ctx<'_>, out: &mut Outcome, request: &Request, 
     {
         return;
     }
-    let Ok(fields) = serde_json::to_value(request) else {
-        return;
+    let fields = match serde_json::to_value(request) {
+        Ok(fields) => fields,
+        Err(_) => {
+            out.local = Some(biomcp_fetch::InputError::Serialization.into());
+            out.status = Status::Failed;
+            return;
+        }
     };
     let asked: Vec<_> = biomcp_types::source_words(entity)
         .iter()
