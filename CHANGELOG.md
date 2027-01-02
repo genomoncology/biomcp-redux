@@ -12,7 +12,7 @@ This release mends searches that answered "none", or too few, and called the ans
 ### Genes and variants
 
 - **A gene's name with a hyphen no longer opens another gene without a word.** `PARP-1` was read as TIPARP and `COX-2` as PTGER2: `search trial --gene PARP-1` answered 0 and now finds 146 trials. `get variant "TSC-1 R692*"` and `"BAP-1 R60*"` said that the variant doesn't exist. Where the sources disagree on which gene is meant, as for TTF-1, the reply offers both. A name that HGNC doesn't list, such as `BRCA-1`, `TP-53` or `EGF-R`, was not found in a trial search and absent in an article search. `search trial --gene BRCA-1` now finds the 673 trials of BRCA1, and `search article --gene BRCA-1` its 26,495 articles.
-- **A variant that the older genome build carries gets its ClinVar record.** On GRCh37, `get variant rs6025 clinvar --build GRCh37` (factor V Leiden) came back without its record. So did other variants for which GRCh37 itself holds the changed base, such as rs776746 (CYP3A5), rs1801265 (DPYD) and rs16947 (CYP2D6). A change typed in the opposite direction is no longer mixed up with it.
+- **On the older genome build, each change gets its own ClinVar record.** For some rs numbers GRCh37 itself holds the base that ClinVar describes as the variant, such as rs6025 (factor V Leiden), rs776746 (CYP3A5), rs1801265 (DPYD) and rs16947 (CYP2D6). `get variant rs6025 clinvar --build GRCh37` came back without any record. The change T>C now has its record, 226007. The record of factor V Leiden, 642, describes the T that GRCh37 itself holds; the reply names it beside the changes and says so. A change typed in the opposite direction is no longer mixed up with it.
 
 ### Trials
 
