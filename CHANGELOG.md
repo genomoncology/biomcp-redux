@@ -1,5 +1,30 @@
 # Changelog
 
+## 1.0.5 (2027-01-02)
+
+This release mends searches that answered "none", or too few, and called the answer complete. Unless a line says otherwise, each fault was there since 1.0.0. If you relied on a count or a "none" from one of these searches, ask again. It removes no command, option or JSON field.
+
+### Drugs
+
+- **A search of FDA's approvals finds all products of a drug.** `search drug paclitaxel --source drugsfda` found 2 applications of 25, because FDA writes most names in capital letters. Combinations were affected too: `oxycodone and acetaminophen` found 52 of 67, and `sacubitril/valsartan` none of 18. The search goes by words, so it also shows products whose ingredient has a longer name, such as the synthetic estrogens for Premarin; each row states its ingredient.
+- **Brands that FDA's Purple Book prints together are found.** `search drug RhoGAM --source purple-book` answered 0, and so did 95 other brands, such as Fluzone and ActHIB. `get drug Fluzone label` said that there is no label. It now offers the labels that DailyMed holds. Where a label doesn't name the brand you asked for, the reply says so.
+
+### Genes and variants
+
+- **A gene's name with a hyphen no longer opens another gene without a word.** `PARP-1` was read as TIPARP and `COX-2` as PTGER2: `search trial --gene PARP-1` answered 0 and now finds 146 trials. `get variant "TSC-1 R692*"` and `"BAP-1 R60*"` said that the variant doesn't exist. Where the sources disagree on which gene is meant, as for TTF-1, the reply offers both. A name that HGNC doesn't list, such as `BRCA-1`, `TP-53` or `EGF-R`, was not found in a trial search and absent in an article search. `search trial --gene BRCA-1` now finds the 673 trials of BRCA1, and `search article --gene BRCA-1` its 26,495 articles.
+- **A variant that the older genome build carries gets its ClinVar record.** On GRCh37, `get variant rs6025 clinvar --build GRCh37` (factor V Leiden) came back without its record. So did other variants for which GRCh37 itself holds the changed base, such as rs776746 (CYP3A5), rs1801265 (DPYD) and rs16947 (CYP2D6). A change typed in the opposite direction is no longer mixed up with it.
+
+### Trials
+
+- **`BRAF-V600E` finds the same trials as `BRAF V600E`.** `search trial --gene BRAF --variant BRAF-V600E` found 317 trials of 511. `B-RAF-V600E` found 25.
+- **A city may be written with its state (agents over MCP).** For melanoma, "Boston MA" found no trial and "Boston, MA" was refused, while "Boston" found 399. All three now find the same. Since 1.0.4, which introduced the option.
+
+### Cell lines and articles
+
+- **A gene's cell lines are its own.** Cellosaurus was searched for the gene's symbol as a word, or for an earlier symbol. `search cell-line --gene TBXT` searched for T, its earlier symbol, and listed 11,780 lines; Cellosaurus ties none of its lines to TBXT. 32 genes showed lines of other genes.
+- **A mutation is found as people write it.** `search cell-line --gene BRAF --mutation V600E` answered 0, because Cellosaurus writes p.Val600Glu. It now finds 1,279 lines. For a frameshift, which Cellosaurus writes in two ways, the reply says that lines can be missing.
+- **A gene given by its number is searched by its name.** `search article --gene 3845 --source europepmc` found papers that hold the number 3845, not papers on KRAS. The same held for LitSense.
+
 ## 1.0.4 (2026-12-30)
 
 This release is about answers that said less than the source holds, or "none" where there was something. It removes no command, option or JSON field.
