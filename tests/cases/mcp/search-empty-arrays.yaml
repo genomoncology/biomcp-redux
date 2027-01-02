@@ -20,7 +20,8 @@ steps:
       name: biomcp
       arguments: {args: *zero}
     expect:
-      /status: complete
+      /status: partial
+      /incomplete/0/at: /page/total
       /result/items: []
       /sources/0/source: ctgov
       /sources/0/state: ok
@@ -31,7 +32,8 @@ steps:
         action: search
         search: {condition: Snyder-Robinson syndrome, exact_condition: true, limit: 1}
     expect:
-      /status: complete
+      /status: partial
+      /incomplete/0/at: /page/total
       /result/items: []
       /sources/0/source: ctgov
       /sources/0/state: ok
@@ -41,7 +43,8 @@ steps:
       arguments:
         query: trial --condition "Snyder-Robinson syndrome" --exact-condition --limit 1
     expect:
-      /metadata/envelope/status: complete
+      /metadata/envelope/status: partial
+      /metadata/envelope/incomplete/0/at: /page/total
       /metadata/envelope/result/items: []
       /metadata/envelope/sources/0/source: ctgov
       /metadata/envelope/sources/0/state: ok

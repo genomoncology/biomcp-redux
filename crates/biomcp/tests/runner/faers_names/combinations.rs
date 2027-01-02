@@ -459,9 +459,9 @@ fn check_unmatched_reaction(env: &Environment) -> Check {
     // A reaction that found nothing is no answer of none (1754).
     if miss.get("status") != Some(&json!("partial"))
         || miss.pointer("/incomplete/0/at") != Some(&json!("/page/total"))
-        || !miss_notes
-            .iter()
-            .any(|m| m.contains("FDA FAERS matched nothing under --reaction \"optic ischemic neuropathy\""))
+        || !miss_notes.iter().any(|m| {
+            m.contains("FDA FAERS matched nothing under --reaction \"optic ischemic neuropathy\"")
+        })
         || miss.pointer("/page/total") != Some(&json!(0))
         || query(&miss)?.contains("ischaemic")
         || !miss_notes

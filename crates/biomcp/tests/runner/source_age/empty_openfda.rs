@@ -279,7 +279,7 @@ fn check_match_and_warm_empty(case: SourceCase) -> Check {
     }
 
     let empty = run(&env, case.empty_args)?;
-    if empty.pointer("/status") != Some(&json!("complete"))
+    if empty.pointer("/status") != Some(&empty_status(case))
         || empty.pointer("/page/total") != Some(&json!(0))
     {
         return Err(format!("warm empty failed: {empty}"));
@@ -296,6 +296,15 @@ fn check_match_and_warm_empty(case: SourceCase) -> Check {
         ));
     }
     Ok(())
+}
+
+// A device --name is compared with FDA's own words, so its zero is no answer of none (1754).
+fn empty_status(case: SourceCase) -> Value {
+    if case.empty_args.contains(&"--name") {
+        json!("partial")
+    } else {
+        json!("complete")
+    }
 }
 
 /// 2. Cold-cache empty result learns the dataset date via one small `?limit=1` request.
@@ -319,7 +328,7 @@ fn check_cold_empty(case: SourceCase) -> Check {
     )?;
     let env = env_for(&stub)?;
     let empty = run(&env, case.empty_args)?;
-    if empty.pointer("/status") != Some(&json!("complete"))
+    if empty.pointer("/status") != Some(&empty_status(case))
         || empty.pointer("/page/total") != Some(&json!(0))
         || empty.pointer("/sources/0/state") != Some(&json!("ok"))
     {
