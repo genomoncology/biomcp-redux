@@ -10,9 +10,12 @@ Files: the offers of an article search in `crates/biomcp-query/src/article/`, th
 
 ## Outcome
 
-- When PubMed leaves out some of the typed words or doesn't find a quoted phrase, BioMCP offers the same search, letter for letter and with every filter, at Europe PMC. It rewrites nothing.
-- Words that hold a PubMed field tag get no such offer, because Europe PMC reads the tag as a word.
-- Every option that a refusal names exists.
+- When PubMed leaves out some of the typed words, doesn't find them or finds nothing, BioMCP offers the same search at Europe PMC, with the typed words letter for letter and every filter.
+- No offered article search changes the typed words. Offers that leave out one whole option, such as `--disease`, stay as they were.
+- Words that hold a PubMed field tag get no offer at Europe PMC, which reads the tag as a word.
+- Every option that a refusal names exists in the command it speaks of. Messages for retired commands aren't checked here.
+
+Not in this ticket: what a search itself sends. For a name such as SERENA-4 that PubMed doesn't know, BioMCP also asks for SERENA4, and at Europe PMC it puts the name in quotes. The reply shows both.
 
 ## Problem
 
@@ -39,5 +42,7 @@ Built and checked on January 2, 2027; ready for review.
 - Deleted: the `[Title/Abstract]` offer, its list of 80 words left out (`word_lists.txt` has one line less) and its tests. What is left of `article_strict.rs` is `article_words.rs`: whether the text could be a drug name, for the drug lookup, and whether it holds a field tag, for this offer.
 - 140 real titles with `or` or `not`: plain PubMed misses 48. The new offer finds 47 of them among its first 25 rows, main's offer 37. The one left, "Hereditary risk of breast cancer: not only BRCA" (PMID 12585649), has no offer, because PubMed says nothing about its words.
 - 140 titles, 79 plain and 105 everyday searches against main: no count, term or status differs, and all 294 offers are the typed call plus `--source europepmc`. 14 plain searches with a field tag lose main's offer.
+- Deleted too: the offer that took a name such as SERENA-4 out of the search. Of 221 real drug codes from the registry, each with the other drug of its trial, 60 were unknown to PubMed. Europe PMC finds papers for 52 of these pairs as typed, and for the other 8 codes when asked alone. The offer without the code found a median of 13,628 papers, and none of its first ten rows ever named the code.
 - The test over all commands found more than the readers did: `--section` also in `get disease` and `get pgx`, `--pool` or `--snapshot` in most commands that page, `--limit` in `article text` and `--sort` in `search gwas`. Four messages were published in `biomcp.error/5`, so they stay in the schema and four new ones replace them.
-- Known gaps: PubMed's first-author tag `[1au]` starts with a digit, like a tracer's `[18F]`, and isn't seen as a tag. Messages for retired commands are written apart, and the test doesn't read them.
+- Known gap: PubMed's first-author tag `[1au]` starts with a digit, like a tracer's `[18F]`, and isn't seen as a tag.
+- Known gap: messages for retired commands are written apart, and the test doesn't read them.

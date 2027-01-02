@@ -72,36 +72,6 @@ pub fn pubmed_hyphen_fallback(words: &str) -> Option<(String, Vec<(String, Strin
     Some((rewritten, pairs))
 }
 
-/// Remove unquoted hyphenated name-plus-number tokens from plain whitespace-separated text.
-///
-/// Returns `None` when the text holds quotes, parentheses, field tags, or Boolean operators
-/// (so syntax is never broken), or when no hyphenated name-plus-number token is present.
-pub(super) fn strip_hyphenated_name_numbers(input: &str) -> Option<String> {
-    if input
-        .chars()
-        .any(|c| matches!(c, '"' | '(' | ')' | '[' | ']' | ':'))
-    {
-        return None;
-    }
-    let tokens: Vec<&str> = input.split_whitespace().collect();
-    if tokens.iter().any(|t| matches!(*t, "AND" | "OR" | "NOT")) {
-        return None;
-    }
-    let mut removed = false;
-    let kept: Vec<&str> = tokens
-        .into_iter()
-        .filter(|token| {
-            if is_hyphenated_name_number(token) {
-                removed = true;
-                false
-            } else {
-                true
-            }
-        })
-        .collect();
-    removed.then(|| kept.join(" "))
-}
-
 fn rewrite_unquoted(
     input: &str,
     mut transform: impl FnMut(&str, usize) -> Option<String>,

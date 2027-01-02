@@ -224,8 +224,8 @@ fn pubmed_with_drug_unmatched() -> Result<(), String> {
     let offers_drop = steps.iter().any(|s| {
         s.iter().any(|a| a == "camizestrant") && !s.iter().any(|a| a.contains("SERENA-4"))
     });
-    if !offers_epmc || !offers_drop {
-        return Err(format!("expected europepmc and drop steps, got: {steps:?}"));
+    if !offers_epmc || offers_drop {
+        return Err(format!("expected only the typed words at europepmc, got: {steps:?}"));
     }
     Ok(())
 }

@@ -59,7 +59,7 @@ pub fn search_query(
     {
         return (Ok(first_ids), term);
     }
-    let notice = hyphen_notice(query, &pairs, first_ids.count, second_ids.count > 0);
+    let notice = hyphen_notice(&pairs, first_ids.count, second_ids.count > 0);
     second_ids
         .notices
         .push(biomcp_types::SourceNotice::RequestGuidance {
@@ -86,12 +86,7 @@ fn build_term(query: &ArticleSearch, words: String, names: &[String]) -> String 
     filters(query, words)
 }
 
-fn hyphen_notice(
-    query: &ArticleSearch,
-    pairs: &[(String, String)],
-    first_count: u64,
-    matched: bool,
-) -> String {
+fn hyphen_notice(pairs: &[(String, String)], first_count: u64, matched: bool) -> String {
     let names = pairs
         .iter()
         .map(|(orig, _)| format!("\"{orig}\""))
@@ -99,7 +94,9 @@ fn hyphen_notice(
         .join(", ");
     let forms = pairs
         .iter()
-        .map(|(orig, joined)| format!("\"{orig}\"[Title/Abstract] and \"{joined}\"[Title/Abstract]"))
+        .map(|(orig, joined)| {
+            format!("\"{orig}\"[Title/Abstract] and \"{joined}\"[Title/Abstract]")
+        })
         .collect::<Vec<_>>()
         .join(", ");
     let non_tiab = if first_count == 1 {
@@ -112,9 +109,7 @@ fn hyphen_notice(
             "PubMed found no title or abstract matches for {names} (searched {forms}{non_tiab})."
         )
     } else {
-        let advice = if query.without_hyphenated_name_numbers().is_some() {
-            format!("Try Europe PMC for full-text mentions, or search without {names}.")
-        } else if first_count == 1 {
+        let advice = if first_count == 1 {
             format!(
                 "Try Europe PMC for full-text mentions, or quote {names} for an exact PubMed All Fields search."
             )

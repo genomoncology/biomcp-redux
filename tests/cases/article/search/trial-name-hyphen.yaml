@@ -1,5 +1,5 @@
 feature: article-search
-story: "Searching articles for a hyphenated trial name checks PubMed title/abstract and de-hyphenated forms when All Fields returns at most one hit, reports unmatched names with Europe PMC and simpler next steps, quotes hyphenated name-plus-number tokens on Europe PMC so Lucene does not split them, and leaves working names and user-quoted text unchanged."
+story: "Searching articles for a hyphenated trial name checks PubMed title/abstract and de-hyphenated forms when All Fields returns at most one hit, reports unmatched names with the same words at Europe PMC as the next step, quotes hyphenated name-plus-number tokens on Europe PMC so Lucene does not split them, and leaves working names and user-quoted text unchanged."
 live_check: "Replays replies recorded live on 2026-12-18 with scripts/fill_replays.py --replace (ticket 1575)."
 verified: "Recorded live on 2026-12-18 from PubMed and Europe PMC. SERENA-4 has no PubMed title/abstract matches (only an author-affiliation match on PMID 15488657) while Europe PMC indexes 481 open full-text papers mentioning SERENA-4 and 49 with camizestrant. KEYNOTE-189 keeps its unchanged PubMed term and first result, and user-quoted \"SERENA-4\" stays exact."
 replay: article/search/trial-name-hyphen
@@ -22,9 +22,10 @@ steps:
       /sources/0/source: pubmed
       /sources/0/term: '("SERENA-4"[Title/Abstract] OR "SERENA4"[Title/Abstract]) camizestrant'
       /sources/0/notices: {count: 3}
-      /sources/0/notices/2/message: '"SERENA-4" was not matched in PubMed titles or abstracts (searched "SERENA-4"[Title/Abstract] and "SERENA4"[Title/Abstract]). Try Europe PMC for full-text mentions, or search without "SERENA-4".'
+      /sources/0/notices/2/message: '"SERENA-4" was not matched in PubMed titles or abstracts (searched "SERENA-4"[Title/Abstract] and "SERENA4"[Title/Abstract]). Try Europe PMC for full-text mentions, or check ClinicalTrials.gov for the trial.'
       /next/0/args: {includes_all_of: [search, article, "SERENA-4 camizestrant", --source, europepmc]}
-      /next/1/args: {includes_all_of: [search, article, camizestrant]}
+      /next/*/args:
+        excludes: [search, article, camizestrant, --limit, "3"]
   - run: [search, article, SERENA-4, --source, europepmc, --sort, date, --limit, "3"]
     expect:
       /status: complete

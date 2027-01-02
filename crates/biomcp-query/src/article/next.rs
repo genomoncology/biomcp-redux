@@ -251,14 +251,6 @@ pub(super) fn search(
             pubmed.guide(EMPTY_PUBMED_EUROPEPMC_NOTICE);
         }
     }
-    if unmatched_hyphen && let Some(broader) = query.without_hyphenated_name_numbers() {
-        push(
-            &mut out.next,
-            StepKind::Disambiguate,
-            &search_sources(&broader),
-            Request::SearchArticle(broader),
-        );
-    }
     if !partial && total < u64::from(query.limit()) {
         out.next.extend(query.term_drops().into_iter().map(|query| {
             crate::next::Step::run(

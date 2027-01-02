@@ -320,33 +320,6 @@ fn hyphenated_query_rewrites_preserve_quoted_fielded_and_plain_terms() {
 }
 
 #[test]
-fn without_hyphenated_name_numbers_keeps_only_topical_remainders() {
-    use biomcp_types::ArticleSearch;
-    let with_drug: ArticleSearch =
-        serde_json::from_value(json!({"text": "SERENA-4 camizestrant"})).unwrap();
-    assert_eq!(
-        with_drug
-            .without_hyphenated_name_numbers()
-            .map(|q| q.words()),
-        Some("camizestrant".to_owned()),
-        "dropping SERENA-4 leaves camizestrant"
-    );
-    let alone: ArticleSearch = serde_json::from_value(json!({"text": "SERENA-4"})).unwrap();
-    assert_eq!(
-        alone.without_hyphenated_name_numbers(),
-        None,
-        "dropping sole token yields no search"
-    );
-    let dated_only: ArticleSearch =
-        serde_json::from_value(json!({"text": "SERENA-4", "since": "2024"})).unwrap();
-    assert_eq!(
-        dated_only.without_hyphenated_name_numbers(),
-        None,
-        "date filter alone is not a topical fallback"
-    );
-}
-
-#[test]
 fn variant_normalize_explains_missing_version_separately_from_gene_shorthand() {
     use biomcp_types::{CheckedQuery, ErrorMessage, QueryInvalid, VariantNormalize};
     use serde::de::value::MapDeserializer;
