@@ -357,12 +357,13 @@ fn groups(
     }
     let mut said = String::new();
     if own > 0 {
-        said = format!("DailyMed lists {own} label sets with a product named {asked}. ");
+        said = format!("DailyMed lists {own} {} with a product named {asked}. ", noun(own));
     }
     if found > 0 {
         said = format!(
-            "{said}DailyMed's search finds {found} {}label sets by this name; it also matches ingredients and the beginnings of words, so a set can be another product's label. ",
-            if own > 0 { "more " } else { "" }
+            "{said}DailyMed's search finds {found} {}{} by this name; it also matches ingredients and the beginnings of words, so a set can be another product's label. ",
+            if own > 0 { "more " } else { "" },
+            noun(found)
         );
     }
     if warned > 0 {
@@ -380,10 +381,13 @@ fn groups(
     format!("{said}Each is offered by its title; choose one by set ID.")
 }
 
+fn noun(sets: usize) -> &'static str {
+    if sets == 1 { "label set" } else { "label sets" }
+}
+
 /// Say that the sets of an application or a name are to choose from.
 pub(super) fn choice(sets: usize) -> String {
-    let noun = if sets == 1 { "label set" } else { "label sets" };
-    format!("DailyMed lists {sets} matching {noun}; choose one by set ID.")
+    format!("DailyMed lists {sets} matching {}; choose one by set ID.", noun(sets))
 }
 
 /// Name the other sets beside the one opened.

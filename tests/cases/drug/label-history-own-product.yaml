@@ -42,7 +42,7 @@ steps:
     expect:
       /status: complete
       /result/identity/id: "a41b7601-34f2-4a88-a406-f53011fb7de1"
-      /sources/*/notices/*/message: {includes: "1d8930f5-434d-4bfa-befc-b54913c8dd36"}
+      /sources/*/notices/*/message: {includes: "DailyMed has other label sets under licence BLA125111: CLOSTRIDIUM TETANI TOXOID ANTIGEN (1d8930f5-434d-4bfa-befc-b54913c8dd36). Follow next to read them."}
       /next/*/args: {includes_all_of: [[get, drug, BLA125111, label, --label-section, indications_and_usage, --source, openfda-label]]}
   - run: [get, drug, Hemofil M, label-history]
     expect:

@@ -23,11 +23,11 @@ steps:
     expect:
       /status: complete
       /result/items/*/name: {includes_all_of: [PRIORIX]}
-      /sources/0/notices/0/message: {includes: "DailyMed's label sets under licence BLA125748 that its search leaves out: 1. No title names Measles, Mumps and Rubella Vaccine Live, so a set can be another product's label."}
+      /sources/0/notices/0/message: "Drugs@FDA does not hold this product. DailyMed's search finds 2 label sets by this name; it also matches ingredients and the beginnings of words, so a set can be another product's label. DailyMed's label sets under licence BLA125748 that its search leaves out: 1. No title names Measles, Mumps and Rubella Vaccine Live, so a set can be another product's label. Each is offered by its title; choose one by set ID."
   - run: [get, drug, TPN electrolyte, label-history]
     expect:
       /status: complete
-      /sources/0/notices/0/message: {includes: "DailyMed's search finds"}
+      /sources/0/notices/0/message: "Drugs@FDA lists no application by exactly this name. DailyMed's search finds 1 label set by this name; it also matches ingredients and the beginnings of words, so a set can be another product's label. Each is offered by its title; choose one by set ID."
   - run: [get, drug, Plasbumin, label-history]
     expect:
       /status: complete
@@ -41,7 +41,7 @@ steps:
   - run: [get, drug, alpha-1 antitrypsin, label-history]
     expect:
       /status: partial
-      /sources/*/notices/*/message: {includes: "DailyMed lists no label set by this name."}
+      /sources/0/notices: {count: 3}
   # DailyMed matches cosmetics with this name; another source knows the substance, and it goes first.
   - run: [get, drug, adrenaline, label-history]
     expect:
@@ -55,13 +55,14 @@ steps:
   - run: [get, drug, typhoid vaccine, label-history]
     expect:
       /status: partial
+      /page/total: 3
   - run: [get, drug, alpha-1 antitrypsin, label]
     expect:
       /status: partial
-      /sources/*/notices/*/message: {includes: "DailyMed lists no label set by this name."}
-  # 231 sets, of which a page gives 100, and more titles than documents are read for one name.
-  - run: [get, drug, cat, label-history]
+      /sources/0/notices: {count: 3}
+  # 303 sets, of which a page gives 100, and more titles than documents are read for one name.
+  - run: [get, drug, milk, label-history]
     expect:
       /status: partial
       /page/total: 100
-      /sources/0/notices/0/message: {includes: "more than the 20 label documents that are read for one name"}
+      /sources/*/notices/*/message: {includes: "Drugs@FDA lists no application by exactly this name. DailyMed's search finds 100 label sets by this name; it also matches ingredients and the beginnings of words, so a set can be another product's label. Each is offered by its title; choose one by set ID. DailyMed finds 303 label sets by this name, more than the 100 read; name the product. 80 titles hold this name, more than the 20 label documents that are read for one name, so the sets are not sorted by whether a product is named exactly so."}
