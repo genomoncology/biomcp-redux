@@ -10,7 +10,15 @@ Files: the offers of an article search in `crates/biomcp-query/src/article/`, ca
 
 ## Outcome
 
-A search that an article reply offers asks what the person asked, and every option it names exists.
+- An offered article search never rewrites PubMed's own syntax (a field tag, a range) into another question.
+- Every option that a refusal names exists.
+- For a search that is typed words alone, the reply says when PubMed read a lower-case `or` or `not` between them as an operator and the offered search asks for all the words instead.
+
+Cut on January 2, 2027, after the second review. Not in this ticket, the same on main before and after it, and next in the plan as one piece of its own: the offer still asks for every typed word, and nothing says so, when
+
+- a gene, date, author or other filter stands beside the typed `or` or `not` (`search article --gene BRAF "melanoma or glioma in the elderly"`: 40,007 papers, the offer 0);
+- a quoted phrase in the search wasn't found (`"osimertinib brain uptake" or lorlatinib`: 963, the offer 0);
+- a lower-case `or` stands beside a capital OR (`asthma or COPD with (statin OR fibrate)`: 810, the offer 14).
 
 ## Problem
 
@@ -37,7 +45,7 @@ Read on December 31, 2026:
 - What gets deleted: the code that read a tag and rewrote the words around it.
 - What will prove it: every field of PubMed's own list, real article titles with their own papers, every article search of the cases, and the reader's rows recorded.
 
-Round 2, January 2, 2027; built and checked, ready for review.
+Round 2, January 2, 2027; built, checked and read. The second reader found every offer that this ticket promises sound and the three cases above unmet; the Outcome was cut to what is proved, with no change to the program.
 
 - Taken back: round 1 joined a lower-case `or` and `not` in the offer as PubMed reads them. That was wrong, because the offer is the other reading: the way to a paper that PubMed's plain reading misses. Of the reader's 70 real titles with `not`, main's offer found the title's own paper for 54 and round 1's for 11. The offer again asks for every typed word, joined as main joins them.
 - Kept from round 1: a query with a field tag, a date range or a square bracket outside quotes isn't rewritten. PubMed's 48 fields by short and full name, and the 16 date fields as ranges, are 112 queries: main rewrote 94, now none. `search article stem cell` names only options the command takes. An operator typed in capitals stays an operator, and words side by side after a capital OR or NOT end the offer.
@@ -47,6 +55,6 @@ Round 2, January 2, 2027; built and checked, ready for review.
 - 219 plain searches against main: 204 the same offer, 13 none before or after, 2 lost, both with `2-[18F]`.
 - The sentence stands beside 183 of those 195 offers, 118 of the reader's 133, and 30 of 31 plain searches with `or` or `not`.
 - Square brackets, measured in round 1: of 2,879 random titles 358 hold one, 345 of them translated titles wholly in brackets, for which main offers nothing either; main offered a broken term such as `Pillar[6]` for 5 of 13 others.
-- Known gaps: no sentence when PubMed gives back the typed text as its translation, when a quoted phrase wasn't found, or when the search has a gene or filter beside the words. The stop list (`word_lists.txt`, leaving after 1.1) holds words PubMed searches, as on main.
+- Known gaps: the three cut from the Outcome, and no sentence when PubMed gives back the typed text as its translation. The stop list (`word_lists.txt`, leaving after 1.1) holds words PubMed searches, as on main.
 - Assumed: PubMed's translation keeps its form; the adapter's unit test holds five of its replies of January 2, 2027, and nothing reads that again by itself.
 - Files beyond the ticket's list: `crates/biomcp-types/src/query/article_strict.rs` builds the offer's text, `crates/biomcp/src/grammar/` the option names, `crates/biomcp-adapters/src/pubmed/` reads the translation, `crates/biomcp-query/src/article/` says the sentence; two fields have lines in `wrappers.txt`, and two paths left `dropped_fields/pubmed.txt`.
