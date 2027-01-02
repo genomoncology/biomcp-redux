@@ -1,0 +1,18 @@
+{
+  "method": "GET",
+  "source": "clinvar",
+  "url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi?db=clinvar&id=403460&retmode=json&tool=biomcp",
+  "exchanges": [
+    {
+      "fetched": 1798887844,
+      "status": 200,
+      "content_type": "application/json; charset=UTF-8",
+      "delay_ms": 79,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"header":{"type":"esummary","version":"0.3"},"result":{"uids":["403460"],"403460":{"uid":"403460","obj_type":"Deletion","accession":"VCV000403460","accession_version":"VCV000403460.13","title":"NM_080669.6(SLC46A1):c.1226= (p.Ile409=)","variation_set":[{"measure_id":"390595","variation_xrefs":[{"db_source":"dbSNP","db_id":"1555522165"},{"db_source":"dbSNP","db_id":"2068186413"},{"db_source":"dbSNP","db_id":"5819844"}],"variation_name":"NM_080669.6(SLC46A1):c.1226= (p.Ile409=)","cdna_change":"c.1226=","aliases":[],"variation_loc":[{"status":"current","assembly_name":"GRCh38","chr":"17","band":"17q11.2","start":"28400706","stop":"28400706","inner_start":"","inner_stop":"","outer_start":"","outer_stop":"","display_start":"28400706","display_stop":"28400706","assembly_acc_ver":"GCF_000001405.38","annotation_release":"","alt":"","ref":""},{"status":"previous","assembly_name":"GRCh37","chr":"17","band":"17q11.2","start":"26727722","stop":"26727722","inner_start":"","inner_stop":"","outer_start":"","outer_stop":"","display_start":"26727722","display_stop":"26727722","assembly_acc_ver":"GCF_000001405.25","annotation_release":"","alt":"","ref":""}],"allele_freq_set":[],"variant_type":"Deletion","canonical_spdi":"NC_000017.11:28400705:A:A","common_name":""}],"supporting_submissions":{"scv":["SCV000540377","SCV001727955","SCV007839264"],"rcv":["RCV000454605","RCV000986184"]},"germline_classification":{"description":"Benign","last_evaluated":"2026/02/04 00:00","review_status":"criteria provided, multiple submitters, no conflicts","fda_recognized_database":"","trait_set":[{"trait_xrefs":[{"db_source":"MedGen","db_id":"CN169374"}],"trait_name":"not specified"},{"trait_xrefs":[{"db_source":"MedGen","db_id":"C3661900"}],"trait_name":"not provided"}]},"clinical_impact_classification":{"description":"","last_evaluated":"1/01/01 00:00","review_status":"","fda_recognized_database":"","trait_set":[]},"oncogenicity_classification":{"description":"","last_evaluated":"1/01/01 00:00","review_status":"","fda_recognized_database":"","trait_set":[]},"record_status":"","gene_sort":"SARM1","chr_sort":"17","location_sort":"00000000000028400706","variation_set_name":"","variation_set_id":"","genes":[{"symbol":"SARM1","geneid":"23098","strand":"+","source":"submitted"},{"symbol":"SLC46A1","geneid":"113235","strand":"-","source":"submitted"}],"molecular_consequence_list":["no sequence alteration"],"protein_change":"","fda_recognized_database":""}}}
+      }
+    }
+  ]
+}

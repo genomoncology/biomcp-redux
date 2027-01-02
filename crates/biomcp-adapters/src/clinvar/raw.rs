@@ -112,6 +112,12 @@ impl Records {
             }
         } else {
             let included = archive.child("IncludedRecord")?.ok_or(BadReply)?;
+            // A record without a classification of its own states its bases the same way.
+            #[cfg(feature = "fetch")]
+            {
+                reply.allele =
+                    super::allele::subject(included, archive.attr("VariationType")?.as_deref())?;
+            }
             reply.included_only = Some(included_only(
                 included,
                 reply.accession.as_deref(),

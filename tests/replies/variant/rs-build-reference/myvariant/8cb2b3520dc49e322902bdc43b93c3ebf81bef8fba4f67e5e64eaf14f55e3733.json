@@ -1,0 +1,18 @@
+{
+  "method": "GET",
+  "source": "myvariant",
+  "url": "https://myvariant.info/v1/query?q=rs2004640&size=1000&from=0&fields=_id%2Cdbsnp.rsid%2Cdbsnp.gene.symbol%2Cclinvar.variant_id%2Csnpeff.ann%2Cchrom%2Chg19%2Chg38%2Cclingen.caid&assembly=hg38",
+  "exchanges": [
+    {
+      "fetched": 1798876871,
+      "status": 200,
+      "content_type": "application/json; charset=UTF-8",
+      "delay_ms": 266,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"took":3,"total":1,"max_score":12.504173,"hits":[{"_id":"chr7:g.128938247T>G","_score":12.504173,"chrom":"7","clingen":{"caid":"CA166215774"},"dbsnp":{"_license":"http://bit.ly/2AqoLOc","gene":{"symbol":"IRF5"},"rsid":"rs2004640"},"hg38":{"end":128938247,"start":128938247},"snpeff":{"_license":"http://bit.ly/2suyRKt","ann":[{"effect":"splice_donor_variant&intron_variant","feature_id":"NM_032643.4","feature_type":"transcript","gene_id":"IRF5","genename":"IRF5","hgvs_c":"c.-12+2T>G","putative_impact":"HIGH","rank":"1","total":"8","transcript_biotype":"protein_coding"},{"distance_to_feature":"2423","effect":"upstream_gene_variant","feature_id":"NM_001098627.3","feature_type":"transcript","gene_id":"IRF5","genename":"IRF5","hgvs_c":"c.-3835T>G","putative_impact":"MODIFIER","transcript_biotype":"protein_coding"},{"effect":"intron_variant","feature_id":"NM_001098629.2","feature_type":"transcript","gene_id":"IRF5","genename":"IRF5","hgvs_c":"c.-12+198T>G","putative_impact":"MODIFIER","rank":"1","total":"8","transcript_biotype":"protein_coding"},{"effect":"intron_variant","feature_id":"NM_001098630.2","feature_type":"transcript","gene_id":"IRF5","genename":"IRF5","hgvs_c":"c.-12+198T>G","putative_impact":"MODIFIER","rank":"1","total":"8","transcript_biotype":"protein_coding"},{"effect":"intron_variant","feature_id":"NM_001242452.2","feature_type":"transcript","gene_id":"IRF5","genename":"IRF5","hgvs_c":"c.-12+198T>G","putative_impact":"MODIFIER","rank":"1","total":"7","transcript_biotype":"protein_coding"}]}}]}
+      }
+    }
+  ]
+}
