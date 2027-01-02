@@ -126,8 +126,8 @@ fn words(args: &[&str]) -> Vec<String> {
 }
 
 const COMPANION: &str = "diagnostic/fda-cdx-synthetic/fda-cdx";
-/// A companion search that finds rows also asks HGNC for the biomarker's other names (1430);
-/// these first-read checks reach only FDA, so HGNC is off.
+/// A companion search also asks HGNC for the biomarker's other names (1755). These first-read
+/// checks reach only FDA, so HGNC is off and every reply is partial.
 fn fda_only(extra: Value) -> Value {
     let mut config = json!({"disable_sources": ["hgnc"]});
     if let (Some(config), Some(extra)) = (config.as_object_mut(), extra.as_object()) {
@@ -148,7 +148,7 @@ fn companion() -> Check {
     let (env, stub) = live("www.fda.gov", COMPANION, fda_only(json!({})))?;
     let reply = invoke(&env, words(SEARCH), 0)?;
     stub.finish()?;
-    let answered = reply.get("status") == Some(&json!("complete"))
+    let answered = reply.get("status") == Some(&json!("partial"))
         && reply.pointer("/sources/0/state") == Some(&json!("ok"))
         && reply
             .pointer("/page/returned")

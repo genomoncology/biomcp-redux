@@ -94,7 +94,7 @@ biomcp-types/src/response/pathway.rs ROW_FIELDS | fields of our own reply
 # never raise them. Entries are the texts of a list, both sides of a pair, or the lines of a file. "not
 # counted" is a rule without a list, or a list that the check doesn't see.
 # file and name | what it decides | entries
-[leaving: 113]
+[leaving: 112]
 biomcp-adapters/src/ctgov/drug_words/by_name.rs AIMED | specific, targeted | 4
 biomcp-adapters/src/ctgov/drug_words/by_name.rs AIMED_AT | cell, therapy | 4
 biomcp-adapters/src/ctgov/drug_words/by_name.rs FORMS | forms after a comma: tablet | 14
@@ -137,7 +137,6 @@ biomcp-adapters/src/ctgov/stages/split.rs PLUS_MARKERS | markers whose plus join
 biomcp-adapters/src/dailymed/loinc.rs SECTIONS | label section code to openFDA field; no date | 172
 biomcp-adapters/src/drug_card.rs official_name | which of ChEMBL's types of name are official; the choice is ours | 5
 biomcp-adapters/src/ema/smpc/parse.rs cited | words before a section number that make it a reference: see | 5
-biomcp-adapters/src/fda_cdx/biomarker.rs SHORTHANDS | other spellings of a marker: MSI-H = MSI-High | 7
 biomcp-adapters/src/fda_cdx/biomarker.rs whole | "NOT" before a marker negates it | not counted
 biomcp-adapters/src/fda_cdx/row.rs biologic_name | fam- is dropped from one drug | not counted
 biomcp-adapters/src/fda_cdx/row.rs partner_in | words that name the partner drug: in combination with | not counted

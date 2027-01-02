@@ -1,0 +1,17 @@
+feature: diagnostic-cdx
+live_check: recorded only
+story: Without HGNC a companion test search can't know every name of a marker, so the reply is partial and keeps the rows it found.
+replay: diagnostic/cdx-group-join
+config:
+  disable_sources: [hgnc]
+steps:
+  - run: [sync, fda-cdx]
+    expect: {/result/rows: 244}
+  - run: [search, diagnostic, --source, fda-cdx, --biomarker, HER2]
+    expect:
+      /status: partial
+      /page/total: 34
+      /sources/0/notices/*/message:
+        includes_all_of:
+          - "Rows that print \"HER2\" under another name may be missing: HGNC was not read."
+      /sources/1/reason: disabled

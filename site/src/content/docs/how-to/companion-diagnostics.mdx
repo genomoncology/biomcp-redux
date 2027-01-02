@@ -39,7 +39,7 @@ The first line counts the matching FDA rows. The same device appears once for ea
 
 The biomarker filter covers the individual-device table. The group table has no biomarker field, so it is outside this search.
 
-The filter matches the FDA's own wording, not gene names. `--biomarker PDL1` and `--biomarker CD274` find no row, because the FDA's table writes `PD-L1`. When the value you typed is a gene symbol or alias in HGNC, or finds nothing, a source notice says so and names the spellings the FDA's table uses for that gene, and `next` offers a search with each.
+The filter also finds a marker under the other names that HGNC or the NCI Thesaurus gives it. `--biomarker PDL1` and `--biomarker CD274` find the rows where the FDA's table writes `PD-L1`, and a source notice names the spellings it searched. When nothing matches, the reply is `partial` and the notice lists the biomarkers that the table prints. It is also `partial` when HGNC or the NCI Thesaurus couldn't be read.
 
 ## 3. Count every row that names the biomarker
 

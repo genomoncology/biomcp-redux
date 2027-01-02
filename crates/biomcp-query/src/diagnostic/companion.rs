@@ -1,11 +1,12 @@
 use crate::{Action, Bundle, Ctx, Outcome, gene, status};
 use biodata::PurpleBookLicensedProduct;
-use biomcp_adapters::{fda_cdx, hgnc, purple_book};
+use biomcp_adapters::{fda_cdx, hgnc, ncit, purple_book};
+use biomcp_fetch::{KeyKind, Leg, RequestError};
 use biomcp_types::Paged;
 use biomcp_types::ReplyBody;
 use biomcp_types::{
     DiagnosticCompanion, DiagnosticSearch, DrugGet, DrugSource, GeneInput, GeneResolution,
-    PageInfo, Request, Source, SourceState, Status, StepKind,
+    PageInfo, Request, Source, SourceOutcome, SourceState, Status, StepKind,
 };
 use std::collections::HashSet;
 
@@ -26,12 +27,27 @@ pub(super) fn search(cx: &Ctx<'_>, q: &DiagnosticSearch) -> Outcome {
         .as_ref()
         .map_or(&[][..], |(found, _)| found.as_slice());
     let leg = cx.fetch.leg(&fda_cdx::SPEC, deadline).fresh(cx.fresh);
-    let mut other = None;
+    let mut notes = Vec::new();
+    let mut names_from = Vec::new();
     let mut drug_notices = Vec::new();
-    let error = match fda_cdx::search(&leg, q, products) {
+    let marker = |asked: &biodata::Text, cells: &[&str]| {
+        let mut marker = Marker {
+            cx,
+            deadline,
+            asked,
+            cells,
+            hgnc: cx.fetch.leg(&hgnc::SPEC, deadline).fresh(cx.fresh),
+            ncit: std::cell::OnceCell::new(),
+            printed: Vec::new(),
+            notes: Vec::new(),
+        };
+        names_from = marker.look_up(&mut out);
+        notes = marker.notes;
+        marker.printed
+    };
+    let error = match fda_cdx::search(&leg, q, products, marker) {
         Ok(page) => {
             record_copy_notice(&leg, &page);
-            let table = (&leg, products);
             drug_notices = page.drug_notices;
             let pinned = page
                 .info
@@ -58,10 +74,6 @@ pub(super) fn search(cx: &Ctx<'_>, q: &DiagnosticSearch) -> Outcome {
                 snapshot: page.info.content_revision.clone(),
             })
             .with_query(q.clone());
-            other = match page.biomarker_notice {
-                Some(note) => Some((note, None)),
-                None => spellings(cx, &pinned, table, deadline, &mut out, page.total),
-            };
             None
         }
         Err(error) => Some(error),
@@ -70,12 +82,12 @@ pub(super) fn search(cx: &Ctx<'_>, q: &DiagnosticSearch) -> Outcome {
     let mut source = status::source(Source::FdaCdx, leg.finish(), error);
     if error.is_none() && q.biomarker().is_some() {
         source.guide(fda_cdx::BIOMARKER_SCOPE);
+        notes.into_iter().for_each(|note| source.guide(note));
     }
     let joined = !drug_notices.is_empty();
     for notice in drug_notices {
         source.guide(notice);
     }
-    let other = other.and_then(|(text, hgnc)| (source.guide(text), hgnc).1);
     if matches!(source.state, SourceState::Stale) && out.status() == Status::Complete {
         crate::status::item(&mut out, true, false, true);
     }
@@ -85,7 +97,7 @@ pub(super) fn search(cx: &Ctx<'_>, q: &DiagnosticSearch) -> Outcome {
     if let Some((_, licences)) = named.filter(|(_, row)| joined || row.state != SourceState::Ok) {
         cite(&mut out, cdx, licences);
     }
-    out.sources.extend(other);
+    out.sources.extend(names_from);
     status::search(&mut out);
     command.finish(deadline.remaining());
     out
@@ -167,92 +179,170 @@ fn record_copy_notice(leg: &biomcp_fetch::Leg<'_>, page: &fda_cdx::Search) {
             .then_some(biomcp_fetch::BundleUpdate::Sync("fda-cdx")),
     });
 }
-/// A biomarker may be a gene name FDA spells another way, such as CD274 or PDL1 for FDA's
-/// PD-L1, or HER2 beside ERBB2. HGNC names the gene's other spellings; the reply offers those
-/// that find rows in the same snapshot, and says so, rather than searching them itself. A
-/// search that finds nothing always says the filter matches FDA's own wording; one that finds
-/// rows says so when the biomarker names an HGNC gene (1430).
-fn spellings(
-    cx: &Ctx<'_>,
-    q: &DiagnosticSearch,
-    cdx: (&biomcp_fetch::Leg<'_>, &[PurpleBookLicensedProduct]),
-    deadline: biomcp_fetch::Deadline<'_>,
-    out: &mut Outcome,
-    total: u64,
-) -> Option<(String, Option<biomcp_types::SourceOutcome>)> {
-    let asked = q.biomarker()?;
-    // Rows answered the question; with HGNC turned off, other spellings are not asked about.
-    if total > 0 && cx.fetch.disabled(Source::Hgnc) {
-        return None;
-    }
-    let leg = cx.fetch.leg(&hgnc::SPEC, deadline).fresh(cx.fresh);
-    let resolved = named_gene(&leg, asked);
-    let report = status::source(Source::Hgnc, leg.finish(), resolved.as_ref().err().copied());
-    let gene = match resolved {
-        Ok(mapped) => {
-            out.include_refusals(mapped.refusals);
-            status::append(&mut out.problems, mapped.problems);
-            match mapped.value {
-                GeneResolution::Resolved { gene, .. } => gene,
-                _ if total == 0 => return Some((unmatched(asked), Some(report))),
-                _ => return None,
-            }
-        }
-        // The HGNC row in sources says why no other spelling was offered.
-        Err(_) if total == 0 => return Some((unmatched(asked), Some(report))),
-        // FDA's rows answered the question asked; the note says what was not checked.
-        Err(_) => {
-            let note = format!(
-                "HGNC could not be read to check whether FDA's table spells \"{}\" another way.",
-                asked.as_str()
-            );
-            return Some((note, None));
-        }
-    };
-    let offered = offer(cx, q, cdx, out, &gene, asked);
-    let message = message(asked, gene.symbol.as_str(), total, &offered);
-    Some((message, Some(report)))
+/// Reads the asked marker's names from HGNC and the NCI Thesaurus, and collects those that the
+/// biomarker cells of FDA's table print.
+struct Marker<'m, 'c> {
+    cx: &'m Ctx<'c>,
+    deadline: biomcp_fetch::Deadline<'c>,
+    asked: &'m biodata::Text,
+    cells: &'m [&'m str],
+    hgnc: Leg<'c>,
+    /// Opened when NCI is first asked: HGNC's set is a long download on a first call.
+    ncit: std::cell::OnceCell<Leg<'c>>,
+    printed: Vec<Box<str>>,
+    notes: Vec<String>,
 }
 
-/// The gene's other names that find rows in the same snapshot, each offered as the next search.
-fn offer<'g>(
-    cx: &Ctx<'_>,
-    q: &DiagnosticSearch,
-    (cdx, licences): (&biomcp_fetch::Leg<'_>, &[PurpleBookLicensedProduct]),
-    out: &mut Outcome,
-    gene: &'g biodata::Gene,
-    asked: &biodata::Text,
-) -> Vec<&'g str> {
-    let names = std::iter::once(gene.symbol.as_str())
-        .chain(gene.previous_symbols.iter().map(|v| v.as_str()))
-        .chain(gene.aliases.iter().map(|v| v.as_str()));
-    let mut offered: Vec<&str> = Vec::new();
-    for name in names {
-        if name.eq_ignore_ascii_case(asked.as_str())
-            || offered.iter().any(|o| o.eq_ignore_ascii_case(name))
-        {
-            continue;
+type Read<T> = Result<T, (Source, RequestError)>;
+
+fn at<T>(source: Source, read: Result<T, RequestError>) -> Read<T> {
+    read.map_err(|error| (source, error))
+}
+
+impl<'c> Marker<'_, 'c> {
+    /// Collect the names, and say which were searched. The total is unfinished when a source
+    /// wasn't read, and when no cell prints the marker: FDA's cells are free text, so that proves
+    /// no absence (1755).
+    fn look_up(&mut self, out: &mut Outcome) -> Vec<SourceOutcome> {
+        self.add(self.asked.as_str());
+        let failed = self.names(out).err();
+        let asked = self.asked.as_str().trim();
+        let others = self.printed.iter().map(AsRef::as_ref);
+        let others: Vec<&str> = others
+            .filter(|name| !name.eq_ignore_ascii_case(asked))
+            .collect();
+        if !others.is_empty() {
+            self.notes.push(format!(
+                "Searched for \"{asked}\" also as {} in the FDA biomarker column.",
+                others.join(" or ")
+            ));
         }
-        let text = crate::next::checked(biodata::Text::new(name), Source::Hgnc, &mut out.problems);
-        let Some(other) = text.and_then(|text| {
-            crate::next::checked(q.with_biomarker(text), Source::FdaCdx, &mut out.problems)
-        }) else {
-            continue;
-        };
-        if fda_cdx::search(cdx, &other, licences)
-            .is_ok_and(|page| page.total > 0 && page.biomarker_notice.is_none())
-        {
-            offered.push(name);
-            super::next::push(
-                out,
-                StepKind::Configure,
-                &[Source::FdaCdx],
-                Request::SearchDiagnostic(other),
-                cx.fresh,
+        if self.printed.is_empty() {
+            let line = |cell: &&str| cell.split_whitespace().collect::<Vec<_>>().join(" ");
+            let mut seen = HashSet::new();
+            let markers = self.cells.iter().map(line);
+            let markers: Vec<_> = markers
+                .filter(|cell| !cell.is_empty() && seen.insert(cell.to_lowercase()))
+                .collect();
+            self.notes.push(format!(
+                "\"{asked}\" was not matched. FDA's table prints these biomarkers: {}.",
+                markers.join("; ")
+            ));
+            status::unread(out, biodata::text!("/page/total"), Source::FdaCdx);
+        }
+        let legs = [
+            (Source::Hgnc, Some(&self.hgnc)),
+            (Source::Ncit, self.ncit.get()),
+        ];
+        let mut sources = Vec::new();
+        for (source, leg) in legs {
+            let Some(leg) = leg else { continue };
+            let error = failed
+                .filter(|(at, _)| *at == source)
+                .map(|(_, error)| error);
+            let row = status::source(source, leg.take_report(), error);
+            if row.state != SourceState::Ok {
+                status::unread(out, biodata::text!("/page/total"), source);
+                self.notes.push(format!(
+                    "Rows that print \"{asked}\" under another name may be missing: {} was not read.",
+                    biomcp_adapters::registry::display_name(source)
+                ));
+            }
+            sources.push(row);
+        }
+        sources
+    }
+
+    fn ncit(&self) -> &Leg<'c> {
+        let open = || self.cx.fetch.leg(&ncit::SPEC, self.deadline);
+        self.ncit.get_or_init(|| open().fresh(self.cx.fresh))
+    }
+
+    /// How the cells print a name, where that spelling was not collected yet.
+    fn new_in(&self, name: &str) -> Vec<Box<str>> {
+        let mut printed = fda_cdx::spellings(self.cells, name);
+        let known = |new: &str| self.printed.iter().any(|old| old.eq_ignore_ascii_case(new));
+        printed.retain(|new| !known(new));
+        printed
+    }
+
+    fn add(&mut self, name: &str) {
+        let new = self.new_in(name);
+        self.printed.extend(new);
+    }
+
+    fn names(&mut self, out: &mut Outcome) -> Read<()> {
+        let mapped = at(Source::Hgnc, named_gene(&self.hgnc, self.asked))?;
+        out.include_refusals(mapped.refusals);
+        status::append(&mut out.problems, mapped.problems);
+        if let GeneResolution::Resolved { gene, .. } = mapped.value {
+            return self.gene_names(&[*gene]);
+        }
+        match at(Source::Ncit, ncit::marker(self.ncit(), self.asked.as_str()))? {
+            ncit::Marker::Genes(numbers) => {
+                let mut genes = Vec::new();
+                for number in numbers {
+                    let kind = biodata::MatchKind::HgncId;
+                    let gene = gene::one_by(&self.hgnc, KeyKind::Id, &number, kind);
+                    genes.extend(at(Source::Hgnc, gene)?.map(|(gene, _)| gene));
+                }
+                self.gene_names(&genes)?;
+            }
+            ncit::Marker::Concept(names) => {
+                for name in names {
+                    // A name that a second concept has is no name of this one.
+                    if !self.new_in(&name).is_empty()
+                        && at(Source::Ncit, ncit::named_once(self.ncit(), &name))?
+                    {
+                        self.add(&name);
+                    }
+                }
+            }
+            ncit::Marker::Unsettled => {}
+        }
+        Ok(())
+    }
+
+    /// FDA prints a gene by its symbol, or by another of HGNC's names that NCI also gives the
+    /// gene's protein: HGNC alone calls TBCE HRD and SIL1 MSS, which FDA prints for other things.
+    fn gene_names(&mut self, genes: &[biodata::Gene]) -> Read<()> {
+        let symbols: Vec<_> = genes.iter().map(|gene| gene.symbol.as_str()).collect();
+        let printed = |symbol: &&str| !fda_cdx::spellings(self.cells, symbol).is_empty();
+        // A group of genes counts only when FDA prints all of them.
+        if symbols.is_empty() || symbols.len() > 1 && !symbols.iter().all(printed) {
+            return Ok(());
+        }
+        self.notes.push(format!(
+            "\"{}\" names HGNC gene {}.",
+            self.asked.as_str(),
+            symbols.join(" and ")
+        ));
+        symbols.iter().for_each(|symbol| self.add(symbol));
+        let mut others = Vec::new();
+        for gene in genes {
+            let previous = gene.previous_symbols.iter().map(|name| name.as_str());
+            let names = previous.chain(gene.aliases.iter().map(|name| name.as_str()));
+            others.extend(
+                names
+                    .filter(|name| !self.new_in(name).is_empty())
+                    .map(|name| (gene.hgnc_id.to_string(), name)),
             );
         }
+        if others.is_empty() {
+            return Ok(());
+        }
+        let names: Vec<_> = others.iter().map(|(_, name)| *name).collect();
+        let (named, _) = at(Source::Ncit, ncit::genes_named(self.ncit(), &names))?;
+        for ((number, name), named) in others.iter().zip(named) {
+            if named
+                .iter()
+                .any(|gene| gene.protein && gene.hgnc.as_deref() == Some(number.as_str()))
+            {
+                self.add(name);
+            }
+        }
+        Ok(())
     }
-    offered
 }
 
 /// The gene HGNC names by a biomarker, read as `get gene` reads it, then with hyphens and spaces
@@ -279,30 +369,6 @@ fn named_gene(
     })
 }
 
-fn message(asked: &biodata::Text, symbol: &str, total: u64, offered: &[&str]) -> String {
-    let mut message = if total == 0 {
-        unmatched(asked)
-    } else {
-        format!(
-            "\"{}\" names HGNC gene {symbol}, but the biomarker filter matches FDA's own wording.",
-            asked.as_str()
-        )
-    };
-    if !offered.is_empty() {
-        message.push_str(&format!(
-            " Names of HGNC gene {symbol} that FDA's table {}uses: {}; next searches each.",
-            if total == 0 { "" } else { "also " },
-            offered.join(" or ")
-        ));
-    }
-    message
-}
-fn unmatched(asked: &biodata::Text) -> String {
-    format!(
-        "No row names \"{}\" whole: the biomarker filter matches FDA's own wording.",
-        asked.as_str()
-    )
-}
 fn pivots(out: &mut Outcome, rows: &[biomcp_types::CompanionDiagnosticRow], fresh: bool) {
     let mut seen = HashSet::new();
     for row in rows {

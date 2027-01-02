@@ -277,7 +277,7 @@ The FDA clearance record keeps the source decision fields and offers an exact co
 
 Rows retain their whole cells and original links. Both tables also give `diagnostic`, `indication`, `device` and `drug` as cell text under one name. A row's `row_date` is the newest date printed in its own device cell, which may be a supplement's date rather than the first approval; a row whose cell prints no valid date has none and is named in `problems`, never guessed. `--sort date` and `--date-from`/`--date-to` read every matching row of the stored table before paging.
 
-`--biomarker` matches a whole biomarker name in the individual table's biomarker cell, in any case and ignoring surrounding spaces, so `PIK3CA` matches `PIK3CA, AKT1, and PTEN` but not `PIK3CA2`. The group table has no biomarker cell and is not searched; the reply names it in `problems` as `filter.unsupported`. A companion row is not a treatment recommendation.
+`--biomarker` matches a whole biomarker name in the individual table's biomarker cell, in any case and ignoring surrounding spaces, so `PIK3CA` matches `PIK3CA, AKT1, and PTEN` but not `PIK3CA2`. It also finds the names that HGNC or the NCI Thesaurus gives the same marker, so `CD274` and `PDL1` find `PD-L1`, and the reply names the spellings it searched. When no cell matches, the reply is `partial` and lists the biomarkers that the table prints: the cells are free text, so no source can say that a marker is missing. The group table has no biomarker cell and is not searched; the reply names it in `problems` as `filter.unsupported`. A companion row is not a treatment recommendation.
 
 # fda-device-recall
 

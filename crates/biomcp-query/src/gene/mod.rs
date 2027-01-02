@@ -7,7 +7,7 @@ pub(crate) use name_rule::{
     other_sources, protein_note, run_listed, run_named, run_named_for,
 };
 pub(crate) use resolve::{
-    also_named, also_note, lookup_name, named_genes, named_note, needs_uniprot_lookup, resolve,
+    also_named, also_note, lookup_name, named_genes, named_note, needs_uniprot_lookup, one_by, resolve,
     unmarked_genes,
 };
 pub(crate) use spelling::{Doubt, doubted, offer_others};

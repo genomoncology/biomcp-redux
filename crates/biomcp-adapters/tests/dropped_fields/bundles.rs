@@ -88,6 +88,7 @@ inventory_trials![
                     json!({"source":"fda-cdx","drug_application":"NDA219001"}),
                 )?,
                 &[],
+                |_, _| Vec::new(),
             )
             .map(|page| (page.items, page.total, page.problems))
         }

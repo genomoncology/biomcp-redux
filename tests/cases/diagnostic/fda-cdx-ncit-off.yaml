@@ -1,0 +1,25 @@
+feature: diagnostic-cdx
+live_check: recorded only
+story: Without the NCI Thesaurus a companion test search can't know every name of a marker, so the reply is partial and keeps the rows it found.
+replay: diagnostic/cdx-group-join
+config:
+  disable_sources: [ncit]
+steps:
+  - run: [sync, fda-cdx]
+    expect: {/result/rows: 244}
+  - run: [search, diagnostic, --source, fda-cdx, --biomarker, HER2]
+    expect:
+      /status: complete
+      /page/total: 36
+  - run: [search, diagnostic, --source, fda-cdx, --biomarker, ERBB2]
+    expect:
+      /status: partial
+      /page/total: 36
+      /sources/0/notices/*/message:
+        includes_all_of:
+          - "Rows that print \"ERBB2\" under another name may be missing: NCI Thesaurus was not read."
+      /sources/2/reason: disabled
+  - run: [search, diagnostic, --source, fda-cdx, --biomarker, CD274]
+    expect:
+      /status: partial
+      /page/total: 0

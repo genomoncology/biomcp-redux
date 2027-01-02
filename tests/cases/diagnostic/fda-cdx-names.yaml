@@ -43,23 +43,23 @@ steps:
       /result/items/0/biomarker: MSI-High
       /result/items/4/biomarker_negated: true
       /result/items/5/biomarker_negated: true
-      /sources/0/notices/*/message: {includes: 'Searched for "MSI-H" as "MSI-High" in the FDA biomarker column.'}
+      /sources/0/notices/*/message: {includes: 'Searched for "MSI-H" also as MSI-High in the FDA biomarker column.'}
   - run: [search, diagnostic, --source, fda-cdx, --biomarker, BRCA, --limit, "50"]
     expect:
       /page/total: 14
       /result/items/*/index: [36, 37, 38, 39, 40, 41, 61, 76, 95, 189, 193, 199, 200, 214]
       /query/biomarker: BRCA
-      /sources/0/notices/*/message: {includes: 'Searched for "BRCA" as BRCA1 or BRCA2 in the FDA biomarker column.'}
+      /sources/0/notices/*/message: {includes: 'Searched for "BRCA" also as BRCA1 or BRCA2 in the FDA biomarker column.'}
   - run: [search, diagnostic, --source, fda-cdx, --biomarker, CLDN18.2]
     expect:
       /page/total: 1
       /result/items/0/biomarker: Claudin 18 (CLDN18)
-      /sources/0/notices/*/message: {includes: 'Searched for "CLDN18.2" as "CLDN18" in the FDA biomarker column.'}
+      /sources/0/notices/*/message: {includes: 'Searched for "CLDN18.2" also as CLDN18 in the FDA biomarker column.'}
   - run: [search, diagnostic, --source, fda-cdx, --biomarker, BRCA1, --limit, "50"]
     expect:
       /page/total: 14
       /query/biomarker: BRCA1
-      /sources/0/notices/*/message: {excludes: 'Searched for "BRCA1" as BRCA1 or BRCA2 in the FDA biomarker column.'}
+      /sources/0/notices/*/message: {excludes: 'Searched for "BRCA1" also as BRCA2 in the FDA biomarker column.'}
   # Remaining suffixed generic names as printed, including both Jemperli spellings.
   - run: [search, diagnostic, --source, fda-cdx, --name, zanidatamab]
     expect: {/result/items/*/index: [5, 6, 212]}

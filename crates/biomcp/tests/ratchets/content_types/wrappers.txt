@@ -189,7 +189,6 @@ crates/biomcp-adapters/src/fda_510k/counts.rs::ProductCodes.without_product_code
 crates/biomcp-adapters/src/fda_510k/mod.rs::Failure | adapter-result | seeded: an adapter result or an exposed decode row
 crates/biomcp-adapters/src/fda_510k/mod.rs::Failure.identity_conflict | whether the reply named another exact identity than the one asked: a reply status
 crates/biomcp-adapters/src/fda_cdx/search.rs::Search | adapter-result | seeded: an adapter result or an exposed decode row
-crates/biomcp-adapters/src/fda_cdx/search.rs::Search.biomarker_notice | BioMCP's sentence on how it read a marker shorthand such as MSI-H
 crates/biomcp-adapters/src/fda_cdx/search.rs::Search.drug_notices | BioMCP's sentences naming a drug that FDA's list misspells, with the row
 crates/biomcp-adapters/src/fda_crl/map.rs::Letter | adapter-result | one openFDA complete response letter header paired with its served text
 crates/biomcp-adapters/src/fda_crl/map.rs::Letter.address_omitted | whether BioMCP omitted the letter's address block and salutation from served text
@@ -307,6 +306,7 @@ crates/biomcp-adapters/src/ncit/batch.rs::DrugName.radiation_only | BioMCP restr
 crates/biomcp-adapters/src/ncit/gene.rs::NamedGene | name-resolution | the NCI concept a typed gene name matched, joined to HGNC by its number and never shown as a record
 crates/biomcp-adapters/src/ncit/gene.rs::NamedGene.hgnc | the key that HGNC's record is looked up by; a number HGNC does not list is only named in a notice
 crates/biomcp-adapters/src/ncit/gene.rs::NamedGene.ncbi | the key that HGNC's record is looked up by; a number HGNC does not list is only named in a notice
+crates/biomcp-adapters/src/ncit/gene.rs::NamedGene.protein | whether NCI gives the name to the gene's protein, by NCI's own link between the two records
 crates/biomcp-adapters/src/ncit/gene.rs::NamedGene.spelled | whether NCI writes the name letter for letter, by BioMCP's own comparison of spellings
 crates/biomcp-adapters/src/ncit/listing.rs::Listed | adapter-result | the listed drugs beside what the list leaves out and the failure of a later request
 crates/biomcp-adapters/src/ncit/listing.rs::Listed.as_typed | whether BioMCP listed the words as typed and not the gene they name

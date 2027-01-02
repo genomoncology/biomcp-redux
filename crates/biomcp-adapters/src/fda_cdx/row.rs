@@ -203,7 +203,7 @@ pub(super) fn reply(
     date: Option<PublisherDate>,
     query: &DiagnosticSearch,
     licences: &[PurpleBookLicensedProduct],
-    biomarker: &super::biomarker::Filter<'_>,
+    biomarker: &super::biomarker::Filter,
     notices: &mut Vec<String>,
 ) -> CompanionDiagnosticRow {
     let found = query

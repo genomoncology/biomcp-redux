@@ -22,6 +22,7 @@ Lists of drugs take `--limit`, and `--next-page` goes on from there.
 - A search of FDA's safety signals or withdrawn approvals no longer returns a drug whose longer name contains yours, such as esketamine for ketamine.
 - `get trial` and `get drug` with several IDs are `partial`, not `complete`, while some IDs are left for the next call. One reply can hold fewer trials than in 1.0.4.
 - On hosted servers, a withheld abstract makes the reply `partial` and comes with its reason.
+- `search diagnostic --source fda-cdx --biomarker` finds a marker under each name that HGNC or the NCI Thesaurus gives it. `CD274` finds the 15 rows that print PD-L1; 1.0.4 found none. A search that matches no row is `partial` and lists the markers that FDA prints.
 - `search drug --target` answers. 1.0 refused it with exit code 2.
 
 1.1 removes no command, option or JSON field. The [change notes](../CHANGELOG.md) describe each change, with what to check in a program, and hold every release since 1.0.0. The rest of this page covers 1.0 and moving from 0.9.

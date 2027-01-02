@@ -148,6 +148,10 @@ impl Concept {
             .flatten()
             .filter(|name| name.source.as_deref() == Some("NCI"))
     }
+    /// Every name the concept has, whoever contributed it.
+    pub(super) fn names(&self) -> impl Iterator<Item = &str> {
+        self.synonyms.iter().flatten().map(|name| name.name.as_ref())
+    }
     /// Whether NCI or FDA itself calls the concept so; case, spaces and hyphens aside.
     pub(super) fn gives(&self, name: &str) -> bool {
         self.synonyms.iter().flatten().any(|own| {

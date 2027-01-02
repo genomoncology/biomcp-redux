@@ -27,17 +27,17 @@ pub struct Search {
     pub unrefreshed: Option<biomcp_fetch::Unrefreshed>,
     /// Identity conflicts, undated rows and unsupported group-table biomarker evaluation.
     pub problems: Vec<Problem>,
-    /// How FDA's biomarker wording was used when the literal name was absent.
-    pub biomarker_notice: Option<String>,
     /// Rows on this page found by licence number, not by the asked name, by table and row.
     pub drug_notices: Vec<String>,
 }
 /// Search source-owned fields without parsing clinical text, refreshing on `--fresh` when within
 /// the bundle time limit. `licences` are those the Purple Book lists under the asked name.
+/// `marker` gives, for the biomarker cells of this copy, their other spellings of the asked marker.
 pub fn search(
     leg: &Leg<'_>,
     query: &DiagnosticSearch,
     licences: &[PurpleBookLicensedProduct],
+    marker: impl FnOnce(&biodata::Text, &[&str]) -> Vec<Box<str>>,
 ) -> Result<Search, RequestError> {
     let invalid_reply = biomcp_fetch::bad_reply(biomcp_types::Source::FdaCdx, None);
     // Stored cross-references cover link-confirmed applications only.
@@ -63,7 +63,9 @@ pub fn search(
             }
             CompanionDiagnosticRelation::Group { .. } => None,
         });
-        Filter::resolve(asked.as_str(), cells)
+        let mut terms = marker(asked, &cells.collect::<Vec<&str>>());
+        terms.push(asked.as_str().trim().into());
+        Filter { terms }
     });
     let mut matching = Vec::new();
     let mut unreadable = Vec::new();
@@ -118,7 +120,6 @@ pub fn search(
         newest_date,
         unrefreshed,
         problems,
-        biomarker_notice: biomarker.notice,
         drug_notices,
     })
 }
@@ -127,7 +128,7 @@ fn page(
     query: &DiagnosticSearch,
     licences: &[PurpleBookLicensedProduct],
     mut matching: Vec<Dated>,
-    biomarker: &Filter<'_>,
+    biomarker: &Filter,
     drug_notices: &mut Vec<String>,
 ) -> (Box<[CompanionDiagnosticRow]>, u64, Vec<Conflict>) {
     let whole = query.sort().is_some() || query.date_from().is_some() || query.date_to().is_some();
@@ -258,7 +259,7 @@ fn matches(
     row: &CompanionDiagnosticRelation,
     query: &DiagnosticSearch,
     licences: &[PurpleBookLicensedProduct],
-    filter: &Filter<'_>,
+    filter: &Filter,
 ) -> bool {
     let (devices, biomarker) = match row {
         CompanionDiagnosticRelation::Individual {

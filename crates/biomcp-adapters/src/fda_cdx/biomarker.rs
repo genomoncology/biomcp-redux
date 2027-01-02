@@ -31,48 +31,44 @@ pub(super) fn names(cell: &str, asked: &str) -> bool {
     !whole(cell, asked).is_empty()
 }
 
-/// The only shorthands supported by the FDA companion search.
-const SHORTHANDS: &[(&str, &[&str])] = &[
-    ("MSI-H", &["MSI-High"]),
-    ("CLDN18.2", &["CLDN18"]),
-    ("BRCA", &["BRCA1", "BRCA2"]),
-];
-
-/// Prefer a literal match anywhere in the table, before other filters or paging.
-#[derive(Default)]
-pub(super) struct Filter<'a> {
-    terms: Vec<&'a str>,
-    pub(super) notice: Option<String>,
-}
-
-impl<'a> Filter<'a> {
-    pub(super) fn resolve<'b>(asked: &'a str, mut cells: impl Iterator<Item = &'b str>) -> Self {
-        let asked = asked.trim();
-        let literal = Self {
-            terms: vec![asked],
-            notice: None,
-        };
-        let Some(&(_, terms)) = SHORTHANDS
-            .iter()
-            .find(|(name, _)| asked.eq_ignore_ascii_case(name))
-        else {
-            return literal;
-        };
-        if cells.any(|cell| names(cell, asked)) {
-            return literal;
+/// How the cells print a name that a source gives, each spelling once: MAGE-A4 for MAGEA4. Case,
+/// hyphens and spaces don't count inside the name, and its two ends are whole words (1755).
+pub fn spellings(cells: &[&str], name: &str) -> Vec<Box<str>> {
+    let key = crate::hgnc::unmarked(name);
+    let mut found: Vec<Box<str>> = Vec::new();
+    // A name starts and ends with a letter or digit that has no other beside it.
+    let edge = |own: Option<char>, beside: Option<char>| {
+        own.is_some_and(|c| c != '-' && !c.is_whitespace()) && !beside.is_some_and(inside)
+    };
+    for cell in cells {
+        if !crate::hgnc::unmarked(cell).contains(&key) {
+            continue;
         }
-        let searched = match terms {
-            [one] => format!("\"{one}\""),
-            _ => terms.join(" or "),
-        };
-        Self {
-            terms: terms.to_vec(),
-            notice: Some(format!(
-                "Searched for \"{asked}\" as {searched} in the FDA biomarker column."
-            )),
+        let places = || cell.char_indices().map(|(at, _)| at).chain([cell.len()]);
+        let split = |at: usize| (cell[..at].chars().next_back(), cell[at..].chars().next());
+        for start in places().filter(|&at| edge(split(at).1, split(at).0)) {
+            for end in places().filter(|&at| at > start && edge(split(at).0, split(at).1)) {
+                let printed = &cell[start..end];
+                if crate::hgnc::unmarked(printed) == key
+                    && !found
+                        .iter()
+                        .any(|known| known.eq_ignore_ascii_case(printed))
+                {
+                    found.push(printed.into());
+                }
+            }
         }
     }
+    found
+}
 
+/// The asked text as typed, and FDA's other spellings of the same marker.
+#[derive(Default)]
+pub(super) struct Filter {
+    pub(super) terms: Vec<Box<str>>,
+}
+
+impl Filter {
     pub(super) fn matches(&self, cell: &str) -> bool {
         self.terms.iter().any(|term| names(cell, term))
     }
