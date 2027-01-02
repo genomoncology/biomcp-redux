@@ -300,8 +300,14 @@ fn required_coverage_rejects_planted_gaps() -> Check {
 
 #[test]
 #[ignore = "ratchet self-proof"]
-fn a_list_kept_by_hand_fails_until_its_line_says_where_it_comes_from() -> Check {
+fn a_new_or_longer_list_kept_by_hand_is_refused() -> Check {
     word_lists::proof::a_list_needs_its_line()
+}
+
+#[test]
+#[ignore = "ratchet self-proof"]
+fn an_approved_list_kept_by_hand_stays_as_approved() -> Check {
+    word_lists::proof::an_approved_list_stays_as_approved()
 }
 
 #[test]

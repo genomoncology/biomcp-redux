@@ -37,6 +37,7 @@ steps:
     expect:
       /result/candidates/0/identity/ids: [rs429358, CA127512, "clinvar:17864"]
       /result/candidates/0/sections/clinvar/data/assertions/0/record: VCV000017864
+      /next/0/args: [variant, assertions, "clinvar:694742", --source, clinvar]
   - run: [get, variant, rs2503810813, clinvar, --build, GRCh37]
     expect:
       /result/resolution: resolved

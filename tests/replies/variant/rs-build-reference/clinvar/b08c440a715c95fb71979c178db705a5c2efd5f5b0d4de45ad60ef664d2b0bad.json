@@ -1,0 +1,18 @@
+{
+  "method": "GET",
+  "source": "clinvar",
+  "url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi?db=clinvar&id=136640&retmode=json&tool=biomcp",
+  "exchanges": [
+    {
+      "fetched": 1798876868,
+      "status": 200,
+      "content_type": "application/json; charset=UTF-8",
+      "delay_ms": 52,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"header":{"type":"esummary","version":"0.3"},"result":{"uids":["136640"],"136640":{"uid":"136640","obj_type":"single nucleotide variant","accession":"VCV000136640","accession_version":"VCV000136640.9","title":"NM_000719.7(CACNA1C):c.5445-511=","variation_set":[{"measure_id":"140343","variation_xrefs":[{"db_source":"dbSNP","db_id":"10774054"}],"variation_name":"NM_000719.7(CACNA1C):c.5445-511=","cdna_change":"NM_000719.7(CACNA1C):c.5445-511=","aliases":["p.K1845R:AAA>AGA"],"variation_loc":[{"status":"current","assembly_name":"GRCh38","chr":"12","band":"12p13.33","start":"2682039","stop":"2682039","inner_start":"","inner_stop":"","outer_start":"","outer_stop":"","display_start":"2682039","display_stop":"2682039","assembly_acc_ver":"GCF_000001405.38","annotation_release":"","alt":"","ref":""},{"status":"previous","assembly_name":"GRCh37","chr":"12","band":"12p13.33","start":"2791205","stop":"2791205","inner_start":"","inner_stop":"","outer_start":"","outer_stop":"","display_start":"2791205","display_stop":"2791205","assembly_acc_ver":"GCF_000001405.25","annotation_release":"","alt":"","ref":""}],"allele_freq_set":[{"source":"The Genome Aggregation Database (gnomAD)","value":"0.99951","minor_allele":""},{"source":"Trans-Omics for Precision Medicine (TOPMed)","value":"0.99955","minor_allele":""},{"source":"The Genome Aggregation Database (gnomAD)","value":"0.99960","minor_allele":""}],"variant_type":"single nucleotide variant","canonical_spdi":"NC_000012.12:2682038:G:G","common_name":""}],"supporting_submissions":{"scv":["SCV000167510","SCV005234736","SCV000050755","SCV001979273","SCV001978538","SCV001775929","SCV007502962","SCV007768922"],"rcv":["RCV000124101","RCV001729400","RCV001554657","RCV006612229"]},"germline_classification":{"description":"Benign","last_evaluated":"2025/07/17 00:00","review_status":"criteria provided, multiple submitters, no conflicts","fda_recognized_database":"","trait_set":[{"trait_xrefs":[{"db_source":"MedGen","db_id":"CN169374"}],"trait_name":"not specified"},{"trait_xrefs":[{"db_source":"MedGen","db_id":"C3661900"}],"trait_name":"not provided"},{"trait_xrefs":[{"db_source":"MedGen","db_id":"C0023976"},{"db_source":"MeSH","db_id":"D008133"},{"db_source":"MONDO","db_id":"MONDO:0002442"}],"trait_name":"Long QT syndrome"},{"trait_xrefs":[{"db_source":"Orphanet","db_id":"65283"},{"db_source":"MedGen","db_id":"C1832916"},{"db_source":"MeSH","db_id":"C536962"},{"db_source":"MONDO","db_id":"MONDO:0010979"},{"db_source":"OMIM","db_id":"601005"}],"trait_name":"Timothy syndrome"}]},"clinical_impact_classification":{"description":"","last_evaluated":"1/01/01 00:00","review_status":"","fda_recognized_database":"","trait_set":[]},"oncogenicity_classification":{"description":"","last_evaluated":"1/01/01 00:00","review_status":"","fda_recognized_database":"","trait_set":[]},"record_status":"","gene_sort":"CACNA1C","chr_sort":"12","location_sort":"00000000000002682039","variation_set_name":"","variation_set_id":"","genes":[{"symbol":"CACNA1C","geneid":"775","strand":"+","source":"submitted"},{"symbol":"CACNA1C-AS1","geneid":"100652846","strand":"-","source":"submitted"}],"molecular_consequence_list":["no sequence alteration","intron variant"],"protein_change":"","fda_recognized_database":""}}}
+      }
+    }
+  ]
+}

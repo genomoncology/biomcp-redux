@@ -1,0 +1,18 @@
+{
+  "method": "GET",
+  "source": "myvariant",
+  "url": "https://myvariant.info/v1/query?q=rs5819844&size=1000&from=0&fields=_id%2Cdbsnp.rsid%2Cdbsnp.gene.symbol%2Cclinvar.variant_id%2Csnpeff.ann%2Cchrom%2Chg19%2Chg38%2Cclingen.caid&assembly=hg38",
+  "exchanges": [
+    {
+      "fetched": 1798887844,
+      "status": 200,
+      "content_type": "application/json; charset=UTF-8",
+      "delay_ms": 397,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"took":5,"total":2,"max_score":7.2717247,"hits":[{"_id":"chr17:g.28400706dup","_score":7.2717247,"chrom":"17","dbsnp":{"_license":"http://bit.ly/2AqoLOc","gene":[{"symbol":"SARM1"},{"symbol":"SLC46A1"}],"rsid":"rs5819844"}},{"_id":"chr17:g.28400706del","_score":1.5299377,"chrom":"17","clingen":{"caid":"CA16609800"},"clinvar":{"_license":"http://bit.ly/2SQdcI0","variant_id":403460},"dbsnp":{"_license":"http://bit.ly/2AqoLOc","gene":[{"symbol":"SARM1"},{"symbol":"SLC46A1"}],"rsid":"rs2068186413"},"hg38":{"end":28400707,"start":28400706},"snpeff":{"_license":"http://bit.ly/2suyRKt","ann":[{"cdna":{"length":"6492","position":"1324"},"cds":{"length":"1380","position":"1226"},"effect":"frameshift_variant","feature_id":"NM_080669.5","feature_type":"transcript","gene_id":"SLC46A1","genename":"SLC46A1","hgvs_c":"c.1226del","hgvs_p":"p.Ile409fs","protein":{"length":"459","position":"409"},"putative_impact":"HIGH","rank":"4","total":"5","transcript_biotype":"protein_coding"},{"cdna":{"length":"6408","position":"1240"},"cds":{"length":"1296","position":"1142"},"effect":"frameshift_variant","feature_id":"NM_001242366.2","feature_type":"transcript","gene_id":"SLC46A1","genename":"SLC46A1","hgvs_c":"c.1142del","hgvs_p":"p.Ile381fs","protein":{"length":"431","position":"381"},"putative_impact":"HIGH","rank":"3","total":"4","transcript_biotype":"protein_coding"},{"distance_to_feature":"4420","effect":"3_prime_UTR_variant","feature_id":"NM_015077.3","feature_type":"transcript","gene_id":"SARM1","genename":"SARM1","hgvs_c":"c.*4420del","putative_impact":"MODIFIER","rank":"9","total":"9","transcript_biotype":"protein_coding"}]}}]}
+      }
+    }
+  ]
+}

@@ -198,13 +198,16 @@ fn check(
     }
     let read = find(cx, deadline.after_stage(found.elapsed), &rs, &known);
     found.elapsed += read.elapsed;
-    let rows = candidates(found, read, &rs)?;
+    let (mut rows, unchanged) = candidates(found, read, &rs)?;
     refreshed(found)?;
     if found.rows.is_empty() && !rows.is_empty() {
-        found.resolver = Some(Source::ClinVar);
         found.rows = rows;
-        return Ok(());
+        found.resolver = Some(Source::ClinVar);
+        return set_aside(cx, lookup, deadline, found, &unchanged);
     }
+    // A record of the unchanged bases is read while a candidate still lacks its record,
+    // so that the reply names it.
+    rows.sort_by_key(|row| !number(row).is_some_and(|id| unchanged.contains(&id)));
     for candidate in rows {
         let Some(id) = number(&candidate) else {
             continue;
@@ -218,6 +221,67 @@ fn check(
         refreshed(found)?;
     }
     Ok(())
+}
+
+/// ClinVar's own records are the candidates here. One of the unchanged bases on the asked
+/// build is named beside them.
+fn set_aside(
+    cx: &Ctx<'_>,
+    lookup: &Lookup<'_>,
+    deadline: Deadline<'_>,
+    found: &mut Identity,
+    unchanged: &[ClinVarVariationId],
+) -> Result<(), Reason> {
+    for &id in unchanged {
+        let read = archive(cx, deadline.after_stage(found.elapsed), id);
+        found.elapsed += read.elapsed;
+        let archive = read.keep(found)?.value;
+        refreshed(found)?;
+        if name_unchanged(lookup, found, id, &archive) {
+            found.rows.retain(|row| number(row) != Some(id));
+        }
+    }
+    if found.rows.is_empty() {
+        found.resolver = None;
+    }
+    Ok(())
+}
+
+/// Say which base a record describes and offer it, when ClinVar gives it two equal bases on
+/// the asked build. It is then attached to no candidate.
+fn name_unchanged(
+    lookup: &Lookup<'_>,
+    found: &mut Identity,
+    id: ClinVarVariationId,
+    archive: &clinvar::Assertions,
+) -> bool {
+    let build = lookup.query.myvariant_build();
+    let Some((place, base)) = archive.unchanged(build) else {
+        return false;
+    };
+    let requested = found.rows.first().filter(|_| typed(lookup, found));
+    let message = match requested {
+        Some(row) => format!(
+            "ClinVar record {} describes {base}, which {build} itself carries. It does not describe the requested change {}.",
+            id.get(),
+            row.record.entry.id
+        ),
+        None => format!(
+            "ClinVar record {} describes {base}, the base {build} itself carries at {place}. It is not one of these alleles.",
+            id.get()
+        ),
+    };
+    if let Some(source) = found.sources.last_mut() {
+        source.guide(message);
+    }
+    found
+        .references
+        .extend(record_call(id, &mut found.problems));
+    true
+}
+
+fn typed(lookup: &Lookup<'_>, found: &Identity) -> bool {
+    !found.by_name && lookup.query.input().namespace() == VariantNamespace::Chromosome
 }
 
 /// A record for one side of a reversed pair does not rule out a record for the other.
@@ -274,31 +338,6 @@ fn refreshed(found: &Identity) -> Result<(), Reason> {
     Ok(())
 }
 
-fn guidance(
-    comparison: Comparison,
-    typed: bool,
-    eligible: bool,
-    build: biodata::Build,
-    id: ClinVarVariationId,
-    key: &biodata::Text,
-) -> Option<String> {
-    match comparison {
-        Comparison::Reference(base) if typed => Some(format!(
-            "ClinVar record {} describes {base}, which {build} itself carries. The requested change {key} is to the other base.",
-            id.get()
-        )),
-        Comparison::Reference(base) => Some(format!(
-            "ClinVar record {} describes {base}, the {build} reference base in {key}.",
-            id.get()
-        )),
-        Comparison::Paired if !eligible => Some(format!(
-            "ClinVar record {} describes the change {key} on {build}.",
-            id.get()
-        )),
-        _ => None,
-    }
-}
-
 /// Keep an unchecked number until an archive confirms the substitution.
 fn associate(
     lookup: &Lookup<'_>,
@@ -313,7 +352,10 @@ fn associate(
     let mapped = read.keep(found)?;
     let mut unverified = false;
     let build = lookup.query.myvariant_build();
-    let typed = !found.by_name && lookup.query.input().namespace() == VariantNamespace::Chromosome;
+    let unchanged = name_unchanged(lookup, found, id, &mapped.value);
+    if unchanged {
+        pending.paired.clear();
+    }
     for row in &mut found.rows {
         let eligible = if supplied {
             number(row) == Some(id)
@@ -324,20 +366,25 @@ fn associate(
         if !eligible && (supplied || !pending.paired.contains(key)) {
             continue;
         }
-        let mut comparison = mapped.value.compare(row, build);
-        if let Some(message) = guidance(comparison, typed, eligible, build, id, key) {
-            if let Some(source) = found.sources.last_mut() {
-                source.guide(message);
-            }
-            if typed || !eligible {
+        let comparison = if unchanged {
+            Comparison::Other
+        } else {
+            mapped.value.compare(row, build)
+        };
+        if !eligible {
+            // The candidate already has its record.
+            if comparison == Comparison::Paired {
+                if let Some(source) = found.sources.last_mut() {
+                    source.guide(format!(
+                        "ClinVar record {} describes the change {key} on {build}.",
+                        id.get()
+                    ));
+                }
                 found
                     .references
                     .extend(record_call(id, &mut found.problems));
                 pending.paired.retain(|paired| paired != key);
-                comparison = Comparison::Other;
             }
-        }
-        if !eligible {
             continue;
         }
         match comparison {
@@ -350,8 +397,8 @@ fn associate(
                 pending.unverified(key);
                 matched = Some(row);
             }
-            comparison @ (Comparison::Same | Comparison::Paired | Comparison::Reference(_)) => {
-                if comparison != Comparison::Same {
+            comparison @ (Comparison::Same | Comparison::Paired) => {
+                if comparison == Comparison::Paired {
                     pending.paired.push(key.clone());
                 }
                 if !supplied && number(row).is_some() {
@@ -379,11 +426,13 @@ fn associate(
     Ok(())
 }
 
+/// The single alleles ClinVar files under the number, and which of them are unchanged on
+/// its canonical assembly.
 fn candidates(
     found: &mut Identity,
     mut read: Read<clinvar::Stated>,
     rs: &VariantId,
-) -> Result<Vec<VariantHeader>, Reason> {
+) -> Result<(Vec<VariantHeader>, Vec<ClinVarVariationId>), Reason> {
     if found.rows.is_empty()
         && let Err(error) = read.result.as_ref()
     {
@@ -392,7 +441,7 @@ fn candidates(
     }
     let stated = match &read.result {
         Ok(stated) => stated,
-        Err(_) => return read.keep(found).map(|s| s.alleles.value),
+        Err(_) => return read.keep(found).map(|s| (s.alleles.value, s.unchanged)),
     };
     let source = &mut read.source;
     if stated.unread {
@@ -411,7 +460,7 @@ fn candidates(
     let stated = read.keep(found)?;
     found.dropped |= stated.alleles.refusals == Refusal::Refused;
     status::append(&mut found.problems, stated.alleles.problems);
-    Ok(stated.alleles.value)
+    Ok((stated.alleles.value, stated.unchanged))
 }
 
 fn unavailable(row: &mut VariantHeader, reason: Reason) {
