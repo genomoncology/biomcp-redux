@@ -117,6 +117,7 @@ crates/biomcp-adapters/src/dailymed.rs::Filter | adapter-result | seeded: an ada
 crates/biomcp-adapters/src/dailymed.rs::Filter.Name.0 | the brand or generic name the caller typed, sent as DailyMed's filter
 crates/biomcp-adapters/src/dailymed/history.rs::HistoryVersion | adapter-result | one published SPL revision returned by DailyMed history
 crates/biomcp-adapters/src/dailymed/spl.rs::SplLabel | adapter-result | parsed DailyMed SPL record paired with its fetch ReplyMetadata
+crates/biomcp-adapters/src/dailymed/spl.rs::SplProduct | adapter-result | one product of a DailyMed SPL document, under the names its maker prints there
 crates/biomcp-adapters/src/decl.rs::Guidance | adapter-result | seeded: an adapter result or an exposed decode row
 crates/biomcp-adapters/src/decl.rs::Guidance.deadline | BioMCP's reviewed text explaining a source's request deadline: its own declaration
 crates/biomcp-adapters/src/decl.rs::Guidance.quota | BioMCP's reviewed text explaining its local admission limit for a source: its own declaration
@@ -371,6 +372,7 @@ crates/biomcp-adapters/src/pubtator/search.rs::Term | adapter-result | seeded: a
 crates/biomcp-adapters/src/pubtator/search.rs::Term.0 | the query term BioMCP built from the caller's words: a request
 crates/biomcp-adapters/src/purple_book/licence.rs::CberProduct | adapter-result | one licence of the Purple Book under CBER, held as BioData's PurpleBookLicensedProduct, with the copy that lists it
 crates/biomcp-adapters/src/purple_book/licence.rs::CberProduct.asked | the one brand in FDA's cell that the name asked for matches, so that another brand's label isn't read for it
+crates/biomcp-adapters/src/purple_book/licence.rs::CberProduct.names | the licence's brand and proper names as comparison keys, in letters and digits only
 crates/biomcp-adapters/src/purple_book/read.rs::SnapshotSearch | adapter-result | seeded: an adapter result or an exposed decode row
 crates/biomcp-adapters/src/purple_book/read.rs::SnapshotSearch.ingredients_known | BioMCP checks whether the roster names each ingredient separately to explain a missing combination
 crates/biomcp-adapters/src/quota_policy.rs::SourcePolicy | adapter-result | seeded: an adapter result or an exposed decode row

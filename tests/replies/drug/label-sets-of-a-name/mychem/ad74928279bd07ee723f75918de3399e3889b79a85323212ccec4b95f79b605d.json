@@ -1,0 +1,18 @@
+{
+  "method": "GET",
+  "source": "mychem",
+  "url": "https://mychem.info/v1/query?q=alpha-1%20antitrypsin&size=50&from=0&fields=drugbank.name%2Cdrugbank.synonyms%2Cchembl.pref_name%2Cchembl.molecule_type%2Cchembl.molecule_synonyms%2Cdrugcentral.synonyms%2Cgtopdb.name%2Cgtopdb.type%2Cgtopdb.synonyms%2Cunii.display_name%2Cunii.ingredient_type%2Cndc.producttypename%2Cndc.nonproprietaryname%2Cndc.proprietaryname%2Copenfda.generic_name%2Copenfda.brand_name%2Cchembl.molecule_chembl_id%2Cunii.unii",
+  "exchanges": [
+    {
+      "fetched": 1798910200,
+      "status": 200,
+      "content_type": "application/json; charset=UTF-8",
+      "delay_ms": 253,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"took":16,"total":16,"max_score":51.026714,"hits":[{"_id":"DB00058","_score":51.026714},{"_id":"BVOZFCOTOYGLGD-VPQOAABJSA-N","_score":47.55166},{"_id":"46506364","_score":45.01125},{"_id":"404719581","_score":45.01125},{"_id":"C0002191","_score":44.60524},{"_id":"C0102299","_score":35.478928},{"_id":"C0628208","_score":33.805885},{"_id":"C0756940","_score":33.805885},{"_id":"C0526111","_score":33.805885},{"_id":"C0755217","_score":33.334312},{"_id":"C0384684","_score":33.334312},{"_id":"C0645100","_score":33.334312},{"_id":"C0642541","_score":33.334312},{"_id":"C0051256","_score":32.748276},{"_id":"C0051258","_score":32.748276},{"_id":"C5226512","_score":32.748276}]}
+      }
+    }
+  ]
+}

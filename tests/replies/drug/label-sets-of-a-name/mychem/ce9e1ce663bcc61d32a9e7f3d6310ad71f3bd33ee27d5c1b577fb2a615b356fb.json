@@ -1,0 +1,18 @@
+{
+  "method": "GET",
+  "source": "mychem",
+  "url": "https://mychem.info/v1/query?q=typhoid%20vaccine&size=50&from=0&fields=drugbank.name%2Cdrugbank.synonyms%2Cchembl.pref_name%2Cchembl.molecule_type%2Cchembl.molecule_synonyms%2Cdrugcentral.synonyms%2Cgtopdb.name%2Cgtopdb.type%2Cgtopdb.synonyms%2Cunii.display_name%2Cunii.ingredient_type%2Cndc.producttypename%2Cndc.nonproprietaryname%2Cndc.proprietaryname%2Copenfda.generic_name%2Copenfda.brand_name%2Cchembl.molecule_chembl_id%2Cunii.unii",
+  "exchanges": [
+    {
+      "fetched": 1798910233,
+      "status": 200,
+      "content_type": "application/json; charset=UTF-8",
+      "delay_ms": 253,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"took":4,"total":7,"max_score":45.70724,"hits":[{"_id":"C0041469","_score":45.70724},{"_id":"C1620073","_score":39.73073},{"_id":"7194H8W3KT","_score":29.178959,"drugbank":{"_license":"https://bit.ly/3Hikpvm","name":"Typhoid Vi polysaccharide vaccine","synonyms":["Salmonella typhi TY2 Vi polysaccharide antigen","Typhoid Vi polysaccharide vaccine","Typhoid Vi Polysaccharide Vaccine, S typhi Ty2 strain"]},"unii":{"_license":"http://bit.ly/2Pg8Oo9","display_name":"SALMONELLA TYPHI TY2 VI POLYSACCHARIDE ANTIGEN","ingredient_type":"INGREDIENT SUBSTANCE","unii":"7194H8W3KT"}},{"_id":"CHEBI:753748","_score":29.169937},{"_id":"0MZI008M96","_score":29.169937,"drugbank":{"_license":"https://bit.ly/3Hikpvm","name":"Typhoid Vaccine Live","synonyms":["Salmonella enterica subsp. enterica serovar typhi","Salmonella typhi Ty21a live antigen","Typhoid vaccine (salmonella typhi Ty21a)","Typhoid Vaccine Live","Typhoid Vaccine Live Ty21a"]},"unii":{"_license":"http://bit.ly/2Pg8Oo9","display_name":"SALMONELLA TYPHI TY21A LIVE ANTIGEN","ingredient_type":"INGREDIENT SUBSTANCE","unii":"0MZI008M96"}},{"_id":"CHEMBL2108822","_score":29.169937,"chembl":{"_license":"http://bit.ly/2KAUCAm","molecule_chembl_id":"CHEMBL2108822","molecule_synonyms":[{"molecule_synonym":"Bacillus typhi","syn_type":"OTHER","synonyms":"BACILLUS TYPHI"},{"molecule_synonym":"Salmonella choleraesuis typhi","syn_type":"OTHER","synonyms":"SALMONELLA CHOLERAESUIS TYPHI"},{"molecule_synonym":"Salmonella enterica serovar typhi","syn_type":"OTHER","synonyms":"SALMONELLA ENTERICA SEROVAR TYPHI"},{"molecule_synonym":"Salmonella enterica ser. typhi","syn_type":"OTHER","synonyms":"SALMONELLA ENTERICA SER. TYPHI"},{"molecule_synonym":"Salmonella typhi","syn_type":"OTHER","synonyms":"SALMONELLA TYPHI"},{"molecule_synonym":"Salmonella typhimurium","syn_type":"OTHER","synonyms":"SALMONELLA TYPHIMURIUM"},{"molecule_synonym":"Salmonella typhosa","syn_type":"OTHER","synonyms":"SALMONELLA TYPHOSA"},{"molecule_synonym":"Typhoid vaccine","syn_type":"OTHER","synonyms":"TYPHOID VACCINE"},{"molecule_synonym":"Typhoid vaccine","syn_type":"USP","synonyms":"TYPHOID VACCINE"},{"molecule_synonym":"Typhoid vaccine antigens","syn_type":"OTHER","synonyms":"TYPHOID VACCINE ANTIGENS"},{"molecule_synonym":"Typhoid vi polysaccharide vaccine","syn_type":"OTHER","synonyms":"TYPHOID VI POLYSACCHARIDE VACCINE"},{"molecule_synonym":"Vaccines, typhoid","syn_type":"OTHER","synonyms":"VACCINES, TYPHOID"}],"molecule_type":"Vaccine component","pref_name":"TYPHOID VI POLYSACCHARIDE VACCINE"}},{"_id":"C0147265","_score":29.169937}]}
+      }
+    }
+  ]
+}

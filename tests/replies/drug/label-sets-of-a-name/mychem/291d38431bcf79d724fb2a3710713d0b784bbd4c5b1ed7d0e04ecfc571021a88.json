@@ -1,0 +1,18 @@
+{
+  "method": "GET",
+  "source": "mychem",
+  "url": "https://mychem.info/v1/chem/CHEMBL2108822?fields=drugbank.id%2Cdrugbank.name%2Cchembl.molecule_chembl_id%2Cchembl.pref_name%2Cchembl.molecule_type%2Cgtopdb.ligand_id%2Cgtopdb.name%2Cgtopdb.type%2Cunii.unii%2Cunii.display_name%2Cunii.ingredient_type%2Cndc.product_id%2Cndc.productndc%2Cndc.producttypename%2Cndc.nonproprietaryname%2Cndc.proprietaryname%2Cdrugbank.synonyms%2Cchembl.atc_classifications%2Cchembl.molecule_hierarchy%2Cchembl.molecule_synonyms%2Cdrugcentral.id%2Cdrugcentral.synonyms%2Cdrugcentral.xrefs%2Cgtopdb.synonyms%2Cgtopdb.chembl_id%2Cgtopdb.xrefs%2Cunii.rxcui%2Cunii.ncit%2Cndc.applicationnumber%2Cndc.dosageformname%2Cndc.package%2Copenfda.generic_name%2Copenfda.brand_name%2Copenfda.spl_set_id%2Copenfda.application_number",
+  "exchanges": [
+    {
+      "fetched": 1798910233,
+      "status": 200,
+      "content_type": "application/json; charset=UTF-8",
+      "delay_ms": 83,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"_id":"CHEMBL2108822","_version":1,"chembl":{"_license":"http://bit.ly/2KAUCAm","molecule_chembl_id":"CHEMBL2108822","molecule_hierarchy":{"active_chembl_id":"CHEMBL2108822","molecule_chembl_id":"CHEMBL2108822","parent_chembl_id":"CHEMBL2108822"},"molecule_synonyms":[{"molecule_synonym":"Bacillus typhi","syn_type":"OTHER","synonyms":"BACILLUS TYPHI"},{"molecule_synonym":"Salmonella choleraesuis typhi","syn_type":"OTHER","synonyms":"SALMONELLA CHOLERAESUIS TYPHI"},{"molecule_synonym":"Salmonella enterica serovar typhi","syn_type":"OTHER","synonyms":"SALMONELLA ENTERICA SEROVAR TYPHI"},{"molecule_synonym":"Salmonella enterica ser. typhi","syn_type":"OTHER","synonyms":"SALMONELLA ENTERICA SER. TYPHI"},{"molecule_synonym":"Salmonella typhi","syn_type":"OTHER","synonyms":"SALMONELLA TYPHI"},{"molecule_synonym":"Salmonella typhimurium","syn_type":"OTHER","synonyms":"SALMONELLA TYPHIMURIUM"},{"molecule_synonym":"Salmonella typhosa","syn_type":"OTHER","synonyms":"SALMONELLA TYPHOSA"},{"molecule_synonym":"Typhoid vaccine","syn_type":"OTHER","synonyms":"TYPHOID VACCINE"},{"molecule_synonym":"Typhoid vaccine","syn_type":"USP","synonyms":"TYPHOID VACCINE"},{"molecule_synonym":"Typhoid vaccine antigens","syn_type":"OTHER","synonyms":"TYPHOID VACCINE ANTIGENS"},{"molecule_synonym":"Typhoid vi polysaccharide vaccine","syn_type":"OTHER","synonyms":"TYPHOID VI POLYSACCHARIDE VACCINE"},{"molecule_synonym":"Vaccines, typhoid","syn_type":"OTHER","synonyms":"VACCINES, TYPHOID"}],"molecule_type":"Vaccine component","pref_name":"TYPHOID VI POLYSACCHARIDE VACCINE"}}
+      }
+    }
+  ]
+}

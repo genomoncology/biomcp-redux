@@ -1,0 +1,18 @@
+{
+  "method": "GET",
+  "source": "dailymed",
+  "url": "https://dailymed.nlm.nih.gov/dailymed/services/v2/spls.json?drug_name=Plasbumin",
+  "exchanges": [
+    {
+      "fetched": 1798910196,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 100,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"data": [{"spl_version": 17, "published_date": "Nov 09, 2026", "title": "PLASBUMIN (ALBUMIN (HUMAN)) SOLUTION [GRIFOLS USA, LLC]", "setid": "2eeb6b69-2013-c0a2-5e2f-0365114d41b4"}, {"spl_version": 15, "published_date": "Nov 09, 2026", "title": "PLASBUMIN (ALBUMIN (HUMAN)) SOLUTION [GRIFOLS USA, LLC]", "setid": "5b334e41-5297-540c-5fc1-cd7b845c5685"}, {"spl_version": 16, "published_date": "Nov 06, 2026", "title": "PLASBUMIN (ALBUMIN (HUMAN)) SOLUTION [GRIFOLS USA, LLC]", "setid": "ead60f3e-9dcc-7afe-2220-4f2381f3c140"}], "metadata": {"db_published_date": "Jan 01, 2027 09:00:38PM EST", "elements_per_page": 100, "current_url": "https://dailymed.nlm.nih.gov/dailymed/services/v2/spls.json?drug_name=Plasbumin", "next_page_url": "null", "total_elements": 3, "total_pages": 1, "current_page": 1, "previous_page": "null", "previous_page_url": "null", "next_page": "null"}}
+      }
+    }
+  ]
+}

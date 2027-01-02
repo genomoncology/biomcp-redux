@@ -1,0 +1,18 @@
+{
+  "method": "GET",
+  "source": "mychem",
+  "url": "https://mychem.info/v1/query?q=human%20albumin&size=50&from=50&fields=drugbank.name%2Cdrugbank.synonyms%2Cchembl.pref_name%2Cchembl.molecule_type%2Cchembl.molecule_synonyms%2Cdrugcentral.synonyms%2Cgtopdb.name%2Cgtopdb.type%2Cgtopdb.synonyms%2Cunii.display_name%2Cunii.ingredient_type%2Cndc.producttypename%2Cndc.nonproprietaryname%2Cndc.proprietaryname%2Copenfda.generic_name%2Copenfda.brand_name%2Cchembl.molecule_chembl_id%2Cunii.unii",
+  "exchanges": [
+    {
+      "fetched": 1798910217,
+      "status": 200,
+      "content_type": "application/json; charset=UTF-8",
+      "delay_ms": 76,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"took":5,"total":66,"max_score":37.568695,"hits":[{"_id":"C0259579","_score":22.59969},{"_id":"C3658168","_score":22.59969},{"_id":"C0669358","_score":22.59969},{"_id":"CHEBI:752935","_score":22.39878},{"_id":"CHEMBL2107893","_score":22.39878,"chembl":{"_license":"http://bit.ly/2KAUCAm","molecule_chembl_id":"CHEMBL2107893","molecule_synonyms":[{"molecule_synonym":"Technetium (99mtc) human albumin","syn_type":"ATC","synonyms":"TECHNETIUM (99MTC) HUMAN ALBUMIN"},{"molecule_synonym":"Technetium (99mtc) human serum albumin [injection]","syn_type":"JAN","synonyms":"TECHNETIUM (99MTC) HUMAN SERUM ALBUMIN [INJECTION]"}],"molecule_type":"Protein","pref_name":"TECHNETIUM (99MTC) HUMAN SERUM ALBUMIN [INJECTION]"}},{"_id":"C3657511","_score":22.39878},{"_id":"C0061007","_score":22.39878},{"_id":"C0650787","_score":22.39878},{"_id":"C0117138","_score":22.39878},{"_id":"C0129262","_score":22.39878},{"_id":"C0145052","_score":22.39878},{"_id":"C0137821","_score":22.39878},{"_id":"C3180464","_score":22.39878},{"_id":"C0539916","_score":22.39878},{"_id":"C0964990","_score":22.39878},{"_id":"C3710970","_score":22.39878}]}
+      }
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "method": "GET",
+  "source": "openfda-label",
+  "url": "https://dailymed.nlm.nih.gov/dailymed/services/v2/spls.json?application_number=BLA125111",
+  "exchanges": [
+    {
+      "fetched": 1798910256,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 29,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"data": [{"spl_version": 30, "published_date": "Sep 24, 2026", "title": "ADACEL TDAP (CLOSTRIDIUM TETANI TOXOID ANTIGEN (FORMALDEHYDE INACTIVATED), CORYNEBACTERIUM DIPHTHERIAE TOXOID ANTIGEN (FORMALDEHYDE INACTIVATED), BORDETELLA PERTUSSIS TOXOID ANTIGEN (GLUTARALDEHYDE INACTIVATED), BORDETELLA PERTUSSIS FILAMENTOUS HEMAGGLUTININ ANTIGEN (FORMALDEHYDE INACTIVATED), BORDETELLA PERTUSSIS PERTACTIN ANTIGEN, AND BORDETELLA PERTUSSIS FIMBRIAE 2/3 ANTIGEN) INJECTION, SUSPENSION [SANOFI VACCINES US INC.]", "setid": "a41b7601-34f2-4a88-a406-f53011fb7de1"}, {"spl_version": 14, "published_date": "May 16, 2025", "title": "CLOSTRIDIUM TETANI TOXOID ANTIGEN (FORMALDEHYDE INACTIVATED), CORYNEBACTERIUM DIPHTHERIAE TOXOID ANTIGEN (FORMALDEHYDE INACTIVATED), BORDETELLA PERTUSSIS TOXOID ANTIGEN (GLUTARALDEHYDE INACTIVATED), BORDETELLA PERTUSSIS FILAMENTOUS HEMAGGLUTININ ANTIGEN (FORMALDEHYDE INACTIVATED), BORDETELLA PERTUSSIS PERTACTIN ANTIGEN, AND BORDETELLA PERTUSSIS FIMBRIAE 2/3 ANTIGEN INJECTION, SUSPENSION [A-S MEDICATION SOLUTIONS]", "setid": "1d8930f5-434d-4bfa-befc-b54913c8dd36"}], "metadata": {"db_published_date": "Jan 01, 2027 09:00:38PM EST", "elements_per_page": 100, "current_url": "https://dailymed.nlm.nih.gov/dailymed/services/v2/spls.json?application_number=BLA125111", "next_page_url": "null", "total_elements": 2, "total_pages": 1, "current_page": 1, "previous_page": "null", "previous_page_url": "null", "next_page": "null"}}
+      }
+    }
+  ]
+}

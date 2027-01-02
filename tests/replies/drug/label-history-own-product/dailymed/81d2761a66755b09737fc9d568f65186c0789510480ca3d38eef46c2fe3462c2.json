@@ -1,0 +1,18 @@
+{
+  "method": "GET",
+  "source": "dailymed",
+  "url": "https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/d87e4d0b-2442-4135-b3f9-5c4f74845b87/history.json",
+  "exchanges": [
+    {
+      "fetched": 1798910247,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 29,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"data": {"spl": {"title": "RHOGAM ULTRA-FILTERED PLUS (HUMAN RHO(D) IMMUNE GLOBULIN) INJECTION, SOLUTION MICRHOGAM ULTRA-FILTERED PLUS (HUMAN RHO(D) IMMUNE GLOBULIN) INJECTION, SOLUTION [KEDRION BIOPHARMA INC]", "setid": "d87e4d0b-2442-4135-b3f9-5c4f74845b87"}, "history": [{"spl_version": 19, "published_date": "Nov 17, 2025"}, {"spl_version": 18, "published_date": "Jan 01, 2025"}, {"spl_version": 17, "published_date": "Oct 26, 2023"}, {"spl_version": 16, "published_date": "Jan 11, 2023"}, {"spl_version": 15, "published_date": "Dec 22, 2022"}, {"spl_version": 14, "published_date": "Feb 12, 2021"}, {"spl_version": 13, "published_date": "Oct 07, 2019"}, {"spl_version": 12, "published_date": "Dec 28, 2018"}, {"spl_version": 10, "published_date": "Dec 29, 2017"}, {"spl_version": 9, "published_date": "Feb 05, 2016"}, {"spl_version": 8, "published_date": "Aug 19, 2014"}, {"spl_version": 7, "published_date": "Jul 09, 2014"}, {"spl_version": 6, "published_date": "Jan 27, 2014"}, {"spl_version": 5, "published_date": "Nov 19, 2012"}, {"spl_version": 4, "published_date": "Jul 11, 2012"}, {"spl_version": 2, "published_date": "Jan 22, 2010"}]}, "metadata": {"db_published_date": "Jan 01, 2027 09:00:38PM EST", "elements_per_page": 100, "current_url": "https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/d87e4d0b-2442-4135-b3f9-5c4f74845b87/history.json", "next_page_url": "null", "total_elements": 16, "total_pages": 1, "current_page": 1, "previous_page": "null", "previous_page_url": "null", "next_page": "null"}}
+      }
+    }
+  ]
+}

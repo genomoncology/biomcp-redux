@@ -1,0 +1,18 @@
+{
+  "method": "GET",
+  "source": "dailymed",
+  "url": "https://dailymed.nlm.nih.gov/dailymed/services/v2/spls.json?drug_name=Influenza%20virus%20vaccine",
+  "exchanges": [
+    {
+      "fetched": 1798910190,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 103,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"data": [{"spl_version": 17, "published_date": "Jul 15, 2026", "title": "FLUARIX 2026/2027 (INFLUENZA VIRUS VACCINE) SUSPENSION [GLAXOSMITHKLINE BIOLOGICALS SA]", "setid": "61d4995d-92be-4678-74b9-79b3e12e5e30"}, {"spl_version": 16, "published_date": "Jul 15, 2026", "title": "FLULAVAL 2026/2027 (INFLUENZA VIRUS VACCINE) SUSPENSION [ID BIOMEDICAL CORPORATION OF QUEBEC]", "setid": "dccfb747-8f64-46ec-3993-95195b585581"}], "metadata": {"db_published_date": "Jan 01, 2027 09:00:38PM EST", "elements_per_page": 100, "current_url": "https://dailymed.nlm.nih.gov/dailymed/services/v2/spls.json?drug_name=Influenza%20virus%20vaccine", "next_page_url": "null", "total_elements": 2, "total_pages": 1, "current_page": 1, "previous_page": "null", "previous_page_url": "null", "next_page": "null"}}
+      }
+    }
+  ]
+}

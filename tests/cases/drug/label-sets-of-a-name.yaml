@@ -1,5 +1,5 @@
 feature: drug-label-history
-story: DailyMed is asked for the typed name itself, before any name that another source gives for it, and FDA's Purple Book adds the sets of the name's licences. The reply says how each group of sets was found. A generic name offers its sets and opens none. "None" is never said of a name for which another source knows a licensed product.
+story: DailyMed is asked for the typed name itself, and FDA's Purple Book adds the sets of the name's licences. The reply says how each group of sets was found. A generic name offers its sets and opens none. "None" is never said of a name for which another source knows a licensed product.
 verified: DailyMed's web service and FDA's Purple Book of November 2026, read on January 2, 2027. DailyMed's search finds nothing for "Fluzone High-Dose" and two sets for "Fluzone High Dose". It leaves Kcentra out for the proper name that Kcentra's licence BLA125421 carries, and Priorix for that of BLA125748. Plasbumin is Albumin (Human), no ultrasound agent. Tree Pollen is a homeopathic product without an FDA number beside 18 allergen extracts. Aralast is one of several products with the substance that alpha-1 antitrypsin names.
 live_check: public
 replay: drug/label-sets-of-a-name
@@ -7,7 +7,9 @@ steps:
   - run: [get, drug, Fluzone High-Dose, label-history]
     expect:
       /status: complete
-      /page/total: 2
+      /page/total: 4
+      /result/items/0/name: "FLUZONE HIGH DOSE NORTHERN HEMISPHERE"
+      /result/items/1/name: "FLUZONE HIGH DOSE NORTHERN HEMISPHERE"
   - run: [get, drug, Influenza virus vaccine, label-history]
     expect:
       /status: complete
@@ -40,6 +42,16 @@ steps:
     expect:
       /status: partial
       /sources/*/notices/*/message: {includes: "DailyMed lists no label set by this name."}
+  # DailyMed matches cosmetics with this name; another source knows the substance, and it goes first.
+  - run: [get, drug, adrenaline, label-history]
+    expect:
+      /status: complete
+      /result/identity/id: NDA021381
+  # Drugs@FDA leaves albumin out, and finds only Optison, which holds it.
+  - run: [get, drug, human albumin, label-history]
+    expect:
+      /status: partial
+      /page/total: 30
   - run: [get, drug, typhoid vaccine, label-history]
     expect:
       /status: partial

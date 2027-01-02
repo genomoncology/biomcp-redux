@@ -1,0 +1,18 @@
+{
+  "method": "GET",
+  "source": "dailymed",
+  "url": "https://dailymed.nlm.nih.gov/dailymed/services/v2/spls.json?application_number=BLA103174",
+  "exchanges": [
+    {
+      "fetched": 1798910254,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 27,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"data": [{"spl_version": 15, "published_date": "Nov 05, 2026", "title": "PROLASTIN-C LIQUID (ALPHA1-PROTEINASE INHIBITOR (HUMAN)) INJECTION, SOLUTION [GRIFOLS USA, LLC]", "setid": "2b620e6b-6a24-0957-1288-ae529c4cc3a2"}, {"spl_version": 26, "published_date": "Nov 05, 2026", "title": "PROLASTIN-C (ALPHA-1-PROTEINASE INHIBITOR (HUMAN)) KIT PROLASTIN-C (ALPHA-1-PROTEINASE INHIBITOR (HUMAN)) KIT [GRIFOLS USA, LLC]", "setid": "91edab72-c889-470e-8315-1798b5548dca"}], "metadata": {"db_published_date": "Jan 01, 2027 09:00:38PM EST", "elements_per_page": 100, "current_url": "https://dailymed.nlm.nih.gov/dailymed/services/v2/spls.json?application_number=BLA103174", "next_page_url": "null", "total_elements": 2, "total_pages": 1, "current_page": 1, "previous_page": "null", "previous_page_url": "null", "next_page": "null"}}
+      }
+    }
+  ]
+}

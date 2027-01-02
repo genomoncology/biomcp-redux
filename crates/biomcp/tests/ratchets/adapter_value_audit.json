@@ -1105,12 +1105,28 @@
       "reason": "Neither rule, not a publisher value: This existing success or checked-selector branch retains its established failure or absence path in the owning function; it does not admit a source record by ignoring an identity error."
     },
     {
-      "path": "crates/biomcp-query/src/drug/cber.rs",
-      "site": "product: ( ) ) ; command . finish ( remaining ) ; found . ok ( )",
+      "path": "crates/biomcp-query/src/drug/label_sets.rs",
+      "site": "read: ) ) ; drop ( leg . finish ( ) ) ; if let Ok ( Some ( products ) ) = found { documents . push (",
       "maximum": 1,
       "class": "legitimate_absence",
       "owner": "drug",
-      "reason": "Neither rule, not a publisher value: Only the Purple Book shipped in the program can fail here, since an import that cannot be read falls back to it; the reply then makes no statement about CBER and keeps the outcome of the source it asked"
+      "reason": "Neither rule, not a publisher value: A label document that cannot be read is counted; the reply says how many were not read, is partial and opens no label (1745)."
+    },
+    {
+      "path": "crates/biomcp-query/src/drug/label_sets.rs",
+      "site": "offer: , biomcp_types : : QueryInvalid > , ) - > Outcome { let Ok ( search ) = DrugSearch : : named ( query . input ( )",
+      "maximum": 1,
+      "class": "legitimate_absence",
+      "owner": "drug",
+      "reason": "Neither rule, not a publisher value: A typed name that cannot form a name search answers with a usage error for the input, not an empty result (1745)."
+    },
+    {
+      "path": "crates/biomcp-query/src/drug/label_sets.rs",
+      "site": "unpunctuated: ( \" \" ) ; Text : : new ( & plain ) . ok ( )",
+      "maximum": 1,
+      "class": "legitimate_absence",
+      "owner": "drug",
+      "reason": "Neither rule, not a publisher value: A name of punctuation alone has no second form to ask DailyMed for; the typed form was asked already (1745)."
     },
     {
       "path": "crates/biomcp-query/src/drug/native/sections.rs",

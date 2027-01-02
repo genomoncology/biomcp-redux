@@ -299,7 +299,11 @@ fn beside(mut offered: Outcome, absent: Vec<Outcome>) -> Outcome {
                 .iter_mut()
                 .find(|own| own.source == source.source)
             {
-                Some(own) => own.notices.extend(source.notices),
+                Some(own) => {
+                    let known = own.notices.clone();
+                    let new = source.notices.into_iter().filter(|n| !known.contains(n));
+                    own.notices.extend(new);
+                }
                 None => offered.sources.push(source),
             }
         }
@@ -534,6 +538,17 @@ pub(super) fn retry_name(
 ) -> Option<Vec<Outcome>> {
     let query = queries.first()?;
     let input = query.input();
+    let history = query.sections() == [DrugSection::LabelHistory];
+    let (licences, brand) = if history {
+        cber::licences(cx, name)
+    } else {
+        (Vec::new(), false)
+    };
+    // A brand that a source gives the typed name is one of its products, and not the asked one's.
+    if brand && let Some(stated) = stated {
+        evidence.other_label = Some(other_label(stated, name));
+        return None;
+    }
     let retries = queries
         .iter()
         .map(|query| {
@@ -548,11 +563,25 @@ pub(super) fn retry_name(
     if !answered_alias(&found, query.source(), evidence) {
         return None;
     }
-    if let ([found], [DrugSection::LabelHistory]) = (found.as_mut_slice(), query.sections())
-        && let Some(stated) = stated
-        && !is_asked_history(cx, found, (stated, name), evidence)
-    {
-        return None;
+    if history && let [found] = found.as_mut_slice() {
+        let by_dailymed = found
+            .sources
+            .iter()
+            .any(|row| row.source == biomcp_types::Source::Dailymed);
+        let sets = matches!(found.body, ReplyData::DrugPage { .. });
+        // Drugs@FDA leaves out the products of a CBER licence, so what it finds by such a name only
+        // holds the product, as Optison holds albumin. DailyMed's sets are what that name finds.
+        let other = if by_dailymed {
+            !sets
+        } else {
+            !licences.is_empty()
+        };
+        if other {
+            return None;
+        }
+        if by_dailymed && found.status() == Status::Complete {
+            status::item(found, true, false, true);
+        }
     }
     for found in &mut found {
         // A combination found under the source's name speaks of the typed brand, as Motrin PM,
@@ -585,34 +614,6 @@ pub(super) fn retry_name(
         );
     }
     Some(found)
-}
-
-/// Whether a label history found under another source's name may answer. A brand that the source
-/// gives the typed name is one product of several, so the label that DailyMed has for it isn't the
-/// asked one's. Drugs@FDA leaves out the products of a CBER licence, so what it finds by such a
-/// licence's name only holds the product, as Optison holds albumin.
-fn is_asked_history(
-    cx: &Ctx<'_>,
-    found: &mut Outcome,
-    (stated, name): (&Stated, &Text),
-    evidence: &mut Evidence,
-) -> bool {
-    let by_dailymed = |out: &Outcome| {
-        out.sources
-            .iter()
-            .any(|row| row.source == biomcp_types::Source::Dailymed)
-    };
-    if matches!(found.body, ReplyData::DrugPage { .. }) {
-        if by_dailymed(found) && found.status() == Status::Complete {
-            status::item(found, true, false, true);
-        }
-        return true;
-    }
-    if by_dailymed(found) {
-        evidence.other_label = Some(other_label(stated, name));
-        return false;
-    }
-    cber::licences(cx, name).0.is_empty()
 }
 
 fn other_label(stated: &Stated, name: &Text) -> String {

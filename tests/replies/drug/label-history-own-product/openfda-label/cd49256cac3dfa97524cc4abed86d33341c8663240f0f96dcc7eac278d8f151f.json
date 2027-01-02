@@ -1,0 +1,18 @@
+{
+  "method": "GET",
+  "source": "openfda-label",
+  "url": "https://api.fda.gov/drug/label.json?search=openfda.spl_set_id%3A%22a41b7601-34f2-4a88-a406-f53011fb7de1%22&limit=1&sort=effective_time%3Adesc",
+  "exchanges": [
+    {
+      "fetched": 1798910257,
+      "status": 404,
+      "content_type": "application/json; charset=utf-8",
+      "delay_ms": 135,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"error":{"code":"NOT_FOUND","message":"No matches found!"}}
+      }
+    }
+  ]
+}

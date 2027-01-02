@@ -1,0 +1,18 @@
+{
+  "method": "GET",
+  "source": "dailymed",
+  "url": "https://dailymed.nlm.nih.gov/dailymed/services/v2/spls.json?application_number=BLA125421",
+  "exchanges": [
+    {
+      "fetched": 1798910192,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 29,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"data": [{"spl_version": 13, "published_date": "May 17, 2023", "title": "KCENTRA (PROTHROMBIN, COAGULATION FACTOR VII HUMAN, COAGULATION FACTOR IX HUMAN, COAGULATION FACTOR X HUMAN, PROTEIN C, PROTEIN S HUMAN, AND WATER) KIT [CSL BEHRING GMBH]", "setid": "eee1afb8-324c-42e4-8bf0-f0c9da5e6d42"}], "metadata": {"db_published_date": "Jan 01, 2027 09:00:38PM EST", "elements_per_page": 100, "current_url": "https://dailymed.nlm.nih.gov/dailymed/services/v2/spls.json?application_number=BLA125421", "next_page_url": "null", "total_elements": 1, "total_pages": 1, "current_page": 1, "previous_page": "null", "previous_page_url": "null", "next_page": "null"}}
+      }
+    }
+  ]
+}

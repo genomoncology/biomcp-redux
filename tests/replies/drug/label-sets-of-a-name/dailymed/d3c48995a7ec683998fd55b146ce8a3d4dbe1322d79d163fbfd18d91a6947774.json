@@ -1,0 +1,18 @@
+{
+  "method": "GET",
+  "source": "dailymed",
+  "url": "https://dailymed.nlm.nih.gov/dailymed/services/v2/spls.json?application_number=BLA103837",
+  "exchanges": [
+    {
+      "fetched": 1798910190,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 30,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"data": [{"spl_version": 3, "published_date": "Oct 23, 2009", "title": "INFLUENZA A (H1N1) 2009 MONOVALENT VACCINE INJECTION, SUSPENSION [NOVARTIS VACCINES AND DIAGNOSTICS LTD]", "setid": "fc5cfd1c-1ff5-4cfa-b544-db8d7f26d46f"}], "metadata": {"db_published_date": "Jan 01, 2027 09:00:38PM EST", "elements_per_page": 100, "current_url": "https://dailymed.nlm.nih.gov/dailymed/services/v2/spls.json?application_number=BLA103837", "next_page_url": "null", "total_elements": 1, "total_pages": 1, "current_page": 1, "previous_page": "null", "previous_page_url": "null", "next_page": "null"}}
+      }
+    }
+  ]
+}

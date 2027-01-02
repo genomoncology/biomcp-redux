@@ -1,0 +1,18 @@
+{
+  "method": "GET",
+  "source": "dailymed",
+  "url": "https://dailymed.nlm.nih.gov/dailymed/services/v2/spls.json?drug_name=Measles%2C%20Mumps%20and%20Rubella%20Vaccine%20Live",
+  "exchanges": [
+    {
+      "fetched": 1798910193,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 115,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"data": [{"spl_version": 45, "published_date": "Dec 21, 2026", "title": "M-M-R II (MEASLES, MUMPS, AND RUBELLA VIRUS VACCINE LIVE) INJECTION, POWDER, LYOPHILIZED, FOR SUSPENSION STERILE DILUENT (STERILE WATER) INJECTION [MERCK SHARP & DOHME LLC]", "setid": "0a9e384f-e717-436b-b9a0-15e53cef0862"}, {"spl_version": 34, "published_date": "Dec 21, 2026", "title": "PROQUAD (MEASLES, MUMPS, RUBELLA AND VARICELLA VIRUS VACCINE LIVE) INJECTION, POWDER, LYOPHILIZED, FOR SUSPENSION [MERCK SHARP & DOHME LLC]", "setid": "73eae9fc-507b-4c9c-883d-63eb2e3cc6f6"}], "metadata": {"db_published_date": "Jan 01, 2027 09:00:38PM EST", "elements_per_page": 100, "current_url": "https://dailymed.nlm.nih.gov/dailymed/services/v2/spls.json?drug_name=Measles%2C%20Mumps%20and%20Rubella%20Vaccine%20Live", "next_page_url": "null", "total_elements": 2, "total_pages": 1, "current_page": 1, "previous_page": "null", "previous_page_url": "null", "next_page": "null"}}
+      }
+    }
+  ]
+}

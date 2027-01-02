@@ -1,0 +1,18 @@
+{
+  "method": "GET",
+  "source": "openfda-label",
+  "url": "https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/a41b7601-34f2-4a88-a406-f53011fb7de1/packaging.json",
+  "exchanges": [
+    {
+      "fetched": 1798910257,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 60,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"data": {"spl_version": 30, "products": [{"packaging": [{"ndc": "49281-400-10", "package_descriptions": ["10  in 1 PACKAGE"]}, {"ndc": "49281-400-20", "package_descriptions": ["5  in 1 PACKAGE"]}, {"ndc": "49281-400-58", "package_descriptions": ["0.5 mL in 1 VIAL"]}, {"ndc": "49281-400-89", "package_descriptions": ["0.5 mL in 1 SYRINGE"]}], "active_ingredients": [{"strength": "5 [Lf] in 0.5 mL", "name": "CLOSTRIDIUM TETANI TOXOID ANTIGEN (FORMALDEHYDE INACTIVATED)"}, {"strength": "2 [Lf] in 0.5 mL", "name": "CORYNEBACTERIUM DIPHTHERIAE TOXOID ANTIGEN (FORMALDEHYDE INACTIVATED)"}, {"strength": "2.5 ug in 0.5 mL", "name": "BORDETELLA PERTUSSIS TOXOID ANTIGEN (GLUTARALDEHYDE INACTIVATED)"}, {"strength": "5 ug in 0.5 mL", "name": "BORDETELLA PERTUSSIS FILAMENTOUS HEMAGGLUTININ ANTIGEN (FORMALDEHYDE INACTIVATED)"}, {"strength": "3 ug in 0.5 mL", "name": "BORDETELLA PERTUSSIS PERTACTIN ANTIGEN"}, {"strength": "5 ug in 0.5 mL", "name": "BORDETELLA PERTUSSIS FIMBRIAE 2/3 ANTIGEN"}], "product_name_generic": "CLOSTRIDIUM TETANI TOXOID ANTIGEN (FORMALDEHYDE INACTIVATED), CORYNEBACTERIUM DIPHTHERIAE TOXOID ANTIGEN (FORMALDEHYDE INACTIVATED), BORDETELLA PERTUSSIS TOXOID ANTIGEN (GLUTARALDEHYDE INACTIVATED), BORDETELLA PERTUSSIS FILAMENTOUS HEMAGGLUTININ ANTIGEN (F", "product_name": "AdacelTDaP", "product_code": "49281-400"}], "published_date": "Sep 24, 2026", "title": "ADACEL TDAP (CLOSTRIDIUM TETANI TOXOID ANTIGEN (FORMALDEHYDE INACTIVATED), CORYNEBACTERIUM DIPHTHERIAE TOXOID ANTIGEN (FORMALDEHYDE INACTIVATED), BORDETELLA PERTUSSIS TOXOID ANTIGEN (GLUTARALDEHYDE INACTIVATED), BORDETELLA PERTUSSIS FILAMENTOUS HEMAGGLUTININ ANTIGEN (FORMALDEHYDE INACTIVATED), BORDETELLA PERTUSSIS PERTACTIN ANTIGEN, AND BORDETELLA PERTUSSIS FIMBRIAE 2/3 ANTIGEN) INJECTION, SUSPENSION [SANOFI VACCINES US INC.]", "setid": "a41b7601-34f2-4a88-a406-f53011fb7de1"}, "metadata": {"db_published_date": "Jan 01, 2027 09:00:38PM EST", "current_url": "https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/a41b7601-34f2-4a88-a406-f53011fb7de1/packaging.json"}}
+      }
+    }
+  ]
+}

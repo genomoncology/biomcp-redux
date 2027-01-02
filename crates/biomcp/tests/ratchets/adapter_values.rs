@@ -136,11 +136,19 @@ const REVIEWED_ABSENCES: &[(&str, &str)] = &[
         "crates/biomcp-adapters/src/sheet/mod.rs",
         "stated: : SupplementSheet : : new ( name , last ) ) , Err ( _ ) = > None ,",
     ),
-    // 1736: only a shipped Purple Book that can't be read fails here, as an import that can't be
-    // read falls back to it. The reply then says nothing about CBER and keeps its own outcome.
+    // 1745: an unread label document is counted and makes the reply partial, a name that can't form
+    // a search is a usage error, and a name of punctuation alone has no second form to ask for.
     (
-        "crates/biomcp-query/src/drug/cber.rs",
-        "product: ( ) ) ; command . finish ( remaining ) ; found . ok ( )",
+        "crates/biomcp-query/src/drug/label_sets.rs",
+        "read: ) ) ; drop ( leg . finish ( ) ) ; if let Ok ( Some ( products ) ) = found { documents . push (",
+    ),
+    (
+        "crates/biomcp-query/src/drug/label_sets.rs",
+        "offer: , biomcp_types : : QueryInvalid > , ) - > Outcome { let Ok ( search ) = DrugSearch : : named ( query . input ( )",
+    ),
+    (
+        "crates/biomcp-query/src/drug/label_sets.rs",
+        "unpunctuated: ( \" \" ) ; Text : : new ( & plain ) . ok ( )",
     ),
     // 1450: a salt form whose molecule part is not valid text adds no molecule name; every name
     // the source stated is still searched.

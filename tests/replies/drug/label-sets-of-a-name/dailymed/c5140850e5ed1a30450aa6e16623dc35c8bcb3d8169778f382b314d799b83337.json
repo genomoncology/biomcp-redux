@@ -1,0 +1,18 @@
+{
+  "method": "GET",
+  "source": "dailymed",
+  "url": "https://dailymed.nlm.nih.gov/dailymed/services/v2/spls.json?drug_name=adrenaline",
+  "exchanges": [
+    {
+      "fetched": 1798910210,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 85,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"data": [{"spl_version": 2, "published_date": "Mar 16, 2026", "title": "ANTI BACTERIAL HAND GEL ADRENALINE (ALCOHOL) GEL [BATH & BODY WORKS, INC.]", "setid": "4613bfd7-77ff-e237-e063-6394a90ad3d6"}, {"spl_version": 2, "published_date": "Dec 13, 2018", "title": "AXE ADRENALINE ANTIPERSPIRANT (ALUMINUM CHLOROHYDRATE) AEROSOL, SPRAY [CONOPCO INC. D/B/A UNILEVER]", "setid": "b6516ac0-00c5-4aaf-a2f9-de92921c0319"}, {"spl_version": 1, "published_date": "Dec 01, 2015", "title": "AXE ADRENALINE ANTIPERSPIRANT (ALUMINUM ZIRCONIUM TETRACHLOROHYDREX GLY) STICK [CONOPCO INC. D/B/A UNILEVER]", "setid": "81937bef-857f-4b29-9171-fa4e8b58f04e"}, {"spl_version": 1, "published_date": "Dec 02, 2013", "title": "DEGREE ADRENALINE EXTREME ANTIPERSPIRANT DEODORANT (ALUMINUM ZIRCONIUM TETRACHLOROHYDREX GLY) STICK [CONOPCO INC. D/B/A UNILEVER]", "setid": "08cd4c79-119d-4317-8f40-7c8eb94f582e"}, {"spl_version": 1, "published_date": "Dec 02, 2013", "title": "DEGREE ADRENALINE ADVENTURE ANTIPERSPIRANT AND DEODORANT (ALUMINUM ZIRCONIUM TETRACHLOROHYDREX GLY) STICK [CONOPCO INC. D/B/A UNILEVER]", "setid": "3b8b3072-cbef-458b-b8df-d94d00e453c9"}, {"spl_version": 1, "published_date": "Dec 02, 2013", "title": "DEGREE ADRENALINE SPORT DEFENSE ANTIPERSPIRANT AND DEODORANT (ALUMINUM ZIRCONIUM TETRACHLOROHYDREX GLY) STICK [CONOPCO INC. D/B/A UNILEVER]", "setid": "6a5a4556-01ab-43e4-8b1c-e2ad255f5e17"}, {"spl_version": 1, "published_date": "Dec 02, 2013", "title": "DEGREE ADRENALINE EVEREST ANTIPERSPIRANT AND DEODORANT (ALUMINUM ZIRCONIUM TETRACHLOROHYDREX GLY) STICK [CONOPCO INC. D/B/A UNILEVER]", "setid": "7a4ce5c3-3971-437f-8336-8939ab5f87d6"}, {"spl_version": 1, "published_date": "Dec 02, 2013", "title": "DEGREE ADRENALINE IRONMAN ANTIPERSPIRANT DEODORANT (ALUMINUM ZIRCONIUM TETRACHLOROHYDREX GLY) STICK [CONOPCO INC. D/B/A UNILEVER]", "setid": "c894a121-4b3e-41f7-8075-6a523ea2de0c"}, {"spl_version": 1, "published_date": "Jan 12, 2011", "title": "DEGREE ADRENALINE SPORT DEFENSE INVISIBLE STICK ANTIPERSPIRANT AND DEODORANT (ALUMINUM ZIRCONIUM TETRACHLOROHYDREX GLY) STICK [CONOPCO INC. D/B/A UNILEVER]", "setid": "02005635-1466-40e8-b2f9-57e1ee16e1e7"}], "metadata": {"db_published_date": "Jan 01, 2027 09:00:38PM EST", "elements_per_page": 100, "current_url": "https://dailymed.nlm.nih.gov/dailymed/services/v2/spls.json?drug_name=adrenaline", "next_page_url": "null", "total_elements": 9, "total_pages": 1, "current_page": 1, "previous_page": "null", "previous_page_url": "null", "next_page": "null"}}
+      }
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "method": "GET",
+  "source": "mychem",
+  "url": "https://mychem.info/v1/query?q=chembl.pref_name%3A%22alpha-1%20antitrypsin%22%20OR%20chembl.molecule_synonyms.molecule_synonym%3A%22alpha-1%20antitrypsin%22&size=50&fields=chembl.molecule_chembl_id%2Cchembl.pref_name%2Cchembl.molecule_synonyms",
+  "exchanges": [
+    {
+      "fetched": 1798910201,
+      "status": 200,
+      "content_type": "application/json; charset=UTF-8",
+      "delay_ms": 69,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"took":1,"total":1,"max_score":12.870871,"hits":[{"_id":"CHEMBL4297879","_score":12.870871,"chembl":{"_license":"http://bit.ly/2KAUCAm","molecule_chembl_id":"CHEMBL4297879","molecule_synonyms":[{"molecule_synonym":"Alfa1 antitrypsin","syn_type":"ATC","synonyms":"ALFA1 ANTITRYPSIN"},{"molecule_synonym":"Alfa1 antitrypsin","syn_type":"OTHER","synonyms":"ALFA1 ANTITRYPSIN"},{"molecule_synonym":"Alpha-1-antiproteinase","syn_type":"OTHER","synonyms":"ALPHA-1-ANTIPROTEINASE"},{"molecule_synonym":".alpha.1-antitrypsin","syn_type":"MERCK_INDEX","synonyms":".ALPHA.1-ANTITRYPSIN"},{"molecule_synonym":"Alpha 1-antitrypsin","syn_type":"OTHER","synonyms":"ALPHA 1-ANTITRYPSIN"},{"molecule_synonym":"Alpha-1-antitrypsin","syn_type":"OTHER","synonyms":"ALPHA-1-ANTITRYPSIN"},{"molecule_synonym":".alpha.-1 protease inhibitor","syn_type":"OTHER","synonyms":".ALPHA.-1 PROTEASE INHIBITOR"},{"molecule_synonym":"Alpha-1 protease inhibitor","syn_type":"OTHER","synonyms":"ALPHA-1 PROTEASE INHIBITOR"},{"molecule_synonym":"Alpha1-proteinase inhibitor","syn_type":"OTHER","synonyms":"ALPHA1-PROTEINASE INHIBITOR"},{"molecule_synonym":".alpha.1-proteinase inhibitor human","syn_type":"EMA","synonyms":".ALPHA.1-PROTEINASE INHIBITOR HUMAN"},{"molecule_synonym":".alpha.1-proteinase inhibitor human","syn_type":"OTHER","synonyms":".ALPHA.1-PROTEINASE INHIBITOR HUMAN"},{"molecule_synonym":"Alpha-1 proteinase inhibitor (human)","syn_type":"OTHER","synonyms":"ALPHA-1 PROTEINASE INHIBITOR (HUMAN)"},{"molecule_synonym":"Alpha1-proteinase inhibitor (human)","syn_type":"OTHER","synonyms":"ALPHA1-PROTEINASE INHIBITOR (HUMAN)"},{"molecule_synonym":"Aralast","syn_type":"OTHER","synonyms":"ARALAST"},{"molecule_synonym":"Atc-b02ab02","syn_type":"OTHER","synonyms":"ATC-B02AB02"},{"molecule_synonym":"Glassia","syn_type":"OTHER","synonyms":"GLASSIA"},{"molecule_synonym":"Human alpha1-proteinase inhibitor","syn_type":"EMA","synonyms":"HUMAN ALPHA1-PROTEINASE INHIBITOR"},{"molecule_synonym":"Human alpha1-proteinase inhibitor","syn_type":"OTHER","synonyms":"HUMAN ALPHA1-PROTEINASE INHIBITOR"},{"molecule_synonym":"Prolastin","syn_type":"OTHER","synonyms":"PROLASTIN"},{"molecule_synonym":"Prolastin-c","syn_type":"OTHER","synonyms":"PROLASTIN-C"},{"molecule_synonym":"Respreeza","syn_type":"TRADE_NAME","synonyms":"RESPREEZA"},{"molecule_synonym":"Serpin a1","syn_type":"OTHER","synonyms":"SERPIN A1"},{"molecule_synonym":"Serpina1 expressed protein","syn_type":"OTHER","synonyms":"SERPINA1 EXPRESSED PROTEIN"},{"molecule_synonym":"Zemaira","syn_type":"OTHER","synonyms":"ZEMAIRA"}],"pref_name":".ALPHA.1-PROTEINASE INHIBITOR HUMAN"}}]}
+      }
+    }
+  ]
+}
