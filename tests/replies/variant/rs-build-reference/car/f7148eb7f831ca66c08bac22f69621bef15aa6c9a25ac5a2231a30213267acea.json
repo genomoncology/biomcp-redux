@@ -1,0 +1,96 @@
+{
+  "method": "GET",
+  "source": "car",
+  "url": "https://reg.genome.network/allele/CA166215774?fields=none%2B%40id%2BcommunityStandardTitle%2BgenomicAlleles%2BtranscriptAlleles.MANE%2BexternalRecords.dbSNP%2BexternalRecords.ClinVarVariations",
+  "exchanges": [
+    {
+      "fetched": 1798876871,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 63,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {
+  "@id": "http://reg.genome.network/allele/CA166215774",
+  "communityStandardTitle": [
+    "NM_001098629.3(IRF5):c.-12+198T>G"
+  ],
+  "externalRecords": {
+    "dbSNP": [
+      {
+        "@id": "http://www.ncbi.nlm.nih.gov/snp/2004640",
+        "rs": 2004640
+      }
+    ]
+  },
+  "genomicAlleles": [
+    {
+      "chromosome": "7",
+      "coordinates": [
+        {
+          "allele": "G",
+          "end": 128938247,
+          "referenceAllele": "T",
+          "start": 128938246
+        }
+      ],
+      "hgvs": [
+        "NC_000007.14:g.128938247T>G",
+        "CM000669.2:g.128938247T>G"
+      ],
+      "referenceGenome": "GRCh38",
+      "referenceSequence": "http://reg.genome.network/refseq/RS000055"
+    }
+  ],
+  "transcriptAlleles": [
+    {
+      "MANE": {
+        "maneVersion": "1.5",
+        "maneStatus": "MANE Select",
+        "nucleotide": {
+          "Ensembl": {
+            "hgvs": "ENST00000357234.10:c.-12+198T>G"
+          },
+          "RefSeq": {
+            "hgvs": "NM_001098629.3:c.-12+198T>G"
+          }
+        },
+        "protein": {
+          "Ensembl": {
+            "hgvs": "ENSP00000349770.5:n.-12+198T>G"
+          },
+          "RefSeq": {
+            "hgvs": "NP_001092099.1:n.-12+198T>G"
+          }
+        }
+      }
+    },
+    {
+      "MANE": {
+        "maneVersion": "1.5",
+        "maneStatus": "MANE Select",
+        "nucleotide": {
+          "Ensembl": {
+            "hgvs": "ENST00000357234.10:c.-12+198T>G"
+          },
+          "RefSeq": {
+            "hgvs": "NM_001098629.3:c.-12+198T>G"
+          }
+        },
+        "protein": {
+          "Ensembl": {
+            "hgvs": "ENSP00000349770.5:n.-12+198T>G"
+          },
+          "RefSeq": {
+            "hgvs": "NP_001092099.1:n.-12+198T>G"
+          }
+        }
+      }
+    }
+  ]
+}
+      }
+    }
+  ]
+}

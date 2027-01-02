@@ -11,8 +11,6 @@ pub enum Comparison {
     Same,
     /// This change is the reference on the other assembly.
     Paired,
-    /// ClinVar's changed base is the reference on the requested assembly.
-    Reference(biodata::Base),
     /// The record describes a different change or several changes.
     Other,
     /// The published forms do not settle the comparison.
@@ -70,6 +68,7 @@ pub(super) fn subject(record: Element<'_>, kind: Option<&str>) -> Result<Option<
             ) && base(&reference) && base(&alternate)
             {
                 substitutions.push(Substitution {
+                    chromosome: site.attr("Chr")?,
                     accession: id,
                     position,
                     reference,
@@ -83,19 +82,15 @@ pub(super) fn subject(record: Element<'_>, kind: Option<&str>) -> Result<Option<
 
 #[derive(Debug)]
 pub(super) struct Substitution {
+    chromosome: Option<String>,
     accession: String,
     position: String,
     reference: String,
     alternate: String,
 }
 
-// For a T/T site, only C>T on the other assembly establishes the pair T>C.
-fn on_build(
-    sites: &[Substitution],
-    change: Option<[&str; 4]>,
-    native: &str,
-    build: Build,
-) -> Option<Comparison> {
+// ClinVar's own two bases at the candidate's position on its build decide.
+fn on_build(sites: &[Substitution], native: &str, build: Build) -> Option<Comparison> {
     let (chromosome, edit) = native.split_once(":g.")?;
     let (Ok(chromosome), Ok((place, edit))) = (biodata::parse_chromosome(chromosome), position(edit))
     else {
@@ -108,36 +103,43 @@ fn on_build(
     let site = sites
         .iter()
         .find(|s| s.accession == accession && s.position == place && s.reference == old)?;
+    if site.alternate != new {
+        return Some(Comparison::Other);
+    }
     let other = match build {
         Build::GRCh38 => Build::GRCh37,
         _ => Build::GRCh38,
     };
     let sequence = chromosome.accession(other).to_string();
-    let counterpart = sites.iter().find(|s| s.accession == sequence);
-    if site.reference != site.alternate {
-        return Some(if site.alternate != new {
-            Comparison::Other
-        } else if counterpart.is_some_and(|s| s.reference == new && s.alternate == new) {
-            Comparison::Paired
-        } else {
-            Comparison::Same
-        });
-    }
-    let (deleted, inserted) = if let Some(s) = counterpart {
-        (s.reference.as_str(), s.alternate.as_str())
-    } else {
-        let [id, _, from, to] = change?;
-        (id == sequence).then_some((from, to))?
-    };
-    (inserted == old && deleted != inserted && base(deleted)).then_some(())?;
-    Some(if deleted == new {
-        Comparison::Reference(biodata::Base::from_letter(inserted.chars().next()?)?)
-    } else {
-        Comparison::Other
-    })
+    let paired = sites
+        .iter()
+        .any(|s| s.accession == sequence && s.reference == new && s.alternate == new);
+    Some(if paired { Comparison::Paired } else { Comparison::Same })
 }
 
 impl super::Assertions {
+    /// Where ClinVar gives the record two equal bases on this build: the unchanged sequence.
+    pub fn unchanged(&self, build: Build) -> Option<(String, biodata::Base)> {
+        let (Ok(Some(_)), Some(Allele::Single { substitutions, .. })) =
+            (&self.archive, &self.allele)
+        else {
+            return None;
+        };
+        let mut place = None;
+        for site in substitutions {
+            let Some(Ok(chromosome)) = site.chromosome.as_deref().map(biodata::parse_chromosome)
+            else {
+                continue;
+            };
+            if chromosome.accession(build).to_string() == site.accession {
+                (site.reference == site.alternate).then_some(())?;
+                let base = biodata::Base::from_letter(site.reference.chars().next()?)?;
+                place = Some((format!("chr{chromosome}:g.{}", site.position), base));
+            }
+        }
+        place
+    }
+
     /// Check a native substitution on its own build before trying other representations.
     pub fn compare(&self, row: &VariantHeader, index: Build) -> Comparison {
         use Comparison::{Other, Same, Unknown};
@@ -148,7 +150,7 @@ impl super::Assertions {
             return Other;
         };
         let change = canonical.as_deref().and_then(super::stated::spdi);
-        if let Some(result) = on_build(substitutions, change, row.record.entry.id.as_str(), index) {
+        if let Some(result) = on_build(substitutions, row.record.entry.id.as_str(), index) {
             return result;
         }
         for build in [Build::GRCh38, Build::GRCh37] {
