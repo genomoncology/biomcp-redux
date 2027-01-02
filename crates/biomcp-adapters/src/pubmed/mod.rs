@@ -12,6 +12,7 @@ pub use efetch::FetchedArticle;
 pub(crate) use map::publication_type;
 #[cfg(feature = "fetch")]
 mod operators;
+#[cfg(feature = "fetch")]
 mod raw;
 /// Turn a saved PubMed EFetch reply (`efetch.fcgi?db=pubmed&retmode=xml`) into its BioData
 /// articles and book chapters, in reply order, with no network. BioMCP's article get decodes the
