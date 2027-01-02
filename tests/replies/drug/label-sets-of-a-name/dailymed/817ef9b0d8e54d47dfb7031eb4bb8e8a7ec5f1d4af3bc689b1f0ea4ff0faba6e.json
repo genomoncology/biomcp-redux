@@ -4,10 +4,10 @@
   "url": "https://dailymed.nlm.nih.gov/dailymed/services/v2/spls.json?application_number=BLA101387",
   "exchanges": [
     {
-      "fetched": 1798868830,
+      "fetched": 1798872597,
       "status": 200,
       "content_type": "application/json",
-      "delay_ms": 102,
+      "delay_ms": 26,
       "retry_after_ms": null,
       "body": {
         "kind": "json",

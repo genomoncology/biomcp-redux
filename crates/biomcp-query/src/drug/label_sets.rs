@@ -8,7 +8,7 @@ use crate::{Ctx, status};
 use biodata::{DrugId, Text};
 use biomcp_adapters::{
     dailymed::{self, CurrentLabel, Filter},
-    purple_book::CberProduct,
+    purple_book::{CberProduct, LabelNames},
 };
 use biomcp_fetch::{Deadline, RequestError};
 use biomcp_types::{Reason, Source, SourceOutcome, SourceStatus};
@@ -60,13 +60,36 @@ impl Found {
     }
 }
 
-/// "immune globulin" is in the proper names of 40 licences and answers in time at DailyMed's three
-/// requests a second, with two or more requests for a licence. "human" (84) and "vaccine" (97)
-/// don't: for more licences than this, each is not asked, and the reply says so.
+/// A command has 20 seconds and DailyMed takes three requests a second, so about 60 requests; a
+/// licence takes one, and one more for each of its names until its sets are confirmed. "immune
+/// globulin" (40 licences) fits; "human" (84) and "vaccine" (97) can't: for more licences than
+/// this, each is not asked, and the reply says so.
 const MOST_LICENCES: usize = 40;
+
+/// The time one more listing can take: DailyMed's slowest answers in the run over 877 names took
+/// about two seconds. With less left, the licences not yet asked are left out and the reply says so.
+const ONE_LISTING: std::time::Duration = std::time::Duration::from_secs(3);
 
 /// How many other sets an opened label names.
 const OTHERS: usize = 10;
+
+/// What the licences of a typed name give.
+#[derive(Default)]
+struct Licensed {
+    /// The confirmed sets of the licences of which the name is a brand.
+    own: Vec<CurrentLabel>,
+    /// The other sets that belong: confirmed under a proper name, or another brand's of the
+    /// asked brand's licence.
+    belong: Vec<CurrentLabel>,
+    /// The licences' sets in which DailyMed lists no product by a name of the licence.
+    unconfirmed: Vec<CurrentLabel>,
+    /// Every set found under a licence's number.
+    numbers: Vec<DrugId>,
+    /// What to say when not every licence was asked.
+    wide: String,
+    /// How many sets belong by a licence.
+    confirmed: usize,
+}
 
 /// Why DailyMed's answer is missing.
 pub(super) struct Unread {
@@ -164,23 +187,30 @@ impl Listings<'_> {
         held
     }
 
-    /// A licence's sets, and those of them in which DailyMed lists a product by a name FDA gives
-    /// the licence or by the typed name: one request with the number and the name. One brand of a
+    /// A licence's sets, and those of them in which DailyMed lists a product by the typed name
+    /// (`plain`, what its search by that name found, when it was asked) or by a name FDA gives the licence: one
+    /// request with the number and the name, and none once every set is confirmed. One brand of a
     /// licence with several confirms by that brand alone, as a set can be another brand's.
     fn confirmed(
         &self,
         product: &CberProduct,
-        typed: Option<&Text>,
+        (asked, plain): (&Text, Option<&[CurrentLabel]>),
     ) -> Result<(Vec<CurrentLabel>, Vec<DrugId>), Unread> {
         let bla = cber::application(product, &mut Vec::new()).ok_or_else(Unread::unlisted)?;
         let licensed = self.list(Filter::Application(&bla))?;
-        let mut held: Vec<DrugId> = Vec::new();
-        let names = product.label_names().into_iter().map(Text::new);
-        for name in names.chain(typed.cloned().map(Ok)) {
+        let mut held: Vec<DrugId> = licensed
+            .iter()
+            .filter(|row| plain.is_some_and(|plain| listed(plain, row)))
+            .map(|row| row.setid().clone())
+            .collect();
+        for name in product.label_names() {
             if held.len() == licensed.len() {
                 break;
             }
-            let name = name.map_err(|_| Unread::unlisted())?;
+            let name = Text::new(name).map_err(|_| Unread::unlisted())?;
+            if plain.is_some() && name.as_str() == asked.as_str() {
+                continue;
+            }
             for row in self.list(Filter::Named(&bla, &name))? {
                 if listed(&licensed, &row) && !held.contains(row.setid()) {
                     held.push(row.setid().clone());
@@ -190,50 +220,89 @@ impl Listings<'_> {
         Ok((licensed, held))
     }
 
+    /// The sets of the licences that a typed name means, each asked in turn while the command has
+    /// time for one more listing.
+    fn licensed(
+        &self,
+        asked: &Text,
+        names: &LabelNames,
+        plain: Option<&[CurrentLabel]>,
+    ) -> Result<Licensed, Unread> {
+        let mut sets = Licensed::default();
+        let worded: &[CberProduct] = if names.worded.len() > MOST_LICENCES {
+            sets.wide = format!(
+                " FDA's Purple Book has this name in the proper names of {} licences, more than are asked one by one, so not every label set is here; name the product.",
+                names.worded.len()
+            );
+            &[]
+        } else {
+            &names.worded
+        };
+        let licences = names.own.iter().map(|product| (product, true));
+        for (asked_of, (product, is_brand)) in licences
+            .chain(worded.iter().map(|product| (product, false)))
+            .enumerate()
+        {
+            if self.deadline.remaining() < ONE_LISTING {
+                sets.wide = format!(
+                    "{} DailyMed answered for {asked_of} of this name's {} licences in the time a command has, so not every label set is here; name the product.",
+                    sets.wide,
+                    names.own.len() + worded.len()
+                );
+                break;
+            }
+            let (licensed, held) = self.confirmed(product, (asked, plain))?;
+            let other_brands = !held.is_empty()
+                && is_brand
+                && product.asked_brand().is_some()
+                && product.several_brands();
+            for row in licensed {
+                sets.numbers.push(row.setid().clone());
+                let to = if !held.contains(row.setid()) {
+                    if other_brands {
+                        &mut sets.belong
+                    } else {
+                        &mut sets.unconfirmed
+                    }
+                } else if is_brand {
+                    &mut sets.own
+                } else {
+                    &mut sets.belong
+                };
+                add(to, row);
+            }
+        }
+        sets.belong.retain(|row| !listed(&sets.own, row));
+        sets.confirmed = sets.belong.len();
+        Ok(sets)
+    }
+
     /// The sets of a typed name. One opens only for a whole name: a brand with one confirmed set
     /// of its own licence, a proper name or a product's name in DailyMed to which one set alone
     /// belongs. "None" is said only when the licences, the product names and the plain name search
     /// all have none.
     pub(super) fn of(&self, asked: &Text) -> Result<Found, Unread> {
         let names = cber::label_names(self.cx, asked);
-        let (mut own, mut belong, mut unconfirmed) = (Vec::new(), Vec::new(), Vec::new());
-        let mut numbers: Vec<DrugId> = Vec::new();
-        for product in &names.own {
-            let (licensed, held) = self.confirmed(product, None)?;
-            let other_brands = !held.is_empty() && product.asked_brand().is_some();
-            for row in licensed {
-                numbers.push(row.setid().clone());
-                if held.contains(row.setid()) {
-                    add(&mut own, row);
-                } else if other_brands && product.several_brands() {
-                    add(&mut belong, row);
-                } else {
-                    add(&mut unconfirmed, row);
-                }
-            }
-        }
-        let mut wide = String::new();
-        if names.worded.len() > MOST_LICENCES {
-            wide = format!(
-                " FDA's Purple Book has this name in the proper names of {} licences, more than are asked one by one, so not every label set is here; name the product.",
-                names.worded.len()
-            );
-        } else {
-            for product in &names.worded {
-                let (licensed, held) = self.confirmed(product, Some(asked))?;
-                for row in licensed {
-                    numbers.push(row.setid().clone());
-                    if held.contains(row.setid()) {
-                        add(&mut belong, row);
-                    } else {
-                        add(&mut unconfirmed, row);
-                    }
-                }
-            }
-        }
-        belong.retain(|row| !listed(&own, row));
-        let licensed = belong.len();
         let (by_product, total) = self.page(Filter::Brand(asked))?;
+        // A name of several licences is searched plainly once: what that finds is confirmed
+        // without a request for each licence.
+        let plain = if names.own.len() + names.worded.len() > 1 {
+            Some(self.page(Filter::Name(asked))?)
+        } else {
+            None
+        };
+        let Licensed {
+            mut own,
+            mut belong,
+            unconfirmed,
+            numbers,
+            mut wide,
+            confirmed,
+        } = self.licensed(
+            asked,
+            &names,
+            plain.as_ref().map(|(rows, _)| rows.as_slice()),
+        )?;
         if let Some(total) = total {
             wide = format!(
                 "{wide} DailyMed finds {total} label sets by this product name, more than the one page read; name the product."
@@ -244,15 +313,11 @@ impl Listings<'_> {
                 add(&mut belong, row);
             }
         }
-        let product = match (names.own.as_slice(), names.worded.as_slice()) {
-            ([only], _) | ([], [only]) => Some(only.clone()),
-            _ => None,
-        };
         let open = if !names.own.is_empty() {
             if own.len() == 1 { own.pop() } else { None }
         } else if belong.len() != 1 || !wide.is_empty() {
             None
-        } else if licensed == 1 {
+        } else if confirmed == 1 {
             // A licence's one set: the typed name has to be its whole proper name.
             if names.proper { belong.pop() } else { None }
         } else if names.worded.is_empty()
@@ -271,7 +336,10 @@ impl Listings<'_> {
             says: String::new(),
             rows: own,
             partial: !wide.is_empty(),
-            product,
+            product: match (names.own.as_slice(), names.worded.as_slice()) {
+                ([only], _) | ([], [only]) => Some(only.clone()),
+                _ => None,
+            },
             numbered: false,
         };
         if found.open.is_some() {
@@ -295,7 +363,7 @@ impl Listings<'_> {
             found.rows = unconfirmed;
             found.partial = true;
         } else {
-            self.by_plain_name(asked, &names, &wide, &mut found)?;
+            self.by_plain_name((asked, plain), &names, &wide, &mut found)?;
         }
         found.numbered = found
             .open
@@ -310,8 +378,8 @@ impl Listings<'_> {
     /// the name as an ingredient, so each set can be another product's.
     fn by_plain_name(
         &self,
-        asked: &Text,
-        names: &biomcp_adapters::purple_book::LabelNames,
+        (asked, plain): (&Text, Option<(Vec<CurrentLabel>, Option<usize>)>),
+        names: &LabelNames,
         wide: &str,
         found: &mut Found,
     ) -> Result<(), Unread> {
@@ -322,36 +390,40 @@ impl Listings<'_> {
         } else {
             &[]
         };
-        let more = licences
-            .iter()
-            .flat_map(CberProduct::label_names)
-            .map(Text::new);
-        for name in std::iter::once(Ok(asked.clone())).chain(more) {
-            let name = name.map_err(|_| Unread::unlisted())?;
-            let (rows, total) = self.page(Filter::Name(&name))?;
-            if rows.is_empty() {
-                continue;
+        let (mut rows, mut total) = match plain {
+            Some(plain) => plain,
+            None => self.page(Filter::Name(asked))?,
+        };
+        for name in licences.iter().flat_map(CberProduct::label_names) {
+            if !rows.is_empty() {
+                break;
             }
-            let cut = total.map_or_else(String::new, |total| {
-                format!(
-                    " DailyMed finds {total} label sets by that name, more than the one page read; name the product."
-                )
-            });
-            found.says = if licences.is_empty() {
-                format!("{}{wide}{cut}", by_name_alone(rows.len()))
+            let name = Text::new(name).map_err(|_| Unread::unlisted())?;
+            if name.as_str() != asked.as_str() {
+                (rows, total) = self.page(Filter::Name(&name))?;
+            }
+        }
+        if rows.is_empty() {
+            // The licences that weren't asked one by one can have sets.
+            return if wide.is_empty() {
+                Ok(())
             } else {
-                format!("{}{wide}{cut}", other_licences(licences, rows.len()))
+                Err(Unread::unlisted())
             };
-            found.rows = rows;
-            found.partial = true;
-            return Ok(());
         }
-        // The licences that weren't asked one by one can have sets.
-        if wide.is_empty() {
-            Ok(())
+        let cut = total.map_or_else(String::new, |total| {
+            format!(
+                " DailyMed finds {total} label sets by that name, more than the one page read; name the product."
+            )
+        });
+        found.says = if licences.is_empty() {
+            format!("{}{wide}{cut}", by_name_alone(rows.len()))
         } else {
-            Err(Unread::unlisted())
-        }
+            format!("{}{wide}{cut}", other_licences(licences, rows.len()))
+        };
+        found.rows = rows;
+        found.partial = true;
+        Ok(())
     }
 
     /// The sets a name finds, cut to those titled as that brand unless DailyMed also knows it as

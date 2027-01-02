@@ -4,10 +4,10 @@
   "url": "https://dailymed.nlm.nih.gov/dailymed/services/v2/spls.json?drug_name=hepatitis%20A%20vaccine&name_type=brand",
   "exchanges": [
     {
-      "fetched": 1798868839,
+      "fetched": 1798872601,
       "status": 200,
       "content_type": "application/json",
-      "delay_ms": 41,
+      "delay_ms": 99,
       "retry_after_ms": null,
       "body": {
         "kind": "json",

@@ -4,10 +4,10 @@
   "url": "https://dailymed.nlm.nih.gov/dailymed/services/v2/spls.json?drug_name=typhoid%20vaccine&name_type=brand",
   "exchanges": [
     {
-      "fetched": 1798868841,
+      "fetched": 1798872603,
       "status": 200,
       "content_type": "application/json",
-      "delay_ms": 35,
+      "delay_ms": 90,
       "retry_after_ms": null,
       "body": {
         "kind": "json",

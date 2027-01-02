@@ -4,10 +4,10 @@
   "url": "https://dailymed.nlm.nih.gov/dailymed/services/v2/spls.json?drug_name=ActHIB&name_type=brand",
   "exchanges": [
     {
-      "fetched": 1798868843,
+      "fetched": 1798872605,
       "status": 200,
       "content_type": "application/json",
-      "delay_ms": 38,
+      "delay_ms": 104,
       "retry_after_ms": null,
       "body": {
         "kind": "json",

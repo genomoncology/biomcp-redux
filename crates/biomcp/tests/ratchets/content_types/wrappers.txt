@@ -374,6 +374,9 @@ crates/biomcp-adapters/src/pubtator/search.rs::Term | adapter-result | seeded: a
 crates/biomcp-adapters/src/pubtator/search.rs::Term.0 | the query term BioMCP built from the caller's words: a request
 crates/biomcp-adapters/src/purple_book/licence.rs::CberProduct | adapter-result | one licence of the Purple Book under CBER, held as BioData's PurpleBookLicensedProduct, with the copy that lists it
 crates/biomcp-adapters/src/purple_book/licence.rs::CberProduct.asked | the one brand in FDA's cell that the name asked for matches, so that another brand's label isn't read for it
+crates/biomcp-adapters/src/purple_book/licence.rs::LabelNames | adapter-result | what a typed name is among the Purple Book's licences: those it is a brand of and those whose proper name holds its words
+crates/biomcp-adapters/src/purple_book/licence.rs::LabelNames.elsewhere | whether another FDA center licenses the name too, so that Drugs@FDA is asked for it
+crates/biomcp-adapters/src/purple_book/licence.rs::LabelNames.proper | whether the typed name is a licence's whole proper name, which alone lets one label set open
 crates/biomcp-adapters/src/purple_book/read.rs::SnapshotSearch | adapter-result | seeded: an adapter result or an exposed decode row
 crates/biomcp-adapters/src/purple_book/read.rs::SnapshotSearch.ingredients_known | BioMCP checks whether the roster names each ingredient separately to explain a missing combination
 crates/biomcp-adapters/src/quota_policy.rs::SourcePolicy | adapter-result | seeded: an adapter result or an exposed decode row
