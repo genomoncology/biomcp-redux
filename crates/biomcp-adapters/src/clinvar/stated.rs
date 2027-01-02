@@ -2,7 +2,7 @@
 //! ClinVar's search also finds records that only mention the number, so a record counts only when
 //! its own dbSNP number is the asked one.
 //! <https://www.ncbi.nlm.nih.gov/clinvar/docs/variation_report/>
-use super::gene_reply::{VariationMember, summaries};
+use super::gene_reply::{VariationMember, VariationSummary, summaries};
 use super::names::{rows, search};
 use crate::{Mapped, mapped::Problems};
 use biodata::{ClinVarVariationId, VariantId};
@@ -16,6 +16,9 @@ pub struct Stated {
     pub alleles: Mapped<Vec<VariantHeader>>,
     /// Records that state the number for several changes together or for the unchanged bases.
     pub others: Vec<ClinVarVariationId>,
+    /// The single alleles whose canonical bases are equal. Only the archive says what each
+    /// is on the other assembly.
+    pub unchanged: Vec<ClinVarVariationId>,
     /// Whether ClinVar's search matched more records than were read.
     pub unread: bool,
 }
@@ -49,10 +52,13 @@ pub fn stated(
             [member] if unchanged(member).is_none_or(|bases| bases.len() == 1) => {
                 single.push((id.as_ref(), summary, member))
             }
-            _ => others.push(
-                ClinVarVariationId::new(summary.accession.get())
-                    .map_err(|_| biomcp_fetch::bad_reply(Source::ClinVar, Some(200)))?,
-            ),
+            _ => others.push(number(summary)?),
+        }
+    }
+    let mut same = Vec::new();
+    for (_, summary, member) in &single {
+        if unchanged(member).is_some() {
+            same.push(number(summary)?);
         }
     }
     // A canonical C/C can be T>C on GRCh37. Check its archive too, after any
@@ -82,8 +88,14 @@ pub fn stated(
     Ok(Stated {
         alleles,
         others,
+        unchanged: same,
         unread,
     })
+}
+
+fn number(summary: &VariationSummary) -> Result<ClinVarVariationId, RequestError> {
+    ClinVarVariationId::new(summary.accession.get())
+        .map_err(|_| biomcp_fetch::bad_reply(Source::ClinVar, Some(200)))
 }
 
 fn numbers<'a>(member: &'a VariationMember, source: &'a str) -> impl Iterator<Item = &'a str> {
