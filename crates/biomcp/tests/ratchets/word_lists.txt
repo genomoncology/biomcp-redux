@@ -1,156 +1,47 @@
-# Every list of words and every shipped copy of a source in the program, one line each. word_lists.rs
-# fails on one without a line here and on a line whose list is gone. File and name come first: the
-# constant, or the function that holds the list or the rule. Some lines are rules that read text;
-# the check can't find those by itself.
+# Every list of words and every shipped copy of a source in the program, one line each, in the order
+# of the files. word_lists.rs fails on a list without a line, on a line whose list is gone, and on a
+# number that isn't right. File and name come first: the constant, or the function that
+# holds the list or the rule. Some lines are rules that read text; the check can't find those itself.
 
-# file and name | what it decides | source | day read | how its age is noticed | what a reply says about a word that isn't in it
-[kept]
-biomcp-adapters/src/cbioportal/commercial-read.txt | studies whose description was read for a limit on commercial use | https://www.cbioportal.org/api/studies?projection=DETAILED | 2026-12-31 | a study that isn't in it is withheld, and scripts/cbioportal_studies.py names the new ones | commercial use doesn't see the study, and the reply says its description wasn't read
-biomcp-adapters/src/cbioportal/commercial-restrictions.tsv | studies that commercial use may not see | https://www.cbioportal.org/api/studies?projection=DETAILED | 2026-12-31 | with commercial-read.txt: a study in neither is withheld | the same
-biomcp-adapters/src/fda_dsc/seed.json | what FDA's safety communications say | https://www.fda.gov/drugs/drug-safety-and-availability/drug-safety-communications | 2026-11-20 | a search reads FDA's index first and shows the day of the copy | a newer communication is listed from FDA's index and its page read, or named as unread
-biomcp-adapters/src/fda_signals/archive.json | the addresses of FDA's older safety-signal quarters | https://www.fda.gov/drugs/fda-adverse-event-monitoring-system-aems/archived-quarterly-reports-new-safety-information-or-potential-signals-serious-risks-identified-fda | 2026-12-02 | FDA's archive page is read first; a reply from the copy gives its day | a quarter that isn't there is named as not published or not read
-biomcp-adapters/src/fda_signals/seed.json | FDA's safety-signal tables by quarter | https://www.fda.gov/drugs/fda-adverse-event-monitoring-system-aems/new-safety-information-or-potential-signals-serious-risks-identified-fda-adverse-event-monitoring | 2026-11-21 | FDA's page is read first; a reply from the copy gives its day | a quarter that isn't there is named as not published or not read
-biomcp-adapters/src/fda_withdrawals_seed.html | withdrawn cancer approvals | https://www.fda.gov/drugs/cancer-approvals/withdrawn-cancer-accelerated-approvals | 2026-11-21 | FDA's page is read first; a reply from the copy says that the read failed and gives its day | no match in that table, with what the table covers
-biomcp-adapters/src/purple_book/seed.csv | licensed biologics | https://purplebooksearch.fda.gov/downloads | 2026-12-20 | each reply gives the month of the list and its age in months | products approved after that month are not included
+# Lists that the project owner approved by name, because something breaks and no source can help.
+# file and name | what it does | what breaks without it | why no source can do it | day
+# approved | entries: every text in the function, or the lines of the file. They never rise, except in a
+# record that the named script writes before a release.
+[approved]
+biomcp-adapters/src/cbioportal/commercial-read.txt | cBioPortal studies whose description a person read; commercial use doesn't see the others | commercial use sees data whose owners forbid it | cBioPortal has no licence field, only a sentence in some descriptions | 2027-01-02 | 556 and more through scripts/cbioportal_studies.py
+biomcp-adapters/src/cbioportal/commercial-restrictions.tsv | the studies commercial use may not see; a new one needs a new approval, or cBioPortal's own restriction, named here with its address | commercial use sees data whose owners forbid it | cBioPortal has no licence field, only a sentence in some descriptions | 2027-01-02 | 19
+biomcp-adapters/src/ctgov/stages/names.rs is_placebo | placebo and sham are no drug | a placebo for losartan counts as a trial of losartan | the registry has no field that says a row is a dummy, and its arm types settle half of the rows | 2027-01-02 | 2
+biomcp-types/src/query/variant_terms.rs exon | six spellings of an exon deletion or insertion: exon 19 deletion, ex19del; 17 texts in all | exon 19 deletion finds 74 trials instead of 146 | nobody publishes the spellings that trials use; the names in the NCI Thesaurus find 98 | 2027-01-02 | 17
 
-# These stood here on December 31, 2026 and lack one of those things. This part only gets shorter: a
-# line leaves with its list, or moves up when it has all of them, and the number falls with it.
-# file and name | what it decides | the ticket its list goes with, or after 1.1
-[leaving: 109]
-biomcp-adapters/src/ctgov/drug_words/by_name.rs AIMED | specific, targeted | goes with ticket 1739
-biomcp-adapters/src/ctgov/drug_words/by_name.rs AIMED_AT | cell, therapy | goes with ticket 1739
-biomcp-adapters/src/ctgov/drug_words/by_name.rs FORMS | forms after a comma: tablet | goes with ticket 1739
-biomcp-adapters/src/ctgov/drug_words/by_name.rs MOLECULE | kinds that mean two drugs when counted twice | goes with ticket 1739
-biomcp-adapters/src/ctgov/drug_words/by_name.rs NAMED_BETWEEN | mutation, neoantigen | goes with ticket 1739
-biomcp-adapters/src/ctgov/drug_words/by_name.rs NAMED_CLASS | more kinds of drug in a name: cart | goes with ticket 1739
-biomcp-adapters/src/ctgov/drug_words/by_name.rs NO_DRUG | a test or a control is no drug: assay | goes with ticket 1739
-biomcp-adapters/src/ctgov/drug_words/by_name.rs PHRASE | words that make a phrase and no name | goes with ticket 1739
-biomcp-adapters/src/ctgov/drug_words/by_name.rs TWO_DRUGS | words between two drugs | goes with ticket 1739
-biomcp-adapters/src/ctgov/drug_words/lists.rs BETWEEN | words between target and kind: covalent | goes with ticket 1739
-biomcp-adapters/src/ctgov/drug_words/lists.rs CLASS | kinds of drug after a target: inhibitor | goes with ticket 1739
-biomcp-adapters/src/ctgov/drug_words/lists.rs CLASSES | the same in the plural | goes with ticket 1739
-biomcp-adapters/src/ctgov/drug_words/lists.rs DESCRIBING | words that only describe: novel | goes with ticket 1739
-biomcp-adapters/src/ctgov/drug_words/lists.rs DOUBTFUL | words that turn it round: prior, not | goes with ticket 1739
-biomcp-adapters/src/ctgov/drug_words/lists.rs DOUBTFUL_STEMS | stems that turn it round: resist- | goes with ticket 1739
-biomcp-adapters/src/ctgov/drug_words/lists.rs GOES_ON | words that may follow the statement | goes with ticket 1739
-biomcp-adapters/src/ctgov/drug_words/lists.rs JOINS | words that make a row several drugs | goes with ticket 1739
-biomcp-adapters/src/ctgov/drug_words/lists.rs OF | words that tie kind and target: against | goes with ticket 1739
-biomcp-adapters/src/ctgov/drug_words/lists.rs SECOND_DRUG | words that bring a second drug | goes with ticket 1739
-biomcp-adapters/src/ctgov/drug_words/lists.rs TOWARDS | words before the target: selectively | goes with ticket 1739
-biomcp-adapters/src/ctgov/drug_words/lists.rs VERB | what a drug does: binds | goes with ticket 1739
-biomcp-adapters/src/ctgov/drug_words/phrase.rs DESCRIBING_REACH | a limit without a reason; so are other number limits | after 1.1
-biomcp-adapters/src/ctgov/drug_words/phrase.rs change | letter, digits, letter is a protein change: G12C | goes with ticket 1739
-biomcp-adapters/src/ctgov/drug_words/phrase.rs class | words after a kind that belong to it: cell, drug | goes with ticket 1739
-biomcp-adapters/src/ctgov/drug_words/phrase.rs of | words between a kind and its target: cell | goes with ticket 1739
-biomcp-adapters/src/ctgov/drug_words/phrase.rs towards | words after a target that belong to it: mutation | goes with ticket 1739
-biomcp-adapters/src/ctgov/drug_words/statement.rs before | words before a kind that turn it round: non | goes with ticket 1739
-biomcp-adapters/src/ctgov/drug_words/statement.rs stated | reads "X is a KRAS inhibitor" word by word | goes with ticket 1739
-biomcp-adapters/src/ctgov/gene.rs negative_phrase | words that make a gene mention negative: wild type, without | after 1.1
-biomcp-adapters/src/ctgov/stages/names.rs ATTACHED_UNITS | units glued to a number: 10mg | after 1.1
-biomcp-adapters/src/ctgov/stages/names.rs DOSE_UNITS | dose units and schedules: mg, q3w | after 1.1
-biomcp-adapters/src/ctgov/stages/names.rs FORM_WORDS | form and dose words dropped from a trial drug name | goes with ticket 1739
-biomcp-adapters/src/ctgov/stages/names.rs PRODUCT_FORM_WORDS | forms that make another drug: liposomal | goes with ticket 1739
-biomcp-adapters/src/ctgov/stages/names.rs ROUTE_PREFIXES | route words dropped from a trial drug name | goes with ticket 1739
-biomcp-adapters/src/ctgov/stages/names.rs is_placebo | placebo and sham name no drug | after 1.1
-biomcp-adapters/src/ctgov/stages/names.rs strip_adc_prefix | ado- and fam- are dropped from a conjugate | goes with ticket 1739
-biomcp-adapters/src/ctgov/stages/split.rs DOSE_SLASH_UNITS | units around a slash that is no "and": mg/kg | after 1.1
-biomcp-adapters/src/ctgov/stages/split.rs JOINERS | words that join two drugs: followed by | after 1.1
-biomcp-adapters/src/ctgov/stages/split.rs PLUS_MARKERS | markers whose plus joins nothing: CD19+ | goes with ticket 1739
-biomcp-adapters/src/dailymed/loinc.rs SECTIONS | label section code to openFDA field; no date | after 1.1
-biomcp-adapters/src/ddinter/pairs.rs is_route | words in brackets that are a route: topical | after 1.1
-biomcp-adapters/src/ema/smpc/qrd.rs QRD_SECTIONS | headings of European labels; template version not named | after 1.1
-biomcp-adapters/src/fda_cdx/biomarker.rs SHORTHANDS | other spellings of a marker: MSI-H = MSI-High | after 1.1
-biomcp-adapters/src/fda_cdx/biomarker.rs whole | "NOT" before a marker negates it | after 1.1
-biomcp-adapters/src/fda_cdx/row.rs biologic_name | fam- is dropped from one drug | goes with ticket 1739
-biomcp-adapters/src/fda_cdx/row.rs partner_in | words that name the partner drug: in combination with | after 1.1
-biomcp-adapters/src/mychem/names.rs product_ingredient | words that join the ingredients of a product | goes with ticket 1739
-biomcp-adapters/src/ncit/batch.rs DESCRIPTIONS | names that describe and do not name: KRAS inhibitor | goes with ticket 1739
-biomcp-adapters/src/ncit/class.rs BETWEEN | words between target and kind in a class name | after 1.1
-biomcp-adapters/src/ncit/class.rs KINDS | kinds of drug in a class name: degrader | after 1.1
-biomcp-adapters/src/ncit/class.rs has_class | words before a target in a class name: pan | after 1.1
-biomcp-adapters/src/ncit/target.rs form | ends of a target name that mean the same target: Protein | after 1.1
-biomcp-adapters/src/ndc.rs sets_for_line | water, and isopropyl alcohol in a kit, are no ingredients | after 1.1
-biomcp-adapters/src/openfda_label/subsection.rs connector | small words inside a title: of, and | after 1.1
-biomcp-adapters/src/openfda_label/subsection.rs headings | finds "5.1 Title" in flat label text | after 1.1
-biomcp-adapters/src/openfda_label/subsection/sequence.rs caption | words that begin a caption: table, figure | after 1.1
-biomcp-adapters/src/openfda_label/text_name.rs text_name | name of a label without openFDA names, from its package text | after 1.1
-biomcp-adapters/src/pdf/garbled.rs COMMON | common English words tell text from gibberish | after 1.1
-biomcp-adapters/src/purple_book/stored.rs NO_INGREDIENTS | words of a name that lists no ingredients: vaccine | goes with ticket 1739
-biomcp-adapters/src/purple_book/stored.rs PREFIXES | FDA's prefixes before a proper name: ado- | goes with ticket 1739
-biomcp-adapters/src/purple_book/stored.rs ingredients | "and" and "with" split a name into ingredients | goes with ticket 1739
-biomcp-adapters/src/seer/selectors.rs valid_codes | SEER codes for sex, race, age and period; no date | after 1.1
-biomcp-adapters/src/who_eml/matching.rs qualifier | words in brackets that are no name: injection | goes with ticket 1739
-biomcp-query/src/drug/abbreviations.rs OPENFDA | KCl and NaCl may be searched at openFDA | after 1.1
-biomcp-query/src/drug/abbreviations.rs PUBMED | short names that may be searched in PubMed | after 1.1
-biomcp-query/src/drug/alias_lookup.rs veterinary | the word veterinary marks an animal drug | goes with ticket 1739
-biomcp-query/src/drug/aliases/gate.rs verified_peg | a product with only PEG 3350 counts as verified | goes with ticket 1739
-biomcp-query/src/drug/aliases/gate/identity.rs alternate | other names for DDInter: aspirin = acetylsalicylic acid | goes with ticket 1739
-biomcp-query/src/drug/aliases/gate/identity.rs resolve | tenofovir disoproxil = tenofovir | goes with ticket 1739
-biomcp-query/src/drug/aliases/gate/identity.rs resolve_parts | one bowel preparation opens one record | goes with ticket 1739
-biomcp-query/src/drug/aliases/gate/identity.rs shorter | more salt, ester and water words; two phosphates kept whole | goes with ticket 1739
-biomcp-query/src/drug/common_words.rs COMMON_WORDS | English words that are no drug name: choice | goes with ticket 1739
-biomcp-query/src/drug/drugsfda/label_plain.rs reference | words before the title of another section: see | after 1.1
-biomcp-query/src/drug/drugsfda/label_sections.rs NOT_LABEL | titles of papers that are no label: MEDICATION GUIDE | after 1.1
-biomcp-query/src/drug/drugsfda/purpose.rs names | words before a supplement number | after 1.1
-biomcp-query/src/drug/drugsfda/purpose.rs purpose | reads a supplement's reason from FDA's letter | after 1.1
-biomcp-query/src/drug/drugsfda/purpose.rs shared | words that show several supplements in one letter | after 1.1
-biomcp-query/src/drug/drugsfda/purpose.rs statement | words of a letter that begin the reason | after 1.1
-biomcp-query/src/drug/fda_list.rs contains | tbo-filgrastim is not filgrastim; two of FDA's misprints | after 1.1
-biomcp-query/src/drug/ingredients.rs FORM_MODIFIERS | words before a dosage form: extended | goes with ticket 1739
-biomcp-query/src/drug/ingredients.rs FORM_WORDS | dosage forms dropped from it: tablets | goes with ticket 1739
-biomcp-query/src/drug/ingredients.rs ROUTE_WORDS | route words dropped from a generic name | goes with ticket 1739
-biomcp-query/src/drug/ingredients.rs ingredient_set | hbr and hcl are salts | goes with ticket 1739
-biomcp-query/src/drug/ingredients.rs is_trailing_qualifier | "sugar coated" and "for ... use" are dropped | goes with ticket 1739
-biomcp-query/src/drug/name_fit.rs NAME_REQUESTS | at most four names, one request each | after 1.1
-biomcp-query/src/drug/name_fit.rs OFFICIAL_NAME_CEILING | at most ten names in one search | after 1.1
-biomcp-query/src/drug/name_fit.rs PLACEHOLDER_WORDS | "compound 20" names no drug | goes with ticket 1739
-biomcp-query/src/drug/name_fit.rs component | "X component of Y" is no name | goes with ticket 1739
-biomcp-query/src/drug/name_fit.rs context_only | a name with a bracket or pmid is a citation label | goes with ticket 1739
-biomcp-query/src/drug/name_fit.rs fragment | a name that starts or ends with a joining mark is a piece | goes with ticket 1739
-biomcp-query/src/drug/resolve/combination.rs ADDED | words after a brand that mean another product: PM | goes with ticket 1739
-biomcp-query/src/drug/resolve/combination.rs JOINTS | and, slash, plus, with, comma split a name | goes with ticket 1739
-biomcp-query/src/drug/resolve/combination.rs abbreviations | 2 to 5 capitals are an abbreviation: APAP | goes with ticket 1739
-biomcp-query/src/drug/resolve/combination.rs line | hbr and hcl are salts, a second time | goes with ticket 1739
-biomcp-query/src/drug/resolver.rs bracketed_brands | "Ozempic (injectable semaglutide)" makes Ozempic a name | goes with ticket 1739
-biomcp-query/src/gene/spans.rs leading_chromosome | chromosome read from an HGNC location | after 1.1
-biomcp-query/src/trial/document/text.rs cover_version | titles of a cover page: study protocol | after 1.1
-biomcp-types/src/adverse_event/vaers.rs VAERS_INFLUENZA | flu vaccine codes of VAERS; no date | after 1.1
-biomcp-types/src/adverse_event/vaers.rs vaers_vaccine_code | only MMR, COVID19 and flu are accepted | after 1.1
-biomcp-types/src/drug/label_headings.rs OPENFDA_LABEL_HEADINGS | openFDA's label fields, from a named commit; age isn't noticed | after 1.1
-biomcp-types/src/drug/name_match.rs MINERAL_WORDS | bases not cut to a bare ion: zinc | goes with ticket 1739
-biomcp-types/src/drug/name_match.rs SALT_OR_ESTER_WORDS | last words of a name that are a salt: mesylate | goes with ticket 1739
-biomcp-types/src/drug/name_match.rs biologic_suffix_base | four letters after the last hyphen are FDA's suffix | goes with ticket 1739
-biomcp-types/src/query/article_strict.rs PUBMED_STOP_WORDS | words left out of a strict PubMed query | after 1.1
-biomcp-types/src/query/trial/countries.txt | the registry's countries, read October 29, 2026; age isn't noticed | after 1.1
-biomcp-types/src/query/trial/country.rs PARTS | England lies in the United Kingdom | after 1.1
-biomcp-types/src/query/trial/country_aliases.tsv | ISO codes and common names of countries: UK | after 1.1
-biomcp-types/src/query/variant_terms.rs exon | spellings of an exon deletion or insertion | after 1.1
-biomcp/src/mcp/discovery.rs WEB_TERMS | words in a tool search that mean a web address | after 1.1
+# A publisher's own file, whole, remade by a script.
+# file and name | what it holds | its address | day read | the script | how a reply says its age
+[copies]
+biomcp-adapters/src/fda_dsc/seed.json | what FDA's safety communications say | https://www.fda.gov/drugs/drug-safety-and-availability/drug-safety-communications | 2026-11-20 | scripts/fda_dsc_seed.py | the reply shows the copy's day
+biomcp-adapters/src/purple_book/seed.csv | licensed biologics | https://purplebooksearch.fda.gov/downloads | 2026-12-20 | scripts/purple_book_seed.py | the reply gives the list's month and its age in months
 
-# A publisher's own words that we read or send, names of ours, and rules that hold no list.
+# A publisher's own words or a standard, names of ours, and plain comparisons that hold no list. The
+# reviewer checks a new line against the publisher's page; a program can't.
 # file and name | whose words they are
-[not lists]
+[a publisher's words]
 biomcp-adapters/src/alphagenome/key_check.rs invalid_key_message | a rule, no list: the publisher's own message for a wrong key
 biomcp-adapters/src/article_rights/pubmed_book.rs citation_text | markup tags in PubMed's XML
 biomcp-adapters/src/cellosaurus/identity.rs native_database | database names that Cellosaurus prints
 biomcp-adapters/src/clinvar/aggregate.rs NOT_TYPES | element names in ClinVar's XML
 biomcp-adapters/src/clinvar/gene_review.rs REVIEW | ClinVar's review statuses
 biomcp-adapters/src/ctgov/criteria_headings.rs heading | a rule, no list: the registry's headings Inclusion and Exclusion
-biomcp-adapters/src/ctgov/drugs.rs DRUG_TYPES | the registry's intervention types
 biomcp-adapters/src/ctgov/filters.rs NAMING | the registry's search areas
 biomcp-adapters/src/ctgov/sponsor_names.rs dotted_initials | a rule, no list: M.D. is suggested for MD, never searched unasked
 biomcp-adapters/src/dailymed/spl_parse.rs handle_metadata_open | element names in DailyMed's XML
 biomcp-adapters/src/dailymed/spl_text.rs handle_doc_header | element names in DailyMed's XML
 biomcp-adapters/src/dailymed/spl_text.rs on_block_close | element names in DailyMed's XML
 biomcp-adapters/src/dailymed/spl_text.rs on_block_open | element names in DailyMed's XML
-biomcp-adapters/src/drug_card.rs official_name | ChEMBL's types of official name
+biomcp-adapters/src/ddinter/pairs.rs is_route | routes in brackets in DDInter's own titles: topical
 biomcp-adapters/src/ema/search.rs has_words | a rule, no list: a plural s or es still matches
-biomcp-adapters/src/ema/smpc/parse.rs cited | words around a section number in EMA's template: see section
+biomcp-adapters/src/ema/smpc/qrd.rs QRD_SECTIONS | section headings set by EMA's template for product information
 biomcp-adapters/src/erepo/history.rs conflict | ClinGen's codes and words for Met and Not Met
 biomcp-adapters/src/europepmc/access.rs KEPT | fields of a Europe PMC record
 biomcp-adapters/src/fda_cdx/html.rs HEADERS | column titles of FDA's table
 biomcp-adapters/src/fda_cdx/html.rs start | HTML tags
-biomcp-adapters/src/fda_crl/text.rs opening_matches | a rule, no list: the typed name stands in the letter's opening
 biomcp-adapters/src/jats/markdown.rs marker | element names of JATS, the XML of articles
 biomcp-adapters/src/mychem/normalize.rs ENTITIES | HTML codes for signs
 biomcp-adapters/src/mychem/normalize.rs MARKS | HTML codes for trademark signs
@@ -177,9 +68,9 @@ biomcp-query/src/drug/drugsfda/label_plain.rs OMITTED | a sentence that 21 CFR 2
 biomcp-query/src/drug/drugsfda/label_sections.rs TITLES | section headings set by 21 CFR 201.57
 biomcp-query/src/drug/drugsfda/label_sections.rs find | two of the same headings
 biomcp-query/src/drug/label_choice.rs references | a rule, no list: FDA's own prefixes of an application number
-biomcp-query/src/drug/name_fit.rs short_code | a rule, no list: a code of fewer than three characters is refused
 biomcp-query/src/drug/name_pages/mychem.rs class_word | a rule, no list: one word that several returned names share is a family
 biomcp-query/src/drug/openfda_label/boxed_warning.rs UNNAMED | openFDA's label fields
+biomcp-query/src/gene/spans.rs leading_chromosome | how HGNC writes a gene's location
 biomcp-query/src/pathway/gpml_membership.rs key | database names in WikiPathways' files
 biomcp-query/src/store/saved/migrations.rs only_adds | words of SQL
 biomcp-query/src/store/schema.sql | tables of our own store
@@ -198,3 +89,122 @@ biomcp-types/src/query/variant_name.rs notation | prefixes set by HGVS
 biomcp-types/src/response/nci_trial.rs GET_ONLY | fields of our own reply
 biomcp-types/src/response/nci_trial.rs NEVER_FILLED | fields of our own reply
 biomcp-types/src/response/pathway.rs ROW_FIELDS | fields of our own reply
+
+# All the others. The number of lines and the entries of each only fall: lower them with the list, and
+# never raise them. Entries are the texts of a list, both sides of a pair, or the lines of a file. "not
+# counted" is a rule without a list, or a list that the check doesn't see.
+# file and name | what it decides | entries
+[leaving: 113]
+biomcp-adapters/src/ctgov/drug_words/by_name.rs AIMED | specific, targeted | 4
+biomcp-adapters/src/ctgov/drug_words/by_name.rs AIMED_AT | cell, therapy | 4
+biomcp-adapters/src/ctgov/drug_words/by_name.rs FORMS | forms after a comma: tablet | 14
+biomcp-adapters/src/ctgov/drug_words/by_name.rs MOLECULE | kinds that mean two drugs when counted twice | 12
+biomcp-adapters/src/ctgov/drug_words/by_name.rs NAMED_BETWEEN | mutation, neoantigen | not counted
+biomcp-adapters/src/ctgov/drug_words/by_name.rs NAMED_CLASS | more kinds of drug in a name: cart | not counted
+biomcp-adapters/src/ctgov/drug_words/by_name.rs NO_DRUG | a test or a control is no drug: assay | 35
+biomcp-adapters/src/ctgov/drug_words/by_name.rs PHRASE | words that make a phrase and no name | 11
+biomcp-adapters/src/ctgov/drug_words/by_name.rs TWO_DRUGS | words between two drugs | 7
+biomcp-adapters/src/ctgov/drug_words/lists.rs BETWEEN | words between target and kind: covalent | 40
+biomcp-adapters/src/ctgov/drug_words/lists.rs CLASS | kinds of drug after a target: inhibitor | 16
+biomcp-adapters/src/ctgov/drug_words/lists.rs CLASSES | the same in the plural | 11
+biomcp-adapters/src/ctgov/drug_words/lists.rs DESCRIBING | words that only describe: novel | 59
+biomcp-adapters/src/ctgov/drug_words/lists.rs DOUBTFUL | words that turn it round: prior, not | 14
+biomcp-adapters/src/ctgov/drug_words/lists.rs DOUBTFUL_STEMS | stems that turn it round: resist- | 17
+biomcp-adapters/src/ctgov/drug_words/lists.rs GOES_ON | words that may follow the statement | 21
+biomcp-adapters/src/ctgov/drug_words/lists.rs JOINS | words that make a row several drugs | 11
+biomcp-adapters/src/ctgov/drug_words/lists.rs OF | words that tie kind and target: against | 5
+biomcp-adapters/src/ctgov/drug_words/lists.rs SECOND_DRUG | words that bring a second drug | 6
+biomcp-adapters/src/ctgov/drug_words/lists.rs TOWARDS | words before the target: selectively | 20
+biomcp-adapters/src/ctgov/drug_words/lists.rs VERB | what a drug does: binds | 11
+biomcp-adapters/src/ctgov/drug_words/phrase.rs DESCRIBING_REACH | a limit without a reason; so are other number limits | not counted
+biomcp-adapters/src/ctgov/drug_words/phrase.rs change | letter, digits, letter is a protein change: G12C | not counted
+biomcp-adapters/src/ctgov/drug_words/phrase.rs class | words after a kind that belong to it: cell, drug | 4
+biomcp-adapters/src/ctgov/drug_words/phrase.rs of | words between a kind and its target: cell | 5
+biomcp-adapters/src/ctgov/drug_words/phrase.rs towards | words after a target that belong to it: mutation | 4
+biomcp-adapters/src/ctgov/drug_words/statement.rs before | words before a kind that turn it round: non | 5
+biomcp-adapters/src/ctgov/drug_words/statement.rs stated | reads "X is a KRAS inhibitor" word by word | not counted
+biomcp-adapters/src/ctgov/drugs.rs DRUG_TYPES | which of the registry's intervention types hold drugs; the choice is ours | not counted
+biomcp-adapters/src/ctgov/gene.rs negative_phrase | words that make a gene mention negative: wild type, without | 10
+biomcp-adapters/src/ctgov/stages/names.rs ATTACHED_UNITS | units glued to a number: 10mg | 10
+biomcp-adapters/src/ctgov/stages/names.rs DOSE_UNITS | dose units and schedules: mg, q3w | 19
+biomcp-adapters/src/ctgov/stages/names.rs FORM_WORDS | form and dose words dropped from a trial drug name | 80
+biomcp-adapters/src/ctgov/stages/names.rs PRODUCT_FORM_WORDS | forms that make another drug: liposomal | 9
+biomcp-adapters/src/ctgov/stages/names.rs ROUTE_PREFIXES | route words dropped from a trial drug name | 14
+biomcp-adapters/src/ctgov/stages/names.rs strip_adc_prefix | ado- and fam- are dropped from a conjugate | not counted
+biomcp-adapters/src/ctgov/stages/split.rs DOSE_SLASH_UNITS | units around a slash that is no "and": mg/kg | 38
+biomcp-adapters/src/ctgov/stages/split.rs JOINERS | words that join two drugs: followed by | 6
+biomcp-adapters/src/ctgov/stages/split.rs PLUS_MARKERS | markers whose plus joins nothing: CD19+ | 7
+biomcp-adapters/src/dailymed/loinc.rs SECTIONS | label section code to openFDA field; no date | 172
+biomcp-adapters/src/drug_card.rs official_name | which of ChEMBL's types of name are official; the choice is ours | 5
+biomcp-adapters/src/ema/smpc/parse.rs cited | words before a section number that make it a reference: see | 5
+biomcp-adapters/src/fda_cdx/biomarker.rs SHORTHANDS | other spellings of a marker: MSI-H = MSI-High | 7
+biomcp-adapters/src/fda_cdx/biomarker.rs whole | "NOT" before a marker negates it | not counted
+biomcp-adapters/src/fda_cdx/row.rs biologic_name | fam- is dropped from one drug | not counted
+biomcp-adapters/src/fda_cdx/row.rs partner_in | words that name the partner drug: in combination with | not counted
+biomcp-adapters/src/fda_crl/text.rs opening_matches | the drug of a refusal letter is a name in the letter's opening | not counted
+biomcp-adapters/src/fda_signals/archive.json | the addresses of FDA's older safety-signal quarters; no script makes it | 205
+biomcp-adapters/src/fda_signals/seed.json | FDA's safety-signal tables by quarter; no script makes the whole file | 375
+biomcp-adapters/src/fda_withdrawals_seed.html | withdrawn cancer approvals, when FDA cannot be read; no script makes it | 40
+biomcp-adapters/src/mychem/names.rs product_ingredient | words that join the ingredients of a product | not counted
+biomcp-adapters/src/ncit/batch.rs DESCRIPTIONS | names that describe and do not name: KRAS inhibitor | 11
+biomcp-adapters/src/ncit/class.rs BETWEEN | words between target and kind in a class name | 9
+biomcp-adapters/src/ncit/class.rs KINDS | kinds of drug in a class name: degrader | 15
+biomcp-adapters/src/ncit/class.rs has_class | words before a target in a class name: pan | 4
+biomcp-adapters/src/ncit/target.rs form | ends of a target name that mean the same target: Protein | not counted
+biomcp-adapters/src/ndc.rs sets_for_line | water, and isopropyl alcohol in a kit, are no ingredients | not counted
+biomcp-adapters/src/openfda_label/subsection.rs connector | small words inside a title: of, and | 14
+biomcp-adapters/src/openfda_label/subsection.rs headings | finds "5.1 Title" in flat label text | not counted
+biomcp-adapters/src/openfda_label/subsection/sequence.rs caption | words that begin a caption: table, figure | 17
+biomcp-adapters/src/openfda_label/text_name.rs text_name | name of a label without openFDA names, from its package text | not counted
+biomcp-adapters/src/pdf/garbled.rs COMMON | common English words tell text from gibberish | 24
+biomcp-adapters/src/pubmed/map.rs publication_type | which of PubMed's publication types we show; the choice is ours | not counted
+biomcp-adapters/src/purple_book/stored.rs NO_INGREDIENTS | words of a name that lists no ingredients: vaccine | 6
+biomcp-adapters/src/purple_book/stored.rs PREFIXES | FDA's prefixes before a proper name: ado- | 4
+biomcp-adapters/src/purple_book/stored.rs ingredients | "and" and "with" split a name into ingredients | not counted
+biomcp-adapters/src/seer/selectors.rs valid_codes | SEER codes for sex, race, age and period; no date | 86
+biomcp-adapters/src/who_eml/matching.rs qualifier | words in brackets that are no name: injection | 6
+biomcp-query/src/drug/abbreviations.rs OPENFDA | KCl and NaCl may be searched at openFDA | 4
+biomcp-query/src/drug/abbreviations.rs PUBMED | short names that may be searched in PubMed | 194
+biomcp-query/src/drug/alias_lookup.rs veterinary | the word veterinary marks an animal drug | not counted
+biomcp-query/src/drug/aliases/gate.rs verified_peg | a product with only PEG 3350 counts as verified | not counted
+biomcp-query/src/drug/aliases/gate/identity.rs alternate | other names for DDInter: aspirin = acetylsalicylic acid | 17
+biomcp-query/src/drug/aliases/gate/identity.rs resolve | tenofovir disoproxil = tenofovir | not counted
+biomcp-query/src/drug/aliases/gate/identity.rs resolve_parts | one bowel preparation opens one record | 10
+biomcp-query/src/drug/aliases/gate/identity.rs shorter | more salt, ester and water words; two phosphates kept whole | 23
+biomcp-query/src/drug/common_words.rs COMMON_WORDS | English words that are no drug name: choice | 3973
+biomcp-query/src/drug/drugsfda/label_plain.rs reference | words before the title of another section: see | 5
+biomcp-query/src/drug/drugsfda/label_sections.rs NOT_LABEL | titles of papers that are no label: MEDICATION GUIDE | 6
+biomcp-query/src/drug/drugsfda/purpose.rs names | words before a supplement number | 7
+biomcp-query/src/drug/drugsfda/purpose.rs purpose | reads a supplement's reason from FDA's letter | not counted
+biomcp-query/src/drug/drugsfda/purpose.rs shared | words that show several supplements in one letter | 5
+biomcp-query/src/drug/drugsfda/purpose.rs statement | words of a letter that begin the reason | 5
+biomcp-query/src/drug/fda_list.rs contains | tbo-filgrastim is not filgrastim; two of FDA's misprints | 6
+biomcp-query/src/drug/ingredients.rs FORM_MODIFIERS | words before a dosage form: extended | 25
+biomcp-query/src/drug/ingredients.rs FORM_WORDS | dosage forms dropped from it: tablets | 53
+biomcp-query/src/drug/ingredients.rs ROUTE_WORDS | route words dropped from a generic name | 29
+biomcp-query/src/drug/ingredients.rs ingredient_set | hbr and hcl are salts | not counted
+biomcp-query/src/drug/ingredients.rs is_trailing_qualifier | "sugar coated" and "for ... use" are dropped | not counted
+biomcp-query/src/drug/name_fit.rs NAME_REQUESTS | at most four names, one request each | not counted
+biomcp-query/src/drug/name_fit.rs OFFICIAL_NAME_CEILING | at most ten names in one search | not counted
+biomcp-query/src/drug/name_fit.rs PLACEHOLDER_WORDS | "compound 20" names no drug | 7
+biomcp-query/src/drug/name_fit.rs component | "X component of Y" is no name | not counted
+biomcp-query/src/drug/name_fit.rs context_only | a name with a bracket or pmid is a citation label | not counted
+biomcp-query/src/drug/name_fit.rs fragment | a name that starts or ends with a joining mark is a piece | not counted
+biomcp-query/src/drug/name_fit.rs short_code | a code of fewer than three characters is refused | not counted
+biomcp-query/src/drug/resolve/combination.rs ADDED | words after a brand that mean another product: PM | 14
+biomcp-query/src/drug/resolve/combination.rs JOINTS | and, slash, plus, with, comma split a name | not counted
+biomcp-query/src/drug/resolve/combination.rs abbreviations | 2 to 5 capitals are an abbreviation: APAP | not counted
+biomcp-query/src/drug/resolve/combination.rs line | hbr and hcl are salts, a second time | not counted
+biomcp-query/src/drug/resolver.rs bracketed_brands | "Ozempic (injectable semaglutide)" makes Ozempic a name | not counted
+biomcp-query/src/trial/document/text.rs cover_version | titles of a cover page: study protocol | 4
+biomcp-types/src/adverse_event/vaers.rs VAERS_INFLUENZA | flu vaccine codes of VAERS; no date | 28
+biomcp-types/src/adverse_event/vaers.rs vaers_vaccine_code | only MMR, COVID19 and flu are accepted | not counted
+biomcp-types/src/drug/label_headings.rs OPENFDA_LABEL_HEADINGS | openFDA's label fields, from a named commit; age isn't noticed | 172
+biomcp-types/src/drug/name_match.rs MINERAL_WORDS | bases not cut to a bare ion: zinc | 11
+biomcp-types/src/drug/name_match.rs SALT_OR_ESTER_WORDS | last words of a name that are a salt: mesylate | 72
+biomcp-types/src/drug/name_match.rs biologic_suffix_base | four letters after the last hyphen are FDA's suffix | not counted
+biomcp-types/src/query/article_strict.rs PUBMED_STOP_WORDS | words left out of a strict PubMed query | 80
+biomcp-types/src/query/trial/countries.txt | the registry's countries, read October 29, 2026; age isn't noticed | 226
+biomcp-types/src/query/trial/country.rs PARTS | England lies in the United Kingdom | 10
+biomcp-types/src/query/trial/country_aliases.tsv | ISO codes and common names of countries: UK | 221
+biomcp/src/mcp/discovery.rs WEB_TERMS | words in a tool search that mean a web address | 11
