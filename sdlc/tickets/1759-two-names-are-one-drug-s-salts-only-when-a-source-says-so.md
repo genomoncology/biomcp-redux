@@ -45,7 +45,7 @@ Of ChEMBL's molecules with a phase and NCI's 2,583 statements, 476 ties are new,
 What gets worse, by product rows:
 
 - Offered instead of opened: dexamethasone sodium phosphate (164), prednisolone sodium phosphate (85), eslicarbazepine acetate (84), hydrocortisone sodium succinate (45), fluorescein sodium (26), fludarabine phosphate (20, and 472 trials), betamethasone sodium phosphate (14) and acetate (12), peginesatide acetate (8), chloramphenicol sodium succinate (6), imetelstat sodium (6), hyaluronate sodium (4), gadoxetate disodium (3), nusinersen sodium (3), and eight more with one or two rows.
-- Tied by no source, searched as typed: amphetamine aspartate monohydrate (221), dextrose monohydrate (212), hydrocortisone acetate (177), carboxymethylcellulose sodium (68), nitrofurantoin monohydrate (66), esomeprazole magnesium dihydrate (51), gadoterate meglumine (37), vitamin A acetate (36), cortisone acetate (28) and 69 smaller ones. Fifteen of these are right, for their base is a mineral: manganese sulfate.
+- Tied by no source, searched as typed: amphetamine aspartate monohydrate (221), dextrose monohydrate (212), hydrocortisone acetate (177), carboxymethylcellulose sodium (68), nitrofurantoin monohydrate (66), esomeprazole magnesium dihydrate (51), gadoterate meglumine (37), vitamin A acetate (36), cortisone acetate (28) and 69 smaller ones. About a dozen of these are right, for their base is a mineral: manganese sulfate.
 
 ## Change
 
