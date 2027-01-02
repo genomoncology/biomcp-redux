@@ -15,7 +15,8 @@
         "Tempus"
       ],
       "expect": {
-        "/status": "complete",
+        "/status": "partial",
+        "/incomplete/0/at": "/page/total",
         "/page/total": 0,
         "/result/source_query": "trade_name:\"Tempus\"",
         "/sources/0/notices/*/message": {

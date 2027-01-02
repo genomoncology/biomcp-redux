@@ -128,9 +128,7 @@ fn offer(answer: &mut Outcome, notice: Option<String>, choices: Vec<Value>) -> i
 
 /// A projected place choice comes back as a regular typed registry query, without a reading.
 pub(super) fn empty_choice(reply: &mut Value) {
-    if reply.get("status").and_then(Value::as_str) != Some("complete")
-        || reply.pointer("/page/total").and_then(Value::as_u64) != Some(0)
-    {
+    if crate::incomplete::counted(reply) != Some(0) {
         return;
     }
     let Some(query) = reply.pointer("/query/query").and_then(Value::as_str) else {
@@ -193,11 +191,7 @@ fn explain_empty(reply: &mut Value, count: Option<u64>) {
 }
 
 fn total(answer: &Outcome) -> io::Result<Option<u64>> {
-    let reply = answer.value()?;
-    if reply.get("status").and_then(Value::as_str) != Some("complete") {
-        return Ok(None);
-    }
-    Ok(reply.pointer("/page/total").and_then(Value::as_u64))
+    Ok(crate::incomplete::counted(answer.value()?))
 }
 
 fn array<'a>(value: &'a mut Value, key: &str) -> Option<&'a mut Vec<Value>> {

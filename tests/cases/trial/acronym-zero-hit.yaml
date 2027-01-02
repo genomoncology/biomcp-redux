@@ -6,7 +6,8 @@ replay: trial/acronym-zero-hit
 steps:
   - run: [search, trial, --acronym, NOTFOUND, --limit, "5"]
     expect:
-      /status: complete
+      /status: partial
+      /incomplete/0/at: /page/total
       /page/total: 0
       /sources/0/notices/*/kind:
         includes: request-guidance

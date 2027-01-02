@@ -40,7 +40,8 @@
         "MD Anderson"
       ],
       "expect": {
-        "/status": "complete",
+        "/status": "partial",
+        "/incomplete/0/at": "/page/total",
         "/page/total": 0,
         "/sources/0/count": 0,
         "/sources/0/notices/1/kind": "request-guidance",
@@ -59,7 +60,8 @@
         "MD Anderson"
       ],
       "expect": {
-        "/status": "complete",
+        "/status": "partial",
+        "/incomplete/0/at": "/page/total",
         "/page/total": 0,
         "/sources/0/count": 0,
         "/sources/0/notices/1/kind": "request-guidance",

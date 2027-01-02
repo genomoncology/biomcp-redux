@@ -166,6 +166,9 @@ fn describe_search(query: &VariantSearch, source: Source, total: u64, out: &mut 
     if source != Source::MyVariant || total != 0 {
         return;
     }
+    if let Some(source) = out.sources.first_mut() {
+        source.count = Some(0);
+    }
     let Some(query) = query.structured_protein_search() else {
         return;
     };

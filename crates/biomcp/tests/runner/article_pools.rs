@@ -149,7 +149,9 @@ fn disabled() -> Result<(), String> {
     let mut changed = cached(&command, &cache, Some(&replay));
     changed.extend(["--disable-sources".into(), "europepmc".into()]);
     let second = invoke(&env, changed.clone(), 0)?;
-    if second.get("status").and_then(Value::as_str) != Some("complete")
+    // PubMed finds nothing under --author, which is no answer of none (1754).
+    if second.get("status").and_then(Value::as_str) != Some("partial")
+        || second.pointer("/incomplete/0/at").and_then(Value::as_str) != Some("/page/total")
         || second.pointer("/sources/0/source").and_then(Value::as_str) != Some("pubmed")
         || second.pointer("/sources/0/state").and_then(Value::as_str) != Some("ok")
     {

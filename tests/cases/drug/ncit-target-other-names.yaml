@@ -19,7 +19,8 @@ steps:
         equals: [Agatolimod Sodium, Lefitolimod]
   - run: [--format, json, search, drug, --target, GLP1R]
     expect:
-      /status: complete
+      /status: partial
+      /incomplete/0/at: /page/total
       /page/total: 0
       /result/drugs/page: no drug with this target
       /sources/1/source: ncit
@@ -30,7 +31,8 @@ steps:
   # A protein's accession is no name at NCI, so the reply leads to ChEMBL's drugs of that protein.
   - run: [--format, json, search, drug, --target, P48067]
     expect:
-      /status: complete
+      /status: partial
+      /incomplete/0/at: /page/total
       /page/total: 0
       /sources/2/notices/*/message:
         includes: "The NCI Thesaurus was asked and ties no drug to P48067. That does not say that there is none: many are known only from their trials."

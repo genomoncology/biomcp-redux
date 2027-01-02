@@ -8,7 +8,7 @@
       "expect": {
         "/status": "partial",
         "/incomplete/0/at": "/page/total",
-        "/sources/0/notices/*/message": {"includes": "Nothing matched, and --trait is compared with the words GWAS Catalog uses: \"diabetes\" may be written another way there, so this zero does not show that there is none."},
+        "/sources/0/notices/*/message": {"includes": "GWAS Catalog matched nothing under --trait \"diabetes\". It may file the same thing under other words, so this zero does not show that there is none."},
         "/page/total": 0,
         "/result/items": [],
         "/sources/0/notices/0/message": "Similar GWAS Catalog traits include diabetes mellitus (MONDO_0005015), diabetes insipidus (MONDO_0004782), prediabetes syndrome (MONDO_0006920), gestational diabetes (MONDO_0005406), type 2 diabetes mellitus (MONDO_0005148), type 1 diabetes mellitus (MONDO_0005147), family history of diabetes (EFO_0900004), type 1 diabetes nephropathy (EFO_0004996), type 2 diabetes nephropathy (EFO_0004997), diabetes mellitus biomarker (EFO_0006842), nephrogenic diabetes insipidus (MONDO_0016383), Cystic fibrosis-related diabetes (EFO_0801077), latent autoimmune diabetes in adults (EFO_0009706), Drugs used in diabetes use measurement (EFO_0009924), macrovascular complications of diabetes (EFO_0010977), age of onset of type 2 diabetes mellitus (OBA_2001013), age of onset of type 1 diabetes mellitus (OBA_2001012), diabetes mellitus type 2 associated cataract (MONDO_0005408).",

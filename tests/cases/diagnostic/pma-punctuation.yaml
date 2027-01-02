@@ -63,7 +63,8 @@
         "glucose é"
       ],
       "expect": {
-        "/status": "complete",
+        "/status": "partial",
+        "/incomplete/0/at": "/page/total",
         "/query/intended_use": "glucose é",
         "/page/total": 0,
         "/result/source_query": "ao_statement:\"glucose e\"",

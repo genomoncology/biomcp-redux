@@ -8,7 +8,7 @@
       "expect": {
         "/status": "partial",
         "/incomplete/0/at": "/page/total",
-        "/sources/0/notices/*/message": {"includes": "Nothing matched, and --trait is compared with the words GWAS Catalog uses: \"type 2 diabetes\" may be written another way there, so this zero does not show that there is none."},
+        "/sources/0/notices/*/message": {"includes": "GWAS Catalog matched nothing under --trait \"type 2 diabetes\". It may file the same thing under other words, so this zero does not show that there is none."},
         "/page/total": 0,
         "/page/returned": 0,
         "/result/items": [],

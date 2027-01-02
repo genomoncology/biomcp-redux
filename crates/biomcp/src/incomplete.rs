@@ -25,6 +25,28 @@ const MISSING_STATES: [&str; 16] = [
     "syncing",
 ];
 
+/// The total of a search that was read whole. A zero under the source's own words is partial
+/// only for that total (1754): it was counted, so nothing that follows on it is in doubt.
+pub(crate) fn counted(reply: &Value) -> Option<u64> {
+    let whole = match reply.get("status").and_then(Value::as_str)? {
+        "complete" | "absent" => true,
+        "partial" => reply
+            .get("incomplete")
+            .and_then(Value::as_array)
+            .is_some_and(|rows| {
+                // A row with a reason names a read that failed.
+                rows.iter().all(|row| {
+                    row.get("at").and_then(Value::as_str) == Some("/page/total")
+                        && row.get("reason").is_none()
+                })
+            }),
+        _ => false,
+    };
+    whole
+        .then(|| reply.pointer("/page/total").and_then(Value::as_u64))
+        .flatten()
+}
+
 /// Downgrade a `complete` reply when a requested section could not be read or a source failed.
 /// For a `partial` reply, list these gaps alongside any other evidence of missing data.
 pub(crate) fn settle<B: ResponseBody>(envelope: &mut Envelope<B>, named: Vec<Incomplete>) {

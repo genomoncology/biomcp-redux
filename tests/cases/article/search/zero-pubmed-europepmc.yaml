@@ -94,7 +94,8 @@ steps:
         includes_all_of: ["42797434", "42453876", "42446070"]
   - run: [search, article, --drug, GFH276, --disease, cancer, --limit, "3"]
     expect:
-      /status: complete
+      /status: partial
+      /incomplete/0/at: /page/total
       /page/total: 0
       /page/returned: 0
       /sources/0/source: pubmed

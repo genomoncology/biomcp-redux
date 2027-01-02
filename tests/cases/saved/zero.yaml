@@ -1,0 +1,37 @@
+{
+  "feature": "saved-work",
+  "live_check": "public",
+  "story": "A saved search that finds nothing under a source's own words is partial, and is still checked for changes: its zero was counted.",
+  "verified": "The unchanged Cellosaurus reply of tests/cases/search/typed-spelling.yaml.",
+  "replay": "search/typed-spelling",
+  "steps": [
+    {
+      "run": [
+        "search",
+        "cell-line",
+        "--disease",
+        "lung cancer",
+        "--save-as",
+        "lung-lines"
+      ],
+      "expect": {
+        "/status": "partial",
+        "/page/total": 0,
+        "/sources/0/notices/*/message": {
+          "includes": "Cellosaurus matched nothing under --disease \"lung cancer\". It may file the same thing under other words, so this zero does not show that there is none."
+        }
+      }
+    },
+    {
+      "run": [
+        "saved",
+        "changed",
+        "lung-lines"
+      ],
+      "expect": {
+        "/result/changes/0/search": "lung-lines",
+        "/result/changes/0/state": "first"
+      }
+    }
+  ]
+}

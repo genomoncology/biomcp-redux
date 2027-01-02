@@ -5,7 +5,8 @@ replay: trial/site-count-offset
 steps:
   - run: [--format, json, search, trial, --sponsor, NorthGroup, --offset, "1"]
     expect: &empty_list
-      /status: complete
+      /status: partial
+      /incomplete/0/at: /page/total
       /page/total: 0
       /sources/0/count: 0
       /sources/0/notices/0/message: Separate registry release check reported 2026-10-28T00:00:00Z.

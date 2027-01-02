@@ -20,7 +20,8 @@
         "--exact-term"
       ],
       "expect": {
-        "/status": "complete",
+        "/status": "partial",
+        "/incomplete/0/at": "/page/total",
         "/page/total": 0,
         "/sources/1/notices/*/message": {
           "includes": "ClinicalTrials.gov general text (query.term=\"L576P AND KIT\"). The total counts this search's matches. Trials that match KIT only by a site's place are left out. Use --acronym or --official-title to search those fields."
@@ -69,7 +70,7 @@
           }
         ]
       },
-      "max_bytes": 1679
+      "max_bytes": 2246
     },
     {
       "run": [

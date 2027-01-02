@@ -96,7 +96,9 @@ pub(crate) fn recheck(
         )?;
         let envelope = outcome.value()?;
         let status = envelope.get("status").and_then(Value::as_str);
-        if !matches!(status, Some("complete" | "absent")) {
+        if !matches!(status, Some("complete" | "absent"))
+            && crate::incomplete::counted(envelope) != Some(0)
+        {
             outcome.bound_choices()?;
             return Ok(Err(encoding.encode(outcome.value()?, outcome.status)?));
         }

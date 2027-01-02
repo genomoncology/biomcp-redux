@@ -24,7 +24,8 @@
         "1"
       ],
       "expect": {
-        "/status": "complete",
+        "/status": "partial",
+        "/incomplete/0/at": "/page/total",
         "/query/condition": [
           "melanoma",
           "lung cancer"

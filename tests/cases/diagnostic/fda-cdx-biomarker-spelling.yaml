@@ -49,7 +49,8 @@ steps:
       /next/*/kind: {includes: configure}
   - run: [search, diagnostic, --source, fda-cdx, --biomarker, CD274]
     expect:
-      /status: complete
+      /status: partial
+      /incomplete/0/at: /page/total
       /page/total: 0
       /sources/0/source: fda-cdx
       /sources/0/notices/*/message:
@@ -69,7 +70,8 @@ steps:
       /next/0/kind: configure
   - run: [search, diagnostic, --source, fda-cdx, --biomarker, PDL1]
     expect:
-      /status: complete
+      /status: partial
+      /incomplete/0/at: /page/total
       /page/total: 0
       /sources/0/notices/*/message:
         includes: "No row names \"PDL1\" whole: the biomarker filter matches FDA's own wording. Names of HGNC gene CD274 that FDA's table uses: PD-L1; next searches each."

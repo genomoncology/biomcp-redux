@@ -1,0 +1,18 @@
+{
+  "method": "GET",
+  "source": "myvariant",
+  "url": "https://myvariant.info/v1/query?q=snpeff.ann.genename%3ATP53%20AND%20snpeff.ann.hgvs_p%3A%28%22R175H%22%20OR%20%22Arg175His%22%20OR%20%22p.R175H%22%20OR%20%22p.Arg175His%22%29%20AND%20clinvar.rcv.review_status%3A%22practice%20guideline%22&size=10&from=0&fields=_id%2Cdbsnp.rsid%2Cdbsnp.gene.symbol%2Cclinvar.variant_id%2Cchrom%2Chg19%2Chg38%2Csnpeff.ann&assembly=hg38",
+  "exchanges": [
+    {
+      "fetched": 1798900782,
+      "status": 200,
+      "content_type": "application/json; charset=UTF-8",
+      "delay_ms": 415,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"took":18,"total":0,"max_score":null,"hits":[]}
+      }
+    }
+  ]
+}

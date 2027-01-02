@@ -62,7 +62,8 @@
         "cell-free"
       ],
       "expect": {
-        "/status": "complete",
+        "/status": "partial",
+        "/incomplete/0/at": "/page/total",
         "/query/name": "cell-free",
         "/page/total": 0,
         "/page/returned": 0,

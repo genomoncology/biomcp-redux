@@ -1,8 +1,8 @@
 {
   "feature": "search-source-spelling",
   "live_check": "public",
-  "story": "A search that finds nothing while an option took the source's own spelling asks the source whether it knows the typed word. When it doesn't, the reply is partial, not a complete answer of none, and names the option and the word: a Cellosaurus disease, a RePORTER organization and investigator, a ClinVar classification and review status, a FAERS reaction, an openFDA label indication. When the source knows every such word, the zero is true and the reply stays complete without a notice: zebrafish melanoma lines, pathogenic TP53 variants under a practice guideline, Diarrhoea for a drug without reports, melanoma labels for a product that doesn't exist.",
-  "verified": "Unchanged public replies captured 2027-01-01 from the Cellosaurus API (CC BY 4.0; cite Bairoch 2018), NIH RePORTER and NCBI E-utilities for ClinVar, each answering zero: Cellosaurus has 3,362 lines under Melanoma and none under the phrase \"lung cancer\"; RePORTER has 13,023 award rows under DANA-FARBER and 70 under Pasi Janne; ClinVar's own reply lists \"clinsig p[prop]\" and \"3 stars[rvst]\" as phrases not found. The HGNC rows are the TP53 and MET subset of tests/replies/variant/clinvar-search-and-section. Added 2027-01-02, unchanged replies of the same sources and of openFDA (FAERS, drug labels; public domain): Cellosaurus has lines under Melanoma and under Danio rerio and none under both; ClinVar's reply for TP53, pathogenic and practice guideline is zero and names no phrase as not found; FAERS has reports under Diarrhoea and none under diarrhea or for the made-up drug Zzqxdrug; no openFDA label indication holds \"zzqx unlisted\". The labels hold melanoma as an indication and no product zzqxmab.",
+  "story": "A search that finds nothing under an option that the source compares with its own words is partial, not a complete answer of none: the source may file the same thing under other words, and the notice names the option and the word. That holds for a Cellosaurus disease and species, a RePORTER organization and investigator, a label indication and a MyVariant condition, also when the source has the word elsewhere. Only a whole term of a list that the source keeps lets a zero stand: a ClinVar classification and review status, also through MyVariant, and a FAERS reaction.",
+  "verified": "Unchanged public replies captured 2027-01-01 and 2027-01-02 from the Cellosaurus API (CC BY 4.0; cite Bairoch 2018), NIH RePORTER, NCBI E-utilities for ClinVar, MyVariant.info and openFDA (FAERS, drug labels; public domain), each answering zero. Cellosaurus has 3,362 lines under Melanoma; RePORTER has 13,023 award rows under DANA-FARBER, 70 under Pasi Janne and 181 of Robert Langer under MASSACHUSETTS INSTITUTE OF TECHNOLOGY. ClinVar's own reply lists \"clinsig p[prop]\" and \"3 stars[rvst]\" as phrases not found and names none for practice guideline. openFDA's exact reaction field has Diarrhoea and neither diarrhea nor loss of appetite, which MedDRA calls Decreased appetite. The HGNC rows are the TP53 and MET subset of tests/replies/variant/clinvar-search-and-section.",
   "replay": "search/typed-spelling",
   "steps": [
     {
@@ -19,7 +19,7 @@
         "/sources/0/source": "cellosaurus",
         "/sources/0/state": "ok",
         "/sources/0/notices/*/message": {
-          "includes": "Nothing matched, and --disease is compared with the words Cellosaurus uses: \"lung cancer\" may be written another way there, so this zero does not show that there is none."
+          "includes": "Cellosaurus matched nothing under --disease \"lung cancer\". It may file the same thing under other words, so this zero does not show that there is none."
         },
         "/query/disease": "lung cancer",
         "/incomplete/0/at": "/page/total",
@@ -40,7 +40,7 @@
         "/sources/0/source": "nih-reporter",
         "/sources/0/state": "ok",
         "/sources/0/notices/*/message": {
-          "includes": "Nothing matched, and --organization is compared with the words NIH RePORTER uses: \"Dana Farber\" may be written another way there, so this zero does not show that there is none."
+          "includes": "NIH RePORTER matched nothing under --organization \"Dana Farber\". It may file the same thing under other words, so this zero does not show that there is none."
         },
         "/query/organization": "Dana Farber",
         "/incomplete/0/at": "/page/total",
@@ -61,7 +61,7 @@
         "/sources/0/source": "nih-reporter",
         "/sources/0/state": "ok",
         "/sources/0/notices/*/message": {
-          "includes": "Nothing matched, and --investigator is compared with the words NIH RePORTER uses: \"Janne, Pasi\" may be written another way there, so this zero does not show that there is none."
+          "includes": "NIH RePORTER matched nothing under --investigator \"Janne, Pasi\". It may file the same thing under other words, so this zero does not show that there is none."
         },
         "/query/investigator": "Janne, Pasi",
         "/incomplete/0/at": "/page/total",
@@ -86,7 +86,7 @@
         "/sources/1/source": "clinvar",
         "/sources/1/state": "ok",
         "/sources/1/notices/*/message": {
-          "includes": "Nothing matched, and --classification is compared with the words ClinVar uses: \"P\" may be written another way there, so this zero does not show that there is none."
+          "includes": "ClinVar matched nothing under --classification \"P\". It may file the same thing under other words, so this zero does not show that there is none."
         },
         "/query/classification": "P",
         "/incomplete/0/at": "/page/total",
@@ -113,7 +113,7 @@
         "/sources/1/source": "clinvar",
         "/sources/1/state": "ok",
         "/sources/1/notices/*/message": {
-          "includes": "Nothing matched, and --review-status is compared with the words ClinVar uses: \"3 stars\" may be written another way there, so this zero does not show that there is none."
+          "includes": "ClinVar matched nothing under --review-status \"3 stars\". It may file the same thing under other words, so this zero does not show that there is none."
         },
         "/query/review_status": "3 stars",
         "/incomplete/0/at": "/page/total",
@@ -130,15 +130,16 @@
         "Danio rerio"
       ],
       "expect": {
-        "/status": "complete",
+        "/status": "partial",
         "/page/total": 0,
         "/page/returned": 0,
         "/sources/0/source": "cellosaurus",
         "/sources/0/state": "ok",
-        "/sources/0/notices": {
-          "count": 2
+        "/sources/0/notices/*/message": {
+          "includes": "Cellosaurus matched nothing under --disease \"Melanoma\" and --species \"Danio rerio\". It may file the same thing under other words, so this zero does not show that there is none."
         },
-        "/sources/0/notices/0/message": "Cellosaurus matched --disease to each line's NCIt disease: an ID matches that disease only, and a name matches those words in that order anywhere in the disease name. Narrower NCIt diseases are not added, so a subtype whose name breaks the phrase, such as Pancreatic ductal adenocarcinoma for Pancreatic adenocarcinoma, is a separate search."
+        "/incomplete/0/at": "/page/total",
+        "/incomplete/0/source": "cellosaurus"
       }
     },
     {
@@ -204,16 +205,16 @@
         "1"
       ],
       "expect": {
-        "/status": "complete",
+        "/status": "partial",
         "/page/total": 0,
         "/page/returned": 0,
         "/sources/0/source": "openfda-label",
         "/sources/0/state": "ok",
-        "/sources/0/count": 0,
-        "/sources/0/notices": {
-          "count": 2
+        "/sources/0/notices/*/message": {
+          "includes": "openFDA drug label matched nothing under --indication \"melanoma\". It may file the same thing under other words, so this zero does not show that there is none."
         },
-        "/sources/0/notices/1/message": "Exact and word name searches found no matching product; searched label free text."
+        "/incomplete/0/at": "/page/total",
+        "/incomplete/0/source": "openfda-label"
       }
     },
     {
@@ -234,7 +235,7 @@
         "/sources/0/source": "faers",
         "/sources/0/state": "ok",
         "/sources/0/notices/*/message": {
-          "includes": "Nothing matched, and --reaction is compared with the words FDA FAERS uses: \"diarrhea\" may be written another way there, so this zero does not show that there is none."
+          "includes": "FDA FAERS matched nothing under --reaction \"diarrhea\". It may file the same thing under other words, so this zero does not show that there is none."
         },
         "/incomplete/0/at": "/page/total",
         "/incomplete/0/source": "faers",
@@ -259,11 +260,106 @@
         "/sources/0/source": "openfda-label",
         "/sources/0/state": "ok",
         "/sources/0/notices/*/message": {
-          "includes": "Nothing matched, and --indication is compared with the words openFDA drug label uses: \"zzqx unlisted\" may be written another way there, so this zero does not show that there is none."
+          "includes": "openFDA drug label matched nothing under --indication \"zzqx unlisted\". It may file the same thing under other words, so this zero does not show that there is none."
         },
         "/incomplete/0/at": "/page/total",
         "/incomplete/0/source": "openfda-label",
         "/query/indication": "zzqx unlisted"
+      }
+    },
+    {
+      "run": [
+        "search",
+        "adverse-event",
+        "metformin",
+        "--exact-term",
+        "--reaction",
+        "loss of appetite",
+        "--limit",
+        "1"
+      ],
+      "expect": {
+        "/status": "partial",
+        "/page/total": 0,
+        "/page/returned": 0,
+        "/sources/0/source": "faers",
+        "/sources/0/state": "ok",
+        "/sources/0/notices/*/message": {
+          "includes": "FDA FAERS matched nothing under --reaction \"loss of appetite\". It may file the same thing under other words, so this zero does not show that there is none."
+        },
+        "/incomplete/0/at": "/page/total",
+        "/incomplete/0/source": "faers"
+      }
+    },
+    {
+      "run": [
+        "search",
+        "grant",
+        "--organization",
+        "MIT",
+        "--investigator",
+        "Robert Langer"
+      ],
+      "expect": {
+        "/status": "partial",
+        "/page/total": 0,
+        "/page/returned": 0,
+        "/sources/0/source": "nih-reporter",
+        "/sources/0/state": "ok",
+        "/sources/0/notices/*/message": {
+          "includes": "NIH RePORTER matched nothing under --investigator \"Robert Langer\" and --organization \"MIT\". It may file the same thing under other words, so this zero does not show that there is none."
+        },
+        "/incomplete/0/at": "/page/total",
+        "/incomplete/0/source": "nih-reporter"
+      }
+    },
+    {
+      "run": [
+        "search",
+        "variant",
+        "--gene",
+        "TP53",
+        "--protein",
+        "R175H",
+        "--condition",
+        "skin cancer"
+      ],
+      "expect": {
+        "/status": "partial",
+        "/page/total": 0,
+        "/page/returned": 0,
+        "/sources/1/source": "myvariant",
+        "/sources/1/state": "ok",
+        "/sources/1/notices/*/message": {
+          "includes": "MyVariant.info matched nothing under --condition \"skin cancer\". It may file the same thing under other words, so this zero does not show that there is none."
+        },
+        "/incomplete/0/at": "/page/total",
+        "/incomplete/0/source": "myvariant"
+      }
+    },
+    {
+      "run": [
+        "search",
+        "variant",
+        "--gene",
+        "TP53",
+        "--protein",
+        "R175H",
+        "--review-status",
+        "practice guideline"
+      ],
+      "expect": {
+        "/status": "complete",
+        "/page/total": 0,
+        "/page/returned": 0,
+        "/sources/1/source": "myvariant",
+        "/sources/1/state": "ok",
+        "": {
+          "omits": [
+            "incomplete"
+          ]
+        },
+        "/sources/1/count": 0
       }
     }
   ]

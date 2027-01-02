@@ -8,7 +8,8 @@ config:
 steps:
   - run: &zero [search, trial, --condition, Snyder-Robinson syndrome, --exact-condition, --limit, "1"]
     expect:
-      /status: complete
+      /status: partial
+      /incomplete/0/at: /page/total
       /page/total: 0
       /page/returned: 0
       /result/items: []

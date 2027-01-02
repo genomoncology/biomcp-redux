@@ -461,7 +461,7 @@ fn check_unmatched_reaction(env: &Environment) -> Check {
         || miss.pointer("/incomplete/0/at") != Some(&json!("/page/total"))
         || !miss_notes
             .iter()
-            .any(|m| m.contains("--reaction is compared with the words FDA FAERS uses"))
+            .any(|m| m.contains("FDA FAERS matched nothing under --reaction \"optic ischemic neuropathy\""))
         || miss.pointer("/page/total") != Some(&json!(0))
         || query(&miss)?.contains("ischaemic")
         || !miss_notes

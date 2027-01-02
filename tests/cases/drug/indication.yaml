@@ -119,7 +119,7 @@
       "expect": {
         "/status": "partial",
         "/incomplete/0/at": "/page/total",
-        "/sources/0/notices/*/message": {"includes": "Nothing matched, and --indication is compared with the words openFDA drug label uses: \"unlisted indication\" may be written another way there, so this zero does not show that there is none."},
+        "/sources/0/notices/*/message": {"includes": "openFDA drug label matched nothing under --indication \"unlisted indication\". It may file the same thing under other words, so this zero does not show that there is none."},
         "/page/total": 0,
         "/page/returned": 0,
         "/result/total": 0,
