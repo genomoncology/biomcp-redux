@@ -15,8 +15,15 @@ pub(super) struct SearchResult {
     pub idlist: Vec<Pmid>,
     pub errorlist: Option<Field<ErrorList>>,
     pub warninglist: Option<Field<Warnings>>,
+    pub querytranslation: Option<Field<String>>,
+    pub translationset: Option<Field<Vec<Field<Translation>>>>,
     #[serde(rename = "ERROR")]
     error: Option<serde::de::IgnoredAny>,
+}
+/// PubMed's own expansion of one typed term.
+#[derive(Debug, Deserialize)]
+pub(super) struct Translation {
+    pub to: Option<Field<String>>,
 }
 type Warnings = BTreeMap<String, Field<Vec<Field<String>>>>;
 #[derive(Debug, Deserialize)]

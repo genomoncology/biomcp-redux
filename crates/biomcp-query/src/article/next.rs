@@ -213,6 +213,58 @@ fn empty_pubmed_europepmc(
         })
 }
 
+/// The title and abstract search offered when PubMed left typed words out or did not find them.
+fn strict_offer(
+    query: &biomcp_types::ArticleSearch,
+    sources: &[biomcp_types::SourceOutcome],
+) -> Option<biomcp_types::ArticleSearch> {
+    if biomcp_adapters::pubmed::has_unmatched_hyphen(sources)
+        || !sources.iter().any(|source| {
+            source.notices.iter().any(|notice| match notice {
+                biomcp_types::SourceNotice::NotFoundWords { .. } => true,
+                biomcp_types::SourceNotice::PubmedWarning { name, phrases } => {
+                    matches!(name.as_str(), "quotedphrasesnotfound" | "phrasesignored")
+                        && !phrases.is_empty()
+                }
+                _ => false,
+            })
+        })
+    {
+        return None;
+    }
+    query.strict_pubmed()
+}
+
+/// One sentence beside the offered title and abstract search, when PubMed's own translation of
+/// the typed words reads an OR or a NOT between them that the offered search does not hold: the
+/// two searches then ask different things. Only for a term that is the typed words and nothing
+/// else, so an OR of our own between a drug's names is never taken for a typed one.
+pub(super) fn operators_note(
+    query: &biomcp_types::ArticleSearch,
+    term: &str,
+    read_or: bool,
+    read_not: bool,
+    pubmed: &biomcp_types::SourceOutcome,
+) -> Option<&'static str> {
+    if term != query.words() {
+        return None;
+    }
+    let offered = strict_offer(query, std::slice::from_ref(pubmed))?.words();
+    let holds = |operator: &str| offered.split_whitespace().any(|word| word == operator);
+    match (read_or && !holds("OR"), read_not && !holds("NOT")) {
+        (true, true) => Some(
+            "PubMed read OR and NOT between the words of this search; the offered PubMed search asks for the words on both sides of each.",
+        ),
+        (true, false) => Some(
+            "PubMed read OR between the words of this search and found papers with the words on either side; the offered PubMed search asks for the words on both sides.",
+        ),
+        (false, true) => Some(
+            "PubMed read NOT between the words of this search and left out papers with the words after it; the offered PubMed search asks for those words too.",
+        ),
+        (false, false) => None,
+    }
+}
+
 /// A short complete pool offers caller-controlled alternatives without running them.
 pub(super) fn search(
     cx: &crate::Ctx<'_>,
@@ -252,19 +304,7 @@ pub(super) fn search(
             Request::SearchArticle(broader),
         );
     }
-    if !unmatched_hyphen
-        && out.sources.iter().any(|source| {
-            source.notices.iter().any(|notice| match notice {
-                biomcp_types::SourceNotice::NotFoundWords { .. } => true,
-                biomcp_types::SourceNotice::PubmedWarning { name, phrases } => {
-                    matches!(name.as_str(), "quotedphrasesnotfound" | "phrasesignored")
-                        && !phrases.is_empty()
-                }
-                _ => false,
-            })
-        })
-        && let Some(strict) = query.strict_pubmed()
-    {
+    if let Some(strict) = strict_offer(query, &out.sources) {
         out.next.insert(
             0,
             crate::next::Step::new(

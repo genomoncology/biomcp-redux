@@ -926,7 +926,6 @@ crates/biomcp-types/src/query/article_get.rs::Fields | request | seeded, not in 
 crates/biomcp-types/src/query/article_pdf.rs::ArticlePdf | request | seeded: request, selector or research tool
 crates/biomcp-types/src/query/article_recommend.rs::ArticleRecommend | request | seeded: request, selector or research tool
 crates/biomcp-types/src/query/article_recommend.rs::Fields | request | seeded, not in the classification: request, selector or research tool
-crates/biomcp-types/src/query/article_strict.rs::Part | request | a piece of the text the caller typed, while the offered PubMed search is put together
 crates/biomcp-types/src/query/article_supplement.rs::ArticleSupplement | request | seeded: request, selector or research tool
 crates/biomcp-types/src/query/article_supplement.rs::Fields | request | seeded, not in the classification: request, selector or research tool
 crates/biomcp-types/src/query/article_supplement.rs::SheetRows | request | seeded: request, selector or research tool

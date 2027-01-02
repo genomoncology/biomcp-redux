@@ -406,6 +406,11 @@ fn pubmed_search<'a>(
             outcome.count = Some(ids.count);
             outcome.retrieved_count = Some(ids.ids.len() as u32);
             outcome.notices.extend(ids.notices);
+            if let Some(note) =
+                super::next::operators_note(query, &term, ids.read_or, ids.read_not, &outcome)
+            {
+                outcome.guide(note);
+            }
             problems.extend(ids.problems);
             ids.ids
                 .into_iter()
