@@ -101,12 +101,10 @@ fn read(pdf: &[u8]) -> Result<(Value, Duration, u64), Box<dyn std::error::Error>
     command.stdout(Stdio::piped()).stderr(Stdio::piped());
     let started = Instant::now();
     let mut child = command.spawn()?;
-    let status = Path::new("/proc")
-        .join(child.id().to_string())
-        .join("status");
+    let process = Path::new("/proc").join(child.id().to_string());
     let mut peak = 0;
     while child.try_wait()?.is_none() {
-        peak = peak.max(high_water(&status));
+        peak = peak.max(high_water(&process));
         std::thread::sleep(Duration::from_millis(5));
     }
     let took = started.elapsed();
@@ -124,9 +122,16 @@ fn read(pdf: &[u8]) -> Result<(Value, Duration, u64), Box<dyn std::error::Error>
     Ok((value, took, peak))
 }
 
-/// The process's peak resident memory in KiB, or zero once it has exited.
-fn high_water(status: &Path) -> u64 {
-    fs::read_to_string(status).map_or(0, |text| {
+/// The started program's peak resident memory in KiB, or zero before it runs and once it has
+/// exited. Until then Linux shows the memory of this test runner, which started it, and `exe`
+/// changes together with that memory, so `exe` is read first (1761).
+fn high_water(process: &Path) -> u64 {
+    let runner = fs::read_link("/proc/self/exe").ok();
+    let program = fs::read_link(process.join("exe")).ok();
+    if program.is_none() || program == runner {
+        return 0;
+    }
+    fs::read_to_string(process.join("status")).map_or(0, |text| {
         text.lines()
             .find_map(|line| line.strip_prefix("VmHWM:"))
             .and_then(|rest| rest.trim().trim_end_matches("kB").trim().parse().ok())
