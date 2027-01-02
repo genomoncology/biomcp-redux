@@ -38,7 +38,7 @@ pub(in crate::drug) fn recover(
     let command = cx.fetch.command_deadline(cx.budget);
     let deadline = command.deadline();
     let by = Filter::Application(application);
-    let listed = label_sets::list(cx, deadline, &dailymed::SPEC, by);
+    let listed = label_sets::list((cx, deadline, &dailymed::SPEC), by);
     let remaining = deadline.remaining();
     command.finish(remaining);
     let cx = &within(cx, remaining);
@@ -65,7 +65,7 @@ pub(in crate::drug) fn recover_name(
 ) -> Recovery {
     let command = cx.fetch.command_deadline(cx.budget);
     let deadline = command.deadline();
-    let found = label_sets::of(cx, deadline, &dailymed::SPEC, asked);
+    let found = label_sets::of((cx, deadline, &dailymed::SPEC), asked);
     let remaining = deadline.remaining();
     command.finish(remaining);
     let found = match found {

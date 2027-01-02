@@ -71,7 +71,7 @@ pub(super) fn for_application(
     deadline: Deadline<'_>,
     out: &mut Outcome,
 ) -> bool {
-    let found = match label_sets::list(cx, deadline, &dailymed::LABEL_SPEC, Filter::Application(id)) {
+    let found = match label_sets::list((cx, deadline, &dailymed::LABEL_SPEC), Filter::Application(id)) {
         Ok(rows) => rows,
         Err(Unread { source, local }) => {
             if source.reason == Some(Reason::Disabled) {
@@ -115,7 +115,7 @@ pub(super) fn for_set(cx: &Ctx<'_>, query: &DrugGet, set_id: &DrugId) -> Outcome
     let deadline = command.deadline();
     let base = status::empty(DrugLabelHistory::into_reply(query.clone(), None));
     // A set ID finds one set or none; the listing refuses any other answer.
-    let found = label_sets::list(cx, deadline, &dailymed::LABEL_SPEC, Filter::Set(set_id)).map(|rows| rows.into_iter().next());
+    let found = label_sets::list((cx, deadline, &dailymed::LABEL_SPEC), Filter::Set(set_id)).map(|rows| rows.into_iter().next());
     let out = match found {
         Ok(Some(current)) => run_set(cx, query, &current, (None, None, NOT_HELD), deadline, base),
         Ok(None) => {
@@ -153,7 +153,7 @@ pub(super) fn of_name(
 ) -> Result<Option<Outcome>, Unread> {
     let command = cx.fetch.command_deadline(cx.budget);
     let deadline = command.deadline();
-    let found = label_sets::of(cx, deadline, &dailymed::LABEL_SPEC, query.input())?;
+    let found = label_sets::of((cx, deadline, &dailymed::LABEL_SPEC), query.input())?;
     let Some(found) = found else {
         return Ok(None);
     };

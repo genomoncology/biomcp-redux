@@ -104,11 +104,11 @@ struct Metadata {
 }
 /// A set in DailyMed's current label listing, read only through these methods to compare it
 /// with an openFDA label.
-#[derive(Debug, Deserialize)]
+#[derive(Clone, Debug, Deserialize)]
 #[serde(transparent)]
 pub struct CurrentLabel(LabelRow);
 /// The listing row's fields, private to this adapter.
-#[derive(Debug, Deserialize)]
+#[derive(Clone, Debug, Deserialize)]
 struct LabelRow {
     /// The SPL set shared with openFDA.
     setid: DrugId,
@@ -121,7 +121,7 @@ struct LabelRow {
     published_date: Option<PublishedDate>,
 }
 
-#[derive(Debug)]
+#[derive(Clone, Debug)]
 struct PublishedDate(PartialDate);
 
 impl<'de> Deserialize<'de> for PublishedDate {

@@ -9,7 +9,7 @@ use biomcp_adapters::{
     dailymed::{self, CurrentLabel, Filter, SplProduct},
     purple_book::CberProduct,
 };
-use biomcp_fetch::{Deadline, Leg, RequestError, SourceSpec};
+use biomcp_fetch::{Deadline, RequestError, SourceSpec};
 use biomcp_types::{
     DrugGet, DrugHeader, DrugPage, DrugSearch, DrugSource, Reason, ReplyBody, Request, Source,
     SourceOutcome, SourceStatus, StepKind,
@@ -39,6 +39,9 @@ pub(super) struct Found {
     pub(super) application: Option<DrugId>,
 }
 
+/// Whose request it is, until when, and for which source.
+type Call<'a> = (&'a Ctx<'a>, Deadline<'a>, &'static SourceSpec);
+
 /// Why DailyMed's answer is missing.
 pub(super) struct Unread {
     pub(super) source: Box<SourceOutcome>,
@@ -54,50 +57,36 @@ impl Unread {
             local: None,
         }
     }
-    pub(super) fn request(leg: Leg<'_>, error: RequestError) -> Self {
-        Self {
-            source: Box::new(status::source(Source::Dailymed, leg.finish(), Some(error))),
-            local: status::local(error),
-        }
-    }
 }
 
-/// Every set that a filter finds. A cut or stale page can't show which sets an openFDA label lacks.
-pub(super) fn list(
-    cx: &Ctx<'_>,
-    deadline: Deadline<'_>,
-    spec: &'static SourceSpec,
+/// The first page that a filter finds, and how many sets DailyMed counts. Each call has the
+/// source's own time limit, as a name of 12 licences takes 13. A stale page can't show which sets
+/// an openFDA label lacks.
+fn page(
+    (cx, deadline, spec): Call<'_>,
     filter: Filter<'_>,
-) -> Result<Vec<CurrentLabel>, Unread> {
+) -> Result<(Vec<CurrentLabel>, usize), Unread> {
     let leg = cx.fetch.leg(spec, deadline).fresh(cx.fresh);
-    let found = match dailymed::current(&leg, filter) {
+    let found = match dailymed::page(&leg, filter) {
         Ok(found) => found,
-        Err(error) => return Err(Unread::request(leg, error)),
+        Err(error) => {
+            return Err(Unread {
+                source: Box::new(status::source(Source::Dailymed, leg.finish(), Some(error))),
+                local: status::local(error),
+            });
+        }
     };
     let stale = spec.source == Source::OpenfdaLabel && leg.take_report().stale;
     drop(leg.finish());
-    found.filter(|_| !stale).ok_or_else(Unread::unlisted)
+    if stale { Err(Unread::unlisted()) } else { Ok(found) }
 }
 
-/// The sets of a typed name, or `None` when neither DailyMed's search nor a licence has any.
-pub(super) fn of(
-    cx: &Ctx<'_>,
-    deadline: Deadline<'_>,
-    spec: &'static SourceSpec,
-    asked: &Text,
-) -> Result<Option<Found>, Unread> {
-    let (licences, brand) = cber::licences(cx, asked);
-    let leg = cx.fetch.leg(spec, deadline).fresh(cx.fresh);
-    let found = match search(&leg, asked, licences, brand) {
-        Ok(found) => found,
-        Err(error) => return Err(Unread::request(leg, error)),
-    };
-    let stale = spec.source == Source::OpenfdaLabel && leg.take_report().stale;
-    drop(leg.finish());
-    if stale {
-        return Err(Unread::unlisted());
+/// Every set that a filter finds. A cut page can't show which sets there are.
+pub(super) fn list(call: Call<'_>, filter: Filter<'_>) -> Result<Vec<CurrentLabel>, Unread> {
+    match page(call, filter)? {
+        (rows, total) if rows.len() == total => Ok(rows),
+        _ => Err(Unread::unlisted()),
     }
-    Ok(found)
 }
 
 /// A name as DailyMed's search reads it where the typed form finds nothing: `Fluzone High-Dose`
@@ -161,18 +150,16 @@ fn listed(rows: &[CurrentLabel], row: &CurrentLabel) -> bool {
 /// A set with the products of its document.
 type Document<'a> = (&'a CurrentLabel, Vec<SplProduct>);
 
-fn search(
-    leg: &Leg<'_>,
-    asked: &Text,
-    licences: Vec<CberProduct>,
-    brand: bool,
-) -> Result<Option<Found>, RequestError> {
+/// The sets of a typed name, or `None` when neither DailyMed's search nor a licence has any.
+pub(super) fn of(call: Call<'_>, asked: &Text) -> Result<Option<Found>, Unread> {
+    let (cx, deadline, _) = call;
+    let (licences, brand) = cber::licences(cx, asked);
     let key = dailymed::name_key(asked.as_str());
-    let (mut searched, mut total) = dailymed::page(leg, Filter::Name(asked))?;
+    let (mut searched, mut total) = page(call, Filter::Name(asked))?;
     if searched.is_empty()
         && let Some(plain) = unpunctuated(asked)
     {
-        (searched, total) = dailymed::page(leg, Filter::Name(&plain))?;
+        (searched, total) = page(call, Filter::Name(&plain))?;
     }
     let mut cut = String::new();
     if total > searched.len() {
@@ -186,8 +173,8 @@ fn search(
     for product in &licences {
         let id = format!("BLA{}", product.number())
             .parse()
-            .map_err(|_| biomcp_fetch::bad_reply(Source::PurpleBook, None))?;
-        let (rows, total) = dailymed::page(leg, Filter::Application(&id))?;
+            .map_err(|_| Unread::unlisted())?;
+        let (rows, total) = page(call, Filter::Application(&id))?;
         if total > rows.len() {
             cut = format!("{cut} DailyMed lists {total} label sets under licence {id}, more than the {} read.", rows.len());
         }
@@ -219,7 +206,10 @@ fn search(
     }
     let mut documents: Vec<Document<'_>> = Vec::new();
     for row in &wanted {
-        if let Ok(Some(products)) = dailymed::products(leg, row.setid()) {
+        let leg = cx.fetch.leg(&dailymed::LABEL_SPEC, deadline).fresh(cx.fresh);
+        let read = dailymed::products(&leg, row.setid());
+        drop(leg.finish());
+        if let Ok(Some(products)) = read {
             documents.push((*row, products));
         }
     }
