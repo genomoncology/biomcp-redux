@@ -45,19 +45,27 @@ A fresh reader asked for about 290 biologics on December 31, 2026 and got 30 wro
 
 ## Where this stands
 
-Built on January 1, 2027, on the ticket branch. The proper name of a licence in FDA's Purple Book says whose product a label set is. A typed name means the licences with that name, with or without the four-letter ending, else those whose proper name has it as whole words, beginning before the first comma or parenthesis. One set of one such licence opens, several are offered. A name that the Purple Book lacks goes to DailyMed's search, which also finds the beginnings of words; those finds are left out. `label` and `label-history` share the choice (`crates/biomcp-query/src/drug/label_sets.rs`, new) and both show DailyMed's whole title.
+Round 2 is built on the ticket branch (88dd964c72) and was rejected on January 1, 2027. Where the Purple Book has the typed words in a proper name, only those licences counted: ragweed opened the tablet Ragwitek and left out the injectable extracts, peanut said none, hepatitis A vaccine left out Vaqta. What that build measured and changed is in the commits before this one.
 
-The whole source, 683 names of 387 CBER products, against `main` before this ticket:
+Round 3 is measured and not built. Its rule: a set belongs to the typed name by (a) a licence whose proper name holds all the typed words, (b) the licence of which the name is a brand, or (c) a product that DailyMed lists in the set by that name. One set of a whole name opens; everything else is offered. A script put it through 877 names (the 683 names of CBER's products and 194 everyday names and words) and compared each answer with the built program's.
 
-| | label-history | label |
-|---|---|---|
-| "none" while DailyMed lists some | 47 → 0 | 52 → 0 |
-| could not answer | 8 → 0 | 9 → 0 |
+| | Names |
+|---|---|
+| Opens, offers, none by (a), (b) and (c) | 408, 341, 128 |
+| The five rejected rows | each gets the sets it lacked |
+| Brands of the 75 without a set in round 3's first table | none left |
+| Brands that open today and would only be offered | 6: Gammagard, Prolastin-C Liquid, Recombinate, ActHIB, Gammaked, BAT |
+| Names that would newly open a set, by the licence number alone | 51; for 38 of them today's reply says that DailyMed lists no product by that name in the set, among them Zostavax and Zoster Vaccine Live (M-M-R II's label) and Fluvirin (the H1N1 vaccine of 2009) |
+| Other names that DailyMed's choice opens today and that would be offered | 34 in `label-history`: 11 whole proper names that another licence's proper name also holds, such as Varicella Virus Vaccine Live (Varivax and ProQuad), and 23 others, mostly parts of names such as factor X and voretigene |
+| Names that are offered today and get no set by (a), (b) or (c) | 25: 21 old brands and one proper name whose licence has no set, which today get the sets found by the licence's proper name, and three everyday names |
+| Sets that belong by (c) though their title has none of the typed words | 306 under 29 names, kits and mixes that hold a product by that name; one of them would open: Normal Horse Serum opens the black widow antivenin kit |
+| Names of more than 100 sets or 40 licences | 11: aspirin 663, water 622, metformin 538, lisinopril 372, milk 235, saline 197, human 128, Tylenol 125, vaccine 117, venom 112, bee venom 108 |
 
-The first round showed 237 sets of another proper name as matching, under 37 names, such as Kcentra and Tretten for factor X. Now it is 11, all labels that openFDA still holds and DailyMed no longer lists (five products, such as Roctavian). Where the licence has no label set, as for Gamimune, the sets that DailyMed finds by the name are still offered, `partial`, with the sentence that each can be another product's.
+Stopped before any code, on two findings.
 
-Already right before the change: Prolastin, Prolastin-C, Kogenate FS, Helixate FS, Monoclate-P, Fluzone High-Dose, HyperRAB. The seven CAR-Ts and 30 products whose history comes from Drugs@FDA answer as before.
+1. The licence number alone doesn't say whose label a set is. DailyMed answers to a number with every set that prints it, and M-M-R II's set prints Zostavax's number for the diluent in its box. The built program therefore also asks DailyMed whether a product in the set is listed by a name of that licence, in one request with the number and the name. That is how Tdvax opens today (by the licence's proper name) while Zostavax is offered with the warning. (a) and (b) as written drop the second half, and the first two rows of this ticket come back.
+2. Six brands stop opening: for ActHIB, Gammagard, Recombinate and BAT, (c) adds sets of other licences (Pentacel holds a product named ActHIB); for Gammaked and Prolastin-C Liquid, (b) adds the other brand's sets of the same licence.
 
-Changed beyond the ticket's list: `label` itself (`drug/openfda_label/recovery.rs`, `drug.rs`, `drug/aliases/named_get.rs`), and in the adapters `dailymed.rs`, `dailymed/brand.rs`, `dailymed/packaging.rs` and `purple_book/licence.rs`.
+Question for the project manager. May (a) and (b) keep the confirmation by name, with unconfirmed sets offered and warned of as today? And when a brand's own licence has one confirmed set while (c) finds sets of other licences: open it and name the others in the reply (recommended; the number and the name together are the join of two curated sources), or offer them all and accept that these six stop opening?
 
-Left as it is: Winrho SD's only label says WinRho SDF, so it is offered and not opened. A name of more than 40 licences, such as "vaccine", gets DailyMed's own list. A full name takes its own licences alone, so Hepatitis A Vaccine offers Havrix and not Vaqta, whose proper name is Hepatitis A Vaccine Inactivated.
+Not measured: the recommended form over all names. Today's program is that form for a brand, so every brand that opens today keeps opening; for parts of proper names it needs one more request per licence.
