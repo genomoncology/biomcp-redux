@@ -33,6 +33,10 @@ This release finds the drugs against a target and says how far each one is in tr
 - **A brand that FDA's Purple Book prints beside others is found.** `search drug RhoGAM --source purple-book` answered 0, because FDA prints "Micrhogam, Rhogam" for that licence. 96 brands found nothing, among them Fluzone, NovoSeven and Gamunex-C. `get drug FluMist approvals` now also says that Drugs@FDA leaves such products out. `get drug Fluzone label` said there is no label; it now offers the six on DailyMed. If DailyMed has labels under the licence but none titled with the brand, the reply offers them by title and opens none.
 - **A newly licensed vaccine, cell, gene or blood product is recognized.** After `sync purple-book --file` with a newer list, a product licensed since then also gets the note that Drugs@FDA leaves it out, with its licence.
 
+### FDA's device reviews and other PDF files
+
+- **A "±" in a PDF no longer comes out as "–".** In FDA's review of the Mitroflow heart valve (P060038), `get diagnostic P060038 summary --source fda-pma` gave "13.4 – 5.0" where FDA prints "13.4 ± 5.0": a mean and its spread read as a range. The reply said `complete`. The fault was there since 1.0.0. Of 97 FDA device reviews drawn by chance, 21 showed wrong signs, 10 of them this one. They are reviews of applications from 2003 to 2011; any other PDF that states its signs in the same way was misread too. "®" came out as "ﬁ", and "™" and bullets were missing. If you took a number with "–" from such a document, read it again.
+
 ### Articles and genes given by number
 
 - **An empty PubMed search offers Europe PMC.** PubMed finds nothing for `search article '"HRS-7058"'`. The reply now offers the same search at Europe PMC, which also reads the full text of open articles and finds two.

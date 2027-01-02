@@ -36,3 +36,9 @@ Red today, each `complete` and `text`. `get diagnostic NUMBER summary --source f
 - P110016 is by the file's own encoding and a second reader (poppler), not by eye.
 - All 97 reviews before and after: only "±", "•", "®", "™", "’" and "·" change, in those 21 files.
 - Not in this ticket: a font whose list holds a name that the library doesn't know (`uni00A0`) loses its whole encoding too, and "≥" with it. Seen in 12 manufacturers' labels, which BioMCP doesn't read (Yervoy: 100 "≥" gone), and one journal article, which it can; in no FDA file. The builder looks once at whether the same copy can carry it.
+
+## Where this stands
+
+- What changes: a font whose `/Encoding` dictionary refers to its base or its list as separate objects is read by lopdf from a copy that holds them. Every other font goes the old way.
+- What gets deleted: nothing.
+- What proves it: two tests in `pdf_maps.rs`, the case `diagnostic/pdf-referred-encoding`, and the whole text of all PDFs before and after.
