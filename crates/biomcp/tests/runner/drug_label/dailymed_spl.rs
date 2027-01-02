@@ -253,11 +253,10 @@ fn dailymed_xml_or_packaging(line: &str) -> Option<String> {
     if line.contains(&format!("/spls/{ABRYSVO_SET}.xml")) {
         return Some(abrysvo_xml().to_owned());
     }
-    if [SHINGRIX_SET, SHINGRIX_REPACK_1, SHINGRIX_REPACK_2]
-        .iter()
-        .any(|set| line.contains(&format!("/spls/{set}.xml")))
-    {
-        return Some(shingrix_xml().to_owned());
+    for set in [SHINGRIX_SET, SHINGRIX_REPACK_1, SHINGRIX_REPACK_2] {
+        if line.contains(&format!("/spls/{set}.xml")) {
+            return Some(shingrix_xml().replace(SHINGRIX_SET, set));
+        }
     }
     if line.contains(&format!("/spls/{AREXVY_SET}.xml")) {
         return Some(arexvy_kit_xml().to_owned());

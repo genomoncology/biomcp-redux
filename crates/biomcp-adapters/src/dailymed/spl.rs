@@ -28,26 +28,23 @@ pub struct SplLabel {
     pub metadata: ReplyMetadata,
 }
 
-/// A product that a label document describes, under the names its maker gives it there.
+/// A product that a label document describes, in the form of [`super::name_key`].
 #[derive(Debug, Default, Deserialize)]
 pub struct SplProduct {
-    pub(super) name: String,
-    /// What the maker prints after the name, as `DIF` for Flebogamma.
-    pub(super) suffix: String,
+    /// Its name, and the name with what the maker prints after it, as `DIF` for Flebogamma.
+    pub(super) names: Vec<String>,
     pub(super) generic: String,
     pub(super) applications: Vec<String>,
 }
 
 impl SplProduct {
-    /// Whether this is the product's whole name, with or without its suffix, in the form of
-    /// [`super::name_key`].
+    /// Whether this is the product's whole name, with or without its suffix.
     pub fn is_named(&self, key: &str) -> bool {
-        let name = super::name_key(&self.name);
-        name == key || name + &super::name_key(&self.suffix) == key
+        self.names.iter().any(|name| name == key)
     }
-    /// Whether this is the product's generic name, in the form of [`super::name_key`].
+    /// Whether this is the product's generic name.
     pub fn is_generic(&self, key: &str) -> bool {
-        super::name_key(&self.generic) == key
+        self.generic == key
     }
     /// Whether the document states an FDA application or monograph for the product.
     pub fn is_listed_by_fda(&self) -> bool {
@@ -55,8 +52,8 @@ impl SplProduct {
     }
     /// Whether FDA approved the product under this application and no other.
     pub fn is_under(&self, application: &DrugId) -> bool {
-        let application = application.to_string();
-        !self.applications.is_empty() && self.applications.iter().all(|own| *own == application)
+        let application = super::name_key(&application.to_string());
+        self.is_listed_by_fda() && self.applications.iter().all(|own| *own == application)
     }
 }
 

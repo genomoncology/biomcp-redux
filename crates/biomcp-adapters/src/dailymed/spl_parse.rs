@@ -171,7 +171,7 @@ impl Parser {
             (Some("approval"), "id") => {
                 if let Some(ext) = attr(tag, "extension")? {
                     if let Some(product) = self.doc.products.last_mut() {
-                        push_unique(&mut product.applications, ext.clone());
+                        push_unique(&mut product.applications, super::name_key(&ext));
                     }
                     push_unique(&mut self.doc.application_numbers, ext);
                 }
@@ -234,17 +234,16 @@ impl Parser {
             if !value.is_empty() {
                 match target {
                     CaptureTarget::Brand => {
-                        let (name, suffix) = self.capture_buf.split_at(suffix);
+                        let (name, _) = self.capture_buf.split_at(suffix);
                         self.doc.products.push(SplProduct {
-                            name: name.to_owned(),
-                            suffix: suffix.to_owned(),
+                            names: vec![super::name_key(name), super::name_key(&value)],
                             ..SplProduct::default()
                         });
                         push_unique(&mut self.doc.brand_names, value);
                     }
                     CaptureTarget::Generic => {
                         if let Some(product) = self.doc.products.last_mut() {
-                            product.generic.clone_from(&value);
+                            product.generic = super::name_key(&value);
                         }
                         push_unique(&mut self.doc.generic_names, value);
                     }

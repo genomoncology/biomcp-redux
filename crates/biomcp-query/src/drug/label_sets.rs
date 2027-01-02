@@ -357,7 +357,10 @@ fn groups(
     }
     let mut said = String::new();
     if own > 0 {
-        said = format!("DailyMed lists {own} {} with a product named {asked}. ", noun(own));
+        said = format!(
+            "DailyMed lists {own} {} with a product named {asked}. ",
+            noun(own)
+        );
     }
     if found > 0 {
         said = format!(
@@ -387,7 +390,10 @@ fn noun(sets: usize) -> &'static str {
 
 /// Say that the sets of an application or a name are to choose from.
 pub(super) fn choice(sets: usize) -> String {
-    format!("DailyMed lists {sets} matching {}; choose one by set ID.", noun(sets))
+    format!(
+        "DailyMed lists {sets} matching {}; choose one by set ID.",
+        noun(sets)
+    )
 }
 
 /// Name the other sets beside the one opened.
