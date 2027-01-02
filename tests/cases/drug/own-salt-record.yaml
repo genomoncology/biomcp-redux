@@ -9,7 +9,8 @@ steps:
       /status: complete
       /result/header/id: JCQNARRMQCMKAN-UHFFFAOYSA-J
       /result/header/name: EDETATE CALCIUM DISODIUM
-      /result/header/name_resolution/reason: {includes: "This is MyChem's own record of edetate calcium disodium. Edetic acid is another record"}
+      /result/alternate_names: absent
+      /result/header/name_resolution/reason: {includes: "This is MyChem's own record of edetate calcium disodium. Edetic acid is another record, which the first next call opens. It can hold more links. In either record, a listed name can belong to another salt or form, which can be another drug."}
       /next/0/args: [get, drug, KCXVZYZYPLLWCC-UHFFFAOYSA-N, --source, mychem]
   - run: [get, drug, Calcium Disodium Versenate]
     expect:
@@ -27,13 +28,13 @@ steps:
     expect:
       /status: complete
       /result/identity/id: JCQNARRMQCMKAN-UHFFFAOYSA-J
-      /result/identity/name_resolution/reason: {includes: "it can hold names and links that this one lacks"}
+      /result/identity/name_resolution/reason: {includes: "Edetic acid is another record, which the first next call opens."}
       /next/0/args: [get, drug, KCXVZYZYPLLWCC-UHFFFAOYSA-N, xrefs, --source, mychem]
   - run: [get, drug, hydroxyzine dihydrochloride]
     expect:
       /status: complete
       /result/header/name: Hydroxyzine
-      /result/header/name_resolution/reason: {includes: "MyChem holds no record named hydroxyzine dihydrochloride; this is the record of Hydroxyzine."}
+      /result/header/name_resolution/reason: {includes: "MyChem holds no record named hydroxyzine dihydrochloride; this is the record of Hydroxyzine. A name listed here can belong to another salt or form, which can be another drug."}
   - mcp_call:
       name: drug
       arguments:

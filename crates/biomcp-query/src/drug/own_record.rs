@@ -14,6 +14,10 @@ use biomcp_types::{
 const RANKING: &str = "the record whose own main name is the typed name, or the ingredient FDA \
                        states for the typed brand, before one that only lists the name";
 
+/// MyChem files names of several salts under the base, and no field of its record says which
+/// name is which salt's: edetic acid lists edetate disodium beside edetate calcium disodium.
+const OTHER_FORM: &str = "can belong to another salt or form, which can be another drug.";
+
 /// What a name's search saw of the record that carries the name as its own main name.
 #[derive(Clone, Debug)]
 pub(crate) enum Own {
@@ -133,7 +137,8 @@ pub(crate) fn open(cx: &Ctx<'_>, parts: &[DrugGet], outs: &mut [Outcome]) {
         Found::Record(id) => id,
         Found::Missing => {
             let reason = format!(
-                "{form}MyChem holds no record named {wanted}; this is the record of {base}."
+                "{form}MyChem holds no record named {wanted}; this is the record of {base}. A name \
+                 listed here {OTHER_FORM}"
             );
             outs.iter_mut().for_each(|out| say(out, &reason));
             return;
@@ -141,7 +146,7 @@ pub(crate) fn open(cx: &Ctx<'_>, parts: &[DrugGet], outs: &mut [Outcome]) {
         Found::Failed => {
             let reason = format!(
                 "{form}Whether MyChem holds a record named {wanted} could not be read; this is \
-                 the record of {base}."
+                 the record of {base}. A name listed here {OTHER_FORM}"
             );
             outs.iter_mut().for_each(|out| {
                 say(out, &reason);
@@ -155,7 +160,7 @@ pub(crate) fn open(cx: &Ctx<'_>, parts: &[DrugGet], outs: &mut [Outcome]) {
     if read.len() != outs.len() || !read.iter().all(opens) {
         let reason = format!(
             "{form}MyChem's own record of {wanted}, {id}, could not be read; this is the record \
-             of {base}."
+             of {base}. A name listed here {OTHER_FORM}"
         );
         outs.iter_mut().for_each(|out| {
             say(out, &reason);
@@ -164,8 +169,9 @@ pub(crate) fn open(cx: &Ctx<'_>, parts: &[DrugGet], outs: &mut [Outcome]) {
         return;
     }
     let reason = format!(
-        "{form}This is MyChem's own record of {wanted}. {base} is another record, and it can \
-         hold names and links that this one lacks; the first next call opens it."
+        "{form}This is MyChem's own record of {wanted}. {base} is another record, which the \
+         first next call opens. It can hold more links. In either record, a listed name \
+         {OTHER_FORM}"
     );
     for ((out, mut own), part) in outs.iter_mut().zip(read).zip(parts) {
         replace(cx, part, (&opened.id, &id), out, &mut own, &reason);
