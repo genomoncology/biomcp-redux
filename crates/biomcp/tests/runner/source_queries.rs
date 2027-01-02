@@ -32,10 +32,6 @@ pub(super) fn trials() -> Vec<Trial> {
         boolean_query_skips_mychem().map_err(Into::into)
     }));
     trials.push(trial(
-        "article-search/strict-pubmed-boolean-disambiguate",
-        || strict_pubmed_boolean_disambiguate().map_err(Into::into),
-    ));
-    trials.push(trial(
         "drug-native-sources/opentargets-native-mapped-boundaries",
         || opentargets().map_err(Into::into),
     ));
@@ -445,53 +441,6 @@ fn boolean_query_skips_mychem() -> Result<(), String> {
     }
     if requests.iter().any(|(host, _)| host == "mychem.info") {
         return Err(format!("mychem was called for Boolean query: {requests:?}"));
-    }
-    Ok(())
-}
-
-fn strict_pubmed_boolean_disambiguate() -> Result<(), String> {
-    let stub = Stub::for_sources(
-        &["eutils.ncbi.nlm.nih.gov", "mychem.info"],
-        |_| "application/json",
-        |request| {
-            if request.contains("esearch.fcgi") {
-                return Ok(
-                    r#"{"header":{"type":"esearch","version":"0.3"},"esearchresult":{"count":"0","retmax":"0","retstart":"0","idlist":[],"translationset":[],"querytranslation":"","warninglist":{"phrasesignored":["of"],"quotedphrasesnotfound":["\"EGFR exon 20\""]}}}"#
-                        .into(),
-                );
-            }
-            Err(format!("unexpected request: {request}"))
-        },
-    )?;
-    let env = environment(&stub)?;
-    let args = [
-        "search",
-        "article",
-        "--query",
-        "(\"EGFR exon 20\" OR \"exon 20 insertion\") AND mechanisms of resistance",
-        "--source",
-        "pubmed",
-        "--no-access-lookup",
-    ]
-    .map(str::to_owned)
-    .to_vec();
-    let result = invoke(&env, args, 0);
-    let requests = stub.finish()?;
-    record_requests(&requests)?;
-    let value = result?;
-    let next = value
-        .pointer("/next/0")
-        .ok_or_else(|| format!("missing disambiguate followup: {value}"))?;
-    let expected = "(\"EGFR exon 20\"[Title/Abstract] OR \"exon 20 insertion\"[Title/Abstract]) AND mechanisms[Title/Abstract] AND resistance[Title/Abstract]";
-    let args_json = next.get("args").and_then(Value::as_array);
-    let has_expected = args_json.is_some_and(|list| list.contains(&json!(expected)));
-    let serialized = next.to_string();
-    if next.get("kind") != Some(&json!("disambiguate"))
-        || !has_expected
-        || serialized.contains("OR[Title/Abstract]")
-        || serialized.contains("of[Title/Abstract]")
-    {
-        return Err(format!("corrupted strict_pubmed followup: {next}"));
     }
     Ok(())
 }

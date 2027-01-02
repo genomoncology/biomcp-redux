@@ -16,7 +16,7 @@ biomcp-adapters/src/purple_book/seed.csv | licensed biologics | https://purplebo
 # These stood here on December 31, 2026 and lack one of those things. This part only gets shorter: a
 # line leaves with its list, or moves up when it has all of them, and the number falls with it.
 # file and name | what it decides | the ticket its list goes with, or after 1.1
-[leaving: 109]
+[leaving: 108]
 biomcp-adapters/src/ctgov/drug_words/by_name.rs AIMED | specific, targeted | goes with ticket 1739
 biomcp-adapters/src/ctgov/drug_words/by_name.rs AIMED_AT | cell, therapy | goes with ticket 1739
 biomcp-adapters/src/ctgov/drug_words/by_name.rs FORMS | forms after a comma: tablet | goes with ticket 1739
@@ -120,7 +120,6 @@ biomcp-types/src/drug/label_headings.rs OPENFDA_LABEL_HEADINGS | openFDA's label
 biomcp-types/src/drug/name_match.rs MINERAL_WORDS | bases not cut to a bare ion: zinc | goes with ticket 1739
 biomcp-types/src/drug/name_match.rs SALT_OR_ESTER_WORDS | last words of a name that are a salt: mesylate | goes with ticket 1739
 biomcp-types/src/drug/name_match.rs biologic_suffix_base | four letters after the last hyphen are FDA's suffix | goes with ticket 1739
-biomcp-types/src/query/article_strict.rs PUBMED_STOP_WORDS | words left out of a strict PubMed query | after 1.1
 biomcp-types/src/query/trial/countries.txt | the registry's countries, read October 29, 2026; age isn't noticed | after 1.1
 biomcp-types/src/query/trial/country.rs PARTS | England lies in the United Kingdom | after 1.1
 biomcp-types/src/query/trial/country_aliases.tsv | ISO codes and common names of countries: UK | after 1.1

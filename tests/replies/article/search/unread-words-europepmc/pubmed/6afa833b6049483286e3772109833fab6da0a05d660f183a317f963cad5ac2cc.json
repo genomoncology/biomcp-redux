@@ -1,0 +1,18 @@
+{
+  "method": "GET",
+  "source": "pubmed",
+  "url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=Sod2%20haploinsufficiency%20does%20not%20accelerate%20aging%20of%20telomere%20dysfunctional%20mice&sort=relevance&retmax=9999&retmode=json&tool=biomcp",
+  "exchanges": [
+    {
+      "fetched": 1798906572,
+      "status": 200,
+      "content_type": "application/json; charset=UTF-8",
+      "delay_ms": 222,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"header":{"type":"esearch","version":"0.3"},"esearchresult":{"count":"10","retmax":"10","retstart":"0","idlist":["36691076","42352087","35052467","35749057","30318050","24078136","25740847","35165191","19458032","16284799"],"translationset":[{"from":"Sod2","to":"\"sod2 protein, human\"[Supplementary Concept] OR \"sod2 protein, human\"[All Fields] OR \"sod2\"[All Fields]"},{"from":"haploinsufficiency","to":"\"haploinsufficiency\"[MeSH Terms] OR \"haploinsufficiency\"[All Fields] OR \"haploinsufficiencies\"[All Fields] OR \"haploinsufficient\"[All Fields]"},{"from":"accelerate","to":"\"accelerate\"[All Fields] OR \"accelerated\"[All Fields] OR \"accelerates\"[All Fields] OR \"accelerating\"[All Fields] OR \"acceleration\"[MeSH Terms] OR \"acceleration\"[All Fields] OR \"accelerations\"[All Fields] OR \"accelerator\"[All Fields] OR \"accelerator's\"[All Fields] OR \"accelerators\"[All Fields]"},{"from":"aging","to":"\"aging\"[MeSH Terms] OR \"aging\"[All Fields] OR \"ageing\"[All Fields]"},{"from":"telomere","to":"\"telomere\"[MeSH Terms] OR \"telomere\"[All Fields] OR \"telomeres\"[All Fields] OR \"telomere's\"[All Fields] OR \"telomeric\"[All Fields]"},{"from":"dysfunctional","to":"\"dysfunctional\"[All Fields] OR \"dysfunctionals\"[All Fields] OR \"dysfunctioning\"[All Fields] OR \"dysfunctions\"[All Fields] OR \"physiopathology\"[Subheading] OR \"physiopathology\"[All Fields] OR \"dysfunction\"[All Fields]"},{"from":"mice","to":"\"mice\"[MeSH Terms] OR \"mice\"[All Fields]"}],"querytranslation":"((\"sod2 protein human\"[Supplementary Concept] OR \"sod2 protein human\"[All Fields] OR \"sod2\"[All Fields]) AND (\"haploinsufficiency\"[MeSH Terms] OR \"haploinsufficiency\"[All Fields] OR \"haploinsufficiencies\"[All Fields] OR \"haploinsufficient\"[All Fields])) NOT ((\"accelerate\"[All Fields] OR \"accelerated\"[All Fields] OR \"accelerates\"[All Fields] OR \"accelerating\"[All Fields] OR \"acceleration\"[MeSH Terms] OR \"acceleration\"[All Fields] OR \"accelerations\"[All Fields] OR \"accelerator\"[All Fields] OR \"accelerator s\"[All Fields] OR \"accelerators\"[All Fields]) AND (\"aging\"[MeSH Terms] OR \"aging\"[All Fields] OR \"ageing\"[All Fields]) AND (\"telomere\"[MeSH Terms] OR \"telomere\"[All Fields] OR \"telomeres\"[All Fields] OR \"telomere s\"[All Fields] OR \"telomeric\"[All Fields]) AND (\"dysfunctional\"[All Fields] OR \"dysfunctionals\"[All Fields] OR \"dysfunctioning\"[All Fields] OR \"dysfunctions\"[All Fields] OR \"physiopathology\"[MeSH Subheading] OR \"physiopathology\"[All Fields] OR \"dysfunction\"[All Fields]) AND (\"mice\"[MeSH Terms] OR \"mice\"[All Fields]))","warninglist":{"phrasesignored":["does","of"],"quotedphrasesnotfound":[],"outputmessages":[]}}}
+      }
+    }
+  ]
+}

@@ -157,15 +157,10 @@ fn refusal(
 ) -> Option<super::ParseInvalid> {
     let property = schema.get("properties")?.get("section")?;
     let next = vec![super::positional::complete(path, schema, candidate)?];
-    let argument = if property.get("x-positional").is_some() {
-        "section"
-    } else {
-        "--section"
-    };
     Some(super::ParseInvalid {
         argument: None,
         usage: Some(UsageError::Arguments(UsageArguments {
-            argument: Some(argument.into()),
+            argument: Some(super::validation::identity("section", property).into()),
             message: Some(message),
             valid_values: super::validation::drug_source_sections(
                 path.0, path.1, "section", candidate,

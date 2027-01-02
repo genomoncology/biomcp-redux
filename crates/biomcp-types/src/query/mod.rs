@@ -3,8 +3,8 @@ mod article;
 mod article_filter;
 mod article_get;
 mod article_hyphen;
-mod article_strict;
 mod article_supplement;
+mod article_words;
 pub use article::{ArticleSearch, ArticleSort, ArticleSource, ArticleType, RetractionFilter};
 pub use article_filter::ArticleFilter;
 pub use article_hyphen::{

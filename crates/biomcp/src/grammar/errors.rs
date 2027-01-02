@@ -268,7 +268,7 @@ pub(super) fn parse_invalid(
         };
     }
     let message = match path.as_slice() {
-        ["search", "gwas"] => Some(biomcp_types::ErrorMessage::GwasSearchArguments),
+        ["search", "gwas"] => Some(biomcp_types::ErrorMessage::GwasSearchForms),
         ["get", "gwas"] => Some(biomcp_types::ErrorMessage::GwasGetArguments),
         _ => None,
     };
@@ -314,7 +314,7 @@ fn reader_refusal(
             ];
         }
         (["article", "text"], "--limit") => {
-            usage.message = Some(ErrorMessage::ArticleTextPaging);
+            usage.message = Some(ErrorMessage::ArticleTextPages);
             usage.valid_values = Some(
                 [
                     biodata::Text::new("--part").ok()?,
@@ -612,7 +612,7 @@ pub(super) fn source_filter(
         return Some(super::ParseInvalid {
             argument: None,
             usage: Some(UsageError::Arguments(UsageArguments {
-                argument: Some(format!("--{}", name.replace('_', "-")).into()),
+                argument: Some(super::validation::identity(name, properties.get(name)?).into()),
                 message: cause
                     .message()
                     .or(Some(biomcp_types::ErrorMessage::UnsupportedFilter)),

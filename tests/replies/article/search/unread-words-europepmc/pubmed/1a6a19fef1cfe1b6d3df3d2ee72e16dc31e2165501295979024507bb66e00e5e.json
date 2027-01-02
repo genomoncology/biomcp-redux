@@ -1,0 +1,29 @@
+{
+  "method": "GET",
+  "source": "pubmed",
+  "url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=the%20flu%20shot%20during%20pregnancy%20AND%20Smith%5Bau%5D%20AND%202015%3A3000%5Bdp%5D%20AND%20review%5Bpt%5D&sort=relevance&retmax=9999&retmode=json&tool=biomcp",
+  "exchanges": [
+    {
+      "fetched": 1798906574,
+      "status": 429,
+      "content_type": "application/json",
+      "delay_ms": 141,
+      "retry_after_ms": 2000,
+      "body": {
+        "kind": "json",
+        "value": {"error":"API rate limit exceeded","api-key":"192.0.2.1","count":"4","limit":"3"}
+      }
+    },
+    {
+      "fetched": 1798906577,
+      "status": 200,
+      "content_type": "application/json; charset=UTF-8",
+      "delay_ms": 182,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"header":{"type":"esearch","version":"0.3"},"esearchresult":{"count":"1","retmax":"1","retstart":"0","idlist":["37442686"],"translationset":[{"from":"flu shot","to":"\"influenza vaccines\"[Supplementary Concept] OR \"influenza vaccines\"[All Fields] OR \"flu shot\"[All Fields] OR \"influenza vaccines\"[MeSH Terms] OR (\"influenza\"[All Fields] AND \"vaccines\"[All Fields]) OR (\"flu\"[All Fields] AND \"shot\"[All Fields])"},{"from":"pregnancy","to":"\"pregnancy\"[MeSH Terms] OR \"pregnancy\"[All Fields] OR \"pregnancies\"[All Fields] OR \"pregnancy's\"[All Fields]"}],"querytranslation":"(\"influenza vaccines\"[Supplementary Concept] OR \"influenza vaccines\"[All Fields] OR \"flu shot\"[All Fields] OR \"influenza vaccines\"[MeSH Terms] OR (\"influenza\"[All Fields] AND \"vaccines\"[All Fields]) OR (\"flu\"[All Fields] AND \"shot\"[All Fields])) AND (\"pregnancy\"[MeSH Terms] OR \"pregnancy\"[All Fields] OR \"pregnancies\"[All Fields] OR \"pregnancy s\"[All Fields]) AND Smith[Author] AND 2015/01/01:3000/12/31[Date - Publication] AND \"review\"[Publication Type]","warninglist":{"phrasesignored":["the","during"],"quotedphrasesnotfound":[],"outputmessages":[]}}}
+      }
+    }
+  ]
+}

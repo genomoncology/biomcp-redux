@@ -1,0 +1,49 @@
+feature: article-search
+story: "When PubMed leaves out some of the typed words or doesn't find a quoted phrase, the reply offers the same typed words, unchanged and with every filter, at Europe PMC. Words that hold a PubMed field tag, inside quotes too, get no such offer, because Europe PMC reads the tag as a word. Two words without quotes are answered with the quoted call and options the command takes."
+live_check: "Replays replies recorded live on 2027-01-02 from PubMed and Europe PMC."
+verified: "Read on 2027-01-02: PubMed reads the not in the Sod2 title as an operator and leaves the title's own paper out; the same words at Europe PMC find it (PMID 20195488)."
+replay: article/search/unread-words-europepmc
+steps:
+  - run: [search, article, "Sod2 haploinsufficiency does not accelerate aging of telomere dysfunctional mice", --limit, "2", --no-access-lookup]
+    expect:
+      /status: complete
+      /sources/0/notices/0/name: phrasesignored
+      /result/items/*/key/pmid:
+        excludes: "20195488"
+      /next/*/args:
+        includes: [search, article, "Sod2 haploinsufficiency does not accelerate aging of telomere dysfunctional mice", --limit, "2", --no-access-lookup, --source, europepmc]
+  - run: [search, article, "Sod2 haploinsufficiency does not accelerate aging of telomere dysfunctional mice", --limit, "2", --no-access-lookup, --source, europepmc]
+    expect:
+      /status: complete
+      /sources/0/source: europepmc
+      /result/items/*/key/pmid:
+        includes: "20195488"
+  - run: [search, article, '"HRS-7058" OR "HRS-4642" in the lung', --limit, "2", --no-access-lookup]
+    expect:
+      /status: complete
+      /sources/0/notices/0/name: phrasesignored
+      /next/*/args:
+        includes: [search, article, '"HRS-7058" OR "HRS-4642" in the lung', --limit, "2", --no-access-lookup, --source, europepmc]
+  - run: [search, article, the flu shot during pregnancy, --author, Smith, --since, "2015", --type, review, --limit, "2", --no-access-lookup]
+    expect:
+      /status: complete
+      /next/*/args:
+        includes: [search, article, the flu shot during pregnancy, --author, Smith, --limit, "2", --no-access-lookup, --since, "2015", --source, europepmc, --type, review]
+  - run: [search, article, '"lung cancer[ti]" osimertinib', --limit, "2", --no-access-lookup]
+    expect:
+      /status: complete
+      /sources/0/source: pubmed
+      /next/*/args:
+        excludes: [search, article, '"lung cancer[ti]" osimertinib', --limit, "2", --no-access-lookup, --source, europepmc]
+  - run: [search, article, '"HRS 7058" AND ("2015/01/01"[dp] : "2026/12/31"[dp])', --limit, "2", --no-access-lookup]
+    expect:
+      /status: complete
+      /sources/0/source: pubmed
+      /next/*/args:
+        excludes: [search, article, '"HRS 7058" AND ("2015/01/01"[dp] : "2026/12/31"[dp])', --limit, "2", --no-access-lookup, --source, europepmc]
+  - run: [search, article, stem, cell]
+    exit: 2
+    is_error: true
+    expect:
+      /next/0/args: [search, article, stem cell]
+      /next/0/options: {omits: [--retracted]}

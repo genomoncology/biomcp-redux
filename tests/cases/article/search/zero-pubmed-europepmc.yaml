@@ -62,9 +62,7 @@ steps:
           kind: request-guidance
           message: "PubMed found no matches; Europe PMC also searches the full text of open articles."
       /next/0/kind: disambiguate
-      /next/0/args: [search, article, '"HRS-7058"[Title/Abstract]', --source, pubmed]
-      /next/1/kind: disambiguate
-      /next/1/args: [search, article, '"HRS-7058"', --source, europepmc]
+      /next/0/args: [search, article, '"HRS-7058"', --source, europepmc]
   - run: [search, article, '"HRS-7058"', --source, europepmc]
     expect:
       /status: complete

@@ -76,7 +76,7 @@ impl TryFrom<Fields> for ArticleText {
         }
         if v.find.is_none() && v.variant.is_none() && v.offset != 0 {
             return Err(
-                QueryInvalid::new(&["offset"]).with_message(crate::ErrorMessage::ArticleTextPaging)
+                QueryInvalid::new(&["offset"]).with_message(crate::ErrorMessage::ArticleTextPages)
             );
         }
         if v.replace && v.save.is_none() {

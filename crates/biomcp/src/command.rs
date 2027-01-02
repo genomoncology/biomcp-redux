@@ -5,7 +5,7 @@ mod encoding;
 mod query;
 mod recheck;
 mod reply;
-mod saved;
+pub(crate) mod saved;
 mod sections;
 pub(crate) use context::Context;
 pub(crate) use encoding::{Encoding, Outcome};

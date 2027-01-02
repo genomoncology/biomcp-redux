@@ -48,7 +48,7 @@ pub(super) fn request(
                 && fields.insert("gene".into(), query).is_some()
             {
                 return Err(QueryInvalid::new(&["gene", "query"])
-                    .with_message(biomcp_types::ErrorMessage::GwasSearchArguments));
+                    .with_message(biomcp_types::ErrorMessage::GwasSearchForms));
             }
             decode_query(value)
                 .map(Request::SearchGwas)

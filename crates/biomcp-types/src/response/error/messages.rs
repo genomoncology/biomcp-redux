@@ -336,6 +336,18 @@ singleton! {
         Band => "use: --band", Dropped => "dropped in 1.0", Expression => "use: expression", Drug => "moved to the drug entity",
  Diagnostic => "moved to the diagnostic entity", PoolExpired => "pool expired; restart the search",
  PoolMismatch => "pool selectors do not match this search",
+ // Published in biomcp.error/5: SavedNameUnknown, OffsetWithoutSaved, GwasSearchArguments and
+ // ArticleTextPaging name an option that the refused command may not take; the next four replaced
+ // them (1744).
+ SavedNameNotIssued => "no saved result has this name; error.option takes only a name from a reply's next step; run the \
+ suggested command",
+ OffsetNotSaved => "a nonzero offset continues a saved result, whose name a reply's next step gives; run the suggested \
+ first-page command, then follow its next command",
+ ArticleTextPages => "Use --part N for one body part. Use --offset only with --find or --variant to page matches.",
+ GwasSearchForms => "use: search gwas with --gene, --trait, --trait-id, --variant, --study or --pubmed; \
+ --include-child-traits requires --trait-id; --extended-geneset requires --gene; use exact GCST accessions, rsIDs, positive \
+ PMIDs and native trait IDs without repair; --limit is 1..50 and --offset is a nonnegative integer; rows keep the source's \
+ p-value order",
  // Published in biomcp.error/5 with "not yet supported", "deferred" or "unproven" wording that
  // contradicted usage.retired; each message below replaced the one its name starts with (1634).
  // Published in biomcp.error/5; search drug --target answers again since 1.1 (1684).

@@ -126,7 +126,7 @@
         "/status": "usage",
         "/error/code": "usage.arguments",
         "/error/option": "--snapshot",
-        "/error/message": "no saved result has this name; --pool and --snapshot take only a name from a reply's next step; run the suggested command",
+        "/error/message": "no saved result has this name; error.option takes only a name from a reply's next step; run the suggested command",
         "/next/0/kind": "restart",
         "/next/0/args": [
           "get",

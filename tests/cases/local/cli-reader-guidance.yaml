@@ -19,7 +19,7 @@ steps:
     expect:
       /error/option: --limit
       /error/valid_values: {includes_all_of: [--part, --offset]}
-      /error/message: "Use --part N for one body part. Use --offset only with --find or --variant to page matches. Article text does not take --limit."
+      /error/message: "Use --part N for one body part. Use --offset only with --find or --variant to page matches."
       /next/0/args: [help, article, text]
   - run: [article, text, "28944238", --offset, "14"]
     exit: 2

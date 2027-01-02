@@ -644,9 +644,6 @@ fn every_spelled_option_reads_back_as_the_same_request() -> Result<(), String> {
     let bases = harvested_requests(&parser)?;
     let mut failures = Vec::new();
     let mut checked = 0usize;
-    for request in bases.values().flatten() {
-        failures.extend(unknown_options(&parser, request));
-    }
     for (verb, entity, schema_id) in super::command_paths() {
         let schema: serde_json::Value = serde_json::from_str(
             crate::schema::find(schema_id).ok_or_else(|| format!("missing schema {schema_id}"))?,
@@ -683,28 +680,179 @@ fn every_spelled_option_reads_back_as_the_same_request() -> Result<(), String> {
     }
 }
 
-/// The options a step for this request names that its command does not take.
-fn unknown_options(parser: &Command, request: &biomcp_types::Request) -> Vec<String> {
-    let (verb, entity) = request.path();
-    let command = parser
-        .find_subcommand(verb)
-        .and_then(|verb| verb.find_subcommand(entity));
-    super::options(request)
-        .into_keys()
-        .filter(|name| {
-            !command.is_some_and(|command| {
-                command.get_arguments().any(|argument| {
-                    argument
-                        .get_long_and_visible_aliases()
-                        .into_iter()
-                        .flatten()
-                        .chain(argument.get_all_aliases().into_iter().flatten())
-                        .any(|long| name.strip_prefix("--") == Some(long))
-                })
-            })
+/// Every `--name` in a refusal, in its option, message, choices and next calls, is an option of
+/// the command it speaks of: the one a message or a call names last, else the refused one (1744).
+#[test]
+fn every_option_a_refusal_names_exists() -> Check {
+    let parser = super::root().map_err(|_| "command grammar unavailable")?;
+    let mut failures = BTreeSet::new();
+    let mut refusals = 0usize;
+    for help in crate::help::commands(&parser)? {
+        let [verb, entity] = help.command.as_slice() else {
+            continue;
+        };
+        let words = |text: &[&str]| text.iter().map(|word| (*word).to_owned()).collect();
+        let sources = help
+            .arguments
+            .iter()
+            .find(|argument| argument.name == "--source")
+            .map_or(Vec::new(), |argument| argument.choices.clone());
+        let mut endings: Vec<Vec<String>> = vec![
+            words(&["--nosuch", "1"]),
+            words(&["zzword"]),
+            words(&["--limit", "0"]),
+            words(&["--pool", "zz"]),
+            words(&["--snapshot", "zz"]),
+            words(&["--offset", "1"]),
+            words(&["--source", "nosuch"]),
+        ];
+        endings.extend(sources.iter().map(|source| words(&["--source", source])));
+        let mut bases = vec![help.command.clone()];
+        bases.extend(
+            help.examples
+                .iter()
+                .filter(|example| example.starts_with(&help.command))
+                .map(|example| without_source(example)),
+        );
+        if let Some(id) = help.examples.first().and_then(|example| example.get(2)) {
+            bases.extend(help.sections.iter().map(|section| {
+                vec![
+                    verb.clone(),
+                    entity.clone(),
+                    id.clone(),
+                    section.word.clone(),
+                ]
+            }));
+        }
+        bases.sort();
+        bases.dedup();
+        for call in bases.iter().flat_map(|base| {
+            endings
+                .iter()
+                .map(|ending| [base.as_slice(), ending].concat())
+        }) {
+            let Some(usage) = refusal(&parser, &call) else {
+                continue;
+            };
+            refusals += 1;
+            let reply = serde_json::to_value(biomcp_types::ErrorEnvelope::from(usage))?;
+            for name in unknown_names(&parser, (verb, entity), &reply) {
+                if !call.contains(&name) {
+                    failures.insert(format!("{verb} {entity}: {name}, as in {}", call.join(" ")));
+                }
+            }
+        }
+    }
+    assert!(refusals > 1000, "only {refusals} refusals read");
+    if failures.is_empty() {
+        Ok(())
+    } else {
+        Err(failures.into_iter().collect::<Vec<_>>().join("\n").into())
+    }
+}
+
+fn without_source(example: &[String]) -> Vec<String> {
+    let mut kept = Vec::new();
+    let mut words = example.iter();
+    while let Some(word) = words.next() {
+        if word == "--source" {
+            words.next();
+        } else if !word.starts_with("--source=") {
+            kept.push(word.clone());
+        }
+    }
+    kept
+}
+
+fn refusal(parser: &crate::grammar::Root, call: &[String]) -> Option<biomcp_types::UsageError> {
+    let args: Vec<std::ffi::OsString> = call.iter().map(std::ffi::OsString::from).collect();
+    match super::parse(parser, &args) {
+        Err(cause) => cause.usage,
+        Ok(parsed) => {
+            let Some(biomcp_query::Action::Run { request, .. }) = parsed.action else {
+                return None;
+            };
+            let (argument, message) = crate::command::saved::fault(&request)?;
+            Some(biomcp_types::UsageError::Arguments(
+                biomcp_types::UsageArguments {
+                    argument: Some(argument),
+                    message: Some(message),
+                    ..Default::default()
+                },
+            ))
+        }
+    }
+}
+
+fn unknown_names(
+    parser: &Command,
+    refused: (&str, &str),
+    reply: &serde_json::Value,
+) -> Vec<String> {
+    let strings = |value: Option<&serde_json::Value>| -> Vec<String> {
+        value
+            .and_then(serde_json::Value::as_array)
+            .into_iter()
+            .flatten()
+            .filter_map(|word| word.as_str().map(str::to_owned))
+            .collect()
+    };
+    let mut texts = strings(reply.pointer("/error/valid_values"));
+    for field in ["/error/option", "/error/message"] {
+        texts.extend(
+            reply
+                .pointer(field)
+                .and_then(serde_json::Value::as_str)
+                .map(str::to_owned),
+        );
+    }
+    for step in reply
+        .get("next")
+        .and_then(serde_json::Value::as_array)
+        .into_iter()
+        .flatten()
+    {
+        let mut call = strings(step.get("args"));
+        if let Some(options) = step.get("options").and_then(serde_json::Value::as_object) {
+            call.extend(options.keys().cloned());
+        }
+        texts.push(call.join(" "));
+    }
+    let mut unknown = Vec::new();
+    for text in texts {
+        let mut path = refused;
+        let mut before = "";
+        for word in text.split(|c: char| !(c.is_ascii_alphanumeric() || matches!(c, '-' | '_'))) {
+            if let Some(named) = biomcp_types::COMMANDS
+                .iter()
+                .find(|command| (command.verb, command.entity) == (before, word))
+            {
+                path = (named.verb, named.entity);
+            }
+            if word.starts_with("--") && word.len() > 2 && !takes(parser, path, word) {
+                unknown.push(word.to_owned());
+            }
+            before = word;
+        }
+    }
+    unknown
+}
+
+/// Whether a command, or BioMCP itself, has an option of this name.
+fn takes(parser: &Command, (verb, entity): (&str, &str), name: &str) -> bool {
+    let verb = parser.find_subcommand(verb);
+    verb.and_then(|verb| verb.find_subcommand(entity))
+        .into_iter()
+        .chain(verb)
+        .chain([parser])
+        .flat_map(Command::get_arguments)
+        .any(|argument| {
+            argument
+                .get_long()
+                .into_iter()
+                .chain(argument.get_all_aliases().into_iter().flatten())
+                .any(|long| name.strip_prefix("--") == Some(long))
         })
-        .map(|name| format!("{verb} {entity}: a step names {name}, which is no option"))
-        .collect()
 }
 
 fn check_command_options(

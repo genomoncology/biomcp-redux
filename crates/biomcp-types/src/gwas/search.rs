@@ -108,8 +108,7 @@ fn limit() -> u32 {
     3
 }
 impl crate::CheckedQuery for GwasSearch {
-    const USAGE_MESSAGE: Option<crate::ErrorMessage> =
-        Some(crate::ErrorMessage::GwasSearchArguments);
+    const USAGE_MESSAGE: Option<crate::ErrorMessage> = Some(crate::ErrorMessage::GwasSearchForms);
     fn invalid_field(name: &str) -> QueryInvalid {
         let cause = QueryInvalid::new(&[name]);
         if name == "p_value" {

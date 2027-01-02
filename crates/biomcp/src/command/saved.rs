@@ -5,18 +5,18 @@ use serde_json::Value;
 const NAMES: [&str; 3] = ["pool", "snapshot", "name_snapshot"];
 
 /// The option at fault when a restart is not caused by expiry, with its guidance.
-pub(super) fn fault(request: &Request) -> Option<(Box<str>, ErrorMessage)> {
+pub(crate) fn fault(request: &Request) -> Option<(Box<str>, ErrorMessage)> {
     let value = serde_json::to_value(request).ok()?;
     let mut names = Vec::new();
     let mut offsets = Vec::new();
     walk(&value, &mut names, &mut offsets);
     if let Some((key, _)) = names.iter().find(|(_, name)| !issued(name)) {
-        return Some((flag(key), ErrorMessage::SavedNameUnknown));
+        return Some((flag(key), ErrorMessage::SavedNameNotIssued));
     }
     if names.is_empty()
         && let Some(key) = offsets.first()
     {
-        return Some((flag(key), ErrorMessage::OffsetWithoutSaved));
+        return Some((flag(key), ErrorMessage::OffsetNotSaved));
     }
     None
 }

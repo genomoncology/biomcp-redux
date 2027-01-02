@@ -175,70 +175,6 @@ fn article_drug_name_input_skips_boolean_quoted_fielded_and_long_free_text() {
 }
 
 #[test]
-fn strict_pubmed_preserves_boolean_phrases_parens_and_leaves_fielded_text_alone() {
-    use biomcp_types::ArticleSearch;
-    for (input, expected) in [
-        (
-            json!({"text": "BRAF V600E"}),
-            Some("BRAF[Title/Abstract] AND V600E[Title/Abstract]"),
-        ),
-        (
-            json!({"text": "mechanisms of resistance in melanoma"}),
-            Some(
-                "mechanisms[Title/Abstract] AND resistance[Title/Abstract] AND melanoma[Title/Abstract]",
-            ),
-        ),
-        (
-            json!({"text": "(\"EGFR exon 20\" OR \"exon 20 insertion\") AND (amivantamab OR mobocertinib) of cancer"}),
-            Some(
-                "(\"EGFR exon 20\"[Title/Abstract] OR \"exon 20 insertion\"[Title/Abstract]) AND (amivantamab[Title/Abstract] OR mobocertinib[Title/Abstract]) AND cancer[Title/Abstract]",
-            ),
-        ),
-        (
-            json!({"text": "BRAF OR KRAS NOT NRAS"}),
-            Some("BRAF[Title/Abstract] OR KRAS[Title/Abstract] NOT NRAS[Title/Abstract]"),
-        ),
-        (
-            json!({"text": "BRAF[Title/Abstract] AND melanoma[Title/Abstract]"}),
-            None,
-        ),
-        (
-            json!({"text": "BRAF of KRAS OR NRAS"}),
-            Some("BRAF[Title/Abstract] AND KRAS[Title/Abstract] OR NRAS[Title/Abstract]"),
-        ),
-        (
-            json!({"text": "\"KRAS[tiab]\" and BRCA1: NOT the BRCA2"}),
-            Some(
-                "\"KRAS[tiab]\"[Title/Abstract] AND BRCA1:[Title/Abstract] NOT BRCA2[Title/Abstract]",
-            ),
-        ),
-        (json!({"text": "BRAF OR KRAS NRAS"}), None),
-        (json!({"text": "BRAF[MeSH] AND resistance of tumor"}), None),
-        (json!({"text": "\"non-small cell\"[tiab] OR NSCLC"}), None),
-        (json!({"text": "Smith J[au]"}), None),
-        (json!({"text": "KRAS 2015 : 2026[dp]"}), None),
-        (json!({"text": "2-[18F]FDG PET"}), None),
-        (json!({"gene": "BRAF", "text": "Smith J[au]"}), None),
-        (
-            json!({"text": "ALL AND NO"}),
-            Some("ALL[Title/Abstract] AND NO[Title/Abstract]"),
-        ),
-        (
-            json!({"gene": "BRAF", "text": "V600E OR V600K"}),
-            Some("BRAF[Title/Abstract] AND (V600E[Title/Abstract] OR V600K[Title/Abstract])"),
-        ),
-        (json!({"text": "of the in"}), None),
-        (json!({"text": "(BRAF OR KRAS"}), None),
-        (json!({"text": "\"unclosed phrase"}), None),
-        (json!({"text": "BRAF OR"}), None),
-    ] {
-        let query: ArticleSearch = serde_json::from_value(input.clone()).unwrap();
-        let actual = query.strict_pubmed().map(|strict| strict.words());
-        assert_eq!(actual.as_deref(), expected, "input: {input}");
-    }
-}
-
-#[test]
 fn pubmed_field_tag_detection_distinguishes_tags_from_non_tag_brackets() {
     use biomcp_types::ArticleSearch;
     for tagged in [
@@ -253,6 +189,8 @@ fn pubmed_field_tag_detection_distinguishes_tags_from_non_tag_brackets() {
         json!({"text": "[18F]FDG[tiab]"}),
         json!({"text": "\"breast cancer\"[tiab:~2]"}),
         json!({"drug": "HRS-7058[tiab]"}),
+        json!({"text": "\"KRAS[tiab]\" and melanoma"}),
+        json!({"text": "melanoma [mh] of the eye"}),
     ] {
         let query: ArticleSearch = serde_json::from_value(tagged.clone()).unwrap();
         assert!(
@@ -269,7 +207,6 @@ fn pubmed_field_tag_detection_distinguishes_tags_from_non_tag_brackets() {
         json!({"text": "[177Lu]Lu-PSMA-617"}),
         json!({"text": "2-[18F]FDG"}),
         json!({"text": "bicyclo[2.2.1]heptane"}),
-        json!({"text": "\"KRAS[tiab]\""}),
         json!({"text": "\"[18F]FDG\""}),
         json!({"text": "CD8[+]"}),
         json!({"text": "foo[]"}),

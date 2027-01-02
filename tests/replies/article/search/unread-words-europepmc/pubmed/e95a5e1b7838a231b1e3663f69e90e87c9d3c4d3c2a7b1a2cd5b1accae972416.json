@@ -1,0 +1,22 @@
+{
+  "method": "POST",
+  "source": "pubmed",
+  "url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi",
+  "post": {
+    "request_content_type": "application/x-www-form-urlencoded",
+    "request_body_sha256": "884db677a339c798524878582dffeb74e1cc3f763859a3098d1a5375665525f7"
+  },
+  "exchanges": [
+    {
+      "fetched": 1798906574,
+      "status": 200,
+      "content_type": "application/json; charset=UTF-8",
+      "delay_ms": 113,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"header":{"type":"esummary","version":"0.3"},"result":{"uids":["40097966","42615854"],"40097966":{"uid":"40097966","pubdate":"2025 Mar 17","epubdate":"2025 Mar 17","source":"Exp Hematol Oncol","authors":[{"name":"Li Y","authtype":"Author","clusterid":""},{"name":"Zhao J","authtype":"Author","clusterid":""},{"name":"Li Y","authtype":"Author","clusterid":""}],"lastauthor":"Li Y","title":"New exploration of KRAS(G12D) inhibitors and the mechanisms of resistance.","sorttitle":"new exploration of kras g12d inhibitors and the mechanisms of resistance","volume":"14","issue":"1","pages":"39","lang":["eng"],"nlmuniqueid":"101590676","issn":"2162-3619","essn":"2162-3619","pubtype":["Editorial"],"recordstatus":"PubMed","pubstatus":"3","articleids":[{"idtype":"pubmed","idtypen":1,"value":"40097966"},{"idtype":"pmc","idtypen":8,"value":"PMC11912584"},{"idtype":"pmcid","idtypen":5,"value":"pmc-id: PMC11912584;"},{"idtype":"doi","idtypen":3,"value":"10.1186/s40164-025-00637-4"},{"idtype":"pii","idtypen":4,"value":"10.1186/s40164-025-00637-4"}],"history":[{"pubstatus":"received","date":"2025/01/14 00:00"},{"pubstatus":"accepted","date":"2025/03/09 00:00"},{"pubstatus":"medline","date":"2025/03/18 06:23"},{"pubstatus":"pubmed","date":"2025/03/18 06:22"},{"pubstatus":"entrez","date":"2025/03/18 00:45"},{"pubstatus":"pmc-release","date":"2025/03/17 00:00"}],"references":[],"attributes":["Has Abstract"],"pmcrefcount":12,"fulljournalname":"Experimental hematology & oncology","elocationid":"doi: 10.1186/s40164-025-00637-4","doctype":"citation","srccontriblist":[],"booktitle":"","medium":"","edition":"","publisherlocation":"","publishername":"","srcdate":"","reportnumber":"","availablefromurl":"","locationlabel":"","doccontriblist":[],"docdate":"","bookname":"","chapter":"","sortpubdate":"2025/03/17 00:00","sortfirstauthor":"Li Y","vernaculartitle":""},"42615854":{"uid":"42615854","pubdate":"2026 Sep","epubdate":"2026 Aug 19","source":"Future Med Chem","authors":[{"name":"Jeon E","authtype":"Author","clusterid":""},{"name":"Song J","authtype":"Author","clusterid":""},{"name":"Sim T","authtype":"Author","clusterid":""}],"lastauthor":"Sim T","title":"Progress and challenges in the design and development of selective KRAS G12D-targeted drug discovery: inhibitors, degraders and emerging therapeutic strategies.","sorttitle":"progress and challenges in the design and development of selective kras g12d targeted drug discovery inhibitors degraders and emerging therapeutic strategies","volume":"18","issue":"18","pages":"2585-2600","lang":["eng"],"nlmuniqueid":"101511162","issn":"1756-8919","essn":"1756-8927","pubtype":["Journal Article","Review"],"recordstatus":"PubMed - indexed for MEDLINE","pubstatus":"256","articleids":[{"idtype":"pubmed","idtypen":1,"value":"42615854"},{"idtype":"pmc","idtypen":8,"value":"PMC13750235"},{"idtype":"pmcid","idtypen":5,"value":"pmc-id: PMC13750235;embargo-date: 2027/08/19;"},{"idtype":"doi","idtypen":3,"value":"10.1080/17568919.2026.2719780"}],"history":[{"pubstatus":"medline","date":"2026/09/13 00:50"},{"pubstatus":"pubmed","date":"2026/08/19 14:48"},{"pubstatus":"entrez","date":"2026/08/19 09:54"},{"pubstatus":"pmc-release","date":"2027/08/19 00:00"}],"references":[],"attributes":["Has Abstract","Embargoed in PMC"],"pmcrefcount":74,"fulljournalname":"Future medicinal chemistry","elocationid":"doi: 10.1080/17568919.2026.2719780","doctype":"citation","srccontriblist":[],"booktitle":"","medium":"","edition":"","publisherlocation":"","publishername":"","srcdate":"","reportnumber":"","availablefromurl":"","locationlabel":"","doccontriblist":[],"docdate":"","bookname":"","chapter":"","sortpubdate":"2026/09/01 00:00","sortfirstauthor":"Jeon E","vernaculartitle":""}}}
+      }
+    }
+  ]
+}

@@ -188,21 +188,8 @@ pub(super) fn pubmed_alternative(
 const EMPTY_PUBMED_EUROPEPMC_NOTICE: &str =
     "PubMed found no matches; Europe PMC also searches the full text of open articles.";
 
-fn empty_pubmed_europepmc(
-    cx: &crate::Ctx<'_>,
-    query: &biomcp_types::ArticleSearch,
-    total: u64,
-    sources: &[biomcp_types::SourceOutcome],
-) -> bool {
+fn empty_pubmed(total: u64, sources: &[biomcp_types::SourceOutcome]) -> bool {
     total == 0
-        && query
-            .sources()
-            .contains(&biomcp_types::ArticleSource::Pubmed)
-        && !query
-            .sources()
-            .contains(&biomcp_types::ArticleSource::Europepmc)
-        && !query.has_pubmed_field_tag()
-        && !cx.fetch.disabled(Source::EuropePmc)
         && sources.iter().any(|source| {
             source.source == Source::PubMed
                 && matches!(
@@ -211,6 +198,30 @@ fn empty_pubmed_europepmc(
                 )
                 && source.count == Some(0)
         })
+}
+
+/// Whether PubMed left typed words out or did not find them.
+fn unread_words(sources: &[biomcp_types::SourceOutcome]) -> bool {
+    sources.iter().any(|source| {
+        source.notices.iter().any(|notice| match notice {
+            biomcp_types::SourceNotice::NotFoundWords { .. } => true,
+            biomcp_types::SourceNotice::PubmedWarning { name, phrases } => {
+                matches!(name.as_str(), "quotedphrasesnotfound" | "phrasesignored")
+                    && !phrases.is_empty()
+            }
+            _ => false,
+        })
+    })
+}
+
+/// Whether the same search can be offered at Europe PMC, which takes every filter of a PubMed
+/// search but reads PubMed's field tags as words.
+fn europepmc_reads(cx: &crate::Ctx<'_>, query: &biomcp_types::ArticleSearch) -> bool {
+    use biomcp_types::ArticleSource;
+    query.sources().contains(&ArticleSource::Pubmed)
+        && !query.sources().contains(&ArticleSource::Europepmc)
+        && !query.has_pubmed_field_tag()
+        && !cx.fetch.disabled(Source::EuropePmc)
 }
 
 /// A short complete pool offers caller-controlled alternatives without running them.
@@ -222,27 +233,23 @@ pub(super) fn search(
     out: &mut Outcome,
 ) {
     let unmatched_hyphen = biomcp_adapters::pubmed::has_unmatched_hyphen(&out.sources);
-    let empty_pubmed = empty_pubmed_europepmc(cx, query, total, &out.sources);
-    if (empty_pubmed || (unmatched_hyphen && !query.has_pubmed_field_tag()))
-        && !query
-            .sources()
-            .contains(&biomcp_types::ArticleSource::Europepmc)
-    {
+    let empty = empty_pubmed(total, &out.sources);
+    if (empty || unmatched_hyphen || unread_words(&out.sources)) && europepmc_reads(cx, query) {
         push(
             &mut out.next,
             StepKind::Disambiguate,
             &[Source::EuropePmc],
             Request::SearchArticle(query.with_source(biomcp_types::ArticleSource::Europepmc)),
         );
-    }
-    if empty_pubmed
-        && !unmatched_hyphen
-        && let Some(pubmed) = out
-            .sources
-            .iter_mut()
-            .find(|source| source.source == Source::PubMed)
-    {
-        pubmed.guide(EMPTY_PUBMED_EUROPEPMC_NOTICE);
+        if empty
+            && !unmatched_hyphen
+            && let Some(pubmed) = out
+                .sources
+                .iter_mut()
+                .find(|source| source.source == Source::PubMed)
+        {
+            pubmed.guide(EMPTY_PUBMED_EUROPEPMC_NOTICE);
+        }
     }
     if unmatched_hyphen && let Some(broader) = query.without_hyphenated_name_numbers() {
         push(
@@ -250,28 +257,6 @@ pub(super) fn search(
             StepKind::Disambiguate,
             &search_sources(&broader),
             Request::SearchArticle(broader),
-        );
-    }
-    if !unmatched_hyphen
-        && out.sources.iter().any(|source| {
-            source.notices.iter().any(|notice| match notice {
-                biomcp_types::SourceNotice::NotFoundWords { .. } => true,
-                biomcp_types::SourceNotice::PubmedWarning { name, phrases } => {
-                    matches!(name.as_str(), "quotedphrasesnotfound" | "phrasesignored")
-                        && !phrases.is_empty()
-                }
-                _ => false,
-            })
-        })
-        && let Some(strict) = query.strict_pubmed()
-    {
-        out.next.insert(
-            0,
-            crate::next::Step::new(
-                StepKind::Disambiguate,
-                &[Source::PubMed],
-                Action::PubmedSearch(strict),
-            ),
         );
     }
     if !partial && total < u64::from(query.limit()) {

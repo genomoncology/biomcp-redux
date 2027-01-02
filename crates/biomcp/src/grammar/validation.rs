@@ -112,7 +112,7 @@ fn drops_option(message: biomcp_types::ErrorMessage) -> bool {
 }
 
 /// How a caller writes an argument: a positional by its name, an option as its flag.
-fn identity(name: &str, property: &Value) -> String {
+pub(super) fn identity(name: &str, property: &Value) -> String {
     if property.get("x-positional").is_some() {
         name.into()
     } else {
@@ -129,7 +129,7 @@ fn choices(name: &str, message: biomcp_types::ErrorMessage) -> Option<Box<[bioda
         LabelHistoryOffsetSection, LabelHistorySectionUnknown, VariantReviewStatusSource,
     };
     let values: Vec<&str> = match (name, message) {
-        ("offset", biomcp_types::ErrorMessage::ArticleTextPaging) => vec!["--find", "--variant"],
+        ("offset", biomcp_types::ErrorMessage::ArticleTextPages) => vec!["--find", "--variant"],
         ("source", VariantReviewStatusSource) => {
             vec![biomcp_types::VariantSearchSource::Clinvar.as_str()]
         }

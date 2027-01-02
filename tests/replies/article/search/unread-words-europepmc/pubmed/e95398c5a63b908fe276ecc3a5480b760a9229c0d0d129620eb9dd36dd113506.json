@@ -1,0 +1,22 @@
+{
+  "method": "POST",
+  "source": "pubmed",
+  "url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi",
+  "post": {
+    "request_content_type": "application/x-www-form-urlencoded",
+    "request_body_sha256": "bb1b859b4cd6fc59266f85ad8729a678f6661991150f158ea5a94e32e584a689"
+  },
+  "exchanges": [
+    {
+      "fetched": 1798906577,
+      "status": 200,
+      "content_type": "application/json; charset=UTF-8",
+      "delay_ms": 104,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"header":{"type":"esummary","version":"0.3"},"result":{"uids":["37442686"],"37442686":{"uid":"37442686","pubdate":"2023 Aug 7","epubdate":"2023 Jul 11","source":"Vaccine","authors":[{"name":"Minchin J","authtype":"Author","clusterid":""},{"name":"Harris GH","authtype":"Author","clusterid":""},{"name":"Baumann S","authtype":"Author","clusterid":""},{"name":"Smith ER","authtype":"Author","clusterid":""}],"lastauthor":"Smith ER","title":"Exclusion of pregnant people from emergency vaccine clinical trials: A systematic review of clinical trial protocols and reporting from 2009 to 2019.","sorttitle":"exclusion of pregnant people from emergency vaccine clinical trials a systematic review of clinical trial protocols and reporting from 2009 to 2019","volume":"41","issue":"35","pages":"5159-5181","lang":["eng"],"nlmuniqueid":"8406899","issn":"0264-410X","essn":"1873-2518","pubtype":["Journal Article","Systematic Review"],"recordstatus":"PubMed - indexed for MEDLINE","pubstatus":"256","articleids":[{"idtype":"pubmed","idtypen":1,"value":"37442686"},{"idtype":"doi","idtypen":3,"value":"10.1016/j.vaccine.2023.06.073"},{"idtype":"pii","idtypen":4,"value":"S0264-410X(23)00776-4"}],"history":[{"pubstatus":"received","date":"2022/10/28 00:00"},{"pubstatus":"revised","date":"2023/06/23 00:00"},{"pubstatus":"accepted","date":"2023/06/24 00:00"},{"pubstatus":"medline","date":"2023/08/07 06:42"},{"pubstatus":"pubmed","date":"2023/07/14 13:05"},{"pubstatus":"entrez","date":"2023/07/13 21:59"}],"references":[],"attributes":["Has Abstract"],"pmcrefcount":"","fulljournalname":"Vaccine","elocationid":"doi: 10.1016/j.vaccine.2023.06.073","doctype":"citation","srccontriblist":[],"booktitle":"","medium":"","edition":"","publisherlocation":"","publishername":"","srcdate":"","reportnumber":"","availablefromurl":"","locationlabel":"","doccontriblist":[],"docdate":"","bookname":"","chapter":"","sortpubdate":"2023/08/07 00:00","sortfirstauthor":"Minchin J","vernaculartitle":""}}}
+      }
+    }
+  ]
+}

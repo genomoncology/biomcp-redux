@@ -414,7 +414,7 @@ impl ArticleSearch {
             self.0
                 .text
                 .as_ref()
-                .filter(|text| super::article_strict::drug_name_candidate(text.as_str()))
+                .filter(|text| super::article_words::drug_name_candidate(text.as_str()))
         })
     }
     /// Replace only the selector that supplied the whole drug name with the resolver's term.
@@ -588,26 +588,7 @@ impl ArticleSearch {
         [&self.0.text, &self.0.variant, &self.0.drug, &self.0.disease]
             .into_iter()
             .flatten()
-            .any(|value| super::article_strict::has_pubmed_field_tag(value.as_str()))
-    }
-    /// Offer PubMed title/abstract terms without relying on phrase interpretation.
-    pub fn strict_pubmed(&self) -> Option<Self> {
-        let gene = self.gene().map(ToString::to_string);
-        let text = super::article_strict::strict_pubmed_text([
-            gene.as_deref(),
-            self.0.text.as_ref().map(Text::as_str),
-            self.0.variant.as_ref().map(Text::as_str),
-            self.0.drug.as_ref().map(Text::as_str),
-            self.0.disease.as_ref().map(Text::as_str),
-        ])?;
-        let mut value = self.page(0, None);
-        value.0.source = Box::new([ArticleSource::Pubmed]);
-        value.0.text = Some(text);
-        value.0.gene = None;
-        value.0.variant = None;
-        value.0.drug = None;
-        value.0.disease = None;
-        Some(value)
+            .any(|value| super::article_words::has_pubmed_field_tag(value.as_str()))
     }
     /// Restart with an exact candidate rsID, retaining source and order choices.
     pub fn with_variant(&self, variant: Text) -> Self {

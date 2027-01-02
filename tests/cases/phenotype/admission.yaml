@@ -19,7 +19,7 @@
         "/status": "usage",
         "/error/code": "usage.arguments",
         "/error/message": "HPO serves term records. Use Monarch for the hierarchy section.",
-        "/error/option": "--section",
+        "/error/option": "section",
         "/error/valid_values": [
           "monarch"
         ],
@@ -58,7 +58,7 @@
         "/status": "usage",
         "/error/code": "usage.arguments",
         "/error/message": "HPO serves term records. Use Monarch for the diseases section.",
-        "/error/option": "--section",
+        "/error/option": "section",
         "/error/valid_values": [
           "monarch"
         ],
@@ -86,6 +86,26 @@
       "run": [
         "get",
         "phenotype",
+        "HP:0001083",
+        "genes",
+        "--source",
+        "ols"
+      ],
+      "offline": true,
+      "exit": 2,
+      "is_error": true,
+      "expect": {
+        "/status": "usage",
+        "/error/option": "section",
+        "/error/valid_values": [
+          "monarch"
+        ]
+      }
+    },
+    {
+      "run": [
+        "get",
+        "phenotype",
         "HP:0001250",
         "genes",
         "--source",
@@ -98,7 +118,7 @@
         "/status": "usage",
         "/error/code": "usage.arguments",
         "/error/message": "HPO serves term records. Use Monarch for the genes section.",
-        "/error/option": "--section",
+        "/error/option": "section",
         "/error/valid_values": [
           "monarch"
         ],
