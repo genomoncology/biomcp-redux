@@ -259,12 +259,7 @@ fn get_named_parts(cx: &Ctx<'_>, queries: &[DrugGet]) -> Vec<Outcome> {
         (found, stated, None, evidence)
     };
     let lookup_failed = evidence.lookup_failed();
-    // What DailyMed has for the typed name goes before what it has for another source's name.
-    let found = found.filter(|found| {
-        offered.is_none()
-            || query.source() != DrugSource::Drugsfda
-            || !found.iter().any(by_dailymed)
-    });
+    let found = found.filter(|found| offered.is_none() || !is_dailymed_history(query, found));
     if let Some(found) = found {
         return evidence.answered(
             resolve::lined(found, input.as_str(), line.as_deref()),
@@ -294,6 +289,11 @@ fn get_named_parts(cx: &Ctx<'_>, queries: &[DrugGet]) -> Vec<Outcome> {
         Some(offered) => vec![beside(offered, absent)],
         None => absent,
     }
+}
+
+/// What DailyMed has for the typed name goes before what it has for another source's name.
+fn is_dailymed_history(query: &DrugGet, found: &[Outcome]) -> bool {
+    query.source() == DrugSource::Drugsfda && found.iter().any(by_dailymed)
 }
 
 /// The sets that DailyMed matched with a name, beside what the other sources say it means.
