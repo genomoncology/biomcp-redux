@@ -11,8 +11,6 @@ mod search_tests;
 pub use efetch::FetchedArticle;
 pub(crate) use map::publication_type;
 #[cfg(feature = "fetch")]
-mod operators;
-#[cfg(feature = "fetch")]
 mod raw;
 /// Turn a saved PubMed EFetch reply (`efetch.fcgi?db=pubmed&retmode=xml`) into its BioData
 /// articles and book chapters, in reply order, with no network. BioMCP's article get decodes the
@@ -89,10 +87,6 @@ pub struct SearchIds {
     pub notices: Vec<SourceNotice>,
     /// Rejected optional notice fields.
     pub problems: Vec<biomcp_types::Problem>,
-    /// Whether PubMed's own translation of the term reads an OR between its terms.
-    pub read_or: bool,
-    /// Whether PubMed's own translation of the term reads a NOT between its terms.
-    pub read_not: bool,
 }
 /// Retrieve the application's fixed requested window in the requested native provider order.
 pub fn search_ids(
@@ -192,31 +186,11 @@ fn search_result(raw: raw::SearchResult) -> SearchIds {
             }
         }
     }
-    let expansions: Vec<String> = raw
-        .translationset
-        .and_then(crate::raw::Field::value)
-        .into_iter()
-        .flatten()
-        .filter_map(|translation| translation.value()?.to?.value())
-        .collect();
-    let (read_or, read_not) = raw
-        .querytranslation
-        .and_then(crate::raw::Field::value)
-        .map_or((false, false), |translation| {
-            operators::read(&translation, &expansions)
-        });
-    // PubMed splits a quoted phrase it did not find into words whose expansions it does not
-    // list, so an OR there can't be told from one between typed terms.
-    let split_phrase = notices.iter().any(|notice| {
-        matches!(notice, SourceNotice::PubmedWarning { name, .. } if name == "quotedphrasesnotfound")
-    });
     SearchIds {
         ids: raw.idlist,
         count: raw.count,
         notices,
         problems: problems.list,
-        read_or: read_or && !split_phrase,
-        read_not,
     }
 }
 /// Retrieve a selected page's metadata. Each result is joined by checked PMID.

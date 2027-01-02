@@ -2,7 +2,9 @@
 /esearchresult/querytranslation
 /esearchresult/retmax
 /esearchresult/retstart
+/esearchresult/translationset
 /esearchresult/translationset/*/from
+/esearchresult/translationset/*/to
 /header
 /header/type
 /header/version

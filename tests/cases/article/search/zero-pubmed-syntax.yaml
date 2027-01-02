@@ -1,5 +1,5 @@
 feature: article-search
-story: "When PubMed leaves out some of the words, the search offered with every word in the title or abstract asks what the person asked: a query with a PubMed field tag or date range isn't rewritten, and a plain query keeps the offer. Where PubMed's own translation shows that it read a typed or, not, & or | as an operator, the offer still asks for the words on both sides, and one sentence says that the two searches differ; a search PubMed read no operator in has no such sentence. Two words without quotes are answered with the quoted call and options the command takes."
+story: "When PubMed leaves out some of the words, the search offered with every word in the title or abstract asks what the person asked: a query with a PubMed field tag or date range isn't rewritten, and a plain query keeps the offer. The offer asks for the words on both sides of a typed lower-case or or not, which finds a title that PubMed's own reading leaves out. Two words without quotes are answered with the quoted call and options the command takes."
 live_check: "Replays replies recorded live on 2027-01-01 and 2027-01-02 from PubMed."
 verified: "Read at PubMed on 2027-01-01: \"HRS 7058\" with the date range finds 8, and 0 once the range's colon is AND. Read on 2027-01-02: PubMed translates the embryo title with NOT before affect and the osimertinib search with OR after osimertinib; PMID 16678821 is the embryo title's own paper."
 replay: article/search/zero-pubmed-syntax
@@ -25,7 +25,6 @@ steps:
     expect:
       /status: complete
       /sources/0/notices/0/name: phrasesignored
-      /sources/0/notices/*/kind: {equals: [pubmed-warning]}
       /next/0/kind: disambiguate
       /next/0/args: [search, article, "BRCA1:[Title/Abstract] AND review[Title/Abstract]", --limit, "2", --no-access-lookup, --source, pubmed]
   - run: [search, article, "BRCA1:[Title/Abstract] AND review[Title/Abstract]", --limit, "2", --no-access-lookup, --source, pubmed]
@@ -37,7 +36,6 @@ steps:
     expect:
       /status: complete
       /sources/0/notices/0/name: phrasesignored
-      /sources/0/notices/1/message: "PubMed read NOT between the words of this search and left out papers with the words after it; the offered PubMed search asks for those words too."
       /next/0/kind: disambiguate
       /next/0/args: [search, article, "Multiple[Title/Abstract] AND micromanipulations[Title/Abstract] AND preimplantation[Title/Abstract] AND genetic[Title/Abstract] AND diagnosis[Title/Abstract] AND affect[Title/Abstract] AND embryo[Title/Abstract] AND development[Title/Abstract] AND blastocyst[Title/Abstract] AND stage[Title/Abstract]", --limit, "2", --no-access-lookup, --source, pubmed]
   - run: [search, article, "Multiple[Title/Abstract] AND micromanipulations[Title/Abstract] AND preimplantation[Title/Abstract] AND genetic[Title/Abstract] AND diagnosis[Title/Abstract] AND affect[Title/Abstract] AND embryo[Title/Abstract] AND development[Title/Abstract] AND blastocyst[Title/Abstract] AND stage[Title/Abstract]", --limit, "2", --no-access-lookup, --source, pubmed]
@@ -50,7 +48,6 @@ steps:
     expect:
       /status: complete
       /sources/0/notices/0/name: phrasesignored
-      /sources/0/notices/1/message: "PubMed read OR between the words of this search and found papers with the words on either side; the offered PubMed search asks for the words on both sides."
       /next/0/kind: disambiguate
       /next/0/args: [search, article, "osimertinib[Title/Abstract] AND gefitinib[Title/Abstract] AND survival[Title/Abstract] AND elderly[Title/Abstract]", --limit, "2", --no-access-lookup, --source, pubmed]
   - run: [search, article, stem, cell]
