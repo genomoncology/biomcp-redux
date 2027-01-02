@@ -177,14 +177,14 @@ pub(super) fn after_drugsfda_miss(cx: &Ctx<'_>, query: &DrugGet, absent_out: Out
     }
 }
 
-/// A name of CBER licences alone, whole or the words of a proper name: no other source is asked
-/// which product it means. A name that another center's licence has too can be in Drugs@FDA.
+/// A name of CBER licences, whole or the words of a proper name, that Drugs@FDA lacks: no other
+/// source is asked which product it means.
 pub(super) fn of_shared_name(cx: &Ctx<'_>, query: &DrugGet, missed: &Outcome) -> Option<Outcome> {
     if query.source() != DrugSource::Drugsfda || query.sections() != [DrugSection::LabelHistory] {
         return None;
     }
     let names = cber::label_names(cx, query.input());
-    if names.elsewhere || (names.own.is_empty() && names.worded.is_empty()) {
+    if names.own.is_empty() && names.worded.is_empty() {
         return None;
     }
     let base = || {

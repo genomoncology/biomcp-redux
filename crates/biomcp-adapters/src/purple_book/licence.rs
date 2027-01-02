@@ -195,8 +195,6 @@ pub struct LabelNames {
     pub proper: bool,
     /// The CBER licences whose proper name holds all the name's words.
     pub worded: Vec<CberProduct>,
-    /// Whether another center's licence has the name as well, so that Drugs@FDA can hold it.
-    pub elsewhere: bool,
 }
 
 /// A name without what stands in parentheses, as `Coagulation Factor X (Human)`.
@@ -233,7 +231,6 @@ pub fn label_names(leg: &Leg<'_>, name: &str) -> Result<LabelNames, RequestError
         let brand = brands(row.brand()).any(|own| DrugNameMatch::same_identity(own, name));
         let worded = asked.iter().all(|word| own.contains(word));
         if row.center.as_deref() != Some(CBER) {
-            found.elsewhere |= brand || worded;
             continue;
         }
         if brand {
