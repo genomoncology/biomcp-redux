@@ -207,6 +207,13 @@ impl GwasSearch {
     pub fn trait_label(&self) -> Option<&Text> {
         self.0.r#trait.as_ref()
     }
+    /// `--trait` takes the GWAS Catalog's own trait labels.
+    pub fn source_words(&self) -> Vec<crate::SourceWord<'_>> {
+        let source = crate::Source::Gwas;
+        crate::SourceWord::asked("trait", self.0.r#trait.as_ref(), source)
+            .into_iter()
+            .collect()
+    }
     /// Checked trait_id selector.
     pub fn trait_id(&self) -> Option<&GwasTraitId> {
         self.0.trait_id.as_ref()

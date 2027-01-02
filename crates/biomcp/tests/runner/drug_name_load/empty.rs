@@ -240,7 +240,9 @@ fn empty_labels() -> Result<(), String> {
         || !labels
             .iter()
             .any(|(_, r)| r.contains("search=indications_and_usage%3A%22metamizole%22&"))
-        || reply.get("status") != Some(&json!("complete"))
+        // A zero under --indication is no answer of none (1754).
+        || reply.get("status") != Some(&json!("partial"))
+        || reply.pointer("/incomplete/0/at") != Some(&json!("/page/total"))
         || reply.pointer("/page/total") != Some(&json!(0))
     {
         return Err(format!("unexpected label requests: {reply} {labels:?}"));

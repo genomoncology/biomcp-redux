@@ -430,6 +430,22 @@ impl VariantSearch {
                 .as_ref()
                 .is_some_and(|p| p.snpeff_forms().any(|form| form == notation))
     }
+    /// `--classification` and `--review-status` take ClinVar's own terms, also where MyVariant
+    /// repeats them.
+    pub fn source_words(&self) -> Vec<crate::SourceWord<'_>> {
+        let source = if self.clinvar_gene_listing() {
+            crate::Source::ClinVar
+        } else {
+            crate::Source::MyVariant
+        };
+        [
+            ("classification", &self.0.classification),
+            ("review_status", &self.0.review_status),
+        ]
+        .into_iter()
+        .filter_map(|(option, value)| crate::SourceWord::asked(option, value.as_ref(), source))
+        .collect()
+    }
     /// Exact source query, using checked protein spellings for SnpEff substitutions.
     pub fn source_query(&self) -> String {
         if self.clinvar_gene_listing()

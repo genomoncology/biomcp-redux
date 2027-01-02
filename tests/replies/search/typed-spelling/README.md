@@ -1,0 +1,11 @@
+# Searches that find nothing under an everyday spelling
+
+Recorded on 2027-01-01 by `biomcp --record` without keys, one record folder per call, merged; every reply is kept unchanged. Cellosaurus (CC BY 4.0; cite Bairoch 2018), NIH RePORTER (public NIH data) and ClinVar through NCBI E-utilities each answered zero. The HGNC file is the TP53 and MET subset kept in `tests/replies/variant/clinvar-search-and-section`.
+
+| Call | Source's reply |
+|---|---|
+| `search cell-line --disease "lung cancer"` | Cellosaurus: no line |
+| `search grant --organization "Dana Farber"` | RePORTER: total 0 |
+| `search grant --investigator "Janne, Pasi"` | RePORTER: total 0 |
+| `search variant --gene TP53 --classification P --source clinvar` | ClinVar: count 0, phrase not found `clinsig p[prop]` |
+| `search variant --gene TP53 --classification pathogenic --review-status "3 stars" --source clinvar` | ClinVar: count 0, phrase not found `3 stars[rvst]` |

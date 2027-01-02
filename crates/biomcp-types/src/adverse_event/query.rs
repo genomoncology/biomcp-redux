@@ -426,6 +426,13 @@ impl AdverseEventSearch {
     pub fn reaction(&self) -> Option<&Text> {
         self.0.reaction.as_ref()
     }
+    /// `--reaction` takes the MedDRA terms FAERS reports carry.
+    pub fn source_words(&self) -> Vec<crate::SourceWord<'_>> {
+        let source = self.source().source();
+        crate::SourceWord::asked("reaction", self.0.reaction.as_ref(), source)
+            .into_iter()
+            .collect()
+    }
     /// Report flag.
     pub fn serious(&self) -> Option<AdverseEventSerious> {
         self.0.serious

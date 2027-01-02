@@ -1,0 +1,22 @@
+{
+  "method": "POST",
+  "source": "nih-reporter",
+  "url": "https://api.reporter.nih.gov/v2/projects/search",
+  "post": {
+    "request_content_type": "application/json",
+    "request_body_sha256": "12f65664ae60a063d552b6eb4a663a4bc14c23340249e44696d7e0e62e41341d"
+  },
+  "exchanges": [
+    {
+      "fetched": 1798863014,
+      "status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "delay_ms": 183,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"meta":{"search_id":"W12aKsQ_80e_hRBPQeERsQ","total":0,"offset":0,"limit":10,"sort_field":null,"sort_order":"ASC","sorted_by_relevance":true,"properties":{"URL":"https:/reporter.nih.gov/search/W12aKsQ_80e_hRBPQeERsQ/projects"}},"results":[]}
+      }
+    }
+  ]
+}

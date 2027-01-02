@@ -550,6 +550,13 @@ impl DrugSearch {
     pub fn indication(&self) -> Option<&Text> {
         self.0.indication.as_ref()
     }
+    /// `--indication` takes the wording of the selected source's indications.
+    pub fn source_words(&self) -> Vec<crate::SourceWord<'_>> {
+        let source = self.source().source();
+        crate::SourceWord::asked("indication", self.0.indication.as_ref(), source)
+            .into_iter()
+            .collect()
+    }
     /// Literal native Mechanism of Action phrase; never an inferred drug class.
     pub fn mechanism_of_action(&self) -> Option<&Text> {
         self.0.mechanism_of_action.as_ref()

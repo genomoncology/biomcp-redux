@@ -130,6 +130,7 @@ pub fn run_with_arm_projection(
     };
     crate::publish::finish(&mut out, request, cx.fresh);
     crate::status::settle_get(&mut out, request);
+    crate::status::settle_search(&mut out, request);
     crate::route_scope::explain(request, &mut out);
     out
 }

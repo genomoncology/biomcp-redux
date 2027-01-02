@@ -234,6 +234,38 @@ pub(crate) fn settle_get(out: &mut Outcome, request: &Request) {
     }
 }
 
+/// A search that found nothing has not answered "none" while one of its options took the
+/// source's own spelling: the source may write the typed word another way (1754). The reply
+/// is partial and names the option; the calls it already offers stay.
+pub(crate) fn settle_search(out: &mut Outcome, request: &Request) {
+    if !matches!(out.status, Status::Complete | Status::Absent)
+        || out.page.as_ref().is_none_or(|page| page.total != 0)
+    {
+        return;
+    }
+    for word in request.source_words() {
+        let Some(source) = out
+            .sources
+            .iter_mut()
+            .find(|row| row.source == word.source && row.state == SourceState::Ok)
+        else {
+            continue;
+        };
+        let name = biomcp_adapters::registry::display_name(word.source);
+        source.guide(format!(
+            "Nothing matched, and --{} is compared with the words {name} uses: \"{}\" may be \
+             written another way there, so this zero does not show that there is none.",
+            word.option.replace('_', "-"),
+            word.value
+        ));
+        // The zero is what the reply cannot vouch for.
+        if out.status != Status::Partial {
+            missing(out, biodata::text!("/page/total"), word.source, None);
+        }
+        out.status = Status::Partial;
+    }
+}
+
 /// Restore a previously classified stored item without assigning outside this owner.
 pub(crate) fn restored(out: &mut Outcome, status: Status) {
     out.status = status;

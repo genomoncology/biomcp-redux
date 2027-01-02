@@ -1,0 +1,124 @@
+{
+  "feature": "search-source-spelling",
+  "live_check": "public",
+  "story": "A search that finds nothing while an option took the source's own spelling is partial, not a complete answer of none: it names the option and the typed word, for a Cellosaurus disease, a RePORTER organization and investigator, and a ClinVar classification and review status.",
+  "verified": "Unchanged public replies captured 2027-01-01 from the Cellosaurus API (CC BY 4.0; cite Bairoch 2018), NIH RePORTER and NCBI E-utilities for ClinVar, each answering zero: Cellosaurus has 3,362 lines under Melanoma and none under the phrase \"lung cancer\"; RePORTER has 13,023 award rows under DANA-FARBER and 70 under Pasi Janne; ClinVar's own reply lists \"clinsig p[prop]\" and \"3 stars[rvst]\" as phrases not found. The HGNC rows are the TP53 and MET subset of tests/replies/variant/clinvar-search-and-section.",
+  "replay": "search/typed-spelling",
+  "steps": [
+    {
+      "run": [
+        "search",
+        "cell-line",
+        "--disease",
+        "lung cancer"
+      ],
+      "expect": {
+        "/status": "partial",
+        "/page/total": 0,
+        "/page/returned": 0,
+        "/sources/0/source": "cellosaurus",
+        "/sources/0/state": "ok",
+        "/sources/0/notices/*/message": {
+          "includes": "Nothing matched, and --disease is compared with the words Cellosaurus uses: \"lung cancer\" may be written another way there, so this zero does not show that there is none."
+        },
+        "/query/disease": "lung cancer",
+        "/incomplete/0/at": "/page/total",
+        "/incomplete/0/source": "cellosaurus"
+      }
+    },
+    {
+      "run": [
+        "search",
+        "grant",
+        "--organization",
+        "Dana Farber"
+      ],
+      "expect": {
+        "/status": "partial",
+        "/page/total": 0,
+        "/page/returned": 0,
+        "/sources/0/source": "nih-reporter",
+        "/sources/0/state": "ok",
+        "/sources/0/notices/*/message": {
+          "includes": "Nothing matched, and --organization is compared with the words NIH RePORTER uses: \"Dana Farber\" may be written another way there, so this zero does not show that there is none."
+        },
+        "/query/organization": "Dana Farber",
+        "/incomplete/0/at": "/page/total",
+        "/incomplete/0/source": "nih-reporter"
+      }
+    },
+    {
+      "run": [
+        "search",
+        "grant",
+        "--investigator",
+        "Janne, Pasi"
+      ],
+      "expect": {
+        "/status": "partial",
+        "/page/total": 0,
+        "/page/returned": 0,
+        "/sources/0/source": "nih-reporter",
+        "/sources/0/state": "ok",
+        "/sources/0/notices/*/message": {
+          "includes": "Nothing matched, and --investigator is compared with the words NIH RePORTER uses: \"Janne, Pasi\" may be written another way there, so this zero does not show that there is none."
+        },
+        "/query/investigator": "Janne, Pasi",
+        "/incomplete/0/at": "/page/total",
+        "/incomplete/0/source": "nih-reporter"
+      }
+    },
+    {
+      "run": [
+        "search",
+        "variant",
+        "--gene",
+        "TP53",
+        "--classification",
+        "P",
+        "--source",
+        "clinvar"
+      ],
+      "expect": {
+        "/status": "partial",
+        "/page/total": 0,
+        "/page/returned": 0,
+        "/sources/1/source": "clinvar",
+        "/sources/1/state": "ok",
+        "/sources/1/notices/*/message": {
+          "includes": "Nothing matched, and --classification is compared with the words ClinVar uses: \"P\" may be written another way there, so this zero does not show that there is none."
+        },
+        "/query/classification": "P",
+        "/incomplete/0/at": "/page/total",
+        "/incomplete/0/source": "clinvar"
+      }
+    },
+    {
+      "run": [
+        "search",
+        "variant",
+        "--gene",
+        "TP53",
+        "--classification",
+        "pathogenic",
+        "--review-status",
+        "3 stars",
+        "--source",
+        "clinvar"
+      ],
+      "expect": {
+        "/status": "partial",
+        "/page/total": 0,
+        "/page/returned": 0,
+        "/sources/1/source": "clinvar",
+        "/sources/1/state": "ok",
+        "/sources/1/notices/*/message": {
+          "includes": "Nothing matched, and --review-status is compared with the words ClinVar uses: \"3 stars\" may be written another way there, so this zero does not show that there is none."
+        },
+        "/query/review_status": "3 stars",
+        "/incomplete/0/at": "/page/total",
+        "/incomplete/0/source": "clinvar"
+      }
+    }
+  ]
+}

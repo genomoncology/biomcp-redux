@@ -99,6 +99,13 @@ impl TryFrom<CommandFields> for CellLineSearchCommand {
     }
 }
 impl CellLineSearchCommand {
+    /// `--disease` takes Cellosaurus's own disease names.
+    pub fn source_words(&self) -> Vec<crate::SourceWord<'_>> {
+        let source = crate::Source::Cellosaurus;
+        crate::SourceWord::asked("disease", self.0.disease.as_ref(), source)
+            .into_iter()
+            .collect()
+    }
     /// Literal checked search text.
     pub fn query(&self) -> Option<&Text> {
         self.0.query.as_ref()

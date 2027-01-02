@@ -105,6 +105,18 @@ impl TryFrom<Fields> for GrantSearch {
     }
 }
 impl GrantSearch {
+    /// `--investigator` and `--organization` take the names as RePORTER writes them.
+    pub fn source_words(&self) -> Vec<crate::SourceWord<'_>> {
+        [
+            ("investigator", &self.0.investigator),
+            ("organization", &self.0.organization),
+        ]
+        .into_iter()
+        .filter_map(|(option, value)| {
+            crate::SourceWord::asked(option, value.as_ref(), crate::Source::NihReporter)
+        })
+        .collect()
+    }
     /// Words matched in title, abstract and terms.
     pub fn query(&self) -> Option<&Text> {
         self.0.query.as_ref()
