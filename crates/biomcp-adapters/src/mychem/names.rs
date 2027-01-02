@@ -47,17 +47,20 @@ fn matching_with(
 ) -> Option<DrugNameMatch> {
     let exact = |s: &str| DrugNameMatch::same_identity(s, query);
     let brand = rows.iter().any(|(_, c)| {
+        // "Aspirin" with the generic name "Aspirin 81 mg" is no brand.
+        let generic = |brand: &str, name: &str| {
+            DrugNameMatch::same_identity(brand, name) || DrugNameMatch::extends(name, brand)
+        };
         let real_brand = |brand: &str| {
             exact(brand)
                 && !generic_names(c)
                     .into_iter()
                     .flatten()
-                    .any(|g| DrugNameMatch::same_identity(brand, g))
-                && !c.generic_name.as_ref().is_some_and(|v| {
-                    strings(v)
-                        .into_iter()
-                        .any(|g| DrugNameMatch::same_identity(brand, g))
-                })
+                    .any(|g| generic(brand, g))
+                && !c
+                    .generic_name
+                    .as_ref()
+                    .is_some_and(|v| strings(v).into_iter().any(|g| generic(brand, g)))
         };
         c.proprietaryname.as_deref().is_some_and(real_brand)
             || c.brand_name

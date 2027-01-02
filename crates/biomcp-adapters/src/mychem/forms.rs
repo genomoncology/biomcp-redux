@@ -30,7 +30,10 @@ pub struct Molecule {
     molecule_type: Option<Box<str>>,
     inchi: Option<Box<str>>,
     molecule_hierarchy: Option<Hierarchy>,
-    molecule_synonyms: Option<Vec<Synonym>>,
+    molecule_synonyms: Option<OneOrMany<Synonym>>,
+    /// The parent, where the structure adds only water to it: a hydrate is the molecule itself.
+    #[serde(skip)]
+    dry: Option<Box<str>>,
 }
 #[derive(Clone, Debug, Deserialize)]
 struct Hierarchy {
@@ -60,6 +63,13 @@ impl Reply for Page {
     }
 }
 
+/// Read the molecules whose parent is one of `parents`, each parent with them.
+pub fn family(leg: &Leg<'_>, parents: &[String]) -> Result<Molecules, RequestError> {
+    let parents = parents.iter();
+    let q = parents.map(|id| format!("chembl.molecule_hierarchy.parent_chembl_id:\"{id}\""));
+    read(leg, &q.collect::<Vec<_>>().join(" OR "))
+}
+
 /// Read the molecules whose preferred name or synonym holds one of `phrases`.
 pub fn molecules(leg: &Leg<'_>, phrases: &[String]) -> Result<Molecules, RequestError> {
     let q = phrases
@@ -73,11 +83,15 @@ pub fn molecules(leg: &Leg<'_>, phrases: &[String]) -> Result<Molecules, Request
         })
         .collect::<Vec<_>>()
         .join(" OR ");
+    read(leg, &q)
+}
+
+fn read(leg: &Leg<'_>, q: &str) -> Result<Molecules, RequestError> {
     let reply = leg
         .call(
             &super::SEARCH,
             Input::Params(&[
-                ("q", Arg::Text(&q)),
+                ("q", Arg::Text(q)),
                 ("size", Arg::Num(ROWS.into())),
                 ("fields", Arg::Text(FIELDS)),
             ]),
@@ -86,10 +100,12 @@ pub fn molecules(leg: &Leg<'_>, phrases: &[String]) -> Result<Molecules, Request
         .value;
     let whole = reply.hits.len() as u64 == reply.total;
     let rows = reply.hits.into_iter().filter_map(|hit| hit.chembl);
-    Ok(Molecules {
-        rows: rows.flat_map(OneOrMany::values).collect(),
-        whole,
-    })
+    let mut rows: Vec<Molecule> = rows.flat_map(OneOrMany::values).collect();
+    let dry: Vec<_> = rows.iter().map(|own| own.without_water(&rows)).collect();
+    for (own, dry) in rows.iter_mut().zip(dry) {
+        own.dry = dry;
+    }
+    Ok(Molecules { rows, whole })
 }
 
 impl Molecules {
@@ -105,19 +121,48 @@ impl Molecules {
         }
         own
     }
+    /// The molecules with this name of any kind, a trade name too.
+    pub fn carrying(&self, name: &str) -> Vec<&Molecule> {
+        self.rows.iter().filter(|row| row.carries(name)).collect()
+    }
 }
 
 impl Molecule {
+    /// Whether the molecule has this name, of any kind.
+    pub fn carries(&self, name: &str) -> bool {
+        let synonyms = self.molecule_synonyms.iter().flat_map(OneOrMany::as_slice);
+        let synonyms = synonyms.filter_map(|own| own.molecule_synonym.as_deref());
+        let mut names = self.pref_name.as_deref().into_iter().chain(synonyms);
+        names.any(|own| DrugNameMatch::same_identity(own, name))
+    }
+
     /// The preferred name, then the synonyms that aren't trade names.
     pub fn names(&self) -> impl Iterator<Item = &str> {
         self.pref_name.as_deref().into_iter().chain(self.synonyms())
     }
     fn synonyms(&self) -> impl Iterator<Item = &str> {
-        self.molecule_synonyms
-            .iter()
-            .flatten()
+        let synonyms = self.molecule_synonyms.iter();
+        synonyms
+            .flat_map(OneOrMany::as_slice)
             .filter(|own| own.syn_type.as_deref() != Some("TRADE_NAME"))
             .filter_map(|own| own.molecule_synonym.as_deref())
+    }
+    /// The molecule that it is a form of, where ChEMBL names another one.
+    pub fn base(&self) -> Option<&str> {
+        self.parent().filter(|parent| Some(*parent) != self.own())
+    }
+    /// The record's identifier, or the one of the molecule without its water.
+    fn own(&self) -> Option<&str> {
+        self.dry.as_deref().or(self.id.as_deref())
+    }
+    fn without_water(&self, rows: &[Self]) -> Option<Box<str>> {
+        let parent = self
+            .parent()
+            .filter(|parent| Some(*parent) != self.id.as_deref())?;
+        let parent = rows.iter().find(|row| row.id.as_deref() == Some(parent))?;
+        let (own, of) = (self.parts(), parent.parts());
+        let same = own.len() == of.len() && parent.holds(self);
+        (!of.is_empty() && same).then(|| parent.id.clone())?
     }
     fn parent(&self) -> Option<&str> {
         let stated = self.molecule_hierarchy.as_ref();
@@ -131,38 +176,42 @@ impl Molecule {
             .active_chembl_id
             .as_deref()
     }
-    /// Whether both are one record.
+    /// Whether both are one molecule, with or without water.
     pub fn is(&self, other: &Self) -> bool {
-        self.id.is_some() && self.id == other.id
+        self.own().is_some() && self.own() == other.own()
     }
-    /// Whether ChEMBL states one as the other's parent or active molecule, or one parent for both.
+    /// Whether ChEMBL states one as the other's parent or active molecule. One parent for both
+    /// ties nothing: two salts of a drug can be two medicines.
     pub fn states(&self, other: &Self) -> bool {
         let of = |form: &Self, base: &Self| {
-            base.id.is_some() && [form.parent(), form.active()].contains(&base.id.as_deref())
+            base.own().is_some() && [form.parent(), form.active()].contains(&base.own())
         };
-        of(self, other)
-            || of(other, self)
-            || self.parent().is_some() && self.parent() == other.parent()
+        of(self, other) || of(other, self)
     }
     /// Whether ChEMBL leaves open what the molecule is a form of: it is of a known type, its own
     /// parent, and no other molecule is named as the active one.
     pub fn silent(&self) -> bool {
-        let id = self.id.as_deref();
+        let id = self.own();
         id.is_some()
             && self.parent() == id
             && self.active().is_none_or(|active| Some(active) == id)
             && self.molecule_type.as_deref() != Some("Unknown")
     }
     /// Whether the base stands in this molecule as components of their own, as an acid's base does
-    /// and an ester's doesn't.
+    /// and an ester's doesn't. Water doesn't count.
     pub fn holds(&self, base: &Self) -> bool {
-        let mut own = self.components();
-        let parts = base.components();
+        let mut own = self.parts();
+        let parts = base.parts();
         !parts.is_empty()
             && parts.into_iter().all(|part| {
                 let found = own.iter().position(|component| *component == part);
                 found.map(|at| own.swap_remove(at)).is_some()
             })
+    }
+    fn parts(&self) -> Vec<(String, String)> {
+        let mut parts = self.components();
+        parts.retain(|(formula, _)| formula != "H2O");
+        parts
     }
     /// The formula and connections of each component, as the InChI standard writes them.
     fn components(&self) -> Vec<(String, String)> {

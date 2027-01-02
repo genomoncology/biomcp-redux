@@ -1,11 +1,13 @@
 //! The one answer to "are these two names one drug" (1759). ChEMBL decides, where the base stands
 //! in the form as a component of its own; where it is bound in, NCI must state it too; where
-//! ChEMBL is silent, NCI decides. What one source states alone is offered, never merged.
+//! ChEMBL is silent, NCI decides. What one source states alone is offered, never merged. A form and
+//! its own base are tied; two forms of one base never by that alone: edetate calcium disodium treats
+//! lead poisoning, and edetate disodium in its place has killed.
 use crate::{Ctx, Outcome, status};
 use biodata::Text;
 use biomcp_adapters::{mychem, ncit};
 use biomcp_types::{
-    DrugNameMatch, Paged, Reason, ReplyData, Request, Source, SourceOutcome, SourceStatus, StepKind,
+    DrugNameMatch, Reason, ReplyData, Request, Source, SourceOutcome, SourceStatus, StepKind,
 };
 #[expect(
     clippy::disallowed_types,
@@ -56,6 +58,11 @@ struct State {
     stated: BTreeSet<(String, String, &'static str)>,
     /// Names offered, each with the asked name and who states it.
     offered: BTreeMap<String, (String, &'static str)>,
+    /// The other forms of the asked form's drug, which are not searched with it, each with the
+    /// asked name.
+    others: BTreeMap<String, String>,
+    /// Each asked name with the names of those other forms.
+    apart: BTreeSet<(String, String)>,
     /// Names that a source returned and none ties to the asked one.
     near: BTreeSet<String>,
     sources: BTreeMap<Source, SourceOutcome>,
@@ -92,7 +99,7 @@ impl Forms {
     /// Say in the reply which forms were searched as one drug, offer those that were not, and call
     /// it partial when it offers one or a source could not be read.
     pub(crate) fn report(&self, request: &Request, out: &mut Outcome) {
-        let (stated, offered, near, sources) = {
+        let (stated, offered, others, near, sources) = {
             let mut state = self.state();
             if !std::mem::take(&mut state.used) {
                 return;
@@ -100,6 +107,7 @@ impl Forms {
             (
                 std::mem::take(&mut state.stated),
                 std::mem::take(&mut state.offered),
+                std::mem::take(&mut state.others),
                 std::mem::take(&mut state.near),
                 state.sources.clone(),
             )
@@ -135,27 +143,35 @@ impl Forms {
             .map(|(form, base, by)| format!("{by} states {form} as a form of {base}."))
             .collect();
         let empty = out.status() == biomcp_types::Status::Absent;
-        let none = |name| (name, None);
-        let offers: Vec<_> = offered
-            .into_iter()
-            .map(|(name, by)| (name, Some(by)))
-            .chain(near.into_iter().map(none).filter(|_| empty))
-            .take(SHOWN)
-            .collect();
+        let own = request_name(request);
+        let near = near.into_iter().filter(|_| empty).map(|name| {
+            let why = format!("No source states {name} as a form of this drug; see next.");
+            (name, own.clone(), why)
+        });
+        let offers = offered.into_iter().map(|(name, (asked, by))| {
+            let why =
+                format!("{by} links {name} and {asked}, so {name} was not searched; see next.");
+            (name, Some(asked), why)
+        });
+        let offers: Vec<_> = offers.chain(near).take(SHOWN).collect();
+        let more = others.len().saturating_sub(SHOWN);
+        let others = others.into_iter().take(SHOWN).map(|(name, asked)| {
+            let why = format!(
+                "{name} is another form of the drug that {asked} is a form of, so its names were \
+                 not searched; see next."
+            );
+            (name, Some(asked), why)
+        });
+        let open = offers.len();
         let mut calls = Vec::new();
-        for (name, by) in offers {
-            let Some(call) = Text::new(&name)
-                .ok()
-                .and_then(|name| renamed(request, name))
-            else {
+        for (at, (name, asked, why)) in offers.into_iter().chain(others).enumerate() {
+            let Some(call) = asked.and_then(|asked| renamed(request, &asked, &name)) else {
                 continue;
             };
-            said.push(match by {
-                Some((asked, by)) => {
-                    format!("{by} links {name} and {asked}, so {name} was not searched; see next.")
-                }
-                None => format!("No source states {name} as a form of this drug; see next."),
-            });
+            if at < open {
+                status::item(out, true, false, true);
+            }
+            said.push(why);
             let source = [Source::Mychem];
             calls.push(crate::next::Step::run(
                 StepKind::Disambiguate,
@@ -164,10 +180,10 @@ impl Forms {
                 false,
             ));
         }
-        if !calls.is_empty() {
-            status::item(out, true, false, true);
-            out.next.extend(calls);
+        if more > 0 {
+            said.push(format!("{more} more forms were not searched either."));
         }
+        out.next.extend(calls);
         if !said.is_empty()
             && let Some(row) = out
                 .sources
@@ -179,13 +195,38 @@ impl Forms {
     }
 }
 
-/// The request with another drug's name in place of its own.
-fn renamed(request: &Request, name: Text) -> Option<Request> {
+/// The drug name that a drug request asks for.
+fn request_name(request: &Request) -> Option<String> {
     match request {
-        Request::GetDrug(query) => query.for_ingredient(name, false).ok().map(Request::GetDrug),
-        Request::SearchDrug(query) => Some(Request::SearchDrug(query.with_name(name).restart())),
+        Request::GetDrug(query) => Some(query.input().to_string()),
+        Request::SearchDrug(query) => query.query().map(Text::to_string),
         _ => None,
     }
+}
+
+/// The request with another drug's name in place of the asked one, from its first page.
+fn renamed(request: &Request, asked: &str, name: &str) -> Option<Request> {
+    let mut fields = serde_json::to_value(request).ok()?;
+    for page in ["offset", "next_page", "name_snapshot"] {
+        fields.as_object_mut()?.remove(page);
+    }
+    let typed = |value: &serde_json::Value| {
+        let value = value.as_str();
+        value.is_some_and(|value| value.eq_ignore_ascii_case(asked))
+    };
+    let mut changed = false;
+    for value in fields.as_object_mut()?.values_mut() {
+        let items = match value {
+            serde_json::Value::Array(items) => items.iter_mut().collect(),
+            value => vec![value],
+        };
+        for item in items.into_iter().filter(|item| typed(item)) {
+            *item = name.into();
+            changed = true;
+        }
+    }
+    let renamed = serde_json::from_value(fields).ok();
+    renamed.filter(|_| changed)
 }
 
 impl Ctx<'_> {
@@ -295,6 +336,111 @@ impl Ctx<'_> {
         matches!(self.tie(left, right), Tie::Same(_))
     }
 
+    /// Leave out of a record's names those of the drug's other forms, where the typed name is a form
+    /// of the record's drug: metoprolol succinate isn't searched as metoprolol tartrate. They are
+    /// named with their calls.
+    pub(crate) fn without_other_forms(
+        &self,
+        typed: &Text,
+        main: Option<&String>,
+        mut names: Vec<Text>,
+    ) -> Vec<Text> {
+        let asked = typed.as_str();
+        let page = self.molecules(&first_word(asked));
+        let whole = page.as_ref().is_some_and(|page| page.whole);
+        let page = if whole {
+            page
+        } else {
+            self.molecules(&asked.to_lowercase())
+        };
+        let Some((page, main)) = page.zip(main) else {
+            return names;
+        };
+        let own = page.carrying(asked);
+        // The record is the typed form's own, or the typed name is the drug's.
+        if own.is_empty() || own.iter().any(|own| own.carries(main)) {
+            return names;
+        }
+        let mut others: Vec<(String, Vec<Text>)> = Vec::new();
+        let mut add = |form: &str, carries: &dyn Fn(&str) -> bool| {
+            let taken = |name: &&Text| carries(name.as_str());
+            let taken: Vec<_> = names.iter().filter(taken).cloned().collect();
+            if !taken.is_empty() {
+                others.push((form.to_owned(), taken));
+            }
+        };
+        let bases: Vec<String> = own
+            .iter()
+            .filter_map(|own| own.base())
+            .map(str::to_owned)
+            .collect();
+        let by = if bases.is_empty() { "NCI" } else { "ChEMBL" };
+        if bases.is_empty() {
+            let asked = own.iter().filter_map(|own| own.names().next());
+            let asked: Vec<_> = std::iter::once(typed.as_str()).chain(asked).collect();
+            let family = self.read_families(&asked);
+            for name in asked.iter().filter(|_| family.is_some()) {
+                for (form, names) in family.iter().flat_map(|family| family.siblings(name)) {
+                    add(form, &|name| {
+                        names
+                            .iter()
+                            .any(|own| DrugNameMatch::same_identity(own, name))
+                    });
+                }
+            }
+        } else if let Some(family) = self.family(&bases) {
+            let base = |row: &&mychem::Molecule| row.base().is_none();
+            let kept: Vec<_> = family
+                .rows
+                .iter()
+                .filter(base)
+                .chain(own.iter().copied())
+                .collect();
+            for row in family
+                .rows
+                .iter()
+                .filter(|row| !kept.iter().any(|kept| kept.is(row)))
+            {
+                let apart =
+                    |name: &str| row.carries(name) && !kept.iter().any(|own| own.carries(name));
+                add(row.names().next().unwrap_or_default(), &apart);
+            }
+        }
+        let mut state = self.forms.state();
+        if !others.is_empty() {
+            let stated = (asked.to_lowercase(), main.to_lowercase(), by);
+            state.stated.insert(stated);
+        }
+        for (form, taken) in others {
+            state
+                .others
+                .insert(form.to_lowercase(), asked.to_lowercase());
+            let taken = taken.iter().map(|name| (key(asked), key(name.as_str())));
+            state.apart.extend(taken);
+        }
+        drop(state);
+        names.retain(|name| name == typed || !self.is_apart(asked, name.as_str()));
+        names
+    }
+
+    /// Whether the name is one of another form that isn't searched with the asked one.
+    pub(crate) fn is_apart(&self, asked: &str, name: &str) -> bool {
+        let pair = (key(asked), key(name));
+        self.forms.state().apart.contains(&pair)
+    }
+
+    fn family(&self, bases: &[String]) -> Option<Arc<mychem::Molecules>> {
+        let phrase = bases.join(" ");
+        if let Some(page) = self.forms.state().molecules.get(&phrase) {
+            return page.clone();
+        }
+        let (read, row) = self.asked(&mychem::SPEC, |leg| mychem::family(leg, bases));
+        self.forms.keep(Source::Mychem, row);
+        let read = read.map(Arc::new);
+        self.forms.state().molecules.insert(phrase, read.clone());
+        read
+    }
+
     /// ChEMBL's names of the molecules that a name means, without trade names.
     pub(crate) fn molecule_names(&self, name: &str) -> Vec<String> {
         let found = self.named(name).unwrap_or_default();
@@ -302,18 +448,22 @@ impl Ctx<'_> {
         names.map(str::to_owned).collect()
     }
 
-    /// ChEMBL's molecules that are one drug with this one and are named for it.
-    pub(crate) fn named_forms(&self, name: &str) -> Vec<String> {
-        let Some(page) = self.molecules(&first_word(name)) else {
-            return Vec::new();
+    /// ChEMBL's molecules that are named for this one: those that are one drug with it, and those
+    /// that only one source links to it.
+    pub(crate) fn named_forms(&self, name: &str) -> (Vec<String>, Vec<String>) {
+        let read = |phrase: &str| self.molecules(phrase);
+        let page = read(&first_word(name)).filter(|page| page.whole);
+        let Some(page) = page.or_else(|| read(&name.to_lowercase())) else {
+            return Default::default();
         };
-        page.rows
-            .iter()
-            .filter_map(|row| row.names().next())
-            .filter(|own| DrugNameMatch::extends(own, name))
-            .filter(|own| self.stated_same(own, name))
-            .map(str::to_owned)
-            .collect()
+        let forms = page.rows.iter().filter_map(|row| row.names().next());
+        let forms = forms.filter(|own| DrugNameMatch::extends(own, name));
+        let tied = forms.map(|own| (own.to_owned(), self.tie(own, name)));
+        let tied = tied.filter(|(_, tie)| matches!(tie, Tie::Same(_) | Tie::Offered(_)));
+        let (same, offered): (Vec<_>, Vec<_>) =
+            tied.partition(|(_, tie)| matches!(tie, Tie::Same(_)));
+        let names = |forms: Vec<(String, Tie)>| forms.into_iter().map(|(own, _)| own).collect();
+        (names(same), names(offered))
     }
 
     fn tie(&self, form: &str, base: &str) -> Tie {

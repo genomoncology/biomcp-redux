@@ -103,12 +103,18 @@ fn lookup<'a>(
 fn input(cx: &Ctx<'_>, families: &Families, names: &[Box<str>]) -> DrugInput {
     let same = |form: &str, base: &str| cx.stated_same(form, base);
     let (nci, apart) = match families.names(names, &same) {
-        Some((mut found, apart)) => {
+        Some((mut found, mut apart)) => {
             let given = |drug: &&str| found.iter().any(|name| name.name.as_ref() == *drug);
             let own = families.drugs().filter(given);
             let own = own.chain(names.iter().map(AsRef::as_ref));
-            let forms: Vec<_> = own.flat_map(|name| cx.named_forms(name)).collect();
-            for form in forms {
+            let forms: Vec<_> = own.map(|name| cx.named_forms(name)).collect();
+            let (same, offered): (Vec<_>, Vec<_>) = forms.into_iter().unzip();
+            for form in offered.into_iter().flatten() {
+                if !apart.iter().any(|name| name.eq_ignore_ascii_case(&form)) {
+                    apart.push(form.into());
+                }
+            }
+            for form in same.into_iter().flatten() {
                 if !found
                     .iter()
                     .any(|name| name.name.eq_ignore_ascii_case(&form))
@@ -126,7 +132,7 @@ fn input(cx: &Ctx<'_>, families: &Families, names: &[Box<str>]) -> DrugInput {
     }
     let parts = combined_parts(&all).into_iter().map(|part| {
         let base = cx.base_drug(&part).unwrap_or_else(|| part.to_string());
-        let forms = cx.named_forms(&base);
+        let (forms, _) = cx.named_forms(&base);
         (part, std::iter::once(base).chain(forms).collect())
     });
     DrugInput {

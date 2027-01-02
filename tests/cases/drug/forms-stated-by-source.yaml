@@ -1,0 +1,20 @@
+feature: drug-native-sources
+story: Two names are one drug's salts or esters only when a source states it, and the reply names the source. ChEMBL and NCI tie abiraterone acetate to abiraterone. ChEMBL alone links eslicarbazepine acetate to eslicarbazepine, and NCI alone isosorbide dinitrate to isosorbide, so each is offered and the reply is partial. Manganese chloride isn't searched as manganese.
+live_check: Recorded live from MyChem, NCI Thesaurus, Drugs@FDA and FAERS on 2027-01-02.
+replay: drug/forms-stated-by-source
+steps:
+  - run: [--format, json, get, drug, abiraterone, --source, drugsfda]
+    expect:
+      /status: complete
+  - run: [--format, json, get, drug, eslicarbazepine, --source, drugsfda]
+    expect:
+      /status: partial
+  - run: [--format, json, get, drug, isosorbide, --source, drugsfda]
+    expect:
+      /status: partial
+  - run: [--format, json, search, adverse-event, manganese chloride, --limit, "1"]
+    expect:
+      /status: complete
+  - run: [--format, json, search, adverse-event, silver sulfadiazine, --limit, "1"]
+    expect:
+      /status: complete

@@ -72,8 +72,9 @@ pub(super) fn apply(
         let step = Step::run(StepKind::Disambiguate, &sources, next, false);
         outcome.next.push(step);
         source.guide(
-            "Only one source links the salts and esters in other_forms to the drug asked for, so \
-             their trials aren't counted with it; see next.",
+            "The salts and esters in other_forms are linked to the drug asked for by one source \
+             only, or a source could not be read, so their trials aren't counted with it; see \
+             next.",
         );
         status::item(outcome, true, false, true);
     }

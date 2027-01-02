@@ -226,6 +226,7 @@ fn resolved_names(
         scope,
     } = found;
     let names = fallback_molecules(cx, names, &preferred, guessed, molecules);
+    let names = cx.without_other_forms(input, preferred.first(), names);
     let ranked = (preferred.as_slice(), official.as_slice());
     let kept = capped(names, ranked, input, cx.drug_name_limit, provider);
     let mut message = kept.message(source.source(), &record);

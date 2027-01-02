@@ -56,13 +56,32 @@ impl Families {
         self.0.iter().map(|concept| concept.name.as_ref())
     }
 
-    /// Whether NCI states one name as a salt or ester of the other, or both of one drug.
+    /// Whether NCI states one name as a salt or ester of the other. Two salts of one drug are not.
     pub fn states(&self, left: &str, right: &str) -> bool {
-        let bases = |name| {
-            let given = self.0.iter().filter(move |concept| concept.gives(name));
-            given.map(base_of).collect::<BTreeSet<_>>()
-        };
-        !bases(left).is_disjoint(&bases(right))
+        let given = |name| self.0.iter().filter(move |concept| concept.gives(name));
+        given(left).any(|left| {
+            given(right).any(|right| {
+                left.code == right.code
+                    || base_of(left) == right.code.as_str()
+                    || base_of(right) == left.code.as_str()
+            })
+        })
+    }
+
+    /// The other salts and esters of the drug that this name is a form of, each with its names.
+    pub fn siblings(&self, name: &str) -> Vec<(&str, Vec<&str>)> {
+        let given = |concept: &&Concept| concept.gives(name);
+        let bases: BTreeSet<_> = self.0.iter().filter(given).map(base_of).collect();
+        let others = self.0.iter().filter(|concept| {
+            bases.contains(base_of(concept))
+                && !bases.contains(concept.code.as_str())
+                && !given(concept)
+        });
+        let names =
+            |concept: &'_ Concept| concept.own_names().map(|name| name.name.as_ref()).collect();
+        others
+            .map(|concept| (concept.name.as_ref(), names(concept)))
+            .collect()
     }
 
     /// NCI's names of an asked drug and its salts: preferred names, codes, brands, then synonyms.
@@ -87,8 +106,13 @@ impl Families {
                     .filter(given)
                     .any(|own| same(&own.name, &free.name))
         });
+        // Another salt of the asked one's drug is another form, not the asked drug.
+        let asked_base = free.is_some_and(|free| given(&free));
         let (own, apart): (Vec<_>, Vec<_>) = family().partition(|concept| {
-            given(concept) || free.is_some_and(|free| same(&concept.name, &free.name))
+            let base = free.is_some_and(|free| free.code == concept.code);
+            given(concept)
+                || base
+                || asked_base && free.is_some_and(|free| same(&concept.name, &free.name))
         });
         let kind = |kind: &'static str| {
             let own = own.iter().flat_map(move |concept| concept.own_names());

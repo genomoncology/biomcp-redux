@@ -34,7 +34,7 @@ mod record;
 use biomcp_fetch::{Arg, Endpoint, Freshness, Leg, PathSegment, RequestError};
 use biomcp_types::{DrugCard, DrugPage, SameDrug};
 pub use chembl_names::{ChemblNames, ChemblRecord, chembl_names};
-pub use forms::{Molecule, Molecules, molecules};
+pub use forms::{Molecule, Molecules, family, molecules};
 pub use name_hits::{NameHit, NameHits, search_names};
 pub use name_record::NameRecord;
 use name_record::{NamePageEvidence, NameRow};

@@ -14,6 +14,12 @@ impl<T> OneOrMany<T> {
             Self::Many(values) => values,
         }
     }
+    pub(crate) fn as_slice(&self) -> &[T] {
+        match self {
+            Self::One(value) => std::slice::from_ref(value),
+            Self::Many(values) => values,
+        }
+    }
 }
 
 // Retain malformed optional fields as mapping problems without rejecting

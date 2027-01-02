@@ -72,7 +72,8 @@ pub(crate) fn gather<'a, 'q>(
                 }
                 left_out.extend(more.left_out);
                 stated.extend(super::search_names::stated(vec![molecule]));
-                stated.extend(more.names);
+                let apart = |name: &SearchName| cx.is_apart(input.as_str(), name.as_str());
+                stated.extend(more.names.into_iter().filter(|name| !apart(name)));
             }
             unsettled.extend(note.map(str::to_owned));
             if source == Source::Drugsfda {

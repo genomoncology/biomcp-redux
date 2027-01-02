@@ -1,0 +1,28 @@
+feature: trial-search
+story: A salt or ester counts as the asked drug only when a source states it. Calcium gluconate doesn't take a trial of low-sodium oxybate, nor potassium chloride one of potassium citrate. A form that one source alone links to the drug, such as fludarabine phosphate, is named with its trials and offered, and the reply is partial.
+live_check: Recorded from live ClinicalTrials.gov, NCI Thesaurus and MyChem replies on 2027-01-02.
+replay: trial/drug-stages-salts
+steps:
+  - run: [--format, json, search, trial, --id, NCT05837091, --drug-stages, calcium gluconate]
+    expect:
+      /status: complete
+      /result/drug_stages/items/0/trials: 0
+  - run: [--format, json, search, trial, --id, NCT06966635, --drug-stages, potassium chloride, potassium citrate]
+    expect:
+      /status: complete
+      /result/drug_stages/items/0/trials: 0
+      /result/drug_stages/items/1/trials: 1
+      /result/drug_stages/items/1/trial: NCT06966635
+  - run: [--format, json, search, trial, --id, NCT00024440, --drug-stages, fludarabine]
+    expect:
+      /status: partial
+      /result/drug_stages/items/0/trials: 0
+      /result/drug_stages/items/0/other_forms:
+        equals: [{name: Fludarabine Phosphate, trials: 1}]
+      /next/*/args:
+        includes: [search, trial, --drug-stages, Fludarabine Phosphate, --id, NCT00024440]
+  - run: [--format, json, search, trial, --id, NCT00957684, --drug-stages, eslicarbazepine]
+    expect:
+      /status: partial
+      /result/drug_stages/items/0/other_forms:
+        equals: [{name: ESLICARBAZEPINE ACETATE, trials: 1}]
