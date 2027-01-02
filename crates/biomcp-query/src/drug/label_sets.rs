@@ -70,8 +70,22 @@ const MOST_LICENCES: usize = 40;
 /// about two seconds. With less left, the licences not yet asked are left out and the reply says so.
 const ONE_LISTING: std::time::Duration = std::time::Duration::from_secs(3);
 
+/// What is said of the sets offered, all of them or (`wide`) the first of more.
+fn offer(sets: usize, wide: &str) -> String {
+    if wide.is_empty() {
+        choice(sets)
+    } else {
+        format!(
+            "DailyMed's first {sets} matching label sets are offered; choose one by set ID.{wide}"
+        )
+    }
+}
+
 /// How many other sets an opened label names.
 const OTHERS: usize = 10;
+
+/// One page of DailyMed's listing, and its total when that is more than the page.
+type Page = (Vec<CurrentLabel>, Option<usize>);
 
 /// What the licences of a typed name give.
 #[derive(Default)]
@@ -277,6 +291,30 @@ impl Listings<'_> {
         Ok(sets)
     }
 
+    /// Whether a whole name opens its one set: a brand's one confirmed set of its own licence,
+    /// else the one set that belongs, unless a listing was cut short. `confirmed` counts the sets
+    /// that belong by a licence.
+    fn opens(
+        &self,
+        (asked, names): (&Text, &LabelNames),
+        (own, belong): (&[CurrentLabel], &[CurrentLabel]),
+        (confirmed, cut): (usize, bool),
+    ) -> bool {
+        if !names.own.is_empty() {
+            return own.len() == 1;
+        }
+        let [only] = belong else { return false };
+        if cut {
+            false
+        } else if confirmed == 1 {
+            // A licence's one set: the typed name has to be its whole proper name.
+            names.proper
+        } else {
+            // A name the Purple Book lacks: the whole name of a product in the one set.
+            names.worded.is_empty() && self.is(only.setid(), asked)
+        }
+    }
+
     /// The sets of a typed name. One opens only for a whole name: a brand with one confirmed set
     /// of its own licence, a proper name or a product's name in DailyMed to which one set alone
     /// belongs. "None" is said only when the licences, the product names and the plain name search
@@ -313,22 +351,16 @@ impl Listings<'_> {
                 add(&mut belong, row);
             }
         }
-        let open = if !names.own.is_empty() {
-            if own.len() == 1 { own.pop() } else { None }
-        } else if belong.len() != 1 || !wide.is_empty() {
+        let open = if !self.opens(
+            (asked, &names),
+            (&own, &belong),
+            (confirmed, !wide.is_empty()),
+        ) {
             None
-        } else if confirmed == 1 {
-            // A licence's one set: the typed name has to be its whole proper name.
-            if names.proper { belong.pop() } else { None }
-        } else if names.worded.is_empty()
-            && belong
-                .first()
-                .is_some_and(|only| self.is(only.setid(), asked))
-        {
-            // A name the Purple Book lacks: the whole name of a product in the one set.
+        } else if names.own.is_empty() {
             belong.pop()
         } else {
-            None
+            own.pop()
         };
         own.append(&mut belong);
         let mut found = Found {
@@ -345,14 +377,7 @@ impl Listings<'_> {
         if found.open.is_some() {
             found.says = others(&found.rows, &wide);
         } else if !found.rows.is_empty() {
-            found.says = if wide.is_empty() {
-                choice(found.rows.len())
-            } else {
-                format!(
-                    "DailyMed's first {} matching label sets are offered; choose one by set ID.{wide}",
-                    found.rows.len()
-                )
-            };
+            found.says = offer(found.rows.len(), &wide);
         } else if !unconfirmed.is_empty() {
             let licences = if names.own.is_empty() {
                 &names.worded
@@ -378,7 +403,7 @@ impl Listings<'_> {
     /// the name as an ingredient, so each set can be another product's.
     fn by_plain_name(
         &self,
-        (asked, plain): (&Text, Option<(Vec<CurrentLabel>, Option<usize>)>),
+        (asked, plain): (&Text, Option<Page>),
         names: &LabelNames,
         wide: &str,
         found: &mut Found,
