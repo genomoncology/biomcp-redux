@@ -135,7 +135,7 @@ pub fn query_term(
         entrez
             .map(|id| format!("@GENE_{id}"))
             .into_iter()
-            .chain([query.words()])
+            .chain([query.joined_words(entrez.is_some())])
             .filter(|s| !s.is_empty())
             .collect::<Vec<_>>()
             .join(" AND "),
