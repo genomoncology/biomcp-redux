@@ -1,10 +1,10 @@
 {
   "product": "BioMCP",
-  "version": "1.0.4",
+  "version": "1.0.5",
   "platforms": "Linux, macOS, Windows",
   "platforms_detail": "Linux and macOS on x86_64 and arm64, and Windows on x86_64",
   "repo": "https://github.com/genomoncology/biomcp",
-  "githubStars": 710,
+  "githubStars": 725,
   "issues": "https://github.com/genomoncology/biomcp/issues",
   "license": "MIT",
   "python": "3.9",
