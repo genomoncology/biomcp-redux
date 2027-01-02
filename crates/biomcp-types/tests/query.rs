@@ -212,6 +212,37 @@ fn strict_pubmed_preserves_boolean_phrases_parens_and_leaves_fielded_text_alone(
                 "\"KRAS[tiab]\"[Title/Abstract] AND BRCA1:[Title/Abstract] NOT BRCA2[Title/Abstract]",
             ),
         ),
+        (json!({"text": "BRAF[MeSH] AND resistance of tumor"}), None),
+        (json!({"text": "\"non-small cell\"[tiab] OR NSCLC"}), None),
+        (json!({"text": "Smith J[au]"}), None),
+        (json!({"text": "KRAS 2015 : 2026[dp]"}), None),
+        (json!({"text": "2-[18F]FDG PET"}), None),
+        (json!({"gene": "BRAF", "text": "Smith J[au]"}), None),
+        (
+            json!({"text": "ALL AND NO"}),
+            Some("ALL[Title/Abstract] AND NO[Title/Abstract]"),
+        ),
+        (
+            json!({"gene": "BRAF", "text": "V600E OR V600K"}),
+            Some("BRAF[Title/Abstract] AND (V600E[Title/Abstract] OR V600K[Title/Abstract])"),
+        ),
+        (json!({"text": "of the in"}), None),
+        (json!({"text": "(BRAF OR KRAS"}), None),
+        (json!({"text": "\"unclosed phrase"}), None),
+        (json!({"text": "BRAF OR"}), None),
+    ] {
+        let query: ArticleSearch = serde_json::from_value(input.clone()).unwrap();
+        let actual = query.strict_pubmed().map(|strict| strict.words());
+        assert_eq!(actual.as_deref(), expected, "input: {input}");
+    }
+}
+
+/// PubMed's own translation of each typed text, read on 2027-01-01 and 2027-01-02, groups it as
+/// the expected text does; `None` where PubMed reads an operator no tagged text says.
+#[test]
+fn strict_pubmed_joins_lower_case_operators_as_pubmed_reads_them() {
+    use biomcp_types::ArticleSearch;
+    for (input, expected) in [
         (
             json!({"text": "BRAF OR KRAS NRAS"}),
             Some("BRAF[Title/Abstract] OR (KRAS[Title/Abstract] AND NRAS[Title/Abstract])"),
@@ -243,24 +274,6 @@ fn strict_pubmed_preserves_boolean_phrases_parens_and_leaves_fielded_text_alone(
         (json!({"text": "BRAF needed or not?"}), None),
         (json!({"text": "or BRAF"}), None),
         (json!({"text": "BRAF or not KRAS"}), None),
-        (json!({"text": "BRAF[MeSH] AND resistance of tumor"}), None),
-        (json!({"text": "\"non-small cell\"[tiab] OR NSCLC"}), None),
-        (json!({"text": "Smith J[au]"}), None),
-        (json!({"text": "KRAS 2015 : 2026[dp]"}), None),
-        (json!({"text": "2-[18F]FDG PET"}), None),
-        (json!({"gene": "BRAF", "text": "Smith J[au]"}), None),
-        (
-            json!({"text": "ALL AND NO"}),
-            Some("ALL[Title/Abstract] AND NO[Title/Abstract]"),
-        ),
-        (
-            json!({"gene": "BRAF", "text": "V600E OR V600K"}),
-            Some("BRAF[Title/Abstract] AND (V600E[Title/Abstract] OR V600K[Title/Abstract])"),
-        ),
-        (json!({"text": "of the in"}), None),
-        (json!({"text": "(BRAF OR KRAS"}), None),
-        (json!({"text": "\"unclosed phrase"}), None),
-        (json!({"text": "BRAF OR"}), None),
     ] {
         let query: ArticleSearch = serde_json::from_value(input.clone()).unwrap();
         let actual = query.strict_pubmed().map(|strict| strict.words());

@@ -166,7 +166,8 @@ fn join_parts(parts: Vec<Part>) -> Option<(String, bool)> {
     let first_or_not = parts
         .iter()
         .position(|part| matches!(part, Part::Operator("OR" | "NOT")));
-    let is_operator = |part: Option<&Part>| part.is_none_or(|part| matches!(part, Part::Operator(_)));
+    let is_operator =
+        |part: Option<&Part>| part.is_none_or(|part| matches!(part, Part::Operator(_)));
     for (index, part) in parts.iter().enumerate() {
         if matches!(part, Part::Bare(_))
             && first_or_not.is_some_and(|first| first < index)
@@ -325,10 +326,12 @@ fn skip_ws(input: &str, pos: &mut usize) {
 /// case: `Or` and `Not` are words it searches. A lower-case `and` it leaves out like a stop word.
 /// Read from PubMed's own translation of such queries on 2027-01-01.
 fn boolean_operator(word: &str) -> Option<&'static str> {
-    match word {
-        "AND" => Some("AND"),
-        "OR" | "or" => Some("OR"),
-        "NOT" | "not" => Some("NOT"),
+    let upper = word.to_ascii_uppercase();
+    let one_case = word == upper || word == word.to_ascii_lowercase();
+    match upper.as_str() {
+        "AND" if word == upper => Some("AND"),
+        "OR" if one_case => Some("OR"),
+        "NOT" if one_case => Some("NOT"),
         _ => None,
     }
 }
@@ -336,11 +339,11 @@ fn boolean_operator(word: &str) -> Option<&'static str> {
 const PUBMED_STOP_WORDS: &[&str] = &[
     "a", "an", "the", "of", "in", "on", "at", "to", "for", "by", "with", "from", "as", "into",
     "about", "between", "through", "during", "before", "after", "under", "over", "against",
-    "among", "within", "without", "and", "nor", "but", "yet", "so", "is", "are",
-    "was", "were", "be", "been", "being", "has", "have", "had", "do", "does", "did", "that",
-    "this", "these", "those", "it", "its", "their", "they", "which", "who", "where", "when", "why",
-    "how", "than", "then", "if", "while", "all", "any", "both", "each", "more", "most", "other",
-    "some", "such", "no", "only", "very", "can", "will", "may", "might",
+    "among", "within", "without", "and", "nor", "but", "yet", "so", "is", "are", "was", "were",
+    "be", "been", "being", "has", "have", "had", "do", "does", "did", "that", "this", "these",
+    "those", "it", "its", "their", "they", "which", "who", "where", "when", "why", "how", "than",
+    "then", "if", "while", "all", "any", "both", "each", "more", "most", "other", "some", "such",
+    "no", "only", "very", "can", "will", "may", "might",
 ];
 
 fn is_pubmed_stop_word(word: &str) -> bool {

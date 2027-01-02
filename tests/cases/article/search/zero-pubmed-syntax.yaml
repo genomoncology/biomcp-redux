@@ -58,6 +58,10 @@ steps:
     expect:
       /status: complete
       /page/total: 0
+      /sources/0/notices/1/name: phrasesignored
+      /sources/0/notices/2/message: "PubMed found no matches; Europe PMC also searches the full text of open articles."
+      /next/*/kind: {equals: [disambiguate, sort]}
+      /next/0/args: [search, article, "Water-Dispersible Ruthenium Nanocatalyst for Carbonyl Reduction With D(2) or T(2) in Aqueous Media", --limit, "2", --no-access-lookup, --source, europepmc]
       /next/*/args:
         excludes: [search, article, "Water-Dispersible[Title/Abstract] AND Ruthenium[Title/Abstract] AND Nanocatalyst[Title/Abstract] AND Carbonyl[Title/Abstract] AND Reduction[Title/Abstract] AND D[Title/Abstract] AND (2[Title/Abstract]) AND T[Title/Abstract] AND (2[Title/Abstract]) AND Aqueous[Title/Abstract] AND Media[Title/Abstract]", --limit, "2", --no-access-lookup, --source, pubmed]
   - run: [search, article, stem, cell]
