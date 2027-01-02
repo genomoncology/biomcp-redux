@@ -615,6 +615,9 @@ fn chosen_name(
             })
             .collect(),
     };
+    if let Some(choice) = mychem {
+        out.drug_own.looked(query.input(), choice.own.clone());
+    }
     if annotate(&mut out.body, resolution)
         && mychem.is_some_and(|choice| choice.unsettled && choice.reason.is_some())
     {

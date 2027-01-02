@@ -1,5 +1,6 @@
 //! Stop MyChem discovery only after a checked score boundary or the read cap.
 use super::native::{NativePage, native_names, plain};
+use crate::drug::own_record::Own;
 use crate::drug::resolve::Rank;
 use crate::{Ctx, Outcome};
 use biodata::DrugId;
@@ -190,6 +191,7 @@ pub(in crate::drug::resolve) struct Choice {
     pub(in crate::drug::resolve) unsettled: bool,
     pub(in crate::drug::resolve) ranking: &'static str,
     pub(in crate::drug::resolve) reason: Option<Box<str>>,
+    pub(in crate::drug::resolve) own: Own,
 }
 
 impl MychemNames {
@@ -358,7 +360,20 @@ impl MychemNames {
                 _ => "MyChem could not serve the higher-ranked match. Unread hits could still outrank or tie this record.".into(),
             })
         };
+        let named = std::iter::once(winner)
+            .chain(hits)
+            .find(|hit| hit.drug() && hit.named());
+        let own = match named {
+            // Another stereo form or a thinner copy of the opened record is the same drug.
+            Some(hit) if hit.same_molecule(winner) || hit.shares_id(winner) => Own::Opened,
+            Some(hit) => Own::Record(hit.header.id.clone()),
+            None => Own::Missing {
+                form: !self.own,
+                unread: u64::from(self.read.0) < self.read.1,
+            },
+        };
         Some(Choice {
+            own,
             distinct: leaders.map(candidate).collect(),
             unsettled: self.unfinished || tied > 1 || missing_proof || self.left_open(),
             ranking: ranking(self.scored, self.own),

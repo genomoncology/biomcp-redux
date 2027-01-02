@@ -33,6 +33,7 @@ pub(crate) mod ncit;
 mod ncit_tests;
 mod next;
 mod openfda_label;
+pub(crate) mod own_record;
 pub(crate) mod purple_book;
 mod recall;
 mod resolve;
@@ -425,6 +426,7 @@ fn fork(read: &Outcome, body: biomcp_types::ReplyData) -> Outcome {
     out.local = read.local;
     out.drug_names.clone_from(&read.drug_names);
     out.drug_line = read.drug_line;
+    out.drug_own = read.drug_own.clone();
     out.sources = read.sources.clone();
     out.problems = read.problems.clone();
     out.dropped = read.dropped;

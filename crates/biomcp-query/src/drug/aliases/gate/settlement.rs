@@ -51,6 +51,11 @@ fn directory(cx: &Ctx<'_>, input: &Text, evidence: &mut Evidence) -> Name {
     // first formulation for the lookup, including its salt.
     let mut unique = std::collections::BTreeSet::new();
     let mut sets = listing.ingredient_sets();
+    if let ([set], true, false) = (sets.as_slice(), listing.matched(), listing.truncated)
+        && let [only] = set.as_slice()
+    {
+        name.stated = Some(only.clone());
+    }
     identity::align_names(&mut sets);
     sets.retain_mut(|set| {
         let mut seen = std::collections::BTreeSet::new();
@@ -105,6 +110,9 @@ fn product(cx: &Ctx<'_>, input: &Text, evidence: &mut Evidence) -> Name {
         evidence.sources.push(row);
         if let Some(parts) = parts {
             name.ingredients = parts.into_iter().map(|n| n.to_lowercase()).collect();
+            if let [only] = name.ingredients.as_slice() {
+                name.stated = Some(only.clone());
+            }
             return name;
         }
     }

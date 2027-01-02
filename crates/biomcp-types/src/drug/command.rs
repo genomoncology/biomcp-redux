@@ -18,7 +18,7 @@ impl schemars::JsonSchema for DrugGetCommand {
                     "Drugs@FDA: NDA/BLA before ANDA, then first approval. EMA: first authorisation. ",
                     "Labels: own name, FDA reference, packager, newest; several products partial; or an application number. ",
                     "Others: search order. Replies list up to 5 alternatives and the total. ",
-                    "UUIDs: search drug NAME --source fda-dsc. Salt forms are matched to their parent. ",
+                    "UUIDs: search drug NAME --source fda-dsc. MyChem: a salt or brand opens its own salt record, else its parent. ",
                     "A brand spelled as its ingredient is generic. USAN: {}"
                 ),
                 // The salt list itself stays in code (DrugNameMatch::SALT_OR_ESTER_WORDS): it

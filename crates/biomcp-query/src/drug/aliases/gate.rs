@@ -45,6 +45,8 @@ pub(crate) struct Name {
     basis: Basis,
     ingredients: Vec<String>,
     asked: Option<Text>,
+    /// The one active ingredient FDA states for the product, as FDA writes it, with its salt.
+    stated: Option<String>,
     resolved: std::collections::BTreeMap<String, Record>,
     choices: std::collections::BTreeMap<String, Vec<Record>>,
     pub(super) neighbour: Option<identity::Neighbour>,
@@ -143,7 +145,10 @@ impl Name {
                 Basis::Missing | Basis::Current | Basis::Incomplete
             )
         {
-            Self::own(input)
+            Self {
+                stated: name.stated,
+                ..Self::own(input)
+            }
         } else {
             name
         }
@@ -159,6 +164,7 @@ impl Name {
             basis,
             ingredients,
             asked: None,
+            stated: None,
             resolved: Default::default(),
             choices: Default::default(),
             neighbour: None,
@@ -315,6 +321,11 @@ fn finish_one(
                 lookup(input, question, &mut evidence)
             })
         });
+    if let Some(stated) = &name.stated {
+        for out in outs.iter_mut() {
+            out.drug_own.states(stated.clone(), &evidence.sources);
+        }
+    }
     if name.basis == Basis::Own {
         return;
     }

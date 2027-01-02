@@ -62,6 +62,48 @@ pub fn search_names(
     })
 }
 
+/// The records whose own main name at one of their sources is exactly this name. The free-text
+/// search can rank such a record behind hundreds of products that only hold the name.
+pub fn main_named(
+    leg: &Leg<'_>,
+    name: &str,
+    limit: u32,
+) -> Result<crate::Mapped<Vec<NameHit>>, RequestError> {
+    let q = super::in_fields(leg, super::MAIN_NAME_FIELDS, &super::phrase(name)).join(" OR ");
+    let mut found = crate::Mapped {
+        value: Vec::new(),
+        problems: Vec::new(),
+        refusals: crate::Refusal::None,
+    };
+    // With each of the four sources off there is no field to ask.
+    if q.is_empty() {
+        return Ok(found);
+    }
+    let fields = format!(
+        "{},chembl.molecule_chembl_id,unii.unii",
+        super::MAIN_NAME_FIELDS
+    );
+    let page = super::map::page(
+        super::search_reply(leg, &q, limit, 0, &fields)?,
+        leg,
+        name,
+        super::names::exact_matching,
+        |header, rows, _, score, problems| {
+            let evidence = NameEvidence::new(&header.id, rows, name, score, problems);
+            if evidence.named {
+                found.value.push(NameHit {
+                    header: header.clone(),
+                    evidence,
+                });
+            }
+        },
+    )
+    .map_err(|_| biomcp_fetch::bad_reply(biomcp_types::Source::Mychem, None))?;
+    found.problems = page.problems;
+    found.refusals = page.refusals;
+    Ok(found)
+}
+
 /// Product rows of hits that state no name match, private to this adapter.
 #[derive(Debug, Default)]
 struct Sold {
@@ -131,6 +173,20 @@ impl NameHit {
             .is_some_and(|(left, right)| left == right)
     }
 
+    /// Whether this hit is the record with this key, or differs from it only in stereo or charge.
+    pub fn is_molecule(&self, id: &DrugId) -> bool {
+        let id = id.to_string();
+        self.header.id.to_string() == id
+            || super::names::inchikey_skeleton(&id).is_some_and(|other| {
+                super::names::inchikey_skeleton(&self.header.id.to_string()) == Some(other)
+            })
+    }
+
+    /// Whether FDA's substance file gives the record the asked name as its own.
+    pub fn named_by_fda(&self) -> bool {
+        self.evidence.named_by_fda
+    }
+
     /// MyChem's score for this hit.
     pub fn score(&self) -> Option<f64> {
         self.evidence.score
@@ -191,6 +247,7 @@ struct NameEvidence {
     ingredient: Option<String>,
     products: Vec<(String, String)>,
     named: bool,
+    named_by_fda: bool,
     score: Option<f64>,
     inchikey: Option<DrugId>,
     chembl: Vec<DrugId>,
@@ -217,6 +274,11 @@ impl NameEvidence {
             ingredient: super::names::product_ingredient(rows),
             products: Vec::new(),
             named: named(rows, query),
+            named_by_fda: rows.iter().any(|(_, c)| {
+                c.display_name
+                    .as_deref()
+                    .is_some_and(|name| DrugNameMatch::same_identity(name, query))
+            }),
             score,
             inchikey: super::names::inchikey_skeleton(&id.to_string()).map(|_| id.clone()),
             chembl: identifiers("chembl.molecule_chembl_id", |row| {

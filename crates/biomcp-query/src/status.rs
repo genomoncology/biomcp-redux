@@ -11,6 +11,8 @@ pub struct Outcome {
     /// A product line can include a synonym of a single drug (Robitussin).
     pub(crate) drug_line: bool,
     pub(crate) drug_names: Vec<crate::drug::Name>,
+    /// What the lookups of a typed drug name saw of the name's own record (1762).
+    pub(crate) drug_own: crate::drug::own_record::Seen,
     pub(crate) publish_error: Option<biomcp_fetch::CacheError>,
     /// At least one requested native member was refused or left unread.
     pub(crate) dropped: bool,
@@ -54,6 +56,7 @@ pub(crate) fn finish(items: impl IntoIterator<Item = Status>, parts: Parts) -> O
         publish_error: None,
         drug_line: false,
         drug_names: Vec::new(),
+        drug_own: Default::default(),
         other_genes: Vec::new(),
         same_letters: Vec::new(),
         stated: biomcp_adapters::clinvar::Statement::None,
@@ -264,6 +267,7 @@ pub(crate) fn empty(body: ReplyData) -> Outcome {
         publish_error: None,
         drug_line: false,
         drug_names: Vec::new(),
+        drug_own: Default::default(),
         dropped: false,
         status: Status::Failed,
         body,
