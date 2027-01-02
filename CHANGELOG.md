@@ -23,7 +23,7 @@ This release mends searches that answered "none", or too few, and called the ans
 
 - **A gene's cell lines are its own.** Cellosaurus was searched for the gene's symbol as a word, or for an earlier symbol. `search cell-line --gene TBXT` searched for T, its earlier symbol, and listed 11,780 lines; Cellosaurus ties none of its lines to TBXT. 32 genes showed lines of other genes.
 - **A mutation is found as people write it.** `search cell-line --gene BRAF --mutation V600E` answered 0, because Cellosaurus writes p.Val600Glu. It now finds 1,279 lines. For a frameshift, which Cellosaurus writes in two ways, the reply says that lines can be missing.
-- **A gene given by its number is searched by its name.** `search article --gene 3845 --source europepmc` found papers that hold the number 3845, not papers on KRAS. The same held for LitSense.
+- **A gene given by its number is searched by its name.** `search article --gene 3845 --source europepmc` found papers that hold the number 3845, not papers on KRAS. The same held for LitSense and Semantic Scholar.
 
 ## 1.0.4 (2026-12-30)
 
