@@ -23,7 +23,6 @@
 
 Nothing here starts until Ian picks it.
 
-- [One answer to which drug a name means](initiatives/drug-names.md): try a local table of drug names before rewriting the live lookups.
 - [1.1](decisions/what-comes-in-1-1.md): datasets, documents, and saved work for hosted accounts. The [saved work design](planning/saved-work.md) covers both that and the part that shipped in 1.0.
 - [Sources to add](planning/sources-to-add.md) and [ideas](ideas/) hold the rest.
 

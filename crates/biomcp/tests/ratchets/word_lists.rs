@@ -1,21 +1,31 @@
-//! No list of words and no shipped copy of a source comes into the program unseen (1738). Each
-//! stands in `word_lists.txt`, which says where it comes from or why it isn't such a list.
+//! No list of words and no shipped copy of a source is new or grows unless the project owner
+//! approved it (1758). Each stands in `word_lists.txt`: approved, a publisher's whole file, a
+//! publisher's own words, or leaving. An approved line and a leaving one hold the number of
+//! entries counted here; an approved one counts every text in its function.
 //!
 //! The check reads the source as words and signs and sees the usual shapes: a constant or an
 //! array of texts, a constant text of nothing but words, `matches!`, a `match` whose arms give a
 //! text or `true`, and a data file in a source folder. It doesn't see fewer than `ENTRIES`
-//! words, a chain of `==` or `strip_suffix`, words added to a list that has its line, or the
-//! `biomcp` crate, which holds our commands and their help.
+//! words or a chain of `==` or `strip_suffix`, and it can't tell a publisher's words from typed
+//! ones. In the `biomcp` crate, which holds our commands and their help, it reports no new list.
 use super::{Check, source::tokens};
-use std::{collections::BTreeSet, fs, path::Path};
+use std::{
+    collections::{BTreeMap, BTreeSet},
+    fs,
+    path::Path,
+};
 
 const REGISTER: &str = "crates/biomcp/tests/ratchets/word_lists.txt";
 /// Shorter lists are left to the reviewer: at three the check flags half as many places again.
 const ENTRIES: usize = 4;
 /// A constant text of fewer words is nearly always a sentence of ours.
 const TEXT_WORDS: usize = 9;
-/// Crates that hold no source of the program, and the one that holds only commands and help.
-const NOT_READ: [&str; 3] = ["biodata-convert-example", "biomcp-test-support", "biomcp"];
+/// Crates that hold no source of the program.
+const NOT_READ: [&str; 2] = ["biodata-convert-example", "biomcp-test-support"];
+/// What a leaving line says of a rule without a list, or of a list too short to be seen.
+const UNCOUNTED: &str = "not counted";
+const INSTEAD: &str =
+    "join the source by its identifiers, or ask the project owner for an approval";
 
 pub(super) fn check(root: &Path) -> Check {
     let found = found(root)?;
@@ -25,13 +35,14 @@ pub(super) fn check(root: &Path) -> Check {
         return Ok(());
     }
     let text = fs::read_to_string(register).unwrap_or_default();
-    let (listed, mut faults) = read(root, &text);
-    for key in found.difference(&listed) {
-        faults.push(format!(
-            "crates/{key}: a list kept by hand; join two sources by their identifiers instead, or give \
-             it a line in {REGISTER} with its source, its date, how its age is noticed and what a \
-             reply says about a word that isn't in it"
-        ));
+    let (listed, mut faults) = read(root, &text, &found);
+    for key in found.keys() {
+        if !listed.contains(key) && !key.starts_with("biomcp/") {
+            faults.push(format!(
+                "crates/{key}: a new hand-kept list; {INSTEAD}. If these are a publisher's own \
+                 words, the reviewer checks them against the publisher's page"
+            ));
+        }
     }
     if faults.is_empty() {
         Ok(())
@@ -41,7 +52,11 @@ pub(super) fn check(root: &Path) -> Check {
 }
 
 /// The register's keys and what is wrong with its lines.
-fn read(root: &Path, text: &str) -> (BTreeSet<String>, Vec<String>) {
+fn read(
+    root: &Path,
+    text: &str,
+    found: &BTreeMap<String, usize>,
+) -> (BTreeSet<String>, Vec<String>) {
     let (mut listed, mut faults) = (BTreeSet::new(), Vec::new());
     let (mut part, mut limit, mut leaving) = ("", 0, 0);
     for line in text.lines().map(str::trim) {
@@ -60,24 +75,39 @@ fn read(root: &Path, text: &str) -> (BTreeSet<String>, Vec<String>) {
         let key = *fields.first().unwrap_or(&"");
         let filled = fields.iter().all(|field| !field.is_empty());
         let fault = match (part, fields.as_slice()) {
-            ("kept", [_, _, _, day, _, _]) if filled && is_day(day) => None,
-            ("kept", _) => Some(
-                "needs: file and name | what it decides | source | day read, as 2026-12-31 | how \
-                 its age is noticed | what a reply says about a word that isn't in it",
+            ("approved", [_, _, _, _, day, entries]) if filled && is_day(day) => {
+                regrown(root, key, entries)
+            }
+            ("approved", _) => Some(
+                "needs: file and name | what it does | what breaks without it | why no source can \
+                 do it | the day the project owner approved it, as 2027-01-02 | how many entries"
+                    .to_owned(),
             ),
-            ("leaving", [_, _, when]) if filled && leaves(when) => None,
-            ("leaving", _) => Some(
-                "needs: file and name | what it decides | goes with ticket NUMBER, or after 1.1",
+            ("copies", [_, _, _, day, script, _])
+                if filled && is_day(day) && root.join(script).is_file() =>
+            {
+                None
+            }
+            ("copies", _) => Some(
+                "needs: file and name | what it holds | its address | day read, as 2027-01-02 | the \
+                 script that fetches it | how a reply says its age"
+                    .to_owned(),
             ),
-            ("not lists", [_, _]) if filled => None,
-            ("not lists", _) => Some("needs: file and name | whose words they are"),
-            _ => Some("stands under no known heading"),
+            ("a publisher's words", [_, _]) if filled => None,
+            ("a publisher's words", _) => {
+                Some("needs: file and name | whose words they are".to_owned())
+            }
+            ("leaving", [_, _, entries]) if filled => miscounted(entries, found.get(key)),
+            ("leaving", _) => {
+                Some("needs: file and name | what it decides | how many entries it has".to_owned())
+            }
+            _ => Some("stands under no known heading".to_owned()),
         };
         leaving += usize::from(part == "leaving");
         if let Some(fault) = fault {
             faults.push(format!("{REGISTER}: {key} {fault}"));
         }
-        if !exists(root, key) {
+        if held(root, key).is_none() {
             faults.push(format!(
                 "{REGISTER}: {key} is no longer in the program; delete its line"
             ));
@@ -103,29 +133,75 @@ fn is_day(text: &str) -> bool {
         })
 }
 
-fn leaves(when: &str) -> bool {
-    when == "after 1.1"
-        || when
-            .strip_prefix("goes with ticket ")
-            .is_some_and(|number| number.len() == 4 && number.bytes().all(|b| b.is_ascii_digit()))
-}
-
-/// Whether the data file, or the constant or function named after the file, is still there.
-fn exists(root: &Path, key: &str) -> bool {
-    let (file, name) = key.split_once(' ').unwrap_or((key, ""));
-    let path = root.join("crates").join(file);
-    if name.is_empty() {
-        return path.is_file();
+/// What is wrong with a leaving line's number, which only falls.
+fn miscounted(entries: &str, seen: Option<&usize>) -> Option<String> {
+    match (entries.parse::<usize>(), seen) {
+        (Ok(said), Some(seen)) if said == *seen => None,
+        (Ok(said), Some(seen)) if said > *seen => Some(format!(
+            "got shorter; lower the number of its line to {seen}"
+        )),
+        (Ok(said), Some(seen)) => Some(format!(
+            "holds {seen} entries and its line says {said}; take the new ones out: {INSTEAD}"
+        )),
+        (Ok(_), None) => Some(format!("is no list this check sees; say `{UNCOUNTED}`")),
+        (Err(_), None) if entries == UNCOUNTED => None,
+        (Err(_), Some(seen)) if entries == UNCOUNTED => Some(format!(
+            "holds {seen} entries and its line says {UNCOUNTED}; take the new ones out: {INSTEAD}"
+        )),
+        (Err(_), _) => Some(format!("needs how many entries it has, or `{UNCOUNTED}`")),
     }
-    fs::read_to_string(path).is_ok_and(|text| {
-        tokens(&text).windows(2).any(|pair| {
-            matches!(pair, [word, given] if given == name && matches!(word.as_str(), "fn" | "const" | "static"))
-        })
-    })
 }
 
-fn found(root: &Path) -> Result<BTreeSet<String>, Box<dyn std::error::Error>> {
-    let mut result = BTreeSet::new();
+/// What is wrong with an approved line's number. Only a record that its script wrote may hold more.
+fn regrown(root: &Path, key: &str, entries: &str) -> Option<String> {
+    let held = held(root, key)?;
+    let Some((said, script)) = entries.split_once(" and more through ") else {
+        return miscounted(entries, Some(&held));
+    };
+    let text = fs::read_to_string(root.join("crates").join(key)).unwrap_or_default();
+    if !root.join(script).is_file()
+        || !text.starts_with(&format!("# {held} "))
+        || !text.contains(script)
+    {
+        return Some(format!(
+            "holds {held} entries that {script} didn't write; run it"
+        ));
+    }
+    miscounted(said, Some(&held.min(said.parse().unwrap_or(0))))
+}
+
+/// Every text in the constant or function named after the file, or the filled lines of a data
+/// file; nothing when it is gone.
+fn held(root: &Path, key: &str) -> Option<usize> {
+    let (file, name) = key.split_once(' ').unwrap_or((key, ""));
+    let text = fs::read_to_string(root.join("crates").join(file)).ok()?;
+    if name.is_empty() {
+        return Some(filled(&text));
+    }
+    let source = tokens(&text);
+    let start = source.windows(2).position(|pair| {
+        matches!(pair, [word, given] if given == name && matches!(word.as_str(), "fn" | "const" | "static"))
+    })?;
+    let end = if source.get(start).is_some_and(|word| word == "fn") {
+        until(&source, until(&source, start, "{") + 1, "}")
+    } else {
+        until(&source, start, ";")
+    };
+    let item = source.get(start..end)?;
+    Some(item.iter().filter(|token| token.starts_with('"')).count())
+}
+
+/// The lines of a data file, without its empty ones and its notes.
+fn filled(text: &str) -> usize {
+    let lines = text.lines().map(str::trim);
+    lines
+        .filter(|line| !line.is_empty() && !line.starts_with('#'))
+        .count()
+}
+
+/// Every list and data file with its number of entries.
+fn found(root: &Path) -> Result<BTreeMap<String, usize>, Box<dyn std::error::Error>> {
+    let mut result = BTreeMap::new();
     let crates = root.join("crates");
     if !crates.exists() {
         return Ok(result);
@@ -155,11 +231,16 @@ fn found(root: &Path) -> Result<BTreeSet<String>, Box<dyn std::error::Error>> {
                 {
                     continue;
                 }
+                let text = fs::read_to_string(&path)?;
                 if key.ends_with(".rs") {
-                    let names = lists(&tokens(&fs::read_to_string(&path)?));
-                    result.extend(names.into_iter().map(|name| format!("{key} {name}")));
+                    let lists = lists(&tokens(&text));
+                    result.extend(
+                        lists
+                            .into_iter()
+                            .map(|(name, entries)| (format!("{key} {name}"), entries)),
+                    );
                 } else {
-                    result.insert(key);
+                    result.insert(key, filled(&text));
                 }
             }
         }
@@ -167,10 +248,11 @@ fn found(root: &Path) -> Result<BTreeSet<String>, Box<dyn std::error::Error>> {
     Ok(result)
 }
 
-/// The constants that hold a list, and the functions that hold one in their body.
-fn lists(source: &[String]) -> BTreeSet<String> {
+/// The constants that hold a list and the functions that hold one in their body, with the number
+/// of entries.
+fn lists(source: &[String]) -> BTreeMap<String, usize> {
     let at = |index: usize| source.get(index).map_or("", String::as_str);
-    let mut result = BTreeSet::new();
+    let mut result = BTreeMap::new();
     let mut function = "";
     let mut index = 0;
     while index < source.len() {
@@ -181,15 +263,16 @@ fn lists(source: &[String]) -> BTreeSet<String> {
             "cfg" if at(index + 2) == "test" && at(index + 5) == "mod" => break,
             "fn" => {
                 function = next;
-                false
+                0
             }
             "const" | "static" if at(index + 2) == ":" => {
                 end = until(source, index, ";");
                 let item = source.get(index + 3..end).unwrap_or_default();
-                if constant(item) {
-                    result.insert(next.to_owned());
+                let entries = constant(item);
+                if entries > 0 {
+                    result.insert(next.to_owned(), entries);
                 }
-                false
+                0
             }
             "[" => {
                 end = until(source, index + 1, "]");
@@ -203,7 +286,7 @@ fn lists(source: &[String]) -> BTreeSet<String> {
                 if !plain {
                     end = index;
                 }
-                plain && !handed && enough(inside)
+                if plain && !handed { enough(inside) } else { 0 }
             }
             "matches" if next == "!" => {
                 end = until(source, index + 3, ")");
@@ -214,10 +297,10 @@ fn lists(source: &[String]) -> BTreeSet<String> {
                 let close = until(source, open + 1, "}");
                 enough(&patterns(source.get(open + 1..close).unwrap_or_default()))
             }
-            _ => false,
+            _ => 0,
         };
-        if held {
-            result.insert(function.to_owned());
+        if held > 0 {
+            *result.entry(function.to_owned()).or_default() += held;
         }
         index = end + 1;
     }
@@ -240,8 +323,8 @@ fn until(source: &[String], start: usize, sign: &str) -> usize {
     source.len()
 }
 
-/// Whether a constant's type and value are a list of texts, or one text of nothing but words.
-fn constant(item: &[String]) -> bool {
+/// The entries of a constant that is a list of texts, or one text of nothing but words; else 0.
+fn constant(item: &[String]) -> usize {
     let equal = until(item, 0, "=");
     let kind = item.get(..equal).unwrap_or_default();
     let value = item.get(equal..).unwrap_or_default();
@@ -250,12 +333,14 @@ fn constant(item: &[String]) -> bool {
     }
     let mut texts = value.iter().filter(|token| token.starts_with('"'));
     let (Some(text), None) = (texts.next(), texts.next()) else {
-        return false;
+        return 0;
     };
     let text = text.trim_matches('"').replace("\\\n", " ");
-    kind.iter().any(|token| token == "str")
+    let words = text.split_whitespace().count();
+    let listed = kind.iter().any(|token| token == "str")
         && !text.contains(|c: char| c.is_uppercase() || ".:;{}<>()$\"".contains(c))
-        && text.split_whitespace().count() >= TEXT_WORDS
+        && words >= TEXT_WORDS;
+    if listed { words } else { 0 }
 }
 
 /// The texts matched by the arms that give a text or `true`; an arm that gives a typed value
@@ -287,8 +372,12 @@ fn patterns(arms: &[String]) -> Vec<String> {
     result
 }
 
-fn enough(tokens: &[String]) -> bool {
-    tokens.iter().filter(|token| is_word(token)).count() >= ENTRIES
+/// The number of texts, those written as code too, or 0 when too few words make it a list.
+fn enough(tokens: &[String]) -> usize {
+    if tokens.iter().filter(|token| is_word(token)).count() < ENTRIES {
+        return 0;
+    }
+    tokens.iter().filter(|token| token.starts_with('"')).count()
 }
 
 /// A text with a letter or digit that isn't written as code: a field, an option, a path or a tag.
@@ -309,54 +398,135 @@ pub(super) mod proof {
 
     const PLANTED: &str = "crates/biomcp-query/src/drug/planted.rs";
     const KEY: &str = "biomcp-query/src/drug/planted.rs SALTS";
+    const SCRIPT: &str = "scripts/salts.py";
     const WORDS: &str = "const SALTS: [&str; 5] = [\"mesylate\", \"citrate\", \"tosylate\", \"maleate\", \"besylate\"];";
 
     fn fault(file: &str, source: &str, register: &str) -> Result<Option<String>, std::io::Error> {
         let tree = tree().map_err(|error| std::io::Error::other(error.to_string()))?;
-        for (path, text) in [(file, source), (REGISTER, register)] {
+        for (path, text) in [(file, source), (REGISTER, register), (SCRIPT, "")] {
             put(tree.path(), path, text)
                 .map_err(|error| std::io::Error::other(error.to_string()))?;
         }
         Ok(check(tree.path()).err().map(|error| error.to_string()))
     }
 
-    /// A list fails without a line, and passes with one that has every field.
+    /// A new list and a longer one fail, and each part's line needs its fields.
     pub(in super::super) fn a_list_needs_its_line() -> Check {
-        let full = format!(
-            "[kept]\n{KEY} | salts | https://example.org/salts | 2026-12-31 | a release check | says so\n"
+        let approved =
+            format!("[approved]\n{KEY} | salts | no match | no source has them | 2027-01-02 | 5\n");
+        let copy = format!(
+            "[copies]\n{KEY} | salts | https://example.org/salts | 2027-01-02 | {SCRIPT} | its day\n"
         );
-        for (register, wanted) in [
-            (String::new(), Some("a list kept by hand")),
-            (full.clone(), None),
-            (full.replace("2026-12-31", "December"), Some("day read")),
-            (full.replace("a release check", ""), Some("how its age")),
+        let words = format!("[a publisher's words]\n{KEY} | a publisher's own words\n");
+        let leaving = format!("[leaving: 1]\n{KEY} | salts | 5\n");
+        let longer = WORDS.replace("\"mesylate\"", "\"mesylate\", \"maleate\"");
+        let shorter = WORDS.replace("\"mesylate\", ", "");
+        let three = shorter.replace("\"citrate\", ", "");
+        for (source, register, wanted) in [
+            (WORDS, String::new(), Some("ask the project owner")),
+            (WORDS, approved.clone(), None),
+            (WORDS, approved.replace("2027-01-02", ""), Some("the day")),
+            (WORDS, approved.replace("no match", ""), Some("what breaks")),
             (
-                full.replace("SALTS", "GONE"),
+                WORDS,
+                approved.replace("SALTS", "GONE"),
                 Some("no longer in the program"),
             ),
-            (full.repeat(2), Some("has two lines")),
+            (WORDS, approved.repeat(2), Some("has two lines")),
+            (WORDS, copy.clone(), None),
             (
-                format!("[leaving: 1]\n{KEY} | salts | goes with ticket 1739\n"),
-                None,
+                WORDS,
+                copy.replace(SCRIPT, "scripts/gone.py"),
+                Some("script"),
             ),
+            (WORDS, copy.replace(SCRIPT, ""), Some("script")),
+            (WORDS, words.clone(), None),
             (
-                format!("[leaving: 0]\n{KEY} | salts | after 1.1\n"),
+                WORDS,
+                words.replace(" | a publisher's own words", ""),
+                Some("whose words"),
+            ),
+            (WORDS, leaving.clone(), None),
+            (
+                WORDS,
+                leaving.replace("leaving: 1", "leaving: 0"),
                 Some("never raise it"),
             ),
             (
-                format!("[leaving: 1]\n{KEY} | salts | some day\n"),
-                Some("after 1.1"),
+                WORDS,
+                leaving.replace("leaving: 1", "leaving: 2"),
+                Some("never raise it"),
             ),
             (
-                format!("[not lists]\n{KEY} | a publisher's own words\n"),
-                None,
+                WORDS,
+                leaving.replace("| 5", "| after 1.1"),
+                Some("how many entries"),
             ),
             (
-                format!("[not lists]\n{KEY}\n"),
-                Some("whose words they are"),
+                &longer,
+                leaving.clone(),
+                Some("holds 6 entries and its line says 5"),
+            ),
+            (
+                &longer.replace("maleate\", \"ci", "male_ate\", \"ci"),
+                leaving.clone(),
+                Some("holds 6 entries and its line says 5"),
+            ),
+            (
+                &shorter,
+                leaving.clone(),
+                Some("lower the number of its line to 4"),
+            ),
+            (&shorter, leaving.replace("| 5", "| 4"), None),
+            (&three, leaving.clone(), Some("not counted")),
+            (&three, leaving.replace("| 5", "| not counted"), None),
+            (
+                WORDS,
+                leaving.replace("| 5", "| not counted"),
+                Some("holds 5 entries"),
             ),
         ] {
-            expect(&register, fault(PLANTED, WORDS, &register)?, wanted)?;
+            expect(&register, fault(PLANTED, source, &register)?, wanted)?;
+        }
+        Ok(())
+    }
+
+    /// An approved list holds what was approved: no text more, and a record grows by its script.
+    pub(in super::super) fn an_approved_list_stays_as_approved() -> Check {
+        let line = |key: &str, entries: &str| {
+            format!("[approved]\n{key} | dummies | no match | no field | 2027-01-02 | {entries}\n")
+        };
+        let two = "fn SALTS(w: &str) -> bool { w == \"placebo\" || w == \"sham\" }";
+        let three = two.replace("w == \"sham\"", "w == \"sham\" || w == \"dummy\"");
+        let longer = WORDS.replace("\"mesylate\"", "\"mesylate\", \"maleate\"");
+        for (source, entries, wanted) in [
+            (two, "2", None),
+            (&three, "2", Some("holds 3 entries and its line says 2")),
+            (two, "3", Some("lower the number of its line to 2")),
+            (two, "two", Some("how many entries")),
+            (&longer, "5", Some("holds 6 entries and its line says 5")),
+        ] {
+            expect(source, fault(PLANTED, source, &line(KEY, entries))?, wanted)?;
+        }
+        let file = "crates/biomcp-adapters/src/planted/read.txt";
+        let key = "biomcp-adapters/src/planted/read.txt";
+        let grows = format!("1 and more through {SCRIPT}");
+        let written = format!("# 2 studies\n# Written by {SCRIPT}\na\nb\n");
+        for (source, entries, wanted) in [
+            (written.clone(), grows.as_str(), None),
+            (
+                written.clone(),
+                "1",
+                Some("holds 2 entries and its line says 1"),
+            ),
+            (format!("{written}c\n"), &grows, Some("didn't write")),
+            (
+                written.clone(),
+                "1 and more through scripts/gone.py",
+                Some("didn't write"),
+            ),
+        ] {
+            expect(&source, fault(file, &source, &line(key, entries))?, wanted)?;
         }
         Ok(())
     }
@@ -371,11 +541,7 @@ pub(super) mod proof {
             "static NAMES: &[(&str, &str)] = &[(\"ASA\", \"aspirin\"), (\"MTX\", \"methotrexate\")];",
             "const FORMS: &str = \"tablet capsule cream gel film foam patch \\\n spray syrup\";",
         ] {
-            expect(
-                source,
-                fault(PLANTED, source, "")?,
-                Some("a list kept by hand"),
-            )?;
+            expect(source, fault(PLANTED, source, "")?, Some("hand-kept list"))?;
         }
         for source in [
             // A publisher's vocabulary read into typed values.
@@ -391,7 +557,7 @@ pub(super) mod proof {
         expect(
             copy,
             fault(copy, "aspirin\n", "")?,
-            Some("planted/names.tsv: a list"),
+            Some("planted/names.tsv: a new hand-kept list"),
         )
     }
 

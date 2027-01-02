@@ -1,0 +1,18 @@
+{
+  "method": "GET",
+  "source": "myvariant",
+  "url": "https://myvariant.info/v1/query?q=rs585344&size=1000&from=0&fields=_id%2Cdbsnp.rsid%2Cdbsnp.gene.symbol%2Cclinvar.variant_id%2Csnpeff.ann%2Cchrom%2Chg19%2Chg38%2Cclingen.caid&assembly=hg38",
+  "exchanges": [
+    {
+      "fetched": 1798876927,
+      "status": 200,
+      "content_type": "application/json; charset=UTF-8",
+      "delay_ms": 269,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {"took":3,"total":2,"max_score":17.520786,"hits":[{"_id":"chr18:g.50872497G>A","_score":17.520786,"chrom":"18","clingen":{"caid":"CA14574270"},"dbsnp":{"_license":"http://bit.ly/2AqoLOc","rsid":"rs585344"},"hg38":{"end":50872497,"start":50872497},"snpeff":{"_license":"http://bit.ly/2suyRKt","ann":{"effect":"intergenic_region","feature_id":"MRO-ME2","feature_type":"intergenic_region","gene_id":"MRO-ME2","genename":"MRO-ME2","hgvs_c":"n.50872497G>A","putative_impact":"MODIFIER"}}},{"_id":"chr18:g.50872497G>G","_score":7.277378,"chrom":"18","clinvar":{"_license":"http://bit.ly/2SQdcI0","variant_id":14353},"hg38":{"end":50872497,"start":50872497}}]}
+      }
+    }
+  ]
+}
