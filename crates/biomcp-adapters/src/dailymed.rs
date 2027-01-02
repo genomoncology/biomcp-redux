@@ -1,5 +1,4 @@
 //! Check current set IDs and versions and read DailyMed SPL labels when openFDA lacks them.
-pub(crate) mod brand;
 mod history;
 mod loinc;
 mod packaging;
@@ -9,11 +8,10 @@ mod spl_text;
 mod zip;
 use biodata::{DrugId, PartialDate, Text};
 use biomcp_fetch::{Arg, BadReply, Freshness, Input, Leg, Read, Reply, RequestError, SourceSpec};
-pub use brand::{title_has_only_beginning, title_lists_brand};
 pub use history::{HistoryVersion, history, history_label};
-pub use packaging::{packaged_by, product_names, set_is};
+pub use packaging::{packaged_by, product_names};
 use serde::Deserialize;
-pub use spl::{SplLabel, spl};
+pub use spl::{SplLabel, SplProduct, products, spl};
 pub use zip::spl_version;
 
 /// Credential-free NLM lookup for a current Structured Product Label.
@@ -70,15 +68,18 @@ pub(crate) static DECL: crate::decl::SourceDecl = crate::decl::SourceDecl {
     key: None,
 };
 
+/// 100 sets with long titles, as of cat or milk, take up to 171 KB (January 2, 2027).
+const MOST_LISTED: u64 = 1024 * 1024;
+
 const CURRENT: biomcp_fetch::Endpoint = SPEC
     .get("/dailymed/services/v2/spls.json")
     .fresh(Freshness::Days(1))
-    .bytes(128 * 1024);
+    .bytes(MOST_LISTED);
 
 const CURRENT_LABEL: biomcp_fetch::Endpoint = LABEL_SPEC
     .get("/dailymed/services/v2/spls.json")
     .fresh(Freshness::Days(1))
-    .bytes(128 * 1024);
+    .bytes(MOST_LISTED);
 
 /// A publisher filter for the current DailyMed SPL catalog.
 #[derive(Clone, Copy, Debug)]
@@ -87,13 +88,6 @@ pub enum Filter<'a> {
     Name(&'a Text),
     /// The exact FDA application number.
     Application(&'a DrugId),
-    /// The name lookup among generic names alone.
-    Generic(&'a Text),
-    /// The name lookup among the names of products alone, which leaves out a product that only
-    /// holds the name as an ingredient.
-    Brand(&'a Text),
-    /// The sets of an application in which DailyMed lists a product by this brand or generic name.
-    Named(&'a DrugId, &'a Text),
     /// The exact SPL set ID.
     Set(&'a DrugId),
 }
@@ -166,65 +160,38 @@ impl Reply for Listing {
     }
 }
 
-/// Fetch one bounded page under openFDA's auxiliary DailyMed spec. A truncated listing cannot
-/// establish which label to choose.
+/// Fetch one bounded page. A truncated listing cannot establish which label to choose.
 pub fn current(
     leg: &Leg<'_>,
     filter: Filter<'_>,
 ) -> Result<Option<Vec<CurrentLabel>>, RequestError> {
-    current_with(leg, &CURRENT, filter)
-}
-
-/// The first page of a listing and how many sets DailyMed says the whole listing has, under
-/// openFDA's auxiliary spec or DailyMed's own.
-pub fn first_page(
-    leg: &Leg<'_>,
-    filter: Filter<'_>,
-    own_spec: bool,
-) -> Result<(Vec<CurrentLabel>, usize), RequestError> {
-    if own_spec {
-        page_with(leg, &CURRENT_LABEL, filter)
-    } else {
-        page_with(leg, &CURRENT, filter)
-    }
-}
-
-fn current_with(
-    leg: &Leg<'_>,
-    endpoint: &biomcp_fetch::Endpoint,
-    filter: Filter<'_>,
-) -> Result<Option<Vec<CurrentLabel>>, RequestError> {
-    let (rows, total) = page_with(leg, endpoint, filter)?;
+    let (rows, total) = page(leg, filter)?;
     Ok((total == rows.len()).then_some(rows))
 }
 
-fn page_with(
+/// The first page of a listing, and how many sets DailyMed says the whole listing has.
+pub fn page(
     leg: &Leg<'_>,
-    endpoint: &biomcp_fetch::Endpoint,
     filter: Filter<'_>,
 ) -> Result<(Vec<CurrentLabel>, usize), RequestError> {
-    let native = match filter {
-        Filter::Application(id) | Filter::Named(id, _) | Filter::Set(id) => id.to_string(),
-        Filter::Name(_) | Filter::Generic(_) | Filter::Brand(_) => String::new(),
+    let endpoint = if leg.spec().source == LABEL_SPEC.source {
+        &CURRENT_LABEL
+    } else {
+        &CURRENT
     };
-    let id = Arg::Text(&native);
-    let args = match filter {
-        Filter::Name(name) => vec![("drug_name", Arg::Text(name.as_str()))],
-        Filter::Generic(name) => vec![
-            ("drug_name", Arg::Text(name.as_str())),
-            ("name_type", Arg::Text("generic")),
-        ],
-        Filter::Brand(name) => vec![
-            ("drug_name", Arg::Text(name.as_str())),
-            ("name_type", Arg::Text("brand")),
-        ],
-        Filter::Application(_) => vec![("application_number", id)],
-        Filter::Named(_, name) => vec![
-            ("application_number", id),
-            ("drug_name", Arg::Text(name.as_str())),
-        ],
-        Filter::Set(_) => vec![("setid", id)],
+    let native;
+    let (key, value) = match filter {
+        Filter::Name(name) => ("drug_name", name.as_str()),
+        Filter::Application(id) => {
+            native = id.to_string();
+            ("application_number", native.as_str())
+        }
+        Filter::Set(id) => {
+            native = id.to_string();
+            ("setid", native.as_str())
+        }
     };
+    let args = [(key, Arg::Text(value))];
     let response = leg.call(endpoint, Input::Params(&args), Read::<Listing>::json())?;
     let listing = response.value;
     if let Filter::Set(id) = filter
@@ -234,4 +201,12 @@ fn page_with(
         return Err(biomcp_fetch::bad_reply(leg.spec().source, Some(200)));
     }
     Ok((listing.data, listing.metadata.total_elements))
+}
+
+/// The form in which two product names are compared: letters and digits alone, in lower case.
+pub fn name_key(name: &str) -> String {
+    name.chars()
+        .filter(|c| c.is_alphanumeric())
+        .flat_map(char::to_lowercase)
+        .collect()
 }

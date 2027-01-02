@@ -3,7 +3,7 @@ use super::{
     snapshot,
     stored::{Stored, brands, without_ending},
 };
-use crate::dailymed::brand::words;
+use crate::dailymed::{SplProduct, name_key};
 use biodata::PurpleBookLicensedProduct;
 use biomcp_fetch::{Leg, RequestError};
 use biomcp_types::{CopyReceipt, DrugNameMatch, SourceOutcome, SourceStatus};
@@ -58,6 +58,7 @@ pub fn licences_named(
 pub struct CberProduct {
     licence: PurpleBookLicensedProduct,
     asked: Option<Box<str>>,
+    names: Vec<String>,
     copy: CopyReceipt,
 }
 
@@ -79,19 +80,11 @@ impl CberProduct {
     pub fn several_brands(&self) -> bool {
         brands(self.brand()).nth(1).is_some()
     }
-    /// The names that tell this product's labels from others: the one brand asked for where FDA
-    /// prints several, else each brand of the licence and its proper name.
-    pub fn label_names(&self) -> Vec<&str> {
-        let several = self.several_brands();
-        match self.asked_brand() {
-            Some(brand) if several => vec![brand.trim()],
-            _ => brands(self.brand())
-                .skip(usize::from(several))
-                .chain([self.proper()])
-                .map(str::trim)
-                .filter(|name| !name.is_empty())
-                .collect(),
-        }
+    /// Whether the product of a label document goes by a name that FDA prints for the licence: a
+    /// brand, or the proper name with or without its ending and what stands in parentheses.
+    pub fn is_named_as(&self, product: &SplProduct) -> bool {
+        let named = |name: &String| product.is_named(name) || product.is_generic(name);
+        self.names.iter().any(named)
     }
     /// Proper name.
     pub fn proper(&self) -> &str {
@@ -111,138 +104,76 @@ impl CberProduct {
     }
 }
 
-/// Every CBER licence with a published name: its proprietary name first, then its proper name, then
-/// its proper name without the four-letter ending. None when another center has such a product.
-pub fn cber_products(leg: &Leg<'_>, name: &str) -> Result<Vec<CberProduct>, RequestError> {
-    let same = |own: &str| DrugNameMatch::same_identity(own, name);
-    first_found(
-        leg,
-        name,
-        &[
-            &|row| brands(row.brand()).any(same),
-            &|row| same(&row.row.proper_name),
-            &|row| without_ending(&row.row.proper_name).is_some_and(|own| same(&own)),
-        ],
-    )
-}
-
-/// Every CBER licence whose labels a published name means: as [`cber_products`], but a proper name
-/// is one name with and without its ending and however FDA sets it off, as `Prothrombin Complex
-/// Concentrate (Human)` and `prothrombin complex concentrate, human-lans`.
-pub fn products_with_name(leg: &Leg<'_>, name: &str) -> Result<Vec<CberProduct>, RequestError> {
-    let asked = words(name);
-    let same = |own: &str| DrugNameMatch::same_identity(own, name);
-    let worded = |own: &str| same(own) || (!asked.is_empty() && words(own) == asked);
-    first_found(
-        leg,
-        name,
-        &[&|row| brands(row.brand()).any(same), &|row| {
-            worded(&row.row.proper_name)
-                || without_ending(&row.row.proper_name).is_some_and(|own| worded(&own))
-        }],
-    )
-}
-
-/// The licences that the first matching test finds.
-fn first_found(
-    leg: &Leg<'_>,
-    name: &str,
-    fields: &[&dyn Fn(&Stored) -> bool],
-) -> Result<Vec<CberProduct>, RequestError> {
-    let (rows, copy) = snapshot::centers(leg)?;
-    for field in fields {
-        let mut found: Vec<&Stored> = Vec::new();
-        for row in rows.iter().filter(|row| field(row)) {
-            if !found.iter().any(|first| first.row.bla == row.row.bla) {
-                found.push(row);
-            }
-        }
-        if found.is_empty() {
-            continue;
-        }
-        if found.iter().any(|row| row.center.as_deref() != Some(CBER)) {
-            return Ok(Vec::new());
-        }
-        return Ok(found
-            .into_iter()
-            .map(|row| product(row, name, &copy))
-            .collect());
-    }
-    Ok(Vec::new())
-}
-
 /// A licence as a product, with the one brand of its cell that `name` is.
-fn product(row: &Stored, name: &str, copy: &CopyReceipt) -> CberProduct {
+fn product(rows: &[Stored], row: &Stored, name: &str, copy: &CopyReceipt) -> CberProduct {
     let cell = row.brand();
     let asked = brands(cell)
-        .find(|own| DrugNameMatch::same_identity(own, name))
+        .find(|own| name_key(own) == name_key(name))
         .filter(|own| *own != cell || brands(cell).nth(1).is_none())
         .map(Into::into);
+    let mut names = Vec::new();
+    for row in rows.iter().filter(|other| other.row.bla == row.row.bla) {
+        names.extend(brands(row.brand()).map(name_key));
+        names.extend(proper_keys(row));
+    }
     CberProduct {
         licence: licensed(row),
         asked,
+        names,
         copy: copy.clone(),
     }
 }
 
-/// What a typed name is among the Purple Book's licences, for choosing label sets.
-#[derive(Debug, Default)]
-pub struct LabelNames {
-    /// The CBER licences of which the name is a proprietary name.
-    pub own: Vec<CberProduct>,
-    /// Whether it is a CBER licence's whole proper name, with at most the four-letter ending and
-    /// what FDA sets in parentheses left out.
-    pub proper: bool,
-    /// The CBER licences whose proper name holds all the name's words.
-    pub worded: Vec<CberProduct>,
-}
-
-/// A name without what stands in parentheses, as `Coagulation Factor X (Human)`.
-fn unbracketed(name: &str) -> String {
-    let mut depth = 0usize;
-    name.chars()
-        .map(|c| {
-            depth += usize::from(c == '(');
-            let kept = if depth == 0 { c } else { ' ' };
-            depth = depth.saturating_sub(usize::from(c == ')'));
-            kept
-        })
-        .collect()
-}
-
-/// The licences a typed name means: see [`LabelNames`]. Spaces, hyphens and letter case don't tell
-/// two proprietary names apart; a proper name is compared word by word.
-pub fn label_names(leg: &Leg<'_>, name: &str) -> Result<LabelNames, RequestError> {
-    let asked = words(name);
-    let mut found = LabelNames::default();
-    if asked.is_empty() {
-        return Ok(found);
+/// The proper name with and without its four-letter ending and what stands in parentheses, as
+/// `Coagulation Factor X (Human)`, in the form of [`name_key`].
+fn proper_keys(row: &Stored) -> Vec<String> {
+    let proper = &row.row.proper_name;
+    let mut keys = Vec::new();
+    for form in [Some(Cow::Borrowed(&**proper)), without_ending(proper)]
+        .into_iter()
+        .flatten()
+    {
+        let mut depth = 0usize;
+        let bare: String = form
+            .chars()
+            .filter(|c| {
+                depth += usize::from(*c == '(');
+                let kept = depth == 0;
+                depth = depth.saturating_sub(usize::from(*c == ')'));
+                kept
+            })
+            .collect();
+        keys.extend([name_key(&form), name_key(&bare)]);
     }
+    keys
+}
+
+/// Every CBER licence that a typed name names whole, and whether as a brand: a brand comes first,
+/// then the proper name, which several licences can share.
+pub fn cber_licences(
+    leg: &Leg<'_>,
+    name: &str,
+) -> Result<(Vec<CberProduct>, bool), RequestError> {
     let (rows, copy) = snapshot::centers(leg)?;
-    let add = |list: &mut Vec<CberProduct>, row: &Stored| {
-        let new = product(row, name, &copy);
-        if !list.iter().any(|first| first.number() == new.number()) {
-            list.push(new);
+    let key = name_key(name);
+    let find = |matches: &dyn Fn(&Stored) -> bool| {
+        let mut found: Vec<CberProduct> = Vec::new();
+        for row in rows.iter().filter(|row| row.center.as_deref() == Some(CBER)) {
+            if matches(row) {
+                let product = product(&rows, row, name, &copy);
+                if !found.iter().any(|first| first.number() == product.number()) {
+                    found.push(product);
+                }
+            }
         }
+        found
     };
-    for row in &rows {
-        let proper: &str = &row.row.proper_name;
-        let own = words(proper);
-        let brand = brands(row.brand()).any(|own| DrugNameMatch::same_identity(own, name));
-        let worded = asked.iter().all(|word| own.contains(word));
-        if row.center.as_deref() != Some(CBER) {
-            continue;
-        }
-        if brand {
-            add(&mut found.own, row);
-        }
-        if worded {
-            add(&mut found.worded, row);
-            found.proper |= [Some(Cow::Borrowed(proper)), without_ending(proper)]
-                .into_iter()
-                .flatten()
-                .any(|form| asked == words(&form) || asked == words(&unbracketed(&form)));
-        }
+    if key.is_empty() {
+        return Ok((Vec::new(), false));
     }
-    Ok(found)
+    let own = find(&|row| brands(row.brand()).any(|brand| name_key(brand) == key));
+    if !own.is_empty() {
+        return Ok((own, true));
+    }
+    Ok((find(&|row| proper_keys(row).contains(&key)), false))
 }

@@ -316,18 +316,14 @@ fn dailymed_body(line: &str) -> String {
             "setid": AREXVY_SET
         }]));
     }
-    let gardasil = json!({
-        "spl_version": 33,
-        "published_date": "Oct 23, 2026",
-        "title": "GARDASIL (HUMAN PAPILLOMAVIRUS QUADRIVALENT VACCINE) INJECTION [MERCK SHARP & DOHME LLC]",
-        "setid": GARDASIL_SET
-    });
-    if line.contains("application_number=bla125126") {
-        return listing(json!([gardasil]));
-    }
     if line.contains("drug_name=gardasil") {
         return listing(json!([
-            gardasil,
+            {
+                "spl_version": 33,
+                "published_date": "Oct 23, 2026",
+                "title": "GARDASIL (HUMAN PAPILLOMAVIRUS QUADRIVALENT VACCINE) INJECTION [MERCK SHARP & DOHME LLC]",
+                "setid": GARDASIL_SET
+            },
             {
                 "spl_version": 31,
                 "published_date": "Jul 22, 2026",

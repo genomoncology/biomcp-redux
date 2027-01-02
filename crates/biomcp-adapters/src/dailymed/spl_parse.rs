@@ -1,7 +1,7 @@
 //! Bounded HL7 SPL XML parser feeding DailyMed label sections and product identity fields.
 use super::{
     loinc,
-    spl::{MAX_BYTES, SplDocument},
+    spl::{MAX_BYTES, SplDocument, SplProduct},
     spl_text::{attr, collapse_spaces, local_name, push_unique},
 };
 use crate::openfda_label;
@@ -34,6 +34,8 @@ pub(super) struct Parser {
     table_start: Option<(usize, usize)>,
     pub(super) capture_target: Option<CaptureTarget>,
     pub(super) capture_buf: String,
+    /// Where the suffix of a product's name starts in `capture_buf`.
+    suffix_start: Option<usize>,
     part_depth: usize,
     root_seen: bool,
     nodes: usize,
@@ -168,6 +170,9 @@ impl Parser {
         match (parent, name) {
             (Some("approval"), "id") => {
                 if let Some(ext) = attr(tag, "extension")? {
+                    if let Some(product) = self.doc.products.last_mut() {
+                        push_unique(&mut product.applications, ext.clone());
+                    }
                     push_unique(&mut self.doc.application_numbers, ext);
                 }
             }
@@ -189,6 +194,9 @@ impl Parser {
     }
 
     fn maybe_start_capture(&mut self, name: &str) {
+        if name == "suffix" && self.capture_target.is_some() {
+            self.suffix_start = Some(self.capture_buf.len());
+        }
         if name != "name" || !self.in_product_data() || self.part_depth != 0 {
             return;
         }
@@ -222,10 +230,24 @@ impl Parser {
             && let Some(target) = self.capture_target.take()
         {
             let value = collapse_spaces(&self.capture_buf);
+            let suffix = self.suffix_start.take().unwrap_or(self.capture_buf.len());
             if !value.is_empty() {
                 match target {
-                    CaptureTarget::Brand => push_unique(&mut self.doc.brand_names, value),
-                    CaptureTarget::Generic => push_unique(&mut self.doc.generic_names, value),
+                    CaptureTarget::Brand => {
+                        let (name, suffix) = self.capture_buf.split_at(suffix);
+                        self.doc.products.push(SplProduct {
+                            name: name.to_owned(),
+                            suffix: suffix.to_owned(),
+                            ..SplProduct::default()
+                        });
+                        push_unique(&mut self.doc.brand_names, value);
+                    }
+                    CaptureTarget::Generic => {
+                        if let Some(product) = self.doc.products.last_mut() {
+                            product.generic.clone_from(&value);
+                        }
+                        push_unique(&mut self.doc.generic_names, value);
+                    }
                 }
             }
             self.capture_buf.clear();

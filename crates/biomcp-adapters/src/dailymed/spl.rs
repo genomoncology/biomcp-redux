@@ -28,8 +28,43 @@ pub struct SplLabel {
     pub metadata: ReplyMetadata,
 }
 
-/// Fetch one SPL set's XML from DailyMed; returns `Ok(None)` when DailyMed reports 404.
-pub fn spl(leg: &Leg<'_>, set: &DrugId) -> Result<Option<SplLabel>, RequestError> {
+/// A product that a label document describes, under the names its maker gives it there.
+#[derive(Debug, Default, Deserialize)]
+pub struct SplProduct {
+    pub(super) name: String,
+    /// What the maker prints after the name, as `DIF` for Flebogamma.
+    pub(super) suffix: String,
+    pub(super) generic: String,
+    pub(super) applications: Vec<String>,
+}
+
+impl SplProduct {
+    /// Whether this is the product's whole name, with or without its suffix, in the form of
+    /// [`super::name_key`].
+    pub fn is_named(&self, key: &str) -> bool {
+        let name = super::name_key(&self.name);
+        name == key || name + &super::name_key(&self.suffix) == key
+    }
+    /// Whether this is the product's generic name, in the form of [`super::name_key`].
+    pub fn is_generic(&self, key: &str) -> bool {
+        super::name_key(&self.generic) == key
+    }
+    /// Whether the document states an FDA application or monograph for the product.
+    pub fn is_listed_by_fda(&self) -> bool {
+        !self.applications.is_empty()
+    }
+    /// Whether FDA approved the product under this application and no other.
+    pub fn is_under(&self, application: &DrugId) -> bool {
+        let application = application.to_string();
+        !self.applications.is_empty() && self.applications.iter().all(|own| *own == application)
+    }
+}
+
+/// Read the document of one set; `None` when DailyMed has none.
+fn document(
+    leg: &Leg<'_>,
+    set: &DrugId,
+) -> Result<Option<biomcp_fetch::Received<SplDocument>>, RequestError> {
     if !biomcp_types::DrugSource::OpenfdaLabel.accepts(set) {
         return Err(biomcp_fetch::bad_reply(Source::Dailymed, Some(200)));
     }
@@ -37,24 +72,32 @@ pub fn spl(leg: &Leg<'_>, set: &DrugId) -> Result<Option<SplLabel>, RequestError
         .clone()
         .with_path(format!("/dailymed/services/v2/spls/{set}.xml"))
         .map_err(|_| biomcp_fetch::bad_reply(Source::Dailymed, None))?;
-    match leg.call(
-        &endpoint,
-        Input::Params(&[]),
-        Read::<SplDocument>::xml().check(&|doc| doc.matches(set)),
-    ) {
-        Ok(received) => {
-            let record = received
-                .value
-                .into_record()
-                .map_err(|_| biomcp_fetch::bad_reply(Source::Dailymed, Some(200)))?;
-            Ok(Some(SplLabel {
-                record,
-                metadata: received.meta,
-            }))
-        }
+    let read = Read::<SplDocument>::xml().check(&|doc| doc.matches(set));
+    match leg.call(&endpoint, Input::Params(&[]), read) {
+        Ok(received) => Ok(Some(received)),
         Err(RequestError::Source(error)) if error.reason == Reason::NotFound => Ok(None),
         Err(error) => Err(error),
     }
+}
+
+/// The products that one set's document describes, without the parts of a kit.
+pub fn products(leg: &Leg<'_>, set: &DrugId) -> Result<Option<Vec<SplProduct>>, RequestError> {
+    Ok(document(leg, set)?.map(|received| received.value.products))
+}
+
+/// Fetch one SPL set's XML from DailyMed; returns `Ok(None)` when DailyMed reports 404.
+pub fn spl(leg: &Leg<'_>, set: &DrugId) -> Result<Option<SplLabel>, RequestError> {
+    let Some(received) = document(leg, set)? else {
+        return Ok(None);
+    };
+    let record = received
+        .value
+        .into_record()
+        .map_err(|_| biomcp_fetch::bad_reply(Source::Dailymed, Some(200)))?;
+    Ok(Some(SplLabel {
+        record,
+        metadata: received.meta,
+    }))
 }
 
 #[derive(Debug, Default, Deserialize)]
@@ -65,6 +108,7 @@ pub(super) struct SplDocument {
     pub(super) effective_time: Option<String>,
     pub(super) brand_names: Vec<String>,
     pub(super) generic_names: Vec<String>,
+    pub(super) products: Vec<SplProduct>,
     pub(super) application_numbers: Vec<String>,
     pub(super) routes: Vec<String>,
     pub(super) original_packager_ndcs: Vec<String>,

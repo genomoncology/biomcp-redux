@@ -1,43 +1,55 @@
 feature: drug-label-history
-story: A typed name gets every DailyMed label set that belongs to it. A set belongs by a licence of FDA's Purple Book whose proper name holds the typed words, when DailyMed lists a product in the set by a name of that licence, and by a product that DailyMed lists in the set under the typed name. Neither way shuts the other out, and a part of a name opens nothing. A brand opens the one set under its own licence that DailyMed lists by its name, and the reply names the other sets. A name of more sets than one page says how many DailyMed finds and is partial.
-verified: DailyMed's web service and FDA's Purple Book of November 2026, read on January 1, 2027. Ragweed is in the proper name of the tablet Ragwitek and in the product names of the injectable extracts 1728d92f (Nelco) and 60b52a1c. Peanut is in the product names of the food extracts c1114779 and 836a8a82. Hepatitis A Vaccine is the proper name of Havrix and, with "Inactivated", of Vaqta. Typhim Vi and Vivotif are the two licences with typhoid and vaccine in their proper names. ActHIB's licence BLA103935 has one set; the two Pentacel sets hold a product named ActHIB. DailyMed finds 108 sets by the product name bee venom and gives 100 on a page.
+story: DailyMed is asked for the typed name itself, before any name that another source gives for it, and FDA's Purple Book adds the sets of the name's licences. The reply says how each group of sets was found. A generic name offers its sets and opens none. "None" is never said of a name for which another source knows a licensed product.
+verified: DailyMed's web service and FDA's Purple Book of November 2026, read on January 2, 2027. DailyMed's search finds nothing for "Fluzone High-Dose" and two sets for "Fluzone High Dose". It leaves Kcentra out for the proper name that Kcentra's licence BLA125421 carries, and Priorix for that of BLA125748. Plasbumin is Albumin (Human), no ultrasound agent. Tree Pollen is a homeopathic product without an FDA number beside 18 allergen extracts. Aralast is one of several products with the substance that alpha-1 antitrypsin names.
 live_check: public
 replay: drug/label-sets-of-a-name
 steps:
-  - run: [get, drug, ragweed, label-history]
+  - run: [get, drug, Fluzone High-Dose, label-history]
     expect:
       /status: complete
-      /result/items/*/id: {includes_all_of: ["1728d92f-a4ee-4af1-a1b9-e5811af74c09", "60b52a1c-8f5e-2302-e053-2991aa0a601a"]}
-      /result/items/*/name: {includes_all_of: ["RAGWITEK (AMBROSIA ARTEMISIIFOLIA POLLEN) TABLET [ALK-ABELLO A S]"]}
-  - run: [get, drug, peanut, label-history]
+      /page/total: 2
+  - run: [get, drug, Influenza virus vaccine, label-history]
     expect:
       /status: complete
-      /result/items/*/id: {includes_all_of: ["c1114779-3e11-47ab-8889-f534406f4041", "836a8a82-44c6-46b8-95f8-047e396e7638"]}
-  - run: [get, drug, hepatitis A vaccine, label-history]
+      /result/items/*/name: {includes_all_of: ["FLUARIX 2026/2027", "INFLUENZA A"]}
+  - run: [get, drug, Prothrombin Complex Concentrate (Human), label-history]
     expect:
       /status: complete
-      /page/total: 7
-      /result/items/*/id: {includes_all_of: ["f9499a4d-1288-4bd3-9d59-1d72092c38cd", "89191ae9-7f2b-4206-8397-bf7fce3436ac"]}
-  - run: [get, drug, typhoid vaccine, label, --label-section, indications_and_usage]
+      /page/total: 2
+      /result/items/*/name: [BALFAXAR, KCENTRA]
+  - run: [get, drug, "Measles, Mumps and Rubella Vaccine Live", label-history]
     expect:
       /status: complete
-      /page/total: 6
-      /result/items/*/id: {includes_all_of: ["09d800e3-427e-4973-9261-61592d662bbd", "ad1fbe7f-2995-45dd-92f3-7baccaab85d9"]}
-  # Pentacel's box holds a vial named ActHIB; its label is not ActHIB's.
-  - run: [get, drug, ActHIB, label-history]
+      /result/items/*/name: {includes_all_of: [PRIORIX]}
+      /sources/0/notices/0/message: {includes: "DailyMed's label sets under licence BLA125748 that its search leaves out: 1. No title names Measles, Mumps and Rubella Vaccine Live, so a set can be another product's label."}
+  - run: [get, drug, TPN electrolyte, label-history]
     expect:
       /status: complete
-      /result/identity/id: "8143d01c-4911-40db-95b2-47f3ebea2a7d"
-      /sources/*/notices/*/message: {includes: "This is the one label set under the asked brand's own licence that DailyMed lists by its name. Other label sets under that licence or with a product by that name: PENTACEL (67d5c665-ca88-49ba-b7d3-7145d9878cf0); PENTACEL (e7a819d7-a597-4c91-9078-7cd20ac34410)."}
-      /next/*/args: {includes_all_of: [[get, drug, "67d5c665-ca88-49ba-b7d3-7145d9878cf0", label-history, --source, drugsfda]]}
-  - run: [get, drug, bee venom, label-history]
+      /sources/0/notices/0/message: {includes: "DailyMed's search finds"}
+  - run: [get, drug, Plasbumin, label-history]
+    expect:
+      /status: complete
+      /page/total: 3
+      /result/items/*/name: {includes_all_of: [PLASBUMIN]}
+  - run: [get, drug, tree pollen, label-history]
+    expect:
+      /status: complete
+      /page/total: 19
+      /result/items/0/name: TREE POLLEN
+  - run: [get, drug, alpha-1 antitrypsin, label-history]
+    expect:
+      /status: partial
+      /sources/*/notices/*/message: {includes: "DailyMed lists no label set by this name."}
+  - run: [get, drug, typhoid vaccine, label-history]
+    expect:
+      /status: partial
+  - run: [get, drug, alpha-1 antitrypsin, label]
+    expect:
+      /status: partial
+      /sources/*/notices/*/message: {includes: "DailyMed lists no label set by this name."}
+  # 231 sets, of which a page gives 100, and more titles than documents are read for one name.
+  - run: [get, drug, cat, label-history]
     expect:
       /status: partial
       /page/total: 100
-      /sources/0/notices/0/message: "Drugs@FDA lists no application by exactly this name. DailyMed's first 100 matching label sets are offered; choose one by set ID. DailyMed finds 108 label sets by this product name, more than the one page read; name the product."
-  # Kogenate is one of its licence's brands, all withdrawn; the licence's proper name still finds sets.
-  - run: [get, drug, Kogenate, label-history]
-    expect:
-      /status: partial
-      /page/total: 14
-      /sources/0/notices/0/message: "Drugs@FDA does not hold this product. DailyMed lists no label set under licence BLA103332. Label sets it finds by the product's name: 14. Each can be another product's label and is offered by its title; choose one by set ID."
+      /sources/0/notices/0/message: {includes: "more than the 20 label documents that are read for one name"}

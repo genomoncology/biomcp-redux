@@ -91,15 +91,6 @@ pub(super) fn check(cx: &Ctx<'_>, deadline: Deadline<'_>, id: &DrugId, parts: &m
     }
 }
 
-/// Whether DailyMed no longer lists the label read.
-pub(in crate::drug) fn is_archived(part: &Outcome) -> bool {
-    use biomcp_types::SourceNotice::RequestGuidance;
-    part.sources
-        .iter()
-        .flat_map(|source| &source.notices)
-        .any(|notice| matches!(notice, RequestGuidance { message, .. } if &**message == ARCHIVED))
-}
-
 /// Say that a label was read without the check.
 pub(in crate::drug) fn unchecked(part: &mut Outcome) {
     disclose(part, Listing::Unchecked);

@@ -3,17 +3,16 @@
 use super::{SOURCE, currency};
 use crate::drug::{
     cber,
-    label_sets::{self, Asker, Found, Listings, Unread},
+    label_sets::{self, Unread},
     resolve::within,
     selected_as,
 };
 use crate::{Ctx, Outcome, status};
-use biodata::{DrugId, DrugIdentityLevel, Text};
+use biodata::{DrugId, Text};
 use biomcp_adapters::dailymed::{self, CurrentLabel, Filter};
-use biomcp_fetch::{Deadline, RequestError};
+use biomcp_fetch::RequestError;
 use biomcp_types::{
-    DrugGet, DrugHeader, DrugNameMatch, DrugPage, DrugSearch, DrugSource, QueryInvalid, Reason,
-    ReplyBody, Request, Source, SourceOutcome, SourceStatus, Status, StepKind,
+    DrugGet, DrugHeader, DrugNameMatch, QueryInvalid, Source, SourceOutcome, Status,
 };
 
 /// Maximum number of other brand names listed in a shared-label notice.
@@ -35,239 +34,80 @@ pub(in crate::drug) enum Recovery {
     },
 }
 
-/// Recover the label of a brand that no CBER licence names, or of an application.
+/// Recover the label of an application from the sets that DailyMed lists under it.
 pub(in crate::drug) fn recover(
     cx: &Ctx<'_>,
     queries: &[DrugGet],
-    filter: Filter<'_>,
+    application: &DrugId,
     discovery: &mut Outcome,
 ) -> Recovery {
     let command = cx.fetch.command_deadline(cx.budget);
-    let deadline = command.deadline();
-    let listings = listings(cx, deadline);
-    let listed = listings.list(filter).and_then(|rows| match filter {
-        Filter::Name(asked) if rows.len() > 1 => listings
-            .branded(asked, rows)
-            .map(|(rows, titled)| if titled { rows } else { Vec::new() }),
-        _ => Ok(rows),
-    });
-    let read = match listed.map(Found::listed) {
-        Err(unread) => unread.into(),
-        Ok(found) if found.is_none() => Recovery::Absent,
-        Ok(Found {
-            open: Some(current),
-            ..
-        }) => open(
-            cx,
-            queries,
-            (filter, None, false),
-            &current,
-            deadline,
-            discovery,
-        ),
-        Ok(found) => {
-            let says = format!("{LACKED}{}", found.says);
-            let application = match filter {
-                Filter::Application(id) => Some(id),
-                _ => None,
-            };
-            Recovery::Answered(vec![multiple_sets(
-                cx,
-                queries,
-                application,
-                &found.rows,
-                &says,
-                discovery,
-            )])
+    let leg = cx.fetch.leg(&dailymed::SPEC, command.deadline()).fresh(cx.fresh);
+    let listed = match currency::current(&leg, Filter::Application(application)) {
+        Ok(rows) => {
+            let remaining = leg.command_remaining();
+            drop(leg.finish());
+            command.finish(remaining);
+            rows.ok_or_else(Unread::unlisted)
         }
+        Err(error) => Err(Unread::request(leg, error)),
     };
-    command.finish(deadline.remaining());
-    read
-}
-
-/// What an offer says first when openFDA has no label by the name.
-const LACKED: &str = "openFDA does not carry this label. ";
-
-/// Open the one set that is the asked product's own and name the others, or offer the sets.
-fn answer(
-    cx: &Ctx<'_>,
-    queries: &[DrugGet],
-    (found, first): (Found, &str),
-    deadline: Deadline<'_>,
-    discovery: &mut Outcome,
-) -> Recovery {
-    let application = found.application(&mut discovery.problems);
-    let Some(current) = &found.open else {
-        if found.is_none() {
-            return Recovery::Absent;
+    match listed.as_deref() {
+        Ok([]) => Recovery::Absent,
+        Ok([only]) => read_single(cx, queries, (None, Some(application)), only, discovery),
+        Ok(rows) => {
+            let says = (label_sets::choice(rows.len()), false);
+            offer(cx, queries, (rows, Some(application)), says, discovery)
         }
-        let says = format!("{first}{}", found.says);
-        let mut out = multiple_sets(
-            cx,
-            queries,
-            application.as_ref(),
-            &found.rows,
-            &says,
-            discovery,
-        );
-        if found.partial {
-            if let Some(product) = &found.product {
-                cber::disclose(cx, product, false, &mut out);
-            }
-            status::item(&mut out, true, false, true);
-        }
-        return Recovery::Answered(vec![out]);
-    };
-    let (filter, brand) = match (&application, &found.product) {
-        (Some(bla), Some(product)) => (Filter::Application(bla), product.asked_brand()),
-        _ => (
-            Filter::Set(current.setid()),
-            queries.first().map(|query| query.input().as_str()),
-        ),
-    };
-    let mut read = open(
-        cx,
-        queries,
-        (filter, brand, true),
-        current,
-        deadline,
-        discovery,
-    );
-    if let Recovery::Answered(parts) = &mut read
-        && !found.rows.is_empty()
-        && let Some(first) = queries.first()
-    {
-        let headings = headings(queries);
-        for part in parts.iter_mut() {
-            currency::guide(part, found.says.as_str());
-        }
-        if let Some(part) = parts.first_mut() {
-            for row in label_sets::offered(&found.rows) {
-                offer_set(cx, first, &headings, row, part);
-            }
-        }
-    }
-    read
-}
-
-fn nothing_found() -> Outcome {
-    status::empty(biomcp_types::ReplyData::Usage(
-        biomcp_types::UsageError::argument("input".into()),
-    ))
-}
-
-/// What the proper name of CBER licences means, where openFDA led to one label that isn't the
-/// product's or is one of several products'. Without an answer from DailyMed that label stands.
-pub(in crate::drug) fn proper_name(
-    cx: &Ctx<'_>,
-    queries: &[DrugGet],
-    asked: &Text,
-    opened: &mut [Outcome],
-) -> Option<Vec<Outcome>> {
-    let names = cber::label_names(cx, asked);
-    let opened = opened
-        .iter_mut()
-        .find_map(|out| currency::identity(&mut out.body).map(|header| header.id.clone()))?;
-    if names.worded.is_empty() || !names.own.is_empty() {
-        return None;
-    }
-    let command = cx.fetch.command_deadline(cx.budget);
-    let deadline = command.deadline();
-    let found = listings(cx, deadline).of(asked).ok()?;
-    let several = names.worded.len() > 1 && found.open.is_none();
-    if found.is_none() || (!several && found.has(&opened)) {
-        return None;
-    }
-    let read = answer(cx, queries, (found, ""), deadline, &mut nothing_found());
-    command.finish(deadline.remaining());
-    match read {
-        Recovery::Answered(found)
-            if !found
-                .iter()
-                .any(|out| matches!(out.status(), Status::Failed | Status::Absent)) =>
-        {
-            Some(found)
-        }
-        _ => None,
+        Err(_) => listed.map_or_else(Recovery::from, |_| Recovery::Absent),
     }
 }
 
-/// The product's own current sets, when DailyMed lists some under its licence and name.
-pub(in crate::drug) fn current_of(
-    cx: &Ctx<'_>,
-    queries: &[DrugGet],
-    asked: &Text,
-) -> Option<Vec<Outcome>> {
-    match recover_name(cx, queries, asked, None) {
-        Recovery::Answered(found)
-            if found.iter().all(|out| {
-                !matches!(out.status(), Status::Failed | Status::Absent)
-                    && (out.status() == Status::Complete
-                        || !matches!(out.body, biomcp_types::ReplyData::DrugPage { .. }))
-            }) =>
-        {
-            Some(found)
-        }
-        _ => None,
-    }
-}
-
-/// Recover what DailyMed lists for a name of CBER licences, or for one that openFDA and every
-/// source asked lack, as `label-history` does. `discovery` is the lookup of one licence's product.
+/// Recover the label of a typed name from what DailyMed and the name's licences have.
 pub(in crate::drug) fn recover_name(
     cx: &Ctx<'_>,
     queries: &[DrugGet],
     asked: &Text,
-    discovery: Option<&mut Outcome>,
+    discovery: &mut Outcome,
 ) -> Recovery {
     let command = cx.fetch.command_deadline(cx.budget);
     let deadline = command.deadline();
-    let read = match listings(cx, deadline).of(asked) {
-        Err(unread) => unread.into(),
-        Ok(found) => {
-            let found = (found, LACKED);
-            match discovery {
-                Some(discovery) => answer(cx, queries, found, deadline, discovery),
-                None => answer(cx, queries, found, deadline, &mut nothing_found()),
-            }
-        }
+    let found = label_sets::of(cx, deadline, &dailymed::SPEC, asked);
+    let remaining = deadline.remaining();
+    command.finish(remaining);
+    let found = match found {
+        Ok(Some(found)) => found,
+        Ok(None) => return Recovery::Absent,
+        Err(unread) => return unread.into(),
     };
-    command.finish(deadline.remaining());
-    read
-}
-
-/// Offer what DailyMed lists under a name that openFDA and every source asked lack. Without an
-/// answer from DailyMed the reply can't be `absent`.
-pub(in crate::drug) fn after_miss(
-    cx: &Ctx<'_>,
-    queries: &[DrugGet],
-    asked: &Text,
-    mut absent: Vec<Outcome>,
-) -> Vec<Outcome> {
-    match recover_name(cx, queries, asked, None) {
-        Recovery::Answered(found) => found,
-        Recovery::Absent => absent,
-        Recovery::Failed { dailymed, .. }
-            if matches!(dailymed.reason, Some(Reason::Disabled | Reason::ReplayMiss)) =>
-        {
-            absent
-        }
-        Recovery::Failed { dailymed, local } => {
-            for out in &mut absent {
-                out.local = out.local.or(local);
-                out.sources.push(dailymed.clone());
-                status::item(out, false, true, false);
+    let application = found.application.as_ref();
+    let Some(current) = &found.open else {
+        let says = (found.says.clone(), found.partial);
+        let mut offered = offer(cx, queries, (&found.rows, application), says, discovery);
+        if let (Recovery::Answered(parts), [only]) = (&mut offered, found.licences.as_slice()) {
+            for part in parts {
+                cber::disclose(cx, only, false, part);
             }
-            absent
         }
-    }
-}
-
-fn listings<'a>(cx: &'a Ctx<'a>, deadline: Deadline<'a>) -> Listings<'a> {
-    Listings {
-        cx,
-        deadline,
-        asker: Asker::Label,
+        return offered;
+    };
+    let cx = &within(cx, remaining);
+    match read_single(cx, queries, (Some(asked.as_str()), application), current, discovery) {
+        Recovery::Answered(mut parts) => {
+            for (part, query) in parts.iter_mut().zip(queries) {
+                if !found.says.is_empty() {
+                    currency::guide(part, found.says.as_str());
+                }
+                label_sets::offer_others(cx, query, &found, part);
+                if found.partial && part.status() == Status::Complete {
+                    status::item(part, true, false, true);
+                }
+            }
+            Recovery::Answered(parts)
+        }
+        // DailyMed has this set, so a label that can't be read isn't a missing one.
+        Recovery::Absent => Unread::unlisted().into(),
+        failed => failed,
     }
 }
 
@@ -280,17 +120,43 @@ impl From<Unread> for Recovery {
     }
 }
 
-/// Read one set. `listed` says that DailyMed lists the asked product in it; else its product names
-/// are checked here.
-fn open(
+/// Offer the sets to choose from, each as the same label read the caller asked for.
+fn offer(
     cx: &Ctx<'_>,
     queries: &[DrugGet],
-    (filter, brand, listed): (Filter<'_>, Option<&str>, bool),
+    sets: (&[CurrentLabel], Option<&DrugId>),
+    (says, partial): (String, bool),
+    discovery: &Outcome,
+) -> Recovery {
+    let Some(first) = queries.first() else {
+        return Recovery::Absent;
+    };
+    let headings: Vec<&str> = queries
+        .iter()
+        .filter_map(|query| query.label_section())
+        .map(Text::as_str)
+        .collect();
+    let says = format!("openFDA does not carry this label. {says}");
+    let read = |set: &DrugId| asked_for_set(first, &headings, set);
+    Recovery::Answered(vec![label_sets::offer(
+        cx,
+        first,
+        sets,
+        (&says, partial),
+        discovery,
+        read,
+    )])
+}
+
+fn read_single(
+    cx: &Ctx<'_>,
+    queries: &[DrugGet],
+    (asked, application): (Option<&str>, Option<&DrugId>),
     current: &CurrentLabel,
-    deadline: Deadline<'_>,
     discovery: &mut Outcome,
 ) -> Recovery {
-    let leg = cx.fetch.leg(&dailymed::SPEC, deadline).fresh(cx.fresh);
+    let command = cx.fetch.command_deadline(cx.budget);
+    let leg = cx.fetch.leg(&dailymed::SPEC, command.deadline()).fresh(cx.fresh);
     let (products, product_notice) = match dailymed::product_names(&leg, current.setid()) {
         Ok(names) if !leg.take_report().stale => (Some(names), None),
         Ok(_) | Err(_) => (
@@ -298,46 +164,10 @@ fn open(
             Some("DailyMed product names could not be read for this set."),
         ),
     };
+    let remaining = leg.command_remaining();
     drop(leg.finish());
-
-    // Choose only a set DailyMed lists under the requested brand.
-    if let Filter::Name(asked) = filter {
-        let confirmed = match products.as_deref() {
-            Some(names) => names
-                .iter()
-                .any(|name| DrugNameMatch::same_identity(name.as_str(), asked.as_str())),
-            None => dailymed::title_lists_brand(current.title().as_str(), asked.as_str()),
-        };
-        if !confirmed {
-            return Recovery::Absent;
-        }
-    }
-
-    let read = read_single(
-        &within(cx, deadline.remaining()),
-        queries,
-        filter,
-        brand,
-        current,
-        (products.as_deref(), product_notice),
-        discovery,
-    );
-    match read {
-        // DailyMed lists the product in this set, so a label that can't be read isn't a missing one.
-        Recovery::Absent if listed => Unread::unlisted().into(),
-        read => read,
-    }
-}
-
-fn read_single(
-    cx: &Ctx<'_>,
-    queries: &[DrugGet],
-    filter: Filter<'_>,
-    brand: Option<&str>,
-    current: &CurrentLabel,
-    (products, product_notice): (Option<&[Text]>, Option<&str>),
-    discovery: &mut Outcome,
-) -> Recovery {
+    command.finish(remaining);
+    let cx = &within(cx, remaining);
     let mut parts = match selected_as(cx, queries, current.setid(), false) {
         Ok(parts) => parts,
         Err(error) => {
@@ -351,10 +181,6 @@ fn read_single(
     if parts.iter().any(|part| part.status() == Status::Failed) {
         return Recovery::Answered(parts);
     }
-    let asked = match filter {
-        Filter::Name(name) => Some(name.as_str()),
-        _ => brand,
-    };
     for part in &mut parts {
         let Some(header) = currency::identity(&mut part.body) else {
             currency::guide(
@@ -373,7 +199,7 @@ fn read_single(
             .any(|source| source.source == Source::Dailymed);
         // Fill in the application DailyMed listed this set under only when the label names none.
         // A label that names another application must fail the final identity check.
-        if let Filter::Application(id) = filter
+        if let Some(id) = application
             && header.application_numbers.is_empty()
             && let Some(application) =
                 crate::next::checked(Text::new(&id.to_string()), SOURCE, &mut part.problems)
@@ -383,7 +209,7 @@ fn read_single(
         let notice = apply_products(
             header,
             asked,
-            products,
+            products.as_deref(),
             Some(current.title()),
             &mut part.problems,
         );
@@ -403,137 +229,10 @@ fn read_single(
     Recovery::Answered(parts)
 }
 
-/// List all matching DailyMed sets without picking one by guess, offering each as the same
-/// label read the caller asked for.
-fn multiple_sets(
-    cx: &Ctx<'_>,
-    queries: &[DrugGet],
-    application: Option<&DrugId>,
-    rows: &[CurrentLabel],
-    says: &str,
-    discovery: &Outcome,
-) -> Outcome {
-    let Some(first) = queries.first() else {
-        return status::empty(biomcp_types::ReplyData::Usage(
-            biomcp_types::UsageError::argument("input".into()),
-        ));
-    };
-    let search = match DrugSearch::named(first.input().clone(), DrugSource::OpenfdaLabel, 50) {
-        Ok(search) => search,
-        Err(_) => {
-            return status::empty(biomcp_types::ReplyData::Usage(
-                biomcp_types::UsageError::argument("input".into()),
-            ));
-        }
-    };
-    let mut out = status::empty(DrugPage::into_reply(search.clone(), None));
-    out.problems.extend(discovery.problems.iter().cloned());
-    let mut openfda = discovery
-        .sources
-        .iter()
-        .find(|source| source.source == SOURCE)
-        .cloned()
-        .unwrap_or_else(|| biomcp_adapters::registry::outcome(SOURCE, SourceStatus::Ok));
-    openfda.guide(says.to_owned());
-    out.sources.push(openfda);
-    let mut dm = biomcp_adapters::registry::outcome(Source::Dailymed, SourceStatus::Ok);
-    dm.count = Some(rows.len() as u64);
-    dm.retrieved_count = Some(rows.len() as u32);
-    out.sources.push(dm);
-
-    let headings = headings(queries);
-    let app_number = application.and_then(|id| {
-        crate::next::checked(
-            Text::new(&id.to_string()),
-            Source::Dailymed,
-            &mut out.problems,
-        )
-    });
-    let mut items = Vec::with_capacity(rows.len());
-    for row in rows {
-        items.push(listing_header(row, app_number.as_ref(), &mut out.problems));
-        offer_set(cx, first, &headings, row, &mut out);
-    }
-    let returned = items.len() as u32;
-    let total = items.len() as u64;
-    out.page = Some(status::page_info(0, returned, total));
-    out.body = (DrugPage {
-        items: items.into(),
-        total: Some(total),
-        application_type_matched: None,
-        application_type_not_stated: None,
-    })
-    .with_query(search);
-    status::item(&mut out, true, false, false);
-    out
-}
-
-/// The label headings the caller asked for.
-fn headings(queries: &[DrugGet]) -> Vec<&str> {
-    queries
-        .iter()
-        .filter_map(|query| query.label_section())
-        .map(Text::as_str)
-        .collect()
-}
-
-/// Offer the same label read for a set as a next step.
-fn offer_set(
-    cx: &Ctx<'_>,
-    query: &DrugGet,
-    headings: &[&str],
-    row: &CurrentLabel,
-    out: &mut Outcome,
-) {
-    if let Some(get) = crate::next::checked(
-        asked_for_set(query, headings, row.setid()),
-        Source::OpenfdaLabel,
-        &mut out.problems,
-    ) {
-        out.next.push(crate::next::Step::run(
-            StepKind::Disambiguate,
-            &[Source::OpenfdaLabel],
-            Request::GetDrug(get),
-            cx.fresh,
-        ));
-    }
-}
-
-fn listing_header(
-    row: &CurrentLabel,
-    app_number: Option<&Text>,
-    problems: &mut Vec<biomcp_types::Problem>,
-) -> DrugHeader {
-    let mut header = DrugHeader::new(
-        DrugSource::OpenfdaLabel,
-        row.setid().clone(),
-        DrugIdentityLevel::SplSet,
-    );
-    header.name = Some(row.title().clone());
-    header.version = crate::next::checked(
-        Text::new(&row.spl_version().to_string()),
-        Source::Dailymed,
-        problems,
-    );
-    header.effective_date = row.published_date().map(Into::into);
-    if let Some(app) = app_number {
-        header.application_numbers = vec![app.clone()].into();
-    }
-    header.url = crate::next::checked(
-        Text::new(&format!(
-            "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid={}",
-            row.setid()
-        )),
-        Source::Dailymed,
-        problems,
-    );
-    header
-}
-
 fn asked_for_set(
     query: &DrugGet,
     headings: &[&str],
-    set: &biodata::DrugId,
+    set: &DrugId,
 ) -> Result<DrugGet, QueryInvalid> {
     let read = query.with_native_id(set.clone())?;
     match headings {

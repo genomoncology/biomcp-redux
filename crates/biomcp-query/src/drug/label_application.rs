@@ -143,7 +143,7 @@ fn read_parts(cx: &Ctx<'_>, queries: &[DrugGet]) -> Vec<Outcome> {
             match super::openfda_label::recover(
                 &within(cx, deadline.remaining()),
                 queries,
-                biomcp_adapters::dailymed::Filter::Application(&application),
+                &application,
                 &mut found,
             ) {
                 super::openfda_label::Recovery::Answered(recovered) => return recovered,

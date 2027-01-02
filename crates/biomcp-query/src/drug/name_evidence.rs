@@ -13,6 +13,8 @@ pub(in crate::drug) struct Evidence {
     pub(super) veterinary: bool,
     /// Drugs@FDA application numbers stated by an openFDA label for the typed name.
     pub(super) label_applications: Vec<biodata::DrugId>,
+    /// Why a label that DailyMed has under another source's name doesn't answer.
+    pub(super) other_label: Option<String>,
     /// A single substance identified during the original lookup, even on a miss.
     pub(in crate::drug) substance: bool,
     pub(in crate::drug) components: Vec<String>,

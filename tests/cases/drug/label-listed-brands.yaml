@@ -1,5 +1,5 @@
 feature: drug-label
-story: The label of a brand that FDA prints beside others is found by their licence. DailyMed's search by licence and name tells whether a set holds the brand, and sets without it are offered, never opened as the brand's own and never called none.
+story: The label of a brand that FDA prints beside others is found by their licence. DailyMed's titles tell whose label a set is, and sets that name another product are offered, never opened as the brand's own and never called none.
 verified: DailyMed's list of sets for BLA103914, BLA103777 and BLA103935, read on December 31, 2026. All six Fluzone titles begin with FLUZONE, the one set of BLA103777 is titled RHOGAM and MICRHOGAM, and the one of BLA103935 is titled ACTHIB.
 live_check: public
 replay: drug/label-listed-brands
@@ -19,10 +19,10 @@ steps:
       /status: partial
       /page/total: 1
       /result/items/0/id: "8143d01c-4911-40db-95b2-47f3ebea2a7d"
-      /sources/0/notices/0/message: "openFDA does not carry this label. DailyMed's label sets under licence BLA103935: 1. It lists no product named Omnihib in them, so a set can be another product's label. Each is offered by its title; choose one by set ID."
+      /sources/0/notices/0/message: "openFDA does not carry this label. DailyMed's label sets under licence BLA103935: 1. No title names Omnihib, so a set can be another product's label. Each is offered by its title; choose one by set ID."
       /sources/2/source: purple-book
   - run: [get, drug, Omnihib, label-history]
     expect:
       /status: partial
       /page/total: 1
-      /result/items/0/name: "ACTHIB (HAEMOPHILUS INFLUENZAE TYPE B STRAIN 1482 CAPSULAR POLYSACCHARIDE TETANUS TOXOID CONJUGATE ANTIGEN) KIT [SANOFI VACCINES US INC.]"
+      /result/items/0/name: ACTHIB

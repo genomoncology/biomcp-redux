@@ -252,9 +252,14 @@ pub(crate) fn get(cx: &Ctx<'_>, query: &DrugGet) -> Outcome {
         dailymed_history::for_set(cx, query, &set_id)
     } else if query.is_name() {
         let out = aliases::get(cx, query);
-        after_miss(cx, std::slice::from_ref(query), vec![out])
-            .pop()
-            .unwrap_or_else(|| empty(biomcp_types::DrugCard::into_reply(query.clone(), None)))
+        if query.source() == DrugSource::Drugsfda
+            && query.sections() == [biomcp_types::DrugSection::LabelHistory]
+            && out.status() == biomcp_types::Status::Absent
+        {
+            dailymed_history::after_drugsfda_miss(cx, query, out)
+        } else {
+            out
+        }
     } else {
         let parts = std::slice::from_ref(query);
         let native = vec![selected_get(cx, query, true)];
@@ -307,7 +312,24 @@ pub(crate) fn get_parts(cx: &Ctx<'_>, parts: &[DrugGet]) -> Vec<Outcome> {
             .collect()
     } else if parts.first().is_some_and(DrugGet::is_name) {
         let outcomes = aliases::get_parts(cx, parts);
-        after_miss(cx, parts, outcomes)
+        if outcomes.len() == parts.len() {
+            outcomes
+                .into_iter()
+                .zip(parts)
+                .map(|(out, part)| {
+                    if part.source() == DrugSource::Drugsfda
+                        && part.sections() == [biomcp_types::DrugSection::LabelHistory]
+                        && out.status() == biomcp_types::Status::Absent
+                    {
+                        dailymed_history::after_drugsfda_miss(cx, part, out)
+                    } else {
+                        out
+                    }
+                })
+                .collect()
+        } else {
+            outcomes
+        }
     } else {
         let native = native_parts(cx, parts, true);
         aliases::chembl_richer(cx, parts, &native)
@@ -318,49 +340,6 @@ pub(crate) fn get_parts(cx: &Ctx<'_>, parts: &[DrugGet]) -> Vec<Outcome> {
         mark_bad_reply(part, out);
     }
     outcomes
-}
-/// Ask DailyMed by the name itself once no source led a label or its history anywhere, or openFDA
-/// led to one label of a proper name that several CBER products share, or to one no longer current.
-fn after_miss(cx: &Ctx<'_>, parts: &[DrugGet], mut outcomes: Vec<Outcome>) -> Vec<Outcome> {
-    use biomcp_types::{DrugSection, Status};
-    let absent = |out: &Outcome| out.status() == Status::Absent;
-    if parts.iter().all(|part| {
-        part.source() == DrugSource::OpenfdaLabel && part.sections() == [DrugSection::Label]
-    }) {
-        let Some(asked) = parts.first().map(DrugGet::input) else {
-            return outcomes;
-        };
-        if outcomes.iter().all(absent) && cber::products(cx, asked).is_empty() {
-            return openfda_label::after_miss(cx, parts, asked, outcomes);
-        }
-        if let Some(offered) = openfda_label::proper_name(cx, parts, asked, &mut outcomes) {
-            return offered;
-        }
-        if outcomes.iter().any(openfda_label::is_archived)
-            && cber::product(cx, asked).is_some()
-            && let Some(current) = openfda_label::current_of(cx, parts, asked)
-        {
-            return current;
-        }
-        return outcomes;
-    }
-    if outcomes.len() != parts.len() {
-        return outcomes;
-    }
-    outcomes
-        .into_iter()
-        .zip(parts)
-        .map(|(out, part)| {
-            if part.source() == DrugSource::Drugsfda
-                && part.sections() == [DrugSection::LabelHistory]
-                && absent(&out)
-            {
-                dailymed_history::after_drugsfda_miss(cx, part, out)
-            } else {
-                out
-            }
-        })
-        .collect()
 }
 /// A Drugs@FDA application number typed with a space, as "NDA 021588", read as the number it
 /// names: Drugs@FDA prints the type and number apart, and the number is no drug's name (1428).

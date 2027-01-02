@@ -1,8 +1,7 @@
 //! Explain the Drugs@FDA coverage boundary for products identified by the Purple Book.
 use crate::{Ctx, Outcome};
 use biodata::{DrugId, Text};
-use biomcp_adapters::purple_book::{self, CberProduct, LabelNames};
-use biomcp_fetch::{Leg, RequestError};
+use biomcp_adapters::purple_book::{self, CberProduct};
 use biomcp_types::{
     DrugApprovals, DrugGet, DrugLabel, DrugLabelHistory, DrugSearch, DrugSection, DrugSource,
     ReplyBody, Request, Source, SourceNotice, StepKind,
@@ -10,34 +9,20 @@ use biomcp_types::{
 
 const SOURCE: Source = Source::PurpleBook;
 
+/// The one CBER licence that a typed name names whole.
 pub(super) fn product(cx: &Ctx<'_>, name: &Text) -> Option<CberProduct> {
-    let mut found = products(cx, name);
+    let (mut found, _) = licences(cx, name);
     found.pop().filter(|_| found.is_empty())
 }
 
-/// Every CBER licence with this name, as several have one proper name.
-pub(super) fn products(cx: &Ctx<'_>, name: &Text) -> Vec<CberProduct> {
-    read(cx, name, purple_book::cber_products)
-}
-
-/// What a typed name is among the Purple Book's licences, for choosing label sets.
-pub(super) fn label_names(cx: &Ctx<'_>, name: &Text) -> LabelNames {
-    read(cx, name, purple_book::label_names)
-}
-
-/// Only a shipped Purple Book that can't be read fails here; the reply then says nothing about
-/// CBER.
-fn read<T: Default>(
-    cx: &Ctx<'_>,
-    name: &Text,
-    find: fn(&Leg<'_>, &str) -> Result<T, RequestError>,
-) -> T {
+/// The CBER licences that a typed name names whole, and whether as a brand.
+pub(super) fn licences(cx: &Ctx<'_>, name: &Text) -> (Vec<CberProduct>, bool) {
     if cx.fetch.disabled(SOURCE) {
-        return T::default();
+        return Default::default();
     }
     let command = cx.fetch.command_deadline(cx.budget);
     let leg = cx.fetch.leg(&purple_book::SPEC, command.deadline());
-    let found = find(&leg, name.as_str());
+    let found = purple_book::cber_licences(&leg, name.as_str());
     let remaining = leg.command_remaining();
     drop(leg.finish());
     command.finish(remaining);
@@ -46,11 +31,9 @@ fn read<T: Default>(
 
 pub(super) fn for_query(cx: &Ctx<'_>, query: &DrugGet) -> Option<CberProduct> {
     match (query.source(), query.sections()) {
-        (DrugSource::Drugsfda, [DrugSection::Approvals]) => product(cx, query.input()),
         (DrugSource::OpenfdaLabel, [DrugSection::Label])
-        | (DrugSource::Drugsfda, [DrugSection::LabelHistory]) => {
-            let mut found = read(cx, query.input(), purple_book::products_with_name);
-            found.pop().filter(|_| found.is_empty())
+        | (DrugSource::Drugsfda, [DrugSection::Approvals | DrugSection::LabelHistory]) => {
+            product(cx, query.input())
         }
         _ => None,
     }
@@ -140,7 +123,7 @@ pub(super) fn no_label(
         .find(|s| s.source == Source::OpenfdaLabel)
     {
         openfda.guide(format!(
-            "openFDA does not carry this label, and DailyMed lists no label set under licence BLA{} or the product's names. Search DailyMed: {url}",
+            "openFDA does not carry this label, and DailyMed lists no label set under licence BLA{}. Search DailyMed: {url}",
             product.number()
         ));
     }

@@ -1,41 +1,49 @@
 feature: drug-label-history
-story: A DailyMed label history is the asked product's own. DailyMed's search by licence and name tells whether a product by that name is in the set; a set of the licence without one is offered by its title. A typed name means the licences whose proper name in FDA's Purple Book has its words, and the sets in which DailyMed lists a product by it; the beginning of a longer word is no match. Only a whole name opens a label, and only when one set belongs to it. Two versions with one number are both listed.
-verified: DailyMed's web service, read on January 1, 2027. The one set of Zostavax's licence BLA125123 is M-M-R II's, whose products are M-M-R II and STERILE DILUENT. Zolgensma and Itvisma both carry the name onasemnogene abeparvovec. Luxturna alone carries voretigene, a part of its proper name voretigene neparvovec-rzyl. In the Purple Book, Coagulation Factor X (Human) is the proper name of BLA125506, Coagadex, alone. Hemofil M has 15 versions, two of them numbered 1, of March 23, 2009 and April 14, 2010.
+story: A DailyMed label history is the asked brand's own. It opens when one label document names the product exactly so, or is the one under the brand's own licence number that goes by a name FDA gives the licence. Another product's label under that number is offered with a warning. An opened label names the other sets of its licence, with the call that lists them. Two versions with one number are both listed.
+verified: DailyMed's web service, read on January 2, 2027. Tdvax's one set names its product Tetanus and Diphtheria Toxoids Adsorbed, the proper name of BLA101322; Nuvaxovid's names it NUVAXOVID 2026-27; RhoGAM's and MICRhoGAM's share one. The one set of Zostavax's licence BLA125123 is M-M-R II's, which prints that number for its diluent. Fluvirin's is the H1N1 vaccine of 2009, and Evithrom's is Evithrom's but calls it thrombin human. Prolastin-C and Adacel each have a second set under their licence. Hemofil M has 15 versions, two of them numbered 1, of March 23, 2009 and April 14, 2010.
 live_check: public
 replay: drug/label-history-own-product
 steps:
+  - run: [get, drug, Tdvax, label-history]
+    expect:
+      /status: complete
+      /result/identity/id: "70bfb8c1-6d1a-4b0a-8a21-7a7ed8e748c9"
+  - run: [get, drug, RhoGAM, label-history]
+    expect:
+      /status: complete
+      /result/identity/id: "d87e4d0b-2442-4135-b3f9-5c4f74845b87"
+  - run: [get, drug, Nuvaxovid, label-history]
+    expect:
+      /status: complete
+      /result/identity/id: "9afb20dd-54ee-475a-98f3-5bfcf9546faf"
   - run: [get, drug, Zostavax, label-history]
     expect:
       /status: partial
       /page/total: 1
       /result/items/0/id: "0a9e384f-e717-436b-b9a0-15e53cef0862"
-      /result/items/0/name: "M-M-R II (MEASLES, MUMPS, AND RUBELLA VIRUS VACCINE LIVE) INJECTION, POWDER, LYOPHILIZED, FOR SUSPENSION STERILE DILUENT (STERILE WATER) INJECTION [MERCK SHARP & DOHME LLC]"
-      /sources/0/notices/0/message: "Drugs@FDA does not hold this product. DailyMed's label sets under licence BLA125123: 1. It lists no product named Zostavax or Zoster Vaccine Live in them, so a set can be another product's label. Each is offered by its title; choose one by set ID."
-      /next/0/args: [get, drug, "0a9e384f-e717-436b-b9a0-15e53cef0862", label-history, --source, drugsfda]
-  - run: [get, drug, onasemnogene abeparvovec, label-history]
+      /sources/0/notices/0/message: "Drugs@FDA does not hold this product. DailyMed's label sets under licence BLA125123: 1. No title names Zostavax, so a set can be another product's label. Each is offered by its title; choose one by set ID."
+  - run: [get, drug, Fluvirin, label-history]
     expect:
-      /status: complete
-      /page/total: 2
-      /result/items/*/name:
-        - "ZOLGENSMA (ONASEMNOGENE ABEPARVOVEC-XIOI) KIT [NOVARTIS INNOVATIVE TECHNOLOGIES INC.]"
-        - "ITVISMA (ONASEMNOGENE ABEPARVOVEC-BRVE) INJECTION, SUSPENSION [NOVARTIS INNOVATIVE TECHNOLOGIES INC.]"
-      /sources/0/notices/0/message: "Drugs@FDA lists no application by exactly this name. DailyMed lists 2 matching label sets; choose one by set ID."
-  # A part of a name opens nothing, even with one set.
-  - run: [get, drug, voretigene, label-history]
-    expect:
-      /status: complete
+      /status: partial
       /page/total: 1
-      /result/items/0/name: "LUXTURNA (VORETIGENE NEPARVOVEC-RZYL) KIT [SPARK THERAPEUTICS, INC.]"
-      /sources/0/notices/0/message: "Drugs@FDA lists no application by exactly this name. DailyMed lists 1 matching label set; choose one by set ID."
-  # Kcentra holds factor X as an ingredient; Tretten is factor XIII.
-  - run: [get, drug, Coagulation Factor X, label-history]
+      /result/items/0/id: "fc5cfd1c-1ff5-4cfa-b544-db8d7f26d46f"
+  - run: [get, drug, Evithrom, label-history]
+    expect:
+      /status: partial
+      /page/total: 1
+      /result/items/0/id: "02edcd44-1c26-45f1-a75c-f1f639d1956e"
+  - run: [get, drug, Prolastin-C, label-history]
     expect:
       /status: complete
-      /result/identity/name: COAGADEX
-  - run: [get, drug, Coagulation Factor X (Human), label-history]
+      /result/identity/id: "91edab72-c889-470e-8315-1798b5548dca"
+      /sources/*/notices/*/message: {includes: "DailyMed has other label sets under licence BLA103174: PROLASTIN-C LIQUID (2b620e6b-6a24-0957-1288-ae529c4cc3a2). Follow next to read them."}
+      /next/*/args: {includes_all_of: [[get, drug, BLA103174, label-history, --source, drugsfda]]}
+  - run: [get, drug, Adacel, label, --label-section, indications_and_usage]
     expect:
       /status: complete
-      /result/identity/name: Coagadex
+      /result/identity/id: "a41b7601-34f2-4a88-a406-f53011fb7de1"
+      /sources/*/notices/*/message: {includes: "1d8930f5-434d-4bfa-befc-b54913c8dd36"}
+      /next/*/args: {includes_all_of: [[get, drug, BLA125111, label, --label-section, indications_and_usage, --source, openfda-label]]}
   - run: [get, drug, Hemofil M, label-history]
     expect:
       /status: complete

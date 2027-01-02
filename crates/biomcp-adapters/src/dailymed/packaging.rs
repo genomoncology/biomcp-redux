@@ -1,5 +1,5 @@
 //! DailyMed packaging product-name lookups for SPL sets.
-use super::{LABEL_SPEC, SPEC};
+use super::SPEC;
 use biodata::{DrugId, Text};
 use biomcp_fetch::{BadReply, Freshness, Input, Leg, Read, Reply, RequestError};
 use serde::Deserialize;
@@ -7,11 +7,6 @@ use serde::Deserialize;
 /// One set's packaging record; live replies of 2026-12-18 are 4 to 6 KB.
 const PACKAGING: biomcp_fetch::Endpoint =
     SPEC.get("/").fresh(Freshness::Days(1)).bytes(1024 * 1024);
-
-const PACKAGING_LABEL: biomcp_fetch::Endpoint = LABEL_SPEC
-    .get("/")
-    .fresh(Freshness::Days(1))
-    .bytes(1024 * 1024);
 
 #[derive(Debug, Deserialize)]
 struct Packaging {
@@ -36,12 +31,8 @@ impl Reply for Packaging {
     }
 }
 
-fn packaging_with(
-    leg: &Leg<'_>,
-    base: &biomcp_fetch::Endpoint,
-    set: &DrugId,
-) -> Result<PackagedSet, RequestError> {
-    let endpoint = base
+fn packaging(leg: &Leg<'_>, set: &DrugId) -> Result<PackagedSet, RequestError> {
+    let endpoint = PACKAGING
         .clone()
         .with_path(format!("/dailymed/services/v2/spls/{set}/packaging.json"))
         .map_err(|_| biomcp_fetch::bad_reply(leg.spec().source, None))?;
@@ -53,10 +44,6 @@ fn packaging_with(
         return Err(biomcp_fetch::bad_reply(leg.spec().source, Some(200)));
     }
     Ok(found)
-}
-
-fn packaging(leg: &Leg<'_>, set: &DrugId) -> Result<PackagedSet, RequestError> {
-    packaging_with(leg, &PACKAGING, set)
 }
 
 fn distinct_names(products: &[Product]) -> Vec<Text> {
@@ -79,17 +66,6 @@ fn distinct_names(products: &[Product]) -> Vec<Text> {
 pub fn product_names(leg: &Leg<'_>, set: &DrugId) -> Result<Vec<Text>, RequestError> {
     let found = packaging(leg, set)?;
     Ok(distinct_names(&found.products))
-}
-
-/// Whether DailyMed lists a product in this set whose name is `asked`, whole, read under DailyMed's
-/// own source spec.
-pub fn set_is(leg: &Leg<'_>, set: &DrugId, asked: &Text) -> Result<bool, RequestError> {
-    let found = packaging_with(leg, &PACKAGING_LABEL, set)?;
-    Ok(found
-        .products
-        .iter()
-        .filter_map(|product| product.product_name.as_ref())
-        .any(|name| biomcp_types::DrugNameMatch::same_identity(name.as_str(), asked.as_str())))
 }
 
 /// The set's distinct published product names when they include the brand under the labeler code

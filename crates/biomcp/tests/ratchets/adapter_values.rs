@@ -136,11 +136,11 @@ const REVIEWED_ABSENCES: &[(&str, &str)] = &[
         "crates/biomcp-adapters/src/sheet/mod.rs",
         "stated: : SupplementSheet : : new ( name , last ) ) , Err ( _ ) = > None ,",
     ),
-    // 1745: openFDA already led to a label, and DailyMed can't be read to tell which labels the
-    // proper name means. That label stands; its own notice says that DailyMed wasn't checked.
+    // 1736: only a shipped Purple Book that can't be read fails here, as an import that can't be
+    // read falls back to it. The reply then says nothing about CBER and keeps its own outcome.
     (
-        "crates/biomcp-query/src/drug/openfda_label/recovery.rs",
-        "proper_name: = listings ( cx , deadline ) . of ( asked ) . ok ( )",
+        "crates/biomcp-query/src/drug/cber.rs",
+        "product: ( ) ) ; command . finish ( remaining ) ; found . ok ( )",
     ),
     // 1450: a salt form whose molecule part is not valid text adds no molecule name; every name
     // the source stated is still searched.
