@@ -239,7 +239,7 @@ mod coverage {
                             })
                             .collect();
                         let before = format!("{outs:?}");
-                        finish_with(gets, request, &mut outs, |typed, _, evidence| {
+                        finish_with(gets, request, &mut outs, |typed, _, _, evidence| {
                             Name::settle(
                                 typed,
                                 typed != input || substance,
@@ -336,7 +336,7 @@ mod coverage {
                 })
                 .collect();
             let mut reads = 0;
-            finish_with(gets, search, &mut outcomes, |typed, _, _| {
+            finish_with(gets, search, &mut outcomes, |typed, _, _, _| {
                 if typed == input {
                     reads += 1;
                 }

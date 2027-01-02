@@ -34,6 +34,8 @@ pub(in crate::drug) fn get_parts(cx: &Ctx<'_>, queries: &[DrugGet]) -> Vec<Outco
         None => get_named_parts(cx, queries),
     };
     let outcomes = never_usage(cx, queries, outcomes, cx.fresh);
+    // A brand nothing opened may be a medicine of several substances in EMA's list (1756).
+    let outcomes = listed_by_ema(cx, queries, outcomes);
     // A code or synonym MyChem's free-text search does not reach may be stated in a record's
     // synonym fields (1428).
     let outcomes = synonym_of(cx, queries, &outcomes).unwrap_or(outcomes);
@@ -108,6 +110,69 @@ fn synonym_of(cx: &Ctx<'_>, queries: &[DrugGet], found: &[Outcome]) -> Option<Ve
             })
             .collect(),
     )
+}
+
+/// The reply for a brand that opened nothing and that EMA's list of medicines gives several
+/// active substances in the brand's own row, as Kaftrio's ivacaftor, tezacaftor and elexacaftor
+/// (1756): the record the first substance opens, as EMA prints it, or no record when that
+/// name opens none. Either way the reply carries EMA's statement, so the gate names every
+/// substance, offers a call for each and says partial. A list that could not be read has not
+/// said the brand is unknown, so the reply fails and offers the read again. MyChem files
+/// Teysuno as a synonym of gimeracil alone, one of its three substances, so this comes before
+/// the synonym read.
+fn listed_by_ema(cx: &Ctx<'_>, queries: &[DrugGet], mut found: Vec<Outcome>) -> Vec<Outcome> {
+    let Some(query) = queries.first() else {
+        return found;
+    };
+    if query.source() != DrugSource::Mychem
+        || !found.iter().all(|out| out.status() == Status::Absent)
+    {
+        return found;
+    }
+    let typed = query.input();
+    let Some(listed) = super::gate::listed::ema(cx, typed) else {
+        return found;
+    };
+    if let Some(opened) = listed.first().and_then(|first| {
+        let name = Text::new(first).ok()?;
+        let renamed = queries
+            .iter()
+            .map(|q| q.with_name(name.clone()).ok())
+            .collect::<Option<Vec<DrugGet>>>()?;
+        // The full get drug path, so the substance's name opens what typing it opens.
+        let mut opened = crate::drug::get_parts(cx, &renamed);
+        let all = opened
+            .iter()
+            .all(|out| matches!(out.status(), Status::Complete | Status::Partial));
+        if !all {
+            return None;
+        }
+        let reason = format!(
+            "EMA's list of medicines gives {typed} the active substances {}, so no one drug \
+             record is its own; this is the record `get drug {first}` opens.",
+            listed.list()
+        );
+        for out in &mut opened {
+            if let Some(resolution) = resolve::header_name_resolution(out) {
+                resolution.input = typed.clone();
+                resolution.reason = Some(match resolution.reason.take() {
+                    Some(earlier) => format!("{reason} {earlier}").into(),
+                    None => reason.clone().into(),
+                });
+            }
+        }
+        Some(opened)
+    }) {
+        found = opened;
+    }
+    for (out, part) in found.iter_mut().zip(queries.iter().chain(std::iter::repeat(query))) {
+        listed.clone().attach(out);
+        if listed.unread() {
+            status::item(out, false, true, false);
+            recovery(out, Request::GetDrug(part.clone()));
+        }
+    }
+    found
 }
 
 /// A plain drug name, code or class word never answers with a usage error (1426): BioMCP

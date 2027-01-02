@@ -364,26 +364,30 @@ fn trade(card: &DrugCard, input: &Text) -> bool {
         || (card.brand_names.iter().any(typed) && !card.official_names.iter().any(typed))
 }
 
-/// A generic search hit can still be a trade synonym on the selected record.
-pub(super) fn substance_card(card: &DrugCard, input: &Text) -> bool {
+/// Whether the typed name is one of the record's own: an official or code name, or at MyChem
+/// the record's main name or a salt form of it.
+pub(super) fn own_name(card: &DrugCard, input: &Text) -> bool {
     let typed = |n: &Text| n.as_str().eq_ignore_ascii_case(input.as_str());
-    if card
-        .official_names
+    card.official_names
         .iter()
         .chain(card.code_names.iter())
         .any(typed)
-    {
+        || (card.header.source() == DrugSource::Mychem
+            && card
+                .header
+                .name
+                .as_ref()
+                .is_some_and(|own| DrugNameMatch::generic_name(input.as_str(), own.as_str())))
+}
+
+/// A generic search hit can still be a trade synonym on the selected record.
+pub(super) fn substance_card(card: &DrugCard, input: &Text) -> bool {
+    let typed = |n: &Text| n.as_str().eq_ignore_ascii_case(input.as_str());
+    if own_name(card, input) {
         return true;
     }
-    if card.header.source() != DrugSource::Mychem {
-        return false;
-    }
-    if let Some(own) = &card.header.name
-        && DrugNameMatch::generic_name(input.as_str(), own.as_str())
-    {
-        return true;
-    }
-    !trade(card, input)
+    card.header.source() == DrugSource::Mychem
+        && !trade(card, input)
         && card.header.name_resolution.as_ref().is_some_and(|r| {
             matches!(r.basis, DrugNameMatch::Generic | DrugNameMatch::Both)
                 && (r.total == 1 || card.alternate_names.iter().any(typed))

@@ -1,6 +1,7 @@
 //! Qualify a drug reply without replacing its source records. Keep substance
 //! matches intact and identify the coverage of products with several ingredients.
 pub(in crate::drug) mod identity;
+pub(in crate::drug) mod listed;
 mod settlement;
 use super::{name_evidence::Evidence, named_get::notice};
 use crate::drug::{resolve, search_names::salt_base};
@@ -36,6 +37,10 @@ pub(in crate::drug) enum Basis {
     Incomplete,
     Description,
     Unavailable,
+    /// EMA's list of medicines gives the brand several active substances (1756).
+    Ema,
+    /// EMA's list could not be read, so it has not said the brand is one substance.
+    EmaUnread,
 }
 
 /// The same evidence travels with a retry, including when it found zero rows.
@@ -167,6 +172,20 @@ impl Name {
     }
 }
 
+/// What a get opened for the typed name, which decides the product sources asked about it.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(in crate::drug) enum Reach {
+    /// No record: the get has asked EMA's list itself.
+    Nothing,
+    /// A record that states the name only as a synonym: EMA's list alone is asked, so a
+    /// name FDA's listing was never asked about stays as it was.
+    Synonym,
+    /// Another record: FDA's listing, then EMA's list where the listing knows no such product.
+    Record,
+    /// Not a get of a drug's card: FDA's listing alone, as before.
+    Other,
+}
+
 #[derive(Clone, Copy)]
 pub(in crate::drug) enum Question<'a> {
     Get(&'a DrugGet),
@@ -235,8 +254,8 @@ pub(crate) fn finish_names(
             }
         }
     }
-    finish_with(gets, search, outs, |input, question, evidence| {
-        identify(cx, input, question.source(), evidence)
+    finish_with(gets, search, outs, |input, question, reach, evidence| {
+        identify(cx, input, question.source(), reach, evidence)
     });
 }
 
@@ -244,7 +263,7 @@ pub(in crate::drug) fn finish_with(
     gets: &[DrugGet],
     search: Option<&DrugSearch>,
     outs: &mut [Outcome],
-    mut lookup: impl FnMut(&Text, Question<'_>, &mut Evidence) -> Name,
+    mut lookup: impl FnMut(&Text, Question<'_>, Reach, &mut Evidence) -> Name,
 ) {
     if let Some(search) = search {
         if let Some(input) = search.query() {
@@ -266,7 +285,7 @@ pub(in crate::drug) fn finish_with(
 }
 
 fn finish_one(
-    lookup: &mut impl FnMut(&Text, Question<'_>, &mut Evidence) -> Name,
+    lookup: &mut impl FnMut(&Text, Question<'_>, Reach, &mut Evidence) -> Name,
     input: &Text,
     question: Question<'_>,
     gets: &[DrugGet],
@@ -287,6 +306,13 @@ fn finish_one(
     }
     let records = question.records(first);
     let mut evidence = Evidence::default();
+    // A record a default get opened by a synonym alone is one substance's, and the typed name
+    // may still be a brand of several (1756: Acrescent opened memantine's record as complete).
+    let synonym = matches!(question, Question::Get(_))
+        && source == DrugSource::Mychem
+        && !first.drug_line
+        && matches!(&first.body, ReplyData::DrugCard { body: Some(card), .. }
+            if !super::alias_lookup::own_name(card, input));
     let mut name = first
         .drug_names
         .iter()
@@ -311,8 +337,14 @@ fn finish_one(
                             .is_some_and(|h| h.id.to_string().eq_ignore_ascii_case(input.as_str()))
                 }
             };
-            Name::settle(input, own, !records.is_empty(), || {
-                lookup(input, question, &mut evidence)
+            let reach = match question {
+                Question::Get(_) if records.is_empty() => Reach::Nothing,
+                Question::Get(_) if own && synonym => Reach::Synonym,
+                Question::Get(_) => Reach::Record,
+                Question::Partner(_) | Question::Search(_) => Reach::Other,
+            };
+            Name::settle(input, own && reach != Reach::Synonym, !records.is_empty(), || {
+                lookup(input, question, reach, &mut evidence)
             })
         });
     if name.basis == Basis::Own {
@@ -443,7 +475,10 @@ fn explanation(
         Basis::Incomplete => format!(
             "FDA's current listing could not establish a single ingredient list for {input}."
         ),
-        Basis::Current => String::new(),
+        Basis::EmaUnread => format!(
+            "EMA's list of medicines could not be read, so other ingredients of {input} may be missing."
+        ),
+        Basis::Current | Basis::Ema => String::new(),
     };
     match ingredients.as_slice() {
         [] => {
@@ -468,13 +503,17 @@ fn explanation(
             let list = resolve::listed(parts);
             if name.basis == Basis::Current {
                 text.push_str(&format!("{input} is a combination product of {list}."));
+            } else if name.basis == Basis::Ema {
+                text.push_str(&format!(
+                    "EMA's list of medicines gives {input} the active substances {list}."
+                ));
             } else {
                 text.push_str(&format!(" Other sources associate {input} with {list}."));
             }
             text.push_str(&scope(name, records, searched, covered.is_some()));
         }
     }
-    if (several || name.basis == Basis::Unavailable)
+    if (several || matches!(name.basis, Basis::Unavailable | Basis::EmaUnread))
         && let Some(record) = covered
     {
         text.push_str(&format!(" This reply covers only {record}."));
@@ -683,7 +722,7 @@ fn qualify(
         return;
     }
     evidence.append(out, selected);
-    if name.basis == Basis::Unavailable
+    if matches!(name.basis, Basis::Unavailable | Basis::EmaUnread)
         && name.ingredients.is_empty()
         && let [only] = records
     {

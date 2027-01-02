@@ -267,6 +267,7 @@ pub(super) fn identify(
     cx: &Ctx<'_>,
     input: &Text,
     selected: DrugSource,
+    reach: super::Reach,
     evidence: &mut Evidence,
 ) -> Name {
     if selected == DrugSource::Ddinter
@@ -288,7 +289,25 @@ pub(super) fn identify(
     }
     // The ordinary MyChem get has already checked products and approvals.
     let mut name = if selected == DrugSource::Mychem {
-        directory(cx, input, evidence)
+        let name = if reach == super::Reach::Synonym {
+            Name::new(input, Basis::Missing, Vec::new())
+        } else {
+            directory(cx, input, evidence)
+        };
+        // Where FDA's listing knows no such product, EMA's own row for the brand may (1756).
+        let asks = matches!(reach, super::Reach::Synonym | super::Reach::Record);
+        let stated = (asks && name.unknown())
+            .then(|| super::listed::ema(cx, input))
+            .flatten();
+        match stated {
+            Some(stated) => {
+                let (name, row, problems) = stated.into_name();
+                evidence.sources.push(row);
+                status::append(&mut evidence.problems, problems);
+                name
+            }
+            None => name,
+        }
     } else {
         product(cx, input, evidence)
     };

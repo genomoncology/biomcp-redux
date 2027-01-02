@@ -8,6 +8,8 @@ mod raw;
 mod record;
 /// EU QRD SmPC section parsing and bounded label paging/search.
 pub mod smpc;
+mod substances;
+pub use substances::brand_substances;
 pub use record::{Authorization, to_authorizations};
 mod referrals;
 mod scope;

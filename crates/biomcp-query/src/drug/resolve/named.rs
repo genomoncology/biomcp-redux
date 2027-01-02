@@ -99,7 +99,7 @@ pub(super) fn resolve_parts_from(
     } else {
         Discovery::Direct
     };
-    let outs = resolve_named(cx, queries, unsettled, mode, &mut read);
+    let mut outs = resolve_named(cx, queries, unsettled, mode, &mut read);
     let NameRead {
         products_only,
         product_label,
@@ -140,6 +140,17 @@ pub(super) fn resolve_parts_from(
     let opened = outs
         .first()
         .is_some_and(|out| header_mut(&mut out.body.clone()).is_some());
+    // A product row names no substance, so where one is all the brand opened, EMA's own row
+    // for the brand says whether it holds several (1756: Phesgo had answered complete).
+    if opened
+        && products_only
+        && let Some(query) = queries.first()
+        && let Some(listed) = crate::drug::aliases::gate::listed::ema(cx, query.input())
+    {
+        for out in &mut outs {
+            listed.clone().attach(out);
+        }
+    }
     match (line, queries.first()) {
         ((Some(sets), _), Some(query)) if opened => (
             super::combination::lined(outs, query.input().as_str(), Some(&sets)),
