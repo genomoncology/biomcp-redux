@@ -50,4 +50,4 @@ Cases: `label-history-own-product.yaml`, `label-sets-of-a-name.yaml`.
 
 ## Where this stands
 
-STANDS
+Built and measured. Left: record the replies that five older label cases and three older history cases now ask for, then the gates.
