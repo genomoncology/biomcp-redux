@@ -285,10 +285,7 @@ fn get_named_parts(cx: &Ctx<'_>, queries: &[DrugGet]) -> Vec<Outcome> {
         (lookup_failed, stated.as_ref(), generic.as_ref(), &evidence),
         offered.is_some(),
     );
-    match offered {
-        Some(offered) => vec![beside(offered, absent)],
-        None => absent,
-    }
+    beside(offered, absent)
 }
 
 /// What DailyMed has for the typed name goes before what it has for another source's name.
@@ -297,7 +294,10 @@ fn is_dailymed_history(query: &DrugGet, found: &[Outcome]) -> bool {
 }
 
 /// The sets that DailyMed matched with a name, beside what the other sources say it means.
-fn beside(mut offered: Outcome, absent: Vec<Outcome>) -> Outcome {
+fn beside(offered: Option<Outcome>, absent: Vec<Outcome>) -> Vec<Outcome> {
+    let Some(mut offered) = offered else {
+        return absent;
+    };
     for part in absent.into_iter().take(1) {
         for source in part.sources {
             match offered
@@ -316,7 +316,7 @@ fn beside(mut offered: Outcome, absent: Vec<Outcome>) -> Outcome {
         offered.next.splice(0..0, part.next);
     }
     status::item(&mut offered, true, false, true);
-    offered
+    vec![offered]
 }
 
 fn absent_parts(
