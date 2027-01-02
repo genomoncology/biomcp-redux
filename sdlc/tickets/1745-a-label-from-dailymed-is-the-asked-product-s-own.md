@@ -14,7 +14,7 @@ Asked for a product's label or its history, a user gets that product's from Dail
 
 ## The rule
 
-It is asked where Drugs@FDA or openFDA doesn't hold the typed name itself, and before any name that another source gives for it.
+It is asked where Drugs@FDA or openFDA doesn't hold the typed name itself. If DailyMed only matched the name, as it finds a hand gel for adrenaline, a name that another source gives goes first.
 
 1. DailyMed is asked for the typed name, and without its punctuation when that finds nothing. All that it returns is kept.
 2. The sets stand in this order: those whose document names the product exactly so; the rest of what DailyMed found; and the sets of the name's Purple Book licences that DailyMed's search leaves out, with a warning.

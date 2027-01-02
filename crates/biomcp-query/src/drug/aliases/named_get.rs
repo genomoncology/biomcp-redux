@@ -259,6 +259,12 @@ fn get_named_parts(cx: &Ctx<'_>, queries: &[DrugGet]) -> Vec<Outcome> {
         (found, stated, None, evidence)
     };
     let lookup_failed = evidence.lookup_failed();
+    // What DailyMed has for the typed name goes before what it has for another source's name.
+    let found = found.filter(|found| {
+        offered.is_none()
+            || query.source() != DrugSource::Drugsfda
+            || !found.iter().any(by_dailymed)
+    });
     if let Some(found) = found {
         return evidence.answered(
             resolve::lined(found, input.as_str(), line.as_deref()),
@@ -564,10 +570,7 @@ pub(super) fn retry_name(
         return None;
     }
     if history && let [found] = found.as_mut_slice() {
-        let by_dailymed = found
-            .sources
-            .iter()
-            .any(|row| row.source == biomcp_types::Source::Dailymed);
+        let by_dailymed = by_dailymed(found);
         let sets = matches!(found.body, ReplyData::DrugPage { .. });
         // Drugs@FDA leaves out the products of a CBER licence, so what it finds by such a name only
         // holds the product, as Optison holds albumin. DailyMed's sets are what that name finds.
@@ -614,6 +617,12 @@ pub(super) fn retry_name(
         );
     }
     Some(found)
+}
+
+fn by_dailymed(out: &Outcome) -> bool {
+    out.sources
+        .iter()
+        .any(|row| row.source == biomcp_types::Source::Dailymed)
 }
 
 fn other_label(stated: &Stated, name: &Text) -> String {

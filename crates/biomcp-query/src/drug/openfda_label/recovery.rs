@@ -2,7 +2,6 @@
 //! openFDA lacks the set and listing matching sets when several share a brand or license.
 use super::{SOURCE, currency};
 use crate::drug::{
-    cber,
     label_sets::{self, Unread},
     resolve::within,
     selected_as,
@@ -78,12 +77,7 @@ pub(in crate::drug) fn recover_name(
     let Some(current) = &found.open else {
         let says = (found.says.clone(), found.partial);
         let sets = (found.rows.as_slice(), application);
-        let mut offered = offer(cx, queries, sets, says, discovery);
-        if let [only] = found.licences.as_slice() {
-            for part in &mut offered {
-                cber::disclose(cx, only, false, part);
-            }
-        }
+        let offered = offer(cx, queries, sets, says, discovery);
         return if found.exact {
             Recovery::Answered(offered)
         } else {

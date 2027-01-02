@@ -170,9 +170,15 @@ pub(in crate::drug::resolve) fn label(
             }
             if out.candidates.is_empty()
                 && out.refusals == biomcp_adapters::Refusal::None
-                // A brand of several is left to DailyMed, which lists each of its labels (1750).
+                // A brand of several is left to DailyMed, which lists each of its labels (1750). So is
+                // a proper name without its brackets: antithrombin isn't Antithrombin (Recombinant).
                 && let Some(product) = product.filter(|p| {
-                    !p.several_brands() && !p.brand().is_empty() && !p.proper().is_empty()
+                    let bracket = |name: &str| name.contains('(');
+                    !p.several_brands()
+                        && !p.brand().is_empty()
+                        && !p.proper().is_empty()
+                        && (p.asked_brand().is_some()
+                            || bracket(p.proper()) == bracket(get.input().as_str()))
                 })
             {
                 let page = biomcp_adapters::openfda_label::search_product(
